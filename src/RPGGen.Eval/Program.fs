@@ -61,6 +61,49 @@ let labelled (args: string list) =
         return 0
     }
 
+let resolverLabelled (args: string list) =
+    task {
+        let repeats = flag "--repeats" args |> Option.map int |> Option.defaultValue 3
+        let label = flag "--label" args |> Option.defaultValue "resolver"
+        let items = ResolverSet.load (Path.Combine(repoRoot, "evals", "labelled", "resolver.json"))
+        use http = Cassette.httpClient Cassette.Live
+        let engine = Pipeline.create http Llm.defaults
+        let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
+        let folder = Path.Combine(repoRoot, "evals", "runs", runId)
+        Directory.CreateDirectory folder |> ignore
+        printfn "resolver labelled run %s: %d items x %d repeats; model %A" runId items.Length repeats (Runner.loadedModel http)
+        let! outcomes = ResolverSet.run engine items repeats (printfn "%s")
+
+        for o in outcomes do
+            File.AppendAllText(Path.Combine(folder, "outcomes.jsonl"), Json.serialize o + "\n")
+
+        let summary = ResolverSet.summarise outcomes
+        let opts = JsonSerializerOptions(Json.options)
+        opts.WriteIndented <- true
+        opts.NumberHandling <- Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals
+
+        let report =
+            {| RunId = runId
+               Set = "resolver"
+               Repeats = repeats
+               Summary = summary
+               Readable =
+                {| Accuracy = Stats.format summary.Accuracy
+                   ByLabel = summary.ByLabel |> List.map (fun (k, r) -> $"{k}: {Stats.format r}") |}
+               Misses =
+                outcomes
+                |> List.collect (fun o ->
+                    o.Results
+                    |> List.filter (snd >> not)
+                    |> List.map (fun (l, _) ->
+                        {| Input = o.Item.Input; Label = l; Beat = o.Beat; Ops = o.Ops |> List.map Json.serialize |})) |}
+
+        File.WriteAllText(Path.Combine(folder, "summary.json"), JsonSerializer.Serialize(report, opts))
+        printfn "\n%s" (JsonSerializer.Serialize(report.Readable, opts))
+        printfn "written: %s" folder
+        return 0
+    }
+
 [<EntryPoint>]
 let main argv =
     let stories = Path.Combine(repoRoot, "stories")
@@ -72,6 +115,7 @@ let main argv =
     | [ "play" ] -> wait (Play.run Cassette.Live stories)
     | [ "play"; "--record"; folder ] -> wait (Play.run (Cassette.Record folder) stories)
     | "labelled" :: rest -> wait (labelled rest)
+    | "resolver-labelled" :: rest -> wait (resolverLabelled rest)
     | "run" :: set :: rest ->
         let seeds = flag "--seeds" rest |> Option.map int |> Option.defaultValue 3
         let label = flag "--label" rest |> Option.defaultValue set

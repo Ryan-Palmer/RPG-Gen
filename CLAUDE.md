@@ -54,7 +54,10 @@ GPU: RTX 5090, 32.6 GB. Holly (`I:\Repos\Holly`) and RPGGen cannot run at the sa
 
 ## Commands
 
-- Build: `dotnet build RPGGen.slnx`
-- Tests: `dotnet run --project tests/RPGGen.Engine.Tests` (Core tests to follow)
-- Schema probe against Gemma: `dotnet run --project src/RPGGen.Eval -- probe`
-- To come: `scripts/dev.ps1 up|down|status|logs`, `scripts/test.ps1`, eval runner.
+- Build: `dotnet build RPGGen.slnx` (don't rebuild `src/RPGGen.Eval` while an eval is running: its binaries are in use; compile-check with `-o .run/evalcheck`)
+- Tests: `dotnet run --project tests/RPGGen.Core.Tests` and `dotnet run --project tests/RPGGen.Engine.Tests` (the latter replays the `compass` cassette; after any prompt or schema change re-record it with `dotnet run --project src/RPGGen.Eval -- play --record tests/RPGGen.Engine.Tests/cassettes/compass`, deleting the old folder first)
+- Server: `dotnet run --project src/RPGGen.Server` (127.0.0.1:5080), or the `storybook` entry in `.claude/launch.json`
+- Evals (see `docs/evals.md`): `RPGGen.Eval labelled --repeats 3 --label <name>` (Interpreter set), `RPGGen.Eval resolver-labelled --repeats 3 --label <name>` (Resolver set), `RPGGen.Eval run dev --seeds 3 --label <name>` (stories). Outputs in `evals/runs/` (ignored).
+- Smoke play: `dotnet run --project src/RPGGen.Eval -- play`; schema probe: `-- probe`; dump slice and schemas: `-- dump <folder>`
+- To come: `scripts/dev.ps1 up|down|status|logs`, `scripts/test.ps1`.
+- Gemma lessons from Holly (measured): `docs/holly-lessons.md`. Read before changing prompts.

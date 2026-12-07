@@ -124,6 +124,69 @@ let private resolve (engine: Engine) (w: World) (prompt: string) ct =
         return result, raw, call
     }
 
+type Resolved =
+    { Resolution: Resolution
+      World: World // after mechanics and the accepted ops
+      Events: Event list // from the accepted ops only (mechanics events are in the Mechanics.Outcome)
+      Rejected: Rejection list
+      Repaired: bool
+      FirstOps: Op list
+      FirstRejected: Rejection list
+      ResolveCall: Llm.CallRecord
+      RepairSeconds: float }
+
+/// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops.
+/// Public so the Resolver's labelled set can call it on frozen worlds with forced dice.
+let resolveStep (engine: Engine) (w0: World) (mech: Mechanics.Outcome) (summaries: string list) (input: string)
+                (actions: PlannedAction list) (rng: Rng) (emit: TurnEvent -> unit) ct =
+    taskResult {
+        emit (Stage "resolving")
+        let slice1 = Prompts.stateSlice mech.World summaries
+        let rollText = Prompts.rolls mech.World mech.Rolls
+        let mechFacts = Prompts.facts w0 mech.World mech.Events
+        let prompt = Prompts.resolveUser slice1 input actions rollText mechFacts
+        let ctx: Decide.Ctx = { Rng = rng; AttackedThisPage = mech.Attacked }
+        let! first, _, resolveCall = resolve engine mech.World prompt ct |> Task.map (fun (r, raw, c) -> r |> Result.map (fun x -> x, raw, c))
+        let w1, events1, rejected1 = Decide.applyOps ctx mech.World first.Ops
+
+        let keepFirst repairSeconds =
+            { Resolution = first
+              World = w1
+              Events = events1
+              Rejected = rejected1
+              Repaired = repairSeconds > 0.0
+              FirstOps = first.Ops
+              FirstRejected = rejected1
+              ResolveCall = resolveCall
+              RepairSeconds = repairSeconds }
+
+        if rejected1.IsEmpty then
+            return keepFirst 0.0
+        else
+            emit (Stage "repairing")
+            let! second, _, repairCall = resolve engine mech.World (Prompts.repairUser prompt rejected1) ct
+            let repairSeconds = max repairCall.Seconds 0.001
+
+            match second with
+            | Ok r ->
+                let w2, events2, rej2 = Decide.applyOps ctx mech.World r.Ops
+                // Keep the repair if the rules accepted at least as many of its ops (an empty repair must
+                // not replace a mostly valid answer); on a tie in accepted ops, fewer rejections wins.
+                let accepted1 = first.Ops.Length - rejected1.Length
+                let accepted2 = r.Ops.Length - rej2.Length
+
+                if accepted2 > accepted1 || (accepted2 = accepted1 && rej2.Length <= rejected1.Length) then
+                    return
+                        { keepFirst repairSeconds with
+                            Resolution = r
+                            World = w2
+                            Events = events2
+                            Rejected = rej2 }
+                else
+                    return keepFirst repairSeconds
+            | Error _ -> return keepFirst repairSeconds
+    }
+
 /// Take a turn on a story. Returns the finished page (not yet stored).
 let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: string) (emit: TurnEvent -> unit) (ct: CancellationToken) =
     taskResult {
@@ -146,38 +209,10 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
         emit (Rolled rollText)
 
         // 3. Resolve, with one repair pass
-        emit (Stage "resolving")
-        let slice1 = Prompts.stateSlice mech.World summaries
-        let mechFacts = Prompts.facts w0 mech.World mech.Events
-        let prompt = Prompts.resolveUser slice1 input actions rollText mechFacts
-        let ctx: Decide.Ctx = { Rng = rng; AttackedThisPage = mech.Attacked }
-        let! first, _, resolveCall = resolve engine mech.World prompt ct |> Task.map (fun (r, raw, c) -> r |> Result.map (fun x -> x, raw, c))
-        let w1, events1, rejected1 = Decide.applyOps ctx mech.World first.Ops
-
-        let! resolution, (w2, events2, rejected), repaired, repairSeconds =
-            task {
-                if rejected1.IsEmpty then
-                    return Ok(first, (w1, events1, rejected1), false, 0.0)
-                else
-                    emit (Stage "repairing")
-                    let! second, _, repairCall = resolve engine mech.World (Prompts.repairUser prompt rejected1) ct
-
-                    match second with
-                    | Ok r ->
-                        let again = Decide.applyOps ctx mech.World r.Ops
-                        let _, _, rej2 = again
-                        // Keep the repair if the rules accepted at least as many of its ops (an empty repair must
-                        // not replace a mostly valid answer); on a tie in accepted ops, fewer rejections wins.
-                        let accepted1 = first.Ops.Length - rejected1.Length
-                        let accepted2 = r.Ops.Length - rej2.Length
-
-                        if accepted2 > accepted1 || (accepted2 = accepted1 && rej2.Length <= rejected1.Length) then
-                            return Ok(r, again, true, repairCall.Seconds)
-                        else
-                            return Ok(first, (w1, events1, rejected1), true, repairCall.Seconds)
-                    | Error _ -> return Ok(first, (w1, events1, rejected1), true, repairCall.Seconds)
-            }
-
+        let! r = resolveStep engine w0 mech summaries input actions rng emit ct
+        let resolution, w2, events2, rejected, repaired = r.Resolution, r.World, r.Events, r.Rejected, r.Repaired
+        let resolveCall, repairSeconds = r.ResolveCall, r.RepairSeconds
+        let first, rejected1 = r.FirstOps, r.FirstRejected
         emit (Resolved(resolution.Beat, resolution.Summary, rejected.Length))
 
         // 4. Narrate
@@ -196,7 +231,7 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
               Requested = resolution.Ops
               Rejected = rejected
               Repaired = repaired
-              FirstOps = if repaired then Some first.Ops else None
+              FirstOps = if repaired then Some first else None
               FirstRejected = if repaired then Some rejected1 else None
               Events = allEvents
               Beat = resolution.Beat

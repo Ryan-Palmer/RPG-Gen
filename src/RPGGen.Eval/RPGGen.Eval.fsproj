@@ -10,6 +10,7 @@
     <Compile Include="Play.fs" />
     <Compile Include="Fixtures.fs" />
     <Compile Include="Labelled.fs" />
+    <Compile Include="ResolverSet.fs" />
     <Compile Include="Metrics.fs" />
     <Compile Include="Runner.fs" />
     <Compile Include="Program.fs" />
