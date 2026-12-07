@@ -4,6 +4,11 @@
     <Compile Include="Json.fs" />
     <Compile Include="Schema.fs" />
     <Compile Include="Llm.fs" />
+    <Compile Include="Cassette.fs" />
+    <Compile Include="Prompts.fs" />
+    <Compile Include="Store.fs" />
+    <Compile Include="Pipeline.fs" />
+    <Compile Include="Samples.fs" />
   </ItemGroup>
 
   <ItemGroup>

@@ -26,7 +26,7 @@ let private step (rng: Rng) (o: Outcome) (a: PlannedAction) =
     | Some actor when not (Sheet.canAct actor) -> refuse o a.Actor $"{actor.Name} cannot act right now"
     | Some actor ->
         match a.Kind with
-        | NoRoll -> commit o (Unrolled actor.Id) []
+        | NoRoll _ -> commit o (Unrolled actor.Id) []
         | Impossible reason -> refuse o actor.Id reason
         | Check(_, kind, difficulty, adv) -> commit o (Checks.check rng actor kind difficulty adv) []
         | Contest(kind, opponentId, opposing) ->
@@ -39,6 +39,10 @@ let private step (rng: Rng) (o: Outcome) (a: PlannedAction) =
             | None -> refuse o actor.Id "no such target"
             | Some target when target.Location <> actor.Location -> refuse o actor.Id $"{target.Name} is not here"
             | Some target when target.Life = Dead -> refuse o actor.Id $"{target.Name} is already dead"
+            // The id enum forces some id even when the player names a foe that does not exist yet; it then lands
+            // on a companion. The party never fights itself.
+            | Some target when actor.Kind = PlayerCharacter && target.Kind = PlayerCharacter ->
+                refuse o actor.Id $"{actor.Name} will not attack {target.Name}, a companion"
             | Some target ->
                 let weaponOk =
                     match weapon |> Option.bind w.Items.TryFind with

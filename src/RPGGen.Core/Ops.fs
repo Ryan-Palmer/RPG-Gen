@@ -5,21 +5,13 @@ namespace RPGGen.Core
 ///
 /// Ids: references use existing ids only (the per-turn JSON schema makes them enums). New things get their id
 /// from their name in code (Slug.unique), so the model never invents ids. A new thing can still be used on the
-/// page it appears: placements accept `Here` (the party's location after the earlier ops), new characters
-/// bring their own gear, and the picture's cast is whoever is present after commit.
+/// page it appears: places and destinations accept "here" (the party's location after the earlier ops), new
+/// characters bring their own gear, and the picture's cast is whoever is present after commit.
 ///
 /// One path per mechanic: attack damage and rests are rolled by code from the Interpreter's actions, so the
 /// Resolver cannot also apply them (Decide rejects Damage to a character attacked this page).
 
-type Placement =
-    | Here
-    | At of LocationId
-
-type ItemPlacement =
-    | HereOnGround
-    | AtLocation of LocationId
-    | CarriedBy of CharacterId
-    | Inside of ItemId
+/// Model-facing unions avoid mixing bare-string cases with object cases (see Place in Ids.fs).
 
 type NewCharacter =
     { Name: string
@@ -29,24 +21,33 @@ type NewCharacter =
       /// SRD stat-block key for NPCs ("bandit", "wolf") when one fits; None = a commoner.
       StatBlock: string option
       Attitude: Attitude
-      Placement: Placement
+      Place: Place
       Carrying: string list } // names of plain gear they hold
+
+[<RequireQualifiedAccess>]
+type ItemCategory =
+    | Gear
+    | Weapon
+    | Armor
+    | Treasure
 
 type NewItem =
     { Name: string
-      Kind: ItemKind
       Description: string
-      Placement: ItemPlacement
+      Category: ItemCategory
+      SrdKey: string option // for a weapon or armour: its SRD key ("longsword", "chain-mail", "shield")
+      ValueCp: int option // for treasure
+      Destination: Destination
       Quantity: int }
 
 type NewLocation =
     { Name: string
       Description: string
       Visual: string
-      /// Exits between it and an existing place (or Here).
-      ConnectTo: Placement option
-      ExitLabel: string // from the connected place to the new one
-      ReturnLabel: string // back again
+      /// Exits between it and an existing place ("here" or a location id).
+      ConnectTo: Place option
+      WayThere: string // from the connected place to the new one
+      WayBack: string // back again
       PartyEntersNow: bool }
 
 type Op =
@@ -55,9 +56,9 @@ type Op =
     | CreateLocation of NewLocation
     | AddExit of from: LocationId * toward: LocationId * label: string
     /// NPCs only: the party never splits (see docs/rules-cuts.md).
-    | MoveCharacter of who: CharacterId * toward: Placement
+    | MoveCharacter of who: CharacterId * toward: Place
     | MoveParty of toward: LocationId
-    | TransferItem of item: ItemId * toward: ItemPlacement
+    | TransferItem of item: ItemId * toward: Destination
     | DestroyItem of item: ItemId * reason: string
     /// Hazards only (falls, traps, fire, poison), never attacks. Code rolls by severity and level.
     | Damage of who: CharacterId * reason: string * severity: Severity * damageType: DamageType

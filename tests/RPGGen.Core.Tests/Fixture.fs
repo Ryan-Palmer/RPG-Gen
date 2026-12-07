@@ -77,7 +77,7 @@ let npc name statBlock : Op =
           Description = name
           StatBlock = statBlock
           Attitude = Indifferent
-          Placement = Here
+          Place = Place "here"
           Carrying = [] }
 
 /// Opening + a cave connected above + Old Tam + a wolf.
@@ -91,9 +91,9 @@ let world, setupEvents =
                   { Name = "Ledge Cave"
                     Description = "a dry cave"
                     Visual = "dark cave mouth"
-                    ConnectTo = Some Here
-                    ExitLabel = "up the slick rock"
-                    ReturnLabel = "down to the beach"
+                    ConnectTo = Some(Place "here")
+                    WayThere = "up the slick rock"
+                    WayBack = "down to the beach"
                     PartyEntersNow = false }
               npc "Old Tam" None
               npc "Wolf" (Some "wolf") ]

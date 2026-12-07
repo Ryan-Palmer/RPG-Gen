@@ -29,18 +29,20 @@ let tests =
                   Json.serialize (
                       CreateItem
                           { Name = "Rope"
-                            Kind = Gear
                             Description = "Hempen, 50 feet"
-                            Placement = HereOnGround
+                            Category = ItemCategory.Gear
+                            SrdKey = None
+                            ValueCp = None
+                            Destination = Destination "here"
                             Quantity = 1 }
                   )
 
-              Expect.stringStarts json """{"CreateItem":{"Name":"Rope","Kind":"Gear",""" json
+              Expect.stringStarts json """{"CreateItem":{"Name":"Rope","Description":"Hempen, 50 feet","Category":"Gear",""" json
           }
 
           test "a missing option field reads as None (new fields never break old logs)" {
               let json =
-                  """{"Name":"Old Tam","Concept":"ferryman","Visual":"v","Description":"d","Attitude":"Friendly","Placement":"Here","Carrying":[]}"""
+                  """{"Name":"Old Tam","Concept":"ferryman","Visual":"v","Description":"d","Attitude":"Friendly","Place":"here","Carrying":[]}"""
 
               match Json.deserialize<NewCharacter> json with
               | Ok c -> Expect.equal c.StatBlock None "StatBlock missing -> None"

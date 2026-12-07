@@ -11,15 +11,18 @@ type CheckKind =
     | AbilityCheck of ability: Ability // a raw check with no skill, e.g. Strength to force a door
     | SavingThrow of ability: Ability
 
+/// Every case carries fields, so every choice is a JSON object. With a bare "NoRoll" string among object cases,
+/// Gemma (which likes to write the kind as a string) was forced into NoRoll for every action, even ones it
+/// judged risky (Phase 1 interpreter experiment: 0/5 rolls before, 5/5 after).
 type ActionKind =
-    /// Talking, looking, moving somewhere safe, trivial acts.
-    | NoRoll
     /// Field order is the model's reasoning order (thinking is off): why, then what, then how hard.
     | Check of reason: string * check: CheckKind * difficulty: Difficulty * advantage: Advantage
     /// Opposed roll, e.g. Stealth against a guard's Perception, Athletics against Athletics to grapple.
     | Contest of check: CheckKind * opponent: CharacterId * opposing: CheckKind
     | Attack of target: CharacterId * weapon: ItemId option // None = unarmed strike or natural weapon
     | TakeRest of kind: RestKind
+    /// Talking, looking, moving somewhere safe, trivial acts.
+    | NoRoll of reason: string
     /// Against the world rules or the sheet (an item nobody holds, a spell nobody knows).
     | Impossible of reason: string
 

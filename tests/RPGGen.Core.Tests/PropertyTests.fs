@@ -24,14 +24,14 @@ let genOp (w: World) : Gen<Op> =
     let n = Gen.elements names
     let small = Gen.choose (-3, 3)
     let mins = Gen.choose (-10, 600)
-    let place = Gen.oneof [ Gen.constant Here; l |> Gen.map At ]
+    let place = Gen.oneof [ Gen.constant (Place "here"); l |> Gen.map (fun (LocationId s) -> Place s) ]
 
     let itemPlace =
         Gen.oneof
-            [ Gen.constant HereOnGround
-              l |> Gen.map AtLocation
-              c |> Gen.map CarriedBy
-              i |> Gen.map Inside ]
+            [ Gen.constant (Destination "here")
+              l |> Gen.map (fun (LocationId s) -> Destination s)
+              c |> Gen.map (fun (CharacterId s) -> Destination s)
+              i |> Gen.map (fun (ItemId s) -> Destination s) ]
 
     let target = Gen.oneof [ c |> Gen.map Character; i |> Gen.map Item; l |> Gen.map Location ]
     let tag = Gen.elements [ "locked"; "wet"; "Bad Tag"; "" ]
@@ -39,15 +39,17 @@ let genOp (w: World) : Gen<Op> =
 
     Gen.oneof
         [ Gen.map3 (fun n p sb -> npc n sb |> function
-                                    | CreateCharacter s -> CreateCharacter { s with Placement = p }
+                                    | CreateCharacter s -> CreateCharacter { s with Place = p }
                                     | o -> o) n place (el [ None; Some "wolf"; Some "bandit"; Some "dragon" ])
           Gen.map2
               (fun n p ->
                   CreateItem
                       { Name = n
-                        Kind = Gear
                         Description = ""
-                        Placement = p
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        ValueCp = None
+                        Destination = p
                         Quantity = 1 })
               n
               itemPlace
@@ -58,8 +60,8 @@ let genOp (w: World) : Gen<Op> =
                         Description = "d"
                         Visual = "v"
                         ConnectTo = p
-                        ExitLabel = "in"
-                        ReturnLabel = "out"
+                        WayThere = "in"
+                        WayBack = "out"
                         PartyEntersNow = enter })
               n
               (Gen.oneof [ Gen.constant None; place |> Gen.map Some ])

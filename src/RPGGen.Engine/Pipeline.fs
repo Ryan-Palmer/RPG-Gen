@@ -1,0 +1,209 @@
+/// One page: Interpret (model) -> Mechanics (code) -> Resolve (model, one repair pass) -> Decide (code)
+/// -> commit -> Narrate (model, streamed). Stage events go to `emit` as they happen (the server relays them
+/// over SSE). The caller stores the returned page.
+module RPGGen.Engine.Pipeline
+
+open System
+open System.Diagnostics
+open System.Net.Http
+open System.Threading
+open FsToolkit.ErrorHandling
+open FSharp.Control
+open RPGGen.Core
+
+type TurnEvent =
+    | Stage of name: string
+    | Interpreted of actions: PlannedAction list
+    | Rolled of text: string
+    | Resolved of beat: string * summary: string * rejected: int
+    | NarrationDelta of text: string
+    | PageReady of Page
+    | Failed of error: string
+
+type Engine =
+    { Interpreter: Llm.Agent
+      Resolver: Llm.Agent
+      Narrator: Llm.Agent
+      Calls: Collections.Concurrent.ConcurrentQueue<Llm.CallRecord> }
+
+let create (http: HttpClient) (settings: Llm.Settings) =
+    let client = Llm.chatClient http settings
+
+    { Interpreter = Llm.agent client "interpreter" Prompts.interpreter 0.2f
+      Resolver = Llm.agent client "resolver" Prompts.resolver 0.4f
+      Narrator = Llm.agent client "narrator" Prompts.narrator 0.9f
+      Calls = Collections.Concurrent.ConcurrentQueue() }
+
+let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) (ct: CancellationToken) =
+    task {
+        let sb = Text.StringBuilder()
+        let mutable record = None
+        let mutable started = false
+
+        for delta in Llm.stream engine.Narrator prompt (fun r -> record <- Some r) ct do
+            // With thinking off Gemma sometimes opens with a lone "thought" (Holly); drop it.
+            let delta =
+                if started then delta
+                else
+                    let t = delta.TrimStart()
+                    if t = "" then "" elif t = "thought" || t.StartsWith "thought\n" then t.Substring(7).TrimStart() else t
+
+            if delta <> "" then
+                started <- true
+                sb.Append delta |> ignore
+                emit (NarrationDelta delta)
+
+        record |> Option.iter engine.Calls.Enqueue
+        return sb.ToString().Trim(), record
+    }
+
+let private seconds (sw: Stopwatch) = Math.Round(sw.Elapsed.TotalSeconds, 2)
+
+/// The opening page: setup events from the spec, then the storyteller sets the scene.
+let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit) (ct: CancellationToken) =
+    taskResult {
+        let total = Stopwatch.StartNew()
+        let! events = Setup.opening spec |> Result.mapError (fun errs -> String.Join("; ", errs))
+        let w = Evolve.fold Evolve.empty events
+        emit (Stage "narrating")
+        let! narration, call = narrate engine (Prompts.openingUser (Prompts.stateSlice w [])) emit ct
+
+        let page =
+            { Number = 0
+              Input = ""
+              Actions = []
+              Rolls = []
+              Requested = []
+              Rejected = []
+              Repaired = false
+              Events = events
+              Beat = ""
+              Summary = $"""The story began at {spec.StartName} with {String.Join(" and ", spec.Party |> List.map _.Name)}."""
+              Narration = narration
+              Shot = None
+              ImagePrompt = None
+              Image = None
+              Audio = None
+              Timings =
+                Map
+                    [ "narrate", call |> Option.map _.Seconds |> Option.defaultValue 0.0
+                      "narrate_first", call |> Option.bind _.FirstTokenSeconds |> Option.defaultValue 0.0
+                      "total", seconds total ] }
+
+        emit (PageReady page)
+        return page
+    }
+
+let private interpret (engine: Engine) (w: World) (slice: string) (input: string) ct =
+    task {
+        let schema = Schema.forType<Interpretation> (Schema.Ids.ofWorld w)
+        let! result, _, call = Llm.runJson<Interpretation> engine.Interpreter "Interpretation" schema (Prompts.interpretUser slice input) ct
+        engine.Calls.Enqueue call
+
+        return
+            result
+            |> Result.map (fun i ->
+                // Only party members act on the player's word (foes act in Phase 5 combat rounds).
+                i.Actions
+                |> List.map (fun a ->
+                    if w.Party |> List.contains a.Actor then a
+                    else { a with Kind = Impossible "only the party acts on the player's word" })),
+            call
+    }
+
+let private resolve (engine: Engine) (w: World) (prompt: string) ct =
+    task {
+        let schema = Schema.forType<Resolution> (Schema.Ids.ofWorld w)
+        let! result, raw, call = Llm.runJson<Resolution> engine.Resolver "Resolution" schema prompt ct
+        engine.Calls.Enqueue call
+        return result, raw, call
+    }
+
+/// Take a turn on a story. Returns the finished page (not yet stored).
+let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: string) (emit: TurnEvent -> unit) (ct: CancellationToken) =
+    taskResult {
+        let total = Stopwatch.StartNew()
+        let number = pages.Length
+        let rng = Rng.forPage header.Seed number
+        let w0 = Evolve.ofPages pages
+        let summaries = pages |> List.map _.Summary
+        let slice0 = Prompts.stateSlice w0 summaries
+
+        // 1. Interpret
+        emit (Stage "interpreting")
+        let! actions, interpretCall = interpret engine w0 slice0 input ct |> Task.map (fun (r, c) -> r |> Result.map (fun a -> a, c))
+        emit (Interpreted actions)
+
+        // 2. Mechanics
+        emit (Stage "rolling")
+        let mech = Mechanics.run rng w0 actions
+        let rollText = Prompts.rolls mech.World mech.Rolls
+        emit (Rolled rollText)
+
+        // 3. Resolve, with one repair pass
+        emit (Stage "resolving")
+        let slice1 = Prompts.stateSlice mech.World summaries
+        let mechFacts = Prompts.facts w0 mech.World mech.Events
+        let prompt = Prompts.resolveUser slice1 input actions rollText mechFacts
+        let ctx: Decide.Ctx = { Rng = rng; AttackedThisPage = mech.Attacked }
+        let! first, _, resolveCall = resolve engine mech.World prompt ct |> Task.map (fun (r, raw, c) -> r |> Result.map (fun x -> x, raw, c))
+        let w1, events1, rejected1 = Decide.applyOps ctx mech.World first.Ops
+
+        let! resolution, (w2, events2, rejected), repaired, repairSeconds =
+            task {
+                if rejected1.IsEmpty then
+                    return Ok(first, (w1, events1, rejected1), false, 0.0)
+                else
+                    emit (Stage "repairing")
+                    let! second, _, repairCall = resolve engine mech.World (Prompts.repairUser prompt rejected1) ct
+
+                    match second with
+                    | Ok r ->
+                        let again = Decide.applyOps ctx mech.World r.Ops
+                        let _, _, rej2 = again
+                        // Keep whichever attempt the rules accepted more of.
+                        if rej2.Length <= rejected1.Length then
+                            return Ok(r, again, true, repairCall.Seconds)
+                        else
+                            return Ok(first, (w1, events1, rejected1), true, repairCall.Seconds)
+                    | Error _ -> return Ok(first, (w1, events1, rejected1), true, repairCall.Seconds)
+            }
+
+        emit (Resolved(resolution.Beat, resolution.Summary, rejected.Length))
+
+        // 4. Narrate
+        emit (Stage "narrating")
+        let allEvents = mech.Events @ events2
+        let facts = Prompts.facts w0 w2 allEvents
+        let slice2 = Prompts.stateSlice w2 summaries
+        let worn = Prompts.wornPhrases (pages |> List.map _.Narration)
+        let! narration, narrateCall = narrate engine (Prompts.narrateUser slice2 input resolution.Beat facts worn) emit ct
+
+        let page =
+            { Number = number
+              Input = input
+              Actions = actions
+              Rolls = mech.Rolls
+              Requested = resolution.Ops
+              Rejected = rejected
+              Repaired = repaired
+              Events = allEvents
+              Beat = resolution.Beat
+              Summary = resolution.Summary
+              Narration = narration
+              Shot = Some resolution.Illustration
+              ImagePrompt = None
+              Image = None
+              Audio = None
+              Timings =
+                Map
+                    [ "interpret", interpretCall.Seconds
+                      "resolve", resolveCall.Seconds
+                      "repair", repairSeconds
+                      "narrate", narrateCall |> Option.map _.Seconds |> Option.defaultValue 0.0
+                      "narrate_first", narrateCall |> Option.bind _.FirstTokenSeconds |> Option.defaultValue 0.0
+                      "total", seconds total ] }
+
+        emit (PageReady page)
+        return page
+    }

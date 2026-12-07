@@ -15,6 +15,17 @@ type LocationId = LocationId of string
 [<Struct>]
 type QuestId = QuestId of string
 
+/// Where a new character or place goes: "here" (the party's location after earlier ops) or a location id.
+/// A plain string in JSON, so the model writes it as naturally as it writes any id (Phase 1 finding: a mixed
+/// string-or-object union biased Gemma toward the bare string under grammar-constrained decoding).
+[<Struct>]
+type Place = Place of string
+
+/// Where a thing goes: "here" (on the ground at the party's location), or the id of a location, a character
+/// (they carry it) or a container item (it goes inside). Ids are unique across kinds, so one string is enough.
+[<Struct>]
+type Destination = Destination of string
+
 /// Anything that can carry tags or have its description updated.
 type EntityRef =
     | Character of id: CharacterId

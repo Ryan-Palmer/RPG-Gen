@@ -75,6 +75,8 @@ let private idEnum (ids: Ids) (t: Type) =
     elif t = typeof<ItemId> then Some ids.Items
     elif t = typeof<LocationId> then Some ids.Locations
     elif t = typeof<QuestId> then Some ids.Quests
+    elif t = typeof<Place> then Some("here" :: ids.Locations)
+    elif t = typeof<Destination> then Some("here" :: ids.Locations @ ids.Characters @ ids.Items)
     else None
 
 let rec private schemaOf (ids: Ids) (t: Type) : JsonNode =
@@ -136,7 +138,9 @@ and private unionSchema ids t =
                     None)
             |> Array.toList
 
-        let all = (if fieldless.Length > 0 then [ enumOf (List.ofArray fieldless) ] else []) @ withFields
+        // Cases with fields first: the model leans toward whatever is listed first, and the fieldless ones
+        // (NoRoll) are the lazy choice.
+        let all = withFields @ (if fieldless.Length > 0 then [ enumOf (List.ofArray fieldless) ] else [])
 
         if all.IsEmpty then raise NoIds else anyOf all
 

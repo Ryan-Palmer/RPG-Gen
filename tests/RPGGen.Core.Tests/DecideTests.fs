@@ -41,7 +41,8 @@ let tests =
           }
 
           test "every validation error is reported at once" {
-              decide [ 1 ] world (SetFact("Not A Slug", " ")) |> rejectedWith 2
+              decide [ 1 ] world (SetFact("!!!", " ")) |> rejectedWith 2
+              Expect.equal (decide [ 1 ] world (SetFact("Climb_Path", "a fissure"))) (Ok [ FactSet("climb-path", "a fissure") ]) "normalised"
           }
 
           test "a character attacked this page cannot also take hazard damage" {
@@ -56,7 +57,7 @@ let tests =
           }
 
           test "the party never splits" {
-              decide [ 1 ] world (MoveCharacter(mid, At(LocationId "ledge-cave"))) |> rejectedWith 1
+              decide [ 1 ] world (MoveCharacter(mid, Place "ledge-cave")) |> rejectedWith 1
           }
 
           test "the party moves together along exits" {
@@ -76,8 +77,8 @@ let tests =
                               Description = "d"
                               Visual = "v"
                               ConnectTo = None
-                              ExitLabel = ""
-                              ReturnLabel = ""
+                              WayThere = ""
+                              WayBack = ""
                               PartyEntersNow = false } ]
 
               decide [ 1 ] w (MoveParty(LocationId "far-isle")) |> rejectedWith 1
@@ -102,14 +103,16 @@ let tests =
                       [ for n in [ "Sack"; "Box" ] ->
                             CreateItem
                                 { Name = n
-                                  Kind = Gear
                                   Description = ""
-                                  Placement = HereOnGround
+                                  Category = ItemCategory.Gear
+                                  SrdKey = None
+                                  ValueCp = None
+                                  Destination = Destination "here"
                                   Quantity = 1 } ]
 
-              let w, _ = apply w [ TransferItem(ItemId "sack", Inside(ItemId "box")) ]
-              decide [ 1 ] w (TransferItem(ItemId "box", Inside(ItemId "sack"))) |> rejectedWith 1
-              decide [ 1 ] w (TransferItem(ItemId "box", Inside(ItemId "box"))) |> rejectedWith 1
+              let w, _ = apply w [ TransferItem(ItemId "sack", Destination "box") ]
+              decide [ 1 ] w (TransferItem(ItemId "box", Destination "sack")) |> rejectedWith 1
+              decide [ 1 ] w (TransferItem(ItemId "box", Destination "box")) |> rejectedWith 1
           }
 
           test "XP levels the party up with fixed HP" {
@@ -153,7 +156,7 @@ let tests =
           test "giving away an equipped item unequips it" {
               let b = bram' world
               let shield = b.Equipped |> Seq.find (fun i -> world.Items[i].Kind = Armor "shield")
-              let w, _ = apply world [ TransferItem(shield, CarriedBy mid) ]
+              let w, _ = apply world [ TransferItem(shield, Destination "mira") ]
               Expect.isFalse ((bram' w).Equipped.Contains shield) ""
               Expect.equal (bram' w).ArmorClass 16 ""
           }
@@ -172,7 +175,7 @@ let tests =
 
           test "mechanics: a downed character cannot act" {
               let w = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
-              let o = Mechanics.run (Rng.fixedRolls [ 10 ]) w [ { Actor = mid; Intent = "Mira sneaks"; Kind = NoRoll } ]
+              let o = Mechanics.run (Rng.fixedRolls [ 10 ]) w [ { Actor = mid; Intent = "Mira sneaks"; Kind = NoRoll "sneaking" } ]
 
               match o.Rolls with
               | [ Refused _ ] -> ()

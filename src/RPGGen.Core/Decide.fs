@@ -46,24 +46,30 @@ let private entityExists (w: World) =
     | Location id -> location w id |> Validation.map ignore
     | Quest id -> quest w id |> Validation.map ignore
 
-let private place (w: World) =
-    function
-    | Here -> Ok w.PartyLocation
-    | At id -> location w id |> Validation.map _.Id
+let private isHere (s: string) = s.Trim().ToLowerInvariant() = "here"
+
+let private place (w: World) (Place p) =
+    if isHere p then Ok w.PartyLocation else location w (LocationId p) |> Validation.map _.Id
 
 let rec private containerChain (w: World) (id: ItemId) =
     match w.Items.TryFind id with
     | Some { Holder = InContainer parent } -> id :: containerChain w parent
     | _ -> [ id ]
 
-let private holder (w: World) (itemId: ItemId option) =
-    function
-    | HereOnGround -> Ok(InLocation w.PartyLocation)
-    | AtLocation id -> location w id |> Validation.map (fun l -> InLocation l.Id)
-    | CarriedBy id -> character w id |> Validation.map (fun c -> HeldBy c.Id)
-    | Inside id ->
+/// Resolve a destination string: "here", or a location, character or container-item id.
+let private holder (w: World) (itemId: ItemId option) (Destination d) =
+    if isHere d then
+        Ok(InLocation w.PartyLocation)
+    elif w.Locations.ContainsKey(LocationId d) then
+        Ok(InLocation(LocationId d))
+    elif w.Characters.ContainsKey(CharacterId d) then
+        Ok(HeldBy(CharacterId d))
+    else
         validation {
-            let! box = item w id
+            let! box =
+                match item w (ItemId d) with
+                | Ok b -> Ok b
+                | Error _ -> Error [ $"no place, person or container with id '{d}'" ]
 
             do!
                 require
@@ -285,7 +291,7 @@ let decide (ctx: Ctx) (w: World) (op: Op) : V<Event list> =
     | CreateCharacter spec ->
         validation {
             let! id = newId w spec.Name
-            and! loc = place w spec.Placement
+            and! loc = place w spec.Place
 
             and! () =
                 require
@@ -300,30 +306,30 @@ let decide (ctx: Ctx) (w: World) (op: Op) : V<Event list> =
     | CreateItem spec ->
         validation {
             let! id = newId w spec.Name
-            and! h = holder w None spec.Placement
+            and! h = holder w None spec.Destination
 
-            and! () =
-                require
-                    [ notBlank "Name" spec.Name
-                      spec.Quantity >= 1, "Quantity must be at least 1"
-                      (match spec.Kind with
-                       | Weapon key -> (Srd.tryWeapon key).IsSome
-                       | _ -> true),
-                      $"""unknown weapon key; use one of: {Srd.weapons |> List.map _.Key |> String.concat ", "}"""
-                      (match spec.Kind with
-                       | Armor key -> (Srd.tryArmor key).IsSome
-                       | _ -> true),
-                      $"""unknown armour key; use one of: {Srd.armor |> List.map _.Key |> String.concat ", "}"""
-                      (match spec.Kind with
-                       | Treasure v -> v >= 0
-                       | _ -> true),
-                      "treasure value must not be negative" ]
+            and! kind =
+                let key = spec.SrdKey |> Option.map Slug.ofName
+
+                match spec.Category with
+                | ItemCategory.Gear -> Ok Gear
+                | ItemCategory.Treasure -> Ok(Treasure(max 0 (defaultArg spec.ValueCp 0)))
+                | ItemCategory.Weapon ->
+                    match key |> Option.bind Srd.tryWeapon with
+                    | Some wd -> Ok(Weapon wd.Key)
+                    | None -> Error [ $"""a weapon needs an SRD key; use one of: {Srd.weapons |> List.map _.Key |> String.concat ", "}""" ]
+                | ItemCategory.Armor ->
+                    match key |> Option.bind Srd.tryArmor with
+                    | Some ad -> Ok(Armor ad.Key)
+                    | None -> Error [ $"""armour needs an SRD key; use one of: {Srd.armor |> List.map _.Key |> String.concat ", "}""" ]
+
+            and! () = require [ notBlank "Name" spec.Name; spec.Quantity >= 1, "Quantity must be at least 1" ]
 
             return
                 [ ItemCreated
                       { Id = ItemId id
                         Name = spec.Name
-                        Kind = spec.Kind
+                        Kind = kind
                         Description = spec.Description
                         Holder = h
                         Quantity = spec.Quantity
@@ -356,8 +362,8 @@ let decide (ctx: Ctx) (w: World) (op: Op) : V<Event list> =
                         Tags = Set.empty }
                   match connect with
                   | Some from ->
-                      ExitAdded(from, { To = here; Label = spec.ExitLabel; Tags = Set.empty })
-                      ExitAdded(here, { To = from; Label = spec.ReturnLabel; Tags = Set.empty })
+                      ExitAdded(from, { To = here; Label = spec.WayThere; Tags = Set.empty })
+                      ExitAdded(here, { To = from; Label = spec.WayBack; Tags = Set.empty })
                   | None -> ()
                   if spec.PartyEntersNow then
                       PartyMoved(here, w.Party) ]
@@ -508,22 +514,26 @@ let decide (ctx: Ctx) (w: World) (op: Op) : V<Event list> =
             return [ AttitudeChanged(c.Id, attitude) ]
         }
 
+    // Tags and fact keys are normalised to slugs ("climb_path" -> "climb-path") rather than rejected.
     | SetTag(target, tag) ->
         validation {
+            let tag = Slug.ofName tag
             let! () = entityExists w target
-            and! () = require [ Slug.isValid tag, $"tag '{tag}' must be a short lower-case slug like 'locked'" ]
+            and! () = require [ Slug.isValid tag, "tag must be a short word or phrase like 'locked'" ]
             return [ TagSet(target, tag) ]
         }
 
     | RemoveTag(target, tag) ->
         validation {
+            let tag = Slug.ofName tag
             let! () = entityExists w target
             return [ TagRemoved(target, tag) ]
         }
 
     | SetFact(key, value) ->
         validation {
-            do! require [ Slug.isValid key, $"fact key '{key}' must be a lower-case slug"; notBlank "value" value ]
+            let key = Slug.ofName key
+            do! require [ Slug.isValid key, "fact key must be a short word or phrase"; notBlank "value" value ]
             return [ FactSet(key, value) ]
         }
 
@@ -649,7 +659,15 @@ let decide (ctx: Ctx) (w: World) (op: Op) : V<Event list> =
     | UpdateDescription(target, text) ->
         validation {
             let! () = entityExists w target
-            and! () = require [ notBlank "text" text ]
+
+            and! () =
+                require
+                    [ notBlank "text" text
+                      (match target with
+                       | Location _ -> false
+                       | _ -> true),
+                      "a place keeps its description; mark lasting changes with SetTag (e.g. 'flooded', 'burned') or SetFact" ]
+
             return [ DescriptionUpdated(target, text) ]
         }
 
