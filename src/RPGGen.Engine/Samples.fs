@@ -48,3 +48,11 @@ let compass: Setup.OpeningSpec =
             GoldGp = 12 } ]
       Weather = "cold rain off the sea"
       StartMinutes = 17 * 60 + 40 }
+
+/// The smoke-test script (recorded as the `compass` cassette; changing it needs a re-record).
+let smokeScript =
+    [ "Mira looks around the beach for a way up to the cave, and Bram keeps an eye on the woods."
+      "Mira climbs the slick cliff to the ledge while Bram holds the rope below."
+      "Bram climbs up after her using the rope."
+      "We go into the cave with Bram's lantern lit and search it."
+      "Mira tries to pick the lock of anything locked she finds." ]

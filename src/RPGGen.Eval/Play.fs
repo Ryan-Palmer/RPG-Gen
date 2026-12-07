@@ -6,12 +6,7 @@ open System.Threading
 open RPGGen.Core
 open RPGGen.Engine
 
-let script =
-    [ "Mira looks around the beach for a way up to the cave, and Bram keeps an eye on the woods."
-      "Mira climbs the slick cliff to the ledge while Bram holds the rope below."
-      "Bram climbs up after her using the rope."
-      "We go into the cave with Bram's lantern lit and search it."
-      "Mira tries to pick the lock of anything locked she finds." ]
+let script = Samples.smokeScript
 
 let print (e: Pipeline.TurnEvent) =
     match e with
