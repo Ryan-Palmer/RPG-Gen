@@ -15,8 +15,9 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - [x] Schema probe: Gemma follows the generated Resolution schema, 10/10 valid. Evidence: DECISIONS 7 Dec, `RPGGen.Eval probe`.
 - [x] `Srd.fs`: 12 classes, 38 weapons, 13 armours, XP table, XP budget, trap tiers, potions, 15 stat blocks; figures checked against the SRD text and pinned by tests.
 - [x] `Evolve.fs` (rule-free fold), `Sheet.fs`, `Checks.fs` (d20 tests, contests, attacks, conditions), `Decide.fs` (ops -> events, all errors collected), `Mechanics.fs` (actions -> rolls; attack damage and rests), `Setup.fs` (level-1 PCs, opening page). Evidence: `dotnet run --project tests/RPGGen.Core.Tests` 41/41, incl. 400-case properties (invariants, fold = state, undo) and a check that ~25-90% of generated ops are accepted.
-- [ ] Engine: prompts and state slice; Interpreter, Resolver (with one repair pass), Narrator; turn pipeline; cassette recording/replay; persistence (`story.json` + `pages.jsonl`); pipeline tests from cassettes.
-- [ ] Server: Giraffe; new story, take a turn (SSE narration stream), page list; a bare text page to play in.
+- [x] Engine: prompts and state slice; Interpreter, Resolver (one repair pass), Narrator (worn-phrase note); turn pipeline; cassettes; persistence (`story.json` + `pages.jsonl`). Evidence: Engine.Tests 15/15 incl. replay of the recorded `compass` story; live smoke `RPGGen.Eval play` ~4–6 s per text page.
+- [x] Interpreter roll fix: a bare-string case in an object union was always chosen (0/5 rolls); all cases now objects (5/5). Same fix for places/destinations. See DECISIONS 7 Dec.
+- [x] Server: Giraffe on 127.0.0.1:5080 (`.claude/launch.json` entry `storybook`): list, create (SSE opening), load, turn (SSE stages + narration), tear out. Bare page `web/index.html`. Evidence: a turn played in the browser pane (page 6 of a smoke story, dice line and streamed narration shown).
 - [ ] Eval harness v0 (state, rules, latency metrics), scenario set `dev/` frozen, noise floor (3 seeds), first baseline. Metric definitions reviewed by the advisor first.
 - [ ] Play checkpoint 1 with Ryan (text only).
 
@@ -26,9 +27,11 @@ Core rules engine and its tests (7 Dec). Character sheets gained `Expertise`, `H
 
 ## Next step
 
-Engine: prompts and the state slice; Interpreter / Resolver (one repair pass) / Narrator agents; the turn pipeline; cassettes; persistence. SRD text is at `.run/srd/srd.txt` (re-extract with `.run/tools/Scripts/python.exe` + pypdf if missing).
+Eval harness v0: metric definitions (state, rules, fidelity, repetition, latency) reviewed by the advisor first; frozen `evals/scenarios/dev/`; runner writing `evals/runs/<ts>/`; noise floor over 3 seeds; first baseline. Use `docs/holly-lessons.md` (judges are not trusted until calibrated on Ryan's ratings; Qwen not Gemma as judge; Wilson intervals, paired comparisons).
 
-Probe findings to carry into the Resolver prompt: the model dumps narration into location `UpdateDescription` (restrict it to lasting physical change); it used `Heal` for a long rest (rests are code's); it left bought bread on the ground instead of giving it to the buyer; it applied Damage while the beat said "unhurt"; it used a slug as a display name.
+Known prompt issues seen in smoke runs (for the evals to measure, not to fix blind): things introduced in a beat but not created (a chest kept as a tag); conditions left on too long (Prone across pages); skill choice sometimes off (Sleight of Hand to lever a box open); occasional MoveCharacter of a party member (rejected, repaired).
+
+SRD text is at `.run/srd/srd.txt` (re-extract with `.run/tools/Scripts/python.exe` + pypdf if missing). Server: `dotnet run --project src/RPGGen.Server` or the `storybook` launch entry.
 
 ## Open questions for Ryan
 

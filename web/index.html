@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RPGGen — text play (Phase 1)</title>
+  <link rel="stylesheet" href="text.css">
+</head>
+<body>
+  <header>
+    <h1>RPGGen</h1>
+    <span class="phase">Phase 1 text play — the storybook comes in Phase 2</span>
+    <nav>
+      <select id="stories" aria-label="Story"></select>
+      <button id="new" type="button">New story</button>
+      <button id="sheet-toggle" type="button" aria-pressed="false">Character sheets</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="pages" aria-live="polite"></section>
+    <aside id="sheet" hidden><pre id="sheet-text"></pre></aside>
+  </main>
+
+  <footer>
+    <form id="turn">
+      <label for="input" class="sr">What does the party do?</label>
+      <textarea id="input" rows="2" placeholder="What does the party do?"></textarea>
+      <div class="buttons">
+        <button id="go" type="submit">Turn the page</button>
+        <button id="undo" type="button" title="Tear out the last page">Tear out</button>
+      </div>
+      <div id="status" role="status"></div>
+    </form>
+  </footer>
+
+  <script type="module" src="text.js"></script>
+</body>
+</html>

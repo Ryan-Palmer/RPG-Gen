@@ -3,6 +3,7 @@
     <Project Path="src/RPGGen.Core/RPGGen.Core.fsproj" />
     <Project Path="src/RPGGen.Engine/RPGGen.Engine.fsproj" />
     <Project Path="src/RPGGen.Eval/RPGGen.Eval.fsproj" />
+    <Project Path="src/RPGGen.Server/RPGGen.Server.fsproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/RPGGen.Core.Tests/RPGGen.Core.Tests.fsproj" />
