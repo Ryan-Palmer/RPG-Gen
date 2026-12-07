@@ -62,3 +62,23 @@ Code: `spikes/s2-comfy/klein.py` (graph builder + runner), `spikes/s2-comfy/bake
 **Prompt fixes for Phase 3:** avoid asking for text (signs render gibberish); add "no text, no signature" (a fake artist signature appears in corners); give the reference prompt explicit staging, because one image put Mira on the wolf's back.
 
 **Art style samples:** watercolour, gouache, engraving, oil (`spikes/s2-comfy/out/styles-grid.jpg`). Default until Ryan picks: **gouache** ("classic children's book illustration, opaque gouache painting, rich colour, gentle lighting, painterly brushwork").
+
+### Image bake-off 2: FLUX.2 klein (4 and 8 steps) vs FLUX.3 klein (16 steps), engraving style
+
+Code: `spikes/s2-comfy/bakeoff2.py`, `spikes/s2-comfy/klein3.py`. Each model made its own portraits, then 6 scenes × 2 seeds with both portraits as references. Gemma 4 vision (temperature 0, JSON schema) counted drawing errors. Sheet: `spikes/s2-comfy/out/bakeoff2/sheet.jpg`.
+
+| Model | Time per scene (2 refs) | Mean errors (Gemma) | Right two people | VRAM (ComfyUI) |
+|---|---|---|---|---|
+| FLUX.2 klein 4B, 4 steps | 2.1 s | 0.50 | 9/12 | ~12 GB (bf16 TE) |
+| FLUX.2 klein 4B, 8 steps | 3.9 s | 0.58 | 8/12 | ~12 GB |
+| **FLUX.3 klein int8, 16 steps** | **5.4 s** | **0.25** | **12/12** | **~8 GB** |
+
+By eye (agrees with Gemma): FLUX.2 swapped or lost identities (two Miras; Bram as a cloaked old man; Mira as a bearded man; Bram missing; Mira fused onto the wolf). FLUX.3 kept both characters right in every scene, but stages action stiffly: characters tend to stand side by side facing the viewer (on the cliff, Mira stands beside it rather than climbing). More steps did not help FLUX.2.
+
+**Decision: FLUX.3 klein is the image model.** Phase 3 work on action staging: `Flux3LayoutPrompt` bounding boxes (the Resolver places each character and gives each box its action), smaller reference megapixels to weaken the pull toward portrait poses, and keeping text out of scenes (signposts still render gibberish).
+
+**FLUX.3 graph (API format):** UNETLoader `flux3-image-klein-int8-convrot`, CLIPLoader `qwen3vl_4b_int8_convrot` type `flux3`, VAE `flux2-vae`; CLIPTextEncode → ZeroOut negative; `ReferenceMultiLatent` inputs `{positive, negative, vae, "resolution": "resize", "resolution.megapixels": 1.0, "images.image0": …, "images.image1": …}` → outputs 0/1 = positive/negative; `KSampler(steps 16, cfg 1, euler, simple)` on `EmptyFlux2LatentImage(1024×768)`. Prompts cite references as `<ref_image_0>`, `<ref_image_1>`.
+
+**Gemma vision as image judge:** usable but noisy. It flagged the wolf as a "third person" and was strict about scene adherence. Fine for best-of-N picking and for trends; calibrate it against Ryan's judgement before trusting absolute numbers.
+
+**Downloads:** `hf` with Xet ran at ~1.5 MB/s here; `HF_HUB_DISABLE_XET=1` gave ~8 MB/s.

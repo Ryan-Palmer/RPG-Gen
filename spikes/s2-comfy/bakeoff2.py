@@ -45,10 +45,13 @@ def ref_words(model: str) -> tuple[str, str]:
     return ("<ref_image_0>", "<ref_image_1>") if model.startswith("f3") else ("image 1", "image 2")
 
 
-def generate() -> None:
+def generate(*only: str) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    log = {}
+    tf = OUT / "timings.json"
+    log = json.loads(tf.read_text()) if tf.exists() else {}
     for model, build in MODELS.items():
+        if only and model not in only:
+            continue
         run(build("a lantern on a table", 1, [], 512, 512), OUT / f"warm-{model}.png")
         portraits = []
         for who, desc in (("mira", MIRA), ("bram", BRAM)):
@@ -67,7 +70,7 @@ def generate() -> None:
                 times.append(t)
                 print(model, i, seed, f"{t:.2f}s", flush=True)
         log[model] = {"median_s": statistics.median(times), "max_s": max(times)}
-    (OUT / "timings.json").write_text(json.dumps(log, indent=2))
+    tf.write_text(json.dumps(log, indent=2))
     print(json.dumps(log, indent=2))
 
 
@@ -129,4 +132,4 @@ def sheet() -> None:
 
 
 if __name__ == "__main__":
-    {"generate": generate, "score": score, "sheet": sheet}[sys.argv[1]]()
+    {"generate": generate, "score": score, "sheet": sheet}[sys.argv[1]](*sys.argv[2:])

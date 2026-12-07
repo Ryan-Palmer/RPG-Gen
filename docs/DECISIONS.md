@@ -13,3 +13,4 @@ Dated one-line entries: what was decided, why, and the evidence (eval run id or 
 - 2026-12-07 — Model-output schemas hand-built (F# unions not supported by RunAsync<T> schema export). Evidence: S1.
 - 2026-12-07 — Quality over speed: a turn may take a couple of minutes; stages may run sequentially and models may be evicted between stages. Why: Ryan's instruction. Evidence: S4 showed parallel stages slow each other 3–6x and push VRAM to 31.6 GB.
 - 2026-12-07 — Art style default: engraving (hand-coloured woodcut). Ryan's pick.
+- 2026-12-07 — Image model: FLUX.3 klein (int8, 16 steps) instead of FLUX.2 klein 4B. Evidence: bake-off 2 (12/12 correct people vs 9/12; 0.25 vs 0.50 mean errors; ~5.4 s with 2 refs; ~8 GB). Known weakness: stiff action staging, to address with layout boxes in Phase 3.
