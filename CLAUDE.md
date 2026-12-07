@@ -43,6 +43,8 @@ Update `docs/PROGRESS.md` at the end of each unit of work and before any long-ru
 | Voice sidecar | `http://127.0.0.1:8766` | Holly's monitor uses 8765. |
 | App server | `http://127.0.0.1:5080` | |
 
+Disk: C: is nearly full; keep everything on I:. `HF_HOME=I:\.cache\huggingface` (user env var, set 7 Dec; pass it explicitly to processes started from shells that predate it). pip's cache is `I:\.cache\pip` (`%APPDATA%\pip\pip.ini`). ComfyUI models live in `I:\ComfyUI Docs\models`.
+
 GPU: RTX 5090, 32.6 GB. Holly (`I:\Repos\Holly`) and RPGGen cannot run at the same time.
 
 ## Commands
