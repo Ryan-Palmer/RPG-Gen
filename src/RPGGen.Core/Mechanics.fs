@@ -1,0 +1,83 @@
+/// The mechanics step of a turn: code rolls for each planned action. Attack damage and rests become events
+/// here (their single path); everything else the roll implies is left to the Resolver, which sees the results.
+module RPGGen.Core.Mechanics
+
+type Outcome =
+    { World: World // after this step's events
+      Rolls: RollResult list
+      Events: Event list
+      Attacked: Set<CharacterId>
+      Rested: bool }
+
+let private refuse (o: Outcome) actor reason =
+    { o with Rolls = o.Rolls @ [ Refused(actor, reason) ] }
+
+let private commit (o: Outcome) roll events =
+    { o with
+        World = Evolve.fold o.World events
+        Rolls = o.Rolls @ [ roll ]
+        Events = o.Events @ events }
+
+let private step (rng: Rng) (o: Outcome) (a: PlannedAction) =
+    let w = o.World
+
+    match w.Characters.TryFind a.Actor with
+    | None -> refuse o a.Actor $"no character '{Id.character a.Actor}'"
+    | Some actor when not (Sheet.canAct actor) -> refuse o a.Actor $"{actor.Name} cannot act right now"
+    | Some actor ->
+        match a.Kind with
+        | NoRoll -> commit o (Unrolled actor.Id) []
+        | Impossible reason -> refuse o actor.Id reason
+        | Check(_, kind, difficulty, adv) -> commit o (Checks.check rng actor kind difficulty adv) []
+        | Contest(kind, opponentId, opposing) ->
+            match w.Characters.TryFind opponentId with
+            | Some opp when opp.Location = actor.Location && opp.Life = Alive ->
+                commit o (Checks.contest rng actor kind opp opposing) []
+            | _ -> refuse o actor.Id "the opponent is not here"
+        | Attack(targetId, weapon) ->
+            match w.Characters.TryFind targetId with
+            | None -> refuse o actor.Id "no such target"
+            | Some target when target.Location <> actor.Location -> refuse o actor.Id $"{target.Name} is not here"
+            | Some target when target.Life = Dead -> refuse o actor.Id $"{target.Name} is already dead"
+            | Some target ->
+                let weaponOk =
+                    match weapon |> Option.bind w.Items.TryFind with
+                    | None when weapon.IsSome -> Error "no such weapon"
+                    | Some i when i.Holder <> HeldBy actor.Id -> Error $"{actor.Name} is not holding {i.Name}"
+                    | Some { Kind = Weapon _ } -> Ok()
+                    | Some i -> Error $"{i.Name} is not a weapon"
+                    | None -> Ok()
+
+                match weaponOk with
+                | Error e -> refuse o actor.Id e
+                | Ok() ->
+                    let roll, dtype = Checks.attack rng w actor target weapon
+
+                    let events =
+                        match roll with
+                        | Attacked(_, _, name, _, _, true, _, amount) ->
+                            [ yield! Decide.damage target amount dtype $"{actor.Name}'s {name}"
+                              if target.Kind = NonPlayer && target.Attitude <> Hostile then
+                                  AttitudeChanged(target.Id, Hostile) ]
+                        | _ ->
+                            if target.Kind = NonPlayer && target.Attitude <> Hostile then
+                                [ AttitudeChanged(target.Id, Hostile) ]
+                            else
+                                []
+
+                    { commit o roll events with Attacked = o.Attacked.Add target.Id }
+        | TakeRest kind ->
+            // One rest per page covers the whole party, however many members asked for it.
+            let events = if o.Rested then [] else Decide.rest rng w kind
+            { commit o (Unrolled actor.Id) events with Rested = true }
+
+/// Roll every planned action in order, each against the world the previous ones left.
+let run (rng: Rng) (w: World) (actions: PlannedAction list) =
+    actions
+    |> List.fold
+        (step rng)
+        { World = w
+          Rolls = []
+          Events = []
+          Attacked = Set.empty
+          Rested = false }

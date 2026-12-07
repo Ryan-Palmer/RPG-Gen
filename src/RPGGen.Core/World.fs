@@ -24,6 +24,14 @@ type CharacterKind =
     | PlayerCharacter
     | NonPlayer
 
+/// An attack line as a stat block gives it (NPCs; PCs' attacks come from their weapons).
+type AttackProfile =
+    { Name: string
+      ToHit: int
+      Damage: Dice
+      DamageType: DamageType
+      Ranged: bool }
+
 /// A character sheet. `Visual` is frozen at creation: it feeds every illustration prompt, so it never drifts.
 type Character =
     { Id: CharacterId
@@ -37,9 +45,12 @@ type Character =
       Xp: int
       Abilities: AbilityScores
       SkillProficiencies: Set<Skill>
+      Expertise: Set<Skill> // double proficiency (rogues; SRD stat blocks such as the wolf's Perception +5)
       SaveProficiencies: Set<Ability>
       Hp: Hp
-      HitDice: Resource // die size comes from the class
+      HitDie: int // sides: 6, 8, 10 or 12
+      HitDice: Resource
+      Attacks: AttackProfile list // from a stat block; empty for PCs
       ArmorClass: int // derived from equipment and recomputed by code
       Conditions: Map<Condition, GameTime option> // expiry, if any
       Exhaustion: int // 0..6

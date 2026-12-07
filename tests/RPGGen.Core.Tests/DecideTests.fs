@@ -1,0 +1,180 @@
+module RPGGen.Core.Tests.DecideTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Core.Tests.Fixture
+
+let decide rolls w op = Decide.decide (ctx rolls) w op
+
+let rejectedWith (expectedCount: int) result =
+    match result with
+    | Ok events -> failtestf "expected rejection, got %A" events
+    | Error errors -> Expect.equal (List.length errors) expectedCount (sprintf "%A" errors)
+
+let mid = CharacterId "mira"
+let bid = CharacterId "bram"
+
+[<Tests>]
+let tests =
+    testList
+        "decide"
+        [ test "a PC at 0 HP goes down and unconscious; an NPC dies" {
+              let m = mira' world
+              let evs = Decide.damage m 9 Bludgeoning "fall"
+              Expect.contains evs (LifeChanged(mid, Down)) ""
+              Expect.contains evs (ConditionAdded(mid, Unconscious, None)) ""
+              let evs = Decide.damage (wolf world) 11 Slashing "sword"
+              Expect.contains evs (LifeChanged(CharacterId "wolf", Dead)) ""
+          }
+
+          test "massive damage kills a PC outright" {
+              let evs = Decide.damage (mira' world) 18 Bludgeoning "rockfall"
+              Expect.contains evs (LifeChanged(mid, Dead)) "9 HP, 9 left over = max HP"
+          }
+
+          test "healing a downed PC brings them back" {
+              let w, _ = Decide.applyOps (ctx [ 9 ]) world [] |> fun (w, e, _) -> w, e
+              let down = Evolve.fold w (Decide.damage (mira' w) 9 Bludgeoning "fall")
+              let evs = Decide.heal (mira' down) 3
+              Expect.contains evs (LifeChanged(mid, Alive)) ""
+              Expect.contains evs (ConditionRemoved(mid, Unconscious)) ""
+          }
+
+          test "every validation error is reported at once" {
+              decide [ 1 ] world (SetFact("Not A Slug", " ")) |> rejectedWith 2
+          }
+
+          test "a character attacked this page cannot also take hazard damage" {
+              let c = { ctx [ 5 ] with AttackedThisPage = Set [ CharacterId "wolf" ] }
+              Decide.decide c world (Damage(CharacterId "wolf", "rocks", Nuisance, Bludgeoning)) |> rejectedWith 1
+          }
+
+          test "hazard damage rolls the SRD tier" {
+              match decide [ 7 ] world (Damage(mid, "needle", Nuisance, Poison)) with
+              | Ok(Damaged(_, 7, Poison, _, hp) :: _) -> Expect.equal hp.Current 2 "9 - 7"
+              | other -> failtestf "%A" other
+          }
+
+          test "the party never splits" {
+              decide [ 1 ] world (MoveCharacter(mid, At(LocationId "ledge-cave"))) |> rejectedWith 1
+          }
+
+          test "the party moves together along exits" {
+              let w, events = apply world [ MoveParty(LocationId "ledge-cave") ]
+              Expect.equal w.PartyLocation (LocationId "ledge-cave") ""
+              Expect.equal (mira' w).Location w.PartyLocation ""
+              Expect.equal (bram' w).Location w.PartyLocation ""
+              Expect.equal events [ PartyMoved(LocationId "ledge-cave", [ mid; bid ]) ] ""
+          }
+
+          test "an unconnected place is out of reach" {
+              let w, _ =
+                  apply
+                      world
+                      [ CreateLocation
+                            { Name = "Far Isle"
+                              Description = "d"
+                              Visual = "v"
+                              ConnectTo = None
+                              ExitLabel = ""
+                              ReturnLabel = ""
+                              PartyEntersNow = false } ]
+
+              decide [ 1 ] w (MoveParty(LocationId "far-isle")) |> rejectedWith 1
+          }
+
+          test "new things get ids from their names, uniquely" {
+              let w, _ = apply world [ npc "Old Tam" None ]
+              Expect.isTrue (w.Characters.ContainsKey(CharacterId "old-tam-2")) "second Old Tam"
+          }
+
+          test "an NPC from a stat block gets its gear, equipped" {
+              let w, _ = apply world [ npc "Gate Guard" (Some "guard") ]
+              let g = w.Characters[CharacterId "gate-guard"]
+              Expect.equal g.ArmorClass 16 ""
+              Expect.equal (g.Equipped.Count) 3 "chain shirt, shield, spear"
+          }
+
+          test "containers cannot contain themselves" {
+              let w, _ =
+                  apply
+                      world
+                      [ for n in [ "Sack"; "Box" ] ->
+                            CreateItem
+                                { Name = n
+                                  Kind = Gear
+                                  Description = ""
+                                  Placement = HereOnGround
+                                  Quantity = 1 } ]
+
+              let w, _ = apply w [ TransferItem(ItemId "sack", Inside(ItemId "box")) ]
+              decide [ 1 ] w (TransferItem(ItemId "box", Inside(ItemId "sack"))) |> rejectedWith 1
+              decide [ 1 ] w (TransferItem(ItemId "box", Inside(ItemId "box"))) |> rejectedWith 1
+          }
+
+          test "XP levels the party up with fixed HP" {
+              let w, events = apply world [ for _ in 1..3 -> AwardXp("deeds", High) ]
+              Expect.equal (bram' w).Level 2 "300 XP"
+              Expect.equal (bram' w).Hp.Max 20 "12 + (10/2 + 1 + 2)"
+              Expect.contains events (LevelGained(bid, 2, 8)) ""
+          }
+
+          test "conditions expire when time passes" {
+              let w, _ = apply world [ AddCondition(mid, Poisoned, Some 60) ]
+              let w, events = apply w [ AdvanceTime 61 ]
+              Expect.contains events (ConditionRemoved(mid, Poisoned)) ""
+              Expect.isFalse ((mira' w).Conditions.ContainsKey Poisoned) ""
+          }
+
+          test "a long rest restores HP and takes eight hours" {
+              let hurt = Evolve.fold world (Decide.damage (bram' world) 5 Slashing "cut")
+              let before = World.minutes hurt.Clock
+              let w = Evolve.fold hurt (Decide.rest (Rng.fixedRolls [ 1 ]) hurt LongRest)
+              Expect.equal (bram' w).Hp.Current 12 ""
+              Expect.equal (World.minutes w.Clock) (before + 480) ""
+          }
+
+          test "a short rest spends Hit Dice" {
+              let hurt = Evolve.fold world (Decide.damage (bram' world) 8 Slashing "cut")
+              let w = Evolve.fold hurt (Decide.rest (Rng.fixedRolls [ 6 ]) hurt ShortRest)
+              Expect.equal (bram' w).Hp.Current 12 "4 + 6 + 2, capped at 12"
+              Expect.equal (bram' w).HitDice.Current 0 ""
+          }
+
+          test "equipment changes recompute AC; a shield replaces a shield" {
+              let b = bram' world
+              let shield = b.Equipped |> Seq.find (fun i -> world.Items[i].Kind = Armor "shield")
+              let w, _ = apply world [ Unequip(bid, shield) ]
+              Expect.equal (bram' w).ArmorClass 16 ""
+              let w, _ = apply w [ Equip(bid, shield) ]
+              Expect.equal (bram' w).ArmorClass 18 ""
+          }
+
+          test "giving away an equipped item unequips it" {
+              let b = bram' world
+              let shield = b.Equipped |> Seq.find (fun i -> world.Items[i].Kind = Armor "shield")
+              let w, _ = apply world [ TransferItem(shield, CarriedBy mid) ]
+              Expect.isFalse ((bram' w).Equipped.Contains shield) ""
+              Expect.equal (bram' w).ArmorClass 16 ""
+          }
+
+          test "mechanics: an attack's damage is applied once, and angers the target" {
+              let action =
+                  { Actor = bid
+                    Intent = "Bram strikes the wolf"
+                    Kind = Attack(CharacterId "wolf", None) }
+
+              let o = Mechanics.run (Rng.fixedRolls [ 15 ]) world [ action ]
+              Expect.equal (o.World.Characters[CharacterId "wolf"]).Hp.Current 7 "unarmed: 11 - (1 + Str 3)"
+              Expect.equal (o.World.Characters[CharacterId "wolf"]).Attitude Hostile ""
+              Expect.isTrue (o.Attacked.Contains(CharacterId "wolf")) ""
+          }
+
+          test "mechanics: a downed character cannot act" {
+              let w = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
+              let o = Mechanics.run (Rng.fixedRolls [ 10 ]) w [ { Actor = mid; Intent = "Mira sneaks"; Kind = NoRoll } ]
+
+              match o.Rolls with
+              | [ Refused _ ] -> ()
+              | other -> failtestf "%A" other
+          } ]

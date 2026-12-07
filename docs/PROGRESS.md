@@ -13,8 +13,8 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - [x] Core contract types (`src/RPGGen.Core`: Ids, Dice, Rules, World, Ops, Events, Turn), reviewed by the advisor; fixes applied (same-page placement, one path per mechanic, rule-free fold, party never splits, log versioning).
 - [x] JSON round-trip of every Op, Event, Page, World, header (FsCheck). Evidence: `dotnet run --project tests/RPGGen.Engine.Tests` 12/12.
 - [x] Schema probe: Gemma follows the generated Resolution schema, 10/10 valid. Evidence: DECISIONS 7 Dec, `RPGGen.Eval probe`.
-- [ ] `Srd.fs`: classes (hit die, saves, skills), weapons, armour, XP table, XP budget, trap damage tiers, a few NPC stat blocks; tested against the SRD text.
-- [ ] `Evolve.fs` (rule-free fold) and `Decide.fs` (ops -> events, Validation collecting every error), `Checks.fs` (d20 rolls, advantage, attacks). Property tests: invariants hold for any op sequence; fold(log) = state; undo.
+- [x] `Srd.fs`: 12 classes, 38 weapons, 13 armours, XP table, XP budget, trap tiers, potions, 15 stat blocks; figures checked against the SRD text and pinned by tests.
+- [x] `Evolve.fs` (rule-free fold), `Sheet.fs`, `Checks.fs` (d20 tests, contests, attacks, conditions), `Decide.fs` (ops -> events, all errors collected), `Mechanics.fs` (actions -> rolls; attack damage and rests), `Setup.fs` (level-1 PCs, opening page). Evidence: `dotnet run --project tests/RPGGen.Core.Tests` 41/41, incl. 400-case properties (invariants, fold = state, undo) and a check that ~25-90% of generated ops are accepted.
 - [ ] Engine: prompts and state slice; Interpreter, Resolver (with one repair pass), Narrator; turn pipeline; cassette recording/replay; persistence (`story.json` + `pages.jsonl`); pipeline tests from cassettes.
 - [ ] Server: Giraffe; new story, take a turn (SSE narration stream), page list; a bare text page to play in.
 - [ ] Eval harness v0 (state, rules, latency metrics), scenario set `dev/` frozen, noise floor (3 seeds), first baseline. Metric definitions reviewed by the advisor first.
@@ -22,11 +22,11 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
-Scaffold, Core contracts, JSON and schema tests, schema probe (7 Dec).
+Core rules engine and its tests (7 Dec). Character sheets gained `Expertise`, `HitDie` and `Attacks` (needed for SRD stat-block numbers; nothing logged yet, so no migration).
 
 ## Next step
 
-Write `Srd.fs` from `.run/srd/srd.txt` (extract it again with `.run/tools/Scripts/python.exe` + pypdf if missing), then Evolve/Decide/Checks with property tests.
+Engine: prompts and the state slice; Interpreter / Resolver (one repair pass) / Narrator agents; the turn pipeline; cassettes; persistence. SRD text is at `.run/srd/srd.txt` (re-extract with `.run/tools/Scripts/python.exe` + pypdf if missing).
 
 Probe findings to carry into the Resolver prompt: the model dumps narration into location `UpdateDescription` (restrict it to lasting physical change); it used `Heal` for a long rest (rests are code's); it left bought bread on the ground instead of giving it to the buyer; it applied Damage while the beat said "unhurt"; it used a slug as a display name.
 

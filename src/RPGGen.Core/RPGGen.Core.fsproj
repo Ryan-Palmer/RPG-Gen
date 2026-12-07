@@ -5,9 +5,16 @@
     <Compile Include="Dice.fs" />
     <Compile Include="Rules.fs" />
     <Compile Include="World.fs" />
+    <Compile Include="Srd.fs" />
     <Compile Include="Ops.fs" />
     <Compile Include="Events.fs" />
     <Compile Include="Turn.fs" />
+    <Compile Include="Evolve.fs" />
+    <Compile Include="Sheet.fs" />
+    <Compile Include="Checks.fs" />
+    <Compile Include="Decide.fs" />
+    <Compile Include="Mechanics.fs" />
+    <Compile Include="Setup.fs" />
   </ItemGroup>
 
   <ItemGroup>

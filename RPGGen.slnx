@@ -5,6 +5,7 @@
     <Project Path="src/RPGGen.Eval/RPGGen.Eval.fsproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/RPGGen.Core.Tests/RPGGen.Core.Tests.fsproj" />
     <Project Path="tests/RPGGen.Engine.Tests/RPGGen.Engine.Tests.fsproj" />
   </Folder>
 </Solution>
