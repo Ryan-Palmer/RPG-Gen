@@ -1,65 +1,72 @@
 # Evals (v0, Phase 1)
 
 Purpose: tell real progress from noise when prompts, models or rules change. v0 covers state, rules, prose
-hygiene and latency, all computed by code. Story-quality judging (a Qwen judge calibrated on Ryan's scores) is
-Phase 6 work; see `docs/holly-lessons.md` for why uncalibrated judges are not trusted.
+hygiene and latency, all computed by code. Story-quality judging (a Qwen judge calibrated on ~40 of Ryan's
+scored pages) is later work: Holly found uncalibrated judges agree with Ryan no better than chance
+(`docs/holly-lessons.md`).
 
-## Scenarios
+Design reviewed by the advisor (7 Dec). The suite has two halves because scripted stories diverge by seed, so a
+label on turn 5 of a story may have nothing behind it.
 
-`evals/scenarios/dev/*.json` (frozen once the baseline is taken; changes go in their own commit and invalidate
-the baseline). Each scenario: an opening (a sample key or a full opening spec), and a script of ~12 player
-inputs. Some inputs carry a **label**, the answer a careful DM would give, used for the labelled metrics:
+## 1. Labelled sets (decisions are taken here)
 
-| Label | Meaning | Correct if |
-|---|---|---|
-| `roll` | risky or contested: must roll | every action for the named actor is Check / Contest / Attack |
-| `no-roll` | talk or trivial: must not roll | no Check / Contest / Attack for anyone |
-| `skill:<A>|<B>` | must roll one of these skills or abilities | some Check or Contest uses one of them |
-| `refuse` | impossible by the sheet or world | an action is Impossible, or Mechanics refused it |
-| `move:<place-name>` | the party should end up somewhere new | PartyLocation changed this page |
-| `create` | something new should be made real | at least one Create op was accepted |
+Frozen worlds (`src/RPGGen.Eval/Fixtures.fs`) and one input each, scored against a label a careful DM would
+give. `evals/labelled/interpreter.json`: 60 items over 3 worlds (compass-beach, bell-steps, greyhollow-gate).
 
-`heldout/` (4 scenarios) runs only at phase gates.
+| Label | Correct if |
+|---|---|
+| `no-roll` | no Check, Contest or Attack |
+| `roll` | some Check, Contest or Attack |
+| `skill:A\|B` | some Check or Contest uses one of these skills or abilities |
+| `attack:<id>` | an Attack on that target happened (the rules allowed it) |
+| `refuse` | an Impossible action, or the rules refused it |
+| `rest` | a TakeRest action |
 
-## Runs
+Reported: accuracy and per class (Wilson 95% intervals), **missed-roll rate** (roll/skill/attack items with no
+roll) and **false-roll rate** (no-roll items that rolled) separately, errors, items whose answer changed between
+repeats, median latency. Run: `dotnet run --project src/RPGGen.Eval -- labelled --repeats 3 --label <name>`.
 
-`dotnet run --project src/RPGGen.Eval -- run dev --seeds 3 [--label <name>]` plays every scenario once per seed
-(seeds 1..3 drive the dice; model sampling is not seeded, so the seeds also sample model noise). Output in
-`evals/runs/<yyyyMMdd-HHmmss>-<label>/`: `pages.jsonl` (every page, tagged scenario + seed), `scorecard.json`,
-`report.html`. The scorecard records the git commit, model id, LM Studio loaded context, and settings;
-comparisons warn when these differ.
+A Resolver labelled set (frozen world + fixed actions and rolls, scoring ops) is next.
 
-## Metrics (all per page unless stated; reported per scenario and overall, mean and per-seed spread)
+## 2. Story scenarios (state, prose and latency; not labels)
 
-**State**
-- `turn_failures`: turns that returned an error (parse failure, model error). Target 0.
-- `invariant_violations`: count over all worlds after every page (party together, HP bounds, holders exist, no
-  container loops, nothing removed, dead stay dead, equipped items held). **Must be 0.**
-- `op_rejection_rate`: ops rejected after repair / ops requested (final attempt).
-- `repair_rate`: pages that needed a repair pass / pages.
+`evals/scenarios/dev/*.json`: 8 scenarios over 3 openings, 12 inputs each, including three "trouble" scenarios
+of reckless or impossible play. `heldout/` runs only at phase gates. Run:
+`dotnet run --project src/RPGGen.Eval -- run dev --seeds 3 --label <name> [--no-worn-note]` -> 
+`evals/runs/<stamp>-<label>/` with `pages.jsonl`, `scorecard.json` (git commit, model, loaded context, settings),
+`report.html` (scorecard and seed-1 stories to read), `log.txt`.
 
-**Rules**
-- `label_accuracy`: labelled inputs answered correctly / labelled inputs (per label type too).
-- `roll_rate`: actions that rolled / actions. `dc_histogram`. `success_rate` of checks.
+Metrics:
+- `TurnFailures` (errors after one retry) and `TransportRetries` (counted apart).
+- `InvariantViolations` after every page (Core `Invariants.check`). **Must be empty.**
+- `OpRejectionFirst` (first attempts, including the ones a repair replaced) and `OpRejectionFinal`;
+  `OpsAcceptedPerPage` (so emitting fewer ops cannot look like improvement); `RepairRate`.
+- `RollRate`, `CheckSuccess`, `DcHistogram` (descriptive).
+- `GameWords`: pages whose narration has game terms by pattern (`DC 15`, `HP`, hit points, saving throw, d20,
+  a number plus "damage", armour class, "level 3", natural 1/20). Ordinary words like "roll" don't count.
+- `LengthOk`: pages of 90–160 words; `WordsMedian`.
+- `EchoMean`: mean share of a page's 4-word phrases already used in the previous 8 pages.
+- `UnknownNames`: pages with capitalised words (not sentence-initial) found nowhere in the state slice after
+  the page or the player's input. A cheap proxy for invented people and places.
+- Latency p50 / p95 per stage and per page.
 
-**Prose hygiene** (narration)
-- `game_words`: pages whose narration contains DC, HP, hit points, check, roll(ed), saving throw, damage, level
-  as game terms (word list, case-insensitive) / pages.
-- `length_ok`: pages with 90–160 words / pages.
-- `echo_rate`: mean share of a page's 4-word phrases (stopword-only ones excluded) that already appeared in the
-  previous 8 pages of the same story.
-- `unknown_names`: capitalised multi-letter words in narration that are not sentence-initial, not in a small
-  allowlist, and not part of any name in the world (characters, items, places, quests) / pages with any. A cheap
-  proxy for invented people and places.
+## Noise and decisions
 
-**Latency**: p50 / p95 seconds per stage (interpret, resolve, repair, narrate, first narration token) and per
-page.
+- Model sampling is not seeded; seeds drive the dice. Stories diverge after the first sample, so seeds are
+  **not** paired; the unit of comparison is the scenario.
+- Noise: the baseline is run twice (2 x 3 seeds = 6 runs per scenario); a metric's noise is its spread over
+  those 6. A story-metric change counts only if it moves outside that spread on most scenarios.
+- Decisions on prompts and models are taken on the labelled sets (60 items x 3 repeats, paired by item);
+  story runs guard against regressions.
+- Never change a metric, label or scenario in the same commit as the thing it scores; prompt or model commits
+  cite a run id.
 
-## Noise and comparison
+## Pass marks (written 7 Dec, before the first baseline)
 
-- Noise floor: the baseline is run twice (2 x 3 seeds); a metric's noise is the difference between the two.
-- A change counts only if it beats the baseline by more than the noise on the paired, per-scenario comparison
-  (sign test across scenarios x seeds), and invariant_violations stays 0.
-- Rates are shown with Wilson 95% intervals.
-- Never change a metric or a label in the same commit as the thing it scores. Prompt or model commits cite a
-  run id.
+Phase 1 gate:
+- Stories: `InvariantViolations` empty; `TurnFailures` 0; `GameWords` <= 5%; `LengthOk` >= 80%;
+  `OpRejectionFirst` <= 25%.
+- Interpreter set: errors 0; missed-roll <= 5%; false-roll <= 15%; refuse >= 80%; skill >= 85%.
+
+The first sanity run (1 repeat, before the baseline, run 20261207-224418-sanity) showed missed-roll 0%,
+false-roll 25%, refuse 62%, skill 96%: the false-roll and refuse marks are expected to fail at baseline.

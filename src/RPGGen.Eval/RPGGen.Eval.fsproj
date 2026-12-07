@@ -5,8 +5,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="Stats.fs" />
     <Compile Include="Probe.fs" />
     <Compile Include="Play.fs" />
+    <Compile Include="Fixtures.fs" />
+    <Compile Include="Labelled.fs" />
+    <Compile Include="Metrics.fs" />
+    <Compile Include="Runner.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 

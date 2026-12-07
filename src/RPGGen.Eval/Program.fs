@@ -1,6 +1,8 @@
 module RPGGen.Eval.Program
 
+open System
 open System.IO
+open System.Text.Json
 open RPGGen.Engine
 
 let repoRoot =
@@ -13,12 +15,68 @@ let repoRoot =
 
     up (DirectoryInfo(Directory.GetCurrentDirectory()))
 
+let private flag (name: string) (args: string list) =
+    args |> List.pairwise |> List.tryFind (fun (a, _) -> a = name) |> Option.map snd
+
+let labelled (args: string list) =
+    task {
+        let repeats = flag "--repeats" args |> Option.map int |> Option.defaultValue 3
+        let label = flag "--label" args |> Option.defaultValue "labelled"
+        let items = Labelled.load (Path.Combine(repoRoot, "evals", "labelled", "interpreter.json"))
+        use http = Cassette.httpClient Cassette.Live
+        let engine = Pipeline.create http Llm.defaults
+        let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
+        let folder = Path.Combine(repoRoot, "evals", "runs", runId)
+        Directory.CreateDirectory folder |> ignore
+        printfn "labelled run %s: %d items x %d repeats; model %A" runId items.Length repeats (Runner.loadedModel http)
+        let! outcomes = Labelled.run engine items repeats (printfn "%s")
+
+        for o in outcomes do
+            File.AppendAllText(Path.Combine(folder, "outcomes.jsonl"), Json.serialize o + "\n")
+
+        let summary = Labelled.summarise outcomes
+        let opts = JsonSerializerOptions(Json.options)
+        opts.WriteIndented <- true
+        opts.NumberHandling <- Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals
+
+        let report =
+            {| RunId = runId
+               Set = "interpreter"
+               Repeats = repeats
+               Summary = summary
+               Readable =
+                {| Accuracy = Stats.format summary.Accuracy
+                   MissedRoll = Stats.format summary.MissedRoll
+                   FalseRoll = Stats.format summary.FalseRoll
+                   ByClass = summary.ByClass |> List.map (fun (k, r) -> $"{k}: {Stats.format r}") |}
+               Misses =
+                outcomes
+                |> List.filter (fun o -> not o.Correct)
+                |> List.map (fun o -> {| Input = o.Item.Input; Label = o.Item.Label; Got = o.Actions |> List.map (fun a -> Json.serialize a.Kind) |}) |}
+
+        let json = JsonSerializer.Serialize(report, opts)
+        File.WriteAllText(Path.Combine(folder, "summary.json"), json)
+        printfn "\n%s" (JsonSerializer.Serialize(report.Readable, opts))
+        printfn "written: %s" folder
+        return 0
+    }
+
 [<EntryPoint>]
 let main argv =
     let stories = Path.Combine(repoRoot, "stories")
+    let args = List.ofArray argv
+    let wait (t: Threading.Tasks.Task<int>) = t.GetAwaiter().GetResult()
 
-    match argv |> List.ofArray with
-    | [ "probe" ] -> Probe.run().GetAwaiter().GetResult()
+    match args with
+    | [ "probe" ] -> wait (Probe.run ())
+    | [ "play" ] -> wait (Play.run Cassette.Live stories)
+    | [ "play"; "--record"; folder ] -> wait (Play.run (Cassette.Record folder) stories)
+    | "labelled" :: rest -> wait (labelled rest)
+    | "run" :: set :: rest ->
+        let seeds = flag "--seeds" rest |> Option.map int |> Option.defaultValue 3
+        let label = flag "--label" rest |> Option.defaultValue set
+        let worn = not (rest |> List.contains "--no-worn-note")
+        wait (Runner.run repoRoot set seeds label worn)
     | [ "dump"; folder ] ->
         // The sample world after its opening, its state slice, and the model schemas (for prompt experiments).
         let events =
@@ -34,8 +92,6 @@ let main argv =
         File.WriteAllText(Path.Combine(folder, "resolution.schema.json"), Schema.forType<RPGGen.Core.Resolution> ids)
         File.WriteAllText(Path.Combine(folder, "interpreter.txt"), Prompts.interpreter)
         0
-    | [ "play" ] -> Play.run Cassette.Live stories |> _.GetAwaiter().GetResult()
-    | [ "play"; "--record"; folder ] -> Play.run (Cassette.Record folder) stories |> _.GetAwaiter().GetResult()
     | _ ->
-        eprintfn "usage: RPGGen.Eval probe | play [--record <cassette folder>]"
+        eprintfn "usage: RPGGen.Eval probe | play [--record <folder>] | labelled [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | dump <folder>"
         2
