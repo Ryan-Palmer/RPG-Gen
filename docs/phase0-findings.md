@@ -24,4 +24,11 @@ Code: `spikes/s1-llm/Program.fs`. Model `google/gemma-4-26b-a4b-qat` at 30,208 c
 1. Model-output types get **hand-built JSON schemas** from a small F# schema builder, so each turn's schema can carry the current entity ids and the DC ladder as enums. FSharp.SystemTextJson does the deserialising. `RunAsync<'T>` is only for trivial records.
 2. Every agent sets `ReasoningEffort.None` unless an eval shows a stage benefits from thinking.
 3. **The model picks the skill, code picks the ability.** In the spike it paired Athletics with Dex; 5e ties Athletics to Strength. Schemas should offer skills (and "raw ability" only where 5e allows), and Core maps skill → ability from SRD data.
-4. Interpreting and resolving each take ~0.3–0.8 s, and narration streams at ~175 words/s, so the LLM side of a turn should be about 2 s plus narration.
+4. **State slice per call:** use an `AIContextProvider` (`ChatClientAgentOptions.AIContextProviders`); its `Instructions` apply to one call and never enter history. Pattern: rwjdk samples `AIContextProviders/`, `AIContextProviderFactory/`.
+5. **Cassettes:** record/replay at the HTTP layer with a custom `HttpMessageHandler` on the OpenAI transport (as in the spike's `CaptureHandler`; samples `WatchRawRequestAndResponse/`). Replay returns a canned `HttpResponseMessage`, so tests exercise the real Agent Framework code path. Usage counts come from `response.Usage` (`updates.ToAgentResponse().Usage` when streaming).
+6. **Chat Completions, not Responses:** the samples mostly use `GetResponsesClient()`, but v1 found that instructions didn't work through the Responses API against LM Studio, and `GetChatClient()` works fine. Stay on Chat Completions.
+7. Interpreting and resolving each take ~0.3–0.8 s, and narration streams at ~175 words/s, so the LLM side of a turn should be about 2 s plus narration.
+
+## S3 — Voice (in progress)
+
+**Native route: rejected after a quick check (7 Dec).** The official VoxCPM README points to `tc-mb/llama.cpp-omni`, but its Windows releases are only a GUI installer (`Comni-Setup-*.exe`), not a CLI or library. `bluryar/VoxCPM.cpp` has no releases. `0xShug0/audio.cpp` has prebuilt Windows CUDA zips, but it isn't on the authorised list and its VoxCPM2 parity is unverified. Per Ryan ("just use Python if it proves tricky"), v2 uses the Python sidecar. The F# `Speaker` interface keeps the door open.

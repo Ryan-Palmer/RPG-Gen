@@ -32,7 +32,7 @@ Update `docs/PROGRESS.md` at the end of each unit of work and before any long-ru
 
 ## References
 
-- Microsoft Agent Framework: current docs on learn.microsoft.com, plus Ryan's recommended sample set https://github.com/rwjdk/agent-framework-samples (comprehensive C# examples; translate to F#). The same author's extensions library, https://github.com/rwjdk/agent-framework-toolkit, was suggested by Ryan for use if needed. Do not code against v1's preview API names.
+- Microsoft Agent Framework: current docs on learn.microsoft.com, plus Ryan's recommended sample set https://github.com/rwjdk/agent-framework-samples (comprehensive C# examples; translate to F#). A local, up-to-date clone is at `I:\Repos\MAF Samples` (read it, don't modify it). Useful folders: `AIContextProviders`, `StructuredOutput`, `WatchRawRequestAndResponse`, `TokenUsage`, `Telemetry`, `Workflow.*`, `WhyIDontUseWorkflows`. The same author's extensions library, https://github.com/rwjdk/agent-framework-toolkit, was suggested by Ryan for use if needed. Do not code against v1's preview API names.
 
 ## Machine and services
 

@@ -16,11 +16,15 @@ Read `CLAUDE.md`, then this file, then the current phase in `docs/PLAN.md`.
 
 ## Last done
 
-S1 done: Agent Framework 1.28 over LM Studio works; findings in `docs/phase0-findings.md`.
+- S1 done (findings in `docs/phase0-findings.md`).
+- S2 in progress: `flux2-vae.safetensors` downloaded; `flux-2-klein-4b-fp8.safetensors` downloading to `I:\ComfyUI Docs\models\diffusion_models` (as `.part` until complete). ComfyUI 0.14.1 would not start on the old venv (`comfy_aimdo` missing); Ryan opened the desktop app, which is updating the venv and installing a newer ComfyUI. Do not pip-install into its venv. Retry headless on 8188 once Ryan says the update is done (log: `.run/comfyui.log`).
+- S3 in progress: native voice rejected (see findings). Python sidecar written: `voice/engine.py`, `voice/server.py`, `voice/design.py`. `voice/.venv` being created (torch 2.11.0 cu128 + voxcpm 2.0.3).
+- VRAM finding: `dwm.exe` holds ~7.4 GB and LM Studio's Gemma ~17.1 GB (30k ctx + vision projector). See S4.
 
 ## Next step
 
-Spike S2: download the klein files (authorised list), start ComfyUI headless on 8188, get API-format klein text-to-image and multi-reference graphs, time them, and make a few art-style samples for Ryan.
+1. When `voice/.venv` is ready: run `voice/design.py` (4 old-man storyteller voices × 2 takes), show Ryan `voice/data/candidates/index.html`, pick one with `--pick`.
+2. When ComfyUI's update is done: headless on 8188, API-format klein graphs, timings, art-style samples for Ryan.
 
 ## Open questions for Ryan
 

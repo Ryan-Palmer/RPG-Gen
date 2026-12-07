@@ -1,0 +1,8 @@
+# Install torch first from the CUDA 12.8 index:
+#   voice/.venv/Scripts/python.exe -m pip install torch==2.11.0 torchaudio==2.11.0 --index-url https://download.pytorch.org/whl/cu128
+voxcpm==2.0.3          # pinned: engine.py uses the private _generate_with_prompt_cache
+kaldifst==1.9.0        # 1.9.1 has no Windows wheel
+starlette
+uvicorn
+soundfile
+numpy
