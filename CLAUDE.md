@@ -1,0 +1,46 @@
+# RPGGen
+
+An illustrated, narrated D&D storybook written by playing. v2 is in progress on branch `v2`; v1 is archived in `v1/` (read-only).
+
+## Start here, every session
+
+1. Read `docs/PROGRESS.md` (current phase, checklist, exact next step).
+2. Read the current phase in `docs/PLAN.md` (the source of truth; edit it when a decision changes).
+3. Record decisions in `docs/DECISIONS.md` (dated, with evidence).
+
+Update `docs/PROGRESS.md` at the end of each unit of work and before any long-running command.
+
+## Standing rules
+
+- Commit and push freely in this repo. Work on `v2`.
+- Never stop or kill a process that v2 did not start. If VRAM is short because something else is running, report it and wait.
+- VRAM: aim for ≤ 30.5 GB in normal play; 31.5 GB is the hard ceiling, last resort only, and Ryan must be told.
+- Downloads and installs only from the authorised list in `docs/PLAN.md`; ask Ryan about anything else.
+- A checklist item is ticked only with evidence beside it (test output, eval run id, screenshot path). Report failures plainly.
+- Stay in phase. Ideas for later go in `docs/PROGRESS.md` under "Later".
+- Eval discipline: measure noise first; frozen scenario sets; never change a metric in the same commit as what it scores; prompt or model changes cite an eval run id.
+
+## F# conventions
+
+- Latest .NET and F# (`net11.0`, `LangVersion latest`). Warnings as errors.
+- No nulls in our types: convert to `Option` at the edge.
+- `Result` for either-or; FsToolkit.ErrorHandling for `validation { }`, `asyncResult`/`taskResult`, `traverse`/`sequence`.
+- `async { }` by default, `task { }` at interop edges; switch a project to `task` everywhere if bridging is constant friction, and note the choice here.
+- Streams: `AsyncSeq` with async, `taskSeq` with task.
+- Records and discriminated unions for domain data. `System.Text.Json` + `FSharp.SystemTextJson`.
+- Server: Giraffe on ASP.NET Core. Formatting: Fantomas.
+
+## Machine and services
+
+| Service | Address | Notes |
+|---|---|---|
+| LM Studio | `http://127.0.0.1:1234/v1` | Always `127.0.0.1`, never `localhost` (IPv6 lookup costs ~2 s). Model `google/gemma-4-26b-a4b-qat`. CLI `lms`. |
+| ComfyUI (headless) | `http://127.0.0.1:8188` | Launch command in `docs/PLAN.md` → Machine facts. Data dir `I:\ComfyUI Docs`. Port 8000 is the desktop app's; leave it alone. |
+| Voice sidecar | `http://127.0.0.1:8766` | Holly's monitor uses 8765. |
+| App server | `http://127.0.0.1:5080` | |
+
+GPU: RTX 5090, 32.6 GB. Holly (`I:\Repos\Holly`) and RPGGen cannot run at the same time.
+
+## Commands
+
+To be filled in as they exist (`scripts/dev.ps1 up|down|status|logs`, `scripts/test.ps1`, eval runner).

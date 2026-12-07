@@ -416,4 +416,16 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
-POC/images/
+v1/POC/images/
+
+# RPGGen v2
+evals/runs/
+stories/
+voice/.venv/
+voice/native/
+voice/data/candidates/
+spikes/**/out/
+tests/e2e/node_modules/
+tests/e2e/test-results/
+tests/e2e/playwright-report/
+.claude/settings.local.json
