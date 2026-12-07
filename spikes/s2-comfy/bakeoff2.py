@@ -77,21 +77,27 @@ def generate(*only: str) -> None:
 JUDGE = """You are checking an illustration for drawing errors before it goes into a printed storybook.
 The scene should show exactly two people: Mira (a small halfling woman, copper-red hair, green hooded cloak) and Bram (a tall grey-bearded man in a steel breastplate with a round shield).
 Look closely at hands, arms, legs, feet, shields, ropes and weapons. Count clear errors such as: a limb merging into an object, extra or missing limbs or fingers, feet or legs tangled or fused, a hand gripping nothing or passing through an object, a third person or missing person, a face badly distorted.
+You are also told the scene the picture is meant to show. action_shown is true only if each person is visibly doing what the scene says (climbing, holding the rope, raising the shield, ducking, gripping the ropes and so on); people merely standing or posing near the props is false.
 Return JSON."""
 
-SCHEMA = {"type": "object", "additionalProperties": False, "required": ["errors", "people_ok", "notes"],
+SCHEMA = {"type": "object", "additionalProperties": False, "required": ["errors", "people_ok", "action_shown", "notes"],
           "properties": {"errors": {"type": "integer", "minimum": 0, "maximum": 10},
                          "people_ok": {"type": "boolean"},
+                         "action_shown": {"type": "boolean"},
                          "notes": {"type": "string"}}}
 
 
-def score() -> None:
+def score(out_name: str = "scores2.json", *prefixes: str) -> None:
+    """Judge v2 (adds action_shown). Writes to a new file so the v1 scores stay as recorded."""
     rows = {}
     for f in sorted(OUT.glob("*-scene*.png")):
+        if prefixes and not f.name.startswith(prefixes):
+            continue
+        scene = SCENES[int(f.name.split("-scene")[1].split("-")[0])]
         b64 = base64.b64encode(f.read_bytes()).decode()
         body = {"model": "google/gemma-4-26b-a4b-qat", "reasoning_effort": "none", "temperature": 0.0,
                 "messages": [{"role": "system", "content": JUDGE},
-                             {"role": "user", "content": [{"type": "text", "text": "Check this illustration."},
+                             {"role": "user", "content": [{"type": "text", "text": f"The scene: {scene}. Check this illustration."},
                                                           {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{b64}"}}]}],
                 "response_format": {"type": "json_schema", "json_schema": {"name": "check", "strict": True, "schema": SCHEMA}}}
         req = urllib.request.Request("http://127.0.0.1:1234/v1/chat/completions", data=json.dumps(body).encode(),
@@ -99,12 +105,13 @@ def score() -> None:
         with urllib.request.urlopen(req) as r:
             v = json.loads(json.loads(r.read())["choices"][0]["message"]["content"])
         rows[f.name] = v
-        print(f.name, v["errors"], v["people_ok"], v["notes"][:90], flush=True)
-    (OUT / "scores.json").write_text(json.dumps(rows, indent=2))
-    for model in MODELS:
-        vs = [v for k, v in rows.items() if k.startswith(model + "-")]
+        print(f.name, v["errors"], v["people_ok"], v["action_shown"], v["notes"][:90], flush=True)
+    (OUT / out_name).write_text(json.dumps(rows, indent=2))
+    for model in sorted({k.split("-scene")[0] for k in rows}):
+        vs = [v for k, v in rows.items() if k.startswith(model + "-scene")]
         print(model, "mean errors", round(statistics.mean(v["errors"] for v in vs), 2),
-              "people ok", sum(v["people_ok"] for v in vs), "/", len(vs))
+              "people ok", sum(v["people_ok"] for v in vs), "/", len(vs),
+              "action shown", sum(v["action_shown"] for v in vs), "/", len(vs))
 
 
 def sheet() -> None:
