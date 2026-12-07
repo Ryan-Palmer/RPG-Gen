@@ -27,7 +27,7 @@ Core rules engine and its tests (7 Dec). Character sheets gained `Expertise`, `H
 
 ## Next step
 
-**Baseline status when the PC was turned off (7 Dec ~23:40):** finished: `20261207-224651-baseline` (Interpreter labelled set, 3 repeats) and `20261207-224938-baseline-a` (stories, 3 seeds). Interrupted: `20261207-231458-baseline-b` (stopped in its last scenario, no scorecard; its `pages.jsonl` is partial). Not started: the no-worn-note arm and the Resolver labelled set. Next session: rerun `run dev --seeds 3 --label baseline-b`, then `--label baseline-nonote --no-worn-note`, then `resolver-labelled --repeats 3 --label baseline` (Gemma must be loaded at 12,288 context: `lms load google/gemma-4-26b-a4b-qat -c 12288 --gpu max --parallel 1 -y`).
+**Baseline status when the PC was turned off (7 Dec ~23:42):** finished: `20261207-224651-baseline` (Interpreter labelled set, 3 repeats), `20261207-224938-baseline-a` and `20261207-231458-baseline-b` (stories, 3 seeds each). Interrupted at its start: `20261207-234105-baseline-nonote` (delete it). Not started: the Resolver labelled set. Next session: rerun `run dev --seeds 3 --label baseline-nonote --no-worn-note`, then `resolver-labelled --repeats 3 --label baseline` (Gemma must be loaded at 12,288 context: `lms load google/gemma-4-26b-a4b-qat -c 12288 --gpu max --parallel 1 -y`), then analyse.
 
 Original plan (7 Dec ~22:50): `labelled --repeats 3 --label baseline`, then `run dev --seeds 3 --label baseline-a`, `--label baseline-b`, and `--label baseline-nonote --no-worn-note`. Outputs in `evals/runs/` (ignored by git); record the run ids and headline numbers in DECISIONS and here. If interrupted, rerun whichever is missing.
 
