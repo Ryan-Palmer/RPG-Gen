@@ -129,14 +129,31 @@ Code: `spikes/s4-contention/layout.py`. Turn = narrate → illustrate (voice par
 - **Agent Framework Workflows:** not spiked; plain composition chosen because the pipeline is short and our event log is the checkpoint.
 - **Z-Image text-only arm:** not run; superseded once references and FLUX.3 were in play.
 - **Prompt-cache reuse:** not isolated; a 2.8k-token prefix cost ~0.5 s total, so prefill is not a bottleneck either way.
-- **FLUX.3 decision is provisional:** the Gemma judge scored anatomy and head-count, not whether the action is shown. FLUX.3 stages action stiffly. Still to do: add an "action shown" field to the judge and rerun cliff, bridge and wolf with reference megapixels ~0.25. If staging stays stiff, layout boxes become a Phase 3 risk, not a tuning note.
+### FLUX.3 action-staging rerun (7 Dec)
+
+Judge v2 (`bakeoff2.py`, committed on its own in 0423236) adds `action_shown` and is given the scene text. Scenes: wolf, cliff, bridge × seeds 100/101, FLUX.3 16 steps, text encoder on CPU, the same f3-16 portraits.
+
+| Variant | Action shown (judge) | By eye |
+|---|---|---|
+| Full-length refs at 1.0 MP (bake-off 2) | 3/6 | Bram poses facing the viewer in every scene |
+| Full-length refs at 0.5 MP | 2/6 | no change |
+| Full-length refs at 0.25 MP | 5/6 | no real change; the judge's 5/6 is noise |
+| Full-length refs 0.5 MP **+ staging hint** | 4/6 | most of the gain: bridge both gripping ropes, Mira climbing; wolf seed 100 drew two wolves, seed 101 the wolf merges behind Bram |
+| **Head-and-shoulders crops 0.5 MP + staging hint** | **6/6** | best: Bram pays out the rope two-handed, both brace on the bridge, the wolf lunges; identity held |
+
+Staging hint: "Show the action in mid-movement, seen from the side, not posing for the viewer." Sheets: `docs/evidence/phase0/image-action-refsize-sheet.jpg`, `image-action-hint-sheet.jpg`, `image-action-crop-hint-sheet.jpg`; scores `image-action-*-scores.json`.
+
+- **Cause:** the full-length, front-facing portraits pull every figure into the portrait pose. Reference size does not matter; what the references show, and the prompt, do.
+- **Decision:** FLUX.3 is no longer provisional. Phase 3 defaults: page images use **cropped head-and-shoulders references** plus an explicit staging line; keep full-length portraits for the character sheet. Layout boxes stay a Phase 3 option, not a known risk.
+- **The judge is too lenient on errors:** it gave 0 errors to the two-wolves image and to the merged wolf. Phase 3 image evals need targeted questions (count the animals, count each person's hands) and calibration against Ryan's eye before any error number is trusted.
+- Timing: the first image of a new prompt took ~11 s (text encode on CPU ~8 s); a second seed of the same prompt took 2–3 s.
 
 ## Phase 0 summary — go
 
 | Area | Result |
 |---|---|
 | LLM | Agent Framework 1.28 over LM Studio works. Reasoning off is required. Hand-built schemas for unions. |
-| Images | FLUX.3 klein chosen (12/12 identity, ~5.4 s with 2 refs, ~8 GB). Action staging needs layout boxes (Phase 3). |
+| Images | FLUX.3 klein (12/12 identity; ~14 s per page with its text encoder on CPU). Action staging fixed by cropped references + a staging line (6/6). Image judge needs sharper error checks in Phase 3. |
 | Voice | VoxCPM2 Python sidecar; narrator bard-1; STT round-trip WER 0.02; ~1× real time; parks in 0.5 s. |
 | VRAM | Fits under 30.5 GB with sequential stages, voice parking and FLUX.3 eviction. |
 | Art style | Engraving (Ryan's pick). |

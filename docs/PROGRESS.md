@@ -8,10 +8,10 @@ Read `CLAUDE.md`, then this file, then the current phase in `docs/PLAN.md`.
 
 - [x] Archive v1; handoff docs.
 - [x] S1 LLM. Evidence: findings § S1.
-- [x] S2 Images. FLUX.3 klein chosen **provisionally**. Evidence: `docs/evidence/phase0/image-bakeoff2-*`.
+- [x] S2 Images. FLUX.3 klein chosen. Evidence: `docs/evidence/phase0/image-bakeoff2-*`.
 - [x] S3 Voice. bard-1 frozen; cloned output WER 0–1.7%. Evidence: findings § S3 and S4 follow-up.
 - [x] S4 VRAM layout run for real over 3 turns: all stages under 30.5 GB with voice parking, FLUX.3 eviction and its text encoder on CPU. Evidence: `docs/evidence/phase0/layout-turns-te-cpu.json`.
-- [ ] FLUX.3 action-staging rerun: add an "action shown" field to the judge in `spikes/s2-comfy/bakeoff2.py`; rerun cliff, bridge and wolf scenes with `resolution.megapixels` ~0.25 (TE on CPU); compare; then drop "provisional" or log layout boxes as a Phase 3 risk.
+- [x] FLUX.3 action-staging rerun. Reference size made no difference; cropped head-and-shoulders references + a staging line fixed it (action shown 6/6). "Provisional" dropped. Evidence: findings § FLUX.3 action-staging rerun; `docs/evidence/phase0/image-action-*`.
 - [ ] Bring `docs/PLAN.md` up to date with Phase 0 outcomes: FLUX.3 replaces FLUX.2 (Decisions table, Illustration section, download list: FLUX.3 int8 model + qwen3vl_4b int8 TE, already downloaded; FLUX.2 fp4 TE downloaded but unused); sequential turn and the VRAM layout (Speed section); voice = Python sidecar (drop native option); ComfyUI launch command now under `C:\Users\Ryan\AppData\Local\Comfy-Desktop\ComfyUI-Installs\ComfyUI` (see findings § S2). Fix `CLAUDE.md`'s ComfyUI row to point at the findings launch command. Update memory note `rpggen-v2-plan`.
 - [ ] Report Phase 0 go/no-go to Ryan with the sheet and a cloned-voice sample.
 
@@ -25,7 +25,7 @@ Finish the three unticked Phase 0 items above, in order. Services used: LM Studi
 
 Then Phase 1 (after Ryan's go-ahead): read "What's new in F# 9/10/11"; scaffold the solution; design the Core contracts (World, Op, turn record, model-output schemas, party turns and combat rounds, room for a DM notebook) and check them with the advisor before building on them.
 
-Carry-over: Phase 3 — FLUX.3 layout boxes, smaller refs, no text in scenes, best-of-N with Gemma vision. Phase 4 — wire `/park`/`/unpark` into the turn; consider torch.compile for voice.
+Carry-over: Phase 3 — cropped head-and-shoulders refs + staging line (default), layout boxes only if needed, no text in scenes, best-of-N with Gemma vision, a sharper image judge (targeted counts; calibrate with Ryan). Phase 4 — wire `/park`/`/unpark` into the turn; consider torch.compile for voice.
 
 ## Open questions for Ryan
 

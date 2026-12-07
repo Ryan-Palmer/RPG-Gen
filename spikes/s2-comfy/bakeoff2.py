@@ -74,6 +74,25 @@ def generate(*only: str) -> None:
     print(json.dumps(log, indent=2))
 
 
+ACTION_SCENES = (2, 4, 5)  # wolf, cliff, bridge
+
+
+def action(*mps: str) -> None:
+    """FLUX.3 action scenes with smaller reference images, reusing the f3-16 portraits.
+    Run with TE_DEVICE=cpu. Output: f3-16-mp<NN>-scene<i>-<seed>.png"""
+    portraits = [upload(OUT / f"f3-16-portrait-{who}.png") for who in ("mira", "bram")]
+    a, b = ref_words("f3")
+    for mp in map(float, mps or ("0.25", "0.5")):
+        tag = f"f3-16-mp{int(mp * 100):02d}"
+        for i in ACTION_SCENES:
+            for seed in SEEDS:
+                prompt = (f"{SCENES[i]}. Mira is the halfling woman in {a}; Bram is the man in {b}; keep their faces, hair, "
+                          f"clothes and equipment exactly as in the references. Clear, natural anatomy: each person has two arms, "
+                          f"two hands and two legs. Style: {STYLE}.")
+                t = run(klein3.graph(prompt, seed, refs=portraits, ref_mp=mp), OUT / f"{tag}-scene{i}-{seed}.png")
+                print(tag, i, seed, f"{t:.2f}s", flush=True)
+
+
 JUDGE = """You are checking an illustration for drawing errors before it goes into a printed storybook.
 The scene should show exactly two people: Mira (a small halfling woman, copper-red hair, green hooded cloak) and Bram (a tall grey-bearded man in a steel breastplate with a round shield).
 Look closely at hands, arms, legs, feet, shields, ropes and weapons. Count clear errors such as: a limb merging into an object, extra or missing limbs or fingers, feet or legs tangled or fused, a hand gripping nothing or passing through an object, a third person or missing person, a face badly distorted.
@@ -139,4 +158,4 @@ def sheet() -> None:
 
 
 if __name__ == "__main__":
-    {"generate": generate, "score": score, "sheet": sheet}[sys.argv[1]](*sys.argv[2:])
+    {"generate": generate, "action": action, "score": score, "sheet": sheet}[sys.argv[1]](*sys.argv[2:])

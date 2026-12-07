@@ -17,7 +17,7 @@ TE_DEVICE = os.environ.get("TE_DEVICE", "default")  # "cpu" keeps the text encod
 
 
 def graph(prompt: str, seed: int, width: int = 1024, height: int = 768, refs: list[str] = (),
-          steps: int = 16, prefix: str = "rpggen3", ref_latent: bool = False) -> dict:
+          steps: int = 16, prefix: str = "rpggen3", ref_latent: bool = False, ref_mp: float = 1.0) -> dict:
     g: dict[str, dict] = {}
 
     def node(cls: str, **inputs) -> list:
@@ -32,7 +32,7 @@ def graph(prompt: str, seed: int, width: int = 1024, height: int = 768, refs: li
     neg = node("ConditioningZeroOut", conditioning=pos)
     latent = node("EmptyFlux2LatentImage", width=width, height=height, batch_size=1)
     if refs:
-        inputs = {"positive": pos, "negative": neg, "vae": vae, "resolution": "resize", "resolution.megapixels": 1.0}
+        inputs = {"positive": pos, "negative": neg, "vae": vae, "resolution": "resize", "resolution.megapixels": ref_mp}
         for i, ref in enumerate(refs):
             inputs[f"images.image{i}"] = node("LoadImage", image=ref)
         rml = node("ReferenceMultiLatent", **inputs)

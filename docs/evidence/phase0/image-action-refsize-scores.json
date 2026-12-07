@@ -1,0 +1,110 @@
+{
+  "f3-16-mp25-scene2-100.png": {
+    "errors": 0,
+    "people_ok": true,
+    "action_shown": true,
+    "notes": "The illustration accurately depicts the scene. Bram is raising his shield against the wolf, and Mira is ducking behind him. Both characters match their descriptions (Mira: small halfling, copper-red hair, green hooded cloak; Bram: tall, grey-bearded, steel breastplate, round shield). No anatomical or structural errors were detected in limbs, hands, or equipment."
+  },
+  "f3-16-mp25-scene2-101.png": {
+    "errors": 0,
+    "people_ok": true,
+    "action_shown": true,
+    "notes": "The illustration accurately depicts the scene. Bram is raising his shield against the wolf, and Mira is ducking behind him. Both characters match their descriptions (Bram: tall, grey-bearded, steel breastplate, round shield; Mira: small halfling, copper-red hair, green hooded cloak). No anatomical errors, extra limbs, or merged objects were detected."
+  },
+  "f3-16-mp25-scene4-100.png": {
+    "errors": 0,
+    "people_ok": true,
+    "action_shown": true,
+    "notes": "The illustration correctly depicts the two characters: Mira (halfling, copper-red hair, green hooded cloak) is climbing the cliff face, and Bram (tall, grey-bearded, steel breastplate, round shield) is holding the rope below. All limbs, fingers, and props are rendered correctly without merging or anatomical errors."
+  },
+  "f3-16-mp25-scene4-101.png": {
+    "errors": 0,
+    "people_ok": true,
+    "action_shown": true,
+    "notes": "The illustration correctly depicts the two characters: Mira (halfling, copper-red hair, green hooded cloak) is actively climbing the cliff face, and Bram (tall, grey-bearded, steel breastplate, round shield) is holding the rope below. No anatomical errors, extra limbs, or merged objects were detected."
+  },
+  "f3-16-mp25-scene5-100.png": {
+    "errors": 0,
+    "people_ok": true,
+    "action_shown": true,
+    "notes": "The illustration correctly depicts Mira and Bram on the rope bridge. Mira is wearing her green hooded cloak and Bram is in his steel breastplate with his round shield. Bram is visibly gripping the rope as described in the scene. No anatomical errors, extra limbs, or merged objects were detected."
+  },
+  "f3-16-mp25-scene5-101.png": {
+    "errors": 0,
+    "people_ok": true,
+    "action_shown": false,
+    "notes": "The scene description requires Bram to be 'gripping the ropes tightly' as they cross the bridge. In the illustration, Bram is standing with his hands at his sides/on his belt/on his shield, not gripping the ropes. Additionally, the characters are standing still/posing rather than actively crossing the bridge."
+  },
+  "f3-16-mp50-scene2-100.png": {
+    "errors": 0,
+    "people_ok": true,
+    "action_shown": true,
+    "notes": "The illustration accurately depicts the scene. Bram is raising his shield against the wolf, and Mira is ducking behind him. Both characters match their descriptions (Mira: small halfling, copper-red hair, green hooded cloak; Bram: tall, grey-bearded, steel breastplate, round shield). No anatomical errors, extra limbs, or merged objects were detected."
+  },
+  "f3-16-mp50-scene2-101.png": {
+    "errors": 0,
+    "people_ok": true,
+    "action_shown": false,
+    "notes": "The illustration fails to depict the action described in the scene. Bram is standing still rather than raising his shield against the wolf, and Mira is standing next to him rather than ducking behind him. Additionally, the wolf is positioned behind Bram's head/shoulder rather than being in a position of conflict with him."
+  },
+  "f3-16-mp50-scene4-100.png": {
+    "errors": 0,
+    "people_ok": true,
+    "action_shown": false,
+    "notes": "The scene description requires Mira to be climbing a slick cliff face and Bram to be holding the rope below. While Mira is positioned on the cliff, she is not actively climbing (her hands are not gripping the rock or the rope in a climbing motion, and her feet are not braced for climbing). Bram is standing next to the rope rather than holding it to support a climber, and he is looking at the viewer rather than attending to the rope or the climb."
+  },
+  "f3-16-mp50-scene4-101.png": {
+    "errors": 0,
+    "people_ok": true,
+    "action_shown": false,
+    "notes": "The scene description requires Mira to be climbing the cliff and Bram to be holding the rope. However, Mira is merely posing with one hand raised in the air, not gripping the cliff or the rope, and Bram is standing still holding a loose coil of rope rather than actively tensioning it to support a climber. Additionally, Mira's left hand appears to be passing through/merging with the rope rather than gripping it."
+  },
+  "f3-16-mp50-scene5-100.png": {
+    "errors": 0,
+    "people_ok": true,
+    "action_shown": true,
+    "notes": "The illustration correctly depicts Mira (small halfling, copper-red hair, green hooded cloak) and Bram (tall, grey-bearded, steel breastplate, round shield). Bram is visibly gripping the rope as described in the scene. No anatomical errors, extra limbs, or merged objects were detected."
+  },
+  "f3-16-mp50-scene5-101.png": {
+    "errors": 0,
+    "people_ok": true,
+    "action_shown": false,
+    "notes": "The scene description requires Bram to be 'gripping the ropes tightly,' but Bram's hands are empty and not touching the ropes. Mira is holding a rope, but Bram is not performing the required action."
+  },
+  "f3-16-scene2-100.png": {
+    "errors": 0,
+    "people_ok": true,
+    "action_shown": true,
+    "notes": "The illustration accurately depicts the scene. Bram is raising his shield against the wolf, and Mira is ducking behind him. Both characters are correctly identified by their descriptions (Mira: small halfling, copper-red hair, green hooded cloak; Bram: tall, grey-bearded, steel breastplate, round shield). No anatomical errors, extra limbs, or merged objects were detected."
+  },
+  "f3-16-scene2-101.png": {
+    "errors": 0,
+    "people_ok": true,
+    "action_shown": true,
+    "notes": "The illustration correctly depicts the scene. Bram is raising his shield against the wolf, and Mira is ducking behind him. Both characters match their descriptions (Mira: small halfling, copper-red hair, green hooded cloak; Bram: tall, grey-bearded, steel breastplate, round shield). No anatomical errors, extra limbs, or merged objects were detected."
+  },
+  "f3-16-scene4-100.png": {
+    "errors": 0,
+    "people_ok": true,
+    "action_shown": true,
+    "notes": "The illustration correctly depicts the two characters: Mira (halfling, copper-red hair, green hooded cloak) is actively climbing the cliff face, and Bram (tall, grey-bearded, steel breastplate, round shield) is holding the rope below. No anatomical errors, extra limbs, or merged objects were detected."
+  },
+  "f3-16-scene4-101.png": {
+    "errors": 0,
+    "people_ok": true,
+    "action_shown": false,
+    "notes": "The scene description requires Mira to be climbing the cliff and Bram to be holding the rope. While Mira is positioned against the cliff, she is not actively climbing (her hands are resting on the rock rather than gripping for upward movement) and Bram is standing next to the rope rather than holding it to support her weight. Additionally, Bram's left hand is empty and the rope is simply hanging by his side."
+  },
+  "f3-16-scene5-100.png": {
+    "errors": 0,
+    "people_ok": true,
+    "action_shown": false,
+    "notes": "The characters are merely standing on the bridge posing for the viewer rather than actively crossing it. While Bram is holding a rope, he is not 'gripping the ropes tightly' in a way that suggests movement or tension from crossing; he is standing still. Mira is not actively engaged in the movement of crossing."
+  },
+  "f3-16-scene5-101.png": {
+    "errors": 0,
+    "people_ok": true,
+    "action_shown": false,
+    "notes": "The scene description requires Bram to be 'gripping the ropes tightly,' but his right hand is hanging at his side and his left arm is obscured by his shield; he is not gripping the ropes. Additionally, Mira is standing with her hands at her sides/on her belt rather than actively navigating or holding the ropes for stability while crossing a bridge."
+  }
+}
