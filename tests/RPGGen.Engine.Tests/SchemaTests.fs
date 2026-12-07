@@ -20,7 +20,14 @@ let parse (s: string) =
 let tests =
     testList
         "schema"
-        [ test "ids become enums" {
+        [ test "every sample opening is valid" {
+              for KeyValue(key, o) in Samples.openings do
+                  match Setup.opening o with
+                  | Ok events -> Expect.isNonEmpty events key
+                  | Error e -> failtestf "%s: %A" key e
+          }
+
+          test "ids become enums" {
               let s = Schema.forType<PlannedAction> ids
               Expect.stringContains s """"enum":["mira","bram"]""" s
           }

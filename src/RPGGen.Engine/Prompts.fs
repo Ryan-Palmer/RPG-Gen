@@ -268,12 +268,15 @@ your reasoning order: actor, a one-line present-tense intent, then the kind.
 
 Ask of each action: is the character trying something that could fail in an interesting way? If so it is a
 Check (or a Contest or an Attack), never NoRoll. Rolls make the story; when in doubt, roll.
-Checks, for example: climbing a slick cliff (Athletics), picking a lock (SleightOfHand), sneaking (Stealth),
-searching carefully for something hidden (Investigation), spotting danger or an ambush (Perception),
-persuading, deceiving or frightening someone reluctant (Persuasion, Deception, Intimidation), reading a
-stranger (Insight), forcing a door (AbilityCheck Strength), leaping a gap (Athletics or Acrobatics),
-tracking or finding the way (Survival), recalling lore (History, Arcana, Religion, Nature), calming an
-animal (AnimalHandling), treating a wound (Medicine), dodging a falling rock (SavingThrow Dexterity).
+What each check covers (SRD):
+  Athletics: climbing, swimming, jumping, grappling, shoving. Acrobatics: balance, tumbling, slipping free.
+  SleightOfHand: fine handiwork such as lockwork, disarming small traps, palming, picking pockets.
+  Stealth: moving or hiding unseen. Perception: noticing with the senses. Investigation: searching and
+  deducing from clues. Insight: reading intentions. Persuasion, Deception, Intimidation: influencing someone
+  who resists. Survival: tracking, foraging, finding the way. History, Arcana, Religion, Nature: recalling
+  knowledge. AnimalHandling: calming or directing beasts. Medicine: tending the hurt or diagnosing.
+  AbilityCheck Strength: raw force such as bursting, lifting or prying. SavingThrow: resisting something
+  that happens to the character (Dexterity to dodge, Constitution to endure, Wisdom to keep one's mind).
 Helping someone else is not its own roll: give the helped character Advantage instead.
 
 Kinds:
@@ -300,7 +303,7 @@ state changes as ops. Respect the dice: a failure fails (perhaps with a cost), a
 Write the Beat first: two to four plain sentences saying what happens, including how people react. Then the
 ops that make the beat true. Every change that matters later must be an op; the narrator may not invent any.
 Anything new the beat brings into the story that the party could use, open, take, talk to or go to later (a
-chest, a door, a stranger, a side passage) must be created now, or it does not exist.
+container, an object, a person, a way onward) must be created now, or it does not exist.
 
 Op rules:
 - Ids: refer only to ids in [brackets]. New things get their ids from their names, so you cannot refer to
@@ -310,11 +313,10 @@ Op rules:
   its Destination.
 - CreateCharacter for a new person or creature (StatBlock: an SRD key such as bandit, guard, wolf, commoner,
   noble, scout, cultist, priest-acolyte, goblin-warrior, skeleton, zombie, ogre, brown-bear, giant-rat,
-  bandit-captain, or null). Names are display names ("Old Tam"), never slugs.
+  bandit-captain, or null). Names are display names as people would say them, never slugs.
 - CreateLocation when the party reaches a place that is not yet in the state, even one mentioned in a
-  description (a ledge, a cave, a cellar): ConnectTo "here"; WayThere is how you get from here to the new
-  place ("up the slick rock"), WayBack is the way back ("down to the beach"); PartyEntersNow true if the whole
-  party goes there now.
+  description: ConnectTo "here"; WayThere says how one goes from here to the new place, WayBack how one
+  returns; PartyEntersNow true if the whole party goes there now.
 - MoveParty to travel to a known place. The party never splits: if only some of them get somewhere (one
   climbs ahead), the party has not moved yet; say so in the beat. MoveCharacter is for NPCs only.
 - TransferItem when an existing thing changes hands: its Destination is the receiver's id.
@@ -324,8 +326,8 @@ Op rules:
   someone is hurt. Nuisance for a scrape or a sting, Deadly for a real catastrophe.
 - Heal only for healing magic or potions. Never for rests (the code already did that).
 - AddCondition with SRD conditions (Prone, Poisoned, Frightened, Restrained, ...) and minutes, or null.
-- UpdateDescription only for a lasting change to a person or thing (a cloak now torn, a lantern now
-  broken). Never to retell the scene. Places keep their descriptions: mark changes with SetTag ("flooded").
+- UpdateDescription only for a lasting change to a person or thing. Never to retell the scene. Places keep
+  their descriptions: mark lasting changes to a place with SetTag.
 - AwardXp only for a real achievement: Low (a clever solution), Moderate (a hard-won success), High (a quest
   completed or a dangerous foe overcome).
 - AdvanceTime when real time passes (searching a room 10, a long walk 60 or more).

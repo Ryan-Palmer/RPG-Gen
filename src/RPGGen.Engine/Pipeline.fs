@@ -24,7 +24,9 @@ type Engine =
     { Interpreter: Llm.Agent
       Resolver: Llm.Agent
       Narrator: Llm.Agent
-      Calls: Collections.Concurrent.ConcurrentQueue<Llm.CallRecord> }
+      Calls: Collections.Concurrent.ConcurrentQueue<Llm.CallRecord>
+      /// Holly's worn-phrase note for the narrator (switchable for eval arms).
+      WornNote: bool }
 
 let create (http: HttpClient) (settings: Llm.Settings) =
     let client = Llm.chatClient http settings
@@ -32,7 +34,8 @@ let create (http: HttpClient) (settings: Llm.Settings) =
     { Interpreter = Llm.agent client "interpreter" Prompts.interpreter 0.2f
       Resolver = Llm.agent client "resolver" Prompts.resolver 0.4f
       Narrator = Llm.agent client "narrator" Prompts.narrator 0.9f
-      Calls = Collections.Concurrent.ConcurrentQueue() }
+      Calls = Collections.Concurrent.ConcurrentQueue()
+      WornNote = true }
 
 let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) (ct: CancellationToken) =
     task {
@@ -96,7 +99,7 @@ let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit)
         return page
     }
 
-let private interpret (engine: Engine) (w: World) (slice: string) (input: string) ct =
+let interpret (engine: Engine) (w: World) (slice: string) (input: string) ct =
     task {
         let schema = Schema.forType<Interpretation> (Schema.Ids.ofWorld w)
         let! result, _, call = Llm.runJson<Interpretation> engine.Interpreter "Interpretation" schema (Prompts.interpretUser slice input) ct
@@ -182,7 +185,7 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
         let allEvents = mech.Events @ events2
         let facts = Prompts.facts w0 w2 allEvents
         let slice2 = Prompts.stateSlice w2 summaries
-        let worn = Prompts.wornPhrases (pages |> List.map _.Narration)
+        let worn = if engine.WornNote then Prompts.wornPhrases (pages |> List.map _.Narration) else []
         let! narration, narrateCall = narrate engine (Prompts.narrateUser slice2 input resolution.Beat facts worn) emit ct
 
         let page =

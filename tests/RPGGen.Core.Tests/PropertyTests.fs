@@ -126,40 +126,6 @@ let run (ops, seed: int) =
         world
         ops
 
-let rec chain (w: World) (id: ItemId) (seen: Set<ItemId>) =
-    if seen.Contains id then
-        false
-    else
-        match w.Items.TryFind id with
-        | Some { Holder = InContainer parent } -> chain w parent (seen.Add id)
-        | _ -> true
-
-let invariants (before: World) (w: World) =
-    [ for c in w.Party |> List.map (fun id -> w.Characters[id]) do
-          c.Location = w.PartyLocation, $"{c.Name} is not with the party"
-      for c in w.Characters.Values do
-          c.Hp.Current >= 0 && c.Hp.Current <= c.Hp.Max && c.Hp.Temp >= 0, $"{c.Name} HP {c.Hp}"
-          c.Exhaustion >= 0 && c.Exhaustion <= 6, $"{c.Name} exhaustion"
-          c.Gold >= 0, $"{c.Name} gold"
-          w.Locations.ContainsKey c.Location, $"{c.Name} is nowhere"
-          (c.Life = Down) = (c.Hp.Current = 0 && c.Life <> Dead), $"{c.Name} down/HP mismatch {c.Life} {c.Hp}"
-          c.Equipped |> Set.forall (fun i -> w.Items[i].Holder = HeldBy c.Id), $"{c.Name} equips what they don't hold"
-      for i in w.Items.Values do
-          (match i.Holder with
-           | InLocation l -> w.Locations.ContainsKey l
-           | HeldBy c -> w.Characters.ContainsKey c
-           | InContainer b -> w.Items.ContainsKey b),
-          $"{i.Name} has a missing holder"
-
-          chain w i.Id Set.empty, $"{i.Name} is in a container loop"
-      for KeyValue(id, c) in before.Characters do
-          w.Characters.ContainsKey id, $"{c.Name} was removed"
-
-          not (c.Life = Dead && w.Characters[id].Life <> Dead), $"{c.Name} came back from the dead"
-      for id in Seq.concat [ w.Characters.Keys |> Seq.map Id.character; w.Items.Keys |> Seq.map Id.item; w.Locations.Keys |> Seq.map Id.location ] do
-          Slug.isValid id, $"bad id {id}"
-      w.Party = before.Party, "the party changed" ]
-
 [<Tests>]
 let tests =
     testList
@@ -183,9 +149,9 @@ let tests =
           testPropertyWithConfig config "invariants hold after any op sequence" (fun (ops: Op list, seed: int) ->
               let w, _, _ = run (ops, seed)
 
-              match invariants world w |> List.filter (fst >> not) with
+              match Invariants.check world w with
               | [] -> ()
-              | broken -> failtestf "%A\nops: %A" (List.map snd broken) ops)
+              | broken -> failtestf "%A\nops: %A" broken ops)
 
           testPropertyWithConfig config "the world is the fold of its events" (fun (ops: Op list, seed: int) ->
               let w, events, _ = run (ops, seed)

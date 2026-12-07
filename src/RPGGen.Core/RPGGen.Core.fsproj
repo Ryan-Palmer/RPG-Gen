@@ -15,6 +15,7 @@
     <Compile Include="Decide.fs" />
     <Compile Include="Mechanics.fs" />
     <Compile Include="Setup.fs" />
+    <Compile Include="Invariants.fs" />
   </ItemGroup>
 
   <ItemGroup>

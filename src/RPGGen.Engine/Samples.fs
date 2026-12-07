@@ -49,6 +49,96 @@ let compass: Setup.OpeningSpec =
       Weather = "cold rain off the sea"
       StartMinutes = 17 * 60 + 40 }
 
+let drownedBell: Setup.OpeningSpec =
+    { Bible =
+        { Title = "The Drowned Bell"
+          Genre = "canal-city intrigue in a decaying merchant republic"
+          Tone = "foggy, sly and melancholy, with sudden knives"
+          Magic = "scholarly and licensed; unlicensed casting is a crime; relics of the drowned saints are real"
+          Limits = "no resurrection; no teleportation; the Doge's law reaches every canal"
+          ArtStyle = "hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate" }
+      StartName = "Saint Orla's Steps"
+      StartDescription =
+        "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+      StartVisual = "marble steps into a misty canal, shuttered chapel, moored gondolas, customs house across the water"
+      Party =
+        [ { Name = "Ysolde"
+            Concept = "a human cleric of the drowned saints, sent to recover a stolen chapel bell"
+            Visual = "tall woman with close-cropped black hair, sea-grey robes over a chain shirt, a silver anchor pendant, a mace at her hip"
+            Description = "calm, watching the water"
+            Class = "cleric"
+            Abilities = { Str = 13; Dex = 10; Con = 14; Int = 11; Wis = 16; Cha = 12 }
+            Skills = [ Insight; Religion ]
+            Expertise = []
+            Gear =
+              [ { Name = "Mace"; Kind = Weapon "mace"; Equip = true }
+                { Name = "Chain Shirt"; Kind = Armor "chain-shirt"; Equip = true }
+                { Name = "Shield"; Kind = Armor "shield"; Equip = true }
+                { Name = "Holy Symbol"; Kind = Gear; Equip = false } ]
+            GoldGp = 7 }
+          { Name = "Fenn"
+            Concept = "an elf wizard expelled from the Academy for unlicensed research, owes money to everyone"
+            Visual = "slender elf with long silver-blond hair in a messy braid, ink-stained fingers, patched blue coat, a leather satchel of books"
+            Description = "restless, counting debts in his head"
+            Class = "wizard"
+            Abilities = { Str = 8; Dex = 14; Con = 12; Int = 16; Wis = 12; Cha = 13 }
+            Skills = [ Arcana; Investigation ]
+            Expertise = []
+            Gear =
+              [ { Name = "Quarterstaff"; Kind = Weapon "quarterstaff"; Equip = true }
+                { Name = "Dagger"; Kind = Weapon "dagger"; Equip = false }
+                { Name = "Spellbook"; Kind = Gear; Equip = false } ]
+            GoldGp = 5 } ]
+      Weather = "thick fog and a low drizzle"
+      StartMinutes = 6 * 60 + 15 }
+
+let greyhollow: Setup.OpeningSpec =
+    { Bible =
+        { Title = "Under Greyhollow"
+          Genre = "dungeon delve beneath a ruined dwarf-hold"
+          Tone = "tense and grimly funny"
+          Magic = "old runes still hold power; the dead may walk where the runes are broken"
+          Limits = "no gods answer below ground; no daylight past the gate"
+          ArtStyle = "hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate" }
+      StartName = "The Broken Gate"
+      StartDescription =
+        "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below."
+      StartVisual = "colossal carved stone gate half collapsed into a mountainside, stair descending into darkness, rubble and old bones"
+      Party =
+        [ { Name = "Hilde"
+            Concept = "a dwarf paladin returning to reclaim her grandmother's hold"
+            Visual = "stocky dwarf woman with braided auburn beard-locks, battered plate-and-mail, a warhammer, a round shield bearing an anvil"
+            Description = "grim, touching the runes as she passes"
+            Class = "paladin"
+            Abilities = { Str = 16; Dex = 10; Con = 15; Int = 10; Wis = 12; Cha = 14 }
+            Skills = [ Athletics; Intimidation ]
+            Expertise = []
+            Gear =
+              [ { Name = "Warhammer"; Kind = Weapon "warhammer"; Equip = true }
+                { Name = "Chain Mail"; Kind = Armor "chain-mail"; Equip = true }
+                { Name = "Shield"; Kind = Armor "shield"; Equip = true }
+                { Name = "Torch"; Kind = Gear; Equip = false } ]
+            GoldGp = 9 }
+          { Name = "Pip"
+            Concept = "a cheerful human ranger who maps every tunnel and trusts nothing that grins"
+            Visual = "wiry young man with a shock of brown hair, green hooded jerkin, longbow across his back, a short sword, a map case"
+            Description = "sketching the gate on a scrap of map"
+            Class = "ranger"
+            Abilities = { Str = 12; Dex = 16; Con = 13; Int = 11; Wis = 14; Cha = 10 }
+            Skills = [ Perception; Stealth; Survival ]
+            Expertise = []
+            Gear =
+              [ { Name = "Longbow"; Kind = Weapon "longbow"; Equip = true }
+                { Name = "Shortsword"; Kind = Weapon "shortsword"; Equip = false }
+                { Name = "Leather Armor"; Kind = Armor "leather-armor"; Equip = true }
+                { Name = "Map Case"; Kind = Gear; Equip = false } ]
+            GoldGp = 6 } ]
+      Weather = "a thin, cold wind off the peaks"
+      StartMinutes = 15 * 60 }
+
+let openings =
+    Map [ "compass", compass; "bell", drownedBell; "greyhollow", greyhollow ]
+
 /// The smoke-test script (recorded as the `compass` cassette; changing it needs a re-record).
 let smokeScript =
     [ "Mira looks around the beach for a way up to the cave, and Bram keeps an eye on the woods."
