@@ -12,12 +12,12 @@ Read `CLAUDE.md`, then this file, then the current phase in `docs/PLAN.md`.
 - [x] S3 Voice. bard-1 frozen; cloned output WER 0–1.7%. Evidence: findings § S3 and S4 follow-up.
 - [x] S4 VRAM layout run for real over 3 turns: all stages under 30.5 GB with voice parking, FLUX.3 eviction and its text encoder on CPU. Evidence: `docs/evidence/phase0/layout-turns-te-cpu.json`.
 - [x] FLUX.3 action-staging rerun. Reference size made no difference; cropped head-and-shoulders references + a staging line fixed it (action shown 6/6). "Provisional" dropped. Evidence: findings § FLUX.3 action-staging rerun; `docs/evidence/phase0/image-action-*`.
-- [ ] Bring `docs/PLAN.md` up to date with Phase 0 outcomes: FLUX.3 replaces FLUX.2 (Decisions table, Illustration section, download list: FLUX.3 int8 model + qwen3vl_4b int8 TE, already downloaded; FLUX.2 fp4 TE downloaded but unused); sequential turn and the VRAM layout (Speed section); voice = Python sidecar (drop native option); ComfyUI launch command now under `C:\Users\Ryan\AppData\Local\Comfy-Desktop\ComfyUI-Installs\ComfyUI` (see findings § S2). Fix `CLAUDE.md`'s ComfyUI row to point at the findings launch command. Update memory note `rpggen-v2-plan`.
+- [x] `docs/PLAN.md` brought up to date with Phase 0 outcomes (decisions table, machine facts, one-turn sequence, Illustration, Voice, Speed, download list); `CLAUDE.md` services rows fixed; memory note updated.
 - [ ] Report Phase 0 go/no-go to Ryan with the sheet and a cloned-voice sample.
 
 ## Last done
 
-S4 layout verified over real turns (7 Dec). Voice sidecar now has `/park` and `/unpark` (`voice/engine.py`, `voice/server.py`). Evidence copied to `docs/evidence/phase0/` (tracked).
+FLUX.3 action-staging rerun (cropped refs + staging line fix the stiff poses) and PLAN.md brought up to date (7 Dec). Waiting on Ryan's go/no-go before Phase 1.
 
 ## Next step
 

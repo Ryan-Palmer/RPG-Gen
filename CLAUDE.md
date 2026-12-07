@@ -39,8 +39,10 @@ Update `docs/PROGRESS.md` at the end of each unit of work and before any long-ru
 | Service | Address | Notes |
 |---|---|---|
 | LM Studio | `http://127.0.0.1:1234/v1` | Always `127.0.0.1`, never `localhost` (IPv6 lookup costs ~2 s). Model `google/gemma-4-26b-a4b-qat`. CLI `lms`. |
-| ComfyUI (headless) | `http://127.0.0.1:8188` | Launch command in `docs/PLAN.md` → Machine facts. Data dir `I:\ComfyUI Docs`. Port 8000 is the desktop app's; leave it alone. |
-| Voice sidecar | `http://127.0.0.1:8766` | Holly's monitor uses 8765. |
+| ComfyUI (headless) | `http://127.0.0.1:8188` | ComfyUI 0.47.0 (Comfy Desktop). Launch command in `docs/phase0-findings.md` § S2. Data dir `I:\ComfyUI Docs`. Port 8000 is the desktop app's; leave it alone. |
+| Voice sidecar | `http://127.0.0.1:8766` | Holly's monitor uses 8765. Start: `HF_HOME='I:\.cache\huggingface' HF_HUB_OFFLINE=1 voice/.venv/Scripts/python.exe -m uvicorn server:app --app-dir voice --host 127.0.0.1 --port 8766` |
+
+Stop our own services by the PID listening on their port, never by command-line pattern.
 | App server | `http://127.0.0.1:5080` | |
 
 Disk: C: is nearly full; keep everything on I:. `HF_HOME=I:\.cache\huggingface` (user env var, set 7 Dec; pass it explicitly to processes started from shells that predate it). pip's cache is `I:\.cache\pip` (`%APPDATA%\pip\pip.ini`). ComfyUI models live in `I:\ComfyUI Docs\models`.

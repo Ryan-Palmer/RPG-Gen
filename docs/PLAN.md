@@ -12,7 +12,7 @@ This file is the handoff for implementation. It carries the machine facts needed
 
 | Topic | Decision |
 |---|---|
-| Stack | F# server on the latest .NET and F# (.NET 11 / F# 11), using **Giraffe** on ASP.NET Core, + plain web page (HTML/CSS/ES modules, no build step). Voice runs natively from .NET if the Phase 0 bake-off passes, otherwise as a small Python sidecar. |
+| Stack | F# server on the latest .NET and F# (.NET 11 / F# 11), using **Giraffe** on ASP.NET Core, + plain web page (HTML/CSS/ES modules, no build step). Voice runs as a small Python sidecar (Phase 0: the native route was rejected). |
 | F# style | Modern F# throughout (see "F# conventions" below). |
 | Agents | **Microsoft Agent Framework**, latest stable (GA 1.0 shipped April 2026; v1 used `1.0.0-preview.251219.1`), on `Microsoft.Extensions.AI`. |
 | Rules | As close to real D&D as possible (the 5e System Reference Document): classes, levels and XP, HP, AC, spell slots, class resources. Code rolls. Cut anything that hurts the storybook flow. |
@@ -20,7 +20,7 @@ This file is the handoff for implementation. It carries the machine facts needed
 | Narrator | A VoxCPM2 *designed* voice (from a text description), frozen as the reference clip. Start with an **old-man storyteller** voice, chosen by the implementer; Ryan may tune it later. |
 | Art style | Implementer picks a sensible storybook-illustration default; tuned once core mechanics and GUI work. |
 | LLM | `google/gemma-4-26b-a4b-qat` in LM Studio (already installed and loaded). |
-| Images | FLUX.2 klein 4B (distilled) in ComfyUI, with character reference images. Z-Image Turbo is the no-download fallback. |
+| Images | **FLUX.3 klein** (int8, 16 steps) in ComfyUI, with cropped character portraits as references (Phase 0 bake-off; replaced the planned FLUX.2 klein 4B, which swapped identities). Ryan accepted its licence on Hugging Face. |
 | v1 | Commit as a final snapshot (not the images), then move to `v1/`. |
 | Downloads | Pre-approved list below. Anything else: ask first. |
 
@@ -39,10 +39,9 @@ This file is the handoff for implementation. It carries the machine facts needed
 
 - **GPU:** RTX 5090, 32,607 MiB VRAM; 128 GB RAM. ~30 GB was in use at check time with Gemma loaded, so the LM Studio load settings need checking.
 - **LM Studio:** server at `http://127.0.0.1:1234/v1`. **Use `127.0.0.1`, never `localhost`** (Holly's config notes ~2 s per request lost to IPv6 lookup; v1 used `localhost`). Installed: `google/gemma-4-26b-a4b-qat` (15.6 GB), `google/gemma-4-31b-qat` (18.9 GB), `qwen/qwen3.8-27b` (17.7 GB), `qwen3.5-4b`, `text-embedding-nomic-embed-text-v1.5`. CLI: `lms`.
-- **ComfyUI:** desktop app at `C:\Users\Ryan\AppData\Local\Programs\ComfyUI\`; code in `...\resources\ComfyUI\` (**0.14.1, never yet started against its venv**; last run was 0.9.1). Data at `I:\ComfyUI Docs\` (`.venv` = Python 3.12.11, torch 2.9.1+cu130; `models\`; `custom_nodes\ComfyUI-Unload-Model-main`). Not running. comfy-cli is not installed and **is not needed**: the HTTP/WebSocket API plus a direct launch covers everything.
-  - Headless launch (run from `I:\ComfyUI Docs`, use port **8188** so the desktop app's 8000 stays free):
-    `"I:\ComfyUI Docs\.venv\Scripts\python.exe" "C:\Users\Ryan\AppData\Local\Programs\ComfyUI\resources\ComfyUI\main.py" --base-directory "I:\ComfyUI Docs" --user-directory "I:\ComfyUI Docs\user" --input-directory "I:\ComfyUI Docs\input" --output-directory "I:\ComfyUI Docs\output" --extra-model-paths-config "C:\Users\Ryan\AppData\Roaming\ComfyUI\extra_models_config.yaml" --listen 127.0.0.1 --port 8188`
-  - Installed models: `diffusion_models\z_image_turbo_bf16.safetensors`, `text_encoders\qwen_3_4b.safetensors` (7.49 GiB; **the same file klein 4B needs**), `vae\ae.safetensors`, plus Wan 2.2 and ACE-Step.
+- **ComfyUI (updated 7 Dec):** Comfy Desktop with **ComfyUI 0.47.0**; code at `C:\Users\Ryan\AppData\Local\Comfy-Desktop\ComfyUI-Installs\ComfyUI\ComfyUI\main.py` (the old `Programs\ComfyUI\resources` path is stale). Data at `I:\ComfyUI Docs\` (`.venv`, `models\`). comfy-cli is not needed: the HTTP API plus a direct launch covers everything.
+  - Headless launch on port **8188** (the desktop app's 8000 stays free), with its own user, DB, input and output dirs under `.run/`: see `docs/phase0-findings.md` § S2 for the exact command.
+  - Models in use: FLUX.3 klein int8 + `qwen3vl_4b_int8_convrot` + `flux2-vae` (see Illustration). Also installed: FLUX.2 klein 4B, Z-Image Turbo, Wan 2.2, ACE-Step.
 - **Voice (Holly, `I:\Repos\Holly`):** VoxCPM2 (`openbmb/VoxCPM2`, Apache-2.0, ~8 GB VRAM, 48 kHz), in-process Python. Venv has `voxcpm 2.0.3`, `torch 2.11.0+cu128`. Files to port from (copy, don't import across repos):
   - `app\tts_voxcpm.py` — engine, prompt cache, cache-size trim, worker-thread streaming. Calls the private `_generate_with_prompt_cache`, so **pin `voxcpm==2.0.3`**.
   - `app\tts_common.py` (leading-silence trim), `app\speech_text.py` (`SentenceChunker`, text clean-up), `app\louder.py` (+4 dB with limiter), `app\stt.py` (faster-whisper `large-v3-turbo`, for voice evals).
@@ -62,7 +61,7 @@ src/RPGGen.Engine/        turn pipeline, prompts, LLM / ComfyUI / voice clients,
 src/RPGGen.Server/        Giraffe on ASP.NET Core: API, SSE, audio WebSocket, serves web/
 src/RPGGen.Eval/          console app: scenario runner, metrics, HTML report
 web/                      storybook page (index.html, book.css, ES modules)
-voice/                    voice runtime: native VoxCPM2 or Python sidecar (decided in Phase 0)
+voice/                    voice: VoxCPM2 Python sidecar
 comfy/workflows/          API-format graphs (JSON)
 tests/RPGGen.Core.Tests/  Expecto + FsCheck
 tests/RPGGen.Engine.Tests/ cassette-based pipeline tests
@@ -95,10 +94,10 @@ Each stage is an Agent Framework agent. State changes come back as structured ou
 1. **Interpret** (small, not streamed, ~40 tokens out). Player text → `{ actor, intent, check }` where `check` is `None` (no roll needed: talking, looking, trivial acts) or `{ ability, skill, dc, advantage, reason }`. `dc` is an enum from the ladder 5/10/15/20/25, never a free number. May return `impossible` with a reason (e.g. using an item nobody holds).
 2. **Roll** (code). Seeded RNG per story, so runs replay. d20 + modifier + proficiency vs DC → critical failure / failure / success / critical success, plus margin. The page shows the roll.
 3. **Resolve** (not streamed, ~150 tokens out). Given the state slice, action and roll result → `{ ops[], beat, illustration { shot, focus, mood }, summary }`. Code validates every op. Rejected ops go back once with error messages for a repair; anything still rejected is dropped and logged. **State is committed here.**
-4. **In parallel after commit:**
-   - **Narrate** (streamed prose). Input is the beat plus the applied ops rendered as facts. Policy: the narrator adds sensory colour only. It may not introduce named characters, items, exits or state changes; anything that matters must already be an op. This closes v1's "two writers" problem, and the unbacked-claim metric (below) checks it.
-   - **Illustrate.** Code builds the prompt; the LLM only supplies the one-line `shot`.
-   - **Voice.** Narration is cut into sentences as it streams and sent to the sidecar.
+4. **In sequence after commit** (Phase 0, S4: running these in parallel slowed each 3–6× and overfilled VRAM):
+   - **Narrate** (streamed prose to the page). Input is the beat plus the applied ops rendered as facts. Policy: the narrator adds sensory colour only. It may not introduce named characters, items, exits or state changes; anything that matters must already be an op. This closes v1's "two writers" problem, and the unbacked-claim metric (below) checks it.
+   - **Illustrate** (voice parked). Code builds the prompt; the LLM only supplies the one-line `shot`. Then evict FLUX.3.
+   - **Voice** (unpark, speak the whole narration sentence by sentence, park). The order of illustrate and voice is a tunable.
 5. **Page committed** to the story log with action, check, roll, ops applied and rejected, narration, summary, asset paths and per-stage timings.
 
 ### World model and ops (`RPGGen.Core`)
@@ -139,19 +138,18 @@ Follow real D&D so it is familiar and consistent. Source: the D&D System Referen
 
 ### Illustration
 
-- ComfyUI headless on port 8188. No `UnloadAllModels` node; models stay loaded.
-- **Model:** `flux-2-klein-4b-fp8.safetensors` (Apache-2.0; Comfy's docs quote ~1.2 s per image on a 5090 at ~8.4 GB), text encoder `qwen_3_4b.safetensors` (installed), `flux2-vae.safetensors`. Sampler euler, `Flux2Scheduler`, 4 steps, cfg 1.
-- **Consistency:** each character gets a portrait at creation (also shown on their sheet). Page images use klein's multi-reference editing with the portraits of the characters present (cap 3–4), and optionally the last image of the same location. The art style is a fixed string chosen once per story, held in code. Each character's `visual` text is pasted verbatim. Seed = hash(story, page).
-- **Workflows:** `/prompt` needs API-format graphs but the official templates are UI-format. Get them by opening the klein templates in ComfyUI through the browser pane and exporting API format, or build from `/object_info`. Store under `comfy/workflows/`.
+- ComfyUI headless on port 8188 (launch command in `docs/phase0-findings.md` § S2). After each image, `POST /free {"unload_models":true,"free_memory":true}` and poll VRAM until it drops (idle + 1.5 GB).
+- **Model (Phase 0 bake-off 2):** **FLUX.3 klein** int8, `flux3-image-klein-int8-convrot.safetensors`; text encoder `qwen3vl_4b_int8_convrot.safetensors` (CLIPLoader type `flux3`, **`device=cpu`**); `flux2-vae.safetensors`. `ReferenceMultiLatent` → `KSampler(16 steps, cfg 1, euler, simple)`. References are cited in the prompt as `<ref_image_0>`… ~14 s per page with the text encoder on CPU (a second image from the same prompt: 2–3 s). FLUX.2 klein 4B was rejected: it swapped and lost identities.
+- **Consistency:** each character gets a full-length portrait at creation (shown on their sheet). Page images use **head-and-shoulders crops** of the portraits of the characters present (cap 3–4) as references, plus a staging line ("show the action in mid-movement, seen from the side, not posing for the viewer"); full-length references pulled every figure into the portrait pose. Keep text out of scenes (signs render gibberish) and add "no text, no lettering, no signature". The art style is a fixed string chosen once per story, held in code (default: engraving). Each character's `visual` text is pasted verbatim. Seed = hash(story, page).
+- **Options if staging needs more:** `Flux3LayoutPrompt` boxes placed by the Resolver; best-of-N with a vision judge.
+- **Graphs:** built in code (see `spikes/s2-comfy/klein3.py`), stored under `comfy/workflows/` if a static form helps.
 - **Client:** port v1's `Illustrator.fs` with close handling, timeouts and error reporting added.
-- **Fallback:** Z-Image Turbo (installed) with the same style string, `visual` text and seed policy.
 
 ### Voice
 
-- **Can VoxCPM2 run from .NET? Possibly, and Phase 0 decides.** The official VoxCPM README points to non-Python routes: `llama.cpp-omni` (C++, native VoxCPM2 from GGUF weights on CUDA, with a `voxcpm2-cli`), the community `VoxCPM.cpp` (ggml; its author says VoxCPM2 parity is still being validated), and an ONNX export aimed at CPU. None has a ready .NET binding, so "from .NET" means F# driving a native binary or library. There is no TorchSharp port.
-- **Quick check only (spike S3, time-boxed to about an hour):** try `llama.cpp-omni` first. Keep it only if a prebuilt Windows/CUDA binary works more or less straight away, clones from a reference clip, streams, and sounds as good as Holly's path. **At the first sign of trouble (building from source, missing features, quality doubts), stop and use the Python sidecar**, which is the known-good route. Either way the engine talks to one F# `Speaker` interface, so the choice can change later.
-- **Python sidecar shape (if used):** `voice/` on port 8766 (Holly's monitor uses 8765): `GET /health`, `POST /speak` (streamed 48 kHz mono PCM), `POST /design` (candidates from a description).
-- Narrator: design 3–5 old-man storyteller candidates, the implementer picks the best (clean audio, no artefacts, warm), save as `voice/data/narrator/reference.wav` + `.txt`, then use Holly's cloning path so the voice is identical on every page.
+- **Python sidecar (Phase 0 decision; native VoxCPM2 rejected in S3).** The engine talks to one F# `Speaker` interface, so this can change later.
+- **Sidecar** (`voice/`, port 8766; Holly's monitor uses 8765): `GET /health` (includes `parked`), `POST /speak` (streamed 48 kHz mono L16 PCM), `POST /reference`, `POST /park` and `POST /unpark` (move the model to system RAM and back, ~0.5 s each, frees ~5.3 GB). Pinned `voxcpm==2.0.3`, torch 2.11.0+cu128. Started with `HF_HOME=I:\.cache\huggingface HF_HUB_OFFLINE=1`.
+- Narrator: **bard-1** (Ryan's pick), frozen as `voice/data/narrator/reference.wav` + `.txt` and cloned on every page. Cloned output: STT round-trip WER 0–1.7%, ~1× real time at 10 timesteps.
 - Start with `compile = false` (torch.compile needs triton-windows and minutes of first-run compile); turn on only if measurement says it is worth it.
 - The F# server relays audio to the browser over a WebSocket (played with Web Audio) and saves it per page so paging back can replay it.
 
@@ -170,11 +168,13 @@ Follow real D&D so it is familiar and consistent. Source: the D&D System Referen
 
 v1: ~210–240 s per turn. **Targets (to be measured in Phase 0, not promised):** first narration text ≤ 3 s, first audio ≤ 4 s, illustration ≤ 8 s, whole page ≤ 15 s.
 
-Levers: three short constrained calls in place of ~11 round-trips; no full-state rewrites; no model unload/reload; `127.0.0.1`; shared prompt prefix; thinking off; 4-step klein; narration, image and voice in parallel; everything streamed.
+Levers: three short constrained calls in place of ~11 round-trips; no full-state rewrites; `127.0.0.1`; shared prompt prefix; thinking off; everything streamed. (Parallel stages were tried in Phase 0 and rejected.)
+
+**Measured turn layout (Phase 0, S4 follow-up; 3 real turns, Gemma at 12k context):** Gemma always resident. Narrate (peak ~20.9 GB, ~1–2 s for 120 words) → illustrate with the voice parked and FLUX.3's text encoder on CPU (peak ~28.2 GB, ~14 s) → `/free` FLUX.3 → unpark voice, speak, park (peak ~26.3 GB; first audio ~1 s; ~1× real time). Every stage stays under 30.5 GB. With the text encoder on GPU the image stage peaked at 31.7 GB, over the ceiling. Running over budget also spilled into shared memory and made the LLM's speed erratic, so the budget is a stability limit, not just a margin.
 
 **VRAM budget: aim for 30.5 GB or less in normal play** (of 32.6 GB), so that opening a browser or similar does not tip the machine over. **Hard ceiling 31.5 GB**, used only as a last resort when nothing else works, and reported to Ryan as a known limit ("be careful what else is open while playing"), not left as a surprise. Never above 31.5 GB. `dev.ps1 status` and the eval latency report both show peak VRAM against this budget.
 
-**It does not obviously fit:** Gemma ~16–18 GB + VoxCPM2 ~8 GB + klein ~8.4 GB ≈ 33 GB, about 2.5 GB over budget before any mitigation. v1 handled this by evicting models every turn (`lms unload --all` after the DM and illustrator calls, plus the `UnloadAllModels` node), which meant reloading a 27B model twice a turn and was a large part of the 3½ minutes. v2 aims to keep everything resident. Mitigations in order: cap LLM context (8–12k); the 3.85 GB fp4 text encoder; let ComfyUI move the text encoder to RAM between encodes; text encoder on CPU; and only as a last resort, evict the image model between pages (never the LLM). **GPU contention is a tunable to measure** (order and overlap of image vs voice vs narration), not an assumption.
+**Planning-time estimate (superseded by the measured layout above):** Gemma ~16–18 GB + VoxCPM2 ~8 GB + klein ~8.4 GB ≈ 33 GB, about 2.5 GB over budget before any mitigation. v1 handled this by evicting models every turn (`lms unload --all` after the DM and illustrator calls, plus the `UnloadAllModels` node), which meant reloading a 27B model twice a turn and was a large part of the 3½ minutes. v2 aims to keep everything resident. Mitigations in order: cap LLM context (8–12k); the 3.85 GB fp4 text encoder; let ComfyUI move the text encoder to RAM between encodes; text encoder on CPU; and only as a last resort, evict the image model between pages (never the LLM). **GPU contention is a tunable to measure** (order and overlap of image vs voice vs narration), not an assumption.
 
 ## Tests and eval harness
 
@@ -203,7 +203,7 @@ Levers: three short constrained calls in place of ~11 round-trips; no full-state
 
 Each phase ends with tests green, a scorecard where relevant, and a short note in `docs/`.
 
-- **Phase 0 — Archive and spike (go/no-go).**
+- **Phase 0 — Archive and spike (go/no-go).** *Done 7 Dec; results and the changes they forced are in `docs/phase0-findings.md` and folded into this plan.*
   - Archive: commit v1's working tree as a final snapshot (images excluded), `git mv` `POC/` and the two notebooks into `v1/`, change the ignore rule to `v1/POC/images/`, create branch `v2`.
   - S1 LM Studio through Agent Framework (latest stable): streaming + structured output + thinking off; F# record/union schemas; tokens/s, time to first token (vs raw HTTP), prompt-cache reuse; Workflows yes/no.
   - S2 ComfyUI: headless start on 8188 (if 0.14.1 fails on missing packages, `pip install -r requirements.txt` in its venv); klein text-to-image and multi-reference graphs in API format; timings. Bake-off: klein multi-reference vs Z-Image text-only on a fixed 12-shot consistency set.
@@ -224,16 +224,16 @@ Each phase ends with tests green, a scorecard where relevant, and a short note i
 
 | File | Size | Source | Licence | Goes to |
 |---|---|---|---|---|
-| `flux-2-klein-4b-fp8.safetensors` | 4.07 GB | `huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8` | Apache-2.0 | `I:\ComfyUI Docs\models\diffusion_models` |
-| `flux2-vae.safetensors` | 336 MB | `huggingface.co/Comfy-Org/flux2-dev` (`split_files/vae`) | check on download | `...\models\vae` |
-| `qwen_3_4b_fp4_flux2.safetensors` (only if VRAM needs it) | 3.85 GB | `huggingface.co/Comfy-Org/flux2-klein-4B` (`split_files/text_encoders`) | Apache-2.0 (repo) | `...\models\text_encoders` |
+| **`flux3-image-klein-int8-convrot.safetensors`** (in use; downloaded 7 Dec) | 5.83 GB | `huggingface.co/black-forest-labs/flux-3-image-klein-comfy` (`diffusion_models/`) | gated; Ryan accepted the licence | `...\models\diffusion_models` |
+| **`qwen3vl_4b_int8_convrot.safetensors`** (in use; downloaded 7 Dec) | 4.86 GB | same repo (`text_encoders/`) | as above | `...\models\text_encoders` |
+| `flux-2-klein-4b-fp8.safetensors` (downloaded; superseded by FLUX.3) | 4.07 GB | `huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8` | Apache-2.0 | `I:\ComfyUI Docs\models\diffusion_models` |
+| `flux2-vae.safetensors` (in use, also by FLUX.3) | 336 MB | `huggingface.co/Comfy-Org/flux2-dev` (`split_files/vae`) | check on download | `...\models\vae` |
+| `qwen_3_4b_fp4_flux2.safetensors` (downloaded; unused) | 3.85 GB | `huggingface.co/Comfy-Org/flux2-klein-4B` (`split_files/text_encoders`) | Apache-2.0 (repo) | `...\models\text_encoders` |
 | `openbmb/VoxCPM2` weights (probably already cached by Holly) | ~2B params | Hugging Face | Apache-2.0 | HF cache |
 | faster-whisper `large-v3-turbo` (voice evals; probably cached) | ~1.6 GB | Hugging Face | MIT | HF cache |
-| `llama.cpp-omni` source or release build (native voice bake-off) | small | the repository linked from the official `OpenBMB/VoxCPM` README | check on download | `voice/native/` |
-| VoxCPM2 GGUF weights (native voice bake-off) | check on download | `huggingface.co/DennisHuang648/VoxCPM2-GGUF` — **a community conversion, not an official source**; strike this row if you'd rather not | check on download | `voice/native/` |
 | D&D SRD text/data (rules data files) | small | Wizards of the Coast's official SRD (CC-BY-4.0) | CC-BY-4.0 | `src/RPGGen.Core/data/` |
 
-**Installs:** (no build toolchains for the native voice route: if it needs building from source, take the Python path); a venv in `voice/` (torch from the cu128 index, `voxcpm==2.0.3`, `kaldifst==1.9.0`, starlette, uvicorn, soundfile, numpy, faster-whisper; `triton-windows<3.8` only if compile is turned on); a newer .NET 11 SDK patch via `winget` if one exists; NuGet packages (Microsoft.Agents.AI and its OpenAI / Workflows packages, Microsoft.Extensions.AI and its Evaluation packages, Giraffe, Expecto, FsCheck, FSharp.SystemTextJson, FsToolkit.ErrorHandling, FSharp.Control.AsyncSeq and similar); the Fantomas dotnet tool; `@playwright/test` and its Chromium; `pip install -r requirements.txt` into `I:\ComfyUI Docs\.venv` **only if** ComfyUI 0.14.1 will not start (it is the update the desktop app would apply itself).
+**Installs:** a venv in `voice/` (torch from the cu128 index, `voxcpm==2.0.3`, `kaldifst==1.9.0`, starlette, uvicorn, soundfile, numpy, faster-whisper; `triton-windows<3.8` only if compile is turned on); a newer .NET 11 SDK patch via `winget` if one exists; NuGet packages (Microsoft.Agents.AI and its OpenAI / Workflows packages, Microsoft.Extensions.AI and its Evaluation packages, Giraffe, Expecto, FsCheck, FSharp.SystemTextJson, FsToolkit.ErrorHandling, FSharp.Control.AsyncSeq and similar); the Fantomas dotnet tool; `@playwright/test` and its Chromium; nothing further for ComfyUI (Ryan updated the desktop app to 0.47.0, which brought its own packages).
 
 **Actions:** start/stop the LM Studio server and load/unload models with `lms`; run ComfyUI headless on 8188; run the voice sidecar and the app server; commit and push on branch `v2`.
 
