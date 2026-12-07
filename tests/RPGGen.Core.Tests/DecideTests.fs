@@ -119,7 +119,7 @@ let tests =
               let w, events = apply world [ for _ in 1..3 -> AwardXp("deeds", High) ]
               Expect.equal (bram' w).Level 2 "300 XP"
               Expect.equal (bram' w).Hp.Max 20 "12 + (10/2 + 1 + 2)"
-              Expect.contains events (LevelGained(bid, 2, 8)) ""
+              Expect.contains events (LevelGained(bid, 2, { Current = 20; Max = 20; Temp = 0 })) ""
           }
 
           test "conditions expire when time passes" {
@@ -171,6 +171,35 @@ let tests =
               Expect.equal (o.World.Characters[CharacterId "wolf"]).Hp.Current 7 "unarmed: 11 - (1 + Str 3)"
               Expect.equal (o.World.Characters[CharacterId "wolf"]).Attitude Hostile ""
               Expect.isTrue (o.Attacked.Contains(CharacterId "wolf")) ""
+          }
+
+          test "a downed PC wakes with 1 HP on a short rest, then spends Hit Dice" {
+              let down = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
+              Expect.equal (mira' down).Life Down ""
+              let w = Evolve.fold down (Decide.rest (Rng.fixedRolls [ 3 ]) down ShortRest)
+              Expect.equal (mira' w).Life Alive ""
+              Expect.isFalse ((mira' w).Conditions.ContainsKey Unconscious) ""
+              Expect.equal (mira' w).Hp.Current 5 "1 + (3 + Con 1)"
+          }
+
+          test "mechanics: an attack forced onto a bystander is refused" {
+              // "attack the wolf" with no wolf: the id enum lands on Old Tam, who is not hostile and not named.
+              let action =
+                  { Actor = bid
+                    Intent = "Bram charges the wolf"
+                    Kind = Attack(CharacterId "old-tam", None) }
+
+              let o = Mechanics.run (Rng.fixedRolls [ 15 ]) world [ action ]
+
+              match o.Rolls with
+              | [ Refused _ ] -> Expect.equal (o.World.Characters[CharacterId "old-tam"]).Hp.Current 4 "unhurt"
+              | other -> failtestf "%A" other
+
+              let named = { action with Intent = "Bram punches Old Tam" }
+
+              match (Mechanics.run (Rng.fixedRolls [ 15 ]) world [ named ]).Rolls with
+              | [ Attacked _ ] -> ()
+              | other -> failtestf "naming him allows it: %A" other
           }
 
           test "mechanics: a downed character cannot act" {

@@ -196,7 +196,7 @@ let tests =
               let w1, e1, _ = run (List.take half ops, seed)
               let _, e2, _ = Decide.applyOps { Rng = Rng.seeded 1UL; AttackedThisPage = Set.empty } w1 (List.skip half ops)
 
-              let setup = { Number = 0; Input = ""; Actions = []; Rolls = []; Requested = []; Rejected = []; Repaired = false
+              let setup = { Number = 0; Input = ""; Actions = []; Rolls = []; Requested = []; Rejected = []; Repaired = false; FirstOps = None; FirstRejected = None
                             Events = setupEvents; Beat = ""; Summary = ""; Narration = ""; Shot = None; ImagePrompt = None
                             Image = None; Audio = None; Timings = Map.empty }
 

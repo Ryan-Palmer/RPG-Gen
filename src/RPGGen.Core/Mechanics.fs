@@ -18,6 +18,14 @@ let private commit (o: Outcome) roll events =
         Rolls = o.Rolls @ [ roll ]
         Events = o.Events @ events }
 
+/// Does the text name this character (any word of their name of 3+ letters, or their id)?
+let private names (c: Character) (text: string) =
+    let t = text.ToLowerInvariant()
+
+    t.Contains(Id.character c.Id)
+    || c.Name.ToLowerInvariant().Split(' ', System.StringSplitOptions.RemoveEmptyEntries)
+       |> Array.exists (fun w -> w.Length >= 3 && t.Contains w)
+
 let private step (rng: Rng) (o: Outcome) (a: PlannedAction) =
     let w = o.World
 
@@ -43,6 +51,10 @@ let private step (rng: Rng) (o: Outcome) (a: PlannedAction) =
             // on a companion. The party never fights itself.
             | Some target when actor.Kind = PlayerCharacter && target.Kind = PlayerCharacter ->
                 refuse o actor.Id $"{actor.Name} will not attack {target.Name}, a companion"
+            // Same cause, other victim: "attack the wolf" with no wolf present lands on whoever is here. Attacking
+            // someone who is not hostile must name them.
+            | Some target when target.Attitude <> Hostile && not (names target a.Intent) ->
+                refuse o actor.Id $"there is no such foe here ({target.Name} is not hostile)"
             | Some target ->
                 let weaponOk =
                     match weapon |> Option.bind w.Items.TryFind with

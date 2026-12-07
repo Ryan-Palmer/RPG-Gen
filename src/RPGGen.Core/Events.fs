@@ -30,7 +30,7 @@ type Event =
     | TimeAdvanced of minutes: int
     | WeatherSet of weather: string
     | XpGained of who: CharacterId * amount: int
-    | LevelGained of who: CharacterId * level: int * hpGain: int
+    | LevelGained of who: CharacterId * level: int * hp: Hp // hp after (a downed character gains only maximum)
     | Equipped of who: CharacterId * item: ItemId
     | Unequipped of who: CharacterId * item: ItemId
     | ArmorClassSet of who: CharacterId * ac: int

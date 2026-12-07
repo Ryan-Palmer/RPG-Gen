@@ -139,15 +139,22 @@ let awardXp (w: World) (size: XpAward) =
           if c.Life <> Dead then
               XpGained(c.Id, amount)
               let newLevel = min 20 (Srd.levelForXp (c.Xp + amount))
+              let mutable hp = c.Hp
 
               for level in c.Level + 1 .. newLevel do
-                  LevelGained(c.Id, level, Sheet.hpPerLevel c) ]
+                  let gain = Sheet.hpPerLevel c
+                  // Only a character who is up feels the new strength now; a downed one gains the maximum.
+                  hp <- { hp with Max = hp.Max + gain; Current = (if c.Life = Alive then hp.Current + gain else hp.Current) }
+                  LevelGained(c.Id, level, hp) ]
 
 /// Rests for the whole party (SRD). Short rest: one hour; spend Hit Dice (rolled, plus Con) while at least
 /// half a die's worth of HP is missing; short-rest pools refill. Long rest: eight hours; full HP, all Hit Dice,
-/// every pool, one level of Exhaustion removed. The fallen cannot be revived by resting.
+/// every pool, one level of Exhaustion removed.
+/// Phase 1 rule (docs/rules-cuts.md): with no death saves yet, a character who is Down is stable and wakes on a
+/// rest: on a short rest with 1 HP (the SRD's "a stable creature regains 1 HP after 1d4 hours") and may then
+/// spend Hit Dice; on a long rest, fully healed. The dead stay dead.
 let rest (rng: Rng) (w: World) (kind: RestKind) =
-    let members = w.Party |> List.choose w.Characters.TryFind |> List.filter (fun c -> c.Life = Alive)
+    let members = w.Party |> List.choose w.Characters.TryFind |> List.filter (fun c -> c.Life <> Dead)
 
     let refill (c: Character) recharges =
         [ for KeyValue(name, r) in c.Resources do
@@ -157,7 +164,7 @@ let rest (rng: Rng) (w: World) (kind: RestKind) =
     match kind with
     | ShortRest ->
         [ for c in members do
-              let mutable hp = c.Hp.Current
+              let mutable hp = if c.Life = Down then 1 else c.Hp.Current
               let mutable dice = c.HitDice.Current
 
               while dice > 0 && c.Hp.Max - hp >= c.HitDie / 2 + 1 do
@@ -167,6 +174,8 @@ let rest (rng: Rng) (w: World) (kind: RestKind) =
 
               if dice <> c.HitDice.Current then
                   HitDiceSet(c.Id, dice)
+
+              if hp <> c.Hp.Current then
                   yield! heal c (hp - c.Hp.Current)
 
               yield! refill c [ OnShortRest ]

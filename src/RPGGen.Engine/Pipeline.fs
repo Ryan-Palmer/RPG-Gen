@@ -76,6 +76,8 @@ let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit)
               Requested = []
               Rejected = []
               Repaired = false
+              FirstOps = None
+              FirstRejected = None
               Events = events
               Beat = ""
               Summary = $"""The story began at {spec.StartName} with {String.Join(" and ", spec.Party |> List.map _.Name)}."""
@@ -161,8 +163,12 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
                     | Ok r ->
                         let again = Decide.applyOps ctx mech.World r.Ops
                         let _, _, rej2 = again
-                        // Keep whichever attempt the rules accepted more of.
-                        if rej2.Length <= rejected1.Length then
+                        // Keep the repair if the rules accepted at least as many of its ops (an empty repair must
+                        // not replace a mostly valid answer); on a tie in accepted ops, fewer rejections wins.
+                        let accepted1 = first.Ops.Length - rejected1.Length
+                        let accepted2 = r.Ops.Length - rej2.Length
+
+                        if accepted2 > accepted1 || (accepted2 = accepted1 && rej2.Length <= rejected1.Length) then
                             return Ok(r, again, true, repairCall.Seconds)
                         else
                             return Ok(first, (w1, events1, rejected1), true, repairCall.Seconds)
@@ -187,6 +193,8 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
               Requested = resolution.Ops
               Rejected = rejected
               Repaired = repaired
+              FirstOps = if repaired then Some first.Ops else None
+              FirstRejected = if repaired then Some rejected1 else None
               Events = allEvents
               Beat = resolution.Beat
               Summary = resolution.Summary

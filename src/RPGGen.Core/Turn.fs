@@ -86,6 +86,10 @@ type Page =
       Requested: Op list // as finally asked for (after any repair)
       Rejected: Rejection list
       Repaired: bool
+      /// When a repair ran: the first attempt's ops and what the rules rejected of them (evals need both, or a
+      /// model that simply emits fewer ops would look better).
+      FirstOps: Op list option
+      FirstRejected: Rejection list option
       Events: Event list // everything committed on this page, in order
       Beat: string
       Summary: string

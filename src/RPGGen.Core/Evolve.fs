@@ -91,12 +91,12 @@ let evolve (w: World) (e: Event) : World =
     | TimeAdvanced minutes -> { w with Clock = GameTime(World.minutes w.Clock + minutes) }
     | WeatherSet weather -> { w with Weather = weather }
     | XpGained(who, amount) -> w |> character who (fun c -> { c with Xp = c.Xp + amount })
-    | LevelGained(who, level, hpGain) ->
+    | LevelGained(who, level, hp) ->
         w
         |> character who (fun c ->
             { c with
                 Level = level
-                Hp = { c.Hp with Max = c.Hp.Max + hpGain; Current = c.Hp.Current + hpGain }
+                Hp = hp
                 HitDice = { c.HitDice with Max = level; Current = c.HitDice.Current + 1 } })
     | Equipped(who, id) -> w |> character who (fun c -> { c with Equipped = c.Equipped.Add id })
     | Unequipped(who, id) -> w |> character who (fun c -> { c with Equipped = c.Equipped.Remove id })

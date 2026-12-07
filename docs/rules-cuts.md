@@ -14,3 +14,4 @@ the storybook format is listed here with the reason. Reviewed at every play chec
 | XP for non-combat achievements uses the SRD "XP Budget per Character" (Low / Moderate / High) for the party's level | The SRD has no milestone table; this keeps awards on the SRD's scale | Phase 1 |
 | Ability checks have no critical success or failure (SRD rule); attack rolls do | Kept as the SRD has it | Phase 1 |
 | Weapon mastery properties not used | Extra per-attack rules that add little in prose | Phase 1 |
+| **Downed characters stabilise on their own** (no death saves until Phase 5) and wake on a rest: 1 HP on a short rest (then Hit Dice), full on a long rest. A level-up while down raises only maximum HP | Without death saves a downed PC would never recover | Phase 1 |
