@@ -93,6 +93,44 @@ def action(*mps: str) -> None:
                 print(tag, i, seed, f"{t:.2f}s", flush=True)
 
 
+HINT = "Show the action in mid-movement, seen from the side, not posing for the viewer. "
+
+
+def staging(tag: str, crop: str = "0", desc: str = "0") -> None:
+    """Action scenes with the staging hint, refs at 0.5 MP. crop = fraction of the portrait height kept from the
+    top (0 = full portrait); desc = 1 pastes the MIRA/BRAM visual descriptions. Output: f3-16-<tag>-scene<i>-<seed>.png
+    Phase 0 runs: hint (crop 0, desc 0), crop (crop 0.5, desc 0), cropdesc (crop 0.5, desc 1)."""
+    from PIL import Image
+    frac, with_desc = float(crop), desc == "1"
+    refs = []
+    for who in ("mira", "bram"):
+        src = OUT / f"f3-16-portrait-{who}.png"
+        if frac:
+            im = Image.open(src)
+            src = OUT / f"crop{int(frac * 100)}-{who}.png"
+            im.crop((0, 0, im.width, int(im.height * frac))).save(src)
+        refs.append(upload(src))
+    who_text = f" {MIRA}. {BRAM}." if with_desc else ""
+    for i in ACTION_SCENES:
+        for seed in SEEDS:
+            prompt = (f"{SCENES[i]}. {HINT}Mira is the halfling woman in <ref_image_0>; Bram is the man in <ref_image_1>; "
+                      f"keep their faces, hair, clothes and equipment.{who_text} Clear, natural anatomy. Style: {STYLE}.")
+            t = run(klein3.graph(prompt, seed, refs=refs, ref_mp=0.5), OUT / f"f3-16-{tag}-scene{i}-{seed}.png")
+            print(tag, i, seed, f"{t:.2f}s", flush=True)
+
+
+def staging_sheet(*tags: str) -> None:
+    """One sheet per tag: rows wolf/cliff/bridge, columns seeds."""
+    from PIL import Image
+    W, H = 512, 384
+    for tag in tags:
+        img = Image.new("RGB", (W * len(SEEDS), H * len(ACTION_SCENES)), "white")
+        for r, i in enumerate(ACTION_SCENES):
+            for c, s in enumerate(SEEDS):
+                img.paste(Image.open(OUT / f"f3-16-{tag}-scene{i}-{s}.png").resize((W - 4, H - 4)), (c * W, r * H))
+        img.save(OUT / f"action-{tag}-sheet.jpg", quality=85)
+
+
 JUDGE = """You are checking an illustration for drawing errors before it goes into a printed storybook.
 The scene should show exactly two people: Mira (a small halfling woman, copper-red hair, green hooded cloak) and Bram (a tall grey-bearded man in a steel breastplate with a round shield).
 Look closely at hands, arms, legs, feet, shields, ropes and weapons. Count clear errors such as: a limb merging into an object, extra or missing limbs or fingers, feet or legs tangled or fused, a hand gripping nothing or passing through an object, a third person or missing person, a face badly distorted.
@@ -158,4 +196,5 @@ def sheet() -> None:
 
 
 if __name__ == "__main__":
-    {"generate": generate, "action": action, "score": score, "sheet": sheet}[sys.argv[1]](*sys.argv[2:])
+    {"generate": generate, "action": action, "staging": staging, "staging_sheet": staging_sheet,
+     "score": score, "sheet": sheet}[sys.argv[1]](*sys.argv[2:])
