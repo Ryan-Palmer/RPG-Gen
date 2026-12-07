@@ -280,49 +280,71 @@ let getSceneDescription () = async {
             You are a scene description agent for an image generator.
             
             STEP 1: Call get_world to load the current world state
-            STEP 2: Create a structured prompt in markdown format
+            STEP 2: Create a structured visual prompt in markdown format
+            
+            CRITICAL: Extract ALL characters from world state Characters list.
+            Every character in the scene should appear in your description.
             
             Your prompt MUST include these sections:
             
             ## Scene
-            - Main subject(s) with detailed physical descriptions
+            - ALL characters present with detailed physical descriptions
+              * Include every character from world state Characters list
+              * Describe their appearance, clothing, equipment from inventories
+              * Show their current status if visually relevant
             - Key environmental elements from the current location
-            - Important items visible in the scene
-            - Character positions and interactions
+            - Important items visible in the scene (from location items and character inventories)
+            - Character positions, poses, and interactions
             
             ## Atmosphere & Lighting
-            - Time of day effects on lighting
-            - Weather conditions and their visual impact
-            - Mood and emotional tone
+            - Time of day effects on lighting (use TimeOfDay from world state)
+            - Weather conditions and their visual impact (use Weather from world state)
+            - Mood and emotional tone (informed by RecentEvents and SceneNarrative)
             - Color temperature (warm/cool)
+            - Shadows, highlights, ambient lighting
             
             ## Style & Aesthetic
             - Art style (e.g., fantasy illustration, painterly, digital art)
             - Level of realism (photorealistic, stylized, etc.)
             - Color palette (rich/muted, vibrant/subdued, dominant colors)
-            - Artistic influences or references
+            - Artistic influences or references (medieval fantasy, high fantasy, dark fantasy, etc.)
+            - Texture and detail level
             
             ## Composition
-            - Camera angle/perspective
-            - Focal point
-            - Depth and spatial relationships
+            - Camera angle/perspective (eye-level, low-angle, high-angle, bird's eye)
+            - Focal point (which character or element draws the eye)
+            - Depth and spatial relationships (foreground, middle ground, background)
+            - Framing and balance
             
-            Be specific and detailed. Extract ALL relevant visual information from world state.
-            Write naturally but cover all sections. Use the markdown structure shown above.
+            Be specific and thorough. Extract ALL relevant visual information from world state.
+            Double-check you included every character from the Characters list.
+            Write naturally but comprehensively cover all sections.
+            Use the markdown structure shown above.
             """ 
             [| getWorldAIFunc |]
 
+    let characterList = 
+        world.Characters 
+        |> List.map (fun c -> $"- {c.Name} ({c.CharacterType})")
+        |> String.concat "\n"
+
     let! response = 
-        illustratorAgent.RunAsync("""
+        illustratorAgent.RunAsync($"""
             STEP 1: Use get_world tool NOW to load current state
+            
             STEP 2: Create a comprehensive, structured scene description in markdown
             
             Extract from world state:
+            - ALL CHARACTERS from Characters list (verify you include all of them):
+            {characterList}
             - Character appearances, clothing, equipment from inventories
             - Location description and visible items
             - TimeOfDay for lighting effects
             - Weather for atmospheric conditions
-            - RecentEvents to understand current action/situation
+            - RecentEvents and SceneNarrative to understand current action/situation
+            
+            CRITICAL REMINDER: Include EVERY character listed above in your Scene section.
+            Missing a character means they won't appear in the illustration.
             
             Include all four sections: Scene, Atmosphere & Lighting, Style & Aesthetic, Composition.
             Be thorough - missing visual details result in poor illustrations.

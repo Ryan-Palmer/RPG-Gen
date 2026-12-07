@@ -22,3 +22,5 @@ let printVerboseInfo text = printColored ConsoleColor.DarkGray text
 let printSuccess text = printColored ConsoleColor.DarkGreen text
 
 let printWorldStateOperation text = printColored ConsoleColor.DarkYellow text
+
+let printWarning text = printColored ConsoleColor.Red text

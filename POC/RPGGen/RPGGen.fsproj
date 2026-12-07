@@ -5,7 +5,10 @@
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="IMPROVEMENTS.md" />
     <None Include="paket.references" />
+    <None Include="PROMPT_ENGINEERING.md" />
+    <None Include="QUICK_SUMMARY.md" />
     <Compile Include="ConsoleOutput.fs" />
     <Compile Include="Process.fs" />
     <Compile Include="Agent.fs" />

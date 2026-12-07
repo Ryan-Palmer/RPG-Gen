@@ -31,14 +31,14 @@ let getPlayerCharacters () =
         else
             ConsoleOutput.printUserPrompt $"\nEnter description for {name}:"
             let description = Console.ReadLine()
-            let character = World.Character(World.CharacterType.PC, name, description, "Healthy", [])
+            let character = World.Character(World.CharacterType.PC, name, description, "Healthy", [], [])
             ConsoleOutput.printSuccess $"\nAdded {name} to the party!\n"
             getCharacterList (character :: acc)
     
     let characters = getCharacterList []
     if List.isEmpty characters then
         ConsoleOutput.printSystemMessage "No characters created. Creating a default character...\n"
-        [World.Character(World.CharacterType.PC, "Adventurer", "A brave hero ready for adventure", "Healthy", [])]
+        [World.Character(World.CharacterType.PC, "Adventurer", "A brave hero ready for adventure", "Healthy", [], [])]
     else
         List.rev characters
 
@@ -64,9 +64,12 @@ async {
     turnStopwatch.Stop()
     if verbose then ConsoleOutput.printVerboseInfo $"Total init time {turnStopwatch.Elapsed.Seconds} seconds\n"
 
+    let mutable turnCount = 0
+
     while true do
         turnStopwatch.Reset()
         turnStopwatch.Start()
+        turnCount <- turnCount + 1
 
         ConsoleOutput.printUserPrompt "Enter the players' action:\n"
         let userAction = Console.ReadLine()
@@ -85,6 +88,15 @@ async {
 
         ConsoleOutput.printSystemMessage "Evolving World state from narrative...\n"
         do! timedAction World.applyNarrative dmResponse "World evolution"
+        
+        ConsoleOutput.printSystemMessage "Cleaning up expired status effects...\n"
+        World.removeExpiredStatusEffects ()
+        
+        // Prune old events every 5 turns to keep context manageable
+        if turnCount % 5 = 0 then
+            ConsoleOutput.printSystemMessage "Pruning old events...\n"
+            World.pruneOldEvents 15
+        
         if verbose then printWorldState ()
 
         ConsoleOutput.printSystemMessage "Illustrating...\n"
