@@ -10,6 +10,7 @@ Run: voice/.venv/Scripts/python.exe -m uvicorn server:app --app-dir voice --host
 from __future__ import annotations
 
 import time
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 import torch
@@ -70,8 +71,14 @@ async def reference(request: Request) -> JSONResponse:
     return JSONResponse({"ok": True})
 
 
+@asynccontextmanager
+async def lifespan(_app):
+    startup()
+    yield
+
+
 app = Starlette(routes=[
     Route("/health", health),
     Route("/speak", speak, methods=["POST"]),
     Route("/reference", reference, methods=["POST"]),
-], on_startup=[startup])
+], lifespan=lifespan)

@@ -11,3 +11,5 @@ Dated one-line entries: what was decided, why, and the evidence (eval run id or 
 - 2026-12-07 — Page images use FLUX.2 klein 4B with character portrait references (~2.5 s) rather than text-only (~0.8 s). Evidence: S2 consistency bake-off.
 - 2026-12-07 — Native VoxCPM2 route rejected; Python sidecar. Evidence: S3 quick check.
 - 2026-12-07 — Model-output schemas hand-built (F# unions not supported by RunAsync<T> schema export). Evidence: S1.
+- 2026-12-07 — Quality over speed: a turn may take a couple of minutes; stages may run sequentially and models may be evicted between stages. Why: Ryan's instruction. Evidence: S4 showed parallel stages slow each other 3–6x and push VRAM to 31.6 GB.
+- 2026-12-07 — Art style default: engraving (hand-coloured woodcut). Ryan's pick.

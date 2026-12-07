@@ -165,6 +165,9 @@ Follow real D&D so it is familiar and consistent. Source: the D&D System Referen
 
 ## Speed
 
+> **Priority update (Ryan, 7 Dec 2026): book quality matters far more than speed.** A couple of minutes per turn is acceptable. Run stages sequentially rather than in parallel where contention hurts, and evict models between stages if that buys better models or settings. Never exceed the 31.5 GB VRAM ceiling. The latency targets below are now aspirations, not requirements; quality metrics win any trade-off.
+
+
 v1: ~210–240 s per turn. **Targets (to be measured in Phase 0, not promised):** first narration text ≤ 3 s, first audio ≤ 4 s, illustration ≤ 8 s, whole page ≤ 15 s.
 
 Levers: three short constrained calls in place of ~11 round-trips; no full-state rewrites; no model unload/reload; `127.0.0.1`; shared prompt prefix; thinking off; 4-step klein; narration, image and voice in parallel; everything streamed.
