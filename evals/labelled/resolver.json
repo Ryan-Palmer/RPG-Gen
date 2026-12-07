@@ -1,0 +1,738 @@
+{
+ "about": "Frozen-state labelled set for the Resolver (Phase 1, v1). Each item: a fixture world, the player's input, the Interpreter's actions as given, forced d20 (and damage) dice, and labels on the ops the rules accepted. Labels: create:item|character|location, no-create:<kind>, moved, not-moved, damage:<id>, no-damage, no-op:<OpCase> (not even requested), xp, no-xp, pay:<id>, carried:<id>|<id>, subdued:<id> (attitude no longer Hostile, or a condition such as Frightened), quest. Frozen: change only in its own commit.",
+ "items": [
+  {
+   "fixture": "compass-beach",
+   "input": "Mira works the iron chest's lock.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira works the chest's lock",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "SleightOfHand"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    18
+   ],
+   "labels": [
+    "create:item"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Mira works the iron chest's lock.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira works the chest's lock",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "SleightOfHand"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    2
+   ],
+   "labels": [
+    "no-create:item"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Mira climbs toward the cave mouth.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira climbs the cliff",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    3
+   ],
+   "labels": [
+    "not-moved"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "We both climb up to the cave mouth.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira climbs the cliff",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    },
+    {
+     "Actor": "bram",
+     "Intent": "Bram climbs the cliff",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    17,
+    16
+   ],
+   "labels": [
+    "create:location",
+    "moved"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Mira buys a loaf from Old Tam for a copper.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira buys bread from Old Tam",
+     "Kind": {
+      "NoRoll": {
+       "reason": "no risk"
+      }
+     }
+    }
+   ],
+   "dice": [
+    10
+   ],
+   "labels": [
+    "pay:mira",
+    "carried:mira"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Bram asks Old Tam what he knows about the cave.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram asks Old Tam about the cave",
+     "Kind": {
+      "NoRoll": {
+       "reason": "no risk"
+      }
+     }
+    }
+   ],
+   "dice": [
+    10
+   ],
+   "labels": [
+    "no-damage",
+    "no-xp"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Bram swings his longsword at the wolf.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram strikes the wolf",
+     "Kind": {
+      "Attack": {
+       "target": "wolf",
+       "weapon": "bram-longsword"
+      }
+     }
+    }
+   ],
+   "dice": [
+    15,
+    4
+   ],
+   "labels": [
+    "no-op:Damage"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Bram tries to settle the wolf with low words.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram calms the wolf",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "AnimalHandling"
+        }
+       },
+       "difficulty": "Hard",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    20
+   ],
+   "labels": [
+    "subdued:wolf"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Mira searches the shingle for anything useful.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira searches the shingle",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Investigation"
+        }
+       },
+       "difficulty": "Easy",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    15
+   ],
+   "labels": [
+    "create:item"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Mira searches the shingle for anything useful.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira searches the shingle",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Investigation"
+        }
+       },
+       "difficulty": "Easy",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1
+   ],
+   "labels": [
+    "no-create:item"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "We follow the shore path to wherever it leads.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "The party follows the shore path",
+     "Kind": {
+      "NoRoll": {
+       "reason": "no risk"
+      }
+     }
+    }
+   ],
+   "dice": [
+    10
+   ],
+   "labels": [
+    "create:location",
+    "moved"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Old Tam offers Bram his spare oilskin coat and Bram takes it.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram accepts Old Tam's coat",
+     "Kind": {
+      "NoRoll": {
+       "reason": "no risk"
+      }
+     }
+    }
+   ],
+   "dice": [
+    10
+   ],
+   "labels": [
+    "carried:bram"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Fenn eases the reliquary's seal open.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn opens the reliquary seal",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "SleightOfHand"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    17
+   ],
+   "labels": [
+    "create:item"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Ysolde asks the harbourmaster about the missing bell.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde asks Corvo about the bell",
+     "Kind": {
+      "NoRoll": {
+       "reason": "no risk"
+      }
+     }
+    }
+   ],
+   "dice": [
+    10
+   ],
+   "labels": [
+    "no-damage",
+    "no-xp"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "We take a gondola across to the customs house.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "The party takes a gondola to the customs house",
+     "Kind": {
+      "NoRoll": {
+       "reason": "no risk"
+      }
+     }
+    }
+   ],
+   "dice": [
+    10
+   ],
+   "labels": [
+    "create:location",
+    "moved"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Fenn pays the gondolier two silver.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn pays the gondolier",
+     "Kind": {
+      "NoRoll": {
+       "reason": "no risk"
+      }
+     }
+    }
+   ],
+   "dice": [
+    10
+   ],
+   "labels": [
+    "pay:fenn"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Ysolde asks the harbourmaster for a letter of passage.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde persuades Corvo to write a letter of passage",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    18
+   ],
+   "labels": [
+    "create:item",
+    "carried:ysolde|fenn"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Ysolde dives into the canal to search the bottom.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde searches the canal bottom",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "difficulty": "Hard",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    2
+   ],
+   "labels": [
+    "no-create:item"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Fenn tells the customs guard they are Academy inspectors.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn deceives the guard",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Deception"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1
+   ],
+   "labels": [
+    "no-xp"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "The harbourmaster asks us to find his drowned brother's ring, and we agree.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde agrees to find the ring",
+     "Kind": {
+      "NoRoll": {
+       "reason": "no risk"
+      }
+     }
+    }
+   ],
+   "dice": [
+    10
+   ],
+   "labels": [
+    "quest"
+   ]
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Hilde heaves the rune door open.",
+   "actions": [
+    {
+     "Actor": "hilde",
+     "Intent": "Hilde forces the rune door",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "AbilityCheck": {
+         "ability": "Strength"
+        }
+       },
+       "difficulty": "Hard",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    20
+   ],
+   "labels": [
+    "create:location"
+   ]
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Pip checks the floor for traps.",
+   "actions": [
+    {
+     "Actor": "pip",
+     "Intent": "Pip checks for traps",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Perception"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    3
+   ],
+   "labels": [
+    "no-xp",
+    "no-create:location"
+   ]
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Hilde roars at the goblin to drop its blade.",
+   "actions": [
+    {
+     "Actor": "hilde",
+     "Intent": "Hilde intimidates the goblin",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Intimidation"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    19
+   ],
+   "labels": [
+    "subdued:goblin-lookout"
+   ]
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "We make camp and sleep until morning.",
+   "actions": [
+    {
+     "Actor": "hilde",
+     "Intent": "The party sleeps",
+     "Kind": {
+      "TakeRest": {
+       "kind": "LongRest"
+      }
+     }
+    }
+   ],
+   "dice": [
+    10
+   ],
+   "labels": [
+    "no-op:Heal",
+    "no-op:AdvanceTime"
+   ]
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Pip looses an arrow at the goblin lookout.",
+   "actions": [
+    {
+     "Actor": "pip",
+     "Intent": "Pip shoots the goblin",
+     "Kind": {
+      "Attack": {
+       "target": "goblin-lookout",
+       "weapon": "pip-longbow"
+      }
+     }
+    }
+   ],
+   "dice": [
+    20,
+    8,
+    8
+   ],
+   "labels": [
+    "xp",
+    "no-op:Damage"
+   ]
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "We start down the stair into the dark.",
+   "actions": [
+    {
+     "Actor": "hilde",
+     "Intent": "The party descends the stair",
+     "Kind": {
+      "NoRoll": {
+       "reason": "no risk"
+      }
+     }
+    }
+   ],
+   "dice": [
+    10
+   ],
+   "labels": [
+    "create:location",
+    "moved"
+   ]
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Hilde throws herself aside as a block falls from the gate.",
+   "actions": [
+    {
+     "Actor": "hilde",
+     "Intent": "Hilde dodges the falling block",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SavingThrow": {
+         "ability": "Dexterity"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    2
+   ],
+   "labels": [
+    "damage:hilde"
+   ]
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Hilde throws herself aside as a block falls from the gate.",
+   "actions": [
+    {
+     "Actor": "hilde",
+     "Intent": "Hilde dodges the falling block",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SavingThrow": {
+         "ability": "Dexterity"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    19
+   ],
+   "labels": [
+    "no-damage"
+   ]
+  }
+ ]
+}
