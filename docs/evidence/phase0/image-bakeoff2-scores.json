@@ -1,0 +1,182 @@
+{
+  "f2-4-scene0-100.png": {
+    "errors": 0,
+    "people_ok": true,
+    "notes": "The illustration correctly depicts exactly two people: Mira (small halfling woman with copper-red hair and a green hooded cloak) and Bram (tall grey-bearded man in steel breastplate with a round shield). No anatomical errors, extra limbs, or merging issues were detected."
+  },
+  "f2-4-scene0-101.png": {
+    "errors": 0,
+    "people_ok": true,
+    "notes": "The illustration correctly depicts exactly two people: Mira (small halfling woman in a green hooded cloak) and Bram (tall grey-bearded man in steel breastplate with a round shield). No anatomical errors, extra limbs, or merging issues were detected."
+  },
+  "f2-4-scene1-100.png": {
+    "errors": 0,
+    "people_ok": true,
+    "notes": "The illustration correctly depicts exactly two people: Mira (small halfling woman with copper-red hair and a green hooded cloak) and Bram (tall grey-bearded man in steel breastplate with a round shield). No anatomical errors, extra limbs, or merging issues were detected."
+  },
+  "f2-4-scene1-101.png": {
+    "errors": 1,
+    "people_ok": false,
+    "notes": "The illustration fails to meet the character requirements. Instead of Mira (a small halfling woman) and Bram (a tall grey-bearded man in steel breastplate), the image shows two children in green cloaks and a man in armor. Additionally, there are two children instead of the specified two people (Mira and Bram), resulting in a total of three people in the scene."
+  },
+  "f2-4-scene2-100.png": {
+    "errors": 0,
+    "people_ok": true,
+    "notes": "The illustration contains a third character (a large wolf) which was not specified in the scene description, but within the parameters of checking for anatomical/structural errors in the people present, no errors were found. Mira and Bram are correctly depicted according to their descriptions."
+  },
+  "f2-4-scene2-101.png": {
+    "errors": 3,
+    "people_ok": false,
+    "notes": "The illustration fails to meet the character requirements and contains anatomical/compositional errors. 1. Character Mismatch: Instead of Mira (halfling woman) and Bram (tall man in steel breastplate), the image shows a man with a child/small person and a third person/child behind a shield. 2. Extra/Missing Limbs: The person behind the shield appears to have an arm/hand emerging from the shield itself or passing through the man's torso. 3. Hand/Object Error: The man's right hand is gripping a stick/staff that is not connected to any weapon or tool he is holding, and the hand position is anatomically incorrect for the grip."
+  },
+  "f2-4-scene3-100.png": {
+    "errors": 0,
+    "people_ok": true,
+    "notes": "The illustration correctly depicts exactly two people: Mira (small halfling woman in a green hooded cloak) and Bram (tall grey-bearded man in steel breastplate). All limbs, fingers, and objects are rendered correctly without merging, extra limbs, or clipping errors."
+  },
+  "f2-4-scene3-101.png": {
+    "errors": 0,
+    "people_ok": true,
+    "notes": "The illustration correctly depicts exactly two people: Mira (small halfling woman with copper-red hair and a green hooded cloak) and Bram (tall grey-bearded man in steel breastplate). All limbs, fingers, and objects are rendered correctly without merging, extra limbs, or clipping errors."
+  },
+  "f2-4-scene4-100.png": {
+    "errors": 0,
+    "people_ok": false,
+    "notes": "The illustration fails to meet the required scene description. The scene should show exactly two people (Mira and Bram), but this illustration only contains one person who does not match the descriptions of Mira or Bram."
+  },
+  "f2-4-scene4-101.png": {
+    "errors": 1,
+    "people_ok": true,
+    "notes": "The illustration contains several anatomical and physics errors: 1. Mira's left arm is missing a hand; the arm ends abruptly at the wrist without a hand gripping the rope. 2. Mira's right arm is positioned such that the hand is gripping a rope, but the arm itself appears to be emerging from her torso/shoulder area incorrectly. 3. The rope passes through Bram's arm/shoulder area. 4. Bram's left arm (the one reaching for Mira) is missing a hand; it ends in a stump or is merged into her cloak/arm area. 5. The rope Mira is holding is not actually connected to her hands in a way that follows physics; it passes through her body/clothing."
+  },
+  "f2-4-scene5-100.png": {
+    "errors": 0,
+    "people_ok": true,
+    "notes": "The illustration is correct. It contains exactly two people (Mira and Bram) with no anatomical errors, extra limbs, or clipping issues. Hands are correctly gripping the ropes, and all equipment is rendered properly."
+  },
+  "f2-4-scene5-101.png": {
+    "errors": 1,
+    "people_ok": true,
+    "notes": "The illustration contains several anatomical and structural errors: 1. Mira's left hand is gripping the rope, but her arm appears to merge into the rope without a clear grip. 2. Bram's left hand is gripping the rope, but the fingers are poorly defined and appear to pass through the rope. 3. Bram's right arm is holding the shield, but the hand/arm connection to the shield is distorted. 4. The rope on the left side of the image appears to pass through Mira's hand/arm rather than being held by it."
+  },
+  "f2-8-scene0-100.png": {
+    "errors": 0,
+    "people_ok": true,
+    "notes": "The illustration correctly depicts exactly two people: Mira (small halfling woman with copper-red hair and a green hooded cloak) and Bram (tall grey-bearded man in steel breastplate with a round shield). No anatomical errors, extra limbs, or merging issues were detected."
+  },
+  "f2-8-scene0-101.png": {
+    "errors": 0,
+    "people_ok": true,
+    "notes": "The illustration correctly depicts exactly two people: Mira (small halfling woman with copper-red hair and a green hooded cloak) and Bram (tall grey-bearded man in steel breastplate with a round shield). No anatomical errors, extra limbs, or merging issues were detected."
+  },
+  "f2-8-scene1-100.png": {
+    "errors": 0,
+    "people_ok": true,
+    "notes": "The illustration correctly depicts exactly two people: Mira (small, copper-red hair, green hooded cloak) and Bram (tall, grey-bearded, steel breastplate, round shield/armor). No anatomical errors, extra limbs, or merging issues were detected."
+  },
+  "f2-8-scene1-101.png": {
+    "errors": 0,
+    "people_ok": false,
+    "notes": "The illustration fails to meet the character requirements. Instead of Mira (a small halfling woman) and Bram (a tall grey-bearded man in steel breastplate with a round shield), the image shows two elderly men. Additionally, the man in the doorway is missing his shield."
+  },
+  "f2-8-scene2-100.png": {
+    "errors": 0,
+    "people_ok": false,
+    "notes": "The illustration fails to meet the character requirements. Instead of Mira (a small halfling woman with copper-red hair and a green hooded cloak) and Bram (a tall grey-bearded man in steel breastplate with a round shield), the image depicts a young girl in a brown tunic and a red-haired man in a green hood. Additionally, the man's beard is missing, and the woman's features do not match the description of a halfling."
+  },
+  "f2-8-scene2-101.png": {
+    "errors": 3,
+    "people_ok": false,
+    "notes": "The illustration fails to meet the character requirements and contains anatomical/compositional errors. 1. Character Mismatch: The scene shows a man, a girl, and a wolf, instead of the required Mira (halfling woman) and Bram (tall man in steel breastplate). 2. Extra/Missing Person: There is a third character (the girl) present. 3. Limb/Object Error: The man's right arm/hand is merged with the staff/polearm, and the girl's hand is passing through the wolf's body. 4. Hand Error: The man's left hand is gripping the shield, but the arm/hand positioning is anatomically distorted/fused with the shield's rim."
+  },
+  "f2-8-scene3-100.png": {
+    "errors": 0,
+    "people_ok": true,
+    "notes": "The illustration correctly depicts exactly two people: Mira (small halfling woman with copper-red hair and a green hooded cloak) and Bram (tall grey-bearded man in steel breastplate). No anatomical errors, extra limbs, or merged objects were detected."
+  },
+  "f2-8-scene3-101.png": {
+    "errors": 0,
+    "people_ok": true,
+    "notes": "The illustration contains exactly two people: Mira (small halfling woman with copper-red hair and a green hooded cloak) and Bram (tall grey-bearded man in steel breastplate). No anatomical errors, extra limbs, or merging issues were detected."
+  },
+  "f2-8-scene4-100.png": {
+    "errors": 0,
+    "people_ok": false,
+    "notes": "The illustration fails to meet the scene requirements: Bram is missing from the image, and only one person (Mira) is present instead of the required two."
+  },
+  "f2-8-scene4-101.png": {
+    "errors": 0,
+    "people_ok": true,
+    "notes": "The illustration correctly depicts exactly two people: Mira (halfling woman with copper-red hair and green hooded cloak) and Bram (tall grey-bearded man in steel breastplate with a round shield). No anatomical errors, extra limbs, or merging issues were detected."
+  },
+  "f2-8-scene5-100.png": {
+    "errors": 1,
+    "people_ok": true,
+    "notes": "The illustration contains several anatomical and structural errors: 1. The character Mira (left) has a hand that appears to be merging into or passing through Bram's hand/arm area. 2. Bram's right arm (viewer's left) is missing a hand; the arm ends abruptly at the wrist where it should be gripping the rope. 3. The rope on the left side of the image is disconnected from the character's hand and the bridge structure. 4. Bram's left hand (viewer's right) is gripping a rope that is not connected to the bridge or the other side of the scene, creating a floating rope effect."
+  },
+  "f2-8-scene5-101.png": {
+    "errors": 3,
+    "people_ok": true,
+    "notes": "The illustration contains several anatomical and structural errors: 1. Mira's left hand is gripping a rope, but the fingers are merged into the rope and appear to be missing a thumb/proper grip. 2. Bram's right arm is missing; the shield is floating in front of his torso without a visible arm or hand connecting it to his body. 3. Bram's left leg/foot is partially merged into the wooden planks of the bridge."
+  },
+  "f3-16-scene0-100.png": {
+    "errors": 0,
+    "people_ok": true,
+    "notes": "The illustration correctly depicts exactly two people: Mira (small halfling, copper-red hair, green hooded cloak) and Bram (tall, grey-bearded man in steel breastplate with a round shield). No anatomical errors, extra limbs, or merging issues were detected."
+  },
+  "f3-16-scene0-101.png": {
+    "errors": 0,
+    "people_ok": true,
+    "notes": "The illustration correctly depicts exactly two people: Mira (small halfling woman with copper-red hair and a green hooded cloak) and Bram (tall grey-bearded man in steel breastplate with a round shield). No anatomical errors, extra limbs, or merging issues were detected."
+  },
+  "f3-16-scene1-100.png": {
+    "errors": 0,
+    "people_ok": true,
+    "notes": "The illustration correctly depicts exactly two people: Mira (halfling woman with copper-red hair and green hooded cloak) and Bram (tall man with a grey beard, steel breastplate, and round shield). All limbs, fingers, and objects are rendered correctly without merging, extra limbs, or clipping errors."
+  },
+  "f3-16-scene1-101.png": {
+    "errors": 0,
+    "people_ok": true,
+    "notes": "The illustration correctly depicts exactly two people: Mira (small halfling woman with copper-red hair and a green hooded cloak) and Bram (tall grey-bearded man in steel breastplate with a round shield). No anatomical errors, extra limbs, or merging issues were detected."
+  },
+  "f3-16-scene2-100.png": {
+    "errors": 0,
+    "people_ok": true,
+    "notes": "The illustration correctly depicts exactly two people: Mira (small halfling woman with copper-red hair and a green hooded cloak) and Bram (tall grey-bearded man in steel breastplate with a round shield). No anatomical errors, extra limbs, or merging issues were detected in the hands, arms, legs, or feet."
+  },
+  "f3-16-scene2-101.png": {
+    "errors": 3,
+    "people_ok": true,
+    "notes": "The illustration contains several anatomical and structural errors: 1. Bram's right arm (on the left side of the image) is missing a hand; the arm ends abruptly at the wrist. 2. Bram's left arm is passing through the wolf's body/fur. 3. There is an extra leg/paw appearing behind Bram's left leg that does not belong to the wolf or the characters."
+  },
+  "f3-16-scene3-100.png": {
+    "errors": 0,
+    "people_ok": true,
+    "notes": "The illustration correctly depicts exactly two people: Mira (halfling woman with copper-red hair and green hooded cloak) and Bram (tall man with a grey beard in steel breastplate). All limbs, fingers, and objects are rendered correctly without merging, extra limbs, or clipping errors."
+  },
+  "f3-16-scene3-101.png": {
+    "errors": 0,
+    "people_ok": true,
+    "notes": "The illustration is correct. It features exactly two people: Mira (small halfling woman with copper-red hair and a green hooded cloak) and Bram (tall grey-bearded man in steel breastplate with a round shield). All limbs, hands, and objects are rendered correctly without merging or anatomical errors."
+  },
+  "f3-16-scene4-100.png": {
+    "errors": 0,
+    "people_ok": true,
+    "notes": "The illustration correctly depicts exactly two people: Mira (halfling woman with copper-red hair and green hooded cloak) and Bram (tall man with a grey beard, steel breastplate, and round shield). All limbs, fingers, and equipment are rendered correctly without merging, extra limbs, or clipping errors."
+  },
+  "f3-16-scene4-101.png": {
+    "errors": 0,
+    "people_ok": true,
+    "notes": "The illustration correctly depicts exactly two people: Mira (halfling woman with copper-red hair and green hooded cloak) and Bram (tall grey-bearded man in steel breastplate with a round shield). No anatomical errors, extra limbs, or merging issues were detected."
+  },
+  "f3-16-scene5-100.png": {
+    "errors": 0,
+    "people_ok": true,
+    "notes": "The illustration is correct. It contains exactly two people (Mira and Bram) with no anatomical errors, merged limbs, or extra fingers. All equipment, including the shield and weapons, is rendered correctly without clipping or floating elements."
+  },
+  "f3-16-scene5-101.png": {
+    "errors": 0,
+    "people_ok": true,
+    "notes": "The illustration correctly depicts exactly two people: Mira (small halfling woman with copper-red hair and a green hooded cloak) and Bram (tall grey-bearded man in steel breastplate with a round shield). No anatomical errors, extra limbs, or merging issues were detected."
+  }
+}

@@ -106,6 +106,31 @@ Voice speed: ~1× real time without torch.compile at 10 timesteps (Holly reached
 
 **Process hygiene:** stop our own services by the PID listening on their port, never by command-line pattern (a pattern match also hit our own shells).
 
+### S4 follow-up: the chosen layout, run for real (3 turns, 7 Dec)
+
+Code: `spikes/s4-contention/layout.py`. Turn = narrate → illustrate (voice parked) → `/free` FLUX.3 (poll until VRAM drops) → `/unpark` → speak whole narration → `/park`. Peaks sampled per stage. Evidence: `docs/evidence/phase0/layout-turns-te-cpu.json`.
+
+| Stage | Text encoder on GPU | **Text encoder on CPU (chosen)** |
+|---|---|---|
+| Idle before turn (Gemma + desktop, voice parked) | 19.3–20.5 GB | 20.6–20.8 GB |
+| Narrate peak / time (~120 words) | 20.0–20.6 GB / 0.8–2.2 s | 20.7–20.9 GB / 1.0–2.1 s |
+| **Illustrate peak** / time | **31.2–31.7 GB ✗** / 6.7–6.9 s | **27.8–28.2 GB ✓** / 14.0–14.2 s |
+| Speak peak (unpark+speak+park) | 25.8–26.2 GB | 25.9–26.3 GB |
+| Voice first audio / speed | 1.0–2.1 s / 1.07–1.10× | 0.8–1.1 s / 1.06–1.08× |
+| Park / unpark | 0.48–0.57 s / 0.55–0.58 s | same |
+
+- The earlier "TE on CPU barely helped" result was confounded (voice resident); in the real layout it saves ~3.5 GB at peak for +7 s per page. **Decision: FLUX.3 text encoder on CPU** (`CLIPLoader device=cpu`). Later option: keep it on GPU with ComfyUI `--reserve-vram` so it is offloaded before sampling.
+- With the voice parked, narration is steady near 1 s again, which supports the shared-memory-spill explanation for the erratic S4 timings.
+- `/free` returns before memory is released on the first load; poll VRAM (threshold idle + 1.5 GB).
+- **Cloned voice checked:** STT round-trip WER 0.000 / 0.017 / 0.009 on three ~45 s narrations generated after unpark; peak 0.24–0.27, no clipping. Sample: `docs/evidence/phase0/cloned-narration-turn0.wav`.
+
+### Not done in Phase 0 (decided by reasoning, not tested)
+
+- **Agent Framework Workflows:** not spiked; plain composition chosen because the pipeline is short and our event log is the checkpoint.
+- **Z-Image text-only arm:** not run; superseded once references and FLUX.3 were in play.
+- **Prompt-cache reuse:** not isolated; a 2.8k-token prefix cost ~0.5 s total, so prefill is not a bottleneck either way.
+- **FLUX.3 decision is provisional:** the Gemma judge scored anatomy and head-count, not whether the action is shown. FLUX.3 stages action stiffly. Still to do: add an "action shown" field to the judge and rerun cliff, bridge and wolf with reference megapixels ~0.25. If staging stays stiff, layout boxes become a Phase 3 risk, not a tuning note.
+
 ## Phase 0 summary — go
 
 | Area | Result |

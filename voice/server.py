@@ -3,6 +3,8 @@
 GET  /health            {"ok", "sample_rate", "has_reference", "vram_mb"}
 POST /speak             {"text", "trim_lead"?}  -> streamed 16-bit LE mono PCM (audio/L16)
 POST /reference         {"wav", "text"}         -> switch narrator voice (paths under voice/data)
+POST /park                                      -> move the model to system RAM (frees ~5.3 GB VRAM)
+POST /unpark                                    -> bring it back (/speak also unparks on demand)
 
 Run: voice/.venv/Scripts/python.exe -m uvicorn server:app --app-dir voice --host 127.0.0.1 --port 8766
 """
@@ -42,6 +44,7 @@ async def health(_: Request) -> JSONResponse:
         "ok": narrator is not None,
         "sample_rate": narrator.sample_rate if narrator else None,
         "has_reference": bool(narrator and narrator.has_reference),
+        "parked": bool(narrator and narrator.parked),
         "vram_mb": int(torch.cuda.memory_reserved() / 2**20),
     })
 
@@ -77,8 +80,24 @@ async def lifespan(_app):
     yield
 
 
+async def park(_: Request) -> JSONResponse:
+    t = time.perf_counter()
+    narrator.park()
+    return JSONResponse({"ok": True, "seconds": round(time.perf_counter() - t, 3),
+                         "vram_mb": int(torch.cuda.memory_reserved() / 2**20)})
+
+
+async def unpark(_: Request) -> JSONResponse:
+    t = time.perf_counter()
+    narrator.unpark()
+    return JSONResponse({"ok": True, "seconds": round(time.perf_counter() - t, 3),
+                         "vram_mb": int(torch.cuda.memory_reserved() / 2**20)})
+
+
 app = Starlette(routes=[
     Route("/health", health),
     Route("/speak", speak, methods=["POST"]),
     Route("/reference", reference, methods=["POST"]),
+    Route("/park", park, methods=["POST"]),
+    Route("/unpark", unpark, methods=["POST"]),
 ], lifespan=lifespan)

@@ -51,10 +51,14 @@ class Narrator:
         self.sample_rate = int(getattr(tts, "sample_rate", 48_000))
         self.prompt = None
         self.prompt_tokens = 0
+        self._dtype = dtype
+        self._reference: tuple[Path, str] | None = None
+        self.parked = False
         self._lock = threading.Lock()
 
     # ---- reference voice
     def set_reference(self, wav: Path, text: str) -> None:
+        self._reference = (wav, text)
         with self._lock:
             self.prompt = self.tts.build_prompt_cache(
                 prompt_text=text, prompt_wav_path=str(wav), reference_wav_path=str(wav))
@@ -63,7 +67,35 @@ class Narrator:
 
     @property
     def has_reference(self) -> bool:
-        return self.prompt is not None
+        return self._reference is not None
+
+    # ---- parking: move the model to system RAM between uses (~0.5 s each way, frees ~5.3 GB).
+    # The KV caches and the encoded reference are dropped on park and rebuilt on unpark;
+    # moving them across devices left stray CPU tensors (Phase 0, S4).
+    def park(self) -> None:
+        import torch
+        with self._lock:
+            if self.parked:
+                return
+            for lm in (self.tts.base_lm, self.tts.residual_lm):
+                lm.kv_cache = None
+            self.prompt = None
+            self.tts.to("cpu")
+            torch.cuda.empty_cache()
+            self.parked = True
+
+    def unpark(self) -> None:
+        import torch
+        with self._lock:
+            if not self.parked:
+                return
+            self.tts.to("cuda")
+            for lm in (self.tts.base_lm, self.tts.residual_lm):
+                lm.setup_cache(1, CACHE_TOKENS, self.tts.device, self._dtype)
+            self.parked = False
+        if self._reference:
+            self.set_reference(*self._reference)
+        torch.cuda.synchronize()
 
     # ---- voice design (no reference): one whole clip
     def design(self, description: str, text: str, cfg_value: float = 2.0) -> np.ndarray:
@@ -86,6 +118,8 @@ class Narrator:
             result.close()
 
     async def stream(self, text: str, trim_lead: bool = False) -> AsyncIterator[np.ndarray]:
+        if self.parked:
+            self.unpark()
         if self.prompt is None:
             raise RuntimeError("No narrator reference voice set")
         chunks = self._stream(text)

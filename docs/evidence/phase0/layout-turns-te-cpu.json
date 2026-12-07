@@ -1,0 +1,86 @@
+[
+  {
+    "turn": 0,
+    "idle_before_mb": 20642,
+    "narrate": {
+      "first_text_s": 0.071,
+      "total_s": 2.069,
+      "words": 122,
+      "peak_mb": 20708
+    },
+    "image": {
+      "total_s": 14.2,
+      "peak_mb": 27808
+    },
+    "free": {
+      "free_s": 0.05,
+      "vram_after_mb": 20486
+    },
+    "voice": {
+      "unpark_s": 0.59,
+      "first_audio_s": 0.901,
+      "audio_s": 50.76,
+      "total_s": 47.69,
+      "realtime_x": 1.06,
+      "park_s": 0.538,
+      "peak_mb": 26306
+    },
+    "idle_after_mb": 20697
+  },
+  {
+    "turn": 1,
+    "idle_before_mb": 20697,
+    "narrate": {
+      "first_text_s": 0.062,
+      "total_s": 1.484,
+      "words": 116,
+      "peak_mb": 20801
+    },
+    "image": {
+      "total_s": 13.98,
+      "peak_mb": 28162
+    },
+    "free": {
+      "free_s": 0.04,
+      "vram_after_mb": 20773
+    },
+    "voice": {
+      "unpark_s": 0.562,
+      "first_audio_s": 0.797,
+      "audio_s": 46.12,
+      "total_s": 43.32,
+      "realtime_x": 1.06,
+      "park_s": 0.514,
+      "peak_mb": 26173
+    },
+    "idle_after_mb": 20832
+  },
+  {
+    "turn": 2,
+    "idle_before_mb": 20832,
+    "narrate": {
+      "first_text_s": 0.067,
+      "total_s": 1.027,
+      "words": 113,
+      "peak_mb": 20899
+    },
+    "image": {
+      "total_s": 14.1,
+      "peak_mb": 27859
+    },
+    "free": {
+      "free_s": 0.04,
+      "vram_after_mb": 20545
+    },
+    "voice": {
+      "unpark_s": 0.58,
+      "first_audio_s": 1.08,
+      "audio_s": 43.74,
+      "total_s": 40.4,
+      "realtime_x": 1.08,
+      "park_s": 0.464,
+      "peak_mb": 25865
+    },
+    "idle_after_mb": 20632
+  }
+]
