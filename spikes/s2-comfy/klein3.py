@@ -12,6 +12,8 @@ from __future__ import annotations
 UNET = "flux3-image-klein-int8-convrot.safetensors"
 CLIP = "qwen3vl_4b_int8_convrot.safetensors"
 VAE = "flux2-vae.safetensors"
+import os
+TE_DEVICE = os.environ.get("TE_DEVICE", "default")  # "cpu" keeps the text encoder in system RAM
 
 
 def graph(prompt: str, seed: int, width: int = 1024, height: int = 768, refs: list[str] = (),
@@ -24,7 +26,7 @@ def graph(prompt: str, seed: int, width: int = 1024, height: int = 768, refs: li
         return [nid, 0]
 
     unet = node("UNETLoader", unet_name=UNET, weight_dtype="default")
-    clip = node("CLIPLoader", clip_name=CLIP, type="flux3", device="default")
+    clip = node("CLIPLoader", clip_name=CLIP, type="flux3", device=TE_DEVICE)
     vae = node("VAELoader", vae_name=VAE)
     pos = node("CLIPTextEncode", clip=clip, text=prompt)
     neg = node("ConditioningZeroOut", conditioning=pos)

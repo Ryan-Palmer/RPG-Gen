@@ -6,25 +6,25 @@ Read `CLAUDE.md`, then this file, then the current phase in `docs/PLAN.md`.
 
 ### Checklist
 
-- [x] Archive v1: snapshot commit on `main` (`v1 final snapshot…`), branch `v2`, `POC/` and notebooks moved to `v1/`, ignore rule now `v1/POC/images/`.
+- [x] Archive v1: snapshot commit on `main`, branch `v2`, `POC/` and notebooks moved to `v1/`.
 - [x] Handoff docs: `docs/PLAN.md`, `docs/PROGRESS.md`, `docs/DECISIONS.md`, `CLAUDE.md`.
-- [x] S1 LM Studio through Agent Framework. Evidence: `docs/phase0-findings.md` § S1, `spikes/s1-llm/`. Thinking off works; unions need hand-built schemas; first text 47–87 ms.
-- [ ] S2 ComfyUI headless on 8188; klein text-to-image and multi-reference graphs in API format; timings; klein vs Z-Image consistency bake-off.
-- [ ] S3 Voice: one-hour native check, else Python sidecar; old-man storyteller narrator chosen and frozen; streaming timings.
-- [ ] S4 All loaded: VRAM and contention matrix; peak under 30.5 GB (31.5 GB hard ceiling).
-- [ ] `docs/phase0-findings.md` written; report go/no-go to Ryan.
+- [x] S1 LLM through Agent Framework. Evidence: findings § S1, `spikes/s1-llm/`.
+- [x] S2 Images. FLUX.3 klein chosen. Evidence: findings § S2 and bake-off 2, `spikes/s2-comfy/out/bakeoff2/sheet.jpg`.
+- [x] S3 Voice. Python sidecar, narrator bard-1 frozen in `voice/data/narrator/`. Evidence: findings § S3.
+- [x] S4 VRAM and contention. Layout chosen. Evidence: findings § S4, `spikes/s4-contention/out/*.json`.
+- [x] `docs/phase0-findings.md` written; go/no-go reported to Ryan (go).
 
 ## Last done
 
-- S1 done (findings in `docs/phase0-findings.md`).
-- S2 in progress: `flux2-vae.safetensors` downloaded; `flux-2-klein-4b-fp8.safetensors` downloading to `I:\ComfyUI Docs\models\diffusion_models` (as `.part` until complete). ComfyUI 0.14.1 would not start on the old venv (`comfy_aimdo` missing); Ryan opened the desktop app, which is updating the venv and installing a newer ComfyUI. Do not pip-install into its venv. Retry headless on 8188 once Ryan says the update is done (log: `.run/comfyui.log`).
-- S3 in progress: native voice rejected (see findings). Python sidecar written: `voice/engine.py`, `voice/server.py`, `voice/design.py`. `voice/.venv` being created (torch 2.11.0 cu128 + voxcpm 2.0.3).
-- VRAM finding: `dwm.exe` holds ~7.4 GB and LM Studio's Gemma ~17.1 GB (30k ctx + vision projector). See S4.
+Phase 0 complete (7 Dec 2026). Decisions: FLUX.3 klein, engraving style, bard-1 narrator, sequential turn with voice parking and FLUX.3 eviction.
 
 ## Next step
 
-1. When `voice/.venv` is ready: run `voice/design.py` (4 old-man storyteller voices × 2 takes), show Ryan `voice/data/candidates/index.html`, pick one with `--pick`.
-2. When ComfyUI's update is done: headless on 8188, API-format klein graphs, timings, art-style samples for Ryan.
+Phase 1 (after Ryan's go-ahead): read the "What's new in F# 9/10/11" pages; scaffold the solution (`global.json`, `Directory.Packages.props`, Core/Engine/Server/Eval + tests); design the Core contracts (World, Op, turn record, model-output schemas, party turns and combat rounds, room for a DM notebook) and **check them with the advisor before building on them**.
+
+Carry-over tasks for later phases:
+- Phase 3: FLUX.3 layout boxes for action staging; smaller reference megapixels; keep text out of scenes; best-of-N with Gemma vision.
+- Phase 4: voice `/park` and `/unpark` endpoints in `voice/server.py` (pattern in findings § S4); measure the full sequential turn; consider torch.compile.
 
 ## Open questions for Ryan
 
@@ -32,4 +32,5 @@ None.
 
 ## Later (ideas outside the current phase)
 
-- None yet.
+- FLUX.3 base model for portraits (once per character), if identity quality needs more.
+- Gemma experts on CPU (`--n-cpu-moe`) if VRAM gets tight; needs an LM Studio per-model setting that Holly would share.

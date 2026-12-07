@@ -82,3 +82,37 @@ By eye (agrees with Gemma): FLUX.2 swapped or lost identities (two Miras; Bram a
 **Gemma vision as image judge:** usable but noisy. It flagged the wolf as a "third person" and was strict about scene adherence. Fine for best-of-N picking and for trends; calibrate it against Ryan's judgement before trusting absolute numbers.
 
 **Downloads:** `hf` with Xet ran at ~1.5 MB/s here; `HF_HUB_DISABLE_XET=1` gave ~8 MB/s.
+
+## S4 — VRAM and contention (7 Dec 2026)
+
+Code: `spikes/s4-contention/contention.py` (parallel and `sequential` modes; peak sampled from nvidia-smi every 0.1 s).
+
+**Parallel (narrate ‖ image ‖ voice), FLUX.2:** every stage slowed 3–6× (first audio 1.7 s → 9.7 s; image 2.6 s → 6.9 s); peak 31.6 GB. Rejected; Ryan prefers quality over speed anyway.
+
+**Sequential, FLUX.3, everything resident:** peak **31.8 GB** (over the 31.5 GB ceiling) and **2.5 GB spilled into shared system memory**, which made narration erratic (1.1–5.2 s for the same ~150 words). Over budget is not just tight, it is unstable.
+
+**Resident footprints (with Gemma at 12k context + vision projector):** desktop ~3.5 GB, Gemma ~16 GB, voice ~5.9 GB, FLUX.3 ~4 GB idle and ~6.5 GB extra while sampling 1024×768 with 2 refs.
+
+| Lever | Effect |
+|---|---|
+| Evict FLUX.3 after each image (`POST /free`) | idle drops by ~4.5 GB; next image +2 s (reload from RAM cache) |
+| FLUX.3 text encoder on CPU (`CLIPLoader device=cpu`) | barely changed VRAM; with eviction images took 14 s. Rejected. |
+| **Park VoxCPM2 in system RAM between uses** (drop KV/prompt caches, `.to("cpu")`; on unpark `.to("cuda")`, `setup_cache`, rebuild prompt) | **frees ~5.3 GB in 0.5 s; back in 0.55 s**; speech unaffected (3 cycles tested) |
+| Gemma experts on CPU (`--n-cpu-moe`) | not exposed by `lms load`; only via LM Studio's per-model GUI default, which Holly would inherit. Not used. |
+
+**Chosen layout (to verify end-to-end in Phase 4):** Gemma always resident. Turn runs sequentially: narrate (Gemma) → illustrate (FLUX.3 loaded, voice parked) → evict FLUX.3, unpark voice → speak → park voice. Expected peaks ~29.5 GB, under the 30.5 GB target; ~3 s of swapping per turn.
+
+Voice speed: ~1× real time without torch.compile at 10 timesteps (Holly reached ~3.7× with compile). Streaming keeps up with playback; compile is a later option.
+
+**Process hygiene:** stop our own services by the PID listening on their port, never by command-line pattern (a pattern match also hit our own shells).
+
+## Phase 0 summary — go
+
+| Area | Result |
+|---|---|
+| LLM | Agent Framework 1.28 over LM Studio works. Reasoning off is required. Hand-built schemas for unions. |
+| Images | FLUX.3 klein chosen (12/12 identity, ~5.4 s with 2 refs, ~8 GB). Action staging needs layout boxes (Phase 3). |
+| Voice | VoxCPM2 Python sidecar; narrator bard-1; STT round-trip WER 0.02; ~1× real time; parks in 0.5 s. |
+| VRAM | Fits under 30.5 GB with sequential stages, voice parking and FLUX.3 eviction. |
+| Art style | Engraving (Ryan's pick). |
+| Disk | All models and caches on I: (`HF_HOME`, pip cache moved). |

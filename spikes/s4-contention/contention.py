@@ -18,6 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "s2-comfy"))
 from klein import graph, run, upload  # noqa: E402
+import klein3  # noqa: E402
 
 OUT = Path(__file__).parent / "out"
 LLM = "http://127.0.0.1:1234/v1/chat/completions"
@@ -74,10 +75,15 @@ def speak() -> dict:
     return {"first_audio_s": first, "total_s": total, "audio_s": audio_s, "realtime_x": audio_s / total}
 
 
+USE_F3 = True
+
+
 def illustrate(refs: list[str], seed: int) -> dict:
-    prompt = ("Mira, the halfling woman from image 1, climbs a slick cliff face in the rain while Bram, the man from image 2, "
+    a, b = ("<ref_image_0>", "<ref_image_1>") if USE_F3 else ("image 1", "image 2")
+    prompt = (f"Mira, the halfling woman in {a}, climbs a slick cliff face in the rain while Bram, the man in {b}, "
               f"holds the rope below; keep their faces, hair and clothes. Style: {STYLE}.")
-    t = run(graph(prompt, seed=seed, refs=refs), OUT / f"scene-{seed}.png")
+    build = klein3.graph if USE_F3 else graph
+    t = run(build(prompt, seed=seed, refs=refs), OUT / f"scene-{seed}.png")
     return {"image_s": t}
 
 
@@ -106,11 +112,9 @@ def vram() -> int:
 
 def sequential(te: str) -> None:
     """narrate -> image -> voice, one at a time; with and without evicting ComfyUI's models after each image."""
-    import klein
-    klein.CLIP = te
     OUT.mkdir(parents=True, exist_ok=True)
-    s2 = Path(__file__).parents[1] / "s2-comfy" / "out"
-    refs = [upload(s2 / "portrait-mira.png"), upload(s2 / "portrait-bram.png")]
+    s2 = Path(__file__).parents[1] / "s2-comfy" / "out" / "bakeoff2"
+    refs = [upload(s2 / "f3-16-portrait-mira.png"), upload(s2 / "f3-16-portrait-bram.png")]
     sampling.set(); threading.Thread(target=sampler, daemon=True).start()
     narrate(); illustrate(refs, 1); speak()
     rows = {"resident": [], "evict": []}
@@ -172,6 +176,6 @@ def main() -> None:
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "sequential":
-        sequential(sys.argv[2] if len(sys.argv) > 2 else "qwen_3_4b.safetensors")
+        sequential(sys.argv[2] if len(sys.argv) > 2 else "flux3")
     else:
         main()
