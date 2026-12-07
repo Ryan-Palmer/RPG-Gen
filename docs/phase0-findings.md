@@ -32,3 +32,7 @@ Code: `spikes/s1-llm/Program.fs`. Model `google/gemma-4-26b-a4b-qat` at 30,208 c
 ## S3 — Voice (in progress)
 
 **Native route: rejected after a quick check (7 Dec).** The official VoxCPM README points to `tc-mb/llama.cpp-omni`, but its Windows releases are only a GUI installer (`Comni-Setup-*.exe`), not a CLI or library. `bluryar/VoxCPM.cpp` has no releases. `0xShug0/audio.cpp` has prebuilt Windows CUDA zips, but it isn't on the authorised list and its VoxCPM2 parity is unverified. Per Ryan ("just use Python if it proves tricky"), v2 uses the Python sidecar. The F# `Speaker` interface keeps the door open.
+
+**Voice candidates (7 Dec):** `voice/design.py` made 4 old-man storyteller voices × 2 takes (grandfather, bard, sage, innkeeper) in `voice/data/candidates/`. Voice design runs at about real time (14–19 s for 14–17 s of audio, not streamed). The faster-whisper large-v3-turbo round-trip word error rate is 0.00–0.02 for all eight, so none are garbled. VRAM: VoxCPM2 plus the desktop came to ~4.5 GB (desktop baseline ~4.1 GB with no models loaded).
+
+**faster-whisper note:** its `decode_audio` breaks with the installed `av` (`metadata_errors` keyword). Pass a 16 kHz float array instead (soundfile + torchaudio resample).
