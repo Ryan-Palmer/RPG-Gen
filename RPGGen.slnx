@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RPGGen.Core/RPGGen.Core.fsproj" />
+    <Project Path="src/RPGGen.Engine/RPGGen.Engine.fsproj" />
+    <Project Path="src/RPGGen.Eval/RPGGen.Eval.fsproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RPGGen.Engine.Tests/RPGGen.Engine.Tests.fsproj" />
+  </Folder>
+</Solution>

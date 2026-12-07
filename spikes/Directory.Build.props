@@ -1,0 +1,6 @@
+<Project>
+  <!-- Spikes are throwaway and pin their own package versions; stop the repo-wide props applying here. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,84 @@
+namespace RPGGen.Core
+
+/// What the Resolver model asks for. Ops are requests: code validates each one (Decide.fs) and turns it into
+/// events with any dice already rolled.
+///
+/// Ids: references use existing ids only (the per-turn JSON schema makes them enums). New things get their id
+/// from their name in code (Slug.unique), so the model never invents ids. A new thing can still be used on the
+/// page it appears: placements accept `Here` (the party's location after the earlier ops), new characters
+/// bring their own gear, and the picture's cast is whoever is present after commit.
+///
+/// One path per mechanic: attack damage and rests are rolled by code from the Interpreter's actions, so the
+/// Resolver cannot also apply them (Decide rejects Damage to a character attacked this page).
+
+type Placement =
+    | Here
+    | At of LocationId
+
+type ItemPlacement =
+    | HereOnGround
+    | AtLocation of LocationId
+    | CarriedBy of CharacterId
+    | Inside of ItemId
+
+type NewCharacter =
+    { Name: string
+      Concept: string
+      Visual: string
+      Description: string
+      /// SRD stat-block key for NPCs ("bandit", "wolf") when one fits; None = a commoner.
+      StatBlock: string option
+      Attitude: Attitude
+      Placement: Placement
+      Carrying: string list } // names of plain gear they hold
+
+type NewItem =
+    { Name: string
+      Kind: ItemKind
+      Description: string
+      Placement: ItemPlacement
+      Quantity: int }
+
+type NewLocation =
+    { Name: string
+      Description: string
+      Visual: string
+      /// Exits between it and an existing place (or Here).
+      ConnectTo: Placement option
+      ExitLabel: string // from the connected place to the new one
+      ReturnLabel: string // back again
+      PartyEntersNow: bool }
+
+type Op =
+    | CreateCharacter of NewCharacter
+    | CreateItem of NewItem
+    | CreateLocation of NewLocation
+    | AddExit of from: LocationId * toward: LocationId * label: string
+    /// NPCs only: the party never splits (see docs/rules-cuts.md).
+    | MoveCharacter of who: CharacterId * toward: Placement
+    | MoveParty of toward: LocationId
+    | TransferItem of item: ItemId * toward: ItemPlacement
+    | DestroyItem of item: ItemId * reason: string
+    /// Hazards only (falls, traps, fire, poison), never attacks. Code rolls by severity and level.
+    | Damage of who: CharacterId * reason: string * severity: Severity * damageType: DamageType
+    | Heal of who: CharacterId * reason: string * size: HealSize
+    | AddCondition of who: CharacterId * condition: Condition * minutes: int option
+    | RemoveCondition of who: CharacterId * condition: Condition
+    | AddExhaustion of who: CharacterId * levels: int // negative removes
+    | SetAttitude of who: CharacterId * attitude: Attitude
+    | SetTag of target: EntityRef * tag: string
+    | RemoveTag of target: EntityRef * tag: string
+    | SetFact of key: string * value: string
+    | AddLore of text: string
+    | StartQuest of title: string * goal: string
+    | UpdateQuest of quest: QuestId * note: string
+    | CompleteQuest of quest: QuestId * outcome: string
+    | FailQuest of quest: QuestId * outcome: string
+    | AdvanceTime of minutes: int
+    | SetWeather of weather: string
+    | AwardXp of reason: string * size: XpAward
+    | Equip of who: CharacterId * item: ItemId
+    | Unequip of who: CharacterId * item: ItemId
+    | SpendResource of who: CharacterId * resource: string * amount: int
+    | ChangeGold of who: CharacterId * cp: int // negative spends
+    | UpdateDescription of target: EntityRef * text: string

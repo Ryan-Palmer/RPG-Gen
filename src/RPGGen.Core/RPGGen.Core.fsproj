@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <Compile Include="Ids.fs" />
+    <Compile Include="Dice.fs" />
+    <Compile Include="Rules.fs" />
+    <Compile Include="World.fs" />
+    <Compile Include="Ops.fs" />
+    <Compile Include="Events.fs" />
+    <Compile Include="Turn.fs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FSharp.Core" />
+    <PackageReference Include="FsToolkit.ErrorHandling" />
+  </ItemGroup>
+
+</Project>

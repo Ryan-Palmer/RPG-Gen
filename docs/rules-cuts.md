@@ -1,0 +1,16 @@
+# Rules cuts and adaptations
+
+Rules follow the D&D System Reference Document 5.2.1 (Wizards of the Coast, CC-BY-4.0). Each change made for
+the storybook format is listed here with the reason. Reviewed at every play checkpoint.
+
+| Cut or change | Why | Since |
+|---|---|---|
+| No grid; distances are zones (close / near / far) | Pages are pictures and prose, not maps | Plan |
+| One page = one party action, or (Phase 5) one combat round | A page is the unit of the book | Plan |
+| One action plus movement per round; bonus actions and reactions only if missed | Keeps rounds readable | Plan |
+| No encumbrance; no spell components | Bookkeeping that slows the story | Plan |
+| **The party never splits.** All player characters share one location; fallen ones are carried | One page shows one scene; a split party needs parallel pages | Phase 1 |
+| Hazard damage uses the SRD trap tiers (Nuisance / Deadly by level band), chosen by the model, rolled by code | The model picks severity, never a number | Phase 1 |
+| XP for non-combat achievements uses the SRD "XP Budget per Character" (Low / Moderate / High) for the party's level | The SRD has no milestone table; this keeps awards on the SRD's scale | Phase 1 |
+| Ability checks have no critical success or failure (SRD rule); attack rolls do | Kept as the SRD has it | Phase 1 |
+| Weapon mastery properties not used | Extra per-attack rules that add little in prose | Phase 1 |

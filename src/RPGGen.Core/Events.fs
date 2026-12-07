@@ -1,0 +1,42 @@
+namespace RPGGen.Core
+
+/// Facts, with every number and every rule already applied. The world is a pure, rule-free fold over events
+/// (Evolve.fs): Evolve only copies values in. Decide works out who moves, resulting HP, level-ups, expiries.
+/// Replay, paging back and undo therefore never re-roll or re-judge anything. Events are what the log stores.
+type Event =
+    | StoryBegan of bible: WorldBible * start: LocationId
+    | CharacterCreated of Character
+    | ItemCreated of Item
+    | LocationCreated of Location
+    | ExitAdded of from: LocationId * exit: Exit
+    | CharacterMoved of who: CharacterId * toward: LocationId
+    | PartyMoved of toward: LocationId * members: CharacterId list // everyone who goes (the fallen are carried)
+    | ItemTransferred of item: ItemId * toward: Holder
+    | ItemDestroyed of item: ItemId * reason: string // kept, tagged "destroyed", hidden from queries
+    | Damaged of who: CharacterId * amount: int * damageType: DamageType * reason: string * hp: Hp // hp after
+    | Healed of who: CharacterId * amount: int * hp: Hp // hp after
+    | LifeChanged of who: CharacterId * life: Life
+    | ConditionAdded of who: CharacterId * condition: Condition * until: GameTime option
+    | ConditionRemoved of who: CharacterId * condition: Condition
+    | ExhaustionSet of who: CharacterId * level: int
+    | AttitudeChanged of who: CharacterId * attitude: Attitude
+    | TagSet of target: EntityRef * tag: string
+    | TagRemoved of target: EntityRef * tag: string
+    | FactSet of key: string * value: string
+    | LoreAdded of text: string
+    | QuestStarted of Quest
+    | QuestNoted of quest: QuestId * note: string
+    | QuestEnded of quest: QuestId * status: QuestStatus
+    | TimeAdvanced of minutes: int
+    | WeatherSet of weather: string
+    | XpGained of who: CharacterId * amount: int
+    | LevelGained of who: CharacterId * level: int * hpGain: int
+    | Equipped of who: CharacterId * item: ItemId
+    | Unequipped of who: CharacterId * item: ItemId
+    | ArmorClassSet of who: CharacterId * ac: int
+    | ResourceSet of who: CharacterId * resource: string * current: int
+    | HitDiceSet of who: CharacterId * remaining: int
+    | GoldChanged of who: CharacterId * cp: int
+    | DescriptionUpdated of target: EntityRef * text: string
+    | NotebookUpdated of DmNotebook
+    | CombatSet of Combat option

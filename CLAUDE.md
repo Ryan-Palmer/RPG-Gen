@@ -25,8 +25,11 @@ Update `docs/PROGRESS.md` at the end of each unit of work and before any long-ru
 - Latest .NET and F# (`net11.0`, `LangVersion latest`). Warnings as errors.
 - No nulls in our types: convert to `Option` at the edge.
 - `Result` for either-or; FsToolkit.ErrorHandling for `validation { }`, `asyncResult`/`taskResult`, `traverse`/`sequence`.
-- `async { }` by default, `task { }` at interop edges; switch a project to `task` everywhere if bridging is constant friction, and note the choice here.
-- Streams: `AsyncSeq` with async, `taskSeq` with task.
+- **Chosen (Phase 1): `task { }` everywhere outside Core** (Engine, Server, Eval), with `taskResult { }` and `taskSeq { }` / `IAsyncEnumerable` for streams. Core is pure and synchronous (no IO, no tasks).
+- Nullness checking is on (`<Nullable>enable</Nullable>`): match .NET values against `null` at the edge, or use `Option.ofObj`.
+- Newer features in use: `_.Property` lambdas (F# 8), union `.IsCase` properties and bool partial active patterns (F# 9), `and!` in `task` (F# 10), record spreads `{ ...r; X = 1 }` (F# 11). Avoid anything the F# 11 page marks as needing `LangVersion preview`.
+- JSON shape (Engine `Json.options`): external tags, named fields, unwrapped record cases, fieldless cases as strings; None omitted, missing reads as None. Model-output schemas come from `Engine/Schema.fs`, never by hand.
+- Tests are Expecto console apps: `dotnet run --project tests/<project>`.
 - Records and discriminated unions for domain data. `System.Text.Json` + `FSharp.SystemTextJson`.
 - Server: Giraffe on ASP.NET Core. Formatting: Fantomas.
 
@@ -51,4 +54,7 @@ GPU: RTX 5090, 32.6 GB. Holly (`I:\Repos\Holly`) and RPGGen cannot run at the sa
 
 ## Commands
 
-To be filled in as they exist (`scripts/dev.ps1 up|down|status|logs`, `scripts/test.ps1`, eval runner).
+- Build: `dotnet build RPGGen.slnx`
+- Tests: `dotnet run --project tests/RPGGen.Engine.Tests` (Core tests to follow)
+- Schema probe against Gemma: `dotnet run --project src/RPGGen.Eval -- probe`
+- To come: `scripts/dev.ps1 up|down|status|logs`, `scripts/test.ps1`, eval runner.

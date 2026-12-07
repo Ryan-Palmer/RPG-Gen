@@ -1,0 +1,104 @@
+namespace RPGGen.Core
+
+/// One page = one party turn (or, in Phase 5, one combat round). Sequence:
+///   Interpret (model) -> Mechanics (code rolls; attack damage becomes events) -> Resolve (model proposes ops)
+///   -> Decide (code validates ops into events) -> commit -> Narrate / Illustrate / Speak -> page appended to the log.
+
+// ---------- Interpreter output (model) ----------
+
+type CheckKind =
+    | SkillCheck of skill: Skill
+    | AbilityCheck of ability: Ability // a raw check with no skill, e.g. Strength to force a door
+    | SavingThrow of ability: Ability
+
+type ActionKind =
+    /// Talking, looking, moving somewhere safe, trivial acts.
+    | NoRoll
+    /// Field order is the model's reasoning order (thinking is off): why, then what, then how hard.
+    | Check of reason: string * check: CheckKind * difficulty: Difficulty * advantage: Advantage
+    /// Opposed roll, e.g. Stealth against a guard's Perception, Athletics against Athletics to grapple.
+    | Contest of check: CheckKind * opponent: CharacterId * opposing: CheckKind
+    | Attack of target: CharacterId * weapon: ItemId option // None = unarmed strike or natural weapon
+    | TakeRest of kind: RestKind
+    /// Against the world rules or the sheet (an item nobody holds, a spell nobody knows).
+    | Impossible of reason: string
+
+/// Party actions come from the Interpreter; in Phase 5 foes' actions (chosen by the model, rolled by code) use the
+/// same type, so a combat round is just a longer action list. The actor's sheet says whose side they are on.
+type PlannedAction =
+    { Actor: CharacterId
+      Intent: string // one line, present tense: "Mira climbs the cliff"
+      Kind: ActionKind }
+
+/// One typed message can drive several party members; usually it is one action.
+type Interpretation = { Actions: PlannedAction list }
+
+// ---------- Mechanics (code) ----------
+
+type D20 =
+    { Faces: int list // one die, or two with advantage/disadvantage
+      Kept: int
+      Modifier: int
+      Total: int
+      Advantage: Advantage }
+
+type RollResult =
+    | Checked of actor: CharacterId * check: CheckKind * dc: int * roll: D20 * success: bool
+    | Contested of actor: CharacterId * roll: D20 * opponent: CharacterId * opposing: D20 * actorWins: bool
+    | Attacked of
+        attacker: CharacterId *
+        target: CharacterId *
+        weapon: string *
+        roll: D20 *
+        targetAc: int *
+        hit: bool *
+        critical: bool *
+        damage: int
+    | Unrolled of actor: CharacterId
+    | Refused of actor: CharacterId * reason: string
+
+// ---------- Resolver output (model) ----------
+
+/// The cast of the picture is whoever is present after commit (code picks up to 4, favouring names in the shot).
+type Shot =
+    { Shot: string // one line for the illustrator: who does what, where, from what angle
+      Mood: string }
+
+/// Field order is the reasoning order: decide what happened, then the state changes that follow from it.
+type Resolution =
+    { Beat: string // what happened, plainly, for the narrator
+      Ops: Op list
+      Illustration: Shot
+      Summary: string } // one sentence for the page margin and the chronicle
+
+// ---------- The log ----------
+
+type Rejection = { Op: Op; Errors: string list }
+
+type Page =
+    { Number: int // 0 is the opening page (story setup)
+      Input: string // what the player typed ("" on the opening page)
+      Actions: PlannedAction list // party actions, then (Phase 5) foes' actions
+      Rolls: RollResult list
+      Requested: Op list // as finally asked for (after any repair)
+      Rejected: Rejection list
+      Repaired: bool
+      Events: Event list // everything committed on this page, in order
+      Beat: string
+      Summary: string
+      Narration: string
+      Shot: Shot option
+      ImagePrompt: string option
+      Image: string option // path relative to the story folder
+      Audio: string option
+      Timings: Map<string, float> } // stage -> seconds
+
+/// story.json; pages are appended to pages.jsonl.
+/// Log evolution: new fields are added as options (missing = None on load); anything else bumps
+/// LogVersion and gets a load-time migration with a test over a frozen sample log.
+type StoryHeader =
+    { LogVersion: int
+      Id: string
+      Title: string
+      Seed: uint64
+      Created: System.DateTimeOffset }
