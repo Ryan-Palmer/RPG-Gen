@@ -8,7 +8,7 @@ Read `CLAUDE.md`, then this file, then the current phase in `docs/PLAN.md`.
 
 - [x] Archive v1: snapshot commit on `main` (`v1 final snapshot…`), branch `v2`, `POC/` and notebooks moved to `v1/`, ignore rule now `v1/POC/images/`.
 - [x] Handoff docs: `docs/PLAN.md`, `docs/PROGRESS.md`, `docs/DECISIONS.md`, `CLAUDE.md`.
-- [ ] S1 LM Studio through Agent Framework: streaming, structured output, thinking off, F# record/union schemas, tokens/s, time to first token vs raw HTTP, prompt-cache reuse, Workflows yes/no.
+- [x] S1 LM Studio through Agent Framework. Evidence: `docs/phase0-findings.md` § S1, `spikes/s1-llm/`. Thinking off works; unions need hand-built schemas; first text 47–87 ms.
 - [ ] S2 ComfyUI headless on 8188; klein text-to-image and multi-reference graphs in API format; timings; klein vs Z-Image consistency bake-off.
 - [ ] S3 Voice: one-hour native check, else Python sidecar; old-man storyteller narrator chosen and frozen; streaming timings.
 - [ ] S4 All loaded: VRAM and contention matrix; peak under 30.5 GB (31.5 GB hard ceiling).
@@ -16,11 +16,11 @@ Read `CLAUDE.md`, then this file, then the current phase in `docs/PLAN.md`.
 
 ## Last done
 
-Archived v1 and created the handoff docs.
+S1 done: Agent Framework 1.28 over LM Studio works; findings in `docs/phase0-findings.md`.
 
 ## Next step
 
-Spike S1: check NuGet for the latest stable `Microsoft.Agents.AI` / `Microsoft.Agents.AI.OpenAI`, read the current Agent Framework docs, then write `spikes/s1-llm/` as an F# console app against LM Studio at `http://127.0.0.1:1234/v1`.
+Spike S2: download the klein files (authorised list), start ComfyUI headless on 8188, get API-format klein text-to-image and multi-reference graphs, time them, and make a few art-style samples for Ryan.
 
 ## Open questions for Ryan
 

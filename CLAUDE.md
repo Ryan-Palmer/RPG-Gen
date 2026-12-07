@@ -30,6 +30,10 @@ Update `docs/PROGRESS.md` at the end of each unit of work and before any long-ru
 - Records and discriminated unions for domain data. `System.Text.Json` + `FSharp.SystemTextJson`.
 - Server: Giraffe on ASP.NET Core. Formatting: Fantomas.
 
+## References
+
+- Microsoft Agent Framework: current docs on learn.microsoft.com, plus Ryan's recommended sample set https://github.com/rwjdk/agent-framework-samples (comprehensive C# examples; translate to F#). The same author's extensions library, https://github.com/rwjdk/agent-framework-toolkit, was suggested by Ryan for use if needed. Do not code against v1's preview API names.
+
 ## Machine and services
 
 | Service | Address | Notes |
