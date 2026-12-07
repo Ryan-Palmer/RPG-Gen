@@ -27,7 +27,11 @@ Core rules engine and its tests (7 Dec). Character sheets gained `Expertise`, `H
 
 ## Next step
 
-Eval harness v0: metric definitions (state, rules, fidelity, repetition, latency) reviewed by the advisor first; frozen `evals/scenarios/dev/`; runner writing `evals/runs/<ts>/`; noise floor over 3 seeds; first baseline. Use `docs/holly-lessons.md` (judges are not trusted until calibrated on Ryan's ratings; Qwen not Gemma as judge; Wilson intervals, paired comparisons).
+Baseline (running 7 Dec ~22:50, in the background): `labelled --repeats 3 --label baseline`, then `run dev --seeds 3 --label baseline-a`, `--label baseline-b`, and `--label baseline-nonote --no-worn-note`. Outputs in `evals/runs/` (ignored by git); record the run ids and headline numbers in DECISIONS and here. If interrupted, rerun whichever is missing.
+
+Then: compare A vs B for the noise spread; compare note vs no-note on EchoMean; check pass marks in `docs/evals.md`; decide the first prompt fixes (false rolls 25%, refusals 62% in the sanity run) and test them on the labelled set with a run id. Then the Resolver labelled set, heldout scenarios, and play checkpoint 1 with Ryan.
+
+Eval harness v0 is built: `docs/evals.md` (advisor-reviewed design, pass marks written before baseline).
 
 Known prompt issues seen in smoke runs (for the evals to measure, not to fix blind): things introduced in a beat but not created (a chest kept as a tag); conditions left on too long (Prone across pages); skill choice sometimes off (Sleight of Hand to lever a box open); occasional MoveCharacter of a party member (rejected, repaired).
 
