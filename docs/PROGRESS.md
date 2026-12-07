@@ -13,7 +13,7 @@ Read `CLAUDE.md`, then this file, then the current phase in `docs/PLAN.md`.
 - [x] S4 VRAM layout run for real over 3 turns: all stages under 30.5 GB with voice parking, FLUX.3 eviction and its text encoder on CPU. Evidence: `docs/evidence/phase0/layout-turns-te-cpu.json`.
 - [x] FLUX.3 action-staging rerun. Reference size made no difference; cropped head-and-shoulders references + a staging line fixed it (action shown 6/6). "Provisional" dropped. Evidence: findings § FLUX.3 action-staging rerun; `docs/evidence/phase0/image-action-*`.
 - [x] `docs/PLAN.md` brought up to date with Phase 0 outcomes (decisions table, machine facts, one-turn sequence, Illustration, Voice, Speed, download list); `CLAUDE.md` services rows fixed; memory note updated.
-- [ ] Report Phase 0 go/no-go to Ryan with the sheet and a cloned-voice sample.
+- [x] Phase 0 go reported to Ryan (7 Dec) with the staging before/after sheets, the bake-off sheet and the cloned-voice sample. Awaiting his go-ahead for Phase 1.
 
 ## Last done
 
