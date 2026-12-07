@@ -7,3 +7,7 @@ Dated one-line entries: what was decided, why, and the evidence (eval run id or 
 - 2026-12-07 — Rules follow D&D 5e SRD, with storybook cuts recorded in `docs/rules-cuts.md`. Why: Ryan wants familiar, consistent rules.
 - 2026-12-07 — Narrator starts as an implementer-picked old-man storyteller voice; art style is an implementer-picked default. Both are tuned later. Why: Ryan's instruction; they should not block Phase 0.
 - 2026-12-07 — Git: commit and push freely in this repo. VRAM: target ≤ 30.5 GB, hard ceiling 31.5 GB. Why: Ryan's instruction.
+- 2026-12-07 — Narrator voice: bard-1 (VoxCPM2 designed voice), Ryan's pick. Evidence: STT round-trip WER 0.02.
+- 2026-12-07 — Page images use FLUX.2 klein 4B with character portrait references (~2.5 s) rather than text-only (~0.8 s). Evidence: S2 consistency bake-off.
+- 2026-12-07 — Native VoxCPM2 route rejected; Python sidecar. Evidence: S3 quick check.
+- 2026-12-07 — Model-output schemas hand-built (F# unions not supported by RunAsync<T> schema export). Evidence: S1.

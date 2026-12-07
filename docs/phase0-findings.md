@@ -36,3 +36,29 @@ Code: `spikes/s1-llm/Program.fs`. Model `google/gemma-4-26b-a4b-qat` at 30,208 c
 **Voice candidates (7 Dec):** `voice/design.py` made 4 old-man storyteller voices × 2 takes (grandfather, bard, sage, innkeeper) in `voice/data/candidates/`. Voice design runs at about real time (14–19 s for 14–17 s of audio, not streamed). The faster-whisper large-v3-turbo round-trip word error rate is 0.00–0.02 for all eight, so none are garbled. VRAM: desktop baseline is ~4.1–4.5 GB with no models loaded (measured after the script exited); VoxCPM2's own use is measured in S4.
 
 **faster-whisper note:** its `decode_audio` breaks with the installed `av` (`metadata_errors` keyword). Pass a 16 kHz float array instead (soundfile + torchaudio resample).
+
+**Narrator chosen (7 Dec):** Ryan picked **bard-1** ("An old male storyteller with a deep, resonant, slightly gravelly voice, theatrical and expressive"). It is copied to `voice/data/narrator/reference.wav` + `reference.txt` (committed) and cloned on every page.
+
+## S2 — ComfyUI + FLUX.2 klein 4B (7 Dec 2026)
+
+Code: `spikes/s2-comfy/klein.py` (graph builder + runner), `spikes/s2-comfy/bakeoff.py`. Outputs (ignored by git) in `spikes/s2-comfy/out/`.
+
+**Setup facts (changed since planning):**
+- Ryan's desktop app updated itself to **Comfy Desktop with ComfyUI 0.47.0**. The code is now at `C:\Users\Ryan\AppData\Local\Comfy-Desktop\ComfyUI-Installs\ComfyUI\ComfyUI\main.py`; the venv (`I:\ComfyUI Docs\.venv`) and models (`I:\ComfyUI Docs\models`) are unchanged. The old `resources\ComfyUI` (0.14.1) path is stale.
+- Headless launch that works (cwd = `...\ComfyUI-Installs\ComfyUI`): `"I:\ComfyUI Docs\.venv\Scripts\python.exe" -s ComfyUI\main.py --base-directory "I:/ComfyUI Docs" --user-directory <repo>/.run/comfy-user --database-url sqlite:///<repo>/.run/comfy-user/comfyui.db --input-directory <repo>/.run/comfy-input --output-directory <repo>/.run/comfy-output --listen 127.0.0.1 --port 8188`. Separate user/DB/input/output dirs so it never clashes with the desktop app's SQLite DB.
+- The template package ships official klein templates (`comfyui_workflow_templates_json/templates/image_flux2_klein_*`), and also **FLUX.3 klein** templates. FLUX.3 is not on the authorised list; ask Ryan before trying it.
+
+**Graph (API format, flattened from the 4B distilled edit template):** CLIPTextEncode → per reference `ReferenceLatent(VAEEncode(ImageScaleToTotalPixels(ref)))` on the positive, and the same chain on `ConditioningZeroOut(positive)` for the negative → `CFGGuider(cfg 1)` + `KSamplerSelect(euler)` + `Flux2Scheduler(steps 4, w, h)` + `RandomNoise` → `SamplerCustomAdvanced` → `VAEDecode`. With no references it is plain text-to-image. CLIPLoader type is `flux2`.
+
+| Measurement (RTX 5090, models warm) | Result |
+|---|---|
+| Text-to-image 1024×768 | **0.62–0.94 s** (median 0.73–0.83 s) |
+| Portrait 768×1024 | 0.83–0.94 s |
+| Scene with 2 portrait references | **2.4–3.1 s** (median 2.5 s) |
+| VRAM, ComfyUI with klein + bf16 text encoder loaded | ~12 GB (16.5 GB total GPU with ~4.3 GB desktop baseline) |
+
+**Consistency (6 scenes, text-only vs 2 portrait refs; gouache):** references visibly win. Text-only drifted (Bram bald in 3 of 6, shield alternating steel/wood, Mira younger); with references Bram kept the portrait's grey hair and wooden shield and Mira her face, bob and hood in all 6. Contact sheet: `spikes/s2-comfy/out/consistency-grid.jpg`. **Decision: page images use portrait references** (Z-Image fallback not needed).
+
+**Prompt fixes for Phase 3:** avoid asking for text (signs render gibberish); add "no text, no signature" (a fake artist signature appears in corners); give the reference prompt explicit staging, because one image put Mira on the wolf's back.
+
+**Art style samples:** watercolour, gouache, engraving, oil (`spikes/s2-comfy/out/styles-grid.jpg`). Default until Ryan picks: **gouache** ("classic children's book illustration, opaque gouache painting, rich colour, gentle lighting, painterly brushwork").
