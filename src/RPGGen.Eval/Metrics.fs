@@ -27,6 +27,8 @@ type StoryMetrics =
       EchoRates: float list
       UnknownNamePages: int
       UnknownNames: string list
+      RecreationPages: int // proposed (docs/evals.md): pages re-creating someone still present
+      Recreations: string list // the names re-created, one per creation
       Timings: Map<string, float list> }
 
 let private gameWords =
@@ -70,6 +72,37 @@ let unknownNames (sliceText: string) (text: string) =
     |> Seq.distinct
     |> Seq.toList
 
+let private fillers = set [ "the"; "a"; "an" ]
+
+/// A name's words ignoring case, numbers, "the"/"a"/"an" and order: "The Chapel Keeper 2" -> "chapel keeper".
+let nameKey (name: string) =
+    Regex.Matches(name.ToLowerInvariant(), "[a-z']+")
+    |> Seq.map _.Value
+    |> Seq.filter (fillers.Contains >> not)
+    |> Seq.sort
+    |> String.concat " "
+
+/// The non-player characters this page creates under the name of someone who, in the state before the page
+/// (what the Resolver saw), is not dead (Down counts) and is at the party's location or where the new one is made.
+/// Someone created earlier on the same page is not in that state, so a crowd ("Thug", "Thug" on one page) is fine.
+let recreations (before: World) (page: Page) =
+    if page.Number = 0 then
+        []
+    else
+        page.Events
+        |> List.choose (function
+            | CharacterCreated created when created.Kind = NonPlayer -> Some created
+            | _ -> None)
+        |> List.filter (fun created ->
+            let key = nameKey created.Name
+
+            before.Characters
+            |> Map.exists (fun _ earlier ->
+                nameKey earlier.Name = key
+                && earlier.Life <> Dead
+                && (earlier.Location = before.PartyLocation || earlier.Location = created.Location)))
+        |> List.map _.Name
+
 let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
     let turns = pages |> List.filter (fun page -> page.Number > 0)
 
@@ -93,6 +126,10 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
               // The state the narrator saw: after this page's events, plus the player's own words.
               let slice = Prompts.stateSlice worlds[index] [] + " " + pages[index].Input
               unknownNames slice narrations[index] ]
+
+    // Each page against the world before it (worlds[index - 1] is the state after page index - 1).
+    let recreated =
+        [ for index in 1 .. pages.Length - 1 -> recreations worlds[index - 1] pages[index] ]
 
     let checks =
         turns
@@ -135,6 +172,8 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
       EchoRates = echo
       UnknownNamePages = unknown |> List.filter (List.isEmpty >> not) |> List.length
       UnknownNames = unknown |> List.concat |> List.distinct
+      RecreationPages = recreated |> List.filter (List.isEmpty >> not) |> List.length
+      Recreations = recreated |> List.concat
       Timings =
         turns
         |> List.collect (fun page -> page.Timings |> Map.toList)

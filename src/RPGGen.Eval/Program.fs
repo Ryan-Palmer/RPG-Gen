@@ -140,6 +140,10 @@ let main argv =
     | "compare" :: baseRuns :: newRuns :: rest ->
         // Per-item comparison of labelled runs (Interpreter or Resolver); comma-joined runs are pooled per side.
         Compare.run (Path.Combine(repoRoot, "evals", "runs")) baseRuns newRuns (rest |> List.contains "--all")
+    | "rescore" :: run :: rest ->
+        // Story metrics recomputed from a saved run's pages (no model calls); a folder name or a path.
+        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
+        Runner.rescore folder (flag "--out" rest |> Option.defaultValue (Path.Combine(folder, "rescore.json")))
     | "labelled" :: rest -> wait (labelled rest)
     | "resolver-labelled" :: rest -> wait (resolverLabelled rest)
     | "run" :: set :: rest ->
@@ -176,5 +180,5 @@ let main argv =
 
         0
     | _ ->
-        eprintfn "usage: RPGGen.Eval probe | play [--record <folder> | --script <file>] | labelled [--set confirm] [--repeats N] [--label L] | resolver-labelled [--set confirm] [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | dump <folder> | compare <base>[,<base>...] <new>[,<new>...] [--all]"
+        eprintfn "usage: RPGGen.Eval probe | play [--record <folder> | --script <file>] | labelled [--set confirm] [--repeats N] [--label L] | resolver-labelled [--set confirm] [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | rescore <run> [--out <file>] | dump <folder> | compare <base>[,<base>...] <new>[,<new>...] [--all]"
         2
