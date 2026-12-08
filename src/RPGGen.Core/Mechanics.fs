@@ -20,13 +20,9 @@ let private commit (outcome: Outcome) roll events =
         Rolls = outcome.Rolls @ [ roll ]
         Events = outcome.Events @ events }
 
-/// Does the text name this character (any word of their name of 3+ letters, or their id)?
+/// Does the text name this character (Cues.namesSomeone: the id, or a whole name word of 3+ letters)?
 let private names (character: Character) (text: string) =
-    let lowered = text.ToLowerInvariant()
-
-    lowered.Contains(Id.character character.Id)
-    || character.Name.ToLowerInvariant().Split(' ', System.StringSplitOptions.RemoveEmptyEntries)
-       |> Array.exists (fun word -> word.Length >= 3 && lowered.Contains word)
+    Cues.namesSomeone character.Name (Id.character character.Id) text
 
 let private step (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
     let world = outcome.World

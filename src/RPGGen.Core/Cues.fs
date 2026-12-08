@@ -21,3 +21,24 @@ let rest =
     wholeWords
         [ "rest"; "rests"; "resting"; "sleep"; "sleeps"; "sleeping"; "slept"; "camp"; "camping"; "night"; "overnight"
           "dawn"; "morning"; "sunrise"; "breath"; "breather"; "bed"; "beds" ]
+
+/// The words of a text, lower case: runs of letters and digits ("Guard's" gives "guard" and "s").
+let words (text: string) =
+    Regex.Matches(text.ToLowerInvariant(), "[a-z0-9]+") |> Seq.map _.Value |> Set.ofSeq
+
+/// Words of a name that never name anyone on their own ("The Chapel Keeper" is not named by every "the").
+let private notNaming = set [ "the"; "and"; "of" ]
+
+/// Does the text name someone with this name and id: the id, or any name word of 3+ letters as a whole word,
+/// or its plural ("the guards" names a Customs Guard)? Whole words, so "old" in "told" or "rat" in "crate"
+/// names nobody (8 Dec: Old Tam, attacked by a forced target).
+let namesSomeone (name: string) (id: string) (text: string) =
+    let found = words text
+
+    // The id as a whole token ("old-tam", not "pip" in "pipe").
+    Regex.IsMatch(text.ToLowerInvariant(), @"(?<![a-z0-9-])" + Regex.Escape id + @"(?![a-z0-9-])")
+    || words name
+       |> Set.exists (fun word ->
+           word.Length >= 3
+           && not (notNaming.Contains word)
+           && (found.Contains word || found.Contains(word + "s") || found.Contains(word + "es")))

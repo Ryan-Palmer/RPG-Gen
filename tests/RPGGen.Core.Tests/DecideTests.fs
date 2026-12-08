@@ -18,7 +18,19 @@ let bramId = CharacterId "bram"
 let tests =
     testList
         "decide"
-        [ test "ids from long names fit the 40-character limit, suffixes included" {
+        [ test "a name counts only as whole words, never 'the', plurals allowed" {
+              let names name text = Cues.namesSomeone name (Slug.ofName name) text
+              Expect.isFalse (names "Old Tam" "Bram stands firm and holds the line in the cold") "old in holds and cold"
+              Expect.isTrue (names "Old Tam" "Bram asks Tam about the nets") "Tam"
+              Expect.isFalse (names "The Chapel Keeper" "We confront them in the alley") "the, them"
+              Expect.isTrue (names "The Chapel Keeper" "Ysolde asks the keeper about the bell") "keeper"
+              Expect.isFalse (names "Cave Rat" "Mira searches the crate") "rat in crate"
+              Expect.isTrue (names "Customs Guard" "We try to calm the guards") "plural"
+              Expect.isTrue (names "Old Tam" "Bram attacks old-tam") "id"
+              Expect.isFalse (names "Pip" "Bram lights his pipe") "pip in pipe"
+          }
+
+          test "ids from long names fit the 40-character limit, suffixes included" {
               let long = Slug.ofName "Studded Leather Armor Cave Dweller 2 Armor"
               let first = Slug.unique (fun _ -> false) long
               Expect.isTrue (Slug.isValid first) first
