@@ -97,7 +97,7 @@ footer{font-size:14px;color:var(--soft)}
 <h2>One turn passes between models and code several times</h2>
 <figure>
 <div class="plate"><div class="inner">
-<svg viewBox="0 0 1120 400" role="img" aria-label="The turn pipeline. Player text goes to the Interpreter model. Two small side questions follow: the object copier and the roll check. Then Mechanics code, the Resolver model, Decide code, Evolve code, and the Narrator model. Illustration and voice follow in later phases.">
+<svg viewBox="0 0 1120 400" role="img" aria-label="The turn pipeline. Player text goes to the Interpreter model. Small side questions follow: the object copier, the owner question, the roll check and the rest check. Then Mechanics code, the Resolver model, Decide code, Evolve code, and the Narrator model. Illustration and voice follow in later phases.">
 <defs>
 <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
 <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width="1" opacity=".18"/></pattern>
@@ -161,7 +161,7 @@ footer{font-size:14px;color:var(--soft)}
 <g>
 <rect x="336" y="8" width="210" height="58" fill="var(--bg)" stroke="var(--model)" stroke-width="1.5" stroke-dasharray="5 3"/>
 <text x="441" y="28" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--model)">1b Side questions</text>
-<text x="441" y="45" text-anchor="middle" font-size="11.5" fill="currentColor">object in hand? roll needed?</text>
+<text x="441" y="45" text-anchor="middle" font-size="11.5" fill="currentColor">in hand? whose? roll? rest?</text>
 <text x="441" y="59" text-anchor="middle" font-size="11" fill="var(--soft)">tiny calls, no state</text>
 <path d="M316 84 C326 70 326 50 334 44" fill="none" stroke="var(--model)" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#ah)" style="color:var(--model)"/>
 <path d="M470 66 C480 120 470 200 452 246" fill="none" stroke="var(--model)" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#ah)" style="color:var(--model)"/>
@@ -187,7 +187,7 @@ footer{font-size:14px;color:var(--soft)}
 </g>
 </svg>
 </div></div>
-<figcaption>Red steps are model calls. Blue steps are code. The route crosses the line every time a model hands work to code or code hands facts back. The dashed loop is the one repair pass: if the rules reject some ops, the Resolver sees the reasons and tries once more. The dashed box holds two small side questions about the Interpreter's answer. Code acts on their answers before any dice roll.</figcaption>
+<figcaption>Red steps are model calls. Blue steps are code. The route crosses the line every time a model hands work to code or code hands facts back. The dashed loop is the one repair pass: if the rules reject some ops, the Resolver sees the reasons and tries once more. The dashed box holds four small side questions about the Interpreter's answer. Code acts on their answers before any dice roll.</figcaption>
 <div class="key"><span class="km">Model: classifies and writes</span><span class="kc">Code: rolls, checks and stores</span></div>
 </figure>
 
@@ -195,18 +195,20 @@ footer{font-size:14px;color:var(--soft)}
 <div>
 <h3>Why so many small steps</h3>
 <p>v1 asked one model to rewrite the whole world as JSON twice a turn. It lost things, and it parsed facts back out of its own prose. v2 gives each model one narrow question with a fixed answer shape. Code handles everything that has a right answer.</p>
-<p>The three main model calls share the same opening text: the world bible and the state slice. LM Studio reuses its prompt cache across them, so a text page takes about 4.7 seconds. The two side questions are tiny and add about 0.2 seconds when they run.</p>
+<p>The three main model calls share the same opening text: the world bible and the state slice. LM Studio reuses its prompt cache across them, so a text page takes about 5 seconds. The side questions are tiny and add about 0.2 seconds when they run. Each runs only when the player's words give a reason.</p>
 </div>
 <div>
 <h3>What each model sees</h3>
 <ul>
 <li>The <span class="m">Interpreter</span> sees the state slice and the player's words. It picks a kind for each action: Check, Contest, Attack, TakeRest, NoRoll or Impossible.</li>
 <li>The <span class="m">object copier</span> sees only the player's words and who acts. It copies the name of the object each actor handles. It runs only when the words can mark an object as someone's own ("her potion", "with the key").</li>
+<li>The <span class="m">owner question</span> runs when another person here is named just before "his", "her" or "their" and the object. It asks whose the thing is, in two option orders. If both are at least 70% sure it is someone else's, code does not look for it in the actor's pack.</li>
 <li>The <span class="m">roll check</span> sees only one action and the SRD rule for rolls. It answers ROLL or NO, and code reads how sure it is from the token odds.</li>
-<li>The <span class="m">Resolver</span> also sees the dice results and what code has already applied. It writes a short beat and the ops that make the beat true.</li>
+<li>The <span class="m">rest check</span> runs when the words could mean a rest ("camp", "sleep", "until dawn"). It answers LONG, SHORT or NO in three option orders. Code sets the kind of rest only when every order is at least 80% sure of it, and it never removes a rest.</li>
+<li>The <span class="m">Resolver</span> also sees the dice results and what code has already applied. It writes a short beat and the ops that make the beat true. While a quest is active, a note after its request lists each quest's goal, so it ends the quest when a page meets the goal.</li>
 <li>The <span class="m">Narrator</span> sees only the beat and the facts. It must not add named people, places, objects or events.</li>
 </ul>
-<p>We first asked the Interpreter these two side questions in its own answer. That changed how it chose rolls: it rolled for plain questions such as asking for directions. As separate calls, they leave its answer exactly as before.</p>
+<p>We first asked the Interpreter the object and roll questions in its own answer. That changed how it chose rolls: it rolled for plain questions such as asking for directions. As separate calls, they leave its answer exactly as before.</p>
 </div>
 </div>
 </div>
@@ -224,10 +226,13 @@ footer{font-size:14px;color:var(--soft)}
 <tr><td data-l="Question">Is a roll needed, and which one?</td><td class="who" data-l="Who"><span class="tag m">Interpreter</span></td><td data-l="How">The model names the skill, ability or saving throw. It picks the difficulty from the SRD ladder (5, 10, 15, 20, 25, 30), never a free number.</td></tr>
 <tr><td data-l="Question">Is this roll really needed?</td><td class="who" data-l="Who"><span class="tag m">Roll check</span> <span class="tag c">Code</span></td><td data-l="How">A very easy task (DC 5) needs no roll. For an Easy check, the roll check answers in two option orders. Code drops the roll only if both are at least 70% sure that the act is ordinary. Stealth and saving throws always keep their roll.</td></tr>
 <tr><td data-l="Question">Does the actor hold what the player says?</td><td class="who" data-l="Who"><span class="tag m">Object copier</span> <span class="tag c">Code</span></td><td data-l="How">The model only copies the words. Code compares them with what the party carries and what is here, and refuses the action if nobody has the thing. Everyday supplies, body parts and money in the purse pass.</td></tr>
+<tr><td data-l="Question">Is the thing someone else's?</td><td class="who" data-l="Who"><span class="tag m">Owner question</span> <span class="tag c">Code</span></td><td data-l="How">"Old Tam asks us to carry his net basket" names Tam just before "his". The owner question decides whose the basket is, so code does not refuse Mira for not carrying it.</td></tr>
+<tr><td data-l="Question">Is this a rest, and which kind?</td><td class="who" data-l="Who"><span class="tag m">Rest check</span> <span class="tag c">Code</span></td><td data-l="How">The Interpreter often read "we make camp for the night" as a search, or as a short rest. Code sets a long or short rest from the rest check's odds, and the rest's time comes from the rules, not from the Resolver.</td></tr>
 <tr><td data-l="Question">What is the bonus, and what does the die say?</td><td class="who" data-l="Who"><span class="tag c">Mechanics</span></td><td data-l="How">Code reads the sheet: ability modifier, proficiency, expertise, advantage. The d20 comes from a seeded generator for each page, so every run can replay.</td></tr>
 <tr><td data-l="Question">Does the attack hit, and for how much?</td><td class="who" data-l="Who"><span class="tag c">Mechanics</span></td><td data-l="How">Code rolls against AC and rolls the weapon's damage dice. A natural 20 is a critical hit. Attack damage never comes from the Resolver.</td></tr>
 <tr><td data-l="Question">May this happen at all?</td><td class="who" data-l="Who"><span class="tag c">Mechanics</span></td><td data-l="How">Code refuses an attack on a party member, an attack on a calm bystander the player did not name, and any action by a downed character.</td></tr>
 <tr><td data-l="Question">What happens in the story?</td><td class="who" data-l="Who"><span class="tag m">Resolver</span></td><td data-l="How">A beat of two to four sentences that respects the dice, plus a list of ops: create, move, damage, heal, quest, XP and so on.</td></tr>
+<tr><td data-l="Question">Has a quest started or ended?</td><td class="who" data-l="Who"><span class="tag m">Resolver</span></td><td data-l="How">The Resolver starts a quest when the party takes on a task. While one is active, a note lists each goal, and the Resolver ends the quest on the page that meets it.</td></tr>
 <tr><td data-l="Question">How much damage, healing or XP?</td><td class="who" data-l="Who"><span class="tag c">Decide</span></td><td data-l="How">The model picks a size (Nuisance or Deadly, Light or Greater, Low to High). Code turns the size into dice or points from SRD tables for the party's level.</td></tr>
 <tr><td data-l="Question">Is each op legal?</td><td class="who" data-l="Who"><span class="tag c">Decide</span></td><td data-l="How">Code checks every op and collects every error, not just the first one. Accepted ops become events.</td></tr>
 <tr><td data-l="Question">When does a character level up?</td><td class="who" data-l="Who"><span class="tag c">Decide</span></td><td data-l="How">Code levels a character up when XP passes the SRD table. No op for levelling exists.</td></tr>
@@ -264,7 +269,7 @@ footer{font-size:14px;color:var(--soft)}
 <ul>
 <li><b>A new schema every turn.</b> Code builds the JSON schema from the F# types. Every id is an enum of the ids that exist now, so the model cannot name a person who is not there. LM Studio's grammar holds the model to it.</li>
 <li><b>Every choice is an object.</b> If one option was a bare word and the rest were objects, Gemma picked the bare word every time (0 of 5 rolls). With every option an object, it rolled 5 of 5.</li>
-<li><b>Lists stop at 16 items.</b> Twice in about 860 pages, the Resolver repeated one op until its output was cut off. The cap ends that loop. Real pages never used more than 10 ops.</li>
+<li><b>Lists stop at 16 items.</b> Now and then the Resolver repeats one op over and over. The cap is in LM Studio's grammar, so the loop ends at 16, and code resamples any reply with a full list. Real pages never use more than 10 ops. For most of 8 December the cap had no effect: the Agent Framework's OpenAI client turned it into a comment. The schema now goes out as written.</li>
 </ul>
 </div>
 <div>
@@ -287,6 +292,7 @@ footer{font-size:14px;color:var(--soft)}
 <h2>The book is the save file</h2>
 <p>Each story is one header file and one <code>pages.jsonl</code> file. Every line is a page: the player's words, the actions, the dice, the ops asked for, the ops rejected, the events, the prose and the timings. The world is never saved. Code rebuilds it by folding the events of every page.</p>
 <p>So saving, loading, paging back and undo all come free. To undo, you tear out the last page. The dice seed comes from the story and the page number, so a replay rolls the same dice.</p>
+<p>The server gives each story one scribe, a small F# mailbox that holds the pen. A turn takes the pen before it reads the pages and gives it back when its page is saved. So a story gets one turn at a time, and a tear-out never lands in the middle of a turn.</p>
 </div>
 <figure>
 <svg viewBox="0 0 520 230" role="img" aria-label="A row of pages folds into the world. Tearing out the last page undoes the last turn." style="width:100%;height:auto;color:var(--ink)" font-family="Literata, Georgia, serif">
@@ -356,18 +362,18 @@ footer{font-size:14px;color:var(--soft)}
 <div class="two">
 <div>
 <p>The split pays off in testing. The code steps have unit and property tests. Each model step gets its own frozen labelled set, so a fault traces to one prompt: 60 Interpreter items and 28 Resolver items with forced dice. Story runs over 8 scenarios guard against regressions in state, prose and speed.</p>
-<p>The baselines from 8 December showed two faults. The Interpreter rolled for everyday acts, and it missed that an actor did not carry the item they used. Two prompt rewrites did not beat the noise. The fixes leave the Interpreter's prompt as it was: two code rules and two side questions, each measured against same-day baselines. Both marks now pass, and no needed roll was lost.</p>
-<p>Next: the Resolver's weak spots. When the party agrees to a task, it does not start a quest. After a rest, it advances the clock again.</p>
+<p>The baselines from 8 December showed two faults. The Interpreter rolled for everyday acts, and it missed that an actor did not carry the item they used. Two prompt rewrites did not beat the noise. The fixes leave the Interpreter's prompt as it was: code rules and side questions, each measured against same-day baselines. Both marks now pass, and no needed roll was lost.</p>
+<p>The Resolver's weak spots got the same treatment. A prompt line makes it start a quest when the party takes on a task, the quest note makes it end one, and code sets the time a rest takes. Next: the heldout scenarios at the phase gate, then the first play checkpoint.</p>
 </div>
 <div>
 <div class="nums">
-<div class="num"><div class="v">0</div><div class="l">invariant violations in every story run</div></div>
-<div class="num"><div class="v">12 to 14%</div><div class="l">ops rejected at first try (mark: 25% at most)</div></div>
+<div class="num"><div class="v">0</div><div class="l">invariant violations, except one id over 40 characters (fixed)</div></div>
+<div class="num"><div class="v">17%</div><div class="l">ops rejected at first try (mark: 25% at most); 5.5% after the repair</div></div>
 <div class="num"><div class="v">4 to 6%</div><div class="l">false rolls on no-roll items (mark: 15% at most; was 23%)</div></div>
 <div class="num"><div class="v">96 to 100%</div><div class="l">impossible actions refused (mark: 80% at least; was 71%)</div></div>
 <div class="num"><div class="v">0</div><div class="l">needed rolls missed, of 102</div></div>
-<div class="num"><div class="v">91%</div><div class="l">Resolver labelled set correct</div></div>
-<div class="num"><div class="v">4.7 s</div><div class="l">median text page</div></div>
+<div class="num"><div class="v">96%</div><div class="l">Resolver labelled set correct (93% before the cap fix)</div></div>
+<div class="num"><div class="v">5.0 s</div><div class="l">median text page</div></div>
 </div>
 </div>
 </div>
