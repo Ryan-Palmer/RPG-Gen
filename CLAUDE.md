@@ -19,6 +19,7 @@ Update `docs/PROGRESS.md` at the end of each unit of work and before any long-ru
 - A checklist item is ticked only with evidence beside it (test output, eval run id, screenshot path). Report failures plainly.
 - Stay in phase. Ideas for later go in `docs/PROGRESS.md` under "Later".
 - Eval discipline: measure noise first; frozen scenario sets; never change a metric in the same commit as what it scores; prompt or model changes cite an eval run id.
+- F#, not Python (Ryan, 8 Dec): Python is only for the voice sidecar. Spikes, probes and eval tooling are F# (`.fsx` with `dotnet fsi` referencing the built DLLs, or `RPGGen.Eval` commands) calling the real `Prompts`, `Llm` and Core functions, so they test the app code, our types and the Agent Framework. The earlier Python spikes in `spikes/phase1/` are history; port one before running it again.
 
 ## F# conventions
 
