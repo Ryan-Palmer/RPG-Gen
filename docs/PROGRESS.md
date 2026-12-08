@@ -35,7 +35,12 @@ Core rules engine and its tests (7 Dec). Character sheets gained `Expertise`, `H
 - A nullable `Uses` field failed. The model wrote "null" for missing items (7 of 9) or named a held item instead (a key became the thieves' tools).
 - A string field, "copy the object words from the player's text", named 6 of 9 missing items in every repeat (potion, vial, wand, master key, horn, grappling hook). It missed the crossbow (empty) and the key (named the chest). The bell was named, but the quick matcher wrongly matched it.
 - It also names everyday things every time: flask, bread, waterskin, coins. A strict check would refuse those.
-- **Waiting on Ryan:** should everyday supplies (food, drink, coins, flint and the like) be assumed and untracked, or tracked as real items, such as the SRD Explorer's Pack? After that: a proper matcher, then the Core change with a DECISIONS entry and an advisor review.
+- Ryan chose: everyday supplies assumed, money exact (rules-cuts, 8 Dec).
+- Full spike over all 84 labelled items (`spikes/phase1/object_check.py`, 3 repeats; answers in `.run/proto/object_words_raw.json`):
+  - The copy wording plus a whole-word check against party items, items here, people here and their belongings, and the place: 12 of 15 refuse items caught, but 5 innocent actions refused every time. The model copies the thing acted on ("prints in the wet sand", "a floating crate").
+  - An "own gear" wording made it fill the field from the sheet (Fenn's "leather satchel of books" on 9 actions). Rejected.
+  - Copy wording plus a code cue, refusing only when the player marks the object as the actor's ("her potion", "with the key", "the horn he carries"): 11 of 15 caught (baseline about 7 of 15; main set 7 of 8). False refusals: "his hand" (exclude body parts) and Old Tam's boat (1 of 3). Still missed: the crossbow (empty), "the iron chest with its key" (copied the chest), the grappling hook (no cue), and the absent bell thief (not an object problem).
+- Next: build it into Core (field on PlannedAction, matcher with unit tests, prompt line), then run the variant against the two same-session baselines `20261208-111530-head-a` and `-111804-head-b` under the rewritten accept rule. Refresh the confirmation set's refuse items first. Then check every code refusal in a dev story run.
 
 Next, in separate commits, each measured:
 1. Cap model-output arrays with `maxItems` 16 in `Schema.fs`. Check with the probe that LM Studio enforces it. Re-record the cassette, add a DECISIONS entry, then run the Resolver set and one story run.
