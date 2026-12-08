@@ -2,49 +2,52 @@
 module RPGGen.Core.Invariants
 
 [<TailCall>]
-let rec private noLoop (w: World) (id: ItemId) (seen: Set<ItemId>) =
+let rec private noLoop (world: World) (id: ItemId) (seen: Set<ItemId>) =
     if seen.Contains id then
         false
     else
-        match w.Items.TryFind id with
-        | Some { Holder = InContainer parent } -> noLoop w parent (seen.Add id)
+        match world.Items.TryFind id with
+        | Some { Holder = InContainer parent } -> noLoop world parent (seen.Add id)
         | _ -> true
 
-/// Broken invariants of `w`, given the world `before` it (for "nothing removed" and "the dead stay dead").
-let check (before: World) (w: World) : string list =
-    [ for id in w.Party do
-          match w.Characters.TryFind id with
-          | Some c when c.Location <> w.PartyLocation -> $"{c.Name} is not with the party"
+/// Broken invariants of `world`, given the world `before` it (for "nothing removed" and "the dead stay dead").
+let check (before: World) (world: World) : string list =
+    [ for id in world.Party do
+          match world.Characters.TryFind id with
+          | Some character when character.Location <> world.PartyLocation -> $"{character.Name} is not with the party"
           | None -> $"party member {Id.character id} is missing"
           | _ -> ()
-      for c in w.Characters.Values do
-          if not (c.Hp.Current >= 0 && c.Hp.Current <= c.Hp.Max && c.Hp.Temp >= 0) then $"{c.Name} HP {c.Hp}"
-          if c.Exhaustion < 0 || c.Exhaustion > 6 then $"{c.Name} exhaustion {c.Exhaustion}"
-          if c.Gold < 0 then $"{c.Name} gold {c.Gold}"
-          if not (w.Locations.ContainsKey c.Location) then $"{c.Name} is nowhere"
-          if (c.Life = Down) <> (c.Hp.Current = 0 && c.Life <> Dead) then $"{c.Name} down/HP mismatch {c.Life} {c.Hp}"
-          for i in c.Equipped do
-              match w.Items.TryFind i with
-              | Some item when item.Holder = HeldBy c.Id -> ()
-              | _ -> $"{c.Name} equips {Id.item i} without holding it"
-      for i in w.Items.Values do
+      for character in world.Characters.Values do
+          if not (character.Hp.Current >= 0 && character.Hp.Current <= character.Hp.Max && character.Hp.Temp >= 0) then
+              $"{character.Name} HP {character.Hp}"
+          if character.Exhaustion < 0 || character.Exhaustion > 6 then
+              $"{character.Name} exhaustion {character.Exhaustion}"
+          if character.Gold < 0 then $"{character.Name} gold {character.Gold}"
+          if not (world.Locations.ContainsKey character.Location) then $"{character.Name} is nowhere"
+          if (character.Life = Down) <> (character.Hp.Current = 0 && character.Life <> Dead) then
+              $"{character.Name} down/HP mismatch {character.Life} {character.Hp}"
+          for itemId in character.Equipped do
+              match world.Items.TryFind itemId with
+              | Some item when item.Holder = HeldBy character.Id -> ()
+              | _ -> $"{character.Name} equips {Id.item itemId} without holding it"
+      for item in world.Items.Values do
           let holderExists =
-              match i.Holder with
-              | InLocation l -> w.Locations.ContainsKey l
-              | HeldBy c -> w.Characters.ContainsKey c
-              | InContainer b -> w.Items.ContainsKey b
+              match item.Holder with
+              | InLocation locationId -> world.Locations.ContainsKey locationId
+              | HeldBy characterId -> world.Characters.ContainsKey characterId
+              | InContainer containerId -> world.Items.ContainsKey containerId
 
-          if not holderExists then $"{i.Name} has a missing holder"
-          if not (noLoop w i.Id Set.empty) then $"{i.Name} is in a container loop"
-      for KeyValue(id, c) in before.Characters do
-          match w.Characters.TryFind id with
-          | None -> $"{c.Name} was removed"
-          | Some now when c.Life = Dead && now.Life <> Dead -> $"{c.Name} came back from the dead"
+          if not holderExists then $"{item.Name} has a missing holder"
+          if not (noLoop world item.Id Set.empty) then $"{item.Name} is in a container loop"
+      for KeyValue(id, character) in before.Characters do
+          match world.Characters.TryFind id with
+          | None -> $"{character.Name} was removed"
+          | Some now when character.Life = Dead && now.Life <> Dead -> $"{character.Name} came back from the dead"
           | _ -> ()
       for id in
           Seq.concat
-              [ w.Characters.Keys |> Seq.map Id.character
-                w.Items.Keys |> Seq.map Id.item
-                w.Locations.Keys |> Seq.map Id.location ] do
+              [ world.Characters.Keys |> Seq.map Id.character
+                world.Items.Keys |> Seq.map Id.item
+                world.Locations.Keys |> Seq.map Id.location ] do
           if not (Slug.isValid id) then $"bad id {id}"
-      if not (List.isEmpty before.Party) && w.Party <> before.Party then "the party changed" ]
+      if not (List.isEmpty before.Party) && world.Party <> before.Party then "the party changed" ]
