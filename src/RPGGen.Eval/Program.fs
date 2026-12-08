@@ -26,6 +26,8 @@ let labelled (args: string list) =
         let set =
             match flag "--set" args with
             | Some "confirm" -> "interpreter-confirm"
+            // --set owner: fresh, unseen items on whose thing a his/her/their names (8 Dec), for the owner guard.
+            | Some "owner" -> "interpreter-owner"
             | _ -> "interpreter"
 
         let items = Labelled.load (Path.Combine(repoRoot, "evals", "labelled", set + ".json"))

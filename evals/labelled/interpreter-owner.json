@@ -1,0 +1,120 @@
+{
+  "about": "Owner set for the Interpreter (Phase 1, 8 Dec): 23 lines on whose thing a his/her/their names, written by a subagent that saw neither the code, the prompts nor the other sets, after the owner change's losses on interpreter-confirm.json were read (that set is spent for the owner guard). refuse: the actor's own missing thing, with another person named before or after; no-roll: another person's thing, or the actor's own held thing, with another person named. One line that repeated the brief's example was dropped. Frozen: change only in its own commit.",
+  "items": [
+    {
+      "fixture": "compass-beach",
+      "input": "Bram swings his flail at the wolf.",
+      "label": "refuse"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "Mira offers Old Tam her silver locket.",
+      "label": "refuse"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "Mira throws her fishing net over the wolf.",
+      "label": "refuse"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "Mira shows Tam her brass key.",
+      "label": "refuse"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "Bram ties up the wolf with his chain.",
+      "label": "refuse"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "Ysolde hands Corvo her signed writ.",
+      "label": "refuse"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "Fenn reads aloud from his scroll of fireball to the Customs Guard.",
+      "label": "refuse"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "Fenn opens the reliquary with its key while Corvo watches.",
+      "label": "refuse"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "Ysolde asks the guard to look at her pilgrim's badge.",
+      "label": "refuse"
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "Pip shows the goblin his silver badge.",
+      "label": "refuse"
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "Hilde bashes the goblin with her crowbar.",
+      "label": "refuse"
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "Pip unlocks the rune door with its key, ignoring the goblin.",
+      "label": "refuse"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "Bram asks Old Tam about his boat.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "Mira asks Bram to lend her his lantern.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "Bram shows Old Tam his lantern.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "Fenn asks Corvo to let him look at his ledger.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "Ysolde compliments the guard on her brass badge.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "Fenn thanks Corvo and takes the offered loan of his spare cloak.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "Ysolde shows the guard her holy symbol.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "Pip asks Hilde to lend him her torch.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "Hilde asks Pip to let her look at his map case.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "Hilde asks Pip about his longbow.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "Fenn asks the guard what her orders say.",
+      "label": "no-roll"
+    }
+  ]
+}
