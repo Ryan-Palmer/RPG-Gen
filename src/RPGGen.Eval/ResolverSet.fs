@@ -81,6 +81,11 @@ let score (label: string) (all: Event list) (fromOps: Event list) (asked: Op lis
                 Id.character c = who && [ Frightened; Charmed; Restrained; Incapacitated; Unconscious ] |> List.contains k
             | _ -> false)
     | [ "quest" ] -> all |> List.exists _.IsQuestStarted
+    | [ "quest-ended" ] ->
+        all
+        |> List.exists (function
+            | QuestEnded(_, Completed _) -> true
+            | _ -> false)
     | _ -> failwith $"unknown resolver label '{label}'"
 
 let run (engine: Pipeline.Engine) (items: Item list) (repeats: int) (log: string -> unit) =

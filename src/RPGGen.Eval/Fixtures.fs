@@ -65,9 +65,21 @@ let private greyhollowGate =
               thing "Rune Door"
               SetTag(Item(ItemId "rune-door"), "sealed") ])
 
+/// Compass beach with one active quest, for the quest-ending items (added 8 Dec, its own commit).
+let private tamNets =
+    lazy
+        (build
+            Samples.compass
+            [ npc "Old Tam" (Some "commoner") Friendly
+              npc "Wolf" (Some "wolf") Hostile
+              thing "Iron Chest"
+              SetTag(Item(ItemId "iron-chest"), "locked")
+              StartQuest("Old Tam's nets", "Find out what has been tearing Old Tam's nets") ])
+
 let world =
     function
     | "compass-beach" -> compassBeach.Value
+    | "tam-nets" -> tamNets.Value
     | "bell-steps" -> bellSteps.Value
     | "greyhollow-gate" -> greyhollowGate.Value
     | other -> failwith $"no fixture '{other}'"
