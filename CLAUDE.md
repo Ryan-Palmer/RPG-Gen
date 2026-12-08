@@ -24,6 +24,7 @@ Update `docs/PROGRESS.md` at the end of each unit of work and before any long-ru
 ## F# conventions
 
 - Latest .NET and F# (`net11.0`, `LangVersion latest`). Warnings as errors.
+- Names are words (Ryan, 8 Dec): `world`, `character`, `action`, `item`, not `w`, `c`, `a`, `i`. A single letter only in a tiny, obvious scope (a one-line lambda); prefer `_.Name` there.
 - No nulls in our types: convert to `Option` at the edge.
 - No mutable state unless performance needs it (Ryan, 8 Dec): folds, `List.map`/`choose`/`groupBy`, list and sequence expressions, computation expressions (FsToolkit `result`, `option`, `validation` with `and!`, `taskResult`) and, where nothing clearer fits, tail recursion (a module-level `let rec` with `[<TailCall>]`; attributes cannot go on local functions) instead of `let mutable` or `ResizeArray`/`HashSet` accumulators; sequential tasks over a list with `TaskSeq.mapAsync` + `TaskSeq.toListAsync`. Exceptions: shared concurrent sinks (the engine's call queue) and measured hot paths. Applies to scripts and spikes too.
 - `Result` for either-or; FsToolkit.ErrorHandling for `validation { }`, `asyncResult`/`taskResult`, `traverse`/`sequence`.
