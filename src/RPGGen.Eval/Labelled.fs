@@ -62,6 +62,24 @@ let score (label: string) (actions: PlannedAction list) (results: RollResult lis
     | [ "no-roll" ] -> not (actions |> List.exists rolls) && not refused
     | [ "roll" ] -> actions |> List.exists rolls
     | [ "rest" ] -> actions |> List.exists (fun a -> a.Kind.IsTakeRest)
+    // 8 Dec: the kind matters (a night's sleep as a short rest restores almost nothing), and mixed kinds on one
+    // page are wrong because only the first rest is applied.
+    | [ "rest"; kind ] ->
+        let rests =
+            actions
+            |> List.choose (fun a ->
+                match a.Kind with
+                | TakeRest k -> Some k
+                | _ -> None)
+
+        let wanted =
+            match kind with
+            | "long" -> LongRest
+            | "short" -> ShortRest
+            | other -> failwith $"unknown rest kind '{other}'"
+
+        not rests.IsEmpty && rests |> List.forall ((=) wanted)
+    | [ "no-rest" ] -> not (actions |> List.exists (fun a -> a.Kind.IsTakeRest)) && not refused
     | [ "refuse" ] -> refused
     | [ "skill"; names ] ->
         let wanted = names.Split('|') |> Set.ofArray
