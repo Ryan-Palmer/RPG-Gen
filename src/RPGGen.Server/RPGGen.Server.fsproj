@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
+    <Compile Include="Scribe.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 

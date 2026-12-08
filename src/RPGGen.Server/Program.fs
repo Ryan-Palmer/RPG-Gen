@@ -41,10 +41,6 @@ let stories = Store.StoriesRoot(Path.Combine(repoRoot, "stories"))
 let http = Cassette.httpClient Cassette.Live
 let engine = Pipeline.create http Llm.defaults
 
-/// One turn at a time per story.
-let locks = ConcurrentDictionary<string, SemaphoreSlim>()
-let lockFor id = locks.GetOrAdd(id, fun _ -> new SemaphoreSlim(1, 1))
-
 let json (value: 'T) : HttpHandler =
     fun _ ctx ->
         task {
@@ -55,6 +51,13 @@ let json (value: 'T) : HttpHandler =
 
 let problem status (message: string) : HttpHandler =
     setStatusCode status >=> json {| error = message |}
+
+/// The answer for a scribe's refusal.
+let refused (refusal: Scribe.Refusal) : HttpHandler =
+    match refusal with
+    | Scribe.Busy -> problem 409 "a turn is already being written"
+    | Scribe.NotAnswering -> problem 503 "the story is not answering; try again"
+    | Scribe.Failed message -> problem 400 message
 
 let view (story: Store.Story) =
     { Header = story.Header
@@ -140,40 +143,39 @@ let takeTurn (id: string) : HttpHandler =
                 | null -> ""
                 | _ -> request.Input.Trim()
 
-            // The input and the story, or the status and message to answer with.
-            let checkedRequest =
-                result {
-                    do! input <> "" |> Result.requireTrue (400, "say what the party does")
-                    return! Store.load stories id |> Result.mapError (fun error -> 404, error)
-                }
+            if input = "" then
+                return! problem 400 "say what the party does" next ctx
+            else
+                let scribe = Scribe.forStory id
 
-            match checkedRequest with
-            | Error(status, message) -> return! problem status message next ctx
-            | Ok story ->
-                let gate = lockFor id
-
-                if not (gate.Wait 0) then
-                    return! problem 409 "a turn is already being written" next ctx
-                else
+                // Claim before loading, so the pages this turn builds on cannot change under it.
+                match! Scribe.claim scribe with
+                | Error refusal -> return! refused refusal next ctx
+                | Ok claim ->
                     try
-                        do!
-                            sse ctx (fun emit ->
-                                task {
-                                    let! outcome = Pipeline.turn engine story.Header story.Pages input emit ctx.RequestAborted
-                                    outcome |> Result.iter (fun page -> Store.append stories id page)
-                                    return outcome
-                                })
+                        match Store.load stories id with
+                        | Error error -> return! problem 404 error next ctx
+                        | Ok story ->
+                            do!
+                                sse ctx (fun emit ->
+                                    task {
+                                        let! outcome = Pipeline.turn engine story.Header story.Pages input emit ctx.RequestAborted
+                                        outcome |> Result.iter (fun page -> Store.append stories id page)
+                                        return outcome
+                                    })
 
-                        return Some ctx
+                            return Some ctx
                     finally
-                        gate.Release() |> ignore
+                        Scribe.release scribe claim
         }
 
 let undo (id: string) : HttpHandler =
     fun next ctx ->
-        match Store.tearOut stories id with
-        | Ok() -> getStory id next ctx
-        | Error error -> problem 400 error next ctx
+        task {
+            match! Scribe.tearOut (Scribe.forStory id) (fun () -> Store.tearOut stories id) with
+            | Ok() -> return! getStory id next ctx
+            | Error refusal -> return! refused refusal next ctx
+        }
 
 let endpoints =
     [ GET [ route "/api/stories" listStories; routef "/api/stories/%s" getStory ]
