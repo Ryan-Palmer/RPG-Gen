@@ -35,43 +35,43 @@ let private require (rules: (bool * string) list) : Validation<unit, string> =
     | errors -> Error errors
 
 /// A level-1 PC: HP = hit die maximum + Con modifier (SRD), saves and skills from the class.
-let newPc (w: World) (spec: PcSpec) (location: LocationId) : Validation<Event list, string> =
+let newPc (world: World) (spec: PcSpec) (location: LocationId) : Validation<Event list, string> =
     validation {
-        let! cls =
+        let! classData =
             Srd.tryClass spec.Class
             |> Result.requireSome [ $"""unknown class '{spec.Class}'; use one of {Srd.classes |> List.map _.Key |> String.concat ", "}""" ]
 
         do!
             require
-                [ spec.Skills.Length = cls.SkillCount, $"{cls.Name} chooses {cls.SkillCount} skills"
-                  spec.Skills |> List.forall (fun s -> cls.SkillChoices |> List.contains s),
-                  $"{spec.Name}: a skill is not on the {cls.Name} list"
-                  spec.Expertise |> List.forall (fun s -> spec.Skills |> List.contains s),
+                [ spec.Skills.Length = classData.SkillCount, $"{classData.Name} chooses {classData.SkillCount} skills"
+                  spec.Skills |> List.forall (fun skill -> classData.SkillChoices |> List.contains skill),
+                  $"{spec.Name}: a skill is not on the {classData.Name} list"
+                  spec.Expertise |> List.forall (fun skill -> spec.Skills |> List.contains skill),
                   "expertise needs proficiency in the skill"
                   [ spec.Abilities.Str; spec.Abilities.Dex; spec.Abilities.Con; spec.Abilities.Int; spec.Abilities.Wis; spec.Abilities.Cha ]
-                  |> List.forall (fun s -> s >= 3 && s <= 20),
+                  |> List.forall (fun score -> score >= 3 && score <= 20),
                   "ability scores are 3 to 20" ]
 
-        let id = CharacterId(Slug.unique (World.idTaken w) (Slug.ofName spec.Name))
-        let con = Rules.modifier spec.Abilities.Con
-        let hp = max 1 (cls.HitDie + con)
+        let id = CharacterId(Slug.unique (World.idTaken world) (Slug.ofName spec.Name))
+        let constitution = Rules.modifier spec.Abilities.Con
+        let hp = max 1 (classData.HitDie + constitution)
 
-        let c =
+        let character =
             { Id = id
               Name = spec.Name
               Kind = PlayerCharacter
               Concept = spec.Concept
               Visual = spec.Visual
               Description = spec.Description
-              Class = Some cls.Key
+              Class = Some classData.Key
               Level = 1
               Xp = 0
               Abilities = spec.Abilities
               SkillProficiencies = Set.ofList spec.Skills
               Expertise = Set.ofList spec.Expertise
-              SaveProficiencies = Set.ofList cls.Saves
+              SaveProficiencies = Set.ofList classData.Saves
               Hp = { Current = hp; Max = hp; Temp = 0 }
-              HitDie = cls.HitDie
+              HitDie = classData.HitDie
               HitDice = { Current = 1; Max = 1; Recharge = OnLongRest }
               Attacks = []
               ArmorClass = 10 + Rules.modifier spec.Abilities.Dex
@@ -85,33 +85,33 @@ let newPc (w: World) (spec: PcSpec) (location: LocationId) : Validation<Event li
               Gold = spec.GoldGp * 100
               Tags = Set.empty }
 
-        let w1 = Evolve.evolve w (CharacterCreated c)
+        let withCharacter = Evolve.evolve world (CharacterCreated character)
 
         let items, _ =
             spec.Gear
             |> List.mapFold
-                (fun (w: World) g ->
+                (fun (worldSoFar: World) gear ->
                     let item =
-                        { Id = ItemId(Slug.unique (World.idTaken w) (Slug.ofName $"{spec.Name} {g.Name}"))
-                          Name = g.Name
-                          Kind = g.Kind
+                        { Id = ItemId(Slug.unique (World.idTaken worldSoFar) (Slug.ofName $"{spec.Name} {gear.Name}"))
+                          Name = gear.Name
+                          Kind = gear.Kind
                           Description = ""
                           Holder = HeldBy id
                           Quantity = 1
                           Tags = Set.empty }
 
-                    (item, g.Equip), Evolve.evolve w (ItemCreated item))
-                w1
+                    (item, gear.Equip), Evolve.evolve worldSoFar (ItemCreated item))
+                withCharacter
 
         let events =
-            [ CharacterCreated c
+            [ CharacterCreated character
               for item, equip in items do
                   ItemCreated item
                   if equip then Equipped(id, item.Id) ]
 
-        let after = Evolve.fold w events
+        let after = Evolve.fold world events
         let ac = Sheet.armorClass after after.Characters[id]
-        return if ac <> c.ArmorClass then events @ [ ArmorClassSet(id, ac) ] else events
+        return if ac <> character.ArmorClass then events @ [ ArmorClassSet(id, ac) ] else events
     }
 
 /// Page 0: the world bible, the first place, the party, the clock and the weather.
@@ -135,11 +135,11 @@ let opening (spec: OpeningSpec) : Validation<Event list, string> =
         let! _, events =
             spec.Party
             |> List.fold
-                (fun acc pc ->
+                (fun soFar pc ->
                     validation {
-                        let! w, events = acc
-                        let! evs = newPc w pc start
-                        return Evolve.fold w evs, events @ evs
+                        let! world, events = soFar
+                        let! created = newPc world pc start
+                        return Evolve.fold world created, events @ created
                     })
                 (Ok(Evolve.fold Evolve.empty first, first))
 

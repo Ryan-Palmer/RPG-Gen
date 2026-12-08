@@ -11,52 +11,52 @@ type Outcome =
       Attacked: Set<CharacterId>
       Rested: bool }
 
-let private refuse (o: Outcome) actor reason =
-    { o with Rolls = o.Rolls @ [ Refused(actor, reason) ] }
+let private refuse (outcome: Outcome) actor reason =
+    { outcome with Rolls = outcome.Rolls @ [ Refused(actor, reason) ] }
 
-let private commit (o: Outcome) roll events =
-    { o with
-        World = Evolve.fold o.World events
-        Rolls = o.Rolls @ [ roll ]
-        Events = o.Events @ events }
+let private commit (outcome: Outcome) roll events =
+    { outcome with
+        World = Evolve.fold outcome.World events
+        Rolls = outcome.Rolls @ [ roll ]
+        Events = outcome.Events @ events }
 
 /// Does the text name this character (any word of their name of 3+ letters, or their id)?
-let private names (c: Character) (text: string) =
-    let t = text.ToLowerInvariant()
+let private names (character: Character) (text: string) =
+    let lowered = text.ToLowerInvariant()
 
-    t.Contains(Id.character c.Id)
-    || c.Name.ToLowerInvariant().Split(' ', System.StringSplitOptions.RemoveEmptyEntries)
-       |> Array.exists (fun w -> w.Length >= 3 && t.Contains w)
+    lowered.Contains(Id.character character.Id)
+    || character.Name.ToLowerInvariant().Split(' ', System.StringSplitOptions.RemoveEmptyEntries)
+       |> Array.exists (fun word -> word.Length >= 3 && lowered.Contains word)
 
-let private step (rng: Rng) (o: Outcome) (a: PlannedAction) =
-    let w = o.World
+let private step (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
+    let world = outcome.World
 
-    match w.Characters.TryFind a.Actor with
-    | None -> refuse o a.Actor $"no character '{Id.character a.Actor}'"
-    | Some actor when not (Sheet.canAct actor) -> refuse o a.Actor $"{actor.Name} cannot act right now"
+    match world.Characters.TryFind action.Actor with
+    | None -> refuse outcome action.Actor $"no character '{Id.character action.Actor}'"
+    | Some actor when not (Sheet.canAct actor) -> refuse outcome action.Actor $"{actor.Name} cannot act right now"
     | Some actor ->
-        match a.Kind with
-        | NoRoll _ -> commit o (Unrolled actor.Id) []
-        | Impossible reason -> refuse o actor.Id reason
-        | Check(_, kind, difficulty, adv) -> commit o (Checks.check rng actor kind difficulty adv) []
+        match action.Kind with
+        | NoRoll _ -> commit outcome (Unrolled actor.Id) []
+        | Impossible reason -> refuse outcome actor.Id reason
+        | Check(_, kind, difficulty, advantage) -> commit outcome (Checks.check rng actor kind difficulty advantage) []
         | Contest(kind, opponentId, opposing) ->
-            match w.Characters.TryFind opponentId with
-            | Some opp when opp.Location = actor.Location && opp.Life = Alive ->
-                commit o (Checks.contest rng actor kind opp opposing) []
-            | _ -> refuse o actor.Id "the opponent is not here"
+            match world.Characters.TryFind opponentId with
+            | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->
+                commit outcome (Checks.contest rng actor kind opponent opposing) []
+            | _ -> refuse outcome actor.Id "the opponent is not here"
         | Attack(targetId, weapon) ->
-            match w.Characters.TryFind targetId with
-            | None -> refuse o actor.Id "no such target"
-            | Some target when target.Location <> actor.Location -> refuse o actor.Id $"{target.Name} is not here"
-            | Some target when target.Life = Dead -> refuse o actor.Id $"{target.Name} is already dead"
+            match world.Characters.TryFind targetId with
+            | None -> refuse outcome actor.Id "no such target"
+            | Some target when target.Location <> actor.Location -> refuse outcome actor.Id $"{target.Name} is not here"
+            | Some target when target.Life = Dead -> refuse outcome actor.Id $"{target.Name} is already dead"
             // The id enum forces some id even when the player names a foe that does not exist yet; it then lands
             // on a companion. The party never fights itself.
             | Some target when actor.Kind = PlayerCharacter && target.Kind = PlayerCharacter ->
-                refuse o actor.Id $"{actor.Name} will not attack {target.Name}, a companion"
+                refuse outcome actor.Id $"{actor.Name} will not attack {target.Name}, a companion"
             // Same cause, other victim: "attack the wolf" with no wolf present lands on whoever is here. Attacking
             // someone who is not hostile must name them.
-            | Some target when target.Attitude <> Hostile && not (names target a.Intent) ->
-                refuse o actor.Id $"there is no such foe here ({target.Name} is not hostile)"
+            | Some target when target.Attitude <> Hostile && not (names target action.Intent) ->
+                refuse outcome actor.Id $"there is no such foe here ({target.Name} is not hostile)"
             | Some target ->
                 // A weapon, or any other held object as an improvised weapon (SRD); none means unarmed.
                 let weaponHeld =
@@ -64,19 +64,19 @@ let private step (rng: Rng) (o: Outcome) (a: PlannedAction) =
                         match weapon with
                         | None -> return ()
                         | Some weaponId ->
-                            let! held = w.Items.TryFind weaponId |> Result.requireSome "no such weapon"
+                            let! held = world.Items.TryFind weaponId |> Result.requireSome "no such weapon"
                             do! held.Holder = HeldBy actor.Id |> Result.requireTrue $"{actor.Name} is not holding {held.Name}"
                     }
 
                 match weaponHeld with
-                | Error reason -> refuse o actor.Id reason
+                | Error reason -> refuse outcome actor.Id reason
                 | Ok() ->
-                    let roll, dtype = Checks.attack rng w actor target weapon
+                    let roll, damageType = Checks.attack rng world actor target weapon
 
                     let events =
                         match roll with
                         | Attacked(_, _, name, _, _, true, _, amount) ->
-                            [ yield! Decide.damage target amount dtype $"{actor.Name}'s {name}"
+                            [ yield! Decide.damage target amount damageType $"{actor.Name}'s {name}"
                               if target.Kind = NonPlayer && target.Attitude <> Hostile then
                                   AttitudeChanged(target.Id, Hostile) ]
                         | _ ->
@@ -85,11 +85,11 @@ let private step (rng: Rng) (o: Outcome) (a: PlannedAction) =
                             else
                                 []
 
-                    { commit o roll events with Attacked = o.Attacked.Add target.Id }
+                    { commit outcome roll events with Attacked = outcome.Attacked.Add target.Id }
         | TakeRest kind ->
             // One rest per page covers the whole party, however many members asked for it.
-            let events = if o.Rested then [] else Decide.rest rng w kind
-            { commit o (Unrolled actor.Id) events with Rested = true }
+            let events = if outcome.Rested then [] else Decide.rest rng world kind
+            { commit outcome (Unrolled actor.Id) events with Rested = true }
 
 /// A very easy task (DC 5) succeeds without a roll (docs/rules-cuts.md, 8 Dec). The Interpreter chooses VeryEasy
 /// only for acts that need no roll: in six main-set runs, the confirmation runs and five story runs every one was
@@ -104,7 +104,7 @@ let settleTrivial (action: PlannedAction) =
 /// "everyone"...). The Interpreter adds unasked actions for the other party member, nearly always a Perception
 /// roll ("Bram watches the treeline"): 3 to 9 per 288-page story run on 8 Dec, and never one the player asked
 /// for. If the text names nobody (a bare pronoun), everything is kept.
-let dropUnasked (w: World) (input: string) (actions: PlannedAction list) =
+let dropUnasked (world: World) (input: string) (actions: PlannedAction list) =
     let group =
         System.Text.RegularExpressions.Regex.IsMatch(
             input,
@@ -114,8 +114,8 @@ let dropUnasked (w: World) (input: string) (actions: PlannedAction list) =
 
     // Only party members count: a text that names just an NPC ("Ask the guard...") names no actor.
     let namedParty =
-        w.Party
-        |> List.filter (fun id -> w.Characters.TryFind id |> Option.exists (fun c -> names c input))
+        world.Party
+        |> List.filter (fun id -> world.Characters.TryFind id |> Option.exists (fun character -> names character input))
         |> Set.ofList
 
     if group || namedParty.IsEmpty then
@@ -123,7 +123,7 @@ let dropUnasked (w: World) (input: string) (actions: PlannedAction list) =
     else
         // Drop only unnamed party members; anyone else is left for the party-only rule to refuse.
         actions
-        |> List.filter (fun a -> not (List.contains a.Actor w.Party) || namedParty.Contains a.Actor)
+        |> List.filter (fun action -> not (List.contains action.Actor world.Party) || namedParty.Contains action.Actor)
 
 /// The roll check (8 Dec; DECISIONS): a separate call asks whether an Easy check needs a roll at all, and code
 /// drops the roll only when the model is sure in both option orders. These are the checks it may ask about:
@@ -144,19 +144,21 @@ let private minMass = 0.5
 
 /// Some NoRoll action when both orders say no roll with p >= threshold; None (keep the roll) otherwise, including
 /// whenever an order's odds are missing.
-let settleByOdds (a: PlannedAction) (odds: (float * float) option list) =
-    let pNo =
+let settleByOdds (action: PlannedAction) (odds: (float * float) option list) =
+    let noRollByOrder =
         odds
         |> List.map (
-            Option.bind (fun (pRoll, pNo) ->
-                let mass = pRoll + pNo
-                if mass < minMass then None else Some(pNo / mass))
+            Option.bind (fun (rollOdds, noRollOdds) ->
+                let mass = rollOdds + noRollOdds
+                if mass < minMass then None else Some(noRollOdds / mass))
         )
 
     // Every order must have odds; Some only then.
-    match a.Kind, List.sequenceOptionM pNo with
-    | Check(reason, _, _, _), Some(_ :: _ as noRoll) when noRoll |> List.forall (fun p -> p >= rollCheckThreshold) ->
-        Some { a with Kind = NoRoll $"ordinary, no roll needed (p {List.min noRoll:F2}; {reason})" }
+    match action.Kind, List.sequenceOptionM noRollByOrder with
+    | Check(reason, _, _, _), Some(_ :: _ as noRoll) when
+        noRoll |> List.forall (fun probability -> probability >= rollCheckThreshold)
+        ->
+        Some { action with Kind = NoRoll $"ordinary, no roll needed (p {List.min noRoll:F2}; {reason})" }
     | _ -> None
 
 /// The rest check (8 Dec; DECISIONS): the Interpreter often reads "we make camp for the night" as a search only,
@@ -175,14 +177,18 @@ let restThreshold = 0.8
 /// the threshold (normalised over the three answers, which must hold at least half the mass). None otherwise,
 /// including on any missing odds.
 let restVerdict (odds: Map<string, float> option list) =
-    let norm (m: Map<string, float>) =
-        let get k = m.TryFind k |> Option.defaultValue 0.0
+    let normalise (answers: Map<string, float>) =
+        let get answer = answers.TryFind answer |> Option.defaultValue 0.0
         let mass = get "LONG" + get "SHORT" + get "NO"
-        if mass < 0.5 then None else Some(fun k -> get k / mass)
+        if mass < 0.5 then None else Some(fun answer -> get answer / mass)
 
     option {
         // Every order must have odds, and there must be at least one order.
-        let! orders = odds |> List.map (Option.bind norm) |> List.sequenceOptionM |> Option.filter (List.isEmpty >> not)
+        let! orders =
+            odds
+            |> List.map (Option.bind normalise)
+            |> List.sequenceOptionM
+            |> Option.filter (List.isEmpty >> not)
 
         return!
             [ "LONG", LongRest; "SHORT", ShortRest ]
@@ -193,24 +199,24 @@ let restVerdict (odds: Map<string, float> option list) =
 /// Apply the verdict. A rest the Interpreter gave takes the verdict's kind (every rest on the page, since only the
 /// first is applied); with no rest at all, one is added for the first party member able to act. Never removes a
 /// rest. Returns the actions and whether a rest was added.
-let settleRest (w: World) (verdict: RestKind option) (actions: PlannedAction list) =
+let settleRest (world: World) (verdict: RestKind option) (actions: PlannedAction list) =
     match verdict with
     | None -> actions, false
     | Some kind ->
-        if actions |> List.exists (fun a -> a.Kind.IsTakeRest) then
+        if actions |> List.exists _.Kind.IsTakeRest then
             actions
-            |> List.map (fun a -> if a.Kind.IsTakeRest then { a with Kind = TakeRest kind } else a),
+            |> List.map (fun action -> if action.Kind.IsTakeRest then { action with Kind = TakeRest kind } else action),
             false
         else
             let able (id: CharacterId) =
-                w.Characters.TryFind id |> Option.exists (fun c -> c.Life = Alive)
+                world.Characters.TryFind id |> Option.exists (fun character -> character.Life = Alive)
 
             let actor =
                 actions
                 |> List.map _.Actor
-                |> List.filter (fun id -> List.contains id w.Party && able id)
+                |> List.filter (fun id -> List.contains id world.Party && able id)
                 |> List.tryHead
-                |> Option.orElse (w.Party |> List.tryFind able)
+                |> Option.orElse (world.Party |> List.tryFind able)
 
             match actor with
             | None -> actions, false
@@ -238,11 +244,11 @@ let restTime (rested: bool) (ops: Op list) =
               Errors = [ "the rest already advanced the clock" ] })
 
 /// Roll every planned action in order, each against the world the previous ones left.
-let run (rng: Rng) (w: World) (actions: PlannedAction list) =
+let run (rng: Rng) (world: World) (actions: PlannedAction list) =
     actions
     |> List.fold
         (step rng)
-        { World = w
+        { World = world
           Rolls = []
           Events = []
           Attacked = Set.empty

@@ -1,38 +1,43 @@
 /// Numbers derived from a character sheet (SRD rules). Pure; no dice.
 module RPGGen.Core.Sheet
 
-let score (a: AbilityScores) =
+let score (scores: AbilityScores) =
     function
-    | Strength -> a.Str
-    | Dexterity -> a.Dex
-    | Constitution -> a.Con
-    | Intelligence -> a.Int
-    | Wisdom -> a.Wis
-    | Charisma -> a.Cha
+    | Strength -> scores.Str
+    | Dexterity -> scores.Dex
+    | Constitution -> scores.Con
+    | Intelligence -> scores.Int
+    | Wisdom -> scores.Wis
+    | Charisma -> scores.Cha
 
-let modifier (c: Character) ability = Rules.modifier (score c.Abilities ability)
+let modifier (character: Character) ability = Rules.modifier (score character.Abilities ability)
 
-let proficiency (c: Character) = Rules.proficiencyBonus c.Level
+let proficiency (character: Character) = Rules.proficiencyBonus character.Level
 
-let skillBonus (c: Character) skill =
-    let pb =
-        if c.Expertise.Contains skill then 2 * proficiency c
-        elif c.SkillProficiencies.Contains skill then proficiency c
+let skillBonus (character: Character) skill =
+    let proficiencyPart =
+        if character.Expertise.Contains skill then 2 * proficiency character
+        elif character.SkillProficiencies.Contains skill then proficiency character
         else 0
 
-    modifier c (Rules.skillAbility skill) + pb
+    modifier character (Rules.skillAbility skill) + proficiencyPart
 
-let checkBonus (c: Character) =
+let checkBonus (character: Character) =
     function
-    | SkillCheck s -> skillBonus c s
-    | AbilityCheck a -> modifier c a
-    | SavingThrow a -> modifier c a + (if c.SaveProficiencies.Contains a then proficiency c else 0)
+    | SkillCheck skill -> skillBonus character skill
+    | AbilityCheck ability -> modifier character ability
+    | SavingThrow ability ->
+        modifier character ability
+        + (if character.SaveProficiencies.Contains ability then proficiency character else 0)
 
 /// Fixed hit points per level after the first (SRD: half the die plus one, plus Con), at least 1.
-let hpPerLevel (c: Character) = max 1 (c.HitDie / 2 + 1 + modifier c Constitution)
+let hpPerLevel (character: Character) = max 1 (character.HitDie / 2 + 1 + modifier character Constitution)
 
-let equippedItems (w: World) (c: Character) =
-    c.Equipped |> Seq.choose w.Items.TryFind |> Seq.filter (fun i -> not (i.Tags.Contains "destroyed")) |> Seq.toList
+let equippedItems (world: World) (character: Character) =
+    character.Equipped
+    |> Seq.choose world.Items.TryFind
+    |> Seq.filter (fun item -> not (item.Tags.Contains "destroyed"))
+    |> Seq.toList
 
 /// What an item is for armour: a shield, body armour, or neither (with its SRD data).
 let (|ShieldItem|BodyArmorItem|NotArmor|) (item: Item) =
@@ -62,17 +67,18 @@ let armorClass (world: World) (character: Character) =
 
     body + shield
 
-let private trained (c: Character) (weapon: Srd.WeaponData) =
+let private trained (character: Character) (weapon: Srd.WeaponData) =
     if not weapon.Martial then
         true
     else
-        match c.Class |> Option.bind Srd.tryClass with
-        | None -> c.Kind = NonPlayer // NPC sheets come from stat blocks with their own numbers
-        | Some cls ->
-            match cls.Weapons with
+        match character.Class |> Option.bind Srd.tryClass with
+        | None -> character.Kind = NonPlayer // NPC sheets come from stat blocks with their own numbers
+        | Some classData ->
+            match classData.Weapons with
             | Srd.SimpleOnly -> false
             | Srd.SimpleAndMartial -> true
-            | Srd.SimpleAndMartialWith props -> props |> List.exists (fun p -> weapon.Properties |> List.contains p)
+            | Srd.SimpleAndMartialWith properties ->
+                properties |> List.exists (fun property -> weapon.Properties |> List.contains property)
 
 /// The attack line a character uses with a weapon item (or unarmed / their stat block when None).
 let attackWith (world: World) (character: Character) (weapon: ItemId option) : AttackProfile =
@@ -129,9 +135,9 @@ let attackWith (world: World) (character: Character) (weapon: ItemId option) : A
     | None, None, [] -> unarmed
 
 /// Characters who can still act.
-let canAct (c: Character) =
-    c.Life = Alive
+let canAct (character: Character) =
+    character.Life = Alive
     && not (
         [ Incapacitated; Paralyzed; Petrified; Stunned; Unconscious ]
-        |> List.exists c.Conditions.ContainsKey
+        |> List.exists character.Conditions.ContainsKey
     )

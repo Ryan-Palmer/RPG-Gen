@@ -28,98 +28,107 @@ let empty: World =
           Clocks = [] }
       Combat = None }
 
-let private character id f (w: World) =
-    match w.Characters.TryFind id with
-    | Some c -> { w with Characters = w.Characters.Add(id, f c) }
-    | None -> w
+let private character id update (world: World) =
+    match world.Characters.TryFind id with
+    | Some person -> { world with Characters = world.Characters.Add(id, update person) }
+    | None -> world
 
-let private item id f (w: World) =
-    match w.Items.TryFind id with
-    | Some i -> { w with Items = w.Items.Add(id, f i) }
-    | None -> w
+let private item id update (world: World) =
+    match world.Items.TryFind id with
+    | Some thing -> { world with Items = world.Items.Add(id, update thing) }
+    | None -> world
 
-let private location id f (w: World) =
-    match w.Locations.TryFind id with
-    | Some l -> { w with Locations = w.Locations.Add(id, f l) }
-    | None -> w
+let private location id update (world: World) =
+    match world.Locations.TryFind id with
+    | Some site -> { world with Locations = world.Locations.Add(id, update site) }
+    | None -> world
 
-let private quest id f (w: World) =
-    match w.Quests.TryFind id with
-    | Some q -> { w with Quests = w.Quests.Add(id, f q) }
-    | None -> w
+let private quest id update (world: World) =
+    match world.Quests.TryFind id with
+    | Some mission -> { world with Quests = world.Quests.Add(id, update mission) }
+    | None -> world
 
-let private tags target f (w: World) =
+let private tags target update (world: World) =
     match target with
-    | Character id -> w |> character id (fun c -> { c with Tags = f c.Tags })
-    | Item id -> w |> item id (fun i -> { i with Tags = f i.Tags })
-    | Location id -> w |> location id (fun l -> { l with Tags = f l.Tags })
-    | Quest _ -> w // quests carry no tags
+    | Character id -> world |> character id (fun person -> { person with Tags = update person.Tags })
+    | Item id -> world |> item id (fun thing -> { thing with Tags = update thing.Tags })
+    | Location id -> world |> location id (fun site -> { site with Tags = update site.Tags })
+    | Quest _ -> world // quests carry no tags
 
-let evolve (w: World) (e: Event) : World =
-    match e with
-    | StoryBegan(bible, start) -> { w with Bible = bible; PartyLocation = start }
-    | CharacterCreated c ->
-        { w with
-            Characters = w.Characters.Add(c.Id, c)
-            Party = if c.Kind = PlayerCharacter then w.Party @ [ c.Id ] else w.Party }
-    | ItemCreated i -> { w with Items = w.Items.Add(i.Id, i) }
-    | LocationCreated l -> { w with Locations = w.Locations.Add(l.Id, l) }
-    | ExitAdded(from, exit) -> w |> location from (fun l -> { l with Exits = l.Exits @ [ exit ] })
-    | CharacterMoved(who, toward) -> w |> character who (fun c -> { c with Location = toward })
+let evolve (world: World) (event: Event) : World =
+    match event with
+    | StoryBegan(bible, start) -> { world with Bible = bible; PartyLocation = start }
+    | CharacterCreated person ->
+        { world with
+            Characters = world.Characters.Add(person.Id, person)
+            Party = if person.Kind = PlayerCharacter then world.Party @ [ person.Id ] else world.Party }
+    | ItemCreated thing -> { world with Items = world.Items.Add(thing.Id, thing) }
+    | LocationCreated site -> { world with Locations = world.Locations.Add(site.Id, site) }
+    | ExitAdded(from, exit) -> world |> location from (fun site -> { site with Exits = site.Exits @ [ exit ] })
+    | CharacterMoved(who, toward) -> world |> character who (fun person -> { person with Location = toward })
     | PartyMoved(toward, members) ->
         let moved =
-            members |> List.fold (fun w id -> w |> character id (fun c -> { c with Location = toward })) w
+            members
+            |> List.fold
+                (fun movedSoFar id -> movedSoFar |> character id (fun person -> { person with Location = toward }))
+                world
 
         { moved with PartyLocation = toward }
-    | ItemTransferred(id, holder) -> w |> item id (fun i -> { i with Holder = holder })
-    | ItemDestroyed(id, _) -> w |> item id (fun i -> { i with Tags = i.Tags.Add "destroyed" })
+    | ItemTransferred(id, holder) -> world |> item id (fun thing -> { thing with Holder = holder })
+    | ItemDestroyed(id, _) -> world |> item id (fun thing -> { thing with Tags = thing.Tags.Add "destroyed" })
     | Damaged(who, _, _, _, hp)
-    | Healed(who, _, hp) -> w |> character who (fun c -> { c with Hp = hp })
-    | LifeChanged(who, life) -> w |> character who (fun c -> { c with Life = life })
-    | ConditionAdded(who, cond, until) ->
-        w |> character who (fun c -> { c with Conditions = c.Conditions.Add(cond, until) })
-    | ConditionRemoved(who, cond) -> w |> character who (fun c -> { c with Conditions = c.Conditions.Remove cond })
-    | ExhaustionSet(who, level) -> w |> character who (fun c -> { c with Exhaustion = level })
-    | AttitudeChanged(who, a) -> w |> character who (fun c -> { c with Attitude = a })
-    | TagSet(target, tag) -> w |> tags target (Set.add tag)
-    | TagRemoved(target, tag) -> w |> tags target (Set.remove tag)
-    | FactSet(key, value) -> { w with Facts = w.Facts.Add(key, value) }
-    | LoreAdded text -> { w with Lore = w.Lore @ [ text ] }
-    | QuestStarted q -> { w with Quests = w.Quests.Add(q.Id, q) }
-    | QuestNoted(id, note) -> w |> quest id (fun q -> { q with Notes = q.Notes @ [ note ] })
-    | QuestEnded(id, status) -> w |> quest id (fun q -> { q with Status = status })
-    | TimeAdvanced minutes -> { w with Clock = GameTime(World.minutes w.Clock + minutes) }
-    | WeatherSet weather -> { w with Weather = weather }
-    | XpGained(who, amount) -> w |> character who (fun c -> { c with Xp = c.Xp + amount })
+    | Healed(who, _, hp) -> world |> character who (fun person -> { person with Hp = hp })
+    | LifeChanged(who, life) -> world |> character who (fun person -> { person with Life = life })
+    | ConditionAdded(who, condition, until) ->
+        world
+        |> character who (fun person -> { person with Conditions = person.Conditions.Add(condition, until) })
+    | ConditionRemoved(who, condition) ->
+        world
+        |> character who (fun person -> { person with Conditions = person.Conditions.Remove condition })
+    | ExhaustionSet(who, level) -> world |> character who (fun person -> { person with Exhaustion = level })
+    | AttitudeChanged(who, attitude) -> world |> character who (fun person -> { person with Attitude = attitude })
+    | TagSet(target, tag) -> world |> tags target (Set.add tag)
+    | TagRemoved(target, tag) -> world |> tags target (Set.remove tag)
+    | FactSet(key, value) -> { world with Facts = world.Facts.Add(key, value) }
+    | LoreAdded text -> { world with Lore = world.Lore @ [ text ] }
+    | QuestStarted mission -> { world with Quests = world.Quests.Add(mission.Id, mission) }
+    | QuestNoted(id, note) -> world |> quest id (fun mission -> { mission with Notes = mission.Notes @ [ note ] })
+    | QuestEnded(id, status) -> world |> quest id (fun mission -> { mission with Status = status })
+    | TimeAdvanced minutes -> { world with Clock = GameTime(World.minutes world.Clock + minutes) }
+    | WeatherSet weather -> { world with Weather = weather }
+    | XpGained(who, amount) -> world |> character who (fun person -> { person with Xp = person.Xp + amount })
     | LevelGained(who, level, hp) ->
-        w
-        |> character who (fun c ->
-            { c with
+        world
+        |> character who (fun person ->
+            { person with
                 Level = level
                 Hp = hp
-                HitDice = { c.HitDice with Max = level; Current = c.HitDice.Current + 1 } })
-    | Equipped(who, id) -> w |> character who (fun c -> { c with Equipped = c.Equipped.Add id })
-    | Unequipped(who, id) -> w |> character who (fun c -> { c with Equipped = c.Equipped.Remove id })
-    | ArmorClassSet(who, ac) -> w |> character who (fun c -> { c with ArmorClass = ac })
+                HitDice = { person.HitDice with Max = level; Current = person.HitDice.Current + 1 } })
+    | Equipped(who, id) -> world |> character who (fun person -> { person with Equipped = person.Equipped.Add id })
+    | Unequipped(who, id) ->
+        world |> character who (fun person -> { person with Equipped = person.Equipped.Remove id })
+    | ArmorClassSet(who, ac) -> world |> character who (fun person -> { person with ArmorClass = ac })
     | ResourceSet(who, name, current) ->
-        w
-        |> character who (fun c ->
-            match c.Resources.TryFind name with
-            | Some r -> { c with Resources = c.Resources.Add(name, { r with Current = current }) }
-            | None -> c)
+        world
+        |> character who (fun person ->
+            match person.Resources.TryFind name with
+            | Some resource ->
+                { person with Resources = person.Resources.Add(name, { resource with Current = current }) }
+            | None -> person)
     | HitDiceSet(who, remaining) ->
-        w |> character who (fun c -> { c with HitDice = { c.HitDice with Current = remaining } })
-    | GoldChanged(who, cp) -> w |> character who (fun c -> { c with Gold = c.Gold + cp })
+        world
+        |> character who (fun person -> { person with HitDice = { person.HitDice with Current = remaining } })
+    | GoldChanged(who, cp) -> world |> character who (fun person -> { person with Gold = person.Gold + cp })
     | DescriptionUpdated(target, text) ->
         match target with
-        | Character id -> w |> character id (fun c -> { c with Description = text })
-        | Item id -> w |> item id (fun i -> { i with Description = text })
-        | Location id -> w |> location id (fun l -> { l with Description = text })
-        | Quest id -> w |> quest id (fun q -> { q with Goal = text })
-    | NotebookUpdated nb -> { w with Notebook = nb }
-    | CombatSet combat -> { w with Combat = combat }
+        | Character id -> world |> character id (fun person -> { person with Description = text })
+        | Item id -> world |> item id (fun thing -> { thing with Description = text })
+        | Location id -> world |> location id (fun site -> { site with Description = text })
+        | Quest id -> world |> quest id (fun mission -> { mission with Goal = text })
+    | NotebookUpdated notebook -> { world with Notebook = notebook }
+    | CombatSet combat -> { world with Combat = combat }
 
-let fold (w: World) (events: Event seq) = Seq.fold evolve w events
+let fold (world: World) (events: Event seq) = Seq.fold evolve world events
 
 /// The world after a list of pages (the whole story, or up to the page being viewed).
 let ofPages (pages: Page seq) =

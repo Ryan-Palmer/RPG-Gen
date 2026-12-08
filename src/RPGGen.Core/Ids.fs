@@ -34,37 +34,37 @@ type EntityRef =
     | Quest of id: QuestId
 
 module Slug =
-    let private ok (c: char) = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')
+    let private ok (symbol: char) = (symbol >= 'a' && symbol <= 'z') || (symbol >= '0' && symbol <= '9')
 
     /// "The Old Mill!" -> "the-old-mill"
     let ofName (name: string) =
         let chars =
             name.Trim().ToLowerInvariant()
-            |> Seq.map (fun c -> if ok c then c else '-')
+            |> Seq.map (fun symbol -> if ok symbol then symbol else '-')
             |> Seq.toArray
 
         String(chars).Split('-', StringSplitOptions.RemoveEmptyEntries) |> String.concat "-"
 
     /// A valid id: non-empty, at most 40 chars, [a-z0-9] runs joined by single hyphens.
-    let isValid (s: string) =
-        s.Length > 0 && s.Length <= 40 && ofName s = s
+    let isValid (candidate: string) =
+        candidate.Length > 0 && candidate.Length <= 40 && ofName candidate = candidate
 
     /// The first of slug, slug-2, slug-3 ... not in `taken`.
     let unique (taken: string -> bool) (slug: string) =
         if not (taken slug) then
             slug
         else
-            Seq.initInfinite (fun i -> $"{slug}-{i + 2}") |> Seq.find (taken >> not)
+            Seq.initInfinite (fun index -> $"{slug}-{index + 2}") |> Seq.find (taken >> not)
 
 module Id =
-    let character (CharacterId s) = s
-    let item (ItemId s) = s
-    let location (LocationId s) = s
-    let quest (QuestId s) = s
+    let character (CharacterId id) = id
+    let item (ItemId id) = id
+    let location (LocationId id) = id
+    let quest (QuestId id) = id
 
     let entity =
         function
-        | Character(CharacterId s)
-        | Item(ItemId s)
-        | Location(LocationId s)
-        | Quest(QuestId s) -> s
+        | Character(CharacterId id)
+        | Item(ItemId id)
+        | Location(LocationId id)
+        | Quest(QuestId id) -> id

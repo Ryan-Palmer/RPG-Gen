@@ -147,27 +147,33 @@ type World =
       Combat: Combat option }
 
 module World =
-    let minutes (GameTime m) = m
+    let minutes (GameTime elapsed) = elapsed
 
-    let tryCharacter id (w: World) = w.Characters |> Map.tryFind id
-    let tryItem id (w: World) = w.Items |> Map.tryFind id
-    let tryLocation id (w: World) = w.Locations |> Map.tryFind id
-    let tryQuest id (w: World) = w.Quests |> Map.tryFind id
+    let tryCharacter id (world: World) = world.Characters |> Map.tryFind id
+    let tryItem id (world: World) = world.Items |> Map.tryFind id
+    let tryLocation id (world: World) = world.Locations |> Map.tryFind id
+    let tryQuest id (world: World) = world.Quests |> Map.tryFind id
 
     /// Everyone at the party's location (party members first).
-    let present (w: World) =
-        let here = w.Characters |> Map.values |> Seq.filter (fun c -> c.Location = w.PartyLocation)
-        let party, others = here |> Seq.toList |> List.partition (fun c -> c.Kind = PlayerCharacter)
+    let present (world: World) =
+        let here =
+            world.Characters
+            |> Map.values
+            |> Seq.filter (fun character -> character.Location = world.PartyLocation)
+
+        let party, others =
+            here |> Seq.toList |> List.partition (fun character -> character.Kind = PlayerCharacter)
+
         party @ others
 
-    let itemsHeldBy id (w: World) =
-        w.Items |> Map.values |> Seq.filter (fun i -> i.Holder = HeldBy id) |> Seq.toList
+    let itemsHeldBy id (world: World) =
+        world.Items |> Map.values |> Seq.filter (fun item -> item.Holder = HeldBy id) |> Seq.toList
 
-    let itemsAt id (w: World) =
-        w.Items |> Map.values |> Seq.filter (fun i -> i.Holder = InLocation id) |> Seq.toList
+    let itemsAt id (world: World) =
+        world.Items |> Map.values |> Seq.filter (fun item -> item.Holder = InLocation id) |> Seq.toList
 
-    let idTaken (w: World) (slug: string) =
-        w.Characters.ContainsKey(CharacterId slug)
-        || w.Items.ContainsKey(ItemId slug)
-        || w.Locations.ContainsKey(LocationId slug)
-        || w.Quests.ContainsKey(QuestId slug)
+    let idTaken (world: World) (slug: string) =
+        world.Characters.ContainsKey(CharacterId slug)
+        || world.Items.ContainsKey(ItemId slug)
+        || world.Locations.ContainsKey(LocationId slug)
+        || world.Quests.ContainsKey(QuestId slug)

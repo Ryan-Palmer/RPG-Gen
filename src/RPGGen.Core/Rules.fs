@@ -149,10 +149,10 @@ module Rules =
 
     /// Advantage and disadvantage cancel (SRD: any number of each still cancel to a straight roll).
     let combine (sources: Advantage list) =
-        let adv = sources |> List.contains Advantage
-        let dis = sources |> List.contains Disadvantage
+        let hasAdvantage = sources |> List.contains Advantage
+        let hasDisadvantage = sources |> List.contains Disadvantage
 
-        match adv, dis with
+        match hasAdvantage, hasDisadvantage with
         | true, false -> Advantage
         | false, true -> Disadvantage
         | _ -> Normal

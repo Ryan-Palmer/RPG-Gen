@@ -31,29 +31,30 @@ let private stop =
           "carries"; "carry"; "keeps"; "own"; "old"; "null" ]
 
 /// Lower-case content words, each also in a naive singular ("arrows" -> "arrow").
-let words (s: string) =
-    Regex.Matches(s.ToLowerInvariant(), "[a-z]+")
+let words (text: string) =
+    Regex.Matches(text.ToLowerInvariant(), "[a-z]+")
     |> Seq.map _.Value
-    |> Seq.filter (fun w -> w.Length >= 2 && not (stop.Contains w))
-    |> Seq.collect (fun w -> if w.EndsWith 's' && w.Length > 3 then [ w; w[.. w.Length - 2] ] else [ w ])
+    |> Seq.filter (fun word -> word.Length >= 2 && not (stop.Contains word))
+    |> Seq.collect (fun word ->
+        if word.EndsWith 's' && word.Length > 3 then [ word; word[.. word.Length - 2] ] else [ word ])
     |> Set.ofSeq
 
-let private live (i: Item) = not (i.Tags.Contains "destroyed")
+let private live (item: Item) = not (item.Tags.Contains "destroyed")
 
 /// Every word the check accepts at the party's location: what the party carries, what lies here (and inside
 /// it), the people here and what they carry, and the place itself with its exits.
-let known (w: World) =
-    let inside (i: Item) =
-        w.Items.Values |> Seq.filter (fun x -> live x && x.Holder = InContainer i.Id) |> Seq.toList
+let known (world: World) =
+    let inside (container: Item) =
+        world.Items.Values |> Seq.filter (fun item -> live item && item.Holder = InContainer container.Id) |> Seq.toList
 
-    let withContents (xs: Item list) = xs @ (xs |> List.collect inside)
-    let here = w.Locations[w.PartyLocation]
-    let people = World.present w
+    let withContents (things: Item list) = things @ (things |> List.collect inside)
+    let here = world.Locations[world.PartyLocation]
+    let people = World.present world
 
     let items =
-        [ for c in people do
-              yield! World.itemsHeldBy c.Id w |> List.filter live
-          yield! World.itemsAt here.Id w |> List.filter live ]
+        [ for person in people do
+              yield! World.itemsHeldBy person.Id world |> List.filter live
+          yield! World.itemsAt here.Id world |> List.filter live ]
         |> withContents
 
     [ yield! items |> List.map _.Name
@@ -109,32 +110,35 @@ let cued (input: string) (objectWords: string) =
         | _ -> false
 
 /// Some reason when the action should be refused because the actor lacks the object the player gave them.
-let check (w: World) (actor: Character) (input: string) (objectWords: string option) =
+let check (world: World) (actor: Character) (input: string) (objectWords: string option) =
     match objectWords |> Option.map _.Trim() with
     | None -> None
-    | Some o when o = "" || o.Equals("null", StringComparison.OrdinalIgnoreCase) -> None
-    | Some o ->
-        let ws = words o
+    | Some given when given = "" || given.Equals("null", StringComparison.OrdinalIgnoreCase) -> None
+    | Some given ->
+        let wordsGiven = words given
 
         let ranged () =
-            World.itemsHeldBy actor.Id w
-            |> List.exists (fun i ->
-                match i.Kind with
-                | Weapon k -> Srd.tryWeapon k |> Option.exists _.Ranged
+            World.itemsHeldBy actor.Id world
+            |> List.exists (fun item ->
+                match item.Kind with
+                | Weapon key -> Srd.tryWeapon key |> Option.exists _.Ranged
                 | _ -> false)
 
         // A word matches a known word, or the end of one ("sword" in "Shortsword", "bow" in "Longbow"; but
         // "crossbow" is not "Longbow").
-        let k = known w
-        let matches (x: string) = k.Contains x || (x.Length >= 3 && k |> Set.exists (fun y -> y.EndsWith x))
+        let knownWords = known world
+
+        let matches (word: string) =
+            knownWords.Contains word
+            || (word.Length >= 3 && knownWords |> Set.exists (fun knownWord -> knownWord.EndsWith word))
 
         // The categories go by the head noun, the last content word: "two silver" is money, a "silver dagger" is not.
         let head =
-            Regex.Matches(o.ToLowerInvariant(), "[a-z]+")
+            Regex.Matches(given.ToLowerInvariant(), "[a-z]+")
             |> Seq.map _.Value
-            |> Seq.filter (fun x -> x.Length >= 2 && not (stop.Contains x))
+            |> Seq.filter (fun word -> word.Length >= 2 && not (stop.Contains word))
             |> Seq.tryLast
-            |> Option.map (fun x -> words x)
+            |> Option.map (fun word -> words word)
             |> Option.defaultValue Set.empty
 
         // What the head noun says the thing is: assumed (everyday supplies, the body), money, ammunition, or gear.
@@ -146,23 +150,23 @@ let check (w: World) (actor: Character) (input: string) (objectWords: string opt
             elif is ammunition then Ammunition
             else Gear
 
-        if ws.IsEmpty || not (cued input o) then
+        if wordsGiven.IsEmpty || not (cued input given) then
             None
-        elif ws |> Set.exists matches then
+        elif wordsGiven |> Set.exists matches then
             None
         else
             match head with
             | Assumed -> None
             | Money -> if actor.Gold > 0 then None else Some $"{actor.Name} has no money"
-            | Ammunition -> if ranged () then None else Some $"{actor.Name} has no weapon that shoots {o}"
+            | Ammunition -> if ranged () then None else Some $"{actor.Name} has no weapon that shoots {given}"
             | Gear ->
-                let shown = Regex.Replace(o, @"^(the|a|an)\s+", "", RegexOptions.IgnoreCase)
+                let shown = Regex.Replace(given, @"^(the|a|an)\s+", "", RegexOptions.IgnoreCase)
                 Some $"{actor.Name} has no {shown}"
 
 /// Weapon words from the SRD list ("crossbow" from "Light Crossbow"), plus the common generic names.
 let private weaponWords =
     Srd.weapons
-    |> List.map (fun x -> x.Name.ToLowerInvariant().Split(' ') |> Array.last)
+    |> List.map (fun weapon -> weapon.Name.ToLowerInvariant().Split(' ') |> Array.last)
     |> List.append [ "sword"; "axe"; "bow"; "knife" ]
     |> Set.ofList
 
@@ -175,10 +179,10 @@ let weaponNamed (input: string) =
 /// The object check for one planned action, given the words copied for its actor. The model often leaves the
 /// words empty on attacks (confirmation run 8 Dec: "Bram fires his crossbow at the wolf"), so for an attack code
 /// looks for a weapon named in the player's text.
-let checkAction (w: World) (actor: Character) (input: string) (a: PlannedAction) (objectWords: string option) =
-    match objectWords, a.Kind with
-    | (None | Some ""), Attack _ -> check w actor input (weaponNamed input)
-    | ow, _ -> check w actor input ow
+let checkAction (world: World) (actor: Character) (input: string) (action: PlannedAction) (objectWords: string option) =
+    match objectWords, action.Kind with
+    | (None | Some ""), Attack _ -> check world actor input (weaponNamed input)
+    | copied, _ -> check world actor input copied
 
 /// The player's text could mark an object as someone's own, so the copy call is worth making. Without a cue
 /// `cued` never refuses, so turns without one skip the call.
@@ -232,5 +236,5 @@ let someoneElses (odds: Map<string, float> option list) =
 
     // Every order must have odds, and there must be at least one order.
     match odds |> List.map (Option.bind other) |> List.sequenceOptionM with
-    | Some(_ :: _ as pOther) -> pOther |> List.forall (fun probability -> probability >= ownerThreshold)
+    | Some(_ :: _ as otherByOrder) -> otherByOrder |> List.forall (fun probability -> probability >= ownerThreshold)
     | _ -> false
