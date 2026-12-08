@@ -84,94 +84,61 @@ let private npcLine (w: World) (c: Character) =
 
 /// The state slice: everything the models may rely on, with ids in [brackets].
 let stateSlice (w: World) (summaries: string list) =
-    let sb = StringBuilder()
-    let line (s: string) = sb.AppendLine s |> ignore
     let b = w.Bible
-    line $"WORLD: {b.Title}. Genre: {b.Genre}. Tone: {b.Tone}. Magic: {b.Magic}. Never: {b.Limits}."
-    line $"TIME: {clock w.Clock}. WEATHER: {w.Weather}."
-    line ""
     let here = w.Locations[w.PartyLocation]
-    line "PARTY:"
-
-    for id in w.Party do
-        line (sheet w w.Characters[id])
-
-    line ""
-    line $"HERE: {here.Name} [{Id.location here.Id}]{tags here.Tags}. {here.Description}"
-
-    for e in here.Exits do
-        let dest = w.Locations.TryFind e.To |> Option.map _.Name |> Option.defaultValue "?"
-        line $"  Exit: {e.Label} -> {dest} [{Id.location e.To}]{tags e.Tags}"
-
-    let others =
-        World.present w |> List.filter (fun c -> c.Kind = NonPlayer)
-
-    if not others.IsEmpty then
-        line "  People and creatures here:"
-
-        for c in others do
-            line ("  " + npcLine w c)
-
+    let others = World.present w |> List.filter (fun c -> c.Kind = NonPlayer)
     let loose = World.itemsAt here.Id w |> List.filter live
-
-    if not loose.IsEmpty then
-        line "  Things here:"
-
-        for i in loose do
-            line $"  - {itemLine w None i}"
-
     let elsewhere = w.Locations.Values |> Seq.filter (fun l -> l.Id <> here.Id) |> Seq.toList
 
-    if not elsewhere.IsEmpty then
-        line ""
-        line "OTHER KNOWN PLACES:"
+    let peopleAt (l: Location) =
+        w.Characters.Values
+        |> Seq.filter (fun c -> c.Location = l.Id && c.Kind = NonPlayer)
+        |> Seq.map (fun c -> $"{c.Name} [{Id.character c.Id}]")
+        |> Seq.toList
 
-        for l in elsewhere do
-            let people =
-                w.Characters.Values
-                |> Seq.filter (fun c -> c.Location = l.Id && c.Kind = NonPlayer)
-                |> Seq.map (fun c -> $"{c.Name} [{Id.character c.Id}]")
-                |> Seq.toList
+    let questLine (q: Quest) =
+        let status =
+            match q.Status with
+            | Active -> "active"
+            | Completed o -> $"completed ({o})"
+            | Failed o -> $"failed ({o})"
 
-            let who = if people.IsEmpty then "" else $"""; people: {String.Join(", ", people)}"""
-            line $"- {l.Name} [{Id.location l.Id}]{tags l.Tags}: {l.Description}{who}"
+        let notes = if q.Notes.IsEmpty then "" else $""" Notes: {String.Join(" ", q.Notes)}"""
+        $"- {q.Title} [{Id.quest q.Id}], {status}: {q.Goal}.{notes}"
 
-    if not w.Quests.IsEmpty then
-        line ""
-        line "QUESTS:"
+    let section title (lines: string list) =
+        if lines.IsEmpty then [] else "" :: title :: lines
 
-        for q in w.Quests.Values do
-            let status =
-                match q.Status with
-                | Active -> "active"
-                | Completed o -> $"completed ({o})"
-                | Failed o -> $"failed ({o})"
-
-            let notes = if q.Notes.IsEmpty then "" else $""" Notes: {String.Join(" ", q.Notes)}"""
-            line $"- {q.Title} [{Id.quest q.Id}], {status}: {q.Goal}.{notes}"
-
-    if not w.Facts.IsEmpty then
-        line ""
-        line "FACTS:"
-
-        for KeyValue(k, v) in w.Facts do
-            line $"- {k} = {v}"
-
-    if not w.Lore.IsEmpty then
-        line ""
-        line "LORE:"
-
-        for l in w.Lore do
-            line $"- {l}"
-
-    if not summaries.IsEmpty then
-        line ""
-        line "STORY SO FAR (one line per page):"
-
-        for i, s in List.indexed summaries do
-            line $"{i}. {s}"
-
-    sb.ToString()
+    [ yield $"WORLD: {b.Title}. Genre: {b.Genre}. Tone: {b.Tone}. Magic: {b.Magic}. Never: {b.Limits}."
+      yield $"TIME: {clock w.Clock}. WEATHER: {w.Weather}."
+      yield ""
+      yield "PARTY:"
+      for id in w.Party -> sheet w w.Characters[id]
+      yield ""
+      yield $"HERE: {here.Name} [{Id.location here.Id}]{tags here.Tags}. {here.Description}"
+      for e in here.Exits ->
+          let dest = w.Locations.TryFind e.To |> Option.map _.Name |> Option.defaultValue "?"
+          $"  Exit: {e.Label} -> {dest} [{Id.location e.To}]{tags e.Tags}"
+      if not others.IsEmpty then
+          yield "  People and creatures here:"
+          for c in others -> "  " + npcLine w c
+      if not loose.IsEmpty then
+          yield "  Things here:"
+          for i in loose -> $"  - {itemLine w None i}"
+      yield!
+          section
+              "OTHER KNOWN PLACES:"
+              [ for l in elsewhere ->
+                    let people = peopleAt l
+                    let who = if people.IsEmpty then "" else $"""; people: {String.Join(", ", people)}"""
+                    $"- {l.Name} [{Id.location l.Id}]{tags l.Tags}: {l.Description}{who}" ]
+      yield! section "QUESTS:" [ for q in w.Quests.Values -> questLine q ]
+      yield! section "FACTS:" [ for KeyValue(k, v) in w.Facts -> $"- {k} = {v}" ]
+      yield! section "LORE:" [ for l in w.Lore -> $"- {l}" ]
+      yield! section "STORY SO FAR (one line per page):" [ for i, s in List.indexed summaries -> $"{i}. {s}" ] ]
+    // AppendLine's ending after every line, the last included: the prompts (and cassette keys) stay byte-identical.
+    |> List.map (fun l -> l + Environment.NewLine)
+    |> String.concat ""
 
 let private name (w: World) id =
     w.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)

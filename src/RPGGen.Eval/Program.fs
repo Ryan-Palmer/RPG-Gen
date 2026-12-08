@@ -161,7 +161,7 @@ let main argv =
         File.WriteAllText(Path.Combine(folder, "interpreter.txt"), Prompts.interpreter)
 
         // The labelled-set fixtures too, one folder each.
-        for name in [ "compass-beach"; "bell-steps"; "greyhollow-gate" ] do
+        for name in [ "compass-beach"; "bell-steps"; "greyhollow-gate"; "tam-nets" ] do
             let fw = Fixtures.world name
             let sub = Path.Combine(folder, name)
             Directory.CreateDirectory sub |> ignore
