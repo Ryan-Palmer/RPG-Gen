@@ -1,5 +1,6 @@
-/// The object check (8 Dec): the Interpreter copies the object the player names for an action ("ObjectWords");
-/// code refuses the action when the player marks that object as the actor's own and nobody has it.
+/// The object check (8 Dec): a small model call copies the object the player names for each actor (the
+/// "object words"; Engine/Pipeline.fs); code refuses the action when the player marks that object as the actor's
+/// own and nobody has it. The copy is a separate call because inside the Interpreter it shifted roll choices.
 /// Everyday supplies are assumed (docs/rules-cuts.md); money and ammunition are checked against the sheet.
 /// Measured in spikes/phase1/object_check.py before it was built.
 module RPGGen.Core.Objects
@@ -126,7 +127,8 @@ let check (w: World) (actor: Character) (input: string) (objectWords: string opt
         elif is ammunition then
             if ranged () then None else Some $"{actor.Name} has no weapon that shoots {o}"
         else
-            Some $"{actor.Name} has no {o}"
+            let shown = Regex.Replace(o, @"^(the|a|an)\s+", "", RegexOptions.IgnoreCase)
+            Some $"{actor.Name} has no {shown}"
 
 /// Weapon words from the SRD list ("crossbow" from "Light Crossbow"), plus the common generic names.
 let private weaponWords =
@@ -141,10 +143,15 @@ let weaponNamed (input: string) =
     |> Seq.map _.Value
     |> Seq.tryFind weaponWords.Contains
 
-/// The object check for one planned action. The model often leaves ObjectWords empty on attacks
-/// (confirmation run 8 Dec: "Bram fires his crossbow at the wolf"), so for an attack code looks for a weapon
-/// named in the player's text.
-let checkAction (w: World) (actor: Character) (input: string) (a: PlannedAction) =
-    match a.ObjectWords, a.Kind with
+/// The object check for one planned action, given the words copied for its actor. The model often leaves the
+/// words empty on attacks (confirmation run 8 Dec: "Bram fires his crossbow at the wolf"), so for an attack code
+/// looks for a weapon named in the player's text.
+let checkAction (w: World) (actor: Character) (input: string) (a: PlannedAction) (objectWords: string option) =
+    match objectWords, a.Kind with
     | (None | Some ""), Attack _ -> check w actor input (weaponNamed input)
     | ow, _ -> check w actor input ow
+
+/// The player's text could mark an object as someone's own, so the copy call is worth making. Without a cue
+/// `cued` never refuses, so turns without one skip the call.
+let mayCue (input: string) =
+    Regex.IsMatch(input.ToLowerInvariant(), @"\b(his|her|their|my|its|with|using|carr\w*|keeps?|holds?|has|had)\b")

@@ -293,10 +293,7 @@ Kinds:
 - NoRoll: only for talking, asking, looking around, easy or safe actions, walking along a known exit.
 - Impossible: the world rules or the sheet forbid it (using an item nobody holds, going somewhere unknown
   without exploring, magic the character does not have). Say why.
-Use only ids that exist in the state. The party moves together; nobody splits off.
-ObjectWords: copy, word for word from the player's text, the name of the object the actor handles for this action
-(gear, a weapon, a container, a document, a tool of any kind). Copy the player's words even if nobody carries such a
-thing. null when the player's text names no object in hand."""
+Use only ids that exist in the state. The party moves together; nobody splits off."""
 
 let resolver =
     """You are the rules-keeper of an illustrated D&D storybook. The code has already rolled the dice and applied
@@ -354,6 +351,20 @@ End on a moment that invites the next deed, without asking a question."""
 
 let interpretUser (slice: string) (input: string) =
     $"{slice}\nTHE PLAYER WRITES:\n{input}"
+
+/// The object copier (8 Dec). It sees only the player's words and who acts, never the state: with the sheet in
+/// view the model filled the field from the inventory instead of copying (spike, DECISIONS 8 Dec).
+let objectCopier =
+    """You copy words. For each actor listed, copy, word for word from the player's text, the name of the object
+that actor handles in this action: gear, a weapon, a container, a document, a tool of any kind. Copy the player's
+words even if nobody carries such a thing. Write an empty string when the player's text names no object in that
+actor's hands."""
+
+let objectsUser (w: World) (input: string) (actions: PlannedAction list) =
+    let actors =
+        actions |> List.map (fun a -> $"- {Id.character a.Actor} ({name w a.Actor}): {a.Intent}") |> fun xs -> String.Join("\n", xs)
+
+    $"THE PLAYER WRITES:\n{input}\nACTORS:\n{actors}"
 
 let resolveUser (slice: string) (input: string) (actions: PlannedAction list) (rollText: string) (mechanicsFacts: string list) =
     let acts =

@@ -67,20 +67,27 @@ let objects =
               refused "mira" "Mira cuts the net using her silver dagger." "silver dagger"
           }
 
-          test "an attack with no ObjectWords is checked against the weapon the player names" {
+          test "an attack with no object words is checked against the weapon the player names" {
               let attack who input =
                   let a =
                       { Actor = CharacterId who
                         Intent = input
-                        Kind = Attack(CharacterId "wolf", None)
-                        ObjectWords = None }
+                        Kind = Attack(CharacterId "wolf", None) }
 
-                  Objects.checkAction world (world.Characters[CharacterId who]) input a
+                  Objects.checkAction world (world.Characters[CharacterId who]) input a None
 
               Expect.isSome (attack "bram" "Bram fires his crossbow at the wolf.") "crossbow"
               Expect.isNone (attack "bram" "Bram swings his longsword at the wolf.") "longsword is held"
               Expect.isNone (attack "bram" "Bram attacks the wolf.") "no weapon named"
               Expect.isNone (attack "bram" "Bram grabs a spear from the rack and throws it.") "not his own"
+          }
+
+          test "the copy call is skipped when nothing in the text can mark an object as the actor's own" {
+              Expect.isFalse (Objects.mayCue "Fenn asks the guard for directions to the fish market.") "no cue"
+              Expect.isFalse (Objects.mayCue "Bram flies up to the cave.") "no cue"
+              Expect.isTrue (Objects.mayCue "Mira uses her healing potion on Bram.") "her"
+              Expect.isTrue (Objects.mayCue "Hilde opens the door with the hold's master key.") "with"
+              Expect.isTrue (Objects.mayCue "Pip blows the horn he carries.") "carries"
           }
 
           test "words the player did not write, empty and null are never refused" {

@@ -165,7 +165,6 @@ let tests =
               let action =
                   { Actor = bid
                     Intent = "Bram strikes the wolf"
-                    ObjectWords = None
                     Kind = Attack(CharacterId "wolf", None) }
 
               let o = Mechanics.run (Rng.fixedRolls [ 15 ]) world [ action ]
@@ -194,7 +193,6 @@ let tests =
               let action =
                   { Actor = bid
                     Intent = "Bram charges the wolf"
-                    ObjectWords = None
                     Kind = Attack(CharacterId "old-tam", None) }
 
               let o = Mechanics.run (Rng.fixedRolls [ 15 ]) world [ action ]
@@ -212,7 +210,7 @@ let tests =
 
           test "mechanics: a downed character cannot act" {
               let w = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
-              let o = Mechanics.run (Rng.fixedRolls [ 10 ]) w [ { Actor = mid; Intent = "Mira sneaks"; ObjectWords = None; Kind = NoRoll "sneaking" } ]
+              let o = Mechanics.run (Rng.fixedRolls [ 10 ]) w [ { Actor = mid; Intent = "Mira sneaks"; Kind = NoRoll "sneaking" } ]
 
               match o.Rolls with
               | [ Refused _ ] -> ()

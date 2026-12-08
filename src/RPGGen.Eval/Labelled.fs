@@ -86,7 +86,7 @@ let run (engine: Pipeline.Engine) (items: Item list) (repeats: int) (log: string
                 let! outcome =
                     task {
                         try
-                            let! result, _ = Pipeline.interpret engine w slice item.Input CancellationToken.None
+                            let! result, _, _ = Pipeline.interpret engine w slice item.Input CancellationToken.None
 
                             match result with
                             | Ok actions ->

@@ -20,8 +20,14 @@ type TurnEvent =
     | PageReady of Page
     | Failed of error: string
 
+/// The object copier's reply: for each actor, the object words copied from the player's text ("" for none).
+type CopiedObject = { Actor: CharacterId; Words: string }
+
+type CopiedObjects = { Objects: CopiedObject list }
+
 type Engine =
     { Interpreter: Llm.Agent
+      ObjectCopier: Llm.Agent
       Resolver: Llm.Agent
       Narrator: Llm.Agent
       Calls: Collections.Concurrent.ConcurrentQueue<Llm.CallRecord>
@@ -32,6 +38,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
     let client = Llm.chatClient http settings
 
     { Interpreter = Llm.agent client "interpreter" Prompts.interpreter 0.2f
+      ObjectCopier = Llm.agent client "objects" Prompts.objectCopier 0.0f
       Resolver = Llm.agent client "resolver" Prompts.resolver 0.4f
       Narrator = Llm.agent client "narrator" Prompts.narrator 0.9f
       Calls = Collections.Concurrent.ConcurrentQueue()
@@ -105,22 +112,52 @@ let interpret (engine: Engine) (w: World) (slice: string) (input: string) ct =
         let! result, _, call = Llm.runJson<Interpretation> engine.Interpreter "Interpretation" schema (Prompts.interpretUser slice input) ct
         engine.Calls.Enqueue call
 
-        return
-            result
-            |> Result.map (fun i ->
-                // Only party members act on the player's word (foes act in Phase 5 combat rounds).
-                i.Actions
+        // Only party members act on the player's word (foes act in Phase 5 combat rounds).
+        let partyOnly (a: PlannedAction) =
+            if not (w.Party |> List.contains a.Actor) then
+                { a with Kind = Impossible "only the party acts on the player's word" }
+            else
+                a
+
+        match result |> Result.map (fun i -> i.Actions |> List.map partyOnly) with
+        | Error e -> return Error e, call, None
+        | Ok actions ->
+            // The object check (Core/Objects.fs): the player gave the actor something nobody has. The words are
+            // copied by their own call; inside the Interpreter the extra field shifted roll choices (DECISIONS 8 Dec).
+            let open' = actions |> List.filter (fun a -> not a.Kind.IsImpossible)
+
+            let! copied, objectsCall =
+                if open'.IsEmpty || not (Objects.mayCue input) then
+                    Threading.Tasks.Task.FromResult(Map.empty, None)
+                else
+                    task {
+                        let schema = Schema.forType<CopiedObjects> (Schema.Ids.ofWorld w)
+
+                        let! r, _, c =
+                            Llm.runJson<CopiedObjects> engine.ObjectCopier "CopiedObjects" schema (Prompts.objectsUser w input open') ct
+
+                        engine.Calls.Enqueue c
+
+                        // A failed copy never refuses anything.
+                        let words =
+                            match r with
+                            | Ok o -> o.Objects |> List.rev |> List.map (fun x -> x.Actor, x.Words) |> Map.ofList
+                            | Error _ -> Map.empty
+
+                        return words, Some c
+                    }
+
+            let checkedActions =
+                actions
                 |> List.map (fun a ->
-                    if not (w.Party |> List.contains a.Actor) then
-                        { a with Kind = Impossible "only the party acts on the player's word" }
-                    elif a.Kind.IsImpossible then
+                    if a.Kind.IsImpossible then
                         a
                     else
-                        // The object check (Core/Objects.fs): the player gave the actor something nobody has.
-                        match Objects.checkAction w w.Characters[a.Actor] input a with
+                        match Objects.checkAction w w.Characters[a.Actor] input a (copied.TryFind a.Actor) with
                         | Some reason -> { a with Kind = Impossible reason }
-                        | None -> a)),
-            call
+                        | None -> a)
+
+            return Ok checkedActions, call, objectsCall
     }
 
 let private resolve (engine: Engine) (w: World) (prompt: string) ct =
@@ -206,7 +243,8 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
 
         // 1. Interpret
         emit (Stage "interpreting")
-        let! actions, interpretCall = interpret engine w0 slice0 input ct |> Task.map (fun (r, c) -> r |> Result.map (fun a -> a, c))
+        let! actions, interpretCall, objectsCall =
+            interpret engine w0 slice0 input ct |> Task.map (fun (r, c, o) -> r |> Result.map (fun a -> a, c, o))
         emit (Interpreted actions)
 
         // 2. Mechanics
@@ -251,11 +289,12 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
               Timings =
                 Map
                     [ "interpret", interpretCall.Seconds
+                      "objects", objectsCall |> Option.map _.Seconds |> Option.defaultValue 0.0
                       "resolve", resolveCall.Seconds
                       "repair", repairSeconds
                       "narrate", narrateCall |> Option.map _.Seconds |> Option.defaultValue 0.0
                       "narrate_first", narrateCall |> Option.bind _.FirstTokenSeconds |> Option.defaultValue 0.0
-                      "resampled", float (List.length (List.filter (fun (c: Llm.CallRecord) -> c.Resampled) [ interpretCall; resolveCall ]))
+                      "resampled", float (List.length (List.filter (fun (c: Llm.CallRecord) -> c.Resampled) [ yield interpretCall; yield! Option.toList objectsCall; yield resolveCall ]))
                       "total", seconds total ] }
 
         emit (PageReady page)
