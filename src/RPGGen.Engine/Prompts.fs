@@ -332,6 +332,9 @@ Op rules:
   completed or a dangerous foe overcome).
 - AdvanceTime when real time passes (searching a room 10, a long walk 60 or more).
 - ChangeGold in copper (1 gp = 100 cp); negative to pay.
+- StartQuest when the party takes on a task or swears to a goal that lasts beyond this page (Title: a few
+  words; Goal: what counts as done). UpdateQuest, CompleteQuest or FailQuest for a quest already in the state.
+  Not for a question answered or an errand finished on this page.
 - SetFact, SetTag, AddLore for anything else worth remembering.
 An empty ops list is fine when nothing lasting changes.
 
