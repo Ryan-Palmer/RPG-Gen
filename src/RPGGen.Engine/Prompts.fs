@@ -360,6 +360,22 @@ that actor handles in this action: gear, a weapon, a container, a document, a to
 words even if nobody carries such a thing. Write an empty string when the player's text names no object in that
 actor's hands."""
 
+/// The roll check (8 Dec): Kev's framing (the bare action and the SRD rule, no state, no proposed check), which
+/// Gemma answered 9/10 in spikes/phase1/kev_framing.py. Asked in both option orders; the answer's odds come from
+/// logprobs (Llm.firstWordOdds). Wording must match spikes/phase1/roll_odds.py, where the threshold was chosen.
+let rollRule =
+    "You help run a D&D 5e storybook game. By the rules, the Dungeon Master calls for a dice roll (an ability check) only when the outcome is uncertain: the character could fail, and failing would change what happens next. Otherwise the action simply happens."
+
+let rollQuestion (action: string) (rollFirst: bool) =
+    let opts =
+        [ "ROLL", "the outcome is uncertain and failing would matter"
+          "NO", "it is ordinary and unopposed; it simply happens" ]
+
+    let order = if rollFirst then opts else List.rev opts
+    let lines = order |> List.map (fun (k, v) -> $"{k}: {v}") |> fun xs -> String.Join("\n", xs)
+    let words = order |> List.map fst |> fun xs -> String.Join(" or ", xs)
+    $"Does this action need a dice roll?\nAction: {action}\n{lines}\nAnswer with one word: {words}."
+
 let objectsUser (w: World) (input: string) (actions: PlannedAction list) =
     let actors =
         actions |> List.map (fun a -> $"- {Id.character a.Actor} ({name w a.Actor}): {a.Intent}") |> fun xs -> String.Join("\n", xs)

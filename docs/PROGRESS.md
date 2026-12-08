@@ -42,6 +42,10 @@ Core rules engine and its tests (7 Dec). Character sheets gained `Expertise`, `H
   - Copy wording plus a code cue, refusing only when the player marks the object as the actor's ("her potion", "with the key", "the horn he carries"): 11 of 15 caught (baseline about 7 of 15; main set 7 of 8). False refusals: "his hand" (exclude body parts) and Old Tam's boat (1 of 3). Still missed: the crossbow (empty), "the iron chest with its key" (copied the chest), the grappling hook (no cue), and the absent bell thief (not an object problem).
 - Next: build it into Core (field on PlannedAction, matcher with unit tests, prompt line), then run the variant against the two same-session baselines `20261208-111530-head-a` and `-111804-head-b` under the rewritten accept rule. Refresh the confirmation set's refuse items first. Then check every code refusal in a dev story run.
 
+**State at ~14:30, 8 Dec:** the roll check is in (DECISIONS, 8 Dec): the Interpreter false-roll mark passes (main 3/48 and 2/48, missed rolls 0). Object check, DC 5 rule, unasked-action rule and roll check are all live. Watch OpRejectionFinal (15–29 of ~630 across recent story runs).
+
+Next: Resolver weak spots (quest 0/3: agreeing to a task makes no StartQuest; AdvanceTime after a rest 0/3), measured on `resolver-labelled` against same-session heads; then heldout scenarios (phase gate), then play checkpoint 1 with Ryan (text only; rules cut to review: DC 5 needs no roll).
+
 **State at ~13:45, 8 Dec:** object check done (separate copier call). Two code rules against false rolls are in and measured live (DECISIONS, 8 Dec): DC 5 checks need no roll; unasked party actions are dropped. The false-roll mark still fails (~25%; spellbook and prayer 6 of 48). The confirmation set has 12 fresh knowledge/social items (6 no-roll, 6 roll); baseline `20261208-133328-confirm-rules`.
 
 Next: a roll check as its own call, built on what the spikes showed:

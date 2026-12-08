@@ -121,6 +121,40 @@ let dropUnasked (w: World) (input: string) (actions: PlannedAction list) =
         actions
         |> List.filter (fun a -> not (List.contains a.Actor w.Party) || namedParty.Contains a.Actor)
 
+/// The roll check (8 Dec; DECISIONS): a separate call asks whether an Easy check needs a roll at all, and code
+/// drops the roll only when the model is sure in both option orders. These are the checks it may ask about:
+/// Easy skill or ability checks. Not saves (something happening to the character), not Stealth (whether anyone is
+/// watching depends on the scene, which the call does not see), not Medium or harder (the model judged it hard).
+let rollCheckCandidate (a: PlannedAction) =
+    match a.Kind with
+    | Check(_, SkillCheck Stealth, _, _) -> false
+    | Check(_, (SkillCheck _ | AbilityCheck _), Easy, _) -> true
+    | _ -> false
+
+/// The threshold for dropping a roll: p(no roll) in both orders. Chosen on the spike (spikes/phase1/roll_odds.py):
+/// at 0.7 no check on a roll item was demoted (highest 0.53), and story checks above it were ordinary acts.
+let rollCheckThreshold = 0.7
+
+/// The odds are not normalised by the caller; the two answers must hold most of the mass to count.
+let private minMass = 0.5
+
+/// Some NoRoll action when both orders say no roll with p >= threshold; None (keep the roll) otherwise, including
+/// whenever an order's odds are missing.
+let settleByOdds (a: PlannedAction) (odds: (float * float) option list) =
+    let pNo =
+        odds
+        |> List.map (
+            Option.bind (fun (pRoll, pNo) ->
+                let mass = pRoll + pNo
+                if mass < minMass then None else Some(pNo / mass))
+        )
+
+    match a.Kind with
+    | Check(reason, _, _, _) when not pNo.IsEmpty && pNo |> List.forall (fun p -> p |> Option.exists (fun p -> p >= rollCheckThreshold)) ->
+        let lowest = pNo |> List.choose id |> List.min
+        Some { a with Kind = NoRoll $"ordinary, no roll needed (p {lowest:F2}; {reason})" }
+    | _ -> None
+
 /// Roll every planned action in order, each against the world the previous ones left.
 let run (rng: Rng) (w: World) (actions: PlannedAction list) =
     actions

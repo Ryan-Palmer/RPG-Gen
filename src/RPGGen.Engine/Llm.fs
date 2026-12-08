@@ -107,6 +107,82 @@ let runJson<'T> (a: Agent) (schemaName: string) (schemaJson: string) (prompt: st
         return result, text, record
     }
 
+/// One plain-text question at temperature 0 whose answer is one word, and the odds of each word in `answers`,
+/// read from the first token's top_logprobs with case and spacing variants summed (Holly's first_word_odds,
+/// docs/holly-lessons.md). A direct HTTP call: the Agent Framework does not surface logprobs, and the cassette
+/// records at the HTTP layer anyway. None on any failure or when no logprobs come back; the caller must then keep
+/// its default. The odds are not normalised: the caller sees how much of the mass the answers hold.
+let firstWordOdds
+    (http: HttpClient)
+    (s: Settings)
+    (agentName: string)
+    (system: string)
+    (user: string)
+    (answers: string list)
+    (ct: CancellationToken)
+    =
+    task {
+        let sw = Stopwatch.StartNew()
+
+        let body =
+            JsonSerializer.Serialize
+                {| model = s.Model
+                   temperature = 0
+                   max_tokens = 2
+                   reasoning_effort = "none"
+                   logprobs = true
+                   top_logprobs = 10
+                   messages = [| {| role = "system"; content = system |}; {| role = "user"; content = user |} |] |}
+
+        let! odds =
+            task {
+                try
+                    use content = new StringContent(body, Text.Encoding.UTF8, "application/json")
+                    use! resp = http.PostAsync(s.Endpoint.TrimEnd('/') + "/chat/completions", content, ct)
+                    let! text = resp.Content.ReadAsStringAsync(ct)
+
+                    if not resp.IsSuccessStatusCode then
+                        return None
+                    else
+                        use doc = JsonDocument.Parse text
+                        let choice = doc.RootElement.GetProperty("choices")[0]
+
+                        match choice.TryGetProperty "logprobs" with
+                        | true, lp when lp.ValueKind = JsonValueKind.Object ->
+                            match lp.TryGetProperty "content" with
+                            | true, c when c.ValueKind = JsonValueKind.Array && c.GetArrayLength() > 0 ->
+                                let tops = c[0].GetProperty("top_logprobs").EnumerateArray() |> Seq.toList
+
+                                let p (answer: string) =
+                                    tops
+                                    |> List.sumBy (fun t ->
+                                        let w = t.GetProperty("token").GetString() |> Option.ofObj |> Option.defaultValue ""
+                                        let w = w.Trim().ToUpperInvariant()
+                                        // The whole word, or a piece of it at least two letters long ("RO" of "ROLL").
+                                        if w <> "" && answer.StartsWith w && (w = answer || w.Length >= 2) then
+                                            exp (t.GetProperty("logprob").GetDouble())
+                                        else
+                                            0.0)
+
+                                return Some(answers |> List.map (fun a -> a, p a) |> Map.ofList)
+                            | _ -> return None
+                        | _ -> return None
+                with
+                | :? OperationCanceledException as e when ct.IsCancellationRequested -> return raise e
+                | _ -> return None
+            }
+
+        let record =
+            { Agent = agentName
+              Seconds = sw.Elapsed.TotalSeconds
+              FirstTokenSeconds = None
+              InputTokens = None
+              OutputTokens = None
+              Resampled = false }
+
+        return odds, record
+    }
+
 /// Streamed prose. Yields text deltas; `onDone` receives the call record when the stream ends.
 let stream (a: Agent) (prompt: string) (onDone: CallRecord -> unit) (ct: CancellationToken) =
     taskSeq {

@@ -30,6 +30,9 @@ type Engine =
       ObjectCopier: Llm.Agent
       Resolver: Llm.Agent
       Narrator: Llm.Agent
+      /// For direct calls that need what the Agent Framework does not surface (logprobs: the roll check).
+      Http: HttpClient
+      Settings: Llm.Settings
       Calls: Collections.Concurrent.ConcurrentQueue<Llm.CallRecord>
       /// Holly's worn-phrase note for the narrator (switchable for eval arms).
       WornNote: bool }
@@ -41,6 +44,8 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       ObjectCopier = Llm.agent client "objects" Prompts.objectCopier 0.0f
       Resolver = Llm.agent client "resolver" Prompts.resolver 0.4f
       Narrator = Llm.agent client "narrator" Prompts.narrator 0.9f
+      Http = http
+      Settings = settings
       Calls = Collections.Concurrent.ConcurrentQueue()
       WornNote = true }
 
@@ -123,7 +128,7 @@ let interpret (engine: Engine) (w: World) (slice: string) (input: string) ct =
             result
             |> Result.map (fun i -> i.Actions |> Mechanics.dropUnasked w input |> List.map (partyOnly >> Mechanics.settleTrivial))
         with
-        | Error e -> return Error e, call, None
+        | Error e -> return Error e, call, []
         | Ok actions ->
             // The object check (Core/Objects.fs): the player gave the actor something nobody has. The words are
             // copied by their own call; inside the Interpreter the extra field shifted roll choices (DECISIONS 8 Dec).
@@ -160,7 +165,38 @@ let interpret (engine: Engine) (w: World) (slice: string) (input: string) ct =
                         | Some reason -> { a with Kind = Impossible reason }
                         | None -> a)
 
-            return Ok checkedActions, call, objectsCall
+            // The roll check (Mechanics.settleByOdds): Easy checks that may need no roll at all. The question sees
+            // the player's words for a single action, otherwise the action's intent (as in the spike).
+            let rollCalls = Collections.Generic.List<Llm.CallRecord>()
+            let settled = Collections.Generic.List<PlannedAction>()
+
+            let ask text rollFirst =
+                task {
+                    let! odds, c =
+                        Llm.firstWordOdds
+                            engine.Http
+                            engine.Settings
+                            "rollcheck"
+                            Prompts.rollRule
+                            (Prompts.rollQuestion text rollFirst)
+                            [ "ROLL"; "NO" ]
+                            ct
+
+                    engine.Calls.Enqueue c
+                    rollCalls.Add c
+                    return odds |> Option.map (fun m -> m["ROLL"], m["NO"])
+                }
+
+            for a in checkedActions do
+                if Mechanics.rollCheckCandidate a then
+                    let text = if checkedActions.Length = 1 then input else a.Intent
+                    let! first = ask text true
+                    let! second = ask text false
+                    settled.Add(Mechanics.settleByOdds a [ first; second ] |> Option.defaultValue a)
+                else
+                    settled.Add a
+
+            return Ok(List.ofSeq settled), call, (Option.toList objectsCall @ List.ofSeq rollCalls)
     }
 
 let private resolve (engine: Engine) (w: World) (prompt: string) ct =
@@ -246,7 +282,7 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
 
         // 1. Interpret
         emit (Stage "interpreting")
-        let! actions, interpretCall, objectsCall =
+        let! actions, interpretCall, extraCalls =
             interpret engine w0 slice0 input ct |> Task.map (fun (r, c, o) -> r |> Result.map (fun a -> a, c, o))
         emit (Interpreted actions)
 
@@ -292,12 +328,13 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
               Timings =
                 Map
                     [ "interpret", interpretCall.Seconds
-                      "objects", objectsCall |> Option.map _.Seconds |> Option.defaultValue 0.0
+                      "objects", extraCalls |> List.filter (fun c -> c.Agent = "objects") |> List.sumBy _.Seconds
+                      "rollcheck", extraCalls |> List.filter (fun c -> c.Agent = "rollcheck") |> List.sumBy _.Seconds
                       "resolve", resolveCall.Seconds
                       "repair", repairSeconds
                       "narrate", narrateCall |> Option.map _.Seconds |> Option.defaultValue 0.0
                       "narrate_first", narrateCall |> Option.bind _.FirstTokenSeconds |> Option.defaultValue 0.0
-                      "resampled", float (List.length (List.filter (fun (c: Llm.CallRecord) -> c.Resampled) [ yield interpretCall; yield! Option.toList objectsCall; yield resolveCall ]))
+                      "resampled", float (List.length (List.filter (fun (c: Llm.CallRecord) -> c.Resampled) [ yield interpretCall; yield! extraCalls; yield resolveCall ]))
                       "total", seconds total ] }
 
         emit (PageReady page)

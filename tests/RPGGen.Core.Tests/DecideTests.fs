@@ -33,6 +33,33 @@ let tests =
               Expect.equal (Mechanics.settleTrivial save) save "a save keeps its roll"
           }
 
+          test "the roll check asks only about Easy skill and ability checks, never Stealth or saves" {
+              let act check d =
+                  { Actor = mid
+                    Intent = "x"
+                    Kind = Check("x", check, d, Normal) }
+
+              Expect.isTrue (Mechanics.rollCheckCandidate (act (SkillCheck Arcana) Easy)) "Easy Arcana"
+              Expect.isTrue (Mechanics.rollCheckCandidate (act (AbilityCheck Strength) Easy)) "Easy Strength"
+              Expect.isFalse (Mechanics.rollCheckCandidate (act (SkillCheck Stealth) Easy)) "Stealth"
+              Expect.isFalse (Mechanics.rollCheckCandidate (act (SavingThrow Dexterity) Easy)) "save"
+              Expect.isFalse (Mechanics.rollCheckCandidate (act (SkillCheck Arcana) Medium)) "Medium"
+          }
+
+          test "the roll is dropped only when both orders are sure, and kept on any missing or thin odds" {
+              let a =
+                  { Actor = mid
+                    Intent = "Mira reads"
+                    Kind = Check("recall", SkillCheck Arcana, Easy, Normal) }
+
+              let settled odds = Mechanics.settleByOdds a odds |> Option.map _.Kind.IsNoRoll
+              Expect.equal (settled [ Some(0.02, 0.98); Some(0.1, 0.9) ]) (Some true) "both sure"
+              Expect.equal (settled [ Some(0.02, 0.98); Some(0.5, 0.5) ]) None "one order unsure"
+              Expect.equal (settled [ Some(0.02, 0.98); None ]) None "missing odds"
+              Expect.equal (settled [ Some(0.001, 0.2); Some(0.001, 0.2) ]) None "too little mass"
+              Expect.equal (settled []) None "no odds"
+          }
+
           test "only characters the player names act, unless the text speaks for the group" {
               let act who intent =
                   { Actor = who
