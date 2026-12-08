@@ -141,6 +141,15 @@ let main argv =
         File.WriteAllText(Path.Combine(folder, "interpretation.schema.json"), Schema.forType<RPGGen.Core.Interpretation> ids)
         File.WriteAllText(Path.Combine(folder, "resolution.schema.json"), Schema.forType<RPGGen.Core.Resolution> ids)
         File.WriteAllText(Path.Combine(folder, "interpreter.txt"), Prompts.interpreter)
+
+        // The labelled-set fixtures too, one folder each.
+        for name in [ "compass-beach"; "bell-steps"; "greyhollow-gate" ] do
+            let fw = Fixtures.world name
+            let sub = Path.Combine(folder, name)
+            Directory.CreateDirectory sub |> ignore
+            File.WriteAllText(Path.Combine(sub, "slice.txt"), Prompts.stateSlice fw [])
+            File.WriteAllText(Path.Combine(sub, "interpretation.schema.json"), Schema.forType<RPGGen.Core.Interpretation> (Schema.Ids.ofWorld fw))
+
         0
     | _ ->
         eprintfn "usage: RPGGen.Eval probe | play [--record <folder>] | labelled [--set confirm] [--repeats N] [--label L] | resolver-labelled [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | dump <folder>"

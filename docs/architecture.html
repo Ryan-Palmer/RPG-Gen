@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RPGGen v2 architecture</title>
+<meta name="claude:search" content="An illustrated explainer of how the RPGGen v2 storybook game splits each turn between language models and plain code. A large engraving-style diagram shows the turn pipeline, with tables of who decides what, how game rules become events, the guard rails, the storybook rule cuts and the build phases. Similar to a technical design document or an annotated system diagram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a design document for one reader, calm and exact
+   IDEA a plate from an old engraved rulebook, two inks: carmine for the models, prussian blue for the code
+   PICTURE the turn as two lanes, models above and code below, one route zigzagging between them
+   COLOUR white paper, black ink, carmine #b3202b, prussian #0b4f8a; night is the same plate on dark paper
+   TYPE Literata 700 display + Literata text
+   LAYOUT title and answer across the top, the full-width plate beneath, then sections with text beside small figures; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15130f);--ink:light-dark(#1b1712,#ece6da);--soft:light-dark(#5d564c,#b3aa9b);--rule:light-dark(#d9d2c6,#3a352d);--panel:light-dark(#f6f3ee,#1f1c17);--model:light-dark(#b3202b,#f07a74);--code:light-dark(#0b4f8a,#79b2ea);--modelbg:light-dark(#fbeceb,#3a1f1f);--codebg:light-dark(#e8f0f8,#16283a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;font-weight:700}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.01em;margin:0 0 12px;text-wrap:balance}
+h3{font-size:18px;margin:18px 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{font-size:19px;max-width:62ch}
+.m{color:var(--model);font-weight:600}
+.c{color:var(--code);font-weight:600}
+.small{font-size:14px;color:var(--soft)}
+nav.scroll{display:flex;gap:6px 18px;flex-wrap:wrap;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);padding:10px max(5vw,16px);font-size:15px}
+nav a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule)}
+nav a:hover,nav a:focus-visible{border-color:var(--ink)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+.plate{border:1px solid var(--ink);padding:8px;background:var(--bg)}
+.plate .inner{border:1px solid var(--rule);overflow-x:auto}
+.plate svg{display:block;width:100%;min-width:860px;height:auto}
+figure{margin:0}
+figcaption{font-size:15px;color:var(--soft);margin-top:10px;max-width:80ch}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:15px;margin:14px 0 0}
+.key span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:7px;vertical-align:-2px;border:2px solid}
+.key .km::before{border-color:var(--model);background:var(--modelbg)}
+.key .kc::before{border-color:var(--code);background:var(--codebg)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+section+section{border-top:1px solid var(--rule)}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:8px 10px 6px 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--rule);padding:9px 10px 9px 0;vertical-align:top}
+td.who{white-space:nowrap}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border:1.5px solid;border-radius:3px}
+.tag.m{color:var(--model);background:var(--modelbg)}
+.tag.c{color:var(--code);background:var(--codebg)}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch;margin:6px 0 10px}
+.card{border:1.5px solid;padding:12px 14px;font-size:15px;line-height:1.45}
+.card b{display:block;font-size:13px;margin-bottom:4px}
+.card.m{border-color:var(--model);background:var(--modelbg)}
+.card.c{border-color:var(--code);background:var(--codebg)}
+.card code{font-size:13.5px}
+.arrow{align-self:center;font-size:22px;color:var(--soft)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.88em;overflow-wrap:anywhere}
+ul{margin:0 0 12px;padding-left:22px;max-width:70ch}
+li{margin-bottom:6px}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-top:2px solid var(--ink)}
+.ph{padding:12px 14px 14px 0;border-right:1px solid var(--rule);margin-right:14px}
+.ph:last-child{border-right:0}
+.ph .n{font-size:30px;font-weight:700;line-height:1}
+.ph.now .n{color:var(--model)}
+.ph p{font-size:14.5px;margin:6px 0 0}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:14px;margin:8px 0 14px}
+.num{border-top:2px solid var(--ink);padding-top:8px}
+.num .v{font-size:28px;font-weight:700;white-space:nowrap}
+.num .v.bad{color:var(--model)}
+.num .l{font-size:14px;color:var(--soft)}
+footer{font-size:14px;color:var(--soft)}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.flow{grid-template-columns:minmax(0,1fr)}.arrow{transform:rotate(90deg);justify-self:center}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--soft)}td.who{white-space:normal}}
+</style>
+</head>
+<body>
+
+<header class="band" style="padding-bottom:20px">
+<div class="wrap">
+<h1>How RPGGen v2 splits a turn between models and code</h1>
+<p class="lede">Code owns the truth: the dice, the numbers, the rules and the saved world. The models only classify, describe and imagine. Each turn passes through small steps, and every step gives one narrow job to either a model or to code. A model never writes the world directly. It asks for changes, and code decides which ones happen.</p>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#turn">One turn</a><a href="#who">Who decides what</a><a href="#ops">Requests become facts</a><a href="#rails">Guard rails</a><a href="#book">The book is the save file</a><a href="#cuts">Rule cuts</a><a href="#phases">What comes when</a><a href="#measure">How we measure it</a>
+</nav>
+
+<section class="band" id="turn">
+<div class="wrap">
+<h2>One turn crosses between models and code four times</h2>
+<figure>
+<div class="plate"><div class="inner">
+<svg viewBox="0 0 1120 400" role="img" aria-label="The turn pipeline. Player text goes to the Interpreter model, then to Mechanics code, the Resolver model, Decide code, Evolve code, and the Narrator model. Illustration and voice follow in later phases.">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width="1" opacity=".18"/></pattern>
+</defs>
+<g style="color:var(--ink)" font-family="Literata, Georgia, serif">
+<!-- lanes -->
+<rect x="0" y="0" width="1120" height="190" fill="var(--modelbg)"/>
+<rect x="0" y="210" width="1120" height="190" fill="var(--codebg)"/>
+<text x="16" y="28" font-size="15" font-weight="700" fill="var(--model)">Models imagine</text>
+<text x="16" y="46" font-size="12.5" fill="var(--soft)">Gemma 4 in LM Studio, JSON held to a schema</text>
+<text x="16" y="388" font-size="15" font-weight="700" fill="var(--code)">Code decides</text>
+<text x="132" y="388" font-size="12.5" fill="var(--soft)">pure F#, seeded dice, SRD 5.2.1 tables</text>
+<line x1="0" y1="200" x2="1120" y2="200" stroke="currentColor" stroke-dasharray="2 5" opacity=".5"/>
+<!-- player -->
+<g transform="translate(22,150)">
+<rect width="104" height="100" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+<rect width="104" height="100" fill="url(#hatch)"/>
+<text x="52" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">Player</text>
+<text x="52" y="58" text-anchor="middle" font-size="12" fill="currentColor">"Mira climbs</text>
+<text x="52" y="74" text-anchor="middle" font-size="12" fill="currentColor">the cliff"</text>
+</g>
+<!-- route -->
+<g fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)">
+<path d="M126 200 C150 200 150 110 176 110"/>
+<path d="M316 120 C350 140 340 290 372 290"/>
+<path d="M512 280 C540 260 540 110 568 110"/>
+<path d="M708 120 C735 150 720 290 752 290"/>
+<path d="M892 290 L918 290"/>
+<path d="M990 250 C990 200 960 160 935 128"/>
+</g>
+<g font-size="12" fill="var(--soft)">
+<text x="130" y="140">text</text>
+<text x="352" y="196">actions</text>
+<text x="546" y="214">rolls and</text>
+<text x="546" y="229">facts</text>
+<text x="738" y="172">ops</text>
+<text x="874" y="240">events</text>
+<text x="980" y="196">facts</text>
+</g>
+<!-- model stations -->
+<g>
+<rect x="176" y="70" width="140" height="84" fill="var(--bg)" stroke="var(--model)" stroke-width="2"/>
+<text x="246" y="98" text-anchor="middle" font-size="15" font-weight="700" fill="var(--model)">1 Interpreter</text>
+<text x="246" y="118" text-anchor="middle" font-size="12" fill="currentColor">who acts, what kind</text>
+<text x="246" y="134" text-anchor="middle" font-size="12" fill="currentColor">of roll, how hard</text>
+<rect x="568" y="70" width="140" height="84" fill="var(--bg)" stroke="var(--model)" stroke-width="2"/>
+<text x="638" y="98" text-anchor="middle" font-size="15" font-weight="700" fill="var(--model)">3 Resolver</text>
+<text x="638" y="118" text-anchor="middle" font-size="12" fill="currentColor">what happens, and</text>
+<text x="638" y="134" text-anchor="middle" font-size="12" fill="currentColor">the ops it needs</text>
+<rect x="760" y="70" width="175" height="84" fill="var(--bg)" stroke="var(--model)" stroke-width="2"/>
+<text x="847" y="98" text-anchor="middle" font-size="15" font-weight="700" fill="var(--model)">6 Narrator</text>
+<text x="847" y="118" text-anchor="middle" font-size="12" fill="currentColor">90 to 160 words of</text>
+<text x="847" y="134" text-anchor="middle" font-size="12" fill="currentColor">prose, streamed</text>
+<rect x="960" y="70" width="140" height="84" fill="none" stroke="var(--model)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="1030" y="98" text-anchor="middle" font-size="14" font-weight="700" fill="var(--model)">Picture, voice</text>
+<text x="1030" y="118" text-anchor="middle" font-size="12" fill="currentColor">FLUX.3, VoxCPM2</text>
+<text x="1030" y="134" text-anchor="middle" font-size="12" fill="currentColor">Phases 3 and 4</text>
+<path d="M935 112 L958 112" stroke="var(--model)" stroke-width="1.5" stroke-dasharray="4 3" fill="none" marker-end="url(#ah)" style="color:var(--model)"/>
+</g>
+<!-- code stations -->
+<g>
+<rect x="372" y="248" width="140" height="84" fill="var(--bg)" stroke="var(--code)" stroke-width="2"/>
+<text x="442" y="276" text-anchor="middle" font-size="15" font-weight="700" fill="var(--code)">2 Mechanics</text>
+<text x="442" y="296" text-anchor="middle" font-size="12" fill="currentColor">rolls the d20, applies</text>
+<text x="442" y="312" text-anchor="middle" font-size="12" fill="currentColor">attacks and rests</text>
+<rect x="752" y="248" width="140" height="84" fill="var(--bg)" stroke="var(--code)" stroke-width="2"/>
+<text x="822" y="276" text-anchor="middle" font-size="15" font-weight="700" fill="var(--code)">4 Decide</text>
+<text x="822" y="296" text-anchor="middle" font-size="12" fill="currentColor">checks each op, sets</text>
+<text x="822" y="312" text-anchor="middle" font-size="12" fill="currentColor">the numbers</text>
+<rect x="920" y="248" width="180" height="84" fill="var(--bg)" stroke="var(--code)" stroke-width="2"/>
+<text x="1010" y="276" text-anchor="middle" font-size="15" font-weight="700" fill="var(--code)">5 Evolve and save</text>
+<text x="1010" y="296" text-anchor="middle" font-size="12" fill="currentColor">fold events into the</text>
+<text x="1010" y="312" text-anchor="middle" font-size="12" fill="currentColor">world, append the page</text>
+<!-- repair loop -->
+<path d="M800 248 C800 205 690 200 668 158" fill="none" stroke="var(--code)" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#ah)" style="color:var(--code)"/>
+<text x="700" y="236" font-size="11.5" fill="var(--code)">rejected ops: one repair</text>
+</g>
+</g>
+</svg>
+</div></div>
+<figcaption>Red steps are model calls. Blue steps are code. The route crosses the line every time a model hands work to code or code hands facts back. The dashed loop is the one repair pass: if the rules reject some ops, the Resolver sees the reasons and tries once more.</figcaption>
+<div class="key"><span class="km">Model: classifies and writes</span><span class="kc">Code: rolls, checks and stores</span></div>
+</figure>
+
+<div class="two" style="margin-top:28px">
+<div>
+<h3>Why so many small steps</h3>
+<p>v1 asked one model to rewrite the whole world as JSON twice a turn. It lost things, and it parsed facts back out of its own prose. v2 gives each model one narrow question with a fixed answer shape. Code handles everything that has a right answer.</p>
+<p>The three model calls share the same opening text: the world bible and the state slice. LM Studio reuses its prompt cache across them, so a text page takes about 4.7 seconds.</p>
+</div>
+<div>
+<h3>What each model sees</h3>
+<ul>
+<li>The <span class="m">Interpreter</span> sees the state slice and the player's words. It picks a kind for each action: Check, Contest, Attack, TakeRest, NoRoll or Impossible.</li>
+<li>The <span class="m">Resolver</span> also sees the dice results and what code has already applied. It writes a short beat and the ops that make the beat true.</li>
+<li>The <span class="m">Narrator</span> sees only the beat and the facts. It must not add named people, places, objects or events.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="who">
+<div class="wrap">
+<h2>The model chooses from menus, and code does the arithmetic</h2>
+<p>The rule of thumb: if a question has one right answer under the SRD, code answers it. If it needs judgement or imagination, a model answers it, but only by picking from a menu that code builds for that turn.</p>
+<table class="stack">
+<thead><tr><th>Question</th><th>Who</th><th>How</th></tr></thead>
+<tbody>
+<tr><td data-l="Question">What does the player mean?</td><td class="who" data-l="Who"><span class="tag m">Interpreter</span></td><td data-l="How">One action per character who acts. Actors and targets come from a list of ids that exist right now.</td></tr>
+<tr><td data-l="Question">Is a roll needed, and which one?</td><td class="who" data-l="Who"><span class="tag m">Interpreter</span></td><td data-l="How">The model names the skill, ability or saving throw. It picks the difficulty from the SRD ladder (5, 10, 15, 20, 25, 30), never a free number.</td></tr>
+<tr><td data-l="Question">What is the bonus, and what does the die say?</td><td class="who" data-l="Who"><span class="tag c">Mechanics</span></td><td data-l="How">Code reads the sheet: ability modifier, proficiency, expertise, advantage. The d20 comes from a seeded generator for each page, so every run can replay.</td></tr>
+<tr><td data-l="Question">Does the attack hit, and for how much?</td><td class="who" data-l="Who"><span class="tag c">Mechanics</span></td><td data-l="How">Code rolls against AC and rolls the weapon's damage dice. A natural 20 is a critical hit. Attack damage never comes from the Resolver.</td></tr>
+<tr><td data-l="Question">May this happen at all?</td><td class="who" data-l="Who"><span class="tag c">Mechanics</span></td><td data-l="How">Code refuses an attack on a party member, an attack on a calm bystander the player did not name, and any action by a downed character.</td></tr>
+<tr><td data-l="Question">What happens in the story?</td><td class="who" data-l="Who"><span class="tag m">Resolver</span></td><td data-l="How">A beat of two to four sentences that respects the dice, plus a list of ops: create, move, damage, heal, quest, XP and so on.</td></tr>
+<tr><td data-l="Question">How much damage, healing or XP?</td><td class="who" data-l="Who"><span class="tag c">Decide</span></td><td data-l="How">The model picks a size (Nuisance or Deadly, Light or Greater, Low to High). Code turns the size into dice or points from SRD tables for the party's level.</td></tr>
+<tr><td data-l="Question">Is each op legal?</td><td class="who" data-l="Who"><span class="tag c">Decide</span></td><td data-l="How">Code checks every op and collects every error, not just the first one. Accepted ops become events.</td></tr>
+<tr><td data-l="Question">When does a character level up?</td><td class="who" data-l="Who"><span class="tag c">Decide</span></td><td data-l="How">Code levels a character up when XP passes the SRD table. No op for levelling exists.</td></tr>
+<tr><td data-l="Question">How does it read aloud?</td><td class="who" data-l="Who"><span class="tag m">Narrator</span></td><td data-l="How">Warm prose from the beat and the facts, with no game words. A note lists phrases used on recent pages so it does not repeat them.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="band" id="ops">
+<div class="wrap">
+<h2>A model asks for a change, and code turns it into a fact</h2>
+<p>An <b>op</b> is a request from the Resolver. An <b>event</b> is a fact with every rule and number already applied. Only events go into the book. This example follows a failed climb.</p>
+<div class="flow" role="img" aria-label="An op from the Resolver becomes an event through Decide">
+<div class="card m"><b style="color:var(--model)">Op, from the Resolver</b><code>Damage(mira, "slipped on wet rock", Nuisance, Bludgeoning)</code><br><span class="small">A size, not a number.</span></div>
+<div class="arrow" aria-hidden="true">&#8594;</div>
+<div class="card c"><b style="color:var(--code)">Decide looks it up</b>Mira is level 1, so the SRD trap band for levels 1 to 4 applies. Nuisance at that band is 1d10. The seeded die gives 4.</div>
+<div class="arrow" aria-hidden="true">&#8594;</div>
+<div class="card c"><b style="color:var(--code)">Event, into the book</b><code>Damaged(mira, 4, Bludgeoning, "slipped on wet rock", HP 6/10)</code><br><span class="small">The HP after the hit is part of the fact.</span></div>
+</div>
+<div class="two">
+<p>The world is a fold over events, and the fold has no rules in it. All the rules live in Decide and Mechanics, so they are pure functions that we test without a model. The tests include 400 random op sequences that must keep every invariant: one holder for each item, no lost characters, and a fold that always gives the same world.</p>
+<p>The op list has about 30 kinds. Three of them are open escape hatches: <code>SetTag</code>, <code>SetFact</code> and <code>AddLore</code>. They let free-form play record anything the fixed ops do not cover, so the rules never block a story only because a fact has no op of its own.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="rails">
+<div class="wrap">
+<h2>The guard rails stop bad answers before the rules see them</h2>
+<div class="two">
+<div>
+<h3>Built into the answer shape</h3>
+<ul>
+<li><b>A new schema every turn.</b> Code builds the JSON schema from the F# types. Every id is an enum of the ids that exist now, so the model cannot name a person who is not there. LM Studio's grammar holds the model to it.</li>
+<li><b>Every choice is an object.</b> If one option was a bare word and the rest were objects, Gemma picked the bare word every time (0 of 5 rolls). With every option an object, it rolled 5 of 5.</li>
+<li><b>Lists stop at 16 items.</b> Twice in about 860 pages, the Resolver repeated one op until its output was cut off. The cap ends that loop. Real pages never used more than 10 ops.</li>
+</ul>
+</div>
+<div>
+<h3>Checked by code after the answer</h3>
+<ul>
+<li><b>One repair pass.</b> Rejected ops go back once with the reasons. Code keeps the repair only if the rules accept at least as many of its ops.</li>
+<li><b>Invariants after every page.</b> A violation fails the eval run. None so far.</li>
+<li><b>New things get ids from their names.</b> On the page where a new thing appears, the model refers to it as "here" or through its holder. That way it never invents ids.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="book">
+<div class="wrap">
+<div class="two">
+<div>
+<h2>The book is the save file</h2>
+<p>Each story is one header file and one <code>pages.jsonl</code> file. Every line is a page: the player's words, the actions, the dice, the ops asked for, the ops rejected, the events, the prose and the timings. The world is never saved. Code rebuilds it by folding the events of every page.</p>
+<p>So saving, loading, paging back and undo all come free. To undo, you tear out the last page. The dice seed comes from the story and the page number, so a replay rolls the same dice.</p>
+</div>
+<figure>
+<svg viewBox="0 0 520 230" role="img" aria-label="A row of pages folds into the world. Tearing out the last page undoes the last turn." style="width:100%;height:auto;color:var(--ink)" font-family="Literata, Georgia, serif">
+<defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="1.5">
+<rect x="10" y="40" width="64" height="86" fill="var(--panel)"/>
+<rect x="84" y="40" width="64" height="86" fill="var(--panel)"/>
+<rect x="158" y="40" width="64" height="86" fill="var(--panel)"/>
+<rect x="232" y="40" width="64" height="86" fill="var(--panel)"/>
+<rect x="318" y="28" width="64" height="86" fill="var(--bg)" stroke-dasharray="5 4" transform="rotate(9 350 71)"/>
+</g>
+<g font-size="13" text-anchor="middle" fill="currentColor">
+<text x="42" y="88">page 0</text><text x="116" y="88">page 1</text><text x="190" y="88">page 2</text><text x="264" y="88">page 3</text>
+<text x="356" y="80" fill="var(--model)">page 4</text>
+<text x="364" y="150" font-size="12" fill="var(--model)">torn out = undo</text>
+<text x="42" y="112" font-size="11" fill="var(--soft)">opening</text>
+</g>
+<path d="M150 136 L150 176" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah2)"/>
+<rect x="60" y="180" width="236" height="40" fill="var(--codebg)" stroke="var(--code)" stroke-width="2"/>
+<text x="178" y="205" text-anchor="middle" font-size="14" font-weight="700" fill="var(--code)">fold events = the world now</text>
+</svg>
+</figure>
+</div>
+</div>
+</section>
+
+<section class="band" id="cuts">
+<div class="wrap">
+<h2>Real D&amp;D rules, minus what slows a storybook</h2>
+<p>The rules follow the SRD 5.2.1 (2024 rules). Classes, weapons, armour, the XP table and 15 monster stat blocks are data in code, checked against the SRD text by tests. Each change for the storybook form is in <code>docs/rules-cuts.md</code>, and we review the list at every play checkpoint.</p>
+<table class="stack">
+<thead><tr><th>Cut or change</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td data-l="Change">No grid. Distances are zones: close, near, far.</td><td data-l="Why">Pages are pictures and prose, not maps.</td></tr>
+<tr><td data-l="Change">One page is one party action, or one combat round from Phase 5.</td><td data-l="Why">A page is the unit of the book.</td></tr>
+<tr><td data-l="Change">The party never splits. Fallen members are carried.</td><td data-l="Why">One page shows one scene.</td></tr>
+<tr><td data-l="Change">Hazard damage uses the SRD trap tiers by level band.</td><td data-l="Why">The model picks a severity, never a number.</td></tr>
+<tr><td data-l="Change">XP for non-combat deeds uses the SRD XP budget (Low, Moderate, High).</td><td data-l="Why">The SRD has no milestone table. This keeps awards on its scale.</td></tr>
+<tr><td data-l="Change">No encumbrance, no spell components, no weapon mastery.</td><td data-l="Why">Bookkeeping that adds little in prose.</td></tr>
+<tr><td data-l="Change">Downed characters stabilise and wake on a rest, until death saves arrive in Phase 5.</td><td data-l="Why">Without death saves, a downed character would never recover.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="band" id="phases">
+<div class="wrap">
+<h2>Rules arrive in two sets, and the book grows around them</h2>
+<p>Rules set 1 is in Phase 1: abilities, skills, saving throws, difficulty classes, advantage, AC, attacks, HP and Hit Dice, conditions, classes, XP and levels, rests, gear and gold. Rules set 2 is in Phase 5: spell slots and concentration, class features, monster stat blocks in combat, initiative and death saves. The turn shape already allows several actions on one page, so combat rounds can fit without a redesign.</p>
+<div class="phases">
+<div class="ph"><div class="n">0</div><p>Spikes: models, images, voice, VRAM. Done.</p></div>
+<div class="ph now"><div class="n">1</div><p>Core rules, the turn pipeline, a text page, evals. Now.</p></div>
+<div class="ph"><div class="n">2</div><p>The storybook page in TypeScript: page flip, tabs, library.</p></div>
+<div class="ph"><div class="n">3</div><p>Illustration with FLUX.3 and character portraits.</p></div>
+<div class="ph"><div class="n">4</div><p>The narrator's voice, streamed and saved.</p></div>
+<div class="ph"><div class="n">5</div><p>Rules set 2: spells, features, monsters, combat rounds.</p></div>
+<div class="ph"><div class="n">6</div><p>Long stories: chronicle, retrieval, story judging.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="measure">
+<div class="wrap">
+<h2>Each step has its own test, so we fix the right one</h2>
+<div class="two">
+<div>
+<p>The split pays off in testing. The code steps have unit and property tests. Each model step gets its own frozen labelled set, so a fault traces to one prompt: 60 Interpreter items and 28 Resolver items with forced dice. Story runs over 8 scenarios guard against regressions in state, prose and speed.</p>
+<p>The baselines from 8 December show where the work is. The Interpreter rolls for some everyday acts. It also misses that an actor does not carry the item they use. Two prompt rewrites did not beat the noise, so the next fix changes the answer shape: a field for the item used, which code checks against what the party carries.</p>
+</div>
+<div>
+<div class="nums">
+<div class="num"><div class="v">0</div><div class="l">invariant violations in about 860 story pages</div></div>
+<div class="num"><div class="v">12 to 14%</div><div class="l">ops rejected at first try (mark: 25% at most)</div></div>
+<div class="num"><div class="v bad">23%</div><div class="l">false rolls on no-roll items (mark: 15% at most)</div></div>
+<div class="num"><div class="v bad">71%</div><div class="l">impossible actions refused (mark: 80% at least)</div></div>
+<div class="num"><div class="v">91%</div><div class="l">Resolver labelled set correct</div></div>
+<div class="num"><div class="v">4.7 s</div><div class="l">median text page</div></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<footer class="band" style="border-top:2px solid var(--ink)">
+<div class="wrap">
+<p>Sources: <code>docs/PLAN.md</code>, <code>docs/DECISIONS.md</code>, <code>docs/rules-cuts.md</code>, <code>docs/evals.md</code> and the code in <code>src/RPGGen.Core</code> and <code>src/RPGGen.Engine</code>, branch v2, 8 December 2026. Rules content from the D&amp;D System Reference Document 5.2.1 by Wizards of the Coast, CC-BY-4.0.</p>
+</div>
+</footer>
+</body>
+</html>
