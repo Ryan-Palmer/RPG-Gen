@@ -183,26 +183,29 @@ let firstWordOdds
         return odds, record
     }
 
-/// Streamed prose. Yields text deltas; `onDone` receives the call record when the stream ends.
-let stream (a: Agent) (prompt: string) (onDone: CallRecord -> unit) (ct: CancellationToken) =
+/// One item of streamed prose: a text delta with the seconds since the call started, then the total when it ends.
+type StreamItem =
+    | Delta of text: string * at: float
+    | Finished of seconds: float
+
+/// Streamed prose: deltas as they come, then `Finished`. `streamRecord` builds the call record from them.
+let stream (a: Agent) (prompt: string) (ct: CancellationToken) =
     taskSeq {
         let sw = Stopwatch.StartNew()
-        let mutable first = None
 
         for update in a.Inner.RunStreamingAsync(prompt, cancellationToken = ct) do
             let t = update.Text
 
             if not (String.IsNullOrEmpty t) then
-                if first.IsNone then
-                    first <- Some sw.Elapsed.TotalSeconds
+                yield Delta(t, sw.Elapsed.TotalSeconds)
 
-                yield t
-
-        onDone
-            { Agent = a.Name
-              Seconds = sw.Elapsed.TotalSeconds
-              FirstTokenSeconds = first
-              InputTokens = None
-              OutputTokens = None
-              Resampled = false }
+        yield Finished sw.Elapsed.TotalSeconds
     }
+
+let streamRecord (agentName: string) (firstTokenSeconds: float option) (seconds: float) =
+    { Agent = agentName
+      Seconds = seconds
+      FirstTokenSeconds = firstTokenSeconds
+      InputTokens = None
+      OutputTokens = None
+      Resampled = false }

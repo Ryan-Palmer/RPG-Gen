@@ -51,25 +51,34 @@ let create (http: HttpClient) (settings: Llm.Settings) =
 
 let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) (ct: CancellationToken) =
     task {
-        let sb = Text.StringBuilder()
-        let mutable record = None
-        let mutable started = false
+        // With thinking off Gemma sometimes opens with a lone "thought" (Holly); drop it.
+        let clean started (delta: string) =
+            if started then
+                delta
+            else
+                let t = delta.TrimStart()
+                if t = "" then "" elif t = "thought" || t.StartsWith "thought\n" then t.Substring(7).TrimStart() else t
 
-        for delta in Llm.stream engine.Narrator prompt (fun r -> record <- Some r) ct do
-            // With thinking off Gemma sometimes opens with a lone "thought" (Holly); drop it.
-            let delta =
-                if started then delta
-                else
-                    let t = delta.TrimStart()
-                    if t = "" then "" elif t = "thought" || t.StartsWith "thought\n" then t.Substring(7).TrimStart() else t
+        // Text so far (newest first), the first token's time, and the total once the stream finishes.
+        let! parts, firstAt, total =
+            Llm.stream engine.Narrator prompt ct
+            |> TaskSeq.fold
+                (fun (parts: string list, firstAt: float option, total: float option) item ->
+                    match item with
+                    | Llm.Delta(text, at) ->
+                        let firstAt = firstAt |> Option.orElse (Some at)
 
-            if delta <> "" then
-                started <- true
-                sb.Append delta |> ignore
-                emit (NarrationDelta delta)
+                        match clean (not parts.IsEmpty) text with
+                        | "" -> parts, firstAt, total
+                        | delta ->
+                            emit (NarrationDelta delta)
+                            delta :: parts, firstAt, total
+                    | Llm.Finished seconds -> parts, firstAt, Some seconds)
+                ([], None, None)
 
+        let record = total |> Option.map (Llm.streamRecord engine.Narrator.Name firstAt)
         record |> Option.iter engine.Calls.Enqueue
-        return sb.ToString().Trim(), record
+        return String.Concat(List.rev parts).Trim(), record
     }
 
 let private seconds (sw: Stopwatch) = Math.Round(sw.Elapsed.TotalSeconds, 2)
@@ -155,34 +164,46 @@ let interpret (engine: Engine) (w: World) (slice: string) (input: string) ct =
                         return words, Some c
                     }
 
+            // A side question read from odds (Llm.firstWordOdds), recorded with the engine's calls.
+            let odds agent rule question answers =
+                task {
+                    let! o, c = Llm.firstWordOdds engine.Http engine.Settings agent rule question answers ct
+                    engine.Calls.Enqueue c
+                    return o, c
+                }
+
+            // Sequential, in list order (one model, parallel 1): the call order is part of the cassette.
+            let inOrder (f: 'a -> Threading.Tasks.Task<'b>) (xs: 'a list) =
+                TaskSeq.ofList xs |> TaskSeq.mapAsync f |> TaskSeq.toListAsync
+
             // The owner question (8 Dec): when another character is named before the his/her/their/its in front of
             // the copied object, ask whose it is; someone else's thing ("borrow his oilskin coat") is not checked.
             // Every other copy is checked as before. Any failure keeps the check.
-            let ownerCalls = Collections.Generic.List<Llm.CallRecord>()
-            let othersThings = Collections.Generic.HashSet<CharacterId>()
+            let! owners =
+                copied
+                |> Map.toList
+                |> List.filter (fun (actor, words) -> Objects.otherOwnerNamed w actor input words)
+                |> inOrder (fun (actor, words) ->
+                    task {
+                        let! answers =
+                            Prompts.ownerOrders
+                            |> inOrder (fun order ->
+                                odds
+                                    "ownercheck"
+                                    Prompts.ownerRule
+                                    (Prompts.ownerQuestion w.Characters[actor].Name (Objects.bare words) input order)
+                                    [ "OWN"; "OTHER" ])
 
-            for KeyValue(actor, words) in copied do
-                if Objects.otherOwnerNamed w actor input words then
-                    let odds = Collections.Generic.List<Map<string, float> option>()
+                        return actor, answers
+                    })
 
-                    for order in Prompts.ownerOrders do
-                        let! o, c =
-                            Llm.firstWordOdds
-                                engine.Http
-                                engine.Settings
-                                "ownercheck"
-                                Prompts.ownerRule
-                                (Prompts.ownerQuestion w.Characters[actor].Name (Objects.bare words) input order)
-                                [ "OWN"; "OTHER" ]
-                                ct
+            let othersThings =
+                owners
+                |> List.filter (fun (_, answers) -> Objects.someoneElses (answers |> List.map fst))
+                |> List.map fst
+                |> Set.ofList
 
-                        engine.Calls.Enqueue c
-                        ownerCalls.Add c
-                        odds.Add o
-
-                    if Objects.someoneElses (List.ofSeq odds) then
-                        othersThings.Add actor |> ignore
-
+            let ownerCalls = owners |> List.collect (snd >> List.map snd)
             let copied = copied |> Map.filter (fun actor _ -> not (othersThings.Contains actor))
 
             let checkedActions =
@@ -197,75 +218,54 @@ let interpret (engine: Engine) (w: World) (slice: string) (input: string) ct =
 
             // The roll check (Mechanics.settleByOdds): Easy checks that may need no roll at all. The question sees
             // the player's words for a single action, otherwise the action's intent (as in the spike).
-            let rollCalls = Collections.Generic.List<Llm.CallRecord>()
-            let settled = Collections.Generic.List<PlannedAction>()
+            let! rolled =
+                checkedActions
+                |> inOrder (fun a ->
+                    task {
+                        if Mechanics.rollCheckCandidate a then
+                            let text = if checkedActions.Length = 1 then input else a.Intent
 
-            let ask text rollFirst =
-                task {
-                    let! odds, c =
-                        Llm.firstWordOdds
-                            engine.Http
-                            engine.Settings
-                            "rollcheck"
-                            Prompts.rollRule
-                            (Prompts.rollQuestion text rollFirst)
-                            [ "ROLL"; "NO" ]
-                            ct
+                            let! answers =
+                                [ true; false ]
+                                |> inOrder (fun rollFirst ->
+                                    odds "rollcheck" Prompts.rollRule (Prompts.rollQuestion text rollFirst) [ "ROLL"; "NO" ])
 
-                    engine.Calls.Enqueue c
-                    rollCalls.Add c
-                    return odds |> Option.map (fun m -> m["ROLL"], m["NO"])
-                }
+                            let pairs = answers |> List.map (fst >> Option.map (fun m -> m["ROLL"], m["NO"]))
+                            return Mechanics.settleByOdds a pairs |> Option.defaultValue a, answers |> List.map snd
+                        else
+                            return a, []
+                    })
 
-            for a in checkedActions do
-                if Mechanics.rollCheckCandidate a then
-                    let text = if checkedActions.Length = 1 then input else a.Intent
-                    let! first = ask text true
-                    let! second = ask text false
-                    settled.Add(Mechanics.settleByOdds a [ first; second ] |> Option.defaultValue a)
-                else
-                    settled.Add a
+            let settled = rolled |> List.map fst
+            let rollCalls = rolled |> List.collect snd
 
             // The rest check (Mechanics.settleRest): when the words could mean a rest, a side question sets the
             // kind, or adds the one rest the Interpreter missed. Never removes a rest; any failure changes nothing.
-            let! final =
+            let! final, restCalls =
                 if not (Mechanics.mayRest input) then
-                    Threading.Tasks.Task.FromResult(List.ofSeq settled)
+                    Threading.Tasks.Task.FromResult(settled, [])
                 else
                     task {
-                        let odds = Collections.Generic.List<Map<string, float> option>()
+                        let! answers =
+                            Prompts.restOrders
+                            |> inOrder (fun order ->
+                                odds "restcheck" Prompts.restRule (Prompts.restQuestion input order) [ "LONG"; "SHORT"; "NO" ])
 
-                        for order in Prompts.restOrders do
-                            let! o, c =
-                                Llm.firstWordOdds
-                                    engine.Http
-                                    engine.Settings
-                                    "restcheck"
-                                    Prompts.restRule
-                                    (Prompts.restQuestion input order)
-                                    [ "LONG"; "SHORT"; "NO" ]
-                                    ct
-
-                            engine.Calls.Enqueue c
-                            rollCalls.Add c
-                            odds.Add o
-
-                        let actions, added = Mechanics.settleRest w (Mechanics.restVerdict (List.ofSeq odds)) (List.ofSeq settled)
+                        let actions, added = Mechanics.settleRest w (Mechanics.restVerdict (answers |> List.map fst)) settled
 
                         // Recorded in the page timings as "restadded" (a marker, like "resampled").
-                        if added then
-                            rollCalls.Add
-                                { Agent = "restadded"
-                                  Seconds = 0.0
-                                  FirstTokenSeconds = None
-                                  InputTokens = None
-                                  OutputTokens = None
-                                  Resampled = false }
+                        let marker: Llm.CallRecord =
+                            { Agent = "restadded"
+                              Seconds = 0.0
+                              FirstTokenSeconds = None
+                              InputTokens = None
+                              OutputTokens = None
+                              Resampled = false }
 
-                        return actions
+                        return actions, (answers |> List.map snd) @ (if added then [ marker ] else [])
                     }
 
-            return Ok final, call, (Option.toList objectsCall @ List.ofSeq ownerCalls @ List.ofSeq rollCalls)
+            return Ok final, call, (Option.toList objectsCall @ ownerCalls @ rollCalls @ restCalls)
     }
 
 let private resolve (engine: Engine) (w: World) (prompt: string) ct =
