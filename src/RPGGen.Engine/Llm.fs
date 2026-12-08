@@ -30,7 +30,9 @@ type CallRecord =
       Seconds: float
       FirstTokenSeconds: float option
       InputTokens: int64 option
-      OutputTokens: int64 option }
+      OutputTokens: int64 option
+      /// The first reply did not parse and was resampled (counted by the evals).
+      Resampled: bool }
 
 let chatClient (http: HttpClient) (s: Settings) : IChatClient =
     let openAi =
@@ -62,25 +64,47 @@ let private usage (u: UsageDetails | null) =
     | null -> None, None
     | u -> Option.ofNullable u.InputTokenCount, Option.ofNullable u.OutputTokenCount
 
+/// Output cap for structured replies. The largest real Resolver reply in the baselines was about 1,100 tokens;
+/// a repetition loop (DECISIONS 8 Dec) runs to the end of the context, so the cap ends it early.
+let maxJsonTokens = 3000
+
 /// Structured output: the reply is grammar-constrained to `schemaJson`, then deserialised with Json.options.
-/// Returns the value, the raw text (for logs and repair prompts) and the call record.
+/// A reply that does not parse (in practice a repetition loop cut off by the token cap) is resampled once.
+/// Returns the value, the raw text (for logs and repair prompts) and the call record (both attempts' time).
 let runJson<'T> (a: Agent) (schemaName: string) (schemaJson: string) (prompt: string) (ct: CancellationToken) =
     task {
         let o = chatOptions a.Temperature
         o.ResponseFormat <- ChatResponseFormat.ForJsonSchema(JsonDocument.Parse(schemaJson).RootElement, schemaName)
+        o.MaxOutputTokens <- Nullable maxJsonTokens
         let sw = Stopwatch.StartNew()
-        let! r = a.Inner.RunAsync(prompt, options = ChatClientAgentRunOptions(o), cancellationToken = ct)
-        let inp, out = usage r.Usage
+
+        let once () =
+            task {
+                let! r = a.Inner.RunAsync(prompt, options = ChatClientAgentRunOptions(o), cancellationToken = ct)
+                let text = r.Text
+                return Json.deserialize<'T> text |> Result.mapError (fun e -> $"{e}\n{text}"), text, r.Usage
+            }
+
+        let! first = once ()
+
+        let! result, text, u =
+            match first with
+            | Error _, _, _ -> once ()
+            | ok -> Task.FromResult ok
+
+        let inp, out = usage u
 
         let record =
             { Agent = a.Name
               Seconds = sw.Elapsed.TotalSeconds
               FirstTokenSeconds = None
               InputTokens = inp
-              OutputTokens = out }
+              OutputTokens = out
+              Resampled = (match first with
+                           | Error _, _, _ -> true
+                           | _ -> false) }
 
-        let text = r.Text
-        return Json.deserialize<'T> text |> Result.mapError (fun e -> $"{e}\n{text}"), text, record
+        return result, text, record
     }
 
 /// Streamed prose. Yields text deltas; `onDone` receives the call record when the stream ends.
@@ -103,5 +127,6 @@ let stream (a: Agent) (prompt: string) (onDone: CallRecord -> unit) (ct: Cancell
               Seconds = sw.Elapsed.TotalSeconds
               FirstTokenSeconds = first
               InputTokens = None
-              OutputTokens = None }
+              OutputTokens = None
+              Resampled = false }
     }

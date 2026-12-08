@@ -248,6 +248,7 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
                       "repair", repairSeconds
                       "narrate", narrateCall |> Option.map _.Seconds |> Option.defaultValue 0.0
                       "narrate_first", narrateCall |> Option.bind _.FirstTokenSeconds |> Option.defaultValue 0.0
+                      "resampled", float (List.length (List.filter (fun (c: Llm.CallRecord) -> c.Resampled) [ interpretCall; resolveCall ]))
                       "total", seconds total ] }
 
         emit (PageReady page)
