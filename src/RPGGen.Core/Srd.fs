@@ -72,7 +72,7 @@ let classes: ClassData list =
         SkillChoices = [ Arcana; History; Insight; Investigation; Medicine; Nature; Religion ]
         Weapons = SimpleOnly; Armor = NoArmor; StartingGoldGp = 55 } ]
 
-let tryClass key = classes |> List.tryFind (fun c -> c.Key = key)
+let tryClass key = classes |> List.tryFind (fun classData -> classData.Key = key)
 
 // ---------- Weapons ----------
 
@@ -85,60 +85,60 @@ type WeaponData =
       DamageType: DamageType
       Properties: string list } // lower-case SRD properties: finesse, light, heavy, two-handed, thrown, reach...
 
-let private w key name martial ranged dice dtype props =
+let private weapon key name martial ranged dice damageType properties =
     { Key = key
       Name = name
       Martial = martial
       Ranged = ranged
       Damage = dice
-      DamageType = dtype
-      Properties = props }
+      DamageType = damageType
+      Properties = properties }
 
 let weapons: WeaponData list =
     [ // Simple melee
-      w "club" "Club" false false (Dice.d 1 4) Bludgeoning [ "light" ]
-      w "dagger" "Dagger" false false (Dice.d 1 4) Piercing [ "finesse"; "light"; "thrown" ]
-      w "greatclub" "Greatclub" false false (Dice.d 1 8) Bludgeoning [ "two-handed" ]
-      w "handaxe" "Handaxe" false false (Dice.d 1 6) Slashing [ "light"; "thrown" ]
-      w "javelin" "Javelin" false false (Dice.d 1 6) Piercing [ "thrown" ]
-      w "light-hammer" "Light Hammer" false false (Dice.d 1 4) Bludgeoning [ "light"; "thrown" ]
-      w "mace" "Mace" false false (Dice.d 1 6) Bludgeoning []
-      w "quarterstaff" "Quarterstaff" false false (Dice.d 1 6) Bludgeoning [ "versatile" ]
-      w "sickle" "Sickle" false false (Dice.d 1 4) Slashing [ "light" ]
-      w "spear" "Spear" false false (Dice.d 1 6) Piercing [ "thrown"; "versatile" ]
+      weapon "club" "Club" false false (Dice.d 1 4) Bludgeoning [ "light" ]
+      weapon "dagger" "Dagger" false false (Dice.d 1 4) Piercing [ "finesse"; "light"; "thrown" ]
+      weapon "greatclub" "Greatclub" false false (Dice.d 1 8) Bludgeoning [ "two-handed" ]
+      weapon "handaxe" "Handaxe" false false (Dice.d 1 6) Slashing [ "light"; "thrown" ]
+      weapon "javelin" "Javelin" false false (Dice.d 1 6) Piercing [ "thrown" ]
+      weapon "light-hammer" "Light Hammer" false false (Dice.d 1 4) Bludgeoning [ "light"; "thrown" ]
+      weapon "mace" "Mace" false false (Dice.d 1 6) Bludgeoning []
+      weapon "quarterstaff" "Quarterstaff" false false (Dice.d 1 6) Bludgeoning [ "versatile" ]
+      weapon "sickle" "Sickle" false false (Dice.d 1 4) Slashing [ "light" ]
+      weapon "spear" "Spear" false false (Dice.d 1 6) Piercing [ "thrown"; "versatile" ]
       // Simple ranged
-      w "dart" "Dart" false true (Dice.d 1 4) Piercing [ "finesse"; "thrown" ]
-      w "light-crossbow" "Light Crossbow" false true (Dice.d 1 8) Piercing [ "ammunition"; "loading"; "two-handed" ]
-      w "shortbow" "Shortbow" false true (Dice.d 1 6) Piercing [ "ammunition"; "two-handed" ]
-      w "sling" "Sling" false true (Dice.d 1 4) Bludgeoning [ "ammunition" ]
+      weapon "dart" "Dart" false true (Dice.d 1 4) Piercing [ "finesse"; "thrown" ]
+      weapon "light-crossbow" "Light Crossbow" false true (Dice.d 1 8) Piercing [ "ammunition"; "loading"; "two-handed" ]
+      weapon "shortbow" "Shortbow" false true (Dice.d 1 6) Piercing [ "ammunition"; "two-handed" ]
+      weapon "sling" "Sling" false true (Dice.d 1 4) Bludgeoning [ "ammunition" ]
       // Martial melee
-      w "battleaxe" "Battleaxe" true false (Dice.d 1 8) Slashing [ "versatile" ]
-      w "flail" "Flail" true false (Dice.d 1 8) Bludgeoning []
-      w "glaive" "Glaive" true false (Dice.d 1 10) Slashing [ "heavy"; "reach"; "two-handed" ]
-      w "greataxe" "Greataxe" true false (Dice.d 1 12) Slashing [ "heavy"; "two-handed" ]
-      w "greatsword" "Greatsword" true false (Dice.d 2 6) Slashing [ "heavy"; "two-handed" ]
-      w "halberd" "Halberd" true false (Dice.d 1 10) Slashing [ "heavy"; "reach"; "two-handed" ]
-      w "lance" "Lance" true false (Dice.d 1 10) Piercing [ "heavy"; "reach"; "two-handed" ]
-      w "longsword" "Longsword" true false (Dice.d 1 8) Slashing [ "versatile" ]
-      w "maul" "Maul" true false (Dice.d 2 6) Bludgeoning [ "heavy"; "two-handed" ]
-      w "morningstar" "Morningstar" true false (Dice.d 1 8) Piercing []
-      w "pike" "Pike" true false (Dice.d 1 10) Piercing [ "heavy"; "reach"; "two-handed" ]
-      w "rapier" "Rapier" true false (Dice.d 1 8) Piercing [ "finesse" ]
-      w "scimitar" "Scimitar" true false (Dice.d 1 6) Slashing [ "finesse"; "light" ]
-      w "shortsword" "Shortsword" true false (Dice.d 1 6) Piercing [ "finesse"; "light" ]
-      w "trident" "Trident" true false (Dice.d 1 8) Piercing [ "thrown"; "versatile" ]
-      w "warhammer" "Warhammer" true false (Dice.d 1 8) Bludgeoning [ "versatile" ]
-      w "war-pick" "War Pick" true false (Dice.d 1 8) Piercing [ "versatile" ]
-      w "whip" "Whip" true false (Dice.d 1 4) Slashing [ "finesse"; "reach" ]
+      weapon "battleaxe" "Battleaxe" true false (Dice.d 1 8) Slashing [ "versatile" ]
+      weapon "flail" "Flail" true false (Dice.d 1 8) Bludgeoning []
+      weapon "glaive" "Glaive" true false (Dice.d 1 10) Slashing [ "heavy"; "reach"; "two-handed" ]
+      weapon "greataxe" "Greataxe" true false (Dice.d 1 12) Slashing [ "heavy"; "two-handed" ]
+      weapon "greatsword" "Greatsword" true false (Dice.d 2 6) Slashing [ "heavy"; "two-handed" ]
+      weapon "halberd" "Halberd" true false (Dice.d 1 10) Slashing [ "heavy"; "reach"; "two-handed" ]
+      weapon "lance" "Lance" true false (Dice.d 1 10) Piercing [ "heavy"; "reach"; "two-handed" ]
+      weapon "longsword" "Longsword" true false (Dice.d 1 8) Slashing [ "versatile" ]
+      weapon "maul" "Maul" true false (Dice.d 2 6) Bludgeoning [ "heavy"; "two-handed" ]
+      weapon "morningstar" "Morningstar" true false (Dice.d 1 8) Piercing []
+      weapon "pike" "Pike" true false (Dice.d 1 10) Piercing [ "heavy"; "reach"; "two-handed" ]
+      weapon "rapier" "Rapier" true false (Dice.d 1 8) Piercing [ "finesse" ]
+      weapon "scimitar" "Scimitar" true false (Dice.d 1 6) Slashing [ "finesse"; "light" ]
+      weapon "shortsword" "Shortsword" true false (Dice.d 1 6) Piercing [ "finesse"; "light" ]
+      weapon "trident" "Trident" true false (Dice.d 1 8) Piercing [ "thrown"; "versatile" ]
+      weapon "warhammer" "Warhammer" true false (Dice.d 1 8) Bludgeoning [ "versatile" ]
+      weapon "war-pick" "War Pick" true false (Dice.d 1 8) Piercing [ "versatile" ]
+      weapon "whip" "Whip" true false (Dice.d 1 4) Slashing [ "finesse"; "reach" ]
       // Martial ranged
-      w "blowgun" "Blowgun" true true { Count = 0; Sides = 1; Bonus = 1 } Piercing [ "ammunition"; "loading" ]
-      w "hand-crossbow" "Hand Crossbow" true true (Dice.d 1 6) Piercing [ "ammunition"; "light"; "loading" ]
-      w "heavy-crossbow" "Heavy Crossbow" true true (Dice.d 1 10) Piercing [ "ammunition"; "heavy"; "loading"; "two-handed" ]
-      w "longbow" "Longbow" true true (Dice.d 1 8) Piercing [ "ammunition"; "heavy"; "two-handed" ]
-      w "musket" "Musket" true true (Dice.d 1 12) Piercing [ "ammunition"; "loading"; "two-handed" ]
-      w "pistol" "Pistol" true true (Dice.d 1 10) Piercing [ "ammunition"; "loading" ] ]
+      weapon "blowgun" "Blowgun" true true { Count = 0; Sides = 1; Bonus = 1 } Piercing [ "ammunition"; "loading" ]
+      weapon "hand-crossbow" "Hand Crossbow" true true (Dice.d 1 6) Piercing [ "ammunition"; "light"; "loading" ]
+      weapon "heavy-crossbow" "Heavy Crossbow" true true (Dice.d 1 10) Piercing [ "ammunition"; "heavy"; "loading"; "two-handed" ]
+      weapon "longbow" "Longbow" true true (Dice.d 1 8) Piercing [ "ammunition"; "heavy"; "two-handed" ]
+      weapon "musket" "Musket" true true (Dice.d 1 12) Piercing [ "ammunition"; "loading"; "two-handed" ]
+      weapon "pistol" "Pistol" true true (Dice.d 1 10) Piercing [ "ammunition"; "loading" ] ]
 
-let tryWeapon key = weapons |> List.tryFind (fun x -> x.Key = key)
+let tryWeapon key = weapons |> List.tryFind (fun weaponData -> weaponData.Key = key)
 
 /// Unarmed strike: 1 + Strength modifier Bludgeoning damage (SRD).
 let unarmedDamage = { Count = 0; Sides = 1; Bonus = 1 }
@@ -161,31 +161,31 @@ type ArmorData =
       StrengthNeeded: int option
       StealthDisadvantage: bool }
 
-let private a key name cat ac cap str stealth =
+let private armorPiece key name category ac dexCap strengthNeeded stealth =
     { Key = key
       Name = name
-      Category = cat
+      Category = category
       BaseAc = ac
-      DexCap = cap
-      StrengthNeeded = str
+      DexCap = dexCap
+      StrengthNeeded = strengthNeeded
       StealthDisadvantage = stealth }
 
 let armor: ArmorData list =
-    [ a "padded-armor" "Padded Armor" ArmorCategory.Light 11 None None true
-      a "leather-armor" "Leather Armor" ArmorCategory.Light 11 None None false
-      a "studded-leather-armor" "Studded Leather Armor" ArmorCategory.Light 12 None None false
-      a "hide-armor" "Hide Armor" ArmorCategory.Medium 12 (Some 2) None false
-      a "chain-shirt" "Chain Shirt" ArmorCategory.Medium 13 (Some 2) None false
-      a "scale-mail" "Scale Mail" ArmorCategory.Medium 14 (Some 2) None true
-      a "breastplate" "Breastplate" ArmorCategory.Medium 14 (Some 2) None false
-      a "half-plate-armor" "Half Plate Armor" ArmorCategory.Medium 15 (Some 2) None true
-      a "ring-mail" "Ring Mail" ArmorCategory.Heavy 14 (Some 0) None true
-      a "chain-mail" "Chain Mail" ArmorCategory.Heavy 16 (Some 0) (Some 13) true
-      a "splint-armor" "Splint Armor" ArmorCategory.Heavy 17 (Some 0) (Some 15) true
-      a "plate-armor" "Plate Armor" ArmorCategory.Heavy 18 (Some 0) (Some 15) true
-      a "shield" "Shield" ArmorCategory.Shield 2 None None false ]
+    [ armorPiece "padded-armor" "Padded Armor" ArmorCategory.Light 11 None None true
+      armorPiece "leather-armor" "Leather Armor" ArmorCategory.Light 11 None None false
+      armorPiece "studded-leather-armor" "Studded Leather Armor" ArmorCategory.Light 12 None None false
+      armorPiece "hide-armor" "Hide Armor" ArmorCategory.Medium 12 (Some 2) None false
+      armorPiece "chain-shirt" "Chain Shirt" ArmorCategory.Medium 13 (Some 2) None false
+      armorPiece "scale-mail" "Scale Mail" ArmorCategory.Medium 14 (Some 2) None true
+      armorPiece "breastplate" "Breastplate" ArmorCategory.Medium 14 (Some 2) None false
+      armorPiece "half-plate-armor" "Half Plate Armor" ArmorCategory.Medium 15 (Some 2) None true
+      armorPiece "ring-mail" "Ring Mail" ArmorCategory.Heavy 14 (Some 0) None true
+      armorPiece "chain-mail" "Chain Mail" ArmorCategory.Heavy 16 (Some 0) (Some 13) true
+      armorPiece "splint-armor" "Splint Armor" ArmorCategory.Heavy 17 (Some 0) (Some 15) true
+      armorPiece "plate-armor" "Plate Armor" ArmorCategory.Heavy 18 (Some 0) (Some 15) true
+      armorPiece "shield" "Shield" ArmorCategory.Shield 2 None None false ]
 
-let tryArmor key = armor |> List.tryFind (fun x -> x.Key = key)
+let tryArmor key = armor |> List.tryFind (fun armorData -> armorData.Key = key)
 
 // ---------- Advancement and rewards ----------
 
@@ -250,18 +250,30 @@ type StatBlock =
       Gear: string list // SRD weapon/armour keys
       Xp: int }
 
-let private sb key name ac hp (s, d, c, i, wi, ch) skills expertise saves attacks gear xp =
+let private statBlock
+    key
+    name
+    ac
+    hp
+    (strength, dexterity, constitution, intelligence, wisdom, charisma)
+    skills
+    expertise
+    saves
+    attacks
+    gear
+    xp
+    =
     { Key = key
       Name = name
       Ac = ac
       Hp = hp
       Abilities =
-        { Str = s
-          Dex = d
-          Con = c
-          Int = i
-          Wis = wi
-          Cha = ch }
+        { Str = strength
+          Dex = dexterity
+          Con = constitution
+          Int = intelligence
+          Wis = wisdom
+          Cha = charisma }
       Skills = skills
       Expertise = expertise
       Saves = saves
@@ -269,62 +281,62 @@ let private sb key name ac hp (s, d, c, i, wi, ch) skills expertise saves attack
       Gear = gear
       Xp = xp }
 
-let private atk name toHit dice dtype ranged =
+let private attack name toHit dice damageType ranged =
     { Name = name
       ToHit = toHit
       Damage = dice
-      DamageType = dtype
+      DamageType = damageType
       Ranged = ranged }
 
 let statBlocks: StatBlock list =
-    [ sb "commoner" "Commoner" 10 (Dice.d 1 8) (10, 10, 10, 10, 10, 10) [] [] []
-          [ atk "Club" 2 (Dice.d 1 4) Bludgeoning false ] [ "club" ] 10
-      sb "bandit" "Bandit" 12 (Dice.d 2 8 |> Dice.plus 2) (11, 12, 12, 10, 10, 10) [] [] []
-          [ atk "Scimitar" 3 (Dice.d 1 6 |> Dice.plus 1) Slashing false
-            atk "Light Crossbow" 3 (Dice.d 1 8 |> Dice.plus 1) Piercing true ]
+    [ statBlock "commoner" "Commoner" 10 (Dice.d 1 8) (10, 10, 10, 10, 10, 10) [] [] []
+          [ attack "Club" 2 (Dice.d 1 4) Bludgeoning false ] [ "club" ] 10
+      statBlock "bandit" "Bandit" 12 (Dice.d 2 8 |> Dice.plus 2) (11, 12, 12, 10, 10, 10) [] [] []
+          [ attack "Scimitar" 3 (Dice.d 1 6 |> Dice.plus 1) Slashing false
+            attack "Light Crossbow" 3 (Dice.d 1 8 |> Dice.plus 1) Piercing true ]
           [ "leather-armor"; "light-crossbow"; "scimitar" ] 25
-      sb "bandit-captain" "Bandit Captain" 15 (Dice.d 8 8 |> Dice.plus 16) (15, 16, 14, 14, 11, 14)
+      statBlock "bandit-captain" "Bandit Captain" 15 (Dice.d 8 8 |> Dice.plus 16) (15, 16, 14, 14, 11, 14)
           [ Athletics; Deception ] [] [ Strength; Dexterity; Wisdom ]
-          [ atk "Scimitar" 5 (Dice.d 1 6 |> Dice.plus 3) Slashing false
-            atk "Pistol" 5 (Dice.d 1 10 |> Dice.plus 3) Piercing true ]
+          [ attack "Scimitar" 5 (Dice.d 1 6 |> Dice.plus 3) Slashing false
+            attack "Pistol" 5 (Dice.d 1 10 |> Dice.plus 3) Piercing true ]
           [ "pistol"; "scimitar"; "studded-leather-armor" ] 450
-      sb "cultist" "Cultist" 12 (Dice.d 2 8) (11, 12, 10, 10, 11, 10) [ Deception; Religion ] [] [ Wisdom ]
-          [ atk "Ritual Sickle" 3 (Dice.d 1 4 |> Dice.plus 1) Slashing false ] [ "leather-armor"; "sickle" ] 25
-      sb "goblin-warrior" "Goblin Warrior" 15 (Dice.d 3 6) (8, 15, 10, 10, 8, 8) [] [ Stealth ] []
-          [ atk "Scimitar" 4 (Dice.d 1 6 |> Dice.plus 2) Slashing false
-            atk "Shortbow" 4 (Dice.d 1 6 |> Dice.plus 2) Piercing true ]
+      statBlock "cultist" "Cultist" 12 (Dice.d 2 8) (11, 12, 10, 10, 11, 10) [ Deception; Religion ] [] [ Wisdom ]
+          [ attack "Ritual Sickle" 3 (Dice.d 1 4 |> Dice.plus 1) Slashing false ] [ "leather-armor"; "sickle" ] 25
+      statBlock "goblin-warrior" "Goblin Warrior" 15 (Dice.d 3 6) (8, 15, 10, 10, 8, 8) [] [ Stealth ] []
+          [ attack "Scimitar" 4 (Dice.d 1 6 |> Dice.plus 2) Slashing false
+            attack "Shortbow" 4 (Dice.d 1 6 |> Dice.plus 2) Piercing true ]
           [ "leather-armor"; "scimitar"; "shield"; "shortbow" ] 50
-      sb "guard" "Guard" 16 (Dice.d 2 8 |> Dice.plus 2) (13, 12, 12, 10, 11, 10) [ Perception ] [] []
-          [ atk "Spear" 3 (Dice.d 1 6 |> Dice.plus 1) Piercing false ] [ "chain-shirt"; "shield"; "spear" ] 25
-      sb "noble" "Noble" 15 (Dice.d 2 8) (11, 12, 11, 12, 14, 16) [ Deception; Insight; Persuasion ] [] []
-          [ atk "Rapier" 3 (Dice.d 1 8 |> Dice.plus 1) Piercing false ] [ "breastplate"; "rapier" ] 25
-      sb "priest-acolyte" "Priest Acolyte" 13 (Dice.d 2 8 |> Dice.plus 2) (14, 10, 12, 10, 14, 11)
+      statBlock "guard" "Guard" 16 (Dice.d 2 8 |> Dice.plus 2) (13, 12, 12, 10, 11, 10) [ Perception ] [] []
+          [ attack "Spear" 3 (Dice.d 1 6 |> Dice.plus 1) Piercing false ] [ "chain-shirt"; "shield"; "spear" ] 25
+      statBlock "noble" "Noble" 15 (Dice.d 2 8) (11, 12, 11, 12, 14, 16) [ Deception; Insight; Persuasion ] [] []
+          [ attack "Rapier" 3 (Dice.d 1 8 |> Dice.plus 1) Piercing false ] [ "breastplate"; "rapier" ] 25
+      statBlock "priest-acolyte" "Priest Acolyte" 13 (Dice.d 2 8 |> Dice.plus 2) (14, 10, 12, 10, 14, 11)
           [ Medicine; Religion ] [] []
-          [ atk "Mace" 4 (Dice.d 1 6 |> Dice.plus 2) Bludgeoning false
-            atk "Radiant Flame" 4 (Dice.d 2 6) Radiant true ]
+          [ attack "Mace" 4 (Dice.d 1 6 |> Dice.plus 2) Bludgeoning false
+            attack "Radiant Flame" 4 (Dice.d 2 6) Radiant true ]
           [ "chain-shirt"; "mace" ] 50
-      sb "scout" "Scout" 13 (Dice.d 3 8 |> Dice.plus 3) (11, 14, 12, 11, 13, 11) [] [ Nature; Perception; Stealth; Survival ] []
-          [ atk "Shortsword" 4 (Dice.d 1 6 |> Dice.plus 2) Piercing false
-            atk "Longbow" 4 (Dice.d 1 8 |> Dice.plus 2) Piercing true ]
+      statBlock "scout" "Scout" 13 (Dice.d 3 8 |> Dice.plus 3) (11, 14, 12, 11, 13, 11) [] [ Nature; Perception; Stealth; Survival ] []
+          [ attack "Shortsword" 4 (Dice.d 1 6 |> Dice.plus 2) Piercing false
+            attack "Longbow" 4 (Dice.d 1 8 |> Dice.plus 2) Piercing true ]
           [ "leather-armor"; "longbow"; "shortsword" ] 100
-      sb "skeleton" "Skeleton" 14 (Dice.d 2 8 |> Dice.plus 4) (10, 16, 15, 6, 8, 5) [] [] []
-          [ atk "Shortsword" 5 (Dice.d 1 6 |> Dice.plus 3) Piercing false
-            atk "Shortbow" 5 (Dice.d 1 6 |> Dice.plus 3) Piercing true ]
+      statBlock "skeleton" "Skeleton" 14 (Dice.d 2 8 |> Dice.plus 4) (10, 16, 15, 6, 8, 5) [] [] []
+          [ attack "Shortsword" 5 (Dice.d 1 6 |> Dice.plus 3) Piercing false
+            attack "Shortbow" 5 (Dice.d 1 6 |> Dice.plus 3) Piercing true ]
           [ "shortbow"; "shortsword" ] 50
-      sb "zombie" "Zombie" 8 (Dice.d 2 8 |> Dice.plus 6) (13, 6, 16, 3, 6, 5) [] [] [ Wisdom ]
-          [ atk "Slam" 3 (Dice.d 1 8 |> Dice.plus 1) Bludgeoning false ] [] 50
-      sb "ogre" "Ogre" 11 (Dice.d 8 10 |> Dice.plus 24) (19, 8, 16, 5, 7, 7) [] [] []
-          [ atk "Greatclub" 6 (Dice.d 2 8 |> Dice.plus 4) Bludgeoning false
-            atk "Javelin" 6 (Dice.d 2 6 |> Dice.plus 4) Piercing true ]
+      statBlock "zombie" "Zombie" 8 (Dice.d 2 8 |> Dice.plus 6) (13, 6, 16, 3, 6, 5) [] [] [ Wisdom ]
+          [ attack "Slam" 3 (Dice.d 1 8 |> Dice.plus 1) Bludgeoning false ] [] 50
+      statBlock "ogre" "Ogre" 11 (Dice.d 8 10 |> Dice.plus 24) (19, 8, 16, 5, 7, 7) [] [] []
+          [ attack "Greatclub" 6 (Dice.d 2 8 |> Dice.plus 4) Bludgeoning false
+            attack "Javelin" 6 (Dice.d 2 6 |> Dice.plus 4) Piercing true ]
           [ "greatclub"; "javelin" ] 450
-      sb "brown-bear" "Brown Bear" 11 (Dice.d 3 10 |> Dice.plus 6) (17, 12, 15, 2, 13, 7) [ Perception ] [] []
-          [ atk "Bite" 5 (Dice.d 1 8 |> Dice.plus 3) Piercing false
-            atk "Claw" 5 (Dice.d 1 4 |> Dice.plus 3) Slashing false ]
+      statBlock "brown-bear" "Brown Bear" 11 (Dice.d 3 10 |> Dice.plus 6) (17, 12, 15, 2, 13, 7) [ Perception ] [] []
+          [ attack "Bite" 5 (Dice.d 1 8 |> Dice.plus 3) Piercing false
+            attack "Claw" 5 (Dice.d 1 4 |> Dice.plus 3) Slashing false ]
           [] 200
-      sb "giant-rat" "Giant Rat" 13 (Dice.d 2 6) (7, 16, 11, 2, 10, 4) [ Perception ] [] [ Dexterity ]
-          [ atk "Bite" 5 (Dice.d 1 4 |> Dice.plus 3) Piercing false ] [] 25
-      sb "wolf" "Wolf" 12 (Dice.d 2 8 |> Dice.plus 2) (14, 15, 12, 3, 12, 6) [ Stealth ] [ Perception ] []
-          [ atk "Bite" 4 (Dice.d 1 6 |> Dice.plus 2) Piercing false ] [] 50 ]
+      statBlock "giant-rat" "Giant Rat" 13 (Dice.d 2 6) (7, 16, 11, 2, 10, 4) [ Perception ] [] [ Dexterity ]
+          [ attack "Bite" 5 (Dice.d 1 4 |> Dice.plus 3) Piercing false ] [] 25
+      statBlock "wolf" "Wolf" 12 (Dice.d 2 8 |> Dice.plus 2) (14, 15, 12, 3, 12, 6) [ Stealth ] [ Perception ] []
+          [ attack "Bite" 4 (Dice.d 1 6 |> Dice.plus 2) Piercing false ] [] 50 ]
 
 let tryStatBlock key = statBlocks |> List.tryFind (fun block -> block.Key = key)
 
@@ -332,4 +344,4 @@ let tryStatBlock key = statBlocks |> List.tryFind (fun block -> block.Key = key)
 let commoner = statBlocks |> List.find (fun block -> block.Key = "commoner")
 
 /// The SRD's fixed-value average: dice average rounded down, plus the bonus (2d8+2 -> 11).
-let average (d: Dice) = d.Count * (d.Sides + 1) / 2 + d.Bonus
+let average (dice: Dice) = dice.Count * (dice.Sides + 1) / 2 + dice.Bonus
