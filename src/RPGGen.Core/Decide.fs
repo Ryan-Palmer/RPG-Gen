@@ -51,10 +51,15 @@ let private isHere (s: string) = s.Trim().ToLowerInvariant() = "here"
 let private place (w: World) (Place p) =
     if isHere p then Ok w.PartyLocation else location w (LocationId p) |> Validation.map _.Id
 
-let rec private containerChain (w: World) (id: ItemId) =
-    match w.Items.TryFind id with
-    | Some { Holder = InContainer parent } -> id :: containerChain w parent
-    | _ -> [ id ]
+/// The item and every container around it, innermost first.
+let private containerChain (w: World) (id: ItemId) =
+    Some id
+    |> List.unfold (
+        Option.map (fun i ->
+            match w.Items.TryFind i with
+            | Some { Holder = InContainer parent } -> i, Some parent
+            | _ -> i, None)
+    )
 
 /// Resolve a destination string: "here", or a location, character or container-item id.
 let private holder (w: World) (itemId: ItemId option) (Destination d) =
@@ -151,6 +156,16 @@ let awardXp (w: World) (size: XpAward) =
                   |> List.tail
                   |> List.map (fun (level, hp) -> LevelGained(c.Id, level, hp)) ]
 
+/// Spend Hit Dice one at a time (rolled, plus Con) while at least half a die's worth of HP is missing.
+/// Returns the HP and Hit Dice left.
+[<TailCall>]
+let rec private spendHitDice (rng: Rng) (c: Character) hp dice =
+    if dice > 0 && c.Hp.Max - hp >= c.HitDie / 2 + 1 then
+        let _, rolled = Rng.roll rng (Dice.d 1 c.HitDie |> Dice.plus (Sheet.modifier c Constitution))
+        spendHitDice rng c (min c.Hp.Max (hp + max 0 rolled)) (dice - 1)
+    else
+        hp, dice
+
 /// Rests for the whole party (SRD). Short rest: one hour; spend Hit Dice (rolled, plus Con) while at least
 /// half a die's worth of HP is missing; short-rest pools refill. Long rest: eight hours; full HP, all Hit Dice,
 /// every pool, one level of Exhaustion removed.
@@ -168,15 +183,7 @@ let rest (rng: Rng) (w: World) (kind: RestKind) =
     match kind with
     | ShortRest ->
         [ for c in members do
-              // Spend Hit Dice one at a time while at least half a die's worth of HP is missing.
-              let rec spend hp dice =
-                  if dice > 0 && c.Hp.Max - hp >= c.HitDie / 2 + 1 then
-                      let _, rolled = Rng.roll rng (Dice.d 1 c.HitDie |> Dice.plus (Sheet.modifier c Constitution))
-                      spend (min c.Hp.Max (hp + max 0 rolled)) (dice - 1)
-                  else
-                      hp, dice
-
-              let hp, dice = spend (if c.Life = Down then 1 else c.Hp.Current) c.HitDice.Current
+              let hp, dice = spendHitDice rng c (if c.Life = Down then 1 else c.Hp.Current) c.HitDice.Current
 
               if dice <> c.HitDice.Current then
                   HitDiceSet(c.Id, dice)
@@ -200,20 +207,22 @@ let rest (rng: Rng) (w: World) (kind: RestKind) =
                   ExhaustionSet(c.Id, c.Exhaustion - 1)
           yield! advanceTime w 480 ]
 
+/// Breadth-first search over exits: `seen` holds every place queued so far, `frontier` the queue.
+[<TailCall>]
+let rec private search (w: World) (toward: LocationId) (seen: Set<LocationId>) (frontier: LocationId list) =
+    match frontier with
+    | [] -> false
+    | here :: _ when here = toward -> true
+    | here :: rest ->
+        let next =
+            w.Locations.TryFind here
+            |> Option.map (fun l -> l.Exits |> List.map _.To |> List.filter (fun t -> not (Set.contains t seen)))
+            |> Option.defaultValue []
+
+        search w toward (Set.union seen (Set.ofList next)) (rest @ next)
+
 let private reachable (w: World) (from: LocationId) (toward: LocationId) =
-    let rec go seen frontier =
-        match frontier with
-        | [] -> false
-        | here :: rest when here = toward -> true
-        | here :: rest ->
-            let next =
-                w.Locations.TryFind here
-                |> Option.map (fun l -> l.Exits |> List.map _.To |> List.filter (fun t -> not (Set.contains t seen)))
-                |> Option.defaultValue []
-
-            go (Set.union seen (Set.ofList next)) (rest @ next)
-
-    go (Set.singleton from) [ from ]
+    search w toward (Set.singleton from) [ from ]
 
 /// Recompute a PC's AC after a change of equipment (NPCs keep their stat block's AC, which may include
 /// natural armour).

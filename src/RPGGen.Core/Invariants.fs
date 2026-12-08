@@ -1,6 +1,7 @@
 /// Things that must always be true of a world, checked by the property tests and by every eval run.
 module RPGGen.Core.Invariants
 
+[<TailCall>]
 let rec private noLoop (w: World) (id: ItemId) (seen: Set<ItemId>) =
     if seen.Contains id then
         false
