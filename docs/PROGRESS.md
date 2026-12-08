@@ -27,6 +27,16 @@ Core rules engine and its tests (7 Dec). Character sheets gained `Expertise`, `H
 
 ## Next step
 
+**8 Dec:** all baselines are done and recorded in DECISIONS (8 Dec entries), with run ids. Pass marks failing: Interpreter false-roll 23% and refuse 71%; story TurnFailures 1 (a Resolver op-repetition loop, seen twice in ~860 pages). Prompt wording alone did not help: two variants were rejected, and the item-level noise is about 3 of 60 items. Accept rule and confirmation set: `docs/evals.md`. Per-item comparison: `python scripts/compare-labelled.py <base run> <new run>`.
+
+Next, in separate commits, each measured:
+1. Cap model-output arrays with `maxItems` 16 in `Schema.fs`. Check with the probe that LM Studio enforces it. Re-record the cassette, add a DECISIONS entry, then run the Resolver set and one story run.
+2. Structural Interpreter levers (Core contract change, so DECISIONS entry plus an advisor review first):
+   - `Uses`: the item the action relies on, as the player named it, or null. Code matches it against the actor's, the party's and the location's items, and refuses if nothing matches.
+   - A short "what goes wrong if it fails" field before `Kind`, so field order makes the model reason about risk before it picks NoRoll or a check.
+   Judge on the 60-item set, then confirm with `--set confirm`.
+3. Resolver weak spots (quest 0/3, AdvanceTime after a rest 0/3), then the heldout scenarios, then play checkpoint 1.
+
 **Baseline status when the PC was turned off (7 Dec ~23:42):** finished: `20261207-224651-baseline` (Interpreter labelled set, 3 repeats), `20261207-224938-baseline-a` and `20261207-231458-baseline-b` (stories, 3 seeds each). Interrupted at its start: `20261207-234105-baseline-nonote` (delete it). Not started: the Resolver labelled set. Next session: rerun `run dev --seeds 3 --label baseline-nonote --no-worn-note`, then `resolver-labelled --repeats 3 --label baseline` (Gemma must be loaded at 12,288 context: `lms load google/gemma-4-26b-a4b-qat -c 12288 --gpu max --parallel 1 -y`), then analyse.
 
 Original plan (7 Dec ~22:50): `labelled --repeats 3 --label baseline`, then `run dev --seeds 3 --label baseline-a`, `--label baseline-b`, and `--label baseline-nonote --no-worn-note`. Outputs in `evals/runs/` (ignored by git); record the run ids and headline numbers in DECISIONS and here. If interrupted, rerun whichever is missing.
