@@ -34,14 +34,14 @@ type CallRecord =
       /// The first reply did not parse and was resampled (counted by the evals).
       Resampled: bool }
 
-let chatClient (http: HttpClient) (s: Settings) : IChatClient =
+let chatClient (http: HttpClient) (settings: Settings) : IChatClient =
     let openAi =
         OpenAIClient(
             ApiKeyCredential "lm-studio",
-            OpenAIClientOptions(Endpoint = Uri s.Endpoint, Transport = new HttpClientPipelineTransport(http))
+            OpenAIClientOptions(Endpoint = Uri settings.Endpoint, Transport = new HttpClientPipelineTransport(http))
         )
 
-    openAi.GetChatClient(s.Model).AsIChatClient()
+    openAi.GetChatClient(settings.Model).AsIChatClient()
 
 /// Thinking is always off (see the top of this file).
 let private noThinking () = ReasoningOptions(Effort = ReasoningEffort.None)
@@ -52,16 +52,16 @@ type Agent =
       Temperature: float32 }
 
 let agent (client: IChatClient) (name: string) (instructions: string) (temperature: float32) =
-    let o = ChatOptions(Temperature = Nullable temperature, Reasoning = noThinking (), Instructions = instructions)
+    let chatOptions = ChatOptions(Temperature = Nullable temperature, Reasoning = noThinking (), Instructions = instructions)
 
     { Name = name
-      Inner = client.AsAIAgent(ChatClientAgentOptions(Name = name, ChatOptions = o))
+      Inner = client.AsAIAgent(ChatClientAgentOptions(Name = name, ChatOptions = chatOptions))
       Temperature = temperature }
 
-let private usage (u: UsageDetails | null) =
-    match u with
+let private usage (details: UsageDetails | null) =
+    match details with
     | null -> None, None
-    | u -> Option.ofNullable u.InputTokenCount, Option.ofNullable u.OutputTokenCount
+    | details -> Option.ofNullable details.InputTokenCount, Option.ofNullable details.OutputTokenCount
 
 /// Output cap for structured replies. The largest real Resolver reply in the baselines was about 1,100 tokens;
 /// a repetition loop (DECISIONS 8 Dec) runs to the end of the context, so the cap ends it early.
@@ -70,39 +70,39 @@ let maxJsonTokens = 3000
 /// Structured output: the reply is grammar-constrained to `schemaJson`, then deserialised with Json.options.
 /// A reply that does not parse (in practice a repetition loop cut off by the token cap) is resampled once.
 /// Returns the value, the raw text (for logs and repair prompts) and the call record (both attempts' time).
-let runJson<'T> (a: Agent) (schemaName: string) (schemaJson: string) (prompt: string) (ct: CancellationToken) =
+let runJson<'T> (chatAgent: Agent) (schemaName: string) (schemaJson: string) (prompt: string) (ct: CancellationToken) =
     task {
-        let o =
+        let chatOptions =
             ChatOptions(
-                Temperature = Nullable a.Temperature,
+                Temperature = Nullable chatAgent.Temperature,
                 Reasoning = noThinking (),
                 ResponseFormat = ChatResponseFormat.ForJsonSchema(JsonDocument.Parse(schemaJson).RootElement, schemaName),
                 MaxOutputTokens = Nullable maxJsonTokens
             )
-        let sw = Stopwatch.StartNew()
+        let stopwatch = Stopwatch.StartNew()
 
         let once () =
             task {
-                let! r = a.Inner.RunAsync(prompt, options = ChatClientAgentRunOptions(o), cancellationToken = ct)
-                let text = r.Text
-                return Json.deserialize<'T> text |> Result.mapError (fun e -> $"{e}\n{text}"), text, r.Usage
+                let! response = chatAgent.Inner.RunAsync(prompt, options = ChatClientAgentRunOptions(chatOptions), cancellationToken = ct)
+                let text = response.Text
+                return Json.deserialize<'T> text |> Result.mapError (fun error -> $"{error}\n{text}"), text, response.Usage
             }
 
         let! first = once ()
 
-        let! result, text, u =
+        let! result, text, usageDetails =
             match first with
             | Error _, _, _ -> once ()
             | ok -> Task.FromResult ok
 
-        let inp, out = usage u
+        let inputTokens, outputTokens = usage usageDetails
 
         let record =
-            { Agent = a.Name
-              Seconds = sw.Elapsed.TotalSeconds
+            { Agent = chatAgent.Name
+              Seconds = stopwatch.Elapsed.TotalSeconds
               FirstTokenSeconds = None
-              InputTokens = inp
-              OutputTokens = out
+              InputTokens = inputTokens
+              OutputTokens = outputTokens
               Resampled = (let firstResult, _, _ = first in Result.isError firstResult) }
 
         return result, text, record
@@ -119,18 +119,18 @@ let parseOdds (answers: string list) (completion: string) =
         | Prop "logprobs" (Prop "content" (ArrayValue & content)) when content.GetArrayLength() > 0 ->
             let tops = content[0].GetProperty("top_logprobs").EnumerateArray() |> Seq.toList
 
-            let p (answer: string) =
+            let probability (answer: string) =
                 tops
-                |> List.sumBy (fun t ->
-                    let w = t.GetProperty("token").GetString() |> Option.ofObj |> Option.defaultValue ""
-                    let w = w.Trim().ToUpperInvariant()
+                |> List.sumBy (fun top ->
+                    let token = top.GetProperty("token").GetString() |> Option.ofObj |> Option.defaultValue ""
+                    let token = token.Trim().ToUpperInvariant()
                     // The whole word, or a piece of it at least two letters long ("RO" of "ROLL").
-                    if w <> "" && answer.StartsWith w && (w = answer || w.Length >= 2) then
-                        exp (t.GetProperty("logprob").GetDouble())
+                    if token <> "" && answer.StartsWith token && (token = answer || token.Length >= 2) then
+                        exp (top.GetProperty("logprob").GetDouble())
                     else
                         0.0)
 
-            Some(answers |> List.map (fun a -> a, p a) |> Map.ofList)
+            Some(answers |> List.map (fun answer -> answer, probability answer) |> Map.ofList)
         | _ -> None
     | _ -> None
 
@@ -141,7 +141,7 @@ let parseOdds (answers: string list) (completion: string) =
 /// its default. The odds are not normalised: the caller sees how much of the mass the answers hold.
 let firstWordOdds
     (http: HttpClient)
-    (s: Settings)
+    (settings: Settings)
     (agentName: string)
     (system: string)
     (user: string)
@@ -149,11 +149,11 @@ let firstWordOdds
     (ct: CancellationToken)
     =
     task {
-        let sw = Stopwatch.StartNew()
+        let stopwatch = Stopwatch.StartNew()
 
         let body =
             JsonSerializer.Serialize
-                {| model = s.Model
+                {| model = settings.Model
                    temperature = 0
                    max_tokens = 2
                    reasoning_effort = "none"
@@ -165,18 +165,18 @@ let firstWordOdds
             task {
                 try
                     use content = new StringContent(body, Text.Encoding.UTF8, "application/json")
-                    use! resp = http.PostAsync(s.Endpoint.TrimEnd('/') + "/chat/completions", content, ct)
-                    let! text = resp.Content.ReadAsStringAsync(ct)
+                    use! response = http.PostAsync(settings.Endpoint.TrimEnd('/') + "/chat/completions", content, ct)
+                    let! text = response.Content.ReadAsStringAsync(ct)
 
-                    return if resp.IsSuccessStatusCode then parseOdds answers text else None
+                    return if response.IsSuccessStatusCode then parseOdds answers text else None
                 with
-                | :? OperationCanceledException as e when ct.IsCancellationRequested -> return raise e
+                | :? OperationCanceledException as cancelled when ct.IsCancellationRequested -> return raise cancelled
                 | _ -> return None
             }
 
         let record =
             { Agent = agentName
-              Seconds = sw.Elapsed.TotalSeconds
+              Seconds = stopwatch.Elapsed.TotalSeconds
               FirstTokenSeconds = None
               InputTokens = None
               OutputTokens = None
@@ -191,17 +191,17 @@ type StreamItem =
     | Finished of seconds: float
 
 /// Streamed prose: deltas as they come, then `Finished`. `streamRecord` builds the call record from them.
-let stream (a: Agent) (prompt: string) (ct: CancellationToken) =
+let stream (chatAgent: Agent) (prompt: string) (ct: CancellationToken) =
     taskSeq {
-        let sw = Stopwatch.StartNew()
+        let stopwatch = Stopwatch.StartNew()
 
-        for update in a.Inner.RunStreamingAsync(prompt, cancellationToken = ct) do
-            let t = update.Text
+        for update in chatAgent.Inner.RunStreamingAsync(prompt, cancellationToken = ct) do
+            let text = update.Text
 
-            if not (String.IsNullOrEmpty t) then
-                yield Delta(t, sw.Elapsed.TotalSeconds)
+            if not (String.IsNullOrEmpty text) then
+                yield Delta(text, stopwatch.Elapsed.TotalSeconds)
 
-        yield Finished sw.Elapsed.TotalSeconds
+        yield Finished stopwatch.Elapsed.TotalSeconds
     }
 
 let streamRecord (agentName: string) (firstTokenSeconds: float option) (seconds: float) =

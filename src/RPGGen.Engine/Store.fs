@@ -13,8 +13,8 @@ type Story =
     { Header: StoryHeader
       Pages: Page list }
 
-    member s.World = Evolve.ofPages s.Pages
-    member s.Summaries = s.Pages |> List.map _.Summary |> List.filter (fun x -> x <> "")
+    member story.World = Evolve.ofPages story.Pages
+    member story.Summaries = story.Pages |> List.map _.Summary |> List.filter (fun summary -> summary <> "")
 
 /// A file's text, or None if it cannot be read (a folder being written, or not a story at all).
 let private tryReadText (path: string) =
@@ -24,15 +24,15 @@ let private tryReadText (path: string) =
         None
 
 type Store(root: string) =
-    let dir id = Path.Combine(root, id)
-    let headerPath id = Path.Combine(dir id, "story.json")
-    let pagesPath id = Path.Combine(dir id, "pages.jsonl")
+    let storyFolder id = Path.Combine(root, id)
+    let headerPath id = Path.Combine(storyFolder id, "story.json")
+    let pagesPath id = Path.Combine(storyFolder id, "pages.jsonl")
 
     member _.Root = root
-    member _.Folder(id: string) = dir id
+    member _.Folder(id: string) = storyFolder id
 
     member _.Create(header: StoryHeader) =
-        Directory.CreateDirectory(dir header.Id) |> ignore
+        Directory.CreateDirectory(storyFolder header.Id) |> ignore
         File.WriteAllText(headerPath header.Id, Json.serialize header)
         File.WriteAllText(pagesPath header.Id, "")
 
@@ -50,9 +50,10 @@ type Store(root: string) =
 
             let! pages =
                 File.ReadAllLines(pagesPath id)
-                |> Array.filter (fun l -> l.Trim() <> "")
+                |> Array.filter (fun line -> line.Trim() <> "")
                 |> Array.toList
-                |> List.mapi (fun i l -> Json.deserialize<Page> l |> Result.mapError (fun e -> $"page line {i + 1}: {e}"))
+                |> List.mapi (fun index line ->
+                    Json.deserialize<Page> line |> Result.mapError (fun error -> $"page line {index + 1}: {error}"))
                 |> List.sequenceResultM
 
             return { Header = header; Pages = pages }
@@ -63,15 +64,15 @@ type Store(root: string) =
             []
         else
             Directory.GetDirectories root
-            |> Array.choose (fun d ->
-                tryReadText (Path.Combine(d, "story.json"))
+            |> Array.choose (fun folder ->
+                tryReadText (Path.Combine(folder, "story.json"))
                 |> Option.bind (Json.deserialize<StoryHeader> >> Result.toOption))
             |> Array.sortByDescending _.Created
             |> Array.toList
 
     /// Tear out the last page (never the opening page). Its assets stay on disk.
     member _.TearOut(id: string) =
-        let lines = File.ReadAllLines(pagesPath id) |> Array.filter (fun l -> l.Trim() <> "")
+        let lines = File.ReadAllLines(pagesPath id) |> Array.filter (fun line -> line.Trim() <> "")
 
         if lines.Length <= 1 then
             Error "the opening page cannot be torn out"
