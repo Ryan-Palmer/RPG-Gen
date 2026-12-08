@@ -47,8 +47,8 @@ Core rules engine and its tests (7 Dec). Character sheets gained `Expertise`, `H
 
 **State at ~17:00, 8 Dec (before a compaction): working on the his/her misread.**
 - Committed: 6 fresh items naming someone else's things with his/her (`9fe0710`, confirmation set now 64 items; must not be refused).
-- Running in the background: two baselines on the current code, `labelled --set confirm --label confirm-owner-head-a` then `-b` (logs `.run/coha.log`, `.run/cohb.log`).
-- **Uncommitted** (compiles, not built into the Eval binary yet): the object copier gains `Whose: Owner` (`TheActor | SomeoneElse | Unclear`, `Pipeline.fs`) and a prompt sentence (`Prompts.objectCopier`); code drops the copied words when `Whose = SomeoneElse`, so the change can only remove refusals (Unclear keeps the code cue's verdict).
+- Baselines done: `20261208-164833-confirm-owner-head-a` (88%) and `20261208-165251-confirm-owner-head-b` (90%). Of the 6 new items, only the oilskin-coat item is refused (6/6, "Mira has no oilskin coat"). The ledger item gets a Medium Persuasion roll 6/6 (arguably right: private records; its label is doubtful, revisit in its own commit). The net-basket misses (2/6) are Easy rolls, not refusals.
+- Built and cassette re-recorded; Engine 16/16, Core 60/60. Running in the background: `confirm-owner`, `owner-main`, `run dev --seeds 3 --label owner` (logs `.run/co.log`, `.run/om.log`, `.run/os.log`). The copier change is still uncommitted.
 - Next: when the baselines finish, `dotnet build RPGGen.slnx`, re-record the cassette, Engine tests, then `labelled --set confirm --label confirm-owner`, `labelled --label owner-main`, `run dev --seeds 3 --label owner`. Gate: the 6 new items and the haggle-for-his-boat item no longer refused; every refuse item still refused (main 24/24, confirmation refuse unchanged); missed rolls 0. Compare per item with `scripts/compare-labelled.py <head-a>,<head-b> <new>` (pooled runs not supported there: compare against each head). Then DECISIONS, commit, push.
 - After that: quest completion (fixture-based plan, item 2 below), the duplicate-character continuity issue, then the heldout gate.
 
