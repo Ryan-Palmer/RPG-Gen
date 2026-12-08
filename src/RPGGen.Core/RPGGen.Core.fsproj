@@ -9,6 +9,7 @@
     <Compile Include="Ops.fs" />
     <Compile Include="Events.fs" />
     <Compile Include="Turn.fs" />
+    <Compile Include="Objects.fs" />
     <Compile Include="Evolve.fs" />
     <Compile Include="Sheet.fs" />
     <Compile Include="Checks.fs" />

@@ -293,7 +293,10 @@ Kinds:
 - NoRoll: only for talking, asking, looking around, easy or safe actions, walking along a known exit.
 - Impossible: the world rules or the sheet forbid it (using an item nobody holds, going somewhere unknown
   without exploring, magic the character does not have). Say why.
-Use only ids that exist in the state. The party moves together; nobody splits off."""
+Use only ids that exist in the state. The party moves together; nobody splits off.
+ObjectWords: copy, word for word from the player's text, the name of the object the actor handles for this action
+(gear, a weapon, a container, a document, a tool of any kind). Copy the player's words even if nobody carries such a
+thing. null when the player's text names no object in hand."""
 
 let resolver =
     """You are the rules-keeper of an illustrated D&D storybook. The code has already rolled the dice and applied

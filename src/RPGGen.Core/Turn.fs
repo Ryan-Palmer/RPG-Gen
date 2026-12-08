@@ -31,6 +31,9 @@ type ActionKind =
 type PlannedAction =
     { Actor: CharacterId
       Intent: string // one line, present tense: "Mira climbs the cliff"
+      /// The object the player names for this action, copied from their words (code checks it: Objects.fs).
+      /// Before Kind so the model notices the object before it classifies. Added 8 Dec; older pages read None.
+      ObjectWords: string option
       Kind: ActionKind }
 
 /// One typed message can drive several party members; usually it is one action.

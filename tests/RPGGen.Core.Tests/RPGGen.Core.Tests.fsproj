@@ -9,6 +9,7 @@
     <Compile Include="RulesTests.fs" />
     <Compile Include="DecideTests.fs" />
     <Compile Include="PropertyTests.fs" />
+    <Compile Include="ObjectsTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

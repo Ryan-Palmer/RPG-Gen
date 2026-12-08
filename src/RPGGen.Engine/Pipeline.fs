@@ -111,8 +111,15 @@ let interpret (engine: Engine) (w: World) (slice: string) (input: string) ct =
                 // Only party members act on the player's word (foes act in Phase 5 combat rounds).
                 i.Actions
                 |> List.map (fun a ->
-                    if w.Party |> List.contains a.Actor then a
-                    else { a with Kind = Impossible "only the party acts on the player's word" })),
+                    if not (w.Party |> List.contains a.Actor) then
+                        { a with Kind = Impossible "only the party acts on the player's word" }
+                    elif a.Kind.IsImpossible then
+                        a
+                    else
+                        // The object check (Core/Objects.fs): the player gave the actor something nobody has.
+                        match Objects.check w w.Characters[a.Actor] input a.ObjectWords with
+                        | Some reason -> { a with Kind = Impossible reason }
+                        | None -> a)),
             call
     }
 
