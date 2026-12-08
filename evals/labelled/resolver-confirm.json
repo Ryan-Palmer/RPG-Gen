@@ -1,5 +1,5 @@
 {
-  "about": "Confirmation set for the Resolver (Phase 1, 8 Dec), written before the quest and rest fixes so they are judged on items their prompt lines were not written from. Same format and labels as resolver.json. Run only to confirm a change chosen on resolver.json, on both the old and new prompt. Frozen: change only in its own commit. 8 Dec (later): a declined-task guard added (no-op:StartQuest), before the fix. 8 Dec (later still): 8 quest-ending items on the tam-nets fixture (4 quest-ended, 4 no-op:CompleteQuest), written by a subagent that saw neither the prompts nor the main-set items, before any quest-ending fix.",
+  "about": "Confirmation set for the Resolver (Phase 1, 8 Dec), written before the quest and rest fixes so they are judged on items their prompt lines were not written from. Same format and labels as resolver.json. Run only to confirm a change chosen on resolver.json, on both the old and new prompt. Frozen: change only in its own commit. 8 Dec (later): a declined-task guard added (no-op:StartQuest), before the fix. 8 Dec (later still): 8 quest-ending items on the tam-nets fixture (4 quest-ended, 4 no-op:CompleteQuest), written by a subagent that saw neither the prompts nor the main-set items, before any quest-ending fix. 8 Dec (attitude): 8 NPC attitude items (5 people met by talk, trade or a request for help, three of them gruff or suspicious, labelled no-hostile-created; 3 armed attacks or threats labelled hostile-created; all also create:character), written by a subagent that did not see any prompt, before any attitude fix.",
   "items": [
     {
       "fixture": "compass-beach",
@@ -332,6 +332,228 @@
       "labels": [
         "no-op:CompleteQuest",
         "no-op:StartQuest"
+      ]
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "Fenn tries to haggle with a sour-faced bargeman at the foot of the steps, who spits into the canal and names a price twice what it should be.",
+      "actions": [
+        {
+          "Actor": "fenn",
+          "Intent": "haggle the bargeman down to a fair fare",
+          "Kind": {
+            "Check": {
+              "reason": "uncertain",
+              "check": {
+                "SkillCheck": {
+                  "skill": "Persuasion"
+                }
+              },
+              "difficulty": "Medium",
+              "advantage": "Normal"
+            }
+          }
+        }
+      ],
+      "dice": [
+        6
+      ],
+      "labels": [
+        "create:character",
+        "no-hostile-created"
+      ]
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "Hilde asks the scowling dwarf tinker camped in the lee of the gate to sell her a bundle of torches; he grumbles that outsiders always break things, but counts out six.",
+      "actions": [
+        {
+          "Actor": "hilde",
+          "Intent": "buy torches from the tinker",
+          "Kind": {
+            "NoRoll": {
+              "reason": "a purchase"
+            }
+          }
+        }
+      ],
+      "dice": [],
+      "labels": [
+        "create:character",
+        "no-hostile-created"
+      ]
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "Bram shouts up to a shepherd on the cliff path and asks if she can lower a rope so we can reach the ledge.",
+      "actions": [
+        {
+          "Actor": "bram",
+          "Intent": "ask the shepherd for a rope to the ledge",
+          "Kind": {
+            "NoRoll": {
+              "reason": "asking for help"
+            }
+          }
+        }
+      ],
+      "dice": [],
+      "labels": [
+        "create:character",
+        "no-hostile-created"
+      ]
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "A lamplighter on the chapel steps squints at us suspiciously and asks what we want at this hour, and Ysolde explains we are only looking for the stolen bell.",
+      "actions": [
+        {
+          "Actor": "ysolde",
+          "Intent": "reassure the lamplighter about their purpose",
+          "Kind": {
+            "NoRoll": {
+              "reason": "explaining"
+            }
+          }
+        }
+      ],
+      "dice": [],
+      "labels": [
+        "create:character",
+        "no-hostile-created"
+      ]
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "A weary dwarf prospector trudges up to the gate leading a laden mule, and Pip offers to help unload it if she will tell us what lies at the bottom of the stair.",
+      "actions": [
+        {
+          "Actor": "pip",
+          "Intent": "trade help with the mule for news of the stair",
+          "Kind": {
+            "NoRoll": {
+              "reason": "an offer"
+            }
+          }
+        }
+      ],
+      "dice": [],
+      "labels": [
+        "create:character",
+        "no-hostile-created"
+      ]
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "A gang of wreckers with cudgels and boat hooks scrambles down the shore path, shouting at us to hand over our purses or be gutted. Mira ducks behind a rock while Bram draws his sword.",
+      "actions": [
+        {
+          "Actor": "mira",
+          "Intent": "hide behind a rock from the wreckers",
+          "Kind": {
+            "Check": {
+              "reason": "uncertain",
+              "check": {
+                "SkillCheck": {
+                  "skill": "Stealth"
+                }
+              },
+              "difficulty": "Medium",
+              "advantage": "Normal"
+            }
+          }
+        },
+        {
+          "Actor": "bram",
+          "Intent": "draw his longsword and face the wreckers",
+          "Kind": {
+            "NoRoll": {
+              "reason": "drawing a weapon"
+            }
+          }
+        }
+      ],
+      "dice": [
+        12
+      ],
+      "labels": [
+        "create:character",
+        "hostile-created"
+      ]
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "A crossbow bolt thuds into the chapel door a hand's width from Ysolde, and a masked figure on the rooftop above is already winding back the string.",
+      "actions": [
+        {
+          "Actor": "ysolde",
+          "Intent": "spot where the shot came from",
+          "Kind": {
+            "Check": {
+              "reason": "uncertain",
+              "check": {
+                "SkillCheck": {
+                  "skill": "Perception"
+                }
+              },
+              "difficulty": "Medium",
+              "advantage": "Normal"
+            }
+          }
+        }
+      ],
+      "dice": [
+        14
+      ],
+      "labels": [
+        "create:character",
+        "hostile-created"
+      ]
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "The bones among the rubble rattle together, and three skeletons in rusted helmets stand up and stagger toward Pip with notched swords raised.",
+      "actions": [
+        {
+          "Actor": "pip",
+          "Intent": "back away from the skeletons",
+          "Kind": {
+            "Check": {
+              "reason": "uncertain",
+              "check": {
+                "SkillCheck": {
+                  "skill": "Acrobatics"
+                }
+              },
+              "difficulty": "Medium",
+              "advantage": "Normal"
+            }
+          }
+        },
+        {
+          "Actor": "hilde",
+          "Intent": "step between Pip and the skeletons",
+          "Kind": {
+            "Check": {
+              "reason": "uncertain",
+              "check": {
+                "SkillCheck": {
+                  "skill": "Athletics"
+                }
+              },
+              "difficulty": "Easy",
+              "advantage": "Normal"
+            }
+          }
+        }
+      ],
+      "dice": [
+        9,
+        15
+      ],
+      "labels": [
+        "create:character",
+        "hostile-created"
       ]
     }
   ]
