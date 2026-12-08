@@ -1,5 +1,5 @@
 {
- "about": "Frozen-state labelled set for the Resolver (Phase 1, v1). Each item: a fixture world, the player's input, the Interpreter's actions as given, forced d20 (and damage) dice, and labels on the ops the rules accepted. Labels: create:item|character|location, no-create:<kind>, moved, not-moved, damage:<id>, no-damage, no-op:<OpCase> (not even requested), xp, no-xp, pay:<id>, carried:<id>|<id>, subdued:<id> (attitude no longer Hostile, or a condition such as Frightened), quest, quest-ended (a quest completed). Frozen: change only in its own commit. 8 Dec: 4 items on the tam-nets fixture (an active quest: find out what tears Old Tam's nets), written before any quest-ending fix.",
+ "about": "Frozen-state labelled set for the Resolver (Phase 1, v1). Each item: a fixture world, the player's input, the Interpreter's actions as given, forced d20 (and damage) dice, and labels on the ops the rules accepted. Labels: create:item|character|location, no-create:<kind>, moved, not-moved, damage:<id>, no-damage, no-op:<OpCase> (not even requested), xp, no-xp, pay:<id>, carried:<id>|<id>, subdued:<id> (attitude no longer Hostile, or a condition such as Frightened), quest, quest-ended (a quest completed). Frozen: change only in its own commit. 8 Dec: 4 items on the tam-nets fixture (an active quest: find out what tears Old Tam's nets), written before any quest-ending fix. 8 Dec (late): 10 attitude items (labels no-hostile-created, hostile-created): 7 people first met in talk, 3 ambushes, written before any attitude fix (Old Tam was created Hostile in play).",
  "items": [
   {
    "fixture": "compass-beach",
@@ -825,6 +825,267 @@
    "labels": [
     "no-op:StartQuest",
     "no-op:CompleteQuest"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Mira waves down a woman mending nets further along the beach and asks her about the cave.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira asks a net-mender about the cave",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character",
+    "no-hostile-created"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Bram hails a boy gathering driftwood and asks if he has seen anyone climb the cliff.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram asks a driftwood gatherer about climbers",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character",
+    "no-hostile-created"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Ysolde knocks at the shuttered chapel and asks for the keeper.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde knocks and asks for the chapel keeper",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character",
+    "no-hostile-created"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Fenn asks a passing gondolier how much for a ride to the customs house.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn asks a gondolier the fare to the customs house",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character",
+    "no-hostile-created"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Ysolde buys a hot pie from a street seller and asks what news there is.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde buys a pie and asks the seller for news",
+     "Kind": {
+      "NoRoll": {
+       "reason": "buying and talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character",
+    "no-hostile-created"
+   ]
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Pip greets the old dwarf hermit sheltering under the gate arch and asks about the runes.",
+   "actions": [
+    {
+     "Actor": "pip",
+     "Intent": "Pip greets the hermit and asks about the runes",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character",
+    "no-hostile-created"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Mira asks the ferryman tying up his boat whether he crosses to the island tonight.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira asks the ferryman about crossing tonight",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character",
+    "no-hostile-created"
+   ]
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Hilde pushes open the rune door, and something inside snarls and lunges at her.",
+   "actions": [
+    {
+     "Actor": "hilde",
+     "Intent": "Hilde braces as she pushes the door open",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Perception"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    4
+   ],
+   "labels": [
+    "create:character",
+    "hostile-created"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "We step into the pine woods and a pack of grey wolves circles out of the trees, growling.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira watches the circling wolves",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Perception"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    },
+    {
+     "Actor": "bram",
+     "Intent": "Bram watches the circling wolves",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Perception"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    6,
+    9
+   ],
+   "labels": [
+    "create:character",
+    "hostile-created"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Two cutthroats with knives drawn step out of the fog to block the steps.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn sizes up the cutthroats",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Insight"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    },
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde sizes up the cutthroats",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Insight"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    8,
+    11
+   ],
+   "labels": [
+    "create:character",
+    "hostile-created"
    ]
   }
  ]
