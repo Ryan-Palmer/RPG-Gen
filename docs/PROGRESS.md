@@ -69,6 +69,8 @@ SRD text is at `.run/srd/srd.txt` (re-extract with `.run/tools/Scripts/python.ex
 
 ## Later (ideas outside the current phase)
 
+- Kev (open, Apache-2.0, Qwen3.5-4B LoRA, its own Python server, https://github.com/jaredpalmer/kev) as a yes/no classifier, if the Interpreter's object extraction proves the weak link. Try giving the Interpreter the last page or two first (Holly's approach). Needs Ryan's OK to download. Jev is hosted only, so out.
+
 - FLUX.3 base model for portraits (once per character), if identity quality needs more.
 - Gemma experts on CPU (`--n-cpu-moe`) if VRAM gets tight; needs an LM Studio per-model setting that Holly would share.
 - Phase 3: top-50% portrait crops + staging line + visual text (default), measure peak VRAM with 4 refs, sharper image judge.
