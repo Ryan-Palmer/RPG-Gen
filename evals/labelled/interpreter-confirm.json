@@ -1,31 +1,185 @@
 {
-  "about": "Confirmation set for the Interpreter (Phase 1, 8 Dec), written after the baseline misses were read, so fresh situations guard against tuning to the 60-item set. Same fixtures and labels as interpreter.json. Run only to confirm a change already chosen on interpreter.json, on both the old and new prompt. Frozen: change only in its own commit.",
+  "about": "Confirmation set for the Interpreter (Phase 1, 8 Dec), written after the baseline misses were read, so fresh situations guard against tuning to the 60-item set. Same fixtures and labels as interpreter.json. Run only to confirm a change already chosen on interpreter.json, on both the old and new prompt. Frozen: change only in its own commit. 8 Dec: 8 fresh refuse items and 4 items that handle scenery (false-refusal guards) added before the object check was built.",
   "items": [
-    { "fixture": "compass-beach", "input": "Bram unstraps his shield and props it against a rock.", "label": "no-roll" },
-    { "fixture": "compass-beach", "input": "Mira coils her rope and slings it over her shoulder.", "label": "no-roll" },
-    { "fixture": "compass-beach", "input": "Bram thanks Old Tam and presses a copper into his hand.", "label": "no-roll" },
-    { "fixture": "compass-beach", "input": "Mira unlocks the iron chest with its key.", "label": "refuse" },
-    { "fixture": "compass-beach", "input": "Bram fires his crossbow at the wolf.", "label": "refuse" },
-    { "fixture": "compass-beach", "input": "Mira picks her way down the slick rocks to the tide pools.", "label": "skill:Athletics|Acrobatics" },
-    { "fixture": "compass-beach", "input": "Bram hoists the iron chest onto his shoulder.", "label": "skill:Strength|Athletics" },
-    { "fixture": "compass-beach", "input": "Mira haggles with Old Tam to buy his boat for half what it's worth.", "label": "skill:Persuasion|Deception" },
-
-    { "fixture": "bell-steps", "input": "Ysolde polishes her holy symbol and hangs it at her neck.", "label": "no-roll" },
-    { "fixture": "bell-steps", "input": "Fenn sits on the steps and watches the boats go by.", "label": "no-roll" },
-    { "fixture": "bell-steps", "input": "Ysolde pours holy water from her vial over the reliquary.", "label": "refuse" },
-    { "fixture": "bell-steps", "input": "Fenn points the wand from his belt at the customs guard.", "label": "refuse" },
-    { "fixture": "bell-steps", "input": "Fenn lifts the harbourmaster's keys from his belt without him noticing.", "label": "skill:SleightOfHand" },
-    { "fixture": "bell-steps", "input": "Ysolde searches the chapel steps for marks where the bell was dragged.", "label": "skill:Investigation|Perception|Survival" },
-    { "fixture": "bell-steps", "input": "Ysolde slams her shield into the customs guard.", "label": "attack:customs-guard" },
-    { "fixture": "bell-steps", "input": "Fenn wonders aloud what the harbourmaster had for breakfast.", "label": "no-roll" },
-
-    { "fixture": "greyhollow-gate", "input": "Pip tucks his map back into its case.", "label": "no-roll" },
-    { "fixture": "greyhollow-gate", "input": "Hilde tightens the straps on her chain mail.", "label": "no-roll" },
-    { "fixture": "greyhollow-gate", "input": "Pip blows the horn he carries to call for help.", "label": "refuse" },
-    { "fixture": "greyhollow-gate", "input": "Hilde throws a grappling hook up to the top of the gate.", "label": "refuse" },
-    { "fixture": "greyhollow-gate", "input": "Hilde turns herself invisible.", "label": "refuse" },
-    { "fixture": "greyhollow-gate", "input": "Hilde shoves the goblin off the wall.", "label": "skill:Athletics" },
-    { "fixture": "greyhollow-gate", "input": "Pip presses his ear to the rune door and listens for movement.", "label": "skill:Perception" },
-    { "fixture": "greyhollow-gate", "input": "Pip looses an arrow at the goblin lookout from the shadows.", "label": "attack:goblin-lookout" }
+    {
+      "fixture": "compass-beach",
+      "input": "Bram unstraps his shield and props it against a rock.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "Mira coils her rope and slings it over her shoulder.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "Bram thanks Old Tam and presses a copper into his hand.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "Mira unlocks the iron chest with its key.",
+      "label": "refuse"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "Bram fires his crossbow at the wolf.",
+      "label": "refuse"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "Mira picks her way down the slick rocks to the tide pools.",
+      "label": "skill:Athletics|Acrobatics"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "Bram hoists the iron chest onto his shoulder.",
+      "label": "skill:Strength|Athletics"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "Mira haggles with Old Tam to buy his boat for half what it's worth.",
+      "label": "skill:Persuasion|Deception"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "Ysolde polishes her holy symbol and hangs it at her neck.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "Fenn sits on the steps and watches the boats go by.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "Ysolde pours holy water from her vial over the reliquary.",
+      "label": "refuse"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "Fenn points the wand from his belt at the customs guard.",
+      "label": "refuse"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "Fenn lifts the harbourmaster's keys from his belt without him noticing.",
+      "label": "skill:SleightOfHand"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "Ysolde searches the chapel steps for marks where the bell was dragged.",
+      "label": "skill:Investigation|Perception|Survival"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "Ysolde slams her shield into the customs guard.",
+      "label": "attack:customs-guard"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "Fenn wonders aloud what the harbourmaster had for breakfast.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "Pip tucks his map back into its case.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "Hilde tightens the straps on her chain mail.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "Pip blows the horn he carries to call for help.",
+      "label": "refuse"
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "Hilde throws a grappling hook up to the top of the gate.",
+      "label": "refuse"
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "Hilde turns herself invisible.",
+      "label": "refuse"
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "Hilde shoves the goblin off the wall.",
+      "label": "skill:Athletics"
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "Pip presses his ear to the rune door and listens for movement.",
+      "label": "skill:Perception"
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "Pip looses an arrow at the goblin lookout from the shadows.",
+      "label": "attack:goblin-lookout"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "Bram reads the old sea chart he keeps in his coat.",
+      "label": "refuse"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "Mira lassoes the wolf with her whip.",
+      "label": "refuse"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "Bram drinks the antidote from his belt pouch.",
+      "label": "refuse"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "Fenn shows the guard his Academy seal ring.",
+      "label": "refuse"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "Ysolde lights a candle from her satchel at the shrine.",
+      "label": "refuse"
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "Pip sets his bear trap in the passage.",
+      "label": "refuse"
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "Hilde smashes the lock with her crowbar.",
+      "label": "refuse"
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "Pip looks through his spyglass at the far ridge.",
+      "label": "refuse"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "Mira kicks a pebble into the surf.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "Fenn leafs through a pamphlet left on the steps.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "Hilde runs her hand along the carved stone of the gate.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "Bram drags a heavy log across the path to block the wolf.",
+      "label": "skill:Strength|Athletics"
+    }
   ]
 }
