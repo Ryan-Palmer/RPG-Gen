@@ -37,7 +37,7 @@ let rec private findRoot (directory: DirectoryInfo) =
 
 let repoRoot = findRoot (DirectoryInfo(AppContext.BaseDirectory))
 
-let store = Store.Store(Path.Combine(repoRoot, "stories"))
+let stories = Store.StoriesRoot(Path.Combine(repoRoot, "stories"))
 let http = Cassette.httpClient Cassette.Live
 let engine = Pipeline.create http Llm.defaults
 
@@ -61,11 +61,11 @@ let view (story: Store.Story) =
       Pages = story.Pages
       Sheet = Prompts.stateSlice story.World [] }
 
-let listStories: HttpHandler = fun next ctx -> json (store.List()) next ctx
+let listStories: HttpHandler = fun next ctx -> json (Store.list stories) next ctx
 
 let getStory (id: string) : HttpHandler =
     fun next ctx ->
-        match store.Load id with
+        match Store.load stories id with
         | Ok story -> json (view story) next ctx
         | Error error -> problem 404 error next ctx
 
@@ -116,14 +116,14 @@ let createStory: HttpHandler =
                   Seed = uint64 (Random.Shared.NextInt64())
                   Created = now }
 
-            store.Create header
+            Store.create stories header
             ctx.Response.Headers["X-Story-Id"] <- header.Id
 
             do!
                 sse ctx (fun emit ->
                     task {
                         let! outcome = Pipeline.opening engine Samples.compass emit ctx.RequestAborted
-                        outcome |> Result.iter (fun page -> store.Append(header.Id, page))
+                        outcome |> Result.iter (fun page -> Store.append stories header.Id page)
                         return outcome
                     })
 
@@ -144,7 +144,7 @@ let takeTurn (id: string) : HttpHandler =
             let checkedRequest =
                 result {
                     do! input <> "" |> Result.requireTrue (400, "say what the party does")
-                    return! store.Load id |> Result.mapError (fun error -> 404, error)
+                    return! Store.load stories id |> Result.mapError (fun error -> 404, error)
                 }
 
             match checkedRequest with
@@ -160,7 +160,7 @@ let takeTurn (id: string) : HttpHandler =
                             sse ctx (fun emit ->
                                 task {
                                     let! outcome = Pipeline.turn engine story.Header story.Pages input emit ctx.RequestAborted
-                                    outcome |> Result.iter (fun page -> store.Append(id, page))
+                                    outcome |> Result.iter (fun page -> Store.append stories id page)
                                     return outcome
                                 })
 
@@ -171,7 +171,7 @@ let takeTurn (id: string) : HttpHandler =
 
 let undo (id: string) : HttpHandler =
     fun next ctx ->
-        match store.TearOut id with
+        match Store.tearOut stories id with
         | Ok() -> getStory id next ctx
         | Error error -> problem 400 error next ctx
 

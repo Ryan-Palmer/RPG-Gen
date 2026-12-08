@@ -81,17 +81,16 @@ let tests =
           testTask "pages round-trip through the store" {
               let! pages, _ = playAll ()
               let root = Path.Combine(Path.GetTempPath(), "rpggen-store-" + Guid.NewGuid().ToString("N"))
-              let store = Store.Store root
-              store.Create header
+              let stories = Store.StoriesRoot root
+              Store.create stories header
 
-              for page in pages do
-                  store.Append(header.Id, page)
+              pages |> List.iter (Store.append stories header.Id)
 
-              let story = Expect.wantOk (store.Load header.Id) "the story loads"
+              let story = Expect.wantOk (Store.load stories header.Id) "the story loads"
               Expect.equal story.Pages pages "same pages"
               Expect.equal story.World (Evolve.ofPages pages) "same world"
-              Expect.isOk (store.TearOut header.Id) "tear out the last page"
-              let shorter = Expect.wantOk (store.Load header.Id) "the story loads after the tear-out"
+              Expect.isOk (Store.tearOut stories header.Id) "tear out the last page"
+              let shorter = Expect.wantOk (Store.load stories header.Id) "the story loads after the tear-out"
               Expect.equal shorter.Pages (List.take 5 pages) "one fewer"
 
               Directory.Delete(root, true)

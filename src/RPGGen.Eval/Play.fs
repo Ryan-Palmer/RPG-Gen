@@ -32,7 +32,7 @@ let run (mode: Cassette.Mode) (storiesRoot: string) (script: string list) =
     task {
         use http = Cassette.httpClient mode
         let engine = Pipeline.create http Llm.defaults
-        let store = Store.Store storiesRoot
+        let stories = Store.StoriesRoot storiesRoot
         let ct = CancellationToken.None
 
         let header =
@@ -42,7 +42,7 @@ let run (mode: Cassette.Mode) (storiesRoot: string) (script: string list) =
               Seed = 42UL
               Created = DateTimeOffset.Now }
 
-        store.Create header
+        Store.create stories header
         printfn "== page 0"
 
         match! Pipeline.opening engine Samples.compass print ct with
@@ -50,7 +50,7 @@ let run (mode: Cassette.Mode) (storiesRoot: string) (script: string list) =
             printfn "opening failed: %s" error
             return 1
         | Ok opening ->
-            store.Append(header.Id, opening)
+            Store.append stories header.Id opening
 
             // One input at a time, in order: each turn sees the pages before it.
             let! pages, failures =
@@ -62,7 +62,7 @@ let run (mode: Cassette.Mode) (storiesRoot: string) (script: string list) =
 
                             match! Pipeline.turn engine header pages input print ct with
                             | Ok page ->
-                                store.Append(header.Id, page)
+                                Store.append stories header.Id page
                                 return pages @ [ page ], failures
                             | Error error ->
                                 printfn "  TURN FAILED: %s" error
@@ -72,6 +72,6 @@ let run (mode: Cassette.Mode) (storiesRoot: string) (script: string list) =
 
             let world = Evolve.ofPages pages
             printfn "\n== final state\n%s" (Prompts.stateSlice world [])
-            printfn "story saved: %s" (store.Folder header.Id)
+            printfn "story saved: %s" (Store.folder stories header.Id)
             return failures
     }
