@@ -69,12 +69,12 @@ let objects =
 
           test "an attack with no object words is checked against the weapon the player names" {
               let attack who input =
-                  let a =
+                  let action =
                       { Actor = CharacterId who
                         Intent = input
                         Kind = Attack(CharacterId "wolf", None) }
 
-                  Objects.checkAction world (world.Characters[CharacterId who]) input a None
+                  Objects.checkAction world (world.Characters[CharacterId who]) input action None
 
               Expect.isSome (attack "bram" "Bram fires his crossbow at the wolf.") "crossbow"
               Expect.isNone (attack "bram" "Bram swings his longsword at the wolf.") "longsword is held"
@@ -109,11 +109,11 @@ let objects =
           }
 
           test "the owner question says someone else's only when every order is sure" {
-              let o (own: float) (other: float) = Some(Map [ "OWN", own; "OTHER", other ])
-              Expect.isTrue (Objects.someoneElses [ o 0.0 1.0; o 0.2 0.8 ]) "both sure"
-              Expect.isFalse (Objects.someoneElses [ o 0.0 1.0; o 0.5 0.5 ]) "one order unsure"
-              Expect.isFalse (Objects.someoneElses [ o 0.0 1.0; None ]) "missing odds"
-              Expect.isFalse (Objects.someoneElses [ o 0.0 0.3; o 0.0 0.3 ]) "thin odds"
+              let odds (own: float) (other: float) = Some(Map [ "OWN", own; "OTHER", other ])
+              Expect.isTrue (Objects.someoneElses [ odds 0.0 1.0; odds 0.2 0.8 ]) "both sure"
+              Expect.isFalse (Objects.someoneElses [ odds 0.0 1.0; odds 0.5 0.5 ]) "one order unsure"
+              Expect.isFalse (Objects.someoneElses [ odds 0.0 1.0; None ]) "missing odds"
+              Expect.isFalse (Objects.someoneElses [ odds 0.0 0.3; odds 0.0 0.3 ]) "thin odds"
               Expect.isFalse (Objects.someoneElses []) "no odds"
           }
 

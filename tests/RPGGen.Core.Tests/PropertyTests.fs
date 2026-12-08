@@ -8,105 +8,130 @@ open RPGGen.Core
 open RPGGen.Core.Tests.Fixture
 
 // Ids drawn from what exists in the fixture, things ops will create, and ids that never exist.
-let chars = [ "mira"; "bram"; "old-tam"; "wolf"; "ghost"; "rat" ] |> List.map CharacterId
-let locs = [ "cliff-foot"; "ledge-cave"; "attic"; "nowhere" ] |> List.map LocationId
-let quests = [ "the-compass"; "nothing" ] |> List.map QuestId
+let characterIds = [ "mira"; "bram"; "old-tam"; "wolf"; "ghost"; "rat" ] |> List.map CharacterId
+let locationIds = [ "cliff-foot"; "ledge-cave"; "attic"; "nowhere" ] |> List.map LocationId
+let questIds = [ "the-compass"; "nothing" ] |> List.map QuestId
 let names = [ "Rope"; "Box"; "Sack"; "Attic"; "Rat"; "The Compass" ]
 
-let items (w: World) =
-    (w.Items.Keys |> Seq.toList) @ [ ItemId "box"; ItemId "sack"; ItemId "ghost" ]
+let items (current: World) =
+    (current.Items.Keys |> Seq.toList) @ [ ItemId "box"; ItemId "sack"; ItemId "ghost" ]
 
-let genOp (w: World) : Gen<Op> =
-    let c = Gen.elements chars
-    let l = Gen.elements locs
-    let i = Gen.elements (items w)
-    let q = Gen.elements quests
-    let n = Gen.elements names
+let genOp (current: World) : Gen<Op> =
+    let anyCharacter = Gen.elements characterIds
+    let anyLocation = Gen.elements locationIds
+    let anyItem = Gen.elements (items current)
+    let anyQuest = Gen.elements questIds
+    let anyName = Gen.elements names
     let small = Gen.choose (-3, 3)
-    let mins = Gen.choose (-10, 600)
-    let place = Gen.oneof [ Gen.constant (Place "here"); l |> Gen.map (fun (LocationId s) -> Place s) ]
+    let minutes = Gen.choose (-10, 600)
 
-    let itemPlace =
+    let anyPlace =
+        Gen.oneof [ Gen.constant (Place "here"); anyLocation |> Gen.map (fun (LocationId location) -> Place location) ]
+
+    let anyDestination =
         Gen.oneof
             [ Gen.constant (Destination "here")
-              l |> Gen.map (fun (LocationId s) -> Destination s)
-              c |> Gen.map (fun (CharacterId s) -> Destination s)
-              i |> Gen.map (fun (ItemId s) -> Destination s) ]
+              anyLocation |> Gen.map (fun (LocationId location) -> Destination location)
+              anyCharacter |> Gen.map (fun (CharacterId character) -> Destination character)
+              anyItem |> Gen.map (fun (ItemId item) -> Destination item) ]
 
-    let target = Gen.oneof [ c |> Gen.map Character; i |> Gen.map Item; l |> Gen.map Location ]
-    let tag = Gen.elements [ "locked"; "wet"; "Bad Tag"; "" ]
-    let el xs = Gen.elements xs
+    let anyTarget =
+        Gen.oneof [ anyCharacter |> Gen.map Character; anyItem |> Gen.map Item; anyLocation |> Gen.map Location ]
+
+    let anyTag = Gen.elements [ "locked"; "wet"; "Bad Tag"; "" ]
+    let pick values = Gen.elements values
 
     Gen.oneof
-        [ Gen.map3 (fun n p sb -> npc n sb |> function
-                                    | CreateCharacter s -> CreateCharacter { s with Place = p }
-                                    | o -> o) n place (el [ None; Some "wolf"; Some "bandit"; Some "dragon" ])
+        [ Gen.map3
+              (fun name place statBlock ->
+                  match npc name statBlock with
+                  | CreateCharacter character -> CreateCharacter { character with Place = place }
+                  | other -> other)
+              anyName
+              anyPlace
+              (pick [ None; Some "wolf"; Some "bandit"; Some "dragon" ])
           Gen.map2
-              (fun n p ->
+              (fun name destination ->
                   CreateItem
-                      { Name = n
+                      { Name = name
                         Description = ""
                         Category = ItemCategory.Gear
                         SrdKey = None
                         ValueCp = None
-                        Destination = p
+                        Destination = destination
                         Quantity = 1 })
-              n
-              itemPlace
+              anyName
+              anyDestination
           Gen.map3
-              (fun n p enter ->
+              (fun name connectTo enter ->
                   CreateLocation
-                      { Name = n
+                      { Name = name
                         Description = "d"
                         Visual = "v"
-                        ConnectTo = p
+                        ConnectTo = connectTo
                         WayThere = "in"
                         WayBack = "out"
                         PartyEntersNow = enter })
-              n
-              (Gen.oneof [ Gen.constant None; place |> Gen.map Some ])
-              (el [ true; false ])
-          Gen.map2 (fun a b -> AddExit(a, b, "a path")) l l
-          Gen.map2 (fun a p -> MoveCharacter(a, p)) c place
-          l |> Gen.map MoveParty
-          Gen.map2 (fun a b -> TransferItem(a, b)) i itemPlace
-          i |> Gen.map (fun x -> DestroyItem(x, "smashed"))
-          Gen.map3 (fun a s d -> Damage(a, "hazard", s, d)) c (el [ Nuisance; Deadly ]) (el [ Fire; Cold ])
-          Gen.map2 (fun a s -> Heal(a, "potion", s)) c (el [ Light; Greater; Full ])
-          Gen.map3 (fun a k m -> AddCondition(a, k, m)) c (el [ Prone; Poisoned; Unconscious ]) (el [ None; Some 10; Some -5 ])
-          Gen.map2 (fun a k -> RemoveCondition(a, k)) c (el [ Prone; Poisoned; Unconscious ])
-          Gen.map2 (fun a k -> AddExhaustion(a, k)) c small
-          Gen.map2 (fun a k -> SetAttitude(a, k)) c (el [ Hostile; Indifferent; Friendly ])
-          Gen.map2 (fun t g -> SetTag(t, g)) target tag
-          Gen.map2 (fun t g -> RemoveTag(t, g)) target tag
-          Gen.map2 (fun k v -> SetFact(k, v)) (el [ "bridge"; "Bad Key" ]) (el [ "burned"; "" ])
-          n |> Gen.map (fun t -> StartQuest(t, "a goal"))
-          q |> Gen.map (fun x -> UpdateQuest(x, "a note"))
-          q |> Gen.map (fun x -> CompleteQuest(x, "done"))
-          q |> Gen.map (fun x -> FailQuest(x, "lost"))
-          mins |> Gen.map AdvanceTime
-          el [ Low; Moderate; High ] |> Gen.map (fun s -> AwardXp("deeds", s))
-          Gen.map2 (fun a x -> Equip(a, x)) c i
-          Gen.map2 (fun a x -> Unequip(a, x)) c i
-          Gen.map2 (fun a v -> ChangeGold(a, v)) c (Gen.choose (-2000, 2000))
-          Gen.map2 (fun t s -> UpdateDescription(t, s)) target (el [ "changed"; "" ])
-          Gen.map2 (fun a k -> SpendResource(a, "focus", k)) c small ]
+              anyName
+              (Gen.oneof [ Gen.constant None; anyPlace |> Gen.map Some ])
+              (pick [ true; false ])
+          Gen.map2 (fun from towards -> AddExit(from, towards, "a path")) anyLocation anyLocation
+          Gen.map2 (fun character place -> MoveCharacter(character, place)) anyCharacter anyPlace
+          anyLocation |> Gen.map MoveParty
+          Gen.map2 (fun item destination -> TransferItem(item, destination)) anyItem anyDestination
+          anyItem |> Gen.map (fun item -> DestroyItem(item, "smashed"))
+          Gen.map3
+              (fun character severity damageType -> Damage(character, "hazard", severity, damageType))
+              anyCharacter
+              (pick [ Nuisance; Deadly ])
+              (pick [ Fire; Cold ])
+          Gen.map2 (fun character size -> Heal(character, "potion", size)) anyCharacter (pick [ Light; Greater; Full ])
+          Gen.map3
+              (fun character condition duration -> AddCondition(character, condition, duration))
+              anyCharacter
+              (pick [ Prone; Poisoned; Unconscious ])
+              (pick [ None; Some 10; Some -5 ])
+          Gen.map2
+              (fun character condition -> RemoveCondition(character, condition))
+              anyCharacter
+              (pick [ Prone; Poisoned; Unconscious ])
+          Gen.map2 (fun character levels -> AddExhaustion(character, levels)) anyCharacter small
+          Gen.map2
+              (fun character attitude -> SetAttitude(character, attitude))
+              anyCharacter
+              (pick [ Hostile; Indifferent; Friendly ])
+          Gen.map2 (fun target tag -> SetTag(target, tag)) anyTarget anyTag
+          Gen.map2 (fun target tag -> RemoveTag(target, tag)) anyTarget anyTag
+          Gen.map2 (fun key value -> SetFact(key, value)) (pick [ "bridge"; "Bad Key" ]) (pick [ "burned"; "" ])
+          anyName |> Gen.map (fun title -> StartQuest(title, "a goal"))
+          anyQuest |> Gen.map (fun quest -> UpdateQuest(quest, "a note"))
+          anyQuest |> Gen.map (fun quest -> CompleteQuest(quest, "done"))
+          anyQuest |> Gen.map (fun quest -> FailQuest(quest, "lost"))
+          minutes |> Gen.map AdvanceTime
+          pick [ Low; Moderate; High ] |> Gen.map (fun size -> AwardXp("deeds", size))
+          Gen.map2 (fun character item -> Equip(character, item)) anyCharacter anyItem
+          Gen.map2 (fun character item -> Unequip(character, item)) anyCharacter anyItem
+          Gen.map2 (fun character copper -> ChangeGold(character, copper)) anyCharacter (Gen.choose (-2000, 2000))
+          Gen.map2 (fun target text -> UpdateDescription(target, text)) anyTarget (pick [ "changed"; "" ])
+          Gen.map2 (fun character amount -> SpendResource(character, "focus", amount)) anyCharacter small ]
 
 /// A sequence of ops generated step by step, so item ids include ones created along the way.
 let genOps =
     gen {
         let! count = Gen.choose (1, 40)
         let! seed = Gen.choose (0, 1_000_000)
-        let mutable w = world
-        let ops = ResizeArray()
 
-        for k in 1..count do
-            let! op = genOp w
-            ops.Add op
-            let w', _, _ = Decide.applyOps (ctx [ (seed + k) % 20 + 1 ]) w [ op ]
-            w <- w'
+        // Each op is drawn from the world the ops before it made (newest op first while drawing).
+        let drawNext (sofar: Gen<World * Op list>) (step: int) =
+            gen {
+                let! current, ops = sofar
+                let! op = genOp current
+                let after, _, _ = Decide.applyOps (ctx [ (seed + step) % 20 + 1 ]) current [ op ]
+                return after, op :: ops
+            }
 
-        return List.ofSeq ops, seed
+        let! _, ops = [ 1..count ] |> List.fold drawNext (Gen.constant (world, []))
+        return List.rev ops, seed
     }
 
 type OpsArb =
@@ -136,9 +161,9 @@ let tests =
               let accepted, total =
                   samples
                   |> Array.fold
-                      (fun (a, t) (ops, seed) ->
+                      (fun (accepted, total) (ops, seed) ->
                           let _, _, rejected = run (ops, seed)
-                          a + ops.Length - rejected.Length, t + ops.Length)
+                          accepted + ops.Length - rejected.Length, total + ops.Length)
                       (0, 0)
 
               let ratio = float accepted / float total
@@ -147,25 +172,27 @@ let tests =
           }
 
           testPropertyWithConfig config "invariants hold after any op sequence" (fun (ops: Op list, seed: int) ->
-              let w, _, _ = run (ops, seed)
+              let after, _, _ = run (ops, seed)
 
-              match Invariants.check world w with
+              match Invariants.check world after with
               | [] -> ()
               | broken -> failtestf "%A\nops: %A" broken ops)
 
           testPropertyWithConfig config "the world is the fold of its events" (fun (ops: Op list, seed: int) ->
-              let w, events, _ = run (ops, seed)
-              Expect.equal (Evolve.fold world events) w "")
+              let after, events, _ = run (ops, seed)
+              Expect.equal (Evolve.fold world events) after "")
 
           testPropertyWithConfig config "tearing out the last page restores the page before" (fun (ops: Op list, seed: int) ->
               let half = ops.Length / 2
-              let w1, e1, _ = run (List.take half ops, seed)
-              let _, e2, _ = Decide.applyOps { Rng = Rng.seeded 1UL; AttackedThisPage = Set.empty } w1 (List.skip half ops)
+              let firstHalf, firstEvents, _ = run (List.take half ops, seed)
+
+              let _, secondEvents, _ =
+                  Decide.applyOps { Rng = Rng.seeded 1UL; AttackedThisPage = Set.empty } firstHalf (List.skip half ops)
 
               let setup = { Number = 0; Input = ""; Actions = []; Rolls = []; Requested = []; Rejected = []; Repaired = false; FirstOps = None; FirstRejected = None
                             Events = setupEvents; Beat = ""; Summary = ""; Narration = ""; Shot = None; ImagePrompt = None
                             Image = None; Audio = None; Timings = Map.empty }
 
-              let pages = [ setup; { setup with Number = 1; Events = e1 }; { setup with Number = 2; Events = e2 } ]
-              Expect.equal (Evolve.ofPages pages) (Evolve.fold w1 e2) "all pages"
-              Expect.equal (Evolve.ofPages (List.take 2 pages)) w1 "") ]
+              let pages = [ setup; { setup with Number = 1; Events = firstEvents }; { setup with Number = 2; Events = secondEvents } ]
+              Expect.equal (Evolve.ofPages pages) (Evolve.fold firstHalf secondEvents) "all pages"
+              Expect.equal (Evolve.ofPages (List.take 2 pages)) firstHalf "") ]
