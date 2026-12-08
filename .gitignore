@@ -430,3 +430,6 @@ tests/e2e/test-results/
 tests/e2e/playwright-report/
 .claude/settings.local.json
 .run/
+
+# Subagent git worktrees
+.claude/worktrees/
