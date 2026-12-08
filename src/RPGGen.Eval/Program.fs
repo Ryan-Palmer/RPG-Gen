@@ -22,7 +22,13 @@ let labelled (args: string list) =
     task {
         let repeats = flag "--repeats" args |> Option.map int |> Option.defaultValue 3
         let label = flag "--label" args |> Option.defaultValue "labelled"
-        let items = Labelled.load (Path.Combine(repoRoot, "evals", "labelled", "interpreter.json"))
+        // --set confirm: the confirmation set (docs/evals.md), run only to confirm a change chosen on the main set.
+        let set =
+            match flag "--set" args with
+            | Some "confirm" -> "interpreter-confirm"
+            | _ -> "interpreter"
+
+        let items = Labelled.load (Path.Combine(repoRoot, "evals", "labelled", set + ".json"))
         use http = Cassette.httpClient Cassette.Live
         let engine = Pipeline.create http Llm.defaults
         let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
@@ -41,7 +47,7 @@ let labelled (args: string list) =
 
         let report =
             {| RunId = runId
-               Set = "interpreter"
+               Set = set
                Repeats = repeats
                Summary = summary
                Readable =
@@ -137,5 +143,5 @@ let main argv =
         File.WriteAllText(Path.Combine(folder, "interpreter.txt"), Prompts.interpreter)
         0
     | _ ->
-        eprintfn "usage: RPGGen.Eval probe | play [--record <folder>] | labelled [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | dump <folder>"
+        eprintfn "usage: RPGGen.Eval probe | play [--record <folder>] | labelled [--set confirm] [--repeats N] [--label L] | resolver-labelled [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | dump <folder>"
         2

@@ -26,7 +26,24 @@ Reported: accuracy and per class (Wilson 95% intervals), **missed-roll rate** (r
 roll) and **false-roll rate** (no-roll items that rolled) separately, errors, items whose answer changed between
 repeats, median latency. Run: `dotnet run --project src/RPGGen.Eval -- labelled --repeats 3 --label <name>`.
 
-A Resolver labelled set (frozen world + fixed actions and rolls, scoring ops) is next.
+`evals/labelled/resolver.json`: 28 Resolver items (frozen world, fixed actions and forced dice, scoring the ops).
+Run: `resolver-labelled --repeats 3 --label <name>`.
+
+`evals/labelled/interpreter-confirm.json`: 24 fresh Interpreter items (8 no-roll, 8 refuse, 8 roll guards),
+written on 8 Dec after the baseline misses had been read. They guard against tuning to the 60-item set. Run
+with `labelled --set confirm` only to confirm a change already chosen on the main set, on both the old and
+the new prompt.
+
+### Accepting an Interpreter prompt change (written 8 Dec, before any variant was run)
+
+Items are compared one by one against the baseline, at 3 repeats each. An item is right if it is right in
+at least 2 of the 3 repeats. A change is accepted only if all of these hold:
+1. The false-roll and refuse marks are met on the 60-item set.
+2. No roll, skill, attack or rest item that was right at baseline is now wrong.
+3. Missed-roll stays within the baseline interval (at most 4%), and there are 0 errors.
+4. On the confirmation set, the new prompt does no worse than the old prompt on any class, counted by item.
+
+Test one change at a time, and cite each run id in the commit.
 
 ## 2. Story scenarios (state, prose and latency; not labels)
 
