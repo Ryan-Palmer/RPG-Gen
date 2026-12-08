@@ -397,6 +397,22 @@ let resolveUser (slice: string) (input: string) (actions: PlannedAction list) (r
 
     $"{slice}\nTHE PLAYER WROTE:\n{input}\n\nACTIONS:\n{acts}\n\nDICE:\n{rollText}{applied}"
 
+/// The quest note (8 Dec), appended after the Resolver's request only while a quest is active (Holly: a short
+/// per-request note naming the drift is the lever that works). In the baselines the Resolver met a quest's goal and
+/// wrote UpdateQuest saying so, and almost never CompleteQuest (main 0/6, confirmation 1/24).
+let questNote (world: World) =
+    let active = world.Quests.Values |> Seq.filter (fun quest -> quest.Status = Active) |> Seq.toList
+
+    if active.IsEmpty then
+        ""
+    else
+        let lines =
+            active
+            |> List.map (fun quest -> $"- {quest.Title} [{Id.quest quest.Id}]: done when: {quest.Goal}")
+            |> String.concat "\n"
+
+        $"\n\nACTIVE QUESTS:\n{lines}\nIf this page meets a quest's goal, end the quest with CompleteQuest, not UpdateQuest. UpdateQuest is only for progress that falls short of the goal."
+
 let repairUser (original: string) (rejections: Rejection list) =
     let lines =
         rejections

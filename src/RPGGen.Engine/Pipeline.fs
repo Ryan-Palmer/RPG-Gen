@@ -306,7 +306,7 @@ let resolveStep (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) 
         let slice1 = Prompts.stateSlice mechanics.World summaries
         let rollText = Prompts.rolls mechanics.World mechanics.Rolls
         let mechanicsFacts = Prompts.facts world0 mechanics.World mechanics.Events
-        let prompt = Prompts.resolveUser slice1 input actions rollText mechanicsFacts
+        let prompt = Prompts.resolveUser slice1 input actions rollText mechanicsFacts + Prompts.questNote mechanics.World
         let context: Decide.Ctx = { Rng = rng; AttackedThisPage = mechanics.Attacked }
         let! raw1, _, resolveCall = resolve engine mechanics.World prompt ct |> Task.map withExtras
         // The rest already advanced the clock: drop the Resolver's AdvanceTime (Mechanics.restTime). Dropped ops
