@@ -94,10 +94,10 @@ footer{font-size:14px;color:var(--soft)}
 
 <section class="band" id="turn">
 <div class="wrap">
-<h2>One turn crosses between models and code four times</h2>
+<h2>One turn passes between models and code several times</h2>
 <figure>
 <div class="plate"><div class="inner">
-<svg viewBox="0 0 1120 400" role="img" aria-label="The turn pipeline. Player text goes to the Interpreter model, then to Mechanics code, the Resolver model, Decide code, Evolve code, and the Narrator model. Illustration and voice follow in later phases.">
+<svg viewBox="0 0 1120 400" role="img" aria-label="The turn pipeline. Player text goes to the Interpreter model. Two small side questions follow: the object copier and the roll check. Then Mechanics code, the Resolver model, Decide code, Evolve code, and the Narrator model. Illustration and voice follow in later phases.">
 <defs>
 <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
 <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width="1" opacity=".18"/></pattern>
@@ -157,12 +157,21 @@ footer{font-size:14px;color:var(--soft)}
 <text x="1030" y="134" text-anchor="middle" font-size="12" fill="currentColor">Phases 3 and 4</text>
 <path d="M935 112 L958 112" stroke="var(--model)" stroke-width="1.5" stroke-dasharray="4 3" fill="none" marker-end="url(#ah)" style="color:var(--model)"/>
 </g>
+<!-- side questions -->
+<g>
+<rect x="336" y="8" width="210" height="58" fill="var(--bg)" stroke="var(--model)" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="441" y="28" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--model)">1b Side questions</text>
+<text x="441" y="45" text-anchor="middle" font-size="11.5" fill="currentColor">object in hand? roll needed?</text>
+<text x="441" y="59" text-anchor="middle" font-size="11" fill="var(--soft)">tiny calls, no state</text>
+<path d="M316 84 C326 70 326 50 334 44" fill="none" stroke="var(--model)" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#ah)" style="color:var(--model)"/>
+<path d="M470 66 C480 120 470 200 452 246" fill="none" stroke="var(--model)" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#ah)" style="color:var(--model)"/>
+</g>
 <!-- code stations -->
 <g>
 <rect x="372" y="248" width="140" height="84" fill="var(--bg)" stroke="var(--code)" stroke-width="2"/>
 <text x="442" y="276" text-anchor="middle" font-size="15" font-weight="700" fill="var(--code)">2 Mechanics</text>
-<text x="442" y="296" text-anchor="middle" font-size="12" fill="currentColor">rolls the d20, applies</text>
-<text x="442" y="312" text-anchor="middle" font-size="12" fill="currentColor">attacks and rests</text>
+<text x="442" y="296" text-anchor="middle" font-size="12" fill="currentColor">applies the checks, rolls</text>
+<text x="442" y="312" text-anchor="middle" font-size="12" fill="currentColor">the d20, attacks, rests</text>
 <rect x="752" y="248" width="140" height="84" fill="var(--bg)" stroke="var(--code)" stroke-width="2"/>
 <text x="822" y="276" text-anchor="middle" font-size="15" font-weight="700" fill="var(--code)">4 Decide</text>
 <text x="822" y="296" text-anchor="middle" font-size="12" fill="currentColor">checks each op, sets</text>
@@ -178,7 +187,7 @@ footer{font-size:14px;color:var(--soft)}
 </g>
 </svg>
 </div></div>
-<figcaption>Red steps are model calls. Blue steps are code. The route crosses the line every time a model hands work to code or code hands facts back. The dashed loop is the one repair pass: if the rules reject some ops, the Resolver sees the reasons and tries once more.</figcaption>
+<figcaption>Red steps are model calls. Blue steps are code. The route crosses the line every time a model hands work to code or code hands facts back. The dashed loop is the one repair pass: if the rules reject some ops, the Resolver sees the reasons and tries once more. The dashed box holds two small side questions about the Interpreter's answer. Code acts on their answers before any dice roll.</figcaption>
 <div class="key"><span class="km">Model: classifies and writes</span><span class="kc">Code: rolls, checks and stores</span></div>
 </figure>
 
@@ -186,15 +195,18 @@ footer{font-size:14px;color:var(--soft)}
 <div>
 <h3>Why so many small steps</h3>
 <p>v1 asked one model to rewrite the whole world as JSON twice a turn. It lost things, and it parsed facts back out of its own prose. v2 gives each model one narrow question with a fixed answer shape. Code handles everything that has a right answer.</p>
-<p>The three model calls share the same opening text: the world bible and the state slice. LM Studio reuses its prompt cache across them, so a text page takes about 4.7 seconds.</p>
+<p>The three main model calls share the same opening text: the world bible and the state slice. LM Studio reuses its prompt cache across them, so a text page takes about 4.7 seconds. The two side questions are tiny and add about 0.2 seconds when they run.</p>
 </div>
 <div>
 <h3>What each model sees</h3>
 <ul>
 <li>The <span class="m">Interpreter</span> sees the state slice and the player's words. It picks a kind for each action: Check, Contest, Attack, TakeRest, NoRoll or Impossible.</li>
+<li>The <span class="m">object copier</span> sees only the player's words and who acts. It copies the name of the object each actor handles. It runs only when the words can mark an object as someone's own ("her potion", "with the key").</li>
+<li>The <span class="m">roll check</span> sees only one action and the SRD rule for rolls. It answers ROLL or NO, and code reads how sure it is from the token odds.</li>
 <li>The <span class="m">Resolver</span> also sees the dice results and what code has already applied. It writes a short beat and the ops that make the beat true.</li>
 <li>The <span class="m">Narrator</span> sees only the beat and the facts. It must not add named people, places, objects or events.</li>
 </ul>
+<p>We first asked the Interpreter these two side questions in its own answer. That changed how it chose rolls: it rolled for plain questions such as asking for directions. As separate calls, they leave its answer exactly as before.</p>
 </div>
 </div>
 </div>
@@ -208,7 +220,10 @@ footer{font-size:14px;color:var(--soft)}
 <thead><tr><th>Question</th><th>Who</th><th>How</th></tr></thead>
 <tbody>
 <tr><td data-l="Question">What does the player mean?</td><td class="who" data-l="Who"><span class="tag m">Interpreter</span></td><td data-l="How">One action per character who acts. Actors and targets come from a list of ids that exist right now.</td></tr>
+<tr><td data-l="Question">Did the player ask for this action?</td><td class="who" data-l="Who"><span class="tag c">Code</span></td><td data-l="How">If the player names only Mira, code drops an extra action the model added for Bram (usually "Bram watches the treeline"). Words like "we" or "they" keep everyone's actions.</td></tr>
 <tr><td data-l="Question">Is a roll needed, and which one?</td><td class="who" data-l="Who"><span class="tag m">Interpreter</span></td><td data-l="How">The model names the skill, ability or saving throw. It picks the difficulty from the SRD ladder (5, 10, 15, 20, 25, 30), never a free number.</td></tr>
+<tr><td data-l="Question">Is this roll really needed?</td><td class="who" data-l="Who"><span class="tag m">Roll check</span> <span class="tag c">Code</span></td><td data-l="How">A very easy task (DC 5) needs no roll. For an Easy check, the roll check answers in two option orders. Code drops the roll only if both are at least 70% sure that the act is ordinary. Stealth and saving throws always keep their roll.</td></tr>
+<tr><td data-l="Question">Does the actor hold what the player says?</td><td class="who" data-l="Who"><span class="tag m">Object copier</span> <span class="tag c">Code</span></td><td data-l="How">The model only copies the words. Code compares them with what the party carries and what is here, and refuses the action if nobody has the thing. Everyday supplies, body parts and money in the purse pass.</td></tr>
 <tr><td data-l="Question">What is the bonus, and what does the die say?</td><td class="who" data-l="Who"><span class="tag c">Mechanics</span></td><td data-l="How">Code reads the sheet: ability modifier, proficiency, expertise, advantage. The d20 comes from a seeded generator for each page, so every run can replay.</td></tr>
 <tr><td data-l="Question">Does the attack hit, and for how much?</td><td class="who" data-l="Who"><span class="tag c">Mechanics</span></td><td data-l="How">Code rolls against AC and rolls the weapon's damage dice. A natural 20 is a critical hit. Attack damage never comes from the Resolver.</td></tr>
 <tr><td data-l="Question">May this happen at all?</td><td class="who" data-l="Who"><span class="tag c">Mechanics</span></td><td data-l="How">Code refuses an attack on a party member, an attack on a calm bystander the player did not name, and any action by a downed character.</td></tr>
@@ -257,6 +272,7 @@ footer{font-size:14px;color:var(--soft)}
 <ul>
 <li><b>One repair pass.</b> Rejected ops go back once with the reasons. Code keeps the repair only if the rules accept at least as many of its ops.</li>
 <li><b>Invariants after every page.</b> A violation fails the eval run. None so far.</li>
+<li><b>Fail safe.</b> If a side question fails or gives no odds, code keeps the roll and refuses nothing.</li>
 <li><b>New things get ids from their names.</b> On the page where a new thing appears, the model refers to it as "here" or through its holder. That way it never invents ids.</li>
 </ul>
 </div>
@@ -310,6 +326,8 @@ footer{font-size:14px;color:var(--soft)}
 <tr><td data-l="Change">Hazard damage uses the SRD trap tiers by level band.</td><td data-l="Why">The model picks a severity, never a number.</td></tr>
 <tr><td data-l="Change">XP for non-combat deeds uses the SRD XP budget (Low, Moderate, High).</td><td data-l="Why">The SRD has no milestone table. This keeps awards on its scale.</td></tr>
 <tr><td data-l="Change">No encumbrance, no spell components, no weapon mastery.</td><td data-l="Why">Bookkeeping that adds little in prose.</td></tr>
+<tr><td data-l="Change">Very easy skill and ability checks (DC 5) succeed without a roll. Saving throws still roll.</td><td data-l="Why">The model picks DC 5 only for acts such as lighting a torch. A roll there adds nothing to the story.</td></tr>
+<tr><td data-l="Change">Everyday supplies (food, water, flint, a bedroll) are assumed. Money stays exact.</td><td data-l="Why">Nobody wants ration bookkeeping. Keys, weapons, potions, tools, light and rope must still be held by someone.</td></tr>
 <tr><td data-l="Change">Downed characters stabilise and wake on a rest, until death saves arrive in Phase 5.</td><td data-l="Why">Without death saves, a downed character would never recover.</td></tr>
 </tbody>
 </table>
@@ -338,14 +356,16 @@ footer{font-size:14px;color:var(--soft)}
 <div class="two">
 <div>
 <p>The split pays off in testing. The code steps have unit and property tests. Each model step gets its own frozen labelled set, so a fault traces to one prompt: 60 Interpreter items and 28 Resolver items with forced dice. Story runs over 8 scenarios guard against regressions in state, prose and speed.</p>
-<p>The baselines from 8 December show where the work is. The Interpreter rolls for some everyday acts. It also misses that an actor does not carry the item they use. Two prompt rewrites did not beat the noise, so the next fix changes the answer shape: a field for the item used, which code checks against what the party carries.</p>
+<p>The baselines from 8 December showed two faults. The Interpreter rolled for everyday acts, and it missed that an actor did not carry the item they used. Two prompt rewrites did not beat the noise. The fixes leave the Interpreter's prompt as it was: two code rules and two side questions, each measured against same-day baselines. Both marks now pass, and no needed roll was lost.</p>
+<p>Next: the Resolver's weak spots. When the party agrees to a task, it does not start a quest. After a rest, it advances the clock again.</p>
 </div>
 <div>
 <div class="nums">
-<div class="num"><div class="v">0</div><div class="l">invariant violations in about 860 story pages</div></div>
+<div class="num"><div class="v">0</div><div class="l">invariant violations in every story run</div></div>
 <div class="num"><div class="v">12 to 14%</div><div class="l">ops rejected at first try (mark: 25% at most)</div></div>
-<div class="num"><div class="v bad">23%</div><div class="l">false rolls on no-roll items (mark: 15% at most)</div></div>
-<div class="num"><div class="v bad">71%</div><div class="l">impossible actions refused (mark: 80% at least)</div></div>
+<div class="num"><div class="v">4 to 6%</div><div class="l">false rolls on no-roll items (mark: 15% at most; was 23%)</div></div>
+<div class="num"><div class="v">96 to 100%</div><div class="l">impossible actions refused (mark: 80% at least; was 71%)</div></div>
+<div class="num"><div class="v">0</div><div class="l">needed rolls missed, of 102</div></div>
 <div class="num"><div class="v">91%</div><div class="l">Resolver labelled set correct</div></div>
 <div class="num"><div class="v">4.7 s</div><div class="l">median text page</div></div>
 </div>
