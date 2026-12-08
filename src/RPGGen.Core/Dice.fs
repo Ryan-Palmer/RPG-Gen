@@ -32,14 +32,15 @@ type Rng = { Next: int -> int } // Next sides -> 1..sides
 
 module Rng =
     /// SplitMix64: small, fast, and identical on every platform (System.Random's algorithm is not a contract).
+    /// The one deliberate piece of mutable state in Core: the generator's counter, hidden behind `Next`, so the rules
+    /// can take an `Rng` instead of threading generator state through every function.
     let seeded (seed: uint64) =
         let mutable state = seed
 
         let next () =
             state <- state + 0x9E3779B97F4A7C15UL
-            let mutable z = state
-            z <- (z ^^^ (z >>> 30)) * 0xBF58476D1CE4E5B9UL
-            z <- (z ^^^ (z >>> 27)) * 0x94D049BB133111EBUL
+            let z = (state ^^^ (state >>> 30)) * 0xBF58476D1CE4E5B9UL
+            let z = (z ^^^ (z >>> 27)) * 0x94D049BB133111EBUL
             z ^^^ (z >>> 31)
 
         { Next = fun sides -> int (next () % uint64 sides) + 1 }

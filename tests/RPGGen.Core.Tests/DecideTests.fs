@@ -218,6 +218,46 @@ let tests =
               Expect.contains events (LevelGained(bid, 2, { Current = 20; Max = 20; Temp = 0 })) ""
           }
 
+          test "one award can raise two levels, HP growing each time" {
+              let w = { world with Characters = world.Characters.Add(bid, { bram' world with Xp = 899 }) }
+
+              let gains =
+                  Decide.awardXp w Low
+                  |> List.choose (function
+                      | LevelGained(c, level, hp) when c = bid -> Some(level, hp.Max)
+                      | _ -> None)
+
+              Expect.equal gains [ 2, 20; 3, 28 ] "12, +8, +8"
+          }
+
+          test "a short rest spends Hit Dice one at a time until little is missing" {
+              let b = bram' world
+              let w = { world with Characters = world.Characters.Add(bid, { b with HitDice = { b.HitDice with Current = 3; Max = 3 } }) }
+              let hurt = Evolve.fold w (Decide.damage (bram' w) 10 Slashing "cut")
+              let rested = Evolve.fold hurt (Decide.rest (Rng.fixedRolls [ 1 ]) hurt ShortRest)
+              Expect.equal (bram' rested).Hp.Current 8 "2 + 3 + 3, then 4 missing is under half a d10 + 1"
+              Expect.equal (bram' rested).HitDice.Current 1 "two dice spent"
+          }
+
+          test "a new character's kit gets distinct ids for things with the same name" {
+              let pip: Op =
+                  CreateCharacter
+                      { Name = "Pip"
+                        Concept = "Pip"
+                        Visual = "Pip"
+                        Description = ""
+                        StatBlock = Some "commoner"
+                        Attitude = Friendly
+                        Place = Place "here"
+                        Carrying = [ "Rope"; "Rope" ] }
+
+              let _, events = apply world [ pip ]
+              let ids = events |> List.choose (function ItemCreated i when i.Name = "Rope" -> Some i.Id | _ -> None)
+              Expect.equal ids.Length 2 "two ropes (the stat block brings its own gear too)"
+              Expect.equal (ids |> List.distinct).Length 2 "distinct"
+              Expect.isFalse (ids |> List.exists (fun i -> world.Items.ContainsKey i)) "none clash with Mira's rope"
+          }
+
           test "conditions expire when time passes" {
               let w, _ = apply world [ AddCondition(mid, Poisoned, Some 60) ]
               let w, events = apply w [ AdvanceTime 61 ]

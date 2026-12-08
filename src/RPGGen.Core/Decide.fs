@@ -139,13 +139,17 @@ let awardXp (w: World) (size: XpAward) =
           if c.Life <> Dead then
               XpGained(c.Id, amount)
               let newLevel = min 20 (Srd.levelForXp (c.Xp + amount))
-              let mutable hp = c.Hp
+              let gain = Sheet.hpPerLevel c
 
-              for level in c.Level + 1 .. newLevel do
-                  let gain = Sheet.hpPerLevel c
-                  // Only a character who is up feels the new strength now; a downed one gains the maximum.
-                  hp <- { hp with Max = hp.Max + gain; Current = (if c.Life = Alive then hp.Current + gain else hp.Current) }
-                  LevelGained(c.Id, level, hp) ]
+              // Only a character who is up feels the new strength now; a downed one gains the maximum.
+              let grow (hp: Hp) =
+                  { hp with Max = hp.Max + gain; Current = (if c.Life = Alive then hp.Current + gain else hp.Current) }
+
+              yield!
+                  [ c.Level + 1 .. newLevel ]
+                  |> List.scan (fun (_, hp) level -> level, grow hp) (c.Level, c.Hp)
+                  |> List.tail
+                  |> List.map (fun (level, hp) -> LevelGained(c.Id, level, hp)) ]
 
 /// Rests for the whole party (SRD). Short rest: one hour; spend Hit Dice (rolled, plus Con) while at least
 /// half a die's worth of HP is missing; short-rest pools refill. Long rest: eight hours; full HP, all Hit Dice,
@@ -164,13 +168,15 @@ let rest (rng: Rng) (w: World) (kind: RestKind) =
     match kind with
     | ShortRest ->
         [ for c in members do
-              let mutable hp = if c.Life = Down then 1 else c.Hp.Current
-              let mutable dice = c.HitDice.Current
+              // Spend Hit Dice one at a time while at least half a die's worth of HP is missing.
+              let rec spend hp dice =
+                  if dice > 0 && c.Hp.Max - hp >= c.HitDie / 2 + 1 then
+                      let _, rolled = Rng.roll rng (Dice.d 1 c.HitDie |> Dice.plus (Sheet.modifier c Constitution))
+                      spend (min c.Hp.Max (hp + max 0 rolled)) (dice - 1)
+                  else
+                      hp, dice
 
-              while dice > 0 && c.Hp.Max - hp >= c.HitDie / 2 + 1 do
-                  let _, rolled = Rng.roll rng (Dice.d 1 c.HitDie |> Dice.plus (Sheet.modifier c Constitution))
-                  hp <- min c.Hp.Max (hp + max 0 rolled)
-                  dice <- dice - 1
+              let hp, dice = spend (if c.Life = Down then 1 else c.Hp.Current) c.HitDice.Current
 
               if dice <> c.HitDice.Current then
                   HitDiceSet(c.Id, dice)
@@ -272,21 +278,25 @@ let newNpc (w: World) (spec: NewCharacter) (location: LocationId) (id: Character
           Gold = 0
           Tags = Set.empty }
 
-    let mutable taken = Set.empty
-
-    let make name kind =
-        let i = gearItem w (fun s -> taken.Contains s) id name kind
-        taken <- taken.Add(Id.item i.Id)
-        i
-
-    let kit =
+    let wanted =
         [ for key in sb.Gear do
               match Srd.tryWeapon key, Srd.tryArmor key with
-              | Some wd, _ -> make wd.Name (Weapon key), true
-              | None, Some ad -> make ad.Name (Armor key), true
+              | Some wd, _ -> wd.Name, Weapon key, true
+              | None, Some ad -> ad.Name, Armor key, true
               | None, None -> ()
           for name in spec.Carrying do
-              make name Gear, false ]
+              name, Gear, false ]
+
+    // Each item's id must differ from the ids already given to this character's earlier items.
+    let kit =
+        wanted
+        |> List.fold
+            (fun (made, taken: Set<string>) (name, kind, equip) ->
+                let i = gearItem w taken.Contains id name kind
+                (i, equip) :: made, taken.Add(Id.item i.Id))
+            ([], Set.empty)
+        |> fst
+        |> List.rev
 
     [ CharacterCreated c
       for i, equip in kit do
