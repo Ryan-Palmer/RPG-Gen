@@ -61,11 +61,13 @@ type Advantage =
     | Advantage
     | Disadvantage
 
-/// An NPC's attitude toward the party (SRD social interaction).
+/// An NPC's attitude toward the party (SRD social interaction). The case order is the order of the schema's enum,
+/// and Gemma leans to the first option: with Hostile first, people met in talk were created Hostile (8 Dec,
+/// Old Tam). Indifferent, the SRD's default for a stranger, comes first.
 type Attitude =
-    | Hostile
     | Indifferent
     | Friendly
+    | Hostile
 
 type RestKind =
     | ShortRest
