@@ -144,6 +144,7 @@ SRD text is at `.run/srd/srd.txt` (re-extract with `.run/tools/Scripts/python.ex
 - Done (c6b1f7c): Regex patterns as named module values or active patterns (`mayCue`, `mayRest`, `dropUnasked`'s group words).
 
 ## Later (ideas outside the current phase)
+- Prompt nit (seen in the Aspire GenAI view, 8 Dec): the party sheet runs fields together, "8 gp Looks:" and "grumbling about it Carrying:". Add separators ("; Looks:", ". Carrying:"). A prompt change: A/B with eval runs, after the gate.
 
 - Kev (open, Apache-2.0, Qwen3.5-4B LoRA, its own Python server, https://github.com/jaredpalmer/kev) as a yes/no classifier, if the Interpreter's object extraction proves the weak link. Try giving the Interpreter the last page or two first (Holly's approach). Needs Ryan's OK to download. Jev is hosted only, so out.
 
