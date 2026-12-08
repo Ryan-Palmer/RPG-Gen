@@ -1,0 +1,23 @@
+/// Word cues in the player's text: cheap tests that decide whether a side question is worth asking.
+module RPGGen.Core.Cues
+
+open System.Text.RegularExpressions
+
+/// Matches any of `words` as a whole word, in any case. An entry may be a regex fragment ("keeps?", "carr\w*").
+let wholeWords (words: string list) =
+    let alternatives = String.concat "|" words
+    Regex(@"\b(" + alternatives + @")\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+
+/// Words that can mark an object as someone's own, or say who holds it (the object check's copy call).
+let ownership =
+    wholeWords [ "his"; "her"; "their"; "my"; "its"; "with"; "using"; @"carr\w*"; "keeps?"; "holds?"; "has"; "had" ]
+
+/// Words that speak for the whole party rather than one member.
+let group =
+    wholeWords [ "we"; "us"; "our"; "they"; "them"; "everyone"; "everybody"; "all"; "together"; "party"; "both"; "others"; "rest" ]
+
+/// Words that could mean a rest (the rest check).
+let rest =
+    wholeWords
+        [ "rest"; "rests"; "resting"; "sleep"; "sleeps"; "sleeping"; "slept"; "camp"; "camping"; "night"; "overnight"
+          "dawn"; "morning"; "sunrise"; "breath"; "breather"; "bed"; "beds" ]

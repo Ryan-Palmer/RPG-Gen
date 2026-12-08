@@ -105,12 +105,7 @@ let settleTrivial (action: PlannedAction) =
 /// roll ("Bram watches the treeline"): 3 to 9 per 288-page story run on 8 Dec, and never one the player asked
 /// for. If the text names nobody (a bare pronoun), everything is kept.
 let dropUnasked (world: World) (input: string) (actions: PlannedAction list) =
-    let group =
-        System.Text.RegularExpressions.Regex.IsMatch(
-            input,
-            @"\b(we|us|our|they|them|everyone|everybody|all|together|party|both|others|rest)\b",
-            System.Text.RegularExpressions.RegexOptions.IgnoreCase
-        )
+    let group = Cues.group.IsMatch input
 
     // Only party members count: a text that names just an NPC ("Ask the guard...") names no actor.
     let namedParty =
@@ -163,13 +158,8 @@ let settleByOdds (action: PlannedAction) (odds: (float * float) option list) =
 
 /// The rest check (8 Dec; DECISIONS): the Interpreter often reads "we make camp for the night" as a search only,
 /// or as a short rest. A side question (LONG, SHORT or NO, odds in three option orders) runs when the player's
-/// words could mean a rest. Spike: spikes/phase1/rest_odds.py, 30/30 on lines its rule's author never saw.
-let mayRest (input: string) =
-    System.Text.RegularExpressions.Regex.IsMatch(
-        input,
-        @"\b(rest|rests|resting|sleep|sleeps|sleeping|slept|camp|camping|night|overnight|dawn|morning|sunrise|breath|breather|bed|beds)\b",
-        System.Text.RegularExpressions.RegexOptions.IgnoreCase
-    )
+/// words could mean a rest. Spike: spikes/phase1/rest_odds.fsx, 30/30 on lines its rule's author never saw.
+let mayRest (input: string) = Cues.rest.IsMatch input
 
 let restThreshold = 0.8
 

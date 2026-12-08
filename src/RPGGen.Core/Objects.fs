@@ -186,8 +186,7 @@ let checkAction (world: World) (actor: Character) (input: string) (action: Plann
 
 /// The player's text could mark an object as someone's own, so the copy call is worth making. Without a cue
 /// `cued` never refuses, so turns without one skip the call.
-let mayCue (input: string) =
-    Regex.IsMatch(input.ToLowerInvariant(), @"\b(his|her|their|my|its|with|using|carr\w*|keeps?|holds?|has|had)\b")
+let mayCue (input: string) = Cues.ownership.IsMatch input
 
 /// The player's words may name another's thing: a his, her, their or its just before the object words, with another
 /// character here named earlier in the sentence ("Mira asks Old Tam if she can borrow his oilskin coat"; "Hilde asks
