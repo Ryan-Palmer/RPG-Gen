@@ -78,6 +78,52 @@ Metrics:
   the page or the player's input. A cheap proxy for invented people and places.
 - Latency p50 / p95 per stage and per page.
 
+### Proposed: `Recreations` (same-name re-creation; 8 Dec, descriptive only, no pass mark)
+
+The Resolver sometimes creates a character who already exists in the story under the same name, which breaks
+continuity. Clear cases are rare and are named people ("Barnaby" re-created five pages after he appeared, both
+at the cliff foot with the party; "Hooded Figure" re-created four pages later at the fish market). Most counted
+cases are generic creatures ("Cave Dweller", "Grey Wolf", "Dread Skeleton"): a second one while the first still
+stands. Whether that is a slip or a reinforcement is Ryan's call; six narrations were read, and some present the
+new one as a first appearance. Rule, computed by code from the saved pages (`Metrics.recreations`):
+
+- **Name match:** the same set of name words, ignoring case, numbers, "the"/"a"/"an" and word order
+  ("The Chapel Keeper 2" = "Chapel Keeper"). Near-names ("Shadowed Skulker" and "Shadow Skulker") do not match,
+  so the metric is a lower bound.
+- **A re-creation:** a `CharacterCreated` of a NonPlayer on a page after the opening whose name matches someone
+  who, **in the state before that page** (what the Resolver saw), is not Dead (Down counts as alive) and is at
+  the party's location or at the new character's location.
+- **Legitimate, not counted:** repeats within one page (a crowd: "Thug", "Thug" on one page get `-2`, `-3` ids;
+  the earlier one is not in the state before the page).
+- **Ambiguous, not counted:** repeats of someone dead or elsewhere (a second dockworker in another street may
+  be a new person). Known miss: "Wet Shadow" in `-151558-quest-rest` (compass-shore s3) counts on page 10 but
+  not on page 11, where the first two stand in a "shelter of the landing" the party had left.
+- **Numerator:** pages with at least one re-creation. **Denominator:** pages played (the opening excluded), the
+  same shape as `GameWords` and `UnknownNames`. Also reported: `RecreationStories` (stories with one) and
+  `RecreationSamples` (names re-created, with counts).
+- **Known false positive:** real reinforcements of a generic kind ("Dread Skeleton" -2 to -7 as the party
+  presses deeper). Code cannot tell them from a slip without reading the prose; a narration rule is not used.
+
+Offline evidence (`spikes/phase1/recreations.fsx`, 17 saved 24-story runs, 4826 pages, 8 Dec): 100 creations
+were re-creations under this rule, on 82 pages (1.7%) in 66 of 408 stories; 30 more repeated someone dead or
+elsewhere and 23 were same-page crowds. Per run: 2 to 10 pages. Noise: `baseline-a` and `baseline-b`
+(commits `42089a5` and `53c1a16`, which differ only in a progress note) gave 2 and 10 pages, so the same-config
+spread covers the whole range seen; the 3 / 10 / 15 same-name creations noted in PROGRESS for `-rules`,
+`-rollcheck` and `-quest-rest` (all kinds; the script finds 3, 10 plus 1 loose, and 15) are not a trend. One
+24-story run cannot confirm a fix; a change counts only if it moves outside that spread. Three scenarios carry
+most of it: compass-trouble (a re-creation in 18 of its 51 stories), compass-woods (15) and greyhollow-descent
+(14); every other scenario has at most 8, and the three bell scenarios 7 between them. Opinion (input,
+scenario and page position are confounded): these pages are open invitations ("Bram challenges the woods to
+show themselves", "Bram shouts up at the cave mouth", "We press on deeper", "We sit down and wait"), where the
+Resolver brings on a newcomer instead of using someone already there; only 9 of the 100 inputs use a word of
+the re-created name.
+
+Applying it to a saved run: `RPGGen.Eval rescore <run> [--out <file>]` recomputes every story metric from
+`pages.jsonl` with the current code (failures and retries from the original scorecard) and writes
+`rescore.json` beside the scorecard, which is left alone. On 8 Dec it reproduced every existing `Overall`
+metric of all 17 saved runs exactly and gave the same re-creation pages and stories as the script. If old
+pages stop reading as the current `Page` type, the script is the instrument.
+
 ## Noise and decisions
 
 - Model sampling is not seeded; seeds drive the dice. Stories diverge after the first sample, so seeds are

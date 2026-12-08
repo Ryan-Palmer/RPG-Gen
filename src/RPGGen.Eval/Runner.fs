@@ -9,6 +9,7 @@ open System.Net.Http
 open System.Text.Json
 open System.Threading
 open FSharp.Control
+open FsToolkit.ErrorHandling
 open RPGGen.Core
 open RPGGen.Engine
 
@@ -174,12 +175,93 @@ let overall (runs: StoryRun list) =
        UnknownNames = ratio (total _.UnknownNamePages) (total _.Pages)
        UnknownNameSamples =
         metrics |> List.collect _.UnknownNames |> List.countBy id |> List.sortByDescending snd |> List.truncate 20
+       // Proposed (docs/evals.md, "Re-creations"): descriptive until its noise is measured.
+       Recreations = ratio (total _.RecreationPages) (total _.Pages)
+       RecreationStories = metrics |> List.filter (fun story -> story.RecreationPages > 0) |> List.length
+       RecreationSamples =
+        metrics |> List.collect _.Recreations |> List.countBy id |> List.sortByDescending snd |> List.truncate 20
        Interpret = timing "interpret"
        Resolve = timing "resolve"
        Repair = timing "repair"
        Narrate = timing "narrate"
        NarrateFirst = timing "narrate_first"
        Total = timing "total" |}
+
+/// One line of a run's pages.jsonl.
+type SavedPage = { Scenario: string; Seed: int; Page: Page }
+
+/// `rescore <run> [--out <file>]`: the story metrics recomputed from a saved run's pages with the current code
+/// (no model calls), written to `output` (by default `rescore.json` beside the original scorecard, which is left
+/// alone). Failures and retries are not in the pages; they come from the original scorecard. Fails on runs whose
+/// pages no longer read as `Page` (then `spikes/phase1/recreations.fsx` is the instrument for re-creations).
+let rescore (folder: string) (output: string) =
+    let lines = File.ReadAllLines(Path.Combine(folder, "pages.jsonl"))
+
+    let saved =
+        lines
+        |> Array.toList
+        |> List.mapi (fun index line -> Json.deserialize<SavedPage> line |> Result.mapError (sprintf "line %d: %s" (index + 1)))
+        |> List.sequenceResultM
+
+    // (scenario, seed) -> (turn failures, transport retries), from the original scorecard.
+    let counted =
+        let path = Path.Combine(folder, "scorecard.json")
+
+        if not (File.Exists path) then
+            Map.empty
+        else
+            use doc = JsonDocument.Parse(File.ReadAllText path)
+
+            match doc.RootElement with
+            | Prop "Stories" stories ->
+                [ for story in stories.EnumerateArray() do
+                      let metrics = story.GetProperty "Metrics"
+
+                      (story.GetProperty("Scenario").GetString() |> string, story.GetProperty("Seed").GetInt32()),
+                      (metrics.GetProperty("TurnFailures").GetInt32(), metrics.GetProperty("TransportRetries").GetInt32()) ]
+                |> Map.ofList
+            | _ -> Map.empty
+
+    match saved with
+    | Error error ->
+        eprintfn "rescore: %s does not read as the current Page type (%s); use spikes/phase1/*.fsx for old runs" folder error
+        2
+    | Ok saved ->
+        let runs =
+            saved
+            |> List.groupBy (fun line -> line.Scenario, line.Seed)
+            |> List.map (fun ((scenario, seed), lines) ->
+                let failures, retries = counted.TryFind(scenario, seed) |> Option.defaultValue (0, 0)
+
+                ({ Scenario = scenario
+                   Seed = seed
+                   Metrics = Metrics.ofStory (lines |> List.map _.Page) failures retries }: StoryRun))
+
+        let rescored =
+            {| RunId = Path.GetFileName(Path.TrimEndingDirectorySeparator folder)
+               Rescored = DateTime.Now.ToString("yyyyMMdd-HHmmss")
+               GitCommit = git "rev-parse --short HEAD"
+               Overall = overall runs
+               ByScenario =
+                runs
+                |> List.groupBy _.Scenario
+                |> List.map (fun (name, stories) -> {| Scenario = name; Metrics = overall stories |}) |}
+
+        File.WriteAllText(output, JsonSerializer.Serialize(rescored, reportOptions))
+        let recreations = rescored.Overall.Recreations
+
+        printfn
+            "%s: %d stories, %d pages; Recreations %d/%d pages (%.1f%%), stories with one %d; written %s"
+            rescored.RunId
+            rescored.Overall.Stories
+            rescored.Overall.Pages
+            recreations.Hits
+            recreations.Of
+            (100.0 * recreations.Rate)
+            rescored.Overall.RecreationStories
+            output
+
+        0
 
 let private html (title: string) (scorecardJson: string) (samples: (string * Page list) list) =
     let encode (text: string) = Net.WebUtility.HtmlEncode text
