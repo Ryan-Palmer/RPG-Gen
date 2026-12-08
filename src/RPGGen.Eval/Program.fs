@@ -126,8 +126,12 @@ let main argv =
 
     match args with
     | [ "probe" ] -> wait (Probe.run ())
-    | [ "play" ] -> wait (Play.run Cassette.Live stories)
-    | [ "play"; "--record"; folder ] -> wait (Play.run (Cassette.Record folder) stories)
+    | [ "play" ] -> wait (Play.run Cassette.Live stories Play.script)
+    | [ "play"; "--record"; folder ] -> wait (Play.run (Cassette.Record folder) stories Play.script)
+    // A one-off script on the compass opening: one input per line (not an eval; for checking a flow by eye).
+    | [ "play"; "--script"; file ] ->
+        let lines = File.ReadAllLines file |> Array.map _.Trim() |> Array.filter (fun l -> l <> "") |> List.ofArray
+        wait (Play.run Cassette.Live stories lines)
     | "labelled" :: rest -> wait (labelled rest)
     | "resolver-labelled" :: rest -> wait (resolverLabelled rest)
     | "run" :: set :: rest ->
@@ -160,5 +164,5 @@ let main argv =
 
         0
     | _ ->
-        eprintfn "usage: RPGGen.Eval probe | play [--record <folder>] | labelled [--set confirm] [--repeats N] [--label L] | resolver-labelled [--set confirm] [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | dump <folder>"
+        eprintfn "usage: RPGGen.Eval probe | play [--record <folder> | --script <file>] | labelled [--set confirm] [--repeats N] [--label L] | resolver-labelled [--set confirm] [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | dump <folder>"
         2

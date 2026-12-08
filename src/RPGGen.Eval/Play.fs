@@ -24,7 +24,8 @@ let print (e: Pipeline.TurnEvent) =
         printfn "  timings: %s" (String.Join(", ", p.Timings |> Seq.map (fun kv -> $"{kv.Key} {kv.Value:F1}s")))
     | Pipeline.Failed e -> printfn "  FAILED: %s" e
 
-let run (mode: Cassette.Mode) (storiesRoot: string) =
+/// `script`: the inputs to play (Samples.smokeScript, or a file given with --script).
+let run (mode: Cassette.Mode) (storiesRoot: string) (script: string list) =
     task {
         use http = Cassette.httpClient mode
         let engine = Pipeline.create http Llm.defaults
