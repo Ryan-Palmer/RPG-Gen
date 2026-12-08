@@ -29,6 +29,14 @@ Core rules engine and its tests (7 Dec). Character sheets gained `Expertise`, `H
 
 **8 Dec:** all baselines are done and recorded in DECISIONS (8 Dec entries), with run ids. Pass marks failing: Interpreter false-roll 23% and refuse 71%; story TurnFailures 1 (a Resolver op-repetition loop, seen twice in ~860 pages). Prompt wording alone did not help: two variants were rejected, and the item-level noise is about 3 of 60 items. Accept rule and confirmation set: `docs/evals.md`. Per-item comparison: `python scripts/compare-labelled.py <base run> <new run>`.
 
+**Done since:** the array cap, a 3,000-token cap on JSON replies and one resample for unparsable replies. TurnFailures is now 0 (`20261208-103212-resample`). Architecture explainer: `docs/architecture.html`, also published as a private artifact for Ryan.
+
+**Object-words prototype** (`spikes/phase1/object_words.py`, run on the fixtures with `RPGGen.Eval dump .run/proto`, 3 repeats per item):
+- A nullable `Uses` field failed. The model wrote "null" for missing items (7 of 9) or named a held item instead (a key became the thieves' tools).
+- A string field, "copy the object words from the player's text", named 6 of 9 missing items in every repeat (potion, vial, wand, master key, horn, grappling hook). It missed the crossbow (empty) and the key (named the chest). The bell was named, but the quick matcher wrongly matched it.
+- It also names everyday things every time: flask, bread, waterskin, coins. A strict check would refuse those.
+- **Waiting on Ryan:** should everyday supplies (food, drink, coins, flint and the like) be assumed and untracked, or tracked as real items, such as the SRD Explorer's Pack? After that: a proper matcher, then the Core change with a DECISIONS entry and an advisor review.
+
 Next, in separate commits, each measured:
 1. Cap model-output arrays with `maxItems` 16 in `Schema.fs`. Check with the probe that LM Studio enforces it. Re-record the cassette, add a DECISIONS entry, then run the Resolver set and one story run.
 2. Structural Interpreter levers (Core contract change, so DECISIONS entry plus an advisor review first):
