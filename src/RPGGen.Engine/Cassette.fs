@@ -35,39 +35,39 @@ let private respond (status: HttpStatusCode) (text: string) (contentType: string
 type Handler(mode: Mode) =
     inherit DelegatingHandler(new HttpClientHandler())
 
-    member private _.BaseSend(req, ct) = base.SendAsync(req, ct)
+    member private _.BaseSend(request, ct) = base.SendAsync(request, ct)
 
-    override this.SendAsync(req, ct) =
+    override this.SendAsync(request, ct) =
         task {
             let! body =
-                match req.Content with
+                match request.Content with
                 | null -> Task.FromResult ""
-                | c -> c.ReadAsStringAsync(ct)
+                | content -> content.ReadAsStringAsync(ct)
 
-            let url = string req.RequestUri
+            let url = string request.RequestUri
 
             match mode with
-            | Live -> return! this.BaseSend(req, ct)
+            | Live -> return! this.BaseSend(request, ct)
             | Record folder ->
-                let! resp = this.BaseSend(req, ct)
-                let! text = resp.Content.ReadAsStringAsync(ct)
+                let! response = this.BaseSend(request, ct)
+                let! text = response.Content.ReadAsStringAsync(ct)
 
                 let contentType =
-                    match resp.Content.Headers.ContentType with
+                    match response.Content.Headers.ContentType with
                     | null -> "application/json"
-                    | ct -> string ct
+                    | mediaType -> string mediaType
 
                 Directory.CreateDirectory folder |> ignore
 
                 let entry =
                     { Url = url
                       Request = body
-                      Status = int resp.StatusCode
+                      Status = int response.StatusCode
                       ContentType = contentType
                       Response = text }
 
                 File.WriteAllText(Path.Combine(folder, key body + ".json"), Json.serialize entry)
-                return respond resp.StatusCode text contentType
+                return respond response.StatusCode text contentType
             | Replay folder ->
                 let path = Path.Combine(folder, key body + ".json")
 
@@ -75,7 +75,7 @@ type Handler(mode: Mode) =
                     return failwith $"cassette miss: no recording for this request in {folder}\n{body}"
                 else
                     match Json.deserialize<Entry> (File.ReadAllText path) with
-                    | Error e -> return failwith $"cassette {path}: {e}"
+                    | Error error -> return failwith $"cassette {path}: {error}"
                     | Ok entry ->
                         return respond (enum<HttpStatusCode> entry.Status) entry.Response entry.ContentType
         }
