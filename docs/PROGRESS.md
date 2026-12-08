@@ -46,7 +46,7 @@ Core rules engine and its tests (7 Dec). Character sheets gained `Expertise`, `H
 
 Next: a roll check as its own call, built on what the spikes showed:
 1. Kev's framing (bare action, the SRD rule, no state, no proposed check): Gemma 9/10 with it (`spikes/phase1/kev_framing.py`).
-2. Read the odds, not votes: plain-text first word, no schema, `logprobs` with `top_logprobs` 10, case/space variants summed (Holly's `first_word_odds`, `I:\Repos\Hollypp\lmstudio.py`). Demote a check only when p(no roll) ≥ a threshold in both option orders; tune the threshold so missed rolls stay 0.
+2. Read the odds, not votes: plain-text first word, no schema, `logprobs` with `top_logprobs` 10, case/space variants summed (Holly's `first_word_odds`, `I:\Repos\Holly\app\lmstudio.py`). Demote a check only when p(no roll) ≥ a threshold in both option orders; tune the threshold so missed rolls stay 0.
 3. Run it only on Easy checks of knowledge/social/search skills. Spike offline over saved outputs first; gate: fresh no-roll items demoted, zero demotions on any roll item (main and confirmation). Then build, then 2 main + confirmation + story runs.
 After that: Resolver weak spots (quest, AdvanceTime after a rest), heldout scenarios, play checkpoint 1 (rules cut to review: DC 5 needs no roll).
 
