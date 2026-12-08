@@ -44,9 +44,8 @@ let tests =
               let json =
                   """{"Name":"Old Tam","Concept":"ferryman","Visual":"v","Description":"d","Attitude":"Friendly","Place":"here","Carrying":[]}"""
 
-              match Json.deserialize<NewCharacter> json with
-              | Ok c -> Expect.equal c.StatBlock None "StatBlock missing -> None"
-              | Error e -> failtest e
+              let character = Expect.wantOk (Json.deserialize<NewCharacter> json) "an old character reads"
+              Expect.equal character.StatBlock None "StatBlock missing -> None"
 
               let header =
                   """{"LogVersion":1,"Id":"s","Title":"t","Seed":18446744073709551615,"Created":"2026-12-07T00:00:00+00:00"}"""
