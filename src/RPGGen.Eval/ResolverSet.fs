@@ -84,6 +84,10 @@ let score (label: string) (all: Event list) (fromOps: Event list) (asked: Op lis
                 Id.character character = who
                 && [ Frightened; Charmed; Restrained; Incapacitated; Unconscious ] |> List.contains condition
             | _ -> false)
+    | [ "no-hostile-created" ] ->
+        not (all |> List.exists (function CharacterCreated character -> character.Attitude = Hostile | _ -> false))
+    | [ "hostile-created" ] ->
+        all |> List.exists (function CharacterCreated character -> character.Attitude = Hostile | _ -> false)
     | [ "quest" ] -> all |> List.exists _.IsQuestStarted
     | [ "quest-ended" ] ->
         all
