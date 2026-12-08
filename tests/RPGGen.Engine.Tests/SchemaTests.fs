@@ -17,7 +17,7 @@ let parse (json: string) =
     | node -> node
 
 /// The node and every node inside it (nulls skipped), parents first.
-[<TailCall>]
+// Tree recursion over the schema (depth = its nesting), not a tail call.
 let rec private descendants (node: JsonNode) : JsonNode seq =
     seq {
         yield node

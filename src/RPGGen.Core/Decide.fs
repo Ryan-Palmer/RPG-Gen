@@ -17,20 +17,20 @@ type V<'a> = Validation<'a, string>
 let private find name (tryFind: 'k -> 'v option) (show: 'k -> string) (key: 'k) : V<'v> =
     tryFind key |> Result.requireSome [ $"no {name} with id '{show key}'" ]
 
-let private character (world: World) id =
+let private findCharacter (world: World) id =
     find "character" world.Characters.TryFind Id.character id
 
-let private item (world: World) id =
+let private findItem (world: World) id =
     find
         "item"
-        (fun key -> world.Items.TryFind key |> Option.filter (fun thing -> not (thing.Tags.Contains "destroyed")))
+        (fun key -> world.Items.TryFind key |> Option.filter (fun item -> not (item.Tags.Contains "destroyed")))
         Id.item
         id
 
-let private location (world: World) id =
+let private findLocation (world: World) id =
     find "location" world.Locations.TryFind Id.location id
 
-let private quest (world: World) id = find "quest" world.Quests.TryFind Id.quest id
+let private findQuest (world: World) id = find "quest" world.Quests.TryFind Id.quest id
 
 let private require (rules: (bool * string) list) : V<unit> =
     match rules |> List.filter (fst >> not) |> List.map snd with
@@ -39,14 +39,14 @@ let private require (rules: (bool * string) list) : V<unit> =
 
 let private notBlank field (text: string) = not (System.String.IsNullOrWhiteSpace text), $"{field} must not be empty"
 
-let private alive (person: Character) = person.Life <> Dead, $"{person.Name} is dead"
+let private alive (character: Character) = character.Life <> Dead, $"{character.Name} is dead"
 
 let private entityExists (world: World) =
     function
-    | Character id -> character world id |> Validation.map ignore
-    | Item id -> item world id |> Validation.map ignore
-    | Location id -> location world id |> Validation.map ignore
-    | Quest id -> quest world id |> Validation.map ignore
+    | Character id -> findCharacter world id |> Validation.map ignore
+    | Item id -> findItem world id |> Validation.map ignore
+    | Location id -> findLocation world id |> Validation.map ignore
+    | Quest id -> findQuest world id |> Validation.map ignore
 
 /// The word "here": the party's location.
 let private (|Here|_|) (text: string) = text.Trim().ToLowerInvariant() = "here"
@@ -64,7 +64,7 @@ let private (|PersonIn|_|) (world: World) (text: string) =
 let private place (world: World) (Place text) =
     match text with
     | Here -> Ok world.PartyLocation
-    | _ -> location world (LocationId text) |> Validation.map _.Id
+    | _ -> findLocation world (LocationId text) |> Validation.map _.Id
 
 /// The item and every container around it, innermost first.
 let private containerChain (world: World) (id: ItemId) =
@@ -85,7 +85,7 @@ let private holder (world: World) (itemId: ItemId option) (Destination text) =
     | _ ->
         validation {
             let! box =
-                item world (ItemId text)
+                findItem world (ItemId text)
                 |> Result.mapError (fun _ -> [ $"no place, person or container with id '{text}'" ])
 
             do!
@@ -108,41 +108,41 @@ let private newId (world: World) (name: string) =
 let partyLevel (world: World) =
     match world.Party |> List.choose world.Characters.TryFind with
     | [] -> 1
-    | members -> members |> List.averageBy (fun person -> float person.Level) |> round |> int
+    | members -> members |> List.averageBy (fun character -> float character.Level) |> round |> int
 
 /// HP after damage (temporary HP first), and what that does to life: a PC at 0 HP goes Down (unconscious);
 /// damage that leaves at least the HP maximum still to take kills outright; an NPC at 0 HP dies.
-let damage (person: Character) (amount: int) (damageType: DamageType) (reason: string) =
-    let fromTemp = min person.Hp.Temp amount
+let damage (character: Character) (amount: int) (damageType: DamageType) (reason: string) =
+    let fromTemp = min character.Hp.Temp amount
     let rest = amount - fromTemp
-    let current = max 0 (person.Hp.Current - rest)
-    let overflow = rest - person.Hp.Current
-    let hp = { person.Hp with Temp = person.Hp.Temp - fromTemp; Current = current }
+    let current = max 0 (character.Hp.Current - rest)
+    let overflow = rest - character.Hp.Current
+    let hp = { character.Hp with Temp = character.Hp.Temp - fromTemp; Current = current }
 
-    [ Damaged(person.Id, amount, damageType, reason, hp)
-      if current = 0 && person.Life = Alive then
-          if person.Kind = NonPlayer || overflow >= person.Hp.Max then
-              LifeChanged(person.Id, Dead)
+    [ Damaged(character.Id, amount, damageType, reason, hp)
+      if current = 0 && character.Life = Alive then
+          if character.Kind = NonPlayer || overflow >= character.Hp.Max then
+              LifeChanged(character.Id, Dead)
           else
-              LifeChanged(person.Id, Down)
-              ConditionAdded(person.Id, Unconscious, None)
-      elif current = 0 && person.Life = Down && person.Kind = PlayerCharacter && overflow >= person.Hp.Max then
-          LifeChanged(person.Id, Dead) ]
+              LifeChanged(character.Id, Down)
+              ConditionAdded(character.Id, Unconscious, None)
+      elif current = 0 && character.Life = Down && character.Kind = PlayerCharacter && overflow >= character.Hp.Max then
+          LifeChanged(character.Id, Dead) ]
 
-let heal (person: Character) (amount: int) =
-    let hp = { person.Hp with Current = min person.Hp.Max (person.Hp.Current + amount) }
+let heal (character: Character) (amount: int) =
+    let hp = { character.Hp with Current = min character.Hp.Max (character.Hp.Current + amount) }
 
-    [ Healed(person.Id, amount, hp)
-      if person.Life = Down && hp.Current > 0 then
-          LifeChanged(person.Id, Alive)
-          ConditionRemoved(person.Id, Unconscious) ]
+    [ Healed(character.Id, amount, hp)
+      if character.Life = Down && hp.Current > 0 then
+          LifeChanged(character.Id, Alive)
+          ConditionRemoved(character.Id, Unconscious) ]
 
 /// Conditions whose time is up when the clock reaches `now`.
 let expiries (world: World) (now: int) =
-    [ for person in world.Characters.Values do
-          for KeyValue(condition, until) in person.Conditions do
+    [ for character in world.Characters.Values do
+          for KeyValue(condition, until) in character.Conditions do
               match until with
-              | Some(GameTime expiresAt) when expiresAt <= now -> ConditionRemoved(person.Id, condition)
+              | Some(GameTime expiresAt) when expiresAt <= now -> ConditionRemoved(character.Id, condition)
               | _ -> () ]
 
 let advanceTime (world: World) (minutes: int) =
@@ -152,31 +152,31 @@ let advanceTime (world: World) (minutes: int) =
 let awardXp (world: World) (size: XpAward) =
     let amount = Srd.xpAward size (partyLevel world)
 
-    [ for person in world.Party |> List.choose world.Characters.TryFind do
-          if person.Life <> Dead then
-              XpGained(person.Id, amount)
-              let newLevel = min 20 (Srd.levelForXp (person.Xp + amount))
-              let gain = Sheet.hpPerLevel person
+    [ for character in world.Party |> List.choose world.Characters.TryFind do
+          if character.Life <> Dead then
+              XpGained(character.Id, amount)
+              let newLevel = min 20 (Srd.levelForXp (character.Xp + amount))
+              let gain = Sheet.hpPerLevel character
 
               // Only a character who is up feels the new strength now; a downed one gains the maximum.
               let grow (hp: Hp) =
                   { hp with
                       Max = hp.Max + gain
-                      Current = (if person.Life = Alive then hp.Current + gain else hp.Current) }
+                      Current = (if character.Life = Alive then hp.Current + gain else hp.Current) }
 
               yield!
-                  [ person.Level + 1 .. newLevel ]
-                  |> List.scan (fun (_, hp) level -> level, grow hp) (person.Level, person.Hp)
+                  [ character.Level + 1 .. newLevel ]
+                  |> List.scan (fun (_, hp) level -> level, grow hp) (character.Level, character.Hp)
                   |> List.tail
-                  |> List.map (fun (level, hp) -> LevelGained(person.Id, level, hp)) ]
+                  |> List.map (fun (level, hp) -> LevelGained(character.Id, level, hp)) ]
 
 /// Spend Hit Dice one at a time (rolled, plus Con) while at least half a die's worth of HP is missing.
 /// Returns the HP and Hit Dice left.
 [<TailCall>]
-let rec private spendHitDice (rng: Rng) (person: Character) hp dice =
-    if dice > 0 && person.Hp.Max - hp >= person.HitDie / 2 + 1 then
-        let _, rolled = Rng.roll rng (Dice.d 1 person.HitDie |> Dice.plus (Sheet.modifier person Constitution))
-        spendHitDice rng person (min person.Hp.Max (hp + max 0 rolled)) (dice - 1)
+let rec private spendHitDice (rng: Rng) (character: Character) hp dice =
+    if dice > 0 && character.Hp.Max - hp >= character.HitDie / 2 + 1 then
+        let _, rolled = Rng.roll rng (Dice.d 1 character.HitDie |> Dice.plus (Sheet.modifier character Constitution))
+        spendHitDice rng character (min character.Hp.Max (hp + max 0 rolled)) (dice - 1)
     else
         hp, dice
 
@@ -187,39 +187,39 @@ let rec private spendHitDice (rng: Rng) (person: Character) hp dice =
 /// rest: on a short rest with 1 HP (the SRD's "a stable creature regains 1 HP after 1d4 hours") and may then
 /// spend Hit Dice; on a long rest, fully healed. The dead stay dead.
 let rest (rng: Rng) (world: World) (kind: RestKind) =
-    let members = world.Party |> List.choose world.Characters.TryFind |> List.filter (fun person -> person.Life <> Dead)
+    let members = world.Party |> List.choose world.Characters.TryFind |> List.filter (fun character -> character.Life <> Dead)
 
-    let refill (person: Character) recharges =
-        [ for KeyValue(name, resource) in person.Resources do
+    let refill (character: Character) recharges =
+        [ for KeyValue(name, resource) in character.Resources do
               if recharges |> List.contains resource.Recharge && resource.Current < resource.Max then
-                  ResourceSet(person.Id, name, resource.Max) ]
+                  ResourceSet(character.Id, name, resource.Max) ]
 
     match kind with
     | ShortRest ->
-        [ for person in members do
+        [ for character in members do
               let hp, dice =
-                  spendHitDice rng person (if person.Life = Down then 1 else person.Hp.Current) person.HitDice.Current
+                  spendHitDice rng character (if character.Life = Down then 1 else character.Hp.Current) character.HitDice.Current
 
-              if dice <> person.HitDice.Current then
-                  HitDiceSet(person.Id, dice)
+              if dice <> character.HitDice.Current then
+                  HitDiceSet(character.Id, dice)
 
-              if hp <> person.Hp.Current then
-                  yield! heal person (hp - person.Hp.Current)
+              if hp <> character.Hp.Current then
+                  yield! heal character (hp - character.Hp.Current)
 
-              yield! refill person [ OnShortRest ]
+              yield! refill character [ OnShortRest ]
           yield! advanceTime world 60 ]
     | LongRest ->
-        [ for person in members do
-              if person.Hp.Current < person.Hp.Max then
-                  yield! heal person (person.Hp.Max - person.Hp.Current)
+        [ for character in members do
+              if character.Hp.Current < character.Hp.Max then
+                  yield! heal character (character.Hp.Max - character.Hp.Current)
 
-              if person.HitDice.Current < person.HitDice.Max then
-                  HitDiceSet(person.Id, person.HitDice.Max)
+              if character.HitDice.Current < character.HitDice.Max then
+                  HitDiceSet(character.Id, character.HitDice.Max)
 
-              yield! refill person [ OnShortRest; OnLongRest ]
+              yield! refill character [ OnShortRest; OnLongRest ]
 
-              if person.Exhaustion > 0 then
-                  ExhaustionSet(person.Id, person.Exhaustion - 1)
+              if character.Exhaustion > 0 then
+                  ExhaustionSet(character.Id, character.Exhaustion - 1)
           yield! advanceTime world 480 ]
 
 /// Breadth-first search over exits: `seen` holds every place queued so far, `frontier` the queue.
@@ -231,8 +231,8 @@ let rec private search (world: World) (toward: LocationId) (seen: Set<LocationId
     | here :: rest ->
         let next =
             world.Locations.TryFind here
-            |> Option.map (fun site ->
-                site.Exits |> List.map _.To |> List.filter (fun neighbour -> not (Set.contains neighbour seen)))
+            |> Option.map (fun location ->
+                location.Exits |> List.map _.To |> List.filter (fun neighbour -> not (Set.contains neighbour seen)))
             |> Option.defaultValue []
 
         search world toward (Set.union seen (Set.ofList next)) (rest @ next)
@@ -242,15 +242,15 @@ let private reachable (world: World) (from: LocationId) (toward: LocationId) =
 
 /// Recompute a PC's AC after a change of equipment (NPCs keep their stat block's AC, which may include
 /// natural armour).
-let private acAfter (world: World) (person: Character) (events: Event list) =
-    if person.Kind = NonPlayer then
+let private acAfter (world: World) (character: Character) (events: Event list) =
+    if character.Kind = NonPlayer then
         events
     else
         let after = events |> List.fold Evolve.evolve world
 
-        match after.Characters.TryFind person.Id with
-        | Some updated when Sheet.armorClass after updated <> person.ArmorClass ->
-            events @ [ ArmorClassSet(person.Id, Sheet.armorClass after updated) ]
+        match after.Characters.TryFind character.Id with
+        | Some updated when Sheet.armorClass after updated <> character.ArmorClass ->
+            events @ [ ArmorClassSet(character.Id, Sheet.armorClass after updated) ]
         | _ -> events
 
 // ---------- new things ----------
@@ -267,7 +267,7 @@ let private gearItem (world: World) (taken: string -> bool) (owner: CharacterId)
       Tags = Set.empty }
 
 /// A new NPC from an SRD stat block (or a commoner), with the stat block's gear equipped and their own extras.
-let newNpc (world: World) (spec: NewCharacter) (location: LocationId) (id: CharacterId) =
+let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: CharacterId) =
     let statBlock =
         spec.StatBlock
         |> Option.bind Srd.tryStatBlock
@@ -275,7 +275,7 @@ let newNpc (world: World) (spec: NewCharacter) (location: LocationId) (id: Chara
 
     let hp = Srd.average statBlock.Hp
 
-    let person =
+    let character =
         { Id = id
           Name = spec.Name
           Kind = NonPlayer
@@ -298,7 +298,7 @@ let newNpc (world: World) (spec: NewCharacter) (location: LocationId) (id: Chara
           Exhaustion = 0
           Life = Alive
           Attitude = spec.Attitude
-          Location = location
+          Location = home
           Resources = Map.empty
           Equipped = Set.empty
           Gold = 0
@@ -318,16 +318,16 @@ let newNpc (world: World) (spec: NewCharacter) (location: LocationId) (id: Chara
         wanted
         |> List.fold
             (fun (made, taken: Set<string>) (name, kind, equip) ->
-                let thing = gearItem world taken.Contains id name kind
-                (thing, equip) :: made, taken.Add(Id.item thing.Id))
+                let item = gearItem world taken.Contains id name kind
+                (item, equip) :: made, taken.Add(Id.item item.Id))
             ([], Set.empty)
         |> fst
         |> List.rev
 
-    [ CharacterCreated person
-      for thing, equip in kit do
-          ItemCreated thing
-          if equip then Equipped(id, thing.Id) ]
+    [ CharacterCreated character
+      for item, equip in kit do
+          ItemCreated item
+          if equip then Equipped(id, item.Id) ]
 
 // ---------- decide one op ----------
 
@@ -416,8 +416,8 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
 
     | AddExit(from, toward, label) ->
         validation {
-            let! origin = location world from
-            and! endpoint = location world toward
+            let! origin = findLocation world from
+            and! endpoint = findLocation world toward
             and! () = require [ notBlank "label" label ]
 
             do!
@@ -431,20 +431,20 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
 
     | MoveCharacter(who, toward) ->
         validation {
-            let! person = character world who
+            let! character = findCharacter world who
             and! destination = place world toward
 
             do!
                 require
-                    [ person.Kind = NonPlayer, $"{person.Name} is in the party; the party moves together (MoveParty)"
-                      alive person ]
+                    [ character.Kind = NonPlayer, $"{character.Name} is in the party; the party moves together (MoveParty)"
+                      alive character ]
 
-            return [ CharacterMoved(person.Id, destination) ]
+            return [ CharacterMoved(character.Id, destination) ]
         }
 
     | MoveParty toward ->
         validation {
-            let! destination = location world toward
+            let! destination = findLocation world toward
 
             do!
                 require
@@ -457,15 +457,15 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
 
     | TransferItem(id, toward) ->
         validation {
-            let! thing = item world id
+            let! item = findItem world id
             let! newHolder = holder world (Some id) toward
 
             let unequip =
-                [ for person in world.Characters.Values do
-                      if person.Equipped.Contains thing.Id && newHolder <> HeldBy person.Id then
-                          Unequipped(person.Id, thing.Id) ]
+                [ for character in world.Characters.Values do
+                      if character.Equipped.Contains item.Id && newHolder <> HeldBy character.Id then
+                          Unequipped(character.Id, item.Id) ]
 
-            let events = unequip @ [ ItemTransferred(thing.Id, newHolder) ]
+            let events = unequip @ [ ItemTransferred(item.Id, newHolder) ]
 
             // The one who let go of it may have lost armour: recompute their AC.
             let previousHolder =
@@ -482,92 +482,92 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
 
     | DestroyItem(id, reason) ->
         validation {
-            let! thing = item world id
+            let! item = findItem world id
 
             let unequip =
-                [ for person in world.Characters.Values do
-                      if person.Equipped.Contains thing.Id then
-                          Unequipped(person.Id, thing.Id) ]
+                [ for character in world.Characters.Values do
+                      if character.Equipped.Contains item.Id then
+                          Unequipped(character.Id, item.Id) ]
 
-            return unequip @ [ ItemDestroyed(thing.Id, reason) ]
+            return unequip @ [ ItemDestroyed(item.Id, reason) ]
         }
 
     | Damage(who, reason, severity, damageType) ->
         validation {
-            let! person = character world who
+            let! character = findCharacter world who
 
             do!
                 require
-                    [ alive person
+                    [ alive character
                       not (ctx.AttackedThisPage.Contains who),
-                      $"{person.Name} was attacked this page and that damage is already applied; Damage is for hazards" ]
+                      $"{character.Name} was attacked this page and that damage is already applied; Damage is for hazards" ]
 
-            let level = if person.Kind = PlayerCharacter then person.Level else partyLevel world
+            let level = if character.Kind = PlayerCharacter then character.Level else partyLevel world
             let _, amount = Rng.roll ctx.Rng (Srd.hazardDamage severity level)
-            return damage person amount damageType reason
+            return damage character amount damageType reason
         }
 
     | Heal(who, _, size) ->
         validation {
-            let! person = character world who
-            do! require [ alive person; person.Hp.Current < person.Hp.Max, $"{person.Name} is not hurt" ]
+            let! character = findCharacter world who
+            do! require [ alive character; character.Hp.Current < character.Hp.Max, $"{character.Name} is not hurt" ]
 
             let amount =
                 match Srd.healDice size with
                 | Some dice -> snd (Rng.roll ctx.Rng dice)
-                | None -> person.Hp.Max - person.Hp.Current
+                | None -> character.Hp.Max - character.Hp.Current
 
-            return heal person amount
+            return heal character amount
         }
 
     | AddCondition(who, condition, minutes) ->
         validation {
-            let! person = character world who
+            let! character = findCharacter world who
 
             do!
                 require
-                    [ alive person
+                    [ alive character
                       minutes |> Option.forall (fun duration -> duration > 0),
                       "minutes must be positive (or null for until removed)" ]
 
             let until = minutes |> Option.map (fun duration -> GameTime(World.minutes world.Clock + duration))
-            return [ ConditionAdded(person.Id, condition, until) ]
+            return [ ConditionAdded(character.Id, condition, until) ]
         }
 
     | RemoveCondition(who, condition) ->
         validation {
-            let! person = character world who
+            let! character = findCharacter world who
 
             do!
                 require
-                    [ person.Conditions.ContainsKey condition, $"{person.Name} is not {condition}"
-                      not (condition = Unconscious && person.Life = Down),
-                      $"{person.Name} is down at 0 HP; heal them instead" ]
+                    [ character.Conditions.ContainsKey condition, $"{character.Name} is not {condition}"
+                      not (condition = Unconscious && character.Life = Down),
+                      $"{character.Name} is down at 0 HP; heal them instead" ]
 
-            return [ ConditionRemoved(person.Id, condition) ]
+            return [ ConditionRemoved(character.Id, condition) ]
         }
 
     | AddExhaustion(who, levels) ->
         validation {
-            let! person = character world who
-            do! require [ alive person; levels <> 0, "levels must not be zero" ]
-            let level = max 0 (min 6 (person.Exhaustion + levels))
+            let! character = findCharacter world who
+            do! require [ alive character; levels <> 0, "levels must not be zero" ]
+            let level = max 0 (min 6 (character.Exhaustion + levels))
 
             return
-                [ ExhaustionSet(person.Id, level)
+                [ ExhaustionSet(character.Id, level)
                   if level = 6 then
-                      LifeChanged(person.Id, Dead) ]
+                      LifeChanged(character.Id, Dead) ]
         }
 
     | SetAttitude(who, attitude) ->
         validation {
-            let! person = character world who
+            let! character = findCharacter world who
             do!
                 require
-                    [ person.Kind = NonPlayer, "attitude is for NPCs"
-                      person.Attitude <> attitude, $"{person.Name} is already {attitude}" ]
+                    [ character.Kind = NonPlayer, "attitude is for NPCs"
+                      character.Attitude <> attitude, $"{character.Name} is already {attitude}" ]
 
-            return [ AttitudeChanged(person.Id, attitude) ]
+            return [ AttitudeChanged(character.Id, attitude) ]
         }
 
     // Tags and fact keys are normalised to slugs ("climb_path" -> "climb-path") rather than rejected.
@@ -615,23 +615,23 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
 
     | UpdateQuest(id, note) ->
         validation {
-            let! mission = quest world id
-            do! require [ mission.Status = Active, $"'{mission.Title}' is over"; notBlank "note" note ]
-            return [ QuestNoted(mission.Id, note) ]
+            let! quest = findQuest world id
+            do! require [ quest.Status = Active, $"'{quest.Title}' is over"; notBlank "note" note ]
+            return [ QuestNoted(quest.Id, note) ]
         }
 
     | CompleteQuest(id, outcome)
     | FailQuest(id, outcome) ->
         validation {
-            let! mission = quest world id
-            do! require [ mission.Status = Active, $"'{mission.Title}' is already over"; notBlank "outcome" outcome ]
+            let! quest = findQuest world id
+            do! require [ quest.Status = Active, $"'{quest.Title}' is already over"; notBlank "outcome" outcome ]
 
             let status =
                 match op with
                 | CompleteQuest _ -> Completed outcome
                 | _ -> Failed outcome
 
-            return [ QuestEnded(mission.Id, status) ]
+            return [ QuestEnded(quest.Id, status) ]
         }
 
     | AdvanceTime minutes ->
@@ -654,65 +654,65 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
 
     | Equip(who, id) ->
         validation {
-            let! person = character world who
-            and! thing = item world id
+            let! character = findCharacter world who
+            and! item = findItem world id
 
             do!
                 require
-                    [ thing.Holder = HeldBy person.Id, $"{person.Name} is not holding {thing.Name}"
-                      not (person.Equipped.Contains thing.Id), $"{thing.Name} is already equipped"
-                      (match thing.Kind with
+                    [ item.Holder = HeldBy character.Id, $"{character.Name} is not holding {item.Name}"
+                      not (character.Equipped.Contains item.Id), $"{item.Name} is already equipped"
+                      (match item.Kind with
                        | Weapon _
                        | Armor _ -> true
                        | _ -> false),
-                      $"{thing.Name} is not a weapon or armour" ]
+                      $"{item.Name} is not a weapon or armour" ]
 
             // One suit of armour and one shield at a time: equipping replaces.
             let sameSlot (other: Item) =
-                match thing, other with
+                match item, other with
                 | Sheet.ShieldItem _, Sheet.ShieldItem _
                 | Sheet.BodyArmorItem _, Sheet.BodyArmorItem _ -> true
                 | _ -> false
 
             let replaced =
-                Sheet.equippedItems world person
+                Sheet.equippedItems world character
                 |> List.filter sameSlot
-                |> List.map (fun other -> Unequipped(person.Id, other.Id))
+                |> List.map (fun other -> Unequipped(character.Id, other.Id))
 
-            return acAfter world person (replaced @ [ Equipped(person.Id, thing.Id) ])
+            return acAfter world character (replaced @ [ Equipped(character.Id, item.Id) ])
         }
 
     | Unequip(who, id) ->
         validation {
-            let! person = character world who
-            and! thing = item world id
-            do! require [ person.Equipped.Contains thing.Id, $"{thing.Name} is not equipped" ]
-            return acAfter world person [ Unequipped(person.Id, thing.Id) ]
+            let! character = findCharacter world who
+            and! item = findItem world id
+            do! require [ character.Equipped.Contains item.Id, $"{item.Name} is not equipped" ]
+            return acAfter world character [ Unequipped(character.Id, item.Id) ]
         }
 
     | SpendResource(who, name, amount) ->
         validation {
-            let! person = character world who
+            let! character = findCharacter world who
 
             let! resource =
-                person.Resources.TryFind name
-                |> Result.requireSome [ $"""{person.Name} has no resource '{name}' (has: {person.Resources.Keys |> String.concat ", "})""" ]
+                character.Resources.TryFind name
+                |> Result.requireSome [ $"""{character.Name} has no resource '{name}' (has: {character.Resources.Keys |> String.concat ", "})""" ]
 
             do!
                 require
                     [ amount > 0, "amount must be positive"
-                      resource.Current >= amount, $"{person.Name} has only {resource.Current} {name}" ]
+                      resource.Current >= amount, $"{character.Name} has only {resource.Current} {name}" ]
 
-            return [ ResourceSet(person.Id, name, resource.Current - amount) ]
+            return [ ResourceSet(character.Id, name, resource.Current - amount) ]
         }
 
     | ChangeGold(who, cp) ->
         validation {
-            let! person = character world who
+            let! character = findCharacter world who
             do!
-                require [ cp <> 0, "cp must not be zero"; person.Gold + cp >= 0, $"{person.Name} has only {person.Gold} cp" ]
+                require [ cp <> 0, "cp must not be zero"; character.Gold + cp >= 0, $"{character.Name} has only {character.Gold} cp" ]
 
-            return [ GoldChanged(person.Id, cp) ]
+            return [ GoldChanged(character.Id, cp) ]
         }
 
     | UpdateDescription(target, text) ->
