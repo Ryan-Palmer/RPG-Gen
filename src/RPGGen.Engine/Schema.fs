@@ -79,6 +79,9 @@ let private idEnum (ids: Ids) (t: Type) =
     elif t = typeof<Destination> then Some("here" :: ids.Locations @ ids.Characters @ ids.Items)
     else None
 
+/// Largest list the model may write (ops per page, actions, items carried by a new character).
+let maxItems = 16
+
 let rec private schemaOf (ids: Ids) (t: Type) : JsonNode =
     match idEnum ids t with
     | Some [] -> raise NoIds
@@ -99,6 +102,9 @@ let rec private schemaOf (ids: Ids) (t: Type) : JsonNode =
             let o = JsonObject()
             o["type"] <- JsonValue.Create "array"
             o["items"] <- schemaOf ids item
+            // Grammar-enforced cap: Gemma can fall into repeating one op until the output is cut off
+            // (DECISIONS 8 Dec). Real pages never needed more than 10.
+            o["maxItems"] <- JsonValue.Create maxItems
             o :> JsonNode
         elif FSharpType.IsRecord(t, true) then
             FSharpType.GetRecordFields(t, true)
