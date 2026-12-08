@@ -1,5 +1,5 @@
 {
-  "about": "Confirmation set for the Interpreter (Phase 1, 8 Dec), written after the baseline misses were read, so fresh situations guard against tuning to the 60-item set. Same fixtures and labels as interpreter.json. Run only to confirm a change already chosen on interpreter.json, on both the old and new prompt. Frozen: change only in its own commit. 8 Dec: 8 fresh refuse items and 4 items that handle scenery (false-refusal guards) added before the object check was built. 8 Dec (later): 6 fresh ordinary knowledge/social items (no-roll) and 6 counterparts on the same skills (roll) added before any roll classifier is built, so a classifier is judged on items its prompt was not written from.",
+  "about": "Confirmation set for the Interpreter (Phase 1, 8 Dec), written after the baseline misses were read, so fresh situations guard against tuning to the 60-item set. Same fixtures and labels as interpreter.json. Run only to confirm a change already chosen on interpreter.json, on both the old and new prompt. Frozen: change only in its own commit. 8 Dec: 8 fresh refuse items and 4 items that handle scenery (false-refusal guards) added before the object check was built. 8 Dec (later): 6 fresh ordinary knowledge/social items (no-roll) and 6 counterparts on the same skills (roll) added before any roll classifier is built, so a classifier is judged on items its prompt was not written from. 8 Dec (later): 10 rest items (4 long, 2 short, 4 guards that mention sleep or night without resting), written before any night-rest fix.",
   "items": [
     {
       "fixture": "compass-beach",
@@ -240,6 +240,56 @@
       "fixture": "greyhollow-gate",
       "input": "Pip tries to tell from the goblin's war paint which tribe it belongs to.",
       "label": "skill:Nature|History|Investigation"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "We find a dry hollow under the cliff and sleep there until morning.",
+      "label": "rest:long"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "We look for a quiet doorway to spend the night in.",
+      "label": "rest:long"
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "Pip and Hilde bed down behind the fallen gate for the night.",
+      "label": "rest:long"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "We settle in by a small fire and get some proper sleep.",
+      "label": "rest:long"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "We sit on the chapel steps for an hour to catch our breath.",
+      "label": "rest:short"
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "We stop on the stair for a short breather and bind our scrapes.",
+      "label": "rest:short"
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "Pip asks Hilde where they should sleep tonight.",
+      "label": "no-rest"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "We wait under the bridge until nightfall.",
+      "label": "no-rest"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "Bram tells Mira he barely slept last night.",
+      "label": "no-rest"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "We keep an eye out for a good place to camp, but walk on for now.",
+      "label": "no-rest"
     }
   ]
 }
