@@ -33,6 +33,20 @@ let tests =
               Expect.equal (Mechanics.settleTrivial save) save "a save keeps its roll"
           }
 
+          test "only characters the player names act, unless the text speaks for the group" {
+              let act who intent =
+                  { Actor = who
+                    Intent = intent
+                    Kind = NoRoll "x" }
+
+              let both = [ act mid "Mira calls out"; act bid "Bram watches the treeline" ]
+              let ids xs = xs |> List.map _.Actor
+              Expect.equal (ids (Mechanics.dropUnasked world "Mira calls out to see if anyone is about." both)) [ mid ] "unasked"
+              Expect.equal (ids (Mechanics.dropUnasked world "We call out." both)) [ mid; bid ] "we"
+              Expect.equal (ids (Mechanics.dropUnasked world "Mira calls and Bram watches." both)) [ mid; bid ] "both named"
+              Expect.equal (ids (Mechanics.dropUnasked world "She calls out." both)) [ mid; bid ] "nobody named"
+          }
+
           test "a PC at 0 HP goes down and unconscious; an NPC dies" {
               let m = mira' world
               let evs = Decide.damage m 9 Bludgeoning "fall"

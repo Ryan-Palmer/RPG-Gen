@@ -96,6 +96,24 @@ let settleTrivial (a: PlannedAction) =
         { a with Kind = NoRoll $"very easy, no roll needed ({reason})" }
     | _ -> a
 
+/// Keep only the actions of characters the player's text names, unless it speaks for the group ("we", "they",
+/// "everyone"...). The Interpreter adds unasked actions for the other party member, nearly always a Perception
+/// roll ("Bram watches the treeline"): 3 to 9 per 288-page story run on 8 Dec, and never one the player asked
+/// for. If the text names nobody (a bare pronoun), everything is kept.
+let dropUnasked (w: World) (input: string) (actions: PlannedAction list) =
+    let group =
+        System.Text.RegularExpressions.Regex.IsMatch(
+            input,
+            @"\b(we|us|our|they|them|everyone|everybody|all|together|party|both|others|rest)\b",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase
+        )
+
+    let asked =
+        actions
+        |> List.filter (fun a -> w.Characters.TryFind a.Actor |> Option.exists (fun c -> names c input))
+
+    if group || asked.IsEmpty then actions else asked
+
 /// Roll every planned action in order, each against the world the previous ones left.
 let run (rng: Rng) (w: World) (actions: PlannedAction list) =
     actions

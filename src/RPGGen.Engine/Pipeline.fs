@@ -119,7 +119,10 @@ let interpret (engine: Engine) (w: World) (slice: string) (input: string) ct =
             else
                 a
 
-        match result |> Result.map (fun i -> i.Actions |> List.map (partyOnly >> Mechanics.settleTrivial)) with
+        match
+            result
+            |> Result.map (fun i -> i.Actions |> Mechanics.dropUnasked w input |> List.map (partyOnly >> Mechanics.settleTrivial))
+        with
         | Error e -> return Error e, call, None
         | Ok actions ->
             // The object check (Core/Objects.fs): the player gave the actor something nobody has. The words are
