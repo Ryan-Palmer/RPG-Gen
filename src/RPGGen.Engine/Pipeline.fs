@@ -56,8 +56,11 @@ let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) 
             if started then
                 delta
             else
-                let t = delta.TrimStart()
-                if t = "" then "" elif t = "thought" || t.StartsWith "thought\n" then t.Substring(7).TrimStart() else t
+                let trimmed = delta.TrimStart()
+
+                if trimmed = "" then ""
+                elif trimmed = "thought" || trimmed.StartsWith "thought\n" then trimmed.Substring(7).TrimStart()
+                else trimmed
 
         // Text so far (newest first), the first token's time, and the total once the stream finishes.
         let! parts, firstAt, total =
@@ -82,18 +85,19 @@ let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) 
     }
 
 /// A step's result with its extra values carried inside the Ok, for `let!` in taskResult.
-let private withExtras (r, a, b) = r |> Result.map (fun x -> x, a, b)
+let private withExtras (result, firstExtra, secondExtra) =
+    result |> Result.map (fun value -> value, firstExtra, secondExtra)
 
-let private seconds (sw: Stopwatch) = Math.Round(sw.Elapsed.TotalSeconds, 2)
+let private seconds (stopwatch: Stopwatch) = Math.Round(stopwatch.Elapsed.TotalSeconds, 2)
 
 /// The opening page: setup events from the spec, then the storyteller sets the scene.
 let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit) (ct: CancellationToken) =
     taskResult {
         let total = Stopwatch.StartNew()
         let! events = Setup.opening spec |> Result.mapError (fun errs -> String.Join("; ", errs))
-        let w = Evolve.fold Evolve.empty events
+        let world = Evolve.fold Evolve.empty events
         emit (Stage "narrating")
-        let! narration, call = narrate engine (Prompts.openingUser (Prompts.stateSlice w [])) emit ct
+        let! narration, call = narrate engine (Prompts.openingUser (Prompts.stateSlice world [])) emit ct
 
         let page =
             { Number = 0
@@ -123,61 +127,64 @@ let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit)
         return page
     }
 
-let interpret (engine: Engine) (w: World) (slice: string) (input: string) ct =
+let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct =
     task {
-        let schema = Schema.forType<Interpretation> (Schema.Ids.ofWorld w)
+        let schema = Schema.forType<Interpretation> (Schema.Ids.ofWorld world)
         let! result, _, call = Llm.runJson<Interpretation> engine.Interpreter "Interpretation" schema (Prompts.interpretUser slice input) ct
         engine.Calls.Enqueue call
 
         // Only party members act on the player's word (foes act in Phase 5 combat rounds).
-        let partyOnly (a: PlannedAction) =
-            if not (w.Party |> List.contains a.Actor) then
-                { a with Kind = Impossible "only the party acts on the player's word" }
+        let partyOnly (action: PlannedAction) =
+            if not (world.Party |> List.contains action.Actor) then
+                { action with Kind = Impossible "only the party acts on the player's word" }
             else
-                a
+                action
 
         match
             result
-            |> Result.map (fun i -> i.Actions |> Mechanics.dropUnasked w input |> List.map (partyOnly >> Mechanics.settleTrivial))
+            |> Result.map (fun interpretation ->
+                interpretation.Actions
+                |> Mechanics.dropUnasked world input
+                |> List.map (partyOnly >> Mechanics.settleTrivial))
         with
-        | Error e -> return Error e, call, []
+        | Error error -> return Error error, call, []
         | Ok actions ->
             // The object check (Core/Objects.fs): the player gave the actor something nobody has. The words are
             // copied by their own call; inside the Interpreter the extra field shifted roll choices (DECISIONS 8 Dec).
-            let open' = actions |> List.filter (fun a -> not a.Kind.IsImpossible)
+            let open' = actions |> List.filter (fun action -> not action.Kind.IsImpossible)
 
             let! copied, objectsCall =
                 if open'.IsEmpty || not (Objects.mayCue input) then
                     Threading.Tasks.Task.FromResult(Map.empty, None)
                 else
                     task {
-                        let schema = Schema.forType<CopiedObjects> (Schema.Ids.ofWorld w)
+                        let schema = Schema.forType<CopiedObjects> (Schema.Ids.ofWorld world)
 
-                        let! r, _, c =
-                            Llm.runJson<CopiedObjects> engine.ObjectCopier "CopiedObjects" schema (Prompts.objectsUser w input open') ct
+                        let! copyResult, _, copyCall =
+                            Llm.runJson<CopiedObjects> engine.ObjectCopier "CopiedObjects" schema (Prompts.objectsUser world input open') ct
 
-                        engine.Calls.Enqueue c
+                        engine.Calls.Enqueue copyCall
 
                         // A failed copy never refuses anything.
                         let words =
-                            match r with
-                            | Ok o -> o.Objects |> List.rev |> List.map (fun x -> x.Actor, x.Words) |> Map.ofList
+                            match copyResult with
+                            | Ok reply -> reply.Objects |> List.rev |> List.map (fun copy -> copy.Actor, copy.Words) |> Map.ofList
                             | Error _ -> Map.empty
 
-                        return words, Some c
+                        return words, Some copyCall
                     }
 
             // A side question read from odds (Llm.firstWordOdds), recorded with the engine's calls.
             let odds agent rule question answers =
                 task {
-                    let! o, c = Llm.firstWordOdds engine.Http engine.Settings agent rule question answers ct
-                    engine.Calls.Enqueue c
-                    return o, c
+                    let! answerOdds, oddsCall = Llm.firstWordOdds engine.Http engine.Settings agent rule question answers ct
+                    engine.Calls.Enqueue oddsCall
+                    return answerOdds, oddsCall
                 }
 
             // Sequential, in list order (one model, parallel 1): the call order is part of the cassette.
-            let inOrder (f: 'a -> Threading.Tasks.Task<'b>) (xs: 'a list) =
-                TaskSeq.ofList xs |> TaskSeq.mapAsync f |> TaskSeq.toListAsync
+            let inOrder (step: 'a -> Threading.Tasks.Task<'b>) (items: 'a list) =
+                TaskSeq.ofList items |> TaskSeq.mapAsync step |> TaskSeq.toListAsync
 
             // The owner question (8 Dec): when another character is named before the his/her/their/its in front of
             // the copied object, ask whose it is; someone else's thing ("borrow his oilskin coat") is not checked.
@@ -185,7 +192,7 @@ let interpret (engine: Engine) (w: World) (slice: string) (input: string) ct =
             let! owners =
                 copied
                 |> Map.toList
-                |> List.filter (fun (actor, words) -> Objects.otherOwnerNamed w actor input words)
+                |> List.filter (fun (actor, words) -> Objects.otherOwnerNamed world actor input words)
                 |> inOrder (fun (actor, words) ->
                     task {
                         let! answers =
@@ -194,7 +201,7 @@ let interpret (engine: Engine) (w: World) (slice: string) (input: string) ct =
                                 odds
                                     "ownercheck"
                                     Prompts.ownerRule
-                                    (Prompts.ownerQuestion w.Characters[actor].Name (Objects.bare words) input order)
+                                    (Prompts.ownerQuestion world.Characters[actor].Name (Objects.bare words) input order)
                                     [ "OWN"; "OTHER" ])
 
                         return actor, answers
@@ -211,32 +218,32 @@ let interpret (engine: Engine) (w: World) (slice: string) (input: string) ct =
 
             let checkedActions =
                 actions
-                |> List.map (fun a ->
-                    if a.Kind.IsImpossible then
-                        a
+                |> List.map (fun action ->
+                    if action.Kind.IsImpossible then
+                        action
                     else
-                        match Objects.checkAction w w.Characters[a.Actor] input a (copied.TryFind a.Actor) with
-                        | Some reason -> { a with Kind = Impossible reason }
-                        | None -> a)
+                        match Objects.checkAction world world.Characters[action.Actor] input action (copied.TryFind action.Actor) with
+                        | Some reason -> { action with Kind = Impossible reason }
+                        | None -> action)
 
             // The roll check (Mechanics.settleByOdds): Easy checks that may need no roll at all. The question sees
             // the player's words for a single action, otherwise the action's intent (as in the spike).
             let! rolled =
                 checkedActions
-                |> inOrder (fun a ->
+                |> inOrder (fun action ->
                     task {
-                        if Mechanics.rollCheckCandidate a then
-                            let text = if checkedActions.Length = 1 then input else a.Intent
+                        if Mechanics.rollCheckCandidate action then
+                            let text = if checkedActions.Length = 1 then input else action.Intent
 
                             let! answers =
                                 [ true; false ]
                                 |> inOrder (fun rollFirst ->
                                     odds "rollcheck" Prompts.rollRule (Prompts.rollQuestion text rollFirst) [ "ROLL"; "NO" ])
 
-                            let pairs = answers |> List.map (fst >> Option.map (fun m -> m["ROLL"], m["NO"]))
-                            return Mechanics.settleByOdds a pairs |> Option.defaultValue a, answers |> List.map snd
+                            let pairs = answers |> List.map (fst >> Option.map (fun answerOdds -> answerOdds["ROLL"], answerOdds["NO"]))
+                            return Mechanics.settleByOdds action pairs |> Option.defaultValue action, answers |> List.map snd
                         else
-                            return a, []
+                            return action, []
                     })
 
             let settled = rolled |> List.map fst
@@ -254,7 +261,7 @@ let interpret (engine: Engine) (w: World) (slice: string) (input: string) ct =
                             |> inOrder (fun order ->
                                 odds "restcheck" Prompts.restRule (Prompts.restQuestion input order) [ "LONG"; "SHORT"; "NO" ])
 
-                        let actions, added = Mechanics.settleRest w (Mechanics.restVerdict (answers |> List.map fst)) settled
+                        let actions, added = Mechanics.settleRest world (Mechanics.restVerdict (answers |> List.map fst)) settled
 
                         // Recorded in the page timings as "restadded" (a marker, like "resampled").
                         let marker: Llm.CallRecord =
@@ -271,9 +278,9 @@ let interpret (engine: Engine) (w: World) (slice: string) (input: string) ct =
             return Ok final, call, (Option.toList objectsCall @ ownerCalls @ rollCalls @ restCalls)
     }
 
-let private resolve (engine: Engine) (w: World) (prompt: string) ct =
+let private resolve (engine: Engine) (world: World) (prompt: string) ct =
     task {
-        let schema = Schema.forType<Resolution> (Schema.Ids.ofWorld w)
+        let schema = Schema.forType<Resolution> (Schema.Ids.ofWorld world)
         let! result, raw, call = Llm.runJson<Resolution> engine.Resolver "Resolution" schema prompt ct
         engine.Calls.Enqueue call
         return result, raw, call
@@ -292,25 +299,25 @@ type Resolved =
 
 /// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops.
 /// Public so the Resolver's labelled set can call it on frozen worlds with forced dice.
-let resolveStep (engine: Engine) (w0: World) (mech: Mechanics.Outcome) (summaries: string list) (input: string)
+let resolveStep (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) (summaries: string list) (input: string)
                 (actions: PlannedAction list) (rng: Rng) (emit: TurnEvent -> unit) ct =
     taskResult {
         emit (Stage "resolving")
-        let slice1 = Prompts.stateSlice mech.World summaries
-        let rollText = Prompts.rolls mech.World mech.Rolls
-        let mechFacts = Prompts.facts w0 mech.World mech.Events
-        let prompt = Prompts.resolveUser slice1 input actions rollText mechFacts
-        let ctx: Decide.Ctx = { Rng = rng; AttackedThisPage = mech.Attacked }
-        let! raw1, _, resolveCall = resolve engine mech.World prompt ct |> Task.map withExtras
+        let slice1 = Prompts.stateSlice mechanics.World summaries
+        let rollText = Prompts.rolls mechanics.World mechanics.Rolls
+        let mechanicsFacts = Prompts.facts world0 mechanics.World mechanics.Events
+        let prompt = Prompts.resolveUser slice1 input actions rollText mechanicsFacts
+        let context: Decide.Ctx = { Rng = rng; AttackedThisPage = mechanics.Attacked }
+        let! raw1, _, resolveCall = resolve engine mechanics.World prompt ct |> Task.map withExtras
         // The rest already advanced the clock: drop the Resolver's AdvanceTime (Mechanics.restTime). Dropped ops
         // are logged as rejected but do not call for a repair.
-        let ops1, restDropped = Mechanics.restTime mech.Rested raw1.Ops
+        let ops1, restDropped = Mechanics.restTime mechanics.Rested raw1.Ops
         let first = { raw1 with Ops = ops1 }
-        let w1, events1, rejected1 = Decide.applyOps ctx mech.World first.Ops
+        let world1, events1, rejected1 = Decide.applyOps context mechanics.World first.Ops
 
         let keepFirst repairSeconds =
             { Resolution = first
-              World = w1
+              World = world1
               Events = events1
               Rejected = rejected1 @ restDropped
               Repaired = repairSeconds > 0.0
@@ -323,23 +330,23 @@ let resolveStep (engine: Engine) (w0: World) (mech: Mechanics.Outcome) (summarie
             return keepFirst 0.0
         else
             emit (Stage "repairing")
-            let! second, _, repairCall = resolve engine mech.World (Prompts.repairUser prompt rejected1) ct
+            let! second, _, repairCall = resolve engine mechanics.World (Prompts.repairUser prompt rejected1) ct
             let repairSeconds = max repairCall.Seconds 0.001
 
             // Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a
             // mostly valid answer); on a tie in accepted ops, fewer rejections wins. A repair that fails keeps the first.
-            let better (r: Resolution) =
-                let r = { r with Ops = fst (Mechanics.restTime mech.Rested r.Ops) }
-                let w2, events2, rej2 = Decide.applyOps ctx mech.World r.Ops
+            let better (repair: Resolution) =
+                let repair = { repair with Ops = fst (Mechanics.restTime mechanics.Rested repair.Ops) }
+                let world2, events2, rejected2 = Decide.applyOps context mechanics.World repair.Ops
                 let accepted1 = first.Ops.Length - rejected1.Length
-                let accepted2 = r.Ops.Length - rej2.Length
+                let accepted2 = repair.Ops.Length - rejected2.Length
 
-                if accepted2 > accepted1 || (accepted2 = accepted1 && rej2.Length <= rejected1.Length) then
+                if accepted2 > accepted1 || (accepted2 = accepted1 && rejected2.Length <= rejected1.Length) then
                     { keepFirst repairSeconds with
-                        Resolution = r
-                        World = w2
+                        Resolution = repair
+                        World = world2
                         Events = events2
-                        Rejected = rej2 @ restDropped }
+                        Rejected = rejected2 @ restDropped }
                 else
                     keepFirst repairSeconds
 
@@ -352,45 +359,46 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
         let total = Stopwatch.StartNew()
         let number = pages.Length
         let rng = Rng.forPage header.Seed number
-        let w0 = Evolve.ofPages pages
+        let world0 = Evolve.ofPages pages
         let summaries = pages |> List.map _.Summary
-        let slice0 = Prompts.stateSlice w0 summaries
+        let slice0 = Prompts.stateSlice world0 summaries
 
         // 1. Interpret
         emit (Stage "interpreting")
         let! actions, interpretCall, extraCalls =
-            interpret engine w0 slice0 input ct |> Task.map withExtras
+            interpret engine world0 slice0 input ct |> Task.map withExtras
         emit (Interpreted actions)
 
         // 2. Mechanics
         emit (Stage "rolling")
-        let mech = Mechanics.run rng w0 actions
-        let rollText = Prompts.rolls mech.World mech.Rolls
+        let mechanics = Mechanics.run rng world0 actions
+        let rollText = Prompts.rolls mechanics.World mechanics.Rolls
         emit (Rolled rollText)
 
         // 3. Resolve, with one repair pass
-        let! r = resolveStep engine w0 mech summaries input actions rng emit ct
-        let resolution, w2, events2, rejected, repaired = r.Resolution, r.World, r.Events, r.Rejected, r.Repaired
-        let resolveCall, repairSeconds = r.ResolveCall, r.RepairSeconds
-        let first, rejected1 = r.FirstOps, r.FirstRejected
+        let! resolved = resolveStep engine world0 mechanics summaries input actions rng emit ct
+        let resolution, world2, events2, rejected, repaired =
+            resolved.Resolution, resolved.World, resolved.Events, resolved.Rejected, resolved.Repaired
+        let resolveCall, repairSeconds = resolved.ResolveCall, resolved.RepairSeconds
+        let first, rejected1 = resolved.FirstOps, resolved.FirstRejected
         emit (Resolved(resolution.Beat, resolution.Summary, rejected.Length))
 
         // 4. Narrate
         emit (Stage "narrating")
-        let allEvents = mech.Events @ events2
-        let facts = Prompts.facts w0 w2 allEvents
-        let slice2 = Prompts.stateSlice w2 summaries
+        let allEvents = mechanics.Events @ events2
+        let facts = Prompts.facts world0 world2 allEvents
+        let slice2 = Prompts.stateSlice world2 summaries
         let worn = if engine.WornNote then Prompts.wornPhrases (pages |> List.map _.Narration) else []
         let! narration, narrateCall = narrate engine (Prompts.narrateUser slice2 input resolution.Beat facts worn) emit ct
 
-        let byAgent name = extraCalls |> List.filter (fun c -> c.Agent = name)
+        let byAgent name = extraCalls |> List.filter (fun call -> call.Agent = name)
         let secondsOf name = byAgent name |> List.sumBy _.Seconds
 
         let page =
             { Number = number
               Input = input
               Actions = actions
-              Rolls = mech.Rolls
+              Rolls = mechanics.Rolls
               Requested = resolution.Ops
               Rejected = rejected
               Repaired = repaired

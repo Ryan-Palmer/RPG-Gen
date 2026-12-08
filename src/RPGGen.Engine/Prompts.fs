@@ -37,7 +37,7 @@ let private live (item: Item) = not (item.Tags.Contains "destroyed")
 
 let private itemLine (world: World) (owner: Character option) (item: Item) =
     let equipped = owner |> Option.exists (fun character -> character.Equipped.Contains item.Id)
-    let qty = if item.Quantity > 1 then $" x{item.Quantity}" else ""
+    let quantity = if item.Quantity > 1 then $" x{item.Quantity}" else ""
 
     let kind =
         match item.Kind with
@@ -54,7 +54,7 @@ let private itemLine (world: World) (owner: Character option) (item: Item) =
 
     let contents = if inside.IsEmpty then "" else $"""; contains {String.Join(", ", inside)}"""
     let tags = if item.Tags.IsEmpty then "" else $""" <{String.Join(", ", item.Tags)}>"""
-    $"""{item.Name} [{Id.item item.Id}]{qty}{kind}{(if equipped then " equipped" else "")}{tags}{contents}"""
+    $"""{item.Name} [{Id.item item.Id}]{quantity}{kind}{(if equipped then " equipped" else "")}{tags}{contents}"""
 
 let private tags (tagSet: Set<string>) =
     if tagSet.IsEmpty then "" else $""" <{String.Join(", ", tagSet)}>"""
