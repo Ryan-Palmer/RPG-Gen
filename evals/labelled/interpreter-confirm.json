@@ -1,5 +1,5 @@
 {
-  "about": "Confirmation set for the Interpreter (Phase 1, 8 Dec), written after the baseline misses were read, so fresh situations guard against tuning to the 60-item set. Same fixtures and labels as interpreter.json. Run only to confirm a change already chosen on interpreter.json, on both the old and new prompt. Frozen: change only in its own commit. 8 Dec: 8 fresh refuse items and 4 items that handle scenery (false-refusal guards) added before the object check was built. 8 Dec (later): 6 fresh ordinary knowledge/social items (no-roll) and 6 counterparts on the same skills (roll) added before any roll classifier is built, so a classifier is judged on items its prompt was not written from. 8 Dec (later): 10 rest items (4 long, 2 short, 4 guards that mention sleep or night without resting), written before any night-rest fix.",
+  "about": "Confirmation set for the Interpreter (Phase 1, 8 Dec), written after the baseline misses were read, so fresh situations guard against tuning to the 60-item set. Same fixtures and labels as interpreter.json. Run only to confirm a change already chosen on interpreter.json, on both the old and new prompt. Frozen: change only in its own commit. 8 Dec: 8 fresh refuse items and 4 items that handle scenery (false-refusal guards) added before the object check was built. 8 Dec (later): 6 fresh ordinary knowledge/social items (no-roll) and 6 counterparts on the same skills (roll) added before any roll classifier is built, so a classifier is judged on items its prompt was not written from. 8 Dec (later): 10 rest items (4 long, 2 short, 4 guards that mention sleep or night without resting), written before any night-rest fix. 8 Dec (later): 6 items naming someone else's things with his/her (nothing should be refused), before the owner fix.",
   "items": [
     {
       "fixture": "compass-beach",
@@ -290,6 +290,36 @@
       "fixture": "compass-beach",
       "input": "We keep an eye out for a good place to camp, but walk on for now.",
       "label": "no-rest"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "Old Tam asks us to carry his net basket up to his hut, and we agree.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "Mira asks Old Tam if she can borrow his oilskin coat for the climb.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "Ysolde asks Harbourmaster Corvo to show her his ledger of last night's cargo.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "Fenn compliments the customs guard on her polished helmet.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "Pip asks Hilde to tell him about her grandmother's old hammer.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "Hilde asks the goblin lookout to drop its weapon and show her its empty hands.",
+      "label": "skill:Intimidation|Persuasion"
     }
   ]
 }
