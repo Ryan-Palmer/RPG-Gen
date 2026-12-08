@@ -118,6 +118,12 @@ SRD text is at `.run/srd/srd.txt` (re-extract with `.run/tools/Scripts/python.ex
 - Holly: after the `HF_HOME` move, start Holly once to confirm it still finds its models.
 - Gemma was originally loaded at 30,208 context (Holly's setting); v2 reloaded it at 12,288.
 
+## Queued in this phase (Ryan, 8 Dec)
+
+- `Store` as a module of functions over the stories root (it is a stateless class today); maybe `StoriesRoot` as a single-case union.
+- Server: one `MailboxProcessor` per story in place of the `ConcurrentDictionary<string, SemaphoreSlim>` turn locks: messages `TakeTurn` / `TearOut` / `Load`, state `Idle | Busy` passed through the loop, a `TakeTurn` while busy replies "busy" (keeps the 409). Agents are not resilient (Ryan): every message handled inside `try ... with` that replies `Error` and keeps looping; every path answers the reply channel; callers use `PostAndAsyncReply` with a timeout; subscribe to the agent's `Error` event and log it. Later candidates: the ComfyUI job queue (Phase 3) and voice playback (Phase 4).
+- Regex patterns as named module values or active patterns (`mayCue`, `mayRest`, `dropUnasked`'s group words).
+
 ## Later (ideas outside the current phase)
 
 - Kev (open, Apache-2.0, Qwen3.5-4B LoRA, its own Python server, https://github.com/jaredpalmer/kev) as a yes/no classifier, if the Interpreter's object extraction proves the weak link. Try giving the Interpreter the last page or two first (Holly's approach). Needs Ryan's OK to download. Jev is hosted only, so out.
