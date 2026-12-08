@@ -5,19 +5,19 @@ open System.IO
 open System.Text.Json
 open RPGGen.Engine
 
-/// The nearest folder at or above `d` holding RPGGen.slnx (else the current directory).
+/// The nearest folder at or above `directory` holding RPGGen.slnx (else the current directory).
 [<TailCall>]
-let rec private findRoot (d: DirectoryInfo) =
-    if File.Exists(Path.Combine(d.FullName, "RPGGen.slnx")) then d.FullName
+let rec private findRoot (directory: DirectoryInfo) =
+    if File.Exists(Path.Combine(directory.FullName, "RPGGen.slnx")) then directory.FullName
     else
-        match d.Parent with
+        match directory.Parent with
         | null -> Directory.GetCurrentDirectory()
-        | p -> findRoot p
+        | parent -> findRoot parent
 
 let repoRoot = findRoot (DirectoryInfo(Directory.GetCurrentDirectory()))
 
 let private flag (name: string) (args: string list) =
-    args |> List.pairwise |> List.tryFind (fun (a, _) -> a = name) |> Option.map snd
+    args |> List.pairwise |> List.tryFind (fun (arg, _) -> arg = name) |> Option.map snd
 
 let labelled (args: string list) =
     task {
@@ -37,16 +37,14 @@ let labelled (args: string list) =
         let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
         let folder = Path.Combine(repoRoot, "evals", "runs", runId)
         Directory.CreateDirectory folder |> ignore
-        printfn "labelled run %s: %d items x %d repeats; model %A" runId items.Length repeats (Runner.loadedModel http)
+        let! model = Runner.loadedModel http
+        printfn "labelled run %s: %d items x %d repeats; model %A" runId items.Length repeats model
         let! outcomes = Labelled.run engine items repeats (printfn "%s")
 
-        for o in outcomes do
-            File.AppendAllText(Path.Combine(folder, "outcomes.jsonl"), Json.serialize o + "\n")
+        for outcome in outcomes do
+            File.AppendAllText(Path.Combine(folder, "outcomes.jsonl"), Json.serialize outcome + "\n")
 
         let summary = Labelled.summarise outcomes
-        let opts = JsonSerializerOptions(Json.options)
-        opts.WriteIndented <- true
-        opts.NumberHandling <- Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals
 
         let report =
             {| RunId = runId
@@ -58,15 +56,18 @@ let labelled (args: string list) =
                    MissedRoll = Stats.format summary.MissedRoll
                    FalseRoll = Stats.format summary.FalseRoll
                    FalseRefusal = Stats.format summary.FalseRefusal
-                   ByClass = summary.ByClass |> List.map (fun (k, r) -> $"{k}: {Stats.format r}") |}
+                   ByClass = summary.ByClass |> List.map (fun (labelClass, ratio) -> $"{labelClass}: {Stats.format ratio}") |}
                Misses =
                 outcomes
-                |> List.filter (fun o -> not o.Correct)
-                |> List.map (fun o -> {| Input = o.Item.Input; Label = o.Item.Label; Got = o.Actions |> List.map (fun a -> Json.serialize a.Kind) |}) |}
+                |> List.filter (fun outcome -> not outcome.Correct)
+                |> List.map (fun outcome ->
+                    {| Input = outcome.Item.Input
+                       Label = outcome.Item.Label
+                       Got = outcome.Actions |> List.map (fun action -> Json.serialize action.Kind) |}) |}
 
-        let json = JsonSerializer.Serialize(report, opts)
+        let json = JsonSerializer.Serialize(report, Runner.reportOptions)
         File.WriteAllText(Path.Combine(folder, "summary.json"), json)
-        printfn "\n%s" (JsonSerializer.Serialize(report.Readable, opts))
+        printfn "\n%s" (JsonSerializer.Serialize(report.Readable, Runner.reportOptions))
         printfn "written: %s" folder
         return 0
     }
@@ -88,16 +89,14 @@ let resolverLabelled (args: string list) =
         let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
         let folder = Path.Combine(repoRoot, "evals", "runs", runId)
         Directory.CreateDirectory folder |> ignore
-        printfn "resolver labelled run %s: %d items x %d repeats; model %A" runId items.Length repeats (Runner.loadedModel http)
+        let! model = Runner.loadedModel http
+        printfn "resolver labelled run %s: %d items x %d repeats; model %A" runId items.Length repeats model
         let! outcomes = ResolverSet.run engine items repeats (printfn "%s")
 
-        for o in outcomes do
-            File.AppendAllText(Path.Combine(folder, "outcomes.jsonl"), Json.serialize o + "\n")
+        for outcome in outcomes do
+            File.AppendAllText(Path.Combine(folder, "outcomes.jsonl"), Json.serialize outcome + "\n")
 
         let summary = ResolverSet.summarise outcomes
-        let opts = JsonSerializerOptions(Json.options)
-        opts.WriteIndented <- true
-        opts.NumberHandling <- Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals
 
         let report =
             {| RunId = runId
@@ -106,17 +105,20 @@ let resolverLabelled (args: string list) =
                Summary = summary
                Readable =
                 {| Accuracy = Stats.format summary.Accuracy
-                   ByLabel = summary.ByLabel |> List.map (fun (k, r) -> $"{k}: {Stats.format r}") |}
+                   ByLabel = summary.ByLabel |> List.map (fun (kind, ratio) -> $"{kind}: {Stats.format ratio}") |}
                Misses =
                 outcomes
-                |> List.collect (fun o ->
-                    o.Results
+                |> List.collect (fun outcome ->
+                    outcome.Results
                     |> List.filter (snd >> not)
-                    |> List.map (fun (l, _) ->
-                        {| Input = o.Item.Input; Label = l; Beat = o.Beat; Ops = o.Ops |> List.map Json.serialize |})) |}
+                    |> List.map (fun (missed, _) ->
+                        {| Input = outcome.Item.Input
+                           Label = missed
+                           Beat = outcome.Beat
+                           Ops = outcome.Ops |> List.map Json.serialize |})) |}
 
-        File.WriteAllText(Path.Combine(folder, "summary.json"), JsonSerializer.Serialize(report, opts))
-        printfn "\n%s" (JsonSerializer.Serialize(report.Readable, opts))
+        File.WriteAllText(Path.Combine(folder, "summary.json"), JsonSerializer.Serialize(report, Runner.reportOptions))
+        printfn "\n%s" (JsonSerializer.Serialize(report.Readable, Runner.reportOptions))
         printfn "written: %s" folder
         return 0
     }
@@ -125,7 +127,7 @@ let resolverLabelled (args: string list) =
 let main argv =
     let stories = Path.Combine(repoRoot, "stories")
     let args = List.ofArray argv
-    let wait (t: Threading.Tasks.Task<int>) = t.GetAwaiter().GetResult()
+    let wait (work: Threading.Tasks.Task<int>) = work.GetAwaiter().GetResult()
 
     match args with
     | [ "probe" ] -> wait (Probe.run ())
@@ -133,7 +135,7 @@ let main argv =
     | [ "play"; "--record"; folder ] -> wait (Play.run (Cassette.Record folder) stories Play.script)
     // A one-off script on the compass opening: one input per line (not an eval; for checking a flow by eye).
     | [ "play"; "--script"; file ] ->
-        let lines = File.ReadAllLines file |> Array.map _.Trim() |> Array.filter (fun l -> l <> "") |> List.ofArray
+        let lines = File.ReadAllLines file |> Array.map _.Trim() |> Array.filter (fun line -> line <> "") |> List.ofArray
         wait (Play.run Cassette.Live stories lines)
     | "compare" :: baseRuns :: newRuns :: rest ->
         // Per-item comparison of labelled runs (Interpreter or Resolver); comma-joined runs are pooled per side.
@@ -149,24 +151,28 @@ let main argv =
         // The sample world after its opening, its state slice, and the model schemas (for prompt experiments).
         let events =
             match RPGGen.Core.Setup.opening Samples.compass with
-            | Ok e -> e
-            | Error e -> failwithf "%A" e
+            | Ok events -> events
+            | Error errors -> failwithf "%A" errors
 
-        let w = RPGGen.Core.Evolve.fold RPGGen.Core.Evolve.empty events
-        let ids = Schema.Ids.ofWorld w
+        let world = RPGGen.Core.Evolve.fold RPGGen.Core.Evolve.empty events
+        let ids = Schema.Ids.ofWorld world
         Directory.CreateDirectory folder |> ignore
-        File.WriteAllText(Path.Combine(folder, "slice.txt"), Prompts.stateSlice w [])
+        File.WriteAllText(Path.Combine(folder, "slice.txt"), Prompts.stateSlice world [])
         File.WriteAllText(Path.Combine(folder, "interpretation.schema.json"), Schema.forType<RPGGen.Core.Interpretation> ids)
         File.WriteAllText(Path.Combine(folder, "resolution.schema.json"), Schema.forType<RPGGen.Core.Resolution> ids)
         File.WriteAllText(Path.Combine(folder, "interpreter.txt"), Prompts.interpreter)
 
         // The labelled-set fixtures too, one folder each.
         for name in [ "compass-beach"; "bell-steps"; "greyhollow-gate"; "tam-nets" ] do
-            let fw = Fixtures.world name
-            let sub = Path.Combine(folder, name)
-            Directory.CreateDirectory sub |> ignore
-            File.WriteAllText(Path.Combine(sub, "slice.txt"), Prompts.stateSlice fw [])
-            File.WriteAllText(Path.Combine(sub, "interpretation.schema.json"), Schema.forType<RPGGen.Core.Interpretation> (Schema.Ids.ofWorld fw))
+            let fixtureWorld = Fixtures.world name
+            let fixtureFolder = Path.Combine(folder, name)
+            Directory.CreateDirectory fixtureFolder |> ignore
+            File.WriteAllText(Path.Combine(fixtureFolder, "slice.txt"), Prompts.stateSlice fixtureWorld [])
+
+            File.WriteAllText(
+                Path.Combine(fixtureFolder, "interpretation.schema.json"),
+                Schema.forType<RPGGen.Core.Interpretation> (Schema.Ids.ofWorld fixtureWorld)
+            )
 
         0
     | _ ->
