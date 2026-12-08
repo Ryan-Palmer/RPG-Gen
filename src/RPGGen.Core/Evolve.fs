@@ -112,7 +112,8 @@ let evolve (world: World) (event: Event) : World =
         world
         |> character who (fun person ->
             match person.Resources.TryFind name with
-            | Some resource -> { person with Resources = person.Resources.Add(name, { resource with Current = current }) }
+            | Some resource ->
+                { person with Resources = person.Resources.Add(name, { resource with Current = current }) }
             | None -> person)
     | HitDiceSet(who, remaining) ->
         world

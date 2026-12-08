@@ -34,14 +34,13 @@ type EntityRef =
     | Quest of id: QuestId
 
 module Slug =
-    let private ok (character: char) =
-        (character >= 'a' && character <= 'z') || (character >= '0' && character <= '9')
+    let private ok (symbol: char) = (symbol >= 'a' && symbol <= 'z') || (symbol >= '0' && symbol <= '9')
 
     /// "The Old Mill!" -> "the-old-mill"
     let ofName (name: string) =
         let chars =
             name.Trim().ToLowerInvariant()
-            |> Seq.map (fun character -> if ok character then character else '-')
+            |> Seq.map (fun symbol -> if ok symbol then symbol else '-')
             |> Seq.toArray
 
         String(chars).Split('-', StringSplitOptions.RemoveEmptyEntries) |> String.concat "-"
