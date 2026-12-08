@@ -31,3 +31,9 @@ Dated one-line entries: what was decided, why, and the evidence (eval run id or 
   - Stories `20261207-224938-baseline-a` and `20261207-231458-baseline-b` (8 dev scenarios x 3 seeds each): invariants clean; OpRejectionFirst 12% / 14% (≤ 25% pass); GameWords 0%; LengthOk 97% / 98%; EchoMean 0.016 / 0.015 (per scenario 0.009–0.023); page p50 4.6–4.8 s, p95 7.1–7.3 s. **TurnFailures 1 in run A fails** (must be 0).
   - Worn-phrase note kept on measurement: `20261208-091752-baseline-nonote` raised EchoMean above the A/B range on 6 of 8 scenarios (overall 0.021) and LengthOk fell to 92%.
   - Both turn failures (run A, and one in the no-note run) are the same: the Resolver repeated one op (284 and 113 times) until output was cut off, leaving invalid JSON. The largest real op list in the baselines is 10. Fix: cap model-output arrays in the schema (its own commit).
+- 2026-12-08 — **Interpreter prompt wording is a weak lever; two variants rejected** (per-item comparison, `scripts/compare-labelled.py`):
+  - Noise: the unchanged baseline prompt rerun (`20261208-094945-baseline-rerun`) flips 3 of 60 items to wrong (refuse 6→5, skill 27→25). Item-level changes of about 3 are noise.
+  - v1, removing "when in doubt, roll" (`20261208-094636-v1-no-doubt-roll`): +2 / −6 items, false-roll 27%. Rejected.
+  - v2, a code-built "carried right now" note after the player's words (`20261208-095257-v2-carried-note`): fixed its target (healing potion 0/3 → 3/3) but +2 / −6 overall; plain talk got rolled as Persuasion. Rejected.
+  - Confirmation set on the baseline prompt (`20261208-094518-confirm-baseline`): no-roll 8/8, skill 7/7, **refuse 2/7** (every miss uses an item the actor does not carry; a missing crossbow became an attack with the longsword), attack 1/2 (a shield slam was read as a shove contest, which is arguable).
+  - Next: structural levers rather than wording (see PROGRESS).
