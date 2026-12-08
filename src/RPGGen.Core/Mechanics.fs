@@ -86,6 +86,16 @@ let private step (rng: Rng) (o: Outcome) (a: PlannedAction) =
             let events = if o.Rested then [] else Decide.rest rng w kind
             { commit o (Unrolled actor.Id) events with Rested = true }
 
+/// A very easy task (DC 5) succeeds without a roll (docs/rules-cuts.md, 8 Dec). The Interpreter chooses VeryEasy
+/// only for acts that need no roll: in six main-set runs, the confirmation runs and five story runs every one was
+/// lighting a torch or lantern, the straps of one's own armour, and the like. Saving throws keep their roll: a save
+/// resists something that happens to the character, which is not a trivial act.
+let settleTrivial (a: PlannedAction) =
+    match a.Kind with
+    | Check(reason, (SkillCheck _ | AbilityCheck _), VeryEasy, _) ->
+        { a with Kind = NoRoll $"very easy, no roll needed ({reason})" }
+    | _ -> a
+
 /// Roll every planned action in order, each against the world the previous ones left.
 let run (rng: Rng) (w: World) (actions: PlannedAction list) =
     actions

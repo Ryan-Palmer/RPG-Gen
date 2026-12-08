@@ -18,7 +18,22 @@ let bid = CharacterId "bram"
 let tests =
     testList
         "decide"
-        [ test "a PC at 0 HP goes down and unconscious; an NPC dies" {
+        [ test "a very easy check needs no roll; harder checks keep theirs" {
+              let act d =
+                  { Actor = mid
+                    Intent = "Mira lights her torch"
+                    Kind = Check("lighting a torch", AbilityCheck Dexterity, d, Normal) }
+
+              Expect.isTrue (Mechanics.settleTrivial (act VeryEasy)).Kind.IsNoRoll "VeryEasy"
+              Expect.equal (Mechanics.settleTrivial (act Easy)) (act Easy) "Easy"
+
+              let save =
+                  { act VeryEasy with Kind = Check("dodging", SavingThrow Dexterity, VeryEasy, Normal) }
+
+              Expect.equal (Mechanics.settleTrivial save) save "a save keeps its roll"
+          }
+
+          test "a PC at 0 HP goes down and unconscious; an NPC dies" {
               let m = mira' world
               let evs = Decide.damage m 9 Bludgeoning "fall"
               Expect.contains evs (LifeChanged(mid, Down)) ""
