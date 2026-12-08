@@ -125,6 +125,12 @@ let resolverLabelled (args: string list) =
 
 [<EntryPoint>]
 let main argv =
+    // Traces to a local viewer only when OTEL_EXPORTER_OTLP_ENDPOINT is set (evals pay nothing otherwise).
+    use _tracing =
+        match Telemetry.endpointFromEnvironment () with
+        | Some endpoint -> Telemetry.export "rpggen-eval" endpoint
+        | None -> { new IDisposable with member _.Dispose() = () }
+
     let stories = Path.Combine(repoRoot, "stories")
     let args = List.ofArray argv
     let wait (work: Threading.Tasks.Task<int>) = work.GetAwaiter().GetResult()

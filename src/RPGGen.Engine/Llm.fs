@@ -41,7 +41,14 @@ let chatClient (http: HttpClient) (settings: Settings) : IChatClient =
             OpenAIClientOptions(Endpoint = Uri settings.Endpoint, Transport = new HttpClientPipelineTransport(http))
         )
 
-    openAi.GetChatClient(settings.Model).AsIChatClient()
+    // GenAI spans and metrics for every model call (prompt and reply included: local only). They cost nothing
+    // unless Telemetry.export is listening, and they do not change the request.
+    openAi
+        .GetChatClient(settings.Model)
+        .AsIChatClient()
+        .AsBuilder()
+        .UseOpenTelemetry(sourceName = Telemetry.chatSourceName, configure = fun telemetry -> telemetry.EnableSensitiveData <- true)
+        .Build()
 
 /// Thinking is always off (see the top of this file).
 let private noThinking () = ReasoningOptions(Effort = ReasoningEffort.None)

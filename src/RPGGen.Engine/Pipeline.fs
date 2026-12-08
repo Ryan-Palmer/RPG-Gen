@@ -51,6 +51,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
 
 let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) (ct: CancellationToken) =
     task {
+        use span = Telemetry.span "narrate"
         // With thinking off Gemma sometimes opens with a lone "thought" (Holly); drop it.
         let clean started (delta: string) =
             if started then
@@ -81,7 +82,10 @@ let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) 
 
         let record = total |> Option.map (Llm.streamRecord engine.Narrator.Name firstAt)
         record |> Option.iter engine.Calls.Enqueue
-        return String.Concat(List.rev parts).Trim(), record
+        let narration = String.Concat(List.rev parts).Trim()
+        span.Tag("rpggen.narration", narration)
+        firstAt |> Option.iter (fun first -> span.Tag("rpggen.first_text_seconds", first))
+        return narration, record
     }
 
 /// A step's result with its extra values carried inside the Ok, for `let!` in taskResult.
@@ -94,6 +98,8 @@ let private seconds (stopwatch: Stopwatch) = Math.Round(stopwatch.Elapsed.TotalS
 let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit) (ct: CancellationToken) =
     taskResult {
         let total = Stopwatch.StartNew()
+        use span = Telemetry.span "opening"
+        span.Tag("rpggen.title", spec.Bible.Title)
         let! events = Setup.opening spec |> Result.mapError (fun errs -> String.Join("; ", errs))
         let world = Evolve.fold Evolve.empty events
         emit (Stage "narrating")
@@ -129,6 +135,8 @@ let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit)
 
 let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct =
     task {
+        use span = Telemetry.span "interpret"
+        span.Tag("rpggen.input", input)
         let schema = Schema.forType<Interpretation> (Schema.Ids.ofWorld world)
         let! result, _, call = Llm.runJson<Interpretation> engine.Interpreter "Interpretation" schema (Prompts.interpretUser slice input) ct
         engine.Calls.Enqueue call
@@ -147,8 +155,11 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                 |> Mechanics.dropUnasked world input
                 |> List.map (partyOnly >> Mechanics.settleTrivial))
         with
-        | Error error -> return Error error, call, []
+        | Error error ->
+            span.Fail error
+            return Error error, call, []
         | Ok actions ->
+            span.Tag("rpggen.actions.interpreted", Json.serialize actions)
             // The object check (Core/Objects.fs): the player gave the actor something nobody has. The words are
             // copied by their own call; inside the Interpreter the extra field shifted roll choices (DECISIONS 8 Dec).
             let open' = actions |> List.filter (fun action -> not action.Kind.IsImpossible)
@@ -158,6 +169,7 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                     Threading.Tasks.Task.FromResult(Map.empty, None)
                 else
                     task {
+                        use copySpan = Telemetry.span "objects"
                         let schema = Schema.forType<CopiedObjects> (Schema.Ids.ofWorld world)
 
                         let! copyResult, _, copyCall =
@@ -171,14 +183,23 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                             | Ok reply -> reply.Objects |> List.rev |> List.map (fun copy -> copy.Actor, copy.Words) |> Map.ofList
                             | Error _ -> Map.empty
 
+                        copySpan.Tag("rpggen.objects", words |> Map.toList |> List.map (fun (actor, said) -> $"{Id.character actor}: {said}") |> String.concat "; ")
                         return words, Some copyCall
                     }
 
             // A side question read from odds (Llm.firstWordOdds), recorded with the engine's calls.
             let odds agent rule question answers =
                 task {
+                    // A direct HTTP call (not through the chat client), so its span is ours: the question and the odds.
+                    use span = Telemetry.span agent
+                    span.Tag("rpggen.question", question)
                     let! answerOdds, oddsCall = Llm.firstWordOdds engine.Http engine.Settings agent rule question answers ct
                     engine.Calls.Enqueue oddsCall
+
+                    match answerOdds with
+                    | Some found -> span.Tag("rpggen.odds", found |> Map.toList |> List.map (fun (answer, odds) -> $"{answer} {odds:F2}") |> String.concat ", ")
+                    | None -> span.Fail "no odds"
+
                     return answerOdds, oddsCall
                 }
 
@@ -275,6 +296,7 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                         return actions, (answers |> List.map snd) @ (if added then [ marker ] else [])
                     }
 
+            span.Tag("rpggen.actions", Json.serialize final)
             return Ok final, call, (Option.toList objectsCall @ ownerCalls @ rollCalls @ restCalls)
     }
 
@@ -303,6 +325,7 @@ let resolveStep (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) 
                 (actions: PlannedAction list) (rng: Rng) (emit: TurnEvent -> unit) ct =
     taskResult {
         emit (Stage "resolving")
+        use span = Telemetry.span "resolve"
         let slice1 = Prompts.stateSlice mechanics.World summaries
         let rollText = Prompts.rolls mechanics.World mechanics.Rolls
         let mechanicsFacts = Prompts.facts world0 mechanics.World mechanics.Events
@@ -314,6 +337,9 @@ let resolveStep (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) 
         let ops1, restDropped = Mechanics.restTime mechanics.Rested raw1.Ops
         let first = { raw1 with Ops = ops1 }
         let world1, events1, rejected1 = Decide.applyOps context mechanics.World first.Ops
+        span.Tag("rpggen.beat", first.Beat)
+        span.Tag("rpggen.ops", Json.serialize first.Ops)
+        span.Tag("rpggen.rejected", Json.serialize (rejected1 @ restDropped))
 
         let keepFirst repairSeconds =
             { Resolution = first
@@ -330,6 +356,7 @@ let resolveStep (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) 
             return keepFirst 0.0
         else
             emit (Stage "repairing")
+            use repairSpan = Telemetry.span "repair"
             let! second, _, repairCall = resolve engine mechanics.World (Prompts.repairUser prompt rejected1) ct
             let repairSeconds = max repairCall.Seconds 0.001
 
@@ -350,7 +377,10 @@ let resolveStep (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) 
                 else
                     keepFirst repairSeconds
 
-            return second |> Result.map better |> Result.defaultValue (keepFirst repairSeconds)
+            let kept = second |> Result.map better |> Result.defaultValue (keepFirst repairSeconds)
+            repairSpan.Tag("rpggen.repair.kept", obj.ReferenceEquals(kept.Resolution, first) |> not)
+            repairSpan.Tag("rpggen.rejected", Json.serialize kept.Rejected)
+            return kept
     }
 
 /// Take a turn on a story. Returns the finished page (not yet stored).
@@ -358,6 +388,10 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
     taskResult {
         let total = Stopwatch.StartNew()
         let number = pages.Length
+        use span = Telemetry.span "turn"
+        span.Tag("rpggen.story", header.Id)
+        span.Tag("rpggen.page", number)
+        span.Tag("rpggen.input", input)
         let rng = Rng.forPage header.Seed number
         let world0 = Evolve.ofPages pages
         let summaries = pages |> List.map _.Summary
@@ -371,8 +405,13 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
 
         // 2. Mechanics
         emit (Stage "rolling")
-        let mechanics = Mechanics.run rng world0 actions
-        let rollText = Prompts.rolls mechanics.World mechanics.Rolls
+        let mechanics, rollText =
+            use mechanicsSpan = Telemetry.span "mechanics"
+            let mechanics = Mechanics.run rng world0 actions
+            let rollText = Prompts.rolls mechanics.World mechanics.Rolls
+            mechanicsSpan.Tag("rpggen.rolls", rollText)
+            mechanicsSpan.Tag("rpggen.events", Json.serialize mechanics.Events)
+            mechanics, rollText
         emit (Rolled rollText)
 
         // 3. Resolve, with one repair pass

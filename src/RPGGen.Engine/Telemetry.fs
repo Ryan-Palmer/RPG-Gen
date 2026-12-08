@@ -1,0 +1,76 @@
+/// Traces for a local OpenTelemetry viewer (the Aspire Dashboard; `docs/evals.md` is still the measure of quality).
+/// Every turn is a span with one child per stage (interpret, the side questions, mechanics, resolve, repair,
+/// narrate), tagged with what that stage decided; model calls add their own GenAI spans under them
+/// (Llm.chatClient). Nothing is recorded unless a listener is attached (`export`), so tests and evals pay nothing.
+module RPGGen.Engine.Telemetry
+
+open System
+open System.Diagnostics
+open OpenTelemetry
+open OpenTelemetry.Metrics
+open OpenTelemetry.Resources
+open OpenTelemetry.Trace
+
+/// Our spans. Model calls use `chatSourceName`.
+let sourceName = "RPGGen"
+
+/// Microsoft.Extensions.AI's GenAI spans for each model call (prompts and replies included).
+let chatSourceName = "RPGGen.Llm"
+
+let private source = new ActivitySource(sourceName)
+
+/// A span that may not exist (no listener): tag it freely, dispose it to end it.
+type Span(activity: Activity | null) =
+    member _.Tag(key: string, value: obj) =
+        match activity with
+        | null -> ()
+        | activity -> activity.SetTag(key, value) |> ignore
+
+    /// Mark the span failed, with the reason.
+    member _.Fail(reason: string) =
+        match activity with
+        | null -> ()
+        | activity -> activity.SetStatus(ActivityStatusCode.Error, reason) |> ignore
+
+    interface IDisposable with
+        member _.Dispose() =
+            match activity with
+            | null -> ()
+            | activity -> activity.Dispose()
+
+/// Start a span named `name`, a child of whatever span is current.
+let span (name: string) = new Span(source.StartActivity name)
+
+/// Send our spans and the model-call spans to an OTLP endpoint (the Aspire Dashboard listens on
+/// http://127.0.0.1:4317). Dispose the result to flush and stop.
+/// Metrics too: the model calls' token usage and duration (Microsoft.Extensions.AI's GenAI metrics).
+let export (serviceName: string) (endpoint: Uri) : IDisposable =
+    let resource = ResourceBuilder.CreateDefault().AddService serviceName
+
+    let traces =
+        Sdk
+            .CreateTracerProviderBuilder()
+            .SetResourceBuilder(resource)
+            .AddSource(sourceName, chatSourceName)
+            .AddOtlpExporter(fun options -> options.Endpoint <- endpoint)
+            .Build()
+
+    let metrics =
+        Sdk
+            .CreateMeterProviderBuilder()
+            .SetResourceBuilder(resource)
+            .AddMeter(chatSourceName)
+            .AddOtlpExporter(fun options -> options.Endpoint <- endpoint)
+            .Build()
+
+    { new IDisposable with
+        member _.Dispose() =
+            traces.Dispose()
+            metrics.Dispose() }
+
+/// The endpoint from the standard OTEL_EXPORTER_OTLP_ENDPOINT variable, if set.
+let endpointFromEnvironment () =
+    Environment.GetEnvironmentVariable "OTEL_EXPORTER_OTLP_ENDPOINT"
+    |> Option.ofObj
+    |> Option.filter (String.IsNullOrWhiteSpace >> not)
+    |> Option.map Uri

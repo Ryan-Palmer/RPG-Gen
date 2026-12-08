@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <Compile Include="Telemetry.fs" />
     <Compile Include="Json.fs" />
     <Compile Include="JsonPatterns.fs" />
     <Compile Include="Schema.fs" />
@@ -22,6 +23,8 @@
     <PackageReference Include="FsToolkit.ErrorHandling" />
     <PackageReference Include="FSharp.Control.TaskSeq" />
     <PackageReference Include="Microsoft.Agents.AI.OpenAI" />
+    <PackageReference Include="OpenTelemetry" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
   </ItemGroup>
 
 </Project>
