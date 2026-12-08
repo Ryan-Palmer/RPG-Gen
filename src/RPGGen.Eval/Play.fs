@@ -3,26 +3,29 @@ module RPGGen.Eval.Play
 
 open System
 open System.Threading
+open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine
 
 let script = Samples.smokeScript
 
-let print (e: Pipeline.TurnEvent) =
-    match e with
-    | Pipeline.Stage s -> printfn "  [%s]" s
-    | Pipeline.Interpreted acts -> acts |> List.iter (fun a -> printfn "  action: %s -> %s" a.Intent (Json.serialize a.Kind))
-    | Pipeline.Rolled t -> printfn "%s" t
+let print (event: Pipeline.TurnEvent) =
+    match event with
+    | Pipeline.Stage stage -> printfn "  [%s]" stage
+    | Pipeline.Interpreted actions ->
+        actions |> List.iter (fun action -> printfn "  action: %s -> %s" action.Intent (Json.serialize action.Kind))
+    | Pipeline.Rolled text -> printfn "%s" text
     | Pipeline.Resolved(beat, summary, rejected) -> printfn "  beat: %s\n  summary: %s (rejected %d)" beat summary rejected
-    | Pipeline.NarrationDelta d -> Console.Write d
-    | Pipeline.PageReady p ->
-        printfn "\n  ops: %s" (String.Join("; ", p.Requested |> List.map Json.serialize))
+    | Pipeline.NarrationDelta delta -> Console.Write delta
+    | Pipeline.PageReady page ->
+        printfn "\n  ops: %s" (String.Join("; ", page.Requested |> List.map Json.serialize))
 
-        for r in p.Rejected do
-            printfn "  REJECTED %s: %s" (Json.serialize r.Op) (String.Join("; ", r.Errors))
+        for rejection in page.Rejected do
+            printfn "  REJECTED %s: %s" (Json.serialize rejection.Op) (String.Join("; ", rejection.Errors))
 
-        printfn "  timings: %s" (String.Join(", ", p.Timings |> Seq.map (fun kv -> $"{kv.Key} {kv.Value:F1}s")))
-    | Pipeline.Failed e -> printfn "  FAILED: %s" e
+        let timings = page.Timings |> Seq.map (fun (KeyValue(stage, seconds)) -> $"{stage} {seconds:F1}s")
+        printfn "  timings: %s" (String.Join(", ", timings))
+    | Pipeline.Failed error -> printfn "  FAILED: %s" error
 
 /// `script`: the inputs to play (Samples.smokeScript, or a file given with --script).
 let run (mode: Cassette.Mode) (storiesRoot: string) (script: string list) =
@@ -43,27 +46,32 @@ let run (mode: Cassette.Mode) (storiesRoot: string) (script: string list) =
         printfn "== page 0"
 
         match! Pipeline.opening engine Samples.compass print ct with
-        | Error e ->
-            printfn "opening failed: %s" e
+        | Error error ->
+            printfn "opening failed: %s" error
             return 1
-        | Ok p0 ->
-            store.Append(header.Id, p0)
-            let mutable pages = [ p0 ]
-            let mutable failures = 0
+        | Ok opening ->
+            store.Append(header.Id, opening)
 
-            for input in script do
-                printfn "\n== page %d: %s" pages.Length input
+            // One input at a time, in order: each turn sees the pages before it.
+            let! pages, failures =
+                TaskSeq.ofList script
+                |> TaskSeq.foldAsync
+                    (fun (pages: Page list, failures: int) input ->
+                        task {
+                            printfn "\n== page %d: %s" pages.Length input
 
-                match! Pipeline.turn engine header pages input print ct with
-                | Ok p ->
-                    store.Append(header.Id, p)
-                    pages <- pages @ [ p ]
-                | Error e ->
-                    failures <- failures + 1
-                    printfn "  TURN FAILED: %s" e
+                            match! Pipeline.turn engine header pages input print ct with
+                            | Ok page ->
+                                store.Append(header.Id, page)
+                                return pages @ [ page ], failures
+                            | Error error ->
+                                printfn "  TURN FAILED: %s" error
+                                return pages, failures + 1
+                        })
+                    ([ opening ], 0)
 
-            let w = Evolve.ofPages pages
-            printfn "\n== final state\n%s" (Prompts.stateSlice w [])
+            let world = Evolve.ofPages pages
+            printfn "\n== final state\n%s" (Prompts.stateSlice world [])
             printfn "story saved: %s" (store.Folder header.Id)
             return failures
     }
