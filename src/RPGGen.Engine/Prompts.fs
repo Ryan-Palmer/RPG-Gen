@@ -397,6 +397,19 @@ let restQuestion (input: string) (order: string list) =
     let words = String.Join(", ", order)
     $"Does the party rest in this action?\nAction: {input}\n{lines}\nAnswer with one word: {words}."
 
+/// The owner question (8 Dec, spikes/phase1/owner_odds.py), asked only when code finds another character named
+/// before the his/her/their/its in front of a copied object (Objects.otherOwnerNamed). Two orders.
+let ownerRule =
+    "You help run a D&D storybook game. You read the player's sentence and say whose thing it names."
+
+let ownerOrders = [ [ "OWN"; "OTHER" ]; [ "OTHER"; "OWN" ] ]
+
+let ownerQuestion (actor: string) (thing: string) (input: string) (order: string list) =
+    let opts = Map [ "OWN", $"it is {actor}'s own"; "OTHER", "it belongs to someone else" ]
+    let lines = order |> List.map (fun k -> $"{k}: {opts[k]}") |> fun xs -> String.Join("\n", xs)
+    let words = String.Join(", ", order)
+    $"Sentence: {input}\nWhose is the {thing} in this sentence?\n{lines}\nAnswer with one word: {words}."
+
 let objectsUser (w: World) (input: string) (actions: PlannedAction list) =
     let actors =
         actions |> List.map (fun a -> $"- {Id.character a.Actor} ({name w a.Actor}): {a.Intent}") |> fun xs -> String.Join("\n", xs)

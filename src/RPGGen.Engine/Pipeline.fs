@@ -155,6 +155,36 @@ let interpret (engine: Engine) (w: World) (slice: string) (input: string) ct =
                         return words, Some c
                     }
 
+            // The owner question (8 Dec): when another character is named before the his/her/their/its in front of
+            // the copied object, ask whose it is; someone else's thing ("borrow his oilskin coat") is not checked.
+            // Every other copy is checked as before. Any failure keeps the check.
+            let ownerCalls = Collections.Generic.List<Llm.CallRecord>()
+            let othersThings = Collections.Generic.HashSet<CharacterId>()
+
+            for KeyValue(actor, words) in copied do
+                if Objects.otherOwnerNamed w actor input words then
+                    let odds = Collections.Generic.List<Map<string, float> option>()
+
+                    for order in Prompts.ownerOrders do
+                        let! o, c =
+                            Llm.firstWordOdds
+                                engine.Http
+                                engine.Settings
+                                "ownercheck"
+                                Prompts.ownerRule
+                                (Prompts.ownerQuestion w.Characters[actor].Name (Objects.bare words) input order)
+                                [ "OWN"; "OTHER" ]
+                                ct
+
+                        engine.Calls.Enqueue c
+                        ownerCalls.Add c
+                        odds.Add o
+
+                    if Objects.someoneElses (List.ofSeq odds) then
+                        othersThings.Add actor |> ignore
+
+            let copied = copied |> Map.filter (fun actor _ -> not (othersThings.Contains actor))
+
             let checkedActions =
                 actions
                 |> List.map (fun a ->
@@ -235,7 +265,7 @@ let interpret (engine: Engine) (w: World) (slice: string) (input: string) ct =
                         return actions
                     }
 
-            return Ok final, call, (Option.toList objectsCall @ List.ofSeq rollCalls)
+            return Ok final, call, (Option.toList objectsCall @ List.ofSeq ownerCalls @ List.ofSeq rollCalls)
     }
 
 let private resolve (engine: Engine) (w: World) (prompt: string) ct =
@@ -374,6 +404,7 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
                 Map
                     [ "interpret", interpretCall.Seconds
                       "objects", extraCalls |> List.filter (fun c -> c.Agent = "objects") |> List.sumBy _.Seconds
+                      "ownercheck", extraCalls |> List.filter (fun c -> c.Agent = "ownercheck") |> List.sumBy _.Seconds
                       "rollcheck", extraCalls |> List.filter (fun c -> c.Agent = "rollcheck") |> List.sumBy _.Seconds
                       "restcheck", extraCalls |> List.filter (fun c -> c.Agent = "restcheck") |> List.sumBy _.Seconds
                       "restadded", extraCalls |> List.filter (fun c -> c.Agent = "restadded") |> List.length |> float

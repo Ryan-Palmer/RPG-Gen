@@ -90,6 +90,33 @@ let objects =
               Expect.isTrue (Objects.mayCue "Pip blows the horn he carries.") "carries"
           }
 
+          test "another person's thing needs that person named before the his, her or their" {
+              let other who input words =
+                  Objects.otherOwnerNamed world (CharacterId who) input words
+
+              Expect.isTrue (other "mira" "Mira asks Old Tam if she can borrow his oilskin coat." "oilskin coat") "Old Tam's coat"
+              Expect.isTrue (other "mira" "Mira asks Tam to lend her his boat hook." "his boat hook") "last word of the name"
+              Expect.isTrue (other "bram" "Bram asks Mira about her grandmother's old ring." "old ring") "a party member's"
+              Expect.isFalse (other "mira" "Mira unlocks the chest with its key." "key") "its: nobody named"
+              Expect.isFalse (other "mira" "Mira drinks from her flask." "flask") "nobody else named"
+              Expect.isFalse (other "bram" "Bram fires his crossbow at the wolf." "crossbow") "the wolf comes after"
+              Expect.isFalse (other "mira" "Mira uses her healing potion on Bram." "healing potion") "Bram comes after"
+              Expect.isFalse (other "mira" "Mira asks Old Tam for the master key." "master key") "no possessive"
+              Expect.isFalse (other "mira" "Mira asks Old Tam about his boat." "lantern") "words not in the text"
+              Expect.isFalse (other "mira" "Mira asks Old Tam about his boat." "") "empty"
+              Expect.isTrue (other "bram" "Bram tells the wolf to drop its bone." "bone") "its, after a creature"
+              Expect.isFalse (other "bram" "Bram opens the chest with its key while Old Tam watches." "key") "Tam after"
+          }
+
+          test "the owner question says someone else's only when every order is sure" {
+              let o (own: float) (other: float) = Some(Map [ "OWN", own; "OTHER", other ])
+              Expect.isTrue (Objects.someoneElses [ o 0.0 1.0; o 0.2 0.8 ]) "both sure"
+              Expect.isFalse (Objects.someoneElses [ o 0.0 1.0; o 0.5 0.5 ]) "one order unsure"
+              Expect.isFalse (Objects.someoneElses [ o 0.0 1.0; None ]) "missing odds"
+              Expect.isFalse (Objects.someoneElses [ o 0.0 0.3; o 0.0 0.3 ]) "thin odds"
+              Expect.isFalse (Objects.someoneElses []) "no odds"
+          }
+
           test "words the player did not write, empty and null are never refused" {
               allowed "mira" "Mira climbs the cliff." "her leather satchel"
               Expect.isNone (check "mira" "Mira climbs." None) "none"

@@ -1,0 +1,15 @@
+// Shared references for F# spikes: the DLLs `dotnet build RPGGen.slnx` puts in the Eval's bin (our Core, Engine and
+// Eval, plus the packages they already use). Build first, then `#load "../refs.fsx"` from a spike.
+#r "../src/RPGGen.Eval/bin/Debug/net11.0/FSharp.SystemTextJson.dll"
+#r "../src/RPGGen.Eval/bin/Debug/net11.0/FsToolkit.ErrorHandling.dll"
+#r "../src/RPGGen.Eval/bin/Debug/net11.0/Microsoft.Extensions.AI.Abstractions.dll"
+#r "../src/RPGGen.Eval/bin/Debug/net11.0/Microsoft.Extensions.AI.dll"
+#r "../src/RPGGen.Eval/bin/Debug/net11.0/Microsoft.Extensions.AI.OpenAI.dll"
+#r "../src/RPGGen.Eval/bin/Debug/net11.0/Microsoft.Agents.AI.Abstractions.dll"
+#r "../src/RPGGen.Eval/bin/Debug/net11.0/Microsoft.Agents.AI.dll"
+#r "../src/RPGGen.Eval/bin/Debug/net11.0/Microsoft.Agents.AI.OpenAI.dll"
+#r "../src/RPGGen.Eval/bin/Debug/net11.0/OpenAI.dll"
+#r "../src/RPGGen.Eval/bin/Debug/net11.0/System.ClientModel.dll"
+#r "../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Core.dll"
+#r "../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Engine.dll"
+#r "../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Eval.dll"

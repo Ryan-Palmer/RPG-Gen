@@ -155,3 +155,54 @@ let checkAction (w: World) (actor: Character) (input: string) (a: PlannedAction)
 /// `cued` never refuses, so turns without one skip the call.
 let mayCue (input: string) =
     Regex.IsMatch(input.ToLowerInvariant(), @"\b(his|her|their|my|its|with|using|carr\w*|keeps?|holds?|has|had)\b")
+
+/// The object words without a leading article or possessive ("his oilskin coat" -> "oilskin coat").
+let bare (objectWords: string) =
+    Regex.Replace(objectWords.Trim(), @"^(the|a|an|his|her|their|its|my)\s+", "", RegexOptions.IgnoreCase)
+
+/// The player's words may name another's thing: a his, her, their or its just before the object words, with another
+/// character here named earlier in the sentence ("Mira asks Old Tam if she can borrow his oilskin coat"; "Hilde asks
+/// the goblin lookout to drop its weapon"). Only then is the owner question asked (8 Dec); "Mira unlocks the chest
+/// with its key" (a thing, not a person, before "its") and "Ysolde pours holy water from her vial" (nobody else) are
+/// checked as before. A name counts in full, by its last word ("Corvo", "Tam") or by any word of four letters or
+/// more ("Harbourmaster", "Guard").
+let otherOwnerNamed (w: World) (actor: CharacterId) (input: string) (objectWords: string) =
+    let lower = input.ToLowerInvariant()
+    let o = (bare objectWords).ToLowerInvariant()
+    let at = if o = "" then -1 else lower.IndexOf o
+
+    if at < 0 then
+        false
+    else
+        let m = Regex.Match(lower.Substring(0, at), @"\b(his|her|their|its)\s+([a-z'-]+\s+){0,2}$")
+
+        if not m.Success then
+            false
+        else
+            let before = lower.Substring(0, m.Index)
+
+            let tokens (name: string) =
+                let parts = name.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries) |> Array.toList
+                name.ToLowerInvariant() :: (List.tryLast parts |> Option.toList)
+                @ (parts |> List.filter (fun p -> p.Length >= 4))
+
+            let here = w.Characters.TryFind actor |> Option.map _.Location
+
+            w.Characters.Values
+            |> Seq.filter (fun c -> c.Id <> actor && Some c.Location = here)
+            |> Seq.exists (fun c ->
+                tokens c.Name |> List.exists (fun t -> Regex.IsMatch(before, @"\b" + Regex.Escape t + @"\b")))
+
+/// The owner question's verdict (spikes/phase1/owner_odds.py: own things 15/15 kept, others' 19/20 found at 0.7):
+/// someone else's only when every order gives OTHER at least the threshold, with enough of the odds on the two
+/// answers. Missing or thin odds keep the check.
+let ownerThreshold = 0.7
+
+let someoneElses (odds: Map<string, float> option list) =
+    let other (m: Map<string, float>) =
+        let get k = m.TryFind k |> Option.defaultValue 0.0
+        let mass = get "OWN" + get "OTHER"
+        if mass < 0.5 then None else Some(get "OTHER" / mass)
+
+    let ps = odds |> List.map (Option.bind other)
+    not ps.IsEmpty && ps |> List.forall (fun p -> p |> Option.exists (fun p -> p >= ownerThreshold))
