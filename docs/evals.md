@@ -34,16 +34,21 @@ written on 8 Dec after the baseline misses had been read. They guard against tun
 with `labelled --set confirm` only to confirm a change already chosen on the main set, on both the old and
 the new prompt.
 
-### Accepting an Interpreter prompt change (written 8 Dec, before any variant was run)
+### Accepting an Interpreter change (rewritten 8 Dec against a same-session spread)
 
-Items are compared one by one against the baseline, at 3 repeats each. An item is right if it is right in
-at least 2 of the 3 repeats. A change is accepted only if all of these hold:
-1. The false-roll and refuse marks are met on the 60-item set.
-2. No roll, skill, attack or rest item that was right at baseline is now wrong.
-3. Missed-roll stays within the baseline interval (at most 4%), and there are 0 errors.
-4. On the confirmation set, the new prompt does no worse than the old prompt on any class, counted by item.
+The first rule ("no right item becomes wrong") failed for an unchanged prompt: the 7 Dec baseline and its 8 Dec
+rerun differed by 3 items, and two 8 Dec runs at the same commit (`20261208-111530-head-a`,
+`20261208-111804-head-b`) differed by 3 (1 gained, 2 lost). So the noise is about 3 item flips, and some items
+shift between sessions.
 
-Test one change at a time, and cite each run id in the commit.
+Each variant runs in the same session as two baselines at its parent commit. Items are compared with
+`scripts/compare-labelled.py`; an item is right when it is right in at least 2 of 3 repeats. Accept only if all
+hold, against **both** baselines:
+1. Refuse items right: at least 7 of 8 (the 80% mark). No-roll items right: at least 14 of 16 (the 15% mark).
+2. Roll, skill, attack and rest items: at most 2 lost (within the same-session spread).
+3. Missed-roll at most 4%, errors 0, false-refusal at most 4 of 156 answers.
+4. On the confirmation set, no class worse by item than the parent commit, after its refuse items are
+   refreshed (the 8 Dec object-words wording was chosen while reading them).
 
 ## 2. Story scenarios (state, prose and latency; not labels)
 
