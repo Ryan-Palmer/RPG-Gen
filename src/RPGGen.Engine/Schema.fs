@@ -8,6 +8,7 @@ open System
 open System.Collections.Generic
 open System.Text.Json.Nodes
 open Microsoft.FSharp.Reflection
+open FsToolkit.ErrorHandling
 open RPGGen.Core
 
 /// The ids the model may refer to this turn.
@@ -31,36 +32,28 @@ type Ids =
           Locations = w.Locations.Keys |> Seq.map Id.location |> Seq.toList
           Quests = w.Quests.Keys |> Seq.map Id.quest |> Seq.toList }
 
-exception private NoIds
+/// A JSON object with its properties in this order (the order is part of the schema text, and so of the cassette).
+let private node (props: (string * JsonNode) list) =
+    JsonObject(props |> List.map KeyValuePair) :> JsonNode
+
+let private text (s: string) = JsonValue.Create s :> JsonNode
 
 let private obj (props: (string * JsonNode) list) =
-    let o = JsonObject()
-    o["type"] <- JsonValue.Create "object"
-    let p = JsonObject()
+    node
+        [ "type", text "object"
+          "properties", node props
+          "required", JsonArray(props |> List.map (fst >> text) |> List.toArray)
+          "additionalProperties", JsonValue.Create false ]
 
-    for name, s in props do
-        p[name] <- s
-
-    o["properties"] <- p
-    o["required"] <- JsonArray(props |> List.map (fun (n, _) -> JsonValue.Create n :> JsonNode) |> List.toArray)
-    o["additionalProperties"] <- JsonValue.Create false
-    o :> JsonNode
-
-let private typ (t: string) = JsonObject(dict [ "type", JsonValue.Create t :> JsonNode ]) :> JsonNode
+let private typ (t: string) = node [ "type", text t ]
 
 let private enumOf (values: string list) =
-    let o = JsonObject()
-    o["type"] <- JsonValue.Create "string"
-    o["enum"] <- JsonArray(values |> List.map (fun v -> JsonValue.Create v :> JsonNode) |> List.toArray)
-    o :> JsonNode
+    node [ "type", text "string"; "enum", JsonArray(values |> List.map text |> List.toArray) ]
 
 let private anyOf (schemas: JsonNode list) =
     match schemas with
     | [ one ] -> one
-    | many ->
-        let o = JsonObject()
-        o["anyOf"] <- JsonArray(List.toArray many)
-        o :> JsonNode
+    | many -> node [ "anyOf", JsonArray(List.toArray many) ]
 
 let private isOption (t: Type) =
     t.IsGenericType && t.GetGenericTypeDefinition() = typedefof<option<_>>
@@ -82,35 +75,32 @@ let private idEnum (ids: Ids) (t: Type) =
 /// Largest list the model may write (ops per page, actions, items carried by a new character).
 let maxItems = 16
 
-let rec private schemaOf (ids: Ids) (t: Type) : JsonNode =
+/// The schema of a type with these ids, or None when it needs an id kind that has no ids this turn (an empty
+/// enum can match nothing). None spreads outward through options, lists and record fields, and drops the
+/// union case that holds it.
+let rec private schemaOf (ids: Ids) (t: Type) : JsonNode option =
     match idEnum ids t with
-    | Some [] -> raise NoIds
-    | Some values -> enumOf values
+    | Some [] -> None
+    | Some values -> Some(enumOf values)
     | None ->
-        if t = typeof<string> then typ "string"
-        elif t = typeof<int> || t = typeof<int64> || t = typeof<uint64> then typ "integer"
-        elif t = typeof<bool> then typ "boolean"
-        elif t = typeof<float> || t = typeof<float32> || t = typeof<decimal> then typ "number"
+        if t = typeof<string> then Some(typ "string")
+        elif t = typeof<int> || t = typeof<int64> || t = typeof<uint64> then Some(typ "integer")
+        elif t = typeof<bool> then Some(typ "boolean")
+        elif t = typeof<float> || t = typeof<float32> || t = typeof<decimal> then Some(typ "number")
         elif isOption t then
-            anyOf [ schemaOf ids (t.GetGenericArguments()[0]); typ "null" ]
+            schemaOf ids (t.GetGenericArguments()[0]) |> Option.map (fun inner -> anyOf [ inner; typ "null" ])
         elif isList t then
             let item =
                 match (if t.IsArray then t.GetElementType() else t.GetGenericArguments()[0]) with
                 | null -> failwith $"Schema: no element type for {t.FullName}"
                 | e -> e
 
-            let o = JsonObject()
-            o["type"] <- JsonValue.Create "array"
-            o["items"] <- schemaOf ids item
             // Grammar-enforced cap: Gemma can fall into repeating one op until the output is cut off
             // (DECISIONS 8 Dec). Real pages never needed more than 10.
-            o["maxItems"] <- JsonValue.Create maxItems
-            o :> JsonNode
+            schemaOf ids item
+            |> Option.map (fun items -> node [ "type", text "array"; "items", items; "maxItems", JsonValue.Create maxItems ])
         elif FSharpType.IsRecord(t, true) then
-            FSharpType.GetRecordFields(t, true)
-            |> Array.map (fun p -> p.Name, schemaOf ids p.PropertyType)
-            |> Array.toList
-            |> obj
+            fieldsObj ids (FSharpType.GetRecordFields(t, true))
         elif FSharpType.IsUnion(t, true) then
             unionSchema ids t
         else
@@ -124,44 +114,45 @@ and private unionSchema ids t =
         let only = cases[0].GetFields()
         schemaOf ids only[0].PropertyType
     else
-        let fieldless = cases |> Array.filter (fun c -> c.GetFields().Length = 0) |> Array.map _.Name
+        let fieldless = cases |> Array.filter (fun c -> c.GetFields().Length = 0) |> Array.map _.Name |> Array.toList
 
         let withFields =
             cases
-            |> Array.filter (fun c -> c.GetFields().Length > 0)
-            |> Array.choose (fun c ->
-                try
-                    let fields = c.GetFields()
-
-                    let body =
-                        if fields.Length = 1 && FSharpType.IsRecord(fields[0].PropertyType, true) then
-                            schemaOf ids fields[0].PropertyType
-                        else
-                            fields |> Array.map (fun f -> f.Name, schemaOf ids f.PropertyType) |> Array.toList |> obj
-
-                    Some(obj [ c.Name, body ])
-                with NoIds ->
-                    None)
             |> Array.toList
+            |> List.filter (fun c -> c.GetFields().Length > 0)
+            |> List.choose (fun c ->
+                let fields = c.GetFields()
+
+                let body =
+                    if fields.Length = 1 && FSharpType.IsRecord(fields[0].PropertyType, true) then
+                        schemaOf ids fields[0].PropertyType
+                    else
+                        fieldsObj ids fields
+
+                body |> Option.map (fun b -> obj [ c.Name, b ]))
 
         // Cases with fields first: the model leans toward whatever is listed first, and the fieldless ones
         // (NoRoll) are the lazy choice.
-        let all = withFields @ (if fieldless.Length > 0 then [ enumOf (List.ofArray fieldless) ] else [])
+        match withFields @ (if fieldless.IsEmpty then [] else [ enumOf fieldless ]) with
+        | [] -> None
+        | all -> Some(anyOf all)
 
-        if all.IsEmpty then raise NoIds else anyOf all
+/// A record's (or a case's) fields as an object; None if any field has none.
+and private fieldsObj ids (fields: Reflection.PropertyInfo array) =
+    fields
+    |> Array.toList
+    |> List.traverseOptionM (fun f -> schemaOf ids f.PropertyType |> Option.map (fun s -> f.Name, s))
+    |> Option.map obj
 
 /// The schema for 'T with the given ids, as a JSON string.
 let forType<'T> (ids: Ids) =
-    (schemaOf ids typeof<'T>).ToJsonString()
+    match schemaOf ids typeof<'T> with
+    | Some s -> s.ToJsonString()
+    | None -> failwith $"Schema: {typeof<'T>.Name} has no valid shape with these ids"
 
 /// Case names of a union that survive with these ids (for prompts that list the allowed ops).
 let casesWithIds<'T> (ids: Ids) =
     FSharpType.GetUnionCases(typeof<'T>, true)
-    |> Array.filter (fun c ->
-        try
-            c.GetFields() |> Array.iter (fun f -> schemaOf ids f.PropertyType |> ignore)
-            true
-        with NoIds ->
-            false)
+    |> Array.filter (fun c -> c.GetFields() |> Array.forall (fun f -> (schemaOf ids f.PropertyType).IsSome))
     |> Array.map _.Name
     |> Array.toList
