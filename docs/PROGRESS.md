@@ -18,7 +18,9 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - [x] Engine: prompts and state slice; Interpreter, Resolver (one repair pass), Narrator (worn-phrase note); turn pipeline; cassettes; persistence (`story.json` + `pages.jsonl`). Evidence: Engine.Tests 15/15 incl. replay of the recorded `compass` story; live smoke `RPGGen.Eval play` ~4–6 s per text page.
 - [x] Interpreter roll fix: a bare-string case in an object union was always chosen (0/5 rolls); all cases now objects (5/5). Same fix for places/destinations. See DECISIONS 7 Dec.
 - [x] Server: Giraffe on 127.0.0.1:5080 (`.claude/launch.json` entry `storybook`): list, create (SSE opening), load, turn (SSE stages + narration), tear out. Bare page `web/index.html`. Evidence: a turn played in the browser pane (page 6 of a smoke story, dice line and streamed narration shown).
-- [ ] Eval harness v0 (state, rules, latency metrics), scenario set `dev/` frozen, noise floor (3 seeds), first baseline. Metric definitions reviewed by the advisor first.
+- [x] Eval harness v0 (state, rules, latency metrics), scenario set `dev/` frozen, noise floor (3 seeds), first baseline. Metric definitions reviewed by the advisor first. Evidence: `docs/evals.md`; baselines `20261207-224651-baseline`, `20261207-224938-baseline-a`, `-231458-baseline-b`, `20261208-094034-baseline` (DECISIONS 8 Dec).
+- [x] Interpreter gate marks (`docs/evals.md`: errors 0, missed-roll ≤ 5%, false-roll ≤ 15%, refuse ≥ 80%, skill ≥ 85%). Evidence: `20261208-140925-rollcheck-a` / `-141547-rollcheck-b`: missed 0/102, false-roll 3/48 and 2/48, refuse 24/24 and 23/24, skill 74/84 and 73/84 (88%, 87%). Story `20261208-141908-rollcheck`: TurnFailures 0.
+- [ ] Resolver weak spots (quest, AdvanceTime after a rest); heldout scenarios at the phase gate.
 - [ ] Play checkpoint 1 with Ryan (text only).
 
 ## Last done
