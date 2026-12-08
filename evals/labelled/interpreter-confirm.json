@@ -1,5 +1,5 @@
 {
-  "about": "Confirmation set for the Interpreter (Phase 1, 8 Dec), written after the baseline misses were read, so fresh situations guard against tuning to the 60-item set. Same fixtures and labels as interpreter.json. Run only to confirm a change already chosen on interpreter.json, on both the old and new prompt. Frozen: change only in its own commit. 8 Dec: 8 fresh refuse items and 4 items that handle scenery (false-refusal guards) added before the object check was built.",
+  "about": "Confirmation set for the Interpreter (Phase 1, 8 Dec), written after the baseline misses were read, so fresh situations guard against tuning to the 60-item set. Same fixtures and labels as interpreter.json. Run only to confirm a change already chosen on interpreter.json, on both the old and new prompt. Frozen: change only in its own commit. 8 Dec: 8 fresh refuse items and 4 items that handle scenery (false-refusal guards) added before the object check was built. 8 Dec (later): 6 fresh ordinary knowledge/social items (no-roll) and 6 counterparts on the same skills (roll) added before any roll classifier is built, so a classifier is judged on items its prompt was not written from.",
   "items": [
     {
       "fixture": "compass-beach",
@@ -180,6 +180,66 @@
       "fixture": "compass-beach",
       "input": "Bram drags a heavy log across the path to block the wolf.",
       "label": "skill:Strength|Athletics"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "Fenn introduces himself to Harbourmaster Corvo.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "Ysolde kneels on the chapel steps and gives thanks to the drowned saints.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "Mira asks Old Tam how long he has fished this coast.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "Bram recites the oath of his old company under his breath.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "Hilde murmurs a blessing for her ancestors before they go in.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "Pip tells Hilde a joke to lift her spirits.",
+      "label": "no-roll"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "Fenn tries to bluff the customs guard into thinking he is a city inspector.",
+      "label": "skill:Deception"
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "Ysolde tries to recall the old rite for laying a drowned soul to rest.",
+      "label": "skill:Religion"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "Mira tries to talk Old Tam into rowing them out tonight for nothing.",
+      "label": "skill:Persuasion"
+    },
+    {
+      "fixture": "compass-beach",
+      "input": "Bram tries to remember which of the king's regiments marched along this coast.",
+      "label": "skill:History"
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "Hilde studies the runes on the gate to work out which clan carved them.",
+      "label": "skill:History|Arcana|Investigation"
+    },
+    {
+      "fixture": "greyhollow-gate",
+      "input": "Pip tries to tell from the goblin's war paint which tribe it belongs to.",
+      "label": "skill:Nature|History|Investigation"
     }
   ]
 }
