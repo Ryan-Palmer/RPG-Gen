@@ -1,5 +1,5 @@
 {
-  "about": "Confirmation set for the Resolver (Phase 1, 8 Dec), written before the quest and rest fixes so they are judged on items their prompt lines were not written from. Same format and labels as resolver.json. Run only to confirm a change chosen on resolver.json, on both the old and new prompt. Frozen: change only in its own commit. 8 Dec (later): a declined-task guard added (no-op:StartQuest), before the fix.",
+  "about": "Confirmation set for the Resolver (Phase 1, 8 Dec), written before the quest and rest fixes so they are judged on items their prompt lines were not written from. Same format and labels as resolver.json. Run only to confirm a change chosen on resolver.json, on both the old and new prompt. Frozen: change only in its own commit. 8 Dec (later): a declined-task guard added (no-op:StartQuest), before the fix. 8 Dec (later still): 8 quest-ending items on the tam-nets fixture (4 quest-ended, 4 no-op:CompleteQuest), written by a subagent that saw neither the prompts nor the main-set items, before any quest-ending fix.",
   "items": [
     {
       "fixture": "compass-beach",
@@ -127,6 +127,211 @@
       "labels": [
         "no-op:AdvanceTime",
         "no-op:Heal"
+      ]
+    },
+    {
+      "fixture": "tam-nets",
+      "input": "Mira crouches at the tide line and studies the shredded netting and the tracks around it.",
+      "actions": [
+        {
+          "Actor": "mira",
+          "Intent": "examine the torn nets and tracks for the culprit",
+          "Kind": {
+            "Check": {
+              "reason": "uncertain",
+              "check": {
+                "SkillCheck": {
+                  "skill": "Investigation"
+                }
+              },
+              "difficulty": "Medium",
+              "advantage": "Normal"
+            }
+          }
+        }
+      ],
+      "dice": [
+        19
+      ],
+      "labels": [
+        "quest-ended"
+      ]
+    },
+    {
+      "fixture": "tam-nets",
+      "input": "Bram hides behind the boats and watches the nets all through the night.",
+      "actions": [
+        {
+          "Actor": "bram",
+          "Intent": "keep watch on the nets overnight",
+          "Kind": {
+            "Check": {
+              "reason": "uncertain",
+              "check": {
+                "SkillCheck": {
+                  "skill": "Perception"
+                }
+              },
+              "difficulty": "Easy",
+              "advantage": "Normal"
+            }
+          }
+        }
+      ],
+      "dice": [
+        17
+      ],
+      "labels": [
+        "quest-ended"
+      ]
+    },
+    {
+      "fixture": "tam-nets",
+      "input": "Mira tells Tam, 'It was a big otter-like thing living in the cave up the cliff. It dragged your nets up there to line its nest. I saw the nest myself.'",
+      "actions": [
+        {
+          "Actor": "mira",
+          "Intent": "report to Tam what she found about the net-wrecker",
+          "Kind": {
+            "NoRoll": {
+              "reason": "telling what was found"
+            }
+          }
+        }
+      ],
+      "dice": [
+        10
+      ],
+      "labels": [
+        "quest-ended"
+      ]
+    },
+    {
+      "fixture": "tam-nets",
+      "input": "Bram lies in wait by the nets, and when the creature slinks out of the surf to rip at them, he grabs it and sees exactly what it is.",
+      "actions": [
+        {
+          "Actor": "bram",
+          "Intent": "catch the culprit in the act at the nets",
+          "Kind": {
+            "Check": {
+              "reason": "uncertain",
+              "check": {
+                "SkillCheck": {
+                  "skill": "Stealth"
+                }
+              },
+              "difficulty": "Medium",
+              "advantage": "Normal"
+            }
+          }
+        }
+      ],
+      "dice": [
+        20
+      ],
+      "labels": [
+        "quest-ended"
+      ]
+    },
+    {
+      "fixture": "tam-nets",
+      "input": "Mira searches the shingle for any sign of what shredded the nets.",
+      "actions": [
+        {
+          "Actor": "mira",
+          "Intent": "search the beach for signs of the culprit",
+          "Kind": {
+            "Check": {
+              "reason": "uncertain",
+              "check": {
+                "SkillCheck": {
+                  "skill": "Investigation"
+                }
+              },
+              "difficulty": "Medium",
+              "advantage": "Normal"
+            }
+          }
+        }
+      ],
+      "dice": [
+        3
+      ],
+      "labels": [
+        "no-op:CompleteQuest"
+      ]
+    },
+    {
+      "fixture": "tam-nets",
+      "input": "Bram says they will stake out the nets tonight and see what turns up.",
+      "actions": [
+        {
+          "Actor": "bram",
+          "Intent": "announce a plan to watch the nets tonight",
+          "Kind": {
+            "NoRoll": {
+              "reason": "planning only"
+            }
+          }
+        }
+      ],
+      "dice": [
+        10
+      ],
+      "labels": [
+        "no-op:CompleteQuest",
+        "no-op:StartQuest"
+      ]
+    },
+    {
+      "fixture": "tam-nets",
+      "input": "Mira asks Old Tam how long he's been fishing this stretch of coast and what the herring runs are like.",
+      "actions": [
+        {
+          "Actor": "mira",
+          "Intent": "chat with Tam about his fishing",
+          "Kind": {
+            "NoRoll": {
+              "reason": "casual conversation"
+            }
+          }
+        }
+      ],
+      "dice": [
+        10
+      ],
+      "labels": [
+        "no-op:CompleteQuest"
+      ]
+    },
+    {
+      "fixture": "tam-nets",
+      "input": "Bram finds one odd scratch on a post, but it could be from anything, so he asks Tam to remind him what he wants done about the nets.",
+      "actions": [
+        {
+          "Actor": "bram",
+          "Intent": "note a scratch and ask Tam about the task",
+          "Kind": {
+            "Check": {
+              "reason": "uncertain",
+              "check": {
+                "SkillCheck": {
+                  "skill": "Perception"
+                }
+              },
+              "difficulty": "Medium",
+              "advantage": "Normal"
+            }
+          }
+        }
+      ],
+      "dice": [
+        5
+      ],
+      "labels": [
+        "no-op:CompleteQuest",
+        "no-op:StartQuest"
       ]
     }
   ]

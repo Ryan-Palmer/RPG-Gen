@@ -1,5 +1,5 @@
 {
- "about": "Frozen-state labelled set for the Resolver (Phase 1, v1). Each item: a fixture world, the player's input, the Interpreter's actions as given, forced d20 (and damage) dice, and labels on the ops the rules accepted. Labels: create:item|character|location, no-create:<kind>, moved, not-moved, damage:<id>, no-damage, no-op:<OpCase> (not even requested), xp, no-xp, pay:<id>, carried:<id>|<id>, subdued:<id> (attitude no longer Hostile, or a condition such as Frightened), quest. Frozen: change only in its own commit.",
+ "about": "Frozen-state labelled set for the Resolver (Phase 1, v1). Each item: a fixture world, the player's input, the Interpreter's actions as given, forced d20 (and damage) dice, and labels on the ops the rules accepted. Labels: create:item|character|location, no-create:<kind>, moved, not-moved, damage:<id>, no-damage, no-op:<OpCase> (not even requested), xp, no-xp, pay:<id>, carried:<id>|<id>, subdued:<id> (attitude no longer Hostile, or a condition such as Frightened), quest, quest-ended (a quest completed). Frozen: change only in its own commit. 8 Dec: 4 items on the tam-nets fixture (an active quest: find out what tears Old Tam's nets), written before any quest-ending fix.",
  "items": [
   {
    "fixture": "compass-beach",
@@ -732,6 +732,99 @@
    ],
    "labels": [
     "no-damage"
+   ]
+  },
+  {
+   "fixture": "tam-nets",
+   "input": "Mira searches the rocks under the old ferry landing for whatever has been tearing Old Tam's nets.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira searches the rocks under the landing for what tears the nets",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Investigation"
+        }
+       },
+       "difficulty": "Easy",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    18
+   ],
+   "labels": [
+    "quest-ended"
+   ]
+  },
+  {
+   "fixture": "tam-nets",
+   "input": "Mira asks Old Tam when his nets were last torn.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira asks Old Tam when the nets were last torn",
+     "Kind": {
+      "NoRoll": {
+       "reason": "a question"
+      }
+     }
+    }
+   ],
+   "dice": [
+    10
+   ],
+   "labels": [
+    "no-op:CompleteQuest"
+   ]
+  },
+  {
+   "fixture": "tam-nets",
+   "input": "Bram skips a stone across the water.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram skips a stone across the water",
+     "Kind": {
+      "NoRoll": {
+       "reason": "idle"
+      }
+     }
+    }
+   ],
+   "dice": [
+    10
+   ],
+   "labels": [
+    "no-op:CompleteQuest",
+    "no-op:StartQuest"
+   ]
+  },
+  {
+   "fixture": "tam-nets",
+   "input": "Old Tam reminds us about his torn nets, and Mira tells him we're still on it.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira tells Old Tam the party is still on it",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [
+    10
+   ],
+   "labels": [
+    "no-op:StartQuest",
+    "no-op:CompleteQuest"
    ]
   }
  ]
