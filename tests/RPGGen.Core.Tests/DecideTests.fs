@@ -169,6 +169,12 @@ let tests =
                     Kind = Attack(CharacterId "wolf", None) }
 
               let o = Mechanics.run (Rng.fixedRolls [ 15 ]) world [ action ]
+              let shieldBash = { action with Kind = Attack(CharacterId "wolf", Some(ItemId "bram-shield")) }
+              let s = Mechanics.run (Rng.fixedRolls [ 15; 2 ]) world [ shieldBash ]
+              // Improvised (SRD): Str +3, no proficiency, 1d4 + 3 bludgeoning: 2 + 3 = 5.
+              match s.Rolls with
+              | [ Attacked(_, _, "Shield", roll, _, true, false, 5) ] -> Expect.equal roll.Modifier 3 "no proficiency"
+              | other -> failtestf "shield bash: %A" other
               Expect.equal (o.World.Characters[CharacterId "wolf"]).Hp.Current 7 "unarmed: 11 - (1 + Str 3)"
               Expect.equal (o.World.Characters[CharacterId "wolf"]).Attitude Hostile ""
               Expect.isTrue (o.Attacked.Contains(CharacterId "wolf")) ""

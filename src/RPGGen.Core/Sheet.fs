@@ -85,7 +85,20 @@ let attackWith (w: World) (c: Character) (weapon: ItemId option) : AttackProfile
             | Weapon key -> Srd.tryWeapon key
             | _ -> None)
 
+    // SRD 5.2.1 "Improvised Weapons": any other held object; no proficiency bonus, 1d4 damage.
+    let improvised =
+        weapon
+        |> Option.bind w.Items.TryFind
+        |> Option.filter (fun i -> not i.Kind.IsWeapon)
+        |> Option.map (fun i ->
+            { Name = i.Name
+              ToHit = modifier c Strength
+              Damage = Dice.d 1 4 |> Dice.plus (modifier c Strength)
+              DamageType = Bludgeoning
+              Ranged = false })
+
     match fromItem, c.Attacks with
+    | _ when improvised.IsSome -> improvised.Value
     | Some wd, profiles ->
         // An NPC with a matching stat-block line uses the stat block's numbers.
         match profiles |> List.tryFind (fun p -> p.Name = wd.Name) with

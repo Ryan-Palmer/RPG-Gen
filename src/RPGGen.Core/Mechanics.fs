@@ -60,8 +60,7 @@ let private step (rng: Rng) (o: Outcome) (a: PlannedAction) =
                     match weapon |> Option.bind w.Items.TryFind with
                     | None when weapon.IsSome -> Error "no such weapon"
                     | Some i when i.Holder <> HeldBy actor.Id -> Error $"{actor.Name} is not holding {i.Name}"
-                    | Some { Kind = Weapon _ } -> Ok()
-                    | Some i -> Error $"{i.Name} is not a weapon"
+                    | Some _ -> Ok() // a weapon, or any other held object as an improvised weapon (SRD)
                     | None -> Ok()
 
                 match weaponOk with
