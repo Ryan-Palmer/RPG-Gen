@@ -6,223 +6,226 @@ open System
 open System.Text
 open RPGGen.Core
 
-let private clock (GameTime m) =
-    let day = m / 1440 + 1
-    let h = (m % 1440) / 60
-    let mm = m % 60
-    $"day {day}, {h:D2}:{mm:D2}"
+let private clock (GameTime minutes) =
+    let day = minutes / 1440 + 1
+    let hour = (minutes % 1440) / 60
+    let minute = minutes % 60
+    $"day {day}, {hour:D2}:{minute:D2}"
 
 let private gold cp =
-    let gp, sp, c = cp / 100, (cp % 100) / 10, cp % 10
+    let gp, sp, copper = cp / 100, (cp % 100) / 10, cp % 10
     [ if gp > 0 then $"{gp} gp"
       if sp > 0 then $"{sp} sp"
-      if c > 0 then $"{c} cp" ]
+      if copper > 0 then $"{copper} cp" ]
     |> function
         | [] -> "no coin"
-        | xs -> String.Join(" ", xs)
+        | parts -> String.Join(" ", parts)
 
-let private conditions (c: Character) =
-    [ match c.Life with
+let private conditions (character: Character) =
+    [ match character.Life with
       | Down -> "DOWN at 0 HP"
       | Dead -> "DEAD"
       | Alive -> ()
-      for KeyValue(k, _) in c.Conditions do
-          string k
-      if c.Exhaustion > 0 then $"Exhaustion {c.Exhaustion}" ]
+      for KeyValue(condition, _) in character.Conditions do
+          string condition
+      if character.Exhaustion > 0 then $"Exhaustion {character.Exhaustion}" ]
     |> function
         | [] -> "none"
-        | xs -> String.Join(", ", xs)
+        | parts -> String.Join(", ", parts)
 
-let private live (i: Item) = not (i.Tags.Contains "destroyed")
+let private live (item: Item) = not (item.Tags.Contains "destroyed")
 
-let private itemLine (w: World) (owner: Character option) (i: Item) =
-    let equipped = owner |> Option.exists (fun c -> c.Equipped.Contains i.Id)
-    let qty = if i.Quantity > 1 then $" x{i.Quantity}" else ""
+let private itemLine (world: World) (owner: Character option) (item: Item) =
+    let equipped = owner |> Option.exists (fun character -> character.Equipped.Contains item.Id)
+    let qty = if item.Quantity > 1 then $" x{item.Quantity}" else ""
 
     let kind =
-        match i.Kind with
-        | Weapon k -> $" (weapon: {k})"
-        | Armor k -> $" (armour: {k})"
-        | Treasure v -> $" (worth {gold v})"
+        match item.Kind with
+        | Weapon key -> $" (weapon: {key})"
+        | Armor key -> $" (armour: {key})"
+        | Treasure value -> $" (worth {gold value})"
         | Gear -> ""
 
     let inside =
-        w.Items.Values
-        |> Seq.filter (fun x -> live x && x.Holder = InContainer i.Id)
-        |> Seq.map (fun x -> $"{x.Name} [{Id.item x.Id}]")
+        world.Items.Values
+        |> Seq.filter (fun content -> live content && content.Holder = InContainer item.Id)
+        |> Seq.map (fun content -> $"{content.Name} [{Id.item content.Id}]")
         |> Seq.toList
 
     let contents = if inside.IsEmpty then "" else $"""; contains {String.Join(", ", inside)}"""
-    let tags = if i.Tags.IsEmpty then "" else $""" <{String.Join(", ", i.Tags)}>"""
-    $"""{i.Name} [{Id.item i.Id}]{qty}{kind}{(if equipped then " equipped" else "")}{tags}{contents}"""
+    let tags = if item.Tags.IsEmpty then "" else $""" <{String.Join(", ", item.Tags)}>"""
+    $"""{item.Name} [{Id.item item.Id}]{qty}{kind}{(if equipped then " equipped" else "")}{tags}{contents}"""
 
-let private tags (t: Set<string>) =
-    if t.IsEmpty then "" else $""" <{String.Join(", ", t)}>"""
+let private tags (tagSet: Set<string>) =
+    if tagSet.IsEmpty then "" else $""" <{String.Join(", ", tagSet)}>"""
 
-let private sheet (w: World) (c: Character) =
-    let cls =
-        c.Class |> Option.bind Srd.tryClass |> Option.map (fun k -> $"{k.Name} {c.Level}") |> Option.defaultValue "NPC"
+let private sheet (world: World) (character: Character) =
+    let classLevel =
+        character.Class
+        |> Option.bind Srd.tryClass
+        |> Option.map (fun classInfo -> $"{classInfo.Name} {character.Level}")
+        |> Option.defaultValue "NPC"
 
-    let a = c.Abilities
-    let held = World.itemsHeldBy c.Id w |> List.filter live |> List.map (itemLine w (Some c))
+    let abilities = character.Abilities
+    let held = World.itemsHeldBy character.Id world |> List.filter live |> List.map (itemLine world (Some character))
 
     let skills =
-        c.SkillProficiencies
-        |> Seq.map (fun s -> $"{s} +{Sheet.skillBonus c s}")
-        |> fun xs -> String.Join(", ", xs)
+        character.SkillProficiencies
+        |> Seq.map (fun skill -> $"{skill} +{Sheet.skillBonus character skill}")
+        |> fun parts -> String.Join(", ", parts)
 
-    $"""- {c.Name} [{Id.character c.Id}]: {c.Concept}; {cls}; HP {c.Hp.Current}/{c.Hp.Max}; AC {c.ArmorClass}; conditions: {conditions c}{tags c.Tags}
-  Str {a.Str} Dex {a.Dex} Con {a.Con} Int {a.Int} Wis {a.Wis} Cha {a.Cha}; skilled: {skills}; {gold c.Gold}
-  Looks: {c.Visual}. Now: {c.Description}
+    $"""- {character.Name} [{Id.character character.Id}]: {character.Concept}; {classLevel}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {conditions character}{tags character.Tags}
+  Str {abilities.Str} Dex {abilities.Dex} Con {abilities.Con} Int {abilities.Int} Wis {abilities.Wis} Cha {abilities.Cha}; skilled: {skills}; {gold character.Gold}
+  Looks: {character.Visual}. Now: {character.Description}
   Carrying: {(if held.IsEmpty then "nothing" else String.Join("; ", held))}"""
 
-let private npcLine (w: World) (c: Character) =
-    let held = World.itemsHeldBy c.Id w |> List.filter live |> List.map (fun i -> i.Name)
+let private npcLine (world: World) (character: Character) =
+    let held = World.itemsHeldBy character.Id world |> List.filter live |> List.map _.Name
     let carrying = if held.IsEmpty then "" else $"""; carrying {String.Join(", ", held)}"""
 
-    $"- {c.Name} [{Id.character c.Id}]: {c.Concept}; {c.Attitude}; HP {c.Hp.Current}/{c.Hp.Max}; AC {c.ArmorClass}; conditions: {conditions c}{tags c.Tags}{carrying}. {c.Description}"
+    $"- {character.Name} [{Id.character character.Id}]: {character.Concept}; {character.Attitude}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {conditions character}{tags character.Tags}{carrying}. {character.Description}"
 
 /// The state slice: everything the models may rely on, with ids in [brackets].
-let stateSlice (w: World) (summaries: string list) =
-    let b = w.Bible
-    let here = w.Locations[w.PartyLocation]
-    let others = World.present w |> List.filter (fun c -> c.Kind = NonPlayer)
-    let loose = World.itemsAt here.Id w |> List.filter live
-    let elsewhere = w.Locations.Values |> Seq.filter (fun l -> l.Id <> here.Id) |> Seq.toList
+let stateSlice (world: World) (summaries: string list) =
+    let bible = world.Bible
+    let here = world.Locations[world.PartyLocation]
+    let others = World.present world |> List.filter (fun character -> character.Kind = NonPlayer)
+    let loose = World.itemsAt here.Id world |> List.filter live
+    let elsewhere = world.Locations.Values |> Seq.filter (fun location -> location.Id <> here.Id) |> Seq.toList
 
-    let peopleAt (l: Location) =
-        w.Characters.Values
-        |> Seq.filter (fun c -> c.Location = l.Id && c.Kind = NonPlayer)
-        |> Seq.map (fun c -> $"{c.Name} [{Id.character c.Id}]")
+    let peopleAt (location: Location) =
+        world.Characters.Values
+        |> Seq.filter (fun character -> character.Location = location.Id && character.Kind = NonPlayer)
+        |> Seq.map (fun character -> $"{character.Name} [{Id.character character.Id}]")
         |> Seq.toList
 
-    let questLine (q: Quest) =
+    let questLine (quest: Quest) =
         let status =
-            match q.Status with
+            match quest.Status with
             | Active -> "active"
-            | Completed o -> $"completed ({o})"
-            | Failed o -> $"failed ({o})"
+            | Completed outcome -> $"completed ({outcome})"
+            | Failed outcome -> $"failed ({outcome})"
 
-        let notes = if q.Notes.IsEmpty then "" else $""" Notes: {String.Join(" ", q.Notes)}"""
-        $"- {q.Title} [{Id.quest q.Id}], {status}: {q.Goal}.{notes}"
+        let notes = if quest.Notes.IsEmpty then "" else $""" Notes: {String.Join(" ", quest.Notes)}"""
+        $"- {quest.Title} [{Id.quest quest.Id}], {status}: {quest.Goal}.{notes}"
 
     let section title (lines: string list) =
         if lines.IsEmpty then [] else "" :: title :: lines
 
-    [ yield $"WORLD: {b.Title}. Genre: {b.Genre}. Tone: {b.Tone}. Magic: {b.Magic}. Never: {b.Limits}."
-      yield $"TIME: {clock w.Clock}. WEATHER: {w.Weather}."
+    [ yield $"WORLD: {bible.Title}. Genre: {bible.Genre}. Tone: {bible.Tone}. Magic: {bible.Magic}. Never: {bible.Limits}."
+      yield $"TIME: {clock world.Clock}. WEATHER: {world.Weather}."
       yield ""
       yield "PARTY:"
-      for id in w.Party -> sheet w w.Characters[id]
+      for id in world.Party -> sheet world world.Characters[id]
       yield ""
       yield $"HERE: {here.Name} [{Id.location here.Id}]{tags here.Tags}. {here.Description}"
-      for e in here.Exits ->
-          let dest = w.Locations.TryFind e.To |> Option.map _.Name |> Option.defaultValue "?"
-          $"  Exit: {e.Label} -> {dest} [{Id.location e.To}]{tags e.Tags}"
+      for way in here.Exits ->
+          let destination = world.Locations.TryFind way.To |> Option.map _.Name |> Option.defaultValue "?"
+          $"  Exit: {way.Label} -> {destination} [{Id.location way.To}]{tags way.Tags}"
       if not others.IsEmpty then
           yield "  People and creatures here:"
-          for c in others -> "  " + npcLine w c
+          for character in others -> "  " + npcLine world character
       if not loose.IsEmpty then
           yield "  Things here:"
-          for i in loose -> $"  - {itemLine w None i}"
+          for item in loose -> $"  - {itemLine world None item}"
       yield!
           section
               "OTHER KNOWN PLACES:"
-              [ for l in elsewhere ->
-                    let people = peopleAt l
+              [ for location in elsewhere ->
+                    let people = peopleAt location
                     let who = if people.IsEmpty then "" else $"""; people: {String.Join(", ", people)}"""
-                    $"- {l.Name} [{Id.location l.Id}]{tags l.Tags}: {l.Description}{who}" ]
-      yield! section "QUESTS:" [ for q in w.Quests.Values -> questLine q ]
-      yield! section "FACTS:" [ for KeyValue(k, v) in w.Facts -> $"- {k} = {v}" ]
-      yield! section "LORE:" [ for l in w.Lore -> $"- {l}" ]
-      yield! section "STORY SO FAR (one line per page):" [ for i, s in List.indexed summaries -> $"{i}. {s}" ] ]
+                    $"- {location.Name} [{Id.location location.Id}]{tags location.Tags}: {location.Description}{who}" ]
+      yield! section "QUESTS:" [ for quest in world.Quests.Values -> questLine quest ]
+      yield! section "FACTS:" [ for KeyValue(key, value) in world.Facts -> $"- {key} = {value}" ]
+      yield! section "LORE:" [ for lore in world.Lore -> $"- {lore}" ]
+      yield! section "STORY SO FAR (one line per page):" [ for index, summary in List.indexed summaries -> $"{index}. {summary}" ] ]
     // AppendLine's ending after every line, the last included: the prompts (and cassette keys) stay byte-identical.
-    |> List.map (fun l -> l + Environment.NewLine)
+    |> List.map (fun line -> line + Environment.NewLine)
     |> String.concat ""
 
-let private name (w: World) id =
-    w.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
+let private name (world: World) id =
+    world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
 
-let private d20 (r: D20) =
+let private d20 (roll: D20) =
     let faces =
-        match r.Faces with
+        match roll.Faces with
         | [ one ] -> string one
-        | many -> $"""{String.Join(" and ", many)} ({r.Advantage}, kept {r.Kept})"""
+        | many -> $"""{String.Join(" and ", many)} ({roll.Advantage}, kept {roll.Kept})"""
 
-    let m = if r.Modifier >= 0 then $"+ {r.Modifier}" else $"- {-r.Modifier}"
-    $"rolled {faces} {m} = {r.Total}"
+    let modifier = if roll.Modifier >= 0 then $"+ {roll.Modifier}" else $"- {-roll.Modifier}"
+    $"rolled {faces} {modifier} = {roll.Total}"
 
 /// The dice results, plainly, for the Resolver.
-let rolls (w: World) (results: RollResult list) =
-    [ for r in results do
-          match r with
+let rolls (world: World) (results: RollResult list) =
+    [ for result in results do
+          match result with
           | Checked(who, kind, dc, roll, ok) ->
               let what =
                   match kind with
-                  | SkillCheck s -> $"{s} check"
-                  | AbilityCheck a -> $"{a} check"
-                  | SavingThrow a -> $"{a} saving throw"
+                  | SkillCheck skill -> $"{skill} check"
+                  | AbilityCheck ability -> $"{ability} check"
+                  | SavingThrow ability -> $"{ability} saving throw"
 
-              $"""- {name w who}: {what} against DC {dc}: {d20 roll}: {(if ok then "SUCCESS" else "FAILURE")}"""
-          | Contested(who, a, opp, b, wins) ->
-              $"- {name w who} {d20 a} against {name w opp} {d20 b}: {(if wins then name w who else name w opp)} WINS"
-          | Attacked(who, target, weapon, roll, ac, hit, crit, dmg) ->
+              $"""- {name world who}: {what} against DC {dc}: {d20 roll}: {(if ok then "SUCCESS" else "FAILURE")}"""
+          | Contested(who, roll, opponent, opposing, wins) ->
+              $"- {name world who} {d20 roll} against {name world opponent} {d20 opposing}: {(if wins then name world who else name world opponent)} WINS"
+          | Attacked(who, target, weapon, roll, ac, hit, critical, damage) ->
               let outcome =
-                  if crit then $"CRITICAL HIT for {dmg} damage"
-                  elif hit then $"HIT for {dmg} damage"
+                  if critical then $"CRITICAL HIT for {damage} damage"
+                  elif hit then $"HIT for {damage} damage"
                   else "MISS"
 
-              $"- {name w who} attacks {name w target} with {weapon}: {d20 roll} against AC {ac}: {outcome}"
-          | Unrolled who -> $"- {name w who}: no roll needed"
-          | Refused(who, why) -> $"- {name w who}: cannot do this ({why})" ]
-    |> fun xs -> String.Join("\n", xs)
+              $"- {name world who} attacks {name world target} with {weapon}: {d20 roll} against AC {ac}: {outcome}"
+          | Unrolled who -> $"- {name world who}: no roll needed"
+          | Refused(who, why) -> $"- {name world who}: cannot do this ({why})" ]
+    |> fun lines -> String.Join("\n", lines)
 
 /// Events rendered as plain facts (for the Resolver after mechanics, and for the Narrator).
 let facts (before: World) (after: World) (events: Event list) =
-    let n id = name after id
-    let loc id = after.Locations.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.location id)
-    let itm id = after.Items.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.item id)
+    let characterName id = name after id
+    let locationName id = after.Locations.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.location id)
+    let itemName id = after.Items.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.item id)
 
     let holder =
         function
-        | InLocation l -> $"left at {loc l}"
-        | HeldBy c -> $"now with {n c}"
-        | InContainer i -> $"put inside {itm i}"
+        | InLocation location -> $"left at {locationName location}"
+        | HeldBy character -> $"now with {characterName character}"
+        | InContainer container -> $"put inside {itemName container}"
 
-    [ for e in events do
-          match e with
-          | CharacterCreated c -> $"{c.Name} appears: {c.Description}"
-          | ItemCreated i -> $"there is {i.Name}: {i.Description}"
-          | LocationCreated l -> $"a place: {l.Name}, {l.Description}"
-          | ExitAdded(from, x) -> $"from {loc from}, {x.Label} leads to {loc x.To}"
-          | CharacterMoved(c, l) -> $"{n c} goes to {loc l}"
-          | PartyMoved(l, _) -> $"the party goes to {loc l}"
-          | ItemTransferred(i, h) -> $"{itm i}: {holder h}"
-          | ItemDestroyed(i, why) -> $"{itm i} is destroyed ({why})"
-          | Damaged(c, amount, t, why, hp) ->
+    [ for change in events do
+          match change with
+          | CharacterCreated character -> $"{character.Name} appears: {character.Description}"
+          | ItemCreated item -> $"there is {item.Name}: {item.Description}"
+          | LocationCreated location -> $"a place: {location.Name}, {location.Description}"
+          | ExitAdded(from, way) -> $"from {locationName from}, {way.Label} leads to {locationName way.To}"
+          | CharacterMoved(who, toward) -> $"{characterName who} goes to {locationName toward}"
+          | PartyMoved(toward, _) -> $"the party goes to {locationName toward}"
+          | ItemTransferred(item, toward) -> $"{itemName item}: {holder toward}"
+          | ItemDestroyed(item, why) -> $"{itemName item} is destroyed ({why})"
+          | Damaged(who, amount, damageType, why, hp) ->
               let state = if hp.Current = 0 then "and falls" elif hp.Current * 2 < hp.Max then "and is badly hurt" else "and is hurt"
-              $"{n c} takes {t} damage from {why} {state}"
-          | Healed(c, _, _) -> $"{n c} recovers some strength"
-          | LifeChanged(c, Down) -> $"{n c} is down, unconscious"
-          | LifeChanged(c, Dead) -> $"{n c} dies"
-          | LifeChanged(c, Alive) -> $"{n c} is conscious again"
-          | ConditionAdded(c, k, _) -> $"{n c} is now {k}"
-          | ConditionRemoved(c, k) -> $"{n c} is no longer {k}"
-          | ExhaustionSet(c, lvl) -> $"{n c} is exhausted (level {lvl})"
-          | AttitudeChanged(c, a) -> $"{n c} is now {a} toward the party"
-          | FactSet(k, v) -> $"{k}: {v}"
-          | LoreAdded t -> t
-          | QuestStarted q -> $"a new purpose: {q.Title} ({q.Goal})"
-          | QuestNoted(q, note) -> note
-          | QuestEnded(q, Completed o) -> $"{after.Quests[q].Title} is done: {o}"
-          | QuestEnded(q, Failed o) -> $"{after.Quests[q].Title} has failed: {o}"
-          | TimeAdvanced m when m >= 60 -> $"{m / 60} hours pass"
+              $"{characterName who} takes {damageType} damage from {why} {state}"
+          | Healed(who, _, _) -> $"{characterName who} recovers some strength"
+          | LifeChanged(who, Down) -> $"{characterName who} is down, unconscious"
+          | LifeChanged(who, Dead) -> $"{characterName who} dies"
+          | LifeChanged(who, Alive) -> $"{characterName who} is conscious again"
+          | ConditionAdded(who, condition, _) -> $"{characterName who} is now {condition}"
+          | ConditionRemoved(who, condition) -> $"{characterName who} is no longer {condition}"
+          | ExhaustionSet(who, level) -> $"{characterName who} is exhausted (level {level})"
+          | AttitudeChanged(who, attitude) -> $"{characterName who} is now {attitude} toward the party"
+          | FactSet(key, value) -> $"{key}: {value}"
+          | LoreAdded text -> text
+          | QuestStarted quest -> $"a new purpose: {quest.Title} ({quest.Goal})"
+          | QuestNoted(quest, note) -> note
+          | QuestEnded(quest, Completed outcome) -> $"{after.Quests[quest].Title} is done: {outcome}"
+          | QuestEnded(quest, Failed outcome) -> $"{after.Quests[quest].Title} has failed: {outcome}"
+          | TimeAdvanced minutes when minutes >= 60 -> $"{minutes / 60} hours pass"
           | WeatherSet weather -> $"the weather turns: {weather}"
-          | LevelGained(c, l, _) -> $"{n c} grows stronger (level {l})"
-          | Equipped(c, i) -> $"{n c} readies {itm i}"
-          | GoldChanged(c, cp) when cp > 0 -> $"{n c} gains {gold cp}"
-          | GoldChanged(c, cp) -> $"{n c} pays {gold -cp}"
-          | DescriptionUpdated(_, t) -> t
+          | LevelGained(who, level, _) -> $"{characterName who} grows stronger (level {level})"
+          | Equipped(who, item) -> $"{characterName who} readies {itemName item}"
+          | GoldChanged(who, cp) when cp > 0 -> $"{characterName who} gains {gold cp}"
+          | GoldChanged(who, cp) -> $"{characterName who} pays {gold -cp}"
+          | DescriptionUpdated(_, text) -> text
           | _ -> () ]
     |> List.distinct
 
@@ -337,13 +340,13 @@ let rollRule =
     "You help run a D&D 5e storybook game. By the rules, the Dungeon Master calls for a dice roll (an ability check) only when the outcome is uncertain: the character could fail, and failing would change what happens next. Otherwise the action simply happens."
 
 let rollQuestion (action: string) (rollFirst: bool) =
-    let opts =
+    let options =
         [ "ROLL", "the outcome is uncertain and failing would matter"
           "NO", "it is ordinary and unopposed; it simply happens" ]
 
-    let order = if rollFirst then opts else List.rev opts
-    let lines = order |> List.map (fun (k, v) -> $"{k}: {v}") |> fun xs -> String.Join("\n", xs)
-    let words = order |> List.map fst |> fun xs -> String.Join(" or ", xs)
+    let order = if rollFirst then options else List.rev options
+    let lines = order |> List.map (fun (word, meaning) -> $"{word}: {meaning}") |> fun parts -> String.Join("\n", parts)
+    let words = order |> List.map fst |> fun parts -> String.Join(" or ", parts)
     $"Does this action need a dice roll?\nAction: {action}\n{lines}\nAnswer with one word: {words}."
 
 /// The rest check (8 Dec): does the party rest, and how long? Only the player's words. Asked in three option
@@ -354,13 +357,13 @@ let restRule =
 let restOrders = [ [ "LONG"; "SHORT"; "NO" ]; [ "NO"; "SHORT"; "LONG" ]; [ "SHORT"; "NO"; "LONG" ] ]
 
 let restQuestion (input: string) (order: string list) =
-    let opts =
+    let options =
         Map
             [ "LONG", "the party sleeps for the night (a long rest) in this action"
               "SHORT", "the party rests for about an hour (a short rest) in this action"
               "NO", "nobody rests in this action" ]
 
-    let lines = order |> List.map (fun k -> $"{k}: {opts[k]}") |> fun xs -> String.Join("\n", xs)
+    let lines = order |> List.map (fun word -> $"{word}: {options[word]}") |> fun parts -> String.Join("\n", parts)
     let words = String.Join(", ", order)
     $"Does the party rest in this action?\nAction: {input}\n{lines}\nAnswer with one word: {words}."
 
@@ -372,36 +375,38 @@ let ownerRule =
 let ownerOrders = [ [ "OWN"; "OTHER" ]; [ "OTHER"; "OWN" ] ]
 
 let ownerQuestion (actor: string) (thing: string) (input: string) (order: string list) =
-    let opts = Map [ "OWN", $"it is {actor}'s own"; "OTHER", "it belongs to someone else" ]
-    let lines = order |> List.map (fun k -> $"{k}: {opts[k]}") |> fun xs -> String.Join("\n", xs)
+    let options = Map [ "OWN", $"it is {actor}'s own"; "OTHER", "it belongs to someone else" ]
+    let lines = order |> List.map (fun word -> $"{word}: {options[word]}") |> fun parts -> String.Join("\n", parts)
     let words = String.Join(", ", order)
     $"Sentence: {input}\nWhose is the {thing} in this sentence?\n{lines}\nAnswer with one word: {words}."
 
-let objectsUser (w: World) (input: string) (actions: PlannedAction list) =
+let objectsUser (world: World) (input: string) (actions: PlannedAction list) =
     let actors =
-        actions |> List.map (fun a -> $"- {Id.character a.Actor} ({name w a.Actor}): {a.Intent}") |> fun xs -> String.Join("\n", xs)
+        actions
+        |> List.map (fun action -> $"- {Id.character action.Actor} ({name world action.Actor}): {action.Intent}")
+        |> fun lines -> String.Join("\n", lines)
 
     $"THE PLAYER WRITES:\n{input}\nACTORS:\n{actors}"
 
 let resolveUser (slice: string) (input: string) (actions: PlannedAction list) (rollText: string) (mechanicsFacts: string list) =
     let acts =
-        actions |> List.map (fun a -> $"- {a.Intent}") |> fun xs -> String.Join("\n", xs)
+        actions |> List.map (fun action -> $"- {action.Intent}") |> fun lines -> String.Join("\n", lines)
 
     let applied =
-        if mechanicsFacts.IsEmpty then "" else "\nALREADY APPLIED BY THE CODE:\n" + String.Join("\n", mechanicsFacts |> List.map (fun f -> "- " + f))
+        if mechanicsFacts.IsEmpty then "" else "\nALREADY APPLIED BY THE CODE:\n" + String.Join("\n", mechanicsFacts |> List.map (fun fact -> "- " + fact))
 
     $"{slice}\nTHE PLAYER WROTE:\n{input}\n\nACTIONS:\n{acts}\n\nDICE:\n{rollText}{applied}"
 
 let repairUser (original: string) (rejections: Rejection list) =
     let lines =
         rejections
-        |> List.map (fun r -> $"""- {Json.serialize r.Op}: {String.Join("; ", r.Errors)}""")
-        |> fun xs -> String.Join("\n", xs)
+        |> List.map (fun rejection -> $"""- {Json.serialize rejection.Op}: {String.Join("; ", rejection.Errors)}""")
+        |> fun parts -> String.Join("\n", parts)
 
     $"{original}\n\nYOUR PREVIOUS ANSWER HAD OPS THE RULES REJECTED:\n{lines}\nWrite the whole answer again with those ops fixed or left out. Keep everything else that was right."
 
-let private words (s: string) =
-    Text.RegularExpressions.Regex.Matches(s.ToLowerInvariant(), @"[a-z']+") |> Seq.map _.Value |> Seq.toArray
+let private words (text: string) =
+    Text.RegularExpressions.Regex.Matches(text.ToLowerInvariant(), @"[a-z']+") |> Seq.map _.Value |> Seq.toArray
 
 let private stopwords =
     set [ "the"; "a"; "an"; "and"; "of"; "to"; "in"; "on"; "at"; "her"; "his"; "their"; "it"; "as"; "with"; "was"; "is"; "for"; "from"; "into"; "that"; "they"; "she"; "he"; "by" ]
@@ -417,12 +422,12 @@ let wornPhrases (recent: string list) =
         |> List.collect (fun text ->
             words text
             |> Array.windowed 4
-            |> Array.filter (fun g -> g |> Array.exists (fun x -> not (stopwords.Contains x)))
+            |> Array.filter (fun gram -> gram |> Array.exists (fun word -> not (stopwords.Contains word)))
             |> Array.map (String.concat " ")
             |> Array.distinct
             |> Array.toList)
         |> List.countBy id
-        |> List.filter (fun (_, n) -> n >= 2)
+        |> List.filter (fun (_, count) -> count >= 2)
         |> List.sortByDescending snd
         |> List.map fst
 
@@ -431,25 +436,25 @@ let wornPhrases (recent: string list) =
         |> List.collect (fun text ->
             Text.RegularExpressions.Regex.Split(text, @"(?<=[.!?])\s+")
             |> Array.map words
-            |> Array.filter (fun w -> w.Length >= 3)
-            |> Array.map (fun w -> String.concat " " w[..2])
+            |> Array.filter (fun sentence -> sentence.Length >= 3)
+            |> Array.map (fun sentence -> String.concat " " sentence[..2])
             |> Array.toList)
         |> List.countBy id
-        |> List.filter (fun (_, n) -> n >= 2)
+        |> List.filter (fun (_, count) -> count >= 2)
         |> List.map fst
 
     (openings @ fourGrams) |> List.distinct |> List.truncate 12
 
 let narrateUser (slice: string) (input: string) (beat: string) (facts: string list) (worn: string list) =
-    let f = String.Join("\n", facts |> List.map (fun x -> "- " + x))
+    let factLines = String.Join("\n", facts |> List.map (fun fact -> "- " + fact))
 
     let note =
         if worn.IsEmpty then ""
         else
-            let list = String.Join("; ", worn |> List.map (fun w -> $"\"{w}\""))
+            let list = String.Join("; ", worn |> List.map (fun phrase -> $"\"{phrase}\""))
             $"\n\nWorn phrases from recent pages: {list}. Don't say them again, nor the same thing in other words."
 
-    $"{slice}\nTHE PLAYER WROTE:\n{input}\n\nWHAT HAPPENS (the beat):\n{beat}\n\nFACTS:\n{f}\n\nTell it.{note}"
+    $"{slice}\nTHE PLAYER WROTE:\n{input}\n\nWHAT HAPPENS (the beat):\n{beat}\n\nFACTS:\n{factLines}\n\nTell it.{note}"
 
 let openingUser (slice: string) =
     $"{slice}\nThis is the first page. Open the story: set the scene at the party's location and introduce each member of the party by name and look, then leave them on the edge of adventure."
