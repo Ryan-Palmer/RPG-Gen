@@ -72,7 +72,14 @@ let resolverLabelled (args: string list) =
     task {
         let repeats = flag "--repeats" args |> Option.map int |> Option.defaultValue 3
         let label = flag "--label" args |> Option.defaultValue "resolver"
-        let items = ResolverSet.load (Path.Combine(repoRoot, "evals", "labelled", "resolver.json"))
+        // --set confirm: the Resolver confirmation set, run only to confirm a change chosen on the main set.
+        let set =
+            match flag "--set" args with
+            | Some "confirm" -> "resolver-confirm"
+            | Some other -> failwith $"unknown set {other}"
+            | None -> "resolver"
+
+        let items = ResolverSet.load (Path.Combine(repoRoot, "evals", "labelled", set + ".json"))
         use http = Cassette.httpClient Cassette.Live
         let engine = Pipeline.create http Llm.defaults
         let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
@@ -153,5 +160,5 @@ let main argv =
 
         0
     | _ ->
-        eprintfn "usage: RPGGen.Eval probe | play [--record <folder>] | labelled [--set confirm] [--repeats N] [--label L] | resolver-labelled [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | dump <folder>"
+        eprintfn "usage: RPGGen.Eval probe | play [--record <folder>] | labelled [--set confirm] [--repeats N] [--label L] | resolver-labelled [--set confirm] [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | dump <folder>"
         2
