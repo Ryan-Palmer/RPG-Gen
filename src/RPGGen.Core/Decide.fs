@@ -15,9 +15,7 @@ type V<'a> = Validation<'a, string>
 // ---------- lookups ----------
 
 let private find name (tryFind: 'k -> 'v option) (show: 'k -> string) (key: 'k) : V<'v> =
-    match tryFind key with
-    | Some v -> Ok v
-    | None -> Error [ $"no {name} with id '{show key}'" ]
+    tryFind key |> Result.requireSome [ $"no {name} with id '{show key}'" ]
 
 let private character (w: World) id =
     find "character" w.Characters.TryFind Id.character id
@@ -46,10 +44,23 @@ let private entityExists (w: World) =
     | Location id -> location w id |> Validation.map ignore
     | Quest id -> quest w id |> Validation.map ignore
 
-let private isHere (s: string) = s.Trim().ToLowerInvariant() = "here"
+/// The word "here": the party's location.
+let private (|Here|_|) (text: string) = text.Trim().ToLowerInvariant() = "here"
 
-let private place (w: World) (Place p) =
-    if isHere p then Ok w.PartyLocation else location w (LocationId p) |> Validation.map _.Id
+/// The id of a place in the world.
+[<return: Struct>]
+let private (|PlaceIn|_|) (world: World) (text: string) =
+    if world.Locations.ContainsKey(LocationId text) then ValueSome(LocationId text) else ValueNone
+
+/// The id of a person or creature in the world.
+[<return: Struct>]
+let private (|PersonIn|_|) (world: World) (text: string) =
+    if world.Characters.ContainsKey(CharacterId text) then ValueSome(CharacterId text) else ValueNone
+
+let private place (world: World) (Place text) =
+    match text with
+    | Here -> Ok world.PartyLocation
+    | _ -> location world (LocationId text) |> Validation.map _.Id
 
 /// The item and every container around it, innermost first.
 let private containerChain (w: World) (id: ItemId) =
@@ -63,18 +74,13 @@ let private containerChain (w: World) (id: ItemId) =
 
 /// Resolve a destination string: "here", or a location, character or container-item id.
 let private holder (w: World) (itemId: ItemId option) (Destination d) =
-    if isHere d then
-        Ok(InLocation w.PartyLocation)
-    elif w.Locations.ContainsKey(LocationId d) then
-        Ok(InLocation(LocationId d))
-    elif w.Characters.ContainsKey(CharacterId d) then
-        Ok(HeldBy(CharacterId d))
-    else
+    match d with
+    | Here -> Ok(InLocation w.PartyLocation)
+    | PlaceIn w placeId -> Ok(InLocation placeId)
+    | PersonIn w personId -> Ok(HeldBy personId)
+    | _ ->
         validation {
-            let! box =
-                match item w (ItemId d) with
-                | Ok b -> Ok b
-                | Error _ -> Error [ $"no place, person or container with id '{d}'" ]
+            let! box = item w (ItemId d) |> Result.mapError (fun _ -> [ $"no place, person or container with id '{d}'" ])
 
             do!
                 require
@@ -254,7 +260,7 @@ let newNpc (w: World) (spec: NewCharacter) (location: LocationId) (id: Character
     let sb =
         spec.StatBlock
         |> Option.bind Srd.tryStatBlock
-        |> Option.defaultWith (fun () -> (Srd.tryStatBlock "commoner").Value)
+        |> Option.defaultValue Srd.commoner
 
     let hp = Srd.average sb.Hp
 
@@ -343,13 +349,15 @@ let decide (ctx: Ctx) (w: World) (op: Op) : V<Event list> =
                 | ItemCategory.Gear -> Ok Gear
                 | ItemCategory.Treasure -> Ok(Treasure(max 0 (defaultArg spec.ValueCp 0)))
                 | ItemCategory.Weapon ->
-                    match key |> Option.bind Srd.tryWeapon with
-                    | Some wd -> Ok(Weapon wd.Key)
-                    | None -> Error [ $"""a weapon needs an SRD key; use one of: {Srd.weapons |> List.map _.Key |> String.concat ", "}""" ]
+                    key
+                    |> Option.bind Srd.tryWeapon
+                    |> Option.map (fun weapon -> Weapon weapon.Key)
+                    |> Result.requireSome [ $"""a weapon needs an SRD key; use one of: {Srd.weapons |> List.map _.Key |> String.concat ", "}""" ]
                 | ItemCategory.Armor ->
-                    match key |> Option.bind Srd.tryArmor with
-                    | Some ad -> Ok(Armor ad.Key)
-                    | None -> Error [ $"""armour needs an SRD key; use one of: {Srd.armor |> List.map _.Key |> String.concat ", "}""" ]
+                    key
+                    |> Option.bind Srd.tryArmor
+                    |> Option.map (fun armor -> Armor armor.Key)
+                    |> Result.requireSome [ $"""armour needs an SRD key; use one of: {Srd.armor |> List.map _.Key |> String.concat ", "}""" ]
 
             and! () = require [ notBlank "Name" spec.Name; spec.Quantity >= 1, "Quantity must be at least 1" ]
 
@@ -369,9 +377,7 @@ let decide (ctx: Ctx) (w: World) (op: Op) : V<Event list> =
             let! id = newId w spec.Name
 
             and! connect =
-                match spec.ConnectTo with
-                | None -> Ok None
-                | Some p -> place w p |> Validation.map Some
+                spec.ConnectTo |> Option.traverseResult (place w)
 
             and! () = require [ notBlank "Name" spec.Name; notBlank "Visual" spec.Visual ]
 
@@ -449,13 +455,14 @@ let decide (ctx: Ctx) (w: World) (op: Op) : V<Event list> =
 
             let events = unequip @ [ ItemTransferred(i.Id, h) ]
 
-            return
-                match unequip with
-                | Unequipped(owner, _) :: _ ->
-                    match w.Characters.TryFind owner with
-                    | Some c -> acAfter w c events
-                    | None -> events
-                | _ -> events
+            // The one who let go of it may have lost armour: recompute their AC.
+            let previousHolder =
+                option {
+                    let! owner = unequip |> List.tryPick (function Unequipped(owner, _) -> Some owner | _ -> None)
+                    return! w.Characters.TryFind owner
+                }
+
+            return previousHolder |> Option.map (fun holder -> acAfter w holder events) |> Option.defaultValue events
         }
 
     | DestroyItem(id, reason) ->
@@ -640,18 +647,16 @@ let decide (ctx: Ctx) (w: World) (op: Op) : V<Event list> =
                       $"{i.Name} is not a weapon or armour" ]
 
             // One suit of armour and one shield at a time: equipping replaces.
-            let category (it: Item) =
-                match it.Kind with
-                | Armor key -> Srd.tryArmor key |> Option.map (fun a -> a.Category = Srd.ArmorCategory.Shield)
-                | _ -> None
+            let sameSlot (other: Item) =
+                match i, other with
+                | Sheet.ShieldItem _, Sheet.ShieldItem _
+                | Sheet.BodyArmorItem _, Sheet.BodyArmorItem _ -> true
+                | _ -> false
 
             let replaced =
-                match category i with
-                | None -> []
-                | Some isShield ->
-                    Sheet.equippedItems w c
-                    |> List.filter (fun other -> category other = Some isShield)
-                    |> List.map (fun other -> Unequipped(c.Id, other.Id))
+                Sheet.equippedItems w c
+                |> List.filter sameSlot
+                |> List.map (fun other -> Unequipped(c.Id, other.Id))
 
             return acAfter w c (replaced @ [ Equipped(c.Id, i.Id) ])
         }
@@ -668,13 +673,16 @@ let decide (ctx: Ctx) (w: World) (op: Op) : V<Event list> =
         validation {
             let! c = character w who
 
-            match c.Resources.TryFind name with
-            | None ->
-                return!
-                    Error [ $"""{c.Name} has no resource '{name}' (has: {c.Resources.Keys |> String.concat ", "})""" ]
-            | Some r ->
-                do! require [ amount > 0, "amount must be positive"; r.Current >= amount, $"{c.Name} has only {r.Current} {name}" ]
-                return [ ResourceSet(c.Id, name, r.Current - amount) ]
+            let! resource =
+                c.Resources.TryFind name
+                |> Result.requireSome [ $"""{c.Name} has no resource '{name}' (has: {c.Resources.Keys |> String.concat ", "})""" ]
+
+            do!
+                require
+                    [ amount > 0, "amount must be positive"
+                      resource.Current >= amount, $"{c.Name} has only {resource.Current} {name}" ]
+
+            return [ ResourceSet(c.Id, name, resource.Current - amount) ]
         }
 
     | ChangeGold(who, cp) ->

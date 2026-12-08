@@ -34,26 +34,32 @@ let hpPerLevel (c: Character) = max 1 (c.HitDie / 2 + 1 + modifier c Constitutio
 let equippedItems (w: World) (c: Character) =
     c.Equipped |> Seq.choose w.Items.TryFind |> Seq.filter (fun i -> not (i.Tags.Contains "destroyed")) |> Seq.toList
 
-/// Armour Class from equipped armour and shield: unarmoured 10 + Dex.
-let armorClass (w: World) (c: Character) =
-    let worn =
-        equippedItems w c
-        |> List.choose (fun i ->
-            match i.Kind with
-            | Armor key -> Srd.tryArmor key
-            | _ -> None)
+/// What an item is for armour: a shield, body armour, or neither (with its SRD data).
+let (|ShieldItem|BodyArmorItem|NotArmor|) (item: Item) =
+    match item.Kind with
+    | Armor key ->
+        match Srd.tryArmor key with
+        | Some armor when armor.Category = Srd.ArmorCategory.Shield -> ShieldItem armor
+        | Some armor -> BodyArmorItem armor
+        | None -> NotArmor
+    | _ -> NotArmor
 
-    let dex = modifier c Dexterity
+/// Armour Class from equipped armour and shield: unarmoured 10 + Dex.
+let armorClass (world: World) (character: Character) =
+    let equipped = equippedItems world character
+    let dexterity = modifier character Dexterity
 
     let body =
-        match worn |> List.tryFind (fun a -> a.Category <> Srd.ArmorCategory.Shield) with
-        | None -> 10 + dex
-        | Some a ->
-            match a.DexCap with
-            | None -> a.BaseAc + dex
-            | Some cap -> a.BaseAc + min cap dex
+        equipped
+        |> List.tryPick (function
+            | BodyArmorItem armor -> Some armor
+            | _ -> None)
+        |> Option.map (fun armor -> armor.BaseAc + (armor.DexCap |> Option.map (min dexterity) |> Option.defaultValue dexterity))
+        |> Option.defaultValue (10 + dexterity)
 
-    let shield = if worn |> List.exists (fun a -> a.Category = Srd.ArmorCategory.Shield) then 2 else 0
+    let shield =
+        if equipped |> List.exists (function ShieldItem _ -> true | _ -> false) then 2 else 0
+
     body + shield
 
 let private trained (c: Character) (weapon: Srd.WeaponData) =
@@ -69,56 +75,58 @@ let private trained (c: Character) (weapon: Srd.WeaponData) =
             | Srd.SimpleAndMartialWith props -> props |> List.exists (fun p -> weapon.Properties |> List.contains p)
 
 /// The attack line a character uses with a weapon item (or unarmed / their stat block when None).
-let attackWith (w: World) (c: Character) (weapon: ItemId option) : AttackProfile =
+let attackWith (world: World) (character: Character) (weapon: ItemId option) : AttackProfile =
+    let strength = modifier character Strength
+
     let unarmed =
         { Name = "Unarmed Strike"
-          ToHit = modifier c Strength + proficiency c
-          Damage = Srd.unarmedDamage |> Dice.plus (modifier c Strength)
+          ToHit = strength + proficiency character
+          Damage = Srd.unarmedDamage |> Dice.plus strength
           DamageType = Bludgeoning
           Ranged = false }
 
+    let held = weapon |> Option.bind world.Items.TryFind
+
     let fromItem =
-        weapon
-        |> Option.bind w.Items.TryFind
-        |> Option.bind (fun i ->
-            match i.Kind with
+        held
+        |> Option.bind (fun item ->
+            match item.Kind with
             | Weapon key -> Srd.tryWeapon key
             | _ -> None)
 
     // SRD 5.2.1 "Improvised Weapons": any other held object; no proficiency bonus, 1d4 damage.
     let improvised =
-        weapon
-        |> Option.bind w.Items.TryFind
-        |> Option.filter (fun i -> not i.Kind.IsWeapon)
-        |> Option.map (fun i ->
-            { Name = i.Name
-              ToHit = modifier c Strength
-              Damage = Dice.d 1 4 |> Dice.plus (modifier c Strength)
+        held
+        |> Option.filter (fun item -> not item.Kind.IsWeapon)
+        |> Option.map (fun item ->
+            { Name = item.Name
+              ToHit = strength
+              Damage = Dice.d 1 4 |> Dice.plus strength
               DamageType = Bludgeoning
               Ranged = false })
 
-    match fromItem, c.Attacks with
-    | _ when improvised.IsSome -> improvised.Value
-    | Some wd, profiles ->
+    match improvised, fromItem, character.Attacks with
+    | Some profile, _, _ -> profile
+    | None, Some weaponData, profiles ->
         // An NPC with a matching stat-block line uses the stat block's numbers.
-        match profiles |> List.tryFind (fun p -> p.Name = wd.Name) with
-        | Some p -> p
+        match profiles |> List.tryFind (fun profile -> profile.Name = weaponData.Name) with
+        | Some profile -> profile
         | None ->
             let ability =
-                if wd.Ranged then Dexterity
-                elif wd.Properties |> List.contains "finesse" then
-                    (if modifier c Dexterity > modifier c Strength then Dexterity else Strength)
+                if weaponData.Ranged then Dexterity
+                elif weaponData.Properties |> List.contains "finesse" then
+                    (if modifier character Dexterity > strength then Dexterity else Strength)
                 else Strength
 
-            let m = modifier c ability
+            let abilityModifier = modifier character ability
 
-            { Name = wd.Name
-              ToHit = m + (if trained c wd then proficiency c else 0)
-              Damage = wd.Damage |> Dice.plus m
-              DamageType = wd.DamageType
-              Ranged = wd.Ranged }
-    | None, first :: _ -> first
-    | None, [] -> unarmed
+            { Name = weaponData.Name
+              ToHit = abilityModifier + (if trained character weaponData then proficiency character else 0)
+              Damage = weaponData.Damage |> Dice.plus abilityModifier
+              DamageType = weaponData.DamageType
+              Ranged = weaponData.Ranged }
+    | None, None, first :: _ -> first
+    | None, None, [] -> unarmed
 
 /// Characters who can still act.
 let canAct (c: Character) =

@@ -326,7 +326,10 @@ let statBlocks: StatBlock list =
       sb "wolf" "Wolf" 12 (Dice.d 2 8 |> Dice.plus 2) (14, 15, 12, 3, 12, 6) [ Stealth ] [ Perception ] []
           [ atk "Bite" 4 (Dice.d 1 6 |> Dice.plus 2) Piercing false ] [] 50 ]
 
-let tryStatBlock key = statBlocks |> List.tryFind (fun x -> x.Key = key)
+let tryStatBlock key = statBlocks |> List.tryFind (fun block -> block.Key = key)
+
+/// The default for a person with no stat block of their own.
+let commoner = statBlocks |> List.find (fun block -> block.Key = "commoner")
 
 /// The SRD's fixed-value average: dice average rounded down, plus the bonus (2d8+2 -> 11).
 let average (d: Dice) = d.Count * (d.Sides + 1) / 2 + d.Bonus

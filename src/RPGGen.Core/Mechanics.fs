@@ -2,6 +2,8 @@
 /// here (their single path); everything else the roll implies is left to the Resolver, which sees the results.
 module RPGGen.Core.Mechanics
 
+open FsToolkit.ErrorHandling
+
 type Outcome =
     { World: World // after this step's events
       Rolls: RollResult list
@@ -56,15 +58,18 @@ let private step (rng: Rng) (o: Outcome) (a: PlannedAction) =
             | Some target when target.Attitude <> Hostile && not (names target a.Intent) ->
                 refuse o actor.Id $"there is no such foe here ({target.Name} is not hostile)"
             | Some target ->
-                let weaponOk =
-                    match weapon |> Option.bind w.Items.TryFind with
-                    | None when weapon.IsSome -> Error "no such weapon"
-                    | Some i when i.Holder <> HeldBy actor.Id -> Error $"{actor.Name} is not holding {i.Name}"
-                    | Some _ -> Ok() // a weapon, or any other held object as an improvised weapon (SRD)
-                    | None -> Ok()
+                // A weapon, or any other held object as an improvised weapon (SRD); none means unarmed.
+                let weaponHeld =
+                    result {
+                        match weapon with
+                        | None -> return ()
+                        | Some weaponId ->
+                            let! held = w.Items.TryFind weaponId |> Result.requireSome "no such weapon"
+                            do! held.Holder = HeldBy actor.Id |> Result.requireTrue $"{actor.Name} is not holding {held.Name}"
+                    }
 
-                match weaponOk with
-                | Error e -> refuse o actor.Id e
+                match weaponHeld with
+                | Error reason -> refuse o actor.Id reason
                 | Ok() ->
                     let roll, dtype = Checks.attack rng w actor target weapon
 
@@ -90,11 +95,10 @@ let private step (rng: Rng) (o: Outcome) (a: PlannedAction) =
 /// only for acts that need no roll: in six main-set runs, the confirmation runs and five story runs every one was
 /// lighting a torch or lantern, the straps of one's own armour, and the like. Saving throws keep their roll: a save
 /// resists something that happens to the character, which is not a trivial act.
-let settleTrivial (a: PlannedAction) =
-    match a.Kind with
-    | Check(reason, (SkillCheck _ | AbilityCheck _), VeryEasy, _) ->
-        { a with Kind = NoRoll $"very easy, no roll needed ({reason})" }
-    | _ -> a
+let settleTrivial (action: PlannedAction) =
+    match action.Kind with
+    | AbilityOrSkillCheck(reason, _, VeryEasy) -> { action with Kind = NoRoll $"very easy, no roll needed ({reason})" }
+    | _ -> action
 
 /// Keep only the actions of characters the player's text names, unless it speaks for the group ("we", "they",
 /// "everyone"...). The Interpreter adds unasked actions for the other party member, nearly always a Perception
@@ -125,10 +129,10 @@ let dropUnasked (w: World) (input: string) (actions: PlannedAction list) =
 /// drops the roll only when the model is sure in both option orders. These are the checks it may ask about:
 /// Easy skill or ability checks. Not saves (something happening to the character), not Stealth (whether anyone is
 /// watching depends on the scene, which the call does not see), not Medium or harder (the model judged it hard).
-let rollCheckCandidate (a: PlannedAction) =
-    match a.Kind with
-    | Check(_, SkillCheck Stealth, _, _) -> false
-    | Check(_, (SkillCheck _ | AbilityCheck _), Easy, _) -> true
+let rollCheckCandidate (action: PlannedAction) =
+    match action.Kind with
+    | AbilityOrSkillCheck(_, SkillCheck Stealth, _) -> false
+    | AbilityOrSkillCheck(_, _, Easy) -> true
     | _ -> false
 
 /// The threshold for dropping a roll: p(no roll) in both orders. Chosen on the spike (spikes/phase1/roll_odds.py):
@@ -149,10 +153,10 @@ let settleByOdds (a: PlannedAction) (odds: (float * float) option list) =
                 if mass < minMass then None else Some(pNo / mass))
         )
 
-    match a.Kind with
-    | Check(reason, _, _, _) when not pNo.IsEmpty && pNo |> List.forall (fun p -> p |> Option.exists (fun p -> p >= rollCheckThreshold)) ->
-        let lowest = pNo |> List.choose id |> List.min
-        Some { a with Kind = NoRoll $"ordinary, no roll needed (p {lowest:F2}; {reason})" }
+    // Every order must have odds; Some only then.
+    match a.Kind, List.sequenceOptionM pNo with
+    | Check(reason, _, _, _), Some(_ :: _ as noRoll) when noRoll |> List.forall (fun p -> p >= rollCheckThreshold) ->
+        Some { a with Kind = NoRoll $"ordinary, no roll needed (p {List.min noRoll:F2}; {reason})" }
     | _ -> None
 
 /// The rest check (8 Dec; DECISIONS): the Interpreter often reads "we make camp for the night" as a search only,
@@ -176,15 +180,15 @@ let restVerdict (odds: Map<string, float> option list) =
         let mass = get "LONG" + get "SHORT" + get "NO"
         if mass < 0.5 then None else Some(fun k -> get k / mass)
 
-    let ps = odds |> List.map (Option.bind norm)
+    option {
+        // Every order must have odds, and there must be at least one order.
+        let! orders = odds |> List.map (Option.bind norm) |> List.sequenceOptionM |> Option.filter (List.isEmpty >> not)
 
-    if ps.IsEmpty || ps |> List.exists Option.isNone then
-        None
-    else
-        let ps = ps |> List.choose id
-
-        [ "LONG", LongRest; "SHORT", ShortRest ]
-        |> List.tryPick (fun (k, kind) -> if ps |> List.forall (fun p -> p k >= restThreshold) then Some kind else None)
+        return!
+            [ "LONG", LongRest; "SHORT", ShortRest ]
+            |> List.tryPick (fun (answer, kind) ->
+                if orders |> List.forall (fun probability -> probability answer >= restThreshold) then Some kind else None)
+    }
 
 /// Apply the verdict. A rest the Interpreter gave takes the verdict's kind (every rest on the page, since only the
 /// first is applied); with no rest at all, one is added for the first party member able to act. Never removes a

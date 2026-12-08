@@ -38,9 +38,8 @@ let private require (rules: (bool * string) list) : Validation<unit, string> =
 let newPc (w: World) (spec: PcSpec) (location: LocationId) : Validation<Event list, string> =
     validation {
         let! cls =
-            match Srd.tryClass spec.Class with
-            | Some c -> Ok c
-            | None -> Error [ $"""unknown class '{spec.Class}'; use one of {Srd.classes |> List.map _.Key |> String.concat ", "}""" ]
+            Srd.tryClass spec.Class
+            |> Result.requireSome [ $"""unknown class '{spec.Class}'; use one of {Srd.classes |> List.map _.Key |> String.concat ", "}""" ]
 
         do!
             require

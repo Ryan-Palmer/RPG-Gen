@@ -26,6 +26,25 @@ type ActionKind =
     /// Against the world rules or the sheet (an item nobody holds, a spell nobody knows).
     | Impossible of reason: string
 
+/// Names for kinds of action that the rules treat alike.
+[<AutoOpen>]
+module ActionKinds =
+    /// An ability or skill check, not a saving throw (a save resists something that happens to the character):
+    /// its reason, check and difficulty.
+    [<return: Struct>]
+    let (|AbilityOrSkillCheck|_|) (kind: ActionKind) =
+        match kind with
+        | Check(reason, (SkillCheck _ | AbilityCheck _ as check), difficulty, _) -> ValueSome(reason, check, difficulty)
+        | _ -> ValueNone
+
+    /// The action rolls dice: a check, a contest or an attack.
+    let (|Rolls|_|) (kind: ActionKind) =
+        match kind with
+        | Check _
+        | Contest _
+        | Attack _ -> true
+        | _ -> false
+
 /// Party actions come from the Interpreter; in Phase 5 foes' actions (chosen by the model, rolled by code) use the
 /// same type, so a combat round is just a longer action list. The actor's sheet says whose side they are on.
 type PlannedAction =

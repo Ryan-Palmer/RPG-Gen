@@ -7,6 +7,7 @@ module RPGGen.Core.Objects
 
 open System
 open System.Text.RegularExpressions
+open FsToolkit.ErrorHandling
 
 /// Cheap consumables nobody tracks (Ryan, 8 Dec).
 let everyday =
@@ -63,30 +64,49 @@ let known (w: World) =
     |> List.map words
     |> Set.unionMany
 
+/// The object words without a leading article or possessive ("his oilskin coat" -> "oilskin coat").
+let bare (objectWords: string) =
+    Regex.Replace(objectWords.Trim(), @"^(the|a|an|his|her|their|its|my)\s+", "", RegexOptions.IgnoreCase)
+
 /// The player marked the object as the actor's own: "her potion", "with the key", "the horn he carries",
 /// "the antidote from his pouch". Objects named without such a cue are usually what the actor acts on.
 let cued (input: string) (objectWords: string) =
-    let t = input.ToLowerInvariant()
-    let o = Regex.Replace(objectWords.ToLowerInvariant().Trim(), @"^(the|a|an|his|her|their|its|my)\s+", "")
+    let text = input.ToLowerInvariant()
+    let thing = (bare objectWords).ToLowerInvariant()
 
-    match t.IndexOf o with
+    // "her potion": a possessive is the word just before the object.
+    let (|PossessiveBefore|_|) (before: string) =
+        before.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        |> Array.tryLast
+        |> Option.exists (fun word -> [ "his"; "her"; "their"; "my"; "its" ] |> List.contains word)
+
+    // "with the key", "using her rope"; but not bare materials ("with soaked driftwood", story run 8 Dec).
+    let (|WithOrUsing|_|) (sentence: string) =
+        Regex.IsMatch(sentence, @"\b(with|using)\s+(the|his|her|their|my|its|[a-z]+'s)\s+([a-z'-]+\s+){0,2}" + Regex.Escape thing)
+
+    // "the horn he carries", "the rope she has".
+    let (|CarriedAfter|_|) (after: string) =
+        Regex.IsMatch(after, @"^\s+(she|he|they)\s+(is\s+|are\s+)?(carr|keep|hold|ha[sd])")
+
+    // The model often copies the cue along with the object: "the bell she is carrying".
+    let (|CarriedInCopy|_|) (copied: string) =
+        Regex.IsMatch(copied, @"\b(she|he|they)\s+(is\s+|are\s+)?(carr|keep|hold|ha[sd])")
+
+    // "the antidote from his pouch".
+    let (|FromOwnContainer|_|) (after: string) =
+        Regex.IsMatch(after, @"^\s+from\s+(his|her|their|my)\s+\w+")
+
+    match text.IndexOf thing with
     | -1 -> false // not copied from the player's words: never refuse on it
-    | i when o.Length = 0 -> false
-    | i ->
-        let before = t[.. i - 1].Split(' ', StringSplitOptions.RemoveEmptyEntries)
-        let last n = before |> Array.skip (max 0 (before.Length - n))
-        let after = t[i + o.Length ..]
-
-        (last 1 |> Array.exists (fun x -> [ "his"; "her"; "their"; "my"; "its" ] |> List.contains x))
-        // "with the key", "using her rope"; but not bare materials ("with soaked driftwood", story run 8 Dec).
-        || Regex.IsMatch(
-            t,
-            @"\b(with|using)\s+(the|his|her|their|my|its|[a-z]+'s)\s+([a-z'-]+\s+){0,2}" + Regex.Escape o
-        )
-        || Regex.IsMatch(after, @"^\s+(she|he|they)\s+(is\s+|are\s+)?(carr|keep|hold|ha[sd])")
-        // The model often copies the cue along with the object: "the bell she is carrying".
-        || Regex.IsMatch(o, @"\b(she|he|they)\s+(is\s+|are\s+)?(carr|keep|hold|ha[sd])")
-        || Regex.IsMatch(after, @"^\s+from\s+(his|her|their|my)\s+\w+")
+    | _ when thing.Length = 0 -> false
+    | at ->
+        match text[.. at - 1], text, text[at + thing.Length ..], thing with
+        | PossessiveBefore, _, _, _
+        | _, WithOrUsing, _, _
+        | _, _, CarriedAfter, _
+        | _, _, _, CarriedInCopy
+        | _, _, FromOwnContainer, _ -> true
+        | _ -> false
 
 /// Some reason when the action should be refused because the actor lacks the object the player gave them.
 let check (w: World) (actor: Character) (input: string) (objectWords: string option) =
@@ -117,18 +137,27 @@ let check (w: World) (actor: Character) (input: string) (objectWords: string opt
             |> Option.map (fun x -> words x)
             |> Option.defaultValue Set.empty
 
-        let is (category: Set<string>) = not (Set.intersect head category).IsEmpty
+        // What the head noun says the thing is: assumed (everyday supplies, the body), money, ammunition, or gear.
+        let (|Assumed|Money|Ammunition|Gear|) (headWords: Set<string>) =
+            let is (category: Set<string>) = not (Set.intersect headWords category).IsEmpty
 
-        if ws.IsEmpty || not (cued input o) then None
-        elif ws |> Set.exists matches then None
-        elif is everyday || is body then None
-        elif is coins then
-            if actor.Gold > 0 then None else Some $"{actor.Name} has no money"
-        elif is ammunition then
-            if ranged () then None else Some $"{actor.Name} has no weapon that shoots {o}"
+            if is everyday || is body then Assumed
+            elif is coins then Money
+            elif is ammunition then Ammunition
+            else Gear
+
+        if ws.IsEmpty || not (cued input o) then
+            None
+        elif ws |> Set.exists matches then
+            None
         else
-            let shown = Regex.Replace(o, @"^(the|a|an)\s+", "", RegexOptions.IgnoreCase)
-            Some $"{actor.Name} has no {shown}"
+            match head with
+            | Assumed -> None
+            | Money -> if actor.Gold > 0 then None else Some $"{actor.Name} has no money"
+            | Ammunition -> if ranged () then None else Some $"{actor.Name} has no weapon that shoots {o}"
+            | Gear ->
+                let shown = Regex.Replace(o, @"^(the|a|an)\s+", "", RegexOptions.IgnoreCase)
+                Some $"{actor.Name} has no {shown}"
 
 /// Weapon words from the SRD list ("crossbow" from "Light Crossbow"), plus the common generic names.
 let private weaponWords =
@@ -156,42 +185,39 @@ let checkAction (w: World) (actor: Character) (input: string) (a: PlannedAction)
 let mayCue (input: string) =
     Regex.IsMatch(input.ToLowerInvariant(), @"\b(his|her|their|my|its|with|using|carr\w*|keeps?|holds?|has|had)\b")
 
-/// The object words without a leading article or possessive ("his oilskin coat" -> "oilskin coat").
-let bare (objectWords: string) =
-    Regex.Replace(objectWords.Trim(), @"^(the|a|an|his|her|their|its|my)\s+", "", RegexOptions.IgnoreCase)
-
 /// The player's words may name another's thing: a his, her, their or its just before the object words, with another
 /// character here named earlier in the sentence ("Mira asks Old Tam if she can borrow his oilskin coat"; "Hilde asks
 /// the goblin lookout to drop its weapon"). Only then is the owner question asked (8 Dec); "Mira unlocks the chest
 /// with its key" (a thing, not a person, before "its") and "Ysolde pours holy water from her vial" (nobody else) are
 /// checked as before. A name counts in full, by its last word ("Corvo", "Tam") or by any word of four letters or
 /// more ("Harbourmaster", "Guard").
-let otherOwnerNamed (w: World) (actor: CharacterId) (input: string) (objectWords: string) =
-    let lower = input.ToLowerInvariant()
-    let o = (bare objectWords).ToLowerInvariant()
-    let at = if o = "" then -1 else lower.IndexOf o
+let otherOwnerNamed (world: World) (actor: CharacterId) (input: string) (objectWords: string) =
+    let sentence = input.ToLowerInvariant()
+    let thing = (bare objectWords).ToLowerInvariant()
 
-    if at < 0 then
-        false
-    else
-        let m = Regex.Match(lower.Substring(0, at), @"\b(his|her|their|its)\s+([a-z'-]+\s+){0,2}$")
+    // The sentence before a his/her/their/its that sits just ahead of the object words (up to two words between).
+    let (|TextBeforePossessive|_|) (sentence: string) =
+        match (if thing = "" then -1 else sentence.IndexOf thing) with
+        | -1 -> None
+        | at ->
+            let possessive = Regex.Match(sentence.Substring(0, at), @"\b(his|her|their|its)\s+([a-z'-]+\s+){0,2}$")
+            if possessive.Success then Some(sentence.Substring(0, possessive.Index)) else None
 
-        if not m.Success then
-            false
-        else
-            let before = lower.Substring(0, m.Index)
+    // A name counts in full, by its last word, or by any word of four letters or more.
+    let nameWords (name: string) =
+        let parts = name.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries) |> Array.toList
+        name.ToLowerInvariant() :: (List.tryLast parts |> Option.toList) @ (parts |> List.filter (fun part -> part.Length >= 4))
 
-            let tokens (name: string) =
-                let parts = name.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries) |> Array.toList
-                name.ToLowerInvariant() :: (List.tryLast parts |> Option.toList)
-                @ (parts |> List.filter (fun p -> p.Length >= 4))
+    match sentence with
+    | TextBeforePossessive before ->
+        let here = world.Characters.TryFind actor |> Option.map _.Location
 
-            let here = w.Characters.TryFind actor |> Option.map _.Location
-
-            w.Characters.Values
-            |> Seq.filter (fun c -> c.Id <> actor && Some c.Location = here)
-            |> Seq.exists (fun c ->
-                tokens c.Name |> List.exists (fun t -> Regex.IsMatch(before, @"\b" + Regex.Escape t + @"\b")))
+        world.Characters.Values
+        |> Seq.filter (fun other -> other.Id <> actor && Some other.Location = here)
+        |> Seq.exists (fun other ->
+            nameWords other.Name
+            |> List.exists (fun word -> Regex.IsMatch(before, @"\b" + Regex.Escape word + @"\b")))
+    | _ -> false
 
 /// The owner question's verdict (spikes/phase1/owner_odds.py: own things 15/15 kept, others' 19/20 found at 0.7):
 /// someone else's only when every order gives OTHER at least the threshold, with enough of the odds on the two
@@ -199,10 +225,12 @@ let otherOwnerNamed (w: World) (actor: CharacterId) (input: string) (objectWords
 let ownerThreshold = 0.7
 
 let someoneElses (odds: Map<string, float> option list) =
-    let other (m: Map<string, float>) =
-        let get k = m.TryFind k |> Option.defaultValue 0.0
+    let other (answers: Map<string, float>) =
+        let get answer = answers.TryFind answer |> Option.defaultValue 0.0
         let mass = get "OWN" + get "OTHER"
         if mass < 0.5 then None else Some(get "OTHER" / mass)
 
-    let ps = odds |> List.map (Option.bind other)
-    not ps.IsEmpty && ps |> List.forall (fun p -> p |> Option.exists (fun p -> p >= ownerThreshold))
+    // Every order must have odds, and there must be at least one order.
+    match odds |> List.map (Option.bind other) |> List.sequenceOptionM with
+    | Some(_ :: _ as pOther) -> pOther |> List.forall (fun probability -> probability >= ownerThreshold)
+    | _ -> false
