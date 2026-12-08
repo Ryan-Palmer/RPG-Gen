@@ -67,8 +67,36 @@ let private usage (details: UsageDetails | null) =
 /// a repetition loop (DECISIONS 8 Dec) runs to the end of the context, so the cap ends it early.
 let maxJsonTokens = 3000
 
+/// The schema exactly as Schema.fs wrote it. Set through ChatOptions.ResponseFormat, Microsoft.Extensions.AI
+/// rewrites it for OpenAI's strict mode and turns `maxItems` into a description, so LM Studio's grammar never saw
+/// the array cap (spikes/phase1/schema_passthrough.fsx; DECISIONS 8 Dec). On the raw OpenAI options it is sent
+/// as written; the client still fills temperature, reasoning and the token cap from ChatOptions.
+let private responseFormat (schemaName: string) (schemaJson: string) : obj =
+    OpenAI.Chat.ChatCompletionOptions(
+        ResponseFormat = OpenAI.Chat.ChatResponseFormat.CreateJsonSchemaFormat(schemaName, BinaryData.FromString schemaJson)
+    )
+
+/// The length of the longest list anywhere in a JSON reply. (Tree recursion: depth is the reply's nesting.)
+let rec private longestList (element: JsonElement) : int =
+    match element.ValueKind with
+    | JsonValueKind.Array ->
+        element.EnumerateArray() |> Seq.map longestList |> Seq.fold max (element.GetArrayLength())
+    | JsonValueKind.Object -> element.EnumerateObject() |> Seq.map (_.Value >> longestList) |> Seq.fold max 0
+    | _ -> 0
+
+/// A reply that parses but has a list at the schema's cap. With the cap in the grammar, a repetition loop ends
+/// there and parses (a dozen identical CreateItems would become world state), so a full list counts as a loop.
+/// No real page has used more than 10 ops (4,922 pages, 8 Dec).
+let private loopCheck (text: string) value =
+    use document = JsonDocument.Parse text
+
+    if longestList document.RootElement >= Schema.maxItems then
+        Error $"a list reached the cap of {Schema.maxItems} items (a repetition loop)"
+    else
+        Ok value
+
 /// Structured output: the reply is grammar-constrained to `schemaJson`, then deserialised with Json.options.
-/// A reply that does not parse (in practice a repetition loop cut off by the token cap) is resampled once.
+/// A reply that does not parse, or has a list at the cap (in practice a repetition loop either way), is resampled once.
 /// Returns the value, the raw text (for logs and repair prompts) and the call record (both attempts' time).
 let runJson<'T> (chatAgent: Agent) (schemaName: string) (schemaJson: string) (prompt: string) (ct: CancellationToken) =
     task {
@@ -76,7 +104,7 @@ let runJson<'T> (chatAgent: Agent) (schemaName: string) (schemaJson: string) (pr
             ChatOptions(
                 Temperature = Nullable chatAgent.Temperature,
                 Reasoning = noThinking (),
-                ResponseFormat = ChatResponseFormat.ForJsonSchema(JsonDocument.Parse(schemaJson).RootElement, schemaName),
+                RawRepresentationFactory = Func<IChatClient, obj>(fun _ -> responseFormat schemaName schemaJson),
                 MaxOutputTokens = Nullable maxJsonTokens
             )
         let stopwatch = Stopwatch.StartNew()
@@ -85,7 +113,12 @@ let runJson<'T> (chatAgent: Agent) (schemaName: string) (schemaJson: string) (pr
             task {
                 let! response = chatAgent.Inner.RunAsync(prompt, options = ChatClientAgentRunOptions(chatOptions), cancellationToken = ct)
                 let text = response.Text
-                return Json.deserialize<'T> text |> Result.mapError (fun error -> $"{error}\n{text}"), text, response.Usage
+                let parsed =
+                    Json.deserialize<'T> text
+                    |> Result.bind (loopCheck text)
+                    |> Result.mapError (fun error -> $"{error}\n{text}")
+
+                return parsed, text, response.Usage
             }
 
         let! first = once ()
