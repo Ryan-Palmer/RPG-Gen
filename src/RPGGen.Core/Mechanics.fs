@@ -108,11 +108,18 @@ let dropUnasked (w: World) (input: string) (actions: PlannedAction list) =
             System.Text.RegularExpressions.RegexOptions.IgnoreCase
         )
 
-    let asked =
-        actions
-        |> List.filter (fun a -> w.Characters.TryFind a.Actor |> Option.exists (fun c -> names c input))
+    // Only party members count: a text that names just an NPC ("Ask the guard...") names no actor.
+    let namedParty =
+        w.Party
+        |> List.filter (fun id -> w.Characters.TryFind id |> Option.exists (fun c -> names c input))
+        |> Set.ofList
 
-    if group || asked.IsEmpty then actions else asked
+    if group || namedParty.IsEmpty then
+        actions
+    else
+        // Drop only unnamed party members; anyone else is left for the party-only rule to refuse.
+        actions
+        |> List.filter (fun a -> not (List.contains a.Actor w.Party) || namedParty.Contains a.Actor)
 
 /// Roll every planned action in order, each against the world the previous ones left.
 let run (rng: Rng) (w: World) (actions: PlannedAction list) =

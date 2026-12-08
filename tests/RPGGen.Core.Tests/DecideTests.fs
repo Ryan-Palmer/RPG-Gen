@@ -45,6 +45,14 @@ let tests =
               Expect.equal (ids (Mechanics.dropUnasked world "We call out." both)) [ mid; bid ] "we"
               Expect.equal (ids (Mechanics.dropUnasked world "Mira calls and Bram watches." both)) [ mid; bid ] "both named"
               Expect.equal (ids (Mechanics.dropUnasked world "She calls out." both)) [ mid; bid ] "nobody named"
+
+              let tam = CharacterId "old-tam"
+              let withNpc = [ act mid "Mira asks for directions"; act tam "Old Tam points the way" ]
+
+              Expect.equal
+                  (ids (Mechanics.dropUnasked world "Ask Old Tam for directions." withNpc))
+                  [ mid; tam ]
+                  "an NPC named alone names no party member, so nothing is dropped"
           }
 
           test "a PC at 0 HP goes down and unconscious; an NPC dies" {
