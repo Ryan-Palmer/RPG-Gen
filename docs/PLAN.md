@@ -12,7 +12,7 @@ This file is the handoff for implementation. It carries the machine facts needed
 
 | Topic | Decision |
 |---|---|
-| Stack | F# server on the latest .NET and F# (.NET 11 / F# 11), using **Giraffe** on ASP.NET Core, + plain web page (HTML/CSS/ES modules, no build step). Voice runs as a small Python sidecar (Phase 0: the native route was rejected). |
+| Stack | F# server on the latest .NET and F# (.NET 11 / F# 11), using **Giraffe** on ASP.NET Core, + web page in **TypeScript compiled by plain `tsc`** to ES modules (no bundler; Ryan, 8 Dec; from Phase 2). Voice runs as a small Python sidecar (Phase 0: the native route was rejected). |
 | F# style | Modern F# throughout (see "F# conventions" below). |
 | Agents | **Microsoft Agent Framework**, latest stable (GA 1.0 shipped April 2026; v1 used `1.0.0-preview.251219.1`), on `Microsoft.Extensions.AI`. |
 | Rules | As close to real D&D as possible (the 5e System Reference Document): classes, levels and XP, HP, AC, spell slots, class resources. Code rolls. Cut anything that hurts the storybook flow. |
@@ -60,7 +60,7 @@ src/RPGGen.Core/          pure F#: domain types, ops, reducer, rules, dice. No I
 src/RPGGen.Engine/        turn pipeline, prompts, LLM / ComfyUI / voice clients, persistence
 src/RPGGen.Server/        Giraffe on ASP.NET Core: API, SSE, audio WebSocket, serves web/
 src/RPGGen.Eval/          console app: scenario runner, metrics, HTML report
-web/                      storybook page (index.html, book.css, ES modules)
+web/                      storybook page (index.html, book.css, ES modules compiled by tsc from web/src/*.ts)
 voice/                    voice: VoxCPM2 Python sidecar
 comfy/workflows/          API-format graphs (JSON)
 tests/RPGGen.Core.Tests/  Expecto + FsCheck
@@ -233,7 +233,7 @@ Each phase ends with tests green, a scorecard where relevant, and a short note i
 | faster-whisper `large-v3-turbo` (voice evals; probably cached) | ~1.6 GB | Hugging Face | MIT | HF cache |
 | D&D SRD text/data (rules data files) | small | Wizards of the Coast's official SRD (CC-BY-4.0) | CC-BY-4.0 | `src/RPGGen.Core/data/` |
 
-**Installs:** a venv in `voice/` (torch from the cu128 index, `voxcpm==2.0.3`, `kaldifst==1.9.0`, starlette, uvicorn, soundfile, numpy, faster-whisper; `triton-windows<3.8` only if compile is turned on); a newer .NET 11 SDK patch via `winget` if one exists; NuGet packages (Microsoft.Agents.AI and its OpenAI / Workflows packages, Microsoft.Extensions.AI and its Evaluation packages, Giraffe, Expecto, FsCheck, FSharp.SystemTextJson, FsToolkit.ErrorHandling, FSharp.Control.AsyncSeq and similar); the Fantomas dotnet tool; `@playwright/test` and its Chromium; nothing further for ComfyUI (Ryan updated the desktop app to 0.47.0, which brought its own packages).
+**Installs:** a venv in `voice/` (torch from the cu128 index, `voxcpm==2.0.3`, `kaldifst==1.9.0`, starlette, uvicorn, soundfile, numpy, faster-whisper; `triton-windows<3.8` only if compile is turned on); a newer .NET 11 SDK patch via `winget` if one exists; NuGet packages (Microsoft.Agents.AI and its OpenAI / Workflows packages, Microsoft.Extensions.AI and its Evaluation packages, Giraffe, Expecto, FsCheck, FSharp.SystemTextJson, FsToolkit.ErrorHandling, FSharp.Control.AsyncSeq and similar); the Fantomas dotnet tool; `@playwright/test` and its Chromium; `typescript` (npm, for `tsc`; Ryan approved 8 Dec); nothing further for ComfyUI (Ryan updated the desktop app to 0.47.0, which brought its own packages).
 
 **Actions:** start/stop the LM Studio server and load/unload models with `lms`; run ComfyUI headless on 8188; run the voice sidecar and the app server; commit and push on branch `v2`.
 
