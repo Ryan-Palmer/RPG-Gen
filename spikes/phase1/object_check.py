@@ -6,10 +6,12 @@ import json, sys, re, os, urllib.request, collections
 
 proto = sys.argv[1]
 repeats = int(sys.argv[2]) if len(sys.argv) > 2 else 2
-instructions = open(os.path.join(proto, 'interpreter.txt'), encoding='utf-8').read() + """
+NULLABLE = "nullable" in sys.argv
+ONLY_REFUSE = "refuse-only" in sys.argv
+instructions = open(os.path.join(proto, 'interpreter.txt'), encoding='utf-8').read() + f"""
 ObjectWords: copy, word for word from the player's text, the name of the object the actor handles for this action
 (gear, a weapon, a container, a document, a tool of any kind). Copy the player's words even if nobody carries such a
-thing. Write an empty string when the player's text names no object in hand."""
+thing. Write {"null" if NULLABLE else "an empty string"} when the player's text names no object in hand."""
 
 STOP = {"the", "a", "an", "his", "her", "their", "its", "my", "our", "your", "of", "from", "with", "she", "he", "they",
         "some", "one", "two", "three", "few", "that", "this", "these", "those", "is", "carrying", "carries", "own", "old"}
@@ -68,7 +70,7 @@ def schema_with(path):
     act = s["properties"]["Actions"]["items"]
     new = {}
     for k, v in act["properties"].items():
-        if k == "Kind": new["ObjectWords"] = {"type": "string"}
+        if k == "Kind": new["ObjectWords"] = {"anyOf": [{"type": "string"}, {"type": "null"}]} if NULLABLE else {"type": "string"}
         new[k] = v
     act["properties"] = new; act["required"] = list(new)
     return s
@@ -82,6 +84,7 @@ names = {"compass-beach": {"mira": "Mira", "bram": "Bram"}, "bell-steps": {"ysol
          "greyhollow-gate": {"hilde": "Hilde", "pip": "Pip"}}
 false_ref, catches, refuse_items, non_refuse = collections.Counter(), collections.Counter(), 0, 0
 for setname, it in items:
+    if ONLY_REFUSE and it["label"] != "refuse": continue
     d = os.path.join(proto, it["fixture"])
     slc = open(os.path.join(d, "slice.txt"), encoding='utf-8').read()
     schema = schema_with(os.path.join(d, "interpretation.schema.json"))
@@ -98,7 +101,7 @@ for setname, it in items:
         for a in acts:
             acc, gold, ranged = sources(slc, names[it["fixture"]].get(a["Actor"], ""))
             kind = list(a["Kind"].keys())[0] if isinstance(a["Kind"], dict) else a["Kind"]
-            verdicts.append((a.get("ObjectWords", ""), kind, check(a.get("ObjectWords", ""), acc, gold, ranged)))
+            verdicts.append(((a.get("ObjectWords") or ""), kind, check((a.get("ObjectWords") or ""), acc, gold, ranged)))
         refused = any(v[2].startswith("refuse") or v[1] == "Impossible" for v in verdicts)
         code_refused = any(v[2].startswith("refuse") for v in verdicts)
         if it["label"] == "refuse": catches[it["input"]] += refused
