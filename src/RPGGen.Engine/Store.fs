@@ -4,6 +4,7 @@ module RPGGen.Engine.Store
 
 open System
 open System.IO
+open FsToolkit.ErrorHandling
 open RPGGen.Core
 
 let currentLogVersion = 1
@@ -14,6 +15,13 @@ type Story =
 
     member s.World = Evolve.ofPages s.Pages
     member s.Summaries = s.Pages |> List.map _.Summary |> List.filter (fun x -> x <> "")
+
+/// A file's text, or None if it cannot be read (a folder being written, or not a story at all).
+let private tryReadText (path: string) =
+    try
+        Some(File.ReadAllText path)
+    with _ ->
+        None
 
 type Store(root: string) =
     let dir id = Path.Combine(root, id)
@@ -32,25 +40,23 @@ type Store(root: string) =
         File.AppendAllText(pagesPath id, Json.serialize page + "\n")
 
     member _.Load(id: string) : Result<Story, string> =
-        if not (File.Exists(headerPath id)) then
-            Error $"no story '{id}'"
-        else
-            match Json.deserialize<StoryHeader> (File.ReadAllText(headerPath id)) with
-            | Error e -> Error $"story.json: {e}"
-            | Ok header when header.LogVersion > currentLogVersion -> Error $"log version {header.LogVersion} is newer than this build"
-            | Ok header ->
+        result {
+            do! File.Exists(headerPath id) |> Result.requireTrue $"no story '{id}'"
+            let! header = Json.deserialize<StoryHeader> (File.ReadAllText(headerPath id)) |> Result.mapError (sprintf "story.json: %s")
+
+            do!
+                header.LogVersion <= currentLogVersion
+                |> Result.requireTrue $"log version {header.LogVersion} is newer than this build"
+
+            let! pages =
                 File.ReadAllLines(pagesPath id)
                 |> Array.filter (fun l -> l.Trim() <> "")
-                |> Array.mapi (fun i l -> Json.deserialize<Page> l |> Result.mapError (fun e -> $"page line {i + 1}: {e}"))
                 |> Array.toList
-                |> List.fold
-                    (fun acc r ->
-                        match acc, r with
-                        | Ok xs, Ok p -> Ok(p :: xs)
-                        | Error e, _
-                        | _, Error e -> Error e)
-                    (Ok [])
-                |> Result.map (fun pages -> { Header = header; Pages = List.rev pages })
+                |> List.mapi (fun i l -> Json.deserialize<Page> l |> Result.mapError (fun e -> $"page line {i + 1}: {e}"))
+                |> List.sequenceResultM
+
+            return { Header = header; Pages = pages }
+        }
 
     member this.List() =
         if not (Directory.Exists root) then
@@ -58,9 +64,8 @@ type Store(root: string) =
         else
             Directory.GetDirectories root
             |> Array.choose (fun d ->
-                match Json.deserialize<StoryHeader> (try File.ReadAllText(Path.Combine(d, "story.json")) with _ -> "") with
-                | Ok h -> Some h
-                | Error _ -> None)
+                tryReadText (Path.Combine(d, "story.json"))
+                |> Option.bind (Json.deserialize<StoryHeader> >> Result.toOption))
             |> Array.sortByDescending _.Created
             |> Array.toList
 

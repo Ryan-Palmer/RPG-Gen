@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <Compile Include="Json.fs" />
+    <Compile Include="JsonPatterns.fs" />
     <Compile Include="Schema.fs" />
     <Compile Include="Llm.fs" />
     <Compile Include="Cassette.fs" />

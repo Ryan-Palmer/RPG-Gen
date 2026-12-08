@@ -17,10 +17,7 @@ let fsharpOptions =
         .WithUnionUnwrapFieldlessTags()
         .WithSkippableOptionFields(SkippableOptionFields.Always, deserializeNullAsNone = true)
 
-let options =
-    let o = fsharpOptions.ToJsonSerializerOptions()
-    o.WriteIndented <- false
-    o
+let options = fsharpOptions.ToJsonSerializerOptions()
 
 let serialize (value: 'T) = JsonSerializer.Serialize<'T>(value, options)
 

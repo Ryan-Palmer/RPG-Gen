@@ -43,8 +43,8 @@ let chatClient (http: HttpClient) (s: Settings) : IChatClient =
 
     openAi.GetChatClient(s.Model).AsIChatClient()
 
-let chatOptions (temperature: float32) =
-    ChatOptions(Temperature = Nullable temperature, Reasoning = ReasoningOptions(Effort = ReasoningEffort.None))
+/// Thinking is always off (see the top of this file).
+let private noThinking () = ReasoningOptions(Effort = ReasoningEffort.None)
 
 type Agent =
     { Name: string
@@ -52,8 +52,7 @@ type Agent =
       Temperature: float32 }
 
 let agent (client: IChatClient) (name: string) (instructions: string) (temperature: float32) =
-    let o = chatOptions temperature
-    o.Instructions <- instructions
+    let o = ChatOptions(Temperature = Nullable temperature, Reasoning = noThinking (), Instructions = instructions)
 
     { Name = name
       Inner = client.AsAIAgent(ChatClientAgentOptions(Name = name, ChatOptions = o))
@@ -73,9 +72,13 @@ let maxJsonTokens = 3000
 /// Returns the value, the raw text (for logs and repair prompts) and the call record (both attempts' time).
 let runJson<'T> (a: Agent) (schemaName: string) (schemaJson: string) (prompt: string) (ct: CancellationToken) =
     task {
-        let o = chatOptions a.Temperature
-        o.ResponseFormat <- ChatResponseFormat.ForJsonSchema(JsonDocument.Parse(schemaJson).RootElement, schemaName)
-        o.MaxOutputTokens <- Nullable maxJsonTokens
+        let o =
+            ChatOptions(
+                Temperature = Nullable a.Temperature,
+                Reasoning = noThinking (),
+                ResponseFormat = ChatResponseFormat.ForJsonSchema(JsonDocument.Parse(schemaJson).RootElement, schemaName),
+                MaxOutputTokens = Nullable maxJsonTokens
+            )
         let sw = Stopwatch.StartNew()
 
         let once () =
@@ -100,12 +103,36 @@ let runJson<'T> (a: Agent) (schemaName: string) (schemaJson: string) (prompt: st
               FirstTokenSeconds = None
               InputTokens = inp
               OutputTokens = out
-              Resampled = (match first with
-                           | Error _, _, _ -> true
-                           | _ -> false) }
+              Resampled = (let firstResult, _, _ = first in Result.isError firstResult) }
 
         return result, text, record
     }
+
+/// The odds of each word in `answers` in a chat completion: the first token's top_logprobs, with case and spacing
+/// variants summed. None when the reply has no logprobs.
+let parseOdds (answers: string list) (completion: string) =
+    use doc = JsonDocument.Parse completion
+
+    match doc.RootElement with
+    | Prop "choices" (ArrayValue & choices) when choices.GetArrayLength() > 0 ->
+        match choices[0] with
+        | Prop "logprobs" (Prop "content" (ArrayValue & content)) when content.GetArrayLength() > 0 ->
+            let tops = content[0].GetProperty("top_logprobs").EnumerateArray() |> Seq.toList
+
+            let p (answer: string) =
+                tops
+                |> List.sumBy (fun t ->
+                    let w = t.GetProperty("token").GetString() |> Option.ofObj |> Option.defaultValue ""
+                    let w = w.Trim().ToUpperInvariant()
+                    // The whole word, or a piece of it at least two letters long ("RO" of "ROLL").
+                    if w <> "" && answer.StartsWith w && (w = answer || w.Length >= 2) then
+                        exp (t.GetProperty("logprob").GetDouble())
+                    else
+                        0.0)
+
+            Some(answers |> List.map (fun a -> a, p a) |> Map.ofList)
+        | _ -> None
+    | _ -> None
 
 /// One plain-text question at temperature 0 whose answer is one word, and the odds of each word in `answers`,
 /// read from the first token's top_logprobs with case and spacing variants summed (Holly's first_word_odds,
@@ -141,32 +168,7 @@ let firstWordOdds
                     use! resp = http.PostAsync(s.Endpoint.TrimEnd('/') + "/chat/completions", content, ct)
                     let! text = resp.Content.ReadAsStringAsync(ct)
 
-                    if not resp.IsSuccessStatusCode then
-                        return None
-                    else
-                        use doc = JsonDocument.Parse text
-                        let choice = doc.RootElement.GetProperty("choices")[0]
-
-                        match choice.TryGetProperty "logprobs" with
-                        | true, lp when lp.ValueKind = JsonValueKind.Object ->
-                            match lp.TryGetProperty "content" with
-                            | true, c when c.ValueKind = JsonValueKind.Array && c.GetArrayLength() > 0 ->
-                                let tops = c[0].GetProperty("top_logprobs").EnumerateArray() |> Seq.toList
-
-                                let p (answer: string) =
-                                    tops
-                                    |> List.sumBy (fun t ->
-                                        let w = t.GetProperty("token").GetString() |> Option.ofObj |> Option.defaultValue ""
-                                        let w = w.Trim().ToUpperInvariant()
-                                        // The whole word, or a piece of it at least two letters long ("RO" of "ROLL").
-                                        if w <> "" && answer.StartsWith w && (w = answer || w.Length >= 2) then
-                                            exp (t.GetProperty("logprob").GetDouble())
-                                        else
-                                            0.0)
-
-                                return Some(answers |> List.map (fun a -> a, p a) |> Map.ofList)
-                            | _ -> return None
-                        | _ -> return None
+                    return if resp.IsSuccessStatusCode then parseOdds answers text else None
                 with
                 | :? OperationCanceledException as e when ct.IsCancellationRequested -> return raise e
                 | _ -> return None

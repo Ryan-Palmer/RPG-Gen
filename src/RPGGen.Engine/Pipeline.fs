@@ -81,6 +81,9 @@ let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) 
         return String.Concat(List.rev parts).Trim(), record
     }
 
+/// A step's result with its extra values carried inside the Ok, for `let!` in taskResult.
+let private withExtras (r, a, b) = r |> Result.map (fun x -> x, a, b)
+
 let private seconds (sw: Stopwatch) = Math.Round(sw.Elapsed.TotalSeconds, 2)
 
 /// The opening page: setup events from the spec, then the storyteller sets the scene.
@@ -298,7 +301,7 @@ let resolveStep (engine: Engine) (w0: World) (mech: Mechanics.Outcome) (summarie
         let mechFacts = Prompts.facts w0 mech.World mech.Events
         let prompt = Prompts.resolveUser slice1 input actions rollText mechFacts
         let ctx: Decide.Ctx = { Rng = rng; AttackedThisPage = mech.Attacked }
-        let! raw1, _, resolveCall = resolve engine mech.World prompt ct |> Task.map (fun (r, raw, c) -> r |> Result.map (fun x -> x, raw, c))
+        let! raw1, _, resolveCall = resolve engine mech.World prompt ct |> Task.map withExtras
         // The rest already advanced the clock: drop the Resolver's AdvanceTime (Mechanics.restTime). Dropped ops
         // are logged as rejected but do not call for a repair.
         let ops1, restDropped = Mechanics.restTime mech.Rested raw1.Ops
@@ -323,26 +326,24 @@ let resolveStep (engine: Engine) (w0: World) (mech: Mechanics.Outcome) (summarie
             let! second, _, repairCall = resolve engine mech.World (Prompts.repairUser prompt rejected1) ct
             let repairSeconds = max repairCall.Seconds 0.001
 
-            match second with
-            | Ok r ->
-                let ops2, _ = Mechanics.restTime mech.Rested r.Ops
-                let r = { r with Ops = ops2 }
+            // Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a
+            // mostly valid answer); on a tie in accepted ops, fewer rejections wins. A repair that fails keeps the first.
+            let better (r: Resolution) =
+                let r = { r with Ops = fst (Mechanics.restTime mech.Rested r.Ops) }
                 let w2, events2, rej2 = Decide.applyOps ctx mech.World r.Ops
-                // Keep the repair if the rules accepted at least as many of its ops (an empty repair must
-                // not replace a mostly valid answer); on a tie in accepted ops, fewer rejections wins.
                 let accepted1 = first.Ops.Length - rejected1.Length
                 let accepted2 = r.Ops.Length - rej2.Length
 
                 if accepted2 > accepted1 || (accepted2 = accepted1 && rej2.Length <= rejected1.Length) then
-                    return
-                        { keepFirst repairSeconds with
-                            Resolution = r
-                            World = w2
-                            Events = events2
-                            Rejected = rej2 @ restDropped }
+                    { keepFirst repairSeconds with
+                        Resolution = r
+                        World = w2
+                        Events = events2
+                        Rejected = rej2 @ restDropped }
                 else
-                    return keepFirst repairSeconds
-            | Error _ -> return keepFirst repairSeconds
+                    keepFirst repairSeconds
+
+            return second |> Result.map better |> Result.defaultValue (keepFirst repairSeconds)
     }
 
 /// Take a turn on a story. Returns the finished page (not yet stored).
@@ -358,7 +359,7 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
         // 1. Interpret
         emit (Stage "interpreting")
         let! actions, interpretCall, extraCalls =
-            interpret engine w0 slice0 input ct |> Task.map (fun (r, c, o) -> r |> Result.map (fun a -> a, c, o))
+            interpret engine w0 slice0 input ct |> Task.map withExtras
         emit (Interpreted actions)
 
         // 2. Mechanics
@@ -382,6 +383,9 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
         let worn = if engine.WornNote then Prompts.wornPhrases (pages |> List.map _.Narration) else []
         let! narration, narrateCall = narrate engine (Prompts.narrateUser slice2 input resolution.Beat facts worn) emit ct
 
+        let byAgent name = extraCalls |> List.filter (fun c -> c.Agent = name)
+        let secondsOf name = byAgent name |> List.sumBy _.Seconds
+
         let page =
             { Number = number
               Input = input
@@ -403,16 +407,16 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
               Timings =
                 Map
                     [ "interpret", interpretCall.Seconds
-                      "objects", extraCalls |> List.filter (fun c -> c.Agent = "objects") |> List.sumBy _.Seconds
-                      "ownercheck", extraCalls |> List.filter (fun c -> c.Agent = "ownercheck") |> List.sumBy _.Seconds
-                      "rollcheck", extraCalls |> List.filter (fun c -> c.Agent = "rollcheck") |> List.sumBy _.Seconds
-                      "restcheck", extraCalls |> List.filter (fun c -> c.Agent = "restcheck") |> List.sumBy _.Seconds
-                      "restadded", extraCalls |> List.filter (fun c -> c.Agent = "restadded") |> List.length |> float
+                      "objects", secondsOf "objects"
+                      "ownercheck", secondsOf "ownercheck"
+                      "rollcheck", secondsOf "rollcheck"
+                      "restcheck", secondsOf "restcheck"
+                      "restadded", float (byAgent "restadded").Length
                       "resolve", resolveCall.Seconds
                       "repair", repairSeconds
                       "narrate", narrateCall |> Option.map _.Seconds |> Option.defaultValue 0.0
                       "narrate_first", narrateCall |> Option.bind _.FirstTokenSeconds |> Option.defaultValue 0.0
-                      "resampled", float (List.length (List.filter (fun (c: Llm.CallRecord) -> c.Resampled) [ yield interpretCall; yield! extraCalls; yield resolveCall ]))
+                      "resampled", interpretCall :: resolveCall :: extraCalls |> List.filter _.Resampled |> List.length |> float
                       "total", seconds total ] }
 
         emit (PageReady page)

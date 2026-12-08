@@ -25,6 +25,13 @@ type Entry =
 let private key (body: string) =
     SHA256.HashData(Encoding.UTF8.GetBytes body) |> Convert.ToHexString |> _.Substring(0, 24).ToLowerInvariant()
 
+/// A response carrying `text` with the recorded content type.
+let private respond (status: HttpStatusCode) (text: string) (contentType: string) =
+    new HttpResponseMessage(
+        status,
+        Content = new StringContent(text, Encoding.UTF8, Headers.MediaTypeHeaderValue.Parse contentType)
+    )
+
 type Handler(mode: Mode) =
     inherit DelegatingHandler(new HttpClientHandler())
 
@@ -60,10 +67,7 @@ type Handler(mode: Mode) =
                       Response = text }
 
                 File.WriteAllText(Path.Combine(folder, key body + ".json"), Json.serialize entry)
-                let copy = new HttpResponseMessage(resp.StatusCode)
-                copy.Content <- new StringContent(text, Encoding.UTF8)
-                copy.Content.Headers.ContentType <- Headers.MediaTypeHeaderValue.Parse contentType
-                return copy
+                return respond resp.StatusCode text contentType
             | Replay folder ->
                 let path = Path.Combine(folder, key body + ".json")
 
@@ -73,10 +77,7 @@ type Handler(mode: Mode) =
                     match Json.deserialize<Entry> (File.ReadAllText path) with
                     | Error e -> return failwith $"cassette {path}: {e}"
                     | Ok entry ->
-                        let resp = new HttpResponseMessage(enum<HttpStatusCode> entry.Status)
-                        resp.Content <- new StringContent(entry.Response, Encoding.UTF8)
-                        resp.Content.Headers.ContentType <- Headers.MediaTypeHeaderValue.Parse entry.ContentType
-                        return resp
+                        return respond (enum<HttpStatusCode> entry.Status) entry.Response entry.ContentType
         }
 
 let httpClient (mode: Mode) =
