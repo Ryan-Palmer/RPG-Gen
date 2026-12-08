@@ -18,7 +18,22 @@ let bramId = CharacterId "bram"
 let tests =
     testList
         "decide"
-        [ test "a very easy check needs no roll; harder checks keep theirs" {
+        [ test "ids from long names fit the 40-character limit, suffixes included" {
+              let long = Slug.ofName "Studded Leather Armor Cave Dweller 2 Armor"
+              let first = Slug.unique (fun _ -> false) long
+              Expect.isTrue (Slug.isValid first) first
+              Expect.equal first "studded-leather-armor-cave-dweller-2-arm" "cut to 40"
+
+              let second = Slug.unique ((=) first) long
+              Expect.equal second "studded-leather-armor-cave-dweller-2-a-2" "base cut to leave room for the suffix"
+              // A cut that ends on a hyphen loses it, so no "--".
+              let hyphenAt38 = String.replicate 37 "x" + "-yyyy"
+              let taken = Slug.unique (fun _ -> false) hyphenAt38
+              Expect.equal (Slug.unique ((=) taken) hyphenAt38) (String.replicate 37 "x" + "-2") "no double hyphen"
+              Expect.equal (Slug.unique (fun _ -> false) "short-name") "short-name" "short ids unchanged"
+          }
+
+          test "a very easy check needs no roll; harder checks keep theirs" {
               let act difficulty =
                   { Actor = miraId
                     Intent = "Mira lights her torch"

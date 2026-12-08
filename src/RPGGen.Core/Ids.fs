@@ -46,15 +46,28 @@ module Slug =
         String(chars).Split('-', StringSplitOptions.RemoveEmptyEntries) |> String.concat "-"
 
     /// A valid id: non-empty, at most 40 chars, [a-z0-9] runs joined by single hyphens.
-    let isValid (candidate: string) =
-        candidate.Length > 0 && candidate.Length <= 40 && ofName candidate = candidate
+    /// The longest id allowed.
+    let maxLength = 40
 
-    /// The first of slug, slug-2, slug-3 ... not in `taken`.
+    let isValid (candidate: string) =
+        candidate.Length > 0 && candidate.Length <= maxLength && ofName candidate = candidate
+
+    /// The slug cut to `length` characters at most, with no hyphen left at the end.
+    let private cut (length: int) (slug: string) =
+        if slug.Length <= length then slug else slug.Substring(0, length).TrimEnd '-'
+
+    /// The first of slug, slug-2, slug-3 ... not in `taken`, each cut to fit `maxLength` with its suffix
+    /// (a stat-block NPC's gear is named "<gear> <owner>", which can run long: 8 Dec, 42 characters).
     let unique (taken: string -> bool) (slug: string) =
-        if not (taken slug) then
-            slug
+        let first = cut maxLength slug
+
+        if not (taken first) then
+            first
         else
-            Seq.initInfinite (fun index -> $"{slug}-{index + 2}") |> Seq.find (taken >> not)
+            Seq.initInfinite (fun index ->
+                let suffix = $"-{index + 2}"
+                cut (maxLength - suffix.Length) slug + suffix)
+            |> Seq.find (taken >> not)
 
 module Id =
     let character (CharacterId id) = id
