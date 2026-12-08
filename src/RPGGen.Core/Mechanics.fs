@@ -155,6 +155,21 @@ let settleByOdds (a: PlannedAction) (odds: (float * float) option list) =
         Some { a with Kind = NoRoll $"ordinary, no roll needed (p {lowest:F2}; {reason})" }
     | _ -> None
 
+/// On a page with a rest, the rest already advanced the clock (Decide.rest), but the Resolver asks for the time
+/// again on every rest page (29 of 29 in three story runs, 8 Dec; a prompt line did not change it). Splits its
+/// ops into those to apply and the AdvanceTime ops to drop, each with the reason, for the page's Rejected list.
+let restTime (rested: bool) (ops: Op list) =
+    if not rested then
+        ops, []
+    else
+        let drop, keep = ops |> List.partition _.IsAdvanceTime
+
+        keep,
+        drop
+        |> List.map (fun op ->
+            { Op = op
+              Errors = [ "the rest already advanced the clock" ] })
+
 /// Roll every planned action in order, each against the world the previous ones left.
 let run (rng: Rng) (w: World) (actions: PlannedAction list) =
     actions

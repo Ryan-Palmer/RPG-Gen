@@ -229,17 +229,21 @@ let resolveStep (engine: Engine) (w0: World) (mech: Mechanics.Outcome) (summarie
         let mechFacts = Prompts.facts w0 mech.World mech.Events
         let prompt = Prompts.resolveUser slice1 input actions rollText mechFacts
         let ctx: Decide.Ctx = { Rng = rng; AttackedThisPage = mech.Attacked }
-        let! first, _, resolveCall = resolve engine mech.World prompt ct |> Task.map (fun (r, raw, c) -> r |> Result.map (fun x -> x, raw, c))
+        let! raw1, _, resolveCall = resolve engine mech.World prompt ct |> Task.map (fun (r, raw, c) -> r |> Result.map (fun x -> x, raw, c))
+        // The rest already advanced the clock: drop the Resolver's AdvanceTime (Mechanics.restTime). Dropped ops
+        // are logged as rejected but do not call for a repair.
+        let ops1, restDropped = Mechanics.restTime mech.Rested raw1.Ops
+        let first = { raw1 with Ops = ops1 }
         let w1, events1, rejected1 = Decide.applyOps ctx mech.World first.Ops
 
         let keepFirst repairSeconds =
             { Resolution = first
               World = w1
               Events = events1
-              Rejected = rejected1
+              Rejected = rejected1 @ restDropped
               Repaired = repairSeconds > 0.0
-              FirstOps = first.Ops
-              FirstRejected = rejected1
+              FirstOps = raw1.Ops
+              FirstRejected = rejected1 @ restDropped
               ResolveCall = resolveCall
               RepairSeconds = repairSeconds }
 
@@ -252,6 +256,8 @@ let resolveStep (engine: Engine) (w0: World) (mech: Mechanics.Outcome) (summarie
 
             match second with
             | Ok r ->
+                let ops2, _ = Mechanics.restTime mech.Rested r.Ops
+                let r = { r with Ops = ops2 }
                 let w2, events2, rej2 = Decide.applyOps ctx mech.World r.Ops
                 // Keep the repair if the rules accepted at least as many of its ops (an empty repair must
                 // not replace a mostly valid answer); on a tie in accepted ops, fewer rejections wins.
@@ -264,7 +270,7 @@ let resolveStep (engine: Engine) (w0: World) (mech: Mechanics.Outcome) (summarie
                             Resolution = r
                             World = w2
                             Events = events2
-                            Rejected = rej2 }
+                            Rejected = rej2 @ restDropped }
                 else
                     return keepFirst repairSeconds
             | Error _ -> return keepFirst repairSeconds

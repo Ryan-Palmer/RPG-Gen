@@ -20,7 +20,8 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - [x] Server: Giraffe on 127.0.0.1:5080 (`.claude/launch.json` entry `storybook`): list, create (SSE opening), load, turn (SSE stages + narration), tear out. Bare page `web/index.html`. Evidence: a turn played in the browser pane (page 6 of a smoke story, dice line and streamed narration shown).
 - [x] Eval harness v0 (state, rules, latency metrics), scenario set `dev/` frozen, noise floor (3 seeds), first baseline. Metric definitions reviewed by the advisor first. Evidence: `docs/evals.md`; baselines `20261207-224651-baseline`, `20261207-224938-baseline-a`, `-231458-baseline-b`, `20261208-094034-baseline` (DECISIONS 8 Dec).
 - [x] Interpreter gate marks (`docs/evals.md`: errors 0, missed-roll ≤ 5%, false-roll ≤ 15%, refuse ≥ 80%, skill ≥ 85%). Evidence: `20261208-140925-rollcheck-a` / `-141547-rollcheck-b`: missed 0/102, false-roll 3/48 and 2/48, refuse 24/24 and 23/24, skill 74/84 and 73/84 (88%, 87%). Story `20261208-141908-rollcheck`: TurnFailures 0.
-- [ ] Resolver weak spots (quest, AdvanceTime after a rest); heldout scenarios at the phase gate.
+- [x] Resolver weak spots (quest, AdvanceTime after a rest). Evidence: DECISIONS 8 Dec; `20261208-145746-res-quest-a`/`b`, `-151558-quest-rest`.
+- [ ] Heldout scenarios at the phase gate.
 - [ ] Play checkpoint 1 with Ryan (text only).
 
 ## Last done
@@ -43,6 +44,10 @@ Core rules engine and its tests (7 Dec). Character sheets gained `Expertise`, `H
   - An "own gear" wording made it fill the field from the sheet (Fenn's "leather satchel of books" on 9 actions). Rejected.
   - Copy wording plus a code cue, refusing only when the player marks the object as the actor's ("her potion", "with the key", "the horn he carries"): 11 of 15 caught (baseline about 7 of 15; main set 7 of 8). False refusals: "his hand" (exclude body parts) and Old Tam's boat (1 of 3). Still missed: the crossbow (empty), "the iron chest with its key" (copied the chest), the grappling hook (no cue), and the absent bell thief (not an object problem).
 - Next: build it into Core (field on PlannedAction, matcher with unit tests, prompt line), then run the variant against the two same-session baselines `20261208-111530-head-a` and `-111804-head-b` under the rewritten accept rule. Refresh the confirmation set's refuse items first. Then check every code refusal in a dev story run.
+
+**State at ~15:30, 8 Dec:** Resolver weak spots handled (DECISIONS, 8 Dec): StartQuest prompt line (quest 0/6 → 6/6, fresh 0/6 → 3/3 each); rest time by a code guard (0 doubled nights). Watch at play checkpoint 1: two doubtful short-lived quests in 288 pages; OpRejectionFinal 15–30 of ~650.
+
+Next: the heldout scenarios (phase gate: run once, read every demotion and refusal, compare with dev), then play checkpoint 1 with Ryan (text only). Items for Ryan: RollRate 85% → 72% (code overrules "when in doubt, roll" on ordinary acts); DC 5 needs no roll; quests now start; multi-actor "We ..." roll checks judge the paraphrase.
 
 **State at ~14:30, 8 Dec:** the roll check is in (DECISIONS, 8 Dec): the Interpreter false-roll mark passes (main 3/48 and 2/48, missed rolls 0). Object check, DC 5 rule, unasked-action rule and roll check are all live. Watch OpRejectionFinal (15–29 of ~630 across recent story runs).
 
