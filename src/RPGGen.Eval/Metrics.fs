@@ -38,11 +38,11 @@ let private gameWords =
 let private stop =
     set [ "the"; "a"; "an"; "and"; "of"; "to"; "in"; "on"; "at"; "her"; "his"; "their"; "it"; "as"; "with"; "was"; "is"; "for"; "from"; "into"; "that"; "they"; "she"; "he"; "by"; "but"; "had"; "were" ]
 
-let private words (s: string) =
-    Regex.Matches(s.ToLowerInvariant(), @"[a-z']+") |> Seq.map _.Value |> Seq.toArray
+let private words (text: string) =
+    Regex.Matches(text.ToLowerInvariant(), @"[a-z']+") |> Seq.map _.Value |> Seq.toArray
 
-let private fourGrams (s: string) =
-    words s
+let private fourGrams (text: string) =
+    words text
     |> Array.windowed 4
     |> Array.filter (Array.exists (stop.Contains >> not))
     |> Array.map (String.concat " ")
@@ -66,40 +66,33 @@ let unknownNames (sliceText: string) (text: string) =
     // Not after a sentence end, an opening quote or a line break: those capitals are ordinary.
     Regex.Matches(text, @"(?<![.!?]\s)(?<![.!?][""”’]\s)(?<![""“‘'\n—-])(?<![""“‘']\s)(?<!^)\b[A-Z][a-z]{2,}\b")
     |> Seq.map _.Value
-    |> Seq.filter (fun w -> not (allow.Contains w) && not (known.Contains(w.ToLowerInvariant())))
+    |> Seq.filter (fun word -> not (allow.Contains word) && not (known.Contains(word.ToLowerInvariant())))
     |> Seq.distinct
     |> Seq.toList
 
-let private isRoll (a: PlannedAction) =
-    match a.Kind with
-    | Check _
-    | Contest _
-    | Attack _ -> true
-    | _ -> false
-
 let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
-    let turns = pages |> List.filter (fun p -> p.Number > 0)
+    let turns = pages |> List.filter (fun page -> page.Number > 0)
 
     let worlds =
-        pages |> List.scan (fun w p -> Evolve.fold w p.Events) Evolve.empty |> List.tail
+        pages |> List.scan (fun world page -> Evolve.fold world page.Events) Evolve.empty |> List.tail
 
     let violations =
         List.pairwise worlds
-        |> List.collect (fun (a, b) -> Invariants.check a b)
+        |> List.collect (fun (before, after) -> Invariants.check before after)
         |> List.distinct
 
     let narrations = pages |> List.map _.Narration
 
     let echo =
-        [ for i in 1 .. pages.Length - 1 do
-              let previous = narrations |> List.take i |> List.rev |> List.truncate 8
-              echoRate previous narrations[i] ]
+        [ for index in 1 .. pages.Length - 1 do
+              let previous = narrations |> List.take index |> List.rev |> List.truncate 8
+              echoRate previous narrations[index] ]
 
     let unknown =
-        [ for i in 1 .. pages.Length - 1 do
+        [ for index in 1 .. pages.Length - 1 do
               // The state the narrator saw: after this page's events, plus the player's own words.
-              let slice = Prompts.stateSlice worlds[i] [] + " " + pages[i].Input
-              unknownNames slice narrations[i] ]
+              let slice = Prompts.stateSlice worlds[index] [] + " " + pages[index].Input
+              unknownNames slice narrations[index] ]
 
     let checks =
         turns
@@ -108,7 +101,15 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
             | Checked(_, _, dc, _, ok) -> Some(dc, ok)
             | _ -> None)
 
-    let wordCounts = turns |> List.map (fun p -> (words p.Narration).Length)
+    let wordCounts = turns |> List.map (fun page -> (words page.Narration).Length)
+
+    let rolling (page: Page) =
+        page.Actions
+        |> List.filter (fun action ->
+            match action.Kind with
+            | Rolls -> true
+            | _ -> false)
+        |> List.length
 
     { Pages = turns.Length
       TurnFailures = turnFailures
@@ -116,23 +117,27 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
       InvariantViolations = violations
       OpsRequested = turns |> List.sumBy _.Requested.Length
       OpsRejected = turns |> List.sumBy _.Rejected.Length
-      FirstOpsRequested = turns |> List.sumBy (fun p -> p.FirstOps |> Option.map List.length |> Option.defaultValue p.Requested.Length)
-      FirstOpsRejected = turns |> List.sumBy (fun p -> p.FirstRejected |> Option.map List.length |> Option.defaultValue p.Rejected.Length)
+      FirstOpsRequested =
+        turns
+        |> List.sumBy (fun page -> page.FirstOps |> Option.map List.length |> Option.defaultValue page.Requested.Length)
+      FirstOpsRejected =
+        turns
+        |> List.sumBy (fun page -> page.FirstRejected |> Option.map List.length |> Option.defaultValue page.Rejected.Length)
       RepairPages = turns |> List.filter _.Repaired |> List.length
       Actions = turns |> List.sumBy _.Actions.Length
-      RollingActions = turns |> List.sumBy (fun p -> p.Actions |> List.filter isRoll |> List.length)
+      RollingActions = turns |> List.sumBy rolling
       Checks = checks.Length
       ChecksPassed = checks |> List.filter snd |> List.length
       Dcs = checks |> List.map fst
-      GameWordPages = turns |> List.filter (fun p -> gameWords.IsMatch p.Narration) |> List.length
-      LengthOkPages = wordCounts |> List.filter (fun n -> n >= 90 && n <= 160) |> List.length
+      GameWordPages = turns |> List.filter (fun page -> gameWords.IsMatch page.Narration) |> List.length
+      LengthOkPages = wordCounts |> List.filter (fun count -> count >= 90 && count <= 160) |> List.length
       Words = wordCounts
       EchoRates = echo
       UnknownNamePages = unknown |> List.filter (List.isEmpty >> not) |> List.length
       UnknownNames = unknown |> List.concat |> List.distinct
       Timings =
         turns
-        |> List.collect (fun p -> p.Timings |> Map.toList)
+        |> List.collect (fun page -> page.Timings |> Map.toList)
         |> List.groupBy fst
-        |> List.map (fun (k, xs) -> k, xs |> List.map snd)
+        |> List.map (fun (stage, timings) -> stage, timings |> List.map snd)
         |> Map.ofList }

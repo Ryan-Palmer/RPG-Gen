@@ -8,7 +8,12 @@ open Expecto
 /// Generators that respect our "no nulls" rule and JSON's limits (no NaN or infinities).
 type Arbs =
     static member String() =
-        ArbMap.defaults |> ArbMap.arbitrary<string> |> Arb.filter (fun s -> not (obj.ReferenceEquals(s, null)))
+        ArbMap.defaults
+        |> ArbMap.arbitrary<string>
+        |> Arb.filter (fun text ->
+            match box text with
+            | null -> false
+            | _ -> true)
 
     static member Float() =
         ArbMap.defaults |> ArbMap.arbitrary<float> |> Arb.filter Double.IsFinite
@@ -16,7 +21,7 @@ type Arbs =
     static member DateTimeOffset() =
         ArbMap.defaults
         |> ArbMap.arbitrary<DateTimeOffset>
-        |> Arb.filter (fun d -> d.Offset.Ticks % TimeSpan.TicksPerMinute = 0L)
+        |> Arb.filter (fun time -> time.Offset.Ticks % TimeSpan.TicksPerMinute = 0L)
 
 let config =
     { FsCheckConfig.defaultConfig with

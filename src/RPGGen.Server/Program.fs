@@ -3,8 +3,6 @@ module RPGGen.Server.Program
 open System
 open System.Collections.Concurrent
 open System.IO
-open System.Net.Http
-open System.Text.Json
 open System.Threading
 open System.Threading.Channels
 open System.Threading.Tasks
@@ -13,6 +11,9 @@ open Microsoft.AspNetCore.Http
 open Microsoft.Extensions.DependencyInjection
 open Microsoft.Extensions.FileProviders
 open Microsoft.Extensions.Hosting
+open Microsoft.FSharp.Reflection
+open FSharp.Control
+open FsToolkit.ErrorHandling
 open Giraffe
 open Giraffe.EndpointRouting
 open RPGGen.Core
@@ -25,15 +26,16 @@ type StoryView =
       Pages: Page list
       Sheet: string } // Phase 1: the state slice as text; Phase 2 renders proper sheets
 
-let repoRoot =
-    let rec up (d: DirectoryInfo) =
-        if File.Exists(Path.Combine(d.FullName, "RPGGen.slnx")) then d.FullName
-        else
-            match d.Parent with
-            | null -> Directory.GetCurrentDirectory()
-            | p -> up p
+/// The nearest folder at or above `directory` holding RPGGen.slnx (else the current directory).
+[<TailCall>]
+let rec private findRoot (directory: DirectoryInfo) =
+    if File.Exists(Path.Combine(directory.FullName, "RPGGen.slnx")) then directory.FullName
+    else
+        match directory.Parent with
+        | null -> Directory.GetCurrentDirectory()
+        | parent -> findRoot parent
 
-    up (DirectoryInfo(AppContext.BaseDirectory))
+let repoRoot = findRoot (DirectoryInfo(AppContext.BaseDirectory))
 
 let store = Store.Store(Path.Combine(repoRoot, "stories"))
 let http = Cassette.httpClient Cassette.Live
@@ -51,8 +53,8 @@ let json (value: 'T) : HttpHandler =
             return Some ctx
         }
 
-let problem status (msg: string) : HttpHandler =
-    setStatusCode status >=> json {| error = msg |}
+let problem status (message: string) : HttpHandler =
+    setStatusCode status >=> json {| error = message |}
 
 let view (story: Store.Story) =
     { Header = story.Header
@@ -64,8 +66,12 @@ let listStories: HttpHandler = fun next ctx -> json (store.List()) next ctx
 let getStory (id: string) : HttpHandler =
     fun next ctx ->
         match store.Load id with
-        | Ok s -> json (view s) next ctx
-        | Error e -> problem 404 e next ctx
+        | Ok story -> json (view story) next ctx
+        | Error error -> problem 404 error next ctx
+
+/// The event's case name ("NarrationDelta"), which is also its JSON tag.
+let private eventName (event: Pipeline.TurnEvent) =
+    (fst (FSharpValue.GetUnionFields(event, typeof<Pipeline.TurnEvent>))).Name
 
 /// Server-sent events: one `event: <Case>` + `data: <json>` per pipeline event.
 let private sse (ctx: HttpContext) (run: (Pipeline.TurnEvent -> unit) -> Task<Result<Page, string>>) =
@@ -73,32 +79,27 @@ let private sse (ctx: HttpContext) (run: (Pipeline.TurnEvent -> unit) -> Task<Re
         ctx.Response.ContentType <- "text/event-stream"
         ctx.Response.Headers.CacheControl <- "no-cache"
         let channel = Channel.CreateUnbounded<Pipeline.TurnEvent>()
-        let work = task {
-            try
-                let! r = run (channel.Writer.TryWrite >> ignore)
-                match r with
-                | Error e -> channel.Writer.TryWrite(Pipeline.Failed e) |> ignore
-                | Ok _ -> ()
-            with e ->
-                channel.Writer.TryWrite(Pipeline.Failed e.Message) |> ignore
-            channel.Writer.Complete()
-        }
 
-        let mutable more = true
+        let work =
+            task {
+                try
+                    let! outcome = run (channel.Writer.TryWrite >> ignore)
+                    match outcome with
+                    | Error error -> channel.Writer.TryWrite(Pipeline.Failed error) |> ignore
+                    | Ok _ -> ()
+                with error ->
+                    channel.Writer.TryWrite(Pipeline.Failed error.Message) |> ignore
 
-        while more do
-            let! ok = channel.Reader.WaitToReadAsync(ctx.RequestAborted)
+                channel.Writer.Complete()
+            }
 
-            if not ok then
-                more <- false
-            else
-                let mutable item = Unchecked.defaultof<Pipeline.TurnEvent>
-
-                while channel.Reader.TryRead(&item) do
-                    let payload = Json.serialize item
-                    let name = (JsonDocument.Parse(payload).RootElement.EnumerateObject() |> Seq.head).Name
-                    do! ctx.Response.WriteAsync($"event: {name}\ndata: {payload}\n\n")
+        do!
+            channel.Reader.ReadAllAsync(ctx.RequestAborted)
+            |> TaskSeq.iterAsync (fun event ->
+                task {
+                    do! ctx.Response.WriteAsync($"event: {eventName event}\ndata: {Json.serialize event}\n\n")
                     do! ctx.Response.Body.FlushAsync()
+                })
 
         do! work
     }
@@ -121,13 +122,9 @@ let createStory: HttpHandler =
             do!
                 sse ctx (fun emit ->
                     task {
-                        let! r = Pipeline.opening engine Samples.compass emit ctx.RequestAborted
-
-                        match r with
-                        | Ok p -> store.Append(header.Id, p)
-                        | Error _ -> ()
-
-                        return r
+                        let! outcome = Pipeline.opening engine Samples.compass emit ctx.RequestAborted
+                        outcome |> Result.iter (fun page -> store.Append(header.Id, page))
+                        return outcome
                     })
 
             return Some ctx
@@ -136,43 +133,47 @@ let createStory: HttpHandler =
 let takeTurn (id: string) : HttpHandler =
     fun next ctx ->
         task {
-            let! req = ctx.BindJsonAsync<TurnRequest>()
-            let input = (if obj.ReferenceEquals(req, null) then "" else req.Input).Trim()
+            let! request = ctx.BindJsonAsync<TurnRequest>()
 
-            if input = "" then
-                return! problem 400 "say what the party does" next ctx
-            else
-                match store.Load id with
-                | Error e -> return! problem 404 e next ctx
-                | Ok story ->
-                    let gate = lockFor id
+            let input =
+                match box request with
+                | null -> ""
+                | _ -> request.Input.Trim()
 
-                    if not (gate.Wait 0) then
-                        return! problem 409 "a turn is already being written" next ctx
-                    else
-                        try
-                            do!
-                                sse ctx (fun emit ->
-                                    task {
-                                        let! r = Pipeline.turn engine story.Header story.Pages input emit ctx.RequestAborted
+            // The input and the story, or the status and message to answer with.
+            let checkedRequest =
+                result {
+                    do! input <> "" |> Result.requireTrue (400, "say what the party does")
+                    return! store.Load id |> Result.mapError (fun error -> 404, error)
+                }
 
-                                        match r with
-                                        | Ok p -> store.Append(id, p)
-                                        | Error _ -> ()
+            match checkedRequest with
+            | Error(status, message) -> return! problem status message next ctx
+            | Ok story ->
+                let gate = lockFor id
 
-                                        return r
-                                    })
+                if not (gate.Wait 0) then
+                    return! problem 409 "a turn is already being written" next ctx
+                else
+                    try
+                        do!
+                            sse ctx (fun emit ->
+                                task {
+                                    let! outcome = Pipeline.turn engine story.Header story.Pages input emit ctx.RequestAborted
+                                    outcome |> Result.iter (fun page -> store.Append(id, page))
+                                    return outcome
+                                })
 
-                            return Some ctx
-                        finally
-                            gate.Release() |> ignore
+                        return Some ctx
+                    finally
+                        gate.Release() |> ignore
         }
 
 let undo (id: string) : HttpHandler =
     fun next ctx ->
         match store.TearOut id with
         | Ok() -> getStory id next ctx
-        | Error e -> problem 400 e next ctx
+        | Error error -> problem 400 error next ctx
 
 let endpoints =
     [ GET [ route "/api/stories" listStories; routef "/api/stories/%s" getStory ]

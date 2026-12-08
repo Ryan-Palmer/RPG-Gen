@@ -2,6 +2,7 @@
 /// with a cave above, Old Tam the ferryman, and a wolf.
 module RPGGen.Core.Tests.Fixture
 
+open Expecto
 open RPGGen.Core
 
 let bible: WorldBible =
@@ -51,23 +52,18 @@ let opening: Setup.OpeningSpec =
       Weather = "cold rain"
       StartMinutes = 17 * 60 + 40 }
 
-let ok =
-    function
-    | Ok v -> v
-    | Error e -> failwithf "%A" e
-
-let openingEvents = Setup.opening opening |> ok
+let openingEvents = Expect.wantOk (Setup.opening opening) "the fixture opening is valid"
 
 let ctx rolls : Decide.Ctx =
     { Rng = Rng.fixedRolls rolls
       AttackedThisPage = Set.empty }
 
-let apply (w: World) ops =
-    let w', events, rejected = Decide.applyOps (ctx [ 4 ]) w ops
+let apply (before: World) ops =
+    let after, events, rejected = Decide.applyOps (ctx [ 4 ]) before ops
 
     match rejected with
-    | [] -> w', events
-    | r -> failwithf "rejected: %A" r
+    | [] -> after, events
+    | rejected -> failwithf "rejected: %A" rejected
 
 let npc name statBlock : Op =
     CreateCharacter
@@ -82,11 +78,11 @@ let npc name statBlock : Op =
 
 /// Opening + a cave connected above + Old Tam + a wolf.
 let world, setupEvents =
-    let w0 = Evolve.fold Evolve.empty openingEvents
+    let opened = Evolve.fold Evolve.empty openingEvents
 
-    let w, events =
+    let built, events =
         apply
-            w0
+            opened
             [ CreateLocation
                   { Name = "Ledge Cave"
                     Description = "a dry cave"
@@ -98,8 +94,8 @@ let world, setupEvents =
               npc "Old Tam" None
               npc "Wolf" (Some "wolf") ]
 
-    w, openingEvents @ events
+    built, openingEvents @ events
 
-let mira' (w: World) = w.Characters[CharacterId "mira"]
-let bram' (w: World) = w.Characters[CharacterId "bram"]
-let wolf (w: World) = w.Characters[CharacterId "wolf"]
+let mira' (current: World) = current.Characters[CharacterId "mira"]
+let bram' (current: World) = current.Characters[CharacterId "bram"]
+let wolf (current: World) = current.Characters[CharacterId "wolf"]

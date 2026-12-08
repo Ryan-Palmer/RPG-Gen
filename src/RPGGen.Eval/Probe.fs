@@ -5,6 +5,7 @@ module RPGGen.Eval.Probe
 open System
 open System.Net.Http
 open System.Threading
+open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine
 
@@ -58,28 +59,34 @@ let run () =
         let resolver = Llm.agent client "resolver" instructions 0.4f
         let schema = Schema.forType<Resolution> ids
         printfn "schema: %d chars, %d op cases" schema.Length (Schema.casesWithIds<Op> ids).Length
-        let mutable ok = 0
+        // One situation at a time, in order (one model); true for each valid Resolution.
+        let! valid =
+            TaskSeq.ofList (List.indexed situations)
+            |> TaskSeq.mapAsync (fun (index, situation) ->
+                task {
+                    let prompt = $"STATE\n{state}\n\nACTION AND RESULT\n{situation}"
+                    let! result, raw, call = Llm.runJson<Resolution> resolver "Resolution" schema prompt CancellationToken.None
 
-        for i, s in List.indexed situations do
-            let prompt = $"STATE\n{state}\n\nACTION AND RESULT\n{s}"
-            let! result, raw, call = Llm.runJson<Resolution> resolver "Resolution" schema prompt CancellationToken.None
+                    match result with
+                    | Ok resolution ->
+                        printfn
+                            "#%d ok %.1fs in=%A out=%A ops=%d  %s"
+                            index
+                            call.Seconds
+                            call.InputTokens
+                            call.OutputTokens
+                            resolution.Ops.Length
+                            (String.Join("; ", resolution.Ops |> List.map Json.serialize))
 
-            match result with
-            | Ok r ->
-                ok <- ok + 1
+                        printfn "    beat: %s" resolution.Beat
+                        return true
+                    | Error error ->
+                        printfn "#%d FAILED %.1fs: %s\n    raw: %s" index call.Seconds (error.Split('\n')[0]) raw
+                        return false
+                })
+            |> TaskSeq.toListAsync
 
-                printfn
-                    "#%d ok %.1fs in=%A out=%A ops=%d  %s"
-                    i
-                    call.Seconds
-                    call.InputTokens
-                    call.OutputTokens
-                    r.Ops.Length
-                    (String.Join("; ", r.Ops |> List.map Json.serialize))
-
-                printfn "    beat: %s" r.Beat
-            | Error e -> printfn "#%d FAILED %.1fs: %s\n    raw: %s" i call.Seconds (e.Split('\n')[0]) raw
-
+        let ok = valid |> List.filter id |> List.length
         printfn "valid %d/%d" ok situations.Length
         return if ok = situations.Length then 0 else 1
     }

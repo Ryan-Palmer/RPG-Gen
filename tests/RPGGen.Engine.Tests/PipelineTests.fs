@@ -7,6 +7,7 @@ open System
 open System.IO
 open System.Threading
 open Expecto
+open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine
 
@@ -24,19 +25,24 @@ let playAll () : Threading.Tasks.Task<Page list * Pipeline.TurnEvent list> =
         use http = Cassette.httpClient (Cassette.Replay cassette)
         let engine = Pipeline.create http Llm.defaults
         let ct = CancellationToken.None
+        // The sink the pipeline emits into.
         let events = ResizeArray<Pipeline.TurnEvent>()
 
-        match! Pipeline.opening engine Samples.compass events.Add ct with
-        | Error e -> return failwith e
-        | Ok p0 ->
-            let mutable pages = [ p0 ]
+        let! opening = Pipeline.opening engine Samples.compass events.Add ct
+        let first = Expect.wantOk opening "the opening replays"
 
-            for input in Samples.smokeScript do
-                match! Pipeline.turn engine header pages input events.Add ct with
-                | Ok p -> pages <- pages @ [ p ]
-                | Error e -> failwith e
+        // One input at a time, in order: each turn sees the pages before it.
+        let! pages =
+            TaskSeq.ofList Samples.smokeScript
+            |> TaskSeq.foldAsync
+                (fun (pages: Page list) input ->
+                    task {
+                        let! turn = Pipeline.turn engine header pages input events.Add ct
+                        return pages @ [ Expect.wantOk turn $"the turn '{input}' replays" ]
+                    })
+                [ first ]
 
-            return pages, List.ofSeq events
+        return pages, List.ofSeq events
     }
 
 [<Tests>]
@@ -46,8 +52,8 @@ let tests =
         [ testTask "the recorded story replays page for page" {
               let! (pages: Page list), events = playAll ()
               Expect.equal pages.Length 6 "opening + 5 turns"
-              Expect.isTrue (pages |> List.forall (fun p -> p.Narration.Length > 200)) "every page is narrated"
-              Expect.isTrue (pages |> List.skip 1 |> List.forall (fun p -> not p.Actions.IsEmpty)) "every turn has actions"
+              Expect.isTrue (pages |> List.forall (fun page -> page.Narration.Length > 200)) "every page is narrated"
+              Expect.isTrue (pages |> List.skip 1 |> List.forall (fun page -> not page.Actions.IsEmpty)) "every turn has actions"
 
               let rolled =
                   pages
@@ -62,14 +68,14 @@ let tests =
 
           testTask "the world after replay satisfies the invariants" {
               let! pages, _ = playAll ()
-              let w = Evolve.ofPages pages
-              Expect.equal w.Party.Length 2 ""
+              let world = Evolve.ofPages pages
+              Expect.equal world.Party.Length 2 ""
 
-              for id in w.Party do
-                  Expect.equal w.Characters[id].Location w.PartyLocation "the party is together"
+              for partyMember in world.Party do
+                  Expect.equal world.Characters[partyMember].Location world.PartyLocation "the party is together"
 
-              for c in w.Characters.Values do
-                  Expect.isTrue (c.Hp.Current >= 0 && c.Hp.Current <= c.Hp.Max) $"{c.Name} HP"
+              for character in world.Characters.Values do
+                  Expect.isTrue (character.Hp.Current >= 0 && character.Hp.Current <= character.Hp.Max) $"{character.Name} HP"
           }
 
           testTask "pages round-trip through the store" {
@@ -78,19 +84,15 @@ let tests =
               let store = Store.Store root
               store.Create header
 
-              for p in pages do
-                  store.Append(header.Id, p)
+              for page in pages do
+                  store.Append(header.Id, page)
 
-              match store.Load header.Id with
-              | Ok story ->
-                  Expect.equal story.Pages pages "same pages"
-                  Expect.equal story.World (Evolve.ofPages pages) "same world"
-                  Expect.isOk (store.TearOut header.Id) "tear out the last page"
-
-                  match store.Load header.Id with
-                  | Ok s2 -> Expect.equal s2.Pages (List.take 5 pages) "one fewer"
-                  | Error e -> failtest e
-              | Error e -> failtest e
+              let story = Expect.wantOk (store.Load header.Id) "the story loads"
+              Expect.equal story.Pages pages "same pages"
+              Expect.equal story.World (Evolve.ofPages pages) "same world"
+              Expect.isOk (store.TearOut header.Id) "tear out the last page"
+              let shorter = Expect.wantOk (store.Load header.Id) "the story loads after the tear-out"
+              Expect.equal shorter.Pages (List.take 5 pages) "one fewer"
 
               Directory.Delete(root, true)
           } ]

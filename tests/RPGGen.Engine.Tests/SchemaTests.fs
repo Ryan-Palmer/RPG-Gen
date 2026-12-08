@@ -11,25 +11,45 @@ let ids: Schema.Ids =
       Locations = [ "cliff-foot" ]
       Quests = [] }
 
-let parse (s: string) =
-    match JsonNode.Parse s with
+let parse (json: string) =
+    match JsonNode.Parse json with
     | null -> failwith "null schema"
-    | n -> n
+    | node -> node
+
+/// The node and every node inside it (nulls skipped), parents first.
+[<TailCall>]
+let rec private descendants (node: JsonNode) : JsonNode seq =
+    seq {
+        yield node
+
+        match node with
+        | :? JsonObject as jsonObject ->
+            for property in jsonObject do
+                match property.Value with
+                | null -> ()
+                | child -> yield! descendants child
+        | :? JsonArray as array ->
+            for element in array do
+                match element with
+                | null -> ()
+                | child -> yield! descendants child
+        | _ -> ()
+    }
 
 [<Tests>]
 let tests =
     testList
         "schema"
         [ test "every sample opening is valid" {
-              for KeyValue(key, o) in Samples.openings do
-                  match Setup.opening o with
+              for KeyValue(key, opening) in Samples.openings do
+                  match Setup.opening opening with
                   | Ok events -> Expect.isNonEmpty events key
-                  | Error e -> failtestf "%s: %A" key e
+                  | Error errors -> failtestf "%s: %A" key errors
           }
 
           test "ids become enums" {
-              let s = Schema.forType<PlannedAction> ids
-              Expect.stringContains s """"enum":["mira","bram"]""" s
+              let schema = Schema.forType<PlannedAction> ids
+              Expect.stringContains schema """"enum":["mira","bram"]""" schema
           }
 
           test "op cases needing an id kind with no ids are left out" {
@@ -37,37 +57,27 @@ let tests =
               Expect.isFalse (cases |> List.contains "UpdateQuest") "no quests -> no UpdateQuest"
               Expect.isTrue (cases |> List.contains "StartQuest") "StartQuest needs no id"
               Expect.isTrue (cases |> List.contains "TransferItem") "there is an item"
-              let s = Schema.forType<Resolution> ids
-              Expect.isFalse (s.Contains "UpdateQuest") "absent from the schema"
+              let schema = Schema.forType<Resolution> ids
+              Expect.isFalse (schema.Contains "UpdateQuest") "absent from the schema"
           }
 
           test "fieldless cases are a string enum; record cases are unwrapped" {
-              let s = Schema.forType<Op> ids |> parse
-              let text = s.ToJsonString()
+              let schema = Schema.forType<Op> ids |> parse
+              let text = schema.ToJsonString()
               Expect.stringContains text """"Nuisance","Deadly""" "Severity as a string enum"
               Expect.stringContains text """{"CreateItem":""" "case name as the only key"
           }
 
           test "every object is closed and fully required (strict JSON schema)" {
-              let rec check (n: JsonNode) =
-                  match n with
-                  | :? JsonObject as o ->
-                      if o.ContainsKey "properties" then
-                          Expect.isTrue (o.ContainsKey "additionalProperties") (o.ToJsonString())
-                          let props = (o["properties"] |> nonNull).AsObject() |> Seq.length
-                          let req = (o["required"] |> nonNull).AsArray().Count
-                          Expect.equal req props (o.ToJsonString())
-
-                      for kv in o do
-                          match kv.Value with
-                          | null -> ()
-                          | v -> check v
-                  | :? JsonArray as a ->
-                      for v in a do
-                          match v with
-                          | null -> ()
-                          | v -> check v
-                  | _ -> ()
+              let check (root: JsonNode) =
+                  for node in descendants root do
+                      match node with
+                      | :? JsonObject as jsonObject when jsonObject.ContainsKey "properties" ->
+                          Expect.isTrue (jsonObject.ContainsKey "additionalProperties") (jsonObject.ToJsonString())
+                          let properties = (jsonObject["properties"] |> nonNull).AsObject() |> Seq.length
+                          let required = (jsonObject["required"] |> nonNull).AsArray().Count
+                          Expect.equal required properties (jsonObject.ToJsonString())
+                      | _ -> ()
 
               check (Schema.forType<Resolution> ids |> parse)
               check (Schema.forType<Interpretation> ids |> parse)
