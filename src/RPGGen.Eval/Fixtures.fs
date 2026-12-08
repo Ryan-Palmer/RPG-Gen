@@ -29,14 +29,14 @@ let private thing name : Op =
 let private build (opening: Setup.OpeningSpec) (ops: Op list) =
     let events =
         match Setup.opening opening with
-        | Ok e -> e
-        | Error e -> failwithf "fixture opening: %A" e
+        | Ok events -> events
+        | Error errors -> failwithf "fixture opening: %A" errors
 
-    let w0 = Evolve.fold Evolve.empty events
-    let ctx: Decide.Ctx = { Rng = Rng.seeded 7UL; AttackedThisPage = Set.empty }
+    let opened = Evolve.fold Evolve.empty events
+    let context: Decide.Ctx = { Rng = Rng.seeded 7UL; AttackedThisPage = Set.empty }
 
-    match Decide.applyOps ctx w0 ops with
-    | w, _, [] -> w
+    match Decide.applyOps context opened ops with
+    | world, _, [] -> world
     | _, _, rejected -> failwithf "fixture setup rejected: %A" rejected
 
 let private compassBeach =
