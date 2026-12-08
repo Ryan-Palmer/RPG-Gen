@@ -1,0 +1,17 @@
+root = true
+
+# Fantomas (local tool: `dotnet tool restore`, then `dotnet fantomas src tests`).
+# Chosen to match the existing hand-written style as closely as Fantomas allows: 4-space indent,
+# lines up to 120, cramped brackets, and short expressions kept on one line up to 100 columns.
+# The codebase has not been run through Fantomas yet; `scripts/test.ps1` reports the check as a warning.
+[*.{fs,fsi,fsx}]
+indent_style = space
+indent_size = 4
+max_line_length = 120
+fsharp_multiline_bracket_style = cramped
+fsharp_max_infix_operator_expression = 100
+fsharp_max_function_binding_width = 100
+fsharp_max_if_then_else_short_width = 100
+fsharp_max_value_binding_width = 100
+fsharp_max_array_or_list_width = 100
+fsharp_max_dot_get_expression_width = 100
