@@ -7,7 +7,11 @@ def load(run):
     hits = collections.defaultdict(list)
     for line in open(path, encoding='utf-8'):
         o = json.loads(line)
-        hits[(o['Item']['Input'], o['Item']['Label'])].append(o['Correct'])
+        ok = o['Correct']
+        # Rescore with the 8 Dec rule: a no-roll item that was refused is wrong (older runs scored it right).
+        refused = any('Impossible' in a['Kind'] for a in o['Actions']) or any('Refused' in r for r in o['Rolls'])
+        if o['Item']['Label'] == 'no-roll' and refused: ok = False
+        hits[(o['Item']['Input'], o['Item']['Label'])].append(ok)
     return {k: (sum(v), len(v)) for k, v in hits.items()}
 
 def cls(label):
@@ -23,6 +27,16 @@ for k in base:
     c = by[cls(k[1])]; c[0] += b; c[1] += n; c[2] += 1
     if n and not b: gained.append((k, base[k], new[k]))
     if b and not n: lost.append((k, base[k], new[k]))
+def false_refusals(run):
+    n = t = 0
+    for line in open(os.path.join('evals', 'runs', run, 'outcomes.jsonl'), encoding='utf-8'):
+        o = json.loads(line)
+        if o['Item']['Label'] == 'refuse': continue
+        t += 1
+        n += any('Impossible' in a['Kind'] for a in o['Actions']) or any('Refused' in r for r in o['Rolls'])
+    return f"{n}/{t}"
+
+print(f"false refusals (non-refuse answers refused): base {false_refusals(sys.argv[1])}, new {false_refusals(sys.argv[2])}")
 print(f"{'class':10} {'base':>8} {'new':>8}  (items right in a majority of repeats)")
 for c, (b, n, t) in sorted(by.items()):
     print(f"{c:10} {b:>3}/{t:<4} {n:>3}/{t:<4}")

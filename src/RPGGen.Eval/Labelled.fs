@@ -48,14 +48,18 @@ let private usedChecks (a: PlannedAction) =
     | Contest(k, _, _) -> checkNames k
     | _ -> []
 
+/// The Interpreter or the rules refused some action.
+let refused (actions: PlannedAction list) (results: RollResult list) =
+    actions |> List.exists (fun a -> a.Kind.IsImpossible)
+    || results |> List.exists (function Refused _ -> true | _ -> false)
+
 /// Score one interpretation against its label. Mechanics run too, so refusals by the rules count.
+/// A no-roll item must also not be refused (8 Dec: a refusal has no roll, and used to score as right).
 let score (label: string) (actions: PlannedAction list) (results: RollResult list) =
-    let refused =
-        actions |> List.exists (fun a -> a.Kind.IsImpossible)
-        || results |> List.exists (function Refused _ -> true | _ -> false)
+    let refused = refused actions results
 
     match label.Split(':') |> Array.toList with
-    | [ "no-roll" ] -> not (actions |> List.exists rolls)
+    | [ "no-roll" ] -> not (actions |> List.exists rolls) && not refused
     | [ "roll" ] -> actions |> List.exists rolls
     | [ "rest" ] -> actions |> List.exists (fun a -> a.Kind.IsTakeRest)
     | [ "refuse" ] -> refused
@@ -124,6 +128,8 @@ let summarise (outcomes: Outcome list) =
     let missedRoll = rollish |> List.filter (fun o -> not (o.Actions |> List.exists rolls))
     let noRoll = outcomes |> List.filter (fun o -> o.Item.Label = "no-roll")
     let falseRoll = noRoll |> List.filter (fun o -> o.Actions |> List.exists rolls)
+    let notRefuse = outcomes |> List.filter (fun o -> o.Item.Label <> "refuse")
+    let falseRefusal = notRefuse |> List.filter (fun o -> refused o.Actions o.Rolls)
 
     // Items whose answer changed between repeats.
     let unstable =
@@ -136,6 +142,7 @@ let summarise (outcomes: Outcome list) =
        ByClass = byClass
        MissedRoll = Stats.ratio missedRoll.Length rollish.Length
        FalseRoll = Stats.ratio falseRoll.Length noRoll.Length
+       FalseRefusal = Stats.ratio falseRefusal.Length notRefuse.Length
        Errors = outcomes |> List.filter (fun o -> o.Error.IsSome) |> List.length
        UnstableItems = unstable
        MedianSeconds = Stats.median (outcomes |> List.map _.Seconds) |}

@@ -15,7 +15,7 @@ give. `evals/labelled/interpreter.json`: 60 items over 3 worlds (compass-beach, 
 
 | Label | Correct if |
 |---|---|
-| `no-roll` | no Check, Contest or Attack |
+| `no-roll` | no Check, Contest or Attack, and nothing refused (since 8 Dec; `compare-labelled.py` rescores older runs) |
 | `roll` | some Check, Contest or Attack |
 | `skill:A\|B` | some Check or Contest uses one of these skills or abilities |
 | `attack:<id>` | an Attack on that target happened (the rules allowed it) |
@@ -23,7 +23,7 @@ give. `evals/labelled/interpreter.json`: 60 items over 3 worlds (compass-beach, 
 | `rest` | a TakeRest action |
 
 Reported: accuracy and per class (Wilson 95% intervals), **missed-roll rate** (roll/skill/attack items with no
-roll) and **false-roll rate** (no-roll items that rolled) separately, errors, items whose answer changed between
+roll) and **false-roll rate** (no-roll items that rolled) separately, **false-refusal rate** (any non-refuse item refused by the Interpreter or the rules), errors, items whose answer changed between
 repeats, median latency. Run: `dotnet run --project src/RPGGen.Eval -- labelled --repeats 3 --label <name>`.
 
 `evals/labelled/resolver.json`: 28 Resolver items (frozen world, fixed actions and forced dice, scoring the ops).

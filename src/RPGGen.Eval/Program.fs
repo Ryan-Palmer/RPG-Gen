@@ -54,6 +54,7 @@ let labelled (args: string list) =
                 {| Accuracy = Stats.format summary.Accuracy
                    MissedRoll = Stats.format summary.MissedRoll
                    FalseRoll = Stats.format summary.FalseRoll
+                   FalseRefusal = Stats.format summary.FalseRefusal
                    ByClass = summary.ByClass |> List.map (fun (k, r) -> $"{k}: {Stats.format r}") |}
                Misses =
                 outcomes
