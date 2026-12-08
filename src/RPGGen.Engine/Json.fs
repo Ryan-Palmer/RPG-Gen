@@ -25,6 +25,6 @@ let deserialize<'T> (json: string) : Result<'T, string> =
     try
         match JsonSerializer.Deserialize(json, typeof<'T>, options) with
         | null -> Error "null"
-        | v -> Ok(v :?> 'T)
-    with e ->
-        Error e.Message
+        | value -> Ok(value :?> 'T)
+    with error ->
+        Error error.Message

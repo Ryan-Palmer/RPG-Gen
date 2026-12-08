@@ -6,17 +6,17 @@ module RPGGen.Engine.JsonPatterns
 open System.Text.Json
 
 /// The value is a JSON object.
-let (|ObjectValue|_|) (e: JsonElement) = e.ValueKind = JsonValueKind.Object
+let (|ObjectValue|_|) (element: JsonElement) = element.ValueKind = JsonValueKind.Object
 
 /// The value is a JSON array.
-let (|ArrayValue|_|) (e: JsonElement) = e.ValueKind = JsonValueKind.Array
+let (|ArrayValue|_|) (element: JsonElement) = element.ValueKind = JsonValueKind.Array
 
 /// An object's property by name (None for a missing property, or when the value is not an object).
 [<return: Struct>]
-let (|Prop|_|) (name: string) (e: JsonElement) =
-    match e.ValueKind with
+let (|Prop|_|) (name: string) (element: JsonElement) =
+    match element.ValueKind with
     | JsonValueKind.Object ->
-        match e.TryGetProperty name with
-        | true, v -> ValueSome v
+        match element.TryGetProperty name with
+        | true, value -> ValueSome value
         | _ -> ValueNone
     | _ -> ValueNone
