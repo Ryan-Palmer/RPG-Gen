@@ -13,6 +13,7 @@
     <Compile Include="ResolverSet.fs" />
     <Compile Include="Metrics.fs" />
     <Compile Include="Runner.fs" />
+    <Compile Include="Compare.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 

@@ -15,7 +15,7 @@ give. `evals/labelled/interpreter.json`: 60 items over 3 worlds (compass-beach, 
 
 | Label | Correct if |
 |---|---|
-| `no-roll` | no Check, Contest or Attack, and nothing refused (since 8 Dec; `compare-labelled.py` rescores older runs) |
+| `no-roll` | no Check, Contest or Attack, and nothing refused (since 8 Dec; `RPGGen.Eval compare` rescores older runs) |
 | `roll` | some Check, Contest or Attack |
 | `skill:A\|B` | some Check or Contest uses one of these skills or abilities |
 | `attack:<id>` | an Attack on that target happened (the rules allowed it) |
@@ -42,7 +42,7 @@ rerun differed by 3 items, and two 8 Dec runs at the same commit (`20261208-1115
 shift between sessions.
 
 Each variant runs in the same session as two baselines at its parent commit. Items are compared with
-`scripts/compare-labelled.py`; an item is right when it is right in at least 2 of 3 repeats. Accept only if all
+`RPGGen.Eval compare <base>[,<base>] <new>` (runs by folder name or unique suffix; comma-joined runs are pooled); an item is right when it is right in at least 2 of 3 repeats. Accept only if all
 hold, against **both** baselines:
 1. Refuse items right: at least 7 of 8 (the 80% mark). No-roll items right: at least 14 of 16 (the 15% mark).
 2. Roll, skill, attack and rest items: at most 2 lost (within the same-session spread).

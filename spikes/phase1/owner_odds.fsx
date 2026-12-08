@@ -68,15 +68,24 @@ let other (odds: Map<string, float> option) =
         sprintf "%.2f" (get "OTHER" / max 1e-9 (get "OWN" + get "OTHER"))
     | None -> "none"
 
-let mutable right = Map [ "OWN", 0; "OTHER", 0 ]
-let mutable total = Map [ "OWN", 0; "OTHER", 0 ]
+let answers =
+    [ for actor, thing, input, truth in cases ->
+          let odds = ask actor thing input
+          let got = if Objects.someoneElses odds then "OTHER" else "OWN"
+          let flag = if got = truth then "" else "   <-- WRONG"
+          printfn $"""want {truth,-5} got {got,-5} p(other) {String.Join("/", odds |> List.map other)} | [{thing}] {input}{flag}"""
+          truth, got ]
 
-for actor, thing, input, truth in cases do
-    let odds = ask actor thing input
-    let got = if Objects.someoneElses odds then "OTHER" else "OWN"
-    total <- total.Add(truth, total[truth] + 1)
-    if got = truth then right <- right.Add(truth, right[truth] + 1)
-    let flag = if got = truth then "" else "   <-- WRONG"
-    printfn $"""want {truth,-5} got {got,-5} p(other) {String.Join("/", odds |> List.map other)} | [{thing}] {input}{flag}"""
+/// truth -> (right, total)
+let tally =
+    answers
+    |> List.fold
+        (fun (m: Map<string, int * int>) (truth, got) ->
+            let right, total = m.TryFind truth |> Option.defaultValue (0, 0)
+            m.Add(truth, ((if got = truth then right + 1 else right), total + 1)))
+        Map.empty
 
-printfn $"""{Environment.NewLine}threshold {Objects.ownerThreshold}: OWN right {right["OWN"]}/{total["OWN"]}, OTHER right {right["OTHER"]}/{total["OTHER"]}"""
+let score k =
+    tally.TryFind k |> Option.map (fun (r, t) -> $"{r}/{t}") |> Option.defaultValue "0/0"
+
+printfn $"""{Environment.NewLine}threshold {Objects.ownerThreshold}: OWN right {score "OWN"}, OTHER right {score "OTHER"}"""

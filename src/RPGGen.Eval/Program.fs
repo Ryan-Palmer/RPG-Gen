@@ -134,6 +134,9 @@ let main argv =
     | [ "play"; "--script"; file ] ->
         let lines = File.ReadAllLines file |> Array.map _.Trim() |> Array.filter (fun l -> l <> "") |> List.ofArray
         wait (Play.run Cassette.Live stories lines)
+    | "compare" :: baseRuns :: newRuns :: rest ->
+        // Per-item comparison of labelled runs (Interpreter or Resolver); comma-joined runs are pooled per side.
+        Compare.run (Path.Combine(repoRoot, "evals", "runs")) baseRuns newRuns (rest |> List.contains "--all")
     | "labelled" :: rest -> wait (labelled rest)
     | "resolver-labelled" :: rest -> wait (resolverLabelled rest)
     | "run" :: set :: rest ->
@@ -166,5 +169,5 @@ let main argv =
 
         0
     | _ ->
-        eprintfn "usage: RPGGen.Eval probe | play [--record <folder> | --script <file>] | labelled [--set confirm] [--repeats N] [--label L] | resolver-labelled [--set confirm] [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | dump <folder>"
+        eprintfn "usage: RPGGen.Eval probe | play [--record <folder> | --script <file>] | labelled [--set confirm] [--repeats N] [--label L] | resolver-labelled [--set confirm] [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | dump <folder> | compare <base>[,<base>...] <new>[,<new>...] [--all]"
         2
