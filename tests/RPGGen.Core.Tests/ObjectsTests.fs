@@ -60,6 +60,29 @@ let objects =
               allowed "mira" "Mira tends a drunk who has gashed his hand." "his hand"
           }
 
+          test "'with' marks the actor's own only before a determiner" {
+              allowed "mira" "Mira tries to light a fire with soaked driftwood." "soaked driftwood"
+              refused "mira" "Mira opens the door with the hold's master key." "master key"
+              refused "mira" "Mira opens the door with the hold's master key." "the hold's master key"
+              refused "mira" "Mira cuts the net using her silver dagger." "silver dagger"
+          }
+
+          test "an attack with no ObjectWords is checked against the weapon the player names" {
+              let attack who input =
+                  let a =
+                      { Actor = CharacterId who
+                        Intent = input
+                        Kind = Attack(CharacterId "wolf", None)
+                        ObjectWords = None }
+
+                  Objects.checkAction world (world.Characters[CharacterId who]) input a
+
+              Expect.isSome (attack "bram" "Bram fires his crossbow at the wolf.") "crossbow"
+              Expect.isNone (attack "bram" "Bram swings his longsword at the wolf.") "longsword is held"
+              Expect.isNone (attack "bram" "Bram attacks the wolf.") "no weapon named"
+              Expect.isNone (attack "bram" "Bram grabs a spear from the rack and throws it.") "not his own"
+          }
+
           test "words the player did not write, empty and null are never refused" {
               allowed "mira" "Mira climbs the cliff." "her leather satchel"
               Expect.isNone (check "mira" "Mira climbs." None) "none"

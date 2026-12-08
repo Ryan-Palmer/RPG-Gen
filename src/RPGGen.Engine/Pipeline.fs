@@ -117,7 +117,7 @@ let interpret (engine: Engine) (w: World) (slice: string) (input: string) ct =
                         a
                     else
                         // The object check (Core/Objects.fs): the player gave the actor something nobody has.
-                        match Objects.check w w.Characters[a.Actor] input a.ObjectWords with
+                        match Objects.checkAction w w.Characters[a.Actor] input a with
                         | Some reason -> { a with Kind = Impossible reason }
                         | None -> a)),
             call

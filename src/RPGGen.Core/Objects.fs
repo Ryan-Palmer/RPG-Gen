@@ -77,7 +77,11 @@ let cued (input: string) (objectWords: string) =
         let after = t[i + o.Length ..]
 
         (last 1 |> Array.exists (fun x -> [ "his"; "her"; "their"; "my"; "its" ] |> List.contains x))
-        || (last 3 |> Array.exists (fun x -> x = "with" || x = "using"))
+        // "with the key", "using her rope"; but not bare materials ("with soaked driftwood", story run 8 Dec).
+        || Regex.IsMatch(
+            t,
+            @"\b(with|using)\s+(the|his|her|their|my|its|[a-z]+'s)\s+([a-z'-]+\s+){0,2}" + Regex.Escape o
+        )
         || Regex.IsMatch(after, @"^\s+(she|he|they)\s+(is\s+|are\s+)?(carr|keep|hold|ha[sd])")
         // The model often copies the cue along with the object: "the bell she is carrying".
         || Regex.IsMatch(o, @"\b(she|he|they)\s+(is\s+|are\s+)?(carr|keep|hold|ha[sd])")
@@ -103,12 +107,44 @@ let check (w: World) (actor: Character) (input: string) (objectWords: string opt
         let k = known w
         let matches (x: string) = k.Contains x || (x.Length >= 3 && k |> Set.exists (fun y -> y.EndsWith x))
 
+        // The categories go by the head noun, the last content word: "two silver" is money, a "silver dagger" is not.
+        let head =
+            Regex.Matches(o.ToLowerInvariant(), "[a-z]+")
+            |> Seq.map _.Value
+            |> Seq.filter (fun x -> x.Length >= 2 && not (stop.Contains x))
+            |> Seq.tryLast
+            |> Option.map (fun x -> words x)
+            |> Option.defaultValue Set.empty
+
+        let is (category: Set<string>) = not (Set.intersect head category).IsEmpty
+
         if ws.IsEmpty || not (cued input o) then None
         elif ws |> Set.exists matches then None
-        elif not (Set.intersect ws everyday).IsEmpty || not (Set.intersect ws body).IsEmpty then None
-        elif not (Set.intersect ws coins).IsEmpty then
+        elif is everyday || is body then None
+        elif is coins then
             if actor.Gold > 0 then None else Some $"{actor.Name} has no money"
-        elif not (Set.intersect ws ammunition).IsEmpty then
+        elif is ammunition then
             if ranged () then None else Some $"{actor.Name} has no weapon that shoots {o}"
         else
             Some $"{actor.Name} has no {o}"
+
+/// Weapon words from the SRD list ("crossbow" from "Light Crossbow"), plus the common generic names.
+let private weaponWords =
+    Srd.weapons
+    |> List.map (fun x -> x.Name.ToLowerInvariant().Split(' ') |> Array.last)
+    |> List.append [ "sword"; "axe"; "bow"; "knife" ]
+    |> Set.ofList
+
+/// The first weapon the player's text names, if any ("Bram fires his crossbow" -> "crossbow").
+let weaponNamed (input: string) =
+    Regex.Matches(input.ToLowerInvariant(), "[a-z]+")
+    |> Seq.map _.Value
+    |> Seq.tryFind weaponWords.Contains
+
+/// The object check for one planned action. The model often leaves ObjectWords empty on attacks
+/// (confirmation run 8 Dec: "Bram fires his crossbow at the wolf"), so for an attack code looks for a weapon
+/// named in the player's text.
+let checkAction (w: World) (actor: Character) (input: string) (a: PlannedAction) =
+    match a.ObjectWords, a.Kind with
+    | (None | Some ""), Attack _ -> check w actor input (weaponNamed input)
+    | ow, _ -> check w actor input ow
