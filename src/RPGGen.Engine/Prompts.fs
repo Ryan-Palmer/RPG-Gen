@@ -379,6 +379,24 @@ let rollQuestion (action: string) (rollFirst: bool) =
     let words = order |> List.map fst |> fun xs -> String.Join(" or ", xs)
     $"Does this action need a dice roll?\nAction: {action}\n{lines}\nAnswer with one word: {words}."
 
+/// The rest check (8 Dec): does the party rest, and how long? Only the player's words. Asked in three option
+/// orders (each answer moves); odds from logprobs. Wording must match spikes/phase1/rest_odds.py.
+let restRule =
+    "You help run a D&D 5e storybook game. A short rest is about an hour of sitting, eating or tending wounds. A long rest is a night's sleep, about eight hours. Talking about sleep, planning to rest later, or waiting for something is not a rest."
+
+let restOrders = [ [ "LONG"; "SHORT"; "NO" ]; [ "NO"; "SHORT"; "LONG" ]; [ "SHORT"; "NO"; "LONG" ] ]
+
+let restQuestion (input: string) (order: string list) =
+    let opts =
+        Map
+            [ "LONG", "the party sleeps for the night (a long rest) in this action"
+              "SHORT", "the party rests for about an hour (a short rest) in this action"
+              "NO", "nobody rests in this action" ]
+
+    let lines = order |> List.map (fun k -> $"{k}: {opts[k]}") |> fun xs -> String.Join("\n", xs)
+    let words = String.Join(", ", order)
+    $"Does the party rest in this action?\nAction: {input}\n{lines}\nAnswer with one word: {words}."
+
 let objectsUser (w: World) (input: string) (actions: PlannedAction list) =
     let actors =
         actions |> List.map (fun a -> $"- {Id.character a.Actor} ({name w a.Actor}): {a.Intent}") |> fun xs -> String.Join("\n", xs)

@@ -33,6 +33,30 @@ let tests =
               Expect.equal (Mechanics.settleTrivial save) save "a save keeps its roll"
           }
 
+          test "the rest verdict needs every order sure and enough mass; settling sets kinds, adds one, never removes" {
+              let m l s n = Some(Map [ "LONG", l; "SHORT", s; "NO", n ])
+              Expect.equal (Mechanics.restVerdict [ m 0.99 0.0 0.01; m 0.9 0.05 0.05; m 0.85 0.1 0.05 ]) (Some LongRest) "long"
+              Expect.equal (Mechanics.restVerdict [ m 0.48 0.0 0.52; m 1.0 0.0 0.0; m 0.99 0.0 0.01 ]) None "one order unsure"
+              Expect.equal (Mechanics.restVerdict [ m 0.99 0.0 0.01; None; m 0.99 0.0 0.01 ]) None "missing odds"
+              Expect.equal (Mechanics.restVerdict [ m 0.2 0.0 0.0; m 0.2 0.0 0.0; m 0.2 0.0 0.0 ]) None "thin mass"
+
+              let search =
+                  { Actor = mid
+                    Intent = "Mira looks for a campsite"
+                    Kind = Check("searching", SkillCheck Survival, Easy, Normal) }
+
+              let added, wasAdded = Mechanics.settleRest world (Some LongRest) [ search ]
+              Expect.isTrue wasAdded "added"
+              Expect.equal (added |> List.map _.Kind) [ search.Kind; TakeRest LongRest ] "search kept, rest added"
+
+              let short = { search with Kind = TakeRest ShortRest }
+              let fixedKind, wasAdded2 = Mechanics.settleRest world (Some LongRest) [ short; short ]
+              Expect.isFalse wasAdded2 "nothing added"
+              Expect.equal (fixedKind |> List.map _.Kind) [ TakeRest LongRest; TakeRest LongRest ] "every rest set"
+
+              Expect.equal (Mechanics.settleRest world None [ short ]) ([ short ], false) "no verdict: untouched"
+          }
+
           test "after a rest the Resolver's AdvanceTime is dropped with a reason; otherwise kept" {
               let ops = [ AdvanceTime 480; SetFact("camp", "made") ]
               let keep, dropped = Mechanics.restTime true ops

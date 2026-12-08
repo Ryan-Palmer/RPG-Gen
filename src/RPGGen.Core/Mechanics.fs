@@ -155,6 +155,69 @@ let settleByOdds (a: PlannedAction) (odds: (float * float) option list) =
         Some { a with Kind = NoRoll $"ordinary, no roll needed (p {lowest:F2}; {reason})" }
     | _ -> None
 
+/// The rest check (8 Dec; DECISIONS): the Interpreter often reads "we make camp for the night" as a search only,
+/// or as a short rest. A side question (LONG, SHORT or NO, odds in three option orders) runs when the player's
+/// words could mean a rest. Spike: spikes/phase1/rest_odds.py, 30/30 on lines its rule's author never saw.
+let mayRest (input: string) =
+    System.Text.RegularExpressions.Regex.IsMatch(
+        input,
+        @"\b(rest|rests|resting|sleep|sleeps|sleeping|slept|camp|camping|night|overnight|dawn|morning|sunrise|breath|breather|bed|beds)\b",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase
+    )
+
+let restThreshold = 0.8
+
+/// The verdict from the odds of LONG, SHORT and NO in each order: a kind only when every order gives it at least
+/// the threshold (normalised over the three answers, which must hold at least half the mass). None otherwise,
+/// including on any missing odds.
+let restVerdict (odds: Map<string, float> option list) =
+    let norm (m: Map<string, float>) =
+        let get k = m.TryFind k |> Option.defaultValue 0.0
+        let mass = get "LONG" + get "SHORT" + get "NO"
+        if mass < 0.5 then None else Some(fun k -> get k / mass)
+
+    let ps = odds |> List.map (Option.bind norm)
+
+    if ps.IsEmpty || ps |> List.exists Option.isNone then
+        None
+    else
+        let ps = ps |> List.choose id
+
+        [ "LONG", LongRest; "SHORT", ShortRest ]
+        |> List.tryPick (fun (k, kind) -> if ps |> List.forall (fun p -> p k >= restThreshold) then Some kind else None)
+
+/// Apply the verdict. A rest the Interpreter gave takes the verdict's kind (every rest on the page, since only the
+/// first is applied); with no rest at all, one is added for the first party member able to act. Never removes a
+/// rest. Returns the actions and whether a rest was added.
+let settleRest (w: World) (verdict: RestKind option) (actions: PlannedAction list) =
+    match verdict with
+    | None -> actions, false
+    | Some kind ->
+        if actions |> List.exists (fun a -> a.Kind.IsTakeRest) then
+            actions
+            |> List.map (fun a -> if a.Kind.IsTakeRest then { a with Kind = TakeRest kind } else a),
+            false
+        else
+            let able (id: CharacterId) =
+                w.Characters.TryFind id |> Option.exists (fun c -> c.Life = Alive)
+
+            let actor =
+                actions
+                |> List.map _.Actor
+                |> List.filter (fun id -> List.contains id w.Party && able id)
+                |> List.tryHead
+                |> Option.orElse (w.Party |> List.tryFind able)
+
+            match actor with
+            | None -> actions, false
+            | Some who ->
+                let intent =
+                    match kind with
+                    | LongRest -> "The party settles down and sleeps through the night."
+                    | ShortRest -> "The party rests for about an hour."
+
+                actions @ [ { Actor = who; Intent = intent; Kind = TakeRest kind } ], true
+
 /// On a page with a rest, the rest already advanced the clock (Decide.rest), but the Resolver asks for the time
 /// again on every rest page (29 of 29 in three story runs, 8 Dec; a prompt line did not change it). Splits its
 /// ops into those to apply and the AdvanceTime ops to drop, each with the reason, for the page's Rejected list.

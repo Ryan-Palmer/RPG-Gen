@@ -196,7 +196,46 @@ let interpret (engine: Engine) (w: World) (slice: string) (input: string) ct =
                 else
                     settled.Add a
 
-            return Ok(List.ofSeq settled), call, (Option.toList objectsCall @ List.ofSeq rollCalls)
+            // The rest check (Mechanics.settleRest): when the words could mean a rest, a side question sets the
+            // kind, or adds the one rest the Interpreter missed. Never removes a rest; any failure changes nothing.
+            let! final =
+                if not (Mechanics.mayRest input) then
+                    Threading.Tasks.Task.FromResult(List.ofSeq settled)
+                else
+                    task {
+                        let odds = Collections.Generic.List<Map<string, float> option>()
+
+                        for order in Prompts.restOrders do
+                            let! o, c =
+                                Llm.firstWordOdds
+                                    engine.Http
+                                    engine.Settings
+                                    "restcheck"
+                                    Prompts.restRule
+                                    (Prompts.restQuestion input order)
+                                    [ "LONG"; "SHORT"; "NO" ]
+                                    ct
+
+                            engine.Calls.Enqueue c
+                            rollCalls.Add c
+                            odds.Add o
+
+                        let actions, added = Mechanics.settleRest w (Mechanics.restVerdict (List.ofSeq odds)) (List.ofSeq settled)
+
+                        // Recorded in the page timings as "restadded" (a marker, like "resampled").
+                        if added then
+                            rollCalls.Add
+                                { Agent = "restadded"
+                                  Seconds = 0.0
+                                  FirstTokenSeconds = None
+                                  InputTokens = None
+                                  OutputTokens = None
+                                  Resampled = false }
+
+                        return actions
+                    }
+
+            return Ok final, call, (Option.toList objectsCall @ List.ofSeq rollCalls)
     }
 
 let private resolve (engine: Engine) (w: World) (prompt: string) ct =
@@ -336,6 +375,8 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
                     [ "interpret", interpretCall.Seconds
                       "objects", extraCalls |> List.filter (fun c -> c.Agent = "objects") |> List.sumBy _.Seconds
                       "rollcheck", extraCalls |> List.filter (fun c -> c.Agent = "rollcheck") |> List.sumBy _.Seconds
+                      "restcheck", extraCalls |> List.filter (fun c -> c.Agent = "restcheck") |> List.sumBy _.Seconds
+                      "restadded", extraCalls |> List.filter (fun c -> c.Agent = "restadded") |> List.length |> float
                       "resolve", resolveCall.Seconds
                       "repair", repairSeconds
                       "narrate", narrateCall |> Option.map _.Seconds |> Option.defaultValue 0.0
