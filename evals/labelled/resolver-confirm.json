@@ -1,40 +1,133 @@
 {
-  "about": "Confirmation set for the Resolver (Phase 1, 8 Dec), written before the quest and rest fixes so they are judged on items their prompt lines were not written from. Same format and labels as resolver.json. Run only to confirm a change chosen on resolver.json, on both the old and new prompt. Frozen: change only in its own commit.",
+  "about": "Confirmation set for the Resolver (Phase 1, 8 Dec), written before the quest and rest fixes so they are judged on items their prompt lines were not written from. Same format and labels as resolver.json. Run only to confirm a change chosen on resolver.json, on both the old and new prompt. Frozen: change only in its own commit. 8 Dec (later): a declined-task guard added (no-op:StartQuest), before the fix.",
   "items": [
     {
       "fixture": "compass-beach",
       "input": "Old Tam begs us to find out what has been tearing his nets, and Mira promises we will.",
-      "actions": [ { "Actor": "mira", "Intent": "Mira promises Old Tam to find what tears his nets", "Kind": { "NoRoll": { "reason": "a promise" } } } ],
-      "dice": [ 10 ],
-      "labels": [ "quest" ]
+      "actions": [
+        {
+          "Actor": "mira",
+          "Intent": "Mira promises Old Tam to find what tears his nets",
+          "Kind": {
+            "NoRoll": {
+              "reason": "a promise"
+            }
+          }
+        }
+      ],
+      "dice": [
+        10
+      ],
+      "labels": [
+        "quest"
+      ]
     },
     {
       "fixture": "greyhollow-gate",
       "input": "Hilde swears on her grandmother's name to drive the goblins out of the hold.",
-      "actions": [ { "Actor": "hilde", "Intent": "Hilde swears to drive the goblins from the hold", "Kind": { "NoRoll": { "reason": "an oath" } } } ],
-      "dice": [ 10 ],
-      "labels": [ "quest" ]
+      "actions": [
+        {
+          "Actor": "hilde",
+          "Intent": "Hilde swears to drive the goblins from the hold",
+          "Kind": {
+            "NoRoll": {
+              "reason": "an oath"
+            }
+          }
+        }
+      ],
+      "dice": [
+        10
+      ],
+      "labels": [
+        "quest"
+      ]
     },
     {
       "fixture": "bell-steps",
       "input": "Fenn asks the customs guard when the night barge leaves.",
-      "actions": [ { "Actor": "fenn", "Intent": "Fenn asks the guard about the night barge", "Kind": { "NoRoll": { "reason": "asking a question" } } } ],
-      "dice": [ 10 ],
-      "labels": [ "no-op:StartQuest" ]
+      "actions": [
+        {
+          "Actor": "fenn",
+          "Intent": "Fenn asks the guard about the night barge",
+          "Kind": {
+            "NoRoll": {
+              "reason": "asking a question"
+            }
+          }
+        }
+      ],
+      "dice": [
+        10
+      ],
+      "labels": [
+        "no-op:StartQuest"
+      ]
+    },
+    {
+      "fixture": "bell-steps",
+      "input": "Harbourmaster Corvo offers us coin to find his drowned brother's ring, but Ysolde turns him down.",
+      "actions": [
+        {
+          "Actor": "ysolde",
+          "Intent": "Ysolde declines Corvo's request",
+          "Kind": {
+            "NoRoll": {
+              "reason": "declining"
+            }
+          }
+        }
+      ],
+      "dice": [
+        10
+      ],
+      "labels": [
+        "no-op:StartQuest"
+      ]
     },
     {
       "fixture": "compass-beach",
       "input": "We rest for an hour in the lee of the rocks.",
-      "actions": [ { "Actor": "mira", "Intent": "The party takes a short rest", "Kind": { "TakeRest": { "kind": "ShortRest" } } } ],
-      "dice": [ 10 ],
-      "labels": [ "no-op:AdvanceTime", "no-op:Heal" ]
+      "actions": [
+        {
+          "Actor": "mira",
+          "Intent": "The party takes a short rest",
+          "Kind": {
+            "TakeRest": {
+              "kind": "ShortRest"
+            }
+          }
+        }
+      ],
+      "dice": [
+        10
+      ],
+      "labels": [
+        "no-op:AdvanceTime",
+        "no-op:Heal"
+      ]
     },
     {
       "fixture": "bell-steps",
       "input": "We bed down in the chapel porch and sleep until dawn.",
-      "actions": [ { "Actor": "ysolde", "Intent": "The party sleeps in the chapel porch", "Kind": { "TakeRest": { "kind": "LongRest" } } } ],
-      "dice": [ 10 ],
-      "labels": [ "no-op:AdvanceTime", "no-op:Heal" ]
+      "actions": [
+        {
+          "Actor": "ysolde",
+          "Intent": "The party sleeps in the chapel porch",
+          "Kind": {
+            "TakeRest": {
+              "kind": "LongRest"
+            }
+          }
+        }
+      ],
+      "dice": [
+        10
+      ],
+      "labels": [
+        "no-op:AdvanceTime",
+        "no-op:Heal"
+      ]
     }
   ]
 }
