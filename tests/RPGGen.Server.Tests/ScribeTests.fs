@@ -102,7 +102,11 @@ let tests =
           testTask "a throwing tear-out returns Failed and the scribe keeps serving" {
               let scribe = freshScribe ()
               let! outcome = Scribe.tearOut scribe (fun () -> failwith "boom")
-              Expect.equal outcome (Error(Scribe.Failed "boom")) "the exception becomes Failed"
+              // Its message stays in the server log; the reader gets a fixed sentence (#78).
+              Expect.equal
+                  outcome
+                  (Error(Scribe.Failed "the server hit an unexpected error (the details are in its log)"))
+                  "the exception becomes Failed"
               let! claim = Scribe.claim scribe
               Expect.isOk claim "the scribe still answers"
           }

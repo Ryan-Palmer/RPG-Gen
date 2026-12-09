@@ -165,8 +165,53 @@ let tests =
                       200, utf8 $"""{{"{id}":{{"status":{{"status_str":"error","messages":[["execution_error",{{"node_type":"LoadImage","exception_message":"Invalid image file"}}]]}}}}}}"""
                   | _ -> 404, [||]
 
-              let! made = run (clientOf (new FakeComfy(failing))) tinyGraph CancellationToken.None
+              let fake = new FakeComfy(failing)
+              let! made = run (clientOf fake) tinyGraph CancellationToken.None
               Expect.equal made (Error "LoadImage: Invalid image file") "error"
+              // ComfyUI's own failure: the prompt has ended, so nothing is dropped or interrupted (#79).
+              Expect.equal (count "/queue" fake.Seen + count "/interrupt" fake.Seen) 0 "not abandoned"
+          }
+
+          testTask "failed /history reads are waited out: the image still comes, and nothing is abandoned (#79)" {
+              let flaky (request: Seen) (earlier: Seen list) =
+                  match request.Path with
+                  | "/prompt" -> 200, utf8 """{"prompt_id":"x"}"""
+                  | path when path.StartsWith "/history/" ->
+                      match earlier |> List.filter (fun seen -> seen.Path = path) |> List.length with
+                      | 0 -> 500, utf8 "Internal Server Error"
+                      | 1 -> raise (HttpRequestException "connection reset")
+                      | 2 -> 200, utf8 "not json"
+                      | 3 -> 200, utf8 "{}"
+                      | _ -> 200, utf8 (succeeded (path.Substring 9))
+                  | "/view" -> 200, utf8 "PNG"
+                  | _ -> 404, [||]
+
+              let fake = new FakeComfy(flaky)
+              // Room for the five reads on a loaded machine; it returns as soon as the image is done.
+              let comfy = { clientOf fake with Settings = { quick with ImageTimeout = TimeSpan.FromSeconds 10.0 } }
+              let! made = run comfy tinyGraph CancellationToken.None
+              Expect.equal (Expect.wantOk made "made").Bytes (utf8 "PNG") "the image"
+              Expect.equal (count $"/history/{promptIdIn fake.Seen}" fake.Seen) 5 "three failed reads, one pending, then done"
+              Expect.equal (count "/queue" fake.Seen + count "/interrupt" fake.Seen) 0 "not abandoned"
+          }
+
+          testTask "/history failing until the timeout: the prompt is dropped and interrupted, and the last error named (#79)" {
+              let broken (request: Seen) _ =
+                  match request.Path with
+                  | "/prompt" -> 200, utf8 """{"prompt_id":"x"}"""
+                  | path when path.StartsWith "/history/" -> 500, utf8 "boom"
+                  | _ -> 200, [||]
+
+              let fake = new FakeComfy(broken)
+              let! made = run (clientOf fake) tinyGraph CancellationToken.None
+              let error = Expect.wantError made "timed out"
+              Expect.stringStarts error "no image after 0.3 s" "the timeout"
+              Expect.stringContains error "(last /history error: /history 500: boom)" "and why"
+              let id = promptIdIn fake.Seen
+              Expect.equal (fake.Seen |> List.find (fun request -> request.Path = "/queue")).Body $"""{{"delete":["{id}"]}}""" "dropped"
+              Expect.equal (fake.Seen |> List.find (fun request -> request.Path = "/interrupt")).Body $"""{{"prompt_id":"{id}"}}""" "interrupted"
+              // One read per poll interval (5 ms over 300 ms), not a busy loop.
+              Expect.isLessThanOrEqual (count $"/history/{id}" fake.Seen) 70 "paced by the poll interval"
           }
 
           testTask "a rejected graph reports ComfyUI's reason" {

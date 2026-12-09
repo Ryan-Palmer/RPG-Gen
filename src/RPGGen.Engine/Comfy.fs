@@ -325,7 +325,8 @@ let private abandon (client: Client) (promptId: string) =
         return ()
     }
 
-/// /history reads, one per poll interval, until the token is cancelled.
+/// /history reads, one per poll interval, until the prompt has finished or the token is cancelled. A read that
+/// fails (refused, a 500, a timed-out request, an unreadable reply) is waited out like a pending one.
 let private polls (client: Client) (promptId: string) (ct: CancellationToken) =
     taskSeq {
         while not ct.IsCancellationRequested do
@@ -333,37 +334,56 @@ let private polls (client: Client) (promptId: string) (ct: CancellationToken) =
             yield progress
 
             match progress with
-            | Ok Pending -> do! Task.Delay(client.Settings.Poll, ct).ContinueWith(fun (_: Task) -> ())
-            | _ -> ()
+            | Ok Pending
+            | Error _ -> do! Task.Delay(client.Settings.Poll, ct).ContinueWith(fun (_: Task) -> ())
+            | Ok(Succeeded _)
+            | Ok(Failed _) -> ()
     }
 
-/// Wait for a queued prompt to finish, at most `ImageTimeout`. Ok with its images, or Error (failed, timed out,
-/// cancelled, or ComfyUI stopped answering).
+/// Where a wait stands after each /history read: the last failed read (for the timeout's message), and the
+/// outcome once the prompt has finished.
+type private Waiting =
+    { LastError: string option
+      Finished: Result<OutputImage list, string> option }
+
+/// Wait for a queued prompt to finish, at most `ImageTimeout`. Ok with its images, or Error: ComfyUI's own report
+/// that the prompt failed, or (after dropping and interrupting the prompt, so it cannot run on unseen) a timeout or
+/// the caller's cancellation. A failed /history read does not end the wait: ComfyUI may only be busy.
 let wait (client: Client) (promptId: string) (ct: CancellationToken) =
     task {
         use limit = CancellationTokenSource.CreateLinkedTokenSource ct
         limit.CancelAfter client.Settings.ImageTimeout
 
-        let! outcome =
+        let! last =
             polls client promptId limit.Token
-            |> TaskSeq.tryPick (fun progress ->
-                match progress with
-                | Ok Pending -> None
-                | Ok(Succeeded images) -> Some(Ok images)
-                | Ok(Failed error) -> Some(Error error)
-                | Error error -> Some(Error error))
+            |> TaskSeq.scan
+                (fun waiting progress ->
+                    match progress with
+                    | Ok Pending -> waiting
+                    // A read cut short by the limit itself says nothing about ComfyUI.
+                    | Error _ when limit.IsCancellationRequested -> waiting
+                    | Error error -> { waiting with LastError = Some error }
+                    | Ok(Succeeded images) -> { waiting with Finished = Some(Ok images) }
+                    | Ok(Failed error) -> { waiting with Finished = Some(Error error) })
+                { LastError = None; Finished = None }
+            |> TaskSeq.takeWhileInclusive (fun waiting -> waiting.Finished.IsNone)
+            |> TaskSeq.tryLast
 
-        match outcome with
-        | Some(Ok images) -> return Ok images
-        | Some(Error _)
-        | None when ct.IsCancellationRequested ->
-            do! abandon client promptId
-            return Error "cancelled"
-        | Some(Error "cancelled")
+        match last |> Option.bind _.Finished with
+        | Some finished -> return finished
         | None ->
             do! abandon client promptId
-            return Error $"no image after {client.Settings.ImageTimeout.TotalSeconds} s"
-        | Some(Error error) -> return Error error
+
+            if ct.IsCancellationRequested then
+                return Error "cancelled"
+            else
+                let lastError =
+                    last
+                    |> Option.bind _.LastError
+                    |> Option.map (fun error -> $" (last /history error: {error})")
+                    |> Option.defaultValue ""
+
+                return Error $"no image after {client.Settings.ImageTimeout.TotalSeconds} s{lastError}"
     }
 
 /// A finished image: its bytes and the seconds from queueing to having them.

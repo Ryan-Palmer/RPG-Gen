@@ -1,11 +1,10 @@
 // The server's JSON, as typed by the F# records (Engine Json.options: None fields are left out, unions are
 // { "Case": { ...fields } }, fieldless cases are strings). StoryView comes from src/RPGGen.Server/StoryView.fs.
 
+/** A story's header as players see it (StoryView.HeaderView: no dice seed). */
 export interface StoryHeader {
-  LogVersion: number;
   Id: string;
   Title: string;
-  Seed: number;
   Created: string;
 }
 
@@ -29,7 +28,6 @@ export interface Page {
   Number: number;
   Input: string;
   Rolls: RollResult[];
-  Beat: string;
   Summary: string;
   Narration: string;
   Shot?: Shot;

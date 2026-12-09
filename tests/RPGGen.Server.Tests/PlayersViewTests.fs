@@ -1,0 +1,179 @@
+/// Only what the players may see leaves the server (#77): no hidden exits or the places behind them, no DM
+/// notebook, facts or lore, no Resolver ops or beat, no dice seed. Checked on the JSON the browser gets (the
+/// /story-files filter is tested in TurnTests).
+module RPGGen.Server.Tests.PlayersViewTests
+
+open System
+open System.IO
+open System.Text
+open System.Threading.Tasks
+open Expecto
+open Microsoft.AspNetCore.Http
+open Microsoft.Extensions.DependencyInjection
+open Giraffe
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Server
+
+/// A seed whose digits would show in any JSON that carried it.
+let private seed = 987654321987654321UL
+
+let private secrets =
+    [ "secret-vault-name"
+      "secret-vault-description"
+      "a-hidden-way-label"
+      "notebook-secret-entry"
+      "notebook-agenda"
+      "fact-key-hidden"
+      "fact-value-hidden"
+      "lore-hidden-entry"
+      "requested-op-reason"
+      "rejected-op-reason"
+      "first-op-reason"
+      "the-beat-the-reader-has-not-seen"
+      string seed ]
+
+let private vault = LocationId "secret-vault"
+
+/// The fixture with one more page whose events add a hidden room behind a hidden exit, notebook entries, a fact and
+/// lore, and whose Resolver answer carries ops, rejections and a beat.
+let private story: Store.Story =
+    let last = List.last Fixture.story.Pages
+    let mira = Fixture.story.World.Party.Head
+    let destroy reason = DestroyItem(ItemId "rope", reason)
+
+    let page =
+        { last with
+            Number = last.Number + 1
+            Requested = [ destroy "requested-op-reason" ]
+            Rejected = [ { Op = destroy "rejected-op-reason"; Errors = [ "rejected-op-reason" ] } ]
+            FirstOps = Some [ destroy "first-op-reason" ]
+            FirstRejected = Some [ { Op = destroy "first-op-reason"; Errors = [] } ]
+            Beat = "the-beat-the-reader-has-not-seen"
+            Events =
+              [ LocationCreated
+                    { Id = vault
+                      Name = "secret-vault-name"
+                      Description = "secret-vault-description"
+                      Visual = "a vault"
+                      Exits = []
+                      Tags = Set.empty }
+                ExitAdded(
+                    Fixture.story.World.PartyLocation,
+                    { To = vault
+                      Label = "a-hidden-way-label"
+                      Tags = set [ "hidden" ] }
+                )
+                NotebookUpdated
+                    { Secrets = [ "notebook-secret-entry" ]
+                      Agendas = Map [ mira, "notebook-agenda" ]
+                      Clocks = [] }
+                FactSet("fact-key-hidden", "fact-value-hidden")
+                LoreAdded "lore-hidden-entry" ] }
+
+    { Header = { Fixture.story.Header with Seed = seed }
+      Pages = Fixture.story.Pages @ [ page ] }
+
+let private leaks (text: string) =
+    (secrets |> List.filter text.Contains) @ (if text.Contains "\"Seed\"" then [ "Seed" ] else [])
+
+let private body (context: HttpContext) =
+    Encoding.UTF8.GetString((context.Response.Body :?> MemoryStream).ToArray())
+
+let private contextWith (input: string) =
+    let context = DefaultHttpContext()
+
+    context.RequestServices <-
+        ServiceCollection()
+            .AddGiraffe()
+            .AddSingleton<Json.ISerializer>(Json.Serializer(RPGGen.Engine.Json.options))
+            .BuildServiceProvider()
+
+    context.Request.Body <- new MemoryStream(Encoding.UTF8.GetBytes input)
+    context.Request.ContentType <- "application/json"
+    context.Response.Body <- new MemoryStream()
+    context
+
+let private finish: HttpFunc = fun ctx -> Task.FromResult(Some ctx)
+
+/// A story folder holding `story`, for the handlers.
+let private stored () =
+    let root = Path.Combine(Path.GetTempPath(), $"rpggen-players-{Guid.NewGuid():N}")
+    let stories = Store.StoriesRoot root
+    Expect.isOk (Store.create stories story.Header) "created"
+
+    for page in story.Pages do
+        Expect.isOk (Store.append stories story.Header.Id page) $"page {page.Number}"
+
+    root, stories
+
+[<Tests>]
+let tests =
+    testList
+        "players' view"
+        [ test "the story view's JSON holds nothing hidden and no seed" {
+              let view = StoryView.ofStory story
+              Expect.equal (leaks (RPGGen.Engine.Json.serialize view)) [] "nothing hidden in the JSON"
+              // The secrets did reach the world: the test would pass vacuously otherwise.
+              Expect.isTrue (story.World.Locations.ContainsKey vault) "the hidden room is in the world"
+              Expect.isTrue (story.World.Facts.ContainsKey "fact-key-hidden") "the fact is in the world"
+          }
+
+          test "the text page's sheet is the players' summary" {
+              let sheet = (StoryView.ofStory story).Sheet
+              Expect.stringContains sheet "PARTY:" "the party heading (the text page's e2e test looks for it)"
+              Expect.stringContains sheet "Mira" "a member"
+              Expect.stringContains sheet "walk along the shore" "an open exit"
+              Expect.equal (leaks sheet) [] "nothing hidden"
+          }
+
+          test "a place behind a hidden exit shows once the party has been there" {
+              let last = List.last story.Pages
+
+              let visited =
+                  { story with
+                      Pages =
+                          story.Pages
+                          @ [ { last with
+                                  Number = last.Number + 1
+                                  Events = [ PartyMoved(vault, story.World.Party) ] } ] }
+
+              let names = (StoryView.ofStory visited).Places |> List.map _.Name
+              Expect.contains names "secret-vault-name" "reached, so known"
+          }
+
+          testTask "the story list sends no seed" {
+              let root, stories = stored ()
+
+              try
+                  let context = contextWith ""
+                  let! _ = Program.listStories { Stories = stories; Backend = { Tales = []; Opening = (fun _ _ _ _ -> Task.FromResult(Error "not used")); Turn = (fun _ _ _ _ _ -> Task.FromResult(Error "not used")) } } finish context
+                  let text = body context
+                  Expect.stringContains text story.Header.Id "the story is listed"
+                  Expect.equal (leaks text) [] "no seed"
+              finally
+                  Directory.Delete(root, true)
+          }
+
+          testTask "a turn's events carry no beat, ops, notebook or seed" {
+              let root, stories = stored ()
+              let page = List.last story.Pages
+
+              let backend: Backend.Backend =
+                  { Tales = []
+                    Opening = fun _ _ _ _ -> Task.FromResult(Error "not used")
+                    Turn =
+                      fun _ _ _ emit _ ->
+                          emit (Pipeline.Resolved(page.Beat, "summary", 1, None))
+                          emit (Pipeline.PageReady { page with Number = story.Pages.Length })
+                          Task.FromResult(Ok { page with Number = story.Pages.Length }) }
+
+              try
+                  let context = contextWith """{"Input":"We look around."}"""
+                  let! _ = Program.takeTurn { Stories = stories; Backend = backend } story.Header.Id finish context
+                  let text = body context
+                  Expect.stringContains text "event: PageReady" "the page was sent"
+                  Expect.equal (leaks text) [] "nothing hidden in the stream"
+              finally
+                  Directory.Delete(root, true)
+          } ]

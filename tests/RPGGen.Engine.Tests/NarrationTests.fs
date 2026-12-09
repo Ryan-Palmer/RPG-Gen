@@ -1,0 +1,139 @@
+/// Model calls against stub chat clients (no cassette): the narration cap and the empty narration (#76), and an
+/// unreadable structured reply (#78).
+module RPGGen.Engine.Tests.NarrationTests
+
+open System
+open System.Collections.Concurrent
+open System.Net.Http
+open System.Threading
+open System.Threading.Tasks
+open Expecto
+open FSharp.Control
+open Microsoft.Extensions.AI
+open RPGGen.Engine
+
+/// A chat client that streams `deltas` as the reply, keeping every delta it produced and noting when the stream is
+/// disposed (the HTTP response, in the real client).
+type StubChat(deltas: string seq) =
+    let produced = ConcurrentQueue<string>()
+    let disposed = TaskCompletionSource()
+
+    member _.Produced = produced.Count
+    member _.Disposed = disposed.Task.IsCompleted
+
+    interface IChatClient with
+        member _.GetResponseAsync(_, _, _) = failwith "the narrator only streams"
+
+        member _.GetStreamingResponseAsync(_, _, _) =
+            taskSeq {
+                try
+                    for text in deltas do
+                        produced.Enqueue text
+                        yield ChatResponseUpdate(ChatRole.Assistant, text)
+                finally
+                    disposed.TrySetResult() |> ignore
+            }
+
+        member _.GetService(_, _) = null
+        member _.Dispose() = ()
+
+/// An engine whose Narrator is the stub (the other agents are never called by an opening).
+let private engineWith (stub: StubChat) =
+    let engine = Pipeline.create (new HttpClient()) Llm.defaults
+    { engine with Narrator = Llm.agent stub "narrator" Prompts.narrator 0.9f }
+
+let private open' (stub: StubChat) : Task<Result<RPGGen.Core.Page, string> * Pipeline.TurnEvent list> =
+    task {
+        let events = ConcurrentQueue<Pipeline.TurnEvent>()
+        let! outcome = Pipeline.opening (engineWith stub) Samples.compass events.Enqueue CancellationToken.None
+        return outcome, List.ofSeq events
+    }
+
+/// The number of text deltas in each streamed (narration) reply recorded in the compass cassette.
+let private recordedNarrations () =
+    IO.Directory.GetFiles(PipelineTests.cassette, "*.json")
+    |> Array.toList
+    |> List.choose (fun path -> Json.deserialize<Cassette.Entry> (IO.File.ReadAllText path) |> Result.toOption)
+    |> List.filter (fun entry -> entry.Response.StartsWith "data:")
+    |> List.map (fun entry ->
+        entry.Response.Split('\n')
+        |> Array.filter (fun line -> line.StartsWith "data: {")
+        |> Array.sumBy (fun line ->
+            use chunk = Text.Json.JsonDocument.Parse(line.Substring 6)
+
+            chunk.RootElement.GetProperty("choices").EnumerateArray()
+            |> Seq.sumBy (fun choice ->
+                match choice.TryGetProperty "delta" with
+                | true, delta ->
+                    match delta.TryGetProperty "content" with
+                    | true, content when content.ValueKind = Text.Json.JsonValueKind.String && content.GetString() <> "" -> 1
+                    | _ -> 0
+                | _ -> 0)))
+
+[<Tests>]
+let tests =
+    testList
+        "narration"
+        [ testTask "a finished narration is the page's text" {
+              let stub = new StubChat([ "The tide "; "turns at "; "Cliff Foot." ])
+              let! (outcome: Result<RPGGen.Core.Page, string>), _ = open' stub
+              let page = Expect.wantOk outcome "narrated"
+              Expect.equal page.Narration "The tide turns at Cliff Foot." "the deltas joined"
+          }
+
+          testTask "an empty narration is a turn error, not a page" {
+              let stub = new StubChat([ ""; "  "; "\n" ])
+              let! (outcome: Result<RPGGen.Core.Page, string>), (events: Pipeline.TurnEvent list) = open' stub
+              Expect.equal outcome (Error "the storyteller wrote nothing") "no page"
+              Expect.isFalse (events |> List.exists _.IsPageReady) "no PageReady"
+          }
+
+          testTask "a narration that never ends stops at the cap, is a turn error and its stream is disposed" {
+              let stub = new StubChat(Seq.initInfinite (fun index -> $"again {index} "))
+              let! (outcome: Result<RPGGen.Core.Page, string>), (events: Pipeline.TurnEvent list) = open' stub
+
+              Expect.equal
+                  outcome
+                  (Error $"the storyteller ran past {Llm.maxProseDeltas} tokens without finishing (a repetition loop)")
+                  "no page"
+
+              Expect.isFalse (events |> List.exists _.IsPageReady) "no PageReady"
+              // The reader saw the deltas up to the cap, and nothing after it was asked for.
+              Expect.equal (events |> List.filter _.IsNarrationDelta |> List.length) Llm.maxProseDeltas "deltas up to the cap"
+              Expect.isLessThanOrEqual stub.Produced (Llm.maxProseDeltas + 1) "nothing read past the cap"
+              Expect.isTrue stub.Disposed "the stream (the HTTP response) was disposed"
+          }
+
+          test "the cap leaves clear headroom over the longest recorded narration" {
+              let longest = recordedNarrations () |> List.max
+              Expect.isGreaterThan longest 100 "the cassette's narrations were found"
+              Expect.isGreaterThanOrEqual Llm.maxProseDeltas (5 * longest) $"five times the longest ({longest} deltas)"
+          } ]
+
+/// A chat client whose every (non-streamed) reply is `text`.
+type StubReply(text: string) =
+    interface IChatClient with
+        member _.GetResponseAsync(_, _, _) =
+            Task.FromResult(ChatResponse(ChatMessage(ChatRole.Assistant, text)))
+
+        member _.GetStreamingResponseAsync(_, _, _) = failwith "not streamed"
+        member _.GetService(_, _) = null
+        member _.Dispose() = ()
+
+[<Tests>]
+let unreadable =
+    testList
+        "model errors"
+        [ testTask "an unreadable structured reply: the first line is for the reader, the raw reply follows (#78)" {
+              let raw = """{"Beat": "C:\Users\someone\secret.txt" and then it stops"""
+              let resolver = Llm.agent (new StubReply(raw)) "resolver" Prompts.resolver 0.4f
+
+              let! (result: Result<RPGGen.Core.Resolution, string>), _, (call: Llm.CallRecord) =
+                  Llm.runJson<RPGGen.Core.Resolution> resolver "Resolution" "{}" "prompt" CancellationToken.None
+
+              let error = Expect.wantError result "does not parse"
+              let lines = error.Split '\n'
+              Expect.equal lines[0] "the resolver's answer could not be read" "a short first line"
+              Expect.stringContains error raw "the raw reply is kept after it (for the logs)"
+              Expect.isTrue call.Resampled "resampled once"
+          } ]

@@ -60,7 +60,7 @@ let private loadOpened (services: Services) (id: string) =
             Ok story)
 
 let listStories (services: Services) : HttpHandler =
-    fun next ctx -> json (Store.list services.Stories) next ctx
+    fun next ctx -> json (Store.list services.Stories |> List.map StoryView.headerView) next ctx
 
 /// A character's portrait in the story folder, if it has been drawn.
 let private portraitOnDisk (services: Services) (id: string) (character: CharacterId) =
@@ -77,11 +77,8 @@ let getStory (services: Services) (id: string) : HttpHandler =
         | Ok story -> json (StoryView.ofStoryWith (portraitOnDisk services id) story) next ctx
         | Error error -> problem 404 error next ctx
 
-/// The page as players see it (StoryView.forPlayers: no events, which hold the DM notebook and hidden exits).
-let private forPlayers (emit: Pipeline.TurnEvent -> unit) (event: Pipeline.TurnEvent) =
-    match event with
-    | Pipeline.PageReady page -> emit (Pipeline.PageReady(StoryView.forPlayers page))
-    | other -> emit other
+/// Events as players see them (StoryView.eventForPlayers: no committed events, raw ops or beat).
+let private forPlayers (emit: Pipeline.TurnEvent -> unit) = StoryView.eventForPlayers >> emit
 
 let listTales (services: Services) : HttpHandler =
     fun next ctx -> json services.Backend.Tales next ctx
@@ -96,7 +93,11 @@ let beginningOf (tales: Tale list) (body: string) : Result<string * Beginning, s
         if String.IsNullOrWhiteSpace body then
             Ok { Tale = None; World = None }
         else
-            Json.deserialize<NewStoryRequest> body |> Result.mapError (sprintf "unreadable request: %s" >> List.singleton)
+            // The parser's own message goes to the log, not the reader (#78).
+            Json.deserialize<NewStoryRequest> body
+            |> Result.mapError (fun error ->
+                [ Failures.ofError "a new-story request was unreadable" $"the request could not be read (unreadable JSON)
+{error}" ])
 
     let fromTale (tale: Tale) = tale.Title, FromTale tale.Key
 
@@ -145,7 +146,7 @@ let createStory (services: Services) : HttpHandler =
 
                 // Two stories begun in the same second get distinct ids; an existing story is never overwritten.
                 match Store.createUnique services.Stories header (Store.newStoryId title now) with
-                | Error error -> return! problem 500 error next ctx
+                | Error error -> return! problem 500 (Failures.ofError "a story could not be begun" error) next ctx
                 | Ok header ->
                     ctx.Response.Headers["X-Story-Id"] <- header.Id
 
@@ -167,7 +168,7 @@ let createStory (services: Services) : HttpHandler =
                                     return stored
                                 with error ->
                                     Store.discard services.Stories header.Id
-                                    return Error error.Message
+                                    return Error(Failures.ofException "an opening failed" error)
                             })
 
                     return Some ctx
@@ -377,7 +378,8 @@ let main args =
     )
     |> ignore
     // Story assets (Phase 3 images, Phase 4 audio) by their page-relative path: /story-files/<id>/<path>. Revalidated
-    // too: a torn-out page's replacement reuses its picture's path (pages/<n>.png).
+    // too: a torn-out page's replacement reuses its picture's path (pages/<n>.png). Pictures and sound only: the
+    // story's own files (story.json with the dice seed, pages.jsonl with the DM's notebook) are never served.
     app.UseStaticFiles(
         StaticFileOptions(
             FileProvider = new PhysicalFileProvider(settings.StoriesFolder),

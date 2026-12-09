@@ -349,6 +349,44 @@ let tests =
                       Directory.Delete(root, true)
           }
 
+          testTask "page: /history failing for a moment still gets the picture (#79)" {
+              let root = Path.Combine(Path.GetTempPath(), $"rpggen-illustrate-{Guid.NewGuid():N}")
+
+              let story: Store.Story =
+                  { Header =
+                      { LogVersion = Store.currentLogVersion
+                        Id = "s"
+                        Title = "t"
+                        Seed = 1UL
+                        Created = DateTimeOffset.UnixEpoch }
+                    Pages = [ pageOf 0 openingEvents None ] }
+
+              // Every /history read fails twice (a 500, then a refused connection) before the prompt is done.
+              let comfy (request: Seen) (earlier: Seen list) =
+                  match request.Path with
+                  | "/upload/image" -> 200, utf8 """{"name":"x.png","subfolder":"rpggen","type":"input"}"""
+                  | "/prompt" -> 200, utf8 """{"prompt_id":"x"}"""
+                  | path when path.StartsWith "/history/" ->
+                      match earlier |> List.filter (fun seen -> seen.Path = path) |> List.length with
+                      | 0 -> 500, utf8 "Internal Server Error"
+                      | 1 -> raise (Net.Http.HttpRequestException "connection refused")
+                      | _ -> 200, utf8 (succeeded (path.Substring 9))
+                  | "/view" -> 200, pngHeader 768 1024
+                  | "/free" -> 200, [||]
+                  | _ -> 404, [||]
+
+              try
+                  let fake = new FakeComfy(comfy)
+                  // Room for the reads on a loaded machine; it returns as soon as the image is done.
+                  let client = { clientOf fake with Settings = { quick with ImageTimeout = TimeSpan.FromSeconds 10.0 } }
+                  let! result = Illustrate.page client idleGpu (Store.StoriesRoot root) story 0 CancellationToken.None
+                  Expect.equal (Expect.wantOk result "illustrated").Image "pages/0.png" "the picture"
+                  Expect.isFalse (fake.Seen |> List.exists (fun request -> request.Path = "/interrupt")) "nothing interrupted"
+              finally
+                  if Directory.Exists root then
+                      Directory.Delete(root, true)
+          }
+
           testTask "page: a failed image still frees ComfyUI" {
               let root = Path.Combine(Path.GetTempPath(), $"rpggen-illustrate-{Guid.NewGuid():N}")
 

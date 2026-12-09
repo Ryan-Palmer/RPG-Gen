@@ -58,7 +58,7 @@ let private answer state message =
                 try
                     request.Work() |> Result.mapError Failed
                 with error ->
-                    Error(Failed error.Message)
+                    Error(Failed(Failures.ofException "a tear-out failed" error))
 
             request.Reply.TrySetResult outcome |> ignore
 
