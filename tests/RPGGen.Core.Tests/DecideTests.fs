@@ -651,6 +651,17 @@ let tests =
               Expect.isNonEmpty (Invariants.check world standing) "down but not Prone"
           }
 
+          test "going down makes a timed Prone untimed, so it cannot run out while down (#99 skirmish)" {
+              let until = GameTime(World.minutes world.Clock + 1)
+              let shoved = { mira' world with Conditions = Map [ Prone, Some until ] }
+              let shovedWorld = { world with Characters = world.Characters.Add(miraId, shoved) }
+              let events = Decide.damage shoved 9 Piercing "a bite"
+              Expect.contains events (ConditionAdded(miraId, Prone, None)) "Prone with no end"
+              let down = Evolve.fold shovedWorld events
+              Expect.equal (mira' down).Conditions[Prone] None "untimed"
+              Expect.isEmpty (Invariants.check shovedWorld down) "sound"
+          }
+
           test "a long rest restores HP and takes eight hours" {
               let hurt = Evolve.fold world (Decide.damage (bram' world) 5 Slashing "cut")
               let before = World.minutes hurt.Clock

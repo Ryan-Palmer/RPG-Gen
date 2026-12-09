@@ -143,7 +143,8 @@ let damage (character: Character) (amount: int) (damageType: DamageType) (reason
               LifeChanged(character.Id, Down)
               ConditionAdded(character.Id, Unconscious, None)
               // SRD 5.2.1 Unconscious: "You have the Incapacitated and Prone conditions" (#88).
-              if not (character.Conditions.ContainsKey Prone) then
+              // A timed Prone (a shove, a fall) becomes untimed: it must not run out while they are down.
+              if character.Conditions.TryFind Prone <> Some None then
                   ConditionAdded(character.Id, Prone, None)
       elif current = 0 && character.Life = Down && character.Kind = PlayerCharacter && overflow >= character.Hp.Max then
           LifeChanged(character.Id, Dead) ]
@@ -665,9 +666,10 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                       "minutes must be positive (or null for until removed)" ]
 
             // A downed PC is unconscious until healed (#82): a timed Unconscious on them keeps no expiry, or the
-            // clock would wake them at 0 HP. Accepted rather than refused, so no repair round for a harmless op.
+            // clock would wake them at 0 HP. So does a timed Prone (#94: down implies Prone). Accepted rather than
+            // refused, so no repair round for a harmless op.
             let until =
-                if condition = Unconscious && character.Life = Down then
+                if (condition = Unconscious || condition = Prone) && character.Life = Down then
                     None
                 else
                     minutes |> Option.map (fun duration -> GameTime(World.minutes world.Clock + duration))
@@ -675,7 +677,7 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
             return
                 [ ConditionAdded(character.Id, condition, until)
                   // SRD 5.2.1 Unconscious: "You have the Incapacitated and Prone conditions"; Prone stays after (#88).
-                  if condition = Unconscious && not (character.Conditions.ContainsKey Prone) then
+                  if condition = Unconscious && character.Conditions.TryFind Prone <> Some None then
                       ConditionAdded(character.Id, Prone, None) ]
         }
 
