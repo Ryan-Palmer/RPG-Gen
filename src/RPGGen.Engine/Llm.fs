@@ -174,17 +174,14 @@ let parseOdds (answers: string list) (completion: string) =
         | _ -> None
     | _ -> None
 
-/// One plain-text question at temperature 0 whose answer is one word, and the odds of each word in `answers`,
-/// read from the first token's top_logprobs with case and spacing variants summed (Holly's first_word_odds,
-/// docs/holly-lessons.md). A direct HTTP call: the Agent Framework does not surface logprobs, and the cassette
-/// records at the HTTP layer anyway. None on any failure or when no logprobs come back; the caller must then keep
-/// its default. The odds are not normalised: the caller sees how much of the mass the answers hold.
-let firstWordOdds
+/// One question at temperature 0 whose answer is one word, and the odds of each word in `answers` (see
+/// firstWordOdds). `user` is the user turn's content: a string, or a list of content parts (text and images).
+let private oddsOfFirstWord
     (http: HttpClient)
     (settings: Settings)
     (agentName: string)
     (system: string)
-    (user: string)
+    (user: obj)
     (answers: string list)
     (ct: CancellationToken)
     =
@@ -199,7 +196,7 @@ let firstWordOdds
                    reasoning_effort = "none"
                    logprobs = true
                    top_logprobs = 10
-                   messages = [| {| role = "system"; content = system |}; {| role = "user"; content = user |} |] |}
+                   messages = [| {| role = "system"; content = (system :> obj) |}; {| role = "user"; content = user |} |] |}
 
         let! odds =
             task {
@@ -224,6 +221,45 @@ let firstWordOdds
 
         return odds, record
     }
+
+/// One plain-text question at temperature 0 whose answer is one word, and the odds of each word in `answers`,
+/// read from the first token's top_logprobs with case and spacing variants summed (Holly's first_word_odds,
+/// docs/holly-lessons.md). A direct HTTP call: the Agent Framework does not surface logprobs, and the cassette
+/// records at the HTTP layer anyway. None on any failure or when no logprobs come back; the caller must then keep
+/// its default. The odds are not normalised: the caller sees how much of the mass the answers hold.
+let firstWordOdds
+    (http: HttpClient)
+    (settings: Settings)
+    (agentName: string)
+    (system: string)
+    (user: string)
+    (answers: string list)
+    (ct: CancellationToken)
+    =
+    oddsOfFirstWord http settings agentName system (user :> obj) answers ct
+
+/// A data URL for a PNG, as the OpenAI image content part takes it.
+let pngDataUrl (png: byte array) =
+    "data:image/png;base64," + Convert.ToBase64String png
+
+/// firstWordOdds about pictures (the image judge, docs/evals.md § 3): the user turn is each PNG, then the question.
+/// Needs a model loaded with its vision projector (Gemma 4's mmproj in LM Studio).
+let firstWordOddsSeeing
+    (http: HttpClient)
+    (settings: Settings)
+    (agentName: string)
+    (system: string)
+    (pngs: byte array list)
+    (user: string)
+    (answers: string list)
+    (ct: CancellationToken)
+    =
+    let images =
+        pngs |> List.map (fun png -> {| ``type`` = "image_url"; image_url = {| url = pngDataUrl png |} |} :> obj)
+
+    let parts = Array.ofList (images @ [ {| ``type`` = "text"; text = user |} :> obj ])
+
+    oddsOfFirstWord http settings agentName system (parts :> obj) answers ct
 
 /// One item of streamed prose: a text delta with the seconds since the call started, then the total when it ends.
 type StreamItem =

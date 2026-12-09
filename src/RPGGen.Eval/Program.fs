@@ -139,6 +139,20 @@ let main argv =
         Runner.rescore folder (flag "--out" rest |> Option.defaultValue (Path.Combine(folder, "rescore.json")))
     // Pictures for a saved story through ComfyUI (127.0.0.1:8188), and a contact sheet in its folder.
     | "illustrate" :: folder :: rest -> wait (Illustrations.run folder (flag "--pages" rest))
+    // Image evals (docs/evals.md § 3): draw needs ComfyUI, judge needs LM Studio's Gemma 4 with vision.
+    | "images" :: "draw" :: rest ->
+        let set = flag "--set" rest |> Option.defaultValue "dev"
+        let label = flag "--label" rest |> Option.defaultValue "images"
+        wait (Images.draw repoRoot set label (flag "--reseed" rest) (flag "--scenarios" rest) (flag "--pages" rest))
+    | "images" :: "judge" :: run :: rest ->
+        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
+        let repeats = flag "--repeats" rest |> Option.map int |> Option.defaultValue 1
+        wait (Images.judge repoRoot folder repeats (flag "--as" rest) (flag "--scenarios" rest) (flag "--pages" rest))
+    | "images" :: "sheets" :: run :: rest ->
+        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
+        Images.sheets folder (flag "--as" rest)
+    | "images" :: "compare" :: baseRuns :: newRun :: rest -> Images.compare repoRoot baseRuns newRun (flag "--as" rest)
+    | "images" :: "calibrate" :: run :: rest -> Images.calibrate repoRoot run (flag "--as" rest)
     // An unknown --set is an error, never a silent run of the main set.
     | "labelled" :: rest ->
         match Labelled.setName (flag "--set" rest) with
@@ -186,5 +200,5 @@ let main argv =
 
         0
     | _ ->
-        eprintfn "usage: RPGGen.Eval probe | play [--record <folder> | --script <file>] | labelled [--set confirm] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | rescore <run> [--out <file>] | dump <folder> | illustrate <story folder> [--pages 1-3] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
+        eprintfn "usage: RPGGen.Eval probe | play [--record <folder> | --script <file>] | labelled [--set confirm] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | rescore <run> [--out <file>] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev] [--label L] [--reseed T] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
         2

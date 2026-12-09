@@ -522,3 +522,64 @@ let narrateUser (slice: string) (input: string) (beat: string) (facts: string li
 
 let openingUser (slice: string) =
     $"{slice}\nThis is the first page. Open the story: set the scene at the party's location and introduce each member of the party by name and look, then leave them on the edge of adventure."
+
+// ---------- The image judge (docs/evals.md § 3, 9 Dec) ----------
+// Gemma 4 vision answers one narrow question per call, read from first-token odds (Llm.firstWordOddsSeeing).
+// The wording is pinned by a test against docs/evals.md and changes only in a commit of its own, like a metric.
+
+let visionRule =
+    "You look at pictures from an illustrated storybook and answer questions about what is drawn. Judge only what you can see in the picture."
+
+/// Yes/no questions are asked in both option orders.
+let yesNoOrders = [ [ "YES"; "NO" ]; [ "NO"; "YES" ] ]
+
+let private optionLines (options: Map<string, string>) (order: string list) =
+    order |> List.map (fun word -> $"{word}: {options[word]}")
+
+let private oneWord (order: string list) =
+    let words = String.Join(", ", order)
+    $"Answer with one word: {words}."
+
+/// Is this character drawn in the picture? `looks` is the character's whole text (Illustrate.looks).
+let presentQuestion (name: string) (looks: string) (order: string list) =
+    let options =
+        Map
+            [ "YES", "some figure in the picture fits this description"
+              "NO", "no figure in the picture fits it" ]
+
+    String.Join(
+        "\n",
+        [ yield $"{name} looks like this: {looks}"
+          yield $"Is {name} drawn in this picture?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
+/// Is one attribute drawn on this character? `described` is the figure's description without the attribute asked
+/// about (it would give the answer away). Empty: on a portrait the figure is the main one; on a page the attribute
+/// itself must describe the figure.
+let shownQuestion (name: string) (described: string list) (onPortrait: bool) (attribute: string) (order: string list) =
+    let options =
+        Map
+            [ "YES", $"it is clearly drawn on {name}"
+              "NO", "it is missing or different, or it is only on someone else" ]
+
+    let figure =
+        match described with
+        | [] when onPortrait -> $"Look at {name}, the main figure."
+        | [] -> $"{name} is drawn as: {attribute}"
+        | others -> $"""{name} is drawn as: {String.Join(", ", others)}"""
+
+    String.Join(
+        "\n",
+        [ yield figure
+          yield $"Is this shown on {name}: {attribute}?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
+/// The answers to the figure count: one digit.
+let figureDigits = [ for digit in 0..9 -> string digit ]
+
+let figuresQuestion =
+    "How many figures are drawn in this picture? Count every person and every creature, however small or far away; do not count statues, carvings or pictures within the picture.\nAnswer with one number from 0 to 9 (9 means nine or more)."
