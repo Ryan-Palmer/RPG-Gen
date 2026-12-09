@@ -20,8 +20,10 @@ open RPGGen.Server.Replies // after Giraffe: its json is ours
 
 type TurnRequest = { Input: string }
 
-/// A new story's tale (Backend.Tales key); none: the first tale.
-type NewStoryRequest = { Tale: string option }
+/// A new story: a world written in the wizard, or a tale (Backend.Tales key); neither: the first tale.
+type NewStoryRequest =
+    { Tale: string option
+      World: Creation.WorldChoice option }
 
 /// Where stories live and what writes their pages.
 type Services =
@@ -83,46 +85,55 @@ let private forPlayers (emit: Pipeline.TurnEvent -> unit) (event: Pipeline.TurnE
 let listTales (services: Services) : HttpHandler =
     fun next ctx -> json services.Backend.Tales next ctx
 
-/// The tale a request asks for: its key, or the first tale when the body names none (or is empty).
-let private requestedTale (services: Services) (ctx: HttpContext) =
+let listClasses: HttpHandler = fun next ctx -> json StoryView.classes next ctx
+
+/// What a new-story request body asks to begin from, and its title. An empty body: the first tale. A written world is
+/// built and checked by Creation.opening here, before any story folder exists; unreadable JSON is an error, never
+/// quietly the first tale.
+let beginningOf (tales: Tale list) (body: string) : Result<string * Beginning, string> =
+    let request =
+        if String.IsNullOrWhiteSpace body then
+            Ok { Tale = None; World = None }
+        else
+            Json.deserialize<NewStoryRequest> body |> Result.mapError (sprintf "unreadable request: %s")
+
+    let fromTale (tale: Tale) = tale.Title, FromTale tale.Key
+
+    request
+    |> Result.bind (fun request ->
+        match request.World, request.Tale with
+        | Some world, _ ->
+            Creation.opening world
+            |> Result.map (fun spec -> spec.Bible.Title, Written spec)
+            |> Result.mapError (String.concat "; ")
+        | None, Some key -> tales |> List.tryFind (fun tale -> tale.Key = key) |> Option.map fromTale |> Result.requireSome $"no tale '{key}'"
+        | None, None -> tales |> List.tryHead |> Option.map fromTale |> Result.requireSome "there are no tales to begin")
+
+let private requestedBeginning (services: Services) (ctx: HttpContext) =
     task {
-        let! asked =
-            task {
-                try
-                    let! request = ctx.BindJsonAsync<NewStoryRequest>()
-
-                    return
-                        match box request with
-                        | null -> None
-                        | _ -> request.Tale
-                with _ ->
-                    return None
-            }
-
-        return
-            match asked with
-            | None -> services.Backend.Tales |> List.tryHead |> Result.requireSome "there are no tales to begin"
-            | Some key -> services.Backend.Tales |> List.tryFind (fun tale -> tale.Key = key) |> Result.requireSome $"no tale '{key}'"
+        use reader = new StreamReader(ctx.Request.Body)
+        let! body = reader.ReadToEndAsync()
+        return beginningOf services.Backend.Tales body
     }
 
 let createStory (services: Services) : HttpHandler =
     fun next ctx ->
         task {
-            match! requestedTale services ctx with
+            match! requestedBeginning services ctx with
             | Error error -> return! problem 400 error next ctx
-            | Ok tale ->
+            | Ok(title, beginning) ->
                 let now = DateTimeOffset.UtcNow
                 let seed = uint64 (Random.Shared.NextInt64())
 
                 let header id =
                     { LogVersion = Store.currentLogVersion
                       Id = id
-                      Title = tale.Title
+                      Title = title
                       Seed = seed
                       Created = now }
 
                 // Two stories begun in the same second get distinct ids; an existing story is never overwritten.
-                match Store.createUnique services.Stories header (Store.newStoryId tale.Title now) with
+                match Store.createUnique services.Stories header (Store.newStoryId title now) with
                 | Error error -> return! problem 500 error next ctx
                 | Ok header ->
                     ctx.Response.Headers["X-Story-Id"] <- header.Id
@@ -133,7 +144,7 @@ let createStory (services: Services) : HttpHandler =
                                 // A failed opening leaves no story behind (a header with no pages cannot be played).
                                 // Only this request's own story: createUnique made it.
                                 try
-                                    let! outcome = services.Backend.Opening tale.Key header (forPlayers emit) ctx.RequestAborted
+                                    let! outcome = services.Backend.Opening beginning header (forPlayers emit) ctx.RequestAborted
 
                                     let stored =
                                         outcome
@@ -201,6 +212,7 @@ let endpoints (services: Services) =
     // Ids from URLs pass Replies.storyId first: 404 before any scribe or path.
     [ GET
           [ route "/api/tales" (listTales services)
+            route "/api/classes" listClasses
             route "/api/stories" (listStories services)
             routef "/api/stories/%s" (Replies.storyId (getStory services)) ]
       POST

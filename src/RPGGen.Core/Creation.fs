@@ -249,7 +249,8 @@ let pc (choice: PcChoice) : Validation<Setup.PcSpec, string> =
 /// The opening spec from the wizard's choices, checked as far as the opening page itself (Setup.opening).
 let opening (choice: WorldChoice) : Validation<Setup.OpeningSpec, string> =
     validation {
-        do!
+        // and!: the world's errors and every character's errors are reported together.
+        let! () =
             require (
                 text "the title" 60 choice.Title
                 @ text "the genre" maxLine choice.Genre
@@ -267,7 +268,7 @@ let opening (choice: WorldChoice) : Validation<Setup.OpeningSpec, string> =
                     "two characters share a name" ]
             )
 
-        let! party = choice.Party |> List.traverseValidationA pc
+        and! party = choice.Party |> List.traverseValidationA pc
 
         let spec: Setup.OpeningSpec =
             { Bible =
