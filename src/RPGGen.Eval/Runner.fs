@@ -227,6 +227,48 @@ let overall (runs: StoryRun list) =
        CalmHostilePeople = total _.CalmHostilePeople.Length
        CalmHostileSamples =
         metrics |> List.collect _.CalmHostilePeople |> List.countBy id |> List.sortByDescending snd |> List.truncate 20
+       // Round pages, apart from the marks above (#105; docs/evals.md "Fights"): descriptive until the noise runs.
+       RoundPageMarks =
+        let marks = metrics |> List.map _.RoundMarks
+        let sum (count: Metrics.RoundMarks -> int) = marks |> List.sumBy count
+
+        {| Pages = sum _.Pages
+           OpRejectionFirst = ratio (sum _.FirstOpsRejected) (sum _.FirstOpsRequested)
+           OpRejectionFinal = ratio (sum _.OpsRejected) (sum _.OpsRequested)
+           GameWords = ratio (sum _.GameWordPages) (sum _.Pages)
+           LengthOk = ratio (sum _.LengthOkPages) (sum _.Pages)
+           WordsMedian = Stats.median (marks |> List.collect _.Words |> List.map float)
+           UnknownNames = ratio (sum _.UnknownNamePages) (sum _.Pages) |}
+       Fight =
+        let fights = metrics |> List.map _.Fight
+        let sum (count: Metrics.FightMetrics -> int) = fights |> List.sumBy count
+        let rounds = fights |> List.collect _.RoundsPerFight
+
+        // A count only a later ticket records: None (left out of the JSON) when no story recorded it, never 0.
+        let recorded (count: Metrics.FightMetrics -> int option) =
+            match fights |> List.choose count with
+            | [] -> None
+            | counts -> Some(List.sum counts)
+
+        {| RoundPages = sum _.RoundPages
+           FightsStarted = sum _.FightsStarted
+           FightEnds = fights |> List.collect _.FightEnds |> List.countBy string |> List.sort
+           RoundsPerFight =
+            {| Median = Stats.median (rounds |> List.map float)
+               Max = if rounds.IsEmpty then 0 else List.max rounds |}
+           StuckFights = rounds |> List.filter (fun count -> count > 10) |> List.length
+           UnfinishedFights = sum _.UnfinishedFights
+           Defaulted = ratio (sum _.Defaulted) (sum _.PartyTurns)
+           FoeTurns = sum _.FoeTurns
+           FoeFallbacks = recorded _.FoeFallbacks |> Option.map (fun hits -> ratio hits (sum _.FoeTurns))
+           TacticianFailures = recorded _.TacticianFailures |> Option.map (fun hits -> ratio hits (sum _.RoundPages))
+           HarmDropped = recorded _.HarmDropped |> Option.map (fun count -> float count / float (max 1 (sum _.RoundPages)))
+           XpDropped = recorded _.XpDropped |> Option.map (fun count -> float count / float (max 1 (sum _.RoundPages)))
+           FoeAttackAsHazard = sum _.FoeAttackAsHazard
+           PcDowns = sum _.PcDowns
+           PcDeaths = sum _.PcDeaths
+           PartyFell = sum _.PartyFell
+           RoundOrderNarration = Stats.mean (fights |> List.collect _.RoundOrderNarration) |}
        Interpret = timing "interpret"
        Resolve = timing "resolve"
        Repair = timing "repair"

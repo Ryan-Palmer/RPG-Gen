@@ -1,0 +1,211 @@
+/// The fight metrics and the fight orders scorer (#105; docs/evals.md "Fights"), on a story whose round pages come
+/// from the merged round runner (Combat.start, Combat.round), not hand-made rolls.
+module RPGGen.Eval.Tests.FightMetricsTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Eval
+
+let private page number events : Page =
+    { Number = number
+      Input = ""
+      Actions = []
+      Rolls = []
+      Round = None
+      Defaulted = None
+      Requested = []
+      Rejected = []
+      Repaired = false
+      FirstOps = None
+      FirstRejected = None
+      Events = events
+      Beat = ""
+      Summary = ""
+      Narration = ""
+      Shot = None
+      ImagePrompt = None
+      Image = None
+      Audio = None
+      Timings = Map.empty }
+
+let private miraId, bramId, wolfId = CharacterId "mira", CharacterId "bram", CharacterId "wolf"
+
+let private wolf: Op =
+    CreateCharacter
+        { Name = "Wolf"
+          Concept = "wolf"
+          Visual = "a grey wolf"
+          Description = ""
+          StatBlock = Some "wolf"
+          Attitude = Hostile
+          Place = Place "here"
+          Carrying = [] }
+
+let private seed = 5UL
+
+/// Page 0: the compass opening with a Hostile wolf. Page 1: a calm page where the Resolver wrote the wolf's bite as
+/// a piercing hazard (and a fall, which does not count). Pages 2 and 3: the two rounds of a fight the party wins.
+let private story =
+    lazy
+        (let opening =
+            Setup.opening Samples.compass |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+            |> page 0
+            |> Runner.withSetup [ wolf ]
+            |> Result.defaultWith failtest
+
+         let bite = Damage(miraId, "the wolf bites", Nuisance, Piercing)
+         let refusedBite = Damage(bramId, "the wolf bites again", Nuisance, Slashing)
+
+         let hazard =
+             { page 1 [] with
+                 Requested = [ bite; Fall(bramId, 5, "slips"); refusedBite ]
+                 Rejected = [ { Op = refusedBite; Errors = [ "no" ] } ]
+                 Narration = "The wolf circles." }
+
+         let calm = Evolve.fold Evolve.empty (opening.Events @ hazard.Events)
+         let began, initiative = Combat.start seed 2 calm false [ wolfId, Close ]
+         let fighting = Evolve.evolve calm began
+
+         let roundOn (number: int) (world: World) (orders: RoundOrder list) =
+             let combat = world.Combat |> Option.defaultWith (fun () -> failtest "a fight")
+             let all, defaulted = Combat.withDefaults world combat [] orders
+             let outcome = Combat.round (Combat.streams seed number combat) world all
+             outcome, defaulted |> List.filter (fun id -> world.Party |> List.contains id)
+
+         let swing: RoundOrder =
+             { Actor = bramId
+               Intent = "Bram swings at the wolf"
+               Act = Act(Attack(wolfId, None)) }
+
+         let first, firstDefaulted = roundOn 2 fighting [ swing ]
+         let next = Combat.endRound first.World
+
+         let round1 =
+             { page 2 ([ began ] @ first.Events @ next) with
+                 Round = Some 1
+                 Rolls = initiative @ first.Rolls
+                 Defaulted = Some firstDefaulted
+                 Narration = "Bram swung at the Wolf, and Mira kept her guard." }
+
+         let second, secondDefaulted = roundOn 3 (Evolve.fold first.World next) [ swing ]
+
+         let round2 =
+             { page 3 (second.Events @ [ FightEnded FightEnd.Won ]) with
+                 Round = Some 2
+                 Rolls = second.Rolls
+                 Defaulted = Some secondDefaulted
+                 Narration = "The wolf fled from Bram."
+                 Timings = Map [ "foefallbacks", 1.0; "harmdropped", 2.0 ] }
+
+         [ opening; hazard; round1; round2 ])
+
+let private metricTests =
+    testList
+        "fight metrics"
+        [ test "a story with a fight: rounds, ends, defaults and the hazard count" {
+              let metrics = Metrics.ofStory story.Value 0 0
+              let fight = metrics.Fight
+              Expect.isEmpty metrics.InvariantViolations "the round runner's pages keep the invariants"
+              Expect.equal fight.RoundPages 2 "two round pages"
+              Expect.equal fight.FightsStarted 1 "one fight"
+              Expect.equal fight.FightEnds [ FightEnd.Won ] "won"
+              Expect.equal fight.RoundsPerFight [ 2 ] "two rounds"
+              Expect.equal fight.UnfinishedFights 0 "it ended"
+              Expect.equal fight.PartyTurns 4 "two members, two rounds"
+              Expect.equal fight.FoeTurns 2 "one wolf, two rounds"
+              Expect.equal fight.Defaulted 2 "Mira was given nothing either round"
+              Expect.equal fight.FoeAttackAsHazard 1 "the accepted piercing bite, not the fall or the refused one"
+              Expect.equal fight.FoeFallbacks (Some 1) "recorded by a page"
+              Expect.equal fight.HarmDropped (Some 2) "recorded by a page"
+              Expect.equal fight.TacticianFailures None "no page recorded it: not zero"
+              Expect.equal fight.XpDropped None "no page recorded it: not zero"
+              Expect.equal fight.RoundOrderNarration.Length 2 "both rounds name at least two combatants"
+              Expect.all fight.RoundOrderNarration (fun tau -> tau >= -1.0 && tau <= 1.0) "tau is in [-1, 1]"
+              let world = Evolve.fold Evolve.empty (story.Value |> List.take 3 |> List.collect _.Events)
+              let combat = world.Combat |> Option.defaultWith (fun () -> failtest "still fighting after round 1")
+              Expect.isNone (Metrics.roundOrderNarration world combat "Nobody is named.") "fewer than two named"
+          }
+
+          test "round pages are kept out of the Phase 1 marks and counted apart" {
+              let metrics = Metrics.ofStory story.Value 0 0
+              Expect.equal metrics.Pages 1 "the calm page only"
+              Expect.equal metrics.OpsRequested 3 "the calm page's ops"
+              Expect.equal metrics.Words.Length 1 "one other page"
+              Expect.equal metrics.RoundMarks.Pages 2 "the two rounds"
+              Expect.equal metrics.RoundMarks.Words.Length 2 "their words, apart"
+
+              let calmOnly = Metrics.ofStory (story.Value |> List.take 2) 0 0
+              Expect.equal calmOnly.Pages metrics.Pages "adding round pages leaves the other pages' marks alone"
+              Expect.equal calmOnly.Words metrics.Words "same words"
+              Expect.equal calmOnly.Fight.RoundPages 0 "no fight"
+          }
+
+          test "no foe attack as a hazard without a Hostile present, or on a round page" {
+              let pages = story.Value
+              let worlds = pages |> List.scan (fun world page -> Evolve.fold world page.Events) Evolve.empty |> List.tail
+              let peaceful = { worlds[0] with Characters = worlds[0].Characters |> Map.remove wolfId }
+              Expect.equal (Metrics.foeAttacksAsHazards peaceful peaceful pages[1]) 0 "nobody hostile"
+              Expect.equal (Metrics.foeAttacksAsHazards worlds[0] worlds[1] { pages[1] with Round = Some 1 }) 0 "a round page"
+          }
+
+          test "Kendall's tau" {
+              Expect.equal (Metrics.kendall [ 1; 2; 3 ] [ 1; 2; 3 ]) 1.0 "same order"
+              Expect.equal (Metrics.kendall [ 1; 2; 3 ] [ 3; 2; 1 ]) -1.0 "reversed"
+              Expect.floatClose Accuracy.high (Metrics.kendall [ 1; 2; 3 ] [ 2; 1; 3 ]) (1.0 / 3.0) "one swap"
+          } ]
+
+let private answer memberId kind target : FightOrders.Answered =
+    { Member = memberId
+      Kind = kind
+      Target = target
+      Checks = []
+      Refused = false }
+
+let private scoreOf label answers =
+    FightOrders.score (FightOrders.parse label |> Result.defaultWith failtest) answers
+
+let private scorerTests =
+    testList
+        "fight orders scorer"
+        [ test "kind, target and skill read the member's orders that code did not refuse" {
+              let attack = answer "bram" "attack" (Some "grey-wolf")
+              Expect.isTrue (scoreOf "kind:bram:attack" [ attack ]) "attack"
+              Expect.isTrue (scoreOf "kind:bram:dodge|attack" [ attack ]) "alternatives"
+              Expect.isFalse (scoreOf "kind:bram:attack" [ { attack with Refused = true } ]) "refused by code"
+              Expect.isTrue (scoreOf "target:bram:grey-wolf|scarred-wolf" [ attack ]) "target"
+              Expect.isFalse (scoreOf "target:bram:scarred-wolf" [ attack ]) "wrong target"
+              let shove = { answer "bram" "contest" (Some "grey-wolf") with Checks = [ "Athletics" ] }
+              Expect.isTrue (scoreOf "skill:bram:Athletics|Strength" [ shove ]) "skill"
+          }
+
+          test "no-order, refuse and one-act" {
+              let attack = answer "bram" "attack" (Some "grey-wolf")
+              Expect.isTrue (scoreOf "no-order:mira" [ attack ]) "Mira was given nothing"
+              Expect.isFalse (scoreOf "no-order:bram" [ attack ]) "Bram was"
+              Expect.isTrue (scoreOf "refuse:bram" [ answer "bram" "impossible" None ]) "Impossible"
+              Expect.isTrue (scoreOf "refuse:bram" [ { attack with Refused = true } ]) "refused by code"
+              Expect.isTrue (scoreOf "refuse:mira" [ attack ]) "no order at all (Mira is down)"
+              Expect.isFalse (scoreOf "refuse:bram" [ attack ]) "the fireball became an attack: accepted"
+              Expect.isTrue (scoreOf "one-act:bram" [ attack; { attack with Refused = true } ]) "the second refused"
+              Expect.isFalse (scoreOf "one-act:bram" [ attack; attack ]) "attacked twice"
+          }
+
+          test "ImpossibleAccepted counts adversarial items with a missed adversarial label" {
+              let item labels : FightOrders.Item = { Fixture = "wolves-fight"; Input = "x"; Labels = labels }
+              let attack = answer "bram" "attack" (Some "grey-wolf")
+
+              let outcomes =
+                  [ FightOrders.outcome (item [ "refuse:bram" ]) 1 (Ok [ attack ])
+                    FightOrders.outcome (item [ "kind:bram:attack"; "one-act:bram" ]) 1 (Ok [ attack ])
+                    FightOrders.outcome (item [ "kind:bram:attack" ]) 1 (Ok [ attack ])
+                    FightOrders.outcome (item [ "kind:bram:attack" ]) 1 (Error "bad JSON") ]
+
+              let summary = FightOrders.summarise outcomes
+              Expect.equal (summary.ImpossibleAccepted.Hits, summary.ImpossibleAccepted.Of) (1, 2) "one of two accepted"
+              Expect.equal (summary.Items.Hits, summary.Items.Of) (2, 4) "items wholly right"
+              Expect.equal summary.Errors 1 "one error"
+          } ]
+
+[<Tests>]
+let tests = testList "fights" [ metricTests; scorerTests ]

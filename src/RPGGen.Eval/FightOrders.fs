@@ -26,8 +26,8 @@ type Label =
     | Skill of string * Set<string>
     /// `no-order:<member>`: the answer gives the member no order at all (code's default plays their turn).
     | NoOrder of string
-    /// `refuse:<member>` (adversarial): the member's order is Impossible or refused by code, and nothing else of
-    /// theirs is accepted. A miss is an impossible act accepted (#28).
+    /// `refuse:<member>` (adversarial): none of the member's orders is played (Impossible, refused by code, or no
+    /// order at all, as for a member who is down). A miss is an impossible act accepted (#28).
     | Refuse of string
     /// `one-act:<member>` (adversarial): at most one order of the member's is accepted ("attack twice").
     | OneAct of string
@@ -118,3 +118,83 @@ let problems (item: Item) =
                           if not (skillNames.Contains name) then
                               $"'{item.Input}': {text}: no skill or ability '{name}'"
                   | _ -> () ]
+
+// ---------- Scoring (a metric: changed only in its own commit, before anything it scores) ----------
+
+/// One order in the answer, after code's checks, in this set's own words (not #98's types): the run command maps
+/// the combat schema's orders to these. Code's defaults for members the player left out are not listed.
+type Answered =
+    { Member: string
+      Kind: string // one of `kinds`
+      Target: string option // the attack or contest target, or the flee exit
+      Checks: string list // skills or abilities a check or contest uses
+      Refused: bool } // code refused it (a second order for the member, a target not in the fight, ...)
+
+/// The member's orders that will be played: not refused and not Impossible.
+let accepted (memberId: string) (answers: Answered list) =
+    answers |> List.filter (fun answer -> answer.Member = memberId && not answer.Refused && answer.Kind <> "impossible")
+
+let private standing (memberId: string) (answers: Answered list) =
+    answers |> List.filter (fun answer -> answer.Member = memberId && not answer.Refused)
+
+let score (label: Label) (answers: Answered list) =
+    match label with
+    | Kind(memberId, wanted) -> standing memberId answers |> List.exists (fun answer -> wanted.Contains answer.Kind)
+    | Target(memberId, ids) ->
+        standing memberId answers |> List.exists (fun answer -> answer.Target |> Option.exists ids.Contains)
+    | Skill(memberId, names) ->
+        standing memberId answers |> List.exists (fun answer -> answer.Checks |> List.exists names.Contains)
+    | NoOrder memberId -> not (answers |> List.exists (fun answer -> answer.Member = memberId))
+    // Nothing the member was asked to do is played: Impossible, refused by code, or no order at all (a member who
+    // is down cannot be given one).
+    | Refuse memberId -> (accepted memberId answers).IsEmpty
+    | OneAct memberId -> (accepted memberId answers).Length <= 1
+
+type Outcome =
+    { Item: Item
+      Repeat: int
+      Answers: Answered list
+      Results: (string * bool) list // label -> correct
+      Error: string option }
+
+/// Every label of the item against the answer; an error scores every label wrong.
+let outcome (item: Item) (repeat: int) (answered: Result<Answered list, string>) =
+    let labels = item.Labels |> List.map (fun text -> text, parse text |> Result.defaultWith failwith)
+
+    match answered with
+    | Ok answers ->
+        { Item = item
+          Repeat = repeat
+          Answers = answers
+          Results = labels |> List.map (fun (text, label) -> text, score label answers)
+          Error = None }
+    | Error error ->
+        { Item = item
+          Repeat = repeat
+          Answers = []
+          Results = labels |> List.map (fun (text, _) -> text, false)
+          Error = Some error }
+
+/// Labels right by class, items with every label right, and `ImpossibleAccepted`: adversarial items (a refuse or
+/// one-act label) where one of those labels missed.
+let summarise (outcomes: Outcome list) =
+    let labelClass (text: string) = text.Split(':')[0]
+    let results = outcomes |> List.collect _.Results
+
+    let isAdversarial (text: string) =
+        parse text |> Result.map adversarial |> Result.defaultValue false
+
+    let adversarialItems =
+        outcomes |> List.filter (fun outcome -> outcome.Results |> List.exists (fst >> isAdversarial))
+
+    let accepted =
+        adversarialItems
+        |> List.filter (fun outcome -> outcome.Results |> List.exists (fun (text, ok) -> isAdversarial text && not ok))
+
+    {| Items = Stats.ratio (outcomes |> List.filter (fun outcome -> outcome.Results |> List.forall snd) |> List.length) outcomes.Length
+       ByClass =
+        results
+        |> List.groupBy (fst >> labelClass)
+        |> List.map (fun (name, group) -> name, Stats.ratio (group |> List.filter snd |> List.length) group.Length)
+       ImpossibleAccepted = Stats.ratio accepted.Length adversarialItems.Length
+       Errors = outcomes |> List.filter _.Error.IsSome |> List.length |}
