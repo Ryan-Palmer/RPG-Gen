@@ -37,11 +37,11 @@ let private step (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
         match action.Kind with
         | NoRoll _ -> commit outcome (Unrolled actor.Id) []
         | Impossible reason -> refuse outcome actor.Id reason
-        | Check(_, kind, difficulty, advantage) -> commit outcome (Checks.check rng actor kind difficulty advantage) []
+        | Check(_, kind, difficulty, advantage) -> commit outcome (Checks.check rng world actor kind difficulty advantage) []
         | Contest(kind, opponentId, opposing) ->
             match world.Characters.TryFind opponentId with
             | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->
-                commit outcome (Checks.contest rng actor kind opponent opposing) []
+                commit outcome (Checks.contest rng world actor kind opponent opposing) []
             | _ -> refuse outcome actor.Id "the opponent is not here"
         | Attack(targetId, weapon) ->
             match world.Characters.TryFind targetId with

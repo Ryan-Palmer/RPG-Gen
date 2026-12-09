@@ -49,16 +49,42 @@ let (|ShieldItem|BodyArmorItem|NotArmor|) (item: Item) =
         | None -> NotArmor
     | _ -> NotArmor
 
+/// The body armour a character wears (not a shield; destroyed armour is not worn).
+let bodyArmor (world: World) (character: Character) =
+    equippedItems world character
+    |> List.tryPick (function
+        | BodyArmorItem armor -> Some armor
+        | _ -> None)
+
+/// SRD 5.2.1 Equipment, "Armor Training": a class's training covers the armour categories it lists. "A monster has
+/// training with any armor in its stat block": a character with no class (an NPC sheet) is trained.
+let armorTrained (character: Character) (armor: Srd.ArmorData) =
+    match character.Class |> Option.bind Srd.tryClass with
+    | None -> true
+    | Some classData ->
+        match classData.Armor, armor.Category with
+        | Srd.AllArmorAndShields, _ -> true
+        | Srd.LightMediumAndShields, (Srd.ArmorCategory.Light | Srd.ArmorCategory.Medium | Srd.ArmorCategory.Shield) -> true
+        | Srd.LightAndShields, (Srd.ArmorCategory.Light | Srd.ArmorCategory.Shield) -> true
+        | Srd.LightArmor, Srd.ArmorCategory.Light -> true
+        | _ -> false
+
+/// SRD 5.2.1 "Armor Training": "If you wear Light, Medium, or Heavy armor and lack training with it, you have
+/// Disadvantage on any D20 Test that involves Strength or Dexterity" (and can't cast spells: Phase 5). #85.
+let wearsUntrainedArmor (world: World) (character: Character) =
+    bodyArmor world character |> Option.exists (armorTrained character >> not)
+
+/// SRD 5.2.1 Armor table, Stealth column: "the wearer has Disadvantage on Dexterity (Stealth) checks". #85.
+let armorHampersStealth (world: World) (character: Character) =
+    bodyArmor world character |> Option.exists _.StealthDisadvantage
+
 /// Armour Class from equipped armour and shield: unarmoured 10 + Dex.
 let armorClass (world: World) (character: Character) =
     let equipped = equippedItems world character
     let dexterity = modifier character Dexterity
 
     let body =
-        equipped
-        |> List.tryPick (function
-            | BodyArmorItem armor -> Some armor
-            | _ -> None)
+        bodyArmor world character
         // SRD: light armour adds the Dex modifier, medium adds it up to +2 (a penalty still counts), heavy adds
         // none at all, not even a penalty (#81).
         |> Option.map (fun armor ->

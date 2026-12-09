@@ -25,15 +25,27 @@ let rollD20 (rng: Rng) (advantage: Advantage) (modifier: int) : D20 =
       Total = kept + modifier
       Advantage = advantage }
 
-/// Advantage sources from the roller's own conditions for an ability check or save.
-let private checkSources (character: Character) (check: CheckKind) =
+/// The ability a check or save uses.
+let private abilityOf =
+    function
+    | SkillCheck skill -> Rules.skillAbility skill
+    | AbilityCheck ability
+    | SavingThrow ability -> ability
+
+/// Advantage sources from the roller's own conditions and armour for an ability check or save.
+let private checkSources (world: World) (character: Character) (check: CheckKind) =
     [ if has character Poisoned || has character Frightened then
           match check with
           | SavingThrow _ -> ()
           | _ -> Disadvantage
       match check with
       | SavingThrow Dexterity when has character Restrained -> Disadvantage
-      | _ -> () ]
+      | _ -> ()
+      // Armour (#85): Stealth-hampering armour, and armour worn without training on Strength and Dexterity tests.
+      if check = SkillCheck Stealth && Sheet.armorHampersStealth world character then
+          Disadvantage
+      if (abilityOf check = Strength || abilityOf check = Dexterity) && Sheet.wearsUntrainedArmor world character then
+          Disadvantage ]
 
 /// Saves that fail automatically (Paralyzed, Petrified, Stunned, Unconscious: Strength and Dexterity saves).
 let private autoFail (character: Character) =
@@ -43,22 +55,31 @@ let private autoFail (character: Character) =
         [ Paralyzed; Petrified; Stunned; Unconscious ] |> List.exists (has character)
     | _ -> false
 
-let test (rng: Rng) (character: Character) (check: CheckKind) (asked: Advantage) =
-    let advantage = Rules.combine (asked :: checkSources character check)
+let test (rng: Rng) (world: World) (character: Character) (check: CheckKind) (asked: Advantage) =
+    let advantage = Rules.combine (asked :: checkSources world character check)
     rollD20 rng advantage (Sheet.checkBonus character check + exhaustionPenalty character)
 
 /// An ability check or save against a DC. Ability checks have no critical results (SRD).
-let check (rng: Rng) (character: Character) (kind: CheckKind) (difficulty: Difficulty) (asked: Advantage) =
+let check (rng: Rng) (world: World) (character: Character) (kind: CheckKind) (difficulty: Difficulty) (asked: Advantage) =
     let dc = Rules.dc difficulty
-    let roll = test rng character kind asked
+    let roll = test rng world character kind asked
     let success = not (autoFail character kind) && roll.Total >= dc
     Checked(character.Id, kind, dc, roll, success)
 
-/// Opposed checks: the higher total wins; a tie keeps things as they were, so the actor does not win.
-let contest (rng: Rng) (actor: Character) (kind: CheckKind) (opponent: Character) (opposing: CheckKind) =
-    let actorRoll = test rng actor kind Normal
-    let opponentRoll = test rng opponent opposing Normal
-    Contested(actor.Id, actorRoll, opponent.Id, opponentRoll, actorRoll.Total > opponentRoll.Total)
+/// Opposed checks: the higher total wins; a tie keeps things as they were, so the actor does not win. A Strength or
+/// Dexterity save that fails automatically (Paralyzed, Unconscious...) loses whatever the roll (#88); the SRD has no
+/// automatic failure for ability checks, so those rolls stand.
+let contest (rng: Rng) (world: World) (actor: Character) (kind: CheckKind) (opponent: Character) (opposing: CheckKind) =
+    let actorRoll = test rng world actor kind Normal
+    let opponentRoll = test rng world opponent opposing Normal
+
+    let wins =
+        match autoFail actor kind, autoFail opponent opposing with
+        | true, _ -> false
+        | false, true -> true
+        | false, false -> actorRoll.Total > opponentRoll.Total
+
+    Contested(actor.Id, actorRoll, opponent.Id, opponentRoll, wins)
 
 /// An attack roll and, on a hit, its damage. Natural 20 always hits and doubles the damage dice;
 /// natural 1 always misses. Melee hits on a Paralyzed or Unconscious target are critical.
@@ -67,6 +88,9 @@ let attack (rng: Rng) (world: World) (attacker: Character) (target: Character) (
 
     let sources =
         [ if [ Blinded; Poisoned; Prone; Restrained; Frightened ] |> List.exists (has attacker) then
+              Disadvantage
+          // Weapon and unarmed attacks use Strength or Dexterity: untrained armour hampers them all (#85).
+          if Sheet.wearsUntrainedArmor world attacker then
               Disadvantage
           if has attacker Invisible then Advantage
           if has target Invisible then Disadvantage
@@ -88,6 +112,7 @@ let attack (rng: Rng) (world: World) (attacker: Character) (target: Character) (
             0
         else
             let dice = if critical then { line.Damage with Count = line.Damage.Count * 2 } else line.Damage
-            max 1 (snd (Rng.roll rng dice))
+            // SRD 5.2.1 Damage Rolls: "it's possible to deal 0 damage but not negative damage" (#88).
+            max 0 (snd (Rng.roll rng dice))
 
     Attacked(attacker.Id, target.Id, line.Name, roll, ac, hit, critical, damage), line.DamageType

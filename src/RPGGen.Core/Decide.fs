@@ -99,16 +99,32 @@ let private holder (world: World) (itemId: ItemId option) (Destination text) =
             return InContainer box.Id
         }
 
+/// The place a holder is in: the place itself, where the holding person stands, or where the container is.
+[<TailCall>]
+let rec private placeOf (world: World) (seen: Set<ItemId>) (holder: Holder) =
+    match holder with
+    | InLocation id -> Some id
+    | HeldBy id -> world.Characters.TryFind id |> Option.map _.Location
+    | InContainer box ->
+        match world.Items.TryFind box with
+        | Some container when not (seen.Contains box) -> placeOf world (seen.Add box) container.Holder
+        | _ -> None
+
+let private placeName (world: World) (id: LocationId) =
+    world.Locations.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.location id)
+
 let private newId (world: World) (name: string) =
     let slug = Slug.ofName name
     if slug = "" then Error [ $"'{name}' gives an empty id" ] else Ok(Slug.unique (World.idTaken world) slug)
 
 // ---------- shared consequences ----------
 
+/// The average level of the living party (the downed count, the dead do not), rounded down: the SRD has no
+/// party-level rule, and its general "Round Down" rule applies to any division (SRD 5.2.1, #88).
 let partyLevel (world: World) =
-    match world.Party |> List.choose world.Characters.TryFind with
+    match world.Party |> List.choose world.Characters.TryFind |> List.filter (fun character -> character.Life <> Dead) with
     | [] -> 1
-    | members -> members |> List.averageBy (fun character -> float character.Level) |> round |> int
+    | members -> (members |> List.sumBy _.Level) / members.Length
 
 /// HP after damage (temporary HP first), and what that does to life: a PC at 0 HP goes Down (unconscious);
 /// damage that leaves at least the HP maximum still to take kills outright; an NPC at 0 HP dies.
@@ -126,13 +142,18 @@ let damage (character: Character) (amount: int) (damageType: DamageType) (reason
           else
               LifeChanged(character.Id, Down)
               ConditionAdded(character.Id, Unconscious, None)
+              // SRD 5.2.1 Unconscious: "You have the Incapacitated and Prone conditions" (#88).
+              if not (character.Conditions.ContainsKey Prone) then
+                  ConditionAdded(character.Id, Prone, None)
       elif current = 0 && character.Life = Down && character.Kind = PlayerCharacter && overflow >= character.Hp.Max then
           LifeChanged(character.Id, Dead) ]
 
+/// Healing up to the HP maximum; Healed records what was restored, not the roll (#88). Waking from Down ends
+/// Unconscious but leaves the character Prone (SRD 5.2.1 Unconscious: "When this condition ends, you remain Prone").
 let heal (character: Character) (amount: int) =
     let hp = { character.Hp with Current = min character.Hp.Max (character.Hp.Current + amount) }
 
-    [ Healed(character.Id, amount, hp)
+    [ Healed(character.Id, hp.Current - character.Hp.Current, hp)
       if character.Life = Down && hp.Current > 0 then
           LifeChanged(character.Id, Alive)
           ConditionRemoved(character.Id, Unconscious) ]
@@ -178,7 +199,8 @@ let awardXp (world: World) (size: XpAward) =
 let rec private spendHitDice (rng: Rng) (character: Character) hp dice =
     if dice > 0 && character.Hp.Max - hp >= character.HitDie / 2 + 1 then
         let _, rolled = Rng.roll rng (Dice.d 1 character.HitDie |> Dice.plus (Sheet.modifier character Constitution))
-        spendHitDice rng character (min character.Hp.Max (hp + max 0 rolled)) (dice - 1)
+        // SRD 5.2.1 Short Rest: "You regain Hit Points equal to the total (minimum of 1 Hit Point)" (#88).
+        spendHitDice rng character (min character.Hp.Max (hp + max 1 rolled)) (dice - 1)
     else
         hp, dice
 
@@ -195,6 +217,13 @@ let rest (rng: Rng) (world: World) (kind: RestKind) =
         [ for KeyValue(name, resource) in character.Resources do
               if recharges |> List.contains resource.Recharge && resource.Current < resource.Max then
                   ResourceSet(character.Id, name, resource.Max) ]
+
+    // An hour or more of rest ends lying down: a Prone member who is awake gets up (a downed one wakes first; a
+    // knocked-out one stays down). The SRD leaves a woken creature Prone; standing costs only movement (#88).
+    let standUp (character: Character) =
+        [ if character.Conditions.ContainsKey Prone
+             && not (character.Life = Alive && character.Conditions.ContainsKey Unconscious) then
+              ConditionRemoved(character.Id, Prone) ]
 
     // The clock moves after the recovery, against the world it leaves, so a condition the recovery already
     // ended (a downed PC's Unconscious) is not removed a second time by expiry (#82).
@@ -213,7 +242,8 @@ let rest (rng: Rng) (world: World) (kind: RestKind) =
               if hp <> character.Hp.Current then
                   yield! heal character (hp - character.Hp.Current)
 
-              yield! refill character [ OnShortRest ] ]
+              yield! refill character [ OnShortRest ]
+              yield! standUp character ]
         |> thenTime 60
     | LongRest ->
         [ for character in members do
@@ -224,6 +254,7 @@ let rest (rng: Rng) (world: World) (kind: RestKind) =
                   HitDiceSet(character.Id, character.HitDice.Max)
 
               yield! refill character [ OnShortRest; OnLongRest ]
+              yield! standUp character
 
               if character.Exhaustion > 0 then
                   ExhaustionSet(character.Id, character.Exhaustion - 1) ]
@@ -479,6 +510,17 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
             let! item = findItem world id
             let! newHolder = holder world (Some id) toward
 
+            // An item changes hands only within one place (#54): a reward is not handed over by someone elsewhere.
+            do!
+                match placeOf world Set.empty item.Holder, placeOf world Set.empty newHolder with
+                | Some from, Some into when from <> into ->
+                    let (Destination target) = toward
+
+                    Error
+                        [ $"{item.Name} is at {placeName world from} but '{target}' is at {placeName world into}; "
+                          + "an item changes hands only within one place (move someone there first)" ]
+                | _ -> Ok()
+
             let unequip =
                 [ for character in world.Characters.Values do
                       if character.Equipped.Contains item.Id && newHolder <> HeldBy character.Id then
@@ -551,9 +593,15 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                         | LifeChanged(_, Dead) -> true
                         | _ -> false)
 
-                // The SRD's fall leaves a creature that took damage Prone.
+                // The SRD's fall leaves a creature that took damage Prone (going Down already adds it).
+                let proneAlready =
+                    hurt
+                    |> List.exists (function
+                        | ConditionAdded(_, Prone, _) -> true
+                        | _ -> false)
+
                 return
-                    if dead || character.Conditions.ContainsKey Prone then
+                    if dead || proneAlready || character.Conditions.ContainsKey Prone then
                         hurt
                     else
                         hurt @ [ ConditionAdded(character.Id, Prone, None) ]
@@ -590,7 +638,11 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                 else
                     minutes |> Option.map (fun duration -> GameTime(World.minutes world.Clock + duration))
 
-            return [ ConditionAdded(character.Id, condition, until) ]
+            return
+                [ ConditionAdded(character.Id, condition, until)
+                  // SRD 5.2.1 Unconscious: "You have the Incapacitated and Prone conditions"; Prone stays after (#88).
+                  if condition = Unconscious && not (character.Conditions.ContainsKey Prone) then
+                      ConditionAdded(character.Id, Prone, None) ]
         }
 
     | RemoveCondition(who, condition) ->
@@ -612,9 +664,11 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
             do! require [ alive character; levels <> 0, "levels must not be zero" ]
             let level = max 0 (min 6 (character.Exhaustion + levels))
 
+            // Removing a level at 0 (or adding one at 6) changes nothing: no event (#88).
             return
-                [ ExhaustionSet(character.Id, level)
-                  if level = 6 then
+                [ if level <> character.Exhaustion then
+                      ExhaustionSet(character.Id, level)
+                  if level = 6 && character.Exhaustion <> 6 then
                       LifeChanged(character.Id, Dead) ]
         }
 
