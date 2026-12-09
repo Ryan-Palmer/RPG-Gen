@@ -132,7 +132,9 @@ type HeaderView =
       Title: string
       Created: DateTimeOffset
       /// Set on a fork: the story it was taken from and the page.
-      Parent: ParentLink option }
+      Parent: ParentLink option
+      /// The cover drawn for the library (#38), relative to the story folder; None until drawn.
+      Cover: string option }
 
 type StoryView =
     { Header: HeaderView
@@ -450,7 +452,13 @@ let headerView (header: StoryHeader) : HeaderView =
     { Id = header.Id
       Title = header.Title
       Created = header.Created
-      Parent = header.Parent }
+      Parent = header.Parent
+      Cover = None }
+
+/// The header with its cover, when `onDisk` says it is drawn (#38).
+let headerDrawn (onDisk: string -> bool) (header: StoryHeader) : HeaderView =
+    { headerView header with
+        Cover = Some Illustrate.coverPath |> Option.filter onDisk }
 
 /// A page as the players may see it: without its committed events, which carry the DM's notebook and hidden
 /// exits (everything the page needs from them is in the view's other fields), and without the Resolver's raw
@@ -587,7 +595,10 @@ let ofStoryWith (portraitOf: CharacterId -> string option) (story: Store.Story) 
 let ofStoryDrawn (onDisk: string -> bool) (story: Store.Story) =
     let paths = Portraits.paths story.Pages
 
-    ofStoryWithPortraits (fun id -> paths |> Map.tryFind id |> Option.defaultValue [] |> List.filter onDisk) story
+    let view =
+        ofStoryWithPortraits (fun id -> paths |> Map.tryFind id |> Option.defaultValue [] |> List.filter onDisk) story
+
+    { view with Header = headerDrawn onDisk story.Header }
 
 /// The story with no portraits (tests, and stories never illustrated).
 let ofStory (story: Store.Story) = ofStoryWith (fun _ -> None) story

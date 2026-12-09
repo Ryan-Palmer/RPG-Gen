@@ -8,6 +8,8 @@ export interface StoryHeader {
   Created: string;
   /** Set on a fork: the story it was taken from, and the page. */
   Parent?: { Story: string; Page: number };
+  /** The cover drawn for the library (#38), relative to the story folder; missing until drawn. */
+  Cover?: string;
 }
 
 export interface Shot {

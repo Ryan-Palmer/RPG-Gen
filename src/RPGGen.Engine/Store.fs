@@ -365,7 +365,9 @@ let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset
         let characters = Portraits.allPaths kept
 
         let files =
-            (kept |> List.choose _.Image) @ (pictures |> List.map _.Image) @ List.ofSeq characters |> List.distinct
+            // The cover (#38, Illustrate.coverPath) shows the opening, which a fork keeps; it carries no lettering.
+            (kept |> List.choose _.Image) @ (pictures |> List.map _.Image) @ List.ofSeq characters @ [ "cover.png" ]
+            |> List.distinct
 
         let title = forkTitle parent.Header.Title
 
