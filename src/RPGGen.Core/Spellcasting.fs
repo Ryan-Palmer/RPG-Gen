@@ -100,6 +100,13 @@ let until (world: World) (duration: Spells.Duration) =
     | Spells.Instantaneous
     | Spells.UntilDispelled -> None
 
+/// In a fight, the round after which a duration cast now is up (the clock does not move during rounds); None outside
+/// a fight, or for an instant or a spell lasting until dispelled.
+let untilRound (world: World) (duration: Spells.Duration) =
+    match world.Combat, duration with
+    | Some combat, Spells.For span -> Some(combat.Round + roundsOf span)
+    | _ -> None
+
 /// The events that end a character's Concentration: the end, then each condition it held that is still there. A
 /// downed bearer keeps Prone and Unconscious (they are the downed state's, #94).
 let endConcentration (world: World) (character: Character) (reason: string) =

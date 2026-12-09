@@ -81,10 +81,12 @@ and FeatureEffect =
     /// Sorcerer Innate Sorcery: +1 spell save DC and Advantage on spell attack rolls.
     | InnateSorcery
 
-/// A feature in effect and when it runs out (None: until something ends it).
+/// A feature in effect and when it runs out (None: until something ends it). Started in a fight, it also ends after
+/// round `EndsAfterRound`, since the clock does not move during rounds (None outside a fight).
 and ActiveFeature =
     { Feature: FeatureEffect
-      Ends: GameTime option }
+      Ends: GameTime option
+      EndsAfterRound: int option }
 
 /// A condition a Concentration spell imposed, which ends when the Concentration does.
 and HeldCondition =
@@ -95,6 +97,8 @@ and HeldCondition =
 and Concentration =
     { Spell: string
       Until: GameTime option
+      /// Cast in a fight: the round after which its duration is up (the clock does not move during rounds).
+      EndsAfterRound: int option
       Holds: HeldCondition list }
 
 type Holder =

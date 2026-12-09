@@ -233,11 +233,14 @@ export class Quill {
     this.table.pending(question);
     try {
       const answer = await api.ask(id, question);
+      // The reader opened another story meanwhile: this answer is not about it (its card was cleared).
+      if (this.hooks.storyId() !== id) return;
       this.table.show(answer);
       if (answer.Source === "dm") this.hooks.answered();
       // The reader may have written something else meanwhile: clear only the question they sent.
       if (askOf(this.input.value) === question) this.input.value = "";
     } catch (error) {
+      if (this.hooks.storyId() !== id) return;
       this.table.failed();
       this.say((error as Error).message);
     } finally {

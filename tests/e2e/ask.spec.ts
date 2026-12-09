@@ -83,6 +83,30 @@ test.describe("ask the DM", () => {
     expect(await stored(request)).toEqual(before);
   });
 
+  test("an answer that arrives after the reader opened another story is not shown there", async ({ page, request }) => {
+    await open(page, request);
+    let release: () => void = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(`**/api/stories/${story}/ask`, async (route) => {
+      await held;
+      await route.fulfill({
+        json: { Page: 0, Question: "how far is the tower?", Answer: "Half a day north.", Source: "dm" },
+      });
+    });
+
+    await ask(page, "how far is the tower?");
+    await expect(card(page)).toBeVisible(); // the pending line
+    await page.goto("/#/cliff-climb");
+    await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+    await expect(card(page)).toBeHidden();
+
+    const answered = page.waitForResponse(`**/api/stories/${story}/ask`);
+    release();
+    await answered;
+    await expect(card(page)).toBeHidden();
+    await expect(page.locator("#table-talk")).not.toContainText("Half a day north.");
+  });
+
   test("an empty question is refused in the quill", async ({ page, request }) => {
     await open(page, request);
     await quill(page).fill("/ask");

@@ -1286,6 +1286,7 @@ let private castPaid (free: string option) (rng: Rng) (world: World) (request: C
                       caster.Id,
                       { Spell = spell.Key
                         Until = Spellcasting.until world spell.Duration
+                        EndsAfterRound = Spellcasting.untilRound world spell.Duration
                         Holds = resolvedState.Holds }
                   ) ]
 

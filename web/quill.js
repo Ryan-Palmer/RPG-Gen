@@ -215,6 +215,9 @@ export class Quill {
         this.table.pending(question);
         try {
             const answer = await api.ask(id, question);
+            // The reader opened another story meanwhile: this answer is not about it (its card was cleared).
+            if (this.hooks.storyId() !== id)
+                return;
             this.table.show(answer);
             if (answer.Source === "dm")
                 this.hooks.answered();
@@ -223,6 +226,8 @@ export class Quill {
                 this.input.value = "";
         }
         catch (error) {
+            if (this.hooks.storyId() !== id)
+                return;
             this.table.failed();
             this.say(error.message);
         }

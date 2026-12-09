@@ -312,7 +312,7 @@ let casting =
 
               Expect.equal
                   (who "cora" after).Concentration
-                  (Some { Spell = "bless"; Until = Some(GameTime(World.minutes casters.Clock + 1)); Holds = [] })
+                  (Some { Spell = "bless"; Until = Some(GameTime(World.minutes casters.Clock + 1)); EndsAfterRound = None; Holds = [] })
                   "one minute of Concentration"
           }
 

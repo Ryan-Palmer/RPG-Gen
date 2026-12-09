@@ -563,6 +563,31 @@ let private timerTests =
               Expect.equal stunned.Clock timerFight.Clock "the clock is not touched"
           }
 
+          test "a 1-minute feature or Concentration started in a fight ends after 10 rounds, though the clock stands still" {
+              let sorcery = ClassFeatures.lasting timerFight InnateSorcery 1
+              Expect.equal sorcery.EndsAfterRound (Some 11) "round 1 + 10"
+
+              let started =
+                  Evolve.fold
+                      timerFight
+                      [ FeatureStarted(miraId, sorcery)
+                        ConcentrationStarted(
+                            miraId,
+                            { Spell = "bless"
+                              Until = Spellcasting.until timerFight (Spells.For(Spells.Minutes 1))
+                              EndsAfterRound = Spellcasting.untilRound timerFight (Spells.For(Spells.Minutes 1))
+                              Holds = [] }
+                        ) ]
+
+              let holding (current: World) =
+                  Active.has InnateSorcery current.Characters[miraId], current.Characters[miraId].Concentration.IsSome
+
+              Expect.equal (holding (endRounds 10 started)) (true, true) "still in effect after 10 round ends"
+              let over = endRounds 11 started
+              Expect.equal (holding over) (false, false) "ended after round 11"
+              Expect.equal over.Clock timerFight.Clock "the clock is not touched"
+          }
+
           test "a 1-minute stun ends after 10 rounds" {
               let stunned = stunWolf 1 timerFight
 

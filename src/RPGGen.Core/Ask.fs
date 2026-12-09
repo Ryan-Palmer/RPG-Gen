@@ -308,10 +308,27 @@ type TableFact =
     /// Something about a person or thing the party can see, now known ("the ferryman's boat is patched with tar").
     | Describe of target: EntityRef * text: string
 
-let opOf (fact: TableFact) : Op =
+/// A told detail added to what was known: a description is never replaced by a table answer.
+let private addDetail (known: string) (detail: string) =
+    let known = known.TrimEnd()
+    let detail = detail.Trim()
+
+    if known = "" then detail
+    elif detail = "" || known.Contains(detail, System.StringComparison.OrdinalIgnoreCase) then known
+    elif known.EndsWith '.' || known.EndsWith '!' || known.EndsWith '?' then $"{known} {detail}"
+    else $"{known}. {detail}"
+
+/// The op a told fact makes. A description gets the detail added to it (the person or thing keeps what it was).
+let opOf (world: World) (fact: TableFact) : Op =
     match fact with
     | Fact(key, value) -> SetFact(key, value)
     | Lore text -> AddLore text
+    | Describe(Character id as target, text) ->
+        let known = world.Characters.TryFind id |> Option.map _.Description |> Option.defaultValue ""
+        UpdateDescription(target, addDetail known text)
+    | Describe(Item id as target, text) ->
+        let known = world.Items.TryFind id |> Option.map _.Description |> Option.defaultValue ""
+        UpdateDescription(target, addDetail known text)
     | Describe(target, text) -> UpdateDescription(target, text)
 
 /// The answer given when a fact the DM wanted to tell is refused: nothing is invented.
@@ -349,6 +366,8 @@ let private told (world: World) (op: Op) : string list =
     | UpdateDescription(Character id, _) when not (List.contains id characters) -> [ "the party cannot see them" ]
     | UpdateDescription(Item id, _) when not (List.contains id items) -> [ "the party cannot see it" ]
     | UpdateDescription(Quest id, _) when not (List.contains id quests) -> [ "the party knows no such quest" ]
+    // A quest's description is its goal: the story sets it, never a table answer.
+    | UpdateDescription(Quest _, _) -> [ "a quest's goal is the story's to change" ]
     | UpdateDescription _ -> []
     | _ -> [ "a table answer may only set facts, lore or a description" ]
 
@@ -366,7 +385,7 @@ let private restates (world: World) (op: Op) =
 
 let settle (world: World) (question: string) (answer: string) (facts: TableFact list) : Aside =
     // What only restates the world is dropped, not refused: an answer from what is known adds nothing.
-    let requested = facts |> List.map opOf |> List.filter (restates world >> not)
+    let requested = facts |> List.map (opOf world) |> List.filter (restates world >> not)
     let refusedByCode = requested |> List.choose (fun op -> match told world op with [] -> None | errors -> Some { Op = op; Errors = errors })
 
     let events, rejected =

@@ -506,9 +506,25 @@ module Combat =
 
                   RoundTimerCleared(timer.Who, timer.Condition) ]
 
-    /// The round's end: timers that are up expire, then the next page plays the next round. Fight endings (ticket 6)
-    /// join here.
+    /// Concentration and class features started in the fight whose rounds are up when `combat.Round` ends. The clock
+    /// does not move during rounds, so their minute ends (`Decide.expiries`) cannot fire here.
+    let durationExpiries (world: World) (combat: Combat) =
+        let upBy (endsAfter: int option) =
+            endsAfter |> Option.exists (fun round -> round <= combat.Round)
+
+        [ for character in world.Characters.Values do
+              match character.Concentration with
+              | Some held when upBy held.EndsAfterRound ->
+                  yield! Spellcasting.endConcentration world character "its duration ended"
+              | _ -> ()
+
+              for held in Active.all character do
+                  if upBy held.EndsAfterRound then
+                      FeatureEnded(character.Id, held.Feature, "its time ran out") ]
+
+    /// The round's end: timers, spells and features that are up expire, then the next page plays the next round.
+    /// Fight endings (ticket 6) join here.
     let endRound (world: World) =
         match world.Combat with
-        | Some combat -> timerExpiries world combat @ [ RoundBegan(combat.Round + 1) ]
+        | Some combat -> timerExpiries world combat @ durationExpiries world combat @ [ RoundBegan(combat.Round + 1) ]
         | None -> []

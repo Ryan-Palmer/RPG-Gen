@@ -23,10 +23,12 @@ let levelUp (character: Character) (level: int) : Event list =
                   )
               | None -> ResourceGranted(character.Id, name, pool) ]
 
-/// A feature in effect from now until `minutes` from now.
+/// A feature in effect from now until `minutes` from now; in a fight, also until 10 rounds a minute from now (the
+/// clock does not move during rounds, so a round end stands in for it, as for conditions' round timers).
 let lasting (world: World) (effect: FeatureEffect) (minutes: int) =
     { Feature = effect
-      Ends = Some(GameTime(World.minutes world.Clock + minutes)) }
+      Ends = Some(GameTime(World.minutes world.Clock + minutes))
+      EndsAfterRound = world.Combat |> Option.map (fun combat -> combat.Round + 10 * minutes) }
 
 /// SRD 5.2.1 Rage: it "ends early if you don Heavy armor or have the Incapacitated condition". A character who
 /// can no longer act (down, dead, incapacitated) or who wears Heavy armour stops raging.

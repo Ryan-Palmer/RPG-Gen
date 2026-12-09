@@ -235,7 +235,38 @@ let asideTests =
               let place = Ask.settle world "q" "a" [ Ask.Describe(Location world.PartyLocation, "wet") ]
               Expect.equal place.Answer Ask.cannotTell "a place"
               let tam = Ask.settle world "q" "a" [ Ask.Describe(Character(CharacterId "old-tam"), "his boat is patched with tar") ]
-              Expect.equal tam.Events [ DescriptionUpdated(Character(CharacterId "old-tam"), "his boat is patched with tar") ] "Old Tam"
+
+              match tam.Events with
+              | [ DescriptionUpdated(Character(CharacterId "old-tam"), text) ] ->
+                  let known = world.Characters[CharacterId "old-tam"].Description.TrimEnd()
+                  Expect.stringStarts text known "Old Tam keeps what he was"
+                  Expect.stringEnds text "his boat is patched with tar" "and the told detail is added"
+              | other -> failtest $"Old Tam: {other}"
+          }
+
+          test "a told detail already in the description adds nothing" {
+              let known = world.Characters[CharacterId "old-tam"].Description
+              let aside = Ask.settle world "q" "a" [ Ask.Describe(Character(CharacterId "old-tam"), known) ]
+              Expect.isEmpty aside.Requested "nothing to add"
+              Expect.equal aside.Answer "a" "the answer stands"
+          }
+
+          test "a table answer never changes a quest's goal" {
+              let quest = QuestId "the-bell"
+
+              let questing =
+                  Evolve.fold
+                      world
+                      [ QuestStarted
+                            { Id = quest
+                              Title = "The Bell"
+                              Goal = "ring the bell at the tower"
+                              Notes = []
+                              Status = QuestStatus.Active } ]
+
+              let aside = Ask.settle questing "q" "a" [ Ask.Describe(Quest quest, "find the lost bell") ]
+              Expect.equal aside.Answer Ask.cannotTell "refused"
+              Expect.isEmpty aside.Events "the goal stays"
           }
 
           testPropertyWithConfig storyConfig "asides fold after their page's events, and a kept aside only sets facts" (fun (pages: Page list, asides: Aside list) ->

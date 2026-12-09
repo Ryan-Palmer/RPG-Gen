@@ -305,13 +305,13 @@ let usesTests =
 
           test "a raging character casts no spells and starting a Rage ends Concentration" {
               let cora = who "cora" party
-              let raging = set [ FeatureStarted(cora.Id, { Feature = Raging; Ends = None }) ] party
+              let raging = set [ FeatureStarted(cora.Id, { Feature = Raging; Ends = None; EndsAfterRound = None }) ] party
 
               match Decide.cast (Rng.fixedRolls []) raging { Caster = cora.Id; Spell = "bless"; SlotLevel = None; Targets = [ cora.Id ] } with
               | Ok _ -> failtest "cast while raging"
               | Error errors -> Expect.isTrue (errors |> List.exists _.Contains("while raging")) $"%A{errors}"
 
-              let concentrating = set [ ConcentrationStarted(id "una", { Spell = "bless"; Until = None; Holds = [] }) ] party
+              let concentrating = set [ ConcentrationStarted(id "una", { Spell = "bless"; Until = None; EndsAfterRound = None; Holds = [] }) ] party
               let outcome, _ = useOk [] concentrating "una" Decide.FeatureUse.Rage
               Expect.contains outcome.Events (ConcentrationEnded(id "una", "bless", "raged")) "Concentration ends"
           }
@@ -355,7 +355,7 @@ let usesTests =
           test "Bardic Inspiration gives another creature a die for an hour, one at a time; a failed check spends it" {
               let outcome, after = useOk [] party "lyra" (Decide.FeatureUse.BardicInspiration(id "bram"))
               Expect.equal (uses "lyra" Features.Pools.bardicInspiration after) 2 "spent"
-              Expect.contains outcome.Events (FeatureStarted(id "bram", { Feature = Inspired(6, id "lyra"); Ends = Some(GameTime(World.minutes party.Clock + 60)) })) "a d6"
+              Expect.contains outcome.Events (FeatureStarted(id "bram", { Feature = Inspired(6, id "lyra"); Ends = Some(GameTime(World.minutes party.Clock + 60)); EndsAfterRound = None })) "a d6"
               refused after "lyra" (Decide.FeatureUse.BardicInspiration(id "bram")) "only one"
               refused party "lyra" (Decide.FeatureUse.BardicInspiration(id "lyra")) "another creature"
 
@@ -696,15 +696,15 @@ let invariants =
         "feature invariants"
         [ test "a Rage that should have ended, two dice at once, or an odd die is reported" {
               let una = id "una"
-              let raging = set [ FeatureStarted(una, { Feature = Raging; Ends = None }) ] party
+              let raging = set [ FeatureStarted(una, { Feature = Raging; Ends = None; EndsAfterRound = None }) ] party
               Expect.isEmpty (Invariants.check party raging) "a Rage alone is fine"
               let stunned = set [ ConditionAdded(una, Stunned, None) ] raging
               Expect.contains (Invariants.check party stunned) "Una rages but cannot act" "stunned"
 
-              let doubled = { (who "bram" party) with Active = Some [ { Feature = Inspired(6, id "lyra"); Ends = None }; { Feature = Inspired(8, id "lyra"); Ends = None } ] }
+              let doubled = { (who "bram" party) with Active = Some [ { Feature = Inspired(6, id "lyra"); Ends = None; EndsAfterRound = None }; { Feature = Inspired(8, id "lyra"); Ends = None; EndsAfterRound = None } ] }
               let broken = { party with Characters = party.Characters.Add(doubled.Id, doubled) }
               Expect.contains (Invariants.check party broken) "Bram has two features of one kind in effect" "two dice"
 
-              let odd = set [ FeatureStarted(id "bram", { Feature = Inspired(7, id "lyra"); Ends = None }) ] party
+              let odd = set [ FeatureStarted(id "bram", { Feature = Inspired(7, id "lyra"); Ends = None; EndsAfterRound = None }) ] party
               Expect.contains (Invariants.check party odd) "Bram holds a d7 Bardic die" "a d7"
           } ]
