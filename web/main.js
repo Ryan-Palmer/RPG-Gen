@@ -4,6 +4,8 @@ import { Book } from "./book.js";
 import { byId } from "./dom.js";
 import { LivePage, leftPage, redrawPlate, rightPage, sketch, stageText } from "./pages.js";
 import { panelContent } from "./panels.js";
+import { bookAddress } from "./bind.js";
+import { Quill } from "./quill.js";
 import { createWizard } from "./wizard.js";
 const book = new Book(byId("book"), byId("spread"), byId("left-page"), byId("right-page"));
 const form = byId("turn");
@@ -17,6 +19,24 @@ const previous = byId("previous");
 const next = byId("next");
 const panel = byId("panel");
 const panelBody = byId("panel-body");
+// The quill's slash commands (#89): completions, book commands done here, a command checked before its page.
+const quill = new Quill(form, input, {
+    storyId: () => state.view?.Header.Id,
+    book: (verb) => {
+        const id = state.view?.Header.Id;
+        if (!id || state.writing)
+            return "Wait for the page being written to finish.";
+        if (verb === "bind")
+            window.open(bookAddress(id), "_blank", "noopener");
+        else if (verb !== "tear-out")
+            openPanel(verb);
+        else if (tearOutButton.hidden)
+            return "Only the latest page can be torn out: not the opening, nor a page whose picture is being drawn.";
+        else
+            tearOutButton.click();
+        return undefined;
+    },
+});
 const state = { stories: [], tales: [], pages: [], index: 0, writing: false };
 const latest = () => state.pages.length - 1;
 function context(page) {
@@ -135,6 +155,7 @@ async function openStory(id, page) {
     state.live = undefined;
     state.index = page !== undefined && page >= 0 && page < view.Pages.length ? page : view.Pages.length - 1;
     byId("story-title").textContent = view.Header.Title;
+    quill.setStory(view.Header.Id);
     byId("almanac").textContent = [view.Clock, view.Weather].filter(Boolean).join(" · ");
     document.title = `${view.Header.Title} — RPGGen`;
     book.show(spreadAt(state.index));
@@ -153,6 +174,7 @@ async function refresh(id) {
     state.live?.dispose();
     state.live = undefined;
     state.index = Math.min(state.index, latest());
+    quill.setStory(id);
     book.show(spreadAt(state.index));
     byId("book").querySelector(".dice-row")?.classList.add("arrived");
     byId("almanac").textContent = [view.Clock, view.Weather].filter(Boolean).join(" · ");
@@ -396,7 +418,7 @@ form.addEventListener("submit", (event) => {
     event.preventDefault();
     const typed = input.value.trim();
     if (typed && !input.disabled)
-        void play(typed);
+        void quill.submit(typed, play);
 });
 input.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && !event.shiftKey) {

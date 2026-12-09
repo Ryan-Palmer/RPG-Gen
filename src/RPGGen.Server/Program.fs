@@ -302,6 +302,7 @@ let endpoints (services: Services) =
       POST
           [ route "/api/stories" (createStory services)
             route "/api/stories/check" (checkBeginning services)
+            routef "/api/stories/%s/commands/check" (Replies.storyId (Quill.check services.Stories))
             routef "/api/stories/%s/turns" (Replies.storyId (takeTurn services))
             routef "/api/stories/%s/undo" (Replies.storyId (undo services)) ] ]
 

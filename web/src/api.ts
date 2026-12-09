@@ -372,6 +372,47 @@ export async function checkBeginning(beginning: Beginning): Promise<string[]> {
   return body.reasons ?? [body.error ?? response.statusText];
 }
 
+// ---------- The quill's slash commands (#89; Core.Commands) ----------
+
+/** One choice for an argument: the words to insert (an id where names repeat), and a note such as "proficient". */
+export interface CommandChoice {
+  Value: string;
+  Id?: string;
+  Note?: string;
+}
+
+export interface CommandArgument {
+  Name: string;
+  Keyword?: string; // with, on, to, for: the word before it
+  Optional: boolean;
+  Choices: CommandChoice[];
+}
+
+export interface CommandVerb {
+  Verb: string;
+  Usage: string;
+  Help: string;
+  Arguments: CommandArgument[];
+}
+
+export interface Completions {
+  Default?: string;
+  Actors: { Actor: string; Name: string; Verbs: CommandVerb[] }[];
+}
+
+export const getCommands = (id: string) => getJson<Completions>(`/api/stories/${encodeURIComponent(id)}/commands`);
+
+/** Would this command be refused now? Its reason, or undefined when it fits (free text always fits). */
+export async function checkCommand(id: string, input: string): Promise<string | undefined> {
+  const response = await fetch(`/api/stories/${encodeURIComponent(id)}/commands/check`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ Input: input }),
+  });
+  if (response.ok) return undefined;
+  return (await failure(response)).message;
+}
+
 /** Start a new story; the new id is in the X-Story-Id header (given to `onOpen` before the opening's events). */
 export const newStory = (beginning: Beginning, onEvent: (event: TurnEvent) => void, onOpen?: (response: Response) => void) =>
   streamPost("/api/stories", beginning, onEvent, onOpen);

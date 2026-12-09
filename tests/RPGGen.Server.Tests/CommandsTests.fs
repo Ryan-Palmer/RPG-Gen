@@ -115,4 +115,27 @@ let tests =
                           Expect.equal page.Input "/rest short" "what was typed"
                           Expect.equal (page.Actions |> List.map _.Kind) [ TakeRest ShortRest ] "the command's action"
                       })
+          }
+
+          testTask "checking a command: a refused one gives its reason, a fitting one or free text is ok, nothing stored" {
+              do!
+                  withStory "checked" (fun services ->
+                      task {
+                          let checkOf (input: string) =
+                              task {
+                                  let context = request "POST" $$"""{"Input":{{Json.serialize input}}}"""
+                                  let! _ = Quill.check services.Stories "checked" finish context
+                                  return context.Response.StatusCode, responseText context
+                              }
+
+                          let! status, text = checkOf "/go nowhere-at-all"
+                          Expect.equal status 400 "refused"
+                          Expect.stringContains text "there is no way nowhere-at-all from here" "the reason"
+                          let! status, _ = checkOf "/rest short"
+                          Expect.equal status 200 "a fitting command"
+                          let! status, _ = checkOf "We look around."
+                          Expect.equal status 200 "free text is the Interpreter's"
+                          let story = Expect.wantOk (Store.load services.Stories "checked") "loads"
+                          Expect.equal story.Pages.Length Fixture.story.Pages.Length "nothing stored"
+                      })
           } ]

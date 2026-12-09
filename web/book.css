@@ -991,6 +991,22 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
 .status { margin: 0.25rem 0 0; min-height: 1.1em; font-size: 0.85rem; font-style: italic; color: var(--faded); text-align: center; }
 .status.error { color: var(--vermilion); font-style: normal; }
 
+/* The quill's command popup (#89): above the quill, which sits at the foot of the screen. */
+.quill-form { position: relative; }
+.quill-options {
+  position: absolute; left: 1rem; right: 1rem; bottom: calc(100% - 0.3rem); z-index: 30;
+  max-height: 16rem; overflow-y: auto; margin: 0; padding: 0.25rem 0; list-style: none;
+  background-color: var(--paper-light); background-image: var(--grain);
+  border: 1px solid rgba(43, 29, 20, 0.35); border-radius: 2px;
+  box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.35);
+}
+.quill-option { display: flex; justify-content: space-between; gap: 1rem; padding: 0.25rem 0.8rem; cursor: pointer; }
+.quill-option[aria-selected="true"] { background: rgba(178, 125, 42, 0.2); box-shadow: inset 3px 0 0 var(--vermilion); }
+.quill-option-label { color: var(--ink); }
+.quill-option-note { color: var(--faded); font-style: italic; font-size: 0.85rem; text-align: right; }
+.quill-note { margin: 0.25rem 0 0; font-size: 0.88rem; color: var(--vermilion); text-align: center; }
+.quill-note[hidden] { display: none; }
+
 /* ---------- Small screens: one page above the other, no turning leaf ---------- */
 
 @media (max-width: 900px), (max-aspect-ratio: 1/1) {
