@@ -64,6 +64,8 @@ let private step (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
                         | None -> return ()
                         | Some weaponId ->
                             let! held = world.Items.TryFind weaponId |> Result.requireSome "no such weapon"
+                            // Destroyed things stay held as remains (ItemDestroyed only tags them, #84).
+                            do! held.Tags.Contains "destroyed" |> Result.requireFalse $"{held.Name} is destroyed"
                             do! held.Holder = HeldBy actor.Id |> Result.requireTrue $"{actor.Name} is not holding {held.Name}"
                     }
 

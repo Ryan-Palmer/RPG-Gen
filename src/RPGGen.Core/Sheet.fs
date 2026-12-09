@@ -97,7 +97,10 @@ let attackWith (world: World) (character: Character) (weapon: ItemId option) : A
           DamageType = Bludgeoning
           Ranged = false }
 
-    let held = weapon |> Option.bind world.Items.TryFind
+    let found = weapon |> Option.bind world.Items.TryFind
+    // A destroyed item is only remains (#84): no weapon line, no improvised one, and not the stat block's line for it.
+    let destroyed = found |> Option.exists (fun item -> item.Tags.Contains "destroyed")
+    let held = found |> Option.filter (fun _ -> not destroyed)
 
     let fromItem =
         held
@@ -118,6 +121,7 @@ let attackWith (world: World) (character: Character) (weapon: ItemId option) : A
               Ranged = false })
 
     match improvised, fromItem, character.Attacks with
+    | _ when destroyed -> unarmed
     | Some profile, _, _ -> profile
     | None, Some weaponData, profiles ->
         // An NPC with a matching stat-block line uses the stat block's numbers.

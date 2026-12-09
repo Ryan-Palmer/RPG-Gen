@@ -557,6 +557,26 @@ let tests =
               | other -> failtestf "naming him allows it: %A" other
           }
 
+          test "a destroyed weapon gives no attack line, and an attack with it is refused (#84)" {
+              let sword = ItemId "bram-longsword"
+              let rope = ItemId "mira-rope"
+              let broken, _ = apply world [ DestroyItem(sword, "snapped"); DestroyItem(rope, "burned") ]
+              Expect.equal broken.Items[sword].Holder (HeldBy bramId) "the remains are still in hand"
+              Expect.equal (Sheet.attackWith broken (bram' broken) (Some sword)).Name "Unarmed Strike" "not the longsword"
+              Expect.equal (Sheet.attackWith broken (mira' broken) (Some rope)).Name "Unarmed Strike" "not an improvised rope"
+
+              let swing =
+                  { Actor = bramId
+                    Intent = "Bram swings his sword at the wolf"
+                    Kind = Attack(CharacterId "wolf", Some sword) }
+
+              let outcome = Mechanics.run (Rng.fixedRolls [ 15; 5 ]) broken [ swing ]
+
+              match outcome.Rolls with
+              | [ Refused _ ] -> Expect.equal (outcome.World.Characters[CharacterId "wolf"]).Hp.Current 11 "unhurt"
+              | other -> failtestf "%A" other
+          }
+
           test "mechanics: a downed character cannot act" {
               let down = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
               let outcome = Mechanics.run (Rng.fixedRolls [ 10 ]) down [ { Actor = miraId; Intent = "Mira sneaks"; Kind = NoRoll "sneaking" } ]
