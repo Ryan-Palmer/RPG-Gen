@@ -292,6 +292,15 @@ let usesTests =
 
               let later = set (Decide.advanceTime raging 10) raging
               Expect.isFalse (Sheet.raging (who "una" later)) "10 minutes on, it is over"
+
+              // A spell that incapacitates her ends it too: Wren's Sleep, Una's Wisdom save rolls 1.
+              let slept =
+                  Expect.wantOk
+                      (Decide.cast (Rng.fixedRolls [ 1 ]) raging { Caster = id "wren"; Spell = "sleep"; SlotLevel = None; Targets = [ id "una" ] })
+                      "Sleep"
+
+              Expect.contains slept.Events (FeatureEnded(id "una", Raging, "was incapacitated")) "asleep"
+              Expect.isEmpty (Invariants.check party (set slept.Events raging)) "no Rage left on a sleeper"
           }
 
           test "a raging character casts no spells and starting a Rage ends Concentration" {
@@ -650,11 +659,11 @@ let properties =
               for step in steps do
                   match step with
                   | Use request ->
-                      // fixedRolls [] throws on any roll; a refusal must come back before any is drawn.
-                      match (try Decide.useFeature (Rng.fixedRolls []) after request |> Some with :? System.ArgumentException -> None) with
-                      | Some(Error _)
-                      | None -> ()
-                      | Some(Ok outcome) -> Expect.isNonEmpty outcome.Events "an accepted use records its spending"
+                      // Decide with real dice; then a refused use, run again with fixedRolls [] (which throws on any roll), must
+                      // come back refused before any is drawn.
+                      match Decide.useFeature (Rng.seeded 11UL) after request with
+                      | Ok outcome -> Expect.isNonEmpty outcome.Events "an accepted use records its spending"
+                      | Error _ -> Expect.isError (Decide.useFeature (Rng.fixedRolls []) after request) "refused again, no dice"
                   | _ -> ())
 
           testPropertyWithConfig config "a short rest gives back exactly one use of a one-per-short-rest pool" (fun (steps: Step list, level: int) ->

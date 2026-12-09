@@ -1276,7 +1276,8 @@ let private castPaid (free: string option) (rng: Rng) (world: World) (request: C
                     start
 
         // Anyone the spell incapacitated loses their own Concentration; then the new one, if the caster can hold it.
-        let lapsed = Spellcasting.lapses resolvedState.World
+        // A Rage ends too for anyone the spell incapacitated (#27).
+        let lapsed = Spellcasting.lapses resolvedState.World @ ClassFeatures.lapses resolvedState.World
 
         let concentration =
             [ yield! lapsed
