@@ -227,6 +227,23 @@ async function openStory(id: string, page?: number): Promise<boolean> {
   return true;
 }
 
+/** Fork the open story at `page` and open the new story there (Journal: "Tell it another way from here"). */
+async function forkHere(page: number): Promise<void> {
+  const id = state.view?.Header.Id;
+  if (!id) return;
+  // A turn in progress holds the story's pen: the server would refuse.
+  if (state.writing) return say("Wait for the page being written to finish.", true);
+  try {
+    const fork = await api.forkStory(id, page);
+    await loadLibrary();
+    await openStory(fork.Id, page);
+    writeHash();
+    closePanel();
+  } catch (error) {
+    say((error as Error).message, true);
+  }
+}
+
 /** Reload the story after a turn: same spread, the finished page replacing its draft without a flip. False if another
  *  story was asked for meanwhile (it is left alone). */
 async function refresh(id: string): Promise<boolean> {
@@ -580,6 +597,7 @@ function renderPanel(): void {
     },
     newStory: (tale) => void beginStory({ Tale: tale }),
     writeOwn: () => void writeOwn(),
+    fork: (page) => void forkHere(page),
   });
   const scroll = panelBody.scrollTop;
   panelBody.replaceChildren(...content);

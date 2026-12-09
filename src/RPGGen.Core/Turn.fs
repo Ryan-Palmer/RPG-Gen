@@ -119,6 +119,9 @@ type Page =
       Audio: string option
       Timings: Map<string, float> } // stage -> seconds
 
+/// Where a forked story came from: the parent story and the page the fork was taken at (its pages 0..Page are the parent's).
+type ParentLink = { Story: string; Page: int }
+
 /// story.json; pages are appended to pages.jsonl.
 /// Log evolution: new fields are added as options (missing = None on load); anything else bumps
 /// LogVersion and gets a load-time migration with a test over a frozen sample log.
@@ -127,4 +130,6 @@ type StoryHeader =
       Id: string
       Title: string
       Seed: uint64
-      Created: System.DateTimeOffset }
+      Created: System.DateTimeOffset
+      /// Set only on a fork (Store.fork); missing reads as None.
+      Parent: ParentLink option }

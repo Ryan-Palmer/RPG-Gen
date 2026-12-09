@@ -21,6 +21,9 @@ open RPGGen.Server.Replies // after Giraffe: its json is ours
 /// A turn's body; Input missing or null reads as None (a 400, like empty words).
 type TurnRequest = { Input: string option }
 
+/// A fork's body: the page the new telling branches from.
+type ForkRequest = { Page: int option }
+
 /// A new story: a world written in the wizard, or a tale (Backend.Tales key); neither: the first tale.
 type NewStoryRequest =
     { Tale: string option
@@ -165,7 +168,7 @@ let createStory (services: Services) : HttpHandler =
                       Id = id
                       Title = title
                       Seed = seed
-                      Created = now }
+                      Created = now; Parent = None }
 
                 // Two stories begun in the same second get distinct ids; an existing story is never overwritten.
                 match Store.createUnique services.Stories header (Store.newStoryId title now) with
@@ -289,6 +292,44 @@ let undo (services: Services) (id: string) : HttpHandler =
                 | Error refusal -> return! refused refusal next ctx
         }
 
+/// Fork a story at a page: a new story with the parent's pages up to it (Store.fork), 201 with its header. The pen is
+/// held meanwhile, and any picture still being drawn is waited for, so the copy is of what is on the page.
+let fork (services: Services) (id: string) : HttpHandler =
+    fun next ctx ->
+        task {
+            let! page =
+                task {
+                    try
+                        let! request = ctx.BindJsonAsync<ForkRequest>()
+
+                        return
+                            match box request with
+                            | null -> None
+                            | _ -> request.Page
+                    with _ ->
+                        return None
+                }
+
+            match page with
+            | None -> return! problem 400 "say which page to fork from" next ctx
+            | Some _ when not (Store.exists services.Stories id) -> return! problem 404 $"no story '{id}'" next ctx
+            | Some page ->
+                do! Pictures.settled services.Pictures
+                let scribe = Scribe.forStory id
+
+                match! Scribe.claim scribe with
+                | Error refusal -> return! refused refusal next ctx
+                | Ok claim ->
+                    try
+                        let seed = uint64 (Random.Shared.NextInt64())
+
+                        match Store.fork services.Stories id page seed DateTimeOffset.UtcNow with
+                        | Ok header -> return! (setStatusCode 201 >=> json (StoryView.headerView header)) next ctx
+                        | Error error -> return! problem 400 (Failures.ofError "the story could not be forked" error) next ctx
+                    finally
+                        Scribe.release scribe claim
+        }
+
 let endpoints (services: Services) =
     // Ids from URLs pass Replies.storyId first: 404 before any scribe or path.
     [ GET
@@ -304,7 +345,8 @@ let endpoints (services: Services) =
             route "/api/stories/check" (checkBeginning services)
             routef "/api/stories/%s/commands/check" (Replies.storyId (Quill.check services.Stories))
             routef "/api/stories/%s/turns" (Replies.storyId (takeTurn services))
-            routef "/api/stories/%s/undo" (Replies.storyId (undo services)) ] ]
+            routef "/api/stories/%s/undo" (Replies.storyId (undo services))
+            routef "/api/stories/%s/fork" (Replies.storyId (fork services)) ] ]
 
 /// The only files /story-files serves: pictures and sound, by extension in any case. story.json, pages.jsonl and
 /// anything else in a story folder are not served (no content type, and unknown types are refused).

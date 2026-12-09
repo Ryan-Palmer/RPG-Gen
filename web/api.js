@@ -14,6 +14,12 @@ export const listStories = () => getJson("/api/stories");
 export const listTales = () => getJson("/api/tales");
 export const getStory = (id) => getJson(`/api/stories/${encodeURIComponent(id)}`);
 export const tearOut = (id) => getJson(`/api/stories/${encodeURIComponent(id)}/undo`, { method: "POST" });
+/** Fork a story at a page: a new story holding pages 0..page, 201 with its header. */
+export const forkStory = (id, page) => getJson(`/api/stories/${encodeURIComponent(id)}/fork`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ Page: page }),
+});
 /** Turn one SSE block ("event: X\ndata: {...}") into a typed event. Several data lines are one payload. */
 function parseEvent(block) {
     const lines = block.split(/\r?\n/);

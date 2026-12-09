@@ -797,6 +797,14 @@ button { font: inherit; color: inherit; }
   padding: 0.7em 0.4em;
   border: 0; background: transparent; text-align: left; cursor: pointer;
 }
+.entry-fork {
+  display: block; margin: 0 0 0.5em 0.4em; padding: 0.15em 0.5em;
+  border: 0; background: transparent; cursor: pointer;
+  font: inherit; font-size: 0.85em; font-style: italic; color: var(--faded); text-decoration: underline dotted;
+}
+.entry-fork:hover { color: var(--vermilion); }
+.volume-parent { font-style: italic; font-size: 0.8em; color: #dcc8a0; }
+.volume.fork { outline: 1px dashed rgba(240, 220, 180, 0.45); outline-offset: -4px; }
 .entry-button:hover { background: rgba(178, 125, 42, 0.1); }
 .entry.current .entry-button { background: rgba(156, 44, 28, 0.07); }
 .entry-number { grid-row: span 2; font-variant: small-caps; letter-spacing: 0.08em; color: var(--vermilion); }

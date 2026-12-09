@@ -79,9 +79,10 @@ function journal(view, actions, current) {
     return [
         title("The Journal", icons.book),
         bindLink(view.Header.Id),
-        el("ol", { class: "journal" }, ...view.Journal.map((entry) => el("li", { class: entry.Number === current ? "entry current" : "entry" }, el("button", { type: "button", class: "entry-button", "data-page": entry.Number }, el("span", { class: "entry-number", text: entry.Number === 0 ? "Opening" : `Page ${entry.Number}` }), entry.Input ? el("span", { class: "entry-input", text: entry.Input }) : null, el("span", { class: "entry-summary", text: entry.Summary || (entry.Number === 0 ? "The tale begins." : "") }))))),
+        el("ol", { class: "journal" }, ...view.Journal.map((entry) => el("li", { class: entry.Number === current ? "entry current" : "entry" }, el("button", { type: "button", class: "entry-button", "data-page": entry.Number }, el("span", { class: "entry-number", text: entry.Number === 0 ? "Opening" : `Page ${entry.Number}` }), entry.Input ? el("span", { class: "entry-input", text: entry.Input }) : null, el("span", { class: "entry-summary", text: entry.Summary || (entry.Number === 0 ? "The tale begins." : "") })), el("button", { type: "button", class: "entry-fork", "data-fork": entry.Number, text: "Tell it another way from here" })))),
     ].map((node) => {
         node.querySelectorAll(".entry-button").forEach((button) => button.addEventListener("click", () => actions.goToPage(Number(button.dataset.page))));
+        node.querySelectorAll(".entry-fork").forEach((button) => button.addEventListener("click", () => actions.fork(Number(button.dataset.fork))));
         return node;
     });
 }
@@ -163,9 +164,25 @@ function ownTaleCard(actions) {
     write.addEventListener("click", () => actions.writeOwn());
     return el("li", { class: "tale own-tale" }, el("h3", { class: "tale-title", text: "A tale of your own" }), el("p", { class: "tale-genre", text: "Your world, your place, your party of one to four." }), write);
 }
+/** The shelf's order: each fork right after its parent (and its own forks), the rest as given. A fork whose parent is
+ *  not on the shelf stands where it is. */
+export function underParents(stories) {
+    const ids = new Set(stories.map((story) => story.Id));
+    const forksOf = (id) => stories.filter((story) => story.Parent?.Story === id);
+    const withForks = (story, seen) => seen.has(story.Id) ? [] : [story, ...forksOf(story.Id).flatMap((fork) => withForks(fork, new Set([...seen, story.Id])))];
+    return stories.filter((story) => !story.Parent || !ids.has(story.Parent.Story)).flatMap((story) => withForks(story, new Set()));
+}
 function library(stories, tales, currentId, actions) {
-    const shelf = el("ul", { class: "shelf" }, ...stories.map((story) => {
-        const button = el("button", { type: "button", class: story.Id === currentId ? "volume current" : "volume", "data-story": story.Id }, el("span", { class: "volume-title", text: story.Title }), el("span", { class: "volume-date", text: new Date(story.Created).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) }), el("span", { class: "volume-id", text: story.Id }));
+    const parentOf = (story) => stories.find((other) => other.Id === story.Parent?.Story);
+    const shelf = el("ul", { class: "shelf" }, ...underParents(stories).map((story) => {
+        const parent = parentOf(story);
+        const button = el("button", {
+            type: "button",
+            class: `volume${story.Id === currentId ? " current" : ""}${parent ? " fork" : ""}`,
+            "data-story": story.Id,
+        }, el("span", { class: "volume-title", text: story.Title }), parent && story.Parent
+            ? el("span", { class: "volume-parent", text: `Another telling of ${parent.Title}, from page ${story.Parent.Page}` })
+            : null, el("span", { class: "volume-date", text: new Date(story.Created).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) }), el("span", { class: "volume-id", text: story.Id }));
         button.addEventListener("click", () => actions.openStory(story.Id));
         return el("li", {}, button);
     }));

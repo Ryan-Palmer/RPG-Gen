@@ -13,7 +13,7 @@ let private header (id: string) (created: DateTimeOffset) : StoryHeader =
       Id = id
       Title = $"title of {id}"
       Seed = 7UL
-      Created = created }
+      Created = created; Parent = None }
 
 /// The least a page needs: a number and some narration to tell pages apart.
 let private page (number: int) : Page =
@@ -470,6 +470,53 @@ let tests =
                   Expect.wantOk (Store.appendPicture stories "torn-picture" (drawn 1 "pages/1.png" "one")) "recorded"
                   let reloaded = Expect.wantOk (Store.load stories "torn-picture") "loads"
                   Expect.equal (reloaded.Pages |> List.map _.Image) [ Some "pages/0.png"; Some "pages/1.png"; None ] "both kept")
+          }
+
+          test "a fork copies pages 0..n, their picture lines and the pictures they use, and links to its parent" {
+              withStories (fun stories ->
+                  create stories (header "parent" (day 1))
+                  [ 0..3 ] |> List.iter (page >> append stories "parent")
+                  let parentFolder = Store.folder stories "parent"
+
+                  for number in [ 0..3 ] do
+                      Expect.wantOk (Store.appendPicture stories "parent" (drawn number $"pages/{number}.png" $"shot {number}")) "recorded"
+                      Directory.CreateDirectory(Path.Combine(parentFolder, "pages")) |> ignore
+                      File.WriteAllText(Path.Combine(parentFolder, "pages", $"{number}.png"), $"picture {number}")
+
+                  let before = File.ReadAllText(Path.Combine(parentFolder, "pages.jsonl"))
+                  let forked = Expect.wantOk (Store.fork stories "parent" 1 9UL (day 5)) "forked"
+                  Expect.notEqual forked.Id "parent" "a new id"
+                  Expect.equal forked.Title "title of parent, another telling" "the title"
+                  Expect.equal forked.Parent (Some { Story = "parent"; Page = 1 }) "linked to the parent and the page"
+                  Expect.equal forked.Seed 9UL "the seed given"
+
+                  let child = Expect.wantOk (Store.load stories forked.Id) "the fork loads"
+                  Expect.equal child.Header.Parent forked.Parent "the link is stored"
+                  Expect.equal (child.Pages |> List.map _.Number) [ 0; 1 ] "pages 0..1"
+                  Expect.equal (child.Pages |> List.map _.Narration) [ "narration of page 0"; "narration of page 1" ] "the parent's text"
+                  Expect.equal (child.Pages |> List.map _.Image) [ Some "pages/0.png"; Some "pages/1.png" ] "their pictures"
+
+                  let childFolder = Store.folder stories forked.Id
+                  Expect.isTrue (File.Exists(Path.Combine(childFolder, "pages", "1.png"))) "page 1's picture copied"
+                  Expect.isFalse (File.Exists(Path.Combine(childFolder, "pages", "2.png"))) "later pictures left behind"
+                  Expect.equal (File.ReadAllLines(Path.Combine(childFolder, "pictures.jsonl")).Length) 2 "two picture lines"
+
+                  Expect.equal (File.ReadAllText(Path.Combine(parentFolder, "pages.jsonl"))) before "the parent is untouched"
+                  Expect.equal (Store.list stories |> List.length) 2 "both in the library"
+
+                  // The fork is its own story: a page appended to it never reaches the parent.
+                  append stories forked.Id (page 2)
+                  Expect.equal (Expect.wantOk (Store.load stories "parent") "parent loads").Pages.Length 4 "parent still has four")
+          }
+
+          test "a fork of a page that does not exist, or of no story, is an Error and writes nothing" {
+              withStories (fun stories ->
+                  create stories (header "short" (day 1))
+                  append stories "short" (page 0)
+                  Expect.isError (Store.fork stories "short" 1 1UL (day 2)) "past the last page"
+                  Expect.isError (Store.fork stories "short" -1 1UL (day 2)) "before the first"
+                  Expect.isError (Store.fork stories "nobody" 0 1UL (day 2)) "no such story"
+                  Expect.equal (Directory.GetDirectories(string (match stories with Store.StoriesRoot root -> root)) |> Array.length) 1 "only the parent's folder")
           }
 
           test "the tear-out rewrite of pictures.jsonl goes through a temp file and leaves none behind" {

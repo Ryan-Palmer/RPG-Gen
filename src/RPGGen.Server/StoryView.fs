@@ -102,7 +102,9 @@ type PageDice = { Number: int; Rolls: RollView list }
 type HeaderView =
     { Id: string
       Title: string
-      Created: DateTimeOffset }
+      Created: DateTimeOffset
+      /// Set on a fork: the story it was taken from and the page.
+      Parent: ParentLink option }
 
 type StoryView =
     { Header: HeaderView
@@ -320,7 +322,8 @@ let clock (GameTime minutes) =
 let headerView (header: StoryHeader) : HeaderView =
     { Id = header.Id
       Title = header.Title
-      Created = header.Created }
+      Created = header.Created
+      Parent = header.Parent }
 
 /// A page as the players may see it: without its committed events, which carry the DM's notebook and hidden
 /// exits (everything the page needs from them is in the view's other fields), and without the Resolver's raw
