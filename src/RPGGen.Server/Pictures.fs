@@ -92,8 +92,8 @@ let picture (number: int) (illustration: Illustrate.Illustration) : Store.Pictur
             | other -> other, seconds)
         |> Map.ofList }
 
-/// What draws the stored pages' pictures, and knows which are still being drawn, so that no turn's model calls share
-/// the GPU with a picture (DECISIONS, 9 Dec: turns wait for pictures).
+/// What draws the stored pages' pictures, and knows which are still being drawn, so that a turn begins its model
+/// calls only once no picture is being drawn (DECISIONS, 9 Dec: turns wait for pictures).
 type Engraver =
     private
         { Illustrator: Illustrator option
@@ -115,7 +115,8 @@ let none () =
       Drawing = ConcurrentDictionary() }
 
 /// Done when every picture being drawn now, in any story, is done (at once when none is). A turn, an opening or a
-/// tear-out waits on this before it begins, so a turn's model calls never run beside a picture.
+/// tear-out waits on this before it begins. Within a story that keeps model calls and pictures apart (the picture's
+/// turn holds the pen); across stories a picture does not wait for another story's turn already running.
 let settled (engraver: Engraver) : Task = Task.WhenAll engraver.Drawing.Values
 
 /// Write a page, store it and show it, then draw its picture. `write` is the backend's opening or turn; its own
@@ -139,53 +140,61 @@ let pageThenPicture
             | Pipeline.PageReady _ -> ()
             | other -> emit other
 
-        let! written = write held ct
+        let store (page: Page) =
+            Store.append root header.Id page |> Result.map (fun () -> page)
 
-        match written |> Result.bind (fun page -> Store.append root header.Id page |> Result.map (fun () -> page)) with
+        match! write held ct with
         | Error error -> return Error error
         | Ok page ->
             match engraver.Illustrator with
             | None ->
-                emit (Pipeline.PageReady page)
-                return Ok page
+                let stored = store page
+                stored |> Result.iter (Pipeline.PageReady >> emit)
+                return stored
             | Some illustrator ->
-                // Registered before the page is shown: a reader who answers it at once finds this picture to wait for.
+                // Registered before the page is stored: whoever finds the page finds its picture to wait for.
                 let drawn = TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
                 let key = Guid.NewGuid()
                 engraver.Drawing[key] <- drawn.Task
 
-                try
-                    emit (Pipeline.PageReady page)
-                    emit (Pipeline.Stage "illustrating")
-
-                    let story: Store.Story =
-                        { Header = header
-                          Pages = before @ [ page ] }
-
-                    let! drawing =
-                        task {
-                            try
-                                return! illustrator story page.Number CancellationToken.None
-                            with error ->
-                                return Error error.Message
-                        }
-
-                    match drawing with
-                    | Ok illustration ->
-                        match illustration.Freed with
-                        | Ok _ -> ()
-                        | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: picture made, but {error}"
-
-                        let recorded = picture page.Number illustration
-
-                        match Store.appendPicture root header.Id recorded with
-                        | Ok() -> emit (Pipeline.PictureReady recorded)
-                        | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: picture made, but {error}"
-                    | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: no picture ({error})"
-                finally
-                    letGo ()
+                match store page with
+                | Error error ->
                     engraver.Drawing.TryRemove key |> ignore
                     drawn.SetResult()
+                    return Error error
+                | Ok page ->
+                    try
+                        emit (Pipeline.PageReady page)
+                        emit (Pipeline.Stage "illustrating")
 
-                return Ok page
+                        let story: Store.Story =
+                            { Header = header
+                              Pages = before @ [ page ] }
+
+                        let! drawing =
+                            task {
+                                try
+                                    return! illustrator story page.Number CancellationToken.None
+                                with error ->
+                                    return Error error.Message
+                            }
+
+                        match drawing with
+                        | Ok illustration ->
+                            match illustration.Freed with
+                            | Ok _ -> ()
+                            | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: picture made, but {error}"
+
+                            let recorded = picture page.Number illustration
+
+                            match Store.appendPicture root header.Id recorded with
+                            | Ok() -> emit (Pipeline.PictureReady recorded)
+                            | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: picture made, but {error}"
+                        | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: no picture ({error})"
+                    finally
+                        letGo ()
+                        engraver.Drawing.TryRemove key |> ignore
+                        drawn.SetResult()
+
+                    return Ok page
     }

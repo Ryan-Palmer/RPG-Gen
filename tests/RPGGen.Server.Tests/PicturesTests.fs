@@ -299,6 +299,26 @@ let tests =
                       })
           }
 
+          testTask "a page that cannot be stored is not shown, not drawn, and leaves nothing to wait for" {
+              let missing = Store.StoriesRoot(Path.Combine(Path.GetTempPath(), $"rpggen-nowhere-{Guid.NewGuid():N}"))
+              let asked = ConcurrentQueue<int>()
+              let events = ConcurrentQueue<Pipeline.TurnEvent>()
+
+              let engraver =
+                  Pictures.engraver
+                      (fun _ number _ ->
+                          asked.Enqueue number
+                          Task.FromResult(Ok drawing))
+                      ignore
+
+              let header = { Fixture.story.Header with Id = "nowhere" }
+              let! result = Pictures.pageThenPicture engraver missing header before (writer (Ok written)) ignore events.Enqueue CancellationToken.None
+              Expect.isError result "not stored"
+              Expect.equal (shapes (List.ofSeq events)) [ "narrating" ] "no PageReady"
+              Expect.isEmpty asked "no picture"
+              Expect.isTrue (Pictures.settled engraver).IsCompleted "nothing registered"
+          }
+
           testTask "one picture at a time across the server" {
               let inside = ref 0 // how many drawings are running now
               let seen = ConcurrentQueue<int>() // that count as each drawing starts

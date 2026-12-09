@@ -112,6 +112,9 @@ let createStory (services: Services) : HttpHandler =
             match! requestedTale services ctx with
             | Error error -> return! problem 400 error next ctx
             | Ok tale ->
+                // Wait for any picture still being drawn before the model calls (DECISIONS, 9 Dec), and before the
+                // header exists, so no page-less story sits in the library meanwhile.
+                do! Pictures.settled services.Pictures
                 let now = DateTimeOffset.UtcNow
                 let seed = uint64 (Random.Shared.NextInt64())
 
@@ -127,9 +130,6 @@ let createStory (services: Services) : HttpHandler =
                 | Error error -> return! problem 500 error next ctx
                 | Ok header ->
                     ctx.Response.Headers["X-Story-Id"] <- header.Id
-
-                    // No model calls beside a picture still being drawn (DECISIONS, 9 Dec).
-                    do! Pictures.settled services.Pictures
 
                     do!
                         Sse.stream ctx (fun emit ->
@@ -175,7 +175,7 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
             else
                 let scribe = Scribe.forStory id
                 // The last page's picture is drawn while its turn still holds the pen: wait for it (and any other
-                // picture) rather than be refused, and never run model calls beside it (DECISIONS, 9 Dec).
+                // picture) rather than be refused, and begin model calls only once it is done (DECISIONS, 9 Dec).
                 do! Pictures.settled services.Pictures
 
                 // Claim before loading, so the pages this turn builds on cannot change under it.

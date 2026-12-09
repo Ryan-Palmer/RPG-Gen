@@ -181,6 +181,30 @@ test.describe("the book", () => {
     await expect(image).toHaveAttribute("src", new RegExp(`/pages/${number}\\.png\\?v=`));
   });
 
+  test("a turn sent while the plate is cut waits for the engraver, then is written", async ({ page, request }) => {
+    const before = await pages(request);
+    await page.goto(`/#/${story}`);
+    await settledOn(page, before.length - 1);
+    await page.locator("#input").fill("We follow the gulls along the strand.");
+    await page.locator("#input").press("Enter");
+    await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+    const pictured = before.length;
+    await expect(page.locator("#left-page .plate-placeholder.engraving")).toBeVisible();
+
+    // Answered at once: the server holds the turn until the plate is done, and the page says so.
+    await page.locator("#input").fill("We climb to the lighthouse.");
+    await page.locator("#input").press("Enter");
+    await expect(page.locator("#right-page .live .stage")).toHaveText("The engraver finishes the last plate…");
+    await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+    await settledOn(page, pictured + 1);
+    expect((await pages(request)).length).toBe(before.length + 2);
+
+    // The page before has its plate.
+    await page.locator("#previous").click();
+    await settledOn(page, pictured);
+    await expect(page.locator("#left-page img.plate-image")).toHaveAttribute("src", new RegExp(`/pages/${pictured}\\.png\\?v=`));
+  });
+
   test("the ribbons open Party, Quests, Places and Journal", async ({ page, request }) => {
     const all = await pages(request);
     await page.goto(`/#/${story}`);
