@@ -680,3 +680,22 @@ let properties =
 
               Expect.isGreaterThan accepted 200 $"{accepted} pool changes in 2000 steps"
           } ]
+
+[<Tests>]
+let invariants =
+    testList
+        "feature invariants"
+        [ test "a Rage that should have ended, two dice at once, or an odd die is reported" {
+              let una = id "una"
+              let raging = set [ FeatureStarted(una, { Feature = Raging; Ends = None }) ] party
+              Expect.isEmpty (Invariants.check party raging) "a Rage alone is fine"
+              let stunned = set [ ConditionAdded(una, Stunned, None) ] raging
+              Expect.contains (Invariants.check party stunned) "Una rages but cannot act" "stunned"
+
+              let doubled = { (who "bram" party) with Active = Some [ { Feature = Inspired(6, id "lyra"); Ends = None }; { Feature = Inspired(8, id "lyra"); Ends = None } ] }
+              let broken = { party with Characters = party.Characters.Add(doubled.Id, doubled) }
+              Expect.contains (Invariants.check party broken) "Bram has two features of one kind in effect" "two dice"
+
+              let odd = set [ FeatureStarted(id "bram", { Feature = Inspired(7, id "lyra"); Ends = None }) ] party
+              Expect.contains (Invariants.check party odd) "Bram holds a d7 Bardic die" "a d7"
+          } ]

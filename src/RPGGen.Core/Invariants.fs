@@ -52,6 +52,23 @@ let check (before: World) (world: World) : string list =
               if not (character.Spells |> Option.exists _.Contains(held.Spell)) then
                   $"{character.Name} concentrates on {held.Spell}, which they do not know"
               if not (Sheet.canAct character) then $"{character.Name} concentrates but cannot act"
+          // Class features (#27): one of each kind in effect; a Rage only while its bearer can act and wears no Heavy
+          // armour (SRD 5.2.1: it ends early on either); a Bardic die is one of the table's dice.
+          let active = Active.all character
+
+          if (active |> List.distinctBy (fun held -> Active.tryFind held.Feature character)).Length <> active.Length then
+              $"{character.Name} has two features of one kind in effect"
+
+          if Sheet.raging character then
+              if not (Sheet.canAct character) then $"{character.Name} rages but cannot act"
+
+              if Sheet.bodyArmor world character |> Option.exists (fun armor -> armor.Category = Srd.ArmorCategory.Heavy) then
+                  $"{character.Name} rages in heavy armour"
+
+          for held in active do
+              match held.Feature with
+              | Inspired(sides, _) when not (List.contains sides [ 6; 8; 10; 12 ]) -> $"{character.Name} holds a d{sides} Bardic die"
+              | _ -> ()
       for item in world.Items.Values do
           let holderExists =
               match item.Holder with
