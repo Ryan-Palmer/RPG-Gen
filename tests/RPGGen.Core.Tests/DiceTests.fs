@@ -30,12 +30,15 @@ let tests =
               Expect.isEmpty mixed $"no overlap: %A{mixed |> List.truncate 5}"
           }
 
-          test "fixedRolls cycles its values, and refuses an empty list up front" {
+          test "fixedRolls cycles its values; an empty list builds, and only a draw from it fails, clearly" {
               let rng = Rng.fixedRolls [ 3; 5 ]
               Expect.equal (List.init 5 (fun _ -> rng.Next 20)) [ 3; 5; 3; 5; 3 ] "cycling"
 
+              // Resolver-set items with "dice": [] build one and never roll (9 Dec: refusing it up front crashed the run).
+              let empty = Rng.fixedRolls []
+
               Expect.throwsC
-                  (fun () -> Rng.fixedRolls [] |> ignore)
+                  (fun () -> empty.Next 20 |> ignore)
                   (fun error -> Expect.isTrue (error :? System.ArgumentException) $"an argument error, got {error.GetType().Name}")
           }
 

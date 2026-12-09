@@ -74,16 +74,17 @@ module Rng =
 
         mix (hash ^^^ uint64 seed)
 
-    /// A fixed sequence, for tests: returns the values in order, cycling.
+    /// A fixed sequence, for tests: returns the values in order, cycling. An empty list is allowed (Resolver-set items
+    /// with no dice, which normally never roll) but drawing from it raises a clear error, not a division by zero.
     let fixedRolls (values: int list) =
-        if values.IsEmpty then
-            invalidArg (nameof values) "fixedRolls needs at least one value to return"
-
         let rolls = List.toArray values
         let mutable index = -1
 
         { Next =
             fun _ ->
+                if rolls.Length = 0 then
+                    invalidArg (nameof values) "fixedRolls was given no values, and a roll was drawn"
+
                 index <- index + 1
                 rolls[index % rolls.Length] }
 
