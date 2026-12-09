@@ -105,6 +105,18 @@ export async function checkBeginning(beginning) {
     const body = (await response.json().catch(() => ({})));
     return body.reasons ?? [body.error ?? response.statusText];
 }
+export const getCommands = (id) => getJson(`/api/stories/${encodeURIComponent(id)}/commands`);
+/** Would this command be refused now? Its reason, or undefined when it fits (free text always fits). */
+export async function checkCommand(id, input) {
+    const response = await fetch(`/api/stories/${encodeURIComponent(id)}/commands/check`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ Input: input }),
+    });
+    if (response.ok)
+        return undefined;
+    return (await failure(response)).message;
+}
 /** Start a new story; the new id is in the X-Story-Id header (given to `onOpen` before the opening's events). */
 export const newStory = (beginning, onEvent, onOpen) => streamPost("/api/stories", beginning, onEvent, onOpen);
 /** A short, stable hash of a text (FNV-1a, 32 bits, base 36). */
