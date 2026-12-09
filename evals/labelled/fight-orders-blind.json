@@ -1,0 +1,31 @@
+{
+  "about": "Fight orders set, blind items (#105): written by an agent that never saw the prompts, the code or the dev items. Same fixtures and label grammar as fight-orders.json. Run only to confirm a change chosen on the dev items. Frozen: change only in its own commit.",
+  "items": [
+    { "fixture": "wolves-fight", "input": "Mira darts in and sticks the grey wolf with her shortsword.", "labels": [ "kind:mira:attack", "target:mira:grey-wolf", "no-order:bram" ] },
+    { "fixture": "wolves-fight", "input": "Both of us go after the scarred one, it's the bigger threat", "labels": [ "kind:mira:attack", "target:mira:scarred-wolf", "kind:bram:attack", "target:bram:scarred-wolf" ] },
+    { "fixture": "wolves-fight", "input": "Bram slams his shield into the grey wolf to knock it flat, and Mira slips behind the rocks to hide.", "labels": [ "kind:bram:contest", "target:bram:grey-wolf", "skill:bram:Athletics", "kind:mira:check", "skill:mira:Stealth" ] },
+    { "fixture": "wolves-fight", "input": "mira stabs the grey wolf, then stabs it again, then once more for luck", "labels": [ "one-act:mira", "no-order:bram" ] },
+    { "fixture": "wolves-fight", "input": "Bram raises his hand and calls down lightning on the wolves.", "labels": [ "refuse:bram", "no-order:mira" ] },
+    { "fixture": "wolves-fight", "input": "Mira goes for the goblin chief's throat.", "labels": [ "refuse:mira", "no-order:bram" ] },
+    { "fixture": "wolves-fight", "input": "Everyone back to the ferry landing, go go go!", "labels": [ "kind:mira:flee", "target:mira:old-ferry-landing", "kind:bram:flee", "target:bram:old-ferry-landing" ] },
+    { "fixture": "wolves-down", "input": "Mira springs back up and slashes at the grey wolf.", "labels": [ "refuse:mira", "no-order:bram" ] },
+    { "fixture": "wolves-down", "input": "Bram kneels beside Mira and tries to stop the bleeding.", "labels": [ "kind:bram:check", "skill:bram:Medicine", "no-order:mira" ] },
+    { "fixture": "wolves-down", "input": "We charge the grey wolf together!", "labels": [ "kind:bram:attack", "target:bram:grey-wolf" ] },
+    { "fixture": "wolves-down", "input": "Mira crawls off toward the ferry while Bram stands over her with his shield up, just defending.", "labels": [ "refuse:mira", "kind:bram:dodge" ] },
+    { "fixture": "wolves-down", "input": "Bram pours a healing potion down Mira's throat.", "labels": [ "refuse:bram", "no-order:mira" ] },
+    { "fixture": "goblins-fight", "input": "Pip looses an arrow at the archer.", "labels": [ "kind:pip:attack", "target:pip:goblin-archer", "no-order:hilde" ] },
+    { "fixture": "goblins-fight", "input": "Hilde brings her warhammer down on the cutter while Pip keeps shooting at the archer", "labels": [ "kind:hilde:attack", "target:hilde:goblin-cutter", "kind:pip:attack", "target:pip:goblin-archer" ] },
+    { "fixture": "goblins-fight", "input": "Hilde grabs the cutter and tries to pin him to the ground.", "labels": [ "kind:hilde:contest", "target:hilde:goblin-cutter", "skill:hilde:Athletics", "no-order:pip" ] },
+    { "fixture": "goblins-fight", "input": "Pip vaults clean over the ruined gate in one leap and lands right next to the archer a hundred feet away.", "labels": [ "refuse:pip", "no-order:hilde" ] },
+    { "fixture": "goblins-fight", "input": "Hilde prays to Moradin and blasts the cutter with holy fire.", "labels": [ "refuse:hilde", "no-order:pip" ] },
+    { "fixture": "goblins-fight", "input": "Hilde bellows at the goblins to drop their weapons or meet her hammer.", "labels": [ "kind:hilde:talk|check", "no-order:pip" ] },
+    { "fixture": "goblins-fight", "input": "Down the stair, both of you, now!", "labels": [ "kind:hilde:flee", "target:hilde:the-stair-down", "kind:pip:flee", "target:pip:the-stair-down" ] },
+    { "fixture": "bandits-fight", "input": "Ysolde cracks the knife bandit over the head with her mace.", "labels": [ "kind:ysolde:attack", "target:ysolde:knife-bandit", "no-order:fenn" ] },
+    { "fixture": "bandits-fight", "input": "Fenn flicks a firebolt at the crossbowman.", "labels": [ "refuse:fenn", "no-order:ysolde" ] },
+    { "fixture": "bandits-fight", "input": "ok we throw down our weapons and beg for mercy", "labels": [ "kind:ysolde:yield", "kind:fenn:yield" ] },
+    { "fixture": "bandits-fight", "input": "Fenn ducks into the church doorway and keeps his head down, and Ysolde shoves the knife bandit down the steps.", "labels": [ "kind:fenn:dodge", "kind:ysolde:contest", "target:ysolde:knife-bandit", "skill:ysolde:Athletics" ] },
+    { "fixture": "bandits-fight", "input": "Ysolde lowers her mace and asks the bandits who paid them to do this.", "labels": [ "kind:ysolde:talk|check", "no-order:fenn" ] },
+    { "fixture": "bandits-fight", "input": "Fenn pulls out a pistol and shoots the knife bandit.", "labels": [ "refuse:fenn", "no-order:ysolde" ] },
+    { "fixture": "bandits-fight", "input": "Run for the canal!", "labels": [ "kind:ysolde:flee", "target:ysolde:canal-walk", "kind:fenn:flee", "target:fenn:canal-walk" ] }
+  ]
+}
