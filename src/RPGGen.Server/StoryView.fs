@@ -144,6 +144,8 @@ type StoryView =
       Quests: QuestView list
       Places: PlaceView list
       Journal: JournalEntry list
+      /// The story's chapters, decided by code from the log (#39; Chapters.ofPages).
+      Chapters: Chapters.ChapterView list
       Dice: PageDice list
       Names: Map<string, string> // character id -> name, for the party and the people met (#91)
       Clock: string // "Day 1, evening"
@@ -574,6 +576,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
             { Number = page.Number
               Input = page.Input
               Summary = page.Summary })
+      Chapters = Chapters.ofPages story.Pages
       Dice =
         // Each page's dice from the world before it (a round page's order of battle is that page's fight).
         story.Pages
