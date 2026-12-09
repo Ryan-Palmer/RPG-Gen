@@ -22,8 +22,10 @@ test("a volume with no cover is tooled leather, with its title on the spine and 
   await expect(volume.locator(".spine-title")).toHaveText("The Silver Compass");
   await expect(volume.locator(".cover .volume-title")).toHaveText("The Silver Compass");
   // The gilt tooling: a double fillet round the leather.
-  const fillet = await volume.locator(".cover").evaluate((cover) => getComputedStyle(cover, "::before").borderTopStyle);
-  expect(fillet).toBe("double");
+  // Polled: the shelf can be redrawn while fonts load (CI, Linux), and a detached element reads as "".
+  await expect
+    .poll(() => volume.locator(".cover").evaluate((cover) => getComputedStyle(cover, "::before").borderTopStyle))
+    .toBe("double");
   await snap(page, "shelf-leather");
 });
 
