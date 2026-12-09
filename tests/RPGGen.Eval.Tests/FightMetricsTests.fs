@@ -67,16 +67,16 @@ let private story =
          let began, initiative = Combat.start seed 2 calm false [ wolfId, Close ]
          let fighting = Evolve.evolve calm began
 
-         let roundOn (number: int) (world: World) (orders: RoundOrder list) =
+         let roundOn (number: int) (world: World) (orders: PlannedAction list) =
              let combat = world.Combat |> Option.defaultWith (fun () -> failtest "a fight")
              let all, defaulted = Combat.withDefaults world combat [] orders
              let outcome = Combat.round (Combat.streams seed number combat) world all
              outcome, defaulted |> List.filter (fun id -> world.Party |> List.contains id)
 
-         let swing: RoundOrder =
+         let swing: PlannedAction =
              { Actor = bramId
                Intent = "Bram swings at the wolf"
-               Act = Act(Attack(wolfId, None)) }
+               Kind = Attack(wolfId, None) }
 
          let first, firstDefaulted = roundOn 2 fighting [ swing ]
          let next = Combat.endRound first.World
