@@ -20,6 +20,16 @@ type Outcome =
       Seconds: float
       Error: string option }
 
+/// The set file (evals/labelled/<name>.json) for `--set`: none for the main set, `confirm` for the confirmation
+/// set (docs/evals.md; only to confirm a change chosen on the main set), `owner` for the owner-guard items (8 Dec:
+/// fresh, unseen items on whose thing a his/her/their names). Anything else is an error, never the main set.
+let setName (set: string option) =
+    match set with
+    | None -> Ok "interpreter"
+    | Some "confirm" -> Ok "interpreter-confirm"
+    | Some "owner" -> Ok "interpreter-owner"
+    | Some other -> Error $"unknown set '{other}' (use confirm or owner, or no --set for the main set)"
+
 let load (path: string) =
     use doc = JsonDocument.Parse(File.ReadAllText path)
 

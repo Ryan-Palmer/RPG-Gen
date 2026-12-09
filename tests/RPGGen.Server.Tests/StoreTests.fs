@@ -48,6 +48,14 @@ let private withStories (test: Store.StoriesRoot -> unit) =
 
 let private day (number: int) = DateTimeOffset(2026, 12, number, 0, 0, 0, TimeSpan.Zero)
 
+/// Create a story that must not exist yet.
+let private create stories (story: StoryHeader) =
+    Expect.wantOk (Store.create stories story) $"created {story.Id}"
+
+/// Add a page that must be stored.
+let private append stories (id: string) (page: Page) =
+    Expect.wantOk (Store.append stories id page) $"stored page {page.Number}"
+
 [<Tests>]
 let tests =
     testList
@@ -56,8 +64,8 @@ let tests =
               withStories (fun stories ->
                   let story = header "round-trip" (day 1)
                   let pages = [ page 0; page 1; page 2 ]
-                  Store.create stories story
-                  pages |> List.iter (Store.append stories story.Id)
+                  create stories story
+                  pages |> List.iter (append stories story.Id)
 
                   let loaded = Expect.wantOk (Store.load stories story.Id) "the story loads"
                   Expect.equal loaded.Header story "same header"
@@ -67,7 +75,7 @@ let tests =
           test "a freshly created story loads with no pages" {
               withStories (fun stories ->
                   let story = header "empty" (day 1)
-                  Store.create stories story
+                  create stories story
                   let loaded = Expect.wantOk (Store.load stories story.Id) "the story loads"
                   Expect.isEmpty loaded.Pages "no pages yet")
           }
@@ -78,7 +86,7 @@ let tests =
                   let middle = header "a-middle" (day 2)
                   let newest = header "b-newest" (day 3)
                   let oldest = header "c-oldest" (day 1)
-                  [ newest; oldest; middle ] |> List.iter (Store.create stories)
+                  [ newest; oldest; middle ] |> List.iter (create stories)
 
                   let garbage = Store.folder stories "d-garbage"
                   Directory.CreateDirectory garbage |> ignore
@@ -95,8 +103,8 @@ let tests =
           test "tearOut refuses on an opening-only story and keeps the page" {
               withStories (fun stories ->
                   let story = header "opening-only" (day 1)
-                  Store.create stories story
-                  Store.append stories story.Id (page 0)
+                  create stories story
+                  append stories story.Id (page 0)
 
                   Expect.isError (Store.tearOut stories story.Id) "the opening page stays"
                   let loaded = Expect.wantOk (Store.load stories story.Id) "the story loads"
@@ -106,14 +114,14 @@ let tests =
           test "tearOut removes exactly the last page" {
               withStories (fun stories ->
                   let story = header "three-pages" (day 1)
-                  Store.create stories story
-                  [ page 0; page 1; page 2 ] |> List.iter (Store.append stories story.Id)
+                  create stories story
+                  [ page 0; page 1; page 2 ] |> List.iter (append stories story.Id)
 
                   Expect.isOk (Store.tearOut stories story.Id) "the last page comes out"
                   let loaded = Expect.wantOk (Store.load stories story.Id) "the story loads"
                   Expect.equal loaded.Pages [ page 0; page 1 ] "the first two pages remain"
 
-                  Store.append stories story.Id (page 2)
+                  append stories story.Id (page 2)
                   let again = Expect.wantOk (Store.load stories story.Id) "the story loads after a new page"
                   Expect.equal again.Pages [ page 0; page 1; page 2 ] "appending after a tear-out continues the log")
           }
@@ -121,11 +129,100 @@ let tests =
           test "discard removes a story whose opening failed, and a missing one is fine" {
               withStories (fun stories ->
                   let story = header "failed-opening" (day 1)
-                  Store.create stories story
+                  create stories story
                   Store.discard stories story.Id
                   Expect.isError (Store.load stories story.Id) "gone"
                   Expect.isEmpty (Store.list stories) "not listed"
                   Store.discard stories story.Id)
+          }
+
+          test "only ids of the shape Store gives are story ids" {
+              let made = Store.newStoryId "The Silver Compass!" (day 9)
+              Expect.isTrue (Store.isStoryId made) made
+              Expect.isTrue (Store.isStoryId (Store.newStoryId (String.replicate 30 "a long title ") (day 9))) "a long title is cut"
+
+              for bad in [ ""; ".."; "../x"; "a/b"; @"a\b"; "Upper"; "a--b"; "-a"; "a b"; "c:"; String.replicate 121 "a" ] do
+                  Expect.isFalse (Store.isStoryId bad) bad
+          }
+
+          test "tearOut and load need a story.json, and their errors name no path" {
+              withStories (fun stories ->
+                  // A folder with pages but no header is not a story.
+                  let notStory = Store.folder stories "not-a-story"
+                  Directory.CreateDirectory notStory |> ignore
+                  File.WriteAllLines(Path.Combine(notStory, "pages.jsonl"), [ "one"; "two" ])
+
+                  let root = Path.GetTempPath()
+
+                  for outcome in [ Store.tearOut stories "not-a-story"; Store.tearOut stories "missing"; Store.tearOut stories "../x" ] do
+                      match outcome with
+                      | Ok() -> failtest "torn out"
+                      | Error error -> Expect.isFalse (error.Contains root || error.Contains "\\" || error.Contains "/") error
+
+                  Expect.equal (File.ReadAllLines(Path.Combine(notStory, "pages.jsonl"))).Length 2 "nothing torn out"
+
+                  // A header with no pages file: the read fails without naming the path.
+                  let story = header "no-pages" (day 1)
+                  create stories story
+                  File.Delete(Path.Combine(Store.folder stories story.Id, "pages.jsonl"))
+
+                  for outcome in [ Store.tearOut stories story.Id; Store.load stories story.Id |> Result.map ignore ] do
+                      match outcome with
+                      | Ok() -> failtest "read a missing file"
+                      | Error error -> Expect.isFalse (error.Contains root || error.Contains "\\") error)
+          }
+
+          test "creating an existing story fails and leaves it untouched" {
+              withStories (fun stories ->
+                  let story = header "taken" (day 1)
+                  create stories story
+                  append stories story.Id (page 0)
+
+                  Expect.isError (Store.create stories { story with Title = "another" }) "the id is taken"
+                  let loaded = Expect.wantOk (Store.load stories story.Id) "the story loads"
+                  Expect.equal loaded.Header story "same header"
+                  Expect.equal loaded.Pages [ page 0 ] "its page is still there")
+          }
+
+          test "two stories begun in the same second get distinct ids" {
+              withStories (fun stories ->
+                  let now = DateTimeOffset(2026, 12, 9, 10, 15, 0, TimeSpan.FromHours 5.0)
+                  let baseId = Store.newStoryId "The Silver Compass" now
+                  Expect.equal baseId "20261209-051500-the-silver-compass" "the stamp is UTC"
+                  let make id = { header id now with Title = "The Silver Compass" }
+                  let first = Expect.wantOk (Store.createUnique stories make baseId) "the first"
+                  append stories first.Id (page 0)
+                  let second = Expect.wantOk (Store.createUnique stories make baseId) "the second"
+                  Expect.equal first.Id baseId "the first gets the plain id"
+                  Expect.equal second.Id $"{baseId}-2" "the second a suffix"
+                  let kept = Expect.wantOk (Store.load stories first.Id) "the first still loads"
+                  Expect.equal kept.Pages [ page 0 ] "and keeps its page")
+          }
+
+          test "append needs a story and its error names no path" {
+              withStories (fun stories ->
+                  // A folder that is not a story gets no pages file.
+                  let notStory = Store.folder stories "not-a-story"
+                  Directory.CreateDirectory notStory |> ignore
+
+                  match Store.append stories "not-a-story" (page 1) with
+                  | Ok() -> failtest "stored into a folder with no story.json"
+                  | Error error -> Expect.isFalse (error.Contains(Path.GetTempPath())) error
+
+                  Expect.isFalse (File.Exists(Path.Combine(notStory, "pages.jsonl"))) "nothing written"
+
+                  // pages.jsonl locked by someone else: the write fails without naming the path.
+                  let story = header "locked" (day 1)
+                  create stories story
+                  let pagesFile = Path.Combine(Store.folder stories story.Id, "pages.jsonl")
+
+                  let failed =
+                      using (new FileStream(pagesFile, FileMode.Open, FileAccess.Read, FileShare.None)) (fun _ ->
+                          Store.append stories story.Id (page 0))
+
+                  match failed with
+                  | Ok() -> failtest "stored into a locked file"
+                  | Error error -> Expect.isFalse (error.Contains(Path.GetTempPath()) || error.Contains "\\") error)
           }
 
           test "load of a missing story is an Error" {

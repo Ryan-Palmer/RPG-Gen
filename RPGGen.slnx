@@ -8,6 +8,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/RPGGen.Core.Tests/RPGGen.Core.Tests.fsproj" />
     <Project Path="tests/RPGGen.Engine.Tests/RPGGen.Engine.Tests.fsproj" />
+    <Project Path="tests/RPGGen.Eval.Tests/RPGGen.Eval.Tests.fsproj" />
     <Project Path="tests/RPGGen.Server.Tests/RPGGen.Server.Tests.fsproj" />
   </Folder>
 </Solution>

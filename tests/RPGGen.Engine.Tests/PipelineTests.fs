@@ -76,15 +76,21 @@ let tests =
 
               for character in world.Characters.Values do
                   Expect.isTrue (character.Hp.Current >= 0 && character.Hp.Current <= character.Hp.Max) $"{character.Name} HP"
+
+              // Every page against the world before it (the opening against the empty world).
+              let worlds = pages |> List.scan (fun before page -> Evolve.fold before page.Events) Evolve.empty
+
+              for index, (before, after) in List.pairwise worlds |> List.indexed do
+                  Expect.isEmpty (Invariants.check before after) $"page {index}"
           }
 
           testTask "pages round-trip through the store" {
               let! pages, _ = playAll ()
               let root = Path.Combine(Path.GetTempPath(), "rpggen-store-" + Guid.NewGuid().ToString("N"))
               let stories = Store.StoriesRoot root
-              Store.create stories header
+              Expect.wantOk (Store.create stories header) "created"
 
-              pages |> List.iter (Store.append stories header.Id)
+              pages |> List.iter (fun page -> Expect.wantOk (Store.append stories header.Id page) "stored")
 
               let story = Expect.wantOk (Store.load stories header.Id) "the story loads"
               Expect.equal story.Pages pages "same pages"

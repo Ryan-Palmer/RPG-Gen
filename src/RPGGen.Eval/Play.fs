@@ -35,43 +35,54 @@ let run (mode: Cassette.Mode) (storiesRoot: string) (script: string list) =
         let stories = Store.StoriesRoot storiesRoot
         let ct = CancellationToken.None
 
-        let header =
+        let now = DateTimeOffset.UtcNow
+
+        let header id =
             { LogVersion = Store.currentLogVersion
-              Id = Store.newStoryId "smoke" DateTimeOffset.Now
+              Id = id
               Title = Samples.compass.Bible.Title
               Seed = 42UL
-              Created = DateTimeOffset.Now }
+              Created = now }
 
-        Store.create stories header
-        printfn "== page 0"
-
-        match! Pipeline.opening engine Samples.compass print ct with
+        match Store.createUnique stories header (Store.newStoryId "smoke" now) with
         | Error error ->
-            printfn "opening failed: %s" error
+            printfn "cannot create the story: %s" error
             return 1
-        | Ok opening ->
-            Store.append stories header.Id opening
+        | Ok header ->
+            printfn "== page 0"
 
-            // One input at a time, in order: each turn sees the pages before it.
-            let! pages, failures =
-                TaskSeq.ofList script
-                |> TaskSeq.foldAsync
-                    (fun (pages: Page list, failures: int) input ->
-                        task {
-                            printfn "\n== page %d: %s" pages.Length input
+            match! Pipeline.opening engine Samples.compass print ct with
+            | Error error ->
+                printfn "opening failed: %s" error
+                return 1
+            | Ok opening ->
+                let store page =
+                    match Store.append stories header.Id page with
+                    | Ok() -> ()
+                    | Error error -> printfn "  NOT STORED: %s" error
 
-                            match! Pipeline.turn engine header pages input print ct with
-                            | Ok page ->
-                                Store.append stories header.Id page
-                                return pages @ [ page ], failures
-                            | Error error ->
-                                printfn "  TURN FAILED: %s" error
-                                return pages, failures + 1
-                        })
-                    ([ opening ], 0)
+                store opening
 
-            let world = Evolve.ofPages pages
-            printfn "\n== final state\n%s" (Prompts.stateSlice world [])
-            printfn "story saved: %s" (Store.folder stories header.Id)
-            return failures
+                // One input at a time, in order: each turn sees the pages before it.
+                let! pages, failures =
+                    TaskSeq.ofList script
+                    |> TaskSeq.foldAsync
+                        (fun (pages: Page list, failures: int) input ->
+                            task {
+                                printfn "\n== page %d: %s" pages.Length input
+
+                                match! Pipeline.turn engine header pages input print ct with
+                                | Ok page ->
+                                    store page
+                                    return pages @ [ page ], failures
+                                | Error error ->
+                                    printfn "  TURN FAILED: %s" error
+                                    return pages, failures + 1
+                            })
+                        ([ opening ], 0)
+
+                let world = Evolve.ofPages pages
+                printfn "\n== final state\n%s" (Prompts.stateSlice world [])
+                printfn "story saved: %s" (Store.folder stories header.Id)
+                return failures
     }

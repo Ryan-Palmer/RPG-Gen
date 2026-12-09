@@ -102,7 +102,7 @@ let settleTrivial (action: PlannedAction) =
 /// Keep only the actions of characters the player's text names, unless it speaks for the group ("we", "they",
 /// "everyone"...). The Interpreter adds unasked actions for the other party member, nearly always a Perception
 /// roll ("Bram watches the treeline"): 3 to 9 per 288-page story run on 8 Dec, and never one the player asked
-/// for. If the text names nobody (a bare pronoun), everything is kept.
+/// for. If the text names nobody (a bare pronoun), or none of the named members has an action, everything is kept.
 let dropUnasked (world: World) (input: string) (actions: PlannedAction list) =
     let group = Cues.group.IsMatch input
 
@@ -112,7 +112,11 @@ let dropUnasked (world: World) (input: string) (actions: PlannedAction list) =
         |> List.filter (fun id -> world.Characters.TryFind id |> Option.exists (fun character -> names character input))
         |> Set.ofList
 
-    if group || namedParty.IsEmpty then
+    // A named member with no action of their own is acted on or with ("She throws the rope up to Bram", "Give Bram
+    // the potion"): the actor is the unnamed one, so naming them asks for nothing to be dropped.
+    let namedActs = actions |> List.exists (fun action -> namedParty.Contains action.Actor)
+
+    if group || not namedActs then
         actions
     else
         // Drop only unnamed party members; anyone else is left for the party-only rule to refuse.
@@ -186,8 +190,8 @@ let restVerdict (odds: Map<string, float> option list) =
     }
 
 /// Apply the verdict. A rest the Interpreter gave takes the verdict's kind (every rest on the page, since only the
-/// first is applied); with no rest at all, one is added for the first party member able to act. Never removes a
-/// rest. Returns the actions and whether a rest was added.
+/// first is applied); with no rest at all, one is added for the first party member able to act, or failing that
+/// the first not dead. Never removes a rest. Returns the actions and whether a rest was added.
 let settleRest (world: World) (verdict: RestKind option) (actions: PlannedAction list) =
     match verdict with
     | None -> actions, false
@@ -197,15 +201,21 @@ let settleRest (world: World) (verdict: RestKind option) (actions: PlannedAction
             |> List.map (fun action -> if action.Kind.IsTakeRest then { action with Kind = TakeRest kind } else action),
             false
         else
-            let able (id: CharacterId) =
-                world.Characters.TryFind id |> Option.exists (fun character -> character.Life = Alive)
+            let holds (test: Character -> bool) (id: CharacterId) =
+                world.Characters.TryFind id |> Option.exists test
 
-            let actor =
+            // The first party member in the actions, else in the party, who passes `test`.
+            let first test =
                 actions
                 |> List.map _.Actor
-                |> List.filter (fun id -> List.contains id world.Party && able id)
+                |> List.filter (fun id -> List.contains id world.Party && holds test id)
                 |> List.tryHead
-                |> Option.orElse (world.Party |> List.tryFind able)
+                |> Option.orElse (world.Party |> List.tryFind (holds test))
+
+            // Someone who can act if anyone can; otherwise anyone not dead, since a rest needs nobody to act and
+            // wakes the downed (Mechanics.step lets a Down member's rest through). A party all down still sleeps.
+            let actor =
+                first Sheet.canAct |> Option.orElse (first (fun character -> character.Life <> Dead))
 
             match actor with
             | None -> actions, false
@@ -219,7 +229,8 @@ let settleRest (world: World) (verdict: RestKind option) (actions: PlannedAction
 
 /// On a page with a rest, the rest already advanced the clock (Decide.rest), but the Resolver asks for the time
 /// again on every rest page (29 of 29 in three story runs, 8 Dec; a prompt line did not change it). Splits its
-/// ops into those to apply and the AdvanceTime ops to drop, each with the reason, for the page's Rejected list.
+/// ops into those to apply and the AdvanceTime ops to drop, each with the reason. Dropping is code's own decision,
+/// not a rule rejection: the page counts them in its timings ("restdropped"), not in Rejected (review, 9 Dec).
 let restTime (rested: bool) (ops: Op list) =
     if not rested then
         ops, []

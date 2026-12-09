@@ -38,18 +38,20 @@ let genOp (current: World) : Gen<Op> =
     let anyTarget =
         Gen.oneof [ anyCharacter |> Gen.map Character; anyItem |> Gen.map Item; anyLocation |> Gen.map Location ]
 
-    let anyTag = Gen.elements [ "locked"; "wet"; "Bad Tag"; "" ]
+    let anyTag = Gen.elements [ "locked"; "wet"; "Bad Tag"; ""; "destroyed" ]
     let pick values = Gen.elements values
 
     Gen.oneof
-        [ Gen.map3
-              (fun name place statBlock ->
+        [ Gen.map4
+              (fun name place statBlock carrying ->
                   match npc name statBlock with
-                  | CreateCharacter character -> CreateCharacter { character with Place = place }
+                  | CreateCharacter character -> CreateCharacter { character with Place = place; Carrying = carrying }
                   | other -> other)
               anyName
               anyPlace
               (pick [ None; Some "wolf"; Some "bandit"; Some "dragon" ])
+              // Kit named like the character ("Rope" carrying "Rope"), like each other, or blank.
+              (pick [ []; [ "Rope" ]; [ "Rat"; "Rat" ]; [ "" ]; [ "Box"; "!!!" ] ])
           Gen.map2
               (fun name destination ->
                   CreateItem

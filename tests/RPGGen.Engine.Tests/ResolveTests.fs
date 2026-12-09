@@ -1,0 +1,111 @@
+/// The resolve step's bookkeeping, without a model: page timings and counts.
+module RPGGen.Engine.Tests.ResolveTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+
+let private call agent resampled : Llm.CallRecord =
+    { Agent = agent
+      Seconds = 1.0
+      FirstTokenSeconds = None
+      InputTokens = None
+      OutputTokens = None
+      Resampled = resampled }
+
+let private resolution: Resolution =
+    { Beat = "beat"
+      Ops = []
+      Illustration = { Shot = "shot"; Mood = "mood" }
+      Summary = "summary" }
+
+let private applied: Pipeline.Attempt =
+    { Resolution = resolution
+      World = Evolve.empty
+      Events = []
+      Rejected = []
+      RestDropped = [] }
+
+let private resolved (repairCall: Llm.CallRecord option) : Pipeline.Resolved =
+    { Resolution = resolution
+      World = Evolve.empty
+      Events = []
+      Rejected = []
+      RestDropped = []
+      Repaired = repairCall.IsSome
+      FirstOps = []
+      First = applied
+      ResolveCall = call "resolve" false
+      RepairCall = repairCall
+      RepairSeconds = repairCall |> Option.map _.Seconds |> Option.defaultValue 0.0
+      SettleCalls = [] }
+
+/// The fixture world of the Core tests is not visible here: the compass opening will do.
+let private world =
+    match Setup.opening Samples.compass with
+    | Ok events -> Evolve.fold Evolve.empty events
+    | Error errors -> failwithf "%A" errors
+
+let private context () : Decide.Ctx =
+    { Rng = Rng.fixedRolls [ 4 ]
+      AttackedThisPage = Set.empty }
+
+let private answer ops = { resolution with Ops = ops }
+
+[<Tests>]
+let tests =
+    testList
+        "resolve bookkeeping"
+        [ test "resampled counts the repair call too" {
+              let timings repairCall =
+                  Pipeline.pageTimings (call "interpret" false) [] (resolved repairCall) None 3.0
+
+              Expect.equal (timings (Some(call "repair" true))).["resampled"] 1.0 "a resampled repair"
+              Expect.equal (timings (Some(call "repair" false))).["resampled"] 0.0 "a clean repair"
+              Expect.equal (timings None).["resampled"] 0.0 "no repair"
+              Expect.equal (timings (Some(call "repair" true))).["repair"] 1.0 "the repair's seconds"
+          }
+
+          test "resampled counts every structured call that was resampled" {
+              let timings =
+                  Pipeline.pageTimings
+                      (call "interpret" true)
+                      [ call "objects" true; call "restadded" false ]
+                      { resolved None with ResolveCall = call "resolve" true }
+                      None
+                      3.0
+
+              Expect.equal timings["resampled"] 3.0 "interpret, resolve, objects"
+              Expect.equal timings["restadded"] 1.0 "the marker"
+          }
+
+          test "after a rest, AdvanceTime is dropped: neither requested nor rejected, counted as restdropped" {
+              let first = Pipeline.attempt (context ()) world true (answer [ AdvanceTime 480; SetFact("camp", "made") ])
+              Expect.equal first.Resolution.Ops [ SetFact("camp", "made") ] "requested: the op that was applied"
+              Expect.isEmpty first.Rejected "no rule rejected anything"
+              Expect.equal first.RestDropped [ AdvanceTime 480 ] "dropped by code"
+
+              let timings =
+                  Pipeline.pageTimings (call "interpret" false) [] { resolved None with RestDropped = first.RestDropped } None 1.0
+
+              Expect.equal timings["restdropped"] 1.0 "the count marker"
+
+              let unrested = Pipeline.attempt (context ()) world false (answer [ AdvanceTime 480 ])
+              Expect.equal (unrested.Resolution.Ops, unrested.RestDropped) ([ AdvanceTime 480 ], []) "no rest: kept"
+          }
+
+          test "a kept repair brings its own dropped list" {
+              // The first answer drops one AdvanceTime and has one op the rules reject; the repair drops two and has
+              // none rejected.
+              let first =
+                  Pipeline.attempt (context ()) world true (answer [ AdvanceTime 480; SetFact("!!!", "x") ])
+
+              let repair =
+                  Pipeline.attempt (context ()) world true (answer [ AdvanceTime 480; AdvanceTime 60; SetFact("camp", "made") ])
+
+              Expect.equal first.Rejected.Length 1 "the bad fact key"
+              let kept = Pipeline.better first repair
+              Expect.isTrue (obj.ReferenceEquals(kept, repair)) "the repair is better"
+              Expect.equal kept.RestDropped [ AdvanceTime 480; AdvanceTime 60 ] "its own dropped ops, not the first's"
+              Expect.isTrue (obj.ReferenceEquals(Pipeline.better repair first, repair)) "and the first is not better than it"
+          } ]

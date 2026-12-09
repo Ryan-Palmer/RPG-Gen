@@ -89,7 +89,28 @@ type private Progress =
       Failures: int
       Retries: int }
 
-let private playOne (engine: Pipeline.Engine) (scenario: Scenario) (seed: int) (log: string -> unit) =
+/// Run `work` (an opening or a turn); a thrown exception is a transport error ("transport: ..."), retried once
+/// (LM Studio's occasional "predict request failed"). Returns the outcome and whether it retried.
+let withRetry (work: unit -> Threading.Tasks.Task<Result<Page, string>>) =
+    task {
+        let attempt () =
+            task {
+                try
+                    return! work ()
+                with error ->
+                    return Error $"transport: {error.Message}"
+            }
+
+        match! attempt () with
+        | Error error when error.StartsWith "transport" ->
+            let! second = attempt ()
+            return second, true
+        | first -> return first, false
+    }
+
+/// Play one scenario with one seed: its pages, failed turns and transport retries. A story whose opening fails
+/// (after the retry) has no pages, and counts the opening and every scripted turn as failed turns; the run goes on.
+let playOne (engine: Pipeline.Engine) (scenario: Scenario) (seed: int) (log: string -> unit) =
     task {
         let opening = Samples.openings[scenario.Opening]
 
@@ -102,27 +123,14 @@ let private playOne (engine: Pipeline.Engine) (scenario: Scenario) (seed: int) (
 
         let ignoreEvent (_: Pipeline.TurnEvent) = ()
 
-        let attempt pages input =
-            task {
-                try
-                    return! Pipeline.turn engine header pages input ignoreEvent CancellationToken.None
-                with error ->
-                    return Error $"transport: {error.Message}"
-            }
-
-        // One retry for transport errors (LM Studio's occasional "predict request failed"); true if it retried.
         let turn pages input =
-            task {
-                match! attempt pages input with
-                | Error error when error.StartsWith "transport" ->
-                    let! second = attempt pages input
-                    return second, true
-                | first -> return first, false
-            }
+            withRetry (fun () -> Pipeline.turn engine header pages input ignoreEvent CancellationToken.None)
 
-        match! Pipeline.opening engine opening ignoreEvent CancellationToken.None with
-        | Error error -> return failwith $"opening failed: {error}"
-        | Ok first ->
+        match! withRetry (fun () -> Pipeline.opening engine opening ignoreEvent CancellationToken.None) with
+        | Error error, retried ->
+            log $"  {scenario.Name} s{seed} OPENING FAILED: {error}"
+            return [], 1 + scenario.Script.Length, (if retried then 1 else 0)
+        | Ok first, openingRetried ->
             // One input at a time, in order: each turn sees the pages before it.
             let! story =
                 TaskSeq.ofList scenario.Script
@@ -141,7 +149,9 @@ let private playOne (engine: Pipeline.Engine) (scenario: Scenario) (seed: int) (
                                 log $"  {scenario.Name} s{seed} TURN FAILED: {error}"
                                 return { progress with Failures = progress.Failures + 1 }
                         })
-                    { Pages = [ first ]; Failures = 0; Retries = 0 }
+                    { Pages = [ first ]
+                      Failures = 0
+                      Retries = if openingRetried then 1 else 0 }
 
             return story.Pages, story.Failures, story.Retries
     }
