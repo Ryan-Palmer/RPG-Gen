@@ -1,5 +1,5 @@
 // The ribbon panels: Party (sheets and packs), Quests, Places, Journal, Bestiary, Gallery, and the Library.
-import type { ItemView, MemberView, Page, PersonView, PlaceView, QuestView, StoryHeader, StoryView, Tale } from "./api.js";
+import type { ChapterView, ItemView, MemberView, Page, PersonView, PlaceView, QuestView, StoryHeader, StoryView, Tale } from "./api.js";
 import { storyFile } from "./api.js";
 import { coin, el, roman, signed, svg } from "./dom.js";
 import { bust, icons, itemIcon } from "./icons.js";
@@ -345,15 +345,60 @@ function placesPanel(places: PlaceView[]): HTMLElement[] {
   return [el("div", { class: "atlas-wrap" }, atlas(places, pick) as unknown as Node), list];
 }
 
+/** "the opening", "page 7", "the opening to page 6", "pages 7 to 12" (as the bound book's contents). */
+function chapterPages(chapter: ChapterView): string {
+  if (chapter.First === chapter.Last) return chapter.First === 0 ? "the opening" : `page ${chapter.First}`;
+  return chapter.First === 0 ? `the opening to page ${chapter.Last}` : `pages ${chapter.First} to ${chapter.Last}`;
+}
+
+/** The Journal's contents page (#39): each chapter, its title and pages; a click opens its first page. */
+function contents(chapters: ChapterView[], current: number): HTMLElement | null {
+  if (!chapters.length) return null;
+  return el(
+    "nav",
+    { class: "contents", "aria-label": "Contents" },
+    el("h3", { class: "contents-title", text: "Contents" }),
+    el(
+      "ol",
+      { class: "contents-list" },
+      ...chapters.map((chapter) =>
+        el(
+          "li",
+          { class: current >= chapter.First && current <= chapter.Last ? "contents-chapter current" : "contents-chapter" },
+          el(
+            "button",
+            { type: "button", class: "contents-button", "data-page": chapter.First, "data-chapter": chapter.Number },
+            el("span", { class: "contents-number", text: `Chapter ${roman(chapter.Number)}` }),
+            el("span", { class: "contents-name", text: chapter.Title }),
+            el("span", { class: "contents-pages", text: chapterPages(chapter) }),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 function journal(view: StoryView, actions: PanelActions, current: number): HTMLElement[] {
+  const chapters = view.Chapters ?? [];
+  const beginning = (number: number) => chapters.find((chapter) => chapter.First === number);
   return [
     title("The Journal", icons.book),
     bindLink(view.Header.Id),
+    contents(chapters, current),
     el(
       "ol",
       { class: "journal" },
-      ...view.Journal.map((entry) =>
-        el(
+      ...view.Journal.flatMap((entry) => {
+        const chapter = beginning(entry.Number);
+        const head = chapter
+          ? el(
+              "li",
+              { class: "journal-chapter", "data-chapter": chapter.Number },
+              el("span", { class: "journal-chapter-number", text: `Chapter ${roman(chapter.Number)}` }),
+              el("span", { class: "journal-chapter-name", text: chapter.Title }),
+            )
+          : null;
+        const line = el(
           "li",
           { class: entry.Number === current ? "entry current" : "entry" },
           el(
@@ -364,18 +409,21 @@ function journal(view: StoryView, actions: PanelActions, current: number): HTMLE
             el("span", { class: "entry-summary", text: entry.Summary || (entry.Number === 0 ? "The tale begins." : "") }),
           ),
           el("button", { type: "button", class: "entry-fork", "data-fork": entry.Number, text: "Tell it another way from here" }),
-        ),
-      ),
+        );
+        return head ? [head, line] : [line];
+      }),
     ),
-  ].map((node) => {
-    node.querySelectorAll<HTMLButtonElement>(".entry-button").forEach((button) =>
-      button.addEventListener("click", () => actions.goToPage(Number(button.dataset.page))),
-    );
-    node.querySelectorAll<HTMLButtonElement>(".entry-fork").forEach((button) =>
-      button.addEventListener("click", () => actions.fork(Number(button.dataset.fork))),
-    );
-    return node;
-  });
+  ]
+    .filter((node): node is HTMLElement => node !== null)
+    .map((node) => {
+      node.querySelectorAll<HTMLButtonElement>(".entry-button, .contents-button").forEach((button) =>
+        button.addEventListener("click", () => actions.goToPage(Number(button.dataset.page))),
+      );
+      node.querySelectorAll<HTMLButtonElement>(".entry-fork").forEach((button) =>
+        button.addEventListener("click", () => actions.fork(Number(button.dataset.fork))),
+      );
+      return node;
+    });
 }
 
 // ---------- Gallery ----------

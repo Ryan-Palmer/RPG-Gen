@@ -170,13 +170,13 @@ let private contents (view: StoryView) =
 
     let entry = entryIn ""
 
+    // "the opening", "page 7", "the opening to page 6", "pages 7 to 12" (as the Journal's contents).
     let pagesWord (chapter: Chapters.ChapterView) =
-        let page number = if number = 0 then "the opening" else $"page {number}"
-
-        if chapter.First = chapter.Last then
-            page chapter.First
-        else
-            $"{page chapter.First} to {chapter.Last}"
+        match chapter.First, chapter.Last with
+        | 0, 0 -> "the opening"
+        | first, last when first = last -> $"page {first}"
+        | 0, last -> $"the opening to page {last}"
+        | first, last -> $"pages {first} to {last}"
 
     Element(
         "section",

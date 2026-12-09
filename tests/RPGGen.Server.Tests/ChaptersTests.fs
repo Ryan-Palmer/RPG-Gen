@@ -156,6 +156,8 @@ let tests =
               Expect.stringContains html "href=\"#chapter-2\"" "contents links chapter II"
               Expect.stringContains html "id=\"chapter-2\"" "chapter II's head"
               Expect.stringContains html "After the Vanishing Catch" "its title"
+              Expect.stringContains html "the opening to page 6" "chapter I's pages"
+              Expect.stringContains html "pages 7 to 8" "chapter II's pages"
 
               let spread7 = spreadOf 7 html
 

@@ -52,6 +52,7 @@ function context(page) {
         round: dice?.Round,
         order: dice?.Order,
         engraving: state.engraving?.storyId === storyId && state.engraving.number === page.Number,
+        chapter: state.view?.Chapters?.find((chapter) => chapter.First === page.Number),
     };
 }
 function spreadAt(index) {
