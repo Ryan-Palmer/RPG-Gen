@@ -12,6 +12,8 @@ export interface PanelActions {
   openStory: (id: string) => void;
   newStory: (tale: string) => void;
   writeOwn: () => void;
+  /** Fork the open story at a page and open the new story there. */
+  fork: (page: number) => void;
 }
 
 const title = (text: string, icon: string) =>
@@ -231,12 +233,16 @@ function journal(view: StoryView, actions: PanelActions, current: number): HTMLE
             entry.Input ? el("span", { class: "entry-input", text: entry.Input }) : null,
             el("span", { class: "entry-summary", text: entry.Summary || (entry.Number === 0 ? "The tale begins." : "") }),
           ),
+          el("button", { type: "button", class: "entry-fork", "data-fork": entry.Number, text: "Tell it another way from here" }),
         ),
       ),
     ),
   ].map((node) => {
     node.querySelectorAll<HTMLButtonElement>(".entry-button").forEach((button) =>
       button.addEventListener("click", () => actions.goToPage(Number(button.dataset.page))),
+    );
+    node.querySelectorAll<HTMLButtonElement>(".entry-fork").forEach((button) =>
+      button.addEventListener("click", () => actions.fork(Number(button.dataset.fork))),
     );
     return node;
   });
@@ -405,15 +411,34 @@ function ownTaleCard(actions: PanelActions): HTMLElement {
   );
 }
 
+/** The shelf's order: each fork right after its parent (and its own forks), the rest as given. A fork whose parent is
+ *  not on the shelf stands where it is. */
+export function underParents(stories: StoryHeader[]): StoryHeader[] {
+  const ids = new Set(stories.map((story) => story.Id));
+  const forksOf = (id: string) => stories.filter((story) => story.Parent?.Story === id);
+  const withForks = (story: StoryHeader, seen: Set<string>): StoryHeader[] =>
+    seen.has(story.Id) ? [] : [story, ...forksOf(story.Id).flatMap((fork) => withForks(fork, new Set([...seen, story.Id])))];
+  return stories.filter((story) => !story.Parent || !ids.has(story.Parent.Story)).flatMap((story) => withForks(story, new Set()));
+}
+
 function library(stories: StoryHeader[], tales: Tale[], currentId: string | undefined, actions: PanelActions): HTMLElement[] {
+  const parentOf = (story: StoryHeader) => stories.find((other) => other.Id === story.Parent?.Story);
   const shelf = el(
     "ul",
     { class: "shelf" },
-    ...stories.map((story) => {
+    ...underParents(stories).map((story) => {
+      const parent = parentOf(story);
       const button = el(
         "button",
-        { type: "button", class: story.Id === currentId ? "volume current" : "volume", "data-story": story.Id },
+        {
+          type: "button",
+          class: `volume${story.Id === currentId ? " current" : ""}${parent ? " fork" : ""}`,
+          "data-story": story.Id,
+        },
         el("span", { class: "volume-title", text: story.Title }),
+        parent && story.Parent
+          ? el("span", { class: "volume-parent", text: `Another telling of ${parent.Title}, from page ${story.Parent.Page}` })
+          : null,
         el("span", { class: "volume-date", text: new Date(story.Created).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) }),
         el("span", { class: "volume-id", text: story.Id }),
       );

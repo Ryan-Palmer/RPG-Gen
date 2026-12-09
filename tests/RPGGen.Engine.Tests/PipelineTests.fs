@@ -18,7 +18,7 @@ let header: StoryHeader =
       Id = "replay"
       Title = "replay"
       Seed = 42UL
-      Created = DateTimeOffset.UnixEpoch }
+      Created = DateTimeOffset.UnixEpoch; Parent = None }
 
 let playAll () : Threading.Tasks.Task<Page list * Pipeline.TurnEvent list> =
     task {

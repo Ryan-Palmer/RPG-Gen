@@ -327,3 +327,69 @@ let newStoryId (title: string) (now: DateTimeOffset) =
     let slug = (Slug.ofName title |> fun full -> full.Substring(0, min 60 full.Length)).TrimEnd '-'
     let stamp = now.UtcDateTime.ToString("yyyyMMdd-HHmmss")
     $"""{stamp}-{(if slug = "" then "story" else slug)}"""
+
+/// The title a fork is given: the parent's, another telling.
+let forkTitle (parentTitle: string) = $"{parentTitle}, another telling"
+
+/// Copy `relative` (a path inside the story folder, forward slashes) from one story to another, if it exists. A path
+/// that leaves the folder is never copied. Throws on a failed copy (callers wrap it in tryRead).
+let private copyFile (fromFolder: string) (toFolder: string) (relative: string) =
+    let inside (root: string) = Path.GetFullPath(Path.Combine(root, relative))
+    let source = inside fromFolder
+    let target = inside toFolder
+
+    let within (root: string) (path: string) =
+        path.StartsWith(Path.GetFullPath root + string Path.DirectorySeparatorChar, StringComparison.Ordinal)
+
+    if within fromFolder source && within toFolder target && File.Exists source then
+        Directory.CreateDirectory(Path.GetDirectoryName(target) |> Option.ofObj |> Option.defaultValue toFolder) |> ignore
+        File.Copy(source, target, true)
+
+/// Fork a story at `page`: a new story (new id, `seed`, the parent's title and ", another telling", a header that
+/// links to the parent and the page) holding the parent's pages 0..page, the pictures.jsonl lines of those pages, and
+/// the pictures and portraits they use. The parent is only read. The new story's pages.jsonl is written last, in one
+/// move, so a fork that fails halfway has no pages (and is discarded). Errors name no path.
+let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset) : Result<StoryHeader, string> =
+    result {
+        let! parent = load root parentId
+        let! lines, _ = readPageLines root parentId
+
+        do!
+            (page >= 0 && page < parent.Pages.Length)
+            |> Result.requireTrue $"the story has no page {page}"
+
+        let kept = parent.Pages |> List.filter (fun storyPage -> storyPage.Number <= page)
+        let pictures = recordedPictures root parentId |> List.filter (fun picture -> picture.Number <= page)
+
+        let characters = Evolve.ofPages kept |> _.Characters |> Map.keys |> Seq.map (fun (CharacterId id) -> $"portraits/{id}.png")
+
+        // Illustrate.portraitPath's shape; the parent's page pictures are the latest recorded ones (load).
+        let files =
+            (kept |> List.choose _.Image) @ (pictures |> List.map _.Image) @ List.ofSeq characters |> List.distinct
+
+        let title = forkTitle parent.Header.Title
+
+        let makeHeader id =
+            { LogVersion = currentLogVersion
+              Id = id
+              Title = title
+              Seed = seed
+              Created = now
+              Parent = Some { Story = parentId; Page = page } }
+
+        let! header = createUnique root makeHeader (newStoryId title now)
+
+        let written =
+            tryRead
+                (fun _ ->
+                    files |> List.iter (copyFile (folder root parentId) (folder root header.Id))
+                    replaceLines (pictures |> List.map Json.serialize) (picturesPath root header.Id)
+                    replaceLines (List.take (page + 1) lines) (pagesPath root header.Id))
+                ""
+
+        match written with
+        | Some() -> return header
+        | None ->
+            discard root header.Id
+            return! Error "the story could not be forked"
+    }

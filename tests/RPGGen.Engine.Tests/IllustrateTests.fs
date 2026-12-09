@@ -278,7 +278,7 @@ let tests =
 
               let root = Path.Combine(Path.GetTempPath(), $"rpggen-prune-{Guid.NewGuid():N}")
               let stories = Store.StoriesRoot root
-              let header = { LogVersion = Store.currentLogVersion; Id = "pruned"; Title = "t"; Seed = 1UL; Created = DateTimeOffset.UnixEpoch }
+              let header = { LogVersion = Store.currentLogVersion; Id = "pruned"; Title = "t"; Seed = 1UL; Created = DateTimeOffset.UnixEpoch; Parent = None }
               let story: Store.Story = { Header = header; Pages = [ pageOf 0 openingEvents None ] }
               let file (relative: string) = Path.Combine(Store.folder stories header.Id, relative.Replace('/', Path.DirectorySeparatorChar))
 
@@ -342,7 +342,7 @@ let tests =
                         Id = storyId
                         Title = "test"
                         Seed = 1UL
-                        Created = DateTimeOffset.UnixEpoch }
+                        Created = DateTimeOffset.UnixEpoch; Parent = None }
                     Pages =
                       [ pageOf 0 openingEvents None
                         pageOf 1 [] (Some { Shot = "Bram holds the rope while Mira climbs"; Mood = "tense" }) ] }
@@ -403,7 +403,7 @@ let tests =
                         Id = "s"
                         Title = "t"
                         Seed = 1UL
-                        Created = DateTimeOffset.UnixEpoch }
+                        Created = DateTimeOffset.UnixEpoch; Parent = None }
                     Pages = [ pageOf 0 openingEvents None ] }
 
               // Every /history read fails twice (a 500, then a refused connection) before the prompt is done.
@@ -441,7 +441,7 @@ let tests =
                         Id = "s"
                         Title = "t"
                         Seed = 1UL
-                        Created = DateTimeOffset.UnixEpoch }
+                        Created = DateTimeOffset.UnixEpoch; Parent = None }
                     Pages = [ pageOf 0 openingEvents None ] }
 
               let failing (request: Seen) _ =
@@ -469,7 +469,7 @@ let tests =
                         Id = "s"
                         Title = "t"
                         Seed = 1UL
-                        Created = DateTimeOffset.UnixEpoch }
+                        Created = DateTimeOffset.UnixEpoch; Parent = None }
                     Pages = [ pageOf 0 openingEvents None ] }
 
               // Queued, then never finished.
@@ -506,7 +506,7 @@ let tests =
                         Id = "s"
                         Title = "t"
                         Seed = 1UL
-                        Created = DateTimeOffset.UnixEpoch }
+                        Created = DateTimeOffset.UnixEpoch; Parent = None }
                     Pages = [ pageOf 0 openingEvents None ] }
 
               let comfy (request: Seen) _ =

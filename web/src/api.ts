@@ -6,6 +6,8 @@ export interface StoryHeader {
   Id: string;
   Title: string;
   Created: string;
+  /** Set on a fork: the story it was taken from, and the page. */
+  Parent?: { Story: string; Page: number };
 }
 
 export interface Shot {
@@ -222,6 +224,14 @@ export const getStory = (id: string) => getJson<StoryView>(`/api/stories/${encod
 
 export const tearOut = (id: string) =>
   getJson<StoryView>(`/api/stories/${encodeURIComponent(id)}/undo`, { method: "POST" });
+
+/** Fork a story at a page: a new story holding pages 0..page, 201 with its header. */
+export const forkStory = (id: string, page: number) =>
+  getJson<StoryHeader>(`/api/stories/${encodeURIComponent(id)}/fork`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ Page: page }),
+  });
 
 /** Turn one SSE block ("event: X\ndata: {...}") into a typed event. Several data lines are one payload. */
 function parseEvent(block: string): TurnEvent | undefined {

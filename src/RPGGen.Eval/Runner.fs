@@ -119,7 +119,7 @@ let playOne (engine: Pipeline.Engine) (scenario: Scenario) (seed: int) (log: str
               Id = $"{scenario.Name}-s{seed}"
               Title = opening.Bible.Title
               Seed = uint64 seed
-              Created = DateTimeOffset.UnixEpoch }
+              Created = DateTimeOffset.UnixEpoch; Parent = None }
 
         let ignoreEvent (_: Pipeline.TurnEvent) = ()
 

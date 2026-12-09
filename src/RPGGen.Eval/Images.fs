@@ -56,7 +56,7 @@ let export (root: Store.StoriesRoot) (scenario: string) (seed: int) (reseed: str
               Id = id
               Title = (Evolve.ofPages pages).Bible.Title
               Seed = uint64 seed
-              Created = DateTimeOffset.UnixEpoch }
+              Created = DateTimeOffset.UnixEpoch; Parent = None }
 
         do! Store.create root header
         do! pages |> List.traverseResultM (Store.append root id) |> Result.ignore
