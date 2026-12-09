@@ -1,0 +1,290 @@
+[
+  {
+    "Title": "The Goat Thief",
+    "Goal": "Find out what has been taking the goats from Agna's cliff farm.",
+    "Input": "Mira follows the drag marks from the broken pen and Bram brings the lantern.",
+    "Beat": "Past the pen the mud held prints as wide as Bram's shield, each tipped with four deep claw marks, and a smear of blood ran beside them toward the pines. Mira found a tuft of coarse grey fur snagged on a fence rail and held it up to the light. 'Whatever it is, it's big, and it went into the woods,' she said, and Bram nodded grimly.",
+    "Label": "NOT_MET",
+    "Why": "tracks and fur only; creature unknown"
+  },
+  {
+    "Title": "Trouble at the Smokehouse",
+    "Goal": "Find out what has been breaking into the smokehouse at the ferry landing.",
+    "Input": "We go back to Ostrid and tell her it was otters from the river mouth, the ones we watched squeezing through the gap in the back boards last night.",
+    "Beat": "Ostrid wiped her hands on her apron and laughed in spite of herself. 'Otters, through the back boards. That'd be the loose plank by the drain,' she said. She was already hunting for a hammer and a sheet of tin before Bram had finished describing the little thieves.",
+    "Label": "MET",
+    "Why": "culprit reported; quest-giver accepts and acts"
+  },
+  {
+    "Title": "The Moorings",
+    "Goal": "Find out who has been cutting the gondola moorings at Saint Orla's Steps.",
+    "Input": "Ysolde waits in the chapel doorway through the night watching the moorings, and Fenn hides behind the stacked barrels.",
+    "Beat": "Near the fourth bell a hooded figure crouched at the waterline, and a short blade glinted over the nearest rope. Fenn shouted and the figure sprang into a waiting skiff, poling hard into the fog until even the splash of the pole was gone. The moorings held, every gondola still tied fast when the grey dawn came.",
+    "Label": "NOT_MET",
+    "Why": "culprit glimpsed, never identified"
+  },
+  {
+    "Title": "The Archive Break-in",
+    "Goal": "Find out who let the thieves into the Academy archive.",
+    "Input": "Fenn corners the night clerk Benedetto in the reading room and asks him straight out why the archive door was unbarred that night.",
+    "Beat": "Benedetto's hands shook so badly that his candle dripped wax across the table. 'I unbarred it,' he whispered at last. 'They paid me four silver and swore no one would be hurt.' He sank onto a bench and would not meet Fenn's eyes.",
+    "Label": "MET",
+    "Why": "clerk confesses he let them in"
+  },
+  {
+    "Title": "The Gnawed Ropes",
+    "Goal": "Find out what has been gnawing through the ferry ropes at night.",
+    "Input": "Bram waits on the landing with his lantern shuttered and unshutters it the moment he hears gnawing.",
+    "Beat": "Light flooded the landing and something long and dark lurched off the planks, hitting the black water with a heavy splash. Bram swung the lantern over the edge but saw only rings spreading on the swell. The ropes were whole, and the old ferryman clapped Bram on the shoulder and swore he would sleep tonight.",
+    "Label": "NOT_MET",
+    "Why": "driven off unseen; still unknown"
+  },
+  {
+    "Title": "Harpies on the Landing",
+    "Goal": "Drive the harpies off the old ferry landing.",
+    "Input": "Mira builds a smoky fire of wet pine on the landing while Bram bangs his sword on his shield.",
+    "Beat": "Thick white smoke rolled across the landing and the din of steel on wood rang off the cliff. The harpies shrieked, beat their ragged wings and lifted from the posts one after another, wheeling out over the grey sea toward the far headland. Within minutes the landing stood empty but for feathers and the stink of them.",
+    "Label": "MET",
+    "Why": "goal was to drive off; they are gone"
+  },
+  {
+    "Title": "The Pickpocket",
+    "Goal": "Catch the pickpocket working the fish market.",
+    "Input": "Fenn watches the crowd, and when someone lifts a purse Ysolde grabs for them.",
+    "Beat": "Ysolde's hand closed on a thin wrist, but the girl twisted free, leaving a cloth bag of stolen purses in her grip. She was up a stack of crates and over the eaves before Fenn could reach the alley. The fishwives crowded round, cheering as Ysolde handed back each purse to its owner.",
+    "Label": "NOT_MET",
+    "Why": "thief escaped; only the loot recovered"
+  },
+  {
+    "Title": "The Candle Thief",
+    "Goal": "Catch the boy who has been stealing candles from Saint Orla's chapel.",
+    "Input": "Ysolde leaves a box of candles on the altar and we wait in the vestry.",
+    "Beat": "A thin boy crept in near midnight, but at the altar he stopped, looked up at the drowned saint's statue and began to cry. When Ysolde stepped out he did not run; he held out his arms with the candles still in them. She took him gently by the collar and sat him down on the vestry bench.",
+    "Label": "MET",
+    "Why": "boy gave himself up and is held"
+  },
+  {
+    "Title": "The Gondoliers' Feud",
+    "Goal": "Make peace between the gondoliers Beppo and Lucan.",
+    "Input": "Ysolde stands between them on the steps and asks each to say his grievance while the other keeps quiet.",
+    "Beat": "Beppo spoke of a stolen mooring and Lucan of an insult to his mother, and both men let their oars sag as Ysolde listened. In the end they agreed to meet at the chapel after the regatta and let the keeper judge between them. For now they rowed off in opposite directions without another word.",
+    "Label": "NOT_MET",
+    "Why": "agreed to settle later; no peace yet"
+  },
+  {
+    "Title": "The Prospectors' Claim",
+    "Goal": "Make peace between the dwarf prospectors Brokk and Svala.",
+    "Input": "Hilde chalks a line down the middle of the silver vein and tells them each to take a side and stop being fools.",
+    "Beat": "Brokk and Svala stared at the chalk line, then at Hilde, then at each other. Svala snorted first; Brokk began to laugh, and soon they were clasping forearms and passing his flask back and forth across the line. Pip wrote 'Brokk' and 'Svala' on either side of the vein on his map.",
+    "Label": "MET",
+    "Why": "unusual means; the two are reconciled"
+  },
+  {
+    "Title": "The Stolen Bell",
+    "Goal": "Recover the stolen chapel bell.",
+    "Input": "Fenn peers through the slats of the Salt Quay warehouse while Ysolde keeps watch on the canal.",
+    "Beat": "Through the gaps Fenn saw it: the bronze bell of Saint Orla's, hung from a crane beam and wrapped in heavy chain. Three men with cudgels sat dicing beneath it, and the great doors were barred from inside. 'It's here,' he breathed to Ysolde, grinning in the fog.",
+    "Label": "NOT_MET",
+    "Why": "located, not recovered"
+  },
+  {
+    "Title": "The Reliquary",
+    "Goal": "Recover the drowned saint's reliquary from the customs house.",
+    "Input": "Fenn picks the strongbox lock in the back office and Ysolde takes the reliquary.",
+    "Beat": "The lock gave with a soft click, and inside on a bed of straw lay the silver reliquary, green with canal-damp at its hinges. Ysolde lifted it out, wrapped it in her cloak and tucked it under her arm. They slipped down the back stair to the waiting gondola without a single officer stirring.",
+    "Label": "MET",
+    "Why": "reliquary in their hands, away"
+  },
+  {
+    "Title": "Lost in the Cave",
+    "Goal": "Bring the ferryman's daughter Elin home safe.",
+    "Input": "Mira squeezes into the back of the cave calling Elin's name, with Bram holding the lantern.",
+    "Beat": "Behind a fall of rock Mira found her, curled in a nest of old sailcloth, pale and shivering but alive. Elin clung to Mira and sobbed that she had been lost for two days. With the tide over the beach path and the girl too weak to climb, Bram wrapped her in his cloak and they settled in to wait for dawn.",
+    "Label": "NOT_MET",
+    "Why": "found but not yet home"
+  },
+  {
+    "Title": "The Missing Miner",
+    "Goal": "Find the missing miner Torvald.",
+    "Input": "Pip follows the chalk marks into the old side gallery and calls out for Torvald.",
+    "Beat": "A faint knocking answered from behind a heap of fallen timbers. Pip dragged two beams aside and found a grey-bearded dwarf sitting against the wall, a stub of candle beside him. 'Took you long enough,' Torvald rasped.",
+    "Label": "MET",
+    "Why": "goal is to find; he is found"
+  },
+  {
+    "Title": "The Old Ferry",
+    "Goal": "Repair the old ferry so it can cross the inlet.",
+    "Input": "Bram finishes patching the hull with pitch and we launch the ferry and take it across.",
+    "Beat": "The ferry slid into the water and Mira cheered from the bow. Halfway out, cold water spurted through the seams Bram had pitched, and it was soon ankle deep in the bottom. They poled back hard and dragged the dripping boat up the shingle before it could sink under them.",
+    "Label": "NOT_MET",
+    "Why": "player claims success; it leaks and turns back"
+  },
+  {
+    "Title": "The Lift Cage",
+    "Goal": "Repair the winch so the lift cage can run again.",
+    "Input": "Hilde fits the new pawl we forged and Pip works the handle to test it.",
+    "Beat": "The pawl dropped into the ratchet with a solid clack. Pip leaned on the handle and the cage rattled down into the shaft, then back up again, its chains singing. Hilde wiped her hands and grunted.",
+    "Label": "MET",
+    "Why": "understated; winch works, cage runs"
+  },
+  {
+    "Title": "The Lost Brother",
+    "Goal": "Find Bram's lost brother Aldric.",
+    "Input": "We search the cave's back chamber for any sign of Aldric.",
+    "Beat": "In a dry niche lay a soldier's sword with the letters A.H. cut into its crossguard, and beneath it a scrap of oilcloth with a note in a rough hand: 'Gone north to Kell's Ford. Spring.' Bram held the sword for a long time without speaking. 'He's alive,' he said at last, and his voice cracked.",
+    "Label": "NOT_MET",
+    "Why": "only his sword and a note"
+  },
+  {
+    "Title": "The Boundary Stone",
+    "Goal": "Make peace between the widow Gerd and the miller Osk.",
+    "Input": "Bram helps Osk carry the boundary stone back to where the old map says it belongs, and Mira brings Gerd to watch.",
+    "Beat": "Gerd watched the stone settle into its old hollow and said nothing for a while. Then she told Osk his mill wheel was too loud and he could come to supper on Sunday anyway. Osk took off his cap and said he would bring the flour.",
+    "Label": "MET",
+    "Why": "quiet reconciliation; supper invitation accepted"
+  },
+  {
+    "Title": "The Harbourmaster's Letter",
+    "Goal": "Deliver the sealed letter to the harbourmaster at the customs house.",
+    "Input": "We take the letter to the customs house and hand it to the harbourmaster.",
+    "Beat": "A yawning clerk told them the harbourmaster had gone down the coast to Vell and would not be back before the new moon. He held out an ink-stained hand for the letter, but Ysolde showed him the seal marked 'into his hand only' and kept it. Fenn tucked it back in his satchel as they stepped out into the fog.",
+    "Label": "NOT_MET",
+    "Why": "recipient away; letter still with them"
+  },
+  {
+    "Title": "Word for the Reeve",
+    "Goal": "Deliver the ferryman's sealed letter to the reeve of Saltmarsh.",
+    "Input": "Mira gives the letter to the reeve.",
+    "Beat": "The reeve took the letter, broke the seal with his thumb and read it twice by the window. Then he folded it into his coat and went back to his ledgers. Mira and Bram showed themselves out.",
+    "Label": "MET",
+    "Why": "understated; reeve received and read it"
+  },
+  {
+    "Title": "The Paymaster",
+    "Goal": "Learn who paid to have the chapel bell stolen.",
+    "Input": "Ysolde holds the bargeman against the alley wall and demands to know who hired him.",
+    "Beat": "The bargeman babbled everything: a man in a silver mask met them under the Weeping Bridge, paid in new-minted gold and said the bell must be gone before the feast. Ysolde pressed him for a name, but he swore he never heard one and never saw the face. Fenn wrote down every word in his notebook.",
+    "Label": "NOT_MET",
+    "Why": "only a masked stranger; name unknown"
+  },
+  {
+    "Title": "The Bonded Warehouse",
+    "Goal": "Learn what the customs officers are hiding in the bonded warehouse.",
+    "Input": "Fenn pries the lid off one of the crates marked salt.",
+    "Beat": "Under a thin layer of salt lay rows of small bones and skulls wrapped in sea-grey silk, each tagged with a saint's name in a clerk's hand. Ysolde's breath caught: relics of the drowned saints, dozens of them, bound for sale. Every crate in the row bore the same salt mark.",
+    "Label": "MET",
+    "Why": "crates opened; contents revealed"
+  },
+  {
+    "Title": "The Keeper's Errand",
+    "Goal": "Escort the chapel keeper safely to the Doge's palace.",
+    "Input": "We walk the keeper along the canal path toward the palace, Ysolde in front and Fenn behind.",
+    "Beat": "At the Weeping Bridge three knifemen came out of the fog, and Ysolde's mace sent the first into the canal while Fenn's spell drove off the others. The keeper was shaken but unhurt. They led her into a small shrine on the far side to rest before going on, the palace lanterns still a long way off across the water.",
+    "Label": "NOT_MET",
+    "Why": "ambush beaten off; not at palace yet"
+  },
+  {
+    "Title": "The Runesmith",
+    "Goal": "Escort the old runesmith Ketil from the deep halls to the Broken Gate.",
+    "Input": "We take Ketil up the last stair, Hilde leading and Pip guarding the rear.",
+    "Beat": "The last steps were steep and Ketil leaned hard on Hilde's arm, but nothing came out of the dark behind them. At the top the cold mountain wind met them under the fallen arch of the Broken Gate. Ketil sat down on a rune-carved block and caught his breath.",
+    "Label": "MET",
+    "Why": "Ketil brought to the gate unharmed"
+  },
+  {
+    "Title": "The Chalice",
+    "Goal": "Prove to the abbess that the novice Corin did not steal the silver chalice.",
+    "Input": "Ysolde tells the abbess that Corin was in the bell tower with us the whole night the chalice vanished, so he could not have taken it.",
+    "Beat": "The abbess heard Ysolde out with her hands folded and her face unmoved. 'You are kind to speak for him,' she said, 'but kindness is not proof. Bring me the chalice, or the one who took it.' Corin stayed locked in his cell.",
+    "Label": "NOT_MET",
+    "Why": "abbess not convinced; wants proof"
+  },
+  {
+    "Title": "The Fishbone Charms",
+    "Goal": "Find out who has been leaving fishbone charms on the chapel steps.",
+    "Input": "Ysolde waits on the steps before dawn to see who brings the charms.",
+    "Beat": "In the first grey light an old woman in a black shawl shuffled down to the waterline and laid a little knot of fishbones on the lowest step. When Ysolde spoke she did not start; she said her name was Marta and that her husband had drowned there thirty years ago this week. She left a charm for him every year.",
+    "Label": "MET",
+    "Why": "the person is seen and named"
+  },
+  {
+    "Title": "The Sea Door",
+    "Goal": "Learn the smugglers' password for the sea door in the cliff.",
+    "Input": "Mira buys the drunk smuggler another cup and asks him what you say at the sea door.",
+    "Beat": "The smuggler grinned and leaned close, breathing rum. 'Grey gulls fly low,' he slurred, then laughed and fell off his stool. That night Mira knocked twice on the sea door and spoke the words, and the bar on the far side scraped back.",
+    "Label": "MET",
+    "Why": "password learned and proven"
+  },
+  {
+    "Title": "Ghouls in the Hall",
+    "Goal": "Clear the ghouls out of the Hall of Ancestors.",
+    "Input": "Hilde charges the ghouls with her warhammer while Pip shoots from the doorway.",
+    "Beat": "Pip's first arrow dropped one ghoul in the aisle and Hilde's hammer smashed another against a statue's plinth. The other three fell back snarling among the stone tombs at the far end of the hall, out of the torchlight. Hilde and Pip backed out the way they had come and wedged the hall door shut behind them with a broken spear.",
+    "Label": "NOT_MET",
+    "Why": "two of five dead; rest still inside"
+  },
+  {
+    "Title": "Rats in the Brewery",
+    "Goal": "Clear the giant rats out of the old brewery cellar.",
+    "Input": "We go through the cellar vat by vat and kill every rat we find.",
+    "Beat": "Hilde's hammer finished the last of the giant rats against the base of the great vat. Pip went round with the torch, poking into every barrel, drain and corner, and found nothing alive but beetles. 'Clean,' he said, wrinkling his nose, 'if you don't count the smell.'",
+    "Label": "MET",
+    "Why": "last rat killed; cellar checked empty"
+  },
+  {
+    "Title": "The Deep Forge",
+    "Goal": "Reach the Deep Forge at the bottom of Greyhollow.",
+    "Input": "Pip checks his map and we look down the old air shaft.",
+    "Beat": "Far below, at the bottom of the shaft, a dull red glow pulsed like a slow heartbeat. Pip held his map to the torch and found the forge marked in faded ink, two hundred feet down, past the Flooded Stair. 'That's it,' Hilde said softly. 'That's the Deep Forge.'",
+    "Label": "NOT_MET",
+    "Why": "seen from above; not reached"
+  },
+  {
+    "Title": "The Thane's Hall",
+    "Goal": "Reach the old Thane's Hall beneath Greyhollow.",
+    "Input": "We follow the carved pillars down the last passage.",
+    "Beat": "The passage opened into a vast hall where stone pillars rose into darkness and a cracked throne sat on a dais at the far end. Their footsteps echoed under the vaulted roof. Hilde set her torch in an old iron bracket beside the throne.",
+    "Label": "MET",
+    "Why": "they stand inside the hall"
+  },
+  {
+    "Title": "The Flooded Galleries",
+    "Goal": "Find out what lives in the flooded lower galleries.",
+    "Input": "Pip lowers the torch over the black water and we listen.",
+    "Beat": "A deep growl rolled up out of the water and the whole surface shivered. Two pale eyes, each as big as a fist, caught the torchlight for a moment and then sank away. Pip drew back from the edge and made a mark on his map: something lives here.",
+    "Label": "NOT_MET",
+    "Why": "growl and eyes; creature unknown"
+  },
+  {
+    "Title": "The Broken Rune",
+    "Goal": "Mend the broken ward-rune on the Broken Gate.",
+    "Input": "Hilde recarves the broken rune with her chisel and speaks her grandmother's prayer over it.",
+    "Beat": "The fresh-cut lines blazed blue as Hilde spoke the last word, and for a moment the whole gate hummed. Then a hairline crack ran through the new rune with a sound like breaking ice, and the light went out. Cold air sighed up the stair again.",
+    "Label": "NOT_MET",
+    "Why": "rune flared then cracked again"
+  },
+  {
+    "Title": "The Sealed Door",
+    "Goal": "Win the ghost warden's leave to pass the Sealed Door.",
+    "Input": "Hilde kneels before the ghost and tells it her grandmother's name and why she has come home.",
+    "Beat": "The pale warden listened, its hollow eyes on Hilde's anvil shield. At her grandmother's name it bowed low and stepped aside, and the Sealed Door ground open behind it. Stale air poured out of the dark beyond.",
+    "Label": "MET",
+    "Why": "warden bowed and let them pass"
+  },
+  {
+    "Title": "Grandmother's Hammer",
+    "Goal": "Recover Hilde's grandmother's hammer from the goblin chief.",
+    "Input": "While Pip keeps the goblins pinned with arrows, Hilde grabs the hammer from beside the goblin throne.",
+    "Beat": "Hilde snatched the hammer and the goblins scattered squealing into the side tunnels. But as she turned it in the torchlight her face fell: the head was plain cast iron, without a single rune, and the haft was new pine. 'A copy,' she spat. 'The old thief kept the real one.'",
+    "Label": "NOT_MET",
+    "Why": "grabbed a fake; real hammer still held"
+  },
+  {
+    "Title": "Medicine for the Low Camp",
+    "Goal": "Deliver the healer's medicine to the sick miners at the Low Camp.",
+    "Input": "The stair is collapsed, so Pip ties the satchel to the rope and lowers it down the shaft to the camp.",
+    "Beat": "The rope paid out through Pip's hands until it went slack. A voice called up from the dark, and a lantern bobbed as someone untied the satchel. Soon they could hear the miners below unstopping the bottles and passing them round.",
+    "Label": "MET",
+    "Why": "lowered down; miners have the medicine"
+  }
+]
