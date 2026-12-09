@@ -191,7 +191,6 @@ const draft = (number, typed) => ({
     Number: number,
     Input: typed,
     Rolls: [],
-    Beat: "",
     Summary: "",
     Narration: "",
 });

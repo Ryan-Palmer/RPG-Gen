@@ -214,7 +214,6 @@ const draft = (number: number, typed: string): Page => ({
   Number: number,
   Input: typed,
   Rolls: [],
-  Beat: "",
   Summary: "",
   Narration: "",
 });

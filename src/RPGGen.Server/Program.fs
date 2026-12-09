@@ -57,7 +57,7 @@ let private loadOpened (services: Services) (id: string) =
             Ok story)
 
 let listStories (services: Services) : HttpHandler =
-    fun next ctx -> json (Store.list services.Stories) next ctx
+    fun next ctx -> json (Store.list services.Stories |> List.map StoryView.headerView) next ctx
 
 /// A character's portrait in the story folder, if it has been drawn.
 let private portraitOnDisk (services: Services) (id: string) (character: CharacterId) =
@@ -74,11 +74,8 @@ let getStory (services: Services) (id: string) : HttpHandler =
         | Ok story -> json (StoryView.ofStoryWith (portraitOnDisk services id) story) next ctx
         | Error error -> problem 404 error next ctx
 
-/// The page as players see it (StoryView.forPlayers: no events, which hold the DM notebook and hidden exits).
-let private forPlayers (emit: Pipeline.TurnEvent -> unit) (event: Pipeline.TurnEvent) =
-    match event with
-    | Pipeline.PageReady page -> emit (Pipeline.PageReady(StoryView.forPlayers page))
-    | other -> emit other
+/// Events as players see them (StoryView.eventForPlayers: no committed events, raw ops or beat).
+let private forPlayers (emit: Pipeline.TurnEvent -> unit) = StoryView.eventForPlayers >> emit
 
 let listTales (services: Services) : HttpHandler =
     fun next ctx -> json services.Backend.Tales next ctx
@@ -271,6 +268,13 @@ let settings (args: string array) (configuration: IConfiguration) =
             | _ -> failwith $"comfy: '{text}' is not an http address (give one like http://127.0.0.1:8188, or off)"
         | None -> if fake then None else Some Comfy.defaults.Address }
 
+/// The only kinds of file /story-files serves (anything else is a 404).
+let storyFileTypes () =
+    let types =
+        dict [ ".png", "image/png"; ".jpg", "image/jpeg"; ".webp", "image/webp"; ".wav", "audio/wav"; ".mp3", "audio/mpeg"; ".ogg", "audio/ogg" ]
+
+    Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider(Collections.Generic.Dictionary(types, StringComparer.OrdinalIgnoreCase))
+
 [<EntryPoint>]
 let main args =
     // Traces and model-call metrics to the Aspire Dashboard (scripts/dev.ps1; OTLP on 127.0.0.1:4317 unless
@@ -321,11 +325,13 @@ let main args =
     )
     |> ignore
     // Story assets (Phase 3 images, Phase 4 audio) by their page-relative path: /story-files/<id>/<path>. Revalidated
-    // too: a torn-out page's replacement reuses its picture's path (pages/<n>.png).
+    // too: a torn-out page's replacement reuses its picture's path (pages/<n>.png). Pictures and sound only: the
+    // story's own files (story.json with the dice seed, pages.jsonl with the DM's notebook) are never served.
     app.UseStaticFiles(
         StaticFileOptions(
             FileProvider = new PhysicalFileProvider(settings.StoriesFolder),
             RequestPath = PathString "/story-files",
+            ContentTypeProvider = storyFileTypes (),
             OnPrepareResponse = fun context -> context.Context.Response.Headers.CacheControl <- "no-cache"
         )
     )

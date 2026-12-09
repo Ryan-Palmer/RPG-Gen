@@ -98,10 +98,16 @@ type RollView =
 
 type PageDice = { Number: int; Rolls: RollView list }
 
+/// A story's header as the players see it: no RNG seed (with it the dice could be foretold).
+type HeaderView =
+    { Id: string
+      Title: string
+      Created: DateTimeOffset }
+
 type StoryView =
-    { Header: StoryHeader
+    { Header: HeaderView
       Pages: Page list
-      Sheet: string // the Phase 1 text page's sheet (the state slice as text)
+      Sheet: string // the Phase 1 text page's sheet: the players' view below, as text
       Party: MemberView list
       Quests: QuestView list
       Places: PlaceView list
@@ -308,28 +314,128 @@ let clock (GameTime minutes) =
 
     $"Day {day}, {part}"
 
+let headerView (header: StoryHeader) : HeaderView =
+    { Id = header.Id
+      Title = header.Title
+      Created = header.Created }
+
 /// A page as the players may see it: without its committed events, which carry the DM's notebook and hidden
-/// exits (everything the page needs from them is in the view's other fields).
-let forPlayers (page: Page) : Page = { page with Events = [] }
+/// exits (everything the page needs from them is in the view's other fields), and without the Resolver's raw
+/// answer (its ops, the rules' rejections, the first attempt's, and the beat, which plans what the players have not
+/// yet seen).
+let forPlayers (page: Page) : Page =
+    { page with
+        Events = []
+        Requested = []
+        Rejected = []
+        FirstOps = None
+        FirstRejected = None
+        Beat = "" }
+
+/// A turn's event as the players may see it: the finished page through `forPlayers`, the Resolver's beat left out.
+let eventForPlayers (event: Pipeline.TurnEvent) : Pipeline.TurnEvent =
+    match event with
+    | Pipeline.PageReady page -> Pipeline.PageReady(forPlayers page)
+    | Pipeline.Resolved(_, summary, rejected, shot) -> Pipeline.Resolved("", summary, rejected, shot)
+    | other -> other
+
+/// Places the players have not found: not here, never reached on any page, and every way to them hidden.
+let private undiscovered (world: World) (pages: Page list) =
+    let reached =
+        pages
+        |> List.collect _.Events
+        |> List.choose (fun event ->
+            match event with
+            | StoryBegan(_, start) -> Some start
+            | PartyMoved(toward, _) -> Some toward
+            | _ -> None)
+        |> Set.ofList
+
+    let waysTo (place: LocationId) =
+        world.Locations.Values |> Seq.collect _.Exits |> Seq.filter (fun exit -> exit.To = place) |> Seq.toList
+
+    world.Locations.Values
+    |> Seq.filter (fun location ->
+        let ways = waysTo location.Id
+
+        location.Id <> world.PartyLocation
+        && not (reached.Contains location.Id)
+        && not ways.IsEmpty
+        && ways |> List.forall (fun exit -> exit.Tags.Contains "hidden"))
+    |> Seq.map _.Id
+    |> Set.ofSeq
+
+/// The Phase 1 text page's sheet, written from the players' view only (never from the model's state slice, which
+/// holds hidden exits, people's attitudes and hit points, facts and lore).
+let playersSheet (title: string) (clockText: string) (weather: string) (party: MemberView list) (places: PlaceView list) (quests: QuestView list) =
+    let signed value = if value >= 0 then $"+{value}" else string value
+
+    let memberLines (character: MemberView) =
+        let className = character.ClassName |> Option.map (fun name -> $"{name} ") |> Option.defaultValue ""
+        let abilities = character.Abilities |> List.map (fun ability -> $"{ability.Key} {ability.Score} ({signed ability.Modifier})") |> String.concat ", "
+        let skills = character.Skills |> List.map (fun skill -> $"{skill.Name} {signed skill.Bonus}") |> String.concat ", "
+        let conditions = if character.Conditions.IsEmpty then "" else $"""; {String.concat ", " character.Conditions}"""
+
+        let items =
+            character.Items
+            |> List.map (fun item ->
+                let count = if item.Quantity > 1 then $" x{item.Quantity}" else ""
+                let worn = if item.Equipped then " (equipped)" else ""
+                let inside = item.Inside |> Option.map (fun container -> $" (in {container})") |> Option.defaultValue ""
+                $"{item.Name}{count}{worn}{inside}")
+            |> String.concat ", "
+
+        [ $"- {character.Name}, {className}level {character.Level} ({character.Life}{conditions}): HP {character.Hp}/{character.HpMax}, AC {character.ArmorClass}, {character.Gold} cp"
+          $"  {abilities}"
+          if skills <> "" then $"  Skills: {skills}"
+          if items <> "" then $"  Carrying: {items}" ]
+
+    let placeLines (place: PlaceView) =
+        $"- {place.Name}: {place.Description}" :: [ for exit in place.Exits -> $"  Exit: {exit.Label} -> {exit.ToName}" ]
+
+    let questLine (quest: QuestView) =
+        let outcome = quest.Outcome |> Option.map (fun outcome -> $" ({outcome})") |> Option.defaultValue ""
+        let notes = if quest.Notes.IsEmpty then "" else $""" Notes: {String.concat " " quest.Notes}"""
+        $"""- {quest.Title}, {quest.Status}{outcome}: {quest.Goal.TrimEnd('.')}.{notes}"""
+
+    let section heading lines = if List.isEmpty lines then [] else "" :: heading :: lines
+    let here, elsewhere = places |> List.partition _.Here
+
+    [ title
+      $"TIME: {clockText}. WEATHER: {weather}."
+      ""
+      "PARTY:"
+      yield! party |> List.collect memberLines
+      yield! section "HERE:" (here |> List.collect placeLines)
+      yield! section "OTHER KNOWN PLACES:" (elsewhere |> List.collect placeLines)
+      yield! section "QUESTS:" (quests |> List.map questLine) ]
+    |> String.concat "\n"
 
 /// The story as the book shows it; `portraitOf` says where a character's drawn portrait is (None: not drawn).
 let ofStoryWith (portraitOf: CharacterId -> string option) (story: Store.Story) : StoryView =
     let world = story.World
+    let hiddenPlaces = undiscovered world story.Pages
+    let party = world.Party |> List.choose (fun id -> World.tryCharacter id world) |> List.map (memberView portraitOf world)
 
-    { Header = story.Header
-      Pages = story.Pages |> List.map forPlayers
-      Sheet = Prompts.stateSlice world []
-      Party = world.Party |> List.choose (fun id -> World.tryCharacter id world) |> List.map (memberView portraitOf world)
-      Quests =
+    let quests =
         world.Quests.Values
         |> Seq.map questView
         |> Seq.sortBy (fun quest -> quest.Status <> "active")
         |> Seq.toList
-      Places =
+
+    let places =
         world.Locations.Values
+        |> Seq.filter (fun location -> not (hiddenPlaces.Contains location.Id))
         |> Seq.map (placeView world)
         |> Seq.sortBy (fun place -> not place.Here, place.Name)
         |> Seq.toList
+
+    { Header = headerView story.Header
+      Pages = story.Pages |> List.map forPlayers
+      Sheet = playersSheet story.Header.Title (clock world.Clock) world.Weather party places quests
+      Party = party
+      Quests = quests
+      Places = places
       Journal =
         story.Pages
         |> List.map (fun page ->
