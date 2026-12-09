@@ -73,6 +73,7 @@ function context(page: Page): PageContext {
     round: dice?.Round,
     order: dice?.Order,
     engraving: state.engraving?.storyId === storyId && state.engraving.number === page.Number,
+    chapter: state.view?.Chapters?.find((chapter) => chapter.First === page.Number),
   };
 }
 

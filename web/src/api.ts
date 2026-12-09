@@ -117,6 +117,14 @@ export interface PlaceView {
   Exits: ExitView[];
 }
 
+/** A chapter (#39): code decides where it begins (Server/Chapters.fs). First and Last are page numbers. */
+export interface ChapterView {
+  Number: number;
+  Title: string;
+  First: number;
+  Last: number;
+}
+
 export interface JournalEntry {
   Number: number;
   Input: string;
@@ -179,6 +187,7 @@ export interface StoryView {
   Quests: QuestView[];
   Places: PlaceView[];
   Journal: JournalEntry[];
+  Chapters: ChapterView[];
   Dice: PageDice[];
   Names: Record<string, string>;
   Clock: string;

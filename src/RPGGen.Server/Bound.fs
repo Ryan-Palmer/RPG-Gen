@@ -123,6 +123,11 @@ let private fleuron =
     Trusted
         """<svg class="fleuron" viewBox="0 0 240 20" aria-hidden="true"><path d="M4 10h92M144 10h92" stroke="currentColor" stroke-width=".8"/><path d="M30 10h66M144 10h66" stroke="currentColor" stroke-width="2.2" stroke-dasharray="0 6" stroke-linecap="round"/><path d="M120 3c4 4 4 10 0 14-4-4-4-10 0-14Z" fill="currentColor"/></svg>"""
 
+/// The vine that runs down beside a chapter's illuminated initial (#39), as the storybook's `icons.vine`.
+let private vine =
+    Trusted
+        """<svg class="vine" viewBox="0 0 24 160" aria-hidden="true"><path d="M12 2C3 20 21 38 12 58S3 96 12 116s8 30 0 42" fill="none" stroke="currentColor" stroke-width="1.6"/><g fill="currentColor"><path d="M13 22c6-7 10-5 10-1-4 3-7 3-10 1Z"/><path d="M11 46c-6-7-10-5-10-1 4 3 7 3 10 1Z"/><path d="M13 76c6-7 10-5 10-1-4 3-7 3-10 1Z"/><path d="M11 104c-6-7-10-5-10-1 4 3 7 3 10 1Z"/><path d="M13 132c6-7 10-5 10-1-4 3-7 3-10 1Z"/></g><g fill="#9c2c1c"><circle cx="12" cy="3" r="2.4"/><circle cx="5" cy="62" r="1.8"/><circle cx="19" cy="90" r="1.8"/><circle cx="6" cy="120" r="1.8"/><circle cx="12" cy="157" r="2"/></g></svg>"""
+
 let private image (source: string) (alt: string) = Element("img", [ "src", source; "alt", alt ], [])
 
 let private date (created: DateTimeOffset) =
@@ -149,10 +154,10 @@ let private titlePage (pictures: string -> string option) (view: StoryView) =
 let private pageTitle (title: string) (page: Page) = if page.Number = 0 then title else page.Input
 
 let private contents (view: StoryView) =
-    let entry (target: string) (number: string) (title: string) (summary: string) =
+    let entryIn (className: string) (target: string) (number: string) (title: string) (summary: string) =
         Element(
             "li",
-            [],
+            (if className = "" then [] else [ "class", className ]),
             [ Element(
                   "a",
                   [ "href", $"#{target}" ],
@@ -163,6 +168,16 @@ let private contents (view: StoryView) =
               ) ]
         )
 
+    let entry = entryIn ""
+
+    // "the opening", "page 7", "the opening to page 6", "pages 7 to 12" (as the Journal's contents).
+    let pagesWord (chapter: Chapters.ChapterView) =
+        match chapter.First, chapter.Last with
+        | 0, 0 -> "the opening"
+        | first, last when first = last -> $"page {first}"
+        | 0, last -> $"the opening to page {last}"
+        | first, last -> $"pages {first} to {last}"
+
     Element(
         "section",
         [ "class", "leaf contents"; "id", "contents" ],
@@ -171,6 +186,16 @@ let private contents (view: StoryView) =
               "ol"
               "contents-list"
               [ for page in view.Pages do
+                    match Chapters.beginningOn view.Chapters page.Number with
+                    | Some chapter ->
+                        entryIn
+                            "contents-chapter"
+                            $"chapter-{chapter.Number}"
+                            $"Chapter {roman chapter.Number}"
+                            chapter.Title
+                            (pagesWord chapter)
+                    | None -> ()
+
                     entry
                         $"page-{page.Number}"
                         (if page.Number = 0 then "Here begins" else string page.Number)
@@ -304,19 +329,48 @@ let private spread (pictures: string -> string option) (view: StoryView) (page: 
         else
             Element("h2", [ "class", "action" ], [ Text page.Input ])
 
+    let chapter = Chapters.beginningOn view.Chapters page.Number
+
+    // A chapter's first page: its number and title, and an illuminated initial with a vine beside it (#39).
+    let chapterHead =
+        chapter
+        |> Option.map (fun chapter ->
+            Element(
+                "p",
+                [ "class", "chapter-head"; "id", $"chapter-{chapter.Number}"; "role", "heading"; "aria-level", "2" ],
+                [ block "span" "chapter-number" [ Text $"Chapter {roman chapter.Number}" ]
+                  block "span" "chapter-name" [ Text chapter.Title ] ]
+            ))
+        |> Option.toList
+
     let narration =
-        block "div" "narration" (paragraphs page.Narration |> List.map (fun paragraph -> Element("p", [], [ Text paragraph ])))
+        block
+            "div"
+            "narration"
+            [ if chapter.IsSome then
+                  vine
+              yield! paragraphs page.Narration |> List.map (fun paragraph -> Element("p", [], [ Text paragraph ])) ]
+
+    let classes =
+        [ "leaf spread"
+          if opening then "opening"
+          if chapter.IsSome then "chapter-start" ]
+        |> String.concat " "
 
     Element(
         "section",
-        [ "class", (if opening then "leaf spread opening" else "leaf spread"); "id", $"page-{page.Number}" ],
+        [ "class", classes; "id", $"page-{page.Number}" ],
         [ if not opening then
               block "div" "verso" (plate pictures page)
           block
               "div"
               "recto"
               [ yield! dice |> Option.map roundHead |> Option.defaultValue []
+                if not opening then
+                    yield! chapterHead
                 heading
+                if opening then
+                    yield! chapterHead
                 if rolls.IsEmpty then
                     block "div" "page-body" [ narration ]
                 else
