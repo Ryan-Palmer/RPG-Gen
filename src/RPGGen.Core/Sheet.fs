@@ -1,6 +1,8 @@
 /// Numbers derived from a character sheet (SRD rules). Pure; no dice.
 module RPGGen.Core.Sheet
 
+open System
+
 let score (scores: AbilityScores) =
     function
     | Strength -> scores.Str
@@ -181,3 +183,52 @@ let canAct (character: Character) =
         [ Incapacitated; Paralyzed; Petrified; Stunned; Unconscious ]
         |> List.exists character.Conditions.ContainsKey
     )
+
+// ---------- Stat-block strikes (#97, docs/combat-rounds.md §6) ----------
+
+/// A character's own attack line by name (a stat block's "Bite", "Scimitar"), ignoring case.
+let attackLine (character: Character) (name: string) : AttackProfile option =
+    character.Attacks
+    |> List.tryFind (fun line -> String.Equals(line.Name, name, StringComparison.OrdinalIgnoreCase))
+
+/// Whether a line can be used against a target in a zone: melee reaches Close, and from Near it first closes
+/// the distance (§8.4); only a ranged line works at Far.
+let usableAt (zone: Zone) (line: AttackProfile) =
+    match zone with
+    | Far -> line.Ranged
+    | Close
+    | Near -> true
+
+/// The attacks one Strike makes.
+type Strike =
+    { Lines: AttackProfile list // in the order they are rolled; empty when nothing works at this zone
+      Fallback: bool } // the foe had no usable line by the name asked for, so code chose one
+
+/// What a foe's Strike with the line `name` rolls at `zone`. A name the foe lacks, or a line that cannot work at the
+/// zone (melee at Far), falls back to its first line that does (and is flagged). A line that belongs to the stat
+/// block's Multiattack makes the whole Multiattack: its lines in order, or `count` attacks with the chosen line.
+let strike (character: Character) (zone: Zone) (name: string) : Strike =
+    let wanted = attackLine character name |> Option.filter (usableAt zone)
+
+    let chosen, fallback =
+        match wanted with
+        | Some line -> Some line, false
+        | None -> character.Attacks |> List.tryFind (usableAt zone), true
+
+    let multiattack =
+        character.StatBlock
+        |> Option.bind Srd.tryStatBlock
+        |> Option.bind _.Multiattack
+
+    let inMultiattack (line: AttackProfile) lines =
+        lines |> List.exists (fun lineName -> String.Equals(lineName, line.Name, StringComparison.OrdinalIgnoreCase))
+
+    match chosen, multiattack with
+    | None, _ -> { Lines = []; Fallback = fallback }
+    | Some line, Some(Srd.Sequence lines) when inMultiattack line lines ->
+        { Lines = lines |> List.choose (attackLine character) |> List.filter (usableAt zone)
+          Fallback = fallback }
+    | Some line, Some(Srd.AnyOf(count, lines)) when inMultiattack line lines ->
+        { Lines = List.replicate count line
+          Fallback = fallback }
+    | Some line, _ -> { Lines = [ line ]; Fallback = fallback }
