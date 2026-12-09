@@ -71,9 +71,107 @@ function questCard(quest) {
     return el("li", { class: `quest status-${quest.Status}` }, el("span", { class: "quest-seal", title: word }, svg(mark)), el("div", { class: "quest-body" }, el("h3", { class: "quest-title" }, quest.Title, el("span", { class: "quest-status", text: word })), el("p", { class: "quest-goal", text: quest.Goal }), quest.Outcome ? el("p", { class: "quest-outcome", text: quest.Outcome }) : null, quest.Notes.length ? el("ul", { class: "quest-notes" }, ...quest.Notes.map((note) => el("li", { text: note }))) : null));
 }
 function placeCard(place) {
-    return el("li", { class: `place${place.Here ? " here" : ""}${place.Visited ? " visited" : ""}` }, el("span", { class: "place-mark" }, svg(place.Here ? icons.compass : icons.map)), el("div", { class: "place-body" }, el("h3", { class: "place-name" }, place.Name, place.Here ? el("span", { class: "place-here", text: "You are here" }) : null), el("p", { class: "place-description", text: place.Description }), place.Exits.length
+    return el("li", { "data-place": place.Id, class: `place${place.Here ? " here" : ""}${place.Visited ? " visited" : ""}` }, el("span", { class: "place-mark" }, svg(place.Here ? icons.compass : icons.map)), el("div", { class: "place-body" }, el("h3", { class: "place-name" }, place.Name, place.Here ? el("span", { class: "place-here", text: "You are here" }) : null), el("p", { class: "place-description", text: place.Description }), place.Exits.length
         ? el("ul", { class: "exits" }, ...place.Exits.map((exit) => el("li", {}, el("span", { class: "exit-label", text: exit.Label }), ` → ${exit.ToName}`)))
         : null));
+}
+// ---------- The atlas: places and exits drawn as an old map ----------
+const SVG_NS = "http://www.w3.org/2000/svg";
+const MAP_WIDTH = 600;
+const MAP_HEIGHT = 360;
+function inkElement(tag, attributes, text) {
+    const element = document.createElementNS(SVG_NS, tag);
+    for (const [name, value] of Object.entries(attributes))
+        element.setAttribute(name, String(value));
+    if (text !== undefined)
+        element.textContent = text;
+    return element;
+}
+/** A small stable number from a string, so the hand-drawn wobble never changes between renders. */
+function wobble(text) {
+    return [...text].reduce((hash, character) => (hash * 31 + character.charCodeAt(0)) % 1000, 7) / 1000 - 0.5;
+}
+/** Breadth-first rings outward from the party's place (or the first one); unreached places start new rings. */
+function rings(places) {
+    const known = new Map(places.map((place) => [place.Id, place]));
+    const neighbours = (place) => places.filter((other) => other.Id !== place.Id && (place.Exits.some((exit) => exit.To === other.Id) || other.Exits.some((exit) => exit.To === place.Id)));
+    const root = places.find((place) => place.Here) ?? places[0];
+    const levels = [];
+    const seen = new Set();
+    let frontier = root ? [root] : [];
+    while (frontier.length || seen.size < known.size) {
+        if (!frontier.length)
+            frontier = [places.find((place) => !seen.has(place.Id))];
+        frontier.forEach((place) => seen.add(place.Id));
+        levels.push(frontier);
+        frontier = [...new Set(frontier.flatMap(neighbours))].filter((place) => !seen.has(place.Id));
+    }
+    return levels;
+}
+function compassRose(x, y) {
+    const group = inkElement("g", { class: "map-compass", transform: `translate(${x} ${y})` });
+    group.append(inkElement("circle", { r: 20, class: "map-ring" }), inkElement("path", { d: "M0-30 6-6 0 0-6-6ZM0 30 6 6 0 0-6 6ZM-30 0-6-6 0 0-6 6ZM30 0 6-6 0 0 6 6Z", class: "map-rose" }), inkElement("text", { y: -34, "text-anchor": "middle", class: "map-north" }, "N"));
+    return group;
+}
+function atlas(places, onPick) {
+    const map = inkElement("svg", { viewBox: `0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`, class: "atlas", role: "img", "aria-label": "Map of the places the party knows" });
+    const positions = new Map();
+    rings(places).forEach((level, depth) => level.forEach((place, index) => {
+        const angle = (2 * Math.PI * (index + 0.5)) / level.length + depth * 0.9 - Math.PI / 2;
+        positions.set(place.Id, depth === 0 && level.length === 1
+            ? { x: MAP_WIDTH / 2, y: MAP_HEIGHT / 2 }
+            : { x: MAP_WIDTH / 2 + Math.cos(angle) * depth * 150, y: MAP_HEIGHT / 2 + Math.sin(angle) * depth * 95 });
+    }));
+    map.append(inkElement("rect", { x: 6, y: 6, width: MAP_WIDTH - 12, height: MAP_HEIGHT - 12, class: "map-frame", rx: 4 }));
+    const byId = new Map(places.map((place) => [place.Id, place]));
+    const roads = new Set();
+    places.forEach((place) => place.Exits.forEach((exit) => {
+        const from = positions.get(place.Id);
+        const to = positions.get(exit.To);
+        const key = [place.Id, exit.To].sort().join("|");
+        if (!from || !to || roads.has(key) || place.Id === exit.To)
+            return;
+        roads.add(key);
+        const both = place.Visited && byId.get(exit.To)?.Visited;
+        const bend = wobble(key) * 60;
+        const middleX = (from.x + to.x) / 2 - (to.y - from.y) * 0.12 + bend * 0.3;
+        const middleY = (from.y + to.y) / 2 + (to.x - from.x) * 0.12 + bend;
+        map.append(inkElement("path", { d: `M${from.x} ${from.y}Q${middleX} ${middleY} ${to.x} ${to.y}`, class: `map-road${both ? "" : " unvisited"}` }));
+    }));
+    places.forEach((place) => {
+        const at = positions.get(place.Id);
+        const group = inkElement("g", {
+            class: `map-place${place.Here ? " here" : ""}${place.Visited ? " visited" : " unvisited"}`,
+            transform: `translate(${at.x} ${at.y})`,
+            "data-place": place.Id,
+            tabindex: 0,
+            role: "link",
+            "aria-label": place.Name,
+        });
+        group.append(inkElement("circle", { r: place.Here ? 11 : 8, class: "map-dot" }), inkElement("text", { y: 26, "text-anchor": "middle", class: "map-label" }, place.Name));
+        if (place.Here)
+            group.append(inkElement("path", { d: "M0-30 5-20h-10Z", class: "map-here-mark" }));
+        group.addEventListener("click", () => onPick(place));
+        group.addEventListener("keydown", (event) => {
+            if (event.key === "Enter")
+                onPick(place);
+        });
+        map.append(group);
+    });
+    map.append(compassRose(MAP_WIDTH - 56, 58));
+    return map;
+}
+function placesPanel(places) {
+    if (!places.length)
+        return [empty("Nowhere yet.")];
+    const list = el("ul", { class: "places" }, ...places.map(placeCard));
+    const pick = (place) => {
+        const entry = list.querySelector(`[data-place="${CSS.escape(place.Id)}"]`);
+        entry?.scrollIntoView({ behavior: "smooth", block: "center" });
+        entry?.classList.add("flash");
+        setTimeout(() => entry?.classList.remove("flash"), 1400);
+    };
+    return [el("div", { class: "atlas-wrap" }, atlas(places, pick)), list];
 }
 function journal(view, actions, current) {
     return [
@@ -211,7 +309,7 @@ export function panelContent(name, view, stories, tales, current, actions) {
         case "places":
             return [
                 title("Places Known", icons.map),
-                view.Places.length ? el("ul", { class: "places" }, ...view.Places.map(placeCard)) : empty("Nowhere yet."),
+                ...placesPanel(view.Places),
             ];
         case "journal":
             return journal(view, actions, current);
