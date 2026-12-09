@@ -34,6 +34,7 @@ let private resolved (repairCall: Llm.CallRecord option) : Pipeline.Resolved =
       Rejected = []
       RestDropped = []
       FallDropped = []
+      SlipDropped = []
       Repaired = repairCall.IsSome
       FirstOps = []
       First = applied

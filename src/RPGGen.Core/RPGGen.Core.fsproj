@@ -18,6 +18,7 @@
     <Compile Include="Mechanics.fs" />
     <Compile Include="Hostility.fs" />
     <Compile Include="Completion.fs" />
+    <Compile Include="Slips.fs" />
     <Compile Include="Setup.fs" />
     <Compile Include="Invariants.fs" />
   </ItemGroup>
