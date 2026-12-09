@@ -564,6 +564,8 @@ async function writeOwn() {
             return;
         state.wizard ??= createWizard(offer, {
             back: () => openPanel("library"),
+            check: (world) => api.checkBeginning({ World: world }).catch((error) => [error.message]),
+            roll: (line) => api.rollWorld(line),
             begin: async (world) => {
                 const busy = ["Wait for the page being written to finish."];
                 if (state.writing)

@@ -30,7 +30,10 @@ type Backend =
       Turn: StoryHeader -> Page list -> string -> Emit -> CancellationToken -> Task<Result<Page, string>>
       /// Three moves for a hesitating reader (#43), from the suggester's prompt (Suggest.prompt: the players' view
       /// only). Never stored.
-      Suggest: string -> CancellationToken -> Task<Result<Schema.Suggestions, string>> }
+      Suggest: string -> CancellationToken -> Task<Result<Schema.Suggestions, string>>
+      /// A new world and party for the wizard's form from the world roller's prompt (#42: Prompts.rollWorldUser over the
+      /// reader's line). Never stored; Core checks it like any written world.
+      RollWorld: string -> CancellationToken -> Task<Result<Creation.WorldChoice, string>> }
 
 let tale (key: string) (spec: Setup.OpeningSpec) =
     { Key = key
@@ -56,4 +59,5 @@ let live () =
                 | Some(_, spec) -> Pipeline.opening engine spec emit ct
                 | None -> Task.FromResult(Error $"no tale '{key}'")
       Turn = Pipeline.turn engine
-      Suggest = Pipeline.suggest engine }
+      Suggest = Pipeline.suggest engine
+      RollWorld = Pipeline.rollWorld engine }

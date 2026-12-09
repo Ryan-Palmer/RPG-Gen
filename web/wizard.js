@@ -142,6 +142,37 @@ class CharacterCard {
             })
             : [el("span", { class: "wizard-hint", text: "Choose skills first." })]));
     }
+    /**
+     * Fill the card from a rolled character. The card shows only what it can offer, so what it cannot hold falls back
+     * the same way every time: an array that is not the Standard Array keeps the class's suggested one, the +2 and +1
+     * stay on the class's best abilities unless two different ones were given, and skills the class does not offer
+     * (or past its count) are dropped. Core then checks the card as shown.
+     */
+    fill(choice) {
+        this.setClass(choice.Class);
+        this.name.value = choice.Name;
+        this.heading.textContent = choice.Name.trim() || "A new character";
+        this.concept.value = choice.Concept;
+        this.looks.value = choice.Looks;
+        const fields = this.offer.Abilities.map((ability) => ability.Field);
+        const given = fields.map((field) => choice.Array[field]);
+        const sorted = (values) => [...values].sort((first, second) => first - second).join(",");
+        if (sorted(given) === sorted(this.offer.StandardArray)) {
+            this.scores = Object.fromEntries(fields.map((field, index) => [field, given[index]]));
+        }
+        const keys = this.offer.Abilities.map((ability) => ability.Key);
+        if (choice.Plus2 !== choice.Plus1 && keys.includes(choice.Plus2) && keys.includes(choice.Plus1)) {
+            this.plus2 = choice.Plus2;
+            this.plus1 = choice.Plus1;
+        }
+        const offered = this.chosenClass.Skills.map((skill) => skill.Key);
+        this.chosenSkills = [...new Set(choice.Skills)].filter((key) => offered.includes(key)).slice(0, this.chosenClass.SkillCount);
+        this.chosenExpertise = [...new Set(choice.Expertise)]
+            .filter((key) => this.chosenSkills.includes(key))
+            .slice(0, this.chosenClass.Expertise);
+        this.renderAbilities();
+        this.renderSkills();
+    }
     choice() {
         return {
             Name: this.name.value,
@@ -195,38 +226,86 @@ export function createWizard(offer, actions) {
     characters.push(new CharacterCard(offer, remove));
     refresh();
     const errors = el("div", { class: "wizard-errors", role: "alert", hidden: true });
+    const showReasons = (reasons) => {
+        errors.hidden = reasons.length === 0;
+        if (!reasons.length)
+            return errors.replaceChildren();
+        errors.replaceChildren(el("p", { class: "wizard-errors-title", text: "Not yet: the tale needs" }), el("ul", {}, ...reasons.map((reason) => el("li", { text: reason }))));
+        errors.scrollIntoView({ block: "nearest" });
+    };
+    const current = () => ({
+        Title: world.Title.value,
+        Genre: world.Genre.value,
+        Tone: world.Tone.value,
+        Magic: world.Magic.value,
+        Limits: world.Limits.value,
+        ArtStyle: world.ArtStyle.value,
+        Place: world.Place.value,
+        PlaceDescription: world.PlaceDescription.value,
+        PlaceLooks: world.PlaceLooks.value,
+        Weather: world.Weather.value,
+        StartHour: Number(hour.value),
+        Party: characters.map((card) => card.choice()),
+    });
+    // "Surprise me" (#42): one line asks for a whole world and party, which fills the form to be changed at will.
+    const surpriseLine = line("surprise", offer.MaxLine, "a heist in a city of canals");
+    const surpriseButton = el("button", { type: "button", class: "surprise" }, svg(icons.quill, "begin-icon"), "Surprise me");
+    const surpriseStatus = el("p", { class: "wizard-hint surprise-status", role: "status" });
+    const fill = (rolled) => {
+        for (const key of Object.keys(world))
+            world[key].value = String(rolled[key] ?? "");
+        if (Number.isInteger(rolled.StartHour) && rolled.StartHour >= 0 && rolled.StartHour <= 23)
+            hour.value = String(rolled.StartHour);
+        const cast = rolled.Party.slice(0, offer.MaxParty).map((pc) => {
+            const card = new CharacterCard(offer, remove);
+            card.fill(pc);
+            return card;
+        });
+        if (cast.length)
+            characters.splice(0, characters.length, ...cast);
+        refresh();
+    };
+    const surprise = async () => {
+        if (surpriseButton.disabled)
+            return;
+        surpriseButton.disabled = true;
+        surpriseStatus.textContent = "Rolling a world…";
+        try {
+            const rolled = await actions.roll(surpriseLine.value);
+            fill(rolled.World);
+            surpriseStatus.textContent = "Here is a world. Change anything you like, then begin.";
+            // Core checks the form as it now stands (a rolled value the form cannot hold has fallen back).
+            showReasons(await actions.check(current()));
+        }
+        catch (error) {
+            surpriseStatus.textContent = `No world came: ${error.message}`;
+        }
+        finally {
+            surpriseButton.disabled = false;
+        }
+    };
+    surpriseButton.addEventListener("click", () => void surprise());
+    surpriseLine.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter")
+            return;
+        event.preventDefault(); // not the form's submit
+        void surprise();
+    });
     const submit = el("button", { type: "submit", class: "begin" }, svg(icons.quill, "begin-icon"), "Begin this tale");
     const back = el("button", { type: "button", class: "wizard-back", text: "Back to the library" });
     back.addEventListener("click", actions.back);
     const form = el("form", { class: "wizard", novalidate: true }, el("h2", { class: "panel-title" }, svg(icons.quill, "panel-icon"), el("span", { text: "A Tale of Your Own" })), el("p", {
         class: "wizard-intro",
         text: "Set the scene and make the party. The rules are the SRD's: the Standard Array, a background's +2 and +1, your class's skills and starting kit.",
-    }), el("fieldset", { class: "wizard-section" }, el("legend", { text: "The world" }), field("Title", world.Title), field("Genre", world.Genre), field("Tone", world.Tone), field("Magic", world.Magic, "How it works and what it costs."), field("Limits", world.Limits, "What never happens in this world."), field("Art style", world.ArtStyle, "Every picture is drawn in this style.")), el("fieldset", { class: "wizard-section" }, el("legend", { text: "Where it begins" }), field("Place", world.Place), field("Description", world.PlaceDescription, "What the party finds there."), field("Looks", world.PlaceLooks, "For the pictures."), field("Weather", world.Weather), field("Hour", hour)), el("fieldset", { class: "wizard-section" }, el("legend", { text: "The party" }), party, add), errors, el("div", { class: "wizard-actions" }, back, submit));
+    }), el("fieldset", { class: "wizard-section surprise-section" }, el("legend", { text: "Surprise me" }), field("One line", surpriseLine, "A world and party from a line; leave it empty for anything. You can change it all after."), surpriseButton, surpriseStatus), el("fieldset", { class: "wizard-section" }, el("legend", { text: "The world" }), field("Title", world.Title), field("Genre", world.Genre), field("Tone", world.Tone), field("Magic", world.Magic, "How it works and what it costs."), field("Limits", world.Limits, "What never happens in this world."), field("Art style", world.ArtStyle, "Every picture is drawn in this style.")), el("fieldset", { class: "wizard-section" }, el("legend", { text: "Where it begins" }), field("Place", world.Place), field("Description", world.PlaceDescription, "What the party finds there."), field("Looks", world.PlaceLooks, "For the pictures."), field("Weather", world.Weather), field("Hour", hour)), el("fieldset", { class: "wizard-section" }, el("legend", { text: "The party" }), party, add), errors, el("div", { class: "wizard-actions" }, back, submit));
     form.addEventListener("submit", (event) => {
         event.preventDefault();
-        const chosen = {
-            Title: world.Title.value,
-            Genre: world.Genre.value,
-            Tone: world.Tone.value,
-            Magic: world.Magic.value,
-            Limits: world.Limits.value,
-            ArtStyle: world.ArtStyle.value,
-            Place: world.Place.value,
-            PlaceDescription: world.PlaceDescription.value,
-            PlaceLooks: world.PlaceLooks.value,
-            Weather: world.Weather.value,
-            StartHour: Number(hour.value),
-            Party: characters.map((card) => card.choice()),
-        };
         submit.disabled = true;
         errors.hidden = true;
-        void actions.begin(chosen).then((reasons) => {
+        void actions.begin(current()).then((reasons) => {
             submit.disabled = false;
-            if (reasons.length) {
-                errors.replaceChildren(el("p", { class: "wizard-errors-title", text: "Not yet: the tale needs" }), el("ul", {}, ...reasons.map((reason) => el("li", { text: reason }))));
-                errors.hidden = false;
-                errors.scrollIntoView({ block: "nearest" });
-            }
+            if (reasons.length)
+                showReasons(reasons);
         });
     });
     return form;

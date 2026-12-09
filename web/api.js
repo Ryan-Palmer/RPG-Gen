@@ -111,6 +111,18 @@ export async function checkBeginning(beginning) {
     const body = (await response.json().catch(() => ({})));
     return body.reasons ?? [body.error ?? response.statusText];
 }
+/** Ask the world roller for a whole world and party from one line ("Surprise me"). `signal` aborts it. */
+export async function rollWorld(line, signal) {
+    const response = await fetch("/api/creation/roll", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ Line: line }),
+        signal,
+    });
+    if (!response.ok)
+        throw await failure(response);
+    return (await response.json());
+}
 export const getCommands = (id) => getJson(`/api/stories/${encodeURIComponent(id)}/commands`);
 /** Ask for suggested moves; 409 while a turn is being written. `signal` aborts the request (and the model call). */
 export const getSuggestions = (id, signal) => getJson(`/api/stories/${encodeURIComponent(id)}/suggestions`, { signal });

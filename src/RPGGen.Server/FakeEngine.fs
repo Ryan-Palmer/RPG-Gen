@@ -63,6 +63,65 @@ let suggestions: Schema.Suggestions =
       Careful = "Search the clifftop for tracks before moving on"
       Strange = "Ask the wind where the compass went" }
 
+/// The fake engine's rolled world (#42): the same world and party every time, by Core's rules, so Playwright can find
+/// it in the wizard's form. The fighter's array is not the class's suggested one (it fills the form as given).
+let rolledWorld: Creation.WorldChoice =
+    let scores str dex con int wis cha : AbilityScores =
+        { Str = str
+          Dex = dex
+          Con = con
+          Int = int
+          Wis = wis
+          Cha = cha }
+
+    { Title = "The Canal Job"
+      Genre = "a heist in a city of canals, lanterns and old money"
+      Tone = "quick and sly, with real danger under the jokes"
+      Magic = "rare and bought; charms wear off at dawn"
+      Limits = "no one flies; the dead stay dead"
+      ArtStyle = Illustrate.engraving
+      Place = "Gull Steps"
+      PlaceDescription = "Worn stone steps down to a black canal, where a hired gondola waits under a broken lamp."
+      PlaceLooks = "narrow stone steps to a dark canal, a moored gondola, a broken iron lamp, tall leaning houses"
+      Weather = "a warm fog off the lagoon"
+      StartHour = 21
+      Party =
+        [ { Name = "Nell Vane"
+            Concept = "a cat burglar who never takes the same roof twice"
+            Looks = "a wiry young woman, short red hair, a dark green coat, soft boots, a coil of silk rope"
+            Class = "rogue"
+            Array = scores 12 15 13 14 10 8
+            Plus2 = Dexterity
+            Plus1 = Intelligence
+            Skills = [ Stealth; SleightOfHand; Acrobatics; Perception ]
+            Expertise = [ Stealth; SleightOfHand ] }
+          { Name = "Aldo"
+            Concept = "a forger of contracts who swears his ink is honest"
+            Looks = "a plump old man, bald, round spectacles, an ink-stained purple robe, a satchel of papers"
+            Class = "wizard"
+            Array = scores 8 12 13 15 14 10
+            Plus2 = Intelligence
+            Plus1 = Wisdom
+            Skills = [ Arcana; History ]
+            Expertise = [] }
+          { Name = "Brisa"
+            Concept = "a gondolier and duellist who owes the house a favour"
+            Looks = "a tall woman with a black braid, a striped shirt, a long blue sash, a slim sword at her hip"
+            Class = "fighter"
+            Array = scores 14 15 13 8 10 12
+            Plus2 = Dexterity
+            Plus1 = Constitution
+            Skills = [ Athletics; Acrobatics ]
+            Expertise = [] } ] }
+
+/// The rolled world for a line: a line that mentions twins gets two characters of the same name, so the wizard's
+/// display of Core's reasons can be tested.
+let rollWorld (line: string) : Creation.WorldChoice =
+    if line.Contains("twins", StringComparison.OrdinalIgnoreCase) then
+        { rolledWorld with Party = rolledWorld.Party |> List.map (fun pc -> { pc with Name = "Lio" }) |> List.take 2 }
+    else
+        rolledWorld
+
 /// A fake backend over canned pages (at least the opening and one turn). `pace` scales every pause:
 /// 1.0 is realistic, 0.0 is instant (unit tests).
 let create (title: string) (canned: Page list) (pace: float) : Backend =
@@ -141,6 +200,13 @@ let create (title: string) (canned: Page list) (pace: float) : Backend =
             task {
                 do! pause pauses.Interpret cancel
                 return Ok suggestions
+            }
+      // The prompt carries the reader's line (Prompts.rollWorldUser), so the twins mark reaches the fake too.
+      RollWorld =
+        fun prompt cancel ->
+            task {
+                do! pause pauses.Resolve cancel
+                return Ok(rollWorld prompt)
             } }
 
 /// The canned story in `folder` (story.json + pages.jsonl), checked to hold an opening and at least one turn.

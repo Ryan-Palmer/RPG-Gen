@@ -1182,6 +1182,14 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
   font-variant: small-caps; letter-spacing: 0.08em; cursor: pointer;
 }
 .add-character:disabled { opacity: 0.45; cursor: not-allowed; }
+.surprise {
+  display: flex; align-items: center; gap: 0.5em; margin: 0.6em auto 0.2em; padding: 0.35em 1em;
+  border: 1px solid rgba(43, 29, 20, 0.5); background: transparent; color: var(--ink-soft);
+  font-variant: small-caps; letter-spacing: 0.08em; cursor: pointer;
+}
+.surprise:disabled { opacity: 0.5; cursor: wait; }
+.surprise-status { text-align: center; margin: 0.3em 0 0; }
+.surprise-status:empty { display: none; }
 .wizard-errors {
   margin: 0 0 1em; padding: 0.6em 0.9em;
   border-left: 3px solid var(--vermilion); background: rgba(156, 44, 28, 0.07); color: var(--vermilion);

@@ -698,3 +698,55 @@ let tidyMove (move: string) =
         match cut.LastIndexOf ' ' with
         | space when space > 0 -> cut.Substring(0, space).TrimEnd(',', ';', ':') + "…"
         | _ -> cut + "…"
+
+// ---------- Roll a world (#42) ----------
+
+/// One class as the world roller sees it, from Core: its key, how many skills it chooses and from which (the
+/// schema's names), its Expertise at level 1, and the SRD's suggested placement of the Standard Array.
+let private worldClassLine (key: string) =
+    match Srd.tryClass key, Creation.suggested key with
+    | Some data, Some suggested ->
+        let skills = data.SkillChoices |> List.map string |> String.concat ", "
+        let expertise = Creation.expertiseCount key
+
+        let expertiseText =
+            if expertise = 0 then "Expertise: none" else $"Expertise: exactly {expertise} of its chosen skills"
+
+        Some
+            $"- {key}: {data.SkillCount} skills from {skills}. {expertiseText}. Suggested array: Str {suggested.Str}, Dex {suggested.Dex}, Con {suggested.Con}, Int {suggested.Int}, Wis {suggested.Wis}, Cha {suggested.Cha}."
+    | _ -> None
+
+/// The world roller: a whole new world and party from one line the reader wrote ("Surprise me" in the wizard). The
+/// rules come from Core (Creation, Srd), so they cannot drift from what Core checks. No example world or character
+/// (docs/holly-lessons.md: quoted examples become stock answers).
+let worldRoller =
+    let array = Creation.standardArray |> List.map string |> String.concat ", "
+
+    [ "You create the start of a new D&D storybook: a world, the place where the story begins, and a party of"
+      "level-1 characters, all from one line the reader wrote. Build on the line: its place, mood and kind of tale."
+      "Every free-text field is plain prose, never a list. Keep within these lengths:"
+      $"  Title: at most {Creation.maxTitle} characters. Character names and Place: at most {Creation.maxName} characters,"
+      "  using plain letters. Every other text: one or two sentences."
+      "  Genre: the kind of tale and its setting. Tone: how it should feel."
+      "  Magic: how magic works here and what it costs. Limits: what never happens in this world."
+      "  Place: the name of where the story begins. PlaceDescription: what the party finds there."
+      "  PlaceLooks: only what a painter needs to draw the place. Weather: the weather as the story begins."
+      "  StartHour: the hour of day, 0 to 23."
+      $"Party: 1 to {Creation.maxParty} characters (3 unless the line says otherwise), each with a different name"
+      "  and a different class unless the line asks for more of one kind. For each character:"
+      "  Concept: who they are, in one line. Looks: only what a painter needs, the same every time they are drawn:"
+      "  age, build, face and hair, clothes, one thing they carry or a mark that sets them apart."
+      $"  Array: the Standard Array ({array}) placed on the six abilities, each number used exactly once."
+      "  Start from the class's suggested array below; you may swap two numbers to fit the concept."
+      "  Plus2 and Plus1: two different abilities, usually the two the class relies on most."
+      "  Skills: exactly the class's number of skills, all from its list, none twice."
+      "  Expertise: only for a class that has it, chosen from the character's own skills; otherwise an empty list."
+      "The classes:"
+      yield! Schema.worldClasses |> List.choose worldClassLine ]
+    |> String.concat "\n"
+
+/// The world roller's user turn: the reader's line, or a free choice when the line is empty.
+let rollWorldUser (line: string) =
+    match line.Trim() with
+    | "" -> "The reader left the line empty: choose any world and party you like.\n\nThe new world and party."
+    | words -> $"THE READER'S LINE: {words}\n\nThe new world and party for this line."

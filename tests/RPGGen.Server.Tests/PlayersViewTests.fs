@@ -153,7 +153,8 @@ let tests =
                     Suggest =
                       fun prompt _ ->
                           prompts.Enqueue prompt
-                          Task.FromResult(Ok FakeEngine.suggestions) }
+                          Task.FromResult(Ok FakeEngine.suggestions)
+                    RollWorld = fun _ _ -> Task.FromResult(Error "not used") }
 
               try
                   let context = contextWith ""
@@ -257,7 +258,7 @@ let tests =
 
               try
                   let context = contextWith ""
-                  let! _ = Program.listStories { Stories = stories; Backend = { Tales = []; Opening = (fun _ _ _ _ -> Task.FromResult(Error "not used")); Turn = (fun _ _ _ _ _ -> Task.FromResult(Error "not used")); Suggest = (fun _ _ -> Task.FromResult(Error "not used")) }; Pictures = Pictures.none () } finish context
+                  let! _ = Program.listStories { Stories = stories; Backend = { Tales = []; Opening = (fun _ _ _ _ -> Task.FromResult(Error "not used")); Turn = (fun _ _ _ _ _ -> Task.FromResult(Error "not used")); Suggest = (fun _ _ -> Task.FromResult(Error "not used")); RollWorld = (fun _ _ -> Task.FromResult(Error "not used")) }; Pictures = Pictures.none () } finish context
                   let text = body context
                   Expect.stringContains text story.Header.Id "the story is listed"
                   Expect.equal (leaks text) [] "no seed"
@@ -277,7 +278,8 @@ let tests =
                           emit (Pipeline.Resolved(page.Beat, "summary", 1, None))
                           emit (Pipeline.PageReady { page with Number = story.Pages.Length })
                           Task.FromResult(Ok { page with Number = story.Pages.Length })
-                    Suggest = fun _ _ -> Task.FromResult(Error "not used") }
+                    Suggest = fun _ _ -> Task.FromResult(Error "not used")
+                    RollWorld = fun _ _ -> Task.FromResult(Error "not used") }
 
               try
                   let context = contextWith """{"Input":"We look around."}"""
