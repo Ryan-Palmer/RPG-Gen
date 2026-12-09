@@ -1,8 +1,15 @@
 /* RPGGen storybook: an old illustrated book open on a walnut desk.
-   Local fonts only (no web fonts, no CDN). Textures are CSS gradients and inline SVG noise. */
+   Fonts are served from web/fonts (IM Fell English, EB Garamond; OFL, #2), never a CDN. Textures are CSS gradients and inline SVG noise. */
+
+/* Self-hosted OFL fonts (#2). The system serifs stay as fallbacks. */
+@font-face { font-family: "EB Garamond"; src: url("fonts/EBGaramond[wght].ttf") format("truetype"); font-weight: 400 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "EB Garamond"; src: url("fonts/EBGaramond-Italic[wght].ttf") format("truetype"); font-weight: 400 800; font-style: italic; font-display: swap; }
+@font-face { font-family: "IM Fell English"; src: url("fonts/IMFeENrm28P.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "IM Fell English"; src: url("fonts/IMFeENit28P.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
 
 :root {
-  --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, "URW Palladio L", Georgia, serif;
+  --serif: "EB Garamond", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, "URW Palladio L", Georgia, serif;
+  --display: "IM Fell English", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
   --paper: #efe1bf;
   --paper-light: #f6ecd2;
   --paper-edge: #d7c296;
@@ -1447,3 +1454,8 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .map-rose { fill: #2b1d14; fill-opacity: 0.6; stroke: #2b1d14; stroke-width: 1; }
 .map-north { fill: #2b1d14; font-size: 12px; }
 .place.flash { background: rgba(160, 50, 30, 0.12); transition: background 0.4s; }
+
+/* Headings and plate captions in IM Fell English (#2). */
+.masthead h1, .book.closed .cover::after, .plate-caption, .plate-number, .running-head, .action, .panel-title,
+.quest-title, .place-name, .gallery-heading, .library-heading, .tale-title, .spine-title, .volume-title,
+.character-heading, .wizard-errors-title { font-family: var(--display); }
