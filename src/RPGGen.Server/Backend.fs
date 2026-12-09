@@ -9,18 +9,39 @@ open RPGGen.Engine
 
 type Emit = Pipeline.TurnEvent -> unit
 
-type Backend =
-    { /// A new story's title (written to its header before the opening page exists).
+/// A tale a new story can begin from (the library's "begin a new tale" cards).
+type Tale =
+    { Key: string
       Title: string
-      /// Write the opening page (page 0) of a new story, given its header.
-      Opening: StoryHeader -> Emit -> CancellationToken -> Task<Result<Page, string>>
+      Genre: string
+      Party: string list }
+
+type Backend =
+    { /// The tales a new story can begin from; the first is the default.
+      Tales: Tale list
+      /// Write the opening page (page 0) of a new story from the tale with this key, given the story's header.
+      Opening: string -> StoryHeader -> Emit -> CancellationToken -> Task<Result<Page, string>>
       /// Write the next page from the player's input, given the story so far.
       Turn: StoryHeader -> Page list -> string -> Emit -> CancellationToken -> Task<Result<Page, string>> }
 
-/// The real pipeline against LM Studio, opening with the sample spec until the new-story wizard exists.
+let tale (key: string) (spec: Setup.OpeningSpec) =
+    { Key = key
+      Title = spec.Bible.Title
+      Genre = spec.Bible.Genre
+      Party = spec.Party |> List.map _.Name }
+
+/// The sample openings, in the order the library shows them (until the new-story wizard exists).
+let private samples =
+    [ "compass", Samples.compass; "bell", Samples.drownedBell; "greyhollow", Samples.greyhollow ]
+
+/// The real pipeline against LM Studio.
 let live () =
     let engine = Pipeline.create (Cassette.httpClient Cassette.Live) Llm.defaults
 
-    { Title = Samples.compass.Bible.Title
-      Opening = fun _ -> Pipeline.opening engine Samples.compass
+    { Tales = samples |> List.map (fun (key, spec) -> tale key spec)
+      Opening =
+        fun key _ emit ct ->
+            match samples |> List.tryFind (fun (candidate, _) -> candidate = key) with
+            | Some(_, spec) -> Pipeline.opening engine spec emit ct
+            | None -> Task.FromResult(Error $"no tale '{key}'")
       Turn = Pipeline.turn engine }

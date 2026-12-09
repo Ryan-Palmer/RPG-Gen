@@ -84,20 +84,31 @@ function journal(view, actions, current) {
     });
 }
 // ---------- Library ----------
-function library(stories, currentId, actions) {
+/** "And" between the last two names: "Mira and Bram", "Ysolde, Fenn and Tam". */
+const names = (list) => (list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`);
+function taleCard(tale, actions) {
+    const begin = el("button", { type: "button", class: "begin", "data-tale": tale.Key }, svg(icons.quill, "begin-icon"), "Begin this tale");
+    begin.addEventListener("click", () => actions.newStory(tale.Key));
+    return el("li", { class: "tale" }, el("h3", { class: "tale-title", text: tale.Title }), el("p", { class: "tale-genre", text: tale.Genre }), tale.Party.length ? el("p", { class: "tale-party", text: `with ${names(tale.Party)}` }) : null, begin);
+}
+function library(stories, tales, currentId, actions) {
     const shelf = el("ul", { class: "shelf" }, ...stories.map((story) => {
         const button = el("button", { type: "button", class: story.Id === currentId ? "volume current" : "volume", "data-story": story.Id }, el("span", { class: "volume-title", text: story.Title }), el("span", { class: "volume-date", text: new Date(story.Created).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) }), el("span", { class: "volume-id", text: story.Id }));
         button.addEventListener("click", () => actions.openStory(story.Id));
         return el("li", {}, button);
     }));
-    const begin = el("button", { type: "button", class: "begin" }, svg(icons.quill, "begin-icon"), "Begin a new story");
-    begin.addEventListener("click", () => actions.newStory());
-    return [title("The Library", icons.book), begin, stories.length ? shelf : empty("The shelves are bare.")];
+    return [
+        title("The Library", icons.book),
+        el("h4", { class: "library-heading", text: "Begin a new tale" }),
+        el("ul", { class: "tales" }, ...tales.map((tale) => taleCard(tale, actions))),
+        el("h4", { class: "library-heading", text: "On the shelves" }),
+        stories.length ? shelf : empty("The shelves are bare."),
+    ];
 }
 /** The contents of a panel. */
-export function panelContent(name, view, stories, current, actions) {
+export function panelContent(name, view, stories, tales, current, actions) {
     if (name === "library")
-        return library(stories, view?.Header.Id, actions);
+        return library(stories, tales, view?.Header.Id, actions);
     if (!view)
         return [empty("Open a story from the library first.")];
     switch (name) {

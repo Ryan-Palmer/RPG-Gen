@@ -85,5 +85,5 @@ let private drawn
 /// The backend with pictures on every page it writes.
 let illustrated (illustrator: Illustrator) (log: string -> unit) (backend: Backend) : Backend =
     { backend with
-        Opening = fun header emit ct -> drawn illustrator log header [] (backend.Opening header) emit ct
+        Opening = fun tale header emit ct -> drawn illustrator log header [] (backend.Opening tale header) emit ct
         Turn = fun header pages input emit ct -> drawn illustrator log header pages (backend.Turn header pages input) emit ct }

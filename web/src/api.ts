@@ -174,6 +174,16 @@ async function getJson<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const listStories = () => getJson<StoryHeader[]>("/api/stories");
 
+/** A tale a new story can begin from. */
+export interface Tale {
+  Key: string;
+  Title: string;
+  Genre: string;
+  Party: string[];
+}
+
+export const listTales = () => getJson<Tale[]>("/api/tales");
+
 export const getStory = (id: string) => getJson<StoryView>(`/api/stories/${encodeURIComponent(id)}`);
 
 export const tearOut = (id: string) =>
@@ -238,7 +248,7 @@ export const takeTurn = (id: string, input: string, onEvent: (event: TurnEvent) 
   streamPost(`/api/stories/${encodeURIComponent(id)}/turns`, { Input: input }, onEvent);
 
 /** Start a new story; the new id is in the X-Story-Id header. */
-export const newStory = (onEvent: (event: TurnEvent) => void) => streamPost("/api/stories", {}, onEvent);
+export const newStory = (tale: string, onEvent: (event: TurnEvent) => void) => streamPost("/api/stories", { Tale: tale }, onEvent);
 
 /** Where a page's image is served from (Phase 3 fills Page.Image). */
 export const storyFile = (storyId: string, path: string) =>

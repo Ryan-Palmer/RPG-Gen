@@ -20,6 +20,9 @@ open RPGGen.Server.Replies // after Giraffe: its json is ours
 
 type TurnRequest = { Input: string }
 
+/// A new story's tale (Backend.Tales key); none: the first tale.
+type NewStoryRequest = { Tale: string option }
+
 /// Where stories live and what writes their pages.
 type Services =
     { Stories: Store.StoriesRoot
@@ -77,47 +80,75 @@ let private forPlayers (emit: Pipeline.TurnEvent -> unit) (event: Pipeline.TurnE
     | Pipeline.PageReady page -> emit (Pipeline.PageReady(StoryView.forPlayers page))
     | other -> emit other
 
+let listTales (services: Services) : HttpHandler =
+    fun next ctx -> json services.Backend.Tales next ctx
+
+/// The tale a request asks for: its key, or the first tale when the body names none (or is empty).
+let private requestedTale (services: Services) (ctx: HttpContext) =
+    task {
+        let! asked =
+            task {
+                try
+                    let! request = ctx.BindJsonAsync<NewStoryRequest>()
+
+                    return
+                        match box request with
+                        | null -> None
+                        | _ -> request.Tale
+                with _ ->
+                    return None
+            }
+
+        return
+            match asked with
+            | None -> services.Backend.Tales |> List.tryHead |> Result.requireSome "there are no tales to begin"
+            | Some key -> services.Backend.Tales |> List.tryFind (fun tale -> tale.Key = key) |> Result.requireSome $"no tale '{key}'"
+    }
+
 let createStory (services: Services) : HttpHandler =
     fun next ctx ->
         task {
-            let now = DateTimeOffset.UtcNow
-            let seed = uint64 (Random.Shared.NextInt64())
+            match! requestedTale services ctx with
+            | Error error -> return! problem 400 error next ctx
+            | Ok tale ->
+                let now = DateTimeOffset.UtcNow
+                let seed = uint64 (Random.Shared.NextInt64())
 
-            let header id =
-                { LogVersion = Store.currentLogVersion
-                  Id = id
-                  Title = services.Backend.Title
-                  Seed = seed
-                  Created = now }
+                let header id =
+                    { LogVersion = Store.currentLogVersion
+                      Id = id
+                      Title = tale.Title
+                      Seed = seed
+                      Created = now }
 
-            // Two stories begun in the same second get distinct ids; an existing story is never overwritten.
-            match Store.createUnique services.Stories header (Store.newStoryId services.Backend.Title now) with
-            | Error error -> return! problem 500 error next ctx
-            | Ok header ->
-                ctx.Response.Headers["X-Story-Id"] <- header.Id
+                // Two stories begun in the same second get distinct ids; an existing story is never overwritten.
+                match Store.createUnique services.Stories header (Store.newStoryId tale.Title now) with
+                | Error error -> return! problem 500 error next ctx
+                | Ok header ->
+                    ctx.Response.Headers["X-Story-Id"] <- header.Id
 
-                do!
-                    Sse.stream ctx (fun emit ->
-                        task {
-                            // A failed opening leaves no story behind (a header with no pages cannot be played).
-                            // Only this request's own story: createUnique made it.
-                            try
-                                let! outcome = services.Backend.Opening header (forPlayers emit) ctx.RequestAborted
+                    do!
+                        Sse.stream ctx (fun emit ->
+                            task {
+                                // A failed opening leaves no story behind (a header with no pages cannot be played).
+                                // Only this request's own story: createUnique made it.
+                                try
+                                    let! outcome = services.Backend.Opening tale.Key header (forPlayers emit) ctx.RequestAborted
 
-                                let stored =
-                                    outcome
-                                    |> Result.bind (fun page -> Store.append services.Stories header.Id page |> Result.map (fun () -> page))
+                                    let stored =
+                                        outcome
+                                        |> Result.bind (fun page -> Store.append services.Stories header.Id page |> Result.map (fun () -> page))
 
-                                if stored.IsError then
+                                    if stored.IsError then
+                                        Store.discard services.Stories header.Id
+
+                                    return stored
+                                with error ->
                                     Store.discard services.Stories header.Id
+                                    return Error error.Message
+                            })
 
-                                return stored
-                            with error ->
-                                Store.discard services.Stories header.Id
-                                return Error error.Message
-                        })
-
-                return Some ctx
+                    return Some ctx
         }
 
 let takeTurn (services: Services) (id: string) : HttpHandler =
@@ -168,7 +199,10 @@ let undo (services: Services) (id: string) : HttpHandler =
 
 let endpoints (services: Services) =
     // Ids from URLs pass Replies.storyId first: 404 before any scribe or path.
-    [ GET [ route "/api/stories" (listStories services); routef "/api/stories/%s" (Replies.storyId (getStory services)) ]
+    [ GET
+          [ route "/api/tales" (listTales services)
+            route "/api/stories" (listStories services)
+            routef "/api/stories/%s" (Replies.storyId (getStory services)) ]
       POST
           [ route "/api/stories" (createStory services)
             routef "/api/stories/%s/turns" (Replies.storyId (takeTurn services))

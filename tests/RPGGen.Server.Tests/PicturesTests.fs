@@ -22,8 +22,8 @@ let private backend (outcome: Result<Page, string>) : Backend.Backend =
         outcome |> Result.iter (fun page -> emit (Pipeline.PageReady page))
         Task.FromResult outcome
 
-    { Title = "Test"
-      Opening = fun _ emit _ -> write emit
+    { Tales = []
+      Opening = fun _ _ emit _ -> write emit
       Turn = fun _ _ _ emit _ -> write emit }
 
 let private drawing: Illustrate.Illustration =
@@ -133,7 +133,7 @@ let tests =
 
               let opening = Fixture.story.Pages.Head
               let wrapped = Pictures.illustrated illustrator ignore (backend (Ok opening))
-              let! result = wrapped.Opening header ignore CancellationToken.None
+              let! result = wrapped.Opening "test" header ignore CancellationToken.None
               Expect.equal (Expect.wantOk result "the opening").Image (Some "pages/0.png") "the plate"
               Expect.equal (List.ofSeq asked |> List.map (fun (story, number) -> story.Pages, number)) [ [ opening ], 0 ] "page 0 alone"
           }

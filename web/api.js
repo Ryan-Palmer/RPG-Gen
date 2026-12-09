@@ -11,6 +11,7 @@ async function getJson(path, init) {
     return (await response.json());
 }
 export const listStories = () => getJson("/api/stories");
+export const listTales = () => getJson("/api/tales");
 export const getStory = (id) => getJson(`/api/stories/${encodeURIComponent(id)}`);
 export const tearOut = (id) => getJson(`/api/stories/${encodeURIComponent(id)}/undo`, { method: "POST" });
 /** Turn one SSE block ("event: X\ndata: {...}") into a typed event. */
@@ -72,6 +73,6 @@ async function streamPost(path, body, onEvent) {
 }
 export const takeTurn = (id, input, onEvent) => streamPost(`/api/stories/${encodeURIComponent(id)}/turns`, { Input: input }, onEvent);
 /** Start a new story; the new id is in the X-Story-Id header. */
-export const newStory = (onEvent) => streamPost("/api/stories", {}, onEvent);
+export const newStory = (tale, onEvent) => streamPost("/api/stories", { Tale: tale }, onEvent);
 /** Where a page's image is served from (Phase 3 fills Page.Image). */
 export const storyFile = (storyId, path) => `/story-files/${encodeURIComponent(storyId)}/${path.split("/").map(encodeURIComponent).join("/")}`;

@@ -78,9 +78,17 @@ let create (title: string) (canned: Page list) (pace: float) : Backend =
             return Ok page
         }
 
-    { Title = title
+    let party =
+        let world = Evolve.ofPages [ canned.Head ]
+        world.Party |> List.choose (fun id -> World.tryCharacter id world) |> List.map _.Name
+
+    { Tales =
+        [ { Key = "canned"
+            Title = title
+            Genre = "the canned story (fake engine)"
+            Party = party } ]
       Opening =
-        fun _ emit cancel ->
+        fun _ _ emit cancel ->
             task {
                 do! pause pauses.Interpret cancel
                 return! narrate { canned.Head with Timings = canned.Head.Timings.Add("fake", 1.0) } emit cancel

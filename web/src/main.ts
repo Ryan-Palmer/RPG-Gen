@@ -1,6 +1,6 @@
 // The storybook page: library, the open book, the ribbons, and the quill line where the player writes.
 import * as api from "./api.js";
-import type { Page, StoryHeader, StoryView, TurnEvent } from "./api.js";
+import type { Page, StoryHeader, StoryView, Tale, TurnEvent } from "./api.js";
 import { Book } from "./book.js";
 import type { Direction, Spread } from "./book.js";
 import { byId } from "./dom.js";
@@ -24,6 +24,7 @@ const panelBody = byId("panel-body");
 
 interface State {
   stories: StoryHeader[];
+  tales: Tale[];
   view?: StoryView;
   /** The story's pages, plus the page being written while a turn runs. */
   pages: Page[];
@@ -33,7 +34,7 @@ interface State {
   panel?: PanelName;
 }
 
-const state: State = { stories: [], pages: [], index: 0, writing: false };
+const state: State = { stories: [], tales: [], pages: [], index: 0, writing: false };
 
 const latest = () => state.pages.length - 1;
 
@@ -178,7 +179,7 @@ async function refresh(id: string): Promise<void> {
 }
 
 async function loadLibrary(): Promise<void> {
-  state.stories = await api.listStories();
+  [state.stories, state.tales] = await Promise.all([api.listStories(), state.tales.length ? state.tales : api.listTales()]);
   if (state.panel === "library") renderPanel();
 }
 
@@ -251,9 +252,9 @@ async function play(typed: string): Promise<void> {
   }
 }
 
-async function beginStory(): Promise<void> {
+/** Begin a new story from a tale (chosen in the library, so no confirmation: the open book stays on its shelf). */
+async function beginStory(tale: string): Promise<void> {
   if (state.writing) return;
-  if (state.view && !confirm("Close this book and begin a new story?")) return;
   closePanel();
   const previousId = state.view?.Header.Id;
   const page = draft(0, "");
@@ -272,7 +273,7 @@ async function beginStory(): Promise<void> {
   say("A new story is being set down…");
   let failure: string | undefined;
   try {
-    const response = await api.newStory((event) => {
+    const response = await api.newStory(tale, (event) => {
       if (event.kind === "Failed") failure = event.error;
       feed(live, event);
     });
@@ -331,7 +332,8 @@ tearOutButton.addEventListener("click", async () => {
   }
 });
 
-byId("new-story").addEventListener("click", () => void beginStory());
+// New story opens the library at its tales.
+byId("new-story").addEventListener("click", () => openPanel("library"));
 
 // ---------- Ribbons and panels ----------
 
@@ -339,7 +341,7 @@ const ribbons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-p
 
 function renderPanel(): void {
   if (!state.panel) return;
-  const content = panelContent(state.panel, state.view, state.stories, state.index, {
+  const content = panelContent(state.panel, state.view, state.stories, state.tales, state.index, {
     goToPage: (number) => {
       closePanel();
       void goTo(number);
@@ -349,7 +351,7 @@ function renderPanel(): void {
       if (state.writing) return say("Wait for the page being written to finish.", true);
       void openStory(id).catch((error: Error) => say(error.message, true));
     },
-    newStory: () => void beginStory(),
+    newStory: (tale) => void beginStory(tale),
   });
   const scroll = panelBody.scrollTop;
   panelBody.replaceChildren(...content);

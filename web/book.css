@@ -815,6 +815,25 @@ button { font: inherit; color: inherit; }
 }
 .begin:hover { background: rgba(156, 44, 28, 0.14); }
 .begin-icon { width: 1.2em; height: 1.2em; }
+.library-heading {
+  margin: 0.4em 0 0.6em; text-align: center;
+  font-weight: 400; font-variant: small-caps; letter-spacing: 0.12em; color: var(--ink-soft);
+}
+.tales {
+  list-style: none; margin: 0 0 1.6em; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(14em, 1fr)); gap: 0.9em;
+}
+.tale {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 0.9em 1em 0.2em;
+  border: 1px solid rgba(43, 29, 20, 0.45);
+  outline: 1px solid rgba(43, 29, 20, 0.2); outline-offset: -5px;
+  background: rgba(255, 250, 235, 0.35);
+}
+.tale-title { margin: 0; font-weight: 400; font-size: 1.25em; font-variant: small-caps; letter-spacing: 0.06em; }
+.tale-genre { margin: 0.3em 0 0; font-style: italic; color: var(--ink-soft); font-size: 0.92em; line-height: 1.35; }
+.tale-party { margin: 0.3em 0 0; color: var(--faded); font-size: 0.88em; }
+.tale .begin { margin: 0.8em auto 0.8em; white-space: nowrap; font-size: 0.95em; padding: 0.45em 1em; }
 .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(13em, 1fr)); gap: 0.9em; max-width: none; }
 .volume {
   width: 100%; height: 100%;

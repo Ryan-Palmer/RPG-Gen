@@ -16,7 +16,7 @@ const previous = byId("previous");
 const next = byId("next");
 const panel = byId("panel");
 const panelBody = byId("panel-body");
-const state = { stories: [], pages: [], index: 0, writing: false };
+const state = { stories: [], tales: [], pages: [], index: 0, writing: false };
 const latest = () => state.pages.length - 1;
 function context(page) {
     return {
@@ -155,7 +155,7 @@ async function refresh(id) {
     updateControls();
 }
 async function loadLibrary() {
-    state.stories = await api.listStories();
+    [state.stories, state.tales] = await Promise.all([api.listStories(), state.tales.length ? state.tales : api.listTales()]);
     if (state.panel === "library")
         renderPanel();
 }
@@ -232,10 +232,9 @@ async function play(typed) {
             input.focus();
     }
 }
-async function beginStory() {
+/** Begin a new story from a tale (chosen in the library, so no confirmation: the open book stays on its shelf). */
+async function beginStory(tale) {
     if (state.writing)
-        return;
-    if (state.view && !confirm("Close this book and begin a new story?"))
         return;
     closePanel();
     const previousId = state.view?.Header.Id;
@@ -255,7 +254,7 @@ async function beginStory() {
     say("A new story is being set down…");
     let failure;
     try {
-        const response = await api.newStory((event) => {
+        const response = await api.newStory(tale, (event) => {
             if (event.kind === "Failed")
                 failure = event.error;
             feed(live, event);
@@ -316,13 +315,14 @@ tearOutButton.addEventListener("click", async () => {
         say(error.message, true);
     }
 });
-byId("new-story").addEventListener("click", () => void beginStory());
+// New story opens the library at its tales.
+byId("new-story").addEventListener("click", () => openPanel("library"));
 // ---------- Ribbons and panels ----------
 const ribbons = Array.from(document.querySelectorAll("[data-panel]"));
 function renderPanel() {
     if (!state.panel)
         return;
-    const content = panelContent(state.panel, state.view, state.stories, state.index, {
+    const content = panelContent(state.panel, state.view, state.stories, state.tales, state.index, {
         goToPage: (number) => {
             closePanel();
             void goTo(number);
@@ -333,7 +333,7 @@ function renderPanel() {
                 return say("Wait for the page being written to finish.", true);
             void openStory(id).catch((error) => say(error.message, true));
         },
-        newStory: () => void beginStory(),
+        newStory: (tale) => void beginStory(tale),
     });
     const scroll = panelBody.scrollTop;
     panelBody.replaceChildren(...content);

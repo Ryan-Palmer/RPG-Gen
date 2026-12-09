@@ -191,7 +191,9 @@ test.describe("the book", () => {
   test("the library lists stories and New story writes an opening", async ({ page }) => {
     await page.goto(`/#/${story}`);
     await expect(book(page)).toHaveAttribute("data-state", "still");
-    await page.getByRole("button", { name: "Library" }).click();
+    await page.getByRole("button", { name: "New story" }).click(); // opens the library at its tales
+    await expect(page.locator(".tale")).toHaveCount(1); // the fake engine has one tale
+    await expect(page.locator(".tale-party")).toHaveText("with Mira and Bram");
     await expect(page.locator(".volume")).toHaveCount(2);
     await snap(page, "library");
 

@@ -1,5 +1,5 @@
 // The ribbon panels: Party (sheets and packs), Quests, Places, Journal, and the Library of stories.
-import type { ItemView, MemberView, PlaceView, QuestView, StoryHeader, StoryView } from "./api.js";
+import type { ItemView, MemberView, PlaceView, QuestView, StoryHeader, StoryView, Tale } from "./api.js";
 import { storyFile } from "./api.js";
 import { coin, el, signed, svg } from "./dom.js";
 import { bust, icons, itemIcon } from "./icons.js";
@@ -9,7 +9,7 @@ export type PanelName = "party" | "quests" | "places" | "journal" | "library";
 export interface PanelActions {
   goToPage: (number: number) => void;
   openStory: (id: string) => void;
-  newStory: () => void;
+  newStory: (tale: string) => void;
 }
 
 const title = (text: string, icon: string) =>
@@ -238,7 +238,23 @@ function journal(view: StoryView, actions: PanelActions, current: number): HTMLE
 
 // ---------- Library ----------
 
-function library(stories: StoryHeader[], currentId: string | undefined, actions: PanelActions): HTMLElement[] {
+/** "And" between the last two names: "Mira and Bram", "Ysolde, Fenn and Tam". */
+const names = (list: string[]) => (list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`);
+
+function taleCard(tale: Tale, actions: PanelActions): HTMLElement {
+  const begin = el("button", { type: "button", class: "begin", "data-tale": tale.Key }, svg(icons.quill, "begin-icon"), "Begin this tale");
+  begin.addEventListener("click", () => actions.newStory(tale.Key));
+  return el(
+    "li",
+    { class: "tale" },
+    el("h3", { class: "tale-title", text: tale.Title }),
+    el("p", { class: "tale-genre", text: tale.Genre }),
+    tale.Party.length ? el("p", { class: "tale-party", text: `with ${names(tale.Party)}` }) : null,
+    begin,
+  );
+}
+
+function library(stories: StoryHeader[], tales: Tale[], currentId: string | undefined, actions: PanelActions): HTMLElement[] {
   const shelf = el(
     "ul",
     { class: "shelf" },
@@ -254,9 +270,13 @@ function library(stories: StoryHeader[], currentId: string | undefined, actions:
       return el("li", {}, button);
     }),
   );
-  const begin = el("button", { type: "button", class: "begin" }, svg(icons.quill, "begin-icon"), "Begin a new story");
-  begin.addEventListener("click", () => actions.newStory());
-  return [title("The Library", icons.book), begin, stories.length ? shelf : empty("The shelves are bare.")];
+  return [
+    title("The Library", icons.book),
+    el("h4", { class: "library-heading", text: "Begin a new tale" }),
+    el("ul", { class: "tales" }, ...tales.map((tale) => taleCard(tale, actions))),
+    el("h4", { class: "library-heading", text: "On the shelves" }),
+    stories.length ? shelf : empty("The shelves are bare."),
+  ];
 }
 
 /** The contents of a panel. */
@@ -264,10 +284,11 @@ export function panelContent(
   name: PanelName,
   view: StoryView | undefined,
   stories: StoryHeader[],
+  tales: Tale[],
   current: number,
   actions: PanelActions,
 ): HTMLElement[] {
-  if (name === "library") return library(stories, view?.Header.Id, actions);
+  if (name === "library") return library(stories, tales, view?.Header.Id, actions);
   if (!view) return [empty("Open a story from the library first.")];
   switch (name) {
     case "party":
