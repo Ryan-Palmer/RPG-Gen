@@ -1,9 +1,11 @@
 /// Record and replay model traffic at the HTTP layer, so pipeline tests run without a GPU and give the same
 /// answers every time. A cassette is a folder of <key>.json files, the key a hash of the request body with its line
-/// endings normalised (`key`), so a cassette recorded on Windows replays on Linux.
+/// endings normalised (`key`), so a cassette recorded on Windows replays on Linux. A request sent again with the
+/// same body (a resample) gets its own file per reply, <key>-2.json, <key>-3.json and so on, replayed in order.
 module RPGGen.Engine.Cassette
 
 open System
+open System.Collections.Concurrent
 open System.IO
 open System.Net
 open System.Net.Http
@@ -37,8 +39,25 @@ let key (body: string) =
     |> Convert.ToHexString
     |> _.Substring(0, 24).ToLowerInvariant()
 
-/// Renames every entry in `folder` to the key of its stored request (after a change to `key`). Returns
-/// (old name, new name) for each renamed file; renames nothing if any entry fails to read or two would share a name.
+/// The file holding the reply to the `index`th (from 0) sending of a request: <key>.json for the first, so a
+/// cassette recorded before resamples were kept apart still reads, then <key>-2.json, <key>-3.json.
+let fileName (requestKey: string) (index: int) =
+    if index = 0 then $"{requestKey}.json" else $"{requestKey}-{index + 1}.json"
+
+/// The sending index a file name carries (see `fileName`): 0 for <key>.json, n - 1 for <key>-n.json.
+let indexOf (name: string) =
+    let stem = Path.GetFileNameWithoutExtension name
+
+    match stem.LastIndexOf '-' with
+    | -1 -> 0
+    | dash ->
+        match Int32.TryParse(stem.Substring(dash + 1)) with
+        | true, number when number >= 2 -> number - 1
+        | _ -> 0
+
+/// Renames every entry in `folder` to the key of its stored request (after a change to `key`), keeping its sending
+/// index. Returns (old name, new name) for each renamed file; renames nothing if any entry fails to read or two
+/// would share a name.
 let rekey (folder: string) : Result<(string * string) list, string> =
     result {
         let! names =
@@ -46,8 +65,10 @@ let rekey (folder: string) : Result<(string * string) list, string> =
             |> Array.sort
             |> Array.toList
             |> List.traverseResultM (fun path ->
+                let name = Path.GetFileName path
+
                 Json.deserialize<Entry> (File.ReadAllText path)
-                |> Result.map (fun entry -> Path.GetFileName path, key entry.Request + ".json")
+                |> Result.map (fun entry -> name, fileName (key entry.Request) (indexOf name))
                 |> Result.mapError (fun error -> $"{path}: {error}"))
 
         let clashes = names |> List.countBy snd |> List.filter (fun (_, count) -> count > 1)
@@ -66,6 +87,15 @@ let rekey (folder: string) : Result<(string * string) list, string> =
         return renames
     }
 
+/// The recording for the `index`th sending of a request, or failing that the latest one before it: once a
+/// request's recorded replies run out, the last one answers again (as every reply did before #92).
+[<TailCall>]
+let rec private recorded (folder: string) (requestKey: string) (index: int) =
+    if index < 0 then None
+    else
+        let path = Path.Combine(folder, fileName requestKey index)
+        if File.Exists path then Some path else recorded folder requestKey (index - 1)
+
 /// A response carrying `text` with the recorded content type.
 let private respond (status: HttpStatusCode) (text: string) (contentType: string) =
     new HttpResponseMessage(
@@ -73,8 +103,19 @@ let private respond (status: HttpStatusCode) (text: string) (contentType: string
         Content = new StringContent(text, Encoding.UTF8, Headers.MediaTypeHeaderValue.Parse contentType)
     )
 
-type Handler(mode: Mode) =
-    inherit DelegatingHandler(new HttpClientHandler())
+/// `inner` sends live requests (an HttpClientHandler unless a test supplies its own).
+type Handler(mode: Mode, inner: HttpMessageHandler) =
+    inherit DelegatingHandler(inner)
+
+    // How many times this handler has seen each request key, so repeated identical requests (resamples) record
+    // and replay their replies in order. Mutable by exception: requests may arrive concurrently.
+    let sendings = ConcurrentDictionary<string, int>()
+
+    /// The sending index (from 0) of this request among those with the same key.
+    let nextIndex (requestKey: string) =
+        sendings.AddOrUpdate(requestKey, 0, fun _ count -> count + 1)
+
+    new(mode: Mode) = new Handler(mode, new HttpClientHandler())
 
     member private _.BaseSend(request, ct) = base.SendAsync(request, ct)
 
@@ -90,6 +131,8 @@ type Handler(mode: Mode) =
             match mode with
             | Live -> return! this.BaseSend(request, ct)
             | Record folder ->
+                let requestKey = key body
+                let index = nextIndex requestKey
                 let! response = this.BaseSend(request, ct)
                 let! text = response.Content.ReadAsStringAsync(ct)
 
@@ -107,14 +150,14 @@ type Handler(mode: Mode) =
                       ContentType = contentType
                       Response = text }
 
-                File.WriteAllText(Path.Combine(folder, key body + ".json"), Json.serialize entry)
+                File.WriteAllText(Path.Combine(folder, fileName requestKey index), Json.serialize entry)
                 return respond response.StatusCode text contentType
             | Replay folder ->
-                let path = Path.Combine(folder, key body + ".json")
+                let requestKey = key body
 
-                if not (File.Exists path) then
-                    return failwith $"cassette miss: no recording for this request in {folder}\n{body}"
-                else
+                match recorded folder requestKey (nextIndex requestKey) with
+                | None -> return failwith $"cassette miss: no recording for this request in {folder}\n{body}"
+                | Some path ->
                     match Json.deserialize<Entry> (File.ReadAllText path) with
                     | Error error -> return failwith $"cassette {path}: {error}"
                     | Ok entry ->
