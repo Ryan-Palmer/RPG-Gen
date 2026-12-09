@@ -262,6 +262,7 @@ let facts (before: World) (after: World) (events: Event list) =
           | FightEnded FightEnd.Fled -> "the party escapes the fight"
           | FightEnded FightEnd.Surrendered -> "the party surrenders"
           | FightEnded FightEnd.PartyFell -> "the whole party has fallen"
+          | FightEnded FightEnd.Routed -> "the foes break off and are gone; the fight is over, but they live"
           | _ -> () ]
     |> List.distinct
 

@@ -37,6 +37,11 @@ let private require (rules: (bool * string) list) : V<unit> =
     | [] -> Ok()
     | errors -> Error errors
 
+/// Whether a character is a combatant in the fight now running (code moves combatants on round pages, #99).
+let private inFight (world: World) id =
+    world.Combat
+    |> Option.exists (fun fight -> fight.Order |> List.exists (fun combatant -> combatant.Id = id))
+
 let private notBlank field (text: string) = not (System.String.IsNullOrWhiteSpace text), $"{field} must not be empty"
 
 let private alive (character: Character) = character.Life <> Dead, $"{character.Name} is dead"
@@ -477,7 +482,9 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
             // than the two.
             let! () =
                 require
-                    [ not spec.PartyEntersNow || connect.IsSome, "the party can only enter a new place connected to a known one"
+                    [ not spec.PartyEntersNow || world.Combat.IsNone,
+                      "the party is in a fight; it leaves only by a Flee order (#99)"
+                      not spec.PartyEntersNow || connect.IsSome, "the party can only enter a new place connected to a known one"
                       not spec.PartyEntersNow
                       || connect |> Option.forall (reachable world world.PartyLocation),
                       "the party can only enter a new place joined to here or to a place it can reach from here" ]
@@ -522,7 +529,9 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
             do!
                 require
                     [ character.Kind = NonPlayer, $"{character.Name} is in the party; the party moves together (MoveParty)"
-                      alive character ]
+                      alive character
+                      not (inFight world character.Id),
+                      $"{character.Name} is in the fight; code moves combatants (#99)" ]
 
             return [ CharacterMoved(character.Id, destination) ]
         }
@@ -533,7 +542,8 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
 
             do!
                 require
-                    [ destination.Id <> world.PartyLocation, "the party is already there"
+                    [ world.Combat.IsNone, "the party is in a fight; it leaves only by a Flee order (#99)"
+                      destination.Id <> world.PartyLocation, "the party is already there"
                       reachable world world.PartyLocation destination.Id,
                       $"no route from here to {destination.Name}; create or connect it first" ]
 

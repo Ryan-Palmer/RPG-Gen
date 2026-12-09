@@ -185,11 +185,113 @@ let endTests =
               Expect.equal (Combat.close calm).Head (FightEnded FightEnd.Won) "won"
           }
 
+          test "a foe alive and hostile somewhere else: the fight ends Routed, with no XP" {
+              let play = roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get
+              let elsewhere = play.Outcome.World |> fresh miraId |> kill wolfId
+
+              let gone =
+                  Evolve.fold elsewhere [ CharacterMoved(greyId, LocationId "ledge-cave") ]
+
+              Expect.equal (Combat.close gone) [ FightEnded FightEnd.Routed ] "routed, no XP"
+          }
+
+          test "a party that moves off is not a won fight" {
+              let play = roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get
+              let standing = play.Outcome.World |> fresh wolfId |> fresh greyId |> fresh miraId |> fresh bramId
+              let moved = Evolve.fold standing [ PartyMoved(LocationId "ledge-cave", standing.Party) ]
+              Expect.equal (Combat.close moved) [ FightEnded FightEnd.Routed ] "never Won, never XP"
+          }
+
           test "otherwise the next round begins" {
               let play = roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get
               let standing = play.Outcome.World |> fresh wolfId |> fresh greyId |> fresh miraId |> fresh bramId
               Expect.equal (Combat.close standing) [ RoundBegan 2 ] "round 2"
           } ]
 
+let private cave = LocationId "ledge-cave"
+
+/// Round 2 of a fight Mira started on the wolf, with fresh party members and these orders.
+let private roundTwo (seed: uint64) (orders: PlannedAction list) =
+    let first = roundOne seed arena [ miraStrikes wolfId "wolf" ] |> Option.get
+    let rested id (current: World) =
+        { current with Characters = current.Characters.Change(id, Option.map (fun character -> { character with Conditions = Map.empty })) }
+
+    let ready =
+        [ miraId; bramId; wolfId; greyId ]
+        |> List.fold (fun current id -> current |> fresh id |> rested id) first.Outcome.World
+
+    let next = Evolve.fold ready [ RoundBegan 2 ]
+    Combat.playRound seed 4 next [] first.Orders orders |> Option.get
+
+let private flees actor = act actor "runs for the cave" (Flee cave)
+
+let fleeTests =
+    testList
+        "the party flees (#99, §3.2, #109)"
+        [ property "everyone flees by one way: opportunity attacks, then the party moves and the fight ends Fled, with no XP"
+              (Gen.choose (1, 400))
+              (fun seed ->
+                  let play = roundTwo (uint64 seed) [ flees miraId; flees bramId ]
+                  let world = play.Outcome.World
+
+                  let standing =
+                      world.Party |> List.exists (fun id -> world.Characters[id].Life = Alive)
+
+                  let attacksBy id =
+                      play.Outcome.Rolls
+                      |> List.filter (function
+                          | Attacked(attacker, _, _, _, _, _, _, _) -> attacker = id
+                          | _ -> false)
+                      |> List.length
+
+                  Expect.isFalse
+                      (play.Outcome.Rolls |> List.exists (function Refused _ -> true | _ -> false))
+                      "no flee is refused"
+
+                  Expect.isEmpty
+                      (play.Outcome.Events |> List.filter (function XpGained _ -> true | _ -> false))
+                      "no XP"
+
+                  if standing then
+                      Expect.equal
+                          (play.Outcome.Events |> List.rev |> List.take 2 |> List.rev)
+                          [ PartyMoved(cave, world.Party); FightEnded FightEnd.Fled ]
+                          "the party leaves; Fled"
+
+                      Expect.equal world.PartyLocation cave "the party is at the cave"
+                      Expect.isNone world.Combat "the fight is over"
+                      // The wolf was Close: its own attack, then one as the party leaves its reach.
+                      Expect.equal (attacksBy wolfId) 2 "turn plus opportunity attack"
+                  else
+                      Expect.isSome world.Combat "nobody stands to leave: close decides (PartyFell)")
+
+          test "one member flees while another fights: the flee is refused and the fight goes on" {
+              let play = roundTwo 11UL [ flees miraId; act bramId "Bram guards" (Dodge "guards") ]
+
+              Expect.contains
+                  play.Outcome.Rolls
+                  (Refused(miraId, "the party leaves together, by one way out"))
+                  "refused"
+
+              Expect.isSome play.Outcome.World.Combat "the fight goes on"
+              Expect.equal play.Outcome.World.PartyLocation arena.PartyLocation "nobody moved"
+          }
+
+          test "a flee toward a place with no way there is refused" {
+              let nowhere = act miraId "runs" (Flee(LocationId "the-moon"))
+              let play = roundTwo 11UL [ nowhere; { nowhere with Actor = bramId } ]
+              Expect.contains play.Outcome.Rolls (Refused(miraId, "there is no such way out of here")) "refused"
+              Expect.isSome play.Outcome.World.Combat "the fight goes on"
+          }
+
+          test "in a fight the Resolver cannot move a combatant or the party" {
+              let play = roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get
+              let world = play.Outcome.World
+              let refused op = Decide.decide (ctx [ 9 ]) world op |> Result.isError
+              Expect.isTrue (refused (MoveCharacter(greyId, Place "ledge-cave"))) "a combatant"
+              Expect.isTrue (refused (MoveParty cave)) "the party"
+              Expect.isFalse (refused (MoveCharacter(tamId, Place "ledge-cave"))) "a bystander may move"
+          } ]
+
 [<Tests>]
-let tests = testList "round pages" [ startTests; roundTests; endTests ]
+let tests = testList "round pages" [ startTests; roundTests; endTests; fleeTests ]

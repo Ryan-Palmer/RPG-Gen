@@ -113,7 +113,7 @@ the reason. This stops the model from ending fights it finds dull.
 
 **Flee is a party act.** The party never splits. A `Flee` order while another member who can act fights on
 is refused ("the party leaves together"). The foes still take their turns in the round the party flees;
-that is the cost of fleeing. There are no opportunity attacks and no pursuit (cuts, §11). Foes who stay
+that is the cost of fleeing, with an opportunity attack from each Close foe that can act (D4, #109). Pursuit is the DM's call and is not in code yet. Foes who stay
 keep their attitude, so going back starts a new fight.
 
 There is no round cap in code. A fight longer than 10 rounds is counted (`StuckFights`, §10).
@@ -542,7 +542,7 @@ for round pages and other pages, so a round's length and rejections do not move 
 | D1 | What does a member the player did not mention do? | Repeat last round's attack if its target still stands; else Dodge. Shown as "(no order given)" | "A member without an order keeps attacking the same foe, or dodges" |
 | D2 | Do foes attack a downed member? | Not while another member stands | "Foes ignore the fallen while anyone still fights" |
 | D3 | The whole party is down | The fight ends (`PartyFell`). The next page is the aftermath: the Resolver chooses capture or being left for dead. The downed are stable. If all are dead, the story's last page | "A beaten party is captured or left for dead, not finished off" |
-| D4 | Fleeing | No opportunity attacks, no pursuit. The foes get their turns in the round the party leaves | "No reactions or opportunity attacks; foes do not pursue" |
+| D4 | Fleeing | **Decided (Ryan, 9 Dec, #109): by the rules.** Each foe Close to the party that can act makes one opportunity attack as the party leaves its reach (on the weakest standing member); the foes get their turns in the round the party leaves. Pursuit is the DM's call: not in code yet (after a Fled ending the Resolver may move foes) | Played in #99 (5a) |
 | D5 | Death saves outside a fight | Only in fights; after a fight the downed are stable | Narrows the Phase 1 row |
 | D6 | Round page length | Measure first (band 90-160 words, reported apart); decide after the first combat runs | - |
 

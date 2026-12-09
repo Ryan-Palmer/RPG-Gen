@@ -410,6 +410,7 @@ module Combat =
         (streamOf: CharacterId -> Rng)
         (start: Combat)
         (standingAtStart: Set<CharacterId>)
+        (leaving: Result<LocationId, string>)
         (state: State)
         (attacker: Combatant)
         (order: PlannedAction)
@@ -419,9 +420,12 @@ module Combat =
         let rng = streamOf attacker.Id
 
         match order.Kind with
+        // A flee spends the turn heading for the exit; the party leaves at the round's end (`leave`).
+        | Flee _ when leaving.IsOk -> add state (Unrolled actor.Id) []
+        | Flee _ ->
+            add state (Refused(actor.Id, (match leaving with Error reason -> reason | Ok _ -> ""))) []
         | Dodge _
-        // Leaving and giving up are fight endings (ticket 6); until then the turn is spent and nothing rolls.
-        | Flee _
+        // Giving up is a fight ending (ticket 6); until then the turn is spent and nothing rolls.
         | Yield _
         | NoRoll _ -> add state (Unrolled actor.Id) []
         | Impossible reason -> add state (Refused(actor.Id, reason)) []
@@ -440,6 +444,62 @@ module Combat =
                 add state (Checks.contestWith rng world actor check opponent opposing asked) []
             | _ -> add state (Refused(actor.Id, "the opponent is not here")) []
         | Attack(targetId, weapon) -> attackTurn rng start standingAtStart state attacker actor order.Intent targetId weapon
+
+    /// Where the party flees this round (§3.2: the party leaves together): Ok when every party member who can act
+    /// has a Flee order through the same visible exit from here; otherwise the reason each Flee order is refused.
+    let private fleeing (world: World) (start: Combat) (first: PlannedAction list) =
+        let towards =
+            actors world start PartySide
+            |> List.map (fun id ->
+                first
+                |> List.tryPick (fun order ->
+                    match order.Kind with
+                    | Flee toward when order.Actor = id -> Some toward
+                    | _ -> None))
+
+        match towards |> List.choose id |> List.distinct with
+        | [ toward ] when towards |> List.forall Option.isSome ->
+            if Commands.exits world |> List.exists (fun exit -> exit.To = toward) then
+                Ok toward
+            else
+                Error "there is no such way out of here"
+        | [] -> Error "nobody flees"
+        | _ -> Error "the party leaves together, by one way out"
+
+    /// The party leaves at the round's end, after every turn (§3.2). Each foe Close to the party that can act makes
+    /// one opportunity attack on the weakest standing member as the party leaves its reach (#109, Ryan's call: by the
+    /// rules; pursuit is the DM's, not code's). If anyone is still standing, the party moves (the fallen are carried)
+    /// and the fight ends Fled, with no XP; if nobody is, the fight goes to `close` (PartyFell).
+    let private leave (streamOf: CharacterId -> Rng) (start: Combat) (state: State) (toward: LocationId) =
+        let combat = currentCombat state start
+
+        let attacked =
+            standingOn state.Outcome.World combat FoeSide
+            |> List.filter (fun foe ->
+                foe.Zone = Some Close
+                && state.Outcome.World.Characters.TryFind foe.Id
+                   |> Option.exists (fun character -> Sheet.canAct character && character.Attitude = Hostile))
+            |> List.fold
+                (fun (state: State) foe ->
+                    let world = state.Outcome.World
+
+                    match foeTarget world (currentCombat state start) with
+                    | Some target -> attackTarget (streamOf foe.Id) start state foe target None
+                    | None -> state)
+                state
+
+        let world = attacked.Outcome.World
+
+        if standingOn world (currentCombat attacked start) PartySide |> List.isEmpty then
+            attacked
+        else
+            let events = [ PartyMoved(toward, world.Party); FightEnded FightEnd.Fled ]
+
+            { attacked with
+                Outcome =
+                    { attacked.Outcome with
+                        World = Evolve.fold world events
+                        Events = attacked.Outcome.Events @ events } }
 
     /// Play one round: every combatant in the order at the round's start takes its turn in initiative order, against
     /// the world the turns before it left. Someone Down, Dead or unable to act at their turn (even if they fell
@@ -477,6 +537,8 @@ module Combat =
             let standingAtStart =
                 start.Order |> List.map _.Id |> List.filter (standing world) |> Set.ofList
 
+            let leaving = fleeing world start first
+
             let played =
                 start.Order
                 |> List.fold
@@ -489,7 +551,7 @@ module Combat =
                             | Some _ ->
                                 match first |> List.tryFind (fun order -> order.Actor = combatant.Id) with
                                 | None -> add state (Skipped(combatant.Id, "no order")) []
-                                | Some order -> turn streamOf start standingAtStart state combatant order
+                                | Some order -> turn streamOf start standingAtStart leaving state combatant order
 
                         let extras =
                             match orders |> List.filter (fun order -> order.Actor = combatant.Id) with
@@ -499,6 +561,11 @@ module Combat =
                         extras
                         |> List.fold (fun state order -> add state (Refused(order.Actor, "one action per round")) []) afterTurn)
                     { empty with Dodgers = dodgers }
+
+            let played =
+                match leaving with
+                | Ok toward -> leave streamOf start played toward
+                | Error _ -> played
 
             orders
             |> List.filter (fun order -> not (inOrder order.Actor))
@@ -609,20 +676,23 @@ module Combat =
         let xp, kept = rest |> List.partition _.IsAwardXp
         kept, harm, xp
 
-    /// How the fight has ended, if it has (§3.2): Won when no foe in the order is alive, Hostile and at the party's
-    /// place (whatever became of the party); PartyFell when no party member in the order is alive and here (D3,
-    /// Ryan's call). Fleeing and yielding wait for ticket 6.
+    /// How the fight has ended, if it has (§3.2). While a foe in the order is alive, Hostile and here, the fight goes
+    /// on unless no party member is alive and here (PartyFell: D3, Ryan's call). With none here: Routed (no XP) if a
+    /// foe is still alive and Hostile somewhere else, else Won (every foe Down, Dead or no longer Hostile). A party
+    /// that flees ends the fight in the round itself (`leave`: Fled); party yields wait for ticket 6.
     let ending (world: World) (fight: Combat) =
-        let standingOnSide side extra =
+        let fighting =
             fight.Order
-            |> List.exists (fun combatant ->
-                combatant.Side = side
-                && standing world combatant.Id
-                && world.Characters.TryFind combatant.Id |> Option.exists extra)
+            |> List.filter (fun combatant -> combatant.Side = FoeSide)
+            |> List.choose (fun combatant -> world.Characters.TryFind combatant.Id)
+            |> List.filter (fun foe -> foe.Life = Alive && foe.Attitude = Hostile)
 
-        if not (standingOnSide FoeSide (fun character -> character.Attitude = Hostile)) then Some FightEnd.Won
-        elif not (standingOnSide PartySide (fun _ -> true)) then Some FightEnd.PartyFell
-        else None
+        if fighting |> List.exists (fun foe -> foe.Location = world.PartyLocation) then
+            if standingOn world fight PartySide |> List.isEmpty then Some FightEnd.PartyFell else None
+        elif fighting.IsEmpty then
+            Some FightEnd.Won
+        else
+            Some FightEnd.Routed
 
     /// The events that close a round page, after the Resolver's ops: the fight's end, with code's fight XP for a won
     /// fight (every foe in the order counts as defeated: `Decide.awardFightXp`), or the next round.
