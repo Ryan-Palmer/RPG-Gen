@@ -76,6 +76,12 @@ let tests =
 
               for character in world.Characters.Values do
                   Expect.isTrue (character.Hp.Current >= 0 && character.Hp.Current <= character.Hp.Max) $"{character.Name} HP"
+
+              // Every page against the world before it (the opening against the empty world).
+              let worlds = pages |> List.scan (fun before page -> Evolve.fold before page.Events) Evolve.empty
+
+              for index, (before, after) in List.pairwise worlds |> List.indexed do
+                  Expect.isEmpty (Invariants.check before after) $"page {index}"
           }
 
           testTask "pages round-trip through the store" {
