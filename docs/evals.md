@@ -128,7 +128,7 @@ pages stop reading as the current `Page` type, the script is the instrument.
 
 While the party only talks, the Resolver sometimes brings on someone already Hostile (the Chapel Keeper greeting
 the party as an enemy on page 1). Counted by code from the saved pages (`Metrics.calmPage`, `calmHostiles`,
-`isPerson`), a port of `.run/peaceful_hostile.py`:
+`isPerson`), a port of an earlier untracked Python counter (deleted under the F#-only rule):
 
 - **Calm page:** a page after the opening with at least one action, every action `NoRoll` or a skill check of
   Persuasion, Deception, Insight, Intimidation or Performance (contests, attacks, rests, saves and other checks
