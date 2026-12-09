@@ -1,5 +1,5 @@
 /// Whole turns replayed from a recorded cassette: no GPU, same answers every time. If a prompt or schema
-/// changes, the requests change and the replay misses; re-record with
+/// changes, the requests change and the replay misses (line endings do not count: keys normalise them); re-record with
 ///   dotnet run --project src/RPGGen.Eval -- play --record tests/RPGGen.Engine.Tests/cassettes/compass
 module RPGGen.Engine.Tests.PipelineTests
 
