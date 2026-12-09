@@ -993,7 +993,7 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
 
 /* ---------- Small screens: one page above the other, no turning leaf ---------- */
 
-@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
   body { overflow: auto; height: auto; }
   .desk { padding: 1.2rem 0.8rem; }
   .book { height: auto; width: 100%; aspect-ratio: auto; max-width: none; container-type: normal; font-size: 15px; }
@@ -1109,3 +1109,81 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
 }
 .bind-link:hover { background: rgba(156, 44, 28, 0.14); }
 .bind-icon { width: 1.2em; height: 1.2em; }
+
+/* ---------- Reader settings (web/src/settings.ts; #50) ---------- */
+
+.masthead-right { justify-self: end; display: flex; gap: 0.6rem; align-items: center; position: relative; }
+.settings-panel {
+  position: absolute; top: calc(100% + 0.4rem); right: 0; z-index: 30;
+  min-width: 15rem; padding: 0.7rem 1rem 0.8rem;
+  background: var(--paper-light); color: var(--ink);
+  border: 1px solid var(--ochre); border-radius: 3px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+.settings-panel[hidden] { display: none; }
+.setting-group { margin: 0 0 0.6rem; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
+.setting-group:last-child { margin-bottom: 0; }
+.setting-group > legend { padding: 0; margin-bottom: 0.2rem; font-variant: small-caps; letter-spacing: 0.08em; color: var(--ink-soft); }
+.settings-panel .choice { font-size: 0.95rem; }
+
+/* Text size scales the page type (desktop: the container-query size; narrow: the fixed 15px). */
+html { --text-scale: 1; }
+html[data-text-size="small"] { --text-scale: 0.88; }
+html[data-text-size="large"] { --text-scale: 1.18; }
+html[data-text-size="larger"] { --text-scale: 1.38; }
+@container (min-height: 0px) { .book > .spread { font-size: clamp(12.5px, calc(2.15cqh * var(--text-scale)), 30px); } }
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+  .book, .book > .spread { font-size: calc(15px * var(--text-scale)); }
+}
+
+/* High-contrast paper: plain white-ish page, black ink, no grain. */
+html[data-contrast="high"] {
+  --paper: #fffef8; --paper-light: #ffffff; --paper-edge: #8a8a8a;
+  --ink: #000000; --ink-soft: #111111; --faded: #333333;
+  --vermilion: #8a0f00; --woad: #0b2a44; --verdigris: #1d4a1d;
+  --grain: none; --mottle: none;
+}
+html[data-contrast="high"] .page { background-image: none; }
+html[data-contrast="high"] .page.left, html[data-contrast="high"] .page.right { box-shadow: 0 0 0 1px #000, 0 6px 14px rgba(0, 0, 0, 0.5); }
+html[data-contrast="high"] .gutter { opacity: 0.4; }
+
+/* The reader's own reduced-motion switch, on top of the OS setting (same rules as the media query above). */
+html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+html[data-motion="reduce"] .leaf { display: none; }
+html[data-motion="reduce"] .die.rolling { animation: none !important; }
+html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !important; }
+
+/* ---------- Narrow screens: one page, plate above text, swipe or buttons to turn (#51) ---------- */
+
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+  /* The two stacked halves read as one sheet: one shadow around both, no seam. */
+  .page.left, .page.right { box-shadow: inset 0 0 50px rgba(120, 84, 40, 0.22); }
+  .spread { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45); border-radius: 4px; }
+  .page.left { min-height: 0; }
+  .page.right { min-height: 40vh; }
+  .page.left::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: 0; height: 1px; background: rgba(43, 29, 20, 0.25); }
+  /* Turn buttons: plain round buttons, always in reach at the lower corners of the screen (no hover on a phone). */
+  .corner {
+    position: fixed; bottom: 4.6rem; width: 3rem; height: 3rem; z-index: 20;
+    border-radius: 50%; background: rgba(42, 28, 19, 0.82); color: #f0dfb6; border: 1px solid var(--gilt);
+    transition: none;
+  }
+  .corner.previous { left: 0.7rem; border-bottom-left-radius: 50%; }
+  .corner.next { right: 0.7rem; border-bottom-right-radius: 50%; }
+  .corner::before { clip-path: none !important; background: none !important; filter: none; opacity: 1; display: grid; place-items: center; font-size: 1.6rem; line-height: 1; }
+  .corner.previous::before { content: "\2039"; }
+  .corner.next::before { content: "\203A"; }
+  .corner:hover, .corner:focus-visible { width: 3rem; height: 3rem; }
+  .book .spread { margin-bottom: 0.5rem; }
+}
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+  body { grid-template-columns: minmax(0, 1fr); }
+  .masthead { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.5rem; padding: 0.5rem 0.6rem 0.3rem; }
+  .masthead h1 { font-size: 1.05rem; letter-spacing: 0.08em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .almanac { font-size: 0.72rem; }
+  /* Icon-only masthead buttons (the words stay for screen readers). */
+  .masthead-button { padding: 0.4rem 0.5rem; }
+  .masthead-button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .masthead-right { gap: 0.4rem; }
+  .settings-panel { position: fixed; top: 3.4rem; right: 0.6rem; left: 0.6rem; }
+  .quill-line { padding: 0.5rem 0.8rem 0.9rem; }
+}

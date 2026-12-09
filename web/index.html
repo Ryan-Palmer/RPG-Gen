@@ -16,10 +16,16 @@
       <h1 id="story-title">RPGGen</h1>
       <p id="almanac" class="almanac"></p>
     </div>
-    <button id="new-story" class="masthead-button" type="button">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C17 6 10 13 7 24l-2 4M27 4c-1 7-6 13-14 15l-4 1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-      <span>New story</span>
-    </button>
+    <div class="masthead-right">
+      <button id="settings-button" class="masthead-button" type="button" aria-controls="settings" aria-expanded="false">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><text x="2" y="24" font-size="22" font-family="serif" fill="currentColor">A</text><text x="19" y="24" font-size="13" font-family="serif" fill="currentColor">A</text></svg>
+        <span>Settings</span>
+      </button>
+      <button id="new-story" class="masthead-button" type="button">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C17 6 10 13 7 24l-2 4M27 4c-1 7-6 13-14 15l-4 1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <span>New story</span>
+      </button>
+    </div>
   </header>
 
   <main class="desk">
@@ -67,5 +73,7 @@
   </footer>
 
   <script type="module" src="main.js"></script>
+  <script type="module" src="settings.js"></script>
+  <script type="module" src="swipe.js"></script>
 </body>
 </html>

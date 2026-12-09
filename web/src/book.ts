@@ -46,7 +46,7 @@ export class Book {
     if (this.turning) return this.turning;
     // No leaf with reduced motion, when the pages are stacked on a narrow screen (see book.css), or in a hidden
     // tab (animations do not run there, so the leaf would hang until the fallback timer).
-    if (document.hidden || reducedMotion() || window.matchMedia("(max-width: 900px), (max-aspect-ratio: 1/1)").matches) {
+    if (document.hidden || reducedMotion() || window.matchMedia("(max-width: 800px), (max-aspect-ratio: 1/1)").matches) {
       this.show(spread);
       this.root.classList.remove("fade-in");
       void this.root.offsetWidth; // restart the (short, non-moving) fade
