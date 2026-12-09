@@ -619,3 +619,48 @@ test.describe("reader settings", () => {
     await settledOn(page, last - 1);
   });
 });
+
+test.describe("on a narrow screen", () => {
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+
+  test("the spread is one page, plate above text, and pages turn by button and by swipe", async ({ page, request, context }) => {
+    const last = (await pages(request)).length - 1;
+    await page.goto(`/#/${story}`);
+    await settledOn(page, last);
+
+    // One column: the plate sits directly above the text, both as wide as the screen's book.
+    const left = (await page.locator("#left-page").boundingBox())!;
+    const right = (await page.locator("#right-page").boundingBox())!;
+    expect(left.x).toBeCloseTo(right.x, 0);
+    expect(left.width).toBeCloseTo(right.width, 0);
+    expect(left.y + left.height).toBeCloseTo(right.y, 0);
+    expect(left.width).toBeLessThanOrEqual(375);
+    await expect(page.locator(".gutter")).toBeHidden();
+    await shot(page, "mobile-page");
+
+    // The existing buttons turn the page, with no leaf.
+    await page.locator("#previous").click();
+    await settledOn(page, last - 1);
+    await expect(page.locator(".leaf")).toHaveCount(0);
+    await page.locator("#next").click();
+    await settledOn(page, last);
+
+    // A swipe turns it too: right-to-left goes forward (nothing after the last page), left-to-right goes back.
+    const touch = await context.newCDPSession(page);
+    const swipe = async (fromX: number, toX: number) => {
+      const y = 300;
+      await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: fromX, y }] });
+      await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: (fromX + toX) / 2, y }] });
+      await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    };
+    await swipe(80, 300);
+    await settledOn(page, last - 1);
+    await swipe(300, 80);
+    await settledOn(page, last);
+    // A vertical-ish drag does not turn.
+    await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 200, y: 200 }] });
+    await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 120, y: 500 }] });
+    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await settledOn(page, last);
+  });
+});
