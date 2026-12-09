@@ -50,7 +50,8 @@ let private withStory (id: string) (test: Program.Services -> Task<unit>) =
             do!
                 test
                     { Stories = stories
-                      Backend = FakeEngine.create "canned" Fixture.story.Pages 0.0 }
+                      Backend = FakeEngine.create "canned" Fixture.story.Pages 0.0
+                      Pictures = Pictures.none () }
         finally
             if Directory.Exists root then
                 Directory.Delete(root, true)

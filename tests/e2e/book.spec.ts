@@ -285,12 +285,14 @@ test.describe("the book", () => {
     await page.getByRole("button", { name: "Gallery" }).click();
     const panel = page.locator("#panel");
     await expect(panel.locator(".gallery-plate")).toHaveCount(all.length);
-    await expect(panel.locator(".panel-sub")).toHaveText(`1 of ${all.length} plates engraved`);
+    // Earlier tests in the run may have engraved plates of their own (the fake engraver): count what is drawn.
+    const engraved = await panel.locator(".gallery-plate.drawn").count();
+    expect(engraved).toBeGreaterThanOrEqual(1);
+    await expect(panel.locator(".panel-sub")).toHaveText(`${engraved} of ${all.length} plates engraved`);
 
     // A drawn plate shows its picture, versioned like the page's own plate.
-    const drawn = panel.locator(".gallery-plate.drawn");
+    const drawn = panel.locator('.gallery-plate.drawn[data-number="2"]');
     await expect(drawn).toHaveCount(1);
-    await expect(drawn).toHaveAttribute("data-number", "2");
     await expect(drawn.locator("img")).toHaveAttribute("src", new RegExp(`^/story-files/${story}/pages/2\\.png\\?v=[0-9a-z]+$`));
     await expect.poll(() => drawn.locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
 
