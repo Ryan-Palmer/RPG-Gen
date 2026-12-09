@@ -165,6 +165,8 @@ let tests =
               let ids (actions: PlannedAction list) = actions |> List.map _.Actor
               Expect.equal (ids (Mechanics.dropUnasked world "Mira calls out to see if anyone is about." both)) [ miraId ] "unasked"
               Expect.equal (ids (Mechanics.dropUnasked world "We call out." both)) [ miraId; bramId ] "we"
+              // A quoted "everyone" is Mira speaking, not the player speaking for the party (issue #69).
+              Expect.equal (ids (Mechanics.dropUnasked world "Mira shouts \"Everyone, down!\"" both)) [ miraId ] "quoted group word"
               Expect.equal (ids (Mechanics.dropUnasked world "Mira calls and Bram watches." both)) [ miraId; bramId ] "both named"
               Expect.equal (ids (Mechanics.dropUnasked world "She calls out." both)) [ miraId; bramId ] "nobody named"
 
@@ -186,7 +188,11 @@ let tests =
                   Expect.equal (ids (Mechanics.dropUnasked world input climb)) [ bramId ] input
 
               // The speaker names themself: no unnamed member is speaking.
-              for input in [ "I, Bram, hold the rope."; "I'm Bram. I hold the rope."; "I am Bram and I hold the rope." ] do
+              for input in
+                  [ "I, Bram, hold the rope."
+                    "I'm Bram. I hold the rope."
+                    "I am Bram and I hold the rope."
+                    "i'm bram, i hold the rope" ] do
                   Expect.equal (ids (Mechanics.dropUnasked world input climb)) [ bramId ] input
 
               // "I'm" followed by something that is not a name still speaks as the unnamed member, even when a name
@@ -219,6 +225,16 @@ let tests =
                     "I climb while Bram holds the rope.", "Mira climbs" ] do
                   let actions = [ act miraId intent ]
                   Expect.equal (ids (Mechanics.dropUnasked world input actions)) [ miraId ] input
+          }
+
+          test "a sheet with a skill or an expertise chosen twice is refused (issue #67)" {
+              let twice = { Fixture.mira with Skills = [ Stealth; Stealth; Acrobatics; Perception ]; Expertise = [ Stealth; Perception ] }
+              let errors = Expect.wantError (Setup.opening { Fixture.opening with Party = [ twice ] }) "refused"
+              Expect.exists errors (fun error -> error.Contains "skill is chosen twice") "skills"
+
+              let twiceExpert = { Fixture.mira with Expertise = [ Stealth; Stealth ] }
+              let errors = Expect.wantError (Setup.opening { Fixture.opening with Party = [ twiceExpert ] }) "refused"
+              Expect.exists errors (fun error -> error.Contains "expertise is chosen twice") "expertise"
           }
 
           test "a PC at 0 HP goes down and unconscious; an NPC dies" {
