@@ -64,6 +64,8 @@ let private step (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
                         | None -> return ()
                         | Some weaponId ->
                             let! held = world.Items.TryFind weaponId |> Result.requireSome "no such weapon"
+                            // Destroyed things stay held as remains (ItemDestroyed only tags them, #84).
+                            do! held.Tags.Contains "destroyed" |> Result.requireFalse $"{held.Name} is destroyed"
                             do! held.Holder = HeldBy actor.Id |> Result.requireTrue $"{actor.Name} is not holding {held.Name}"
                     }
 
@@ -107,7 +109,8 @@ let settleTrivial (action: PlannedAction) =
 /// the first unnamed member with an action, in the Interpreter's order, keeps theirs (in a party of two, exactly
 /// the speaker). No frozen eval input is in the first person, so this changes no eval result (9 Dec, issue #6).
 let dropUnasked (world: World) (input: string) (actions: PlannedAction list) =
-    let group = Cues.group.IsMatch input
+    // Group words in a quoted line ("Everyone, down!") are a character speaking, not the player's party.
+    let group = Cues.group.IsMatch(Cues.outsideQuotes input)
 
     // Only party members count: a text that names just an NPC ("Ask the guard...") names no actor.
     let namedParty =

@@ -16,11 +16,16 @@ type Tale =
       Genre: string
       Party: string list }
 
+/// What a new story begins from: one of the backend's tales, or a world written in the new-story wizard.
+type Beginning =
+    | FromTale of key: string
+    | Written of Setup.OpeningSpec
+
 type Backend =
     { /// The tales a new story can begin from; the first is the default.
       Tales: Tale list
-      /// Write the opening page (page 0) of a new story from the tale with this key, given the story's header.
-      Opening: string -> StoryHeader -> Emit -> CancellationToken -> Task<Result<Page, string>>
+      /// Write the opening page (page 0) of a new story, given the story's header.
+      Opening: Beginning -> StoryHeader -> Emit -> CancellationToken -> Task<Result<Page, string>>
       /// Write the next page from the player's input, given the story so far.
       Turn: StoryHeader -> Page list -> string -> Emit -> CancellationToken -> Task<Result<Page, string>> }
 
@@ -40,8 +45,11 @@ let live () =
 
     { Tales = samples |> List.map (fun (key, spec) -> tale key spec)
       Opening =
-        fun key _ emit ct ->
-            match samples |> List.tryFind (fun (candidate, _) -> candidate = key) with
-            | Some(_, spec) -> Pipeline.opening engine spec emit ct
-            | None -> Task.FromResult(Error $"no tale '{key}'")
+        fun beginning _ emit ct ->
+            match beginning with
+            | Written spec -> Pipeline.opening engine spec emit ct
+            | FromTale key ->
+                match samples |> List.tryFind (fun (candidate, _) -> candidate = key) with
+                | Some(_, spec) -> Pipeline.opening engine spec emit ct
+                | None -> Task.FromResult(Error $"no tale '{key}'")
       Turn = Pipeline.turn engine }

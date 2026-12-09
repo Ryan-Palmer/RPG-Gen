@@ -15,6 +15,10 @@
     <Compile Include="Runner.fs" />
     <Compile Include="Compare.fs" />
     <Compile Include="Illustrations.fs" />
+    <Compile Include="Checklist.fs" />
+    <Compile Include="Vision.fs" />
+    <Compile Include="ImageSheets.fs" />
+    <Compile Include="Images.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 

@@ -347,3 +347,68 @@ let ofStoryWith (portraitOf: CharacterId -> string option) (story: Store.Story) 
 
 /// The story with no portraits (tests, and stories never illustrated).
 let ofStory (story: Store.Story) = ofStoryWith (fun _ -> None) story
+
+// ---------- The new-story wizard's class data ----------
+
+type SkillChoice = { Key: Skill; Name: string }
+
+/// What the wizard's page needs to offer a class (the rules stay in Core.Creation; the page only offers them).
+type ClassView =
+    { Key: string
+      Name: string
+      HitDie: int
+      Saves: string list
+      SkillCount: int
+      Skills: SkillChoice list
+      Expertise: int
+      /// The SRD's suggested placement of the Standard Array.
+      Suggested: AbilityScores
+      Kit: string list
+      GoldGp: int }
+
+/// An ability as the wizard offers it: `Field` is its name in AbilityScores (the placed array).
+type AbilityChoice = { Key: Ability; Name: string; Field: string }
+
+/// Everything the wizard's page offers, from Core: the page holds no rules of its own.
+type CreationView =
+    { Classes: ClassView list
+      Abilities: AbilityChoice list
+      StandardArray: int list
+      /// The art style a new world starts with (Illustrate's default engraving).
+      ArtStyle: string
+      MaxParty: int
+      MaxTitle: int
+      MaxName: int
+      MaxLine: int }
+
+/// The twelve SRD classes the wizard offers.
+let classes: ClassView list =
+    Srd.classes
+    |> List.choose (fun data ->
+        match Creation.suggested data.Key, Creation.kit data.Key with
+        | Some suggested, Some kit ->
+            Some
+                { Key = data.Key
+                  Name = data.Name
+                  HitDie = data.HitDie
+                  Saves = data.Saves |> List.map string
+                  SkillCount = data.SkillCount
+                  Skills = data.SkillChoices |> List.map (fun skill -> { Key = skill; Name = words (string skill) })
+                  Expertise = Creation.expertiseCount data.Key
+                  Suggested = suggested
+                  Kit = kit.Gear |> List.map _.Name
+                  GoldGp = kit.GoldGp }
+        | _ -> None)
+
+/// The wizard's offer.
+let creation: CreationView =
+    { Classes = classes
+      Abilities =
+        [ Strength, "Str"; Dexterity, "Dex"; Constitution, "Con"; Intelligence, "Int"; Wisdom, "Wis"; Charisma, "Cha" ]
+        |> List.map (fun (ability, field) -> { Key = ability; Name = string ability; Field = field })
+      StandardArray = Creation.standardArray
+      ArtStyle = Illustrate.engraving
+      MaxParty = Creation.maxParty
+      MaxTitle = Creation.maxTitle
+      MaxName = Creation.maxName
+      MaxLine = Creation.maxLine }

@@ -134,7 +134,7 @@ let tests =
 
               let opening = Fixture.story.Pages.Head
               let wrapped = Pictures.illustrated illustrator ignore (backend (Ok opening))
-              let! result = wrapped.Opening "test" header ignore CancellationToken.None
+              let! result = wrapped.Opening (Backend.FromTale "test") header ignore CancellationToken.None
               Expect.equal (Expect.wantOk result "the opening").Image (Some "pages/0.png") "the plate"
               Expect.equal (List.ofSeq asked |> List.map (fun (story, number) -> story.Pages, number)) [ [ opening ], 0 ] "page 0 alone"
           }

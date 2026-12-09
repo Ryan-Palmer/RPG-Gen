@@ -1,0 +1,143 @@
+/// The image checklist rules (docs/evals.md § 3) on every character text of the frozen picture set.
+module RPGGen.Eval.Tests.ChecklistTests
+
+open System.IO
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Eval
+
+/// Every character of the frozen set (evals/images/dev.jsonl), by name, and what the rules make of its text.
+let frozen =
+    [ "Bram",
+      [ "tall broad man in his forties"
+        "close-cropped grey beard"
+        "scar across his left eyebrow"
+        "dented steel breastplate"
+        "blue tunic"
+        "round wooden shield" ]
+      "Cave Dweller", [ "massive hunched silhouette"; "glowing eyes" ]
+      "Chapel Keeper", [ "man"; "hunched back"; "eyes clouded by cataracts" ]
+      "City Watchman", [ "stout man"; "blue-and-gold tabard"; "carrying a heavy halberd" ]
+      "Customs Clerk", [ "man"; "damp ink-stained livery"; "trembling hands" ]
+      "Customs Official", [ "man"; "receding hairline"; "ink-stained fingers" ]
+      "Fenn",
+      [ "slender elf"
+        "long silver-blond hair"
+        "messy braid"
+        "ink-stained fingers"
+        "patched blue coat"
+        "leather satchel of books" ]
+      "Fisherman", [ "weathered man"; "heavy oilskin coat" ]
+      "Gondolier", [ "large imposing man"; "soaked wool vest"; "holding a heavy oar" ]
+      "Grey Wolf", [ "lean hungry-looking wolf"; "matted grey fur" ]
+      "Hilde",
+      [ "stocky dwarf woman"
+        "braided auburn beard-locks"
+        "battered plate-and-mail"
+        "warhammer"
+        "round shield bearing an anvil" ]
+      "Hooded Figure", [ "silhouette"; "dark cloak" ]
+      "Mira",
+      [ "small halfling woman"
+        "short copper-red hair"
+        "freckles"
+        "green hooded cloak"
+        "brown leather jerkin"
+        "dagger at her belt" ]
+      "Pip",
+      [ "wiry young man"
+        "shock of brown hair"
+        "green hooded jerkin"
+        "longbow across his back"
+        "short sword"
+        "map case" ]
+      "Shadow Skulker", [ "skeletal figure"; "bones stained dark by old blood" ]
+      "Shadowed Creature", [ "massive hunched silhouette" ]
+      "Shadowy Figure", [ "hooded shape" ]
+      "Skittering Shadow", [ "skeletal figure"; "bones stained dark by moisture" ]
+      "Ysolde",
+      [ "tall woman"
+        "close-cropped black hair"
+        "sea-grey robes"
+        "chain shirt"
+        "silver anchor pendant"
+        "mace at her hip" ] ]
+
+/// The characters of the frozen set's stories, by name (one text per name: Visual is frozen at creation).
+let frozenCharacters () =
+    let path = Path.Combine(Program.repoRoot, "evals", "images", "dev.jsonl")
+
+    match Images.readSet path with
+    | Error error -> failwith error
+    | Ok stories ->
+        stories
+        |> List.collect (fun (_, _, pages) -> (Evolve.ofPages pages).Characters.Values |> List.ofSeq)
+        |> List.groupBy _.Name
+        |> List.map (fun (name, characters) -> name, characters |> List.map Illustrate.looks |> List.distinct)
+
+[<Tests>]
+let tests =
+    testList
+        "checklist"
+        [ test "every character text of the frozen set" {
+              let characters = frozenCharacters ()
+              Expect.equal (characters |> List.map fst |> List.sort) (frozen |> List.map fst |> List.sort) "the 20 characters"
+
+              for name, texts in characters do
+                  Expect.equal texts.Length 1 $"{name} has one text"
+                  let expected = frozen |> List.find (fst >> (=) name) |> snd
+                  Expect.equal (Checklist.attributes texts.Head) expected name
+          }
+
+          test "a smell is cut at its relative clause, adjectives joined across a comma" {
+              Expect.equal
+                  (Checklist.attributes "a figure in a heavy, dark cloak that smells of salt and rot")
+                  [ "figure"; "heavy dark cloak" ]
+                  "the cloak stays"
+          }
+
+          test "a smell or sound on its own is dropped" {
+              Expect.equal (Checklist.attributes "a tall man, a voice like gravel, red boots") [ "tall man"; "red boots" ] "voice"
+              Expect.equal (Checklist.attributes "an old woman. Smells of smoke.") [ "old woman" ] "smell"
+          }
+
+          test "a comma before an article does not join" {
+              Expect.equal
+                  (Checklist.attributes "a mace at the hip, a silver pendant")
+                  [ "mace at the hip"; "silver pendant" ]
+                  "two attributes"
+          }
+
+          test "nouns ending in -ing are not poses" {
+              Expect.equal
+                  (Checklist.attributes "a sailor with an earring of gold, a string of beads, a ring of keys")
+                  [ "sailor"; "earring of gold"; "string of beads"; "ring of keys" ]
+                  "kept"
+          }
+
+          test "short 'and' phrases stay whole" {
+              Expect.equal (Checklist.attributes "salt and pepper beard, eyes wide and frantic") [ "salt and pepper beard"; "eyes wide and frantic" ] "kept"
+          }
+
+          test "at most eight, no repeats, nothing from an empty text" {
+              let many = String.concat ", " [ for index in 1..12 -> $"red thing {index}" ]
+              Expect.equal (Checklist.attributes many).Length Checklist.maxAttributes "capped"
+              Expect.equal (Checklist.attributes "Green cloak, green cloak") [ "Green cloak" ] "repeat ignoring case"
+              Expect.equal (Checklist.attributes "") [] "empty"
+          }
+
+          test "an -ing word before a noun is an adjective; as a verb it is a pose" {
+              Expect.equal
+                  (Checklist.attributes "tall man, flowing white robes, a staff, rowing silently through the fog")
+                  [ "tall man"; "flowing white robes"; "staff" ]
+                  "robes kept, rowing dropped"
+
+              Expect.equal (Checklist.attributes "a ranger, waiting") [ "ranger" ] "a bare verb"
+          }
+
+          test "-ing words" {
+              Expect.isTrue (Checklist.isIngWord "peering") "a verb"
+              Expect.isFalse (Checklist.isIngWord "ring") "too short"
+              Expect.isFalse (Checklist.isIngWord "clothing") "a noun"
+          } ]
