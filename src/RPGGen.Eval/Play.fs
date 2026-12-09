@@ -15,7 +15,7 @@ let print (event: Pipeline.TurnEvent) =
     | Pipeline.Interpreted actions ->
         actions |> List.iter (fun action -> printfn "  action: %s -> %s" action.Intent (Json.serialize action.Kind))
     | Pipeline.Rolled text -> printfn "%s" text
-    | Pipeline.Resolved(beat, summary, rejected) -> printfn "  beat: %s\n  summary: %s (rejected %d)" beat summary rejected
+    | Pipeline.Resolved(beat, summary, rejected, _) -> printfn "  beat: %s\n  summary: %s (rejected %d)" beat summary rejected
     | Pipeline.NarrationDelta delta -> Console.Write delta
     | Pipeline.PageReady page ->
         printfn "\n  ops: %s" (String.Join("; ", page.Requested |> List.map Json.serialize))

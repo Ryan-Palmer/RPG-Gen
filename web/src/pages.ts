@@ -123,6 +123,16 @@ function heading(page: Page, title: string): HTMLElement {
 }
 
 /** Narration as paragraphs (the first carries the drop cap). Reuses existing paragraphs, so streaming is smooth. */
+/** Once the page's shot is known (before its picture): the empty plate describes the picture to come. */
+export function sketch(container: ParentNode, number: number, shot: { Shot: string; Mood: string }): void {
+  const plate = container.querySelector(`.plate-page[data-number="${number}"] .plate-placeholder`);
+  const text = plate?.querySelector(".plate-shot");
+  if (!plate || !text) return;
+  text.textContent = shot.Shot;
+  plate.querySelector(".plate-mood")?.remove();
+  if (shot.Mood) text.after(el("p", { class: "plate-mood", text: shot.Mood }));
+}
+
 /** While page `number`'s picture is drawn: its empty plate shows the engraver at work. */
 export function engrave(container: ParentNode, number: number): void {
   const plate = container.querySelector(`.plate-page[data-number="${number}"] .plate-placeholder`);

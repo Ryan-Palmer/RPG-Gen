@@ -15,7 +15,7 @@ type TurnEvent =
     | Stage of name: string
     | Interpreted of actions: PlannedAction list
     | Rolled of text: string
-    | Resolved of beat: string * summary: string * rejected: int
+    | Resolved of beat: string * summary: string * rejected: int * shot: Shot option
     | NarrationDelta of text: string
     | PageReady of Page
     | Failed of error: string
@@ -549,7 +549,7 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
             resolved.Resolution, resolved.World, resolved.Events, resolved.Rejected, resolved.Repaired
         // The first answer as applied (rest-dropped ops out of both, as on the final answer's Requested/Rejected).
         let first, rejected1 = resolved.First.Resolution.Ops, resolved.First.Rejected
-        emit (Resolved(resolution.Beat, resolution.Summary, rejected.Length))
+        emit (Resolved(resolution.Beat, resolution.Summary, rejected.Length, Some resolution.Illustration))
 
         // 4. Narrate
         emit (Stage "narrating")

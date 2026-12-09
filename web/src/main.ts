@@ -4,7 +4,7 @@ import type { Page, StoryHeader, StoryView, Tale, TurnEvent } from "./api.js";
 import { Book } from "./book.js";
 import type { Direction, Spread } from "./book.js";
 import { byId } from "./dom.js";
-import { LivePage, engrave, leftPage, rightPage } from "./pages.js";
+import { LivePage, engrave, leftPage, rightPage, sketch } from "./pages.js";
 import type { PageContext } from "./pages.js";
 import { panelContent } from "./panels.js";
 import type { PanelName } from "./panels.js";
@@ -196,6 +196,7 @@ function feed(live: LivePage, event: TurnEvent): void {
       break;
     case "Resolved":
       live.settle();
+      if (event.shot) sketch(byId("book"), Number(live.root.dataset.number), event.shot);
       break;
     case "NarrationDelta":
       live.addNarration(event.text);

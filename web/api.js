@@ -34,6 +34,7 @@ function parseEvent(block) {
                 beat: String(payload["beat"]),
                 summary: String(payload["summary"]),
                 rejected: Number(payload["rejected"]),
+                shot: payload["shot"],
             };
         case "NarrationDelta":
             return { kind: "NarrationDelta", text: String(payload["text"]) };

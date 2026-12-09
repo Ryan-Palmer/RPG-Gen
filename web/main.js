@@ -2,7 +2,7 @@
 import * as api from "./api.js";
 import { Book } from "./book.js";
 import { byId } from "./dom.js";
-import { LivePage, engrave, leftPage, rightPage } from "./pages.js";
+import { LivePage, engrave, leftPage, rightPage, sketch } from "./pages.js";
 import { panelContent } from "./panels.js";
 const book = new Book(byId("book"), byId("spread"), byId("left-page"), byId("right-page"));
 const form = byId("turn");
@@ -173,6 +173,8 @@ function feed(live, event) {
             break;
         case "Resolved":
             live.settle();
+            if (event.shot)
+                sketch(byId("book"), Number(live.root.dataset.number), event.shot);
             break;
         case "NarrationDelta":
             live.addNarration(event.text);

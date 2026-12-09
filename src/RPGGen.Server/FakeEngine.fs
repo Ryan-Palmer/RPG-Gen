@@ -106,7 +106,7 @@ let create (title: string) (canned: Page list) (pace: float) : Backend =
                 emit (Pipeline.Rolled(Prompts.rolls world page.Rolls))
                 emit (Pipeline.Stage "resolving")
                 do! pause pauses.Resolve cancel
-                emit (Pipeline.Resolved(page.Beat, page.Summary, page.Rejected.Length))
+                emit (Pipeline.Resolved(page.Beat, page.Summary, page.Rejected.Length, page.Shot))
                 return! narrate page emit cancel
             } }
 
