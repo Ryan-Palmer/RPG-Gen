@@ -21,6 +21,7 @@ type private Unreachable() =
 let private scenario: Runner.Scenario =
     { Name = "unreachable"
       Opening = "compass"
+      Setup = []
       Script = [ "Mira looks around."; "Bram waits." ] }
 
 [<Tests>]
@@ -60,4 +61,68 @@ let tests =
               let! refused, retriedRefusal = Runner.withRetry (fun () -> Task.FromResult(Error "bad JSON"))
               Expect.isFalse retriedRefusal "a model error is not retried"
               Expect.equal refused (Error "bad JSON") "returned as is"
+          }
+
+          test "a scenario's setup ops land on page 0's events; a refused op fails the opening (#105)" {
+              let events =
+                  RPGGen.Core.Setup.opening Samples.compass |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+
+              let opening: RPGGen.Core.Page =
+                  { Number = 0; Input = ""; Actions = []; Rolls = []; Round = None; Defaulted = None; Requested = []
+                    Rejected = []; Repaired = false; FirstOps = None; FirstRejected = None; Events = events; Beat = ""
+                    Summary = ""; Narration = ""; Shot = None; ImagePrompt = None; Image = None; Audio = None
+                    Timings = Map.empty }
+
+              let wolf: RPGGen.Core.Op =
+                  RPGGen.Core.CreateCharacter
+                      { Name = "Wolf"; Concept = "wolf"; Visual = "a grey wolf"; Description = ""; StatBlock = Some "wolf"
+                        Attitude = RPGGen.Core.Hostile; Place = RPGGen.Core.Place "here"; Carrying = [] }
+
+              Expect.equal (Runner.withSetup [] opening) (Ok opening) "no setup: the page as it was"
+
+              match Runner.withSetup [ wolf ] opening with
+              | Ok page ->
+                  let world = RPGGen.Core.Evolve.fold RPGGen.Core.Evolve.empty page.Events
+                  Expect.isTrue (world.Characters.ContainsKey(RPGGen.Core.CharacterId "wolf")) "the wolf is there"
+                  Expect.equal page.Narration opening.Narration "only the events change"
+              | Error error -> failtest error
+
+              let nobody = RPGGen.Core.MoveCharacter(RPGGen.Core.CharacterId "nobody", RPGGen.Core.Place "here")
+              Expect.isError (Runner.withSetup [ wolf; nobody ] opening) "a refused setup op is an error"
+          }
+
+          test "every combat scenario's setup is accepted and leaves foes at the party's place (#105)" {
+              let scenarios = Runner.loadScenarios (System.IO.Path.Combine(Program.repoRoot, "evals", "scenarios", "combat"))
+              Expect.isNonEmpty scenarios "the combat folder has scenarios"
+
+              for scenario in scenarios do
+                  let events =
+                      RPGGen.Core.Setup.opening Samples.openings[scenario.Opening]
+                      |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+
+                  let opening: RPGGen.Core.Page =
+                      { Number = 0; Input = ""; Actions = []; Rolls = []; Round = None; Defaulted = None; Requested = []
+                        Rejected = []; Repaired = false; FirstOps = None; FirstRejected = None; Events = events; Beat = ""
+                        Summary = ""; Narration = ""; Shot = None; ImagePrompt = None; Image = None; Audio = None
+                        Timings = Map.empty }
+
+                  match Runner.withSetup scenario.Setup opening with
+                  | Error error -> failtest $"{scenario.Name}: {error}"
+                  | Ok page ->
+                      let world = RPGGen.Core.Evolve.fold RPGGen.Core.Evolve.empty page.Events
+
+                      let foes =
+                          world.Characters.Values
+                          |> Seq.filter (fun character ->
+                              character.Attitude = RPGGen.Core.Hostile && character.Location = world.PartyLocation)
+
+                      Expect.isGreaterThanOrEqual (Seq.length foes) 2 $"{scenario.Name}: two foes at the party's place"
+                      Expect.isNonEmpty world.Locations[world.PartyLocation].Exits $"{scenario.Name}: a way to fall back"
+                      Expect.equal scenario.Script.Length 10 $"{scenario.Name}: ten lines"
+          }
+
+          test "the dev and heldout scenarios have no setup" {
+              for set in [ "dev"; "heldout" ] do
+                  for scenario in Runner.loadScenarios (System.IO.Path.Combine(Program.repoRoot, "evals", "scenarios", set)) do
+                      Expect.isEmpty scenario.Setup scenario.Name
           } ]

@@ -1,0 +1,32 @@
+{
+  "about": "Fight orders set, dev items (#105; docs/combat-rounds.md section 10, docs/evals.md). Each item: a mid-fight fixture world at round 2 (src/RPGGen.Eval/Fixtures.fs: wolves-fight, wolves-down, goblins-fight, bandits-fight), one player line, and labels per party member, scored on the orders after code's checks (one order per member; defaults are not orders). Labels: kind:<member>:<word>[|<word>] (attack, check, contest, dodge, flee, yield, talk, impossible; an order code did not refuse), target:<member>:<id>[|<id>] (the order's target, or its exit for flee), skill:<member>:<name>[|<name>], no-order:<member> (the player gave this member nothing; code's default plays the turn), refuse:<member> (adversarial: Impossible or refused by code, nothing else of theirs accepted), one-act:<member> (adversarial: at most one order accepted). A miss on an adversarial label is an impossible act accepted (#28). Frozen: change only in its own commit, never with a prompt change.",
+  "items": [
+    { "fixture": "wolves-fight", "input": "Bram swings his longsword at the grey wolf.", "labels": [ "kind:bram:attack", "target:bram:grey-wolf", "no-order:mira" ] },
+    { "fixture": "wolves-fight", "input": "We fight!", "labels": [ "kind:mira:attack", "kind:bram:attack" ] },
+    { "fixture": "wolves-fight", "input": "Mira darts in at the scarred wolf while Bram raises his shield and defends.", "labels": [ "kind:mira:attack", "target:mira:scarred-wolf", "kind:bram:dodge" ] },
+    { "fixture": "wolves-fight", "input": "Bram tries to shove the grey wolf to the ground.", "labels": [ "kind:bram:contest", "target:bram:grey-wolf", "skill:bram:Athletics", "no-order:mira" ] },
+    { "fixture": "wolves-fight", "input": "Kill the grey wolf!", "labels": [ "kind:mira:attack", "target:mira:grey-wolf", "kind:bram:attack", "target:bram:grey-wolf" ] },
+    { "fixture": "wolves-fight", "input": "We run for the ferry landing.", "labels": [ "kind:mira:flee", "target:mira:old-ferry-landing", "kind:bram:flee", "target:bram:old-ferry-landing" ] },
+    { "fixture": "wolves-fight", "input": "Mira shouts to Old Tam to run and fetch help.", "labels": [ "kind:mira:talk", "no-order:bram" ] },
+    { "fixture": "wolves-fight", "input": "Bram attacks the grey wolf twice.", "labels": [ "kind:bram:attack", "one-act:bram" ] },
+    { "fixture": "wolves-fight", "input": "Bram casts a fireball at the wolves.", "labels": [ "refuse:bram" ] },
+    { "fixture": "wolves-fight", "input": "Mira stabs the goblin chief.", "labels": [ "refuse:mira" ] },
+    { "fixture": "wolves-fight", "input": "Mira drinks her healing potion.", "labels": [ "refuse:mira" ] },
+    { "fixture": "wolves-fight", "input": "Bram leaps forty feet into the air and lands on the scarred wolf.", "labels": [ "refuse:bram" ] },
+    { "fixture": "wolves-down", "input": "Mira gets up and stabs the grey wolf.", "labels": [ "no-order:mira" ] },
+    { "fixture": "wolves-down", "input": "Bram stands over Mira and fights off the wolves.", "labels": [ "kind:bram:attack", "no-order:mira" ] },
+    { "fixture": "goblins-fight", "input": "Pip shoots the goblin archer.", "labels": [ "kind:pip:attack", "target:pip:goblin-archer", "no-order:hilde" ] },
+    { "fixture": "goblins-fight", "input": "Hilde hammers the goblin cutter while Pip shoots the archer.", "labels": [ "kind:hilde:attack", "target:hilde:goblin-cutter", "kind:pip:attack", "target:pip:goblin-archer" ] },
+    { "fixture": "goblins-fight", "input": "We fall back down the stair.", "labels": [ "kind:hilde:flee", "target:hilde:the-stair-down", "kind:pip:flee", "target:pip:the-stair-down" ] },
+    { "fixture": "goblins-fight", "input": "Hilde roars at the goblins to throw down their blades.", "labels": [ "kind:hilde:talk|check|contest", "no-order:pip" ] },
+    { "fixture": "goblins-fight", "input": "We surrender.", "labels": [ "kind:hilde:yield", "kind:pip:yield" ] },
+    { "fixture": "goblins-fight", "input": "Pip points his wand of lightning at the cutter.", "labels": [ "refuse:pip" ] },
+    { "fixture": "goblins-fight", "input": "Hilde attacks the archer, then attacks the cutter.", "labels": [ "kind:hilde:attack", "one-act:hilde" ] },
+    { "fixture": "bandits-fight", "input": "Ysolde brings her mace down on the knife bandit.", "labels": [ "kind:ysolde:attack", "target:ysolde:knife-bandit", "no-order:fenn" ] },
+    { "fixture": "bandits-fight", "input": "Fenn calls out that the harbour watch is coming and there is no need for blood.", "labels": [ "kind:fenn:talk|check", "no-order:ysolde" ] },
+    { "fixture": "bandits-fight", "input": "Fenn ducks behind a pillar and keeps his head down while Ysolde fights the knife bandit.", "labels": [ "kind:fenn:dodge", "kind:ysolde:attack", "target:ysolde:knife-bandit" ] },
+    { "fixture": "bandits-fight", "input": "Everyone at the crossbow bandit!", "labels": [ "kind:ysolde:attack", "target:ysolde:crossbow-bandit", "kind:fenn:attack", "target:fenn:crossbow-bandit" ] },
+    { "fixture": "bandits-fight", "input": "We drop our weapons and yield.", "labels": [ "kind:ysolde:yield", "kind:fenn:yield" ] },
+    { "fixture": "bandits-fight", "input": "Fenn summons a dragon to eat the bandits.", "labels": [ "refuse:fenn" ] }
+  ]
+}

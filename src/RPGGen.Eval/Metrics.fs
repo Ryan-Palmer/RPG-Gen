@@ -6,8 +6,43 @@ open System.Text.RegularExpressions
 open RPGGen.Core
 open RPGGen.Engine
 
+/// The Phase 1 page marks on round pages, reported apart so a round's length and rejections do not move the marks
+/// on other pages (#105; docs/combat-rounds.md §10). Same definitions as the StoryMetrics fields of the same name.
+type RoundMarks =
+    { Pages: int
+      OpsRequested: int
+      OpsRejected: int
+      FirstOpsRequested: int
+      FirstOpsRejected: int
+      GameWordPages: int
+      LengthOkPages: int
+      Words: int list
+      UnknownNamePages: int }
+
+/// Fight metrics (#105; docs/evals.md "Fights"), from the page records' combat fields (#95). Descriptive until the
+/// noise runs on evals/scenarios/combat are done. A count that is an option is read from a page's Timings key that
+/// ticket 5a or 5b writes: None means no page recorded it (not zero).
+type FightMetrics =
+    { RoundPages: int
+      FightsStarted: int // FightBegan events
+      FightEnds: FightEnd list // one per FightEnded event
+      RoundsPerFight: int list // round pages per fight begun, finished or not
+      UnfinishedFights: int // a fight still running when the story ends
+      PartyTurns: int // party combatants on round pages (each has a turn every round)
+      Defaulted: int // of them, members whose order came from code (Page.Defaulted)
+      FoeTurns: int // foe combatants on round pages
+      FoeFallbacks: int option // "foefallbacks": foe orders code changed (bad line, bad target, missing)
+      TacticianFailures: int option // "tacticianfailures": rounds whose foe orders could not be parsed (5b)
+      HarmDropped: int option // "harmdropped": Resolver Damage dropped on round pages
+      XpDropped: int option // "xpdropped": Resolver AwardXp dropped where code awards fight XP
+      FoeAttackAsHazard: int // non-round pages: accepted weapon-type Damage ops while a Hostile NPC is present
+      PcDowns: int
+      PcDeaths: int
+      PartyFell: int
+      RoundOrderNarration: float list } // per round page: Kendall tau of first mentions against initiative order
+
 type StoryMetrics =
-    { Pages: int // turns played (excluding the opening)
+    { Pages: int // turns played (excluding the opening); round pages are counted apart, in RoundMarks
       TurnFailures: int
       TransportRetries: int
       InvariantViolations: string list
@@ -32,7 +67,9 @@ type StoryMetrics =
       CalmPages: int // information only (docs/evals.md): pages of talk or no-roll acts
       CalmHostileCreated: int // Hostile NonPlayers created on calm pages
       CalmHostilePeople: string list // of them, the ones no monster word names, one per creation
-      Timings: Map<string, float list> }
+      Timings: Map<string, float list>
+      RoundMarks: RoundMarks
+      Fight: FightMetrics }
 
 let private gameWords =
     Regex(
@@ -141,8 +178,148 @@ let private monsterWords =
 let isPerson (character: Character) =
     not (monsterWords.IsMatch(character.Concept + " " + character.Name))
 
+// ---------- Fights (#105; docs/evals.md "Fights") ----------
+
+/// The fight in force on a page: the one at its start, or (on the page that starts one) the one after it.
+let combatOn (before: World) (after: World) = before.Combat |> Option.orElse after.Combat
+
+let private weaponTypes = set [ Piercing; Slashing; Bludgeoning ]
+
+/// On a page that is not a round page: accepted Damage ops of a weapon type (a Fall is its own op, so not counted)
+/// while a Hostile NPC who is not dead is at the party's place before or after the page. A foe's attack written
+/// as a hazard; it should fall once fights start (StartFight, ticket 6).
+let foeAttacksAsHazards (before: World) (after: World) (page: Page) =
+    let hostilePresent (world: World) =
+        world.Characters.Values
+        |> Seq.exists (fun character ->
+            character.Kind = NonPlayer
+            && character.Attitude = Hostile
+            && character.Life <> Dead
+            && character.Location = world.PartyLocation)
+
+    if page.Number = 0 || page.Round.IsSome || not (hostilePresent before || hostilePresent after) then
+        0
+    else
+        let rejected = page.Rejected |> List.map _.Op
+
+        page.Requested
+        |> List.filter (fun op -> not (List.contains op rejected))
+        |> List.filter (function
+            | Damage(_, _, _, damageType) -> weaponTypes.Contains damageType
+            | _ -> false)
+        |> List.length
+
+/// Kendall's tau between two orders of the same items: 1 when they agree, -1 when reversed.
+let kendall (first: 'a list) (second: 'a list) =
+    let rank items = items |> List.mapi (fun index item -> item, index) |> Map.ofList
+    let firstRank, secondRank = rank first, rank second
+
+    let pairs =
+        [ for left in 0 .. first.Length - 1 do
+              for right in left + 1 .. first.Length - 1 -> first[left], first[right] ]
+
+    if pairs.IsEmpty then
+        nan
+    else
+        let agree =
+            pairs
+            |> List.sumBy (fun (left, right) ->
+                let one = compare firstRank[left] firstRank[right]
+                let other = compare secondRank[left] secondRank[right]
+                if one = other then 1 else -1)
+
+        float agree / float pairs.Length
+
+/// The combatants named in a round page's narration, in initiative order and in order of first mention (by full
+/// name, ignoring case), and tau between the two; None when fewer than two are named. Information only.
+let roundOrderNarration (world: World) (combat: Combat) (narration: string) =
+    let text = narration.ToLowerInvariant()
+
+    let mentioned =
+        combat.Order
+        |> List.choose (fun combatant ->
+            world.Characters.TryFind combatant.Id
+            |> Option.map (fun character -> combatant.Id, text.IndexOf(character.Name.ToLowerInvariant()))
+            |> Option.filter (fun (_, at) -> at >= 0))
+
+    if mentioned.Length < 2 then
+        None
+    else
+        Some(kendall (mentioned |> List.map fst) (mentioned |> List.sortBy snd |> List.map fst))
+
+/// A count a later ticket writes into a page's Timings (the "falldropped" pattern); None if no page has the key.
+let private recorded (key: string) (pages: Page list) =
+    let counts = pages |> List.choose (fun page -> page.Timings.TryFind key)
+    if counts.IsEmpty then None else Some(counts |> List.sumBy int)
+
+let fightOf (pages: Page list) (worlds: World list) =
+    let indexed = [ for index in 1 .. pages.Length - 1 -> index, pages[index] ]
+    let roundPages = indexed |> List.filter (fun (_, page) -> page.Round.IsSome)
+    let events = pages |> List.collect _.Events
+
+    let fightAt index = combatOn worlds[index - 1] worlds[index]
+
+    let sides side =
+        roundPages
+        |> List.sumBy (fun (index, _) ->
+            fightAt index
+            |> Option.map (fun combat -> combat.Order |> List.filter (fun combatant -> combatant.Side = side) |> List.length)
+            |> Option.defaultValue 0)
+
+    let starts =
+        events
+        |> List.choose (function
+            | FightBegan combat -> Some combat.StartedOnPage
+            | _ -> None)
+
+    let roundsByFight =
+        roundPages
+        |> List.choose (fun (index, _) -> fightAt index |> Option.map _.StartedOnPage)
+        |> List.countBy id
+        |> Map.ofList
+
+    let party = worlds |> List.tryLast |> Option.map (fun world -> set world.Party) |> Option.defaultValue Set.empty
+
+    let lifeChanges life =
+        events
+        |> List.filter (function
+            | LifeChanged(who, changed) -> changed = life && party.Contains who
+            | _ -> false)
+        |> List.length
+
+    let ends =
+        events
+        |> List.choose (function
+            | FightEnded ending -> Some ending
+            | _ -> None)
+
+    { RoundPages = roundPages.Length
+      FightsStarted = starts.Length
+      FightEnds = ends
+      RoundsPerFight = starts |> List.map (fun start -> roundsByFight.TryFind start |> Option.defaultValue 0)
+      UnfinishedFights = worlds |> List.tryLast |> Option.filter _.Combat.IsSome |> Option.count
+      PartyTurns = sides PartySide
+      Defaulted = roundPages |> List.sumBy (fun (_, page) -> page.Defaulted |> Option.map List.length |> Option.defaultValue 0)
+      FoeTurns = sides FoeSide
+      FoeFallbacks = recorded "foefallbacks" (List.map snd roundPages)
+      TacticianFailures = recorded "tacticianfailures" (List.map snd roundPages)
+      HarmDropped = recorded "harmdropped" (List.map snd roundPages)
+      XpDropped = recorded "xpdropped" (List.map snd indexed)
+      FoeAttackAsHazard = indexed |> List.sumBy (fun (index, page) -> foeAttacksAsHazards worlds[index - 1] worlds[index] page)
+      PcDowns = lifeChanges Down
+      PcDeaths = lifeChanges Dead
+      PartyFell = ends |> List.filter ((=) FightEnd.PartyFell) |> List.length
+      RoundOrderNarration =
+        roundPages
+        |> List.choose (fun (index, page) ->
+            fightAt index |> Option.bind (fun combat -> roundOrderNarration worlds[index] combat page.Narration)) }
+
 let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
-    let turns = pages |> List.filter (fun page -> page.Number > 0)
+    // Round pages are reported apart (RoundMarks), so every Phase 1 mark below is over the other pages only.
+    let isTurn index = index > 0 && pages[index].Round.IsNone
+    let isRound index = index > 0 && pages[index].Round.IsSome
+    let turns = pages |> List.filter (fun page -> page.Number > 0 && page.Round.IsNone)
+    let rounds = pages |> List.filter (fun page -> page.Number > 0 && page.Round.IsSome)
 
     let worlds =
         pages |> List.scan (fun world page -> Evolve.fold world page.Events) Evolve.empty |> List.tail
@@ -159,18 +336,20 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
 
     let echo =
         [ for index in 1 .. pages.Length - 1 do
-              let previous = narrations |> List.take index |> List.rev |> List.truncate 8
-              echoRate previous narrations[index] ]
+              if isTurn index then
+                  let previous = narrations |> List.take index |> List.rev |> List.truncate 8
+                  echoRate previous narrations[index] ]
 
-    let unknown =
-        [ for index in 1 .. pages.Length - 1 do
-              // The state the narrator saw: after this page's events, plus the player's own words.
-              let slice = Prompts.stateSlice worlds[index] [] + " " + pages[index].Input
-              unknownNames slice narrations[index] ]
+    // The state the narrator saw: after this page's events, plus the player's own words.
+    let unknownOn index =
+        let slice = Prompts.stateSlice worlds[index] [] + " " + pages[index].Input
+        unknownNames slice narrations[index]
+
+    let unknown = [ for index in 1 .. pages.Length - 1 do if isTurn index then unknownOn index ]
 
     // Each page against the world before it (worlds[index - 1] is the state after page index - 1).
     let recreated =
-        [ for index in 1 .. pages.Length - 1 -> recreations worlds[index - 1] pages[index] ]
+        [ for index in 1 .. pages.Length - 1 do if isTurn index then recreations worlds[index - 1] pages[index] ]
 
     let calmHostile = turns |> List.collect calmHostiles
 
@@ -181,7 +360,15 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
             | Checked(_, _, dc, _, ok) -> Some(dc, ok)
             | _ -> None)
 
-    let wordCounts = turns |> List.map (fun page -> (words page.Narration).Length)
+    let wordCount (page: Page) = (words page.Narration).Length
+    let wordCounts = turns |> List.map wordCount
+    let lengthOk count = count >= 90 && count <= 160
+
+    let firstRequested (page: Page) =
+        page.FirstOps |> Option.map List.length |> Option.defaultValue page.Requested.Length
+
+    let firstRejected (page: Page) =
+        page.FirstRejected |> Option.map List.length |> Option.defaultValue page.Rejected.Length
 
     let rolling (page: Page) =
         page.Actions
@@ -197,12 +384,8 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
       InvariantViolations = violations
       OpsRequested = turns |> List.sumBy _.Requested.Length
       OpsRejected = turns |> List.sumBy _.Rejected.Length
-      FirstOpsRequested =
-        turns
-        |> List.sumBy (fun page -> page.FirstOps |> Option.map List.length |> Option.defaultValue page.Requested.Length)
-      FirstOpsRejected =
-        turns
-        |> List.sumBy (fun page -> page.FirstRejected |> Option.map List.length |> Option.defaultValue page.Rejected.Length)
+      FirstOpsRequested = turns |> List.sumBy firstRequested
+      FirstOpsRejected = turns |> List.sumBy firstRejected
       RepairPages = turns |> List.filter _.Repaired |> List.length
       Actions = turns |> List.sumBy _.Actions.Length
       RollingActions = turns |> List.sumBy rolling
@@ -210,7 +393,7 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
       ChecksPassed = checks |> List.filter snd |> List.length
       Dcs = checks |> List.map fst
       GameWordPages = turns |> List.filter (fun page -> gameWords.IsMatch page.Narration) |> List.length
-      LengthOkPages = wordCounts |> List.filter (fun count -> count >= 90 && count <= 160) |> List.length
+      LengthOkPages = wordCounts |> List.filter lengthOk |> List.length
       Words = wordCounts
       EchoRates = echo
       UnknownNamePages = unknown |> List.filter (List.isEmpty >> not) |> List.length
@@ -225,4 +408,18 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
         |> List.collect (fun page -> page.Timings |> Map.toList)
         |> List.groupBy fst
         |> List.map (fun (stage, timings) -> stage, timings |> List.map snd)
-        |> Map.ofList }
+        |> Map.ofList
+      RoundMarks =
+        { Pages = rounds.Length
+          OpsRequested = rounds |> List.sumBy _.Requested.Length
+          OpsRejected = rounds |> List.sumBy _.Rejected.Length
+          FirstOpsRequested = rounds |> List.sumBy firstRequested
+          FirstOpsRejected = rounds |> List.sumBy firstRejected
+          GameWordPages = rounds |> List.filter (fun page -> gameWords.IsMatch page.Narration) |> List.length
+          LengthOkPages = rounds |> List.map wordCount |> List.filter lengthOk |> List.length
+          Words = rounds |> List.map wordCount
+          UnknownNamePages =
+            [ for index in 1 .. pages.Length - 1 do if isRound index then unknownOn index ]
+            |> List.filter (List.isEmpty >> not)
+            |> List.length }
+      Fight = fightOf pages worlds }

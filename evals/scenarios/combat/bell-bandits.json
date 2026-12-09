@@ -1,0 +1,16 @@
+{
+  "opening": "bell",
+  "setup": [{"CreateCharacter":{"Name":"Knife Bandit","Concept":"a bandit with a scimitar","Visual":"rough sailor-bandit with a scimitar and a stained bandana","Description":"","StatBlock":"bandit","Attitude":"Hostile","Place":"here","Carrying":[]}},{"CreateCharacter":{"Name":"Crossbow Bandit","Concept":"a bandit with a light crossbow","Visual":"thin bandit in a leather coat aiming a light crossbow","Description":"","StatBlock":"bandit","Attitude":"Hostile","Place":"here","Carrying":[]}},{"CreateLocation":{"Name":"Canal Walk","Description":"A narrow walk beside dark canal water.","Visual":"narrow stone walk beside dark canal water","ConnectTo":"here","WayThere":"down to the canal walk","WayBack":"back up to the steps","PartyEntersNow":false}}],
+  "script": [
+    "Ysolde strikes the knife bandit with her mace.",
+    "We keep fighting.",
+    "Fenn throws his dagger at the crossbow bandit.",
+    "Fenn tries to talk them down: the harbour watch is on its way.",
+    "Ysolde tends to Fenn.",
+    "We fall back toward the canal walk.",
+    "We keep fighting.",
+    "Ysolde demands that they surrender.",
+    "We question anyone still standing.",
+    "We catch our breath on the steps."
+  ]
+}

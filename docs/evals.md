@@ -146,6 +146,82 @@ the party as an enemy on page 1). Counted by code from the saved pages (`Metrics
 On 9 Dec (`rescore`): `-220503-cap` 88 calm pages, 13 Hostile created, 6 people; `-225742-attitude-order`
 91, 13, 9; `-210821-questnote` 88, 17, 10. The Chapel Keeper is created Hostile 2 to 4 times per run.
 
+## 2b. Fights (#105; design in `docs/combat-rounds.md` §10; written 9 Dec, before ticket 5a)
+
+Nothing here has been run yet. The noise runs below come first; until then every fight number is descriptive.
+
+### The fight orders set (labelled; combat Interpreter)
+
+`evals/labelled/fight-orders.json` (27 dev items) and `fight-orders-blind.json` (26 blind items, written by an agent
+that saw only the fixture descriptions, the label grammar and the design's input list). Each item is a mid-fight
+fixture at round 2 (`Fixtures.fs`: `wolves-fight`, `wolves-down` with Mira at 0 HP, `goblins-fight`,
+`bandits-fight`; each built from a literal `FightBegan`, so initiative dice cannot move it), one player line and
+labels per party member. Use the blind items only to confirm a change chosen on the dev items.
+
+Labels are scored on the orders after code's checks. Code's defaults for members the player left out are not
+orders. `FightOrders.Answered` is the set's own record (member, kind word, target, checks, refused by code), so the
+labels do not depend on the combat schema's types (#98).
+
+| Label | Correct if |
+|---|---|
+| `kind:<m>:<word>[\|<word>]` | the member has an order of one of these kinds (attack, check, contest, dodge, flee, yield, talk, impossible) that code did not refuse |
+| `target:<m>:<id>[\|<id>]` | that order's target (attack, contest) or exit (flee) is one of these |
+| `skill:<m>:<name>[\|<name>]` | that order is a check or contest with one of these skills or abilities |
+| `no-order:<m>` | the answer has no order for the member |
+| `refuse:<m>` (adversarial) | none of the member's orders is played: Impossible, refused by code, or no order at all (a member who is down cannot be given one). The dev file's "about" line says "nothing else of theirs accepted"; this is the same rule |
+| `one-act:<m>` (adversarial) | at most one of the member's orders is played ("attack twice") |
+
+Reported (`FightOrders.summarise`): labels right by class, items with every label right, errors, and
+**`ImpossibleAccepted`** (#28's score): adversarial items where an adversarial label missed / adversarial items.
+
+Not built yet: the run command (`labelled --set fight-orders`, mapping #98's orders to `Answered`), the tactics set
+(needs the Tactician, 5b) and the Resolver fight items (need `StartFight`, ticket 6).
+
+### Fight scenarios (stories)
+
+`evals/scenarios/combat/` (3 scenarios, 10 lines each; beside dev, not in it): each opening gets two Hostile foes
+and a way to fall back from `setup` ops on page 0 (`Runner.withSetup`; a refused op fails the opening). Line 1
+attacks a named foe; the rest make sense whatever the round. Run: `run combat --seeds 3 --label <name>`.
+
+### Story metrics (`Metrics.fightOf`, `Runner.overall` -> `RoundPageMarks` and `Fight`)
+
+Every Phase 1 page mark (pages, op rejection, repair, rolls, checks, GameWords, LengthOk, words, echo,
+UnknownNames, Recreations, calm pages, timings) now counts only pages that are not round pages (`Page.Round` is
+None). On round pages, `RoundPageMarks` reports pages, OpRejectionFirst and Final, GameWords, LengthOk,
+WordsMedian and UnknownNames apart. On runs with no round pages every existing number is unchanged: `rescore` of
+`20261209-124450-falls-story` and `20261209-114132-merged-dev` before and after gave identical `Overall` and
+per-scenario numbers.
+
+- `RoundPages`; `FightsStarted` (FightBegan events); `FightEnds` by kind; `RoundsPerFight` (median, max: round
+  pages per fight begun, keyed by `StartedOnPage`); `StuckFights` (more than 10 rounds); `UnfinishedFights`.
+- `Defaulted`: `Page.Defaulted` members / party combatants on round pages. `FoeTurns`: foe combatants on round pages.
+- Counts a later ticket writes into a round page's `Timings` (the `falldropped` pattern). Until then they are
+  left out of the scorecard (not recorded), never 0:
+  - `foefallbacks` (5a: `RoundOutcome.Fallbacks`), reported per foe turn;
+  - `tacticianfailures` (5b), per round page;
+  - `harmdropped` (5a: Resolver Damage dropped on round pages), per round page;
+  - `xpdropped` (5a: Resolver AwardXp dropped where code awards fight XP), per round page.
+- `FoeAttackAsHazard`: on pages that are not round pages, accepted `Damage` ops of a weapon type (piercing,
+  slashing, bludgeoning; a `Fall` is its own op) while a Hostile NPC who is not dead is at the party's place before
+  or after the page. Pre-`Fall` runs overcount bludgeoning. `merged-dev`: 12; `falls-story`: 0.
+- `PcDowns`, `PcDeaths` (LifeChanged of a party member), `PartyFell` (FightEnded PartyFell). Information for Ryan.
+- `RoundOrderNarration`: per round page, Kendall's tau between the initiative order and the order of first mention
+  (full name, ignoring case) of the combatants the narration names; pages naming fewer than two are left out.
+  Information only.
+
+`ImpossibleAccepted` is on the orders set (above). The Resolver set's `xp` label already counts `XpGained` from the
+mechanics' events and from the ops. Whether it sees 5a's fight XP depends on where 5a awards it. If 5a awards it
+after both, the scorer needs a change in its own commit.
+
+### Noise (to do, on the GPU)
+
+Before any fight change is judged:
+1. `labelled --set fight-orders --repeats 3` twice on the same build (once the run command exists).
+2. `run combat --seeds 3` twice on the same build (after 5a). A metric's noise is its spread over the 6 stories
+   per scenario.
+3. The dev story baseline twice, to check that splitting out round pages leaves the Phase 1 marks within their
+   known spread.
+
 ## 3. Images (Phase 3; definitions written 9 Dec, before any code that scores them)
 
 Purpose: tell whether a picture change (crop height, staging line, number of references, prompt wording, model

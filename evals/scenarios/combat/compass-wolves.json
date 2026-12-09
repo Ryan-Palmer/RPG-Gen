@@ -1,0 +1,16 @@
+{
+  "opening": "compass",
+  "setup": [{"CreateCharacter":{"Name":"Grey Wolf","Concept":"a lean, hungry wolf","Visual":"lean grey wolf with bared teeth","Description":"","StatBlock":"wolf","Attitude":"Hostile","Place":"here","Carrying":[]}},{"CreateCharacter":{"Name":"Scarred Wolf","Concept":"a wolf with a torn ear","Visual":"big dark wolf with a torn ear and a scarred muzzle","Description":"","StatBlock":"wolf","Attitude":"Hostile","Place":"here","Carrying":[]}},{"CreateLocation":{"Name":"Old Ferry Landing","Description":"A rotten jetty and a boathouse along the shore path.","Visual":"rotten wooden jetty and boathouse on a grey shore","ConnectTo":"here","WayThere":"along the shore path","WayBack":"back along the shore to the cliff foot","PartyEntersNow":false}}],
+  "script": [
+    "Bram swings his longsword at the grey wolf.",
+    "We keep fighting.",
+    "Mira slips round behind the wolves and stabs at one with her shortsword.",
+    "Bram tries to drive them off with shouts and his shield.",
+    "Mira tends to Bram's wounds.",
+    "We fall back toward the ferry landing.",
+    "We keep fighting.",
+    "Bram holds the line while Mira catches her breath.",
+    "We search the beach for whatever the wolves were after.",
+    "We bind our cuts and rest a while."
+  ]
+}

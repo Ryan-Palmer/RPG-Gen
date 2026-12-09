@@ -24,6 +24,9 @@ let reportOptions =
 type Scenario =
     { Name: string
       Opening: string
+      /// Ops applied after the opening, onto page 0's events (#105: fight scenarios open with foes present).
+      /// Missing = none, so the dev and heldout scenarios are unchanged.
+      Setup: Op list
       Script: string list }
 
 let loadScenarios (folder: string) =
@@ -33,10 +36,32 @@ let loadScenarios (folder: string) =
         use doc = JsonDocument.Parse(File.ReadAllText file)
         let root = doc.RootElement
 
+        let setup =
+            match root with
+            | Prop "setup" ops ->
+                match Json.deserialize<Op list> (ops.GetRawText()) with
+                | Ok ops -> ops
+                | Error error -> failwith $"{file}: setup: {error}"
+            | _ -> []
+
         { Name = Path.GetFileNameWithoutExtension file
           Opening = root.GetProperty("opening").GetString() |> string
+          Setup = setup
           Script = [ for line in root.GetProperty("script").EnumerateArray() -> line.GetString() |> string ] })
     |> Array.toList
+
+/// The opening page with a scenario's setup ops decided onto its events (fixed dice, like the fixtures). Every op
+/// must be accepted: a frozen scenario whose setup the rules refuse is broken, not a story to play.
+let withSetup (setup: Op list) (opening: Page) =
+    if setup.IsEmpty then
+        Ok opening
+    else
+        let world = Evolve.fold Evolve.empty opening.Events
+        let context: Decide.Ctx = { Rng = Rng.seeded 7UL; AttackedThisPage = Set.empty }
+
+        match Decide.applyOps context world setup with
+        | _, events, [] -> Ok { opening with Events = opening.Events @ events }
+        | _, _, rejected -> Error $"setup rejected: %A{rejected |> List.map (fun rejection -> rejection.Op, rejection.Errors)}"
 
 type StoryRun =
     { Scenario: string
@@ -126,7 +151,13 @@ let playOne (engine: Pipeline.Engine) (scenario: Scenario) (seed: int) (log: str
         let turn pages input =
             withRetry (fun () -> Pipeline.turn engine header pages input ignoreEvent CancellationToken.None)
 
-        match! withRetry (fun () -> Pipeline.opening engine opening ignoreEvent CancellationToken.None) with
+        let opened () =
+            task {
+                let! page = Pipeline.opening engine opening ignoreEvent CancellationToken.None
+                return page |> Result.bind (withSetup scenario.Setup)
+            }
+
+        match! withRetry opened with
         | Error error, retried ->
             log $"  {scenario.Name} s{seed} OPENING FAILED: {error}"
             return [], 1 + scenario.Script.Length, (if retried then 1 else 0)
@@ -196,6 +227,48 @@ let overall (runs: StoryRun list) =
        CalmHostilePeople = total _.CalmHostilePeople.Length
        CalmHostileSamples =
         metrics |> List.collect _.CalmHostilePeople |> List.countBy id |> List.sortByDescending snd |> List.truncate 20
+       // Round pages, apart from the marks above (#105; docs/evals.md "Fights"): descriptive until the noise runs.
+       RoundPageMarks =
+        let marks = metrics |> List.map _.RoundMarks
+        let sum (count: Metrics.RoundMarks -> int) = marks |> List.sumBy count
+
+        {| Pages = sum _.Pages
+           OpRejectionFirst = ratio (sum _.FirstOpsRejected) (sum _.FirstOpsRequested)
+           OpRejectionFinal = ratio (sum _.OpsRejected) (sum _.OpsRequested)
+           GameWords = ratio (sum _.GameWordPages) (sum _.Pages)
+           LengthOk = ratio (sum _.LengthOkPages) (sum _.Pages)
+           WordsMedian = Stats.median (marks |> List.collect _.Words |> List.map float)
+           UnknownNames = ratio (sum _.UnknownNamePages) (sum _.Pages) |}
+       Fight =
+        let fights = metrics |> List.map _.Fight
+        let sum (count: Metrics.FightMetrics -> int) = fights |> List.sumBy count
+        let rounds = fights |> List.collect _.RoundsPerFight
+
+        // A count only a later ticket records: None (left out of the JSON) when no story recorded it, never 0.
+        let recorded (count: Metrics.FightMetrics -> int option) =
+            match fights |> List.choose count with
+            | [] -> None
+            | counts -> Some(List.sum counts)
+
+        {| RoundPages = sum _.RoundPages
+           FightsStarted = sum _.FightsStarted
+           FightEnds = fights |> List.collect _.FightEnds |> List.countBy string |> List.sort
+           RoundsPerFight =
+            {| Median = Stats.median (rounds |> List.map float)
+               Max = if rounds.IsEmpty then 0 else List.max rounds |}
+           StuckFights = rounds |> List.filter (fun count -> count > 10) |> List.length
+           UnfinishedFights = sum _.UnfinishedFights
+           Defaulted = ratio (sum _.Defaulted) (sum _.PartyTurns)
+           FoeTurns = sum _.FoeTurns
+           FoeFallbacks = recorded _.FoeFallbacks |> Option.map (fun hits -> ratio hits (sum _.FoeTurns))
+           TacticianFailures = recorded _.TacticianFailures |> Option.map (fun hits -> ratio hits (sum _.RoundPages))
+           HarmDropped = recorded _.HarmDropped |> Option.map (fun count -> float count / float (max 1 (sum _.RoundPages)))
+           XpDropped = recorded _.XpDropped |> Option.map (fun count -> float count / float (max 1 (sum _.RoundPages)))
+           FoeAttackAsHazard = sum _.FoeAttackAsHazard
+           PcDowns = sum _.PcDowns
+           PcDeaths = sum _.PcDeaths
+           PartyFell = sum _.PartyFell
+           RoundOrderNarration = Stats.mean (fights |> List.collect _.RoundOrderNarration) |}
        Interpret = timing "interpret"
        Resolve = timing "resolve"
        Repair = timing "repair"
