@@ -56,3 +56,10 @@ type Event =
     | SpellsSet of who: CharacterId * spells: Set<string> // the spells known or prepared, after
     | ConcentrationStarted of who: CharacterId * concentration: Concentration
     | ConcentrationEnded of who: CharacterId * spell: string * reason: string
+    // Class features (#27). Uses are Resources (ResourceSet); a feature in effect starts and ends with these.
+    /// A feature takes effect; it replaces one of the same kind (a new Bardic die replaces a held one: "only one at a
+    /// time").
+    | FeatureStarted of who: CharacterId * feature: ActiveFeature
+    | FeatureEnded of who: CharacterId * effect: FeatureEffect * reason: string
+    /// Temporary Hit Points (Wild Shape, #27): the new total replaces a lower one; they never stack.
+    | TemporaryHpGained of who: CharacterId * amount: int * hp: Hp // hp after

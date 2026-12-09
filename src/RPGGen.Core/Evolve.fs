@@ -183,6 +183,15 @@ let evolve (world: World) (event: Event) : World =
     | ConcentrationStarted(who, concentration) ->
         world |> updateCharacter who (fun character -> { character with Concentration = Some concentration })
     | ConcentrationEnded(who, _, _) -> world |> updateCharacter who (fun character -> { character with Concentration = None })
+    | FeatureStarted(who, feature) ->
+        world
+        |> updateCharacter who (fun character ->
+            let others = Active.without feature.Feature character
+            { character with Active = Some(others @ [ feature ]) })
+    | TemporaryHpGained(who, _, hp) -> world |> updateCharacter who (fun character -> { character with Hp = hp })
+    | FeatureEnded(who, effect, _) ->
+        world
+        |> updateCharacter who (fun character -> { character with Active = Some(Active.without effect character) })
 
 let fold (world: World) (events: Event seq) = Seq.fold evolve world events
 

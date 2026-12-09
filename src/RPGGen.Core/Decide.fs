@@ -129,6 +129,14 @@ let partyLevel (world: World) =
 /// HP after damage (temporary HP first), and what that does to life: a PC at 0 HP goes Down (unconscious);
 /// damage that leaves at least the HP maximum still to take kills outright; an NPC at 0 HP dies.
 let damage (character: Character) (amount: int) (damageType: DamageType) (reason: string) =
+    // SRD 5.2.1 Rage: "Resistance to Bludgeoning, Piercing, and Slashing damage" (Resistance halves, rounded down; #27).
+    let amount =
+        match damageType with
+        | Bludgeoning
+        | Piercing
+        | Slashing when Sheet.raging character -> amount / 2
+        | _ -> amount
+
     let fromTemp = min character.Hp.Temp amount
     let rest = amount - fromTemp
     let current = max 0 (character.Hp.Current - rest)
@@ -153,7 +161,9 @@ let damage (character: Character) (amount: int) (damageType: DamageType) (reason
 /// character, so no other roll moves.
 let damageRolled (rng: Rng) (world: World) (character: Character) (amount: int) (damageType: DamageType) (reason: string) =
     let hurt = damage character amount damageType reason
-    hurt @ snd (Spellcasting.concentrationSave rng (Evolve.fold world hurt) character.Id amount)
+    let saved = hurt @ snd (Spellcasting.concentrationSave rng (Evolve.fold world hurt) character.Id amount)
+    // A Rage ends when its bearer falls (#27).
+    saved @ ClassFeatures.lapses (Evolve.fold world saved)
 
 /// Healing up to the HP maximum; Healed records what was restored, not the roll (#88). Waking from Down ends
 /// Unconscious but leaves the character Prone (SRD 5.2.1 Unconscious: "When this condition ends, you remain Prone").
@@ -178,7 +188,9 @@ let expiries (world: World) (now: int) =
           match character.Concentration with
           | Some { Until = Some(GameTime endsAt) } when endsAt <= now ->
               yield! Spellcasting.endConcentration world character "its duration ended"
-          | _ -> () ]
+          | _ -> () 
+      // Class features in effect whose time is up (#27).
+      yield! ClassFeatures.expiries world now ]
 
 let advanceTime (world: World) (minutes: int) =
     TimeAdvanced minutes :: expiries world (World.minutes world.Clock + minutes)
@@ -204,7 +216,8 @@ let private grantXp (world: World) (amount: int) =
                   |> List.map (fun (level, hp) -> LevelGained(character.Id, level, hp))
 
               if newLevel > character.Level then
-                  yield! Spellcasting.levelUp character newLevel ]
+                  yield! Spellcasting.levelUp character newLevel
+                  yield! ClassFeatures.levelUp character newLevel ]
 
 /// XP for every living party member, and any level-ups it brings.
 let awardXp (world: World) (size: XpAward) = grantXp world (Srd.xpAward size (partyLevel world))
@@ -252,6 +265,31 @@ let rec private spendHitDice (rng: Rng) (character: Character) hp dice =
     else
         hp, dice
 
+/// Arcane Recovery (Wizard 1, #27): "When you finish a Short Rest, you can choose expended spell slots to recover",
+/// of "a combined level equal to no more than half your Wizard level (round up), and none of the slots can be level 6
+/// or higher", once per Long Rest. Code chooses: the highest expended slots that fit, on the first Short Rest with a
+/// slot spent (docs/rules-cuts.md). Nothing happens, and the use is kept, when no slot is spent.
+let arcaneRecovery (character: Character) =
+    let pool = Features.Pools.arcaneRecovery
+
+    match character.Resources.TryFind pool with
+    | Some recovery when recovery.Current > 0 && Sheet.hasFeature character Features.ArcaneRecovery ->
+        let recovered, _ =
+            [ 5..-1..1 ]
+            |> List.mapFold
+                (fun budget level ->
+                    match character.Resources.TryFind(Spellcasting.slotPool level) with
+                    | Some slots when slots.Current < slots.Max && level <= budget ->
+                        let taken = min (slots.Max - slots.Current) (budget / level)
+                        Some(ResourceSet(character.Id, Spellcasting.slotPool level, slots.Current + taken)), budget - taken * level
+                    | _ -> None, budget)
+                ((character.Level + 1) / 2)
+
+        match List.choose id recovered with
+        | [] -> []
+        | slots -> slots @ [ ResourceSet(character.Id, pool, recovery.Current - 1) ]
+    | _ -> []
+
 /// Rests for the whole party (SRD). Short rest: one hour; spend Hit Dice (rolled, plus Con) while at least
 /// half a die's worth of HP is missing; short-rest pools refill. Long rest: eight hours; full HP, all Hit Dice,
 /// every pool, one level of Exhaustion removed.
@@ -261,10 +299,16 @@ let rec private spendHitDice (rng: Rng) (character: Character) hp dice =
 let rest (rng: Rng) (world: World) (kind: RestKind) =
     let members = world.Party |> List.choose world.Characters.TryFind |> List.filter (fun character -> character.Life <> Dead)
 
-    let refill (character: Character) recharges =
+    // Short rest: pools that refill on one, and one use of those that regain one (Rage, Second Wind, Channel
+    // Divinity, Wild Shape; #27). Long rest: every pool.
+    let refill (character: Character) (kind: RestKind) =
         [ for KeyValue(name, resource) in character.Resources do
-              if recharges |> List.contains resource.Recharge && resource.Current < resource.Max then
-                  ResourceSet(character.Id, name, resource.Max) ]
+              if resource.Current < resource.Max then
+                  match kind, resource.Recharge with
+                  | ShortRest, OnShortRest
+                  | LongRest, (OnShortRest | OnLongRest | OneOnShortRest) -> ResourceSet(character.Id, name, resource.Max)
+                  | ShortRest, OneOnShortRest -> ResourceSet(character.Id, name, resource.Current + 1)
+                  | _ -> () ]
 
     // An hour or more of rest ends lying down: a Prone member who is awake gets up (a downed one wakes first; a
     // knocked-out one stays down). The SRD leaves a woken creature Prone; standing costs only movement (#88).
@@ -290,7 +334,8 @@ let rest (rng: Rng) (world: World) (kind: RestKind) =
               if hp <> character.Hp.Current then
                   yield! heal character (hp - character.Hp.Current)
 
-              yield! refill character [ OnShortRest ]
+              yield! refill character ShortRest
+              yield! arcaneRecovery character
               yield! standUp character ]
         |> thenTime 60
     | LongRest ->
@@ -301,7 +346,7 @@ let rest (rng: Rng) (world: World) (kind: RestKind) =
               if character.HitDice.Current < character.HitDice.Max then
                   HitDiceSet(character.Id, character.HitDice.Max)
 
-              yield! refill character [ OnShortRest; OnLongRest ]
+              yield! refill character LongRest
               yield! standUp character
 
               if character.Exhaustion > 0 then
@@ -391,7 +436,8 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
           Gold = 0
           Tags = Set.empty
           Spells = None // no SRD stat block here casts spells
-          Concentration = None }
+          Concentration = None
+          Active = None }
 
     let wanted =
         [ for key in statBlock.Gear do
@@ -918,6 +964,8 @@ let applyOps (ctx: Ctx) (world: World) (ops: Op list) =
         | Ok decided ->
             // Concentration ends for anyone the op left unable to act (#24): a condition, a fall to 0 HP.
             let decided = decided @ Spellcasting.lapses (Evolve.fold world decided)
+            // So does a Rage, or one whose bearer put on Heavy armour (#27).
+            let decided = decided @ ClassFeatures.lapses (Evolve.fold world decided)
             Evolve.fold world decided, events @ decided, rejections
         | Error errors -> world, events, rejections @ [ { Op = op; Errors = errors } ]
 
@@ -1035,7 +1083,9 @@ let private push (state: Resolving) (rolls: RollResult list) (events: Event list
 /// Concentration spell ends the old one, and code rolls the effect: spell attacks with the spell attack bonus
 /// (`Checks.attackWithLine`), saves against the spell save DC (one damage roll for every target), healing, Magic
 /// Missile's darts. A `Narrated` spell rolls nothing. Targets who take damage roll for their own Concentration.
-let cast (rng: Rng) (world: World) (request: Cast) : V<CastOutcome> =
+/// `free`: a class feature's pool that pays for the cast instead of a slot, for a spell the feature always has
+/// prepared (Favored Enemy's Hunter's Mark, Paladin's Smite's Divine Smite; #27), cast at its own level.
+let private castPaid (free: string option) (rng: Rng) (world: World) (request: Cast) : V<CastOutcome> =
     validation {
         let! caster = findCharacter world request.Caster
 
@@ -1050,13 +1100,19 @@ let cast (rng: Rng) (world: World) (request: Cast) : V<CastOutcome> =
         do!
             require
                 [ Sheet.canAct caster, $"{caster.Name} cannot act right now"
-                  caster.Spells |> Option.exists _.Contains(spell.Key),
+                  free.IsSome || caster.Spells |> Option.exists _.Contains(spell.Key),
                   $"""{caster.Name} does not know {spell.Name} (knows: {caster.Spells |> Option.defaultValue Set.empty |> String.concat ", "})"""
                   // SRD 5.2.1 Armor Training: without training, "you can't cast spells" (#85).
                   not (Sheet.wearsUntrainedArmor world caster),
-                  $"{caster.Name} cannot cast spells in armour they are not trained with" ]
+                  $"{caster.Name} cannot cast spells in armour they are not trained with"
+                  // SRD 5.2.1 Rage: "you can't cast spells" (#27).
+                  not (Sheet.raging caster), $"{caster.Name} cannot cast spells while raging" ]
 
-        let! slotLevel, pool = slotFor caster entry spell request.SlotLevel
+        let! slotLevel, pool =
+            match free with
+            | Some name when request.SlotLevel |> Option.forall ((=) spell.Level) -> Ok(spell.Level, Some name)
+            | Some _ -> Error [ $"a free {spell.Name} is cast at level {spell.Level}" ]
+            | None -> slotFor caster entry spell request.SlotLevel
         let steps = if spell.Level = 0 then cantripTier caster.Level - 1 else slotLevel - spell.Level
 
         let rays =
@@ -1142,7 +1198,9 @@ let cast (rng: Rng) (world: World) (request: Cast) : V<CastOutcome> =
                         if target.Life = Dead then
                             state
                         else
-                            let roll, damageType = Checks.attackWithLine rng state.World (current state caster.Id) target line []
+                            // Innate Sorcery: "Advantage on the attack rolls of Sorcerer spells you cast" (#27).
+                            let sorcery = if Active.has InnateSorcery caster then [ Advantage ] else []
+                            let roll, damageType = Checks.attackWithLine rng state.World (current state caster.Id) target line sorcery
 
                             match roll with
                             | Attacked(_, _, _, _, _, true, _, amount) ->
@@ -1235,3 +1293,309 @@ let cast (rng: Rng) (world: World) (request: Cast) : V<CastOutcome> =
               Events = resolvedState.Events @ concentration
               SlotLevel = slotLevel }
     }
+
+/// Cast a spell, paying with a slot (see `castPaid`).
+let cast (rng: Rng) (world: World) (request: Cast) : V<CastOutcome> = castPaid None rng world request
+
+// ---------- class features (#27, SRD 5.2.1) ----------
+
+/// Which class feature to use, and on whom. Code-side only, like `Cast`: the model-facing order that makes one
+/// arrives with the wiring ticket. Features that add to a strike or a round (an extra action, extra Unarmed Strikes,
+/// a Dodge) spend their use here; the round runner plays the rest (see the hooks below).
+[<RequireQualifiedAccess>]
+type FeatureUse =
+    /// Fighter 1: regain 1d10 + Fighter level Hit Points.
+    | SecondWind
+    /// Fighter 2: one more action this turn (the round runner plays it).
+    | ActionSurge
+    /// Barbarian 1: Rage, for up to 10 minutes.
+    | Rage
+    /// Bard 1: give another creature a Bardic Inspiration die, for an hour.
+    | BardicInspiration of target: CharacterId
+    /// Paladin 1: restore Hit Points from the pool (only what heals is spent).
+    | LayOnHands of target: CharacterId * amount: int
+    /// Paladin 1: spend 5 from the pool to end the Poisoned condition.
+    | LayOnHandsCure of target: CharacterId
+    /// Cleric 2, Channel Divinity: Divine Spark heals, or harms (a Constitution save against the spell save DC).
+    | DivineSpark of target: CharacterId * harm: bool
+    /// Cleric 2, Channel Divinity: Turn Undead, told by the story (creature types are not on the sheet).
+    | TurnUndead
+    /// Paladin 3, Channel Divinity: Divine Sense, told by the story.
+    | DivineSense
+    /// Druid 2: Wild Shape. Temporary Hit Points equal to the Druid level; the beast form is the story's.
+    | WildShape
+    /// Monk 2, a Focus Point: two Unarmed Strikes (the round runner plays them).
+    | FlurryOfBlows
+    /// Monk 2, a Focus Point: Disengage and Dodge (the round runner plays the Dodge).
+    | PatientDefense
+    /// Monk 2, a Focus Point: Disengage and Dash, told by the story (no grid).
+    | StepOfTheWind
+    /// Sorcerer 1: Innate Sorcery, for 1 minute.
+    | InnateSorcery
+    /// Warlock 2: regain expended Pact Magic slots, up to half the maximum (round up).
+    | MagicalCunning
+    /// Ranger 1: Hunter's Mark without a spell slot.
+    | FavoredEnemy of target: CharacterId
+    /// Paladin 2: Divine Smite without a spell slot.
+    | PaladinsSmite
+
+type UseFeature = { User: CharacterId; Use: FeatureUse }
+
+/// What a feature use rolled and did.
+type FeatureOutcome =
+    { Rolls: RollResult list
+      Events: Event list }
+
+/// The feature behind a use, and its cost from the pool.
+let private featureOf (use': FeatureUse) =
+    match use' with
+    | FeatureUse.SecondWind -> Features.SecondWind, 1
+    | FeatureUse.ActionSurge -> Features.ActionSurge, 1
+    | FeatureUse.Rage -> Features.Rage, 1
+    | FeatureUse.BardicInspiration _ -> Features.BardicInspiration, 1
+    | FeatureUse.LayOnHands(_, amount) -> Features.LayOnHands, amount
+    | FeatureUse.LayOnHandsCure _ -> Features.LayOnHands, 5
+    | FeatureUse.DivineSpark _
+    | FeatureUse.TurnUndead
+    | FeatureUse.DivineSense -> Features.ChannelDivinity, 1
+    | FeatureUse.WildShape -> Features.WildShape, 1
+    | FeatureUse.FlurryOfBlows
+    | FeatureUse.PatientDefense
+    | FeatureUse.StepOfTheWind -> Features.MonksFocus, 1
+    | FeatureUse.InnateSorcery -> Features.InnateSorcery, 1
+    | FeatureUse.MagicalCunning -> Features.MagicalCunning, 1
+    | FeatureUse.FavoredEnemy _ -> Features.FavoredEnemy, 1
+    | FeatureUse.PaladinsSmite -> Features.PaladinsSmite, 1
+
+/// The Channel Divinity effects each class has at levels 1 to 3 (SRD 5.2.1).
+let private channelFor (classKey: string option) (use': FeatureUse) =
+    match use', classKey with
+    | (FeatureUse.DivineSpark _ | FeatureUse.TurnUndead), Some "cleric"
+    | FeatureUse.DivineSense, Some "paladin" -> true
+    | (FeatureUse.DivineSpark _ | FeatureUse.TurnUndead | FeatureUse.DivineSense), _ -> false
+    | _ -> true
+
+/// Use a class feature (SRD 5.2.1, levels 1 to 3). Refused unless the user can act, their class has the feature at
+/// their level, its pool has the uses (or Hit Points, for Lay on Hands) left, and the target suits it (present, not
+/// dead; another creature for Bardic Inspiration and Divine Spark). Then the use is spent and code rolls the effect.
+/// A refused use draws no dice and changes nothing.
+let useFeature (rng: Rng) (world: World) (request: UseFeature) : V<FeatureOutcome> =
+    validation {
+        let! user = findCharacter world request.User
+        let feature, asked = featureOf request.Use
+        let pool = Features.poolName feature |> Option.defaultValue ""
+        let left = user.Resources.TryFind pool |> Option.map _.Current |> Option.defaultValue 0
+
+        let target =
+            match request.Use with
+            | FeatureUse.BardicInspiration id
+            | FeatureUse.LayOnHands(id, _)
+            | FeatureUse.LayOnHandsCure id
+            | FeatureUse.DivineSpark(id, _)
+            | FeatureUse.FavoredEnemy id -> Some id
+            | _ -> None
+
+        do!
+            require
+                [ Sheet.canAct user, $"{user.Name} cannot act right now"
+                  Sheet.hasFeature user feature && channelFor user.Class request.Use,
+                  $"""{user.Name} has no {request.Use} (a level {user.Level} {defaultArg user.Class "character"})""" ]
+
+        let! targetCharacter =
+            match target with
+            | None -> Ok None
+            | Some id ->
+                match world.Characters.TryFind id with
+                | None -> Error [ $"no character with id '{Id.character id}'" ]
+                | Some found when found.Location <> user.Location -> Error [ $"{found.Name} is not here" ]
+                | Some found when found.Life = Dead -> Error [ $"{found.Name} is dead" ]
+                | Some found -> Ok(Some found)
+
+        let other = targetCharacter |> Option.forall (fun found -> found.Id <> user.Id)
+
+        // Lay on Hands spends only what it heals.
+        let cost =
+            match request.Use, targetCharacter with
+            | FeatureUse.LayOnHands(_, amount), Some found -> min amount (found.Hp.Max - found.Hp.Current)
+            | _ -> asked
+
+        let pactSlots = user.Resources.TryFind Spellcasting.pactPool
+
+        do!
+            require
+                [ asked > 0, "the amount must be positive"
+                  cost > 0, $"""{targetCharacter |> Option.map _.Name |> Option.defaultValue user.Name} is not hurt"""
+                  left >= cost, $"{user.Name} has only {left} {pool} left"
+                  (match request.Use with
+                   | FeatureUse.BardicInspiration _
+                   | FeatureUse.DivineSpark _ -> other
+                   | _ -> true),
+                  "it must be given to another creature"
+                  (match request.Use, targetCharacter with
+                   | FeatureUse.BardicInspiration _, Some found -> not (Active.has (Inspired(0, user.Id)) found)
+                   | _ -> true),
+                  "a creature can have only one Bardic Inspiration die at a time"
+                  (match request.Use, targetCharacter with
+                   | FeatureUse.LayOnHandsCure _, Some found -> found.Conditions.ContainsKey Poisoned
+                   | _ -> true),
+                  "only the Poisoned condition is cured"
+                  (match request.Use with
+                   | FeatureUse.Rage ->
+                       not (Sheet.raging user)
+                       && not (Sheet.bodyArmor world user |> Option.exists (fun armor -> armor.Category = Srd.ArmorCategory.Heavy))
+                   | FeatureUse.InnateSorcery -> not (Active.has InnateSorcery user)
+                   | _ -> true),
+                  $"{user.Name} cannot use {request.Use} now (already in effect, or in heavy armour)"
+                  (match request.Use with
+                   | FeatureUse.MagicalCunning -> pactSlots |> Option.exists (fun slots -> slots.Current < slots.Max)
+                   | _ -> true),
+                  $"{user.Name} has no expended pact slot" ]
+
+        let spend = ResourceSet(user.Id, pool, left - cost)
+        let unrolled events = { FeatureOutcome.Rolls = [ Unrolled user.Id ]; Events = spend :: events }
+        let only events = { FeatureOutcome.Rolls = []; Events = spend :: events }
+        let freeCast spell targets =
+            castPaid (Some pool) rng world { Caster = user.Id; Spell = spell; SlotLevel = None; Targets = targets }
+            |> Result.map (fun outcome -> { FeatureOutcome.Rolls = outcome.Rolls; Events = outcome.Events })
+
+        let! outcome =
+            match request.Use, targetCharacter with
+            | FeatureUse.SecondWind, _ ->
+                let _, rolled = Rng.roll rng (Dice.d 1 10 |> Dice.plus user.Level)
+                Ok(only (heal user (max 0 rolled)))
+            | FeatureUse.Rage, _ ->
+                // "You can't maintain Concentration": raging ends it.
+                Ok(only (Spellcasting.endConcentration world user "raged" @ [ FeatureStarted(user.Id, ClassFeatures.lasting world Raging 10) ]))
+            | FeatureUse.BardicInspiration _, Some found ->
+                Ok(only [ FeatureStarted(found.Id, ClassFeatures.lasting world (Inspired(Features.bardicDieAt user.Level, user.Id)) 60) ])
+            | FeatureUse.LayOnHands _, Some found -> Ok(only (heal found cost))
+            | FeatureUse.LayOnHandsCure _, Some found -> Ok(only [ ConditionRemoved(found.Id, Poisoned) ])
+            | FeatureUse.DivineSpark(_, harm), Some found ->
+                // "Roll 1d8 and add your Wisdom modifier" (2d8 at Cleric 7, 3d8 at 13, 4d8 at 18).
+                let dice = 1 + (if user.Level >= 7 then 1 else 0) + (if user.Level >= 13 then 1 else 0) + (if user.Level >= 18 then 1 else 0)
+                let _, rolled = Rng.roll rng (Dice.d dice 8 |> Dice.plus (Sheet.modifier user Wisdom))
+                let amount = max 0 rolled
+
+                if harm then
+                    let dc = Sheet.spellSaveDc user |> Option.defaultValue 10
+                    let save = Checks.checkDc rng world found (SavingThrow Constitution) dc Normal
+
+                    let taken =
+                        match save with
+                        | Checked(_, _, _, _, true) -> amount / 2
+                        | _ -> amount
+
+                    let hurt = if taken > 0 then damageRolled rng world found taken Radiant $"{user.Name}'s Divine Spark" else []
+                    Ok { FeatureOutcome.Rolls = [ save ]; Events = spend :: hurt @ provoked found }
+                else
+                    Ok(only (heal found amount))
+            | FeatureUse.WildShape, _ ->
+                // "Temporary Hit Points equal to your Druid level"; Temporary Hit Points never stack (the higher stays).
+                let temp = max user.Hp.Temp user.Level
+                Ok(only [ TemporaryHpGained(user.Id, temp - user.Hp.Temp, { user.Hp with Temp = temp }) ])
+            | FeatureUse.InnateSorcery, _ -> Ok(only [ FeatureStarted(user.Id, ClassFeatures.lasting world InnateSorcery 1) ])
+            | FeatureUse.MagicalCunning, _ ->
+                match pactSlots with
+                | Some slots ->
+                    let regained = min (slots.Max - slots.Current) ((slots.Max + 1) / 2)
+                    Ok(only [ ResourceSet(user.Id, Spellcasting.pactPool, slots.Current + regained) ])
+                | None -> Error [ $"{user.Name} has no pact slots" ]
+            | FeatureUse.FavoredEnemy _, Some found -> freeCast "hunters-mark" [ found.Id ]
+            | FeatureUse.PaladinsSmite, _ -> freeCast "divine-smite" []
+            | (FeatureUse.ActionSurge | FeatureUse.TurnUndead | FeatureUse.DivineSense | FeatureUse.FlurryOfBlows
+              | FeatureUse.PatientDefense | FeatureUse.StepOfTheWind), _ -> Ok(unrolled [])
+            | _, None -> Error [ $"{request.Use} needs a target" ]
+
+        return outcome
+    }
+
+// ---------- hooks for the strike and round paths (#27; not wired yet) ----------
+
+/// Sneak Attack (Rogue 1) after an attack roll: on a hit that qualifies (`ClassFeatures.sneakAttackApplies`, with the
+/// roll's own Advantage), the extra d6s (doubled on a Critical Hit) of the weapon's damage type, through
+/// `damageRolled`. `world` is the world after the hit's own damage. Returns the extra damage and its events; (0, [])
+/// and no dice drawn when it does not apply. Once per turn: the caller calls it for one attack a turn.
+let sneakAttack (rng: Rng) (world: World) (attacker: Character) (weapon: ItemId option) (roll: RollResult) =
+    let weaponData =
+        weapon
+        |> Option.bind world.Items.TryFind
+        |> Option.filter (fun item -> not (item.Tags.Contains "destroyed"))
+        |> Option.bind (fun item ->
+            match item.Kind with
+            | Weapon key -> Srd.tryWeapon key
+            | _ -> None)
+
+    match roll, weaponData with
+    | Attacked(_, targetId, _, d20, _, true, critical, _), Some data ->
+        match world.Characters.TryFind targetId with
+        | Some target when target.Life <> Dead && ClassFeatures.sneakAttackApplies world attacker target weaponData d20.Advantage ->
+            let _, extra = Rng.roll rng (ClassFeatures.sneakAttackDice attacker critical)
+            extra, damageRolled rng world target extra data.DamageType $"{attacker.Name}'s Sneak Attack"
+        | _ -> 0, []
+    | _ -> 0, []
+
+/// The d20 of a failed check with `bonus` added, and whether it now succeeds (an automatic failure stays failed).
+let private boosted (world: World) (roll: RollResult) (bonus: int) =
+    match roll with
+    | Checked(actor, kind, dc, d20, false) ->
+        let raised = { d20 with Modifier = d20.Modifier + bonus; Total = d20.Total + bonus }
+
+        let success =
+            raised.Total >= dc
+            && world.Characters.TryFind actor |> Option.exists (fun character -> not (Checks.autoFail character kind))
+
+        Some(Checked(actor, kind, dc, raised, success))
+    | _ -> None
+
+/// Bardic Inspiration spent: "when the creature fails a D20 Test, the creature can roll the Bardic Inspiration die and
+/// add the number rolled to the d20". Code spends a held die on the first failed check or save (docs/rules-cuts.md).
+/// Returns the new roll and the die's end; None, with no dice drawn, for a success or a roller holding no die.
+let inspire (rng: Rng) (world: World) (roll: RollResult) =
+    match roll with
+    | Checked(actor, _, _, _, false) ->
+        world.Characters.TryFind actor
+        |> Option.bind (Active.tryFind (Inspired(0, actor)))
+        |> Option.bind (fun held ->
+            match held.Feature with
+            | Inspired(sides, _) ->
+                let _, rolled = Rng.roll rng (Dice.d 1 sides)
+                boosted world roll rolled |> Option.map (fun raised -> raised, [ FeatureEnded(actor, held.Feature, "spent on a failed roll") ])
+            | _ -> None)
+    | _ -> None
+
+/// Tactical Mind (Fighter 2): "When you fail an ability check, you can expend a use of your Second Wind ... roll 1d10
+/// and add the number rolled to the ability check ... If the check still fails, this use of Second Wind isn't
+/// expended." Code uses it on any failed ability check while a use is left. None, with no dice drawn, otherwise.
+let tacticalMind (rng: Rng) (world: World) (roll: RollResult) =
+    match roll with
+    | Checked(actor, (SkillCheck _ | AbilityCheck _), _, _, false) ->
+        world.Characters.TryFind actor
+        |> Option.filter (fun fighter -> Sheet.hasFeature fighter Features.TacticalMind)
+        |> Option.bind (fun fighter ->
+            match fighter.Resources.TryFind Features.Pools.secondWind with
+            | Some uses when uses.Current > 0 ->
+                let _, rolled = Rng.roll rng (Dice.d 1 10)
+
+                boosted world roll rolled
+                |> Option.map (fun raised ->
+                    match raised with
+                    | Checked(_, _, _, _, true) -> raised, [ ResourceSet(actor, Features.Pools.secondWind, uses.Current - 1) ]
+                    | _ -> raised, [])
+            | _ -> None)
+    | _ -> None
+
+/// Uncanny Metabolism (Monk 2), when the Monk rolls Initiative: "regain all expended Focus Points ... roll your Martial
+/// Arts die, and regain a number of Hit Points equal to your Monk level plus the number rolled", once per Long Rest.
+/// Code uses it when a Focus Point is spent. No events, and no dice drawn, otherwise.
+let uncannyMetabolism (rng: Rng) (world: World) (who: CharacterId) =
+    match world.Characters.TryFind who with
+    | Some monk when Sheet.hasFeature monk Features.UncannyMetabolism && Sheet.canAct monk ->
+        match monk.Resources.TryFind Features.Pools.uncannyMetabolism, monk.Resources.TryFind Features.Pools.focusPoints with
+        | Some uses, Some focus when uses.Current > 0 && focus.Current < focus.Max ->
+            let _, rolled = Rng.roll rng (Dice.d 1 (Features.martialArtsDie monk.Level) |> Dice.plus monk.Level)
+
+            [ ResourceSet(who, Features.Pools.uncannyMetabolism, uses.Current - 1)
+              ResourceSet(who, Features.Pools.focusPoints, focus.Max)
+              yield! heal monk rolled ]
+        | _ -> []
+    | _ -> []
