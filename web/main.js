@@ -22,6 +22,12 @@ const panelBody = byId("panel-body");
 // The quill's slash commands (#89): completions, book commands done here, a command checked before its page.
 const quill = new Quill(form, input, {
     storyId: () => state.view?.Header.Id,
+    tableCard: byId("table-talk"),
+    answered: () => {
+        const id = state.view?.Header.Id;
+        if (id)
+            void refreshJournal(id);
+    },
     book: (verb) => {
         const id = state.view?.Header.Id;
         if (!id || state.writing)
@@ -320,6 +326,14 @@ async function refreshPortraits(storyId) {
     if (!view || state.view?.Header.Id !== storyId)
         return;
     state.view = { ...state.view, Party: view.Party, People: view.People };
+    renderPanel();
+}
+/** The DM answered at the table (#120): the Journal now holds the aside. Only the Journal changes (no time passes). */
+async function refreshJournal(storyId) {
+    const view = await api.getStory(storyId).catch(() => undefined);
+    if (!view || state.view?.Header.Id !== storyId)
+        return;
+    state.view = { ...state.view, Journal: view.Journal };
     renderPanel();
 }
 /** The engraver is done with page `number` (its picture arrived, or the stream ended without one). */

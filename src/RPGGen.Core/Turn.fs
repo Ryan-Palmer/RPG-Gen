@@ -177,6 +177,18 @@ type Resolution =
 
 type Rejection = { Op: Op; Errors: string list }
 
+/// A question asked at the table between pages (#120) and the DM's answer, attached to the page it was asked on. An
+/// answer may set new world facts: `Requested` holds them as ops (SetFact, AddLore, UpdateDescription only), and the
+/// accepted ones' `Events` are folded after the page's own events (Evolve.ofPages), so later pages stay consistent
+/// with what the players were told. No time passes. Stored beside the page log (Store: asides.jsonl), so a torn-out
+/// page takes its asides with it and a fork keeps those up to its page.
+type Aside =
+    { Question: string
+      Answer: string
+      Requested: Op list
+      Rejected: Rejection list
+      Events: Event list }
+
 type Page =
     { Number: int // 0 is the opening page (story setup)
       Input: string // what the player typed ("" on the opening page)
@@ -201,7 +213,10 @@ type Page =
       ImagePrompt: string option
       Image: string option // path relative to the story folder
       Audio: string option
-      Timings: Map<string, float> } // stage -> seconds
+      Timings: Map<string, float> // stage -> seconds
+      /// Questions asked at the table while this was the latest page (#120), oldest first; their events fold after the
+      /// page's. Never written in pages.jsonl (Store merges asides.jsonl on load). Missing = None.
+      Asides: Aside list option }
 
 /// Where a forked story came from: the parent story and the page the fork was taken at (its pages 0..Page are the parent's).
 type ParentLink = { Story: string; Page: int }

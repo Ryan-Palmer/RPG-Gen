@@ -195,9 +195,14 @@ let evolve (world: World) (event: Event) : World =
 
 let fold (world: World) (events: Event seq) = Seq.fold evolve world events
 
+/// Everything a page committed to the log, in order: its own events, then its asides' (#120: facts told at the table
+/// while it was the latest page).
+let pageEvents (page: Page) =
+    page.Events @ (page.Asides |> Option.defaultValue [] |> List.collect _.Events)
+
 /// The world after a list of pages (the whole story, or up to the page being viewed).
 let ofPages (pages: Page seq) =
-    pages |> Seq.collect _.Events |> fold empty
+    pages |> Seq.collect pageEvents |> fold empty
 
 /// Every place the party has stood: where the story began and everywhere it moved to (#91). These are the only
 /// events that set PartyLocation, so the set always holds the place the party is in now. Derived from the log,

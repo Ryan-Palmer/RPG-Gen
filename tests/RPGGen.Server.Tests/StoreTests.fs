@@ -26,6 +26,7 @@ let private page (number: int) : Page =
       Requested = []
       Rejected = []
       Repaired = false
+      Asides = None
       FirstOps = None
       FirstRejected = None
       Events = []

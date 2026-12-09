@@ -250,8 +250,10 @@ test("one status region speaks for a turn; the page itself is not a live region 
   await expect(page.locator("#right-page")).not.toHaveAttribute("aria-live", /.*/);
   await write(page, "We wait for the fog to lift.");
   await expect(page.locator("#right-page .live .narration")).toContainText("off the water");
-  // The quill's note (#89) is its own alert, heard only when a slash command is refused; it says nothing in a turn.
-  await expect(page.locator("[aria-live], [role=status], [role=alert]:not(#quill-note)")).toHaveCount(1);
+  // The quill's note (#89) is its own alert, heard only when a slash command is refused, and the DM's answers card
+  // (#120) speaks only for an /ask (hidden until one is answered); neither says anything in a turn.
+  await expect(page.locator("[aria-live]:not(#table-talk), [role=status], [role=alert]:not(#quill-note)")).toHaveCount(1);
+  await expect(page.locator("#table-talk")).toBeHidden();
   await expect(page.locator("#quill-note")).toBeEmpty();
   await expect(page.locator("#status")).toHaveAttribute("role", "status");
 });

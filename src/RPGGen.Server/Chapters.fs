@@ -73,7 +73,7 @@ type private Walk =
       Begun: (int * string) list }
 
 let private step (walk: Walk) (page: Page) : Walk =
-    let after = Evolve.fold walk.World page.Events
+    let after = Evolve.fold walk.World (Evolve.pageEvents page)
 
     let begins =
         match walk.Begun with

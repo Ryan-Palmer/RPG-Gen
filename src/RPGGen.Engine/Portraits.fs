@@ -38,7 +38,7 @@ type private Folded =
 /// whose events change how they are drawn. A level-up or a non-visual change to the sheet adds none.
 let looksOf (pages: Page seq) : Map<CharacterId, Look list> =
     let step (folded: Folded) (page: Page) =
-        let world = Evolve.fold folded.World page.Events
+        let world = Evolve.fold folded.World (Evolve.pageEvents page)
 
         let updated =
             page.Events

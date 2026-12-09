@@ -36,6 +36,8 @@ type Engine =
       Suggester: Llm.Agent
       /// A new world and party from one line (#42); never part of a story.
       WorldRoller: Llm.Agent
+      /// The DM answering a player's question between pages (#120); never part of a turn.
+      Asker: Llm.Agent
       /// For direct calls that need what the Agent Framework does not surface (logprobs: the roll check).
       Http: HttpClient
       Settings: Llm.Settings
@@ -52,6 +54,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       Narrator = Llm.agent client "narrator" Prompts.narrator 0.9f
       Suggester = Llm.agent client "suggester" Prompts.suggester 0.9f
       WorldRoller = Llm.agent client "worldroller" Prompts.worldRoller 0.9f
+      Asker = Llm.agent client "asker" Prompts.asker 0.4f
       Http = http
       Settings = settings
       Calls = Collections.Concurrent.ConcurrentQueue()
@@ -136,6 +139,7 @@ let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit)
               Requested = []
               Rejected = []
               Repaired = false
+              Asides = None
               FirstOps = None
               FirstRejected = None
               Events = events
@@ -663,6 +667,7 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
               Requested = resolution.Ops
               Rejected = rejected
               Repaired = repaired
+              Asides = None
               FirstOps = if repaired then Some first else None
               FirstRejected = if repaired then Some rejected1 else None
               Events = allEvents
@@ -705,4 +710,21 @@ let rollWorld (engine: Engine) (prompt: string) (ct: CancellationToken) =
 
         // The first line is for the reader; the rest went to the logs with the call.
         return result |> Result.mapError (fun error -> error.Split('\n')[0])
+    }
+
+/// The DM's answer to a player's question between pages (#120). `prompt` is Prompts.askUser over the players' view
+/// only, `schema` is Schema.tableReply for the world. Never part of a turn: the caller settles and stores the answer
+/// (Ask.settle, Store.appendAside), no time passes, and the call is not queued in `engine.Calls`.
+let ask (engine: Engine) (schema: string) (prompt: string) (ct: CancellationToken) =
+    task {
+        let! result, _, _ = Llm.runJson<Schema.TableReply> engine.Asker "answer" schema prompt ct
+
+        return
+            result
+            |> Result.map (fun (reply: Schema.TableReply) ->
+                match reply.Reply with
+                | Schema.Told told -> Schema.Told { told with Answer = Prompts.tidyAnswer told.Answer }
+                | Schema.NeedsCheck needed -> Schema.NeedsCheck { needed with Answer = Prompts.tidyAnswer needed.Answer })
+            // The first line is for the reader; the rest went to the logs with the call.
+            |> Result.mapError (fun error -> error.Split('\n')[0])
     }

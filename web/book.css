@@ -1459,3 +1459,44 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .masthead h1, .book.closed .cover::after, .plate-caption, .plate-number, .running-head, .action, .panel-title,
 .quest-title, .place-name, .gallery-heading, .library-heading, .tale-title, .spine-title, .volume-title,
 .character-heading, .wizard-errors-title { font-family: var(--display); }
+
+/* Table talk (#120): the DM's answers to /ask, on a card laid on the desk beside the book (over its right margin on a
+   wide desk; below the book on a narrow screen). Never a page. */
+.desk { position: relative; }
+.table-talk {
+  position: absolute; right: 1rem; bottom: 1rem; z-index: 6;
+  width: min(19rem, calc(100vw - 2rem)); max-height: 60%; overflow-y: auto;
+  padding: 0.7rem 1rem 0.8rem;
+  background: var(--grain), var(--paper-light);
+  border: 1px solid var(--paper-edge); border-radius: 3px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+  transform: rotate(-0.6deg);
+  font-size: 0.95rem; color: var(--ink);
+}
+.table-talk[hidden] { display: none; }
+.table-talk-title { margin: 0 1.6rem 0.4rem 0; font-family: var(--display); font-size: 1.05rem; font-weight: normal; color: var(--leather); }
+.table-talk-close {
+  position: absolute; top: 0.3rem; right: 0.45rem;
+  border: 0; background: none; color: var(--faded); font: inherit; font-size: 1.3rem; line-height: 1; cursor: pointer;
+}
+.table-talk-close:focus-visible { outline: 2px solid var(--vermilion); outline-offset: 2px; }
+.table-talk-list { list-style: none; margin: 0; padding: 0; }
+.table-talk-item + .table-talk-item { margin-top: 0.55rem; padding-top: 0.5rem; border-top: 1px dashed rgba(43, 29, 20, 0.3); }
+.table-talk-item:not(:first-child) { opacity: 0.72; }
+.table-talk-question { margin: 0; font-style: italic; color: var(--ink-soft); }
+.table-talk-question::before { content: "You ask: "; font-style: normal; color: var(--faded); }
+.table-talk-answer { margin: 0.2rem 0 0; }
+.table-talk-item[data-source="rules"] .table-talk-answer::before { content: "From your sheet: "; color: var(--faded); }
+.table-talk-item.pending .table-talk-answer { color: var(--faded); }
+.table-talk-check { margin-top: 0.35rem; }
+
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+  .table-talk { position: static; width: auto; max-height: none; margin: 0.8rem 0 0; transform: none; }
+}
+
+/* Asides in the Journal (#120): questions asked at the table on a page, under its entry. */
+.entry-asides { list-style: none; margin: 0.25rem 0 0.2rem 1.2rem; padding: 0; font-size: 0.9em; }
+.entry-aside + .entry-aside { margin-top: 0.2rem; }
+.entry-aside-question { font-style: italic; color: var(--ink-soft); }
+.entry-aside-question::before { content: "Asked: "; font-style: normal; color: var(--faded); }
+.entry-aside-answer { display: block; }

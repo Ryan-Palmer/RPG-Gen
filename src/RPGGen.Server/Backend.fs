@@ -38,6 +38,10 @@ type Backend =
       /// Three moves for a hesitating reader (#43), from the suggester's prompt (Suggest.prompt: the players' view
       /// only). Never stored.
       Suggest: string -> CancellationToken -> Task<Result<Schema.Suggestions, string>>
+      /// The DM's answer to a player's question between pages (#120), given the asker's schema (Schema.tableReply) and
+      /// prompt (Questions.prompt: the players' view only). The route settles and stores it (Ask.settle,
+      /// Store.appendAside); no time passes.
+      Ask: string -> string -> CancellationToken -> Task<Result<Schema.TableAnswer, string>>
       /// A new world and party for the wizard's form from the world roller's prompt (#42: Prompts.rollWorldUser over the
       /// reader's line). Never stored; Core checks it like any written world.
       RollWorld: string -> CancellationToken -> Task<Result<Creation.WorldChoice, string>> }
@@ -67,4 +71,5 @@ let live () =
                 | None -> Task.FromResult(Error $"no tale '{key}'")
       Turn = Pipeline.turn engine
       Suggest = Pipeline.suggest engine
+      Ask = Pipeline.ask engine
       RollWorld = Pipeline.rollWorld engine }

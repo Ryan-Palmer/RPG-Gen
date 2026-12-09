@@ -78,10 +78,15 @@ type PlaceView =
       Visited: bool
       Exits: ExitView list }
 
+/// A question asked at the table and the DM's answer (#120), as the Journal shows it.
+type AsideView = { Question: string; Answer: string }
+
 type JournalEntry =
     { Number: int
       Input: string
-      Summary: string }
+      Summary: string
+      /// The questions asked at the table while this was the latest page (#120), oldest first.
+      Asides: AsideView list }
 
 /// One roll, ready for the dice badge.
 type RollView =
@@ -476,7 +481,17 @@ let forPlayers (page: Page) : Page =
         Rejected = []
         FirstOps = None
         FirstRejected = None
-        Beat = "" }
+        Beat = ""
+        // An aside's question and answer are the table's; its ops and rejections (a refused fact's key) are the DM's.
+        Asides =
+            page.Asides
+            |> Option.map (
+                List.map (fun aside ->
+                    { aside with
+                        Requested = []
+                        Rejected = []
+                        Events = [] })
+            ) }
 
 /// A turn's event as the players may see it: the finished page through `forPlayers`, the Resolver's beat left out.
 let eventForPlayers (event: Pipeline.TurnEvent) : Pipeline.TurnEvent =
@@ -578,12 +593,16 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
         |> List.map (fun page ->
             { Number = page.Number
               Input = page.Input
-              Summary = page.Summary })
+              Summary = page.Summary
+              Asides =
+                page.Asides
+                |> Option.defaultValue []
+                |> List.map (fun aside -> { Question = aside.Question; Answer = aside.Answer }) })
       Chapters = Chapters.ofPages story.Pages
       Dice =
         // Each page's dice from the world before it (a round page's order of battle is that page's fight).
         story.Pages
-        |> List.mapFold (fun before page -> pageDice world before page, Evolve.fold before page.Events) Evolve.empty
+        |> List.mapFold (fun before page -> pageDice world before page, Evolve.fold before (Evolve.pageEvents page)) Evolve.empty
         |> fst
       Names =
         (party |> List.map (fun character -> character.Id, character.Name))

@@ -750,3 +750,74 @@ let rollWorldUser (line: string) =
     match line.Trim() with
     | "" -> "The reader left the line empty: choose any world and party you like.\n\nThe new world and party."
     | words -> $"THE READER'S LINE: {words}\n\nThe new world and party for this line."
+
+// ---------- Questions to the DM (#120) ----------
+
+/// The asker: the DM answering a player's question at the table, between pages. It sees only the players' view (never
+/// the state slice, the DM's notebook, hidden places or the dice seed), so an answer cannot give a secret away, plus
+/// what was told at the table before. An answer that sets something new says so in NewFacts; code checks each against
+/// the world (Ask.settle) and stores it, so later pages keep to it. A question a roll would settle is answered with the
+/// skill, and code offers the check. No example answers (docs/holly-lessons.md). Not yet measured (DECISIONS, 9 Dec).
+let asker =
+    """You are the Dungeon Master of a D&D storybook game, answering a player's question at the table between turns.
+No time passes and nothing happens in the story while you answer.
+You see only what the players know: the party's sheet, the people with them, the story so far, the latest page, and
+what you have told them at the table before.
+Answer from what is written below first. If it is there, use it and add no new facts.
+If it is not, you may decide a small, ordinary detail the party could plainly see or already know (how far a place is,
+what the weather is like on the road, what a common thing looks like), and write each new detail in NewFacts: a Fact
+(a short key and its value), a Lore line, or a Describe for someone or something listed below. Never decide secrets,
+hidden things, what someone is thinking, or how anything will turn out; for those, say the party does not know yet.
+If only a roll could settle the question (whether someone is lying, whether there are traps, what a strange mark
+means, whether a climb is safe), choose NeedsCheck with the one skill that would settle it, and say in one sentence
+that the party would have to try; never give the result. Otherwise choose Told.
+Speak as the DM to the players: warm, plain and short, at most three sentences, in the second person ("you")."""
+
+/// A table answer as the page shows it, at most.
+let maxAnswer = 400
+
+/// The latest answers given at the table that the asker sees.
+let tableHistory = 6
+
+/// The asker's user turn, from players-safe parts only (as `suggestUser`): the players' sheet, the people with the
+/// party as the party saw them, the journal's summaries, the latest page's words, what was told at the table before
+/// (earlier questions and answers, and the facts and lore they set), what an answer may describe (id: name), then the
+/// player's question.
+let askUser
+    (sheet: string)
+    (people: string list)
+    (journal: string list)
+    (latestPage: string)
+    (told: string list)
+    (describable: string list)
+    (question: string)
+    =
+    let recent = journal |> List.skip (max 0 (journal.Length - suggestionJournal))
+
+    let section (title: string) (lines: string list) =
+        if lines.IsEmpty then [] else [ ""; title; yield! lines ]
+
+    [ sheet.Trim()
+      yield! section "PEOPLE WITH THE PARTY:" people
+      yield! section "STORY SO FAR (one line per page):" (recent |> List.map (fun line -> $"- {line.Trim()}"))
+      yield! section "THE LATEST PAGE:" (if String.IsNullOrWhiteSpace latestPage then [] else [ latestPage.Trim() ])
+      yield! section "TOLD AT THE TABLE BEFORE:" told
+      yield! section "YOU MAY DESCRIBE (id: name):" describable
+      ""
+      $"THE PLAYER ASKS: {question.Trim()}"
+      ""
+      "Your answer as the DM." ]
+    |> String.concat "\n"
+
+/// An answer as the page shows it: spaces collapsed, cut at `maxAnswer` on a word.
+let tidyAnswer (answer: string) =
+    let single = String.Join(" ", answer.Split([| ' '; '\t'; '\r'; '\n' |], StringSplitOptions.RemoveEmptyEntries))
+
+    if single.Length <= maxAnswer then
+        single
+    else
+        let cut = single.Substring(0, maxAnswer)
+
+        match cut.LastIndexOf ' ' with
+        | space when space > 0 -> cut.Substring(0, space).TrimEnd(',', ';', ':') + "…"
+        | _ -> cut + "…"

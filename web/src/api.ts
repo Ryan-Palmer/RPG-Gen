@@ -125,10 +125,18 @@ export interface ChapterView {
   Last: number;
 }
 
+/** A question asked at the table and the DM's answer (#120). */
+export interface AsideView {
+  Question: string;
+  Answer: string;
+}
+
 export interface JournalEntry {
   Number: number;
   Input: string;
   Summary: string;
+  /** Questions asked at the table while this was the latest page (#120), oldest first. */
+  Asides?: AsideView[];
 }
 
 export type RollOutcome =
@@ -505,6 +513,27 @@ export interface Suggestions {
 /** Ask for suggested moves; 409 while a turn is being written. `signal` aborts the request (and the model call). */
 export const getSuggestions = (id: string, signal: AbortSignal) =>
   getJson<Suggestions>(`/api/stories/${encodeURIComponent(id)}/suggestions`, { signal });
+
+/** The DM's answer to a question between pages (#120). Never a page; no time passes; not stored. */
+export interface TableAnswer {
+  Page: number;
+  Question: string;
+  Answer: string;
+  /** rules: code read the party's sheets; dm: the asker (the model, on the players' view). */
+  Source: "rules" | "dm";
+  /** The `/check` command a roll would need, offered as a button that fills the quill. */
+  Check?: string;
+  /** The check's skill, as the page names it. */
+  Skill?: string;
+}
+
+/** Ask the DM; 409 while a turn is being written (for a question the model answers). */
+export const ask = (id: string, question: string) =>
+  getJson<TableAnswer>(`/api/stories/${encodeURIComponent(id)}/ask`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ Question: question }),
+  });
 
 /** Would this command be refused now? Its reason, or undefined when it fits (free text always fits). */
 export async function checkCommand(id: string, input: string): Promise<string | undefined> {
