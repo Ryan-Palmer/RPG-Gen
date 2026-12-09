@@ -166,6 +166,17 @@ let tests =
               Expect.equal (ids (Mechanics.dropUnasked world "Mira calls and Bram watches." both)) [ miraId; bramId ] "both named"
               Expect.equal (ids (Mechanics.dropUnasked world "She calls out." both)) [ miraId; bramId ] "nobody named"
 
+              // First person: the speaker is the unnamed member, and keeps their action (issue #6).
+              let climb = [ act miraId "Mira climbs"; act bramId "Bram holds the rope" ]
+
+              Expect.equal
+                  (ids (Mechanics.dropUnasked world "I climb while Bram holds the rope." climb))
+                  [ miraId; bramId ]
+                  "the speaker's climb is kept"
+
+              Expect.equal (ids (Mechanics.dropUnasked world "Bram, help me up." climb)) [ miraId; bramId ] "me"
+              Expect.equal (ids (Mechanics.dropUnasked world "Bram holds the rope." climb)) [ bramId ] "no first person: dropped as before"
+
               let tam = CharacterId "old-tam"
               let withNpc = [ act miraId "Mira asks for directions"; act tam "Old Tam points the way" ]
 

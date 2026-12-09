@@ -12,6 +12,9 @@ let wholeWords (words: string list) =
 let ownership =
     wholeWords [ "his"; "her"; "their"; "my"; "its"; "with"; "using"; @"carr\w*"; "keeps?"; "holds?"; "has"; "had" ]
 
+/// Words for the speaker: the player speaking as one party member ("I climb while Bram holds the rope").
+let firstPerson = wholeWords [ "I"; "me"; "my"; "myself" ] // not "mine": a mine cart
+
 /// Words that speak for the whole party rather than one member.
 let group =
     wholeWords [ "we"; "us"; "our"; "they"; "them"; "everyone"; "everybody"; "all"; "together"; "party"; "both"; "others"; "rest" ]

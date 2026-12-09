@@ -103,6 +103,9 @@ let settleTrivial (action: PlannedAction) =
 /// "everyone"...). The Interpreter adds unasked actions for the other party member, nearly always a Perception
 /// roll ("Bram watches the treeline"): 3 to 9 per 288-page story run on 8 Dec, and never one the player asked
 /// for. If the text names nobody (a bare pronoun), or none of the named members has an action, everything is kept.
+/// A text in the first person ("I climb while Bram holds the rope") also speaks for one member it does not name:
+/// the first unnamed member with an action, in the Interpreter's order, keeps theirs (in a party of two, exactly
+/// the speaker). No frozen eval input is in the first person, so this changes no eval result (9 Dec, issue #6).
 let dropUnasked (world: World) (input: string) (actions: PlannedAction list) =
     let group = Cues.group.IsMatch input
 
@@ -119,9 +122,19 @@ let dropUnasked (world: World) (input: string) (actions: PlannedAction list) =
     if group || not namedActs then
         actions
     else
-        // Drop only unnamed party members; anyone else is left for the party-only rule to refuse.
+        let inParty (action: PlannedAction) = List.contains action.Actor world.Party
+
+        let speaker =
+            if Cues.firstPerson.IsMatch input then
+                actions
+                |> List.tryFind (fun action -> inParty action && not (namedParty.Contains action.Actor))
+                |> Option.map _.Actor
+            else
+                None
+
+        // Drop only unnamed party members other than the speaker; anyone else is left for the party-only rule.
         actions
-        |> List.filter (fun action -> not (List.contains action.Actor world.Party) || namedParty.Contains action.Actor)
+        |> List.filter (fun action -> not (inParty action) || namedParty.Contains action.Actor || Some action.Actor = speaker)
 
 /// The roll check (8 Dec; DECISIONS): a separate call asks whether an Easy check needs a roll at all, and code
 /// drops the roll only when the model is sure in both option orders. These are the checks it may ask about:
