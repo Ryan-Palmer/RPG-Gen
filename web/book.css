@@ -802,6 +802,55 @@ button { font: inherit; color: inherit; }
 .entry-input { font-style: italic; }
 .entry-summary { color: var(--ink-soft); font-size: 0.92em; }
 
+/* Gallery: every plate as a small framed print, then the party's cameos */
+.ribbon-gallery { --silk: #5b2e4a; --silk-light: #7c4566; }
+.gallery {
+  list-style: none; margin: 0 0 1.2em; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(12.5em, 1fr)); gap: 1.3em 1.1em;
+}
+.gallery-button {
+  width: 100%; height: 100%;
+  display: flex; flex-direction: column; gap: 0.45em;
+  padding: 0; border: 0; background: none; text-align: left; cursor: pointer;
+  font: inherit; color: inherit;
+}
+.gallery-frame {
+  position: relative; display: block;
+  aspect-ratio: 4 / 3;
+  padding: 0.35em;
+  border: 1.5px solid var(--ink);
+  outline: 1px solid rgba(43, 29, 20, 0.35); outline-offset: 3px;
+  background: var(--paper);
+  box-shadow: 0 2px 5px rgba(60, 36, 14, 0.25);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.gallery-button:hover .gallery-frame, .gallery-button:focus-visible .gallery-frame { transform: translateY(-3px) rotate(-0.5deg); box-shadow: 0 6px 12px rgba(60, 36, 14, 0.3); }
+.gallery-image { display: block; width: 100%; height: 100%; object-fit: cover; border: 1px solid var(--ink); filter: sepia(0.12) contrast(1.03); }
+.gallery-empty {
+  display: flex; flex-direction: column; justify-content: center; gap: 0.4em;
+  height: 100%; padding: 0.6em 0.75em; overflow: hidden;
+  border: 1px solid var(--ink);
+  background: var(--crosshatch), radial-gradient(ellipse at 50% 45%, rgba(255, 250, 235, 0.95) 35%, rgba(246, 236, 210, 0.7));
+  text-align: center;
+}
+.gallery-shot {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden;
+  font-style: italic; font-size: 0.8em; line-height: 1.35; color: var(--ink-soft);
+  background: rgba(250, 243, 225, 0.85); padding: 0.15em 0.3em;
+}
+.gallery-note { font-size: 0.6em; letter-spacing: 0.16em; text-transform: uppercase; color: var(--faded); }
+.gallery-caption { display: grid; gap: 0.1em; padding: 0 0.15em; }
+.gallery-number { font-variant: small-caps; letter-spacing: 0.08em; color: var(--vermilion); font-size: 0.92em; }
+.gallery-action { font-style: italic; font-size: 0.88em; line-height: 1.3; color: var(--ink-soft); }
+.gallery-heading {
+  margin: 0.6em 0 0.8em; text-align: center;
+  font-weight: 400; font-variant: small-caps; letter-spacing: 0.12em; color: var(--ink-soft);
+}
+.gallery-party { list-style: none; margin: 0 0 1em; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2em 2em; }
+.gallery-sitter { display: flex; flex-direction: column; align-items: center; gap: 0.5em; }
+.gallery-sitter .portrait { width: 6.4em; height: 8em; }
+.gallery-sitter-name { font-variant: small-caps; letter-spacing: 0.08em; }
+
 /* Library */
 .begin {
   display: flex; align-items: center; gap: 0.5em;

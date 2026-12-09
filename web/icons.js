@@ -23,6 +23,9 @@ export const icons = {
     book: icon(`<path d="M4 7c4-1.5 8-1.5 12 1v18c-4-2.5-8-2.5-12-1Z"/><path d="M28 7c-4-1.5-8-1.5-12 1v18c4-2.5 8-2.5 12-1Z"/><path d="M7 11c2-.5 4-.5 6 .5M7 15c2-.5 4-.5 6 .5M19 11.5c2-1 4-1 6-.5M19 15.5c2-1 4-1 6-.5" stroke-width=".9"/>`),
     people: icon(`<circle cx="11" cy="10" r="4"/><path d="M3.5 27c0-5 3.5-8.5 7.5-8.5s7.5 3.5 7.5 8.5"/><circle cx="22" cy="11" r="3.3"/><path d="M19 19c1-.7 2-1 3-1 3.5 0 6.5 3 6.5 7.5"/>`),
     map: icon(`<path d="M4 7l7-3 10 3 7-3v21l-7 3-10-3-7 3Z"/><path d="M11 4v21M21 7v21" stroke-width="1"/><path d="M14 14l2 2 3-4" stroke-width="1.2"/>`),
+    frame: icon(`<rect x="4" y="5" width="24" height="22" rx="1"/><rect x="8" y="9" width="16" height="14" stroke-width="1"/><path d="M8 20l5-5 4 4 3-3 4 4" stroke-width="1.1"/><circle cx="20" cy="13" r="1.4" stroke-width="1"/>`),
+    eye: icon(`<path d="M3 16c3.5-5.5 8-8 13-8s9.5 2.5 13 8c-3.5 5.5-8 8-13 8S6.5 21.5 3 16Z"/><circle cx="16" cy="16" r="4.2"/><circle cx="16" cy="16" r="1.3" stroke-width="1"/>`),
+    skull: icon(`<path d="M8 20c-2-2-3-4.5-3-7.5C5 7 10 4 16 4s11 3 11 8.5c0 3-1 5.5-3 7.5v4H8Z"/><circle cx="11.5" cy="14" r="2.3"/><circle cx="20.5" cy="14" r="2.3"/><path d="M16 17.5l-1.2 2.5h2.4ZM12 24v3M16 24v3M20 24v3" stroke-width="1.1"/>`),
     tear: icon(`<path d="M6 5h20v22H6z"/><path d="M6 17l4-2 3 3 4-3 3 2 3-2 3 2" stroke-width="1.2"/>`),
 };
 /** The icon for an item: its name first (rope, lantern, potion...), then its category. */

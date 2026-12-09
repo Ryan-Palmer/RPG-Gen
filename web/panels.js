@@ -1,5 +1,5 @@
 import { storyFile } from "./api.js";
-import { coin, el, signed, svg } from "./dom.js";
+import { coin, el, roman, signed, svg } from "./dom.js";
 import { bust, icons, itemIcon } from "./icons.js";
 const title = (text, icon) => el("h2", { class: "panel-title" }, svg(icon, "panel-icon"), el("span", { text }));
 const empty = (text) => el("p", { class: "panel-empty", text });
@@ -83,6 +83,36 @@ function journal(view, actions, current) {
         return node;
     });
 }
+// ---------- Gallery ----------
+/** One plate in the gallery: the picture, or the shot it will show on an empty plate; a click opens its page. */
+function galleryPlate(page, view, actions) {
+    const opening = page.Number === 0;
+    const picture = page.Image
+        ? el("img", {
+            class: "gallery-image",
+            src: storyFile(view.Header.Id, page.Image, page.ImagePrompt),
+            alt: page.Shot?.Shot ?? (opening ? `Frontispiece: ${view.Header.Title}` : `Plate ${roman(page.Number)}`),
+            loading: "lazy",
+        })
+        : el("span", { class: "gallery-empty" }, el("span", { class: "gallery-shot", text: page.Shot?.Shot ?? (opening ? view.Header.Title : "No shot was set down for this plate.") }), el("span", { class: "gallery-note", text: "Plate to be engraved" }));
+    const open = el("button", { type: "button", class: "gallery-button", "data-page": page.Number, title: opening ? "Open the opening page" : `Open page ${page.Number}` }, el("span", { class: "gallery-frame" }, picture), el("span", { class: "gallery-caption" }, el("span", { class: "gallery-number", text: opening ? "Frontispiece" : `Plate ${roman(page.Number)} · page ${page.Number}` }), el("span", { class: "gallery-action", text: opening ? view.Header.Title : page.Input })));
+    open.addEventListener("click", () => actions.goToPage(page.Number));
+    return el("li", { class: page.Image ? "gallery-plate drawn" : "gallery-plate", "data-number": page.Number }, open);
+}
+/** Every plate of the story in one view, then the party's portraits. */
+function gallery(view, actions) {
+    const drawn = view.Pages.filter((page) => page.Image).length;
+    const count = view.Pages.length;
+    return [
+        title("The Gallery", icons.frame),
+        el("p", { class: "panel-sub", text: `${drawn} of ${count} ${count === 1 ? "plate" : "plates"} engraved` }),
+        el("ol", { class: "gallery" }, ...view.Pages.map((page) => galleryPlate(page, view, actions))),
+        el("h4", { class: "gallery-heading", text: "The party" }),
+        view.Party.length
+            ? el("ul", { class: "gallery-party" }, ...view.Party.map((character) => el("li", { class: "gallery-sitter", "data-id": character.Id }, portrait(character, view.Header.Id), el("span", { class: "gallery-sitter-name", text: character.Name }))))
+            : empty("No one has joined the tale yet."),
+    ];
+}
 // ---------- Library ----------
 /** "And" between the last two names: "Mira and Bram", "Ysolde, Fenn and Tam". */
 const names = (list) => (list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`);
@@ -132,5 +162,7 @@ export function panelContent(name, view, stories, tales, current, actions) {
             ];
         case "journal":
             return journal(view, actions, current);
+        case "gallery":
+            return gallery(view, actions);
     }
 }

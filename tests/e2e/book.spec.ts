@@ -43,6 +43,28 @@ async function settledOn(page: BrowserPage, number: number) {
   await expect(page.locator("#left-page .page-content")).toHaveAttribute("data-number", String(number));
 }
 
+/** A small engraving-like picture, served for every story file a test pretends has been drawn. */
+const engraving = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <defs><pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#2b1d14" stroke-width="1.2"/></pattern></defs>
+  <rect width="400" height="300" fill="#efe1bf"/><rect width="400" height="150" fill="url(#h)" opacity="0.5"/>
+  <path d="M0 170 Q100 150 200 172 T400 165 V300 H0Z" fill="#c9b48a"/><path d="M0 200 Q120 185 240 205 T400 198" stroke="#2b1d14" fill="none"/>
+  <path d="M230 140 h150 v10 h-150Z M250 150 v60 M290 150 v60 M330 150 v60 M370 150 v60" stroke="#2b1d14" stroke-width="4" fill="#5a2a1c"/>
+  <circle cx="150" cy="150" r="14" fill="#2b1d14"/><path d="M135 230 L150 165 L165 230Z" fill="#2b1d14"/>
+</svg>`;
+
+type MockView = { Pages: { Image?: string; ImagePrompt?: string }[]; Party: { Portrait?: string }[]; People?: { Portrait?: string }[] };
+
+/** Pretend some pictures have been drawn: change the story's view, and serve the engraving for every story file. */
+async function withPictures(page: BrowserPage, change: (view: MockView) => void) {
+  await page.route(`**/api/stories/${story}`, async (route) => {
+    const response = await route.fetch();
+    const view = (await response.json()) as MockView;
+    change(view);
+    await route.fulfill({ response, json: view });
+  });
+  await page.route(`**/story-files/${story}/**`, (route) => route.fulfill({ contentType: "image/svg+xml", body: engraving }));
+}
+
 test.describe("the book", () => {
   test("opens on the latest page with its action, dice and narration", async ({ page, request }) => {
     const all = await pages(request);
@@ -186,6 +208,46 @@ test.describe("the book", () => {
     await page.getByRole("button", { name: "Quests" }).click();
     await page.keyboard.press("Escape");
     await expect(panel).toBeHidden();
+  });
+
+  test("the Gallery shows every plate, drawn or still to engrave, and the party; a plate opens its page", async ({ page, request }) => {
+    const all = (await pages(request)) as (StoryPage & { Shot?: { Shot: string } })[];
+    await withPictures(page, (view) => {
+      view.Pages[2].Image = "pages/2.png";
+      view.Pages[2].ImagePrompt = "A wide shot: Mira and Old Tam on the pier.";
+      view.Party[0].Portrait = "portraits/mira.png";
+    });
+    await page.goto(`/#/${story}`);
+    await settledOn(page, all.length - 1);
+
+    await page.getByRole("button", { name: "Gallery" }).click();
+    const panel = page.locator("#panel");
+    await expect(panel.locator(".gallery-plate")).toHaveCount(all.length);
+    await expect(panel.locator(".panel-sub")).toHaveText(`1 of ${all.length} plates engraved`);
+
+    // A drawn plate shows its picture, versioned like the page's own plate.
+    const drawn = panel.locator(".gallery-plate.drawn");
+    await expect(drawn).toHaveCount(1);
+    await expect(drawn).toHaveAttribute("data-number", "2");
+    await expect(drawn.locator("img")).toHaveAttribute("src", new RegExp(`^/story-files/${story}/pages/2\\.png\\?v=[0-9a-z]+$`));
+    await expect.poll(() => drawn.locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+
+    // A page with no picture shows its shot description on an empty plate, captioned with its number and action.
+    const fourth = panel.locator('.gallery-plate[data-number="4"]');
+    await expect(fourth.locator(".gallery-shot")).toHaveText(all[4].Shot!.Shot);
+    await expect(fourth.locator(".gallery-number")).toHaveText("Plate IV · page 4");
+    await expect(fourth.locator(".gallery-action")).toHaveText(all[4].Input);
+    await expect(panel.locator('.gallery-plate[data-number="0"] .gallery-number')).toHaveText("Frontispiece");
+
+    // The party's portraits: drawn, or the engraved bust until then.
+    await expect(panel.locator(".gallery-sitter")).toHaveCount(2);
+    await expect(panel.locator('.gallery-sitter[data-id="mira"] img.portrait-image')).toHaveAttribute("src", /portraits\/mira\.png\?v=/);
+    await expect(panel.locator('.gallery-sitter[data-id="bram"] .bust')).toBeVisible();
+    await snap(page, "gallery");
+
+    await fourth.locator("button").click();
+    await expect(panel).toBeHidden();
+    await settledOn(page, 4);
   });
 
   test("the library lists stories and New story writes an opening", async ({ page }) => {
