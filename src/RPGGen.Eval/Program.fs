@@ -30,9 +30,10 @@ let labelled (set: string) (args: string list) =
         let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
         let folder = Path.Combine(repoRoot, "evals", "runs", runId)
         Directory.CreateDirectory folder |> ignore
+        do! ModelGuard.ensure ModelGuard.live "before the run"
         let! model = Runner.loadedModel http
         printfn "labelled run %s: %d items x %d repeats; model %A" runId items.Length repeats model
-        let! outcomes = Labelled.run engine items repeats (printfn "%s")
+        let! outcomes = Labelled.run ModelGuard.live engine items repeats (printfn "%s")
 
         for outcome in outcomes do
             File.AppendAllText(Path.Combine(folder, "outcomes.jsonl"), Json.serialize outcome + "\n")
@@ -76,9 +77,10 @@ let resolverLabelled (set: string) (args: string list) =
         let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
         let folder = Path.Combine(repoRoot, "evals", "runs", runId)
         Directory.CreateDirectory folder |> ignore
+        do! ModelGuard.ensure ModelGuard.live "before the run"
         let! model = Runner.loadedModel http
         printfn "resolver labelled run %s: %d items x %d repeats; model %A" runId items.Length repeats model
-        let! outcomes = ResolverSet.run engine items repeats (printfn "%s")
+        let! outcomes = ResolverSet.run ModelGuard.live engine items repeats (printfn "%s")
 
         for outcome in outcomes do
             File.AppendAllText(Path.Combine(folder, "outcomes.jsonl"), Json.serialize outcome + "\n")
@@ -120,7 +122,12 @@ let main argv =
 
     let stories = Path.Combine(repoRoot, "stories")
     let args = List.ofArray argv
-    let wait (work: Threading.Tasks.Task<int>) = work.GetAwaiter().GetResult()
+    let wait (work: Threading.Tasks.Task<int>) =
+        try
+            work.GetAwaiter().GetResult()
+        with ModelGuard.ModelChanged message ->
+            eprintfn "ERROR: %s" message
+            3
 
     match args with
     | [ "probe" ] -> wait (Probe.run ())

@@ -319,6 +319,7 @@ let run (root: string) (set: string) (seeds: int) (label: string) (wornNote: boo
             printfn "%s" line
             File.AppendAllText(logFile, line + "\n")
 
+        do! ModelGuard.ensure ModelGuard.live "before the run"
         let! model = loadedModel http
         log $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; worn note {wornNote}"
 
@@ -332,6 +333,7 @@ let run (root: string) (set: string) (seeds: int) (label: string) (wornNote: boo
             TaskSeq.ofList [ for scenario in scenarios do for seed in 1..seeds -> scenario, seed ]
             |> TaskSeq.mapAsync (fun (scenario, seed) ->
                 task {
+                    do! ModelGuard.ensure ModelGuard.live $"before {scenario.Name} seed {seed}"
                     let! pages, failures, retries = playOne engine scenario seed log
 
                     for page in pages do

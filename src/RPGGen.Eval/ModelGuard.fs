@@ -1,0 +1,100 @@
+/// Stops an eval run when LM Studio's loaded model is not the one the run expects (8 Dec: LM Studio crashed and
+/// reloaded Gemma with its defaults, context 8192 and parallel 4, mid-run, and every later call failed).
+module RPGGen.Eval.ModelGuard
+
+open System
+open System.Diagnostics
+open System.Text.Json
+open System.Threading.Tasks
+open RPGGen.Engine
+
+/// The settings a run depends on (the same ones scripts/dev.ps1 loads Gemma with).
+type Settings = { Context: int; Parallel: int }
+
+/// What `lms ps` reported. Parallel is None if the output lacks it (then only the context is checked).
+type Reading =
+    | Loaded of context: int * slots: int option
+    | NotLoaded
+    | Unreadable of reason: string
+
+let expected = { Context = 12288; Parallel = 1 }
+
+/// Raised by `ensure` when the loaded model differs from the expected settings; the message names what changed.
+exception ModelChanged of string
+
+/// Pure comparison of a reading against the expected settings: Error names every difference.
+let check (wanted: Settings) (reading: Reading) =
+    match reading with
+    | Unreadable reason -> Error $"could not read LM Studio's loaded model ({reason})"
+    | NotLoaded -> Error $"{Llm.defaults.Model} is not loaded in LM Studio"
+    | Loaded(context, slots) ->
+        let model = Llm.defaults.Model
+
+        [ if context <> wanted.Context then
+              $"context length is {context}, expected {wanted.Context}"
+          match slots with
+          | Some actual when actual <> wanted.Parallel -> $"parallel is {actual}, expected {wanted.Parallel}"
+          | _ -> () ]
+        |> function
+            | [] -> Ok()
+            | changes ->
+                let joined = String.concat "; " changes
+                Error $"{model} was reloaded with other settings: {joined}"
+
+/// Context and parallel from `lms ps --json` output, for our model.
+let parseLmsPs (json: string) =
+    try
+        use doc = JsonDocument.Parse json
+
+        doc.RootElement.EnumerateArray()
+        |> Seq.tryFind (fun model ->
+            match model.TryGetProperty "identifier" with
+            | true, identifier -> identifier.GetString() = Llm.defaults.Model
+            | _ -> false)
+        |> function
+            | None -> NotLoaded
+            | Some model ->
+                let number (name: string) =
+                    match model.TryGetProperty name with
+                    | true, value when value.ValueKind = JsonValueKind.Number -> Some(value.GetInt32())
+                    | _ -> None
+
+                match number "contextLength" with
+                | Some context -> Loaded(context, number "parallel")
+                | None -> Unreadable "no contextLength in lms ps output"
+    with error ->
+        Unreadable error.Message
+
+let private runLmsPs () =
+    task {
+        try
+            let startInfo = ProcessStartInfo("lms", "ps --json", RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false)
+
+            match Process.Start startInfo with
+            | null -> return Unreadable "lms did not start"
+            | started ->
+                use lms = started
+                let! output = lms.StandardOutput.ReadToEndAsync()
+                do! lms.WaitForExitAsync()
+                return if lms.ExitCode = 0 then parseLmsPs output else Unreadable $"lms ps exited {lms.ExitCode}"
+        with error ->
+            return Unreadable error.Message
+    }
+
+/// Read the loaded model's settings with `lms ps --json` (the REST model list has no parallel).
+let read () = runLmsPs ()
+
+/// A guard: reads (with the given reading function, a fake in tests) and checks against the settings.
+let guard (wanted: Settings) (reading: unit -> Task<Reading>) : unit -> Task<Result<unit, string>> =
+    fun () -> task { let! current = reading () in return check wanted current }
+
+/// The live guard for a run: `lms ps` each time it is called (cheap next to a model call).
+let live = guard expected read
+
+/// Run the guard; raise `ModelChanged` naming what changed. `where` says at which point ("before the run", "before item 4").
+let ensure (verify: unit -> Task<Result<unit, string>>) (where: string) =
+    task {
+        match! verify () with
+        | Ok() -> ()
+        | Error message -> raise (ModelChanged $"run stopped {where}: {message}. Reload with scripts/dev.ps1 up lmstudio (context {expected.Context}, parallel {expected.Parallel}) and rerun.")
+    }
