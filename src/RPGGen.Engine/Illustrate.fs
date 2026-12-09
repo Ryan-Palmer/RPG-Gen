@@ -1,4 +1,4 @@
-/// Pictures for a story: a full-length portrait per character (made once, kept for the sheet and as a reference) and
+/// Pictures for a story: a full-length portrait per character and look (made once per look, kept for the sheet and as a reference; Portraits) and
 /// one image per page with up to four portrait references. Defaults decided in Phase 0 (docs/phase0-findings.md,
 /// "Image bake-off 2" and "FLUX.3 action-staging rerun"): FLUX.3 klein int8, 16 steps, text encoder on the CPU;
 /// page references are the top half of each portrait, plus a staging line and each character's `visual` text.
@@ -147,14 +147,9 @@ let graph (picture: Picture) : Graph =
 // ---------- Prompts ----------
 
 /// What a character looks like: the frozen `Visual`, or the current description when a sheet has none.
-let looks (character: Character) =
-    if String.IsNullOrWhiteSpace character.Visual then character.Description.Trim() else character.Visual.Trim()
+let looks = Portraits.looks
 
-/// A sentence that ends with a full stop.
-let private sentence (text: string) =
-    let trimmed = text.Trim()
-
-    if trimmed = "" || ".!?".Contains trimmed[trimmed.Length - 1] then trimmed else trimmed + "."
+let private sentence = Portraits.sentence
 
 let portraitPrompt (style: string) (character: Character) =
     $"Full-length character portrait, standing, plain parchment background, facing the viewer. {character.Name}, {sentence (looks character)} Style: {sentence style} {noText}"
@@ -236,8 +231,9 @@ let worldAt (pages: Page list) (number: int) =
 
 // ---------- Files ----------
 
-/// Paths inside the story folder, with forward slashes (they go into Page.Image and to the browser).
-let portraitPath (CharacterId id) = $"portraits/{id}.png"
+/// Paths inside the story folder, with forward slashes (they go into Page.Image and to the browser). A character's
+/// first portrait; later looks have their own (Portraits.path).
+let portraitPath = Portraits.original
 
 let pagePath (number: int) = $"pages/{number}.png"
 
@@ -276,18 +272,19 @@ let private writeFile (path: string) (bytes: byte array) =
     }
 
 /// The story's pictures that no page or character owns any more (after a tear-out): page pictures past its last
-/// page, and portraits of characters it no longer has (a character made again under the same id gets a new
-/// portrait). Paths relative to the story folder.
+/// page, and portraits of looks the pages no longer have: those of characters it no longer has (a character made
+/// again under the same id gets a new portrait) and of torn-out changes of look (#44). Paths relative to the story
+/// folder.
 let stale (folder: string) (pages: Page list) =
     let lastPage = pages |> List.fold (fun last page -> max last page.Number) -1
-    let portraits = Evolve.ofPages pages |> _.Characters |> Map.keys |> Seq.map portraitPath |> Set.ofSeq
+    let portraits = Portraits.allPaths pages
 
     let pictures (subfolder: string) (isStale: string -> bool) =
         let directory = Path.Combine(folder, subfolder)
 
         if Directory.Exists directory then
-            Directory.GetFiles(directory, "*.png")
-            |> Array.map (fun path -> $"{subfolder}/{Path.GetFileName path}")
+            Directory.GetFiles(directory, "*.png", SearchOption.AllDirectories)
+            |> Array.map (fun path -> $"{subfolder}/" + Path.GetRelativePath(directory, path).Replace('\\', '/'))
             |> Array.filter isStale
             |> Array.sort
             |> List.ofArray
@@ -333,10 +330,11 @@ type Illustration =
 /// ComfyUI's input subfolder for our references.
 let private inputFolder = "rpggen"
 
-/// Make the portrait of a character unless it is on disk. Some (seconds) when made.
-let private ensurePortrait client (folder: string) (storyId: string) (style: string) (character: Character) ct =
+/// Make the portrait (`relative`, the character's look's: Portraits.at) of a character drawn as that look, unless it
+/// is on disk. Every look has the same seed. Some (seconds) when made.
+let private ensurePortrait client (folder: string) (storyId: string) (style: string) (relative: string) (character: Character) ct =
     taskResult {
-        let path = absolute folder (portraitPath character.Id)
+        let path = absolute folder relative
 
         if File.Exists path then
             return None
@@ -355,12 +353,18 @@ let private ensurePortrait client (folder: string) (storyId: string) (style: str
             return Some made.Seconds
     }
 
-/// Upload a portrait under a name unique to the story (every story has its own "mira").
-let private uploadReference client (folder: string) (storyId: string) (character: Character) ct =
+/// The name a portrait is uploaded under: unique to the story (every story has its own "mira") and to the look
+/// (portraits/mira.png -> <story>-mira.png, portraits/mira/<hash>.png -> <story>-mira-<hash>.png).
+let uploadName (storyId: string) (relative: string) =
+    let inPortraits = if relative.StartsWith "portraits/" then relative.Substring "portraits/".Length else relative
+    $"{storyId}-{inPortraits.Replace('/', '-')}"
+
+/// Upload a portrait (`relative`) for a page's references.
+let private uploadReference client (folder: string) (storyId: string) (relative: string) ct =
     taskResult {
-        let! bytes = readFile (absolute folder (portraitPath character.Id))
+        let! bytes = readFile (absolute folder relative)
         let! width, height = pngSize bytes
-        let! image = Comfy.upload client inputFolder $"{storyId}-{idText character.Id}.png" bytes ct
+        let! image = Comfy.upload client inputFolder (uploadName storyId relative) bytes ct
         return ({ Image = image; Width = width; Height = height }: Reference)
     }
 
@@ -374,17 +378,27 @@ let private illustrate client (folder: string) (story: Store.Story) (number: int
         let world = worldAt story.Pages number
         let style = styleOf world.Bible
         let shot = shotOf page world
-        let cast = cast world shot.Shot
         let storyId = story.Header.Id
+        let looks = Portraits.at story.Pages number
+
+        // Each as their look on this page draws them, with that look's portrait (#44).
+        let sitters =
+            cast world shot.Shot
+            |> List.map (fun character ->
+                match looks |> Map.tryFind character.Id with
+                | Some(path, look) -> path, Portraits.drawn look character
+                | None -> portraitPath character.Id, character)
+
+        let cast = sitters |> List.map snd
 
         let! portraitSeconds =
-            cast
-            |> List.traverseTaskResultM (fun character ->
-                ensurePortrait client folder storyId style character ct
-                |> TaskResult.map (Option.map (fun seconds -> character.Id, seconds)))
+            sitters
+            |> List.traverseTaskResultM (fun (path, character) ->
+                ensurePortrait client folder storyId style path character ct
+                |> TaskResult.map (Option.map (fun seconds -> (character.Id, path), seconds)))
             |> TaskResult.map (List.choose id)
 
-        let! references = cast |> List.traverseTaskResultM (fun character -> uploadReference client folder storyId character ct)
+        let! references = sitters |> List.traverseTaskResultM (fun (path, _) -> uploadReference client folder storyId path ct)
         let width, height = pageSize
         let prompt = pagePrompt style shot (World.tryLocation world.PartyLocation world) cast
 
@@ -403,11 +417,11 @@ let private illustrate client (folder: string) (story: Store.Story) (number: int
               Prompt = prompt
               Seed = picture.Seed
               Cast = cast |> List.map _.Id
-              Portraits = portraitSeconds |> List.map (fst >> portraitPath)
+              Portraits = portraitSeconds |> List.map (fst >> snd)
               Timings =
                 Map(
                     ("page", made.Seconds)
-                    :: (portraitSeconds |> List.map (fun (id, seconds) -> $"portrait-{idText id}", seconds))
+                    :: (portraitSeconds |> List.map (fun ((id, _), seconds) -> $"portrait-{idText id}", seconds))
                 )
               GpuBefore = 0 // filled in by `page`
               Freed = Ok 0 }
@@ -434,7 +448,7 @@ let private freeAndSettle (client: Client) (gpuUsed: CancellationToken -> Thread
             Gpu.waitUntilAtMost gpuUsed (before + freedMargin) (TimeSpan.FromMilliseconds 200.0) client.Settings.FreeTimeout bounded.Token
     }
 
-/// Illustrate one stored page: make the missing portraits of its cast (portraits/<character-id>.png), then the page
+/// Illustrate one stored page: make the missing portraits of its cast as they look on it (Portraits), then the page
 /// image (pages/<n>.png, replaced if there), then evict FLUX.3 (/free, then wait until `gpuUsed`, MiB in use on the
 /// device, is back near where it was), whether or not the pictures were made. A made picture is returned even when the
 /// memory did not come back (`Freed` says why). The returned paths are relative to the story folder; the caller

@@ -305,7 +305,18 @@ function onPicture(storyId, number, event) {
             state.pages = state.pages.map(withPicture);
         }
         pictureDone(storyId, number);
+        if (Object.keys(event.picture.Timings ?? {}).some((stage) => stage.startsWith("portrait-")))
+            void refreshPortraits(storyId);
     }
+}
+/** A picture drew portraits (a first look or a changed one, #44): fetch the party and the people again, so the cameos
+ *  show them now rather than after the next page. */
+async function refreshPortraits(storyId) {
+    const view = await api.getStory(storyId).catch(() => undefined);
+    if (!view || state.view?.Header.Id !== storyId)
+        return;
+    state.view = { ...state.view, Party: view.Party, People: view.People };
+    renderPanel();
 }
 /** The engraver is done with page `number` (its picture arrived, or the stream ended without one). */
 function pictureDone(storyId, number) {

@@ -48,9 +48,16 @@ function portrait(character, storyId) {
     const url = storyFile(storyId, character.Portrait, `${character.Name}: ${character.Visual}`);
     return el("a", { class: "portrait drawn", href: url, target: "_blank", rel: "noopener", title: `${character.Name}: ${character.Visual}` }, el("img", { class: "portrait-image", src: url, alt: `Portrait of ${character.Name}` }));
 }
+/** How the character looked before (#44): their earlier portraits, oldest first, as small cameos. */
+function likenesses(character, storyId) {
+    const earlier = character.EarlierPortraits ?? [];
+    if (!earlier.length)
+        return null;
+    return el("div", { class: "likenesses" }, el("span", { class: "likenesses-label", text: earlier.length === 1 ? "Earlier likeness" : "Earlier likenesses" }), el("ul", { class: "likenesses-list" }, ...earlier.map((path) => el("li", { class: "likeness" }, portrait({ Name: character.Name, Visual: character.Visual, Portrait: path }, storyId)))));
+}
 function memberCard(character, storyId) {
     const classLine = [character.ClassName, character.ClassName ? `level ${character.Level}` : ""].filter(Boolean).join(", ");
-    return el("article", { class: `member life-${character.Life}`, "data-id": character.Id }, el("div", { class: "member-head" }, portrait(character, storyId), el("div", { class: "member-names" }, el("h3", { class: "member-name", text: character.Name }), classLine ? el("p", { class: "member-class", text: classLine }) : null, el("p", { class: "member-concept", text: character.Concept }), el("p", { class: "member-description", text: character.Description })), el("div", { class: "armor-class", title: "Armour Class" }, svg(icons.armorClass), el("span", { class: "armor-class-number", text: String(character.ArmorClass) }), el("span", { class: "armor-class-label", text: "AC" }))), hpBar(character), tags(character), abilities(character), character.Skills.length
+    return el("article", { class: `member life-${character.Life}`, "data-id": character.Id }, el("div", { class: "member-head" }, portrait(character, storyId), el("div", { class: "member-names" }, el("h3", { class: "member-name", text: character.Name }), classLine ? el("p", { class: "member-class", text: classLine }) : null, el("p", { class: "member-concept", text: character.Concept }), el("p", { class: "member-description", text: character.Description })), el("div", { class: "armor-class", title: "Armour Class" }, svg(icons.armorClass), el("span", { class: "armor-class-number", text: String(character.ArmorClass) }), el("span", { class: "armor-class-label", text: "AC" }))), likenesses(character, storyId), hpBar(character), tags(character), abilities(character), character.Skills.length
         ? el("p", { class: "skills" }, el("span", { class: "skills-label", text: "Skilled in " }), ...character.Skills.flatMap((skill, index) => [
             index > 0 ? ", " : "",
             el("span", { class: skill.Expertise ? "skill expertise" : "skill", text: `${skill.Name} ${signed(skill.Bonus)}` }),

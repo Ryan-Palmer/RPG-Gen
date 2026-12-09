@@ -53,8 +53,11 @@ type MemberView =
       Life: string
       Gold: int // copper pieces
       Items: ItemView list
-      /// The character's portrait, relative to the story folder, once it has been drawn (Phase 3).
-      Portrait: string option }
+      /// The character's portrait, relative to the story folder, once it has been drawn (Phase 3): the newest drawn
+      /// look's (#44).
+      Portrait: string option
+      /// Their earlier looks' portraits that were drawn, oldest first (#44).
+      EarlierPortraits: string list }
 
 type QuestView =
     { Id: string
@@ -185,7 +188,10 @@ let private life =
     | Down -> "down"
     | Dead -> "dead"
 
-let memberView (portraitOf: CharacterId -> string option) (world: World) (character: Character) : MemberView =
+/// `portraitsOf` gives a character's drawn portraits, oldest first: the last is the one shown.
+let memberView (portraitsOf: CharacterId -> string list) (world: World) (character: Character) : MemberView =
+    let drawn = portraitsOf character.Id
+
     { Id = Id.character character.Id
       Name = character.Name
       Concept = character.Concept
@@ -219,7 +225,8 @@ let memberView (portraitOf: CharacterId -> string option) (world: World) (charac
       Life = life character.Life
       Gold = character.Gold
       Items = carried world character
-      Portrait = portraitOf character.Id }
+      Portrait = List.tryLast drawn
+      EarlierPortraits = drawn |> List.truncate (max 0 (drawn.Length - 1)) }
 
 let questView (quest: Quest) : QuestView =
     let status, outcome =
@@ -406,13 +413,13 @@ let playersSheet (title: string) (clockText: string) (weather: string) (party: M
       yield! section "QUESTS:" (quests |> List.map questLine) ]
     |> String.concat "\n"
 
-/// The story as the book shows it; `portraitOf` says where a character's drawn portrait is (None: not drawn).
-let ofStoryWith (portraitOf: CharacterId -> string option) (story: Store.Story) : StoryView =
+/// The story as the book shows it; `portraitsOf` gives a character's drawn portraits, oldest first (none: not drawn).
+let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store.Story) : StoryView =
     let world = story.World
     let visited = story.Pages |> Seq.collect _.Events |> Evolve.visited
     let hiddenPlaces = undiscovered world visited
-    let people = Bestiary.people portraitOf story.Pages
-    let party = world.Party |> List.choose (fun id -> World.tryCharacter id world) |> List.map (memberView portraitOf world)
+    let people = Bestiary.people (portraitsOf >> List.tryLast) story.Pages
+    let party = world.Party |> List.choose (fun id -> World.tryCharacter id world) |> List.map (memberView portraitsOf world)
 
     let quests =
         world.Quests.Values
@@ -451,6 +458,16 @@ let ofStoryWith (portraitOf: CharacterId -> string option) (story: Store.Story) 
       Clock = clock world.Clock
       Weather = world.Weather
       People = people }
+
+/// The story with one portrait per character at most; `portraitOf` says where it is (None: not drawn).
+let ofStoryWith (portraitOf: CharacterId -> string option) (story: Store.Story) =
+    ofStoryWithPortraits (portraitOf >> Option.toList) story
+
+/// The story with every look's portrait that `onDisk` says was drawn (Portraits.paths; relative to the story folder).
+let ofStoryDrawn (onDisk: string -> bool) (story: Store.Story) =
+    let paths = Portraits.paths story.Pages
+
+    ofStoryWithPortraits (fun id -> paths |> Map.tryFind id |> Option.defaultValue [] |> List.filter onDisk) story
 
 /// The story with no portraits (tests, and stories never illustrated).
 let ofStory (story: Store.Story) = ofStoryWith (fun _ -> None) story

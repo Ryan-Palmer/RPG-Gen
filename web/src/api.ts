@@ -86,7 +86,8 @@ export interface MemberView {
   Life: "alive" | "down" | "dead";
   Gold: number; // copper pieces
   Items: ItemView[];
-  Portrait?: string; // relative to the story folder, once drawn (Phase 3)
+  Portrait?: string; // relative to the story folder, once drawn (Phase 3): the newest drawn look's (#44)
+  EarlierPortraits?: string[]; // their earlier looks' portraits, oldest first (#44)
 }
 
 export interface QuestView {
