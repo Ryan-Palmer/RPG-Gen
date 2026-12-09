@@ -74,9 +74,29 @@ Metrics:
   a number plus "damage", armour class, "level 3", natural 1/20). Ordinary words like "roll" don't count.
 - `LengthOk`: pages of 90–160 words; `WordsMedian`.
 - `EchoMean`: mean share of a page's 4-word phrases already used in the previous 8 pages.
+- `RepetitionAcross`, `RepetitionWithin`, `RepetitionTop` (#33): see "Repetition" below. Information only.
 - `UnknownNames`: pages with capitalised words (not sentence-initial) found nowhere in the state slice after
   the page or the player's input. A cheap proxy for invented people and places.
 - Latency p50 / p95 per stage and per page.
+
+### Repetition (#33; descriptive, no pass mark)
+
+Offline measure of how much a story's narration repeats itself (`Metrics.repetition`; the model-judged half of #33 is
+separate). A phrase is a 4-word window of the lower-cased narration (letters and apostrophes only), skipped when all
+four words are stop words (the same windows as `EchoMean`). Scored pages are the turn pages (round pages and the
+opening are not scored, as for the other page marks); every earlier page, the opening and round pages included,
+counts as already read.
+
+- `RepetitionAcross`: of the distinct phrases on each scored page, the share already used on **any** earlier page
+  (`EchoMean` looks back 8 pages only). Pooled over stories as repeated / phrases.
+- `RepetitionWithin`: of the phrase occurrences on a scored page, the share that are a second or later use on that
+  same page.
+- `RepetitionTop`: up to 10 phrases used on the most scored pages (summed over stories, with `Stories` = how many
+  stories used it), pages-then-alphabetical. Per story, the same list is in `Metrics.Repetition.Top`.
+
+Stories never share text, so a phrase high in `RepetitionTop` across stories is a model habit, not a plot echo.
+`rescore` computes it for saved runs (it prints the two shares). Noise is not measured yet: read the first values
+as a first reading, not a baseline.
 
 ### Proposed: `Recreations` (same-name re-creation; 8 Dec, descriptive only, no pass mark)
 

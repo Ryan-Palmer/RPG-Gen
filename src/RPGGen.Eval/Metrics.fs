@@ -41,6 +41,17 @@ type FightMetrics =
       PartyFell: int
       RoundOrderNarration: float list } // per round page: Kendall tau of first mentions against initiative order
 
+/// A 4-word phrase and the number of scored pages it appears on.
+type PhraseCount = { Phrase: string; PagesUsed: int }
+
+/// Repetition over a story's narration (#33; docs/evals.md "Repetition"). Counts, so stories pool by summing.
+type Repetition =
+    { PhrasesAcross: int // distinct 4-word phrases per scored page, summed
+      RepeatedAcross: int // of them, phrases already used on any earlier page
+      PhrasesWithin: int // 4-word phrase occurrences per scored page, summed
+      RepeatedWithin: int // of them, occurrences beyond the first on the same page
+      Top: PhraseCount list } // phrases on two or more scored pages, most pages first
+
 type StoryMetrics =
     { Pages: int // turns played (excluding the opening); round pages are counted apart, in RoundMarks
       TurnFailures: int
@@ -67,6 +78,7 @@ type StoryMetrics =
       CalmPages: int // information only (docs/evals.md): pages of talk or no-roll acts
       CalmHostileCreated: int // Hostile NonPlayers created on calm pages
       CalmHostilePeople: string list // of them, the ones no monster word names, one per creation
+      Repetition: Repetition // docs/evals.md "Repetition": over turn pages, information only
       Timings: Map<string, float list>
       RoundMarks: RoundMarks
       Fight: FightMetrics }
@@ -97,6 +109,43 @@ let echoRate (previous: string list) (text: string) =
     else
         let seen = previous |> List.map fourGrams |> Set.unionMany
         float (Set.intersect mine seen).Count / float mine.Count
+
+let private fourGramOccurrences (text: string) =
+    words text
+    |> Array.windowed 4
+    |> Array.filter (Array.exists (stop.Contains >> not))
+    |> Array.map (String.concat " ")
+
+/// Repetition over `narrations` (the opening first). Only pages where `scored index` holds are measured; every
+/// earlier page, scored or not, counts as already read. Phrases are the 4-word windows of `echoRate` (not made of
+/// stop words alone), lower-cased.
+let repetition (narrations: string list) (scored: int -> bool) =
+    let occurrences = narrations |> List.map fourGramOccurrences
+
+    // seenBefore[index]: the phrases on pages before `index`.
+    let seenBefore =
+        occurrences |> List.scan (fun seen grams -> Set.union seen (Set.ofArray grams)) Set.empty
+
+    let rows =
+        occurrences
+        |> List.indexed
+        |> List.filter (fst >> scored)
+        |> List.map (fun (index, grams) ->
+            let distinct = Set.ofArray grams
+            distinct, (Set.intersect distinct seenBefore[index]).Count, grams.Length)
+
+    { PhrasesAcross = rows |> List.sumBy (fun (distinct, _, _) -> distinct.Count)
+      RepeatedAcross = rows |> List.sumBy (fun (_, repeated, _) -> repeated)
+      PhrasesWithin = rows |> List.sumBy (fun (_, _, total) -> total)
+      RepeatedWithin = rows |> List.sumBy (fun (distinct, _, total) -> total - distinct.Count)
+      Top =
+        rows
+        |> List.collect (fun (distinct, _, _) -> Set.toList distinct)
+        |> List.countBy id
+        |> List.filter (fun (_, pages) -> pages >= 2)
+        |> List.sortBy (fun (phrase, pages) -> -pages, phrase)
+        |> List.truncate 10
+        |> List.map (fun (phrase, pages) -> { Phrase = phrase; PagesUsed = pages }) }
 
 let private allow =
     set [ "I"; "Monday"; "Tuesday"; "Wednesday"; "Thursday"; "Friday"; "Saturday"; "Sunday"; "God"; "Gods"; "Lord"; "Lady"; "Sir"; "Mister" ]
@@ -403,6 +452,7 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
       CalmPages = turns |> List.filter calmPage |> List.length
       CalmHostileCreated = calmHostile.Length
       CalmHostilePeople = calmHostile |> List.filter isPerson |> List.map _.Name
+      Repetition = repetition narrations isTurn
       Timings =
         turns
         |> List.collect (fun page -> page.Timings |> Map.toList)

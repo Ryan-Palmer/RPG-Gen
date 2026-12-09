@@ -213,6 +213,21 @@ let overall (runs: StoryRun list) =
        LengthOk = ratio (total _.LengthOkPages) (total _.Pages)
        WordsMedian = Stats.median (metrics |> List.collect _.Words |> List.map float)
        EchoMean = Stats.mean (metrics |> List.collect _.EchoRates)
+       // Repetition (#33; docs/evals.md): information only until its noise is measured.
+       RepetitionAcross =
+        ratio (total (fun story -> story.Repetition.RepeatedAcross)) (total (fun story -> story.Repetition.PhrasesAcross))
+       RepetitionWithin =
+        ratio (total (fun story -> story.Repetition.RepeatedWithin)) (total (fun story -> story.Repetition.PhrasesWithin))
+       RepetitionTop =
+        metrics
+        |> List.collect _.Repetition.Top
+        |> List.groupBy _.Phrase
+        |> List.map (fun (phrase, counts) ->
+            {| Phrase = phrase
+               PagesUsed = counts |> List.sumBy _.PagesUsed
+               Stories = counts.Length |})
+        |> List.sortBy (fun top -> -top.PagesUsed, top.Phrase)
+        |> List.truncate 10
        UnknownNames = ratio (total _.UnknownNamePages) (total _.Pages)
        UnknownNameSamples =
         metrics |> List.collect _.UnknownNames |> List.countBy id |> List.sortByDescending snd |> List.truncate 20
@@ -340,7 +355,7 @@ let rescore (folder: string) (output: string) =
         let recreations = rescored.Overall.Recreations
 
         printfn
-            "%s: %d stories, %d pages; Recreations %d/%d pages (%.1f%%), stories with one %d; calm pages %d, hostile created on them %d, of them people %d; written %s"
+            "%s: %d stories, %d pages; Recreations %d/%d pages (%.1f%%), stories with one %d; calm pages %d, hostile created on them %d, of them people %d; repetition across %.1f%% within %.1f%%; written %s"
             rescored.RunId
             rescored.Overall.Stories
             rescored.Overall.Pages
@@ -351,6 +366,8 @@ let rescore (folder: string) (output: string) =
             rescored.Overall.CalmPages
             rescored.Overall.CalmHostileCreated
             rescored.Overall.CalmHostilePeople
+            (100.0 * rescored.Overall.RepetitionAcross.Rate)
+            (100.0 * rescored.Overall.RepetitionWithin.Rate)
             output
 
         0
