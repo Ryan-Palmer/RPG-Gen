@@ -1,0 +1,42 @@
+// Playwright's web server: a fresh copy of the canned story, then the app in fake-engine mode on port 5081
+// (5080 is the live app). Runs the built server DLL rather than `dotnet run`, so stopping this process tree
+// stops only what the tests started.
+import { execFileSync, spawn } from "node:child_process";
+import { cpSync, mkdirSync, rmSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const stories = path.join(root, ".run", "e2e-stories");
+const port = process.env.RPGGEN_E2E_PORT ?? "5081";
+
+rmSync(stories, { recursive: true, force: true });
+mkdirSync(stories, { recursive: true });
+// Every canned story in tests/fixtures (silver-compass: the fake engine's log; cliff-climb: a hurt, prone, frightened rogue).
+cpSync(path.join(root, "tests", "fixtures"), stories, { recursive: true });
+
+execFileSync("dotnet", ["build", path.join(root, "src", "RPGGen.Server"), "--nologo", "-v", "q"], { stdio: "inherit" });
+
+const server = spawn(
+  "dotnet",
+  [
+    path.join(root, "src", "RPGGen.Server", "bin", "Debug", "net11.0", "RPGGen.Server.dll"),
+    "--urls",
+    `http://127.0.0.1:${port}`,
+    "--fake",
+    "--stories",
+    stories,
+  ],
+  {
+    stdio: "inherit",
+    env: { ...process.env, RPGGEN_FAKE_PACE: process.env.RPGGEN_FAKE_PACE ?? "0.3", Logging__LogLevel__Default: "Warning" },
+  },
+);
+
+const stop = () => {
+  if (server.exitCode === null) server.kill();
+};
+process.on("SIGTERM", stop);
+process.on("SIGINT", stop);
+process.on("exit", stop);
+server.on("exit", (code) => process.exit(code ?? 0));

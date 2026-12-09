@@ -3,37 +3,67 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RPGGen — text play (Phase 1)</title>
-  <link rel="stylesheet" href="text.css">
+  <title>RPGGen — the storybook</title>
+  <link rel="stylesheet" href="book.css">
 </head>
 <body>
-  <header>
-    <h1>RPGGen</h1>
-    <span class="phase">Phase 1 text play — the storybook comes in Phase 2</span>
-    <nav>
-      <select id="stories" aria-label="Story"></select>
-      <button id="new" type="button">New story</button>
-      <button id="sheet-toggle" type="button" aria-pressed="false">Character sheets</button>
-    </nav>
+  <header class="masthead">
+    <button id="library" class="masthead-button" type="button" data-panel="library" aria-controls="panel" aria-expanded="false">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 7c4-1.5 8-1.5 12 1v18c-4-2.5-8-2.5-12-1ZM28 7c-4-1.5-8-1.5-12 1v18c4-2.5 8-2.5 12-1Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <span>Library</span>
+    </button>
+    <div class="masthead-title">
+      <h1 id="story-title">RPGGen</h1>
+      <p id="almanac" class="almanac"></p>
+    </div>
+    <button id="new-story" class="masthead-button" type="button">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C17 6 10 13 7 24l-2 4M27 4c-1 7-6 13-14 15l-4 1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span>New story</span>
+    </button>
   </header>
 
-  <main>
-    <section id="pages" aria-live="polite"></section>
-    <aside id="sheet" hidden><pre id="sheet-text"></pre></aside>
+  <main class="desk">
+    <div id="book" class="book" data-state="still">
+      <nav class="ribbons" aria-label="Story ribbons">
+        <button class="ribbon ribbon-party" type="button" data-panel="party" aria-controls="panel" aria-expanded="false"><span>Party</span></button>
+        <button class="ribbon ribbon-quests" type="button" data-panel="quests" aria-controls="panel" aria-expanded="false"><span>Quests</span></button>
+        <button class="ribbon ribbon-places" type="button" data-panel="places" aria-controls="panel" aria-expanded="false"><span>Places</span></button>
+        <button class="ribbon ribbon-journal" type="button" data-panel="journal" aria-controls="panel" aria-expanded="false"><span>Journal</span></button>
+      </nav>
+
+      <div class="cover" aria-hidden="true"></div>
+      <div id="spread" class="spread">
+        <section id="left-page" class="page left" aria-label="Illustration"></section>
+        <section id="right-page" class="page right" aria-label="Page text" aria-live="polite"></section>
+        <div class="gutter" aria-hidden="true"></div>
+      </div>
+
+      <button id="previous" class="corner previous" type="button" aria-label="Previous page" title="Previous page (←)"></button>
+      <button id="next" class="corner next" type="button" aria-label="Next page" title="Next page (→)"></button>
+
+      <aside id="panel" class="panel" hidden aria-label="Story panel">
+        <button id="panel-close" class="panel-close" type="button" aria-label="Close">×</button>
+        <div id="panel-body" class="panel-body"></div>
+      </aside>
+    </div>
   </main>
 
-  <footer>
-    <form id="turn">
-      <label for="input" class="sr">What does the party do?</label>
-      <textarea id="input" rows="2" placeholder="What does the party do?"></textarea>
-      <div class="buttons">
-        <button id="go" type="submit">Turn the page</button>
-        <button id="undo" type="button" title="Tear out the last page">Tear out</button>
+  <footer class="quill-line">
+    <form id="turn" class="quill-form">
+      <p id="where" class="where"></p>
+      <div class="quill-row">
+        <label for="input" class="visually-hidden">What does the party do?</label>
+        <textarea id="input" rows="2" placeholder="What does the party do?"></textarea>
+        <div class="quill-buttons">
+          <button id="go" class="seal-button" type="submit">Turn the page</button>
+          <button id="latest" class="plain-button" type="button" hidden>Return to the latest page</button>
+          <button id="undo" class="plain-button quiet" type="button" title="Tear out the last page">Tear out</button>
+        </div>
       </div>
-      <div id="status" role="status"></div>
+      <p id="status" class="status" role="status"></p>
     </form>
   </footer>
 
-  <script type="module" src="text.js"></script>
+  <script type="module" src="main.js"></script>
 </body>
 </html>

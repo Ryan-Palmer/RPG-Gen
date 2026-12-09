@@ -1,0 +1,15 @@
+{
+  "name": "rpggen-web",
+  "private": true,
+  "type": "module",
+  "description": "RPGGen storybook page: TypeScript compiled by plain tsc to ES modules in web/, Playwright tests in tests/e2e.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "watch": "tsc -p tsconfig.json --watch",
+    "test:e2e": "tsc -p tsconfig.json && playwright test -c tests/e2e/playwright.config.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "typescript": "^7.0.2"
+  }
+}

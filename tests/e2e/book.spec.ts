@@ -1,0 +1,317 @@
+// The storybook page against the fake engine: paging, turning, live turns, ribbons, the library.
+// Screenshots for review go to tests/e2e/screens/, only when RPGGEN_SCREENS=1 (they are committed; a plain test
+// run leaves them alone).
+import { expect, test } from "@playwright/test";
+import type { Page as BrowserPage } from "@playwright/test";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const screens = path.join(path.dirname(fileURLToPath(import.meta.url)), "screens");
+const takeScreens = process.env.RPGGEN_SCREENS === "1";
+const story = "silver-compass";
+
+/** A screenshot for review, when asked for. */
+async function shot(page: BrowserPage, name: string) {
+  if (takeScreens) await page.screenshot({ path: path.join(screens, `${name}.png`) });
+}
+
+interface StoryPage {
+  Number: number;
+  Input: string;
+  Narration: string;
+}
+
+async function pages(request: import("@playwright/test").APIRequestContext): Promise<StoryPage[]> {
+  const response = await request.get(`/api/stories/${story}`);
+  expect(response.ok()).toBeTruthy();
+  return ((await response.json()) as { Pages: StoryPage[] }).Pages;
+}
+
+const book = (page: BrowserPage) => page.locator("#book");
+
+/** A screenshot for review once the panel has finished sliding in. */
+async function snap(page: BrowserPage, name: string) {
+  await page.locator("#panel").evaluate((panel) => Promise.all(panel.getAnimations().map((animation) => animation.finished)));
+  await shot(page, name);
+}
+
+/** Wait until no leaf is turning and the book shows `number`. */
+async function settledOn(page: BrowserPage, number: number) {
+  await expect(book(page)).toHaveAttribute("data-page", String(number));
+  await expect(book(page)).toHaveAttribute("data-state", "still");
+  await expect(page.locator("#right-page .page-content")).toHaveAttribute("data-number", String(number));
+  await expect(page.locator("#left-page .page-content")).toHaveAttribute("data-number", String(number));
+}
+
+test.describe("the book", () => {
+  test("opens on the latest page with its action, dice and narration", async ({ page, request }) => {
+    const all = await pages(request);
+    const last = all[all.length - 1];
+    await page.goto(`/#/${story}`);
+    await settledOn(page, last.Number);
+    await expect(page.locator("#right-page .action")).toHaveText(last.Input);
+    await expect(page.locator("#right-page .narration p").first()).toContainText(last.Narration.slice(1, 40));
+    await expect(page.locator("#left-page .plate-placeholder")).toBeVisible();
+    await expect(page.locator("#input")).toBeEnabled();
+    await expect(page.locator("#latest")).toBeHidden();
+  });
+
+  test("pages back with the arrow keys and the corners; old pages disable the quill", async ({ page, request }) => {
+    const last = (await pages(request)).length - 1;
+    await page.goto(`/#/${story}`);
+    await settledOn(page, last);
+
+    await page.locator("body").press("ArrowLeft");
+    await expect(book(page)).toHaveAttribute("data-state", "turning");
+    await expect(page.locator(".leaf.backward")).toBeVisible();
+    await settledOn(page, last - 1);
+    await expect(page.locator(".leaf")).toHaveCount(0);
+    await expect(page.locator("#input")).toBeDisabled();
+    await expect(page.locator("#go")).toBeDisabled();
+    await expect(page.locator("#latest")).toBeVisible();
+    await expect(page.locator("#where")).toContainText(`Reading page ${last - 1}`);
+
+    await page.locator("#previous").click();
+    await settledOn(page, last - 2);
+
+    await page.locator("#next").click();
+    await expect(page.locator(".leaf.forward")).toBeVisible();
+    if (takeScreens) await page.waitForTimeout(330); // mid-turn, for the record
+    await shot(page, "turning");
+    await settledOn(page, last - 1);
+
+    await page.locator("#latest").click();
+    await settledOn(page, last);
+    await expect(page.locator("#input")).toBeEnabled();
+    await expect(page.locator("#latest")).toBeHidden();
+
+    // Arrow keys do nothing while the player is writing.
+    await page.locator("#input").focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(book(page)).toHaveAttribute("data-page", String(last));
+  });
+
+  test("the address remembers the page", async ({ page }) => {
+    await page.goto(`/#/${story}/3`);
+    await settledOn(page, 3);
+    await expect(page).toHaveURL(new RegExp(`#/${story}/3$`));
+    await page.locator("body").press("Home");
+    await settledOn(page, 0);
+    await expect(page.locator("#right-page .action.opening")).toContainText("Here begins");
+    await expect(page.locator("#left-page .plate-caption")).toContainText("Frontispiece");
+  });
+
+  test("a spread with dice shows wax-seal badges", async ({ page }) => {
+    await page.goto(`/#/${story}/6`);
+    await settledOn(page, 6);
+    const badges = page.locator("#right-page .badge");
+    await expect(badges).toHaveCount(2);
+    await expect(badges.nth(0)).toContainText("Mira");
+    await expect(badges.nth(0)).toContainText("DC 15");
+    await expect(badges.nth(0)).toHaveClass(/natural-20/);
+    await expect(badges.nth(1)).toContainText("Hit, 7 damage");
+    await shot(page, "spread");
+  });
+
+  test("a new turn turns the page, tumbles the dice and streams the narration", async ({ page, request }) => {
+    const before = await pages(request);
+    await page.goto(`/#/${story}`);
+    await settledOn(page, before.length - 1);
+    const typed = "We search the old pier for anything Old Tam left behind.";
+    await page.locator("#input").fill(typed);
+    await page.locator("#input").press("Enter");
+
+    await expect(page.locator(".leaf.forward")).toBeVisible();
+    await expect(page.locator("#right-page .page-content.live")).toBeVisible();
+    await expect(page.locator("#right-page .action")).toHaveText(typed);
+    await expect(page.locator("#input")).toBeDisabled();
+    await expect(page.locator("#right-page .die.rolling")).toBeVisible();
+    await shot(page, "turn-rolling");
+
+    // Narration arrives in pieces: catch it part-written, then finished.
+    await expect(page.locator("#right-page .live .narration p").first()).not.toBeEmpty();
+    await shot(page, "turn-streaming");
+    await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+
+    const after = await pages(request);
+    expect(after.length).toBe(before.length + 1);
+    const written = after[after.length - 1];
+    expect(written.Input).toBe(typed);
+    await settledOn(page, written.Number);
+    await expect(page.locator("#right-page .narration")).toContainText(written.Narration.split("\n")[0].slice(0, 60));
+    await expect(page.locator("#input")).toBeEnabled();
+    await expect(page.locator("#input")).toHaveValue("");
+  });
+
+  test("the ribbons open Party, Quests, Places and Journal", async ({ page, request }) => {
+    const all = await pages(request);
+    await page.goto(`/#/${story}`);
+    await settledOn(page, all.length - 1);
+
+    await page.getByRole("button", { name: "Party" }).click();
+    const panel = page.locator("#panel");
+    await expect(panel).toBeVisible();
+    await expect(panel.locator(".member")).toHaveCount(2);
+    const mira = panel.locator(".member", { hasText: "Mira" });
+    await expect(mira.locator(".member-class")).toHaveText(/Rogue, level 1/);
+    await expect(mira.locator(".hp-text")).toHaveText("9 / 9");
+    await expect(mira.locator(".ability")).toHaveCount(6);
+    await expect(mira.locator(".item.equipped")).toHaveCount(2);
+    await expect(mira.locator(".item", { hasText: "Dagger" })).not.toHaveClass(/equipped/);
+    await expect(mira.locator(".purse")).toHaveText("8 gp");
+    await expect(page.locator(".panel .bust").first()).toBeVisible();
+    await snap(page, "party");
+
+    await page.getByRole("button", { name: "Quests" }).click();
+    await expect(panel.locator(".quest.status-completed")).toHaveCount(1);
+    await expect(panel.locator(".quest-outcome")).not.toBeEmpty();
+    await snap(page, "quests");
+
+    await page.getByRole("button", { name: "Places" }).click();
+    await expect(panel.locator(".place.here")).toHaveCount(1);
+    await expect(panel.locator(".place")).toHaveCount(2);
+
+    await page.getByRole("button", { name: "Journal" }).click();
+    await expect(panel.locator(".entry")).toHaveCount(all.length);
+    await snap(page, "journal");
+    await panel.locator(".entry-button", { hasText: "Page 2" }).click();
+    await expect(panel).toBeHidden();
+    await settledOn(page, 2);
+
+    // A ribbon toggles its panel; Escape closes it too.
+    await page.getByRole("button", { name: "Places" }).click();
+    await expect(panel).toBeVisible();
+    await page.getByRole("button", { name: "Places" }).click();
+    await expect(panel).toBeHidden();
+    await page.getByRole("button", { name: "Quests" }).click();
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+  });
+
+  test("the library lists stories and New story writes an opening", async ({ page }) => {
+    await page.goto(`/#/${story}`);
+    await expect(book(page)).toHaveAttribute("data-state", "still");
+    await page.getByRole("button", { name: "Library" }).click();
+    await expect(page.locator(".volume")).toHaveCount(2);
+    await snap(page, "library");
+
+    page.once("dialog", (dialog) => void dialog.accept());
+    await page.locator(".begin").click();
+    await expect(page.locator("#right-page .live")).toBeVisible();
+    await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+    await settledOn(page, 0);
+    await expect(page).not.toHaveURL(new RegExp(`#/${story}/`));
+    await expect(page.locator("#right-page .narration p").first()).not.toBeEmpty();
+
+    await page.getByRole("button", { name: "Library" }).click();
+    await expect(page.locator(".volume")).toHaveCount(3);
+    await page.locator(`.volume[data-story="${story}"]`).click();
+    await expect(page).toHaveURL(new RegExp(`#/${story}/`));
+  });
+
+  test("a hurt character shows her wounds and conditions", async ({ page }) => {
+    await page.goto("/#/cliff-climb");
+    await expect(book(page)).toHaveAttribute("data-state", "still");
+    await page.getByRole("button", { name: "Party" }).click();
+    const mira = page.locator("#panel .member", { hasText: "Mira" });
+    await expect(mira.locator(".hp-text")).toHaveText("3 / 9");
+    await expect(mira.locator(".hp")).toHaveClass(/hurt/); // a third of her hit points
+    await expect(mira.locator(".tag.condition")).toHaveText(["Frightened", "Prone"]);
+    await snap(page, "party-conditions");
+  });
+
+  test("Tear out removes the last page and shows the one before", async ({ page, request }) => {
+    const before = await pages(request);
+    await page.goto(`/#/${story}`);
+    await settledOn(page, before.length - 1);
+    page.once("dialog", (dialog) => void dialog.accept());
+    await page.locator("#undo").click();
+    await settledOn(page, before.length - 2);
+    expect((await pages(request)).length).toBe(before.length - 1);
+    await expect(page.locator("#input")).toBeEnabled();
+  });
+
+  test("a page with an image shows it in the plate frame (Phase 3 fills Page.Image)", async ({ page }) => {
+    await page.route(`**/api/stories/${story}`, async (route) => {
+      const response = await route.fetch();
+      const view = (await response.json()) as { Pages: { Image?: string }[] };
+      view.Pages[2].Image = "images/page-2.png";
+      await route.fulfill({ response, json: view });
+    });
+    await page.goto(`/#/${story}/2`);
+    await settledOn(page, 2);
+    await expect(page.locator("#left-page img.plate-image")).toHaveAttribute("src", `/story-files/${story}/images/page-2.png`);
+    await expect(page.locator("#left-page .plate-placeholder")).toHaveCount(0);
+  });
+
+  test("the first run: an empty library, then New story opens the book", async ({ page }) => {
+    let empty = true; // the library is empty until the first story is begun
+    await page.route("**/api/stories", async (route) => {
+      if (empty && route.request().method() === "GET") {
+        await route.fulfill({ json: [] });
+      } else {
+        await route.fallback();
+      }
+    });
+    await page.goto("/");
+    await expect(book(page)).toHaveClass(/closed/);
+    await expect(page.locator("#panel")).toBeVisible();
+    await expect(page.locator(".panel-empty")).toHaveText("The shelves are bare.");
+    await expect(page.locator("#input")).toBeDisabled();
+    await snap(page, "first-run");
+
+    empty = false;
+    await page.locator(".begin").click(); // no story open, so no confirmation
+    await expect(book(page)).not.toHaveClass(/closed/);
+    await expect(page.locator("#right-page .live")).toBeVisible();
+    await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+    await settledOn(page, 0);
+    await expect(page.locator("#input")).toBeEnabled();
+  });
+
+  test("story files never include the page log (it holds the DM's notebook)", async ({ request }) => {
+    expect((await request.get(`/story-files/${story}/pages.jsonl`)).status()).toBe(404);
+  });
+
+  test("the Phase 1 text page still works at /text.html", async ({ page }) => {
+    await page.goto("/text.html");
+    await expect(page.locator("#pages article.page").first()).toBeVisible();
+    await expect(page.locator("#sheet-text")).toContainText("PARTY");
+  });
+
+  test("every request stays on 127.0.0.1 (no web fonts, no CDN)", async ({ page }) => {
+    const elsewhere: string[] = [];
+    page.on("request", (request) => {
+      const url = request.url();
+      if (!url.startsWith("http://127.0.0.1:") && !url.startsWith("data:")) elsewhere.push(url);
+    });
+    await page.goto(`/#/${story}/6`);
+    await settledOn(page, 6);
+    await page.getByRole("button", { name: "Party" }).click();
+    await expect(page.locator("#panel .member")).toHaveCount(2);
+    expect(elsewhere).toEqual([]);
+  });
+});
+
+test.describe("with reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("pages change with no turning leaf", async ({ page, request }) => {
+    const last = (await pages(request)).length - 1;
+    await page.goto(`/#/${story}`);
+    await settledOn(page, last);
+    const leaves: number[] = [];
+    await page.exposeFunction("countLeaf", (count: number) => leaves.push(count));
+    await page.evaluate(() => {
+      new MutationObserver(() => (window as unknown as { countLeaf: (n: number) => void }).countLeaf(document.querySelectorAll(".leaf").length)).observe(
+        document.getElementById("spread")!,
+        { childList: true },
+      );
+    });
+    await page.locator("body").press("ArrowLeft");
+    await settledOn(page, last - 1);
+    await page.locator("body").press("ArrowRight");
+    await settledOn(page, last);
+    expect(leaves.filter((count) => count > 0)).toEqual([]);
+  });
+});

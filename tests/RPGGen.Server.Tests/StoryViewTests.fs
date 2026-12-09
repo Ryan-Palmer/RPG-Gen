@@ -1,0 +1,126 @@
+/// The storybook's view of a story: sheets, packs, quests, places, journal and dice from the world fold.
+module RPGGen.Server.Tests.StoryViewTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Server
+
+let private fixture = Fixture.story
+let private view = StoryView.ofStory fixture
+
+let private memberNamed (name: string) (story: StoryView.StoryView) =
+    story.Party |> List.find (fun character -> character.Name = name)
+
+/// The fixture with one more page carrying `events`.
+let private withPage (events: Event list) : Store.Story =
+    let last = List.last fixture.Pages
+
+    { fixture with
+        Pages =
+            fixture.Pages
+            @ [ { last with
+                    Number = last.Number + 1
+                    Events = events } ] }
+
+[<Tests>]
+let tests =
+    testList
+        "story view"
+        [ test "the party in sheet order, with class, level, HP, AC and coin" {
+              Expect.equal (view.Party |> List.map _.Name) [ "Mira"; "Bram" ] "party members in sheet order"
+              let mira = memberNamed "Mira" view
+              Expect.equal mira.ClassName (Some "Rogue") "class display name"
+              Expect.equal mira.Level 1 "level"
+              Expect.equal (mira.Hp, mira.HpMax) (9, 9) "HP"
+              Expect.equal mira.ArmorClass 14 "AC"
+              Expect.equal mira.Gold 800 "coin in copper pieces"
+              Expect.equal mira.Life "alive" "life as a word"
+              Expect.equal (mira.Abilities |> List.map _.Key) [ "STR"; "DEX"; "CON"; "INT"; "WIS"; "CHA" ] "all six abilities"
+              let dexterity = mira.Abilities |> List.find (fun ability -> ability.Key = "DEX")
+              Expect.equal (dexterity.Score, dexterity.Modifier, dexterity.Save) (16, 3, true) "Dex 16 is +3, save proficient"
+
+              Expect.contains
+                  (mira.Skills |> List.map (fun skill -> skill.Name, skill.Expertise))
+                  ("Stealth", true)
+                  "expertise shown"
+          }
+
+          test "items carry their category and whether they are equipped, equipped first" {
+              let mira = memberNamed "Mira" view
+              let bram = memberNamed "Bram" view
+              let item (name: string) (character: StoryView.MemberView) = character.Items |> List.find (fun item -> item.Name = name)
+              Expect.isTrue (item "Shortsword" mira).Equipped "the shortsword is in hand"
+              Expect.isFalse (item "Dagger" mira).Equipped "the dagger is carried, not equipped"
+              Expect.equal (item "Leather Armor" mira).Category "armor" "body armour"
+              Expect.equal (item "Shield" bram).Category "shield" "a shield is its own category"
+              Expect.equal (item "Rope" mira).Category "gear" "gear"
+              Expect.isTrue (mira.Items |> List.takeWhile _.Equipped |> List.length = 2) "both equipped items come first"
+          }
+
+          test "a destroyed item leaves the pack" {
+              let story = StoryView.ofStory (withPage [ ItemDestroyed(ItemId "mira-dagger", "lost in the surf") ])
+              let names = (memberNamed "Mira" story).Items |> List.map _.Name
+              Expect.isFalse (names |> List.contains "Dagger") "no dagger"
+              Expect.contains names "Rope" "the rest are still there"
+          }
+
+          test "conditions are listed by name" {
+              let story = StoryView.ofStory (withPage [ ConditionAdded(CharacterId "bram", Poisoned, None) ])
+              Expect.equal (memberNamed "Bram" story).Conditions [ "Poisoned" ] "poisoned"
+          }
+
+          test "quests with status and outcome" {
+              let quest = view.Quests |> List.exactlyOne
+              Expect.equal quest.Status "completed" "the fixture's quest ends on page 6"
+              Expect.isSome quest.Outcome "with its outcome"
+          }
+
+          test "places: exactly one is here, and hidden exits stay hidden" {
+              Expect.equal (view.Places |> List.filter _.Here |> List.length) 1 "one place is here"
+              Expect.isTrue view.Places.Head.Here "here comes first"
+
+              let story =
+                  StoryView.ofStory (
+                      withPage
+                          [ ExitAdded(
+                                LocationId "cliff-foot",
+                                { To = LocationId "old-ferry-landing"
+                                  Label = "a secret stair"
+                                  Tags = set [ "hidden" ] }
+                            ) ]
+                  )
+
+              let labels = story.Places |> List.collect _.Exits |> List.map _.Label
+              Expect.isFalse (labels |> List.contains "a secret stair") "hidden exit not shown"
+              Expect.contains labels "walk along the shore" "open exits shown"
+          }
+
+          test "the DM's notebook never reaches the page" {
+              let story =
+                  withPage
+                      [ NotebookUpdated
+                            { Secrets = [ "the-secret-that-must-not-show" ]
+                              Agendas = Map.empty
+                              Clocks = [] } ]
+
+              let text = Json.serialize (StoryView.ofStory story)
+              Expect.isFalse (text.Contains "the-secret-that-must-not-show") "no secret in the JSON"
+          }
+
+          test "the journal has every page with its number, and dice have names and outcomes" {
+              Expect.equal (view.Journal |> List.map _.Number) [ 0..8 ] "one entry per page"
+              Expect.equal view.Journal[3].Input fixture.Pages[3].Input "with what the player typed"
+              let attack = view.Dice[6].Rolls |> List.find (fun roll -> roll.What.StartsWith "attacks")
+              Expect.equal attack.Who "Bram" "a name, not an id"
+              Expect.equal attack.Against "AC 10" "against the target's AC"
+              Expect.equal (attack.Outcome, attack.Damage) ("hit", Some 7) "hit for 7"
+              let check = view.Dice[6].Rolls.Head
+              Expect.equal (check.What, check.Against, check.Outcome) ("Deception check", "DC 15", "success") "a check"
+              Expect.isEmpty view.Dice[1].Rolls "no-roll actions leave no dice"
+          }
+
+          test "words splits case names" {
+              Expect.equal (StoryView.words "SleightOfHand") "Sleight of Hand" "spaced, 'of' lower case"
+              Expect.equal (StoryView.words "Stealth") "Stealth" "one word unchanged"
+          } ]

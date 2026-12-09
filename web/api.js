@@ -1,0 +1,77 @@
+// The server's JSON, as typed by the F# records (Engine Json.options: None fields are left out, unions are
+// { "Case": { ...fields } }, fieldless cases are strings). StoryView comes from src/RPGGen.Server/StoryView.fs.
+async function failure(response) {
+    const body = (await response.json().catch(() => ({})));
+    return new Error(body.error ?? response.statusText);
+}
+async function getJson(path, init) {
+    const response = await fetch(path, init);
+    if (!response.ok)
+        throw await failure(response);
+    return (await response.json());
+}
+export const listStories = () => getJson("/api/stories");
+export const getStory = (id) => getJson(`/api/stories/${encodeURIComponent(id)}`);
+export const tearOut = (id) => getJson(`/api/stories/${encodeURIComponent(id)}/undo`, { method: "POST" });
+/** Turn one SSE block ("event: X\ndata: {...}") into a typed event. */
+function parseEvent(block) {
+    const name = /^event: (.*)$/m.exec(block)?.[1];
+    const data = /^data: (.*)$/m.exec(block)?.[1];
+    if (!name || !data)
+        return undefined;
+    const payload = JSON.parse(data)[name];
+    switch (name) {
+        case "Stage":
+            return { kind: "Stage", name: String(payload["name"]) };
+        case "Interpreted":
+            return { kind: "Interpreted", actions: payload["actions"] ?? [] };
+        case "Rolled":
+            return { kind: "Rolled", text: String(payload["text"]) };
+        case "Resolved":
+            return {
+                kind: "Resolved",
+                beat: String(payload["beat"]),
+                summary: String(payload["summary"]),
+                rejected: Number(payload["rejected"]),
+            };
+        case "NarrationDelta":
+            return { kind: "NarrationDelta", text: String(payload["text"]) };
+        case "PageReady":
+            return { kind: "PageReady", page: payload };
+        case "Failed":
+            return { kind: "Failed", error: String(payload["error"]) };
+        default:
+            return undefined;
+    }
+}
+/** A POST answered with text/event-stream; calls onEvent for each event. Returns the response (for headers). */
+async function streamPost(path, body, onEvent) {
+    const response = await fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body ?? {}),
+    });
+    if (!response.ok || !response.body)
+        throw await failure(response);
+    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = "";
+    for (;;) {
+        const { value, done } = await reader.read();
+        if (done)
+            break;
+        buffer += value;
+        let end;
+        while ((end = buffer.indexOf("\n\n")) >= 0) {
+            const event = parseEvent(buffer.slice(0, end));
+            buffer = buffer.slice(end + 2);
+            if (event)
+                onEvent(event);
+        }
+    }
+    return response;
+}
+export const takeTurn = (id, input, onEvent) => streamPost(`/api/stories/${encodeURIComponent(id)}/turns`, { Input: input }, onEvent);
+/** Start a new story; the new id is in the X-Story-Id header. */
+export const newStory = (onEvent) => streamPost("/api/stories", {}, onEvent);
+/** Where a page's image is served from (Phase 3 fills Page.Image). */
+export const storyFile = (storyId, path) => `/story-files/${encodeURIComponent(storyId)}/${path.split("/").map(encodeURIComponent).join("/")}`;

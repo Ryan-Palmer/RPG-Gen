@@ -433,3 +433,6 @@ tests/e2e/playwright-report/
 
 # Subagent git worktrees
 .claude/worktrees/
+
+# Playwright screenshots (generated with RPGGEN_SCREENS=1; not committed: ~1.7 MB each)
+tests/e2e/screens/

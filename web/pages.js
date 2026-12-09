@@ -1,0 +1,145 @@
+import { storyFile } from "./api.js";
+import { el, paragraphs, roman, signed, svg } from "./dom.js";
+import { corner, d20, fleuron } from "./icons.js";
+const isOpening = (page) => page.Number === 0;
+/** The left page: an engraved frame holding the page's picture, or (until Phase 3) the shot it will show. */
+export function leftPage(page, context) {
+    const picture = page.Image
+        ? el("img", { class: "plate-image", src: storyFile(context.storyId, page.Image), alt: page.Shot?.Shot ?? "" })
+        : el("div", { class: "plate-placeholder" }, el("div", { class: "plate-hatch" }), el("div", { class: "plate-vignette" }, page.Shot
+            ? el("p", { class: "plate-shot", text: page.Shot.Shot })
+            : el("p", { class: "plate-shot", text: isOpening(page) ? context.title : "The engraver has not yet cut this plate." }), page.Shot?.Mood ? el("p", { class: "plate-mood", text: page.Shot.Mood }) : null, el("p", { class: "plate-note", text: "Plate to be engraved" })));
+    const corners = ["top-left", "top-right", "bottom-left", "bottom-right"].map((position) => svg(corner, `plate-corner ${position}`));
+    const caption = isOpening(page)
+        ? el("p", { class: "plate-caption" }, el("span", { class: "plate-number", text: "Frontispiece." }), " ", context.title)
+        : el("p", { class: "plate-caption" }, el("span", { class: "plate-number", text: `Plate ${roman(page.Number)}.` }), " ", page.Summary || "");
+    return el("div", { class: "page-content plate-page", "data-number": page.Number }, el("div", { class: "plate-frame" }, ...corners, el("figure", { class: "plate" }, picture)), caption, el("div", { class: "folio folio-left", "aria-hidden": "true" }));
+}
+const outcomeWords = {
+    success: "Success",
+    failure: "Failure",
+    hit: "Hit",
+    critical: "Critical hit",
+    miss: "Miss",
+    win: "Wins",
+    loss: "Loses",
+    refused: "Cannot",
+};
+/** A dice badge: a wax seal holding the die that counted, and the sum beside it. */
+export function diceBadge(roll) {
+    if (roll.Outcome === "refused") {
+        return el("div", { class: "badge outcome-refused", title: `${roll.Who} cannot: ${roll.Reason ?? ""}` }, el("div", { class: "seal" }, el("span", { class: "seal-mark", text: "✕" })), el("div", { class: "badge-text" }, el("span", { class: "badge-who", text: roll.Who }), el("span", { class: "badge-what", text: roll.Reason ?? "cannot do this" }), el("span", { class: "badge-verdict", text: "Cannot" })));
+    }
+    const natural = roll.Kept === 20 ? "natural-20" : roll.Kept === 1 ? "natural-1" : "";
+    const faces = roll.Faces.length > 1
+        ? el("span", { class: "badge-faces" }, ...roll.Faces.map((face, index) => el("span", { class: face === roll.Kept && roll.Faces.indexOf(roll.Kept) === index ? "kept" : "dropped", text: String(face) })))
+        : null;
+    const sum = `${roll.Kept} ${signed(roll.Modifier).replace(/^([+−])/, "$1 ")} = ${roll.Total}`;
+    const verdict = outcomeWords[roll.Outcome] ?? roll.Outcome;
+    const damage = roll.Damage !== undefined ? `, ${roll.Damage} damage` : "";
+    return el("div", {
+        class: `badge outcome-${roll.Outcome} ${natural}`,
+        title: `${roll.Who}: ${roll.What}. Rolled ${sum} against ${roll.Against}. ${verdict}${damage}.`,
+    }, el("div", { class: "seal" }, el("span", { class: "seal-number", text: String(roll.Kept) })), el("div", { class: "badge-text" }, el("span", { class: "badge-who", text: roll.Who }), el("span", { class: "badge-what", text: roll.What }), el("span", { class: "badge-sum" }, faces, faces ? " " : null, `${sum} · ${roll.Against}`), el("span", { class: "badge-verdict", text: verdict + damage })));
+}
+function heading(page, title) {
+    return isOpening(page)
+        ? el("h2", { class: "action opening" }, el("span", { class: "chapter", text: "Here begins" }), el("span", { text: title }))
+        : el("h2", { class: "action", text: page.Input });
+}
+/** Narration as paragraphs (the first carries the drop cap). Reuses existing paragraphs, so streaming is smooth. */
+export function fillNarration(container, text) {
+    const parts = paragraphs(text);
+    const existing = Array.from(container.children);
+    parts.forEach((part, index) => {
+        const paragraph = existing[index] ?? container.appendChild(el("p"));
+        if (paragraph.textContent !== part)
+            paragraph.textContent = part;
+    });
+    existing.slice(parts.length).forEach((paragraph) => paragraph.remove());
+}
+/** The right page: running head, the player's action, the dice, then the narration. */
+export function rightPage(page, context) {
+    const narration = el("div", { class: "narration" });
+    fillNarration(narration, page.Narration);
+    const dice = context.dice ?? [];
+    return el("div", { class: "page-content text-page", "data-number": page.Number }, el("header", { class: "running-head", text: context.title }), el("div", { class: "text-scroll" }, heading(page, context.title), dice.length ? el("div", { class: "dice-row" }, ...dice.map(diceBadge)) : null, svg(fleuron, "rule"), narration), el("footer", { class: "folio folio-right", text: page.Number === 0 ? "" : String(page.Number) }));
+}
+const stageWords = {
+    interpreting: "The scribe reads your words…",
+    rolling: "The dice are cast…",
+    resolving: "Fate weighs the outcome…",
+    repairing: "The rules are consulted…",
+    narrating: "The tale is set down…",
+};
+/** The right page of a page still being written: it fills in as the turn's events arrive. */
+export class LivePage {
+    root;
+    stage;
+    tray;
+    narration;
+    text = "";
+    spinner;
+    constructor(page, context) {
+        this.root = rightPage(page, context);
+        this.root.classList.add("live");
+        this.narration = this.root.querySelector(".narration");
+        this.stage = el("p", { class: "stage", role: "status" });
+        this.tray = el("div", { class: "dice-tray", hidden: true });
+        const scroll = this.root.querySelector(".text-scroll");
+        scroll.insertBefore(this.tray, scroll.querySelector(".rule"));
+        scroll.insertBefore(this.stage, this.narration);
+    }
+    setStage(name) {
+        this.stage.textContent = stageWords[name] ?? name;
+        this.stage.classList.remove("error");
+        if (name === "rolling" || name === "resolving" || name === "repairing")
+            this.roll();
+        if (name === "narrating")
+            this.stage.classList.add("quiet");
+    }
+    /** Tumble a die until the outcome is known. */
+    roll() {
+        if (this.spinner !== undefined || this.tray.dataset.settled)
+            return;
+        this.tray.hidden = false;
+        const number = el("span", { class: "die-number", text: "20" });
+        this.tray.replaceChildren(el("div", { class: "die rolling" }, svg(d20), number));
+        this.spinner = window.setInterval(() => {
+            number.textContent = String(1 + Math.floor(Math.random() * 20));
+        }, 90);
+    }
+    /** The plain dice lines (from the Rolled event), shown until the page's badges arrive. */
+    setRolled(text) {
+        this.tray.dataset.rolled = text;
+    }
+    settle() {
+        window.clearInterval(this.spinner);
+        this.spinner = undefined;
+        this.tray.dataset.settled = "true";
+        const lines = (this.tray.dataset.rolled ?? "")
+            .split("\n")
+            .map((line) => line.replace(/^- /, "").trim())
+            .filter((line) => line !== "" && !line.endsWith("no roll needed"));
+        if (!lines.length) {
+            this.tray.hidden = true;
+            return;
+        }
+        this.tray.replaceChildren(el("ul", { class: "dice-lines" }, ...lines.map((line) => el("li", { text: line }))));
+    }
+    addNarration(delta) {
+        this.text += delta;
+        fillNarration(this.narration, this.text);
+        const scroll = this.root.querySelector(".text-scroll");
+        if (scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 120)
+            scroll.scrollTop = scroll.scrollHeight;
+    }
+    fail(error) {
+        this.settle();
+        this.stage.textContent = `The ink ran: ${error}`;
+        this.stage.classList.add("error");
+    }
+    dispose() {
+        window.clearInterval(this.spinner);
+    }
+}

@@ -14,6 +14,7 @@
 .EXAMPLE
     pwsh -File scripts/test.ps1
     pwsh -File scripts/test.ps1 -StrictFormat
+    pwsh -File scripts/test.ps1 -E2E
 #>
 [CmdletBinding()]
 param(
@@ -21,7 +22,10 @@ param(
     [switch] $StrictFormat,
 
     # Skip the Fantomas check.
-    [switch] $NoFormat
+    [switch] $NoFormat,
+
+    # Also compile the page (tsc) and run the Playwright tests (needs `npm install` once; see package.json).
+    [switch] $E2E
 )
 
 Set-StrictMode -Version Latest
@@ -93,6 +97,17 @@ try {
                 }
             $results += New-Result 'fantomas --check' $outcome $detail $watch.Elapsed.TotalSeconds
         }
+    }
+
+    if ($E2E) {
+        # Playwright against the fake engine on 127.0.0.1:5081 (no GPU). Browsers and the npm cache live on I:.
+        Write-Host "`n=== e2e (npm run test:e2e) ===" -ForegroundColor Cyan
+        if (-not $env:PLAYWRIGHT_BROWSERS_PATH) { $env:PLAYWRIGHT_BROWSERS_PATH = 'I:\.cache\ms-playwright' }
+        if (-not $env:npm_config_cache) { $env:npm_config_cache = 'I:\.cache\npm' }
+        $watch = [Diagnostics.Stopwatch]::StartNew()
+        & npm run test:e2e | Out-Host
+        $code = $LASTEXITCODE
+        $results += New-Result 'e2e (Playwright)' ($code -eq 0 ? 'pass' : 'FAIL') "exit $code" $watch.Elapsed.TotalSeconds
     }
 
     Write-Host "`n=== summary ===" -ForegroundColor Cyan

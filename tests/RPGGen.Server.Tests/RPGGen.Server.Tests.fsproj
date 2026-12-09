@@ -6,7 +6,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="Fixture.fs" />
     <Compile Include="ScribeTests.fs" />
+    <Compile Include="FakeEngineTests.fs" />
+    <Compile Include="StoryViewTests.fs" />
+    <Compile Include="SettingsTests.fs" />
     <Compile Include="StoreTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>

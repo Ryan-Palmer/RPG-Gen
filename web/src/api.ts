@@ -1,0 +1,244 @@
+// The server's JSON, as typed by the F# records (Engine Json.options: None fields are left out, unions are
+// { "Case": { ...fields } }, fieldless cases are strings). StoryView comes from src/RPGGen.Server/StoryView.fs.
+
+export interface StoryHeader {
+  LogVersion: number;
+  Id: string;
+  Title: string;
+  Seed: number;
+  Created: string;
+}
+
+export interface Shot {
+  Shot: string;
+  Mood: string;
+}
+
+export interface D20 {
+  Faces: number[];
+  Kept: number;
+  Modifier: number;
+  Total: number;
+  Advantage: string;
+}
+
+/** A RollResult union value: { "Checked": {...} } and so on. Only the text page reads these raw. */
+export type RollResult = Record<string, Record<string, unknown>>;
+
+export interface Page {
+  Number: number;
+  Input: string;
+  Rolls: RollResult[];
+  Beat: string;
+  Summary: string;
+  Narration: string;
+  Shot?: Shot;
+  Image?: string; // relative to the story folder (Phase 3)
+  Audio?: string; // Phase 4
+}
+
+export interface AbilityView {
+  Key: string;
+  Name: string;
+  Score: number;
+  Modifier: number;
+  Save: boolean;
+}
+
+export interface SkillView {
+  Name: string;
+  Bonus: number;
+  Expertise: boolean;
+}
+
+export type ItemCategory = "weapon" | "armor" | "shield" | "gear" | "treasure";
+
+export interface ItemView {
+  Id: string;
+  Name: string;
+  Category: ItemCategory;
+  Quantity: number;
+  Equipped: boolean;
+  Description: string;
+  ValueCp?: number;
+  Inside?: string;
+}
+
+export interface MemberView {
+  Id: string;
+  Name: string;
+  Concept: string;
+  Description: string;
+  Visual: string;
+  ClassName?: string;
+  Level: number;
+  Xp: number;
+  Hp: number;
+  HpMax: number;
+  HpTemp: number;
+  ArmorClass: number;
+  Proficiency: number;
+  Abilities: AbilityView[];
+  Skills: SkillView[];
+  Conditions: string[];
+  Exhaustion: number;
+  Life: "alive" | "down" | "dead";
+  Gold: number; // copper pieces
+  Items: ItemView[];
+}
+
+export interface QuestView {
+  Id: string;
+  Title: string;
+  Goal: string;
+  Status: "active" | "completed" | "failed";
+  Outcome?: string;
+  Notes: string[];
+}
+
+export interface ExitView {
+  Label: string;
+  To: string;
+  ToName: string;
+}
+
+export interface PlaceView {
+  Id: string;
+  Name: string;
+  Description: string;
+  Here: boolean;
+  Visited: boolean;
+  Exits: ExitView[];
+}
+
+export interface JournalEntry {
+  Number: number;
+  Input: string;
+  Summary: string;
+}
+
+export type RollOutcome = "success" | "failure" | "hit" | "critical" | "miss" | "win" | "loss" | "refused";
+
+export interface RollView {
+  Who: string;
+  What: string;
+  Faces: number[];
+  Kept: number;
+  Modifier: number;
+  Total: number;
+  Against: string;
+  Outcome: RollOutcome;
+  Damage?: number;
+  Reason?: string;
+}
+
+export interface PageDice {
+  Number: number;
+  Rolls: RollView[];
+}
+
+export interface StoryView {
+  Header: StoryHeader;
+  Pages: Page[];
+  Party: MemberView[];
+  Quests: QuestView[];
+  Places: PlaceView[];
+  Journal: JournalEntry[];
+  Dice: PageDice[];
+  Names: Record<string, string>;
+  Clock: string;
+  Weather: string;
+}
+
+/** Server-sent events from a turn or an opening (Pipeline.TurnEvent). */
+export type TurnEvent =
+  | { kind: "Stage"; name: string }
+  | { kind: "Interpreted"; actions: unknown[] }
+  | { kind: "Rolled"; text: string }
+  | { kind: "Resolved"; beat: string; summary: string; rejected: number }
+  | { kind: "NarrationDelta"; text: string }
+  | { kind: "PageReady"; page: Page }
+  | { kind: "Failed"; error: string };
+
+async function failure(response: Response): Promise<Error> {
+  const body = (await response.json().catch(() => ({}))) as { error?: string };
+  return new Error(body.error ?? response.statusText);
+}
+
+async function getJson<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(path, init);
+  if (!response.ok) throw await failure(response);
+  return (await response.json()) as T;
+}
+
+export const listStories = () => getJson<StoryHeader[]>("/api/stories");
+
+export const getStory = (id: string) => getJson<StoryView>(`/api/stories/${encodeURIComponent(id)}`);
+
+export const tearOut = (id: string) =>
+  getJson<StoryView>(`/api/stories/${encodeURIComponent(id)}/undo`, { method: "POST" });
+
+/** Turn one SSE block ("event: X\ndata: {...}") into a typed event. */
+function parseEvent(block: string): TurnEvent | undefined {
+  const name = /^event: (.*)$/m.exec(block)?.[1];
+  const data = /^data: (.*)$/m.exec(block)?.[1];
+  if (!name || !data) return undefined;
+  const payload = (JSON.parse(data) as Record<string, unknown>)[name] as Record<string, unknown>;
+  switch (name) {
+    case "Stage":
+      return { kind: "Stage", name: String(payload["name"]) };
+    case "Interpreted":
+      return { kind: "Interpreted", actions: (payload["actions"] as unknown[]) ?? [] };
+    case "Rolled":
+      return { kind: "Rolled", text: String(payload["text"]) };
+    case "Resolved":
+      return {
+        kind: "Resolved",
+        beat: String(payload["beat"]),
+        summary: String(payload["summary"]),
+        rejected: Number(payload["rejected"]),
+      };
+    case "NarrationDelta":
+      return { kind: "NarrationDelta", text: String(payload["text"]) };
+    case "PageReady":
+      return { kind: "PageReady", page: payload as unknown as Page };
+    case "Failed":
+      return { kind: "Failed", error: String(payload["error"]) };
+    default:
+      return undefined;
+  }
+}
+
+/** A POST answered with text/event-stream; calls onEvent for each event. Returns the response (for headers). */
+async function streamPost(path: string, body: unknown, onEvent: (event: TurnEvent) => void): Promise<Response> {
+  const response = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body ?? {}),
+  });
+  if (!response.ok || !response.body) throw await failure(response);
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += value;
+    let end: number;
+    while ((end = buffer.indexOf("\n\n")) >= 0) {
+      const event = parseEvent(buffer.slice(0, end));
+      buffer = buffer.slice(end + 2);
+      if (event) onEvent(event);
+    }
+  }
+  return response;
+}
+
+export const takeTurn = (id: string, input: string, onEvent: (event: TurnEvent) => void) =>
+  streamPost(`/api/stories/${encodeURIComponent(id)}/turns`, { Input: input }, onEvent);
+
+/** Start a new story; the new id is in the X-Story-Id header. */
+export const newStory = (onEvent: (event: TurnEvent) => void) => streamPost("/api/stories", {}, onEvent);
+
+/** Where a page's image is served from (Phase 3 fills Page.Image). */
+export const storyFile = (storyId: string, path: string) =>
+  `/story-files/${encodeURIComponent(storyId)}/${path.split("/").map(encodeURIComponent).join("/")}`;

@@ -2,6 +2,9 @@
 
   <ItemGroup>
     <Compile Include="Scribe.fs" />
+    <Compile Include="Backend.fs" />
+    <Compile Include="FakeEngine.fs" />
+    <Compile Include="StoryView.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 

@@ -7,6 +7,13 @@
       "runtimeArgs": ["run", "--project", "src/RPGGen.Server"],
       "port": 5080,
       "url": "http://127.0.0.1:5080"
+    },
+    {
+      "name": "storybook-fake",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "src/RPGGen.Server", "--", "--urls", "http://127.0.0.1:5081", "--fake"],
+      "port": 5081,
+      "url": "http://127.0.0.1:5081"
     }
   ]
 }

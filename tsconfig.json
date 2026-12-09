@@ -1,0 +1,24 @@
+{
+  // The storybook page: web/src/*.ts compiled by plain tsc to ES modules in web/ (no bundler).
+  // Imports between modules use the emitted name ("./api.js").
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "rootDir": "web/src",
+    "outDir": "web",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "exactOptionalPropertyTypes": false,
+    "sourceMap": false,
+    "removeComments": false,
+    "newLine": "lf"
+  },
+  "include": ["web/src/**/*.ts"],
+  // outDir (web/) holds the sources, so name the exclusions instead of taking the default.
+  "exclude": ["node_modules"]
+}

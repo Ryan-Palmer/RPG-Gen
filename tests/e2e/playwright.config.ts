@@ -1,0 +1,38 @@
+// Playwright against the server in fake-engine mode (no GPU, canned pages) on 127.0.0.1:5081.
+// Run: npm run test:e2e   (set PLAYWRIGHT_BROWSERS_PATH=I:\.cache\ms-playwright; C: is nearly full)
+import { defineConfig, devices } from "@playwright/test";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const port = Number(process.env.RPGGEN_E2E_PORT ?? 5081);
+
+export default defineConfig({
+  testDir: here,
+  outputDir: path.join(here, "test-results"),
+  fullyParallel: false,
+  workers: 1, // the tests share one story folder and take turns in it
+  retries: 0,
+  timeout: 45_000,
+  expect: { timeout: 10_000 },
+  reporter: [["list"]],
+  use: {
+    baseURL: `http://127.0.0.1:${port}`,
+    trace: "retain-on-failure",
+  },
+  projects: [
+    {
+      name: "chromium",
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
+    },
+  ],
+  webServer: {
+    command: "node serve.mjs",
+    cwd: here,
+    url: `http://127.0.0.1:${port}/api/stories`,
+    reuseExistingServer: false,
+    timeout: 180_000,
+    stdout: "pipe",
+    stderr: "pipe",
+  },
+});

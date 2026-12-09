@@ -1,0 +1,81 @@
+// Small DOM helpers: build elements without innerHTML for text (narration is model output, never markup).
+
+export type Child = Node | string | null | undefined | false;
+
+export function el<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  attributes: Record<string, string | number | boolean | undefined> = {},
+  ...children: Child[]
+): HTMLElementTagNameMap[K] {
+  const element = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) {
+    if (value === undefined || value === false) continue;
+    if (name === "class") element.className = String(value);
+    else if (name === "text") element.textContent = String(value);
+    else element.setAttribute(name, value === true ? "" : String(value));
+  }
+  append(element, children);
+  return element;
+}
+
+export function append(parent: Node, children: Child[]): void {
+  for (const child of children) {
+    if (child === null || child === undefined || child === false) continue;
+    parent.appendChild(typeof child === "string" ? document.createTextNode(child) : child);
+  }
+}
+
+/** An element from trusted, hand-written SVG markup (icons and ornaments in this codebase only). */
+export function svg(markup: string, className?: string): SVGSVGElement {
+  const template = document.createElement("template");
+  template.innerHTML = markup.trim();
+  const element = template.content.firstElementChild as SVGSVGElement;
+  if (className) element.classList.add(...className.split(" "));
+  element.setAttribute("aria-hidden", "true");
+  element.setAttribute("focusable", "false");
+  return element;
+}
+
+export const byId = <T extends HTMLElement = HTMLElement>(id: string): T => {
+  const element = document.getElementById(id);
+  if (!element) throw new Error(`#${id} is missing from the page`);
+  return element as T;
+};
+
+/** I, II, III ... for plate numbers. */
+export function roman(value: number): string {
+  if (value <= 0) return "";
+  const table: [number, string][] = [
+    [1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"],
+    [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"],
+  ];
+  let rest = value;
+  let text = "";
+  for (const [size, letters] of table) {
+    while (rest >= size) {
+      text += letters;
+      rest -= size;
+    }
+  }
+  return text;
+}
+
+export const signed = (value: number) => (value >= 0 ? `+${value}` : `−${-value}`);
+
+/** Copper pieces as "8 gp 5 sp". */
+export function coin(copper: number): string {
+  const gold = Math.floor(copper / 100);
+  const silver = Math.floor((copper % 100) / 10);
+  const rest = copper % 10;
+  const parts = [gold ? `${gold} gp` : "", silver ? `${silver} sp` : "", rest ? `${rest} cp` : ""].filter(Boolean);
+  return parts.length ? parts.join(" ") : "no coin";
+}
+
+export const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Paragraphs from narration text (blank lines separate them). */
+export const paragraphs = (text: string) =>
+  text
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter((paragraph) => paragraph !== "");

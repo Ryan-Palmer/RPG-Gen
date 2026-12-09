@@ -1,0 +1,73 @@
+// Small DOM helpers: build elements without innerHTML for text (narration is model output, never markup).
+export function el(tag, attributes = {}, ...children) {
+    const element = document.createElement(tag);
+    for (const [name, value] of Object.entries(attributes)) {
+        if (value === undefined || value === false)
+            continue;
+        if (name === "class")
+            element.className = String(value);
+        else if (name === "text")
+            element.textContent = String(value);
+        else
+            element.setAttribute(name, value === true ? "" : String(value));
+    }
+    append(element, children);
+    return element;
+}
+export function append(parent, children) {
+    for (const child of children) {
+        if (child === null || child === undefined || child === false)
+            continue;
+        parent.appendChild(typeof child === "string" ? document.createTextNode(child) : child);
+    }
+}
+/** An element from trusted, hand-written SVG markup (icons and ornaments in this codebase only). */
+export function svg(markup, className) {
+    const template = document.createElement("template");
+    template.innerHTML = markup.trim();
+    const element = template.content.firstElementChild;
+    if (className)
+        element.classList.add(...className.split(" "));
+    element.setAttribute("aria-hidden", "true");
+    element.setAttribute("focusable", "false");
+    return element;
+}
+export const byId = (id) => {
+    const element = document.getElementById(id);
+    if (!element)
+        throw new Error(`#${id} is missing from the page`);
+    return element;
+};
+/** I, II, III ... for plate numbers. */
+export function roman(value) {
+    if (value <= 0)
+        return "";
+    const table = [
+        [1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"],
+        [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"],
+    ];
+    let rest = value;
+    let text = "";
+    for (const [size, letters] of table) {
+        while (rest >= size) {
+            text += letters;
+            rest -= size;
+        }
+    }
+    return text;
+}
+export const signed = (value) => (value >= 0 ? `+${value}` : `−${-value}`);
+/** Copper pieces as "8 gp 5 sp". */
+export function coin(copper) {
+    const gold = Math.floor(copper / 100);
+    const silver = Math.floor((copper % 100) / 10);
+    const rest = copper % 10;
+    const parts = [gold ? `${gold} gp` : "", silver ? `${silver} sp` : "", rest ? `${rest} cp` : ""].filter(Boolean);
+    return parts.length ? parts.join(" ") : "no coin";
+}
+export const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** Paragraphs from narration text (blank lines separate them). */
+export const paragraphs = (text) => text
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter((paragraph) => paragraph !== "");
