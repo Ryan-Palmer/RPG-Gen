@@ -24,6 +24,9 @@ let reportOptions =
 type Scenario =
     { Name: string
       Opening: string
+      /// Ops applied after the opening, onto page 0's events (#105: fight scenarios open with foes present).
+      /// Missing = none, so the dev and heldout scenarios are unchanged.
+      Setup: Op list
       Script: string list }
 
 let loadScenarios (folder: string) =
@@ -33,10 +36,32 @@ let loadScenarios (folder: string) =
         use doc = JsonDocument.Parse(File.ReadAllText file)
         let root = doc.RootElement
 
+        let setup =
+            match root with
+            | Prop "setup" ops ->
+                match Json.deserialize<Op list> (ops.GetRawText()) with
+                | Ok ops -> ops
+                | Error error -> failwith $"{file}: setup: {error}"
+            | _ -> []
+
         { Name = Path.GetFileNameWithoutExtension file
           Opening = root.GetProperty("opening").GetString() |> string
+          Setup = setup
           Script = [ for line in root.GetProperty("script").EnumerateArray() -> line.GetString() |> string ] })
     |> Array.toList
+
+/// The opening page with a scenario's setup ops decided onto its events (fixed dice, like the fixtures). Every op
+/// must be accepted: a frozen scenario whose setup the rules refuse is broken, not a story to play.
+let withSetup (setup: Op list) (opening: Page) =
+    if setup.IsEmpty then
+        Ok opening
+    else
+        let world = Evolve.fold Evolve.empty opening.Events
+        let context: Decide.Ctx = { Rng = Rng.seeded 7UL; AttackedThisPage = Set.empty }
+
+        match Decide.applyOps context world setup with
+        | _, events, [] -> Ok { opening with Events = opening.Events @ events }
+        | _, _, rejected -> Error $"setup rejected: %A{rejected |> List.map (fun rejection -> rejection.Op, rejection.Errors)}"
 
 type StoryRun =
     { Scenario: string
@@ -126,7 +151,13 @@ let playOne (engine: Pipeline.Engine) (scenario: Scenario) (seed: int) (log: str
         let turn pages input =
             withRetry (fun () -> Pipeline.turn engine header pages input ignoreEvent CancellationToken.None)
 
-        match! withRetry (fun () -> Pipeline.opening engine opening ignoreEvent CancellationToken.None) with
+        let opened () =
+            task {
+                let! page = Pipeline.opening engine opening ignoreEvent CancellationToken.None
+                return page |> Result.bind (withSetup scenario.Setup)
+            }
+
+        match! withRetry opened with
         | Error error, retried ->
             log $"  {scenario.Name} s{seed} OPENING FAILED: {error}"
             return [], 1 + scenario.Script.Length, (if retried then 1 else 0)
