@@ -644,6 +644,13 @@ let tests =
               Expect.isNonEmpty (Invariants.check world awake) "down but not unconscious"
           }
 
+          test "the invariants: Down implies Prone (#94)" {
+              let down = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
+              Expect.isEmpty (Invariants.check world down) "a real down is Prone"
+              let standing = Evolve.fold down [ ConditionRemoved(miraId, Prone) ]
+              Expect.isNonEmpty (Invariants.check world standing) "down but not Prone"
+          }
+
           test "a long rest restores HP and takes eight hours" {
               let hurt = Evolve.fold world (Decide.damage (bram' world) 5 Slashing "cut")
               let before = World.minutes hurt.Clock

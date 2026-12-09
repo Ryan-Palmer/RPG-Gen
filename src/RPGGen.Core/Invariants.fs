@@ -29,6 +29,9 @@ let check (before: World) (world: World) : string list =
           // Down means unconscious until healed: no expiry, or the clock would wake them at 0 HP (#82).
           if character.Life = Down && character.Conditions.TryFind Unconscious <> Some None then
               $"{character.Name} is down but not unconscious until healed"
+          // SRD 5.2.1 Unconscious: a downed PC is Prone too, and Decide refuses to stand them up (#94).
+          if character.Life = Down && not (character.Conditions.ContainsKey Prone) then
+              $"{character.Name} is down but not Prone"
           for itemId in character.Equipped do
               match world.Items.TryFind itemId with
               | Some item when item.Tags.Contains "destroyed" -> $"{character.Name} equips {item.Name}, which is destroyed"
