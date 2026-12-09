@@ -182,12 +182,19 @@ let loadWith (report: string -> unit) root (id: string) : Result<Story, string> 
 /// The story (loadWith), a torn last line reported on stderr.
 let load root (id: string) = loadWith (eprintfn "Store: %s") root id
 
-/// Every readable story header, newest first.
+/// Every readable story header of a story with at least one whole page, newest first. A story with no pages (its
+/// opening was interrupted, e.g. the server stopped mid-opening) cannot be shown or played, so it is left out; its
+/// folder stays on disk (only `discard`, for an opening that failed in this process, deletes a story).
 let list (StoriesRoot root) =
+    let hasPages (storyFolder: string) =
+        tryReadText (Path.Combine(storyFolder, "pages.jsonl"))
+        |> Option.exists (pageLines >> fst >> List.isEmpty >> not)
+
     if not (Directory.Exists root) then
         []
     else
         Directory.GetDirectories root
+        |> Array.filter hasPages
         |> Array.choose (fun storyFolder ->
             tryReadText (Path.Combine(storyFolder, "story.json"))
             |> Option.bind (Json.deserialize<StoryHeader> >> Result.toOption))

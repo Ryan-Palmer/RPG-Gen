@@ -86,7 +86,9 @@ let tests =
                   let middle = header "a-middle" (day 2)
                   let newest = header "b-newest" (day 3)
                   let oldest = header "c-oldest" (day 1)
-                  [ newest; oldest; middle ] |> List.iter (create stories)
+                  for story in [ newest; oldest; middle ] do
+                      create stories story
+                      append stories story.Id (page 0)
 
                   let garbage = Store.folder stories "d-garbage"
                   Directory.CreateDirectory garbage |> ignore
@@ -94,6 +96,30 @@ let tests =
                   Directory.CreateDirectory(Store.folder stories "e-no-header") |> ignore
 
                   Expect.equal (Store.list stories) [ newest; middle; oldest ] "newest first, garbage skipped")
+          }
+
+          test "list leaves out a story whose opening never got stored, and keeps its folder (#75)" {
+              withStories (fun stories ->
+                  let opened = header "opened" (day 1)
+                  create stories opened
+                  append stories opened.Id (page 0)
+
+                  // Interrupted before the opening was stored: a header and an empty log.
+                  let interrupted = header "interrupted" (day 2)
+                  create stories interrupted
+
+                  // Interrupted while the opening was being written: only half a page.
+                  let torn = header "torn-opening" (day 3)
+                  create stories torn
+                  File.WriteAllText(Path.Combine(Store.folder stories torn.Id, "pages.jsonl"), (Json.serialize (page 0)).Substring(0, 30))
+
+                  Expect.equal (Store.list stories) [ opened ] "only the story with a page"
+                  Expect.isTrue (Directory.Exists(Store.folder stories interrupted.Id)) "the interrupted story's folder stays"
+                  Expect.isTrue (Directory.Exists(Store.folder stories torn.Id)) "so does the torn one's"
+
+                  // Its opening stored after all (another server still writing it): it is listed.
+                  append stories interrupted.Id (page 0)
+                  Expect.equal (Store.list stories) [ interrupted; opened ] "listed once it has a page")
           }
 
           test "list of a missing stories folder is empty" {
