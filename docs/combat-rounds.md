@@ -74,8 +74,20 @@ names a foe that does not exist. So there are only two ways a fight starts:
 The Resolver prompt gains one line saying that a creature's attack is never `Damage`; it is `StartFight`.
 The labelled items in §10 check this.
 
-Not in a fight: `StartFight` with a foe already in the fight is rejected. Only one fight runs at a time, in
-the party's place.
+**This changes the Resolver on every page.** Unlike the Interpreter's combat call, it gets no byte-identity
+guarantee: `StartFight` enters the `Op` schema on every exploration page, and the new line changes the
+system prompt. Ticket 6 is a measured prompt and schema change:
+- its gate is written in PROGRESS before any live run;
+- same-session Resolver main and confirm runs compare it with the head build;
+- the `compass` cassette is re-recorded;
+- the story run checks OpRejectionFirst and `FoeAttackAsHazard`.
+
+Asking the hostile question about a character who already exists (today it only asks about creations) is
+a new use, so it gets its own blind cases before it is trusted.
+
+On a round page, `StartFight` is hidden from the Resolver's schema, not rejected, so it cannot cost a
+repair. `Schema.forType` takes a set of hidden cases per call; `[<ModelHidden>]` (§5) is the always-hidden
+form. Only one fight runs at a time, in the party's place.
 
 ### 3.2 End
 
@@ -187,21 +199,34 @@ fight XP and multiattack.
 
 ```fsharp
 type OrderKind =
-    | Attack of target: CharacterId * weapon: ItemId option
+    | Attack of target: TargetId * weapon: ItemId option
     | Check of reason: string * check: CheckKind * difficulty: Difficulty * advantage: Advantage
-    | Contest of check: CheckKind * opponent: CharacterId * opposing: CheckKind
+    | Contest of check: CheckKind * opponent: TargetId * opposing: CheckKind
     | Dodge of reason: string
-    | Flee of toward: LocationId          // an exit from here
+    | Flee of toward: ExitId              // an exit from here
     | Yield of words: string
     | Talk of words: string               // parley; no roll unless it is a check
     | Impossible of reason: string
     // #24 adds Cast, #27 adds Feature
 
-type Order = { Actor: CharacterId; Intent: string; Kind: OrderKind }
+type Order = { Actor: MemberId; Intent: string; Kind: OrderKind }
 type RoundOrders = { Orders: Order list }
 ```
 
 Every case has a field, and there is no movement field. Code infers movement (§8.4).
+
+**Role ids.** `Schema.idEnum` gives every field of one type the same list: every `CharacterId` field gets
+every character, and every `LocationId` field gets every place. So the combat types use role id types,
+single-case wrappers that code maps back to `CharacterId` / `LocationId`:
+- `MemberId`: party members who can act;
+- `FoeId`: foes in the fight who can act;
+- `TargetId`: combatants on the other side who are still in the fight, built per call (for the Tactician,
+  the standing party members only, if D2 is accepted);
+- `ExitId`: exits from the party's place, as the players see them;
+- `AttackName`: §6.
+
+`Schema.Ids` gains these lists, built by `Ids.forFight world combat`, not `Ids.ofWorld`. An empty list
+drops its case, as today (no exits: no `Flee`).
 
 **Keep the exploration Interpreter byte-identical.** `Interpretation` and its `PlannedAction` / `ActionKind`
 schema must not change. Some new cases are stored on `ActionKind` (`Dodge`, `Flee`, `Yield`, and `Strike`
@@ -245,13 +270,13 @@ It never sees the seed or any dice to come.
 
 ```fsharp
 type FoeKind =
-    | Strike of target: CharacterId * attack: AttackName   // AttackName: enum of this fight's attack lines
+    | Strike of target: TargetId * attack: AttackName   // AttackName: enum of this fight's attack lines
     | Dodge of reason: string
     | Flee of reason: string
     | Yield of reason: string
-    | Other of reason: string                              // shouts, holds, threatens: no roll
+    | Other of reason: string                           // shouts, holds, threatens: no roll
 
-type FoeOrder = { Foe: CharacterId; Intent: string; Kind: FoeKind }
+type FoeOrder = { Foe: FoeId; Intent: string; Kind: FoeKind }
 type FoeOrders = { Orders: FoeOrder list }
 ```
 
@@ -279,8 +304,8 @@ with a reason), which keeps every list well under the 16-item cap.
   (`Sheet.checkBonus (SavingThrow ability)`; stat-block save proficiencies are already in
   `SaveProficiencies`). None of the 15 stat blocks has an attack that forces a save. A later data ticket
   adds `Save of ability * dc * effect` lines when a stat block needs one.
-- **Downed party members.** The Tactician's target enum leaves out Down party members while any member
-  stands. This is **Ryan's call** (D2). In the SRD, a melee hit on an Unconscious creature is a critical,
+- **Downed party members.** The Tactician's `TargetId` list leaves out Down party members while any
+  member stands. This is **Ryan's call** (D2). In the SRD, a melee hit on an Unconscious creature is a critical,
   which is two death-save failures.
 
 ## 7. One round per page: the record and the page
@@ -302,22 +327,23 @@ Defaulted: CharacterId list option   // members whose order came from code
 | Initiative of who: CharacterId list * roll: D20 * total: int   // a shared roll lists every member
 | DeathSave of who: CharacterId * roll: D20 * tally: DeathSaves
 | Skipped of who: CharacterId * reason: string                  // Down, Dead, Stunned...: not a Refused
+| Closed of who: CharacterId * toward: CharacterId * zone: Zone // spent the turn closing in (§8.4)
 ```
 
-`Skipped` keeps lost turns out of the refusal counts. Today a Stunned member's action is `Refused`, and the
-eval counts it as a refusal.
+`Skipped` and `Closed` keep lost or spent turns out of the refusal counts. Today a Stunned member's action
+is `Refused`, and the eval counts it as a refusal.
 
-**Dice stream.** Non-combat pages roll as today. On round pages, the dice come from three streams:
-- the **party stream**, which is the page's `Rng` as today, used in initiative order: the party's checks,
-  attacks and death saves;
-- a **foe stream**: `Rng.forPage` of the seed mixed with a fixed constant, for foe attacks, foe damage and
-  foe saves;
-- an **initiative stream**, mixed with another constant.
+**Dice streams.** Non-combat pages roll as today, from the page's `Rng`. On a round page, every combatant
+draws from **their own stream**: `Rng.forPage` of the seed mixed with a hash of the combatant's id. A
+combatant's rolls then depend only on their own draws on that page. A second d20 for Disadvantage, or a
+turn lost to going Down, moves nobody else's dice.
 
-A party roll therefore never moves when a foe is added or removed, which keeps A/B runs readable. It does
-not keep old pages identical: on a page that has an Attack, the foes now act. Ticket 5 re-baselines with
-its gate written first. If `Rng.forPageMixed` is wired first (the review's proposal), the streams derive
-from it.
+**Initiative** has its own stream (the seed mixed with a fixed constant). It is drawn in id order, not in
+party or turn order, so adding a foe changes only that foe's roll.
+
+This does not keep old pages identical: on a page that has an Attack, the foes now act. Ticket 5a
+re-baselines with its gate written first. If `Rng.forPageMixed` is wired first (the review's proposal), the
+streams derive from it.
 
 **Consumers of rolls:**
 
@@ -350,8 +376,9 @@ a rejection):
 - `AwardXp` on the page where a fight ends (`xpdropped`): code awards fight XP. The sum is the stat-block
   XP of every foe defeated (Dead, Down, Yielded or Fled), shared among the party members who are not Dead,
   rounded down. This uses the existing `XpGained` and `LevelGained` paths. The Resolver set's `xp` label
-  must then also count `XpGained` events. That is a scorer change, in its own commit, before ticket 5.
-- `StartFight` while a fight is on (rejected).
+  must then also count `XpGained` events. That is a scorer change, in its own commit (ticket 11b), before
+  ticket 5a.
+- `StartFight` (hidden from its schema on round pages, §3.1).
 
 ## 8. Interactions
 
@@ -384,8 +411,14 @@ a rejection):
 `GameTime` is whole minutes, and a round is 6 seconds. So inside a fight:
 - a condition's duration is counted in rounds;
 - `AddCondition(minutes = m)` becomes a `RoundTimer` ending after round `current + 10m`;
-- "until the end of its next turn" effects (Dodge, some spells) end after the current round;
+- "until the end of its next turn" effects on a condition (some spells) end after the next round;
 - the `Conditions` map keeps `None` for them while the timer runs.
+
+**Dodge is not a condition and has no timer.** A declared Dodge covers the whole round it is declared in:
+attacks against the dodger have Disadvantage, and its Dexterity saves have Advantage, for every turn on
+that page. It is page-local: code reads it from the page's orders and keeps no state. In the SRD it lasts
+until the start of the dodger's next turn. Over a round that is nearly the same, and it keeps a late
+dodger protected (rules-cuts row: "A Dodge lasts the round it is declared in").
 
 At each round's end, `Decide` emits `ConditionRemoved` and `RoundTimerCleared` for timers that are up.
 When the fight ends:
@@ -403,8 +436,8 @@ before ticket 8, because conditions that stop a member acting need an expiry eit
   - A Resolver `MoveCharacter` within the place is not a zone change. The Tactician's intent moves foes:
     Strike melee from Near closes to Close.
 - **Melee** needs Close. A melee attack or Strike on a Near target first moves it to Close (move + action,
-  as the cut list says). On a Far target, the turn closes to Near and the attack is refused for this round
-  ("too far away; closes the distance"). The refusal shows on the page.
+  as the cut list says). On a Far target, the turn is spent closing to Near: a `Closed` result ("closes the
+  distance"), shown on the page but not counted as a refusal.
 - **Ranged:** Disadvantage if any standing enemy of the attacker is Close (SRD: ranged attacks in close
   combat), and Disadvantage at Far (long range). The bands are not distances. The SRD's normal and long
   ranges map onto them: normal = Near, long = Far.
@@ -448,9 +481,17 @@ Timings gain `tactics`, `defaulted`, `foefallbacks`, `harmdropped` and `xpdroppe
 Discipline (CLAUDE.md): measure noise first; frozen sets; never change a metric in the same commit as what
 it scores; prompt or model changes cite a run id.
 
-**Never touch the frozen dev and heldout sets.** Their pages with an Attack will change once foes act.
-That is expected, and it is handled by a re-baseline with its gate written first (ticket 5), not by
-editing scenarios.
+**Existing scenarios are not edited.** Their pages with an Attack will change once foes act. That is
+expected, and it is handled by a re-baseline with its gate written first (ticket 5a), not by editing them.
+Heldout stays as it is.
+
+**#28 and the dev set.** PLAN Phase 5 and #28 add adversarial rules scenarios to the dev set, in their own
+commit. That stays. Those scenarios are about rules outside a fight (casting with no slots, items nobody
+holds, impossible feats). New dev files shift every pooled dev mark, so that commit comes with a fresh dev
+baseline on the same build, run twice for noise. Fights go in a separate folder (below), beside the dev
+set rather than in it: a fight's length varies by seed, and round pages would move the Phase 1 marks for
+reasons that have nothing to do with a change under test. The fight-specific adversarial lines (attack
+twice in a round, act while down) live in the orders set (below).
 
 **Decisions are taken on labelled one-round fixtures.** A fixed 12-line script cannot follow a fight of
 unknown length. Each set has dev items for building and blind items written by a subagent that never sees
@@ -507,7 +548,8 @@ for round pages and other pages, so a round's length and rejections do not move 
 Also new rows with no choice in them:
 - "Zones are per foe, relative to the party";
 - "Foes of one kind share an initiative roll" (SRD option);
-- "At most 8 combatants in a fight".
+- "At most 8 combatants in a fight";
+- "A Dodge lasts the round it is declared in".
 
 ## 12. Staged plan (tickets)
 
@@ -516,22 +558,23 @@ fake engine and Playwright. Tickets 1-4 change no behaviour, so the cassettes re
 
 | # | Ticket | Tested by |
 |---|---|---|
-| 1 | **Combat state and events.** Replace `Combat`; new events; Evolve; `Character.StatBlock`; invariants; DECISIONS (contract change) | Fold and JSON round-trip properties; invariant tests; cassette unchanged |
-| 2 | **Initiative and the round runner (pure).** `Core/Combat.fs`: begin (shared rolls, surprise, ties), round in initiative order, side-aware guards, `Skipped`, `Dodge`, defaults, zones (move then strike), round end; dice streams | Unit tests with fixed Rng; properties (order is a permutation; nobody Down acts) |
+| 1 | **Combat state, events and the page record.** Replace `Combat`; new events; Evolve; `Character.StatBlock`; `Page.Round`/`Defaulted`; the new `RollResult` cases with their minimal handling in `StoryView.rollViews`, `Prompts.rolls`/`facts`, `Bound.fs` and the eval metrics (warnings as errors make these one commit); invariants; DECISIONS (contract change) | Fold and JSON round-trip properties; invariant tests; cassette unchanged |
+| 2 | **Initiative and the round runner (pure).** `Core/Combat.fs`: begin (shared rolls, surprise, ties), round in initiative order, side-aware guards, `Skipped`, `Closed`, page-local Dodge, defaults for members and foes, zones (move then strike), round end; per-combatant dice streams | Unit tests with fixed Rng; properties (order is a permutation; nobody Down acts; one combatant's extra d20 moves no one else's dice) |
 | 3 | **Stat-block attacks.** `Strike` by line name, `Sheet.attackLine`, multiattack data from the SRD, line fallback, fight XP | Tests pinned to the SRD text |
-| 4 | **Combat-only model schemas.** `[<ModelHidden>]` in Schema.fs; `RoundOrders`, `FoeOrders`, `AttackName` ids; combatant cap | `dump` shows the exploration schemas byte-identical; schema snapshot tests |
-| 5 | **Wire round pages.** A party attack starts a fight; orders call, Tactician, round mechanics, Resolver combat note and drops, narration facts; timings. Gate written first; dev re-baseline | New `skirmish` cassette; `compass` replays unchanged (it has no Attack); dev and combat-scenario runs against the gate |
-| 6 | **Ambush and endings.** `StartFight` op (surprise, hostile side question on calm pages); flee, yield, parley, party yields; calm-down guard | Core tests; Resolver fight items (own commit first); cassette |
-| 7 | **The round on the page.** `Page.Round`/`Defaulted`, new `RollResult` cases; `StoryView.rollViews`, `Prompts.rolls`/`facts`, `pages.ts` order strip and grouped seals, `Bound.fs`, fake engine fight | Server tests; Playwright on the fake engine; screenshots |
-| 8 | **Round timers** for conditions; fight-end clock and conversion back to minutes. After #1 is decided | Core tests (a 1-minute stun ends after 10 rounds; Dodge ends after one round) |
+| 4 | **Combat-only model schemas.** `[<ModelHidden>]` and per-call hidden cases in Schema.fs; role ids (`MemberId`, `FoeId`, `TargetId`, `ExitId`, `AttackName`) and `Ids.forFight`; `RoundOrders`, `FoeOrders`; combatant cap | `dump` shows the exploration schemas byte-identical; schema snapshot tests |
+| 5a | **Wire round pages, foes on code's defaults.** A party attack starts a fight; the orders call, round mechanics with code's default foe orders (no new model call), Resolver combat note and drops, narration facts; timings. Gate written first; dev re-baseline | New `skirmish` cassette; `compass` replays unchanged (it has no Attack); dev and combat-scenario runs against the gate |
+| 5b | **The Tactician.** The foe-orders model call, measured against 5a's baseline (fallbacks, fight endings, deaths) | Tactics labelled set (dev, then blind); cassette re-record; combat-scenario runs |
+| 6 | **Ambush and endings.** `StartFight` op (surprise; hidden on round pages; the hostile question on calm pages, with blind cases for existing characters); flee, yield, parley, party yields; calm-down guard. A Resolver change on every page: gate written first, same-session Resolver main and confirm runs, `compass` re-recorded | Core tests; Resolver fight items (own commit first); story run |
+| 7 | **The round on the page (rendering).** `pages.ts` order strip and grouped seals, `Bound.fs` running head, the dice tray, fake engine fight | Playwright on the fake engine; screenshots |
+| 8 | **Round timers** for conditions; fight-end clock and conversion back to minutes. After #1 is decided | Core tests (a 1-minute stun ends after 10 rounds) |
 | 9 | **Death saves in fights (#26).** Turn = save; damage while down; stabilise by Medicine or healing; stable at fight end | Core tests over fixed rolls; a fake-engine page |
 | 10 | **Commands in fights.** Several orders per line, `/dodge` `/flee` `/yield`, foe completions with zones | Core parse tests; Playwright |
-| 11 | **Fight eval sets.** (a) fixtures and the orders, tactics and Resolver labelled sets, dev and blind; (b) metrics; (c) `scenarios/combat` and openings with foes; (d) noise runs. (a) and (b) land before 5's prompts are judged | Eval tests; noise runs with run ids |
+| 11 | **Fight eval sets.** (a) fixtures and the orders, tactics and Resolver labelled sets, dev and blind; (b) metrics, and the `xp` scorer counting `XpGained`; (c) `scenarios/combat` and openings with foes; (d) noise runs. (a) and (b) land before 5a | Eval tests; noise runs with run ids |
 | 12-17 | **Decision tickets D1-D6** for Ryan | - |
 
-Order: 1 → 2 → 3 → 4 → 11a/b → 5 → 6 → 7. Tickets 8, 9 and 10 follow 5 and can run in parallel; 7 can start
-on the fake engine after 1. #24 (spells) and #27 (features) plug into `OrderKind` and the round runner
-after 5.
+Order: 1 → 2 → 3 → 4 → 11a/b → 5a → 5b → 6. Tickets 7, 8, 9 and 10 follow 5a and can run in parallel; 7
+can start on the fake engine after 1. #24 (spells) and #27 (features) plug into `OrderKind` and the round
+runner after 5a.
 
 ## 13. Advisor feedback (9 Dec) and how the design answers it
 
@@ -559,3 +602,25 @@ The advisor reviewed the approach before the doc was written. Its main points, a
     (dev and blind) for decisions and new openings as story guards. Never touch the frozen sets. Report
     round pages apart. See §10.
 13. **Name every consumer of rolls.** See the table in §7.
+
+Second review, of the written draft. Four mechanisms did not work against the code, and were changed:
+
+14. **Enums are per type, not per field.** `Schema.idEnum` gives every `CharacterId` field the same list,
+    so a party-only actor, a foe-only id or "no downed targets" could not be expressed. Role id types and
+    `Ids.forFight` were added (§5, §6).
+15. **Dodge had no home.** It is not a condition, so a round timer could not hold it. Ending it at round end
+    would also protect a late dodger from almost nothing. Now a declared Dodge covers its whole round,
+    page-local (§8.3).
+16. **The dice-stream claim was false.** With one party stream, a member going Down or a second d20 for
+    Disadvantage shifted everyone's later draws. Now there is one stream per combatant per page, and
+    initiative is drawn in id order (§7).
+17. **The Resolver had no byte-identity treatment.** `StartFight` and the new prompt line change it on
+    every page. Ticket 6 is now a measured change with a written gate, same-session Resolver runs and a
+    cassette re-record. `StartFight` is hidden on round pages, not rejected. The hostile question about
+    existing characters needs its own blind cases (§3.1).
+18. **Ticket plan.** The new `RollResult` cases and page fields land in ticket 1, since warnings as errors
+    force their consumers to change in the same commit; ticket 7 is rendering only. Ticket 5 is split:
+    first with code's default foe orders (5a), then the Tactician as a measured change (5b). The `xp`
+    scorer is in 11b. "Too far" is a `Closed` result, not a refusal.
+19. **#28 wording.** Adversarial rules scenarios join the dev set as PLAN says, with a fresh baseline;
+    fights get their own folder beside it (§10).
