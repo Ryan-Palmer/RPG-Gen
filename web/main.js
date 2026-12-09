@@ -266,12 +266,19 @@ async function beginStory(beginning) {
         });
         const id = response.headers.get("X-Story-Id");
         state.writing = false;
-        await loadLibrary();
         if (id && !failure) {
-            await openStory(id, 0);
-            say("");
+            // The story is stored: it has begun, even if showing it fails now (a reload will find it).
+            try {
+                await loadLibrary();
+                await openStory(id, 0);
+                say("");
+            }
+            catch (error) {
+                say(`The story began, but could not be shown: ${error.message}. Reload to open it.`, true);
+            }
             return true;
         }
+        await loadLibrary().catch(() => undefined);
     }
     catch (error) {
         failure = error.message;
@@ -337,15 +344,21 @@ async function writeOwn() {
         state.wizard ??= createWizard(offer, {
             back: () => openPanel("library"),
             begin: async (world) => {
+                const busy = ["Wait for the page being written to finish."];
                 if (state.writing)
-                    return ["Wait for the page being written to finish."];
+                    return busy;
                 const reasons = await api.checkBeginning({ World: world }).catch((error) => [error.message]);
                 if (reasons.length)
                     return reasons;
-                // Checked: begin it. The form is kept if the opening itself fails, so nothing typed is lost.
+                if (state.writing)
+                    return busy;
+                // Checked: begin it. The form leaves at once, so it cannot be sent twice (reopening the wizard while the
+                // opening is written gives a fresh form); it comes back only if the opening fails, so nothing typed is lost.
+                const form = state.wizard;
+                state.wizard = undefined;
                 void beginStory({ World: world }).then((begun) => {
-                    if (begun)
-                        state.wizard = undefined;
+                    if (!begun && !state.wizard)
+                        state.wizard = form;
                 });
                 return [];
             },
