@@ -10,6 +10,7 @@ the storybook format is listed here with the reason. Reviewed at every play chec
 | One action plus movement per round; bonus actions and reactions only if missed | Keeps rounds readable | Plan |
 | No encumbrance; no spell components | Bookkeeping that slows the story | Plan |
 | **The party never splits.** All player characters share one location; fallen ones are carried | One page shows one scene; a split party needs parallel pages | Phase 1 |
+| **Falls use the SRD Falling rule** (1d6 bludgeoning per 10 feet, max 20d6, none under 10 feet, Prone if hurt); the model gives only the height. A slip or stumble with no real fall does no damage | The model was writing slips as hazard damage that downed low-HP characters (5 downs in one dev run) | Phase 1 (Ryan, 9 Dec: "Do whatever DnD does") |
 | Hazard damage uses the SRD trap tiers (Nuisance / Deadly by level band), chosen by the model, rolled by code | The model picks severity, never a number | Phase 1 |
 | XP for non-combat achievements uses the SRD "XP Budget per Character" (Low / Moderate / High) for the party's level | The SRD has no milestone table; this keeps awards on the SRD's scale | Phase 1 |
 | Ability checks have no critical success or failure (SRD rule); attack rolls do | Kept as the SRD has it | Phase 1 |
