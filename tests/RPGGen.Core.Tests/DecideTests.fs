@@ -348,6 +348,45 @@ let tests =
               Expect.equal (bram' given).ArmorClass 16 ""
           }
 
+          test "destroying an equipped shield recomputes AC" {
+              let shield = ItemId "bram-shield"
+              Expect.isTrue ((bram' world).Equipped.Contains shield) "the fixture's shield is equipped"
+              let smashed, _ = apply world [ DestroyItem(shield, "split by an axe") ]
+              Expect.isFalse ((bram' smashed).Equipped.Contains shield) "unequipped"
+              Expect.equal (bram' smashed).ArmorClass 16 "chain mail alone"
+              Expect.isEmpty (Invariants.check world smashed) "no broken invariants"
+          }
+
+          test "destroying a container leaves its contents with the container's holder" {
+              let sack: Op =
+                  CreateItem
+                      { Name = "Sack"
+                        Description = ""
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        ValueCp = None
+                        Destination = Destination "mira"
+                        Quantity = 1 }
+
+              let packed, _ = apply world [ sack; TransferItem(ItemId "mira-rope", Destination "sack") ]
+              Expect.equal packed.Items[ItemId "mira-rope"].Holder (InContainer(ItemId "sack")) "the rope is in the sack"
+              let burst, _ = apply packed [ DestroyItem(ItemId "sack", "torn open") ]
+              Expect.equal burst.Items[ItemId "mira-rope"].Holder (HeldBy miraId) "the rope falls to Mira"
+              Expect.isOk (decide [ 1 ] burst (TransferItem(ItemId "mira-rope", Destination "bram"))) "the rope can still be used"
+              Expect.isEmpty (Invariants.check world burst) "no broken invariants"
+          }
+
+          test "the reserved tag 'destroyed' cannot be set on an item" {
+              decide [ 1 ] world (SetTag(Item(ItemId "mira-rope"), "destroyed")) |> rejectedWith 1
+              decide [ 1 ] world (SetTag(Item(ItemId "mira-rope"), "Destroyed")) |> rejectedWith 1
+              Expect.isOk (decide [ 1 ] world (SetTag(Location(LocationId "ledge-cave"), "destroyed"))) "a place may be"
+          }
+
+          test "the invariants catch a PC whose AC is out of date" {
+              let stale = { world with Characters = world.Characters.Add(bramId, { bram' world with ArmorClass = 99 }) }
+              Expect.isNonEmpty (Invariants.check world stale) "stale AC"
+          }
+
           test "mechanics: an attack's damage is applied once, and angers the target" {
               let action =
                   { Actor = bramId

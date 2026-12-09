@@ -38,7 +38,7 @@ let genOp (current: World) : Gen<Op> =
     let anyTarget =
         Gen.oneof [ anyCharacter |> Gen.map Character; anyItem |> Gen.map Item; anyLocation |> Gen.map Location ]
 
-    let anyTag = Gen.elements [ "locked"; "wet"; "Bad Tag"; "" ]
+    let anyTag = Gen.elements [ "locked"; "wet"; "Bad Tag"; ""; "destroyed" ]
     let pick values = Gen.elements values
 
     Gen.oneof

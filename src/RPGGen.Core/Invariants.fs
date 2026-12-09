@@ -28,8 +28,12 @@ let check (before: World) (world: World) : string list =
               $"{character.Name} down/HP mismatch {character.Life} {character.Hp}"
           for itemId in character.Equipped do
               match world.Items.TryFind itemId with
+              | Some item when item.Tags.Contains "destroyed" -> $"{character.Name} equips {item.Name}, which is destroyed"
               | Some item when item.Holder = HeldBy character.Id -> ()
               | _ -> $"{character.Name} equips {Id.item itemId} without holding it"
+          // A PC's AC is derived from their equipment (NPCs keep their stat block's).
+          if character.Kind = PlayerCharacter && character.ArmorClass <> Sheet.armorClass world character then
+              $"{character.Name} AC {character.ArmorClass}, equipment gives {Sheet.armorClass world character}"
       for item in world.Items.Values do
           let holderExists =
               match item.Holder with
@@ -39,6 +43,16 @@ let check (before: World) (world: World) : string list =
 
           if not holderExists then $"{item.Name} has a missing holder"
           if not (noLoop world item.Id Set.empty) then $"{item.Name} is in a container loop"
+          if item.Quantity < 1 then $"{item.Name} quantity {item.Quantity}"
+
+          // A live item inside a destroyed container would vanish from every prompt.
+          match item.Holder with
+          | InContainer containerId when
+              not (item.Tags.Contains "destroyed")
+              && world.Items.TryFind containerId |> Option.exists _.Tags.Contains("destroyed")
+              ->
+              $"{item.Name} is inside a destroyed container"
+          | _ -> ()
       for KeyValue(id, character) in before.Characters do
           match world.Characters.TryFind id with
           | None -> $"{character.Name} was removed"
