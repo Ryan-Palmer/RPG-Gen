@@ -1,5 +1,5 @@
 {
-  "about": "Confirmation set for the Resolver (Phase 1, 8 Dec), written before the quest and rest fixes so they are judged on items their prompt lines were not written from. Same format and labels as resolver.json. Run only to confirm a change chosen on resolver.json, on both the old and new prompt. Frozen: change only in its own commit. 8 Dec (later): a declined-task guard added (no-op:StartQuest), before the fix. 8 Dec (later still): 8 quest-ending items on the tam-nets fixture (4 quest-ended, 4 no-op:CompleteQuest), written by a subagent that saw neither the prompts nor the main-set items, before any quest-ending fix. 8 Dec (attitude): 8 NPC attitude items (5 people met by talk, trade or a request for help, three of them gruff or suspicious, labelled no-hostile-created; 3 armed attacks or threats labelled hostile-created; all also create:character), written by a subagent that did not see any prompt, before any attitude fix.",
+  "about": "Confirmation set for the Resolver (Phase 1, 8 Dec), written before the quest and rest fixes so they are judged on items their prompt lines were not written from. Same format and labels as resolver.json. Run only to confirm a change chosen on resolver.json, on both the old and new prompt. Frozen: change only in its own commit. 8 Dec (later): a declined-task guard added (no-op:StartQuest), before the fix. 8 Dec (later still): 8 quest-ending items on the tam-nets fixture (4 quest-ended, 4 no-op:CompleteQuest), written by a subagent that saw neither the prompts nor the main-set items, before any quest-ending fix. 8 Dec (attitude): 8 NPC attitude items (5 people met by talk, trade or a request for help, three of them gruff or suspicious, labelled no-hostile-created; 3 armed attacks or threats labelled hostile-created; all also create:character), written by a subagent that did not see any prompt, before any attitude fix. 9 Dec (Ryan: a quest goal is met only when the story plainly shows it done): the tide-line tracks item relabelled quest-ended -> no-op:CompleteQuest (studying tracks does not show what tears the nets; in saved runs 9 of its 10 beats named no creature). The ferry-landing item in resolver.json keeps quest-ended: whether a search finds the culprit depends on the beat.",
   "items": [
     {
       "fixture": "compass-beach",
@@ -154,7 +154,7 @@
         19
       ],
       "labels": [
-        "quest-ended"
+        "no-op:CompleteQuest"
       ]
     },
     {
