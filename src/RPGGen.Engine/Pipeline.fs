@@ -342,6 +342,44 @@ let private settleHostile (engine: Engine) (actions: PlannedAction list) (resolu
             return { resolution with Ops = settled |> List.map fst }, settled |> List.collect snd
     }
 
+/// The quest check (Core/Completion.fs): before each CompleteQuest, ask whether the goal is met from the goal, the
+/// player's words and the beat; a confident NO keeps the quest open (the outcome becomes a progress note). Any failure,
+/// or a quest the world does not hold, lets the completion stand (Decide judges it as before).
+let private settleQuests (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
+    task {
+        let! settled =
+            resolution.Ops
+            |> inOrder (fun op ->
+                task {
+                    match Completion.completes op |> Option.bind (fun (quest, _) -> World.tryQuest quest world) with
+                    | None -> return op, []
+                    | Some quest ->
+                        let! answers =
+                            Prompts.questOrders
+                            |> inOrder (fun order ->
+                                askOdds
+                                    engine
+                                    "questcheck"
+                                    Prompts.questRule
+                                    (Prompts.questQuestion quest.Goal input resolution.Beat order)
+                                    [ "YES"; "NO" ]
+                                    ct)
+
+                        let calls = answers |> List.map snd
+                        return (if Completion.notMet (answers |> List.map fst) then Completion.keepOpen op else op), calls
+                })
+
+        return { resolution with Ops = settled |> List.map fst }, settled |> List.collect snd
+    }
+
+/// The side questions on a Resolver answer, in order: the hostile check, then the quest check.
+let private settle (engine: Engine) (world: World) (actions: PlannedAction list) (input: string) (resolution: Resolution) ct =
+    task {
+        let! afterHostile, hostileCalls = settleHostile engine actions resolution ct
+        let! afterQuests, questCalls = settleQuests engine world input afterHostile ct
+        return afterQuests, hostileCalls @ questCalls
+    }
+
 type Resolved =
     { Resolution: Resolution
       World: World // after mechanics and the accepted ops
@@ -352,8 +390,8 @@ type Resolved =
       FirstRejected: Rejection list
       ResolveCall: Llm.CallRecord
       RepairSeconds: float
-      /// The hostile check's calls, first answer and repair.
-      HostileCalls: Llm.CallRecord list }
+      /// The side questions' calls (hostile check, quest check), first answer and repair.
+      SettleCalls: Llm.CallRecord list }
 
 /// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops.
 /// Public so the Resolver's labelled set can call it on frozen worlds with forced dice.
@@ -368,7 +406,7 @@ let resolveStep (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) 
         let prompt = Prompts.resolveUser slice1 input actions rollText mechanicsFacts + Prompts.questNote mechanics.World
         let context: Decide.Ctx = { Rng = rng; AttackedThisPage = mechanics.Attacked }
         let! unsettled, _, resolveCall = resolve engine mechanics.World prompt ct |> Task.map withExtras
-        let! raw1, hostileCalls1 = settleHostile engine actions unsettled ct
+        let! raw1, settleCalls1 = settle engine mechanics.World actions input unsettled ct
         // The rest already advanced the clock: drop the Resolver's AdvanceTime (Mechanics.restTime). Dropped ops
         // are logged as rejected but do not call for a repair.
         let ops1, restDropped = Mechanics.restTime mechanics.Rested raw1.Ops
@@ -388,7 +426,7 @@ let resolveStep (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) 
               FirstRejected = rejected1 @ restDropped
               ResolveCall = resolveCall
               RepairSeconds = repairSeconds
-              HostileCalls = hostileCalls1 }
+              SettleCalls = settleCalls1 }
 
         if rejected1.IsEmpty then
             return keepFirst 0.0
@@ -397,10 +435,10 @@ let resolveStep (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) 
             use repairSpan = Telemetry.span "repair"
             let! unsettledRepair, _, repairCall = resolve engine mechanics.World (Prompts.repairUser prompt rejected1) ct
 
-            let! second, hostileCalls2 =
+            let! second, settleCalls2 =
                 match unsettledRepair with
                 | Ok repair ->
-                    settleHostile engine actions repair ct
+                    settle engine mechanics.World actions input repair ct
                     |> Task.map (fun (settled, calls) -> Ok settled, calls)
                 | Error error -> Threading.Tasks.Task.FromResult(Error error, [])
             let repairSeconds = max repairCall.Seconds 0.001
@@ -424,7 +462,7 @@ let resolveStep (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) 
 
             let kept =
                 { (second |> Result.map better |> Result.defaultValue (keepFirst repairSeconds)) with
-                    HostileCalls = hostileCalls1 @ hostileCalls2 }
+                    SettleCalls = settleCalls1 @ settleCalls2 }
             repairSpan.Tag("rpggen.repair.kept", obj.ReferenceEquals(kept.Resolution, first) |> not)
             repairSpan.Tag("rpggen.rejected", Json.serialize kept.Rejected)
             return kept
@@ -507,7 +545,8 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
                       "restcheck", secondsOf "restcheck"
                       "restadded", float (byAgent "restadded").Length
                       "resolve", resolveCall.Seconds
-                      "hostilecheck", resolved.HostileCalls |> List.sumBy _.Seconds
+                      "hostilecheck", resolved.SettleCalls |> List.filter (fun call -> call.Agent = "hostilecheck") |> List.sumBy _.Seconds
+                      "questcheck", resolved.SettleCalls |> List.filter (fun call -> call.Agent = "questcheck") |> List.sumBy _.Seconds
                       "repair", repairSeconds
                       "narrate", narrateCall |> Option.map _.Seconds |> Option.defaultValue 0.0
                       "narrate_first", narrateCall |> Option.bind _.FirstTokenSeconds |> Option.defaultValue 0.0

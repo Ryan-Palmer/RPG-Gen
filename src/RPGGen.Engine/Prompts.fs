@@ -398,6 +398,33 @@ let hostileQuestion (name: string) (concept: string) (beat: string) (order: stri
     let words = String.Join(", ", order)
     $"Scene: {beat}\nCharacter: {name} ({concept})\nIs {name} an enemy of the party?\n{lines}\nAnswer with one word: {words}."
 
+/// The quest check (9 Dec, spikes/phase1/quest_odds.fsx with `input`): asked before each CompleteQuest, from the goal,
+/// the player's words and the beat (a goal met through what the player says, "we tell Tam it was otters", needs the
+/// player's words). Two orders. Wording must match the spike, where the threshold was chosen.
+let questRule =
+    "You help run a D&D storybook game. A quest's goal is met only when the story plainly shows it done; clues, signs, guesses and plans are not enough."
+
+let questOrders = [ [ "YES"; "NO" ]; [ "NO"; "YES" ] ]
+
+let questQuestion (goal: string) (input: string) (beat: string) (order: string list) =
+    let options =
+        Map
+            [ "YES", "what happened plainly achieves the goal"
+              "NO", "the goal is not achieved yet, or only in part" ]
+
+    let lines = order |> List.map (fun word -> $"{word}: {options[word]}")
+    let words = String.Join(", ", order)
+
+    String.Join(
+        "\n",
+        [ yield $"Quest goal: {goal}"
+          yield $"The player wrote: {input}"
+          yield $"What happened: {beat}"
+          yield "Is the quest's goal met?"
+          yield! lines
+          yield $"Answer with one word: {words}." ]
+    )
+
 let objectsUser (world: World) (input: string) (actions: PlannedAction list) =
     let actors =
         actions

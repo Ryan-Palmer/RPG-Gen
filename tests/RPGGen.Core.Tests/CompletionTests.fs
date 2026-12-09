@@ -1,0 +1,30 @@
+module RPGGen.Core.Tests.CompletionTests
+
+open Expecto
+open RPGGen.Core
+
+let private odds yes no = Some(Map [ "YES", yes; "NO", no ])
+let private quest = QuestId "find-the-thief"
+
+[<Tests>]
+let tests =
+    testList
+        "completion"
+        [ test "only a CompleteQuest is asked about" {
+              Expect.equal (Completion.completes (CompleteQuest(quest, "caught"))) (Some(quest, "caught")) "completion"
+              Expect.isNone (Completion.completes (UpdateQuest(quest, "tracks"))) "an update"
+              Expect.isNone (Completion.completes (SetFact("bell", "stolen"))) "another op"
+          }
+
+          test "kept open, the outcome becomes a progress note" {
+              Expect.equal (Completion.keepOpen (CompleteQuest(quest, "tracks by the nets"))) (UpdateQuest(quest, "tracks by the nets")) "note"
+              Expect.equal (Completion.keepOpen (SetFact("bell", "stolen"))) (SetFact("bell", "stolen")) "other ops kept"
+          }
+
+          test "NO must win every order by the threshold; any missing odds let the completion stand" {
+              Expect.isTrue (Completion.notMet [ odds 0.0 1.0; odds 0.1 0.9 ]) "confident in both orders"
+              Expect.isFalse (Completion.notMet [ odds 0.0 1.0; odds 0.4 0.6 ]) "one order unsure"
+              Expect.isFalse (Completion.notMet [ odds 0.0 1.0; None ]) "missing odds"
+              Expect.isFalse (Completion.notMet [ odds 0.0 0.3; odds 0.0 0.3 ]) "too little mass"
+              Expect.isFalse (Completion.notMet []) "no orders"
+          } ]
