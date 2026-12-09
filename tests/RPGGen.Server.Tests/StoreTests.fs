@@ -36,6 +36,13 @@ let private page (number: int) : Page =
       Audio = None
       Timings = Map.ofList [ "narrate", float number ] }
 
+/// A drawn picture of page `number`.
+let private drawn (number: int) (image: string) (prompt: string) : Store.Picture =
+    { Number = number
+      Image = image
+      ImagePrompt = prompt
+      Timings = Map [ "picture", 15.0 ] }
+
 /// Run `test` against a fresh stories folder in the temp directory, removed afterwards.
 let private withStories (test: Store.StoriesRoot -> unit) =
     let root = Path.Combine(Path.GetTempPath(), "rpggen-server-store-" + Guid.NewGuid().ToString("N"))
@@ -376,4 +383,111 @@ let tests =
           test "load of a missing story is an Error" {
               withStories (fun stories ->
                   Expect.isError (Store.load stories "no-such-story") "a missing id does not load")
+          }
+
+          test "a recorded picture joins its page on load; pages.jsonl is not touched" {
+              withStories (fun stories ->
+                  create stories (header "pictured" (day 1))
+                  [ 0..2 ] |> List.iter (page >> append stories "pictured")
+                  let pagesFile = Path.Combine(Store.folder stories "pictured", "pages.jsonl")
+                  let pagesBefore = File.ReadAllText pagesFile
+
+                  Expect.wantOk
+                      (Store.appendPicture stories "pictured" (drawn 1 "pages/1.png" "A wide shot."))
+                      "recorded"
+
+                  Expect.equal (File.ReadAllText pagesFile) pagesBefore "the page log is append-only"
+                  let loaded = Expect.wantOk (Store.load stories "pictured") "loads"
+                  let pictured = loaded.Pages[1]
+                  Expect.equal pictured.Image (Some "pages/1.png") "the picture's path"
+                  Expect.equal pictured.ImagePrompt (Some "A wide shot.") "its prompt"
+                  Expect.equal (pictured.Timings.TryFind "picture") (Some 15.0) "its timing"
+                  Expect.equal (pictured.Timings.TryFind "narrate") (Some 1.0) "beside the page's own"
+                  Expect.equal loaded.Pages[0] (page 0) "the other pages as stored"
+                  Expect.equal loaded.Pages[2] (page 2) "the other pages as stored")
+          }
+
+          test "the latest picture of a page wins; a bad line, or a picture with no page, is skipped" {
+              withStories (fun stories ->
+                  create stories (header "redrawn" (day 1))
+                  [ 0..1 ] |> List.iter (page >> append stories "redrawn")
+                  Expect.wantOk (Store.appendPicture stories "redrawn" (drawn 1 "pages/1.png" "first")) "first"
+                  Expect.wantOk (Store.appendPicture stories "redrawn" (drawn 1 "pages/1.png" "second")) "second"
+                  Expect.wantOk (Store.appendPicture stories "redrawn" (drawn 7 "pages/7.png" "no such page")) "orphan"
+                  File.AppendAllText(Path.Combine(Store.folder stories "redrawn", "pictures.jsonl"), "{\"Number\":0,\"Ima")
+                  let loaded = Expect.wantOk (Store.load stories "redrawn") "a cut-off line never costs the story"
+                  Expect.equal loaded.Pages[1].ImagePrompt (Some "second") "the latest drawing"
+                  Expect.equal loaded.Pages[0] (page 0) "the cut-off line is skipped"
+                  Expect.equal loaded.Pages.Length 2 "no page made up for the orphan")
+          }
+
+          test "a page stored with its picture (before pictures.jsonl) keeps it" {
+              withStories (fun stories ->
+                  create stories (header "older" (day 1))
+                  append stories "older" (page 0)
+                  append stories "older" { page 1 with Image = Some "pages/1.png"; ImagePrompt = Some "old" }
+                  let loaded = Expect.wantOk (Store.load stories "older") "loads with no pictures.jsonl"
+                  Expect.equal loaded.Pages[1].Image (Some "pages/1.png") "its own picture")
+          }
+
+          test "after a tear-out only the pictures of remaining pages are kept" {
+              withStories (fun stories ->
+                  create stories (header "torn" (day 1))
+                  [ 0..2 ] |> List.iter (page >> append stories "torn")
+
+                  for number in [ 0..2 ] do
+                      Expect.wantOk (Store.appendPicture stories "torn" (drawn number $"pages/{number}.png" $"shot {number}")) "recorded"
+
+                  Expect.wantOk (Store.tearOut stories "torn") "torn out"
+                  Expect.wantOk (Store.keepPicturesUpTo stories "torn" 1) "trimmed"
+                  // Page 2 written again: until its own picture is drawn it has none, never the torn page's.
+                  append stories "torn" { page 2 with Narration = "another page 2" }
+                  let loaded = Expect.wantOk (Store.load stories "torn") "loads"
+                  Expect.equal (loaded.Pages |> List.map _.Image) [ Some "pages/0.png"; Some "pages/1.png"; None ] "only kept pictures"
+                  create stories (header "plain" (day 2))
+                  Expect.wantOk (Store.keepPicturesUpTo stories "plain" 0) "nothing to trim is fine"
+                  Expect.isFalse (File.Exists(Path.Combine(Store.folder stories "plain", "pictures.jsonl"))) "and makes no file")
+          }
+
+          test "a torn last picture line is left out on load and cut off by the next picture, as pages are" {
+              withStories (fun stories ->
+                  create stories (header "torn-picture" (day 1))
+                  [ 0..2 ] |> List.iter (page >> append stories "torn-picture")
+                  let file = Path.Combine(Store.folder stories "torn-picture", "pictures.jsonl")
+                  Expect.wantOk (Store.appendPicture stories "torn-picture" (drawn 1 "pages/1.png" "one")) "recorded"
+                  File.AppendAllText(file, "{\"Number\":2,\"Ima") // a write cut short
+                  let loaded = Expect.wantOk (Store.load stories "torn-picture") "the story loads"
+                  Expect.equal (loaded.Pages |> List.map _.Image) [ None; Some "pages/1.png"; None ] "the torn line is left out"
+                  Expect.wantOk (Store.appendPicture stories "torn-picture" (drawn 2 "pages/2.png" "two")) "recorded"
+
+                  Expect.equal
+                      (File.ReadAllText file)
+                      (String.concat "" [ for picture in [ drawn 1 "pages/1.png" "one"; drawn 2 "pages/2.png" "two" ] -> Json.serialize picture + "\n" ])
+                      "exactly the whole lines: the torn one cut off, the new one after"
+
+                  // An unended last line that is a whole picture is kept and gets its newline.
+                  File.WriteAllText(file, Json.serialize (drawn 0 "pages/0.png" "zero"))
+                  Expect.wantOk (Store.appendPicture stories "torn-picture" (drawn 1 "pages/1.png" "one")) "recorded"
+                  let reloaded = Expect.wantOk (Store.load stories "torn-picture") "loads"
+                  Expect.equal (reloaded.Pages |> List.map _.Image) [ Some "pages/0.png"; Some "pages/1.png"; None ] "both kept")
+          }
+
+          test "the tear-out rewrite of pictures.jsonl goes through a temp file and leaves none behind" {
+              withStories (fun stories ->
+                  create stories (header "rewritten" (day 1))
+                  [ 0..2 ] |> List.iter (page >> append stories "rewritten")
+                  let folder = Store.folder stories "rewritten"
+
+                  for number in [ 0..2 ] do
+                      Expect.wantOk (Store.appendPicture stories "rewritten" (drawn number $"pages/{number}.png" $"shot {number}")) "recorded"
+
+                  // A stale temp file from a crash is overwritten, not read.
+                  File.WriteAllText(Path.Combine(folder, "pictures.jsonl.tmp"), "junk")
+                  Expect.wantOk (Store.keepPicturesUpTo stories "rewritten" 1) "trimmed"
+                  Expect.isFalse (File.Exists(Path.Combine(folder, "pictures.jsonl.tmp"))) "no temp file left"
+
+                  Expect.equal
+                      (File.ReadAllText(Path.Combine(folder, "pictures.jsonl")))
+                      (String.concat "" [ for number in [ 0..1 ] -> Json.serialize (drawn number $"pages/{number}.png" $"shot {number}") + "\n" ])
+                      "the kept lines, each ended")
           } ]

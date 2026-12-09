@@ -26,10 +26,11 @@ type NewStoryRequest =
     { Tale: string option
       World: Creation.WorldChoice option }
 
-/// Where stories live and what writes their pages.
+/// Where stories live, what writes their pages and what draws their pictures.
 type Services =
     { Stories: Store.StoriesRoot
-      Backend: Backend }
+      Backend: Backend
+      Pictures: Pictures.Engraver }
 
 /// The nearest folder at or above `directory` holding RPGGen.slnx (else the current directory).
 [<TailCall>]
@@ -153,6 +154,9 @@ let createStory (services: Services) : HttpHandler =
             match! requestedBeginning services ctx with
             | Error reasons -> return! problem 400 (String.concat "; " reasons) next ctx
             | Ok(title, beginning) ->
+                // Wait for any picture still being drawn before the model calls (DECISIONS, 9 Dec), and before the
+                // header exists, so no page-less story sits in the library meanwhile.
+                do! Pictures.settled services.Pictures
                 let now = DateTimeOffset.UtcNow
                 let seed = uint64 (Random.Shared.NextInt64())
 
@@ -173,13 +177,18 @@ let createStory (services: Services) : HttpHandler =
                         Sse.stream ctx (fun emit ->
                             task {
                                 // A failed opening leaves no story behind (a header with no pages cannot be played).
-                                // Only this request's own story: createUnique made it.
+                                // Only this request's own story: createUnique made it. Once stored, its picture never fails it.
                                 try
-                                    let! outcome = services.Backend.Opening beginning header (forPlayers emit) ctx.RequestAborted
-
-                                    let stored =
-                                        outcome
-                                        |> Result.bind (fun page -> Store.append services.Stories header.Id page |> Result.map (fun () -> page))
+                                    let! stored =
+                                        Pictures.pageThenPicture
+                                            services.Pictures
+                                            services.Stories
+                                            header
+                                            []
+                                            (services.Backend.Opening beginning header)
+                                            ignore
+                                            (forPlayers emit)
+                                            ctx.RequestAborted
 
                                     if stored.IsError then
                                         Store.discard services.Stories header.Id
@@ -218,6 +227,9 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
             | Some _ when not (Store.exists services.Stories id) -> return! problem 404 $"no story '{id}'" next ctx
             | Some input ->
                 let scribe = Scribe.forStory id
+                // The last page's picture is drawn while its turn still holds the pen: wait for it (and any other
+                // picture) rather than be refused, and begin model calls only once it is done (DECISIONS, 9 Dec).
+                do! Pictures.settled services.Pictures
 
                 // Claim before loading, so the pages this turn builds on cannot change under it.
                 match! Scribe.claim scribe with
@@ -229,26 +241,35 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
                         | Ok story ->
                             do!
                                 Sse.stream ctx (fun emit ->
-                                    task {
-                                        let! outcome = services.Backend.Turn story.Header story.Pages input (forPlayers emit) ctx.RequestAborted
-
-                                        return
-                                            outcome
-                                            |> Result.bind (fun page -> Store.append services.Stories id page |> Result.map (fun () -> page))
-                                    })
+                                    Pictures.pageThenPicture
+                                        services.Pictures
+                                        services.Stories
+                                        story.Header
+                                        story.Pages
+                                        (services.Backend.Turn story.Header story.Pages input)
+                                        (fun () -> Scribe.release scribe claim)
+                                        (forPlayers emit)
+                                        ctx.RequestAborted)
 
                             return Some ctx
                     finally
                         Scribe.release scribe claim
         }
 
-/// After a tear-out, the torn page's picture and the portraits of characters it made go too, so a page or
-/// character made again under the same number or id gets its own picture. A picture that cannot be deleted never
-/// fails the tear-out; it is logged.
+/// After a tear-out, the torn page's picture and the portraits of characters it made go too, and so does its line in
+/// pictures.jsonl, so a page or character made again under the same number or id gets its own picture. A picture
+/// that cannot be deleted never fails the tear-out; it is logged.
 let private pruneAfterTearOut (services: Services) (id: string) =
-    match Store.load services.Stories id |> Result.bind (Illustrate.prune services.Stories) with
-    | Ok _ -> ()
+    match Store.load services.Stories id with
     | Error error -> eprintfn $"Pictures: story {id}, after tearing out a page: {error}"
+    | Ok story ->
+        let lastPage = story.Pages |> List.fold (fun last page -> max last page.Number) 0
+
+        [ Illustrate.prune services.Stories story |> Result.map ignore |> Result.mapError (String.concat "; ")
+          Store.keepPicturesUpTo services.Stories id lastPage ]
+        |> List.iter (function
+            | Ok() -> ()
+            | Error error -> eprintfn $"Pictures: story {id}, after tearing out a page: {error}")
 
 let undo (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
@@ -260,6 +281,9 @@ let undo (services: Services) (id: string) : HttpHandler =
             if not (Store.exists services.Stories id) then
                 return! problem 404 $"no story '{id}'" next ctx
             else
+                // A page whose picture is still being drawn holds the pen until it is drawn: wait for it.
+                do! Pictures.settled services.Pictures
+
                 match! Scribe.tearOut (Scribe.forStory id) tearOut with
                 | Ok() -> return! getStory services id next ctx
                 | Error refusal -> return! refused refusal next ctx
@@ -297,6 +321,15 @@ let storyFileTypes =
         Collections.Generic.Dictionary<string, string>(types, StringComparer.OrdinalIgnoreCase)
     )
 
+/// Where new pages' pictures come from.
+type PictureSource =
+    /// None: pages are stored without pictures (`--comfy off`).
+    | NoPictures
+    /// ComfyUI at this address.
+    | ComfyAt of Uri
+    /// The fake engine's plate, after a pause scaled by the fake pace: page first, picture after, no GPU.
+    | FakePlates
+
 /// Settings from the command line (`--urls http://127.0.0.1:5081`, `--fake`, `--comfy off`) or the environment
 /// (RPGGEN_URLS, RPGGEN_STORIES, RPGGEN_FAKE_ENGINE=1, RPGGEN_FAKE_STORY, RPGGEN_FAKE_PACE, RPGGEN_COMFY).
 type Settings =
@@ -305,9 +338,9 @@ type Settings =
       /// The canned story folder, when the fake engine writes the pages.
       Fake: string option
       FakePace: float
-      /// ComfyUI, when new pages get pictures: on for the real engine (127.0.0.1:8188), off for the fake one
-      /// unless an address is given; `off` turns them off.
-      Pictures: Uri option }
+      /// Where new pages' pictures come from: ComfyUI for the real engine (127.0.0.1:8188), the fake plate for the
+      /// fake one, unless an address is given; `off` turns them off.
+      Pictures: PictureSource }
 
 let private environment (name: string) =
     Environment.GetEnvironmentVariable name |> Option.ofObj |> Option.filter (String.IsNullOrWhiteSpace >> not)
@@ -342,12 +375,12 @@ let settings (args: string array) (configuration: IConfiguration) =
         |> Option.defaultValue 1.0
       Pictures =
         match setting "comfy" "RPGGEN_COMFY" with
-        | Some text when text.Trim().ToLowerInvariant() = "off" -> None
+        | Some text when text.Trim().ToLowerInvariant() = "off" -> NoPictures
         | Some text ->
             match Uri.TryCreate(text.Trim(), UriKind.Absolute) with
-            | true, NonNull address when address.Scheme = Uri.UriSchemeHttp || address.Scheme = Uri.UriSchemeHttps -> Some address
+            | true, NonNull address when address.Scheme = Uri.UriSchemeHttp || address.Scheme = Uri.UriSchemeHttps -> ComfyAt address
             | _ -> failwith $"comfy: '{text}' is not an http address (give one like http://127.0.0.1:8188, or off)"
-        | None -> if fake then None else Some Comfy.defaults.Address }
+        | None -> if fake then FakePlates else ComfyAt Comfy.defaults.Address }
 
 [<EntryPoint>]
 let main args =
@@ -373,16 +406,20 @@ let main args =
     Directory.CreateDirectory settings.StoriesFolder |> ignore
     let stories = Store.StoriesRoot settings.StoriesFolder
 
-    let backend =
+    let pictures =
         match settings.Pictures with
-        | None -> written
-        | Some address ->
-            printfn $"Pictures: ComfyUI at {address} (a page is stored without one when it cannot be made)."
-            Pictures.illustrated (Pictures.comfy stories address) (eprintfn "Pictures: %s") written
+        | NoPictures -> Pictures.none ()
+        | ComfyAt address ->
+            printfn $"Pictures: ComfyUI at {address} (each page is shown first; its picture follows, or is logged as missing)."
+            Pictures.engraver (Pictures.comfy stories address) (eprintfn "Pictures: %s")
+        | FakePlates ->
+            printfn "Pictures: the fake plate, a few seconds after each page (no GPU)."
+            Pictures.engraver (Pictures.fake stories (TimeSpan.FromSeconds(8.0 * settings.FakePace))) (eprintfn "Pictures: %s")
 
     let services =
         { Stories = stories
-          Backend = backend }
+          Backend = written
+          Pictures = pictures }
 
     builder.Services.AddGiraffe() |> ignore
     builder.Services.AddSingleton<Giraffe.Json.ISerializer>(Giraffe.Json.Serializer(Json.options)) |> ignore

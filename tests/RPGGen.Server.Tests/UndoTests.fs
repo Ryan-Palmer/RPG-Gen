@@ -44,7 +44,10 @@ let tests =
                   let context = DefaultHttpContext()
                   context.Response.Body <- new MemoryStream()
                   let finish: HttpFunc = fun ctx -> Task.FromResult(Some ctx)
-                  let services: Program.Services = { Stories = stories; Backend = unused }
+                  let services: Program.Services =
+                      { Stories = stories
+                        Backend = unused
+                        Pictures = Pictures.none () }
                   let! _ = Program.undo services header.Id finish context
                   Expect.equal context.Response.StatusCode 200 "torn out"
 

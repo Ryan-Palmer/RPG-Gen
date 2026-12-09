@@ -1,10 +1,12 @@
-/// Pictures for new pages (Phase 3). After the backend writes a page and before the server stores it, the
-/// illustrator draws the page's plate (and any missing portraits of its cast) into the story folder. The page is
-/// then stored and shown once, with its picture. A picture that cannot be made never costs the page: the page is
-/// stored without one and the reason goes to the server's log.
+/// Pictures for new pages (Phase 3). A page is stored and shown (PageReady) as soon as its text is written; then the
+/// engraver draws its plate (and any missing portraits of its cast) into the story folder, records it in
+/// pictures.jsonl and sends PictureReady over the same stream. A picture that cannot be made never costs the page:
+/// the page stays without one and the reason goes to the server's log.
 module RPGGen.Server.Pictures
 
 open System
+open System.Collections.Concurrent
+open System.IO
 open System.Net.Http
 open System.Threading
 open System.Threading.Tasks
@@ -16,7 +18,8 @@ open RPGGen.Server.Backend
 type Illustrator = Store.Story -> int -> CancellationToken -> Task<Result<Illustrate.Illustration, string>>
 
 /// The illustrator, one page at a time across the whole server. Two stories turning at once would otherwise load
-/// FLUX.3 twice, and one page's eviction would pull the model from under the other.
+/// FLUX.3 twice, and one page's eviction would pull the model from under the other. When `ct` fires the lock is
+/// given back, even if the drawing does not stop for its token (a hung call): it is abandoned.
 let oneAtATime (illustrator: Illustrator) : Illustrator =
     let turn = new SemaphoreSlim(1, 1)
 
@@ -25,87 +28,192 @@ let oneAtATime (illustrator: Illustrator) : Illustrator =
             do! turn.WaitAsync ct
 
             try
-                return! illustrator story number ct
+                return! (illustrator story number ct).WaitAsync ct
             finally
                 turn.Release() |> ignore
         }
 
-/// ComfyUI at `address`, with nvidia-smi for the GPU memory checks around each page, one page at a time.
+/// The illustrator with a deadline of the server's own for the whole drawing, the wait for the lock included (#68):
+/// past it the picture is given up (an Error, so the page stays without one) and the turn lets go of the story.
+let withDeadline (deadline: TimeSpan) (illustrator: Illustrator) : Illustrator =
+    fun story number ct ->
+        task {
+            use limit = CancellationTokenSource.CreateLinkedTokenSource ct
+            limit.CancelAfter deadline
+
+            try
+                return! (illustrator story number limit.Token).WaitAsync limit.Token
+            with :? OperationCanceledException when not ct.IsCancellationRequested ->
+                return Error $"no picture within {deadline.TotalMinutes:F1} minutes (given up)"
+        }
+
+/// ComfyUI at `address`, with nvidia-smi for the GPU memory checks around each page, one page at a time, each
+/// drawing given at most `Illustrate.longestDrawing`.
 let comfy (root: Store.StoriesRoot) (address: Uri) : Illustrator =
     // One client for the server's life. Each HTTP exchange is short; Comfy.wait bounds the whole image.
-    let client = Comfy.client (new HttpClient()) { Comfy.defaults with Address = address }
-    oneAtATime (fun story number ct -> Illustrate.page client Gpu.used root story number ct)
+    let settings = { Comfy.defaults with Address = address }
+    let client = Comfy.client (new HttpClient()) settings
 
-/// The page with its picture: the path, the prompt, and the picture's timings beside the page's own.
-let attach (illustration: Illustrate.Illustration) (page: Page) =
-    let pictureTimings =
+    oneAtATime (fun story number ct -> Illustrate.page client Gpu.used root story number ct)
+    |> withDeadline (Illustrate.longestDrawing settings)
+
+/// The fake engraver's plate: a 32 x 24 hatched PNG (148 bytes).
+let private fakePlate =
+    Convert.FromBase64String
+        "iVBORw0KGgoAAAANSUhEUgAAACAAAAAYCAIAAAAUMWhjAAAAW0lEQVR42mOIcdC4d3oZMglBmGzy1DBQ3UQ0NgPVTUQjGWgUMnA2A41CBosPaOQPBprGMBYfUN0fDDSNYSz5gOr+YKBpDOPMB1S0lWG0LBoti0bLotGyaBCURQBh8GJMs4QhfgAAAABJRU5ErkJggg=="
+
+/// The fake engine's illustrator (no GPU): after `pause` it writes the fake plate as the page's picture, so the page
+/// and Playwright see a page first and its picture after. Timings carry a "fake" mark, as the fake pages do.
+let fake (root: Store.StoriesRoot) (pause: TimeSpan) : Illustrator =
+    fun story number ct ->
+        task {
+            if pause > TimeSpan.Zero then
+                do! Task.Delay(pause, ct)
+
+            let pages = Path.Combine(Store.folder root story.Header.Id, "pages")
+            Directory.CreateDirectory pages |> ignore
+            do! File.WriteAllBytesAsync(Path.Combine(pages, $"{number}.png"), fakePlate, ct)
+
+            let shot =
+                story.Pages
+                |> List.tryFind (fun page -> page.Number = number)
+                |> Option.bind _.Shot
+                |> Option.map _.Shot
+                |> Option.defaultValue "the story's first scene"
+
+            return
+                Ok(
+                    { Image = Illustrate.pagePath number
+                      Prompt = $"The fake engraver's plate for page {number}: {shot}"
+                      Seed = 0UL
+                      Cast = []
+                      Portraits = []
+                      Timings = Map [ "page", pause.TotalSeconds; "fake", 1.0 ]
+                      GpuBefore = 0
+                      Freed = Ok 0 }
+                    : Illustrate.Illustration
+                )
+        }
+
+/// The pictures.jsonl line for page `number`'s picture: the path, the prompt, and the picture's timings under the
+/// page's stage names (page -> picture, free -> picture-free; portrait-<id> as it is).
+let picture (number: int) (illustration: Illustrate.Illustration) : Store.Picture =
+    { Number = number
+      Image = illustration.Image
+      ImagePrompt = illustration.Prompt
+      Timings =
         illustration.Timings
         |> Map.toList
         |> List.map (fun (stage, seconds) ->
             match stage with
             | "page" -> "picture", seconds
             | "free" -> "picture-free", seconds
-            | other -> other, seconds) // portrait-<id>
+            | other -> other, seconds)
+        |> Map.ofList }
 
-    { page with
-        Image = Some illustration.Image
-        ImagePrompt = Some illustration.Prompt
-        Timings = pictureTimings |> List.fold (fun timings (stage, seconds) -> Map.add stage seconds timings) page.Timings }
+/// What draws the stored pages' pictures, and knows which are still being drawn, so that a turn begins its model
+/// calls only once no picture is being drawn (DECISIONS, 9 Dec: turns wait for pictures).
+type Engraver =
+    private
+        { Illustrator: Illustrator option
+          Log: string -> unit
+          /// The pictures being drawn: done when the drawing is over and its turn has let go of the story. A shared
+          /// concurrent sink (the CLAUDE.md exception to "no mutable state"), like the scribes.
+          Drawing: ConcurrentDictionary<Guid, Task> }
 
-/// Run one page writer with pictures: hold back its PageReady, draw the page, then emit one PageReady with the
-/// picture (or without, when it could not be made). `log` hears why a picture is missing, or why ComfyUI kept its
-/// memory. The picture is drawn on the server's own time, not the request's: a reader who reloads mid-picture still
-/// finds the page with its picture (ComfyUI's own timeouts bound the drawing).
-let private drawn
-    (illustrator: Illustrator)
-    (log: string -> unit)
+/// An engraver drawing with `illustrator`. `log` hears why a picture is missing, or why ComfyUI kept its memory.
+let engraver (illustrator: Illustrator) (log: string -> unit) =
+    { Illustrator = Some illustrator
+      Log = log
+      Drawing = ConcurrentDictionary() }
+
+/// No pictures (`--comfy off`): pages are stored and shown, and nothing is drawn.
+let none () =
+    { Illustrator = None
+      Log = ignore
+      Drawing = ConcurrentDictionary() }
+
+/// Done when every picture being drawn now, in any story, is done (at once when none is). A turn, an opening or a
+/// tear-out waits on this before it begins. Within a story that keeps model calls and pictures apart (the picture's
+/// turn holds the pen); across stories a picture does not wait for another story's turn already running.
+let settled (engraver: Engraver) : Task = Task.WhenAll engraver.Drawing.Values
+
+/// Write a page, store it and show it, then draw its picture. `write` is the backend's opening or turn; its own
+/// PageReady is held until the page is stored, so PageReady always means "stored". After that nothing fails the page:
+/// the picture is drawn on the server's own time (a reader who leaves does not cancel it; ComfyUI's own timeouts
+/// bound it), recorded in pictures.jsonl and sent as PictureReady, or logged when it cannot be made. `letGo` runs once
+/// the drawing is over (a turn gives back the story's pen there), before anyone waiting in `settled` goes on.
+let pageThenPicture
+    (engraver: Engraver)
+    (root: Store.StoriesRoot)
     (header: StoryHeader)
     (before: Page list)
     (write: Emit -> CancellationToken -> Task<Result<Page, string>>)
+    (letGo: unit -> unit)
     (emit: Emit)
     (ct: CancellationToken)
-    =
+    : Task<Result<Page, string>> =
     task {
         let held (event: Pipeline.TurnEvent) =
             match event with
             | Pipeline.PageReady _ -> ()
             | other -> emit other
 
+        let store (page: Page) =
+            Store.append root header.Id page |> Result.map (fun () -> page)
+
         match! write held ct with
         | Error error -> return Error error
         | Ok page ->
-            emit (Pipeline.Stage "illustrating")
+            match engraver.Illustrator with
+            | None ->
+                let stored = store page
+                stored |> Result.iter (Pipeline.PageReady >> emit)
+                return stored
+            | Some illustrator ->
+                // Registered before the page is stored: whoever finds the page finds its picture to wait for.
+                let drawn = TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
+                let key = Guid.NewGuid()
+                engraver.Drawing[key] <- drawn.Task
 
-            let story: Store.Story =
-                { Header = header
-                  Pages = before @ [ page ] }
-
-            let! drawing =
-                task {
-                    try
-                        return! illustrator story page.Number CancellationToken.None
-                    with error ->
-                        return Error error.Message
-                }
-
-            let finished =
-                match drawing with
-                | Ok illustration ->
-                    match illustration.Freed with
-                    | Ok _ -> ()
-                    | Error error -> log $"story {header.Id}, page {page.Number}: picture made, but {error}"
-
-                    attach illustration page
+                match store page with
                 | Error error ->
-                    log $"story {header.Id}, page {page.Number}: no picture ({error})"
-                    page
+                    engraver.Drawing.TryRemove key |> ignore
+                    drawn.SetResult()
+                    return Error error
+                | Ok page ->
+                    try
+                        emit (Pipeline.PageReady page)
+                        emit (Pipeline.Stage "illustrating")
 
-            emit (Pipeline.PageReady finished)
-            return Ok finished
+                        let story: Store.Story =
+                            { Header = header
+                              Pages = before @ [ page ] }
+
+                        let! drawing =
+                            task {
+                                try
+                                    return! illustrator story page.Number CancellationToken.None
+                                with error ->
+                                    return Error error.Message
+                            }
+
+                        match drawing with
+                        | Ok illustration ->
+                            match illustration.Freed with
+                            | Ok _ -> ()
+                            | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: picture made, but {error}"
+
+                            let recorded = picture page.Number illustration
+
+                            match Store.appendPicture root header.Id recorded with
+                            | Ok() -> emit (Pipeline.PictureReady recorded)
+                            | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: picture made, but {error}"
+                        | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: no picture ({error})"
+                    finally
+                        letGo ()
+                        engraver.Drawing.TryRemove key |> ignore
+                        drawn.SetResult()
+
+                    return Ok page
     }
-
-/// The backend with pictures on every page it writes.
-let illustrated (illustrator: Illustrator) (log: string -> unit) (backend: Backend) : Backend =
-    { backend with
-        Opening = fun beginning header emit ct -> drawn illustrator log header [] (backend.Opening beginning header) emit ct
-        Turn = fun header pages input emit ct -> drawn illustrator log header pages (backend.Turn header pages input) emit ct }

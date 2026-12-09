@@ -17,29 +17,54 @@ let readUsed (output: string) : Result<int, string> =
         | _ -> Error $"nvidia-smi said '{line}'"
     | None -> Error "nvidia-smi said nothing"
 
-/// MiB in use on the first GPU now.
-let used (ct: CancellationToken) =
+/// What a program prints, given at most `limit` to finish. A program that does not finish in time (a hung driver
+/// call) is killed and the answer is an Error; the wait never depends on the program reading its token (a
+/// redirected pipe read on Windows cannot be cancelled). `ct` cancelled: Error "cancelled".
+let outputWithin (limit: TimeSpan) (start: ProcessStartInfo) (ct: CancellationToken) : Task<Result<string, string>> =
     task {
-        try
-            let start =
-                ProcessStartInfo(
-                    "nvidia-smi",
-                    "--query-gpu=memory.used --format=csv,noheader,nounits",
-                    RedirectStandardOutput = true,
-                    UseShellExecute = false,
-                    CreateNoWindow = true
-                )
+        let name = start.FileName
+        start.RedirectStandardOutput <- true
+        start.UseShellExecute <- false
+        start.CreateNoWindow <- true
 
+        try
             match Process.Start start with
-            | null -> return Error "nvidia-smi did not start"
-            | nvidiaSmi ->
-                use nvidiaSmi = nvidiaSmi
-                let! output = nvidiaSmi.StandardOutput.ReadToEndAsync ct
-                do! nvidiaSmi.WaitForExitAsync ct
-                return readUsed output
+            | null -> return Error $"{name} did not start"
+            | program ->
+                use program = program
+                use deadline = CancellationTokenSource.CreateLinkedTokenSource ct
+                deadline.CancelAfter limit
+
+                try
+                    let! output = program.StandardOutput.ReadToEndAsync().WaitAsync deadline.Token
+                    do! program.WaitForExitAsync deadline.Token
+                    return Ok output
+                with :? OperationCanceledException ->
+                    try
+                        program.Kill true
+                    with _ ->
+                        ()
+
+                    return
+                        if ct.IsCancellationRequested then
+                            Error "cancelled"
+                        else
+                            Error $"{name} did not answer within {limit.TotalSeconds} s"
         with
         | :? OperationCanceledException -> return Error "cancelled"
-        | error -> return Error $"nvidia-smi failed: {error.Message}"
+        | error -> return Error $"{name} failed: {error.Message}"
+    }
+
+/// How long one nvidia-smi reading may take (it answers in well under a second unless the driver hangs).
+let readingLimit = TimeSpan.FromSeconds 10.0
+
+/// MiB in use on the first GPU now (at most `readingLimit` per reading).
+let used (ct: CancellationToken) =
+    task {
+        let! output =
+            outputWithin readingLimit (ProcessStartInfo("nvidia-smi", "--query-gpu=memory.used --format=csv,noheader,nounits")) ct
+
+        return output |> Result.bind readUsed
     }
 
 /// Read until a reading is at or below `limit` MiB, at most `timeout`. Ok with that reading; Error with the last

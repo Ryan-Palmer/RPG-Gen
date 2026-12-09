@@ -22,16 +22,17 @@ let tests =
               Expect.equal settings.Urls "http://127.0.0.1:5080" "the live app's address"
               Expect.equal settings.StoriesFolder (Path.Combine(Program.repoRoot, "stories")) "the repo's stories folder"
               Expect.isNone settings.Fake "the real pipeline"
-              Expect.equal settings.Pictures (Some(System.Uri "http://127.0.0.1:8188")) "pictures from the local ComfyUI"
+              Expect.equal settings.Pictures (Program.ComfyAt(System.Uri "http://127.0.0.1:8188")) "pictures from the local ComfyUI"
           }
 
           test "comfy off: no pictures; an address: pictures from there, even for the fake engine" {
-              Expect.isNone (Program.settings [||] (configuration [ "comfy", "off" ])).Pictures "turned off"
-              Expect.isNone (Program.settings [| "--fake" |] (configuration [])).Pictures "the fake engine has none by default"
+              Expect.equal (Program.settings [||] (configuration [ "comfy", "off" ])).Pictures Program.NoPictures "turned off"
+              Expect.equal (Program.settings [| "--fake" |] (configuration [])).Pictures Program.FakePlates "the fake engine's own plate by default"
+              Expect.equal (Program.settings [| "--fake" |] (configuration [ "comfy", "off" ])).Pictures Program.NoPictures "or none"
 
               Expect.equal
                   (Program.settings [| "--fake" |] (configuration [ "comfy", "http://127.0.0.1:8190" ])).Pictures
-                  (Some(System.Uri "http://127.0.0.1:8190"))
+                  (Program.ComfyAt(System.Uri "http://127.0.0.1:8190"))
                   "the given address"
 
               Expect.throws (fun () -> Program.settings [||] (configuration [ "comfy", "nowhere" ]) |> ignore) "not an address"
@@ -41,7 +42,7 @@ let tests =
 
               Expect.equal
                   (Program.settings [||] (configuration [ "comfy", "https://comfy.example:8443" ])).Pictures
-                  (Some(System.Uri "https://comfy.example:8443"))
+                  (Program.ComfyAt(System.Uri "https://comfy.example:8443"))
                   "https is fine"
           }
 

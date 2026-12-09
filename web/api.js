@@ -40,14 +40,17 @@ function parseEvent(block) {
             return { kind: "NarrationDelta", text: String(payload["text"]) };
         case "PageReady":
             return { kind: "PageReady", page: payload };
+        case "PictureReady":
+            return { kind: "PictureReady", picture: payload };
         case "Failed":
             return { kind: "Failed", error: String(payload["error"]) };
         default:
             return undefined;
     }
 }
-/** A POST answered with text/event-stream; calls onEvent for each event. Returns the response (for headers). */
-async function streamPost(path, body, onEvent) {
+/** A POST answered with text/event-stream; calls onEvent for each event. Returns the response (for headers) once the
+ *  stream ends; `onOpen` gets it as soon as it arrives, before the first event. */
+async function streamPost(path, body, onEvent, onOpen) {
     const response = await fetch(path, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -55,6 +58,7 @@ async function streamPost(path, body, onEvent) {
     });
     if (!response.ok || !response.body)
         throw await failure(response);
+    onOpen?.(response);
     const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
     let buffer = "";
     for (;;) {
@@ -86,8 +90,8 @@ export async function checkBeginning(beginning) {
     const body = (await response.json().catch(() => ({})));
     return body.reasons ?? [body.error ?? response.statusText];
 }
-/** Start a new story; the new id is in the X-Story-Id header. */
-export const newStory = (beginning, onEvent) => streamPost("/api/stories", beginning, onEvent);
+/** Start a new story; the new id is in the X-Story-Id header (given to `onOpen` before the opening's events). */
+export const newStory = (beginning, onEvent, onOpen) => streamPost("/api/stories", beginning, onEvent, onOpen);
 /** A short, stable hash of a text (FNV-1a, 32 bits, base 36). */
 export function versionOf(text) {
     let hash = 0x811c9dc5;
