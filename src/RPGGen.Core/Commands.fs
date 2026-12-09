@@ -38,36 +38,44 @@ let private normal (text: string) =
 let private wordsOf (name: string) =
     (normal name).Split([| ' '; '-' |], StringSplitOptions.RemoveEmptyEntries) |> Array.toList
 
-/// The candidate a phrase names: an exact id or name first, then a unique prefix of a whole name, then a unique
-/// prefix of a word in a name ("tam" -> Old Tam). Case does not matter.
+/// The candidate a phrase names: an exact id first (`Names.Head`), then an exact name, then a unique prefix of a
+/// whole name, then a unique prefix of words in a name ("tam" -> Old Tam). Case does not matter. Names can repeat
+/// (two wolves, "wolf" and "wolf-2"): those are told apart by id.
 let find (phrase: string) (candidates: Candidate<'a> list) : Match<'a> =
     let said = normal phrase
+    let saidWords = wordsOf said
 
-    let tiers =
-        [ fun (name: string) -> normal name = said
-          fun name -> (normal name).StartsWith said
-          fun name ->
-              let saidWords = wordsOf said
-              let nameWords = wordsOf name
-              // Each word said starts a word of the name, in order and next to each other.
-              nameWords
-              |> List.windowed saidWords.Length
-              |> List.exists (fun window -> List.forall2 (fun (word: string) (start: string) -> word.StartsWith start) window saidWords) ]
+    // Each word said starts a word of the name, in order and next to each other.
+    let wordsStart (name: string) =
+        not saidWords.IsEmpty
+        && wordsOf name
+           |> List.windowed saidWords.Length
+           |> List.exists (fun window -> List.forall2 (fun (word: string) (start: string) -> word.StartsWith start) window saidWords)
 
-    let matching tier =
-        candidates
-        |> List.filter (fun candidate -> candidate.Names |> List.exists tier)
-        |> List.distinctBy _.Shown
+    let tiers: (Candidate<'a> -> bool) list =
+        [ fun candidate -> candidate.Names |> List.tryHead |> Option.exists (fun id -> normal id = said)
+          fun candidate -> candidate.Names |> List.exists (fun name -> normal name = said)
+          fun candidate -> candidate.Names |> List.exists (fun name -> (normal name).StartsWith said)
+          fun candidate -> candidate.Names |> List.exists wordsStart ]
+
+    // Same-named candidates are shown with their ids.
+    let shown (several: Candidate<'a> list) =
+        several
+        |> List.map (fun candidate ->
+            if several |> List.filter (fun other -> other.Shown = candidate.Shown) |> List.length > 1 then
+                $"{candidate.Shown} ({List.head candidate.Names})"
+            else
+                candidate.Shown)
 
     if said = "" then
         NotFound
     else
         tiers
-        |> List.map matching
-        |> List.tryFind (List.isEmpty >> not)
+        |> Seq.map (fun tier -> candidates |> List.filter tier)
+        |> Seq.tryFind (List.isEmpty >> not)
         |> function
             | Some [ only ] -> Found only.Value
-            | Some several -> Ambiguous(several |> List.map _.Shown)
+            | Some several -> Ambiguous(shown several)
             | None -> NotFound
 
 /// "a rope", "an oil flask", "the bell" (a phrase with its own article is kept as said).
@@ -138,7 +146,7 @@ let private exitCandidate (world: World) (exit: Exit) =
 
     { Value = exit
       Shown = exit.Label
-      Names = [ exit.Label; Id.location exit.To ] @ Option.toList destination }
+      Names = [ Id.location exit.To; exit.Label ] @ Option.toList destination }
 
 /// Everyone at the party's location but the actor.
 let private others (world: World) (actor: CharacterId) =
@@ -224,17 +232,26 @@ let private go (world: World) (actor: Character) (phrase: string) =
         let destination =
             world.Locations.TryFind exit.To |> Option.map _.Name |> Option.defaultValue (Id.location exit.To)
 
-        action actor.Id $"{actor.Name} leads the party by {exit.Label} to {destination}" (NoRoll "moving along a known way"))
+        action actor.Id $"{actor.Name} leads the party to {destination}, {exit.Label}" (NoRoll "moving along a known way"))
 
 let private attack (world: World) (actor: Character) (phrase: string) =
-    let target (said: string) =
-        present world actor.Id said
-        |> Result.bind (fun id ->
-            let target = world.Characters[id]
+    // Foes still standing first (a dead wolf and a live one share a name); anyone else here only words the refusal.
+    let foes =
+        others world actor.Id
+        |> List.filter (fun character -> character.Kind = NonPlayer && character.Life <> Dead)
+        |> List.map characterCandidate
 
-            if target.Life = Dead then Error $"{target.Name} is already dead"
-            elif target.Kind = PlayerCharacter then Error $"{actor.Name} will not attack {target.Name}, a companion"
-            else Ok target)
+    let target (said: string) =
+        match find said foes with
+        | Found id -> Ok world.Characters[id]
+        | Ambiguous _ as several -> required "" said several |> Result.map (fun id -> world.Characters[id])
+        | NotFound ->
+            present world actor.Id said
+            |> Result.bind (fun id ->
+                let target = world.Characters[id]
+
+                if target.Life = Dead then Error $"{target.Name} is already dead"
+                else Error $"{actor.Name} will not attack {target.Name}, a companion")
 
     let weapon (said: string) =
         find said (held world actor.Id |> List.map itemCandidate)
@@ -318,7 +335,7 @@ let private skillCandidates =
     |> List.map (fun skill ->
         { Value = skill
           Shown = skillName skill
-          Names = [ skillName skill; string skill ] })
+          Names = [ string skill; skillName skill ] })
 
 let private check (world: World) (actor: Character) (phrase: string) =
     let skill (said: string) =
@@ -415,7 +432,9 @@ let ofInput (world: World) (input: string) : Result<PlannedAction list, string> 
 /// The words the Resolver and Narrator read for a command turn: the actions' intents, as prose.
 let said (actions: PlannedAction list) =
     actions
-    |> List.map (fun action -> action.Intent.TrimEnd('.') + ".")
+    |> List.map (fun action ->
+        let intent = action.Intent.Trim()
+        if intent.EndsWith '.' || intent.EndsWith '!' || intent.EndsWith '?' || intent.EndsWith '"' then intent else intent + ".")
     |> String.concat " "
 
 // ---------- Completions ----------
@@ -464,8 +483,14 @@ let private argument name keyword optional choices =
       Choices = choices }
 
 let private forActor (world: World) (actor: Character) =
-    let characters list = list |> List.map (fun (character: Character) -> choice character.Name (Id.character character.Id))
-    let items list = list |> List.map (fun (item: Item) -> choice item.Name (Id.item item.Id))
+    // The words to insert are the name, or the id when another choice has the same name (two wolves).
+    let byName (named: (string * string) list) =
+        named
+        |> List.map (fun (shown, id) ->
+            if named |> List.filter (fst >> (=) shown) |> List.length > 1 then choice id id else choice shown id)
+
+    let characters list = list |> List.map (fun (character: Character) -> character.Name, Id.character character.Id) |> byName
+    let items list = list |> List.map (fun (item: Item) -> item.Name, Id.item item.Id) |> byName
     let present = others world actor.Id
     let targets = present |> List.filter (fun character -> character.Kind = NonPlayer && character.Life <> Dead)
     let holding = held world actor.Id

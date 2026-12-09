@@ -58,6 +58,7 @@ let tests =
           test "/go refuses a way that is not there" {
               refused "/go north" "there is no way north from here"
               refused "/go" "say more: /go <exit>"
+              refused "/go -" "there is no way - from here"
           }
 
           test "a hidden exit is never accepted, with the same reason as no exit at all" {
@@ -163,6 +164,8 @@ let tests =
 
           test "a command's actions read as prose for the Resolver and Narrator" {
               Expect.equal (Commands.said (parsed "/give rope to bram")) "Mira gives Rope to Bram." "said"
+              Expect.equal (Commands.said (parsed "/say tam \"Across?\"")) "Mira says to Old Tam: \"Across?\"" "a quote ends it"
+              Expect.equal (Commands.said (parsed "/go cave")) "Mira leads the party to Ledge Cave, up the slick rock." "the way"
           }
 
           test "completions offer what the players can see, for each party member" {
@@ -189,6 +192,29 @@ let tests =
                   "Mira's proficient skills first"
 
               Expect.equal (values (List.item 1 (arguments "check"))) [ "Mira"; "Bram" ] "the party"
+          }
+
+          test "two wolves: the live one is attacked, the id tells them apart, and completions insert ids" {
+              let packed, _ = apply world [ npc "Wolf" (Some "wolf") ]
+              let second = CharacterId "wolf-2"
+              Expect.isTrue (packed.Characters.ContainsKey second) "a second wolf"
+
+              let oneDead = packed |> withCharacter (fun wolf -> { wolf with Life = Dead }) (CharacterId "wolf")
+              Expect.equal (Commands.parse oneDead mira "/attack wolf" |> Result.map (List.map _.Kind)) (Ok [ Attack(second, None) ]) "the live wolf"
+
+              Expect.equal (Commands.parse packed mira "/attack wolf" |> Result.map (List.map _.Kind)) (Ok [ Attack(CharacterId "wolf", None) ]) "the id"
+              Expect.equal (Commands.parse packed mira "/attack wolf-2" |> Result.map (List.map _.Kind)) (Ok [ Attack(second, None) ]) "the other id"
+
+              Expect.equal
+                  (Commands.parse packed mira "/give rope to wol")
+                  (Error "\"wol\" could be Wolf (wolf) or Wolf (wolf-2); say which")
+                  "a shared prefix is ambiguous, with ids"
+
+              let attack = (Commands.completions packed).Actors.Head.Verbs |> List.find (fun choices -> choices.Verb = "attack")
+              Expect.equal (attack.Arguments.Head.Choices |> List.map _.Value |> List.sort) [ "Old Tam"; "wolf"; "wolf-2" ] "ids for the wolves"
+
+              let afterOne = (Commands.completions oneDead).Actors.Head.Verbs |> List.find (fun choices -> choices.Verb = "attack")
+              Expect.equal (afterOne.Arguments.Head.Choices |> List.map _.Value |> List.sort) [ "Old Tam"; "Wolf" ] "the dead wolf is not a target"
           }
 
           test "completions never offer a hidden exit or a destroyed item" {
