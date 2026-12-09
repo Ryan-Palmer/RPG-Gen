@@ -276,8 +276,9 @@ test.describe("the book", () => {
     await expect(page.locator("#input")).toBeEnabled();
   });
 
-  test("story files never include the page log (it holds the DM's notebook)", async ({ request }) => {
+  test("story files never include the page log (it holds the DM's notebook) or the header (the dice seed)", async ({ request }) => {
     expect((await request.get(`/story-files/${story}/pages.jsonl`)).status()).toBe(404);
+    expect((await request.get(`/story-files/${story}/story.json`)).status()).toBe(404);
   });
 
   test("the Phase 1 text page still works at /text.html", async ({ page }) => {

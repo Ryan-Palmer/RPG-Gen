@@ -234,8 +234,8 @@ type StreamItem =
     | Finished of seconds: float
 
 /// Output cap for streamed prose, in deltas. LM Studio streams one token per delta (in the compass cassette every
-/// narration's completion_tokens is its deltas + 1); the longest narration there is 197 deltas, and the longest of
-/// 7,090 stored pages is 964 characters (about 220 tokens). A repetition loop at temperature 0.9 would otherwise run
+/// narration's completion_tokens is its deltas + 1); the longest narration there is 197 deltas (an Engine test checks
+/// the headroom against the cassette). A repetition loop at temperature 0.9 would otherwise run
 /// to the end of the context. Counted here, not sent as max_tokens: that would change every recorded request body
 /// (the cassette's key), and stopping the enumeration disposes the HTTP response, which ends the generation.
 let maxProseDeltas = 1200

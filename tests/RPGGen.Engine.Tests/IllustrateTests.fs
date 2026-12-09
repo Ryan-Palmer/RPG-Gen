@@ -367,7 +367,9 @@ let tests =
 
               try
                   let fake = new FakeComfy(comfy)
-                  let! result = Illustrate.page (clientOf fake) idleGpu (Store.StoriesRoot root) story 0 CancellationToken.None
+                  // Room for the reads on a loaded machine; it returns as soon as the image is done.
+                  let client = { clientOf fake with Settings = { quick with ImageTimeout = TimeSpan.FromSeconds 10.0 } }
+                  let! result = Illustrate.page client idleGpu (Store.StoriesRoot root) story 0 CancellationToken.None
                   Expect.equal (Expect.wantOk result "illustrated").Image "pages/0.png" "the picture"
                   Expect.isFalse (fake.Seen |> List.exists (fun request -> request.Path = "/interrupt")) "nothing interrupted"
               finally

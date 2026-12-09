@@ -187,7 +187,9 @@ let tests =
                   | _ -> 404, [||]
 
               let fake = new FakeComfy(flaky)
-              let! made = run (clientOf fake) tinyGraph CancellationToken.None
+              // Room for the five reads on a loaded machine; it returns as soon as the image is done.
+              let comfy = { clientOf fake with Settings = { quick with ImageTimeout = TimeSpan.FromSeconds 10.0 } }
+              let! made = run comfy tinyGraph CancellationToken.None
               Expect.equal (Expect.wantOk made "made").Bytes (utf8 "PNG") "the image"
               Expect.equal (count $"/history/{promptIdIn fake.Seen}" fake.Seen) 5 "three failed reads, one pending, then done"
               Expect.equal (count "/queue" fake.Seen + count "/interrupt" fake.Seen) 0 "not abandoned"
