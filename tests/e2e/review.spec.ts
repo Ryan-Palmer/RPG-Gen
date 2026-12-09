@@ -111,3 +111,28 @@ test.describe("races between turns and stories (#59)", () => {
     await expect(page.locator("#right-page .page-content.live")).toBeVisible();
   });
 });
+
+test("a turn sent while the leaf is still turning shows its live page (#60)", async ({ page, request }) => {
+  const last = await lastPage(request);
+  await mockTurns(page, sse([["Failed", { error: "held for the test" }]]), 3000);
+  await page.goto(`/#/${story}/${last - 1}`);
+  await settledOn(page, last - 1);
+  await page.locator("#next").click(); // the leaf is in the air for ~900 ms
+  const typed = "We send word to the harbourmaster.";
+  await write(page, typed);
+  await expect(page.locator("#right-page .page-content.live")).toBeVisible({ timeout: 2500 });
+  await expect(page.locator("#right-page .action")).toHaveText(typed);
+  await expect(book(page)).toHaveAttribute("data-page", String(last + 1));
+});
+
+test("a story opened while a leaf turns is the spread left showing (#60)", async ({ page, request }) => {
+  const last = await lastPage(request);
+  await page.goto(`/#/${story}/${last - 1}`);
+  await settledOn(page, last - 1);
+  await page.locator("#next").click(); // the leaf is in the air for ~900 ms
+  await page.evaluate((id) => (location.hash = `#/${id}`), other);
+  await settledOn(page, 5); // the other story's latest page, on both sides
+  await expect(page.locator("#left-page .page-content")).toHaveAttribute("data-number", "5");
+  await pause(1200);
+  await expect(page.locator("#left-page .page-content")).toHaveAttribute("data-number", "5");
+});

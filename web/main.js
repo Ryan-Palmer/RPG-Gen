@@ -49,9 +49,9 @@ function updateControls() {
     go.disabled = input.disabled;
     latestButton.hidden = onLatest || state.pages.length === 0;
     latestButton.disabled = state.writing;
-    // Not while the page's picture is drawn (the server would hold the tear-out until it is).
+    // Not while the page's picture is drawn (the server would hold the tear-out until it is), nor while a leaf turns.
     const engravingHere = state.engraving !== undefined && state.engraving.storyId === state.view?.Header.Id;
-    tearOutButton.hidden = !onLatest || state.index === 0 || state.writing || engravingHere;
+    tearOutButton.hidden = !onLatest || state.index === 0 || state.writing || engravingHere || turning;
     byId("book").dataset.page = String(state.index);
     byId("book").dataset.latest = String(onLatest);
     where.textContent = state.pages.length

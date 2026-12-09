@@ -11,6 +11,10 @@ export class Book {
     left;
     right;
     turning;
+    /** Lands the leaf in the air at once (a spread shown meanwhile replaces where it was going). */
+    landNow;
+    /** Counts the spreads shown without a turn: a turn queued behind a leaf is dropped if one was shown meanwhile. */
+    shown = 0;
     constructor(root, spread, left, right) {
         this.root = root;
         this.spread = spread;
@@ -21,8 +25,10 @@ export class Book {
     get isTurning() {
         return this.turning !== undefined;
     }
-    /** Lay down a spread with no animation. */
+    /** Lay down a spread with no animation (landing any leaf in the air first, and dropping any turn queued behind it). */
     show(spread) {
+        this.shown++;
+        this.landNow?.();
         this.left.replaceChildren(spread.left());
         this.right.replaceChildren(spread.right());
     }
@@ -30,10 +36,13 @@ export class Book {
     showRight(content) {
         this.right.replaceChildren(content);
     }
-    /** Turn to a spread. Resolves when the leaf has landed. */
+    /** Turn to a spread. Resolves when the leaf has landed. A turn asked for while a leaf is in the air waits for it
+     *  to land, then turns (unless a spread was shown meanwhile). */
     turn(direction, spread) {
-        if (this.turning)
-            return this.turning;
+        if (this.turning) {
+            const shown = this.shown;
+            return this.turning.then(() => (this.shown === shown ? this.turn(direction, spread) : undefined));
+        }
         // No leaf with reduced motion, when the pages are stacked on a narrow screen (see book.css), or in a hidden
         // tab (animations do not run there, so the leaf would hang until the fallback timer).
         if (document.hidden || reducedMotion() || window.matchMedia("(max-width: 900px), (max-aspect-ratio: 1/1)").matches) {
@@ -61,6 +70,7 @@ export class Book {
                 (forward ? this.left : this.right).replaceChildren(forward ? spread.left() : spread.right());
                 leaf.remove();
                 this.turning = undefined;
+                this.landNow = undefined;
                 this.root.dataset.state = "still";
                 resolve();
             };
@@ -69,6 +79,7 @@ export class Book {
                     land();
             });
             window.setTimeout(land, turnMilliseconds + 400); // in case animationend never fires (hidden tab)
+            this.landNow = land;
         });
         return this.turning;
     }
