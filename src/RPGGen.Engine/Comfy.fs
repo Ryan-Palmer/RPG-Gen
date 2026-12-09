@@ -1,5 +1,5 @@
 /// ComfyUI over HTTP (headless on 127.0.0.1:8188): API-format graphs as F# values, upload, queue, wait (by polling
-/// /history), fetch (/view) and free (/free, then /system_stats until the memory is back). Every call returns a
+/// /history), fetch (/view) and free (/free; waiting for the memory is Gpu's job). Every call returns a
 /// Result; no exception escapes. Completion is read from /history rather than the /ws socket: simpler, and the
 /// whole client can be tested with a fake HTTP handler.
 module RPGGen.Engine.Comfy
@@ -206,25 +206,6 @@ let readUploaded (body: string) : Result<string, string> =
             | _ -> name
     }
 
-/// /system_stats's reply: bytes the ComfyUI process holds on its first GPU (torch's reserved memory).
-let readHeldVram (body: string) : Result<int64, string> =
-    result {
-        let! root = parse body
-
-        let! device =
-            property "devices" root
-            |> Option.map items
-            |> Option.bind List.tryHead
-            |> Result.requireSome "/system_stats lists no device"
-
-        let! held = property "torch_vram_total" device |> Result.requireSome "/system_stats has no torch_vram_total"
-
-        return!
-            match held.TryGetInt64() with
-            | true, bytes -> Ok bytes
-            | _ -> Error "/system_stats torch_vram_total is not a whole number"
-    }
-
 // ---------- Client ----------
 
 type Settings =
@@ -233,16 +214,14 @@ type Settings =
       Poll: TimeSpan
       /// One image, queue to finish. Generous: the first image loads FLUX.3 from disk and encodes text on the CPU.
       ImageTimeout: TimeSpan
-      /// After /free, how long to wait for the memory to come back, and how much ComfyUI may still hold.
-      FreeTimeout: TimeSpan
-      FreedBelow: int64 }
+      /// After /free, how long the GPU's memory may take to come back.
+      FreeTimeout: TimeSpan }
 
 let defaults =
     { Address = Uri "http://127.0.0.1:8188"
       Poll = TimeSpan.FromMilliseconds 100.0
       ImageTimeout = TimeSpan.FromMinutes 5.0
-      FreeTimeout = TimeSpan.FromSeconds 30.0
-      FreedBelow = 1024L * 1024L * 1024L }
+      FreeTimeout = TimeSpan.FromSeconds 30.0 }
 
 type Client =
     { Http: HttpClient
@@ -402,44 +381,8 @@ let run (client: Client) (graph: Graph) (ct: CancellationToken) =
         return { Bytes = bytes; Seconds = Math.Round(started.Elapsed.TotalSeconds, 2) }
     }
 
-/// Bytes the ComfyUI process holds on the GPU.
-let heldVram (client: Client) (ct: CancellationToken) =
-    exchangeText client (get client "/system_stats") ct
-    |> Task.map (Result.bind (requireOk "/system_stats" >> Result.bind readHeldVram))
-
-/// Unload every model and free the cache, then wait until ComfyUI holds less than `FreedBelow` (/free only sets a
-/// flag; the worker frees a moment later). Returns the bytes still held.
+/// Ask ComfyUI to unload every model and free its cache. This only sets a flag: the worker frees a moment later, and
+/// ComfyUI's own /system_stats does not show when (see Gpu), so callers wait on the device's memory.
 let free (client: Client) (ct: CancellationToken) =
-    taskResult {
-        let! _ =
-            exchangeText client (postJson client "/free" """{"unload_models":true,"free_memory":true}""") ct
-            |> Task.map (Result.bind (requireOk "/free"))
-
-        use limit = CancellationTokenSource.CreateLinkedTokenSource ct
-        limit.CancelAfter client.Settings.FreeTimeout
-
-        let readings =
-            taskSeq {
-                while not limit.Token.IsCancellationRequested do
-                    let! held = heldVram client limit.Token
-                    yield held
-
-                    match held with
-                    | Ok bytes when bytes >= client.Settings.FreedBelow ->
-                        do! Task.Delay(client.Settings.Poll, limit.Token).ContinueWith(fun (_: Task) -> ())
-                    | _ -> ()
-            }
-
-        let! settled =
-            readings
-            |> TaskSeq.tryPick (fun held ->
-                match held with
-                | Ok bytes when bytes >= client.Settings.FreedBelow -> None
-                | other -> Some other)
-
-        return!
-            match settled with
-            | Some reading -> reading
-            | None when ct.IsCancellationRequested -> Error "cancelled"
-            | None -> Error $"ComfyUI still held GPU memory {client.Settings.FreeTimeout.TotalSeconds} s after /free"
-    }
+    exchangeText client (postJson client "/free" """{"unload_models":true,"free_memory":true}""") ct
+    |> Task.map (Result.bind (requireOk "/free") >> Result.ignore)

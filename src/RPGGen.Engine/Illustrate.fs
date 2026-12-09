@@ -285,7 +285,9 @@ type Illustration =
       Cast: CharacterId list
       /// Portraits made by this call (the others were on disk already).
       Portraits: string list
-      Timings: Map<string, float> } // portrait-<id>, page, free (seconds)
+      Timings: Map<string, float> // portrait-<id>, page, free (seconds)
+      /// MiB in use on the GPU before the pictures and after the eviction.
+      GpuMegabytes: int * int }
 
 /// ComfyUI's input subfolder for our references.
 let private inputFolder = "rpggen"
@@ -365,26 +367,47 @@ let private illustrate client (folder: string) (story: Store.Story) (number: int
                 Map(
                     ("page", made.Seconds)
                     :: (portraitSeconds |> List.map (fun (id, seconds) -> $"portrait-{idText id}", seconds))
-                ) }
+                )
+              GpuMegabytes = 0, 0 } // filled in by `page`
+    }
+
+/// After /free, the GPU must come back to within this of where it was before the page (PLAN: idle + 1.5 GB; ComfyUI
+/// keeps ~0.6 GB of CUDA context once it has run).
+let freedMargin = 1536
+
+/// Evict FLUX.3 and wait until the device's memory is back to `before` + `freedMargin` MiB.
+let private freeAndSettle (client: Client) (gpuUsed: CancellationToken -> Threading.Tasks.Task<Result<int, string>>) before ct =
+    taskResult {
+        do! Comfy.free client ct
+        return! Gpu.waitUntilAtMost gpuUsed (before + freedMargin) (TimeSpan.FromMilliseconds 200.0) client.Settings.FreeTimeout ct
     }
 
 /// Illustrate one stored page: make the missing portraits of its cast (portraits/<character-id>.png), then the page
-/// image (pages/<n>.png, replaced if there), then evict FLUX.3 (/free, waiting until the memory is back), whether or
-/// not the pictures were made. The returned paths are relative to the story folder; the caller records them
-/// (pages.jsonl is not changed here).
-let page (client: Client) (root: Store.StoriesRoot) (story: Store.Story) (number: int) (ct: CancellationToken) =
-    task {
-        let! illustrated = illustrate client (Store.folder root story.Header.Id) story number ct
+/// image (pages/<n>.png, replaced if there), then evict FLUX.3 (/free, then wait until `gpuUsed`, MiB in use on the
+/// device, is back near where it was), whether or not the pictures were made. The returned paths are relative to the
+/// story folder; the caller records them (pages.jsonl is not changed here). `gpuUsed` is Gpu.used outside tests.
+let page
+    (client: Client)
+    (gpuUsed: CancellationToken -> Threading.Tasks.Task<Result<int, string>>)
+    (root: Store.StoriesRoot)
+    (story: Store.Story)
+    (number: int)
+    (ct: CancellationToken)
+    =
+    taskResult {
+        let! before = gpuUsed ct |> TaskResult.mapError (sprintf "GPU memory before illustrating: %s")
+        let! illustrated = illustrate client (Store.folder root story.Header.Id) story number ct |> Task.map Ok
         let freeing = Diagnostics.Stopwatch.StartNew()
-        let! freed = Comfy.free client ct
+        let! freed = freeAndSettle client gpuUsed before ct |> Task.map Ok
         let freeSeconds = Math.Round(freeing.Elapsed.TotalSeconds, 2)
 
-        return
+        return!
             match illustrated, freed with
-            | Ok illustration, Ok _ ->
+            | Ok illustration, Ok after ->
                 Ok
                     { illustration with
-                        Timings = illustration.Timings |> Map.add "free" freeSeconds }
+                        Timings = illustration.Timings |> Map.add "free" freeSeconds
+                        GpuMegabytes = before, after }
             | Ok illustration, Error error ->
                 Error $"made {illustration.Image}, but ComfyUI did not free its memory: {error}"
             | Error error, _ -> Error error

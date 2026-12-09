@@ -81,6 +81,9 @@ let linksResolve (graph: Graph) =
             | Link(target, _) -> graph |> List.take index |> List.exists (fun earlier -> earlier.Name = target)
             | _ -> true))
 
+/// A GPU that is always at 18,000 MiB (so every free settles at once).
+let idleGpu (_: CancellationToken) = Threading.Tasks.Task.FromResult(Ok 18000)
+
 /// A PNG header saying width x height (all pngSize reads).
 let pngHeader (width: int) (height: int) =
     let bigEndian (value: int) = BitConverter.GetBytes value |> Array.rev
@@ -268,19 +271,19 @@ let tests =
                   | path when path.StartsWith "/history/" -> 200, utf8 (succeeded (path.Substring 9))
                   | "/view" -> 200, pngHeader 768 1024
                   | "/free" -> 200, [||]
-                  | "/system_stats" -> 200, utf8 """{"devices":[{"torch_vram_total":0}]}"""
                   | _ -> 404, [||]
 
               try
                   let fake = new FakeComfy(comfy)
                   let client = clientOf fake
-                  let! first = Illustrate.page client (Store.StoriesRoot root) story 1 CancellationToken.None
+                  let! first = Illustrate.page client idleGpu (Store.StoriesRoot root) story 1 CancellationToken.None
                   let first = Expect.wantOk first "illustrated"
                   Expect.equal first.Image "pages/1.png" "relative, forward slashes"
                   Expect.equal first.Portraits [ "portraits/mira.png"; "portraits/bram.png" ] "both portraits made (cast order)"
                   Expect.equal first.Cast [ CharacterId "mira"; CharacterId "bram" ] "cast"
                   Expect.equal first.Seed (pageSeed storyId 1) "seed"
                   Expect.containsAll first.Timings.Keys [ "portrait-bram"; "portrait-mira"; "page"; "free" ] "timings"
+                  Expect.equal first.GpuMegabytes (18000, 18000) "GPU before and after"
 
                   for relative in [ "pages/1.png"; "portraits/mira.png"; "portraits/bram.png" ] do
                       Expect.isTrue (File.Exists(Path.Combine(root, storyId, relative))) $"{relative} written"
@@ -293,15 +296,15 @@ let tests =
                   let uploads = fake.Seen |> List.filter (fun request -> request.Path = "/upload/image")
                   Expect.equal uploads.Length 2 "both references uploaded"
                   Expect.stringContains uploads[0].Body "filename=test-story-mira.png" "story-unique upload name"
-                  Expect.equal (fake.Seen |> List.last |> _.Path) "/system_stats" "freed at the end"
+                  Expect.equal (fake.Seen |> List.last |> _.Path) "/free" "freed at the end"
 
                   // Again: the portraits are on disk now, so only the page is made.
                   let again = new FakeComfy(comfy)
-                  let! second = Illustrate.page (clientOf again) (Store.StoriesRoot root) story 1 CancellationToken.None
+                  let! second = Illustrate.page (clientOf again) idleGpu (Store.StoriesRoot root) story 1 CancellationToken.None
                   Expect.equal (Expect.wantOk second "again").Portraits [] "no portrait remade"
                   Expect.equal (again.Seen |> List.filter (fun request -> request.Path = "/prompt") |> List.length) 1 "only the page"
 
-                  let! missing = Illustrate.page (clientOf again) (Store.StoriesRoot root) story 7 CancellationToken.None
+                  let! missing = Illustrate.page (clientOf again) idleGpu (Store.StoriesRoot root) story 7 CancellationToken.None
                   Expect.equal missing (Error "story test-story has no page 7") "no such page"
               finally
                   if Directory.Exists root then
@@ -324,14 +327,53 @@ let tests =
                   match request.Path with
                   | "/prompt" -> 400, utf8 """{"error":{"message":"Value not in list: unet_name"},"node_errors":{}}"""
                   | "/free" -> 200, [||]
-                  | "/system_stats" -> 200, utf8 """{"devices":[{"torch_vram_total":0}]}"""
                   | _ -> 404, [||]
 
               try
                   let fake = new FakeComfy(failing)
-                  let! result = Illustrate.page (clientOf fake) (Store.StoriesRoot root) story 0 CancellationToken.None
+                  let! result = Illustrate.page (clientOf fake) idleGpu (Store.StoriesRoot root) story 0 CancellationToken.None
                   Expect.stringContains (Expect.wantError result "failed") "Value not in list: unet_name" "reason"
                   Expect.isTrue (fake.Seen |> List.exists (fun request -> request.Path = "/free")) "freed anyway"
+              finally
+                  if Directory.Exists root then
+                      Directory.Delete(root, true)
+          }
+
+          testTask "page: memory that does not come back after /free is an Error naming the image made" {
+              let root = Path.Combine(Path.GetTempPath(), $"rpggen-illustrate-{Guid.NewGuid():N}")
+
+              let story: Store.Story =
+                  { Header =
+                      { LogVersion = Store.currentLogVersion
+                        Id = "s"
+                        Title = "t"
+                        Seed = 1UL
+                        Created = DateTimeOffset.UnixEpoch }
+                    Pages = [ pageOf 0 openingEvents None ] }
+
+              let comfy (request: Seen) _ =
+                  match request.Path with
+                  | "/upload/image" -> 200, utf8 """{"name":"x.png","subfolder":"rpggen","type":"input"}"""
+                  | "/prompt" -> 200, utf8 """{"prompt_id":"x"}"""
+                  | path when path.StartsWith "/history/" -> 200, utf8 (succeeded (path.Substring 9))
+                  | "/view" -> 200, pngHeader 768 1024
+                  | "/free" -> 200, [||]
+                  | _ -> 404, [||]
+
+              // 18,000 MiB before the page; 25,000 ever after (another process grew, or ComfyUI kept its models).
+              let readings = Collections.Concurrent.ConcurrentQueue [ 18000 ]
+
+              let gpu (_: CancellationToken) =
+                  Threading.Tasks.Task.FromResult(
+                      match readings.TryDequeue() with
+                      | true, megabytes -> Ok megabytes
+                      | _ -> Ok 25000
+                  )
+
+              try
+                  let! result = Illustrate.page (clientOf (new FakeComfy(comfy))) gpu (Store.StoriesRoot root) story 0 CancellationToken.None
+                  let error = Expect.wantError result "not freed"
+                  Expect.stringStarts error "made pages/0.png, but ComfyUI did not free its memory: GPU memory still 25000 MiB" "reason"
               finally
                   if Directory.Exists root then
                       Directory.Delete(root, true)

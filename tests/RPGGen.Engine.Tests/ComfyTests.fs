@@ -134,16 +134,10 @@ let tests =
               Expect.isError (readHistory "p" "not json") "garbage"
           }
 
-          test "/upload/image and /system_stats replies" {
+          test "/upload/image replies" {
               Expect.equal (readUploaded """{"name":"s-mira.png","subfolder":"rpggen","type":"input"}""") (Ok "rpggen/s-mira.png") "subfolder"
               Expect.equal (readUploaded """{"name":"a.png","subfolder":"","type":"input"}""") (Ok "a.png") "top level"
-
-              Expect.equal
-                  (readHeldVram """{"system":{},"devices":[{"name":"cuda:0","torch_vram_total":123456}]}""")
-                  (Ok 123456L)
-                  "held"
-
-              Expect.isError (readHeldVram """{"devices":[]}""") "no device"
+              Expect.isError (readUploaded """{"error":"no image"}""") "no name"
           }
 
           testTask "run: queue, poll until done, fetch the image" {
@@ -221,33 +215,45 @@ let tests =
               Expect.stringStarts (Expect.wantError made "unreachable") "ComfyUI not reachable at http://127.0.0.1:8188/" "reason"
           }
 
-          testTask "free: /free, then wait until the memory is back" {
-              let freeing (request: Seen) (earlier: Seen list) =
-                  match request.Path with
-                  | "/free" -> 200, [||]
-                  | "/system_stats" ->
-                      let held = if count "/system_stats" earlier < 2 then 6_000_000_000L else 50_000_000L
-                      200, utf8 $"""{{"devices":[{{"torch_vram_total":{held}}}]}}"""
-                  | _ -> 404, [||]
-
-              let fake = new FakeComfy(freeing)
+          testTask "free: unload models and free memory" {
+              let fake = new FakeComfy(fun _ _ -> 200, [||])
               let! freed = free (clientOf fake) CancellationToken.None
-              Expect.equal freed (Ok 50_000_000L) "held after"
-
-              Expect.equal
-                  (fake.Seen |> List.head |> _.Body)
-                  """{"unload_models":true,"free_memory":true}"""
-                  "unload and free"
-
-              Expect.equal (count "/system_stats" fake.Seen) 3 "polled"
+              Expect.equal freed (Ok()) "freed"
+              let request = fake.Seen |> List.exactlyOne
+              Expect.equal (request.Method, request.Path) ("POST", "/free") "POST /free"
+              Expect.equal request.Body """{"unload_models":true,"free_memory":true}""" "unload and free"
           }
 
-          testTask "free: memory that never comes back is an Error" {
-              let holding (request: Seen) _ =
-                  match request.Path with
-                  | "/free" -> 200, [||]
-                  | _ -> 200, utf8 """{"devices":[{"torch_vram_total":6000000000}]}"""
+          test "nvidia-smi's reading" {
+              Expect.equal (Gpu.readUsed "18311\r\n") (Ok 18311) "MiB"
+              Expect.isError (Gpu.readUsed "[N/A]\n") "not a number"
+              Expect.isError (Gpu.readUsed "") "nothing"
+          }
 
-              let! freed = free (clientOf (new FakeComfy(holding))) CancellationToken.None
-              Expect.isError freed "still held"
+          testTask "wait for GPU memory: until a reading is at or below the limit" {
+              // Readings handed out in order (a shared sink: the fake reader's only state).
+              let readings = ConcurrentQueue [ 25000; 24000; 19000; 30000 ]
+
+              let read _ =
+                  Task.FromResult(
+                      match readings.TryDequeue() with
+                      | true, megabytes -> Ok megabytes
+                      | _ -> Error "no more readings"
+                  )
+
+              let! settled = Gpu.waitUntilAtMost read 19500 (TimeSpan.FromMilliseconds 1.0) (TimeSpan.FromSeconds 5.0) CancellationToken.None
+              Expect.equal settled (Ok 19000) "the first reading under the limit"
+              Expect.equal readings.Count 1 "stopped reading there"
+          }
+
+          testTask "wait for GPU memory: still high at the deadline is an Error" {
+              let high _ = Task.FromResult(Ok 25000)
+              let! settled = Gpu.waitUntilAtMost high 19500 (TimeSpan.FromMilliseconds 5.0) (TimeSpan.FromMilliseconds 100.0) CancellationToken.None
+              Expect.stringStarts (Expect.wantError settled "high") "GPU memory still 25000 MiB" "reason"
+          }
+
+          testTask "wait for GPU memory: a failed reading is an Error" {
+              let broken _ = Task.FromResult(Error "nvidia-smi failed: not found")
+              let! settled = Gpu.waitUntilAtMost broken 19500 (TimeSpan.FromMilliseconds 5.0) (TimeSpan.FromSeconds 5.0) CancellationToken.None
+              Expect.equal settled (Error "nvidia-smi failed: not found") "reason"
           } ]
