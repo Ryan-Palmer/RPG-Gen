@@ -16,7 +16,8 @@ let private unused: Backend.Backend =
       Opening = fun _ _ _ _ -> Task.FromResult(Error "not used")
       Turn = fun _ _ _ _ _ -> Task.FromResult(Error "not used")
       Suggest = fun _ _ -> Task.FromResult(Error "not used")
-      RollWorld = fun _ _ -> Task.FromResult(Error "not used") }
+      RollWorld = fun _ _ -> Task.FromResult(Error "not used")
+      Ask = fun _ _ -> Task.FromResult(Error "not used") }
 
 [<Tests>]
 let tests =

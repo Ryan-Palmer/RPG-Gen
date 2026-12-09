@@ -252,3 +252,23 @@ let worldChoice (artStyle: string) =
     party["maxItems"] <- JsonValue.Create Creation.maxParty
     (properties (nonNull party["items"]))["Class"] <- enumOf worldClasses
     schema.ToJsonString()
+
+/// The DM's answer to a player's question at the table (#120), told from what the players know.
+type Told = { Answer: string }
+
+/// A question only a roll can settle ("is he lying?", "are there traps?"): the skill that would settle it, then a
+/// short line saying so. Code offers the roll as a `/check` command (Ask.checkOffer) that turns a page as usual.
+type CheckNeeded = { Skill: Skill; Answer: string }
+
+/// The kind of answer comes first, so the model decides whether a roll is needed before it writes. Every case is an
+/// object (a bare-string or null choice was the model's lazy pick, DECISIONS 7 Dec); Told is listed first, since most
+/// questions are answered. Never stored.
+type TableAnswer =
+    | Told of Told
+    | NeedsCheck of CheckNeeded
+
+/// The asker's whole reply.
+type TableReply = { Reply: TableAnswer }
+
+/// The asker's schema.
+let tableReply = forType<TableReply> Ids.Empty
