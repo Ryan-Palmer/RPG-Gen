@@ -189,10 +189,21 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
                         Scribe.release scribe claim
         }
 
+/// After a tear-out, the torn page's picture and the portraits of characters it made go too, so a page or
+/// character made again under the same number or id gets its own picture. A picture that cannot be deleted never
+/// fails the tear-out; it is logged.
+let private pruneAfterTearOut (services: Services) (id: string) =
+    match Store.load services.Stories id |> Result.bind (Illustrate.prune services.Stories) with
+    | Ok _ -> ()
+    | Error error -> eprintfn $"Pictures: story {id}, after tearing out a page: {error}"
+
 let undo (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
         task {
-            match! Scribe.tearOut (Scribe.forStory id) (fun () -> Store.tearOut services.Stories id) with
+            let tearOut () =
+                Store.tearOut services.Stories id |> Result.map (fun () -> pruneAfterTearOut services id)
+
+            match! Scribe.tearOut (Scribe.forStory id) tearOut with
             | Ok() -> return! getStory services id next ctx
             | Error refusal -> return! refused refusal next ctx
         }

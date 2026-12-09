@@ -275,6 +275,44 @@ let private writeFile (path: string) (bytes: byte array) =
             return Error $"cannot write {path}: {error.Message}"
     }
 
+/// The story's pictures that no page or character owns any more (after a tear-out): page pictures past its last
+/// page, and portraits of characters it no longer has (a character made again under the same id gets a new
+/// portrait). Paths relative to the story folder.
+let stale (folder: string) (pages: Page list) =
+    let lastPage = pages |> List.fold (fun last page -> max last page.Number) -1
+    let portraits = Evolve.ofPages pages |> _.Characters |> Map.keys |> Seq.map portraitPath |> Set.ofSeq
+
+    let pictures (subfolder: string) (isStale: string -> bool) =
+        let directory = Path.Combine(folder, subfolder)
+
+        if Directory.Exists directory then
+            Directory.GetFiles(directory, "*.png")
+            |> Array.map (fun path -> $"{subfolder}/{Path.GetFileName path}")
+            |> Array.filter isStale
+            |> Array.sort
+            |> List.ofArray
+        else
+            []
+
+    let pastTheLastPage (relative: string) =
+        match Int32.TryParse(Path.GetFileNameWithoutExtension relative) with
+        | true, number -> number > lastPage
+        | _ -> false
+
+    pictures "pages" pastTheLastPage @ pictures "portraits" (portraits.Contains >> not)
+
+/// Delete the stale pictures of a story (see `stale`). The paths removed, or why one could not be.
+let prune (root: Store.StoriesRoot) (story: Store.Story) =
+    let folder = Store.folder root story.Header.Id
+
+    stale folder story.Pages
+    |> List.traverseResultM (fun relative ->
+        try
+            File.Delete(absolute folder relative)
+            Ok relative
+        with error ->
+            Error $"cannot delete {relative}: {error.Message}")
+
 // ---------- Making them ----------
 
 /// One story page's pictures: the paths are relative to the story folder.

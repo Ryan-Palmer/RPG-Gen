@@ -243,6 +243,34 @@ let tests =
               Expect.equal (worldAt pages 2 |> World.tryCharacter tam.Id |> Option.map _.Life) (Some Dead) "dead on page 2"
           }
 
+          test "after a tear-out, pictures past the last page and portraits of characters gone are stale (issue #21)" {
+              let folder = Path.Combine(Path.GetTempPath(), $"rpggen-stale-{Guid.NewGuid():N}")
+
+              let pages =
+                  [ pageOf 0 openingEvents None
+                    pageOf 1 [ CharacterCreated { tam with Location = opened.PartyLocation } ] None ]
+
+              try
+                  for relative in
+                      [ "pages/0.png"; "pages/1.png"; "pages/2.png"; "pages/notes.png"
+                        "portraits/mira.png"; "portraits/old-tam.png"; "portraits/guard.png" ] do
+                      let path = Path.Combine(folder, relative.Replace('/', Path.DirectorySeparatorChar))
+                      Directory.CreateDirectory(Path.GetDirectoryName path |> string) |> ignore
+                      File.WriteAllBytes(path, pngHeader 8 8)
+
+                  Expect.equal (stale folder pages) [ "pages/2.png"; "portraits/guard.png" ] "page 2 torn out; no guard"
+
+                  Expect.equal
+                      (stale folder (List.take 1 pages))
+                      [ "pages/1.png"; "pages/2.png"; "portraits/guard.png"; "portraits/old-tam.png" ]
+                      "back to the opening: Old Tam was made on page 1"
+
+                  Expect.equal (stale (Path.Combine(folder, "none")) pages) [] "no pictures yet"
+              finally
+                  if Directory.Exists folder then
+                      Directory.Delete(folder, true)
+          }
+
           test "PNG size from the header" {
               Expect.equal (pngSize (pngHeader 768 1024)) (Ok(768, 1024)) "size"
               Expect.isError (pngSize (Encoding.ASCII.GetBytes "not an image at all, really")) "not a PNG"
