@@ -27,6 +27,7 @@
     <Compile Include="FailuresTests.fs" />
     <Compile Include="CommandsTests.fs" />
     <Compile Include="SuggestTests.fs" />
+    <Compile Include="RollTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

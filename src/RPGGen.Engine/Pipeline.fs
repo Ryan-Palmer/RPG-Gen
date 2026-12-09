@@ -34,6 +34,8 @@ type Engine =
       Narrator: Llm.Agent
       /// Three moves for a hesitating reader (#43); never part of a turn.
       Suggester: Llm.Agent
+      /// A new world and party from one line (#42); never part of a story.
+      WorldRoller: Llm.Agent
       /// For direct calls that need what the Agent Framework does not surface (logprobs: the roll check).
       Http: HttpClient
       Settings: Llm.Settings
@@ -49,6 +51,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       Resolver = Llm.agent client "resolver" Prompts.resolver 0.4f
       Narrator = Llm.agent client "narrator" Prompts.narrator 0.9f
       Suggester = Llm.agent client "suggester" Prompts.suggester 0.9f
+      WorldRoller = Llm.agent client "worldroller" Prompts.worldRoller 0.9f
       Http = http
       Settings = settings
       Calls = Collections.Concurrent.ConcurrentQueue()
@@ -691,4 +694,15 @@ let suggest (engine: Engine) (prompt: string) (ct: CancellationToken) =
                     Strange = Prompts.tidyMove moves.Strange })
             // The first line is for the reader; the page shows no chips on any failure anyway.
             |> Result.mapError (fun error -> error.Split('\n')[0])
+    }
+
+/// A new world and party from one line the reader wrote (#42): `prompt` is Prompts.rollWorldUser. The answer only
+/// fills the wizard's form: Core checks it (Creation.opening) like any written world, and nothing is stored here.
+let rollWorld (engine: Engine) (prompt: string) (ct: CancellationToken) =
+    task {
+        let! result, _, _ =
+            Llm.runJson<Creation.WorldChoice> engine.WorldRoller "world" (Schema.worldChoice Illustrate.engraving) prompt ct
+
+        // The first line is for the reader; the rest went to the logs with the call.
+        return result |> Result.mapError (fun error -> error.Split('\n')[0])
     }

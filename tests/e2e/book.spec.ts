@@ -602,6 +602,61 @@ test.describe("the new-story wizard", () => {
     await expect(page).toHaveURL(/#\/\d{8}-\d{6}-the-lantern-road\/0$/);
     await expect(page.locator("#panel")).toBeHidden();
   });
+
+  test("surprise me: one line fills the whole form, the reader edits it, and it begins with the edit (#42)", async ({ page }) => {
+    await openWizard(page);
+    const form = wizard(page);
+    const rolled = page.waitForRequest((request) => request.method() === "POST" && new URL(request.url()).pathname === "/api/creation/roll");
+    await form.locator("[name=surprise]").fill("a heist in a city of canals");
+    await form.getByRole("button", { name: "Surprise me" }).click();
+    expect((await rolled).postDataJSON()).toEqual({ Line: "a heist in a city of canals" });
+
+    // The fake engine's canned world (FakeEngine.rolledWorld) fills every part of the form.
+    await expect(form.locator("[name=title]")).toHaveValue("The Canal Job");
+    await expect(form.locator("[name=place]")).toHaveValue("Gull Steps");
+    await expect(form.locator("[name=weather]")).toHaveValue("a warm fog off the lagoon");
+    await expect(form.locator("[name=start-hour]")).toHaveValue("21");
+    await expect(page.locator(".character-card")).toHaveCount(3);
+    await expect(card(page, 0).locator("[name=name]")).toHaveValue("Nell Vane");
+    await expect(card(page, 0).locator("select[name=class]")).toHaveValue("rogue");
+    await expect(card(page, 0).locator(".skills-choice input:checked")).toHaveCount(4);
+    await expect(card(page, 0).locator(".expertise-choice input:checked")).toHaveCount(2);
+    // The fighter's array is not the class's suggested one: it is shown as rolled.
+    await expect(card(page, 2).locator("select[name=class]")).toHaveValue("fighter");
+    await expect(card(page, 2).locator("select[data-ability=Dexterity]")).toHaveValue("15");
+    await expect(card(page, 2).locator("select[data-ability=Strength]")).toHaveValue("14");
+    await expect(form.locator(".surprise-status")).toContainText("Change anything");
+    await expect(page.locator(".wizard-errors")).toBeHidden(); // Core takes it as it stands
+    await snap(page, "wizard-rolled");
+
+    // The reader changes it before beginning, and the request carries the change.
+    await form.locator("[name=title]").fill("The Gull Steps Job");
+    await card(page, 1).locator("[name=name]").fill("Aldo Brine");
+    const begun = page.waitForRequest((request) => request.method() === "POST" && new URL(request.url()).pathname === "/api/stories");
+    await form.getByRole("button", { name: "Begin this tale" }).click();
+    const body = (await begun).postDataJSON() as { World: { Title: string; StartHour: number; Party: { Name: string; Class: string }[] } };
+    expect(body.World.Title).toBe("The Gull Steps Job");
+    expect(body.World.StartHour).toBe(21);
+    expect(body.World.Party.map((pc) => [pc.Name, pc.Class])).toEqual([["Nell Vane", "rogue"], ["Aldo Brine", "wizard"], ["Brisa", "fighter"]]);
+    await expect(page.locator("#story-title")).toHaveText("The Gull Steps Job");
+    await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+  });
+
+  test("surprise me: a rolled world Core refuses still fills the form, with every reason shown (#42)", async ({ page }) => {
+    await openWizard(page);
+    const form = wizard(page);
+    await form.locator("[name=surprise]").fill("twins on a canal");
+    await form.locator("[name=surprise]").press("Enter"); // rolls; never submits the form
+    await expect(page.locator(".character-card")).toHaveCount(2);
+    await expect(card(page, 1).locator("[name=name]")).toHaveValue("Lio");
+    await expect(page.locator(".wizard-errors li").filter({ hasText: "two characters share a name" })).toHaveCount(1);
+
+    // Fixing it by hand clears the way.
+    await card(page, 1).locator("[name=name]").fill("Lia");
+    await form.getByRole("button", { name: "Begin this tale" }).click();
+    await expect(page.locator("#story-title")).toHaveText("The Canal Job");
+    await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+  });
 });
 
 test.describe("reader settings", () => {

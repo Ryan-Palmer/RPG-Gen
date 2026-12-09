@@ -231,3 +231,24 @@ type Suggestions =
 
 /// The suggester's schema: the three moves, by name.
 let suggestions = forType<Suggestions> Ids.Empty
+
+/// The classes a rolled party may take: the SRD classes the wizard offers (a suggested array and a kit in Core).
+let worldClasses =
+    Srd.classes |> List.map _.Key |> List.filter (fun key -> (Creation.suggested key).IsSome && (Creation.kit key).IsSome)
+
+/// A whole new world and party from one line (#42): `Creation.WorldChoice`, narrowed where the grammar can keep the
+/// answer inside what the wizard offers: `Class` is one of `worldClasses`, `ArtStyle` is the given style (the pictures
+/// are tuned to it; the reader can still change it in the form), and the party holds at most `Creation.maxParty`. The
+/// Standard Array, skills and expertise are left to the prompt, and Core checks them (Creation.opening).
+let worldChoice (artStyle: string) =
+    let schema =
+        schemaOf { Ids = Ids.Empty; Hidden = [] } typeof<Creation.WorldChoice>
+        |> Option.defaultWith (fun () -> failwith "Schema: WorldChoice has no shape")
+
+    let properties (node: JsonNode) = (nonNull node["properties"]).AsObject()
+    let world = properties schema
+    world["ArtStyle"] <- enumOf [ artStyle ]
+    let party = nonNull world["Party"]
+    party["maxItems"] <- JsonValue.Create Creation.maxParty
+    (properties (nonNull party["items"]))["Class"] <- enumOf worldClasses
+    schema.ToJsonString()

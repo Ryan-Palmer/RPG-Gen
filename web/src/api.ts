@@ -425,6 +425,24 @@ export async function checkBeginning(beginning: Beginning): Promise<string[]> {
   return body.reasons ?? [body.error ?? response.statusText];
 }
 
+/** A rolled world (#42): the world to fill the wizard with, and every reason Core refuses it (none when it would begin). */
+export interface RolledWorld {
+  World: WorldChoice;
+  Reasons: string[];
+}
+
+/** Ask the world roller for a whole world and party from one line ("Surprise me"). `signal` aborts it. */
+export async function rollWorld(line: string, signal?: AbortSignal): Promise<RolledWorld> {
+  const response = await fetch("/api/creation/roll", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ Line: line }),
+    signal,
+  });
+  if (!response.ok) throw await failure(response);
+  return (await response.json()) as RolledWorld;
+}
+
 // ---------- The quill's slash commands (#89; Core.Commands) ----------
 
 /** One choice for an argument: the words to insert (an id where names repeat), and a note such as "proficient". */
