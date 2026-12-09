@@ -16,7 +16,7 @@ const isOpening = (page: Page) => page.Number === 0;
 /** The left page: an engraved frame holding the page's picture, or (until Phase 3) the shot it will show. */
 export function leftPage(page: Page, context: PageContext): HTMLElement {
   const picture = page.Image
-    ? el("img", { class: "plate-image", src: storyFile(context.storyId, page.Image), alt: page.Shot?.Shot ?? (isOpening(page) ? `Frontispiece: ${context.title}` : "") })
+    ? el("img", { class: "plate-image", src: storyFile(context.storyId, page.Image, page.ImagePrompt), alt: page.Shot?.Shot ?? (isOpening(page) ? `Frontispiece: ${context.title}` : "") })
     : el(
         "div",
         { class: "plate-placeholder" },
@@ -122,7 +122,6 @@ function heading(page: Page, title: string): HTMLElement {
     : el("h2", { class: "action", text: page.Input });
 }
 
-/** Narration as paragraphs (the first carries the drop cap). Reuses existing paragraphs, so streaming is smooth. */
 /** Once the page's shot is known (before its picture): the empty plate describes the picture to come. */
 export function sketch(container: ParentNode, number: number, shot: { Shot: string; Mood: string }): void {
   const plate = container.querySelector(`.plate-page[data-number="${number}"] .plate-placeholder`);
@@ -142,6 +141,7 @@ export function engrave(container: ParentNode, number: number): void {
   if (note) note.textContent = "The engraver is at work";
 }
 
+/** Narration as paragraphs (the first carries the drop cap). Reuses existing paragraphs, so streaming is smooth. */
 export function fillNarration(container: HTMLElement, text: string): void {
   const parts = paragraphs(text);
   const existing = Array.from(container.children) as HTMLElement[];

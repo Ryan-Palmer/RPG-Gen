@@ -5,7 +5,7 @@ const isOpening = (page) => page.Number === 0;
 /** The left page: an engraved frame holding the page's picture, or (until Phase 3) the shot it will show. */
 export function leftPage(page, context) {
     const picture = page.Image
-        ? el("img", { class: "plate-image", src: storyFile(context.storyId, page.Image), alt: page.Shot?.Shot ?? (isOpening(page) ? `Frontispiece: ${context.title}` : "") })
+        ? el("img", { class: "plate-image", src: storyFile(context.storyId, page.Image, page.ImagePrompt), alt: page.Shot?.Shot ?? (isOpening(page) ? `Frontispiece: ${context.title}` : "") })
         : el("div", { class: "plate-placeholder" }, el("div", { class: "plate-hatch" }), el("div", { class: "plate-vignette" }, page.Shot
             ? el("p", { class: "plate-shot", text: page.Shot.Shot })
             : el("p", { class: "plate-shot", text: isOpening(page) ? context.title : "The engraver has not yet cut this plate." }), page.Shot?.Mood ? el("p", { class: "plate-mood", text: page.Shot.Mood }) : null, el("p", { class: "plate-note", text: "Plate to be engraved" })));
@@ -47,7 +47,6 @@ function heading(page, title) {
         ? el("h2", { class: "action opening" }, el("span", { class: "chapter", text: "Here begins" }), el("span", { text: title }))
         : el("h2", { class: "action", text: page.Input });
 }
-/** Narration as paragraphs (the first carries the drop cap). Reuses existing paragraphs, so streaming is smooth. */
 /** Once the page's shot is known (before its picture): the empty plate describes the picture to come. */
 export function sketch(container, number, shot) {
     const plate = container.querySelector(`.plate-page[data-number="${number}"] .plate-placeholder`);
@@ -69,6 +68,7 @@ export function engrave(container, number) {
     if (note)
         note.textContent = "The engraver is at work";
 }
+/** Narration as paragraphs (the first carries the drop cap). Reuses existing paragraphs, so streaming is smooth. */
 export function fillNarration(container, text) {
     const parts = paragraphs(text);
     const existing = Array.from(container.children);

@@ -108,7 +108,7 @@ function inventory(character: MemberView): HTMLElement {
 function portrait(character: MemberView, storyId: string): HTMLElement {
   if (!character.Portrait)
     return el("div", { class: "portrait", title: character.Visual }, svg(bust), el("span", { class: "portrait-initial", text: character.Name.slice(0, 1) }));
-  const url = storyFile(storyId, character.Portrait);
+  const url = storyFile(storyId, character.Portrait, `${character.Name}: ${character.Visual}`);
   return el(
     "a",
     { class: "portrait drawn", href: url, target: "_blank", rel: "noopener", title: `${character.Name}: ${character.Visual}` },

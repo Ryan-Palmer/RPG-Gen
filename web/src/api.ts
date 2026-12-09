@@ -34,6 +34,7 @@ export interface Page {
   Narration: string;
   Shot?: Shot;
   Image?: string; // relative to the story folder (Phase 3)
+  ImagePrompt?: string; // what the picture was drawn from (its version in the URL)
   Audio?: string; // Phase 4
 }
 
@@ -252,5 +253,18 @@ export const takeTurn = (id: string, input: string, onEvent: (event: TurnEvent) 
 export const newStory = (tale: string, onEvent: (event: TurnEvent) => void) => streamPost("/api/stories", { Tale: tale }, onEvent);
 
 /** Where a page's image is served from (Phase 3 fills Page.Image). */
-export const storyFile = (storyId: string, path: string) =>
-  `/story-files/${encodeURIComponent(storyId)}/${path.split("/").map(encodeURIComponent).join("/")}`;
+/** A short, stable hash of a text (FNV-1a, 32 bits, base 36). */
+export function versionOf(text: string): string {
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < text.length; index++) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash.toString(36);
+}
+
+/** A file in the story folder. `drawnFrom` (the prompt or description it was drawn from) versions the URL, so a
+ *  page or portrait drawn again under the same path is never shown from the browser's cache. */
+export const storyFile = (storyId: string, path: string, drawnFrom?: string) =>
+  `/story-files/${encodeURIComponent(storyId)}/${path.split("/").map(encodeURIComponent).join("/")}` +
+  (drawnFrom ? `?v=${versionOf(drawnFrom)}` : "");
