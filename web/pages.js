@@ -5,7 +5,7 @@ const isOpening = (page) => page.Number === 0;
 /** The left page: an engraved frame holding the page's picture, or (until Phase 3) the shot it will show. */
 export function leftPage(page, context) {
     const picture = page.Image
-        ? el("img", { class: "plate-image", src: storyFile(context.storyId, page.Image), alt: page.Shot?.Shot ?? "" })
+        ? el("img", { class: "plate-image", src: storyFile(context.storyId, page.Image), alt: page.Shot?.Shot ?? (isOpening(page) ? `Frontispiece: ${context.title}` : "") })
         : el("div", { class: "plate-placeholder" }, el("div", { class: "plate-hatch" }), el("div", { class: "plate-vignette" }, page.Shot
             ? el("p", { class: "plate-shot", text: page.Shot.Shot })
             : el("p", { class: "plate-shot", text: isOpening(page) ? context.title : "The engraver has not yet cut this plate." }), page.Shot?.Mood ? el("p", { class: "plate-mood", text: page.Shot.Mood }) : null, el("p", { class: "plate-note", text: "Plate to be engraved" })));

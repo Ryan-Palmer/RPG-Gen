@@ -16,7 +16,7 @@ const isOpening = (page: Page) => page.Number === 0;
 /** The left page: an engraved frame holding the page's picture, or (until Phase 3) the shot it will show. */
 export function leftPage(page: Page, context: PageContext): HTMLElement {
   const picture = page.Image
-    ? el("img", { class: "plate-image", src: storyFile(context.storyId, page.Image), alt: page.Shot?.Shot ?? "" })
+    ? el("img", { class: "plate-image", src: storyFile(context.storyId, page.Image), alt: page.Shot?.Shot ?? (isOpening(page) ? `Frontispiece: ${context.title}` : "") })
     : el(
         "div",
         { class: "plate-placeholder" },
