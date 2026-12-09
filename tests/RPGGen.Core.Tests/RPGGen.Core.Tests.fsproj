@@ -21,6 +21,7 @@
     <Compile Include="CombatRoundTests.fs" />
     <Compile Include="StatBlockTests.fs" />
     <Compile Include="SpellTests.fs" />
+    <Compile Include="FeatureTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

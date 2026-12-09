@@ -66,7 +66,25 @@ type Character =
       /// (and in logs written before #24). Spell slots are `Resources` ("spell-slots-1", "pact-slots").
       Spells: Set<string> option
       /// The spell this character holds by Concentration, if any (SRD 5.2.1: one at a time).
-      Concentration: Concentration option }
+      Concentration: Concentration option
+      /// Class features in effect (#27): a Rage, Innate Sorcery, a Bardic Inspiration die held. None or empty: none
+      /// (logs written before #27 read as None).
+      Active: ActiveFeature list option }
+
+/// A class feature in effect on a character (#27, SRD 5.2.1). Its numbers are derived from the sheet when used.
+and FeatureEffect =
+    /// Barbarian Rage: Resistance to Bludgeoning, Piercing and Slashing damage, Rage Damage on Strength attacks,
+    /// Advantage on Strength checks and saves, no spells and no Concentration.
+    | Raging
+    /// Holding a Bardic Inspiration die (its sides) from a bard: rolled and added to a failed D20 Test, then spent.
+    | Inspired of sides: int * from: CharacterId
+    /// Sorcerer Innate Sorcery: +1 spell save DC and Advantage on spell attack rolls.
+    | InnateSorcery
+
+/// A feature in effect and when it runs out (None: until something ends it).
+and ActiveFeature =
+    { Feature: FeatureEffect
+      Ends: GameTime option }
 
 /// A condition a Concentration spell imposed, which ends when the Concentration does.
 and HeldCondition =
@@ -240,3 +258,25 @@ module World =
         || world.Items.ContainsKey(ItemId slug)
         || world.Locations.ContainsKey(LocationId slug)
         || world.Quests.ContainsKey(QuestId slug)
+
+/// Class features in effect on a character (#27).
+module Active =
+    /// Two effects of the same kind (a character has at most one of each: one Rage, one Bardic die).
+    let sameKind (first: FeatureEffect) (second: FeatureEffect) =
+        match first, second with
+        | Raging, Raging
+        | InnateSorcery, InnateSorcery
+        | Inspired _, Inspired _ -> true
+        | _ -> false
+
+    let all (character: Character) = character.Active |> Option.defaultValue []
+
+    /// The character's features in effect, without any of this kind.
+    let without (effect: FeatureEffect) (character: Character) =
+        all character |> List.filter (fun held -> not (sameKind held.Feature effect))
+
+    /// The feature of this kind in effect, if any.
+    let tryFind (effect: FeatureEffect) (character: Character) =
+        all character |> List.tryFind (fun held -> sameKind held.Feature effect)
+
+    let has (effect: FeatureEffect) (character: Character) = (tryFind effect character).IsSome

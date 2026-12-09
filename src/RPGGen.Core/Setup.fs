@@ -95,13 +95,19 @@ let newPc (world: World) (spec: PcSpec) (location: LocationId) : Validation<Even
               Life = Alive
               Attitude = Friendly
               Location = location
-              // Spell slots and the spells code prepares (#24); empty and None for a class with no spells.
-              Resources = Spellcasting.pools classData.Key 1
+              // Spell slots and the spells code prepares (#24), and class feature uses (#27); empty and None for a class
+              // with none.
+              Resources =
+                Map.fold
+                    (fun pools name pool -> Map.add name pool pools)
+                    (Spellcasting.pools classData.Key 1)
+                    (ClassFeatures.pools classData.Key 1 spec.Abilities)
               Equipped = Set.empty
               Gold = spec.GoldGp * 100
               Tags = Set.empty
               Spells = Spellcasting.prepared classData.Key 1
-              Concentration = None }
+              Concentration = None
+              Active = None }
 
         let withCharacter = Evolve.evolve world (CharacterCreated character)
 

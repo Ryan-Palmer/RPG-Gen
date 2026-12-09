@@ -7,6 +7,7 @@
     <Compile Include="World.fs" />
     <Compile Include="Srd.fs" />
     <Compile Include="data/Spells.fs" />
+    <Compile Include="data/Features.fs" />
     <Compile Include="Ops.fs" />
     <Compile Include="Events.fs" />
     <Compile Include="Turn.fs" />
@@ -16,6 +17,7 @@
     <Compile Include="Sheet.fs" />
     <Compile Include="Checks.fs" />
     <Compile Include="Spellcasting.fs" />
+    <Compile Include="ClassFeatures.fs" />
     <Compile Include="Decide.fs" />
     <Compile Include="Mechanics.fs" />
     <Compile Include="Hostility.fs" />

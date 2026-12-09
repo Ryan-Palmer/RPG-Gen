@@ -194,7 +194,7 @@ let sheets =
               Expect.equal (who "cora" casters).Spells.Value.Count 7 "cleric: 3 cantrips and 4 spells"
               Expect.equal (who "vale" casters).Resources[Spellcasting.pactPool].Recharge OnShortRest "pact magic"
               Expect.isNone (who "bram" casters).Spells "fighters cast no spells"
-              Expect.isEmpty (who "bram" casters).Resources "and have no slots"
+              Expect.equal (List.ofSeq (who "bram" casters).Resources.Keys) [ Features.Pools.secondWind ] "and have no slots (only Second Wind, #27)"
               Expect.isNone (who "wolf" casters).Spells "nor does a wolf"
           }
 
@@ -221,7 +221,7 @@ let sheets =
               let after, _ = apply casters (List.replicate 6 (AwardXp("deeds", High)))
               let wren = who "wren" after
               Expect.isGreaterThan wren.Level 1 "levelled"
-              Expect.equal (wren.Resources |> Map.map (fun _ pool -> pool.Max)) (Spellcasting.pools "wizard" wren.Level |> Map.map (fun _ pool -> pool.Max)) "slots for the new level"
+              Expect.equal (wren.Resources |> Map.filter (fun name _ -> name.StartsWith "spell-slots") |> Map.map (fun _ pool -> pool.Max)) (Spellcasting.pools "wizard" wren.Level |> Map.map (fun _ pool -> pool.Max)) "slots for the new level"
               Expect.equal (who "vale" after).Resources[Spellcasting.pactPool].Max (fst Spells.pactSlots[(who "vale" after).Level - 1]) "pact slots"
           } ]
 
@@ -354,6 +354,8 @@ let casting =
               let spent =
                   Evolve.fold casters
                       [ ResourceSet(CharacterId "wren", Spellcasting.slotPool 1, 0)
+                        // Arcane Recovery already used (#27), or it would bring a slot back on the short rest.
+                        ResourceSet(CharacterId "wren", Features.Pools.arcaneRecovery, 0)
                         ResourceSet(CharacterId "vale", Spellcasting.pactPool, 0) ]
 
               let short = Evolve.fold spent (Decide.rest (Rng.fixedRolls [ 3 ]) spent ShortRest)

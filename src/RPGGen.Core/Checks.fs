@@ -45,10 +45,16 @@ let private checkSources (world: World) (character: Character) (check: CheckKind
       if check = SkillCheck Stealth && Sheet.armorHampersStealth world character then
           Disadvantage
       if (abilityOf check = Strength || abilityOf check = Dexterity) && Sheet.wearsUntrainedArmor world character then
-          Disadvantage ]
+          Disadvantage
+      // Class features (#27). Rage: "Advantage on Strength checks and Strength saving throws". Danger Sense (Barbarian
+      // 2): "Advantage on Dexterity saving throws unless you have the Incapacitated condition".
+      if abilityOf check = Strength && Sheet.raging character then
+          Advantage
+      if check = SavingThrow Dexterity && Sheet.hasFeature character Features.DangerSense && Sheet.canAct character then
+          Advantage ]
 
 /// Saves that fail automatically (Paralyzed, Petrified, Stunned, Unconscious: Strength and Dexterity saves).
-let private autoFail (character: Character) =
+let autoFail (character: Character) =
     function
     | SavingThrow Strength
     | SavingThrow Dexterity ->
