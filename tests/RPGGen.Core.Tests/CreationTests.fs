@@ -146,4 +146,29 @@ let tests =
                   "five is too many"
 
               Expect.isOk (opening (world [ for name in [ "Ash"; "Birch"; "Cedar"; "Dale" ] -> choiceFor name "cleric" ])) "four is fine"
+          }
+
+          test "names must make ids: a plain letter or digit, not \"here\", distinct as ids (issue #66)" {
+              let errors choice = errorsOf (opening choice) |> String.concat " | "
+
+              for name in [ "李白"; "???"; "--" ] do
+                  Expect.stringContains (errors (world [ choiceFor name "rogue" ])) "plain letter or digit" name
+
+              Expect.stringContains (errors (world [ choiceFor "Here" "rogue" ])) "cannot be \"Here\"" "a character named Here"
+              Expect.stringContains (errors { world [ choiceFor "Wren" "rogue" ] with Place = "東京" }) "plain letter or digit" "a place"
+              Expect.stringContains (errors { world [ choiceFor "Wren" "rogue" ] with Place = "here" }) "cannot be" "a place named here"
+
+              Expect.stringContains
+                  (errors (world [ choiceFor "Wren" "rogue"; choiceFor "Wren." "fighter" ]))
+                  "share a name"
+                  "Wren and Wren. are one id"
+
+              Expect.isOk (opening (world [ choiceFor "Zoë" "rogue" ])) "a name with some plain letters is fine"
+          }
+
+          test "an empty concept or weather gets a plain default, never an empty line in the prompts (issue #72)" {
+              let quiet = { world [ { choiceFor "Wren" "rogue" with Concept = " " } ] with Weather = "" }
+              let spec = Expect.wantOk (opening quiet) "valid"
+              Expect.equal spec.Party.Head.Concept "an adventuring rogue" "the class stands in"
+              Expect.equal spec.Weather "fair weather" "fair weather"
           } ]

@@ -212,6 +212,14 @@ let private text (label: string) (limit: int) (value: string) =
 let private optionalText (label: string) (limit: int) (value: string) =
     [ value.Length <= limit, $"{label} is longer than {limit} characters" ]
 
+/// A name becomes an id (Slug.ofName): it needs a letter or digit a-z / 0-9, and "here" is the party's place in ops.
+/// A blank name is already reported by `text`.
+let private nameRules (label: string) (value: string) =
+    let slug = Slug.ofName value
+
+    [ value.Trim() = "" || slug <> "", $"{label} needs at least one plain letter or digit (a-z, 0-9)"
+      slug <> "here", $"{label} cannot be \"Here\"" ]
+
 /// One character's sheet spec from the page's choices: the array check, the increase, the class kit and gold.
 /// Skills are checked against the class by Setup.newPc (through `opening`).
 let pc (choice: PcChoice) : Validation<Setup.PcSpec, string> =
@@ -225,6 +233,7 @@ let pc (choice: PcChoice) : Validation<Setup.PcSpec, string> =
         do!
             require (
                 text "a character's name" maxName choice.Name
+                @ nameRules $"{label}'s name" choice.Name
                 @ optionalText $"{label}'s concept" maxLine choice.Concept
                 @ text $"{label}'s looks" maxLine choice.Looks
                 @ [ List.sort (values choice.Array) = List.sort standardArray,
@@ -236,7 +245,8 @@ let pc (choice: PcChoice) : Validation<Setup.PcSpec, string> =
 
         return
             { Name = choice.Name.Trim()
-              Concept = choice.Concept.Trim()
+              // An empty concept would leave "Name: ;" in every prompt: the class stands in for it.
+              Concept = if choice.Concept.Trim() = "" then $"an adventuring {choice.Class}" else choice.Concept.Trim()
               Visual = choice.Looks.Trim()
               Description = ""
               Class = choice.Class
@@ -260,12 +270,14 @@ let opening (choice: WorldChoice) : Validation<Setup.OpeningSpec, string> =
                 @ optionalText "the limits" maxLine choice.Limits
                 @ text "the art style" maxLine choice.ArtStyle
                 @ text "the starting place's name" maxName choice.Place
+                @ nameRules "the starting place's name" choice.Place
                 @ text "the starting place's description" maxLine choice.PlaceDescription
                 @ text "the starting place's looks" maxLine choice.PlaceLooks
                 @ optionalText "the weather" maxLine choice.Weather
                 @ [ choice.StartHour >= 0 && choice.StartHour <= 23, "the starting hour is 0 to 23"
                     not choice.Party.IsEmpty && choice.Party.Length <= maxParty, $"the party is 1 to {maxParty} characters"
-                    (choice.Party |> List.map (fun pc -> pc.Name.Trim().ToLowerInvariant()) |> List.distinct |> List.length) = choice.Party.Length,
+                    // Distinct as ids: "Wren" and "Wren." would both answer to "Wren" in the text.
+                    (choice.Party |> List.map (fun pc -> Slug.ofName pc.Name) |> List.distinct |> List.length) = choice.Party.Length,
                     "two characters share a name" ]
             )
 
@@ -283,7 +295,7 @@ let opening (choice: WorldChoice) : Validation<Setup.OpeningSpec, string> =
               StartDescription = choice.PlaceDescription.Trim()
               StartVisual = choice.PlaceLooks.Trim()
               Party = party
-              Weather = choice.Weather.Trim()
+              Weather = if choice.Weather.Trim() = "" then "fair weather" else choice.Weather.Trim()
               StartMinutes = choice.StartHour * 60 }
 
         let! _ = Setup.opening spec
