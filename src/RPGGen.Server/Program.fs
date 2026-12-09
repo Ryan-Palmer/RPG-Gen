@@ -15,6 +15,7 @@ open Giraffe
 open Giraffe.EndpointRouting
 open RPGGen.Core
 open RPGGen.Engine
+open RPGGen.Server.Replies // after Giraffe: its json is ours
 
 type TurnRequest = { Input: string }
 
@@ -37,17 +38,6 @@ let repoRoot = findRoot (DirectoryInfo(AppContext.BaseDirectory))
 let stories = Store.StoriesRoot(Path.Combine(repoRoot, "stories"))
 let http = Cassette.httpClient Cassette.Live
 let engine = Pipeline.create http Llm.defaults
-
-let json (value: 'T) : HttpHandler =
-    fun _ ctx ->
-        task {
-            ctx.Response.ContentType <- "application/json; charset=utf-8"
-            do! ctx.Response.WriteAsync(Json.serialize value)
-            return Some ctx
-        }
-
-let problem status (message: string) : HttpHandler =
-    setStatusCode status >=> json {| error = message |}
 
 /// The answer for a scribe's refusal.
 let refused (refusal: Scribe.Refusal) : HttpHandler =
@@ -158,11 +148,12 @@ let undo (id: string) : HttpHandler =
         }
 
 let endpoints =
-    [ GET [ route "/api/stories" listStories; routef "/api/stories/%s" getStory ]
+    // Ids from URLs pass Replies.storyId first: 404 before any scribe or path.
+    [ GET [ route "/api/stories" listStories; routef "/api/stories/%s" (Replies.storyId getStory) ]
       POST
           [ route "/api/stories" createStory
-            routef "/api/stories/%s/turns" takeTurn
-            routef "/api/stories/%s/undo" undo ] ]
+            routef "/api/stories/%s/turns" (Replies.storyId takeTurn)
+            routef "/api/stories/%s/undo" (Replies.storyId undo) ] ]
 
 [<EntryPoint>]
 let main args =

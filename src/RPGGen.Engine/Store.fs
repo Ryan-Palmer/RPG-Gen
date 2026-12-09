@@ -19,12 +19,23 @@ type Story =
 /// The folder that holds one sub-folder per story.
 type StoriesRoot = StoriesRoot of string
 
-/// A file's text, or None if it cannot be read (a folder being written, or not a story at all).
-let private tryReadText (path: string) =
+/// What `read` gives for the file, or None if it cannot be read (a folder being written, or not a story at all).
+/// The exception, which names the path, goes no further: errors from here reach HTTP replies.
+let private tryRead (read: string -> 'a) (path: string) =
     try
-        Some(File.ReadAllText path)
+        Some(read path)
     with _ ->
         None
+
+let private tryReadText = tryRead File.ReadAllText
+
+/// The longest story id accepted: a stamp, a title slug (cut by newStoryId) and a suffix, with room to spare.
+let maxIdLength = 120
+
+/// An id with the shape Store gives (newStoryId): runs of lower-case letters and digits joined by single
+/// hyphens. Anything else from a URL ("..", "a\\b", upper case) names no story and never becomes a path.
+let isStoryId (id: string) =
+    id.Length > 0 && id.Length <= maxIdLength && Slug.ofName id = id
 
 let folder (StoriesRoot root) (id: string) = Path.Combine(root, id)
 let private headerPath root id = Path.Combine(folder root id, "story.json")
@@ -43,17 +54,27 @@ let discard root (id: string) =
 let append root (id: string) (page: Page) =
     File.AppendAllText(pagesPath root id, Json.serialize page + "\n")
 
+/// Ok if `id` is a story id with a story.json (errors name the id, never a path).
+let private requireStory root (id: string) =
+    result {
+        do! isStoryId id |> Result.requireTrue "no such story"
+        do! File.Exists(headerPath root id) |> Result.requireTrue $"no story '{id}'"
+    }
+
 let load root (id: string) : Result<Story, string> =
     result {
-        do! File.Exists(headerPath root id) |> Result.requireTrue $"no story '{id}'"
-        let! header = Json.deserialize<StoryHeader> (File.ReadAllText(headerPath root id)) |> Result.mapError (sprintf "story.json: %s")
+        do! requireStory root id
+        let! headerText = tryReadText (headerPath root id) |> Result.requireSome "story.json cannot be read"
+        let! header = Json.deserialize<StoryHeader> headerText |> Result.mapError (sprintf "story.json: %s")
 
         do!
             header.LogVersion <= currentLogVersion
             |> Result.requireTrue $"log version {header.LogVersion} is newer than this build"
 
+        let! lines = tryRead File.ReadAllLines (pagesPath root id) |> Result.requireSome "pages.jsonl cannot be read"
+
         let! pages =
-            File.ReadAllLines(pagesPath root id)
+            lines
             |> Array.filter (fun line -> line.Trim() <> "")
             |> Array.toList
             |> List.mapi (fun index line ->
@@ -76,16 +97,21 @@ let list (StoriesRoot root) =
         |> Array.toList
 
 /// Tear out the last page (never the opening page). Its assets stay on disk.
+/// Only a story with a story.json: never a folder of something else. Errors name no path.
 let tearOut root (id: string) =
-    let lines = File.ReadAllLines(pagesPath root id) |> Array.filter (fun line -> line.Trim() <> "")
+    result {
+        do! requireStory root id
+        let! read = tryRead File.ReadAllLines (pagesPath root id) |> Result.requireSome "pages.jsonl cannot be read"
+        let lines = read |> Array.filter (fun line -> line.Trim() <> "")
+        do! lines.Length > 1 |> Result.requireTrue "the opening page cannot be torn out"
 
-    if lines.Length <= 1 then
-        Error "the opening page cannot be torn out"
-    else
-        File.WriteAllLines(pagesPath root id, lines[.. lines.Length - 2])
-        Ok()
+        return!
+            tryRead (fun path -> File.WriteAllLines(path, lines[.. lines.Length - 2])) (pagesPath root id)
+            |> Result.requireSome "the page could not be torn out"
+    }
 
 let newStoryId (title: string) (now: DateTimeOffset) =
-    let slug = Slug.ofName title
+    // Cut so the id stays well inside maxIdLength (isStoryId).
+    let slug = (Slug.ofName title |> fun full -> full.Substring(0, min 60 full.Length)).TrimEnd '-'
     let stamp = now.ToString("yyyyMMdd-HHmmss")
     $"""{stamp}-{(if slug = "" then "story" else slug)}"""

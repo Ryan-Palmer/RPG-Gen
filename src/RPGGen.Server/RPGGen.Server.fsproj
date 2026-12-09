@@ -3,6 +3,7 @@
   <ItemGroup>
     <Compile Include="Scribe.fs" />
     <Compile Include="Sse.fs" />
+    <Compile Include="Replies.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 

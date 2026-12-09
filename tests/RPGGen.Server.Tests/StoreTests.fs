@@ -128,6 +128,42 @@ let tests =
                   Store.discard stories story.Id)
           }
 
+          test "only ids of the shape Store gives are story ids" {
+              let made = Store.newStoryId "The Silver Compass!" (day 9)
+              Expect.isTrue (Store.isStoryId made) made
+              Expect.isTrue (Store.isStoryId (Store.newStoryId (String.replicate 30 "a long title ") (day 9))) "a long title is cut"
+
+              for bad in [ ""; ".."; "../x"; "a/b"; @"a\b"; "Upper"; "a--b"; "-a"; "a b"; "c:"; String.replicate 121 "a" ] do
+                  Expect.isFalse (Store.isStoryId bad) bad
+          }
+
+          test "tearOut and load need a story.json, and their errors name no path" {
+              withStories (fun stories ->
+                  // A folder with pages but no header is not a story.
+                  let notStory = Store.folder stories "not-a-story"
+                  Directory.CreateDirectory notStory |> ignore
+                  File.WriteAllLines(Path.Combine(notStory, "pages.jsonl"), [ "one"; "two" ])
+
+                  let root = Path.GetTempPath()
+
+                  for outcome in [ Store.tearOut stories "not-a-story"; Store.tearOut stories "missing"; Store.tearOut stories "../x" ] do
+                      match outcome with
+                      | Ok() -> failtest "torn out"
+                      | Error error -> Expect.isFalse (error.Contains root || error.Contains "\\" || error.Contains "/") error
+
+                  Expect.equal (File.ReadAllLines(Path.Combine(notStory, "pages.jsonl"))).Length 2 "nothing torn out"
+
+                  // A header with no pages file: the read fails without naming the path.
+                  let story = header "no-pages" (day 1)
+                  Store.create stories story
+                  File.Delete(Path.Combine(Store.folder stories story.Id, "pages.jsonl"))
+
+                  for outcome in [ Store.tearOut stories story.Id; Store.load stories story.Id |> Result.map ignore ] do
+                      match outcome with
+                      | Ok() -> failtest "read a missing file"
+                      | Error error -> Expect.isFalse (error.Contains root || error.Contains "\\") error)
+          }
+
           test "load of a missing story is an Error" {
               withStories (fun stories ->
                   Expect.isError (Store.load stories "no-such-story") "a missing id does not load")
