@@ -62,6 +62,36 @@ Core rules engine and its tests (7 Dec). Character sheets gained `Expertise`, `H
 - **Skirmish.** The cassette is re-recorded only if it no longer replays.
 - **Addendum (9 Dec, after the runs, before any rerun).** The `5a2` build is not a clean comparison: the code edits wrote `src/RPGGen.Engine/Prompts.fs` (and five other files) with LF line endings, while head's checkout has CRLF. F# triple-quoted prompts keep the source's line endings, and the Engine does not strip `\r` before sending, so head's prompts reached Gemma with CRLF and 5a2's with LF. `dump` differs from head only by CR (`diff -r --strip-trailing-cr` is empty), which still fails item 1 as written. So: the band stays the one from head a-d; `5a2-dev-c/-d` and `5a2-combat-a/-b` are kept as information only. The judged runs are a rebuilt `5a3` (same commit, files restored to the checkout's CRLF, `dump` byte-identical to head before any run): `5a3-dev-e`, `5a3-dev-f`, then `5a3-combat-a/-b`. No new head runs. Marks unchanged.
 
+**Gate result, second try (9 Dec): PASSED on items 1-4 for the 5a3 build (f61b4d1 code, CRLF checkout, `.run/eval-5a3-99`). Item 5 lists faults, none of them in the code under test.**
+1. **Passed.** `compass` and `skirmish` replay with no re-record (no re-record was needed after the fix). FightSchemaTests pass. `dump` of the 5a3 build is byte-identical to head (`diff -r`, empty). The 5a2 build's dump differed only by CR (see the addendum).
+2. **Passed.** Band from head a-d (`20261209-184630-head99-dev-a` 15.4% / 3.9%, `-190922-head99-dev-b` 12.9% / 2.2%, `-205526-head99-dev-c` 20.1% / 4.1%, `-214135-head99-dev-d` 17.5% / 5.5%): First spread 7.2 points, so the band is 5.7-27.3% (the 25% mark is lower and still applies). Final spread 3.3 points, so the band is 0-8.7%.
+   - `20261209-224749-5a3-dev-e`: First 18.3% (105/573), Final 2.7%.
+   - `20261209-231143-5a3-dev-f`: First 17.2% (104/603), Final 3.6%.
+   - Both runs: TurnFailures 0, no InvariantViolations, GameWords 0%, LengthOk 96.8% and 97.9%.
+   - Against the first band (9.5-18.8%, 0.5-5.6%), both also pass. This is information only.
+   - **Drift:** head-c alone reached 20.1% First, which is above the first try's failing 5a-dev-a (20.0%). Head on the same machine ranges 12.9-20.1%. So the first failure was drift, not a rise from 5a.
+   - Pooled: head a-d 16.4% (379/2312); 5a3 e-f 17.7% (209/1176).
+3. **Passed** in 5a3-dev-e, -dev-f, `20261209-233528-5a3-combat-a` and `20261209-234232-5a3-combat-b`:
+   - TurnFailures 0 and no InvariantViolations. harmdropped and xpdropped are 0.
+   - The three Timings keys are on all 90 round pages and on no other page.
+   - All 18 combat stories start their fight on page 1.
+   - Endings: combat-a Fled 3, PartyFell 6; combat-b Fled 3, PartyFell 5, Won 1; dev-e Fled 1.
+   - The one Won fight (compass-wolves s3) has both wolves Dead, and code awarded fight XP once (one XpGained per member).
+   - No Fled ending paid XP. No Routed ending happened, so Routed is covered only by the unit tests.
+   - The Resolver asked `MoveParty` on 4 round pages; Decide refused all 4. No combatant `CharacterMoved` on any round page.
+   - All 7 Fled pages show the opportunity attacks: after the fleeing member's turn, each Close foe that can act attacks once. Then `PartyMoved`, then `FightEnded Fled`.
+4. **Passed.** The skirmish cassette replays unchanged. `scripts/test.ps1 -E2E -NoFormat` (port 5100) is green on f61b4d1. Core 232, Engine 97, Eval 59, Server 152.
+5. **Read** (seed 1 of each combat scenario, 5a3-combat-a, 13 round pages; plus every Fled page). Faults (for tickets, not fixed here):
+   - (h) **Duplicate foes on round pages.** The Resolver `CreateCharacter`s a copy of a foe already in the fight, and Decide accepts it: `goblin-cutter-2` (combat-a goblins s2 p2 and s3 p3), `grey-wolf-2`/`scarred-wolf-2` (combat-b wolves s3 p2), `goblin-archer-2` (combat-b goblins s1 p3). The copies are not in the order, so the fight can end Won with a Hostile copy standing beside the party.
+   - (i) **Down members "act".** The scripted player orders Down members ("Fenn throws his dagger", "Mira slips round behind the wolves", "Pip tends to Hilde's wounds"). Code skips them correctly, but the narration often shows them half-doing it.
+   - (j) **A shield made into a new item mid-fight.** compass-wolves s1 p4: the Resolver created "Bram's Shield", transferred it and `ArmorClassSet` followed, while the narration dropped the shield.
+   - (k) **Fled narration vs state.** In 5a2 combat-a goblins s1 p6, the narration says Hilde left the Down Pip behind, but `PartyMoved` carried him (the party never splits). The other Fled beats drag the Down member along.
+   - (l) **Fights are deadly.** PartyFell 11/18 combat stories in 5a3 (12/18 in 5a2, 11/18 in the first try). Balance is ticket 5b/6 work.
+   - **Pursuit** (information, from the 5a2 runs): in 5a2 combat-a goblins s1 p6, after `FightEnded Fled` the Resolver moved goblin-archer after the party, and the next page began a new fight. The change text allows this (#109, pursuit is the DM's call). The literal item 3 line ("no round page accepts a combatant's MoveCharacter") has no carve-out for it. It did not happen in 5a3.
+- **Information runs on the LF build (5a2, not judged):** `20261209-211821-5a2-dev-c` 17.4% / 4.5%, `-220506-5a2-dev-d` 11.3% / 2.6%, `-222831-5a2-combat-a`, `-223556-5a2-combat-b` (Won 4, all with foes Dead; Fled 3; PartyFell 12).
+- **Follow-up (not fixed here):** prompt bytes depend on the checkout's line endings. Windows sends CRLF prompts and CI sends LF, because triple-quoted strings keep the source's endings and nothing strips `\r` on the send path. Normalising this is a prompt change and needs its own eval.
+- **Merging v2:** v2's 3bffe74 adds `EndsAfterRound: int option` to `Concentration` and `ActiveFeature`, and expiries in `Combat.endRound`. Expect compile errors at record literals (add `EndsAfterRound = None`) and a possible conflict in `Combat.endRound`.
+
 **#99 next (9 Dec, after the gate failed on item 2).** The branch `claude/festive-rubin-425728` is pushed and not merged. Ryan or the coordinating session decides:
 1. Whether to run an interleaved head and 5a dev pair (`.run/eval-head-99` and `.run/eval-5a-99`, run alternately) to tell drift from a regression in OpRejectionFirst.
 2. Whether gate fault (a) must be fixed before merge. A retreat or a rout ends a fight as Won with XP. The fix is to give code the combatants' movement on round pages and add a flight ending. It is a Core rule change, so it needs a new skirmish cassette and new runs.
