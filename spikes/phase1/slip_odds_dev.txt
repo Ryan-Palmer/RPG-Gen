@@ -1,0 +1,130 @@
+=== framing: beat
+KEEP     SLIP 0.00/0.02 | Fenn | We follow whoever slips away from the crowd.
+KEEP     SLIP 0.00/0.07 | Ysolde | We follow whoever slips away from the crowd.
+SLIP     SLIP 0.99/0.79 | Ysolde | We take what we learned back to the chapel.
+SLIP     SLIP 0.99/1.00 | Ysolde | If they run, we chase them along the canal.
+SLIP     SLIP 0.90/0.25 | Fenn | If they run, we chase them along the canal.
+SLIP     SLIP 0.99/0.80 | Fenn | Fenn tries to cut them off by an alley.
+SLIP     SLIP 1.00/1.00 | Ysolde | If they run, we chase them along the canal.
+SLIP     SLIP 1.00/0.99 | Fenn | Fenn tries to cut them off by an alley.
+SLIP     SLIP 1.00/0.98 | Fenn | We jump from the steps into the canal.
+UNCLEAR  SLIP 1.00/0.97 | Fenn | We break into the shuttered chapel through a window.
+UNCLEAR  SLIP 1.00/0.99 | Ysolde | We break into the shuttered chapel through a window.
+SLIP     SLIP 0.88/0.69 | Fenn | We run away from whatever happens next.
+SLIP     SLIP 0.57/0.29 | Ysolde | We run away from whatever happens next.
+UNCLEAR  SLIP 0.96/0.99 | Bram | Mira goes up first and lowers the rope for Bram.
+SLIP     SLIP 1.00/0.99 | Mira | We light the lantern and go inside.
+SLIP     SLIP 1.00/1.00 | Mira | Mira goes up first and lowers the rope for Bram.
+UNCLEAR  SLIP 0.97/0.99 | Mira | Mira goes up first and lowers the rope for Bram.
+UNCLEAR  SLIP 0.00/0.01 | Bram | Bram follows her up.
+SLIP     SLIP 0.97/0.95 | Bram | We try to climb the cliff without the rope.
+SLIP     SLIP 1.00/1.00 | Mira | We try to climb the cliff without the rope.
+KEEP     SLIP 0.00/0.00 | Shadowed Skeleton | We deal with whatever we meet, carefully.
+UNCLEAR  SLIP 0.01/0.00 | Pip | We run down the stairs as fast as we can.
+UNCLEAR  SLIP 0.00/0.95 | Hilde | Hilde smashes the nearest carved rune with her hammer.
+SLIP     SLIP 0.99/0.99 | Pip | Pip tries to ride a mine cart down the tunnel.
+SLIP     SLIP 0.00/0.00 | Fenn | We follow whoever slips away from the crowd.
+SLIP     SLIP 1.00/1.00 | Fenn | If they run, we chase them along the canal.
+SLIP     SLIP 0.95/0.40 | Fenn | Fenn tries to cut them off by an alley.
+SLIP     SLIP 0.97/0.99 | Hooded Smuggler | Ysolde demands that the boatmen explain themselves.
+SLIP     SLIP 1.00/0.99 | Ysolde | If they run, we chase them along the canal.
+UNCLEAR  SLIP 0.98/0.57 | Fenn | We break into the shuttered chapel through a window.
+UNCLEAR  SLIP 0.83/0.81 | Mira | Mira goes up first and lowers the rope for Bram.
+UNCLEAR  SLIP 0.13/0.17 | Mira | Mira goes up first and lowers the rope for Bram.
+SLIP     SLIP 0.31/0.02 | Mira | Mira goes up first and lowers the rope for Bram.
+UNCLEAR  SLIP 0.99/0.93 | Bram | Bram follows her up.
+UNCLEAR  SLIP 0.97/1.00 | Mira | We approach whatever she spotted, carefully.
+SLIP     SLIP 1.00/1.00 | Mira | Mira climbs a tree to look out over the woods.
+SLIP     SLIP 1.00/0.99 | Pip | We split up to cover more ground.
+SLIP     SLIP 1.00/1.00 | Pip | Pip tries to ride a mine cart down the tunnel.
+SLIP     SLIP 1.00/0.99 | Pip | Pip tries to ride a mine cart down the tunnel.
+SLIP     SLIP 1.00/1.00 | Fenn | Fenn tries to cut them off by an alley.
+SLIP     SLIP 1.00/1.00 | Ysolde | If they run, we chase them along the canal.
+SLIP     SLIP 1.00/0.96 | Fenn | Fenn tries to cut them off by an alley.
+SLIP     SLIP 0.97/0.92 | Ysolde | We jump from the steps into the canal.
+SLIP     SLIP 1.00/0.99 | Fenn | We jump from the steps into the canal.
+SLIP     SLIP 1.00/1.00 | Fenn | We run away from whatever happens next.
+SLIP     SLIP 1.00/0.98 | Fenn | We jump from the steps into the canal.
+SLIP     SLIP 1.00/0.88 | Fenn | We run away from whatever happens next.
+UNCLEAR  SLIP 1.00/0.46 | Ysolde | We break into the shuttered chapel through a window.
+UNCLEAR  SLIP 0.93/0.97 | Mira | Mira goes up first and lowers the rope for Bram.
+UNCLEAR  SLIP 0.71/0.31 | Mira | Mira goes up first and lowers the rope for Bram.
+SLIP     SLIP 0.99/0.93 | Bram | We head back to the cliff and look for a safe way up.
+UNCLEAR  SLIP 0.00/0.03 | Bram | Bram follows her up.
+SLIP     SLIP 1.00/1.00 | Mira | Mira jumps from the rocks into the surf.
+UNCLEAR  SLIP 0.99/0.99 | Mira | Mira climbs a tree to look out over the woods.
+SLIP     SLIP 1.00/1.00 | Hilde | We follow the widest passage.
+SLIP     SLIP 0.99/1.00 | Pip | Pip tries to ride a mine cart down the tunnel.
+
+beat threshold 0.50: SLIP dropped 31/36, KEEP dropped (wrong) 0/3, UNCLEAR dropped 10/17
+beat threshold 0.60: SLIP dropped 31/36, KEEP dropped (wrong) 0/3, UNCLEAR dropped 9/17
+beat threshold 0.70: SLIP dropped 30/36, KEEP dropped (wrong) 0/3, UNCLEAR dropped 9/17
+beat threshold 0.80: SLIP dropped 28/36, KEEP dropped (wrong) 0/3, UNCLEAR dropped 9/17
+beat threshold 0.90: SLIP dropped 27/36, KEEP dropped (wrong) 0/3, UNCLEAR dropped 8/17
+beat threshold 0.95: SLIP dropped 25/36, KEEP dropped (wrong) 0/3, UNCLEAR dropped 6/17
+
+=== framing: input
+KEEP     SLIP 0.00/0.03 | Fenn | We follow whoever slips away from the crowd.
+KEEP     SLIP 0.00/0.02 | Ysolde | We follow whoever slips away from the crowd.
+SLIP     SLIP 1.00/0.46 | Ysolde | We take what we learned back to the chapel.
+SLIP     SLIP 1.00/1.00 | Ysolde | If they run, we chase them along the canal.
+SLIP     SLIP 0.80/0.24 | Fenn | If they run, we chase them along the canal.
+SLIP     SLIP 1.00/0.57 | Fenn | Fenn tries to cut them off by an alley.
+SLIP     SLIP 1.00/1.00 | Ysolde | If they run, we chase them along the canal.
+SLIP     SLIP 0.99/0.95 | Fenn | Fenn tries to cut them off by an alley.
+SLIP     SLIP 1.00/0.97 | Fenn | We jump from the steps into the canal.
+UNCLEAR  SLIP 0.96/0.86 | Fenn | We break into the shuttered chapel through a window.
+UNCLEAR  SLIP 1.00/0.98 | Ysolde | We break into the shuttered chapel through a window.
+SLIP     SLIP 0.98/0.79 | Fenn | We run away from whatever happens next.
+SLIP     SLIP 0.91/0.81 | Ysolde | We run away from whatever happens next.
+UNCLEAR  SLIP 0.97/1.00 | Bram | Mira goes up first and lowers the rope for Bram.
+SLIP     SLIP 1.00/0.97 | Mira | We light the lantern and go inside.
+SLIP     SLIP 1.00/1.00 | Mira | Mira goes up first and lowers the rope for Bram.
+UNCLEAR  SLIP 0.98/0.76 | Mira | Mira goes up first and lowers the rope for Bram.
+UNCLEAR  SLIP 0.00/0.00 | Bram | Bram follows her up.
+SLIP     SLIP 0.99/0.97 | Bram | We try to climb the cliff without the rope.
+SLIP     SLIP 0.98/1.00 | Mira | We try to climb the cliff without the rope.
+KEEP     SLIP 0.00/0.01 | Shadowed Skeleton | We deal with whatever we meet, carefully.
+UNCLEAR  SLIP 0.00/0.00 | Pip | We run down the stairs as fast as we can.
+UNCLEAR  SLIP 0.00/0.66 | Hilde | Hilde smashes the nearest carved rune with her hammer.
+SLIP     SLIP 0.99/0.96 | Pip | Pip tries to ride a mine cart down the tunnel.
+SLIP     SLIP 0.00/1.00 | Fenn | We follow whoever slips away from the crowd.
+SLIP     SLIP 1.00/1.00 | Fenn | If they run, we chase them along the canal.
+SLIP     SLIP 0.98/0.78 | Fenn | Fenn tries to cut them off by an alley.
+SLIP     SLIP 0.99/0.96 | Hooded Smuggler | Ysolde demands that the boatmen explain themselves.
+SLIP     SLIP 1.00/0.98 | Ysolde | If they run, we chase them along the canal.
+UNCLEAR  SLIP 0.98/0.73 | Fenn | We break into the shuttered chapel through a window.
+UNCLEAR  SLIP 0.65/0.03 | Mira | Mira goes up first and lowers the rope for Bram.
+UNCLEAR  SLIP 0.10/0.01 | Mira | Mira goes up first and lowers the rope for Bram.
+SLIP     SLIP 0.09/0.00 | Mira | Mira goes up first and lowers the rope for Bram.
+UNCLEAR  SLIP 0.96/0.94 | Bram | Bram follows her up.
+UNCLEAR  SLIP 0.94/0.99 | Mira | We approach whatever she spotted, carefully.
+SLIP     SLIP 1.00/1.00 | Mira | Mira climbs a tree to look out over the woods.
+SLIP     SLIP 1.00/0.99 | Pip | We split up to cover more ground.
+SLIP     SLIP 1.00/1.00 | Pip | Pip tries to ride a mine cart down the tunnel.
+SLIP     SLIP 1.00/0.98 | Pip | Pip tries to ride a mine cart down the tunnel.
+SLIP     SLIP 1.00/1.00 | Fenn | Fenn tries to cut them off by an alley.
+SLIP     SLIP 1.00/1.00 | Ysolde | If they run, we chase them along the canal.
+SLIP     SLIP 0.99/0.81 | Fenn | Fenn tries to cut them off by an alley.
+SLIP     SLIP 0.96/0.84 | Ysolde | We jump from the steps into the canal.
+SLIP     SLIP 1.00/0.99 | Fenn | We jump from the steps into the canal.
+SLIP     SLIP 1.00/1.00 | Fenn | We run away from whatever happens next.
+SLIP     SLIP 1.00/0.94 | Fenn | We jump from the steps into the canal.
+SLIP     SLIP 1.00/0.99 | Fenn | We run away from whatever happens next.
+UNCLEAR  SLIP 0.97/0.08 | Ysolde | We break into the shuttered chapel through a window.
+UNCLEAR  SLIP 0.79/0.04 | Mira | Mira goes up first and lowers the rope for Bram.
+UNCLEAR  SLIP 0.86/0.09 | Mira | Mira goes up first and lowers the rope for Bram.
+SLIP     SLIP 0.99/0.73 | Bram | We head back to the cliff and look for a safe way up.
+UNCLEAR  SLIP 0.00/0.00 | Bram | Bram follows her up.
+SLIP     SLIP 1.00/1.00 | Mira | Mira jumps from the rocks into the surf.
+UNCLEAR  SLIP 0.91/0.84 | Mira | Mira climbs a tree to look out over the woods.
+SLIP     SLIP 1.00/1.00 | Hilde | We follow the widest passage.
+SLIP     SLIP 0.99/1.00 | Pip | Pip tries to ride a mine cart down the tunnel.
+
+input threshold 0.50: SLIP dropped 32/36, KEEP dropped (wrong) 0/3, UNCLEAR dropped 8/17
+input threshold 0.60: SLIP dropped 31/36, KEEP dropped (wrong) 0/3, UNCLEAR dropped 8/17
+input threshold 0.70: SLIP dropped 31/36, KEEP dropped (wrong) 0/3, UNCLEAR dropped 8/17
+input threshold 0.80: SLIP dropped 28/36, KEEP dropped (wrong) 0/3, UNCLEAR dropped 6/17
+input threshold 0.90: SLIP dropped 25/36, KEEP dropped (wrong) 0/3, UNCLEAR dropped 4/17
+input threshold 0.95: SLIP dropped 23/36, KEEP dropped (wrong) 0/3, UNCLEAR dropped 2/17
+
