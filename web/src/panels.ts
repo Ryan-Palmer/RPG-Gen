@@ -317,6 +317,8 @@ function atlas(places: PlaceView[], onPick: (place: PlaceView) => void): SVGElem
       "aria-label": place.Name,
     });
     group.append(
+      // An unseen hit area over the dot and its name, so a click between them still picks the place.
+      inkElement("rect", { x: -48, y: -32, width: 96, height: 66, class: "map-hit" }),
       inkElement("circle", { r: place.Here ? 11 : 8, class: "map-dot" }),
       inkElement("text", { y: 26, "text-anchor": "middle", class: "map-label" }, place.Name),
     );

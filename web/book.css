@@ -1240,6 +1240,7 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .map-road { fill: none; stroke: #2b1d14; stroke-width: 1.6; stroke-dasharray: 2 6; stroke-linecap: round; }
 .map-road.unvisited { opacity: 0.35; }
 .map-place { cursor: pointer; color: #2b1d14; }
+.map-hit { fill: transparent; pointer-events: all; }
 .map-dot { fill: #f1e3c3; stroke: #2b1d14; stroke-width: 2; }
 .map-label { fill: #2b1d14; font-size: 14px; font-variant: small-caps; letter-spacing: 0.04em; }
 .map-place.unvisited { opacity: 0.4; }
