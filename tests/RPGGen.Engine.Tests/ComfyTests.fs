@@ -1,0 +1,253 @@
+/// The ComfyUI client without ComfyUI: reply readers on canned JSON, and the HTTP flows against a fake handler.
+module RPGGen.Engine.Tests.ComfyTests
+
+open System
+open System.Collections.Concurrent
+open System.Net
+open System.Net.Http
+open System.Text
+open System.Threading
+open System.Threading.Tasks
+open Expecto
+open RPGGen.Engine
+open RPGGen.Engine.Comfy
+
+/// One request the fake saw.
+type Seen =
+    { Method: string
+      Path: string
+      Query: string
+      Body: string }
+
+/// A fake ComfyUI: `respond` gets the request and the ones before it, and gives a status and body.
+type FakeComfy(respond: Seen -> Seen list -> int * byte array) =
+    inherit HttpMessageHandler()
+    let seen = ConcurrentQueue<Seen>()
+
+    member _.Seen = List.ofSeq seen
+
+    override _.SendAsync(request: HttpRequestMessage, ct: CancellationToken) =
+        let body =
+            match request.Content with
+            | null -> ""
+            | content -> content.ReadAsStringAsync(ct).Result
+
+        let uri = request.RequestUri |> Option.ofObj
+
+        let entry =
+            { Method = request.Method.Method
+              Path = uri |> Option.map _.AbsolutePath |> Option.defaultValue ""
+              Query = uri |> Option.map _.Query |> Option.defaultValue ""
+              Body = body }
+
+        let earlier = List.ofSeq seen
+        seen.Enqueue entry
+        let status, bytes = respond entry earlier
+        Task.FromResult(new HttpResponseMessage(enum<HttpStatusCode> status, Content = new ByteArrayContent(bytes)))
+
+let utf8 (text: string) = Encoding.UTF8.GetBytes text
+
+let quick =
+    { defaults with
+        Poll = TimeSpan.FromMilliseconds 5.0
+        ImageTimeout = TimeSpan.FromMilliseconds 300.0
+        FreeTimeout = TimeSpan.FromMilliseconds 300.0 }
+
+let clientOf (fake: FakeComfy) = client (new HttpClient(fake)) quick
+
+let count path (requests: Seen list) =
+    requests |> List.filter (fun request -> request.Path = path) |> List.length
+
+/// The prompt id the client chose, from its /prompt body.
+let promptIdIn (requests: Seen list) =
+    requests
+    |> List.find (fun request -> request.Path = "/prompt")
+    |> fun request -> Json.deserialize<{| prompt_id: string |}> request.Body
+    |> Result.map _.prompt_id
+    |> Result.defaultValue ""
+
+let succeeded (promptId: string) =
+    $"""{{"{promptId}":{{"outputs":{{"9":{{"images":[{{"filename":"rpggen_00001_.png","subfolder":"","type":"output"}}]}}}},"status":{{"status_str":"success","completed":true,"messages":[]}}}}}}"""
+
+/// Queue ok, history pending twice then done, view gives "PNG".
+let happy (request: Seen) (earlier: Seen list) =
+    match request.Path with
+    | "/prompt" -> 200, utf8 """{"prompt_id":"ignored","number":1,"node_errors":{}}"""
+    | path when path.StartsWith "/history/" ->
+        if count path earlier < 2 then 200, utf8 "{}" else 200, utf8 (succeeded (path.Substring 9))
+    | "/view" -> 200, utf8 "PNG"
+    | _ -> 404, [||]
+
+let tinyGraph = [ node "a" "Thing" [ "text", Text "hi" ] ]
+
+[<Tests>]
+let tests =
+    testList
+        "comfy"
+        [ test "a graph is numbered in order and links become [id, output]" {
+              let graph =
+                  [ node "loader" "CLIPLoader" [ "clip_name", Text "x.safetensors"; "device", Text "cpu" ]
+                    node "encode" "CLIPTextEncode" [ "clip", link "loader"; "text", Text "Mira in <ref_image_0>" ]
+                    node "sample" "KSampler" [ "positive", Link("encode", 1); "seed", Seed 9007199254740991UL; "cfg", Number 1.0; "steps", Whole 16L ] ]
+
+              Expect.equal
+                  (toApi graph)
+                  """{"1":{"class_type":"CLIPLoader","inputs":{"clip_name":"x.safetensors","device":"cpu"}},"2":{"class_type":"CLIPTextEncode","inputs":{"clip":["1",0],"text":"Mira in <ref_image_0>"}},"3":{"class_type":"KSampler","inputs":{"positive":["2",1],"seed":9007199254740991,"cfg":1,"steps":16}}}"""
+                  "API format"
+          }
+
+          test "/prompt: the id, or the validation error with node errors" {
+              Expect.equal (readQueued 200 """{"prompt_id":"abc","number":3,"node_errors":{}}""") (Ok "abc") "queued"
+
+              let rejected =
+                  readQueued
+                      400
+                      """{"error":{"type":"prompt_outputs_failed_validation","message":"Prompt outputs failed validation"},"node_errors":{"4":{"errors":[{"message":"Value not in list"}]}}}"""
+
+              let error = Expect.wantError rejected "rejected"
+              Expect.stringContains error "Prompt outputs failed validation" "message"
+              Expect.stringContains error "Value not in list" "node errors"
+              Expect.isError (readQueued 502 "<html>bad gateway</html>") "not JSON"
+          }
+
+          test "/history: pending, done, failed" {
+              Expect.equal (readHistory "p" "{}") (Ok Pending) "not there yet"
+              Expect.equal (readHistory "p" """{"p":{"outputs":{}}}""") (Ok Pending) "no status yet"
+
+              Expect.equal
+                  (readHistory "p" (succeeded "p"))
+                  (Ok(Succeeded [ { FileName = "rpggen_00001_.png"; Subfolder = ""; Kind = "output" } ]))
+                  "done"
+
+              Expect.equal
+                  (readHistory "p" """{"p":{"outputs":{},"status":{"status_str":"success","completed":true,"messages":[]}}}""")
+                  (Ok(Failed "the prompt finished without an image"))
+                  "success with no image is a failure"
+
+              Expect.equal
+                  (readHistory
+                      "p"
+                      """{"p":{"outputs":{},"status":{"status_str":"error","completed":false,"messages":[["execution_start",{}],["execution_error",{"node_type":"KSampler","exception_message":"CUDA out of memory\n"}]]}}}""")
+                  (Ok(Failed "KSampler: CUDA out of memory"))
+                  "the node's error"
+
+              Expect.isError (readHistory "p" "not json") "garbage"
+          }
+
+          test "/upload/image and /system_stats replies" {
+              Expect.equal (readUploaded """{"name":"s-mira.png","subfolder":"rpggen","type":"input"}""") (Ok "rpggen/s-mira.png") "subfolder"
+              Expect.equal (readUploaded """{"name":"a.png","subfolder":"","type":"input"}""") (Ok "a.png") "top level"
+
+              Expect.equal
+                  (readHeldVram """{"system":{},"devices":[{"name":"cuda:0","torch_vram_total":123456}]}""")
+                  (Ok 123456L)
+                  "held"
+
+              Expect.isError (readHeldVram """{"devices":[]}""") "no device"
+          }
+
+          testTask "run: queue, poll until done, fetch the image" {
+              let fake = new FakeComfy(happy)
+              let comfy = clientOf fake
+              let! made = run comfy tinyGraph CancellationToken.None
+              let made = Expect.wantOk made "made"
+              Expect.equal (Encoding.UTF8.GetString made.Bytes) "PNG" "the viewed bytes"
+              let seen = fake.Seen
+              Expect.equal (seen |> List.map _.Path |> List.distinct) [ "/prompt"; $"/history/{promptIdIn seen}"; "/view" ] "flow"
+              Expect.equal (count $"/history/{promptIdIn seen}" seen) 3 "polled until done"
+              let body = seen.Head.Body
+              Expect.stringContains body $"\"client_id\":\"{comfy.ClientId}\"" "client id"
+              Expect.stringContains body "\"prompt\":{\"1\":{\"class_type\":\"Thing\"" "graph"
+              Expect.isTrue (Guid.TryParse(promptIdIn seen) |> fst) "our own prompt id is a UUID"
+              Expect.equal (seen |> List.last |> _.Query) "?filename=rpggen_00001_.png&subfolder=&type=output" "view query"
+          }
+
+          testTask "a node error comes back as an Error" {
+              let failing (request: Seen) _ =
+                  match request.Path with
+                  | "/prompt" -> 200, utf8 """{"prompt_id":"x"}"""
+                  | path when path.StartsWith "/history/" ->
+                      let id = path.Substring 9
+                      200, utf8 $"""{{"{id}":{{"status":{{"status_str":"error","messages":[["execution_error",{{"node_type":"LoadImage","exception_message":"Invalid image file"}}]]}}}}}}"""
+                  | _ -> 404, [||]
+
+              let! made = run (clientOf (new FakeComfy(failing))) tinyGraph CancellationToken.None
+              Expect.equal made (Error "LoadImage: Invalid image file") "error"
+          }
+
+          testTask "a rejected graph reports ComfyUI's reason" {
+              let rejecting _ _ =
+                  400, utf8 """{"error":{"message":"Prompt outputs failed validation"},"node_errors":{"1":"x"}}"""
+
+              let! made = run (clientOf (new FakeComfy(rejecting))) tinyGraph CancellationToken.None
+              let error = Expect.wantError made "rejected"
+              Expect.stringStarts error "/prompt 400: Prompt outputs failed validation" "reason"
+          }
+
+          testTask "a prompt that never finishes times out, and is dropped and interrupted" {
+              let stuck (request: Seen) _ =
+                  match request.Path with
+                  | "/prompt" -> 200, utf8 """{"prompt_id":"x"}"""
+                  | _ -> 200, utf8 "{}"
+
+              let fake = new FakeComfy(stuck)
+              let! made = run (clientOf fake) tinyGraph CancellationToken.None
+              Expect.stringStarts (Expect.wantError made "timed out") "no image after 0.3 s" "timeout"
+              let id = promptIdIn fake.Seen
+              let queue = fake.Seen |> List.find (fun request -> request.Path = "/queue")
+              Expect.equal queue.Body $"""{{"delete":["{id}"]}}""" "dropped from the queue"
+              let interrupt = fake.Seen |> List.find (fun request -> request.Path = "/interrupt")
+              Expect.equal interrupt.Body $"""{{"prompt_id":"{id}"}}""" "interrupted, only this prompt"
+          }
+
+          testTask "the caller's cancellation is reported as cancelled" {
+              let stuck (request: Seen) _ =
+                  match request.Path with
+                  | "/prompt" -> 200, utf8 """{"prompt_id":"x"}"""
+                  | _ -> 200, utf8 "{}"
+
+              let comfy =
+                  { clientOf (new FakeComfy(stuck)) with
+                      Settings = { quick with ImageTimeout = TimeSpan.FromSeconds 30.0 } }
+
+              let cancel = new CancellationTokenSource(TimeSpan.FromMilliseconds 100.0)
+              let! made = run comfy tinyGraph cancel.Token
+              Expect.equal made (Error "cancelled") "cancelled"
+          }
+
+          testTask "ComfyUI not running is an Error, not an exception" {
+              let refused _ _ : int * byte array = raise (HttpRequestException "connection refused")
+              let! made = run (clientOf (new FakeComfy(refused))) tinyGraph CancellationToken.None
+              Expect.stringStarts (Expect.wantError made "unreachable") "ComfyUI not reachable at http://127.0.0.1:8188/" "reason"
+          }
+
+          testTask "free: /free, then wait until the memory is back" {
+              let freeing (request: Seen) (earlier: Seen list) =
+                  match request.Path with
+                  | "/free" -> 200, [||]
+                  | "/system_stats" ->
+                      let held = if count "/system_stats" earlier < 2 then 6_000_000_000L else 50_000_000L
+                      200, utf8 $"""{{"devices":[{{"torch_vram_total":{held}}}]}}"""
+                  | _ -> 404, [||]
+
+              let fake = new FakeComfy(freeing)
+              let! freed = free (clientOf fake) CancellationToken.None
+              Expect.equal freed (Ok 50_000_000L) "held after"
+
+              Expect.equal
+                  (fake.Seen |> List.head |> _.Body)
+                  """{"unload_models":true,"free_memory":true}"""
+                  "unload and free"
+
+              Expect.equal (count "/system_stats" fake.Seen) 3 "polled"
+          }
+
+          testTask "free: memory that never comes back is an Error" {
+              let holding (request: Seen) _ =
+                  match request.Path with
+                  | "/free" -> 200, [||]
+                  | _ -> 200, utf8 """{"devices":[{"torch_vram_total":6000000000}]}"""
+
+              let! freed = free (clientOf (new FakeComfy(holding))) CancellationToken.None
+              Expect.isError freed "still held"
+          } ]

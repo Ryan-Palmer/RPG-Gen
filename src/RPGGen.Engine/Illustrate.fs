@@ -1,0 +1,391 @@
+/// Pictures for a story: a full-length portrait per character (made once, kept for the sheet and as a reference) and
+/// one image per page with up to four portrait references. Defaults decided in Phase 0 (docs/phase0-findings.md,
+/// "Image bake-off 2" and "FLUX.3 action-staging rerun"): FLUX.3 klein int8, 16 steps, text encoder on the CPU;
+/// page references are the top half of each portrait, plus a staging line and each character's `visual` text.
+module RPGGen.Engine.Illustrate
+
+open System
+open System.Buffers.Binary
+open System.IO
+open System.Security.Cryptography
+open System.Text
+open System.Threading
+open FsToolkit.ErrorHandling
+open RPGGen.Core
+open RPGGen.Engine.Comfy
+
+// ---------- Fixed choices ----------
+
+let unetModel = "flux3-image-klein-int8-convrot.safetensors"
+let textEncoderModel = "qwen3vl_4b_int8_convrot.safetensors"
+let vaeModel = "flux2-vae.safetensors"
+let steps = 16
+
+/// Each reference is scaled to this size inside ReferenceMultiLatent (the staging rerun's setting).
+let referenceMegapixels = 0.5
+
+/// Kept from the top of a portrait for a page reference: full-length references pulled every figure into the
+/// portrait pose; the top half does not, and the `visual` text carries the equipment below the cut.
+let keptFromTop = 0.5
+
+let portraitSize = 768, 1024
+let pageSize = 1024, 768
+
+/// At most this many characters (and so references) in a page image.
+let maxCast = 4
+
+/// The default art style (Phase 0: engraving). A story's own `Bible.ArtStyle`, fixed at creation, wins when set.
+let engraving =
+    "hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate"
+
+/// Signs render gibberish and a fake signature appears in corners without this.
+let noText = "No text, no lettering, no signature."
+
+let staging = "Show the action in mid-movement, seen from the side, not posing for the viewer."
+
+let styleOf (bible: WorldBible) =
+    if String.IsNullOrWhiteSpace bible.ArtStyle then engraving else bible.ArtStyle.Trim()
+
+// ---------- Seeds ----------
+
+/// A seed that is the same on every run and machine (`hash` and GetHashCode are randomised per process): the first
+/// 8 bytes of SHA-256 over the parts, kept to 53 bits so any JSON reader holds it exactly.
+let seedOf (parts: string list) =
+    let digest = SHA256.HashData(Encoding.UTF8.GetBytes(String.Join("|", parts)))
+    BinaryPrimitives.ReadUInt64BigEndian(ReadOnlySpan<byte>(digest)) &&& ((1UL <<< 53) - 1UL)
+
+let pageSeed (storyId: string) (page: int) = seedOf [ storyId; "page"; string page ]
+
+let portraitSeed (storyId: string) (CharacterId id) = seedOf [ storyId; "portrait"; id ]
+
+// ---------- Graphs ----------
+
+/// A portrait already in ComfyUI's input folder, and its size in pixels (ImageCrop takes pixels).
+type Reference =
+    { Image: string
+      Width: int
+      Height: int }
+
+type Picture =
+    { Prompt: string
+      Seed: uint64
+      Width: int
+      Height: int
+      /// Cited in the prompt as <ref_image_0>, <ref_image_1>, ... in this order.
+      References: Reference list }
+
+/// FLUX.3 klein (distilled, int8), from the official image_flux3_klein_distilled_image_edit template (prompt
+/// upsampler and layout boxes left out). With references: each is loaded, cropped to its top `keptFromTop` and fed
+/// to ReferenceMultiLatent, whose outputs 0 and 1 are the positive and negative conditioning.
+let graph (picture: Picture) : Graph =
+    let loaders =
+        [ node "model" "UNETLoader" [ "unet_name", Text unetModel; "weight_dtype", Text "default" ]
+          // On the CPU: ~3.5 GB less at peak for ~7 s more per image (S4 follow-up).
+          node "text-encoder" "CLIPLoader" [ "clip_name", Text textEncoderModel; "type", Text "flux3"; "device", Text "cpu" ]
+          node "vae" "VAELoader" [ "vae_name", Text vaeModel ] ]
+
+    let text =
+        [ node "prompt" "CLIPTextEncode" [ "clip", link "text-encoder"; "text", Text picture.Prompt ]
+          node "negative" "ConditioningZeroOut" [ "conditioning", link "prompt" ] ]
+
+    let references =
+        picture.References
+        |> List.indexed
+        |> List.collect (fun (index, reference) ->
+            [ node $"reference-{index}" "LoadImage" [ "image", Text reference.Image ]
+              node
+                  $"reference-{index}-top"
+                  "ImageCrop"
+                  [ "image", link $"reference-{index}"
+                    "width", Whole(int64 reference.Width)
+                    "height", Whole(int64 (Math.Round(float reference.Height * keptFromTop)))
+                    "x", Whole 0L
+                    "y", Whole 0L ] ])
+
+    let conditioning, positive, negative =
+        match picture.References with
+        | [] -> [], link "prompt", link "negative"
+        | _ ->
+            let images =
+                picture.References |> List.mapi (fun index _ -> $"images.image{index}", link $"reference-{index}-top")
+
+            [ node
+                  "references"
+                  "ReferenceMultiLatent"
+                  ([ "positive", link "prompt"
+                     "negative", link "negative"
+                     "vae", link "vae"
+                     "resolution", Text "resize"
+                     "resolution.megapixels", Number referenceMegapixels ]
+                   @ images) ],
+            Link("references", 0),
+            Link("references", 1)
+
+    let sampling =
+        [ node
+              "latent"
+              "EmptyFlux2LatentImage"
+              [ "width", Whole(int64 picture.Width); "height", Whole(int64 picture.Height); "batch_size", Whole 1L ]
+          node
+              "sampler"
+              "KSampler"
+              [ "model", link "model"
+                "positive", positive
+                "negative", negative
+                "latent_image", link "latent"
+                "seed", Seed picture.Seed
+                "steps", Whole(int64 steps)
+                "cfg", Number 1.0
+                "sampler_name", Text "euler"
+                "scheduler", Text "simple"
+                "denoise", Number 1.0 ]
+          node "decode" "VAEDecode" [ "samples", link "sampler"; "vae", link "vae" ]
+          node "save" "SaveImage" [ "images", link "decode"; "filename_prefix", Text "rpggen" ] ]
+
+    loaders @ text @ references @ conditioning @ sampling
+
+// ---------- Prompts ----------
+
+/// What a character looks like: the frozen `Visual`, or the current description when a sheet has none.
+let looks (character: Character) =
+    if String.IsNullOrWhiteSpace character.Visual then character.Description.Trim() else character.Visual.Trim()
+
+/// A sentence that ends with a full stop.
+let private sentence (text: string) =
+    let trimmed = text.Trim()
+
+    if trimmed = "" || ".!?".Contains trimmed[trimmed.Length - 1] then trimmed else trimmed + "."
+
+let portraitPrompt (style: string) (character: Character) =
+    $"Full-length character portrait, standing, plain parchment background, facing the viewer. {character.Name}, {sentence (looks character)} Style: {sentence style} {noText}"
+
+/// The page image's prompt. The cast is in reference order: the first is <ref_image_0>.
+let pagePrompt (style: string) (shot: Shot) (place: Location option) (cast: Character list) =
+    let setting =
+        place
+        |> Option.map _.Visual
+        |> Option.filter (String.IsNullOrWhiteSpace >> not)
+        |> Option.map (fun visual -> $"The place: {sentence visual}")
+
+    let mood =
+        Some shot.Mood
+        |> Option.filter (String.IsNullOrWhiteSpace >> not)
+        |> Option.map (fun mood -> $"Mood: {sentence mood}")
+
+    let who =
+        match cast with
+        | [] -> []
+        | _ ->
+            let cited =
+                cast
+                |> List.mapi (fun index character -> $"{character.Name} is the person in <ref_image_{index}>")
+                |> String.concat "; "
+
+            let described = cast |> List.map (fun character -> $"{character.Name}: {sentence (looks character)}")
+            [ $"{cited}; keep their faces, hair, clothes and equipment." ] @ described
+
+    [ Some(sentence shot.Shot); setting; mood; Some staging ]
+    |> List.choose id
+    |> fun parts -> parts @ who @ [ "Clear, natural anatomy."; $"Style: {sentence style}"; noText ]
+    |> String.concat " "
+
+// ---------- Which page, who is in it ----------
+
+let private idText (CharacterId id) = id
+
+/// The page image's cast, in reference order: the people present whom the shot names, then party members present
+/// and able (unnamed), at most `maxCast`. Nobody else: an unnamed bystander or a fallen member is not drawn.
+let cast (world: World) (shot: string) =
+    // Party members in sheet order, then everyone else (List.sortBy is stable).
+    let sheetOrder (character: Character) =
+        world.Party |> List.tryFindIndex ((=) character.Id) |> Option.defaultValue Int32.MaxValue
+
+    let here = World.present world |> List.sortBy sheetOrder
+    let named, unnamed = here |> List.partition (fun character -> Cues.namesSomeone character.Name (idText character.Id) shot)
+
+    let standingParty =
+        unnamed
+        |> List.filter (fun character -> List.contains character.Id world.Party && character.Life = Alive)
+
+    named @ standingParty |> List.truncate maxCast
+
+/// The page's shot, or for the opening page (which has none) the party arriving at the starting place.
+let shotOf (page: Page) (world: World) =
+    match page.Shot with
+    | Some shot -> shot
+    | None ->
+        let party =
+            world.Party |> List.choose (fun id -> World.tryCharacter id world) |> List.map _.Name
+
+        let names =
+            match List.rev party with
+            | [] -> "Travellers"
+            | [ only ] -> only
+            | last :: others -> String.Join(", ", List.rev others) + " and " + last
+
+        let place =
+            World.tryLocation world.PartyLocation world |> Option.map _.Name |> Option.defaultValue "a new place"
+
+        { Shot = $"A wide shot: {names} arrive at {place}."
+          Mood = "" }
+
+/// The world as it stood when page `number` was written (its events included): later pages can kill, move and add
+/// people, so the final world would give the wrong cast and place for an earlier page.
+let worldAt (pages: Page list) (number: int) =
+    pages |> List.filter (fun page -> page.Number <= number) |> Evolve.ofPages
+
+// ---------- Files ----------
+
+/// Paths inside the story folder, with forward slashes (they go into Page.Image and to the browser).
+let portraitPath (CharacterId id) = $"portraits/{id}.png"
+
+let pagePath (number: int) = $"pages/{number}.png"
+
+/// Width and height from a PNG's header (IHDR is always the first chunk).
+let pngSize (bytes: byte array) : Result<int * int, string> =
+    let signature = [| 0x89uy; 0x50uy; 0x4Euy; 0x47uy; 0x0Duy; 0x0Auy; 0x1Auy; 0x0Auy |]
+
+    if bytes.Length < 24 || bytes[0..7] <> signature || Encoding.ASCII.GetString(bytes, 12, 4) <> "IHDR" then
+        Error "not a PNG"
+    else
+        Ok(
+            BinaryPrimitives.ReadInt32BigEndian(ReadOnlySpan<byte>(bytes, 16, 4)),
+            BinaryPrimitives.ReadInt32BigEndian(ReadOnlySpan<byte>(bytes, 20, 4))
+        )
+
+let private absolute (folder: string) (relative: string) =
+    Path.Combine(folder, relative.Replace('/', Path.DirectorySeparatorChar))
+
+let private readFile (path: string) =
+    task {
+        try
+            let! bytes = File.ReadAllBytesAsync path
+            return Ok bytes
+        with error ->
+            return Error $"cannot read {path}: {error.Message}"
+    }
+
+let private writeFile (path: string) (bytes: byte array) =
+    task {
+        try
+            Path.GetDirectoryName path |> Option.ofObj |> Option.iter (fun directory -> Directory.CreateDirectory directory |> ignore)
+            do! File.WriteAllBytesAsync(path, bytes)
+            return Ok()
+        with error ->
+            return Error $"cannot write {path}: {error.Message}"
+    }
+
+// ---------- Making them ----------
+
+/// One story page's pictures: the paths are relative to the story folder.
+type Illustration =
+    { Image: string // for Page.Image
+      Prompt: string // for Page.ImagePrompt
+      Seed: uint64
+      Cast: CharacterId list
+      /// Portraits made by this call (the others were on disk already).
+      Portraits: string list
+      Timings: Map<string, float> } // portrait-<id>, page, free (seconds)
+
+/// ComfyUI's input subfolder for our references.
+let private inputFolder = "rpggen"
+
+/// Make the portrait of a character unless it is on disk. Some (seconds) when made.
+let private ensurePortrait client (folder: string) (storyId: string) (style: string) (character: Character) ct =
+    taskResult {
+        let path = absolute folder (portraitPath character.Id)
+
+        if File.Exists path then
+            return None
+        else
+            let width, height = portraitSize
+
+            let picture: Picture =
+                { Prompt = portraitPrompt style character
+                  Seed = portraitSeed storyId character.Id
+                  Width = width
+                  Height = height
+                  References = [] }
+
+            let! made = Comfy.run client (graph picture) ct
+            do! writeFile path made.Bytes
+            return Some made.Seconds
+    }
+
+/// Upload a portrait under a name unique to the story (every story has its own "mira").
+let private uploadReference client (folder: string) (storyId: string) (character: Character) ct =
+    taskResult {
+        let! bytes = readFile (absolute folder (portraitPath character.Id))
+        let! width, height = pngSize bytes
+        let! image = Comfy.upload client inputFolder $"{storyId}-{idText character.Id}.png" bytes ct
+        return ({ Image = image; Width = width; Height = height }: Reference)
+    }
+
+let private illustrate client (folder: string) (story: Store.Story) (number: int) ct =
+    taskResult {
+        let! page =
+            story.Pages
+            |> List.tryFind (fun page -> page.Number = number)
+            |> Result.requireSome $"story {story.Header.Id} has no page {number}"
+
+        let world = worldAt story.Pages number
+        let style = styleOf world.Bible
+        let shot = shotOf page world
+        let cast = cast world shot.Shot
+        let storyId = story.Header.Id
+
+        let! portraitSeconds =
+            cast
+            |> List.traverseTaskResultM (fun character ->
+                ensurePortrait client folder storyId style character ct
+                |> TaskResult.map (Option.map (fun seconds -> character.Id, seconds)))
+            |> TaskResult.map (List.choose id)
+
+        let! references = cast |> List.traverseTaskResultM (fun character -> uploadReference client folder storyId character ct)
+        let width, height = pageSize
+        let prompt = pagePrompt style shot (World.tryLocation world.PartyLocation world) cast
+
+        let picture: Picture =
+            { Prompt = prompt
+              Seed = pageSeed storyId number
+              Width = width
+              Height = height
+              References = references }
+
+        let! made = Comfy.run client (graph picture) ct
+        do! writeFile (absolute folder (pagePath number)) made.Bytes
+
+        return
+            { Image = pagePath number
+              Prompt = prompt
+              Seed = picture.Seed
+              Cast = cast |> List.map _.Id
+              Portraits = portraitSeconds |> List.map (fst >> portraitPath)
+              Timings =
+                Map(
+                    ("page", made.Seconds)
+                    :: (portraitSeconds |> List.map (fun (id, seconds) -> $"portrait-{idText id}", seconds))
+                ) }
+    }
+
+/// Illustrate one stored page: make the missing portraits of its cast (portraits/<character-id>.png), then the page
+/// image (pages/<n>.png, replaced if there), then evict FLUX.3 (/free, waiting until the memory is back), whether or
+/// not the pictures were made. The returned paths are relative to the story folder; the caller records them
+/// (pages.jsonl is not changed here).
+let page (client: Client) (root: Store.StoriesRoot) (story: Store.Story) (number: int) (ct: CancellationToken) =
+    task {
+        let! illustrated = illustrate client (Store.folder root story.Header.Id) story number ct
+        let freeing = Diagnostics.Stopwatch.StartNew()
+        let! freed = Comfy.free client ct
+        let freeSeconds = Math.Round(freeing.Elapsed.TotalSeconds, 2)
+
+        return
+            match illustrated, freed with
+            | Ok illustration, Ok _ ->
+                Ok
+                    { illustration with
+                        Timings = illustration.Timings |> Map.add "free" freeSeconds }
+            | Ok illustration, Error error ->
+                Error $"made {illustration.Image}, but ComfyUI did not free its memory: {error}"
+            | Error error, _ -> Error error
+    }
