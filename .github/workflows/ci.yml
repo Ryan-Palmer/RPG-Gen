@@ -1,0 +1,144 @@
+# Build and test RPGGen v2: the four Expecto projects, the Fantomas check (warning only, as in scripts/test.ps1)
+# and Playwright against the fake engine. No GPU, no model and no ComfyUI: the Engine tests replay the compass
+# cassette, the Server tests and the e2e run use the fake engine.
+#
+# Windows, not Linux: a cassette is keyed by the SHA-256 of the request body, and the bodies were recorded on
+# Windows with CRLF line endings (prompt literals checked out with core.autocrlf=true, and Environment.NewLine in
+# Prompts.fs). On Linux every request would miss the cassette.
+name: CI
+
+on:
+  push:
+    branches: [v2, claude/ci-2a153f] # TEMP: claude/ci-2a153f while the workflow is being tested
+  pull_request:
+    branches: [v2]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+    steps:
+      # The cassette keys depend on CRLF checkouts (see the note at the top); don't rely on the image's default.
+      - name: Check out with CRLF line endings
+        run: git config --global core.autocrlf true
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Packages.props', 'dotnet-tools.json', '**/*.fsproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Restore tools and packages
+        run: |
+          dotnet tool restore
+          dotnet restore RPGGen.slnx
+
+      - name: Build
+        id: build
+        run: dotnet build RPGGen.slnx --no-restore --nologo -v minimal
+
+      # Each test project runs even if an earlier one failed, as in scripts/test.ps1.
+      - name: Core tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: dotnet run --no-build --project tests/RPGGen.Core.Tests
+
+      - name: Engine tests (compass cassette)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: dotnet run --no-build --project tests/RPGGen.Engine.Tests
+
+      - name: Eval tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: dotnet run --no-build --project tests/RPGGen.Eval.Tests
+
+      - name: Server tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: dotnet run --no-build --project tests/RPGGen.Server.Tests
+
+      # Exit 99 means files need formatting: a warning until the codebase is formatted. Any other non-zero exit
+      # (a parse failure) fails the step.
+      - name: Fantomas check (warning only)
+        if: ${{ !cancelled() }}
+        run: |
+          $output = @(dotnet fantomas --check src tests 2>&1 | ForEach-Object { "$_" })
+          $code = $LASTEXITCODE
+          $output | Out-Host
+          switch ($code) {
+            0 { Write-Host 'All files formatted.' }
+            99 {
+              $count = @($output | Where-Object { $_ -match 'needs formatting' }).Count
+              Write-Host "::warning title=Fantomas::$count files need formatting (warning only; scripts/test.ps1 -StrictFormat to fail)"
+            }
+            default { Write-Host "::error title=Fantomas::fantomas exited $code"; exit $code }
+          }
+          exit 0
+
+      - name: npm ci
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm ci
+
+      - name: Playwright version
+        id: playwright
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          $version = node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version"
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        uses: actions/cache@v6
+        with:
+          path: ~/AppData/Local/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install Chromium
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.playwright-cache.outputs.cache-hit != 'true' }}
+        run: npx playwright install --with-deps chromium
+
+      - name: Install Chromium's system dependencies
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.playwright-cache.outputs.cache-hit == 'true' }}
+        run: npx playwright install-deps chromium
+
+      # tsc, then Playwright against the server in fake-engine mode on 127.0.0.1:5081 (tests/e2e/serve.mjs).
+      - name: Playwright (fake engine)
+        id: e2e
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run test:e2e
+
+      - name: Upload Playwright report and test results
+        if: ${{ failure() && steps.e2e.outcome == 'failure' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright
+          path: |
+            tests/e2e/playwright-report/
+            tests/e2e/test-results/
+          retention-days: 14
+          if-no-files-found: ignore
