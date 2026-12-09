@@ -338,8 +338,9 @@ draws from **their own stream**: `Rng.forPage` of the seed mixed with a hash of 
 combatant's rolls then depend only on their own draws on that page. A second d20 for Disadvantage, or a
 turn lost to going Down, moves nobody else's dice.
 
-**Initiative** has its own stream (the seed mixed with a fixed constant). It is drawn in id order, not in
-party or turn order, so adding a foe changes only that foe's roll.
+**Initiative** has its own streams: one per roll group (a party member, or the foes of one stat block), keyed
+by the group. Adding a foe, or surprise's second d20, then changes only that group's roll. (Changed in #96: the
+first draft's single stream drawn in id order could not promise that; DECISIONS 9 Dec.)
 
 This does not keep old pages identical: on a page that has an Attack, the foes now act. Ticket 5a
 re-baselines with its gate written first. If `Rng.forPageMixed` is wired first (the review's proposal), the
