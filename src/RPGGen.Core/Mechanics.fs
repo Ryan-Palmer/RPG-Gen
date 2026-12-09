@@ -47,7 +47,7 @@ let strike (rng: Rng) (world: World) (actor: Character) (target: Character) (wea
         let events =
             match roll with
             | Attacked(_, _, name, _, _, true, _, amount) ->
-                [ yield! Decide.damage target amount damageType $"{actor.Name}'s {name}"
+                [ yield! Decide.damageRolled rng world target amount damageType $"{actor.Name}'s {name}"
                   if target.Kind = NonPlayer && target.Attitude <> Hostile then
                       AttitudeChanged(target.Id, Hostile) ]
             | _ ->

@@ -59,12 +59,16 @@ let test (rng: Rng) (world: World) (character: Character) (check: CheckKind) (as
     let advantage = Rules.combine (asked :: checkSources world character check)
     rollD20 rng advantage (Sheet.checkBonus character check + exhaustionPenalty character)
 
-/// An ability check or save against a DC. Ability checks have no critical results (SRD).
-let check (rng: Rng) (world: World) (character: Character) (kind: CheckKind) (difficulty: Difficulty) (asked: Advantage) =
-    let dc = Rules.dc difficulty
+/// An ability check or save against a number (a spell save DC, a Concentration DC). Ability checks have no critical
+/// results (SRD).
+let checkDc (rng: Rng) (world: World) (character: Character) (kind: CheckKind) (dc: int) (asked: Advantage) =
     let roll = test rng world character kind asked
     let success = not (autoFail character kind) && roll.Total >= dc
     Checked(character.Id, kind, dc, roll, success)
+
+/// An ability check or save against a DC from the ladder.
+let check (rng: Rng) (world: World) (character: Character) (kind: CheckKind) (difficulty: Difficulty) (asked: Advantage) =
+    checkDc rng world character kind (Rules.dc difficulty) asked
 
 /// Opposed checks: the higher total wins; a tie keeps things as they were, so the actor does not win. A Strength or
 /// Dexterity save that fails automatically (Paralyzed, Unconscious...) loses whatever the roll (#88); the SRD has no
@@ -95,17 +99,9 @@ let contest (rng: Rng) (world: World) (actor: Character) (kind: CheckKind) (oppo
 
 /// An attack roll and, on a hit, its damage. Natural 20 always hits and doubles the damage dice;
 /// natural 1 always misses. Melee hits on a Paralyzed or Unconscious target are critical.
-/// `attack` with extra advantage sources from outside both sheets (on a round page: a Dodge, a zone).
-let attackWithSources
-    (rng: Rng)
-    (world: World)
-    (attacker: Character)
-    (target: Character)
-    (weapon: ItemId option)
-    (extra: Advantage list)
-    =
-    let line = Sheet.attackWith world attacker weapon
-
+/// An attack with a given line (a weapon's, a stat block's, or a spell attack's, #24), with extra advantage sources
+/// from outside both sheets (on a round page: a Dodge, a zone).
+let attackWithLine (rng: Rng) (world: World) (attacker: Character) (target: Character) (line: AttackProfile) (extra: Advantage list) =
     let sources =
         [ if [ Blinded; Poisoned; Prone; Restrained; Frightened ] |> List.exists (has attacker) then
               Disadvantage
@@ -138,5 +134,16 @@ let attackWithSources
 
     Attacked(attacker.Id, target.Id, line.Name, roll, ac, hit, critical, damage), line.DamageType
 
-let attack (rng: Rng) (world: World) (attacker: Character) (target: Character) (weapon: ItemId option) =
+/// `attack` with extra advantage sources from outside both sheets (on a round page: a Dodge, a zone).
+let attackWithSources
+    (rng: Rng)
+    (world: World)
+    (attacker: Character)
+    (target: Character)
+    (weapon: ItemId option)
+    (extra: Advantage list)
+    =
+    attackWithLine rng world attacker target (Sheet.attackWith world attacker weapon) extra
+
+let attack(rng: Rng) (world: World) (attacker: Character) (target: Character) (weapon: ItemId option) =
     attackWithSources rng world attacker target weapon []

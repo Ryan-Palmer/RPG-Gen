@@ -177,6 +177,12 @@ let evolve (world: World) (event: Event) : World =
     | DeathSaveRolled(who, tally) ->
         world |> updateCombat (fun combat -> { combat with DeathSaves = combat.DeathSaves.Add(who, tally) })
     | FightEnded _ -> { world with Combat = None }
+    | ResourceGranted(who, name, pool) ->
+        world |> updateCharacter who (fun character -> { character with Resources = character.Resources.Add(name, pool) })
+    | SpellsSet(who, spells) -> world |> updateCharacter who (fun character -> { character with Spells = Some spells })
+    | ConcentrationStarted(who, concentration) ->
+        world |> updateCharacter who (fun character -> { character with Concentration = Some concentration })
+    | ConcentrationEnded(who, _, _) -> world |> updateCharacter who (fun character -> { character with Concentration = None })
 
 let fold (world: World) (events: Event seq) = Seq.fold evolve world events
 
