@@ -38,7 +38,7 @@ let private resolved (repairCall: Llm.CallRecord option) : Pipeline.Resolved =
       ResolveCall = call "resolve" false
       RepairCall = repairCall
       RepairSeconds = repairCall |> Option.map _.Seconds |> Option.defaultValue 0.0
-      HostileCalls = [] }
+      SettleCalls = [] }
 
 /// The fixture world of the Core tests is not visible here: the compass opening will do.
 let private world =
