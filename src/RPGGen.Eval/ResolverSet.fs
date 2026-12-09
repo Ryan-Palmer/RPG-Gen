@@ -24,6 +24,7 @@ type Outcome =
       Beat: string
       Ops: Op list
       FirstOps: Op list
+      SlipDropped: Op list // bludgeoning Damage the slip check dropped (Pipeline.Resolved.SlipDropped)
       Rejected: int
       Results: (string * bool) list // label -> correct
       Seconds: float
@@ -135,6 +136,7 @@ let run (engine: Pipeline.Engine) (items: Item list) (repeats: int) (log: string
                       Beat = step.Resolution.Beat
                       Ops = step.Resolution.Ops
                       FirstOps = step.FirstOps
+                      SlipDropped = step.SlipDropped
                       Rejected = step.Rejected.Length
                       Results = item.Labels |> List.map (fun label -> label, score label all step.Events asked)
                       Seconds = stopwatch.Elapsed.TotalSeconds
@@ -145,6 +147,7 @@ let run (engine: Pipeline.Engine) (items: Item list) (repeats: int) (log: string
                       Beat = ""
                       Ops = []
                       FirstOps = []
+                      SlipDropped = []
                       Rejected = 0
                       Results = item.Labels |> List.map (fun label -> label, false)
                       Seconds = stopwatch.Elapsed.TotalSeconds

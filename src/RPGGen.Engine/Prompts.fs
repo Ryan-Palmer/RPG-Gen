@@ -435,6 +435,35 @@ let questQuestion (goal: string) (input: string) (beat: string) (order: string l
           yield $"Answer with one word: {words}." ]
     )
 
+/// The slip check (9 Dec, issue #4, spikes/phase1/slip_odds.fsx): asked about each bludgeoning Damage on someone who
+/// does not Fall on the page, from the beat (and the player's words, which may give a height). Three concrete answers,
+/// no catch-all. Two orders. Wording must match the spike, where the threshold was chosen.
+let slipRule =
+    "You help run a D&D storybook game. By the rules a slip, stumble, trip, bump or scrape does no harm, and nor does a drop of less than ten feet. Being struck by something, or falling ten feet or more, does."
+
+let slipOrders = [ [ "SLIP"; "STRUCK"; "FALL" ]; [ "FALL"; "STRUCK"; "SLIP" ] ]
+
+let slipQuestion (name: string) (input: string option) (beat: string) (order: string list) =
+    let options =
+        Map
+            [ "SLIP", $"{name} only slipped, stumbled, tripped, bumped into something or dropped less than ten feet"
+              "STRUCK", $"something struck {name}: a trap, a falling object, a collapse or a blow"
+              "FALL", $"{name} fell ten feet or more" ]
+
+    let lines = order |> List.map (fun word -> $"{word}: {options[word]}")
+    let words = String.Join(", ", order)
+
+    String.Join(
+        "\n",
+        [ match input with
+          | Some input -> yield $"The player wrote: {input}"
+          | None -> ()
+          yield $"What happened: {beat}"
+          yield $"How did {name} get hurt?"
+          yield! lines
+          yield $"Answer with one word: {words}." ]
+    )
+
 let objectsUser (world: World) (input: string) (actions: PlannedAction list) =
     let actors =
         actions

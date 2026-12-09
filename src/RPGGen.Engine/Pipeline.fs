@@ -387,12 +387,49 @@ let private settleQuests (engine: Engine) (world: World) (input: string) (resolu
         return { resolution with Ops = settled |> List.map fst }, settled |> List.collect snd
     }
 
-/// The side questions on a Resolver answer, in order: the hostile check, then the quest check.
+/// The slip check (Core/Slips.fs): for each bludgeoning Damage on someone no damaging Fall covers, ask how they were
+/// hurt from the player's words and the beat; a confident SLIP drops the op. Returns the answer without the dropped
+/// ops, and the dropped ops. Any failure keeps the Damage.
+let private settleSlips (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
+    task {
+        let askedAbout = Slips.askedAbout resolution.Ops
+
+        let! settled =
+            resolution.Ops
+            |> inOrder (fun op ->
+                task {
+                    match askedAbout op with
+                    | None -> return op, true, []
+                    | Some who ->
+                        let name = world.Characters.TryFind who |> Option.map _.Name |> Option.defaultValue (Id.character who)
+
+                        let! answers =
+                            Prompts.slipOrders
+                            |> inOrder (fun order ->
+                                askOdds
+                                    engine
+                                    "slipcheck"
+                                    Prompts.slipRule
+                                    (Prompts.slipQuestion name (Some input) resolution.Beat order)
+                                    Slips.answers
+                                    ct)
+
+                        return op, not (Slips.onlySlipped (answers |> List.map fst)), answers |> List.map snd
+                })
+
+        let kept, dropped = settled |> List.partition (fun (_, keep, _) -> keep)
+        let ops (entries: (Op * bool * Llm.CallRecord list) list) = entries |> List.map (fun (op, _, _) -> op)
+        return { resolution with Ops = ops kept }, ops dropped, settled |> List.collect (fun (_, _, calls) -> calls)
+    }
+
+/// The side questions on a Resolver answer, in order: the hostile check, the quest check, then the slip check.
+/// Returns the settled answer, the ops the slip check dropped, and the side questions' calls.
 let private settle (engine: Engine) (world: World) (actions: PlannedAction list) (input: string) (resolution: Resolution) ct =
     task {
         let! afterHostile, hostileCalls = settleHostile engine actions resolution ct
         let! afterQuests, questCalls = settleQuests engine world input afterHostile ct
-        return afterQuests, hostileCalls @ questCalls
+        let! afterSlips, slipDropped, slipCalls = settleSlips engine world input afterQuests ct
+        return afterSlips, slipDropped, hostileCalls @ questCalls @ slipCalls
     }
 
 /// One Resolver answer after the rest rule, applied to the world.
@@ -436,13 +473,14 @@ type Resolved =
       Rejected: Rejection list
       RestDropped: Op list // of the kept answer (Attempt.RestDropped)
       FallDropped: Op list // of the kept answer (Attempt.FallDropped)
+      SlipDropped: Op list // bludgeoning Damage the slip check dropped, from the first answer and the repair
       Repaired: bool
       FirstOps: Op list // the first answer as the model gave it, before the rest rule (the Resolver set scores it)
       First: Attempt // the first answer applied
       ResolveCall: Llm.CallRecord
       RepairCall: Llm.CallRecord option // the repair call, if there was one (kept or not)
       RepairSeconds: float
-      /// The side questions' calls (hostile check, quest check), first answer and repair.
+      /// The side questions' calls (hostile check, quest check, slip check), first answer and repair.
       SettleCalls: Llm.CallRecord list }
 
 /// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops.
@@ -458,7 +496,7 @@ let resolveStep (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) 
         let prompt = Prompts.resolveUser slice1 input actions rollText mechanicsFacts + Prompts.questNote mechanics.World
         let context: Decide.Ctx = { Rng = rng; AttackedThisPage = mechanics.Attacked }
         let! unsettled, _, resolveCall = resolve engine mechanics.World prompt ct |> Task.map withExtras
-        let! raw1, settleCalls1 = settle engine mechanics.World actions input unsettled ct
+        let! raw1, slipDropped1, settleCalls1 = settle engine mechanics.World actions input unsettled ct
         // The rest already advanced the clock: the Resolver's AdvanceTime is dropped (attempt); a dropped op does not
         // call for a repair.
         let first = attempt context mechanics.World mechanics.Rested raw1
@@ -467,14 +505,16 @@ let resolveStep (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) 
         span.Tag("rpggen.rejected", Json.serialize first.Rejected)
         span.Tag("rpggen.restdropped", Json.serialize first.RestDropped)
         span.Tag("rpggen.falldropped", Json.serialize first.FallDropped)
+        span.Tag("rpggen.slipdropped", Json.serialize slipDropped1)
 
-        let resolved (kept: Attempt) (repairCall: Llm.CallRecord option) (settleCalls: Llm.CallRecord list) =
+        let resolved (kept: Attempt) (repairCall: Llm.CallRecord option) (slipDropped: Op list) (settleCalls: Llm.CallRecord list) =
             { Resolution = kept.Resolution
               World = kept.World
               Events = kept.Events
               Rejected = kept.Rejected
               RestDropped = kept.RestDropped
               FallDropped = kept.FallDropped
+              SlipDropped = slipDropped
               Repaired = repairCall.IsSome
               FirstOps = raw1.Ops
               First = first
@@ -484,18 +524,18 @@ let resolveStep (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) 
               SettleCalls = settleCalls }
 
         if first.Rejected.IsEmpty then
-            return resolved first None settleCalls1
+            return resolved first None slipDropped1 settleCalls1
         else
             emit (Stage "repairing")
             use repairSpan = Telemetry.span "repair"
             let! unsettledRepair, _, repairCall = resolve engine mechanics.World (Prompts.repairUser prompt first.Rejected) ct
 
-            let! second, settleCalls2 =
+            let! second, slipDropped2, settleCalls2 =
                 match unsettledRepair with
                 | Ok repair ->
                     settle engine mechanics.World actions input repair ct
-                    |> Task.map (fun (settled, calls) -> Ok settled, calls)
-                | Error error -> Threading.Tasks.Task.FromResult(Error error, [])
+                    |> Task.map (fun (settled, dropped, calls) -> Ok settled, dropped, calls)
+                | Error error -> Threading.Tasks.Task.FromResult(Error error, [], [])
 
             // A repair that fails keeps the first.
             let kept =
@@ -505,12 +545,12 @@ let resolveStep (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) 
 
             repairSpan.Tag("rpggen.repair.kept", obj.ReferenceEquals(kept, first) |> not)
             repairSpan.Tag("rpggen.rejected", Json.serialize kept.Rejected)
-            return resolved kept (Some repairCall) (settleCalls1 @ settleCalls2)
+            return resolved kept (Some repairCall) (slipDropped1 @ slipDropped2) (settleCalls1 @ settleCalls2)
     }
 
 /// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
-/// rest; "hostilecheck", "questcheck": seconds of those side questions; "restdropped": the kept answer's AdvanceTime ops dropped after a rest, and "falldropped": its Damage ops dropped because a Fall does that damage, which are in neither Requested
-/// nor Rejected; "resampled": model calls whose first reply did not parse, the repair call included).
+/// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "restdropped": the kept answer's AdvanceTime ops dropped after a rest, and "falldropped": its Damage ops dropped because a Fall does that damage, which are in neither Requested
+/// nor Rejected; "slipdropped": Damage ops the slip check dropped, first answer and repair; "resampled": model calls whose first reply did not parse, the repair call included).
 let pageTimings (interpretCall: Llm.CallRecord) (extraCalls: Llm.CallRecord list) (resolved: Resolved)
                 (narrateCall: Llm.CallRecord option) (totalSeconds: float) =
     let byAgent name = extraCalls |> List.filter (fun call -> call.Agent = name)
@@ -529,6 +569,8 @@ let pageTimings (interpretCall: Llm.CallRecord) (extraCalls: Llm.CallRecord list
           "resolve", resolved.ResolveCall.Seconds
           "hostilecheck", resolved.SettleCalls |> List.filter (fun call -> call.Agent = "hostilecheck") |> List.sumBy _.Seconds
           "questcheck", resolved.SettleCalls |> List.filter (fun call -> call.Agent = "questcheck") |> List.sumBy _.Seconds
+          "slipcheck", resolved.SettleCalls |> List.filter (fun call -> call.Agent = "slipcheck") |> List.sumBy _.Seconds
+          "slipdropped", float resolved.SlipDropped.Length
           "repair", resolved.RepairSeconds
           "narrate", narrateCall |> Option.map _.Seconds |> Option.defaultValue 0.0
           "narrate_first", narrateCall |> Option.bind _.FirstTokenSeconds |> Option.defaultValue 0.0

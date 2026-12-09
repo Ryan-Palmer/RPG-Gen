@@ -1,0 +1,278 @@
+[
+ {
+  "Name": "Mira",
+  "Input": "Mira hurries down the cliff steps to meet Old Tam on the beach.",
+  "Beat": "Mira was nearly at the bottom when her foot slipped on the rain-slick stone. She came down sideways against the steps, bruising her arm, and sat a moment rubbing it before she carried on.",
+  "Label": "SLIP"
+ },
+ {
+  "Name": "Pip",
+  "Input": "Pip climbs the broken stair toward the upper gatehouse.",
+  "Beat": "Near the top, Pip puts his weight on a step that is no longer there. He falls fifteen feet to the rubble below and lies there, bloodied and dazed.",
+  "Label": "KEEP"
+ },
+ {
+  "Name": "Fenn",
+  "Input": "Fenn sprints along the quay after the customs runner.",
+  "Beat": "Fenn never sees the coil of wet rope. It snags his ankle and he pitches forward onto the flagstones, palms and knees taking the blow. He comes up with torn trousers and stinging, bloody hands.",
+  "Label": "SLIP"
+ },
+ {
+  "Name": "Hilde",
+  "Input": "\"I'll pull that lever by the gate,\" says Hilde.",
+  "Beat": "The lever was a trick. A spring-loaded club burst out of the wall at chest height and slammed into Hilde's ribs, folding her over. She staggered back, coughing, a hand pressed to her side.",
+  "Label": "KEEP"
+ },
+ {
+  "Name": "Bram",
+  "Input": "Bram chases the gull that stole his bread across the shingle.",
+  "Beat": "Three strides in, the shingle shifts under Bram's boots and he lands on his backside, then his elbow. He lies gasping and swearing among the pebbles while the gull flaps off with its prize.",
+  "Label": "SLIP"
+ },
+ {
+  "Name": "Mira",
+  "Input": "Mira digs at the cave mouth, looking for anything buried.",
+  "Beat": "Old Tam shouts a warning too late. A head-sized rock breaks off the cliff above and smashes into Mira's back, and she sprawls in the wet sand, the world spinning.",
+  "Label": "KEEP"
+ },
+ {
+  "Name": "Pip",
+  "Input": "Pip jumps down from the broken stair to the gate floor, six feet below.",
+  "Beat": "He landed badly, his ankle rolled, and he tumbled onto the dusty flagstones. Pip sat up, wincing, and tested the joint. It held.",
+  "Label": "SLIP"
+ },
+ {
+  "Name": "Ysolde",
+  "Input": "Ysolde climbs the ladder inside the chapel bell tower.",
+  "Beat": "Forty feet up, a rotten rung snaps under Ysolde's boot. She plummets down the shaft and hits the floor of the tower room hard, splinters raining around her. She does not move for a long moment.",
+  "Label": "KEEP"
+ },
+ {
+  "Name": "Ysolde",
+  "Input": "Ysolde steps out of the gondola onto the canal steps.",
+  "Beat": "She misjudged the gap and plunged both legs into the shallow, icy water at the foot of the stair. Ysolde hauled herself out with chattering teeth, skirts streaming, gasping at the cold.",
+  "Label": "SLIP"
+ },
+ {
+  "Name": "Fenn",
+  "Input": "Fenn waits under the chapel arch for the rain to ease off.",
+  "Beat": "There is a scrape overhead, then loose slate strikes Fenn on the crown. He staggers, blood running into his collar, and has to sit down on the step.",
+  "Label": "KEEP"
+ },
+ {
+  "Name": "Hilde",
+  "Input": "Hilde ducks into the low passage behind the guardroom.",
+  "Beat": "Not low enough. Her forehead meets the stone lintel with a crack that echoes down the passage, and she reels back seeing stars. A lump is already rising.",
+  "Label": "SLIP"
+ },
+ {
+  "Name": "Bram",
+  "Input": "Bram steps into the inner chamber of the sea cave.",
+  "Beat": "Bram hears a twang as his shin breaks a tripwire. A net drops from the dark, its iron sinkers hammering his head and shoulders as it bears him down onto the stones. He thrashes free with blood in his hair.",
+  "Label": "KEEP"
+ },
+ {
+  "Name": "Fenn",
+  "Input": "Fenn swings over the quay wall onto the moored barge.",
+  "Beat": "It is a four-foot drop to the deck, and the deck is slick with fish scales. Fenn's legs go out from under him and he thumps down on his backside among the crates.",
+  "Label": "SLIP"
+ },
+ {
+  "Name": "Mira",
+  "Input": "\"Let me see that wreck,\" Mira says, leaning out from the cliff path.",
+  "Beat": "Leaning out over the drop, Mira feels the wet turf at the lip slide away under her boots. She falls forty-five feet onto the boulders at the cliff foot and lies in the spray, winded and bleeding.",
+  "Label": "KEEP"
+ },
+ {
+  "Name": "Bram",
+  "Input": "Bram leaps down off the big boulder onto the sand.",
+  "Beat": "Bram misjudges the eight-foot boulder and lands stiff-legged, with a jolt that runs right up his spine. He staggers, groans, and straightens up slowly.",
+  "Label": "SLIP"
+ },
+ {
+  "Name": "Hilde",
+  "Input": "Hilde takes a run at the gap in the broken stair.",
+  "Beat": "She falls short. Hilde drops thirty feet into the stairwell below and crashes onto old stone, her helmet ringing.",
+  "Label": "KEEP"
+ },
+ {
+  "Name": "Mira",
+  "Input": "Mira wades out to check Old Tam's lobster pots by the cave mouth.",
+  "Beat": "Knee-deep among the weedy rocks, Mira loses her feet and sits down in water so cold it punches the air from her lungs. She splutters back up, soaked to the waist and shaking.",
+  "Label": "SLIP"
+ },
+ {
+  "Name": "Pip",
+  "Input": "Pip creeps down the old guardroom corridor, keeping to the wall.",
+  "Beat": "Pip heard the click under his foot a moment before the log came. It swung down out of the dark on its chains and smashed him against the far wall, and he slid down it, gasping.",
+  "Label": "KEEP"
+ },
+ {
+  "Name": "Pip",
+  "Input": "Pip hops across the stepping stones in the stream under the gate.",
+  "Beat": "Pip is three stones across when one tilts. He lands on all fours in ankle-deep meltwater and scrambles out with numb red hands, gasping at the cold.",
+  "Label": "SLIP"
+ },
+ {
+  "Name": "Fenn",
+  "Input": "\"I can get in through that high window,\" Fenn says, and shins up the customs house drainpipe.",
+  "Beat": "The pipe tore loose from its brackets with Fenn twenty-five feet up it. He fell the whole twenty-five feet with it and landed on the quay cobbles on his shoulder, hard enough to hear something crack.",
+  "Label": "KEEP"
+ },
+ {
+  "Name": "Fenn",
+  "Input": "Fenn squeezes through the gap in the customs house shutters.",
+  "Beat": "Halfway through, splintered wood rakes his forearm and tears his sleeve open. Fenn hisses at the long bleeding scrape, then wriggles the rest of the way through.",
+  "Label": "SLIP"
+ },
+ {
+  "Name": "Ysolde",
+  "Input": "Ysolde opens the crypt door under the chapel and goes in.",
+  "Beat": "A chain rattles somewhere, and the low crypt ceiling begins to grind downward. Ysolde throws herself back toward the door, but the stone catches her legs and crushes them against the sill before it stops.",
+  "Label": "KEEP"
+ },
+ {
+  "Name": "Bram",
+  "Input": "Bram jumps from the cave ledge down to the beach, roughly ten feet.",
+  "Beat": "He hits the wet shingle with a jolt, knees buckling, and rolls onto his side. Bram lies there a moment, groaning, before he pushes himself up.",
+  "Label": "UNCLEAR"
+ },
+ {
+  "Name": "Hilde",
+  "Input": "Hilde shoulders past the rubble heap into the old guardroom.",
+  "Beat": "Hilde set her foot on a loose chunk of masonry, it turned, and her knee cracked against the floor. She ground her teeth, rubbed the bruise, and limped on into the dark.",
+  "Label": "SLIP"
+ },
+ {
+  "Name": "Hilde",
+  "Input": "Let Hilde search the guardroom shelves for an old key ring.",
+  "Beat": "Dust trickles down first. Then a ceiling block drops, catching Hilde across the shoulders and driving her to the floor, and she coughs on the dust, bleeding from a gash at her neck.",
+  "Label": "KEEP"
+ },
+ {
+  "Name": "Ysolde",
+  "Input": "Ysolde gets out of the gondola at the chapel landing.",
+  "Beat": "The gondolier had to help Ysolde up afterwards. The boat had lurched as she stepped, and she sprawled across the mossy landing ribs-first and lay there gasping for breath.",
+  "Label": "SLIP"
+ },
+ {
+  "Name": "Mira",
+  "Input": "Mira carries a lantern deeper into the sea cave.",
+  "Beat": "The roof groans, then lets go. Rock and wet sand pour down on Mira and bury her to the chest, and she claws free bloody and coughing.",
+  "Label": "KEEP"
+ },
+ {
+  "Name": "Mira",
+  "Input": "\"Back up the cliff path, quick, before the tide turns,\" Mira says.",
+  "Beat": "Mira makes it a dozen paces before her boot shoots backward on the greasy turf. She falls flat on her front on the path, mud in her mouth, both elbows grazed and bleeding. She lies there groaning, then crawls on to the top.",
+  "Label": "SLIP"
+ },
+ {
+  "Name": "Pip",
+  "Input": "Pip darts under the rusted portcullis of the gate.",
+  "Beat": "Pip is halfway under when the chain snaps. The iron grille crashes down across his back and pins him to the ground until Hilde heaves it up.",
+  "Label": "KEEP"
+ },
+ {
+  "Name": "Pip",
+  "Input": "Pip wants to reach the guardroom door without the goblin hearing.",
+  "Beat": "With a clatter that echoed off the gate, Pip sat down hard in the gravel; a rock had rolled under his foot. He froze there, red-faced, listening.",
+  "Label": "SLIP"
+ },
+ {
+  "Name": "Fenn",
+  "Input": "Fenn takes the long stone stair down from the chapel two at a time.",
+  "Beat": "He loses his footing near the top and tumbles head over heels down twenty steps, cracking his elbow and head on the way. Fenn fetches up at the bottom dazed and bleeding.",
+  "Label": "UNCLEAR"
+ },
+ {
+  "Name": "Bram",
+  "Input": "Bram scrambles up the sea cliff to reach a gull's nest.",
+  "Beat": "Bram's boot slips off a wet foothold near the top, and he tumbles sixty feet down the cliff face to the shingle. He does not get up straight away.",
+  "Label": "KEEP"
+ },
+ {
+  "Name": "Ysolde",
+  "Input": "Ysolde runs up the chapel steps to ring the bell.",
+  "Beat": "Fog has left a film of damp on every stone. Her foot skids on the third step, she grabs the rail, and she reaches the top breathless.",
+  "Label": "SLIP"
+ },
+ {
+  "Name": "Fenn",
+  "Input": "Fenn shelters from the fog in the warehouse behind the customs house.",
+  "Beat": "The Customs Guard had to drag Fenn out. The rotten upper floor had given way under its load of grain sacks, and beams and sacks came down on top of him. He was bruised all over and bleeding from the scalp.",
+  "Label": "KEEP"
+ },
+ {
+  "Name": "Bram",
+  "Input": "Bram crawls into the sea cave on hands and knees.",
+  "Beat": "Bram doesn't see the barnacles until they score a line across his scalp where the ceiling dips. Blood trickles into his eyebrow, and he curses and presses a sleeve to it.",
+  "Label": "SLIP"
+ },
+ {
+  "Name": "Hilde",
+  "Input": "Hilde sets her shoulder to the rubble choking the gate passage.",
+  "Beat": "Something deep in the pile shifts. The whole heap slides down onto her, and Hilde comes up out of the stone battered, one hand crushed.",
+  "Label": "KEEP"
+ },
+ {
+  "Name": "Hilde",
+  "Input": "Hilde lowers herself through the hole in the guardroom floor.",
+  "Beat": "Her grip failed and she dropped the last five feet into the cellar, landing in a crouch that jarred her teeth. Dust billowed around her as she coughed and looked about.",
+  "Label": "SLIP"
+ },
+ {
+  "Name": "Ysolde",
+  "Input": "Ysolde inches around the bell tower's outer ledge toward the broken shutter.",
+  "Beat": "Pigeon droppings make the stone slick. Her foot skids, she goes over the low parapet, and she falls fifty feet onto the slates of the chapel roof.",
+  "Label": "KEEP"
+ },
+ {
+  "Name": "Fenn",
+  "Input": "Fenn leaps from one gondola to the next across the canal.",
+  "Beat": "He made the jump, but the second boat rocked wildly and he crashed chest-first into the thwart. Fenn lay in the bottom of the gondola, wheezing, until the rocking stopped.",
+  "Label": "SLIP"
+ },
+ {
+  "Name": "Pip",
+  "Input": "Pip picks his way over the scree under the leaning gate tower.",
+  "Beat": "Loose stones skitter under Pip and he grabs a wooden prop to steady himself. It gives, and a shower of masonry thunders down on his head and arms.",
+  "Label": "KEEP"
+ },
+ {
+  "Name": "Bram",
+  "Input": "Bram drags the iron chest up the shingle toward the cave.",
+  "Beat": "Halfway up the beach, the chest catches on a stone and Bram lurches into it, barking his knee on the iron corner. He hops in a circle, howling, then goes back to hauling.",
+  "Label": "SLIP"
+ },
+ {
+  "Name": "Mira",
+  "Input": "Mira lowers herself down the sea cliff on Old Tam's rope.",
+  "Beat": "The frayed rope parted while she was still twelve feet up. Mira dropped onto the rocks at the cliff foot and lay curled on her side, one arm clutched to her ribs.",
+  "Label": "KEEP"
+ },
+ {
+  "Name": "Hilde",
+  "Input": "Hilde backs away from the Goblin Lookout across the stair landing.",
+  "Beat": "Her heel caught the lip of a cracked step and she went over backwards onto her pack with a grunt. For a moment she was stuck like an upturned beetle, winded.",
+  "Label": "SLIP"
+ },
+ {
+  "Name": "Fenn",
+  "Input": "Fenn jogs down the quay toward Harbourmaster Corvo's office.",
+  "Beat": "A wet plank sends him skidding into a stack of barrels, and the stack topples. A full cask rolls right over his legs, and Fenn screams.",
+  "Label": "KEEP"
+ },
+ {
+  "Name": "Ysolde",
+  "Input": "Ysolde hurries across the customs house floor, dripping from the rain.",
+  "Beat": "Ysolde goes down on the polished boards, wet soles skating, and twists an ankle. She hobbles to a bench, wincing, and rubs it until the throb fades.",
+  "Label": "SLIP"
+ },
+ {
+  "Name": "Bram",
+  "Input": "Bram leans out over the cliff edge to look for the cave below.",
+  "Beat": "Bram leaned a little too far. The edge crumbled and he dropped twenty feet onto the shingle, and lay there with the breath knocked out of him, one arm bent under him.",
+  "Label": "KEEP"
+ }
+]
