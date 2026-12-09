@@ -155,6 +155,7 @@ let tests =
                   Expect.stringContains (section "page-5" html) "Plate not engraved" "an undrawn plate says so"
 
                   let company = section "company" html
+                  Expect.stringContains company "Saving throws: </span>Dexterity, Intelligence" "Mira's saves named"
                   Expect.stringContains company "src=\"/story-files/silver-compass/portraits/mira.png\"" "Mira's portrait"
                   Expect.equal (count "<img" company) 1 "Bram, undrawn, has a cameo instead"
                   Expect.equal (count "<img" html) 3 "frontispiece, one plate, one portrait")

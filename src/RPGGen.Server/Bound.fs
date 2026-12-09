@@ -347,6 +347,11 @@ let private sheet (pictures: string -> string option) (character: MemberView) =
                                 block "span" "ability-score" [ Text(string ability.Score) ]
                                 block "span" "ability-modifier" [ Text(signed ability.Modifier) ] ]
                           ) ]
+                let saves = character.Abilities |> List.filter _.Save |> List.map _.Name
+
+                if not saves.IsEmpty then
+                    block "p" "saves" [ block "span" "label" [ Text "Saving throws: " ]; Text(String.concat ", " saves) ]
+
                 if not character.Skills.IsEmpty then
                     block
                         "p"
