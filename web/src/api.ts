@@ -152,6 +152,14 @@ export interface StoryView {
   Weather: string;
 }
 
+/** A stored page's picture, drawn after the page was shown (a pictures.jsonl line). */
+export interface Picture {
+  Number: number;
+  Image: string;
+  ImagePrompt: string;
+  Timings?: Record<string, number>;
+}
+
 /** Server-sent events from a turn or an opening (Pipeline.TurnEvent). */
 export type TurnEvent =
   | { kind: "Stage"; name: string }
@@ -160,6 +168,7 @@ export type TurnEvent =
   | { kind: "Resolved"; beat: string; summary: string; rejected: number; shot?: { Shot: string; Mood: string } }
   | { kind: "NarrationDelta"; text: string }
   | { kind: "PageReady"; page: Page }
+  | { kind: "PictureReady"; picture: Picture }
   | { kind: "Failed"; error: string };
 
 async function failure(response: Response): Promise<Error> {
@@ -215,6 +224,8 @@ function parseEvent(block: string): TurnEvent | undefined {
       return { kind: "NarrationDelta", text: String(payload["text"]) };
     case "PageReady":
       return { kind: "PageReady", page: payload as unknown as Page };
+    case "PictureReady":
+      return { kind: "PictureReady", picture: payload as unknown as Picture };
     case "Failed":
       return { kind: "Failed", error: String(payload["error"]) };
     default:
@@ -222,14 +233,21 @@ function parseEvent(block: string): TurnEvent | undefined {
   }
 }
 
-/** A POST answered with text/event-stream; calls onEvent for each event. Returns the response (for headers). */
-async function streamPost(path: string, body: unknown, onEvent: (event: TurnEvent) => void): Promise<Response> {
+/** A POST answered with text/event-stream; calls onEvent for each event. Returns the response (for headers) once the
+ *  stream ends; `onOpen` gets it as soon as it arrives, before the first event. */
+async function streamPost(
+  path: string,
+  body: unknown,
+  onEvent: (event: TurnEvent) => void,
+  onOpen?: (response: Response) => void,
+): Promise<Response> {
   const response = await fetch(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body ?? {}),
   });
   if (!response.ok || !response.body) throw await failure(response);
+  onOpen?.(response);
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = "";
   for (;;) {
@@ -249,8 +267,9 @@ async function streamPost(path: string, body: unknown, onEvent: (event: TurnEven
 export const takeTurn = (id: string, input: string, onEvent: (event: TurnEvent) => void) =>
   streamPost(`/api/stories/${encodeURIComponent(id)}/turns`, { Input: input }, onEvent);
 
-/** Start a new story; the new id is in the X-Story-Id header. */
-export const newStory = (tale: string, onEvent: (event: TurnEvent) => void) => streamPost("/api/stories", { Tale: tale }, onEvent);
+/** Start a new story; the new id is in the X-Story-Id header (given to `onOpen` before the opening's events). */
+export const newStory = (tale: string, onEvent: (event: TurnEvent) => void, onOpen?: (response: Response) => void) =>
+  streamPost("/api/stories", { Tale: tale }, onEvent, onOpen);
 
 /** A short, stable hash of a text (FNV-1a, 32 bits, base 36). */
 export function versionOf(text: string): string {

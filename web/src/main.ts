@@ -4,7 +4,7 @@ import type { Page, StoryHeader, StoryView, Tale, TurnEvent } from "./api.js";
 import { Book } from "./book.js";
 import type { Direction, Spread } from "./book.js";
 import { byId } from "./dom.js";
-import { LivePage, engrave, leftPage, rightPage, sketch } from "./pages.js";
+import { LivePage, leftPage, redrawPlate, rightPage, sketch, stageText } from "./pages.js";
 import type { PageContext } from "./pages.js";
 import { panelContent } from "./panels.js";
 import type { PanelName } from "./panels.js";
@@ -31,6 +31,8 @@ interface State {
   index: number;
   live?: LivePage;
   writing: boolean;
+  /** The page shown whose picture is still being drawn (the quill is free meanwhile). */
+  engraving?: { storyId: string; number: number };
   panel?: PanelName;
 }
 
@@ -39,10 +41,12 @@ const state: State = { stories: [], tales: [], pages: [], index: 0, writing: fal
 const latest = () => state.pages.length - 1;
 
 function context(page: Page): PageContext {
+  const storyId = state.view?.Header.Id ?? "";
   return {
-    storyId: state.view?.Header.Id ?? "",
+    storyId,
     title: state.view?.Header.Title ?? "A New Tale",
     dice: state.view?.Dice.find((dice) => dice.Number === page.Number)?.Rolls,
+    engraving: state.engraving?.storyId === storyId && state.engraving.number === page.Number,
   };
 }
 
@@ -66,7 +70,9 @@ function updateControls(): void {
   go.disabled = input.disabled;
   latestButton.hidden = onLatest || state.pages.length === 0;
   latestButton.disabled = state.writing;
-  tearOutButton.hidden = !onLatest || state.index === 0 || state.writing;
+  // Not while the page's picture is drawn (the server would hold the tear-out until it is).
+  const engravingHere = state.engraving !== undefined && state.engraving.storyId === state.view?.Header.Id;
+  tearOutButton.hidden = !onLatest || state.index === 0 || state.writing || engravingHere;
   byId("book").dataset.page = String(state.index);
   byId("book").dataset.latest = String(onLatest);
   where.textContent = state.pages.length
@@ -188,7 +194,6 @@ function feed(live: LivePage, event: TurnEvent): void {
   switch (event.kind) {
     case "Stage":
       live.setStage(event.name);
-      if (event.name === "illustrating") engrave(byId("book"), Number(live.root.dataset.number));
       say(live.root.querySelector(".stage")?.textContent ?? "");
       break;
     case "Rolled":
@@ -210,6 +215,51 @@ function feed(live: LivePage, event: TurnEvent): void {
   }
 }
 
+// ---------- Pictures: the page is shown first, its plate after ----------
+
+/** Draw page `number`'s plate again if that page of the open story is on show. */
+function showPlate(storyId: string, number: number): void {
+  if (state.view?.Header.Id !== storyId) return;
+  const page = state.pages.find((candidate) => candidate.Number === number);
+  if (page) redrawPlate(byId("book"), page, context(page));
+}
+
+/** The engraver's events for page `number`, after the page itself was shown. */
+function onPicture(storyId: string, number: number, event: TurnEvent): void {
+  if (event.kind === "Stage" && event.name === "illustrating") {
+    state.engraving = { storyId, number };
+    if (!state.writing) say(stageText("illustrating"));
+    showPlate(storyId, number);
+    updateControls();
+  } else if (event.kind === "PictureReady") {
+    const { Number: pictured, Image, ImagePrompt } = event.picture;
+    const withPicture = (page: Page): Page => (page.Number === pictured ? { ...page, Image, ImagePrompt } : page);
+    if (state.view?.Header.Id === storyId) {
+      state.view = { ...state.view, Pages: state.view.Pages.map(withPicture) };
+      state.pages = state.pages.map(withPicture);
+    }
+    pictureDone(storyId, number);
+  }
+}
+
+/** The engraver is done with page `number` (its picture arrived, or the stream ended without one). */
+function pictureDone(storyId: string, number: number): void {
+  if (state.engraving?.storyId !== storyId || state.engraving.number !== number) return;
+  state.engraving = undefined;
+  if (!state.writing && statusLine.textContent === stageText("illustrating")) say("");
+  showPlate(storyId, number);
+  updateControls();
+}
+
+/** A turn's page is stored: the quill is free at once, and the page is shown as stored (its plate still to come). */
+async function turnShown(storyId: string): Promise<void> {
+  input.value = "";
+  say("");
+  state.writing = false;
+  await refresh(storyId).catch((error: Error) => say(error.message, true));
+  input.focus();
+}
+
 const draft = (number: number, typed: string): Page => ({
   Number: number,
   Input: typed,
@@ -228,28 +278,42 @@ async function play(typed: string): Promise<void> {
   state.pages = [...state.pages, page];
   state.writing = true;
   state.index = latest();
-  say("The scribe reads your words…");
+  const storyId = view.Header.Id;
+  // The server holds this turn until the last page's picture is drawn.
+  const waiting = state.engraving?.storyId === storyId;
+  if (waiting) live.setStage("waiting");
+  say(waiting ? stageText("waiting") : "The scribe reads your words…");
   updateControls();
   let failed = false;
+  // Set once the page is stored and shown; the engraver's events after it wait for it.
+  let shown: Promise<void> | undefined;
   try {
     await book.turn("forward", spreadAt(state.index));
-    await api.takeTurn(view.Header.Id, typed, (event) => {
-      if (event.kind === "Failed") failed = true;
-      feed(live, event);
+    await api.takeTurn(storyId, typed, (event) => {
+      if (shown) shown = shown.then(() => onPicture(storyId, page.Number, event));
+      else if (event.kind === "PageReady") shown = turnShown(storyId);
+      else {
+        if (event.kind === "Failed") failed = true;
+        feed(live, event);
+      }
     });
-    if (!failed) {
-      input.value = "";
-      say("");
-    }
+    if (!shown && !failed) say("");
   } catch (error) {
-    failed = true;
-    live.fail((error as Error).message);
-    say((error as Error).message, true);
+    if (!shown) {
+      failed = true;
+      live.fail((error as Error).message);
+      say((error as Error).message, true);
+    }
   } finally {
-    state.writing = false;
-    if (failed) await new Promise((resolve) => window.setTimeout(resolve, 2500)); // let the error be read
-    await refresh(view.Header.Id).catch((error: Error) => say(error.message, true));
-    if (!failed) input.focus();
+    if (shown) {
+      await shown;
+      pictureDone(storyId, page.Number);
+    } else {
+      state.writing = false;
+      if (failed) await new Promise((resolve) => window.setTimeout(resolve, 2500)); // let the error be read
+      await refresh(storyId).catch((error: Error) => say(error.message, true));
+      if (!failed) input.focus();
+    }
   }
 }
 
@@ -273,11 +337,33 @@ async function beginStory(tale: string): Promise<void> {
   updateControls();
   say("A new story is being set down…");
   let failure: string | undefined;
+  let storyId: string | undefined;
+  // Set once the opening page is stored and shown; the engraver's events after it wait for it.
+  let shown: Promise<void> | undefined;
   try {
-    const response = await api.newStory(tale, (event) => {
-      if (event.kind === "Failed") failure = event.error;
-      feed(live, event);
-    });
+    const response = await api.newStory(
+      tale,
+      (event) => {
+        const id = storyId;
+        if (shown && id) shown = shown.then(() => onPicture(id, 0, event));
+        else if (event.kind === "PageReady" && id) {
+          state.writing = false;
+          shown = loadLibrary()
+            .then(() => openStory(id, 0))
+            .then(() => say(""))
+            .catch((error: Error) => say(error.message, true));
+        } else {
+          if (event.kind === "Failed") failure = event.error;
+          feed(live, event);
+        }
+      },
+      (opened) => (storyId = opened.headers.get("X-Story-Id") ?? undefined),
+    );
+    if (shown && storyId) {
+      await shown;
+      pictureDone(storyId, 0);
+      return;
+    }
     const id = response.headers.get("X-Story-Id");
     state.writing = false;
     await loadLibrary();
@@ -287,6 +373,11 @@ async function beginStory(tale: string): Promise<void> {
       return;
     }
   } catch (error) {
+    if (shown && storyId) {
+      await shown; // the story began; only its picture's stream broke
+      pictureDone(storyId, 0);
+      return;
+    }
     failure = (error as Error).message;
     live.fail(failure);
   }

@@ -9,6 +9,8 @@ export interface PageContext {
   title: string;
   /** This page's dice, from the story view; undefined while the page is still being written. */
   dice?: RollView[];
+  /** The page is shown and its picture is being drawn. */
+  engraving?: boolean;
 }
 
 const isOpening = (page: Page) => page.Number === 0;
@@ -19,7 +21,7 @@ export function leftPage(page: Page, context: PageContext): HTMLElement {
     ? el("img", { class: "plate-image", src: storyFile(context.storyId, page.Image, page.ImagePrompt), alt: page.Shot?.Shot ?? (isOpening(page) ? `Frontispiece: ${context.title}` : "") })
     : el(
         "div",
-        { class: "plate-placeholder" },
+        { class: context.engraving ? "plate-placeholder engraving" : "plate-placeholder" },
         el("div", { class: "plate-hatch" }),
         el(
           "div",
@@ -28,7 +30,7 @@ export function leftPage(page: Page, context: PageContext): HTMLElement {
             ? el("p", { class: "plate-shot", text: page.Shot.Shot })
             : el("p", { class: "plate-shot", text: isOpening(page) ? context.title : "The engraver has not yet cut this plate." }),
           page.Shot?.Mood ? el("p", { class: "plate-mood", text: page.Shot.Mood }) : null,
-          el("p", { class: "plate-note", text: "Plate to be engraved" }),
+          el("p", { class: "plate-note", text: context.engraving ? "The engraver is at work" : "Plate to be engraved" }),
         ),
       );
 
@@ -132,13 +134,12 @@ export function sketch(container: ParentNode, number: number, shot: { Shot: stri
   if (shot.Mood) text.after(el("p", { class: "plate-mood", text: shot.Mood }));
 }
 
-/** While page `number`'s picture is drawn: its empty plate shows the engraver at work. */
-export function engrave(container: ParentNode, number: number): void {
-  const plate = container.querySelector(`.plate-page[data-number="${number}"] .plate-placeholder`);
-  if (!plate) return;
-  plate.classList.add("engraving");
-  const note = plate.querySelector(".plate-note");
-  if (note) note.textContent = "The engraver is at work";
+/** Draw the page's plate again wherever it is on show: its picture arrived, or the engraver began or stopped
+ *  (`context.engraving`: the empty plate shows the engraver at work). */
+export function redrawPlate(container: ParentNode, page: Page, context: PageContext): void {
+  container
+    .querySelectorAll(`.plate-page[data-number="${page.Number}"]`)
+    .forEach((plate) => plate.replaceWith(leftPage(page, context)));
 }
 
 /** Narration as paragraphs (the first carries the drop cap). Reuses existing paragraphs, so streaming is smooth. */
@@ -180,8 +181,14 @@ const stageWords: Record<string, string> = {
   resolving: "Fate weighs the outcome…",
   repairing: "The rules are consulted…",
   narrating: "The tale is set down…",
+  // After the page is shown, while its picture is drawn (the status line; the quill is free).
   illustrating: "The engraver cuts the plate…",
+  // A turn sent while the last page's picture is still drawn: the server waits for it.
+  waiting: "The engraver finishes the last plate…",
 };
+
+/** The words for a turn's stage. */
+export const stageText = (name: string): string => stageWords[name] ?? name;
 
 /** The right page of a page still being written: it fills in as the turn's events arrive. */
 export class LivePage {
@@ -204,7 +211,7 @@ export class LivePage {
   }
 
   setStage(name: string): void {
-    this.stage.textContent = stageWords[name] ?? name;
+    this.stage.textContent = stageText(name);
     this.stage.classList.remove("error");
     if (name === "rolling" || name === "resolving" || name === "repairing") this.roll();
     this.stage.classList.toggle("quiet", name === "narrating");
