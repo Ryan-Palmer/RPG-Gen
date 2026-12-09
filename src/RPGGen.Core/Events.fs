@@ -50,3 +50,9 @@ type Event =
     | RoundTimerCleared of who: CharacterId * condition: Condition
     | DeathSaveRolled of who: CharacterId * tally: DeathSaves // tally after
     | FightEnded of ending: FightEnd // Combat -> None
+    // Spellcasting (#24). Slots are Resources: ResourceSet spends and refills them; ResourceGranted sets a whole pool
+    // (new slots at a level-up).
+    | ResourceGranted of who: CharacterId * resource: string * pool: Resource
+    | SpellsSet of who: CharacterId * spells: Set<string> // the spells known or prepared, after
+    | ConcentrationStarted of who: CharacterId * concentration: Concentration
+    | ConcentrationEnded of who: CharacterId * spell: string * reason: string

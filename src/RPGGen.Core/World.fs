@@ -61,7 +61,23 @@ type Character =
       Resources: Map<string, Resource>
       Equipped: Set<ItemId>
       Gold: int // in copper pieces, shown as gp/sp/cp
-      Tags: Set<string> }
+      Tags: Set<string>
+      /// The SRD spell keys (Spells.fs) a caster knows or has prepared, cantrips included; None for a non-caster
+      /// (and in logs written before #24). Spell slots are `Resources` ("spell-slots-1", "pact-slots").
+      Spells: Set<string> option
+      /// The spell this character holds by Concentration, if any (SRD 5.2.1: one at a time).
+      Concentration: Concentration option }
+
+/// A condition a Concentration spell imposed, which ends when the Concentration does.
+and HeldCondition =
+    { Bearer: CharacterId
+      Effect: Condition }
+
+/// A spell held by Concentration: its key, when its duration runs out (None: until it is broken) and what it holds.
+and Concentration =
+    { Spell: string
+      Until: GameTime option
+      Holds: HeldCondition list }
 
 type Holder =
     | InLocation of LocationId

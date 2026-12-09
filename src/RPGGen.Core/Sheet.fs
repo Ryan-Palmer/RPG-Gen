@@ -32,6 +32,18 @@ let checkBonus (character: Character) =
         modifier character ability
         + (if character.SaveProficiencies.Contains ability then proficiency character else 0)
 
+/// The class's spellcasting (ability, slot table), if the character's class casts spells (SRD class tables).
+let casting (character: Character) = character.Class |> Option.bind Spells.tryCasting
+
+/// SRD 5.2.1 Spellcasting: "Spell attack bonus = spellcasting ability modifier + Proficiency Bonus". None for a
+/// character whose class casts no spells.
+let spellAttackBonus (character: Character) =
+    casting character |> Option.map (fun entry -> modifier character entry.Ability + proficiency character)
+
+/// SRD 5.2.1 Spellcasting: "Spell save DC = 8 + spellcasting ability modifier + Proficiency Bonus".
+let spellSaveDc (character: Character) =
+    casting character |> Option.map (fun entry -> 8 + modifier character entry.Ability + proficiency character)
+
 /// Fixed hit points per level after the first (SRD: half the die plus one, plus Con), at least 1.
 let hpPerLevel (character: Character) = max 1 (character.HitDie / 2 + 1 + modifier character Constitution)
 

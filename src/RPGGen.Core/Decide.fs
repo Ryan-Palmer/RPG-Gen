@@ -148,6 +148,13 @@ let damage (character: Character) (amount: int) (damageType: DamageType) (reason
       elif current = 0 && character.Life = Down && character.Kind = PlayerCharacter && overflow >= character.Hp.Max then
           LifeChanged(character.Id, Dead) ]
 
+/// `damage`, then Concentration (#24): a concentrating character who took damage makes the Constitution save, and one
+/// who went down or died loses it. `world` is the world before the damage. Dice are drawn only for a concentrating
+/// character, so no other roll moves.
+let damageRolled (rng: Rng) (world: World) (character: Character) (amount: int) (damageType: DamageType) (reason: string) =
+    let hurt = damage character amount damageType reason
+    hurt @ snd (Spellcasting.concentrationSave rng (Evolve.fold world hurt) character.Id amount)
+
 /// Healing up to the HP maximum; Healed records what was restored, not the roll (#88). Waking from Down ends
 /// Unconscious but leaves the character Prone (SRD 5.2.1 Unconscious: "When this condition ends, you remain Prone").
 let heal (character: Character) (amount: int) =
@@ -166,7 +173,12 @@ let expiries (world: World) (now: int) =
               match until with
               | Some _ when condition = Unconscious && character.Life = Down -> ()
               | Some(GameTime expiresAt) when expiresAt <= now -> ConditionRemoved(character.Id, condition)
-              | _ -> () ]
+              | _ -> ()
+          // A Concentration spell whose duration is up ends, with what it held (#24).
+          match character.Concentration with
+          | Some { Until = Some(GameTime endsAt) } when endsAt <= now ->
+              yield! Spellcasting.endConcentration world character "its duration ended"
+          | _ -> () ]
 
 let advanceTime (world: World) (minutes: int) =
     TimeAdvanced minutes :: expiries world (World.minutes world.Clock + minutes)
@@ -189,7 +201,10 @@ let private grantXp (world: World) (amount: int) =
                   [ character.Level + 1 .. newLevel ]
                   |> List.scan (fun (_, hp) level -> level, grow hp) (character.Level, character.Hp)
                   |> List.tail
-                  |> List.map (fun (level, hp) -> LevelGained(character.Id, level, hp)) ]
+                  |> List.map (fun (level, hp) -> LevelGained(character.Id, level, hp))
+
+              if newLevel > character.Level then
+                  yield! Spellcasting.levelUp character newLevel ]
 
 /// XP for every living party member, and any level-ups it brings.
 let awardXp (world: World) (size: XpAward) = grantXp world (Srd.xpAward size (partyLevel world))
@@ -374,7 +389,9 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
           Resources = Map.empty
           Equipped = Set.empty
           Gold = 0
-          Tags = Set.empty }
+          Tags = Set.empty
+          Spells = None // no SRD stat block here casts spells
+          Concentration = None }
 
     let wanted =
         [ for key in statBlock.Gear do
@@ -607,7 +624,7 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
 
             let level = if character.Kind = PlayerCharacter then character.Level else partyLevel world
             let _, amount = Rng.roll ctx.Rng (Srd.hazardDamage severity level)
-            return damage character amount damageType reason
+            return damageRolled ctx.Rng world character amount damageType reason
         }
 
     | Fall(who, feet, reason) ->
@@ -619,7 +636,7 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
             | None -> return [] // under 10 feet: no damage (SRD)
             | Some dice ->
                 let _, amount = Rng.roll ctx.Rng dice
-                let hurt = damage character amount Bludgeoning reason
+                let hurt = damageRolled ctx.Rng world character amount Bludgeoning reason
 
                 let dead =
                     hurt
@@ -898,7 +915,323 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
 let applyOps (ctx: Ctx) (world: World) (ops: Op list) =
     let folder (world, events, rejections) op =
         match decide ctx world op with
-        | Ok decided -> Evolve.fold world decided, events @ decided, rejections
+        | Ok decided ->
+            // Concentration ends for anyone the op left unable to act (#24): a condition, a fall to 0 HP.
+            let decided = decided @ Spellcasting.lapses (Evolve.fold world decided)
+            Evolve.fold world decided, events @ decided, rejections
         | Error errors -> world, events, rejections @ [ { Op = op; Errors = errors } ]
 
     ops |> List.fold folder (world, [], [])
+
+// ---------- spellcasting (#24, SRD 5.2.1) ----------
+
+/// A request to cast a spell. Code-side only: the model-facing order that makes one arrives with the wiring ticket.
+type Cast =
+    { Caster: CharacterId
+      Spell: string // SRD key, e.g. "fire-bolt"
+      SlotLevel: int option // None: the spell's own level (a Warlock always casts at their pact slot level)
+      Targets: CharacterId list }
+
+/// What a cast rolled and did. `SlotLevel` is 0 for a cantrip.
+type CastOutcome =
+    { Rolls: RollResult list
+      Events: Event list
+      SlotLevel: int }
+
+/// The cantrip tier at a character level: damage dice (or beams) at levels 1, 5, 11 and 17 (SRD "Cantrip Upgrade").
+let cantripTier (level: int) =
+    1 + (if level >= 5 then 1 else 0) + (if level >= 11 then 1 else 0) + (if level >= 17 then 1 else 0)
+
+/// Dice grown by `steps` of the spell's scaling.
+let private scaled (scaling: Spells.Scaling) (steps: int) (dice: Dice) =
+    match scaling with
+    | Spells.ExtraDice extra ->
+        { dice with
+            Count = dice.Count + extra.Count * steps
+            Bonus = dice.Bonus + extra.Bonus * steps }
+    | _ -> dice
+
+/// The slot a cast spends: its level and pool, or (0, None) for a cantrip.
+let private slotFor (character: Character) (entry: Spells.ClassCasting) (spell: Spells.SpellData) (asked: int option) =
+    if spell.Level = 0 then
+        match asked with
+        | None
+        | Some 0 -> Ok(0, None)
+        | Some _ -> Error [ $"{spell.Name} is a cantrip and needs no spell slot" ]
+    else
+        let level, pool =
+            match entry.Kind with
+            | Spells.PactCaster -> Spellcasting.pactSlotLevel character.Level, Spellcasting.pactPool
+            | Spells.FullCaster
+            | Spells.HalfCaster ->
+                let level = defaultArg asked spell.Level
+                level, Spellcasting.slotPool level
+
+        let left = character.Resources.TryFind pool |> Option.map _.Current |> Option.defaultValue 0
+
+        require
+            [ entry.Kind <> Spells.PactCaster || asked |> Option.forall ((=) level),
+              $"{character.Name}'s pact slots are level {level}"
+              level >= spell.Level, $"{spell.Name} needs a level {spell.Level} spell slot or higher"
+              level <= 9, "spell slots go up to level 9"
+              left >= 1, $"{character.Name} has no level {level} spell slot left" ]
+        |> Result.map (fun () -> level, Some pool)
+
+/// Conditions a spell imposes on one creature, and those its Concentration holds. Held conditions have no clock of
+/// their own: they end with the Concentration. Others last the spell's duration (an instantaneous spell's, such as
+/// Color Spray's "until the end of your next turn", one round): round timers in a fight, minutes outside one.
+let private impose (world: World) (spell: Spells.SpellData) (bearer: Character) (conditions: Condition list) =
+    let fresh = conditions |> List.filter (bearer.Conditions.ContainsKey >> not)
+
+    let span =
+        match spell.Duration with
+        | Spells.For span -> span
+        | Spells.Instantaneous
+        | Spells.UntilDispelled -> Spells.Rounds 1
+
+    let events =
+        [ for condition in fresh do
+              match spell.Concentration, world.Combat with
+              | true, _ -> ConditionAdded(bearer.Id, condition, None)
+              | false, Some combat ->
+                  ConditionAdded(bearer.Id, condition, None)
+
+                  RoundTimerSet
+                      { Who = bearer.Id
+                        Condition = condition
+                        EndsAfterRound = combat.Round + Spellcasting.roundsOf span }
+              | false, None ->
+                  ConditionAdded(bearer.Id, condition, Some(GameTime(World.minutes world.Clock + Spellcasting.minutesOf span))) ]
+
+    let holds =
+        if spell.Concentration then
+            fresh |> List.map (fun condition -> { Bearer = bearer.Id; Effect = condition })
+        else
+            []
+
+    events, holds
+
+/// An NPC hit by a harmful spell turns Hostile, as one attacked does (Mechanics.strike).
+let private provoked (target: Character) =
+    [ if target.Kind = NonPlayer && target.Attitude <> Hostile then
+          AttitudeChanged(target.Id, Hostile) ]
+
+/// The rolls, events and held conditions of a cast so far, and the world they leave.
+type private Resolving =
+    { World: World
+      Rolls: RollResult list
+      Events: Event list
+      Holds: HeldCondition list }
+
+let private push (state: Resolving) (rolls: RollResult list) (events: Event list) (holds: HeldCondition list) =
+    { World = Evolve.fold state.World events
+      Rolls = state.Rolls @ rolls
+      Events = state.Events @ events
+      Holds = state.Holds @ holds }
+
+/// Cast a spell (SRD 5.2.1 Spellcasting). Refused unless the caster can act, knows the spell (cantrips included) and
+/// is not in armour they lack training with, a slot of the spell's level or higher is left (a Warlock's pact slot),
+/// and the targets suit the spell (present, not dead, no more than it allows). Then the slot is spent, a new
+/// Concentration spell ends the old one, and code rolls the effect: spell attacks with the spell attack bonus
+/// (`Checks.attackWithLine`), saves against the spell save DC (one damage roll for every target), healing, Magic
+/// Missile's darts. A `Narrated` spell rolls nothing. Targets who take damage roll for their own Concentration.
+let cast (rng: Rng) (world: World) (request: Cast) : V<CastOutcome> =
+    validation {
+        let! caster = findCharacter world request.Caster
+
+        let! spell =
+            Spells.tryFind request.Spell
+            |> Result.requireSome [ $"'{request.Spell}' is not an SRD spell of levels 0 to 3" ]
+
+        let! entry =
+            Sheet.casting caster
+            |> Result.requireSome [ $"{caster.Name} casts no spells" ]
+
+        do!
+            require
+                [ Sheet.canAct caster, $"{caster.Name} cannot act right now"
+                  caster.Spells |> Option.exists _.Contains(spell.Key),
+                  $"""{caster.Name} does not know {spell.Name} (knows: {caster.Spells |> Option.defaultValue Set.empty |> String.concat ", "})"""
+                  // SRD 5.2.1 Armor Training: without training, "you can't cast spells" (#85).
+                  not (Sheet.wearsUntrainedArmor world caster),
+                  $"{caster.Name} cannot cast spells in armour they are not trained with" ]
+
+        let! slotLevel, pool = slotFor caster entry spell request.SlotLevel
+        let steps = if spell.Level = 0 then cantripTier caster.Level - 1 else slotLevel - spell.Level
+
+        let rays =
+            match spell.Effect, spell.Scaling with
+            | Spells.SpellAttack attack, Spells.ExtraRay -> attack.Rays + steps
+            | Spells.SpellAttack attack, _ -> attack.Rays
+            | Spells.AutoHit(_, darts), Spells.ExtraRay -> darts + steps
+            | Spells.AutoHit(_, darts), _ -> darts
+            | _ -> 0
+
+        let allowed =
+            match spell.Targets, spell.Effect with
+            | Spells.SelfOnly, _ -> 1
+            | _, (Spells.SpellAttack _ | Spells.AutoHit _) -> rays
+            | Spells.Creatures count, _ -> count + (if spell.Scaling = Spells.ExtraTarget then steps else 0)
+            | Spells.Area, _ -> System.Int32.MaxValue
+
+        let targets = request.Targets |> List.map (fun id -> id, world.Characters.TryFind id)
+        let resolved = spell.Effect <> Spells.Narrated
+
+        do!
+            require
+                [ List.distinct request.Targets = request.Targets, "a target is named twice"
+                  spell.Targets <> Spells.SelfOnly || request.Targets |> List.forall ((=) caster.Id),
+                  $"{spell.Name} affects only its caster"
+                  request.Targets.Length <= allowed, $"{spell.Name} can affect at most {allowed} here"
+                  not resolved || spell.Targets = Spells.SelfOnly || not request.Targets.IsEmpty,
+                  $"{spell.Name} needs a target" ]
+
+        do!
+            targets
+            |> List.collect (fun (id, found) ->
+                match found with
+                | None -> [ false, $"no character with id '{Id.character id}'" ]
+                | Some target ->
+                    [ target.Location = caster.Location, $"{target.Name} is not here"
+                      not resolved || target.Life <> Dead, $"{target.Name} is dead" ])
+            |> require
+
+        // The slot, then the end of an older Concentration (SRD: it ends "the moment you start casting" another).
+        let opening =
+            [ match pool with
+              | Some name -> ResourceSet(caster.Id, name, caster.Resources[name].Current - 1)
+              | None -> ()
+              if spell.Concentration then
+                  yield! Spellcasting.endConcentration world caster $"cast {spell.Name}" ]
+
+        let start =
+            { World = Evolve.fold world opening
+              Rolls = []
+              Events = opening
+              Holds = [] }
+
+        let current (state: Resolving) id = state.World.Characters[id]
+        let reason = $"{caster.Name}'s {spell.Name}"
+        // In the self-only case the caster is the target.
+        let aimed = if request.Targets.IsEmpty && spell.Targets = Spells.SelfOnly then [ caster.Id ] else request.Targets
+
+        let hurt (state: Resolving) (target: Character) amount damageType =
+            if amount > 0 && target.Life <> Dead then
+                damageRolled rng state.World target amount damageType reason
+            else
+                []
+
+        let resolvedState =
+            match spell.Effect with
+            | Spells.Narrated -> push start [ Unrolled caster.Id ] [] []
+            | Spells.SpellAttack attack ->
+                let line =
+                    { Name = spell.Name
+                      ToHit = Sheet.spellAttackBonus caster |> Option.defaultValue 0
+                      Damage =
+                        scaled spell.Scaling steps attack.Damage.Dice
+                        |> Dice.plus (if attack.Damage.AddModifier then Sheet.modifier caster entry.Ability else 0)
+                      DamageType = attack.Damage.Type
+                      Ranged = not attack.Melee }
+
+                List.init rays (fun ray -> aimed[ray % aimed.Length])
+                |> List.fold
+                    (fun state targetId ->
+                        let target = current state targetId
+
+                        if target.Life = Dead then
+                            state
+                        else
+                            let roll, damageType = Checks.attackWithLine rng state.World (current state caster.Id) target line []
+
+                            match roll with
+                            | Attacked(_, _, _, _, _, true, _, amount) ->
+                                let damaged = hurt state target amount damageType
+                                let afterHit = Evolve.fold state.World damaged
+                                let conditions, holds = impose afterHit spell afterHit.Characters[targetId] attack.OnHit
+                                let drained = if attack.Drain then heal afterHit.Characters[caster.Id] (amount / 2) else []
+                                push state [ roll ] (damaged @ conditions @ drained @ provoked target) holds
+                            | _ -> push state [ roll ] (provoked target) [])
+                    start
+            | Spells.ForcedSave save ->
+                let dc = Sheet.spellSaveDc caster |> Option.defaultValue 10
+
+                // SRD: a spell that damages several targets at once rolls its damage once for all of them.
+                let rolled =
+                    save.Damage
+                    |> Option.map (fun damage -> snd (Rng.roll rng (scaled spell.Scaling steps damage.Dice)), damage.Type)
+
+                aimed
+                |> List.fold
+                    (fun state targetId ->
+                        let target = current state targetId
+
+                        if target.Life = Dead then
+                            state
+                        else
+                            let roll = Checks.checkDc rng state.World target (SavingThrow save.Ability) dc Normal
+
+                            let saved =
+                                match roll with
+                                | Checked(_, _, _, _, success) -> success
+                                | _ -> false
+
+                            let damaged =
+                                match rolled with
+                                | Some(amount, damageType) when not saved -> hurt state target amount damageType
+                                | Some(amount, damageType) when save.Half -> hurt state target (amount / 2) damageType
+                                | _ -> []
+
+                            let afterDamage = Evolve.fold state.World damaged
+                            let bearer = afterDamage.Characters[targetId]
+
+                            let conditions, holds =
+                                if saved || bearer.Life = Dead then [], [] else impose afterDamage spell bearer save.OnFail
+
+                            // Charm alone does not anger (Charm Person); harm does.
+                            let angered = if save.Damage.IsSome || save.OnFail <> [ Charmed ] then provoked target else []
+                            push state [ roll ] (damaged @ conditions @ angered) holds)
+                    start
+            | Spells.AutoHit(damage, _) ->
+                let dice = scaled spell.Scaling steps damage.Dice
+
+                // Each dart rolls its own damage; a target's darts land together.
+                let darts =
+                    List.init rays (fun dart -> aimed[dart % aimed.Length], snd (Rng.roll rng dice))
+                    |> List.groupBy fst
+                    |> List.map (fun (id, hits) -> id, hits |> List.sumBy snd)
+
+                darts
+                |> List.fold
+                    (fun state (targetId, amount) ->
+                        let target = current state targetId
+                        push state [] (hurt state target amount damage.Type @ provoked target) [])
+                    start
+            | Spells.Healing(dice, addModifier) ->
+                let bonus = if addModifier then Sheet.modifier caster entry.Ability else 0
+
+                aimed
+                |> List.fold
+                    (fun state targetId ->
+                        let _, amount = Rng.roll rng (scaled spell.Scaling steps dice |> Dice.plus bonus)
+                        push state [] (heal (current state targetId) (max 0 amount)) [])
+                    start
+
+        // Anyone the spell incapacitated loses their own Concentration; then the new one, if the caster can hold it.
+        let lapsed = Spellcasting.lapses resolvedState.World
+
+        let concentration =
+            [ yield! lapsed
+              if spell.Concentration && Sheet.canAct (current resolvedState caster.Id) then
+                  ConcentrationStarted(
+                      caster.Id,
+                      { Spell = spell.Key
+                        Until = Spellcasting.until world spell.Duration
+                        Holds = resolvedState.Holds }
+                  ) ]
+
+        return
+            { CastOutcome.Rolls = resolvedState.Rolls
+              Events = resolvedState.Events @ concentration
+              SlotLevel = slotLevel }
+    }
