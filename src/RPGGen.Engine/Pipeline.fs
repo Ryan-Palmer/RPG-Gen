@@ -317,6 +317,7 @@ type Resolved =
       FirstOps: Op list
       FirstRejected: Rejection list
       ResolveCall: Llm.CallRecord
+      RepairCall: Llm.CallRecord option // the repair call, if there was one (kept or not)
       RepairSeconds: float }
 
 /// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops.
@@ -341,24 +342,25 @@ let resolveStep (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) 
         span.Tag("rpggen.ops", Json.serialize first.Ops)
         span.Tag("rpggen.rejected", Json.serialize (rejected1 @ restDropped))
 
-        let keepFirst repairSeconds =
+        let keepFirst (repairCall: Llm.CallRecord option) =
             { Resolution = first
               World = world1
               Events = events1
               Rejected = rejected1 @ restDropped
-              Repaired = repairSeconds > 0.0
+              Repaired = repairCall.IsSome
               FirstOps = raw1.Ops
               FirstRejected = rejected1 @ restDropped
               ResolveCall = resolveCall
-              RepairSeconds = repairSeconds }
+              RepairCall = repairCall
+              RepairSeconds = repairCall |> Option.map (fun call -> max call.Seconds 0.001) |> Option.defaultValue 0.0 }
 
         if rejected1.IsEmpty then
-            return keepFirst 0.0
+            return keepFirst None
         else
             emit (Stage "repairing")
             use repairSpan = Telemetry.span "repair"
             let! second, _, repairCall = resolve engine mechanics.World (Prompts.repairUser prompt rejected1) ct
-            let repairSeconds = max repairCall.Seconds 0.001
+            let repaired = Some repairCall
 
             // Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a
             // mostly valid answer); on a tie in accepted ops, fewer rejections wins. A repair that fails keeps the first.
@@ -369,19 +371,41 @@ let resolveStep (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) 
                 let accepted2 = repair.Ops.Length - rejected2.Length
 
                 if accepted2 > accepted1 || (accepted2 = accepted1 && rejected2.Length <= rejected1.Length) then
-                    { keepFirst repairSeconds with
+                    { keepFirst repaired with
                         Resolution = repair
                         World = world2
                         Events = events2
                         Rejected = rejected2 @ restDropped }
                 else
-                    keepFirst repairSeconds
+                    keepFirst repaired
 
-            let kept = second |> Result.map better |> Result.defaultValue (keepFirst repairSeconds)
+            let kept = second |> Result.map better |> Result.defaultValue (keepFirst repaired)
             repairSpan.Tag("rpggen.repair.kept", obj.ReferenceEquals(kept.Resolution, first) |> not)
             repairSpan.Tag("rpggen.rejected", Json.serialize kept.Rejected)
             return kept
     }
+
+/// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
+/// rest; "resampled": model calls whose first reply did not parse, the repair call included).
+let pageTimings (interpretCall: Llm.CallRecord) (extraCalls: Llm.CallRecord list) (resolved: Resolved)
+                (narrateCall: Llm.CallRecord option) (totalSeconds: float) =
+    let byAgent name = extraCalls |> List.filter (fun call -> call.Agent = name)
+    let secondsOf name = byAgent name |> List.sumBy _.Seconds
+    let structured = interpretCall :: resolved.ResolveCall :: Option.toList resolved.RepairCall @ extraCalls
+
+    Map
+        [ "interpret", interpretCall.Seconds
+          "objects", secondsOf "objects"
+          "ownercheck", secondsOf "ownercheck"
+          "rollcheck", secondsOf "rollcheck"
+          "restcheck", secondsOf "restcheck"
+          "restadded", float (byAgent "restadded").Length
+          "resolve", resolved.ResolveCall.Seconds
+          "repair", resolved.RepairSeconds
+          "narrate", narrateCall |> Option.map _.Seconds |> Option.defaultValue 0.0
+          "narrate_first", narrateCall |> Option.bind _.FirstTokenSeconds |> Option.defaultValue 0.0
+          "resampled", structured |> List.filter _.Resampled |> List.length |> float
+          "total", totalSeconds ]
 
 /// Take a turn on a story. Returns the finished page (not yet stored).
 let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: string) (emit: TurnEvent -> unit) (ct: CancellationToken) =
@@ -418,7 +442,6 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
         let! resolved = resolveStep engine world0 mechanics summaries input actions rng emit ct
         let resolution, world2, events2, rejected, repaired =
             resolved.Resolution, resolved.World, resolved.Events, resolved.Rejected, resolved.Repaired
-        let resolveCall, repairSeconds = resolved.ResolveCall, resolved.RepairSeconds
         let first, rejected1 = resolved.FirstOps, resolved.FirstRejected
         emit (Resolved(resolution.Beat, resolution.Summary, rejected.Length))
 
@@ -429,9 +452,6 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
         let slice2 = Prompts.stateSlice world2 summaries
         let worn = if engine.WornNote then Prompts.wornPhrases (pages |> List.map _.Narration) else []
         let! narration, narrateCall = narrate engine (Prompts.narrateUser slice2 input resolution.Beat facts worn) emit ct
-
-        let byAgent name = extraCalls |> List.filter (fun call -> call.Agent = name)
-        let secondsOf name = byAgent name |> List.sumBy _.Seconds
 
         let page =
             { Number = number
@@ -451,20 +471,7 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
               ImagePrompt = None
               Image = None
               Audio = None
-              Timings =
-                Map
-                    [ "interpret", interpretCall.Seconds
-                      "objects", secondsOf "objects"
-                      "ownercheck", secondsOf "ownercheck"
-                      "rollcheck", secondsOf "rollcheck"
-                      "restcheck", secondsOf "restcheck"
-                      "restadded", float (byAgent "restadded").Length
-                      "resolve", resolveCall.Seconds
-                      "repair", repairSeconds
-                      "narrate", narrateCall |> Option.map _.Seconds |> Option.defaultValue 0.0
-                      "narrate_first", narrateCall |> Option.bind _.FirstTokenSeconds |> Option.defaultValue 0.0
-                      "resampled", interpretCall :: resolveCall :: extraCalls |> List.filter _.Resampled |> List.length |> float
-                      "total", seconds total ] }
+              Timings = pageTimings interpretCall extraCalls resolved narrateCall (seconds total) }
 
         emit (PageReady page)
         return page
