@@ -1,15 +1,15 @@
 // The new-story wizard: a world and a party of one to four, by the SRD's rules as Core offers them
 // (GET /api/creation). The page holds no rules of its own: it offers the choices, keeps the Standard Array a
 // permutation, and shows the server's reasons when it refuses the whole request.
-import type { AbilityChoice, ClassView, CreationView, PcChoice, RolledWorld, WorldChoice } from "./api.js";
+import type { AbilityChoice, ClassView, CreationView, PcChoice, RolledWorld, WorldChoice, Written } from "./api.js";
 import { el, svg } from "./dom.js";
 import { icons } from "./icons.js";
 
 export interface WizardActions {
   /** Check and begin the world: every reason it was refused, or none once it has begun. */
-  begin: (world: WorldChoice) => Promise<string[]>;
+  begin: (written: Written) => Promise<string[]>;
   /** Check the world without beginning it: every reason it would be refused. */
-  check: (world: WorldChoice) => Promise<string[]>;
+  check: (written: Written) => Promise<string[]>;
   /** A whole world and party from one line (#42); throws with the reason when none came. */
   roll: (line: string) => Promise<RolledWorld>;
   back: () => void;
@@ -279,12 +279,14 @@ export function createWizard(offer: CreationView, actions: WizardActions): HTMLE
     Tone: lines("tone", offer.MaxLine, "wry and warm, with real danger"),
     Magic: lines("magic", offer.MaxLine, "rare and feared; hedge-witches and old relics"),
     Limits: lines("limits", offer.MaxLine, "no gods walk the world; the dead stay dead"),
-    ArtStyle: lines("art-style", offer.MaxLine, "", offer.ArtStyle),
     Place: line("place", offer.MaxName, "Mill Ford"),
     PlaceDescription: lines("place-description", offer.MaxLine, "A ford by a ruined mill, where the old road crosses the river."),
     PlaceLooks: lines("place-looks", offer.MaxLine, "a shallow river crossing beside a ruined stone watermill, willows, a muddy road"),
     Weather: line("weather", offer.MaxLine, "a thin cold rain"),
   };
+  // The art style (#10): a preset, never free text; the server holds each one's prompt. Kept when a world is rolled.
+  const style = el("select", { name: "art-style" }, ...offer.Styles.map((preset) => el("option", { value: preset.Key, text: preset.Name })));
+  if (offer.Styles.length) style.value = offer.Styles[0].Key;
   const hour = el("select", { name: "start-hour" }, ...Array.from({ length: 24 }, (_, value) => el("option", { value: String(value), text: hourName(value) })));
   hour.value = "9";
 
@@ -319,13 +321,13 @@ export function createWizard(offer: CreationView, actions: WizardActions): HTMLE
     );
     errors.scrollIntoView({ block: "nearest" });
   };
-  const current = (): WorldChoice => ({
+  const currentWorld = (): WorldChoice => ({
     Title: world.Title.value,
     Genre: world.Genre.value,
     Tone: world.Tone.value,
     Magic: world.Magic.value,
     Limits: world.Limits.value,
-    ArtStyle: world.ArtStyle.value,
+    ArtStyle: "", // the preset's prompt stands in for it on the server
     Place: world.Place.value,
     PlaceDescription: world.PlaceDescription.value,
     PlaceLooks: world.PlaceLooks.value,
@@ -333,6 +335,7 @@ export function createWizard(offer: CreationView, actions: WizardActions): HTMLE
     StartHour: Number(hour.value),
     Party: characters.map((card) => card.choice()),
   });
+  const current = (): Written => ({ World: currentWorld(), Style: style.value });
 
   // "Surprise me" (#42): one line asks for a whole world and party, which fills the form to be changed at will.
   const surpriseLine = line("surprise", offer.MaxLine, "a heist in a city of canals");
@@ -400,7 +403,7 @@ export function createWizard(offer: CreationView, actions: WizardActions): HTMLE
       field("Tone", world.Tone),
       field("Magic", world.Magic, "How it works and what it costs."),
       field("Limits", world.Limits, "What never happens in this world."),
-      field("Art style", world.ArtStyle, "Every picture is drawn in this style."),
+      field("Art style", style, "Every picture of the tale is drawn in this style: portraits, pages and cover."),
     ),
     el(
       "fieldset",

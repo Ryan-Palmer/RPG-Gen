@@ -43,7 +43,7 @@ let run (mode: Cassette.Mode) (storiesRoot: string) (script: string list) =
               Id = id
               Title = Samples.compass.Bible.Title
               Seed = 42UL
-              Created = now; Parent = None }
+              Created = now; Parent = None; Style = None }
 
         match Store.createUnique stories header (Store.newStoryId "smoke" now) with
         | Error error ->

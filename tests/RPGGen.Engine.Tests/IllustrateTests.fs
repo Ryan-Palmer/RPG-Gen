@@ -228,6 +228,22 @@ let tests =
               Expect.equal (styleOf { opened.Bible with ArtStyle = " watercolour " }) "watercolour" "the story's"
           }
 
+          test "style presets: fixed keys, engraving first and unchanged; the header's preset wins over the bible (#10)" {
+              Expect.equal (styles |> List.map _.Key) [ "engraving"; "watercolour"; "gouache"; "ink-and-wash"; "illuminated" ] "keys"
+              Expect.equal defaultStyle.Prompt engraving "the default is the Phase 0 engraving, word for word"
+              Expect.equal (styles |> List.map _.Prompt |> List.distinct |> List.length) styles.Length "distinct prompts"
+
+              for preset in styles do
+                  Expect.isFalse (RegularExpressions.Regex.IsMatch(preset.Prompt, @"\b(text|letter\w*|words?|script)\b")) $"{preset.Key} asks for no lettering"
+
+              let bible = { opened.Bible with ArtStyle = "the bible's own" }
+              let watercolour = (tryStyle "watercolour").Value
+              Expect.equal (styleFor (Some "watercolour") bible) watercolour.Prompt "the header's preset"
+              Expect.equal (styleFor None bible) "the bible's own" "an old story: its bible"
+              Expect.equal (styleFor (Some "gone") bible) "the bible's own" "an unknown key: its bible"
+              Expect.equal (styleFor None { bible with ArtStyle = "" }) engraving "neither: engraving"
+          }
+
           test "cast: named people present first, then the standing party, never more than four" {
               let elsewhere = { npc "hermit" "The Hermit" "a hermit" with Location = LocationId "somewhere-else" }
               let guard = npc "guard" "Customs Guard" "a guard"
@@ -358,7 +374,7 @@ let tests =
 
               let root = Path.Combine(Path.GetTempPath(), $"rpggen-prune-{Guid.NewGuid():N}")
               let stories = Store.StoriesRoot root
-              let header = { LogVersion = Store.currentLogVersion; Id = "pruned"; Title = "t"; Seed = 1UL; Created = DateTimeOffset.UnixEpoch; Parent = None }
+              let header = { LogVersion = Store.currentLogVersion; Id = "pruned"; Title = "t"; Seed = 1UL; Created = DateTimeOffset.UnixEpoch; Parent = None; Style = None }
               let story: Store.Story = { Header = header; Pages = [ pageOf 0 openingEvents None ] }
               let file (relative: string) = Path.Combine(Store.folder stories header.Id, relative.Replace('/', Path.DirectorySeparatorChar))
 
@@ -422,7 +438,7 @@ let tests =
                         Id = storyId
                         Title = "test"
                         Seed = 1UL
-                        Created = DateTimeOffset.UnixEpoch; Parent = None }
+                        Created = DateTimeOffset.UnixEpoch; Parent = None; Style = None }
                     Pages =
                       [ pageOf 0 openingEvents None
                         pageOf 1 [] (Some { Shot = "Bram holds the rope while Mira climbs"; Mood = "tense" }) ] }
@@ -485,7 +501,7 @@ let tests =
                         Id = storyId
                         Title = "test"
                         Seed = 1UL
-                        Created = DateTimeOffset.UnixEpoch; Parent = None }
+                        Created = DateTimeOffset.UnixEpoch; Parent = None; Style = None }
                     Pages =
                       [ pageOf 0 openingEvents None
                         pageOf 1 [] climb
@@ -554,7 +570,7 @@ let tests =
                         Id = "s"
                         Title = "t"
                         Seed = 1UL
-                        Created = DateTimeOffset.UnixEpoch; Parent = None }
+                        Created = DateTimeOffset.UnixEpoch; Parent = None; Style = None }
                     Pages = [ pageOf 0 openingEvents None ] }
 
               // Every /history read fails twice (a 500, then a refused connection) before the prompt is done.
@@ -592,7 +608,7 @@ let tests =
                         Id = "s"
                         Title = "t"
                         Seed = 1UL
-                        Created = DateTimeOffset.UnixEpoch; Parent = None }
+                        Created = DateTimeOffset.UnixEpoch; Parent = None; Style = None }
                     Pages = [ pageOf 0 openingEvents None ] }
 
               let failing (request: Seen) _ =
@@ -620,7 +636,7 @@ let tests =
                         Id = "s"
                         Title = "t"
                         Seed = 1UL
-                        Created = DateTimeOffset.UnixEpoch; Parent = None }
+                        Created = DateTimeOffset.UnixEpoch; Parent = None; Style = None }
                     Pages = [ pageOf 0 openingEvents None ] }
 
               // Queued, then never finished.
@@ -657,7 +673,7 @@ let tests =
                         Id = "s"
                         Title = "t"
                         Seed = 1UL
-                        Created = DateTimeOffset.UnixEpoch; Parent = None }
+                        Created = DateTimeOffset.UnixEpoch; Parent = None; Style = None }
                     Pages = [ pageOf 0 openingEvents None ] }
 
               let comfy (request: Seen) _ =
@@ -686,6 +702,65 @@ let tests =
                   Expect.isTrue (File.Exists(Path.Combine(root, "s", "pages", "0.png"))) "on disk"
                   let error = Expect.wantError illustration.Freed "not freed"
                   Expect.stringStarts error "ComfyUI did not free its memory: GPU memory still 25000 MiB" "reason"
+              finally
+                  if Directory.Exists root then
+                      Directory.Delete(root, true)
+          }
+
+          testTask "a story's style preset draws its portraits, its pages and its cover; an old story keeps its bible's (#10)" {
+              let root = Path.Combine(Path.GetTempPath(), $"rpggen-illustrate-{Guid.NewGuid():N}")
+              let watercolour = (tryStyle "watercolour").Value
+
+              let storyOf id style : Store.Story =
+                  { Header =
+                      { LogVersion = Store.currentLogVersion
+                        Id = id
+                        Title = "test"
+                        Seed = 1UL
+                        Created = DateTimeOffset.UnixEpoch
+                        Parent = None
+                        Style = style }
+                    Pages =
+                      [ pageOf 0 openingEvents None
+                        pageOf 1 [] (Some { Shot = "Bram holds the rope while Mira climbs"; Mood = "tense" }) ] }
+
+              let comfy (request: Seen) (_: Seen list) =
+                  match request.Path with
+                  | "/upload/image" -> 200, utf8 """{"name":"x.png","subfolder":"rpggen","type":"input"}"""
+                  | "/prompt" -> 200, utf8 """{"prompt_id":"x"}"""
+                  | path when path.StartsWith "/history/" -> 200, utf8 (succeeded (path.Substring 9))
+                  | "/view" -> 200, pngHeader 768 1024
+                  | "/free" -> 200, [||]
+                  | _ -> 404, [||]
+
+              let prompts (fake: FakeComfy) = fake.Seen |> List.filter (fun request -> request.Path = "/prompt") |> List.map _.Body
+
+              try
+                  // A preset story: two portraits and the page, then (portraits on disk) the cover.
+                  let styled = storyOf "styled" (Some "watercolour")
+                  let pageFake = new FakeComfy(comfy)
+                  let! page = Illustrate.page (clientOf pageFake) idleGpu (Store.StoriesRoot root) styled 1 CancellationToken.None
+                  Expect.isOk page "page drawn"
+                  let coverFake = new FakeComfy(comfy)
+                  let! cover = Illustrate.cover (clientOf coverFake) idleGpu (Store.StoriesRoot root) styled CancellationToken.None
+                  Expect.isOk cover "cover drawn"
+                  let drawn = prompts pageFake @ prompts coverFake
+                  Expect.equal drawn.Length 4 "two portraits, a page and a cover"
+
+                  for body in drawn do
+                      Expect.stringContains body $"Style: {watercolour.Prompt}." "the preset's prompt"
+                      Expect.isFalse (body.Contains engraving) "not the bible's engraving"
+
+                  // A story begun before presets (no Style): its bible's style, as before.
+                  let old = storyOf "old" None
+                  let oldFake = new FakeComfy(comfy)
+                  let! oldPage = Illustrate.page (clientOf oldFake) idleGpu (Store.StoriesRoot root) old 1 CancellationToken.None
+                  Expect.isOk oldPage "old page drawn"
+                  let bibleStyle = styleOf (worldAt old.Pages 1).Bible
+
+                  for body in prompts oldFake do
+                      Expect.stringContains body $"Style: {bibleStyle}." "the bible's style"
+                      Expect.isFalse (body.Contains watercolour.Prompt) "no preset"
               finally
                   if Directory.Exists root then
                       Directory.Delete(root, true)

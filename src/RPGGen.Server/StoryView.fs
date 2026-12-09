@@ -134,7 +134,9 @@ type HeaderView =
       /// Set on a fork: the story it was taken from and the page.
       Parent: ParentLink option
       /// The cover drawn for the library (#38), relative to the story folder; None until drawn.
-      Cover: string option }
+      Cover: string option
+      /// The art style preset its pictures are drawn in (#10, a `CreationView.Styles` key); None: the world's own.
+      Style: string option }
 
 type StoryView =
     { Header: HeaderView
@@ -453,7 +455,8 @@ let headerView (header: StoryHeader) : HeaderView =
       Title = header.Title
       Created = header.Created
       Parent = header.Parent
-      Cover = None }
+      Cover = None
+      Style = header.Style }
 
 /// The header with its cover, when `onDisk` says it is drawn (#38).
 let headerDrawn (onDisk: string -> bool) (header: StoryHeader) : HeaderView =
@@ -624,13 +627,16 @@ type ClassView =
 /// An ability as the wizard offers it: `Field` is its name in AbilityScores (the placed array).
 type AbilityChoice = { Key: Ability; Name: string; Field: string }
 
+/// An art style preset as the wizard offers it (#10): its prompt stays on the server.
+type StyleView = { Key: string; Name: string }
+
 /// Everything the wizard's page offers, from Core: the page holds no rules of its own.
 type CreationView =
     { Classes: ClassView list
       Abilities: AbilityChoice list
       StandardArray: int list
-      /// The art style a new world starts with (Illustrate's default engraving).
-      ArtStyle: string
+      /// The art style presets (#10), the default first; the new-story request names one by its key.
+      Styles: StyleView list
       MaxParty: int
       MaxTitle: int
       MaxName: int
@@ -662,7 +668,7 @@ let creation: CreationView =
         [ Strength, "Str"; Dexterity, "Dex"; Constitution, "Con"; Intelligence, "Int"; Wisdom, "Wis"; Charisma, "Cha" ]
         |> List.map (fun (ability, field) -> { Key = ability; Name = string ability; Field = field })
       StandardArray = Creation.standardArray
-      ArtStyle = Illustrate.engraving
+      Styles = Illustrate.styles |> List.map (fun preset -> { Key = preset.Key; Name = preset.Name })
       MaxParty = Creation.maxParty
       MaxTitle = Creation.maxTitle
       MaxName = Creation.maxName

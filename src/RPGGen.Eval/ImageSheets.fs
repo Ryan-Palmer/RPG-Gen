@@ -32,6 +32,8 @@ type StorySheet =
       /// From the sheet's folder to the story folder, with a trailing slash ("../stories/compass-shore/").
       Prefix: string
       Pages: Page list
+      /// The story header's art style preset (#10), for a prompt recomputed without drawn.jsonl.
+      Style: string option
       Drawn: Map<int, Drawn>
       /// The judge's answer per question (majority over repeats); empty when not judged.
       Answers: (Vision.Question * Vision.Answer) list
@@ -109,7 +111,7 @@ let private pageFigure (sheet: StorySheet) (page: Page) =
             let error = drawn.Error |> Option.map (fun error -> $"<div class=no>failed: {encode error}</div>") |> Option.defaultValue ""
             drawn.Prompt, drawn.Seed, timings + gpu, error
         | None ->
-            let style = Illustrate.styleOf world.Bible
+            let style = Illustrate.styleFor sheet.Style world.Bible
             let place = World.tryLocation world.PartyLocation world
             Illustrate.pagePrompt style shot place cast, Illustrate.pageSeed sheet.Story page.Number, "", "<div class=note>prompt and seed recomputed (no drawn.jsonl)</div>"
 

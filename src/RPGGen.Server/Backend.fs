@@ -16,10 +16,17 @@ type Tale =
       Genre: string
       Party: string list }
 
-/// What a new story begins from: one of the backend's tales, or a world written in the new-story wizard.
+/// What a new story begins from: one of the backend's tales, or a world written in the new-story wizard, with the art
+/// style preset chosen there (#10; an `Illustrate.styles` key, already checked; None: the bible's own ArtStyle).
 type Beginning =
     | FromTale of key: string
-    | Written of Setup.OpeningSpec
+    | Written of Setup.OpeningSpec * style: string option
+
+/// The art style preset a new story's header keeps (#10): the wizard's pick; a tale draws in its bible's style.
+let styleOf (beginning: Beginning) =
+    match beginning with
+    | Written(_, style) -> style
+    | FromTale _ -> None
 
 type Backend =
     { /// The tales a new story can begin from; the first is the default.
@@ -53,7 +60,7 @@ let live () =
       Opening =
         fun beginning _ emit ct ->
             match beginning with
-            | Written spec -> Pipeline.opening engine spec emit ct
+            | Written(spec, _) -> Pipeline.opening engine spec emit ct
             | FromTale key ->
                 match samples |> List.tryFind (fun (candidate, _) -> candidate = key) with
                 | Some(_, spec) -> Pipeline.opening engine spec emit ct

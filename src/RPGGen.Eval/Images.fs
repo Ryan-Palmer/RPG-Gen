@@ -56,7 +56,7 @@ let export (root: Store.StoriesRoot) (scenario: string) (seed: int) (reseed: str
               Id = id
               Title = (Evolve.ofPages pages).Bible.Title
               Seed = uint64 seed
-              Created = DateTimeOffset.UnixEpoch; Parent = None }
+              Created = DateTimeOffset.UnixEpoch; Parent = None; Style = None }
 
         do! Store.create root header
         do! pages |> List.traverseResultM (Store.append root id) |> Result.ignore
@@ -158,6 +158,7 @@ let writeSheets (source: Source) (judgedName: string option) =
                               Story = entry.Story
                               Prefix = source.Prefix entry.Story
                               Pages = story.Pages
+                              Style = story.Header.Style
                               Drawn = drawn |> List.filter (fun line -> line.Story = entry.Story) |> List.map (fun line -> line.Page, line) |> Map.ofList
                               Answers = storyAnswers
                               Flipped = flipped

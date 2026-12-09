@@ -49,6 +49,41 @@ let staging = "Show the action in mid-movement, seen from the side, not posing f
 let styleOf (bible: WorldBible) =
     if String.IsNullOrWhiteSpace bible.ArtStyle then engraving else bible.ArtStyle.Trim()
 
+/// A named art style the wizard offers (#10). `Prompt` is the fixed text every picture of the story is drawn with.
+/// A story stores only the key, and resolves it at each draw: a shipped preset's prompt never changes (a revised
+/// style gets a new key), or a story's later pictures would not match its earlier ones.
+type StylePreset = { Key: string; Name: string; Prompt: string }
+
+/// The presets, the default first. Engraving is the Phase 0 pick; watercolour and gouache are the Phase 0 samples
+/// (`spikes/s2-comfy/bakeoff.py`); ink and wash and illuminated are new. Only engraving is measured (DECISIONS 9 Dec).
+let styles: StylePreset list =
+    [ { Key = "engraving"; Name = "Woodcut engraving"; Prompt = engraving }
+      { Key = "watercolour"
+        Name = "Watercolour"
+        Prompt = "storybook illustration, loose watercolour and ink, soft washes, visible paper texture, warm muted palette" }
+      { Key = "gouache"
+        Name = "Gouache"
+        Prompt = "classic children's book illustration, opaque gouache painting, rich colour, gentle lighting, painterly brushwork" }
+      { Key = "ink-and-wash"
+        Name = "Ink and wash"
+        Prompt = "pen and ink drawing with grey ink wash, fine confident linework, soft tonal washes, sparse touches of colour, old storybook plate" }
+      { Key = "illuminated"
+        Name = "Illuminated manuscript"
+        Prompt = "medieval illuminated manuscript miniature, flat bright colours, gold leaf highlights, fine black outlines, patterned background" } ]
+
+/// The preset a new story starts with.
+let defaultStyle = styles.Head
+
+let tryStyle (key: string) = styles |> List.tryFind (fun preset -> preset.Key = key)
+
+/// The style a story's pictures are drawn in: its header's preset (`StoryHeader.Style`), else (a story begun before
+/// presets, a tale, or a key no longer known) its world bible's own style.
+let styleFor (preset: string option) (bible: WorldBible) =
+    preset
+    |> Option.bind tryStyle
+    |> Option.map _.Prompt
+    |> Option.defaultWith (fun () -> styleOf bible)
+
 // ---------- Seeds ----------
 
 /// A seed that is the same on every run and machine (`hash` and GetHashCode are randomised per process): the first
@@ -466,7 +501,7 @@ let private illustrate client (folder: string) (story: Store.Story) (number: int
             |> Result.requireSome $"story {story.Header.Id} has no page {number}"
 
         let world = worldAt story.Pages number
-        let style = styleOf world.Bible
+        let style = styleFor story.Header.Style world.Bible
         let shot = shotOf page world
         let! cast, portraitSeconds, references = sit client folder story style number (cast world shot.Shot) ct
         let width, height = pageSize
@@ -497,7 +532,7 @@ let private drawCover client (folder: string) (story: Store.Story) ct =
         // The opening page's world: a cover drawn late for an old story still shows how the tale began.
         let opening = story.Pages |> List.map _.Number |> List.min
         let world = worldAt story.Pages opening
-        let style = styleOf world.Bible
+        let style = styleFor story.Header.Style world.Bible
         let! cast, portraitSeconds, references = sit client folder story style opening (coverCast world) ct
         let width, height = coverSize
 

@@ -216,4 +216,7 @@ type StoryHeader =
       Seed: uint64
       Created: System.DateTimeOffset
       /// Set only on a fork (Store.fork); missing reads as None.
-      Parent: ParentLink option }
+      Parent: ParentLink option
+      /// The art style preset every picture is drawn in (#10, `Illustrate.styles` key), chosen in the wizard; a fork
+      /// keeps its parent's. None (missing in a story begun before presets, or a tale): the world bible's ArtStyle.
+      Style: string option }
