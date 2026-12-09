@@ -442,5 +442,106 @@ let private roundTests =
 
               Expect.equal (play Advantage) (play Normal) "the others roll the same" ]
 
+// ---------- invariants: a fall during the round ----------
+
+/// A round page holding the rolls (the rest is irrelevant to the check).
+let private roundPage (rolls: RollResult list) : Page =
+    { Number = 4
+      Input = ""
+      Actions = []
+      Rolls = rolls
+      Round = Some 1
+      Defaulted = None
+      Requested = []
+      Rejected = []
+      Repaired = false
+      FirstOps = None
+      FirstRejected = None
+      Events = []
+      Beat = ""
+      Summary = ""
+      Narration = ""
+      Shot = None
+      ImagePrompt = None
+      Image = None
+      Audio = None
+      Timings = Map.empty }
+
+let private genFight =
+    gen {
+        let! seed = genSeed
+        let! miraHp = Gen.choose (1, 9)
+        let! bramHp = Gen.choose (1, 12)
+        let! wolfHp = Gen.choose (1, 11)
+        let! greyHp = Gen.choose (1, 11)
+        let! initiatives = Gen.listOfLength 4 (Gen.choose (1, 20))
+        return seed, [ miraHp; bramHp; wolfHp; greyHp ], initiatives
+    }
+
+/// A generated fight's world: HP and initiative as drawn, everyone Close, everyone on code's default orders.
+let private fightWorld (_: uint64, hps: int list, initiatives: int list) =
+    let ids = [ miraId; bramId; wolfId; greyId ]
+    let hurt = List.zip ids hps |> List.fold (fun current (id, hp) -> withHp id hp current) arena
+
+    let order =
+        List.zip ids initiatives
+        |> List.map (fun (id, initiative) -> if id = miraId || id = bramId then party id initiative else foe id initiative Close)
+        |> Combat.sortOrder hurt
+
+    hurt |> fighting order
+
+let private playFight ((seed, _, _) as fight) =
+    let current = fightWorld fight
+    let combat = combatOf current
+    let orders, _ = Combat.withDefaults current combat [] []
+    Combat.round (Combat.streams seed 4 combat) current orders
+
+let private invariantTests =
+    testList
+        "invariants"
+        [ test "a turn taken after falling earlier in the round is caught, whichever side fell" {
+              let roll =
+                  { Faces = [ 15 ]
+                    Kept = 15
+                    Modifier = 4
+                    Total = 19
+                    Advantage = Normal }
+
+              let current = arena |> withHp bramId 3 |> withHp wolfId 2 |> fighting [ foe wolfId 20 Close; party bramId 10 ]
+              let bite = Attacked(wolfId, bramId, "Bite", roll, 18, true, false, 4)
+              let swing = Attacked(bramId, wolfId, "Longsword", roll, 12, true, false, 6)
+              Expect.equal (Invariants.checkPage current (roundPage [ bite; swing ])) [ "page 4: Bram takes a turn while Down" ] "downed by the bite"
+              Expect.equal (Invariants.checkPage current (roundPage [ swing; bite ])) [ "page 4: Wolf takes a turn while Dead" ] "killed by the swing"
+              Expect.isEmpty (Invariants.checkPage current (roundPage [ bite; Skipped(bramId, "down") ])) "a lost turn is fine"
+              let miss = Attacked(wolfId, bramId, "Bite", roll, 18, false, false, 0)
+              Expect.isEmpty (Invariants.checkPage current (roundPage [ miss; swing ])) "a miss downs nobody"
+          }
+
+          test "the order of battle must stay highest first" {
+              let sorted = arena |> fighting [ party miraId 20; foe wolfId 12 Near ]
+              Expect.isEmpty (Invariants.check arena sorted) "sorted"
+              let unsorted = arena |> fighting [ foe wolfId 12 Near; party miraId 20 ]
+              Expect.contains (Invariants.check arena unsorted) "the order of battle is not highest first (wolf 12 before mira 20)" "caught"
+          }
+
+          test "the generated fights see falls during the round" {
+              let falls =
+                  Gen.sample 200 genFight
+                  |> Array.filter (fun fight ->
+                      (playFight fight).Rolls
+                      |> List.exists (function
+                          | Skipped(_, ("down" | "dead")) -> true
+                          | _ -> false))
+                  |> Array.length
+
+              Expect.isGreaterThan falls 20 $"{falls}/200 rounds have a turn lost to a fall"
+          }
+
+          property "the round runner never gives a fallen combatant a turn" genFight
+          <| fun fight ->
+              let current, outcome = fightWorld fight, playFight fight
+              Expect.isEmpty (Invariants.checkPage current (roundPage outcome.Rolls)) "no turn while fallen"
+              Expect.isEmpty (Invariants.check current outcome.World) "the world stays sound" ]
+
 [<Tests>]
-let tests = testList "combat round" [ initiativeTests; defaultTests; roundTests ]
+let tests = testList "combat round" [ initiativeTests; defaultTests; roundTests; invariantTests ]

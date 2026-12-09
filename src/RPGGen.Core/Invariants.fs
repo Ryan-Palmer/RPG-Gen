@@ -90,6 +90,11 @@ let check (before: World) (world: World) : string list =
               | Some character when character.Location <> world.PartyLocation -> $"{character.Name} fights from elsewhere"
               | _ -> ()
 
+          // Evolve's CombatantJoined places a newcomer by this rule, so the order must keep it (#96).
+          for ahead, behind in combat.Order |> List.pairwise do
+              if ahead.Initiative < behind.Initiative then
+                  $"the order of battle is not highest first ({Id.character ahead.Id} {ahead.Initiative} before {Id.character behind.Id} {behind.Initiative})"
+
           for shared, count in combat.Order |> List.countBy _.Id do
               if count > 1 then $"{Id.character shared} is in the order of battle {count} times"
 
@@ -101,8 +106,8 @@ let check (before: World) (world: World) : string list =
               | _ -> $"death saves for {Id.character id}, who is not a downed party member" ]
 
 /// Broken invariants of one page that the worlds alone cannot show, given the world `before` it: fights begin one at a
-/// time and with a foe, and on a round page nobody Down or Dead at its start takes a turn (a death save is not a turn;
-/// a saving throw is not one either). Someone who falls during the round is not caught here.
+/// time and with a foe, and on a round page nobody Down or Dead takes a turn: not anyone fallen at its start (a death save is not a turn;
+/// a saving throw is not one either), nor anyone who fell to an earlier turn's hit.
 let checkPage (before: World) (page: Page) : string list =
     let name id =
         before.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
@@ -122,22 +127,37 @@ let checkPage (before: World) (page: Page) : string list =
             (before, [])
         |> snd
 
-    let fallen id =
-        before.Characters.TryFind id |> Option.exists (fun character -> character.Life <> Alive)
+    let turnTaker =
+        function
+        | Checked(actor, (SkillCheck _ | AbilityCheck _), _, _, _)
+        | Contested(actor, _, _, _, _)
+        | Attacked(actor, _, _, _, _, _, _, _)
+        | Closed(actor, _, _) -> Some actor
+        | _ -> None
 
+    // The rolls are in turn order, so replaying each hit's damage (Decide.damage, which ignores the damage type)
+    // shows who has fallen by each turn: someone downed by an earlier turn this round is caught too (#96).
     let turns =
         if page.Round.IsNone then
             []
         else
             page.Rolls
-            |> List.choose (function
-                | Checked(actor, (SkillCheck _ | AbilityCheck _), _, _, _)
-                | Contested(actor, _, _, _, _)
-                | Attacked(actor, _, _, _, _, _, _, _)
-                | Closed(actor, _, _) -> Some actor
-                | _ -> None)
-            |> List.filter fallen
-            |> List.distinct
-            |> List.map (fun actor -> $"page {page.Number}: {name actor} takes a turn while {before.Characters[actor].Life}")
+            |> List.fold
+                (fun (world: World, found) roll ->
+                    let found =
+                        match turnTaker roll |> Option.bind world.Characters.TryFind with
+                        | Some actor when actor.Life <> Alive -> found @ [ actor.Id, actor.Life ]
+                        | _ -> found
+
+                    match roll with
+                    | Attacked(_, target, _, _, _, true, _, amount) ->
+                        match world.Characters.TryFind target with
+                        | Some hit -> Evolve.fold world (Decide.damage hit amount Bludgeoning ""), found
+                        | None -> world, found
+                    | _ -> world, found)
+                (before, [])
+            |> snd
+            |> List.distinctBy fst
+            |> List.map (fun (actor, life) -> $"page {page.Number}: {name actor} takes a turn while {life}")
 
     began @ turns
