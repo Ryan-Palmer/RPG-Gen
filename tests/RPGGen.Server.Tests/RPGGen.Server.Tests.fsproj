@@ -15,6 +15,7 @@
     <Compile Include="StoreTests.fs" />
     <Compile Include="SseTests.fs" />
     <Compile Include="RepliesTests.fs" />
+    <Compile Include="UndoTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 
