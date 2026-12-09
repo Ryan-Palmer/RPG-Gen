@@ -375,11 +375,15 @@ let private illustrate client (folder: string) (story: Store.Story) (number: int
 /// keeps ~0.6 GB of CUDA context once it has run).
 let freedMargin = 1536
 
-/// Evict FLUX.3 and wait until the device's memory is back to `before` + `freedMargin` MiB.
-let private freeAndSettle (client: Client) (gpuUsed: CancellationToken -> Threading.Tasks.Task<Result<int, string>>) before ct =
+/// Evict FLUX.3 and wait until the device's memory is back to `before` + `freedMargin` MiB. On its own token, bounded
+/// by FreeTimeout: a caller who cancelled the pictures still needs the memory back.
+let private freeAndSettle (client: Client) (gpuUsed: CancellationToken -> Threading.Tasks.Task<Result<int, string>>) before =
     taskResult {
-        do! Comfy.free client ct
-        return! Gpu.waitUntilAtMost gpuUsed (before + freedMargin) (TimeSpan.FromMilliseconds 200.0) client.Settings.FreeTimeout ct
+        use bounded = new CancellationTokenSource(client.Settings.FreeTimeout + TimeSpan.FromSeconds 5.0)
+        do! Comfy.free client bounded.Token
+
+        return!
+            Gpu.waitUntilAtMost gpuUsed (before + freedMargin) (TimeSpan.FromMilliseconds 200.0) client.Settings.FreeTimeout bounded.Token
     }
 
 /// Illustrate one stored page: make the missing portraits of its cast (portraits/<character-id>.png), then the page
@@ -398,7 +402,7 @@ let page
         let! before = gpuUsed ct |> TaskResult.mapError (sprintf "GPU memory before illustrating: %s")
         let! illustrated = illustrate client (Store.folder root story.Header.Id) story number ct |> Task.map Ok
         let freeing = Diagnostics.Stopwatch.StartNew()
-        let! freed = freeAndSettle client gpuUsed before ct |> Task.map Ok
+        let! freed = freeAndSettle client gpuUsed before |> Task.map Ok
         let freeSeconds = Math.Round(freeing.Elapsed.TotalSeconds, 2)
 
         return!

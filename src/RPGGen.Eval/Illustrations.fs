@@ -54,16 +54,36 @@ let private sheet (storyTitle: string) (folder: string) (lines: Line list) =
             $"<figure><img src='portraits/{encode file}' width='192'><figcaption>{encode (Path.GetFileNameWithoutExtension file)}</figcaption></figure>")
         |> String.concat ""
 
+    // Every page image on disk (earlier runs too); this run's prompt and timings where it made the page.
+    let onDisk =
+        let directory = Path.Combine(folder, "pages")
+
+        if Directory.Exists directory then
+            Directory.GetFiles(directory, "*.png")
+            |> Array.choose (fun file ->
+                match Int32.TryParse(Path.GetFileNameWithoutExtension file) with
+                | true, number -> Some number
+                | _ -> None)
+            |> List.ofArray
+        else
+            []
+
     let pageFigures =
         lines
-        |> List.map (fun line ->
-            match line.Outcome with
-            | Ok illustration ->
+        |> List.map _.Number
+        |> List.append onDisk
+        |> List.distinct
+        |> List.sort
+        |> List.map (fun number ->
+            match lines |> List.tryFind (fun line -> line.Number = number) |> Option.map _.Outcome with
+            | Some(Ok illustration) ->
                 let timings =
                     illustration.Timings |> Map.toList |> List.map (fun (stage, seconds) -> $"{stage} {seconds} s") |> String.concat ", "
 
-                $"<figure class='page'><img src='{illustration.Image}' width='512'><figcaption><b>Page {line.Number}</b> (seed {illustration.Seed}; {encode timings})<br>{encode illustration.Prompt}</figcaption></figure>"
-            | Error error -> $"<figure class='page'><figcaption><b>Page {line.Number}</b> failed: {encode error}</figcaption></figure>")
+                $"<figure class='page'><img src='{illustration.Image}' width='512'><figcaption><b>Page {number}</b> (seed {illustration.Seed}; {encode timings})<br>{encode illustration.Prompt}</figcaption></figure>"
+            | Some(Error error) -> $"<figure class='page'><figcaption><b>Page {number}</b> failed: {encode error}</figcaption></figure>"
+            | None ->
+                $"<figure class='page'><img src='pages/{number}.png' width='512'><figcaption><b>Page {number}</b> (an earlier run)</figcaption></figure>")
         |> String.concat ""
 
     let html =

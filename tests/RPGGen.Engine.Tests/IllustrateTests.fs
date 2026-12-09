@@ -339,6 +339,43 @@ let tests =
                       Directory.Delete(root, true)
           }
 
+          testTask "page: cancelled while the image runs, ComfyUI is still freed" {
+              let root = Path.Combine(Path.GetTempPath(), $"rpggen-illustrate-{Guid.NewGuid():N}")
+
+              let story: Store.Story =
+                  { Header =
+                      { LogVersion = Store.currentLogVersion
+                        Id = "s"
+                        Title = "t"
+                        Seed = 1UL
+                        Created = DateTimeOffset.UnixEpoch }
+                    Pages = [ pageOf 0 openingEvents None ] }
+
+              // Queued, then never finished.
+              let stuck (request: Seen) _ =
+                  match request.Path with
+                  | "/prompt" -> 200, utf8 """{"prompt_id":"x"}"""
+                  | path when path.StartsWith "/history/" -> 200, utf8 "{}"
+                  | _ -> 200, [||]
+
+              let fake = new FakeComfy(stuck)
+
+              let client =
+                  { clientOf fake with
+                      Settings = { quick with ImageTimeout = TimeSpan.FromSeconds 30.0 } }
+
+              let cancel = new CancellationTokenSource(TimeSpan.FromMilliseconds 100.0)
+
+              try
+                  let! result = Illustrate.page client idleGpu (Store.StoriesRoot root) story 0 cancel.Token
+                  Expect.equal result (Error "cancelled") "cancelled"
+                  let free = fake.Seen |> List.tryFind (fun request -> request.Path = "/free")
+                  Expect.equal (free |> Option.map _.Method) (Some "POST") "POST /free sent despite the cancellation"
+              finally
+                  if Directory.Exists root then
+                      Directory.Delete(root, true)
+          }
+
           testTask "page: memory that does not come back after /free is an Error naming the image made" {
               let root = Path.Combine(Path.GetTempPath(), $"rpggen-illustrate-{Guid.NewGuid():N}")
 
