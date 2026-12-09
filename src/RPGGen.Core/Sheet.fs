@@ -59,7 +59,13 @@ let armorClass (world: World) (character: Character) =
         |> List.tryPick (function
             | BodyArmorItem armor -> Some armor
             | _ -> None)
-        |> Option.map (fun armor -> armor.BaseAc + (armor.DexCap |> Option.map (min dexterity) |> Option.defaultValue dexterity))
+        // SRD: light armour adds the Dex modifier, medium adds it up to +2 (a penalty still counts), heavy adds
+        // none at all, not even a penalty (#81).
+        |> Option.map (fun armor ->
+            match armor.Category, armor.DexCap with
+            | Srd.ArmorCategory.Heavy, _ -> armor.BaseAc
+            | _, Some cap -> armor.BaseAc + min dexterity cap
+            | _, None -> armor.BaseAc + dexterity)
         |> Option.defaultValue (10 + dexterity)
 
     let shield =
