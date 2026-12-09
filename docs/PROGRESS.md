@@ -1,5 +1,7 @@
 # Progress
 
+[![CI](https://github.com/Ryan-Palmer/RPG-Gen/actions/workflows/ci.yml/badge.svg?branch=v2)](https://github.com/Ryan-Palmer/RPG-Gen/actions/workflows/ci.yml?query=branch%3Av2)
+
 Read `CLAUDE.md`, then this file, then the current phase in `docs/PLAN.md`.
 
 ## Current phase: 1 — Core and a text-only playable game
