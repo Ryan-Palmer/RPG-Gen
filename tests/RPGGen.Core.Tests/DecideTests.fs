@@ -318,6 +318,34 @@ let tests =
               Expect.isFalse (ids |> List.exists world.Items.ContainsKey) "none clash with Mira's rope"
           }
 
+          test "a new character's kit never shares the character's id, and blank kit names are refused" {
+              let carrying name things : Op =
+                  CreateCharacter
+                      { Name = name
+                        Concept = name
+                        Visual = name
+                        Description = ""
+                        StatBlock = None
+                        Attitude = Friendly
+                        Place = Place "here"
+                        Carrying = things }
+
+              // "Rope" is free as an id in the fixture (Mira's is "mira-rope"): the character takes it.
+              let after, events = apply world [ carrying "Rope" [ "Rope" ] ]
+              Expect.isTrue (after.Characters.ContainsKey(CharacterId "rope")) "the character is 'rope'"
+              let ropes = events |> List.choose (function ItemCreated item when item.Name = "Rope" -> Some(Id.item item.Id) | _ -> None)
+              Expect.equal ropes [ "rope-2" ] "the rope takes the next id"
+              Expect.isEmpty (Invariants.check world after) "no broken invariants"
+
+              decide [ 1 ] world (carrying "Pip" [ ""; "!!!"; "Rope" ]) |> rejectedWith 2
+          }
+
+          test "the invariants catch one id used by two kinds" {
+              let item = world.Items[ItemId "mira-rope"]
+              let clash = { world with Items = world.Items.Add(ItemId "mira", { item with Id = ItemId "mira" }) }
+              Expect.isNonEmpty (Invariants.check world clash) "mira is a character and an item"
+          }
+
           test "conditions expire when time passes" {
               let poisoned, _ = apply world [ AddCondition(miraId, Poisoned, Some 60) ]
               let later, events = apply poisoned [ AdvanceTime 61 ]

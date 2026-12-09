@@ -313,14 +313,15 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
           for name in spec.Carrying do
               name, Gear, false ]
 
-    // Each item's id must differ from the ids already given to this character's earlier items.
+    // Each item's id must differ from the character's own (not in the world yet) and from the ids already given
+    // to this character's earlier items.
     let kit =
         wanted
         |> List.fold
             (fun (made, taken: Set<string>) (name, kind, equip) ->
                 let item = gearItem world taken.Contains id name kind
                 (item, equip) :: made, taken.Add(Id.item item.Id))
-            ([], Set.empty)
+            ([], Set.singleton (Id.character id))
         |> fst
         |> List.rev
 
@@ -343,7 +344,10 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                     [ notBlank "Name" spec.Name
                       notBlank "Visual" spec.Visual
                       (spec.StatBlock |> Option.forall (Srd.tryStatBlock >> Option.isSome)),
-                      $"""unknown stat block; use one of: {Srd.statBlocks |> List.map _.Key |> String.concat ", "}, or null""" ]
+                      $"""unknown stat block; use one of: {Srd.statBlocks |> List.map _.Key |> String.concat ", "}, or null"""
+                      // Each carried thing becomes an item with an id from its name.
+                      for name in spec.Carrying do
+                          Slug.ofName name <> "", $"Carrying: '{name}' is not a name (it gives an empty id)" ]
 
             return newNpc world spec locationId (CharacterId id)
         }

@@ -64,4 +64,13 @@ let check (before: World) (world: World) : string list =
                 world.Items.Keys |> Seq.map Id.item
                 world.Locations.Keys |> Seq.map Id.location ] do
           if not (Slug.isValid id) then $"bad id {id}"
+      // Ids are unique across kinds: one string names one thing (Destination and EntityRef rely on it).
+      for shared, count in
+          Seq.concat
+              [ world.Characters.Keys |> Seq.map Id.character
+                world.Items.Keys |> Seq.map Id.item
+                world.Locations.Keys |> Seq.map Id.location
+                world.Quests.Keys |> Seq.map Id.quest ]
+          |> Seq.countBy id do
+          if count > 1 then $"id {shared} names {count} things"
       if not (List.isEmpty before.Party) && world.Party <> before.Party then "the party changed" ]
