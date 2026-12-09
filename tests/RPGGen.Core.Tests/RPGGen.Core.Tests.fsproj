@@ -12,6 +12,7 @@
     <Compile Include="ObjectsTests.fs" />
     <Compile Include="HostilityTests.fs" />
     <Compile Include="CompletionTests.fs" />
+    <Compile Include="CommandsTests.fs" />
     <Compile Include="DiceTests.fs" />
     <Compile Include="CreationTests.fs" />
     <Compile Include="Main.fs" />

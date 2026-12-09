@@ -520,6 +520,15 @@ let pageTimings (interpretCall: Llm.CallRecord) (extraCalls: Llm.CallRecord list
           "resampled", structured |> List.filter _.Resampled |> List.length |> float
           "total", totalSeconds ]
 
+/// The Interpreter's place in a command turn's timings: no call, no seconds.
+let private commandCall: Llm.CallRecord =
+    { Agent = "command"
+      Seconds = 0.0
+      FirstTokenSeconds = None
+      InputTokens = None
+      OutputTokens = None
+      Resampled = false }
+
 /// Take a turn on a story. Returns the finished page (not yet stored).
 let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: string) (emit: TurnEvent -> unit) (ct: CancellationToken) =
     taskResult {
@@ -534,10 +543,22 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
         let summaries = pages |> List.map _.Summary
         let slice0 = Prompts.stateSlice world0 summaries
 
-        // 1. Interpret
-        emit (Stage "interpreting")
-        let! actions, interpretCall, extraCalls =
-            interpret engine world0 slice0 input ct |> Task.map withExtras
+        // 1. Interpret; a slash command (Core/Commands.fs, #89) is parsed by code instead, with no model call, and a
+        // command that does not fit the world fails the turn with its reason. The Resolver and Narrator read a
+        // command as its actions' intents; the page keeps what was typed.
+        let! actions, interpretCall, extraCalls, said =
+            match Commands.ofInput world0 input with
+            | None ->
+                task {
+                    emit (Stage "interpreting")
+                    let! interpreted = interpret engine world0 slice0 input ct
+                    return interpreted |> withExtras |> Result.map (fun (actions, call, extra) -> actions, call, extra, input)
+                }
+            | Some parsed ->
+                span.Tag("rpggen.command", parsed |> Result.either Json.serialize id)
+                parsed
+                |> Result.map (fun actions -> actions, commandCall, [], Commands.said actions)
+                |> Threading.Tasks.Task.FromResult
         emit (Interpreted actions)
 
         // 2. Mechanics
@@ -552,7 +573,7 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
         emit (Rolled rollText)
 
         // 3. Resolve, with one repair pass
-        let! resolved = resolveStep engine world0 mechanics summaries input actions rng emit ct
+        let! resolved = resolveStep engine world0 mechanics summaries said actions rng emit ct
         let resolution, world2, events2, rejected, repaired =
             resolved.Resolution, resolved.World, resolved.Events, resolved.Rejected, resolved.Repaired
         // The first answer as applied (rest-dropped ops out of both, as on the final answer's Requested/Rejected).
@@ -565,7 +586,7 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
         let facts = Prompts.facts world0 world2 allEvents
         let slice2 = Prompts.stateSlice world2 summaries
         let worn = if engine.WornNote then Prompts.wornPhrases (pages |> List.map _.Narration) else []
-        let! narration, narrateCall = narrate engine (Prompts.narrateUser slice2 input resolution.Beat facts worn) emit ct
+        let! narration, narrateCall = narrate engine (Prompts.narrateUser slice2 said resolution.Beat facts worn) emit ct
 
         let page =
             { Number = number
