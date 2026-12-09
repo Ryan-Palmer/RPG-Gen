@@ -105,11 +105,13 @@ let score (label: string) (actions: PlannedAction list) (results: RollResult lis
             | _ -> false)
     | _ -> failwith $"unknown label '{label}'"
 
-let run (engine: Pipeline.Engine) (items: Item list) (repeats: int) (log: string -> unit) =
+let run (verify: unit -> Threading.Tasks.Task<Result<unit, string>>) (engine: Pipeline.Engine) (items: Item list) (repeats: int) (log: string -> unit) =
     // Every item once per repeat, one at a time (one model), in the order of the set.
     TaskSeq.ofList [ for repeat in 1..repeats do for item in items -> repeat, item ]
     |> TaskSeq.mapAsync (fun (repeat, item) ->
         task {
+            // Stop with a clear error if LM Studio reloaded the model with other settings since the last item.
+            do! ModelGuard.ensure verify $"before item (repeat {repeat}): {item.Input}"
             let world = Fixtures.world item.Fixture
             let slice = Prompts.stateSlice world []
             let stopwatch = Diagnostics.Stopwatch.StartNew()

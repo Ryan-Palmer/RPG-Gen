@@ -9,6 +9,7 @@
     <Compile Include="Probe.fs" />
     <Compile Include="Play.fs" />
     <Compile Include="Fixtures.fs" />
+    <Compile Include="ModelGuard.fs" />
     <Compile Include="Labelled.fs" />
     <Compile Include="ResolverSet.fs" />
     <Compile Include="Metrics.fs" />
