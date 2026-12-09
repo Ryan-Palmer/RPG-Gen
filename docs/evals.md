@@ -113,6 +113,20 @@ new one as a first appearance. Rule, computed by code from the saved pages (`Met
 - **A re-creation:** a `CharacterCreated` of a NonPlayer on a page after the opening whose name matches someone
   who, **in the state before that page** (what the Resolver saw), is not Dead (Down counts as alive) and is at
   the party's location or at the new character's location.
+- **Named people only (Ryan, 9 Dec, #58; metric-definition change):** the created character must be a named
+  person (`Metrics.isNamedPerson`). Same-kind monsters can be real reinforcements, so a name made only of generic
+  words does not count. Generic words are the SRD stat block keys and names, other creature words (goblin, wolf,
+  skeleton, ogre, guard, ...), role words (figure, watcher, gondolier, fisherman, dweller, lurker, stalker, ...)
+  and look or place words (hooded, pale, shadowy, cave, grey, ...), plus "the"/"a"/"an" and numbers. A name with
+  at least one other word is a person: "Barnaby", "Pip", "Old Man Kaelen". Not named: "Goblin", "Goblin 2",
+  "Grey Wolf", "Cave Dweller", "Hooded Figure", "The Watcher", "Gondolier". The stat block is no test: the
+  page events carry the Resolver's request (Concept often holds the stat block key), and every NPC gets a block
+  anyway (a commoner when none is chosen), so a scout can be a named man ("Old Man Kaelen"). The word list is
+  from the saved dev runs; a new descriptor not on it makes a creature count as named (over-count), so check
+  `RecreationSamples` when the Resolver's naming changes. The paragraphs above describe the 8 Dec definition.
+  Rescored 9 Dec (23 saved story runs, `rescore`, scorecards untouched): 108 re-creation pages before, 4 after;
+  per run 0 to 10 before, 0 or 1 after (`baseline-a` 2 to 0, `baseline-b` 10 to 1, `quest-rest` 10 to 0,
+  `hostile-story` 9 to 0). **Earlier baselines need rescoring before comparison.**
 - **Legitimate, not counted:** repeats within one page (a crowd: "Thug", "Thug" on one page get `-2`, `-3` ids;
   the earlier one is not in the state before the page).
 - **Ambiguous, not counted:** repeats of someone dead or elsewhere (a second dockworker in another street may
