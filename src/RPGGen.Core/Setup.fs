@@ -41,9 +41,21 @@ let newPc (world: World) (spec: PcSpec) (location: LocationId) : Validation<Even
             Srd.tryClass spec.Class
             |> Result.requireSome [ $"""unknown class '{spec.Class}'; use one of {Srd.classes |> List.map _.Key |> String.concat ", "}""" ]
 
+        // Worn armour by slot (SRD: one suit of armour and one shield at a time; Decide's Equip replaces).
+        let worn slot =
+            spec.Gear
+            |> List.filter (fun gear ->
+                gear.Equip
+                && (match gear.Kind with
+                    | Armor key -> Srd.tryArmor key |> Option.exists (fun armor -> slot armor.Category)
+                    | _ -> false))
+            |> List.length
+
         do!
             require
                 [ spec.Skills.Length = classData.SkillCount, $"{classData.Name} chooses {classData.SkillCount} skills"
+                  worn (fun category -> category <> Srd.ArmorCategory.Shield) <= 1, $"{spec.Name}: only one body armour can be worn"
+                  worn (fun category -> category = Srd.ArmorCategory.Shield) <= 1, $"{spec.Name}: only one shield can be held at a time"
                   spec.Skills |> List.forall (fun skill -> classData.SkillChoices |> List.contains skill),
                   $"{spec.Name}: a skill is not on the {classData.Name} list"
                   spec.Expertise |> List.forall (fun skill -> spec.Skills |> List.contains skill),
@@ -120,7 +132,12 @@ let newPc (world: World) (spec: PcSpec) (location: LocationId) : Validation<Even
 let opening (spec: OpeningSpec) : Validation<Event list, string> =
     validation {
         do! require [ not spec.Party.IsEmpty, "the party needs at least one character" ]
-        let start = LocationId(Slug.ofName spec.StartName)
+        // Through the same cut as every other id (#86): a long name is cut to the id limit, and a name with no
+        // ASCII letters or digits ("北の森") gives no slug, so the place is "start". Ids valid before are unchanged.
+        let start =
+            match Slug.ofName spec.StartName with
+            | "" -> LocationId "start"
+            | slug -> LocationId(Slug.unique (fun _ -> false) slug)
 
         let first =
             [ StoryBegan(spec.Bible, start)

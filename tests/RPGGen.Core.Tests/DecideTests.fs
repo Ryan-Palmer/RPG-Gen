@@ -237,6 +237,30 @@ let tests =
               Expect.exists errors (fun error -> error.Contains "expertise is chosen twice") "expertise"
           }
 
+          test "the start place gets a valid id: cut to the limit, a fallback when the name gives none (#86)" {
+              let startOf name =
+                  let events = Expect.wantOk (Setup.opening { Fixture.opening with StartName = name }) "valid"
+                  let opened = Evolve.fold Evolve.empty events
+                  Expect.isEmpty (Invariants.check Evolve.empty opened) $"no broken invariants for '{name}'"
+                  Id.location opened.PartyLocation
+
+              Expect.equal (startOf "Cliff Foot") "cliff-foot" "a short name is unchanged"
+              let long = startOf "The Long Grey Shingle Beach Beneath The Weeping Cliffs Of Morrow"
+              Expect.equal long "the-long-grey-shingle-beach-beneath-the" "cut to 40, no trailing hyphen"
+              Expect.equal (startOf "北の森") "start" "no ASCII letters: the fallback"
+          }
+
+          test "a sheet wears one body armour and one shield at most (#86)" {
+              let withGear gear = { Fixture.bram with Gear = Fixture.bram.Gear @ gear }
+              let refusedFor spec = Expect.wantError (Setup.opening { Fixture.opening with Party = [ spec ] }) "refused"
+              let plate = { Name = "Plate"; Kind = Armor "plate-armor"; Equip = true }: Setup.GearSpec
+              Expect.exists (refusedFor (withGear [ plate ])) (fun error -> error.Contains "body armour") "two suits"
+              let shield = { Name = "Buckler"; Kind = Armor "shield"; Equip = true }: Setup.GearSpec
+              Expect.exists (refusedFor (withGear [ shield ])) (fun error -> error.Contains "shield") "two shields"
+              let spare = Setup.opening { Fixture.opening with Party = [ withGear [ { plate with Equip = false } ] ] }
+              Expect.isOk spare "a spare suit carried, not worn, is fine"
+          }
+
           test "a PC at 0 HP goes down and unconscious; an NPC dies" {
               let events = Decide.damage (mira' world) 9 Bludgeoning "fall"
               Expect.contains events (LifeChanged(miraId, Down)) ""
