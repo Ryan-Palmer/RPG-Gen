@@ -209,6 +209,21 @@ let forType<'T> (ids: Ids) = forTypeHiding<'T> [] ids
 /// The schema for 'T with the given ids, or None when it has no valid shape.
 let tryForType<'T> (ids: Ids) = tryForTypeHiding<'T> [] ids
 
+/// A schema with one top-level list field capped lower than `maxItems` (the round's orders: one per member who can
+/// act). The schema unchanged if the field is not a top-level list.
+let capTopList (field: string) (count: int) (schemaJson: string) =
+    match JsonNode.Parse schemaJson with
+    | null -> schemaJson
+    | root ->
+        match root["properties"] with
+        | null -> schemaJson
+        | properties ->
+            match properties[field] with
+            | null -> schemaJson
+            | list ->
+                list["maxItems"] <- JsonValue.Create(min count maxItems)
+                root.ToJsonString()
+
 /// Case names of a union that survive with these ids and hidden cases (for prompts that list the allowed ops).
 let casesHiding<'T> (hidden: (Type * string) list) (ids: Ids) =
     let scope = { Ids = ids; Hidden = hidden }

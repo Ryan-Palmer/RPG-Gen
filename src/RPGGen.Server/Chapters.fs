@@ -51,7 +51,9 @@ let private breakTitle (before: World) (after: World) (visited: Set<LocationId>)
 
             match ending with
             | FightEnd.Won
-            | FightEnd.Surrendered -> $"After the Battle at {place}"
+            | FightEnd.Surrendered
+            // The foes left the field: the party holds it, though one still lives elsewhere.
+            | FightEnd.Routed -> $"After the Battle at {place}"
             | FightEnd.Fled -> $"The Flight from {place}"
             | FightEnd.PartyFell -> $"After the Fall at {place}")
 

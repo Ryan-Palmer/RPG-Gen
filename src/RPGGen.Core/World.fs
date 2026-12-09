@@ -208,13 +208,15 @@ type LeftHow =
     | Fled
     | Yielded
 
-/// How a fight ends. PartyFell waits on Ryan's call (D3).
+/// How a fight ends. Won: every foe is down, dead or no longer hostile. Fled: the party left by a Flee order.
+/// Routed: no foe stands here, but one is still alive and hostile somewhere else (no XP). PartyFell: D3, Ryan's call.
 [<RequireQualifiedAccess>]
 type FightEnd =
     | Won
     | Fled
     | Surrendered
     | PartyFell
+    | Routed
 
 type World =
     { Bible: WorldBible

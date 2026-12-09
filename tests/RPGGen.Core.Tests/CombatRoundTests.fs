@@ -423,14 +423,14 @@ let private roundTests =
               Expect.equal (Combat.endRound outcome.World) [ RoundBegan 2 ] "the next page plays round 2"
           }
 
-          test "fleeing and yielding spend the turn with no roll (endings are ticket 6); outside a fight they are refused" {
+          test "a lone flee is refused (the party leaves together); yielding spends the turn with no roll (ticket 6); outside a fight both are refused" {
               let current = arena |> fighting [ party miraId 20; party bramId 15 ]
               let cave = LocationId "ledge-cave"
 
               let outcome =
                   Combat.round (dice [ miraId, []; bramId, [] ]) current [ order miraId (Flee cave); order bramId (Yield "enough") ]
 
-              Expect.equal outcome.Rolls [ Unrolled miraId; Unrolled bramId ] "no roll, no refusal"
+              Expect.equal outcome.Rolls [ Refused(miraId, "the party leaves together, by one way out"); Unrolled bramId ] "a lone flee refused; a yield spends the turn"
               Expect.isEmpty outcome.Events "nothing happens yet"
 
               let calm =

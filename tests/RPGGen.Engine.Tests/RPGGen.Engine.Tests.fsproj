@@ -12,6 +12,7 @@
     <Compile Include="FightSchemaTests.fs" />
     <Compile Include="CassetteTests.fs" />
     <Compile Include="PipelineTests.fs" />
+    <Compile Include="SkirmishTests.fs" />
     <Compile Include="ComfyTests.fs" />
     <Compile Include="IllustrateTests.fs" />
     <Compile Include="ResolveTests.fs" />
