@@ -166,14 +166,15 @@ run that measures seconds per question; changes are compared question by questio
 
 Stories diverge by seed, so pictures are compared on **the same pages**: `evals/images/dev.jsonl` holds the
 seed-1 stories of the dev run `20261209-124450-falls-story` (commit 87648f4; 8 scenarios, 104 pages, 20
-characters; lines as in a run's `pages.jsonl`). It is frozen in a commit of its own and changes only in a commit
+distinct character names, 14 of them in some page's cast and so portrayed: 24 portraits over the 8 stories; lines as in a run's `pages.jsonl`). It is frozen in a commit of its own and changes only in a commit
 of its own. Each scenario is redrawn from its pages: same shots, casts (`Illustrate.cast`), places and character
 texts; only the picture code under test differs. Heldout stories are drawn only at a phase gate.
 
 ### What a run makes
 
-- `RPGGen.Eval images draw [--set dev] --label <name> [--reseed <tag>] [--scenarios a,b] [--pages 0,2-3]`
-  (ComfyUI): `evals/runs/<stamp>-<label>/stories/<scenario>/` (story.json, pages.jsonl, `pages/<n>.png`,
+- `RPGGen.Eval images draw [--set dev | --from <story run> [--seed N]] --label <name> [--reseed <tag>]
+  [--scenarios a,b] [--pages 0,2-3]` (ComfyUI; `--from` draws one seed of any dev story run instead of a frozen
+  set, for looking, not for decisions): `evals/runs/<stamp>-<label>/stories/<scenario>/` (story.json, pages.jsonl, `pages/<n>.png`,
   `portraits/<id>.png`, drawn by `Illustrate.page` exactly as the server draws) and `drawn.jsonl` (per page:
   prompt, seed, cast, timings, GPU memory).
 - `images judge <run> [--repeats N] [--as <name>] [--scenarios ...] [--pages ...]` (LM Studio: Gemma 4 with its
@@ -287,7 +288,9 @@ A question **passes** when `P(yes) >= 0.5`. Rates come with Wilson 95% intervals
   against the page. Attributes below the top-half crop reach the page only through the text; that is part of
   what it measures.
 - `JudgeFalseYes` (control): for each portrait, the Present question and every Shown question of the next
-  character of the same story that has a portrait (in id order, wrapping round) are asked on it; the right answer is NO. Reported:
+  character of the same story that has a portrait, a different name (ignoring numbers) and no attribute in
+  common with the portrait's character (in id order, wrapping round; none if there is no such character) are
+  asked on it; the right answer is NO. Reported:
   Present passes / asked (headline) and Shown passes / asked (inflated by attributes the two share).
 - `Unanswered`: unanswered questions / questions asked.
 - Descriptive: per character (portrait and page checklist, recognisable), the most often failed attributes,
@@ -299,6 +302,10 @@ is above 10%.
 
 ### Noise
 
+A judge run stops before writing anything if the first question comes back unanswered, printing LM Studio's
+reply, and stops part-way if 20 questions in a row are unanswered: a judge that cannot see must not look like a
+strict one.
+
 Two sources, measured before any decision:
 1. **The judge:** `images judge <run> --repeats 3` on one draw (the same images, every question asked again).
    Reported: the share of questions whose verdict differs between repeats, the largest `P(yes)` spread, and
@@ -308,7 +315,8 @@ Two sources, measured before any decision:
    seed, gets the suffix). Two baseline draws on the same build (default seeds, and `b`), the second judged
    once; each metric's difference between them is the drawing noise.
 
-Before the baseline, a smoke run (`images judge <run> --scenarios compass-shore --pages 1`) confirms that LM
+Before the baseline, a smoke run (`images judge <run> --as smoke --scenarios compass-shore --pages 1`, so that
+the full run's `judged.jsonl` stays free) confirms that LM
 Studio returns logprobs with an image attached and measures seconds per question; the baseline's duration is
 quoted from that.
 
@@ -316,7 +324,9 @@ quoted from that.
 
 Every draw of the frozen set asks the same questions (same page, character, attribute), so changes are compared
 question by question, as `compare` does for labelled items: a question's verdict on a side is its majority over
-that side's repeats. `images compare <base> <new>` reports, per metric, passes gained and lost. A picture
+that side's repeats. `images compare <base> <new>` reports passes gained and lost per class: Present on pages, Shown on pages,
+Shown on portraits, Figures at least the cast size (per page), Recognisable (per slot) and CastAccurate (per
+page). A picture
 change counts on a metric only if its net gain against **each** baseline draw is larger than the absolute net
 gain between the two baseline draws plus the number of that metric's questions whose verdict flipped between
 the judge's repeats. Otherwise it is noise, and the decision stays with Ryan's eye on the sheets.
