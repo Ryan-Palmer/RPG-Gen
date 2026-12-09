@@ -180,6 +180,12 @@ let overall (runs: StoryRun list) =
        RecreationStories = metrics |> List.filter (fun story -> story.RecreationPages > 0) |> List.length
        RecreationSamples =
         metrics |> List.collect _.Recreations |> List.countBy id |> List.sortByDescending snd |> List.truncate 20
+       // Information only (docs/evals.md, "Hostile NPCs created on calm pages"): no pass mark.
+       CalmPages = total _.CalmPages
+       CalmHostileCreated = total _.CalmHostileCreated
+       CalmHostilePeople = total _.CalmHostilePeople.Length
+       CalmHostileSamples =
+        metrics |> List.collect _.CalmHostilePeople |> List.countBy id |> List.sortByDescending snd |> List.truncate 20
        Interpret = timing "interpret"
        Resolve = timing "resolve"
        Repair = timing "repair"
@@ -251,7 +257,7 @@ let rescore (folder: string) (output: string) =
         let recreations = rescored.Overall.Recreations
 
         printfn
-            "%s: %d stories, %d pages; Recreations %d/%d pages (%.1f%%), stories with one %d; written %s"
+            "%s: %d stories, %d pages; Recreations %d/%d pages (%.1f%%), stories with one %d; calm pages %d, hostile created on them %d, of them people %d; written %s"
             rescored.RunId
             rescored.Overall.Stories
             rescored.Overall.Pages
@@ -259,6 +265,9 @@ let rescore (folder: string) (output: string) =
             recreations.Of
             (100.0 * recreations.Rate)
             rescored.Overall.RecreationStories
+            rescored.Overall.CalmPages
+            rescored.Overall.CalmHostileCreated
+            rescored.Overall.CalmHostilePeople
             output
 
         0

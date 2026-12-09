@@ -29,6 +29,9 @@ type StoryMetrics =
       UnknownNames: string list
       RecreationPages: int // proposed (docs/evals.md): pages re-creating someone still present
       Recreations: string list // the names re-created, one per creation
+      CalmPages: int // information only (docs/evals.md): pages of talk or no-roll acts
+      CalmHostileCreated: int // Hostile NonPlayers created on calm pages
+      CalmHostilePeople: string list // of them, the ones no monster word names, one per creation
       Timings: Map<string, float list> }
 
 let private gameWords =
@@ -103,6 +106,41 @@ let recreations (before: World) (page: Page) =
                 && (earlier.Location = before.PartyLocation || earlier.Location = created.Location)))
         |> List.map _.Name
 
+let private socialSkills =
+    set [ Persuasion; Deception; Insight; Intimidation; Performance ]
+
+/// Talk or a trivial act: no roll, or a check of a social skill.
+let private calmAction (action: PlannedAction) =
+    match action.Kind with
+    | NoRoll _ -> true
+    | AbilityOrSkillCheck(_, SkillCheck skill, _) -> socialSkills.Contains skill
+    | _ -> false
+
+/// A page after the opening with at least one action, every one of them calm (no fight, no risky act).
+let calmPage (page: Page) =
+    page.Number > 0 && not page.Actions.IsEmpty && page.Actions |> List.forall calmAction
+
+/// The Hostile non-player characters this page creates, if it is calm: a fight the party did not start.
+let calmHostiles (page: Page) =
+    if calmPage page then
+        page.Events
+        |> List.choose (function
+            | CharacterCreated created when created.Kind = NonPlayer && created.Attitude = Hostile -> Some created
+            | _ -> None)
+    else
+        []
+
+/// Creature words, as whole words with a plural s/es ("goblins", not "rat" in "pirate" or "bear" in "bearded").
+let private monsterWords =
+    [ "goblin"; "wolf"; "skeleton"; "zombie"; "rat"; "spider"; "bandit"; "thug"; "cultist"; "ghoul"; "beast"; "bear"
+      "boar"; "orc"; "kobold"; "bat"; "crab"; "snake"; "scout" ]
+    |> List.map (fun word -> word + "(?:e?s)?")
+    |> Cues.wholeWords
+
+/// A person, not a creature: no monster word in the concept or the name.
+let isPerson (character: Character) =
+    not (monsterWords.IsMatch(character.Concept + " " + character.Name))
+
 let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
     let turns = pages |> List.filter (fun page -> page.Number > 0)
 
@@ -130,6 +168,8 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
     // Each page against the world before it (worlds[index - 1] is the state after page index - 1).
     let recreated =
         [ for index in 1 .. pages.Length - 1 -> recreations worlds[index - 1] pages[index] ]
+
+    let calmHostile = turns |> List.collect calmHostiles
 
     let checks =
         turns
@@ -174,6 +214,9 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
       UnknownNames = unknown |> List.concat |> List.distinct
       RecreationPages = recreated |> List.filter (List.isEmpty >> not) |> List.length
       Recreations = recreated |> List.concat
+      CalmPages = turns |> List.filter calmPage |> List.length
+      CalmHostileCreated = calmHostile.Length
+      CalmHostilePeople = calmHostile |> List.filter isPerson |> List.map _.Name
       Timings =
         turns
         |> List.collect (fun page -> page.Timings |> Map.toList)

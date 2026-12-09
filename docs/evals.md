@@ -124,6 +124,28 @@ Applying it to a saved run: `RPGGen.Eval rescore <run> [--out <file>]` recompute
 metric of all 17 saved runs exactly and gave the same re-creation pages and stories as the script. If old
 pages stop reading as the current `Page` type, the script is the instrument.
 
+### Information only: Hostile NPCs created on calm pages (9 Dec, not a gate mark)
+
+While the party only talks, the Resolver sometimes brings on someone already Hostile (the Chapel Keeper greeting
+the party as an enemy on page 1). Counted by code from the saved pages (`Metrics.calmPage`, `calmHostiles`,
+`isPerson`), a port of `.run/peaceful_hostile.py`:
+
+- **Calm page:** a page after the opening with at least one action, every action `NoRoll` or a skill check of
+  Persuasion, Deception, Insight, Intimidation or Performance (contests, attacks, rests, saves and other checks
+  are not calm).
+- **Counted:** `CharacterCreated` events on calm pages of a NonPlayer whose attitude is Hostile.
+- **People:** those whose Concept and Name contain none of goblin, wolf, skeleton, zombie, rat, spider, bandit,
+  thug, cultist, ghoul, beast, bear, boar, orc, kobold, bat, crab, snake, scout, as whole words with a plural
+  s/es (hyphens split words, so "bandit-captain" is a bandit). The Python matched substrings, so "bear" in
+  "beard" made an old man a monster; whole words is intended. "Wolves" is not matched.
+- **Reported:** `CalmPages`, `CalmHostileCreated`, `CalmHostilePeople` (counts) and `CalmHostileSamples` (people's
+  names with counts), in the scorecard and in the `rescore` line.
+- **Limits:** the Concept is often a stat-block key, so a Gondolier made as a `bandit` is a monster here, and
+  creatures with no listed word ("Salt-Crusted Horror", "Cave Dweller") count as people.
+
+On 9 Dec (`rescore`): `-220503-cap` 88 calm pages, 13 Hostile created, 6 people; `-225742-attitude-order`
+91, 13, 9; `-210821-questnote` 88, 17, 10. The Chapel Keeper is created Hostile 2 to 4 times per run.
+
 ## Noise and decisions
 
 - Model sampling is not seeded; seeds drive the dice. Stories diverge after the first sample, so seeds are
