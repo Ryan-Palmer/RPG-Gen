@@ -695,6 +695,9 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
     | AddCondition(who, condition, minutes) ->
         validation {
             let! character = findCharacter world who
+            // Prone has no timer: it ends when the character stands up as part of their next action (#87, Ryan
+            // 9 Dec, as in the rules; Mechanics.standUp). Its minutes are ignored, 0 included, so no repair (#5).
+            let minutes = if condition = Prone then None else minutes
 
             do!
                 require

@@ -58,50 +58,85 @@ let strike (rng: Rng) (world: World) (actor: Character) (target: Character) (wea
 
         roll, events)
 
-let private step (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
+/// A Prone character who can act stands up as part of their next action (#87, Ryan 9 Dec: as in the rules): the
+/// event to emit before the action, so its roll is made standing. Not for a rest (the rest stands them up), an
+/// impossible act, or a fight order outside a fight; a downed character stays Prone (#94).
+let standUp (actor: Character) (kind: ActionKind) =
+    let acts =
+        match kind with
+        | NoRoll _
+        | Check _
+        | Contest _
+        | Attack _
+        | Dodge _
+        | Flee _
+        | Yield _ -> true
+        | TakeRest _
+        | Impossible _ -> false
+
+    [ if acts && actor.Life = Alive && Sheet.canAct actor && actor.Conditions.ContainsKey Prone then
+          ConditionRemoved(actor.Id, Prone) ]
+
+let private act (rng: Rng) (outcome: Outcome) (actor: Character) (action: PlannedAction) =
     let world = outcome.World
 
-    match world.Characters.TryFind action.Actor with
+    match action.Kind with
+    | NoRoll _ -> commit outcome (Unrolled actor.Id) []
+    | Impossible reason -> refuse outcome actor.Id reason
+    // Fight orders (model-hidden; Combat.round plays them). Outside a fight they mean nothing.
+    | Dodge _
+    | Flee _
+    | Yield _ -> refuse outcome actor.Id "there is no fight"
+    | Check(_, kind, difficulty, advantage) -> commit outcome (Checks.check rng world actor kind difficulty advantage) []
+    | Contest(kind, opponentId, opposing) ->
+        match world.Characters.TryFind opponentId with
+        | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->
+            commit outcome (Checks.contest rng world actor kind opponent opposing) []
+        | _ -> refuse outcome actor.Id "the opponent is not here"
+    | Attack(targetId, weapon) ->
+        match world.Characters.TryFind targetId with
+        | None -> refuse outcome actor.Id "no such target"
+        | Some target when target.Location <> actor.Location -> refuse outcome actor.Id $"{target.Name} is not here"
+        | Some target when target.Life = Dead -> refuse outcome actor.Id $"{target.Name} is already dead"
+        // The id enum forces some id even when the player names a foe that does not exist yet; it then lands
+        // on a companion. The party never fights itself.
+        | Some target when actor.Kind = PlayerCharacter && target.Kind = PlayerCharacter ->
+            refuse outcome actor.Id $"{actor.Name} will not attack {target.Name}, a companion"
+        // Same cause, other victim: "attack the wolf" with no wolf present lands on whoever is here. Attacking
+        // someone who is not hostile must name them.
+        | Some target when target.Attitude <> Hostile && not (names target action.Intent) ->
+            refuse outcome actor.Id $"there is no such foe here ({target.Name} is not hostile)"
+        | Some target ->
+            match strike rng world actor target weapon [] with
+            | Error reason -> refuse outcome actor.Id reason
+            | Ok(roll, events) -> { commit outcome roll events with Attacked = outcome.Attacked.Add target.Id }
+    | TakeRest kind ->
+        // One rest per page covers the whole party, however many members asked for it.
+        let events = if outcome.Rested then [] else Decide.rest rng world kind
+        { commit outcome (Unrolled actor.Id) events with Rested = true }
+
+let private step (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
+    match outcome.World.Characters.TryFind action.Actor with
     | None -> refuse outcome action.Actor $"no character '{Id.character action.Actor}'"
     // A rest covers the whole party and needs nobody to act: the downed or sleeping rest too (Decide.rest wakes
     // the downed). Refusing it lost a night's sleep in the heldout gate (9 Dec). The dead do not rest.
     | Some actor when not (Sheet.canAct actor) && not (action.Kind.IsTakeRest && actor.Life <> Dead) ->
         refuse outcome action.Actor $"{actor.Name} cannot act right now"
     | Some actor ->
-        match action.Kind with
-        | NoRoll _ -> commit outcome (Unrolled actor.Id) []
-        | Impossible reason -> refuse outcome actor.Id reason
-        // Fight orders (model-hidden; Combat.round plays them). Outside a fight they mean nothing.
-        | Dodge _
-        | Flee _
-        | Yield _ -> refuse outcome actor.Id "there is no fight"
-        | Check(_, kind, difficulty, advantage) -> commit outcome (Checks.check rng world actor kind difficulty advantage) []
-        | Contest(kind, opponentId, opposing) ->
-            match world.Characters.TryFind opponentId with
-            | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->
-                commit outcome (Checks.contest rng world actor kind opponent opposing) []
-            | _ -> refuse outcome actor.Id "the opponent is not here"
-        | Attack(targetId, weapon) ->
-            match world.Characters.TryFind targetId with
-            | None -> refuse outcome actor.Id "no such target"
-            | Some target when target.Location <> actor.Location -> refuse outcome actor.Id $"{target.Name} is not here"
-            | Some target when target.Life = Dead -> refuse outcome actor.Id $"{target.Name} is already dead"
-            // The id enum forces some id even when the player names a foe that does not exist yet; it then lands
-            // on a companion. The party never fights itself.
-            | Some target when actor.Kind = PlayerCharacter && target.Kind = PlayerCharacter ->
-                refuse outcome actor.Id $"{actor.Name} will not attack {target.Name}, a companion"
-            // Same cause, other victim: "attack the wolf" with no wolf present lands on whoever is here. Attacking
-            // someone who is not hostile must name them.
-            | Some target when target.Attitude <> Hostile && not (names target action.Intent) ->
-                refuse outcome actor.Id $"there is no such foe here ({target.Name} is not hostile)"
-            | Some target ->
-                match strike rng world actor target weapon [] with
-                | Error reason -> refuse outcome actor.Id reason
-                | Ok(roll, events) -> { commit outcome roll events with Attacked = outcome.Attacked.Add target.Id }
-        | TakeRest kind ->
-            // One rest per page covers the whole party, however many members asked for it.
-            let events = if outcome.Rested then [] else Decide.rest rng world kind
-            { commit outcome (Unrolled actor.Id) events with Rested = true }
+        match standUp actor action.Kind with
+        | [] -> act rng outcome actor action
+        | standing ->
+            // Up first, then the act. An act the guards refuse (no dice rolled yet) leaves them where they were.
+            let stood =
+                { outcome with
+                    World = Evolve.fold outcome.World standing
+                    Events = outcome.Events @ standing }
+
+            let acted = act rng stood stood.World.Characters[actor.Id] action
+
+            match List.tryLast acted.Rolls with
+            | Some(Refused(_, reason)) -> refuse outcome actor.Id reason
+            | _ -> acted
 
 /// A very easy task (DC 5) succeeds without a roll (docs/rules-cuts.md, 8 Dec). The Interpreter chooses VeryEasy
 /// only for acts that need no roll: in six main-set runs, the confirmation runs and five story runs every one was
