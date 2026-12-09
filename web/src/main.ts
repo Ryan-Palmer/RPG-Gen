@@ -4,7 +4,7 @@ import type { Page, StoryHeader, StoryView, TurnEvent } from "./api.js";
 import { Book } from "./book.js";
 import type { Direction, Spread } from "./book.js";
 import { byId } from "./dom.js";
-import { LivePage, leftPage, rightPage } from "./pages.js";
+import { LivePage, engrave, leftPage, rightPage } from "./pages.js";
 import type { PageContext } from "./pages.js";
 import { panelContent } from "./panels.js";
 import type { PanelName } from "./panels.js";
@@ -187,6 +187,7 @@ function feed(live: LivePage, event: TurnEvent): void {
   switch (event.kind) {
     case "Stage":
       live.setStage(event.name);
+      if (event.name === "illustrating") engrave(byId("book"), Number(live.root.dataset.number));
       say(live.root.querySelector(".stage")?.textContent ?? "");
       break;
     case "Rolled":

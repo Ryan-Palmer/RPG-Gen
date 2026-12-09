@@ -123,6 +123,15 @@ function heading(page: Page, title: string): HTMLElement {
 }
 
 /** Narration as paragraphs (the first carries the drop cap). Reuses existing paragraphs, so streaming is smooth. */
+/** While page `number`'s picture is drawn: its empty plate shows the engraver at work. */
+export function engrave(container: ParentNode, number: number): void {
+  const plate = container.querySelector(`.plate-page[data-number="${number}"] .plate-placeholder`);
+  if (!plate) return;
+  plate.classList.add("engraving");
+  const note = plate.querySelector(".plate-note");
+  if (note) note.textContent = "The engraver is at work";
+}
+
 export function fillNarration(container: HTMLElement, text: string): void {
   const parts = paragraphs(text);
   const existing = Array.from(container.children) as HTMLElement[];
