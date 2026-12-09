@@ -1,0 +1,297 @@
+/// The image judge without a model: the prompts pinned to docs/evals.md, odds to answers, the questions a story
+/// gets, the metrics, noise, paired comparison and calibration, and the HTTP call against a fake LM Studio.
+module RPGGen.Eval.Tests.VisionTests
+
+open System
+open System.IO
+open System.Net
+open System.Net.Http
+open System.Text
+open System.Text.Json
+open System.Text.RegularExpressions
+open System.Threading
+open System.Threading.Tasks
+open Expecto
+open RPGGen.Engine
+open RPGGen.Eval
+open RPGGen.Eval.Vision
+
+let private question kind (story: string) (image: string) (page: int option) (character: string option) (attribute: string option) control =
+    { Scenario = story
+      Story = story
+      Image = image
+      Page = page
+      Character = character
+      Name = character
+      Attribute = attribute
+      Control = control
+      Kind = kind
+      Asked = []
+      Answers = [] }
+
+let private yes = { P = Some 0.9; Count = None }
+let private no = { P = Some 0.1; Count = None }
+let private count n = { P = None; Count = Some n }
+let private none = { P = None; Count = None }
+
+let private shownOnPage page who attribute = question Shown "s" $"pages/{page}.png" (Some page) (Some who) (Some attribute) false
+let private presentOnPage page who = question Present "s" $"pages/{page}.png" (Some page) (Some who) None false
+let private figuresOnPage page = question Figures "s" $"pages/{page}.png" (Some page) None None false
+let private shownOnPortrait who attribute = question Shown "s" $"portraits/{who}.png" None (Some who) (Some attribute) false
+
+/// Two pages: on page 1 Mira is drawn well and Bram is missing (one figure counted); on page 2 both are fine.
+let private sample =
+    [ shownOnPortrait "mira" "red hair", yes
+      shownOnPortrait "mira" "green cloak", yes
+      shownOnPortrait "bram" "grey beard", yes
+      shownOnPortrait "bram" "shield", no
+      question Present "s" "portraits/mira.png" None (Some "bram") None true, no
+      question Shown "s" "portraits/mira.png" None (Some "bram") (Some "grey beard") true, yes
+      figuresOnPage 1, count 1
+      presentOnPage 1 "mira", yes
+      shownOnPage 1 "mira" "red hair", yes
+      shownOnPage 1 "mira" "green cloak", no
+      presentOnPage 1 "bram", no
+      shownOnPage 1 "bram" "grey beard", no
+      shownOnPage 1 "bram" "shield", no
+      figuresOnPage 2, count 3
+      presentOnPage 2 "mira", yes
+      shownOnPage 2 "mira" "red hair", yes
+      shownOnPage 2 "mira" "green cloak", yes
+      presentOnPage 2 "bram", yes
+      shownOnPage 2 "bram" "grey beard", yes
+      shownOnPage 2 "bram" "shield", yes ]
+
+/// The doc's text with its line wrapping undone.
+let private evalsDoc () =
+    Regex.Replace(File.ReadAllText(Path.Combine(Program.repoRoot, "docs", "evals.md")), @"\s+", " ")
+
+let private pinned (prompt: string) = prompt.Replace("\n", " / ")
+
+/// A fake LM Studio: records each request body and answers with the given first-token logprobs.
+type private FakeVision(logprobs: string -> (string * float) list) =
+    inherit HttpMessageHandler()
+    let mutable bodies: string list = []
+    member _.Bodies = List.rev bodies
+
+    override _.SendAsync(request: HttpRequestMessage, ct: CancellationToken) =
+        let body =
+            match request.Content with
+            | null -> ""
+            | content -> content.ReadAsStringAsync(ct).Result
+
+        bodies <- body :: bodies
+
+        let tops =
+            logprobs body
+            |> List.map (fun (token, probability) -> {| token = token; logprob = log probability |})
+            |> List.toArray
+
+        let reply =
+            JsonSerializer.Serialize
+                {| choices = [| {| logprobs = {| content = [| {| token = "x"; top_logprobs = tops |} |] |} |} |] |}
+
+        Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK, Content = new StringContent(reply, Encoding.UTF8, "application/json")))
+
+[<Tests>]
+let tests =
+    testList
+        "vision"
+        [ test "the prompts are the wording in docs/evals.md" {
+              let doc = evalsDoc ()
+              Expect.stringContains doc Prompts.visionRule "rule"
+              Expect.stringContains doc (pinned (Prompts.presentQuestion "{Name}" "{looks}" [ "YES"; "NO" ])) "present"
+              Expect.stringContains doc (pinned (Prompts.shownQuestion "{Name}" [ "{others}" ] false "{attribute}" [ "YES"; "NO" ])) "shown"
+              Expect.stringContains doc "Look at {Name}, the main figure." "the portrait line in full"
+              Expect.stringContains doc (pinned Prompts.figuresQuestion) "figures"
+          }
+
+          test "the reversed order reverses the options" {
+              let text = Prompts.presentQuestion "Mira" "a halfling" [ "NO"; "YES" ]
+              Expect.isTrue (text.IndexOf "NO: " < text.IndexOf "YES: ") "NO first"
+              Expect.stringContains text "Answer with one word: NO, YES." "the words"
+          }
+
+          test "P(yes) is normalised per order and averaged" {
+              let p = yesOf [ Some(Map [ "YES", 0.6; "NO", 0.2 ]); Some(Map [ "YES", 0.5; "NO", 0.5 ]) ]
+              Expect.floatClose Accuracy.high (Option.get p) ((0.75 + 0.5) / 2.0) "averaged"
+          }
+
+          test "too little mass on YES and NO, or a missing order, is unanswered" {
+              Expect.isNone (yesOf [ Some(Map [ "YES", 0.2; "NO", 0.1 ]); Some(Map [ "YES", 0.6; "NO", 0.3 ]) ]) "low mass"
+              Expect.isNone (yesOf [ Some(Map [ "YES", 0.9; "NO", 0.1 ]); None ]) "no odds"
+              Expect.isNone (yesOf []) "nothing"
+          }
+
+          test "the figure count is the likeliest digit, if the digits hold the mass" {
+              Expect.equal (countOf (Some(Map [ "2", 0.3; "3", 0.5; "4", 0.1 ]))) (Some 3) "three"
+              Expect.equal (countOf (Some(Map [ "2", 0.2; "3", 0.2 ]))) None "low mass"
+              Expect.equal (answerFromOdds Figures [ Some(Map [ "1", 0.9 ]) ]) { P = None; Count = Some 1 } "an answer"
+          }
+
+          test "the metrics of a hand-made run" {
+              let metrics = score sample
+              Expect.equal (metrics.PortraitChecklist.Hits, metrics.PortraitChecklist.Of) (3, 4) "portraits"
+              Expect.equal (metrics.PageChecklist.Hits, metrics.PageChecklist.Of) (5, 8) "pages"
+              // Mira on page 1 (present, 1 of 2 shown), Mira and Bram on page 2; Bram on page 1 is not.
+              Expect.equal (metrics.Recognisable.Hits, metrics.Recognisable.Of) (3, 4) "recognisable"
+              Expect.equal (metrics.CastFewer.Hits, metrics.CastFewer.Of) (1, 2) "page 1 counted one of two"
+              Expect.equal (metrics.CastMore.Hits, metrics.CastMore.Of) (1, 2) "page 2 counted three"
+              Expect.equal (metrics.CastExact.Hits, metrics.CastExact.Of) (0, 2) "neither exact"
+              Expect.equal (metrics.CastAccurate.Hits, metrics.CastAccurate.Of) (1, 2) "page 2"
+              // Passing on the portrait: Mira's hair and cloak, Bram's beard: 6 page questions, 4 passing there.
+              Expect.equal (metrics.PortraitToPage.Hits, metrics.PortraitToPage.Of) (4, 6) "portrait to page"
+              Expect.equal (metrics.JudgeFalseYesPresent.Hits, metrics.JudgeFalseYesPresent.Of) (0, 1) "control present"
+              Expect.equal (metrics.JudgeFalseYesShown.Hits, metrics.JudgeFalseYesShown.Of) (1, 1) "control shown"
+              Expect.equal metrics.Unanswered.Hits 0 "all answered"
+              Expect.isTrue metrics.Usable "usable"
+          }
+
+          test "a run with too many unanswered questions or a lenient control is not usable" {
+              let silent = sample |> List.map (fun (question, answer) -> question, (if question.Kind = Shown then none else answer))
+              Expect.isFalse (score silent).Usable "unanswered"
+              let lenient = sample |> List.map (fun (question, answer) -> question, (if question.Control then yes else answer))
+              Expect.isFalse (score lenient).Usable "the control says yes"
+          }
+
+          test "the majority over repeats" {
+              Expect.equal (majority [ yes; no; yes ]).P (Some 0.9) "two of three"
+              Expect.equal (majority [ { P = Some 0.4; Count = None }; { P = Some 0.7; Count = None } ]).P (Some 0.55) "a tie by the mean"
+              Expect.equal (majority [ none; no ]).P (Some 0.1) "unanswered left out"
+              Expect.equal (majority [ none; none ]) none "nothing answered"
+              Expect.equal (majority [ count 2; count 4; count 3 ]).Count (Some 3) "median count"
+          }
+
+          test "the judge's noise: flips and spread" {
+              let judged (repeat: int) (q: Question) (answer: Answer) =
+                  { Repeat = repeat
+                    Question = q
+                    P = answer.P
+                    Count = answer.Count
+                    Odds = []
+                    Errors = []
+                    Seconds = 0.1 }
+
+              let lines =
+                  [ judged 1 (presentOnPage 1 "mira") yes
+                    judged 2 (presentOnPage 1 "mira") { P = Some 0.4; Count = None }
+                    judged 1 (presentOnPage 1 "bram") no
+                    judged 2 (presentOnPage 1 "bram") no
+                    judged 1 (figuresOnPage 1) (count 2)
+                    judged 2 (figuresOnPage 1) (count 3) ]
+
+              let noise = judgeNoise lines
+              Expect.equal (noise.Flips.Hits, noise.Flips.Of) (2, 3) "mira and the count flipped"
+              Expect.floatClose Accuracy.high noise.LargestSpread 0.5 "0.9 to 0.4"
+              Expect.equal (flipsByClass lines |> Map.toList) [ PagePresent, 1; Recognisable, 1 ] "Mira present, so recognisable; the counts 2 and 3 both cover a cast of 2"
+          }
+
+          test "paired comparison and the call" {
+              let before = verdicts sample
+              let improved = sample |> List.map (fun (question, answer) -> question, (if question.Kind = Shown && question.Page.IsSome then yes else answer))
+              let pairs = pairs before (verdicts improved)
+              Expect.equal (pairs[PageShown].Gained, pairs[PageShown].Lost, pairs[PageShown].Paired) (3, 0, 8) "three page attributes gained"
+              Expect.equal pairs[PortraitShown].Gained 0 "portraits unchanged"
+              Expect.equal pairs[FiguresEnough].Paired 2 "both pages' counts"
+              Expect.equal (pairs[Recognisable].Paired, pairs[Recognisable].Gained) (4, 0) "slots: Bram on page 1 is still not present"
+              Expect.equal (pairs[CastAccurate].Paired, pairs[CastAccurate].Gained) (2, 0) "pages"
+              Expect.equal (call [ 3; 4 ] 1 1) Better "beats the baselines' spread"
+              Expect.equal (call [ 3; 1 ] 1 1) Noise "not against both"
+              Expect.equal (call [ -5; -3 ] 1 1) Worse "worse"
+              Expect.equal (call [ 2 ] 1 1) Noise "equal to the bar is noise"
+          }
+
+          test "calibration: a blind, balanced sample and agreement" {
+              let many =
+                  [ for index in 1..30 do
+                        shownOnPortrait $"c{index}" "hat", (if index % 2 = 0 then yes else no)
+                        shownOnPage 1 $"c{index}" "hat", (if index % 2 = 0 then yes else no)
+                        shownOnPage 2 $"c{index}" "boots", (if index % 3 = 0 then yes else no) ]
+
+              let items = calibrationSample "run-1" many
+              Expect.equal items.Length 60 "sixty"
+              Expect.equal (items |> List.filter (fun item -> item.Image.StartsWith "portraits/") |> List.length) 20 "twenty portraits"
+              Expect.isTrue (items |> List.forall (fun item -> item.Answer = "")) "unanswered"
+              Expect.equal (calibrationSample "run-1" many) items "fixed"
+              Expect.isFalse (JsonSerializer.Serialize(items[0]).Contains "0.9") "the judge's answer is not in the file"
+
+              let answered =
+                  items
+                  |> List.mapi (fun index item -> { item with Answer = (if index < 10 then "yes" elif index < 20 then "unsure" else "no") })
+
+              let judged = agreement answered many
+              Expect.equal judged.Agreement.Of 50 "unsure left out"
+          }
+
+          test "the questions of a frozen story" {
+              let stories =
+                  match Images.readSet (Path.Combine(Program.repoRoot, "evals", "images", "dev.jsonl")) with
+                  | Ok stories -> stories
+                  | Error error -> failwith error
+
+              let _, _, pages = stories |> List.find (fun (scenario, _, _) -> scenario = "compass-shore")
+              let asked = questions "compass-shore" "compass-shore" pages (fun _ -> None) (fun _ -> true)
+              let figures = asked |> List.filter (fun q -> q.Kind = Figures)
+              Expect.equal figures.Length pages.Length "one count per page"
+
+              for page in pages do
+                  let cast = castOf pages page.Number |> List.map (fun character -> RPGGen.Core.Id.character character.Id)
+                  let present = asked |> List.filter (fun q -> q.Kind = Present && q.Page = Some page.Number) |> List.choose _.Character
+                  Expect.equal present cast $"page {page.Number}: one Present per cast member, in reference order"
+
+              let shown = asked |> List.filter (fun q -> q.Kind = Shown)
+
+              for q in shown do
+                  let attribute = Option.get q.Attribute
+                  Expect.equal q.Asked.Length 2 "both orders"
+                  let description = q.Asked.Head.Split('\n') |> Array.head
+                  Expect.isFalse (description.Contains attribute) $"the description leaves out '{attribute}'"
+
+              let controls = asked |> List.filter _.Control
+              Expect.isNonEmpty controls "a control on each portrait"
+              Expect.isTrue (controls |> List.forall (fun q -> q.Page.IsNone && not (q.Image.EndsWith $"{Option.get q.Character}.png"))) "about someone else's portrait"
+
+              let firstPage = asked |> List.findIndex (fun q -> q.Page.IsSome)
+              Expect.isTrue (asked |> List.skip firstPage |> List.forall (fun q -> q.Page.IsSome)) "portraits first, then pages"
+          }
+
+          testTask "asking sends the picture and both orders, and reads the odds" {
+              let folder = Path.Combine(Path.GetTempPath(), $"rpggen-vision-{Guid.NewGuid():N}")
+              Directory.CreateDirectory(Path.Combine(folder, "pages")) |> ignore
+              let png = [| 0x89uy; 0x50uy; 0x4Euy; 0x47uy; 1uy; 2uy; 3uy |]
+              File.WriteAllBytes(Path.Combine(folder, "pages", "3.png"), png)
+
+              try
+                  // YES-first order gets 0.8/0.2, the reversed order 0.6/0.4.
+                  let fake =
+                      new FakeVision(fun body ->
+                          if body.Contains "YES: some figure" && body.IndexOf "YES: some figure" < body.IndexOf "NO: no figure" then
+                              [ "YES", 0.8; "NO", 0.2 ]
+                          else
+                              [ "NO", 0.4; " yes", 0.6 ])
+
+                  let http = new HttpClient(fake)
+                  let q = { presentOnPage 3 "mira" with Asked = Prompts.yesNoOrders |> List.map (Prompts.presentQuestion "Mira" "a halfling"); Answers = [ "YES"; "NO" ] }
+                  let! line = ask http Llm.defaults folder 2 q CancellationToken.None
+                  Expect.equal fake.Bodies.Length 2 "one call per order"
+                  Expect.floatClose Accuracy.high (Option.get line.P) 0.7 "averaged"
+                  Expect.equal line.Repeat 2 "the repeat"
+
+                  let body = JsonDocument.Parse(fake.Bodies.Head)
+                  let root = body.RootElement
+                  Expect.equal (root.GetProperty("temperature").GetInt32()) 0 "temperature 0"
+                  Expect.isTrue (root.GetProperty("logprobs").GetBoolean()) "logprobs"
+                  let messages = root.GetProperty("messages")
+                  Expect.equal (messages[0].GetProperty("content").GetString()) Prompts.visionRule "the rule"
+                  let parts = messages[1].GetProperty("content")
+                  Expect.equal (parts[0].GetProperty("type").GetString()) "image_url" "the picture first"
+
+                  Expect.equal
+                      (parts[0].GetProperty("image_url").GetProperty("url").GetString())
+                      ("data:image/png;base64," + Convert.ToBase64String png)
+                      "as a data URL"
+
+                  Expect.equal (parts[1].GetProperty("text").GetString()) q.Asked[0] "then the question"
+              finally
+                  Directory.Delete(folder, true)
+          } ]
