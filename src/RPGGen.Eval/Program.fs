@@ -19,18 +19,11 @@ let repoRoot = findRoot (DirectoryInfo(Directory.GetCurrentDirectory()))
 let private flag (name: string) (args: string list) =
     args |> List.pairwise |> List.tryFind (fun (arg, _) -> arg = name) |> Option.map snd
 
-let labelled (args: string list) =
+/// `set`: the set file's name (Labelled.setName).
+let labelled (set: string) (args: string list) =
     task {
         let repeats = flag "--repeats" args |> Option.map int |> Option.defaultValue 3
         let label = flag "--label" args |> Option.defaultValue "labelled"
-        // --set confirm: the confirmation set (docs/evals.md), run only to confirm a change chosen on the main set.
-        let set =
-            match flag "--set" args with
-            | Some "confirm" -> "interpreter-confirm"
-            // --set owner: fresh, unseen items on whose thing a his/her/their names (8 Dec), for the owner guard.
-            | Some "owner" -> "interpreter-owner"
-            | _ -> "interpreter"
-
         let items = Labelled.load (Path.Combine(repoRoot, "evals", "labelled", set + ".json"))
         use http = Cassette.httpClient Cassette.Live
         let engine = Pipeline.create http Llm.defaults
@@ -72,17 +65,11 @@ let labelled (args: string list) =
         return 0
     }
 
-let resolverLabelled (args: string list) =
+/// `set`: the set file's name (ResolverSet.setName).
+let resolverLabelled (set: string) (args: string list) =
     task {
         let repeats = flag "--repeats" args |> Option.map int |> Option.defaultValue 3
         let label = flag "--label" args |> Option.defaultValue "resolver"
-        // --set confirm: the Resolver confirmation set, run only to confirm a change chosen on the main set.
-        let set =
-            match flag "--set" args with
-            | Some "confirm" -> "resolver-confirm"
-            | Some other -> failwith $"unknown set {other}"
-            | None -> "resolver"
-
         let items = ResolverSet.load (Path.Combine(repoRoot, "evals", "labelled", set + ".json"))
         use http = Cassette.httpClient Cassette.Live
         let engine = Pipeline.create http Llm.defaults
@@ -100,7 +87,7 @@ let resolverLabelled (args: string list) =
 
         let report =
             {| RunId = runId
-               Set = "resolver"
+               Set = set
                Repeats = repeats
                Summary = summary
                Readable =
@@ -150,8 +137,19 @@ let main argv =
         // Story metrics recomputed from a saved run's pages (no model calls); a folder name or a path.
         let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
         Runner.rescore folder (flag "--out" rest |> Option.defaultValue (Path.Combine(folder, "rescore.json")))
-    | "labelled" :: rest -> wait (labelled rest)
-    | "resolver-labelled" :: rest -> wait (resolverLabelled rest)
+    // An unknown --set is an error, never a silent run of the main set.
+    | "labelled" :: rest ->
+        match Labelled.setName (flag "--set" rest) with
+        | Ok set -> wait (labelled set rest)
+        | Error error ->
+            eprintfn "%s" error
+            2
+    | "resolver-labelled" :: rest ->
+        match ResolverSet.setName (flag "--set" rest) with
+        | Ok set -> wait (resolverLabelled set rest)
+        | Error error ->
+            eprintfn "%s" error
+            2
     | "run" :: set :: rest ->
         let seeds = flag "--seeds" rest |> Option.map int |> Option.defaultValue 3
         let label = flag "--label" rest |> Option.defaultValue set

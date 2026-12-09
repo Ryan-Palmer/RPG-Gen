@@ -29,6 +29,14 @@ type Outcome =
       Seconds: float
       Error: string option }
 
+/// The set file (evals/labelled/<name>.json) for `--set`: none for the main set, `confirm` for the confirmation
+/// set (run only to confirm a change chosen on the main set). Anything else is an error.
+let setName (set: string option) =
+    match set with
+    | None -> Ok "resolver"
+    | Some "confirm" -> Ok "resolver-confirm"
+    | Some other -> Error $"unknown set '{other}' (use confirm, or no --set for the main set)"
+
 let load (path: string) =
     use doc = JsonDocument.Parse(File.ReadAllText path)
 
