@@ -60,6 +60,7 @@ Core rules engine and its tests (7 Dec). Character sheets gained `Expertise`, `H
   - Every Fled and Routed ending pays no XP.
   - No round page accepts a `MoveParty` or a combatant's `MoveCharacter`.
 - **Skirmish.** The cassette is re-recorded only if it no longer replays.
+- **Addendum (9 Dec, after the runs, before any rerun).** The `5a2` build is not a clean comparison: the code edits wrote `src/RPGGen.Engine/Prompts.fs` (and five other files) with LF line endings, while head's checkout has CRLF. F# triple-quoted prompts keep the source's line endings, and the Engine does not strip `\r` before sending, so head's prompts reached Gemma with CRLF and 5a2's with LF. `dump` differs from head only by CR (`diff -r --strip-trailing-cr` is empty), which still fails item 1 as written. So: the band stays the one from head a-d; `5a2-dev-c/-d` and `5a2-combat-a/-b` are kept as information only. The judged runs are a rebuilt `5a3` (same commit, files restored to the checkout's CRLF, `dump` byte-identical to head before any run): `5a3-dev-e`, `5a3-dev-f`, then `5a3-combat-a/-b`. No new head runs. Marks unchanged.
 
 **#99 next (9 Dec, after the gate failed on item 2).** The branch `claude/festive-rubin-425728` is pushed and not merged. Ryan or the coordinating session decides:
 1. Whether to run an interleaved head and 5a dev pair (`.run/eval-head-99` and `.run/eval-5a-99`, run alternately) to tell drift from a regression in OpRejectionFirst.
