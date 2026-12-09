@@ -319,6 +319,28 @@ let tests =
               Expect.isTrue (Pictures.settled engraver).IsCompleted "nothing registered"
           }
 
+          testTask "a drawing whose GPU reading never returns is given up at the deadline, and the lock comes back (#68)" {
+              let client = Comfy.client (new Net.Http.HttpClient()) Comfy.defaults
+              // A hung nvidia-smi: never answers, and does not stop for its token either.
+              let hung (_: CancellationToken) = TaskCompletionSource<Result<int, string>>().Task
+              let calls = ref 0
+
+              let inner: Pictures.Illustrator =
+                  fun story number ct ->
+                      if Interlocked.Increment &calls.contents = 1 then
+                          Illustrate.page client hung (Store.StoriesRoot(Path.GetTempPath())) story number ct
+                      else
+                          Task.FromResult(Ok drawing)
+
+              let illustrator = Pictures.oneAtATime inner |> Pictures.withDeadline (TimeSpan.FromMilliseconds 300.0)
+              let first = illustrator Fixture.story 1 CancellationToken.None
+              let! finished = Task.WhenAny(first, Task.Delay(TimeSpan.FromSeconds 10.0))
+              Expect.isTrue (obj.ReferenceEquals(finished, first)) "given up, not hung"
+              Expect.stringContains (Expect.wantError first.Result "no picture") "given up" "says why"
+              let! second = illustrator Fixture.story 2 CancellationToken.None
+              Expect.isOk second "the next picture gets the lock"
+          }
+
           testTask "one picture at a time across the server" {
               let inside = ref 0 // how many drawings are running now
               let seen = ConcurrentQueue<int>() // that count as each drawing starts

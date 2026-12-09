@@ -271,6 +271,47 @@ let tests =
                       Directory.Delete(folder, true)
           }
 
+          test "pruning tries every stale picture: a locked one is reported, the rest still go (#71)" {
+              let root = Path.Combine(Path.GetTempPath(), $"rpggen-prune-{Guid.NewGuid():N}")
+              let stories = Store.StoriesRoot root
+              let header = { LogVersion = Store.currentLogVersion; Id = "pruned"; Title = "t"; Seed = 1UL; Created = DateTimeOffset.UnixEpoch }
+              let story: Store.Story = { Header = header; Pages = [ pageOf 0 openingEvents None ] }
+              let file (relative: string) = Path.Combine(Store.folder stories header.Id, relative.Replace('/', Path.DirectorySeparatorChar))
+
+              try
+                  for relative in [ "pages/0.png"; "pages/1.png"; "pages/2.png"; "portraits/guard.png" ] do
+                      Directory.CreateDirectory(Path.GetDirectoryName(file relative) |> string) |> ignore
+                      File.WriteAllBytes(file relative, pngHeader 8 8)
+
+                  // pages/1.png sorts first among the stale pictures: before #71 nothing after it was tried.
+                  using (new FileStream(file "pages/1.png", FileMode.Open, FileAccess.Read, FileShare.None)) (fun _ ->
+                      match prune stories story with
+                      | Ok removed -> failtest $"a locked file was deleted? {removed}"
+                      | Error errors ->
+                          Expect.equal errors.Length 1 "one failure"
+                          Expect.stringContains errors.Head "pages/1.png" "names the locked picture")
+
+                  Expect.isTrue (File.Exists(file "pages/1.png")) "the locked one stays"
+                  Expect.isFalse (File.Exists(file "pages/2.png")) "the page picture after it went"
+                  Expect.isFalse (File.Exists(file "portraits/guard.png")) "and so did the portrait"
+                  Expect.isTrue (File.Exists(file "pages/0.png")) "the opening's picture stays"
+                  Expect.equal (prune stories story) (Ok [ "pages/1.png" ]) "unlocked, it goes next time"
+              finally
+                  if Directory.Exists root then
+                      Directory.Delete(root, true)
+          }
+
+          testTask "a program that does not answer in time is killed and reported, never waited for (#68)" {
+              if OperatingSystem.IsWindows() then
+                  let! quick = Gpu.outputWithin (TimeSpan.FromSeconds 10.0) (Diagnostics.ProcessStartInfo("cmd", "/c echo 123")) CancellationToken.None
+                  Expect.equal (quick |> Result.map (fun (output: string) -> output.Trim())) (Ok "123") "a program that answers"
+                  let watch = Diagnostics.Stopwatch.StartNew()
+                  // ping prints for 30 s; its output never ends in time.
+                  let! hung = Gpu.outputWithin (TimeSpan.FromMilliseconds 300.0) (Diagnostics.ProcessStartInfo("ping", "-n 30 127.0.0.1")) CancellationToken.None
+                  Expect.isLessThan watch.Elapsed.TotalSeconds 10.0 "not waited for"
+                  Expect.equal hung (Error "ping did not answer within 0.3 s") "says why"
+          }
+
           test "PNG size from the header" {
               Expect.equal (pngSize (pngHeader 768 1024)) (Ok(768, 1024)) "size"
               Expect.isError (pngSize (Encoding.ASCII.GetBytes "not an image at all, really")) "not a PNG"

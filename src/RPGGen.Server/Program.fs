@@ -212,7 +212,7 @@ let private pruneAfterTearOut (services: Services) (id: string) =
     | Ok story ->
         let lastPage = story.Pages |> List.fold (fun last page -> max last page.Number) 0
 
-        [ Illustrate.prune services.Stories story |> Result.map ignore
+        [ Illustrate.prune services.Stories story |> Result.map ignore |> Result.mapError (String.concat "; ")
           Store.keepPicturesUpTo services.Stories id lastPage ]
         |> List.iter (function
             | Ok() -> ()

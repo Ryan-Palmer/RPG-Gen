@@ -18,7 +18,8 @@ open RPGGen.Server.Backend
 type Illustrator = Store.Story -> int -> CancellationToken -> Task<Result<Illustrate.Illustration, string>>
 
 /// The illustrator, one page at a time across the whole server. Two stories turning at once would otherwise load
-/// FLUX.3 twice, and one page's eviction would pull the model from under the other.
+/// FLUX.3 twice, and one page's eviction would pull the model from under the other. When `ct` fires the lock is
+/// given back, even if the drawing does not stop for its token (a hung call): it is abandoned.
 let oneAtATime (illustrator: Illustrator) : Illustrator =
     let turn = new SemaphoreSlim(1, 1)
 
@@ -27,16 +28,34 @@ let oneAtATime (illustrator: Illustrator) : Illustrator =
             do! turn.WaitAsync ct
 
             try
-                return! illustrator story number ct
+                return! (illustrator story number ct).WaitAsync ct
             finally
                 turn.Release() |> ignore
         }
 
-/// ComfyUI at `address`, with nvidia-smi for the GPU memory checks around each page, one page at a time.
+/// The illustrator with a deadline of the server's own for the whole drawing, the wait for the lock included (#68):
+/// past it the picture is given up (an Error, so the page stays without one) and the turn lets go of the story.
+let withDeadline (deadline: TimeSpan) (illustrator: Illustrator) : Illustrator =
+    fun story number ct ->
+        task {
+            use limit = CancellationTokenSource.CreateLinkedTokenSource ct
+            limit.CancelAfter deadline
+
+            try
+                return! (illustrator story number limit.Token).WaitAsync limit.Token
+            with :? OperationCanceledException when not ct.IsCancellationRequested ->
+                return Error $"no picture within {deadline.TotalMinutes:F1} minutes (given up)"
+        }
+
+/// ComfyUI at `address`, with nvidia-smi for the GPU memory checks around each page, one page at a time, each
+/// drawing given at most `Illustrate.longestDrawing`.
 let comfy (root: Store.StoriesRoot) (address: Uri) : Illustrator =
     // One client for the server's life. Each HTTP exchange is short; Comfy.wait bounds the whole image.
-    let client = Comfy.client (new HttpClient()) { Comfy.defaults with Address = address }
+    let settings = { Comfy.defaults with Address = address }
+    let client = Comfy.client (new HttpClient()) settings
+
     oneAtATime (fun story number ct -> Illustrate.page client Gpu.used root story number ct)
+    |> withDeadline (Illustrate.longestDrawing settings)
 
 /// The fake engraver's plate: a 32 x 24 hatched PNG (148 bytes).
 let private fakePlate =

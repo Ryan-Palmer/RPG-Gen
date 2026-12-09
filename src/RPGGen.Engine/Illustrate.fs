@@ -301,12 +301,13 @@ let stale (folder: string) (pages: Page list) =
 
     pictures "pages" pastTheLastPage @ pictures "portraits" (portraits.Contains >> not)
 
-/// Delete the stale pictures of a story (see `stale`). The paths removed, or why one could not be.
-let prune (root: Store.StoriesRoot) (story: Store.Story) =
+/// Delete the stale pictures of a story (see `stale`), trying every one: Ok with the paths removed, or Error with
+/// why each one that could not be deleted (a locked file) stayed. The others are deleted all the same (#71).
+let prune (root: Store.StoriesRoot) (story: Store.Story) : Result<string list, string list> =
     let folder = Store.folder root story.Header.Id
 
     stale folder story.Pages
-    |> List.traverseResultM (fun relative ->
+    |> List.traverseResultA (fun relative ->
         try
             File.Delete(absolute folder relative)
             Ok relative
@@ -411,6 +412,12 @@ let private illustrate client (folder: string) (story: Store.Story) (number: int
               GpuBefore = 0 // filled in by `page`
               Freed = Ok 0 }
     }
+
+/// The longest a page's pictures may take before the server gives up on them (#68): every image at its own
+/// ImageTimeout (the page and up to `maxCast` new portraits), the eviction, and room for the GPU readings and uploads.
+/// Bounds a drawing whose GPU reading or HTTP call hangs, so the picture lock and the story's pen come back.
+let longestDrawing (settings: Comfy.Settings) =
+    settings.ImageTimeout * float (maxCast + 1) + settings.FreeTimeout + TimeSpan.FromMinutes 5.0
 
 /// After /free, the GPU must come back to within this of where it was before the page (PLAN: idle + 1.5 GB; ComfyUI
 /// keeps ~0.6 GB of CUDA context once it has run).
