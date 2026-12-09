@@ -294,8 +294,8 @@ Op rules:
   leather-armor, chain-mail, shield) or Treasure (with ValueCp).
 - Fall when someone really falls (off a cliff, down a shaft, from a window): Feet is how far. Code rolls the
   damage (1d6 per 10 feet, none under 10 feet). A slip, stumble, bump or scrape with no real fall is no op at all.
-- Damage is only for other hazards (traps, fire, poison, freezing water), never for attacks, falls, slips or
-  stumbles, and only if the beat says someone is hurt. Nuisance for a minor hazard (a poisoned needle, a burn), Deadly for a real
+- Damage is only for other hazards (traps, fire, poison, freezing water), never for attacks or falls, and only
+  if the beat says someone is hurt. Nuisance for a minor hazard (a poisoned needle, a burn), Deadly for a real
   catastrophe (a collapsing roof).
 - Heal only for healing magic or potions. Never for rests (the code already did that).
 - AddCondition with SRD conditions (Prone, Poisoned, Frightened, Restrained, ...) and minutes, or null.
