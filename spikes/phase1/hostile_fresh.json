@@ -1,0 +1,282 @@
+[
+  {
+    "Name": "Old Tamsin Cordwell",
+    "Concept": "a ropemaker who works the ropewalk by the ferry landing",
+    "Beat": "Mira asks the ropemaker about a silver compass, and the old woman does not even look up from her twisting hemp. \"Strangers ask a lot of questions on this shore,\" she says, \"and none of them buy rope.\" She tells them to stop standing in her light and goes back to her work.",
+    "Input": "Mira asks the ropemaker if she has seen anyone with a silver compass.",
+    "Label": "NOT"
+  },
+  {
+    "Name": "The Grey Pack",
+    "Concept": "wolf",
+    "Beat": "Bram's greeting rolls into the pines and nothing answers it. Then, one by one, lean grey shapes slip between the trunks at the edge of the firelight, heads low, lips drawn back from their teeth. A low growl passes from wolf to wolf as they spread out to circle the party.",
+    "Input": "Bram calls out a greeting into the trees.",
+    "Label": "ENEMY"
+  },
+  {
+    "Name": "Bastien Moll",
+    "Concept": "a toll-keeper at the Lantern Bridge",
+    "Beat": "The toll-keeper plants himself in the middle of the bridge with his arms folded and his ledger tucked under one of them. \"Two coppers a head, cleric, saints or no saints,\" he sneers. \"Pay or swim.\" He makes it plain he will not move for anything less, and shouts after them that he knows every face that cheats him.",
+    "Input": "Ysolde asks the toll-keeper to let them cross; they are on chapel business.",
+    "Label": "NOT"
+  },
+  {
+    "Name": "Hesk",
+    "Concept": "bandit",
+    "Beat": "From the top of the pine Mira spots a man crouched on a branch two trees over, a shortbow across his knees and a green hood pulled low. He has been watching their camp. When he sees her, he gives a sharp birdcall to someone below and sets an arrow to the string.",
+    "Input": "Mira climbs a tree to look out over the woods.",
+    "Label": "ENEMY"
+  },
+  {
+    "Name": "Corlo the Sailor",
+    "Concept": "a drunk sailor in the Herring Barrel tavern",
+    "Beat": "The sailor lurches round on his stool and squints at Fenn's patched coat. \"Look at this, lads, a wizard who can't afford sleeves that match,\" he slurs, and laughs until he coughs. He waves the party off, tells them to buy their own drink, and slumps back over his mug.",
+    "Input": "Fenn asks the sailor at the bar whether any barges left the docks in the night.",
+    "Label": "NOT"
+  },
+  {
+    "Name": "Gudrun Vale",
+    "Concept": "an innkeeper at the Gull and Anchor",
+    "Beat": "The innkeeper smiles too quickly when Ysolde asks for a room, and her eyes flick to the back door. As two men rise from the corner table, she reaches beneath the bar and comes up with a loaded crossbow, levelling it at Ysolde's chest. \"Bell-hunters,\" she says. \"We were told you'd come.\"",
+    "Input": "Ysolde asks the innkeeper for a room for the night.",
+    "Label": "ENEMY"
+  },
+  {
+    "Name": "Bailiff Orrin Sharpe",
+    "Concept": "bailiff",
+    "Beat": "The bailiff taps his ledger against his palm and looks Bram up and down. \"Old soldiers and halflings poking about the ferry sheds,\" he says. \"If I see either of you near the salt stores again, I'll have you in irons by sundown and fined to your boots.\" He turns on his heel and walks back up the shore path without another word.",
+    "Input": "Bram asks the bailiff who owns the ferry sheds.",
+    "Label": "NOT"
+  },
+  {
+    "Name": "Customs-House Guards",
+    "Concept": "guard",
+    "Beat": "Fenn's remark about their captain carries across the whole quay. The two guards at the customs-house door go red, and the elder draws his sword with a scrape of steel. \"Say that again, elf,\" he growls, and both of them step down off the stair toward Fenn with their blades raised.",
+    "Input": "Fenn tells the customs guards their captain is a fat crook who sells seized cargo.",
+    "Label": "ENEMY"
+  },
+  {
+    "Name": "Pell",
+    "Concept": "guard",
+    "Beat": "The night watchman by the bridge-lamp yawns so wide his helmet tips back. \"Chapel's shut till the bell's found, everyone knows that,\" he says, and leans more comfortably on his spear. He waves them on with a bored hand and goes back to counting the gondolas.",
+    "Input": "Ysolde asks the watchman if anyone came near the chapel last night.",
+    "Label": "NOT"
+  },
+  {
+    "Name": "The Thing in the Well",
+    "Concept": "a drowned thing living in the chapel well",
+    "Beat": "The bucket goes down into the old well and stops with a jerk halfway. When Ysolde leans over, a bloated white face looks up at her from the black water, and grey hands with too many knuckles drag at the rope. It hisses, a wet, hungry sound, and begins to climb the slick stones toward her.",
+    "Input": "Ysolde lowers the bucket into the chapel's well.",
+    "Label": "ENEMY"
+  },
+  {
+    "Name": "Aldo Scarrow",
+    "Concept": "bandit",
+    "Beat": "The scarred old man on the rocks is mending a net, and there is a faded outlaw's brand on the back of his hand. \"I've been out of that trade twenty years,\" he grunts when Bram mentions the woods. \"I don't know your compass and I don't want to.\" He turns his shoulder to them and keeps working the knots.",
+    "Input": "Bram asks the old net-mender whether bandits still camp in the pine woods.",
+    "Label": "NOT"
+  },
+  {
+    "Name": "Brother Lisk",
+    "Concept": "a lookout for the Cult of the Deep Tide",
+    "Beat": "The robed man on the bridge turns as Fenn approaches, and his eyes go to the anchor at Ysolde's throat. Without a word he slides a hooked knife from his sleeve, puts two fingers to his lips and whistles. Down in the fog, oars splash as a boat turns toward the bridge.",
+    "Input": "Fenn asks the robed man on the bridge for directions to the fish market.",
+    "Label": "ENEMY"
+  },
+  {
+    "Name": "Nettle",
+    "Concept": "a beggar on the chapel steps",
+    "Beat": "A ragged beggar sits on the lowest step whittling a stick with a long, nicked knife. When Ysolde comes near he holds out his free hand and whines for a copper, \"for the saints' sake, sister.\" He keeps his knife in his lap and his eyes on her purse, but makes no move to rise.",
+    "Input": "Ysolde stops to look at the beggar on the steps.",
+    "Label": "NOT"
+  },
+  {
+    "Name": "Giant Shore Crab",
+    "Concept": "giant crab",
+    "Beat": "The rock beside Mira's hand shifts. A crab as broad as a cart wheel heaves itself out of the pool, water streaming off its black shell, and its great claw snaps open with a crack like a breaking oar. It scuttles sideways toward her, claws raised.",
+    "Input": "Mira searches the rockpools along the beach.",
+    "Label": "ENEMY"
+  },
+  {
+    "Name": "Widow Brenna",
+    "Concept": "a washerwoman at the canal stairs",
+    "Beat": "The washerwoman backs up the stairs with her basket clutched to her chest. \"I don't know anything about any bell!\" she cries. \"You leave me be, or I'll scream for the watch, I swear I will!\" She keeps the basket between them and edges toward her door.",
+    "Input": "Ysolde asks the washerwoman if she heard anything strange on the night the bell vanished.",
+    "Label": "NOT"
+  },
+  {
+    "Name": "Goblins of the Lower Stair",
+    "Concept": "goblin",
+    "Beat": "Pip's call echoes down the tunnel and comes back as giggling. Small yellow eyes open in the dark beyond the torchlight, a dozen pairs at least, and something whispers in a sharp, nasty tongue. There is the rattle of crude spears being lifted, and the eyes start to creep closer.",
+    "Input": "Pip calls \"Hello?\" down the dark tunnel.",
+    "Label": "ENEMY"
+  },
+  {
+    "Name": "The Pine-Watchers",
+    "Concept": "woodcutter's children from the hamlet",
+    "Beat": "Behind a fallen pine Mira finds three grubby children lying flat in the needles, staring at Bram's armour with round eyes. When they see they are caught, the smallest squeaks and all three scramble off through the trees, giggling and shoving each other. One stops at a safe distance to stare back over his shoulder.",
+    "Input": "Mira creeps toward whatever has been watching them from the trees.",
+    "Label": "NOT"
+  },
+  {
+    "Name": "Skarn Ironvein",
+    "Concept": "duergar",
+    "Beat": "A grey-skinned dwarf steps out from behind a pillar, war pick in both hands. \"Home?\" he spits when Hilde names her grandmother. \"This hold is ours now, and your kind feed the deep.\" He shouts a warning down the hall behind him and charges at her with the pick raised.",
+    "Input": "Hilde announces that she has come home to reclaim her grandmother's hold.",
+    "Label": "ENEMY"
+  },
+  {
+    "Name": "Wenna Ashby",
+    "Concept": "a fisherwoman gutting her catch on the shingle",
+    "Beat": "The fisherwoman glowers at them over her knife and a basket of cod. \"Strangers off the cliff bring bad luck to the boats,\" she mutters. \"The last lot did, and three men drowned.\" She spits on the stones for luck, turns her back and keeps gutting fish.",
+    "Input": "Bram greets the fisherwoman and asks about the cave in the cliff.",
+    "Label": "NOT"
+  },
+  {
+    "Name": "Brute Hallam",
+    "Concept": "thug",
+    "Beat": "The bargeman is a slab of a man, and he does not like the question. \"Cargo's my business,\" he says, cracking his knuckles. \"Ask again and you'll be asking from the bottom of the canal.\" Before Ysolde can answer he snatches up a cudgel from the deck and swings it at her head.",
+    "Input": "Ysolde asks the bargeman what he is carrying.",
+    "Label": "ENEMY"
+  },
+  {
+    "Name": "Clerk Ignazio Fumo",
+    "Concept": "a clerk at the city weigh-house",
+    "Beat": "The weigh-house clerk peers at them over his spectacles and demands to see their papers before he will say a word. When Fenn has none, the clerk sniffs that unlicensed persons have no business with the Republic's ledgers. He slams the shutter of his window so hard the ink pot jumps.",
+    "Input": "Fenn asks the clerk to show them last night's cargo ledger.",
+    "Label": "NOT"
+  },
+  {
+    "Name": "Rafter-Spider",
+    "Concept": "giant spider",
+    "Beat": "While Pip finishes his map by the cold hearth, threads of silk drift down through the torchlight. High in the dark rafters something large shifts, and eight glinting eyes catch the flame. Slowly, legs folding and unfolding, it lowers itself on a line toward the back of Hilde's neck.",
+    "Input": "We wait by the old hearth while Pip finishes his map.",
+    "Label": "ENEMY"
+  },
+  {
+    "Name": "Old Bekk Stonehand",
+    "Concept": "a dwarf prospector camped in the gatehouse",
+    "Beat": "An old dwarf leaning on a battered pick squints at them over the rim of his lantern. \"Grandmother's hold, is it? Every fool says that,\" he grumbles. \"Go home, girl. Nothing comes up those stairs that went down them.\" He spits into his fire and refuses to say more.",
+    "Input": "Hilde asks the old prospector what he knows of the lower halls.",
+    "Label": "NOT"
+  },
+  {
+    "Name": "Rattling Warden",
+    "Concept": "skeleton",
+    "Beat": "As Hilde traces the broken rune with her finger, the bones in the rubble begin to shiver and click together. A skeleton in a rusted helmet pulls itself upright, jaw clacking, and drags a notched axe out of the stones. Its empty sockets turn toward Hilde and it lurches forward, raising the axe.",
+    "Input": "Hilde reads the runes carved on the fallen gate.",
+    "Label": "ENEMY"
+  },
+  {
+    "Name": "Saffi Durr",
+    "Concept": "a spice seller in the fish market",
+    "Beat": "The spice seller's smile vanishes at Fenn's remark about chalk in her saffron. \"Get away from my stall, you penniless book-rat,\" she snaps, and sweeps her best jars out of his reach. She tells the whole row of stalls that the elf is a cheat and a debtor, and refuses to sell to either of them.",
+    "Input": "Fenn tells the spice seller her saffron is half chalk and she's a thief.",
+    "Label": "NOT"
+  },
+  {
+    "Name": "Tusker",
+    "Concept": "a wild boar",
+    "Beat": "The trail ends in a churned hollow under the pines, and a huge boar lifts its head from the mud. It snorts, paws the ground twice and lowers its yellow tusks. With a squeal it bursts out of the hollow straight at Bram.",
+    "Input": "Bram follows the trail deeper into the pines.",
+    "Label": "ENEMY"
+  },
+  {
+    "Name": "Father Grigio",
+    "Concept": "the sexton of Saint Benedetta's chapel across the canal",
+    "Beat": "The sexton of the rival chapel looks down his long nose at Ysolde's anchor pendant. \"The drowned saints,\" he says, \"are a fishwives' superstition, and your bell was ugly besides.\" He tells her he has better things to do than help a heretic find her pots and pans, and closes his door.",
+    "Input": "Ysolde knocks at the door of Saint Benedetta's and asks the sexton for help.",
+    "Label": "NOT"
+  },
+  {
+    "Name": "Three Hooded Men",
+    "Concept": "hired knives",
+    "Beat": "The hooded figure who has trailed them since the customs house steps out at the end of the alley, and two more close in behind. No one speaks. Long knives come out of their sleeves, and they move in on Fenn and Ysolde from both ends at once.",
+    "Input": "We walk back toward the chapel through the alleys.",
+    "Label": "ENEMY"
+  },
+  {
+    "Name": "Dorso",
+    "Concept": "thug",
+    "Beat": "A broad-shouldered man with a broken nose fills the warehouse doorway, arms folded. \"Closed,\" he says. \"Come back tomorrow. Or don't.\" He does not budge from the door, but he does not reach for anything either; he only watches them go with a bored, heavy-lidded stare.",
+    "Input": "Ysolde asks to speak to whoever owns the warehouse.",
+    "Label": "NOT"
+  },
+  {
+    "Name": "Gutter Rats",
+    "Concept": "swarm of rats",
+    "Beat": "Fenn kneels by the drain grate and a smell of rot gusts up. A moment later the grate rattles and rats boil out of it, hundreds of them, squealing, a brown tide that swarms over his boots. They bite at his ankles and climb his coat.",
+    "Input": "Fenn kneels to look at the drain grate for clues.",
+    "Label": "ENEMY"
+  },
+  {
+    "Name": "Maud Pennick",
+    "Concept": "a goatherd on the mountain path",
+    "Beat": "A goatherd with a crook shouts at them from the rocks above the path. \"Keep away from my goats, you lot! You'll spook them over the edge!\" She whistles her flock up the slope away from Hilde and Pip and keeps a sharp eye on them until they pass.",
+    "Input": "Pip shouts a greeting to the goatherd on the rocks.",
+    "Label": "NOT"
+  },
+  {
+    "Name": "Grundle",
+    "Concept": "ogre",
+    "Beat": "Hilde's knock booms through the great door, and something on the other side booms back. The door grinds open and an ogre ducks under the lintel, sniffing the air with a nose like a fist. \"Dwarf meat,\" it rumbles happily, and lifts a club made from a whole pine trunk.",
+    "Input": "Hilde knocks on the great bronze door.",
+    "Label": "ENEMY"
+  },
+  {
+    "Name": "Thane Gorrik Flintbeard",
+    "Concept": "a dwarf miner of the rival Flintbeard clan",
+    "Beat": "The Flintbeard miner spits on the floor at Hilde's feet when she gives her clan name. \"Oath-breakers, every one of your blood,\" he growls. \"You'll get no water from our barrels and no lamp from our stores.\" He turns back to his crew and orders them to keep working.",
+    "Input": "Hilde asks the miners if they can spare water and lamp oil.",
+    "Label": "NOT"
+  },
+  {
+    "Name": "Gull",
+    "Concept": "scout",
+    "Beat": "The man fishing off the end of the ferry landing has no bait on his hook. When Bram calls to him, he drops the rod, pulls a hand-axe from his belt and bellows \"Up, lads! It's them!\" toward the boathouse, where shapes come scrambling out with blades in hand.",
+    "Input": "Bram calls a greeting to the man fishing off the ferry landing.",
+    "Label": "ENEMY"
+  },
+  {
+    "Name": "Jory Tarn",
+    "Concept": "a ferryman at the old landing",
+    "Beat": "The ferryman eyes Bram's sword and Mira's dripping cloak and doubles his price on the spot. \"Armed folk pay double,\" he says, \"and wet ones pay double again for my cushions.\" When they protest he only shrugs and goes back to bailing his boat.",
+    "Input": "Mira asks the ferryman what he charges to take them along the coast.",
+    "Label": "NOT"
+  },
+  {
+    "Name": "Cave Bear",
+    "Concept": "a bear living in the cliff cave",
+    "Beat": "From the black of the cave mouth comes a deep, rattling growl that Mira feels in her ribs. Two small eyes shine back at her lantern, and a huge shaggy shape rises onto its hind legs, filling the passage. It does not come out yet; it only growls louder, and the smell of old kills drifts out with it.",
+    "Input": "Mira peers into the cave mouth with the lantern.",
+    "Label": "ENEMY"
+  },
+  {
+    "Name": "Sergeant Ulmar",
+    "Concept": "veteran",
+    "Beat": "A one-armed old soldier sits by the shrine at the foot of the mountain path, polishing a helmet he can no longer wear. \"Delvers,\" he snorts. \"I've buried better than you. Go on down, then, and I'll not be the one fishing out your bones.\" He spits and goes back to his polishing.",
+    "Input": "Pip asks the old soldier at the shrine about the road to the gate.",
+    "Label": "NOT"
+  },
+  {
+    "Name": "Hobb the Pedlar",
+    "Concept": "a pedlar on the coast road",
+    "Beat": "The pedlar spreads his wares on a blanket with a gap-toothed grin. As Bram bends to look at a tin lantern, the pedlar gives a low whistle; three men rise from the ditch with clubs, and the pedlar's own hand comes out of his pack holding a long knife aimed at Bram's back.",
+    "Input": "Bram looks over the pedlar's wares, thinking of buying a lantern.",
+    "Label": "ENEMY"
+  },
+  {
+    "Name": "Mother Hennet",
+    "Concept": "an old woman who watches the canal from her window",
+    "Beat": "Across the narrow canal an old woman leans on her windowsill, watching every move they make with sharp little eyes. When Ysolde waves, she does not wave back; she only purses her lips, says loudly to nobody that decent folk are abed at this hour, and pulls her shutters closed.",
+    "Input": "Ysolde waves to the old woman watching from her window.",
+    "Label": "NOT"
+  },
+  {
+    "Name": "Red Nils",
+    "Concept": "a drunk sailor in the ferry-landing alehouse",
+    "Beat": "The sailor takes Bram's refusal of a drink as a mortal insult. He smashes his bottle on the edge of the table and comes over the bench at Bram with the jagged neck in his fist, roaring that no king's dog turns down his ale.",
+    "Input": "Bram politely refuses the drink the sailor offers him.",
+    "Label": "ENEMY"
+  }
+]
