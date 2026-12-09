@@ -161,6 +161,15 @@ let tests =
                   (ids (Mechanics.dropUnasked world "Ask Old Tam for directions." withNpc))
                   [ miraId; tam ]
                   "an NPC named alone names no party member, so nothing is dropped"
+
+              // Naming someone who gets no action of their own (the one acted on or with) drops nobody: the actor
+              // is the unnamed "she" or "I".
+              for input, intent in
+                  [ "She throws the rope up to Bram.", "Mira throws the rope up to Bram"
+                    "Give Bram the potion.", "Mira gives Bram the potion"
+                    "I climb while Bram holds the rope.", "Mira climbs" ] do
+                  let actions = [ act miraId intent ]
+                  Expect.equal (ids (Mechanics.dropUnasked world input actions)) [ miraId ] input
           }
 
           test "a PC at 0 HP goes down and unconscious; an NPC dies" {

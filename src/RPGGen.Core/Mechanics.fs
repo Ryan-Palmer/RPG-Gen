@@ -102,7 +102,7 @@ let settleTrivial (action: PlannedAction) =
 /// Keep only the actions of characters the player's text names, unless it speaks for the group ("we", "they",
 /// "everyone"...). The Interpreter adds unasked actions for the other party member, nearly always a Perception
 /// roll ("Bram watches the treeline"): 3 to 9 per 288-page story run on 8 Dec, and never one the player asked
-/// for. If the text names nobody (a bare pronoun), everything is kept.
+/// for. If the text names nobody (a bare pronoun), or none of the named members has an action, everything is kept.
 let dropUnasked (world: World) (input: string) (actions: PlannedAction list) =
     let group = Cues.group.IsMatch input
 
@@ -112,7 +112,11 @@ let dropUnasked (world: World) (input: string) (actions: PlannedAction list) =
         |> List.filter (fun id -> world.Characters.TryFind id |> Option.exists (fun character -> names character input))
         |> Set.ofList
 
-    if group || namedParty.IsEmpty then
+    // A named member with no action of their own is acted on or with ("She throws the rope up to Bram", "Give Bram
+    // the potion"): the actor is the unnamed one, so naming them asks for nothing to be dropped.
+    let namedActs = actions |> List.exists (fun action -> namedParty.Contains action.Actor)
+
+    if group || not namedActs then
         actions
     else
         // Drop only unnamed party members; anyone else is left for the party-only rule to refuse.
