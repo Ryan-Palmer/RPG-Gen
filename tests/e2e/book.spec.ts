@@ -574,3 +574,48 @@ test.describe("the new-story wizard", () => {
     await expect(page.locator("#panel")).toBeHidden();
   });
 });
+
+test.describe("reader settings", () => {
+  const spreadSize = (page: BrowserPage) => page.locator("#spread").evaluate((spread) => parseFloat(getComputedStyle(spread).fontSize));
+
+  test("text size, contrast and motion are chosen in the panel and survive a reload", async ({ page, request }) => {
+    const last = (await pages(request)).length - 1;
+    await page.goto(`/#/${story}`);
+    await settledOn(page, last);
+    const before = await spreadSize(page);
+    const paperBefore = await page.locator("#right-page").evaluate((node) => getComputedStyle(node).backgroundColor);
+
+    await page.getByRole("button", { name: "Settings" }).click();
+    await page.getByLabel("Larger").check();
+    await page.getByLabel("High contrast").check();
+    await page.getByLabel("Reduce motion").check();
+    const html = page.locator("html");
+    await expect(html).toHaveAttribute("data-text-size", "larger");
+    await expect(html).toHaveAttribute("data-contrast", "high");
+    await expect(html).toHaveAttribute("data-motion", "reduce");
+    expect(await spreadSize(page)).toBeGreaterThan(before);
+    expect(await page.locator("#right-page").evaluate((node) => getComputedStyle(node).backgroundColor)).not.toBe(paperBefore);
+
+    await page.reload();
+    await settledOn(page, last);
+    await expect(html).toHaveAttribute("data-text-size", "larger");
+    await expect(html).toHaveAttribute("data-contrast", "high");
+    await expect(html).toHaveAttribute("data-motion", "reduce");
+    await page.getByRole("button", { name: "Settings" }).click();
+    await expect(page.getByLabel("Larger")).toBeChecked();
+    await expect(page.getByLabel("High contrast")).toBeChecked();
+    await expect(page.getByLabel("Reduce motion")).toBeChecked();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#settings")).toBeHidden();
+  });
+
+  test("the reduce-motion switch stops the leaf even when the OS allows motion", async ({ page, request }) => {
+    const last = (await pages(request)).length - 1;
+    await page.addInitScript(() => localStorage.setItem("rpggen.settings", JSON.stringify({ size: "normal", contrast: "normal", motion: "reduce" })));
+    await page.goto(`/#/${story}`);
+    await settledOn(page, last);
+    await page.locator("body").press("ArrowLeft");
+    await expect(page.locator(".leaf")).toHaveCount(0);
+    await settledOn(page, last - 1);
+  });
+});
