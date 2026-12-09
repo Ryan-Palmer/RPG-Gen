@@ -19,6 +19,9 @@ const panel = byId("panel");
 const panelBody = byId("panel-body");
 const state = { stories: [], tales: [], pages: [], index: 0, writing: false };
 const latest = () => state.pages.length - 1;
+/** Counts the stories asked for (and the turns begun): a story's answer that arrives after a later one was asked for,
+ *  or after a turn began, is stale and is dropped. */
+let asked = 0;
 function context(page) {
     const storyId = state.view?.Header.Id ?? "";
     return {
@@ -127,8 +130,12 @@ document.addEventListener("keydown", (event) => {
     void goTo(move());
 });
 // ---------- Stories ----------
+/** Open a story. False if its answer came too late to be shown (another story was asked for, or a turn began). */
 async function openStory(id, page) {
+    const ask = ++asked;
     const view = await api.getStory(id);
+    if (ask !== asked || state.writing)
+        return false;
     state.view = view;
     state.pages = view.Pages;
     state.live?.dispose();
@@ -144,10 +151,15 @@ async function openStory(id, page) {
     else
         renderPanel();
     updateControls();
+    return true;
 }
-/** Reload the story after a turn: same spread, the finished page replacing its draft without a flip. */
+/** Reload the story after a turn: same spread, the finished page replacing its draft without a flip. False if another
+ *  story was asked for meanwhile (it is left alone). */
 async function refresh(id) {
+    const ask = asked;
     const view = await api.getStory(id);
+    if (ask !== asked || state.view?.Header.Id !== id)
+        return false;
     state.view = view;
     state.pages = view.Pages;
     state.live?.dispose();
@@ -158,6 +170,7 @@ async function refresh(id) {
     byId("almanac").textContent = [view.Clock, view.Weather].filter(Boolean).join(" · ");
     renderPanel();
     updateControls();
+    return true;
 }
 async function loadLibrary() {
     [state.stories, state.tales] = await Promise.all([api.listStories(), state.tales.length ? state.tales : api.listTales()]);
@@ -247,6 +260,7 @@ async function play(typed) {
     const view = state.view;
     if (!view || state.writing)
         return;
+    asked++; // a story asked for before this turn began is not opened over it
     const page = draft(state.pages.length, typed);
     const live = new LivePage(page, context(page));
     state.live = live;
@@ -292,10 +306,16 @@ async function play(typed) {
             pictureDone(storyId, page.Number);
         }
         else {
-            state.writing = false;
-            if (failed)
-                await new Promise((resolve) => window.setTimeout(resolve, 2500)); // let the error be read
-            await refresh(storyId).catch((error) => say(error.message, true));
+            // Still writing while the error is read and the story reloaded: no other story is opened under the refresh.
+            try {
+                if (failed)
+                    await new Promise((resolve) => window.setTimeout(resolve, 2500)); // let the error be read
+                await refresh(storyId).catch((error) => say(error.message, true));
+            }
+            finally {
+                state.writing = false;
+                updateControls();
+            }
             if (!failed)
                 input.focus();
         }
@@ -305,6 +325,7 @@ async function play(typed) {
 async function beginStory(beginning) {
     if (state.writing)
         return false;
+    asked++; // a story asked for before this one began is not opened over it
     closePanel();
     const previousId = state.view?.Header.Id;
     const page = draft(0, "");
@@ -351,8 +372,8 @@ async function beginStory(beginning) {
             return true;
         }
         const id = response.headers.get("X-Story-Id");
-        state.writing = false;
         if (id && !failure) {
+            state.writing = false;
             // The story is stored: it has begun, even if showing it fails now (a reload will find it).
             try {
                 await loadLibrary();
@@ -375,11 +396,16 @@ async function beginStory(beginning) {
         failure = error.message;
         live.fail(failure);
     }
-    // A failed opening leaves no story behind: show the error a moment, then go back to where the reader was.
-    state.writing = false;
+    // A failed opening leaves no story behind: show the error a moment, then go back to where the reader was (still
+    // writing until then, so no other story is opened meanwhile only to be replaced).
     say(`The story could not begin: ${failure ?? "no story id"}`, true);
-    await new Promise((resolve) => window.setTimeout(resolve, 2500));
-    await loadLibrary().catch(() => undefined);
+    try {
+        await new Promise((resolve) => window.setTimeout(resolve, 2500));
+        await loadLibrary().catch(() => undefined);
+    }
+    finally {
+        state.writing = false;
+    }
     if (previousId && state.stories.some((story) => story.Id === previousId)) {
         await openStory(previousId).catch((error) => say(error.message, true));
     }
@@ -410,7 +436,8 @@ tearOutButton.addEventListener("click", async () => {
         return;
     try {
         await api.tearOut(id);
-        await refresh(id);
+        if (!(await refresh(id)))
+            return;
         state.index = latest();
         book.show(spreadAt(state.index));
         updateControls();
