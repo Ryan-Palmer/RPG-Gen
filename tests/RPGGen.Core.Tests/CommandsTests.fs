@@ -32,6 +32,116 @@ let private hiddenExit =
 
     { world with Locations = world.Locations.Add(here.Id, { here with Exits = exits }) }
 
+/// The fixture mid-fight: Mira and Bram against the wolf (close).
+let private fight =
+    let combat =
+        { Round = 1
+          Order =
+            [ { Id = mira; Side = PartySide; Initiative = 15; Zone = None }
+              { Id = CharacterId "wolf"; Side = FoeSide; Initiative = 12; Zone = Some Close }
+              { Id = bram; Side = PartySide; Initiative = 8; Zone = None } ]
+          Timers = []
+          DeathSaves = Map.empty
+          StartedOnPage = 1 }
+
+    { world with Combat = Some combat }
+
+let private line input = Commands.ofInput fight input |> Option.get
+
+[<Tests>]
+let fightTests =
+    testList
+        "commands in fights"
+        [ test "/dodge is a Dodge for the default actor" {
+              match line "/dodge" with
+              | Ok [ action ] ->
+                  Expect.equal action.Actor mira "default actor"
+                  Expect.isTrue action.Kind.IsDodge "dodge"
+              | other -> failtestf "%A" other
+          }
+
+          test "several orders on one line, one per member" {
+              match line "/attack wolf; bram: /dodge" with
+              | Ok [ first; second ] ->
+                  Expect.equal first.Actor mira "first for the default actor"
+                  Expect.isTrue first.Kind.IsAttack "attack"
+                  Expect.equal second.Actor bram "named"
+                  Expect.isTrue second.Kind.IsDodge "dodge"
+              | other -> failtestf "%A" other
+          }
+
+          test "a semicolon inside quotes does not split" {
+              match line "/say tam \"wait; listen\"; bram: /dodge" with
+              | Ok [ _; _ ] -> ()
+              | other -> failtestf "%A" other
+          }
+
+          test "a refused part refuses the whole line, with its reason" {
+              Expect.equal (line "/dodge; bram: /attack dragon") (Error "there is no dragon here") "reason"
+              Expect.equal (line "/dodge; nobody: /dodge") (Error "nobody is not in the party") "member"
+          }
+
+          test "two orders for one member are refused" {
+              Expect.equal (line "/dodge; mira: /dodge") (Error "Mira has two orders; one for each member") "twice"
+          }
+
+          test "/flee and /yield are whole-party orders that stand alone" {
+              match line "/flee ledge cave" with
+              | Ok [ action ] -> Expect.isTrue action.Kind.IsFlee "flee"
+              | other -> failtestf "%A" other
+
+              match line "/yield please, mercy" with
+              | Ok [ action ] -> Expect.equal action.Kind (Yield "please, mercy") "yield"
+              | other -> failtestf "%A" other
+
+              match line "/yield" with
+              | Ok [ action ] -> Expect.equal action.Kind (Yield "we yield") "default words"
+              | other -> failtestf "%A" other
+
+              Expect.equal (line "/yield; bram: /dodge") (Error "fleeing or yielding is the whole party's order; give it alone") "alone"
+              Expect.equal (line "/flee") (Error "say more: /flee <exit>") "needs an exit"
+          }
+
+          test "/flee names an exit from here" {
+              let exit = (Commands.exits fight).Head
+
+              match line $"/flee {exit.Label}" with
+              | Ok [ action ] -> Expect.equal action.Kind (Flee exit.To) "toward the exit"
+              | other -> failtestf "%A" other
+
+              Expect.equal (line "/flee nowhere") (Error "there is no way nowhere from here") "no such exit"
+          }
+
+          test "fight commands are refused outside a fight" {
+              for verb in [ "/dodge"; "/flee up"; "/yield" ] do
+                  match Commands.ofInput world verb with
+                  | Some(Error reason) -> Expect.stringContains reason "there is no fight" verb
+                  | other -> failtestf "%s: %A" verb other
+          }
+
+          test "resting and walking off are refused in a fight" {
+              Expect.equal (line "/rest short") (Error "there is no time to rest in a fight") "rest"
+              Expect.equal (line "/go up") (Error "the party cannot walk off in a fight; use /flee <exit>") "go"
+          }
+
+          test "a downed member cannot be ordered" {
+              let down =
+                  { fight with Characters = fight.Characters.Add(bram, { fight.Characters[bram] with Life = Down }) }
+
+              Expect.equal (Commands.ofInput down "/dodge; bram: /dodge") (Some(Error "Bram cannot act right now")) "down"
+          }
+
+          test "completions offer the fight commands only in a fight" {
+              let verbsOf (current: World) = (Commands.completions current).Actors.Head.Verbs |> List.map _.Verb
+              Expect.isFalse (verbsOf world |> List.contains "dodge") "none outside"
+              Expect.isTrue (verbsOf fight |> List.contains "flee") "flee in a fight"
+              Expect.isFalse (verbsOf fight |> List.contains "rest") "no rest in a fight"
+
+              let attack = (Commands.completions fight).Actors.Head.Verbs |> List.find (fun verb -> verb.Verb = "attack")
+              Expect.equal (attack.Arguments.Head.Choices |> List.map _.Value) [ "Wolf" ] "only the foes in the fight"
+              Expect.equal (attack.Arguments.Head.Choices.Head.Note) (Some "close") "with its zone"
+          } ]
+
 [<Tests>]
 let tests =
     testList
