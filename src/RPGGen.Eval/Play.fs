@@ -28,8 +28,9 @@ let print (event: Pipeline.TurnEvent) =
     | Pipeline.PictureReady picture -> printfn "  picture: %s" picture.Image
     | Pipeline.Failed error -> printfn "  FAILED: %s" error
 
-/// `script`: the inputs to play (Samples.smokeScript, or a file given with --script).
-let run (mode: Cassette.Mode) (storiesRoot: string) (script: string list) =
+/// `script`: the inputs to play (Samples.smokeScript, or a file given with --script). `setup`: ops decided onto the
+/// opening page (Samples.skirmishSetup for the `skirmish` cassette; none otherwise).
+let run (mode: Cassette.Mode) (storiesRoot: string) (setup: Op list) (script: string list) =
     task {
         use http = Cassette.httpClient mode
         let engine = Pipeline.create http Llm.defaults
@@ -52,7 +53,9 @@ let run (mode: Cassette.Mode) (storiesRoot: string) (script: string list) =
         | Ok header ->
             printfn "== page 0"
 
-            match! Pipeline.opening engine Samples.compass print ct with
+            let! opened = Pipeline.opening engine Samples.compass print ct
+
+            match opened |> Result.bind (Samples.withSetup setup) with
             | Error error ->
                 printfn "opening failed: %s" error
                 return 1

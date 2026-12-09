@@ -146,3 +146,41 @@ let smokeScript =
       "Bram climbs up after her using the rope."
       "We go into the cave with Bram's lantern lit and search it."
       "Mira tries to pick the lock of anything locked she finds." ]
+
+/// The `skirmish` cassette (#99): the compass opening with two Hostile wolves on the beach (setup ops decided onto
+/// page 0 with fixed dice, as the eval scenarios do), then a fight played to its end and one page after it.
+let skirmishSetup: Op list =
+    let wolf (name: string) (concept: string) (visual: string) =
+        CreateCharacter
+            { Name = name
+              Concept = concept
+              Visual = visual
+              Description = ""
+              StatBlock = Some "wolf"
+              Attitude = Hostile
+              Place = Place "here"
+              Carrying = [] }
+
+    [ wolf "Grey Wolf" "a lean, hungry wolf" "lean grey wolf with bared teeth"
+      wolf "Scarred Wolf" "a wolf with a torn ear" "big dark wolf with a torn ear and a scarred muzzle" ]
+
+let skirmishScript =
+    [ "Bram swings his longsword at the grey wolf."
+      "We keep fighting."
+      "Mira stabs at the scarred wolf with her shortsword."
+      "We keep fighting."
+      "We keep fighting."
+      "We keep fighting."
+      "We search the beach for whatever the wolves were after." ]
+
+/// The opening page with setup ops decided onto its events (fixed dice); an op the rules refuse is an error.
+let withSetup (setup: Op list) (opening: Page) =
+    if setup.IsEmpty then
+        Ok opening
+    else
+        let world = Evolve.fold Evolve.empty opening.Events
+        let context: Decide.Ctx = { Rng = Rng.seeded 7UL; AttackedThisPage = Set.empty }
+
+        match Decide.applyOps context world setup with
+        | _, events, [] -> Ok { opening with Events = opening.Events @ events }
+        | _, _, rejected -> Error $"setup rejected: %A{rejected |> List.map (fun rejection -> rejection.Op, rejection.Errors)}"

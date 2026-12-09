@@ -52,16 +52,7 @@ let loadScenarios (folder: string) =
 
 /// The opening page with a scenario's setup ops decided onto its events (fixed dice, like the fixtures). Every op
 /// must be accepted: a frozen scenario whose setup the rules refuse is broken, not a story to play.
-let withSetup (setup: Op list) (opening: Page) =
-    if setup.IsEmpty then
-        Ok opening
-    else
-        let world = Evolve.fold Evolve.empty opening.Events
-        let context: Decide.Ctx = { Rng = Rng.seeded 7UL; AttackedThisPage = Set.empty }
-
-        match Decide.applyOps context world setup with
-        | _, events, [] -> Ok { opening with Events = opening.Events @ events }
-        | _, _, rejected -> Error $"setup rejected: %A{rejected |> List.map (fun rejection -> rejection.Op, rejection.Errors)}"
+let withSetup (setup: Op list) (opening: Page) = Samples.withSetup setup opening
 
 type StoryRun =
     { Scenario: string
