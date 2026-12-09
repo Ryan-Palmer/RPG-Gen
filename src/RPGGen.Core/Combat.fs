@@ -1,21 +1,9 @@
 namespace RPGGen.Core
 
 // The pure round runner (docs/combat-rounds.md §4-§8, #96): initiative, default orders, and one round's turns in
-// initiative order. Nothing in the Engine calls it yet (ticket 5a wires it into the turn pipeline).
-
-/// What a combatant does with its turn. Core-only for now: `ActionKind` is in the Interpreter's schema, so Dodge
-/// cannot join it until model-hidden cases exist (ticket 4); then this collapses into `ActionKind`. Foes act with
-/// `Act(Attack(target, None))`, which uses their first stat-block line, until `Strike` arrives (ticket 3).
-type RoundAct =
-    | Act of kind: ActionKind
-    /// Attacks against the dodger have Disadvantage and its Dexterity saves Advantage, for the whole round it is
-    /// declared in (page-local, no state; §8.3).
-    | Dodge of reason: string
-
-type RoundOrder =
-    { Actor: CharacterId
-      Intent: string
-      Act: RoundAct }
+// initiative order. Nothing in the Engine calls it yet (ticket 5a wires it into the turn pipeline). Orders are
+// stored actions (`PlannedAction`); a Dodge is `ActionKind.Dodge`, hidden from the model's exploration schema (#98).
+// Foes act with `Attack(target, None)`, which uses their first stat-block line, until `Strike` arrives.
 
 /// Someone entering a fight, before initiative is rolled.
 type Entrant =
@@ -175,7 +163,29 @@ module Combat =
     let private standingOn (world: World) (combat: Combat) (side: Side) =
         combat.Order |> List.filter (fun combatant -> combatant.Side = side && standing world combatant.Id)
 
-    /// A foe's default target: the standing party member with the lowest current HP; ties go to the earlier in the
+    // ---------- who the round's orders may name (§5, §6; Engine `Schema.Ids.forFight`) ----------
+
+    /// The combatants on one side who can act this round, in initiative order: standing (alive and here) and able
+    /// to act. The downed are left out: their turn is code's (a death save).
+    let actors (world: World) (combat: Combat) (side: Side) =
+        standingOn world combat side
+        |> List.filter (fun combatant -> world.Characters.TryFind combatant.Id |> Option.exists Sheet.canAct)
+        |> List.map _.Id
+
+    /// Whom an order from `side` may target: the standing combatants on the other side, in initiative order. For
+    /// the foes' orders that leaves out downed party members (D2, as `foeTarget` does).
+    let targets (world: World) (combat: Combat) (side: Side) =
+        standingOn world combat (otherSide side) |> List.map _.Id
+
+    /// The names of the attack lines of every foe in the fight, in initiative order, each once.
+    let attackNames (world: World) (combat: Combat) =
+        combat.Order
+        |> List.filter (fun combatant -> combatant.Side = FoeSide)
+        |> List.choose (fun combatant -> world.Characters.TryFind combatant.Id)
+        |> List.collect (fun character -> character.Attacks |> List.map _.Name)
+        |> List.distinct
+
+    /// A foe's default target:the standing party member with the lowest current HP; ties go to the earlier in the
     /// initiative order (§6; the downed are left out while anyone stands, as D2 proposes).
     let foeTarget (world: World) (combat: Combat) =
         standingOn world combat PartySide
@@ -199,7 +209,7 @@ module Combat =
     /// party's weakest standing member with its first line (`foeTarget`), else Dodges. Those who cannot act get
     /// nothing (their turn is Skipped). Returns the orders (given first, then the defaults in initiative order) and
     /// who was defaulted, party and foes alike (a page's `Defaulted` keeps the party members).
-    let withDefaults (world: World) (combat: Combat) (lastRound: PlannedAction list) (orders: RoundOrder list) =
+    let withDefaults (world: World) (combat: Combat) (lastRound: PlannedAction list) (orders: PlannedAction list) =
         let ordered = orders |> List.map _.Actor |> Set.ofList
 
         let name id =
@@ -222,15 +232,16 @@ module Combat =
                         |> Option.filter (fun (target, _) ->
                             combatantOf combat target |> Option.exists (fun foe -> foe.Side = FoeSide)
                             && standing world target)
-                        |> Option.map (fun (target, weapon) -> $"{name combatant.Id} keeps attacking {name target}", Act(Attack(target, weapon)))
+                        |> Option.map (fun (target, weapon) -> $"{name combatant.Id} keeps attacking {name target}", Attack(target, weapon))
                     | FoeSide ->
                         foeTarget world combat
-                        |> Option.map (fun target -> $"{name combatant.Id} attacks {name target}", Act(Attack(target, None))))
+                        |> Option.map (fun target -> $"{name combatant.Id} attacks {name target}", Attack(target, None)))
                     |> Option.defaultValue ($"{name combatant.Id} keeps on guard", Dodge "no order given")
 
-                { Actor = combatant.Id
-                  Intent = fst act
-                  Act = snd act })
+                ({ Actor = combatant.Id
+                   Intent = fst act
+                   Kind = snd act }
+                : PlannedAction))
 
         orders @ defaults, defaults |> List.map _.Actor
 
@@ -385,33 +396,34 @@ module Combat =
         (standingAtStart: Set<CharacterId>)
         (state: State)
         (attacker: Combatant)
-        (order: RoundOrder)
+        (order: PlannedAction)
         =
         let world = state.Outcome.World
         let actor = world.Characters[attacker.Id]
         let rng = streamOf attacker.Id
 
-        match order.Act with
-        | Dodge _ -> add state (Unrolled actor.Id) []
-        | Act kind ->
-            match kind with
-            | NoRoll _ -> add state (Unrolled actor.Id) []
-            | Impossible reason -> add state (Refused(actor.Id, reason)) []
-            | TakeRest _ -> add state (Refused(actor.Id, "there is no resting in a fight")) []
-            | Check(_, check, difficulty, advantage) -> add state (Checks.check rng world actor check difficulty advantage) []
-            | Contest(check, opponentId, opposing) ->
-                match world.Characters.TryFind opponentId with
-                | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->
-                    // A dodger's Dexterity save has Advantage; every die of the turn comes from the actor's stream.
-                    let asked =
-                        if opposing = SavingThrow Dexterity && state.Dodgers.Contains opponentId && Sheet.canAct opponent then
-                            Advantage
-                        else
-                            Normal
+        match order.Kind with
+        | Dodge _
+        // Leaving and giving up are fight endings (ticket 6); until then the turn is spent and nothing rolls.
+        | Flee _
+        | Yield _
+        | NoRoll _ -> add state (Unrolled actor.Id) []
+        | Impossible reason -> add state (Refused(actor.Id, reason)) []
+        | TakeRest _ -> add state (Refused(actor.Id, "there is no resting in a fight")) []
+        | Check(_, check, difficulty, advantage) -> add state (Checks.check rng world actor check difficulty advantage) []
+        | Contest(check, opponentId, opposing) ->
+            match world.Characters.TryFind opponentId with
+            | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->
+                // A dodger's Dexterity save has Advantage; every die of the turn comes from the actor's stream.
+                let asked =
+                    if opposing = SavingThrow Dexterity && state.Dodgers.Contains opponentId && Sheet.canAct opponent then
+                        Advantage
+                    else
+                        Normal
 
-                    add state (Checks.contestWith rng world actor check opponent opposing asked) []
-                | _ -> add state (Refused(actor.Id, "the opponent is not here")) []
-            | Attack(targetId, weapon) -> attackTurn rng start standingAtStart state attacker actor order.Intent targetId weapon
+                add state (Checks.contestWith rng world actor check opponent opposing asked) []
+            | _ -> add state (Refused(actor.Id, "the opponent is not here")) []
+        | Attack(targetId, weapon) -> attackTurn rng start standingAtStart state attacker actor order.Intent targetId weapon
 
     /// Play one round: every combatant in the order at the round's start takes its turn in initiative order, against
     /// the world the turns before it left. Someone Down, Dead or unable to act at their turn (even if they fell
@@ -419,7 +431,7 @@ module Combat =
     /// first order is its action; a second is Refused ("one action per round") after its turn; orders from anyone
     /// outside the order are Refused at the end. Every die on a turn comes from the turn-taker's stream (`streamOf`;
     /// `streams` in play, fixed rolls per id in tests). Round end is `endRound`.
-    let round (streamOf: CharacterId -> Rng) (world: World) (orders: RoundOrder list) =
+    let round (streamOf: CharacterId -> Rng) (world: World) (orders: PlannedAction list) =
         let empty =
             { Outcome =
                 { World = world
@@ -442,7 +454,7 @@ module Combat =
 
             let dodgers =
                 first
-                |> List.filter _.Act.IsDodge
+                |> List.filter _.Kind.IsDodge
                 |> List.map _.Actor
                 |> Set.ofList
 

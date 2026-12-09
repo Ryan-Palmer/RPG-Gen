@@ -10,12 +10,13 @@ open RPGGen.Core
 open RPGGen.Engine
 
 let ids: Schema.Ids =
-    { Characters = [ "mira"; "bram"; "old-tam"; "sister-ysolde"; "gorrik"; "wolf"; "wolf-2"; "the-reeve" ]
-      Items =
-        [ "rope"; "shortsword"; "longsword"; "shield"; "lantern"; "iron-key"; "silver-compass"; "healing-potion"
-          "thieves-tools"; "bread" ]
-      Locations = [ "cliff-foot"; "ledge-cave"; "ferry-landing"; "mill"; "chapel"; "reeves-hall"; "forest-road"; "gorge-bridge" ]
-      Quests = [ "find-the-compass"; "the-missing-ferryman"; "chapel-bells"; "wolf-winter" ] }
+    { Schema.Ids.Empty with
+        Characters = [ "mira"; "bram"; "old-tam"; "sister-ysolde"; "gorrik"; "wolf"; "wolf-2"; "the-reeve" ]
+        Items =
+            [ "rope"; "shortsword"; "longsword"; "shield"; "lantern"; "iron-key"; "silver-compass"; "healing-potion"
+              "thieves-tools"; "bread" ]
+        Locations = [ "cliff-foot"; "ledge-cave"; "ferry-landing"; "mill"; "chapel"; "reeves-hall"; "forest-road"; "gorge-bridge" ]
+        Quests = [ "find-the-compass"; "the-missing-ferryman"; "chapel-bells"; "wolf-winter" ] }
 
 let state =
     """Party: mira (Mira, halfling rogue, level 2, HP 14/16, carries rope, shortsword, thieves-tools, iron-key)

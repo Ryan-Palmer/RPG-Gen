@@ -9,6 +9,7 @@
     <Compile Include="Arbs.fs" />
     <Compile Include="JsonTests.fs" />
     <Compile Include="SchemaTests.fs" />
+    <Compile Include="FightSchemaTests.fs" />
     <Compile Include="CassetteTests.fs" />
     <Compile Include="PipelineTests.fs" />
     <Compile Include="ComfyTests.fs" />
@@ -17,6 +18,7 @@
     <Compile Include="NarrationTests.fs" />
     <Compile Include="SuggestTests.fs" />
     <None Include="cassettes\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="snapshots\*.json" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

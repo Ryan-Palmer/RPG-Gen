@@ -70,8 +70,8 @@ let private dice (rolls: (CharacterId * int list) list) =
 
     fun id -> streams.TryFind id |> Option.defaultWith (fun () -> failtestf "no dice for %A" id)
 
-let private order actor act : RoundOrder = { Actor = actor; Intent = "fights"; Act = act }
-let private attack actor target weapon = order actor (Act(Attack(target, weapon)))
+let private order actor kind : PlannedAction = { Actor = actor; Intent = "fights"; Kind = kind }
+let private attack actor target weapon = order actor (Attack(target, weapon))
 let private dodge actor = order actor (Dodge "on guard")
 
 let private actorOf roll =
@@ -252,11 +252,11 @@ let private defaultTests =
               let orders, defaulted = Combat.withDefaults current (combatOf current) lastRound []
               Expect.equal defaulted [ miraId; bramId; wolfId; greyId ] "everyone, in initiative order"
 
-              Expect.equal (orders |> List.map _.Act)
-                  [ Act(Attack(wolfId, shortsword))
+              Expect.equal (orders |> List.map _.Kind)
+                  [ Attack(wolfId, shortsword)
                     Dodge "no order given"
-                    Act(Attack(miraId, None))
-                    Act(Attack(miraId, None)) ]
+                    Attack(miraId, None)
+                    Attack(miraId, None) ]
                   "Mira again, Bram dodges, the wolves go for Mira (4 HP)"
           }
 
@@ -274,7 +274,7 @@ let private defaultTests =
               let given = dodge greyId
               let orders, defaulted = Combat.withDefaults current (combatOf current) lastRound [ given ]
               Expect.equal defaulted [ miraId ] "Bram is down, the wolf dead, the grey wolf has its order"
-              Expect.equal orders [ given; { Actor = miraId; Intent = "Mira keeps on guard"; Act = Dodge "no order given" } ] "the wolf is dead: dodge"
+              Expect.equal orders [ given; { Actor = miraId; Intent = "Mira keeps on guard"; Kind = Dodge "no order given" } ] "the wolf is dead: dodge"
           }
 
           test "ties on HP go to the earlier in the order; nobody standing: none" {
@@ -371,7 +371,7 @@ let private roundTests =
                       Combat.round
                           (dice [ scoutId, [ 15; 3; 4 ]; miraId, [] ])
                           current
-                          [ attack scoutId miraId (Some longbow); order miraId (Act(NoRoll "waits")) ]
+                          [ attack scoutId miraId (Some longbow); order miraId (NoRoll "waits") ]
 
                   (d20Of outcome.Rolls.Head).Advantage
 
@@ -408,9 +408,9 @@ let private roundTests =
                   Combat.round
                       (dice [ miraId, []; wolfId, [ 2 ] ])
                       current
-                      [ order miraId (Act(TakeRest ShortRest))
+                      [ order miraId (TakeRest ShortRest)
                         dodge miraId
-                        order tamId (Act(NoRoll "watches"))
+                        order tamId (NoRoll "watches")
                         attack wolfId miraId None ]
 
               match outcome.Rolls with
@@ -423,6 +423,40 @@ let private roundTests =
               Expect.equal (Combat.endRound outcome.World) [ RoundBegan 2 ] "the next page plays round 2"
           }
 
+          test "fleeing and yielding spend the turn with no roll (endings are ticket 6); outside a fight they are refused" {
+              let current = arena |> fighting [ party miraId 20; party bramId 15 ]
+              let cave = LocationId "ledge-cave"
+
+              let outcome =
+                  Combat.round (dice [ miraId, []; bramId, [] ]) current [ order miraId (Flee cave); order bramId (Yield "enough") ]
+
+              Expect.equal outcome.Rolls [ Unrolled miraId; Unrolled bramId ] "no roll, no refusal"
+              Expect.isEmpty outcome.Events "nothing happens yet"
+
+              let calm =
+                  Mechanics.run (Rng.fixedRolls []) arena [ order miraId (Dodge "ducks"); order bramId (Flee cave); order miraId (Yield "no") ]
+
+              Expect.equal
+                  calm.Rolls
+                  [ Refused(miraId, "there is no fight"); Refused(bramId, "there is no fight"); Refused(miraId, "there is no fight") ]
+                  "fight orders mean nothing outside a fight"
+          }
+
+          test "who may give and take orders: the standing who can act, the other side's standing, every foe line once" {
+              let current =
+                  arena
+                  |> fighting [ party miraId 20; foe wolfId 15 Close; party bramId 10; foe greyId 8 Near; foe scoutId 5 Far ]
+                  |> update bramId (fun character -> { character with Life = Down })
+                  |> update greyId (fun character -> { character with Conditions = character.Conditions.Add(Stunned, None) })
+
+              let combat = combatOf current
+              Expect.equal (Combat.actors current combat PartySide) [ miraId ] "Bram is down"
+              Expect.equal (Combat.actors current combat FoeSide) [ wolfId; scoutId ] "the stunned wolf cannot act"
+              Expect.equal (Combat.targets current combat PartySide) [ wolfId; greyId; scoutId ] "a stunned foe can still be hit"
+              Expect.equal (Combat.targets current combat FoeSide) [ miraId ] "the downed are no target while Mira stands (D2)"
+              Expect.equal (Combat.attackNames current combat) [ "Bite"; "Shortsword"; "Longbow" ] "the wolves share Bite"
+          }
+
           property "one combatant's extra d20 moves nobody else's dice" genSeed
           <| fun seed ->
               let current = arena |> fighting [ party miraId 20; foe wolfId 15 Close; party bramId 10; foe greyId 5 Close ]
@@ -433,7 +467,7 @@ let private roundTests =
                   Combat.round
                       streams
                       current
-                      [ order miraId (Act(Check("listens", SkillCheck Perception, Medium, advantage)))
+                      [ order miraId (Check("listens", SkillCheck Perception, Medium, advantage))
                         attack wolfId bramId None
                         attack bramId wolfId (weaponOf bramId current)
                         attack greyId bramId None ]

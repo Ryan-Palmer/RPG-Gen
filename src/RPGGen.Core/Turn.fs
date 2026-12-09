@@ -25,6 +25,15 @@ type ActionKind =
     | NoRoll of reason: string
     /// Against the world rules or the sheet (an item nobody holds, a spell nobody knows).
     | Impossible of reason: string
+    // Round pages only (docs/combat-rounds.md §5). Code makes these from a fight's orders; the exploration
+    // Interpreter never sees them, so its schema stays byte-identical.
+    /// Attacks against the dodger have Disadvantage and its Dexterity saves Advantage, for the whole round it is
+    /// declared in (page-local, no state; §8.3).
+    | [<ModelHidden>] Dodge of reason: string
+    /// Leave the fight through the exit to this place (the party leaves together; ticket 6 plays it).
+    | [<ModelHidden>] Flee of toward: LocationId
+    /// Give up the fight (ticket 6 plays it).
+    | [<ModelHidden>] Yield of words: string
 
 /// Names for kinds of action that the rules treat alike.
 [<AutoOpen>]
@@ -55,6 +64,66 @@ type PlannedAction =
 
 /// One typed message can drive several party members; usually it is one action.
 type Interpretation = { Actions: PlannedAction list }
+
+/// Model-facing types for a fight's round (docs/combat-rounds.md §5, §6). A module of their own, not opened, with
+/// qualified cases: their case and field names repeat ActionKind's and PlannedAction's, and must not capture them.
+/// Every case has a field (a bare string among objects is always chosen) and every id is a role id, so each list is
+/// the one the fight allows (Engine `Schema.Ids.forFight`).
+module Orders =
+    /// One party member's act this round. No movement field: code infers it from zones (§8.4).
+    [<RequireQualifiedAccess>]
+    type OrderKind =
+        | Attack of target: TargetId * weapon: ItemId option
+        | Check of reason: string * check: CheckKind * difficulty: Difficulty * advantage: Advantage
+        | Contest of check: CheckKind * opponent: TargetId * opposing: CheckKind
+        | Dodge of reason: string
+        | Flee of toward: ExitId
+        | Yield of words: string
+        /// Parley: no roll unless it is a check.
+        | Talk of words: string
+        | Impossible of reason: string
+
+    type Order =
+        { Actor: MemberId
+          Intent: string
+          Kind: OrderKind }
+
+    /// The combat Interpreter's output: one order per party member the player gives one to (code refuses a second).
+    type RoundOrders = { Orders: Order list }
+
+    /// One foe's act this round, from the Tactician (ticket 5b).
+    [<RequireQualifiedAccess>]
+    type FoeKind =
+        | Strike of target: TargetId * attack: AttackName
+        | Dodge of reason: string
+        | Flee of reason: string
+        | Yield of reason: string
+        /// Shouts, holds, threatens: no roll.
+        | Other of reason: string
+
+    type FoeOrder =
+        { Foe: FoeId
+          Intent: string
+          Kind: FoeKind }
+
+    type FoeOrders = { Orders: FoeOrder list }
+
+    /// The stored action for a party order: role ids back to world ids; a talk is an act with no roll.
+    let toAction (order: Order) : PlannedAction =
+        let kind =
+            match order.Kind with
+            | OrderKind.Attack(target, weapon) -> Attack(Id.ofTarget target, weapon)
+            | OrderKind.Check(reason, check, difficulty, advantage) -> Check(reason, check, difficulty, advantage)
+            | OrderKind.Contest(check, opponent, opposing) -> Contest(check, Id.ofTarget opponent, opposing)
+            | OrderKind.Dodge reason -> Dodge reason
+            | OrderKind.Flee toward -> Flee(Id.ofExit toward)
+            | OrderKind.Yield words -> Yield words
+            | OrderKind.Talk words -> NoRoll words
+            | OrderKind.Impossible reason -> Impossible reason
+
+        { Actor = Id.ofMember order.Actor
+          Intent = order.Intent
+          Kind = kind }
 
 // ---------- Mechanics (code) ----------
 

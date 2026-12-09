@@ -26,6 +26,36 @@ type Place = Place of string
 [<Struct>]
 type Destination = Destination of string
 
+// ---------- Role ids (docs/combat-rounds.md §5, §6) ----------
+// A schema gives every field of one id type the same enum, so a fight's model-facing types use one wrapper per role,
+// each with its own list (Engine `Schema.Ids.forFight`). Code maps them back to CharacterId / LocationId.
+
+/// A party member in the fight who can act this round.
+[<Struct>]
+type MemberId = MemberId of string
+
+/// A foe in the fight who can act this round.
+[<Struct>]
+type FoeId = FoeId of string
+
+/// A combatant on the other side from whoever gives the order, still standing in the fight.
+[<Struct>]
+type TargetId = TargetId of string
+
+/// An exit from the party's place, as the players see it (never a hidden one): the id of the place it leads to.
+[<Struct>]
+type ExitId = ExitId of string
+
+/// The name of one of this fight's foes' stat-block attack lines ("Bite", "Scimitar").
+[<Struct>]
+type AttackName = AttackName of string
+
+/// A union case the model never writes: stored and played by code, left out of every generated model schema
+/// (Engine `Schema.fs`). Keeps the exploration schemas byte-identical when combat cases join a stored union.
+[<AttributeUsage(AttributeTargets.All, AllowMultiple = false)>]
+type ModelHiddenAttribute() =
+    inherit Attribute()
+
 /// Anything that can carry tags or have its description updated.
 type EntityRef =
     | Character of id: CharacterId
@@ -74,6 +104,11 @@ module Id =
     let item (ItemId id) = id
     let location (LocationId id) = id
     let quest (QuestId id) = id
+    let ofMember (MemberId id) = CharacterId id
+    let ofFoe (FoeId id) = CharacterId id
+    let ofTarget (TargetId id) = CharacterId id
+    let ofExit (ExitId id) = LocationId id
+    let attackName (AttackName name) = name
 
     let entity =
         function

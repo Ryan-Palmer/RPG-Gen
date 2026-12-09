@@ -6,10 +6,10 @@ open RPGGen.Core
 open RPGGen.Engine
 
 let ids: Schema.Ids =
-    { Characters = [ "mira"; "bram" ]
-      Items = [ "rope" ]
-      Locations = [ "cliff-foot" ]
-      Quests = [] }
+    { Schema.Ids.Empty with
+        Characters = [ "mira"; "bram" ]
+        Items = [ "rope" ]
+        Locations = [ "cliff-foot" ] }
 
 let parse (json: string) =
     match JsonNode.Parse json with

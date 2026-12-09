@@ -1,7 +1,8 @@
 /// JSON Schemas for model output, generated from the F# types so they cannot drift from the unions.
 /// The shape matches Json.options (external tags, named fields, unwrapped records and fieldless tags).
 /// Ids become enums of the ids that exist this turn; a union case that needs an id kind with no ids
-/// (UpdateQuest when there are no quests) is left out, because an empty enum can match nothing.
+/// (UpdateQuest when there are no quests) is left out, because an empty enum can match nothing. A case marked
+/// `[<ModelHidden>]` (stored, played by code) is never in a schema, and a call can hide more cases of its own.
 module RPGGen.Engine.Schema
 
 open System
@@ -11,26 +12,55 @@ open Microsoft.FSharp.Reflection
 open FsToolkit.ErrorHandling
 open RPGGen.Core
 
-/// The ids the model may refer to this turn.
+/// The ids the model may refer to this turn. The role lists (docs/combat-rounds.md §5) are for a fight's types only;
+/// outside a fight they are empty, and no exploration type uses them.
 type Ids =
     { Characters: string list
       Items: string list
       Locations: string list
-      Quests: string list }
+      Quests: string list
+      /// `MemberId`: party members in the fight who can act.
+      Members: string list
+      /// `FoeId`: foes in the fight who can act.
+      Foes: string list
+      /// `TargetId`: the standing combatants on the other side from whoever gives the orders.
+      Targets: string list
+      /// `ExitId`: the places the party's visible exits lead to.
+      Exits: string list
+      /// `AttackName`: the fight's foes' attack lines.
+      Attacks: string list }
 
     static member Empty =
         { Characters = []
           Items = []
           Locations = []
-          Quests = [] }
+          Quests = []
+          Members = []
+          Foes = []
+          Targets = []
+          Exits = []
+          Attacks = [] }
 
     static member ofWorld(world: World) =
         let live (item: Item) = not (item.Tags.Contains "destroyed")
 
-        { Characters = world.Characters.Keys |> Seq.map Id.character |> Seq.toList
-          Items = world.Items.Values |> Seq.filter live |> Seq.map (fun item -> Id.item item.Id) |> Seq.toList
-          Locations = world.Locations.Keys |> Seq.map Id.location |> Seq.toList
-          Quests = world.Quests.Keys |> Seq.map Id.quest |> Seq.toList }
+        { Ids.Empty with
+            Characters = world.Characters.Keys |> Seq.map Id.character |> Seq.toList
+            Items = world.Items.Values |> Seq.filter live |> Seq.map (fun item -> Id.item item.Id) |> Seq.toList
+            Locations = world.Locations.Keys |> Seq.map Id.location |> Seq.toList
+            Quests = world.Quests.Keys |> Seq.map Id.quest |> Seq.toList }
+
+    /// The ids for one call in a fight: the world's, plus the role lists. `side` is whoever gives the orders
+    /// (PartySide for the combat Interpreter, FoeSide for the Tactician); their targets are the other side's.
+    static member forFight (side: Side) (world: World) (combat: Combat) =
+        let characters = List.map Id.character
+
+        { Ids.ofWorld world with
+            Members = Combat.actors world combat PartySide |> characters
+            Foes = Combat.actors world combat FoeSide |> characters
+            Targets = Combat.targets world combat side |> characters
+            Exits = Commands.exits world |> List.map (fun exit -> Id.location exit.To) |> List.distinct
+            Attacks = Combat.attackNames world combat }
 
 /// A JSON object with its properties in this order (the order is part of the schema text, and so of the cassette).
 let private node (props: (string * JsonNode) list) =
@@ -70,7 +100,23 @@ let private idEnum (ids: Ids) (dataType: Type) =
     elif dataType = typeof<QuestId> then Some ids.Quests
     elif dataType = typeof<Place> then Some("here" :: ids.Locations)
     elif dataType = typeof<Destination> then Some("here" :: ids.Locations @ ids.Characters @ ids.Items)
+    elif dataType = typeof<MemberId> then Some ids.Members
+    elif dataType = typeof<FoeId> then Some ids.Foes
+    elif dataType = typeof<TargetId> then Some ids.Targets
+    elif dataType = typeof<ExitId> then Some ids.Exits
+    elif dataType = typeof<AttackName> then Some ids.Attacks
     else None
+
+/// The ids of one call and the union cases it hides on top of the `[<ModelHidden>]` ones (a union type and a case
+/// name: StartFight on a round page, docs/combat-rounds.md §3.1).
+type private Scope =
+    { Ids: Ids
+      Hidden: (Type * string) list }
+
+/// A case the model may write in this call.
+let private visible (scope: Scope) (unionCase: UnionCaseInfo) =
+    unionCase.GetCustomAttributes(typeof<ModelHiddenAttribute>).Length = 0
+    && not (scope.Hidden |> List.contains (unionCase.DeclaringType, unionCase.Name))
 
 /// Largest list the model may write (ops per page, actions, items carried by a new character).
 let maxItems = 16
@@ -78,8 +124,8 @@ let maxItems = 16
 /// The schema of a type with these ids, or None when it needs an id kind that has no ids this turn (an empty
 /// enum can match nothing). None spreads outward through options, lists and record fields, and drops the
 /// union case that holds it.
-let rec private schemaOf (ids: Ids) (dataType: Type) : JsonNode option =
-    match idEnum ids dataType with
+let rec private schemaOf (scope: Scope) (dataType: Type) : JsonNode option =
+    match idEnum scope.Ids dataType with
     | Some [] -> None
     | Some values -> Some(enumOf values)
     | None ->
@@ -88,7 +134,7 @@ let rec private schemaOf (ids: Ids) (dataType: Type) : JsonNode option =
         elif dataType = typeof<bool> then Some(typ "boolean")
         elif dataType = typeof<float> || dataType = typeof<float32> || dataType = typeof<decimal> then Some(typ "number")
         elif isOption dataType then
-            schemaOf ids (dataType.GetGenericArguments()[0]) |> Option.map (fun inner -> anyOf [ inner; typ "null" ])
+            schemaOf scope (dataType.GetGenericArguments()[0]) |> Option.map (fun inner -> anyOf [ inner; typ "null" ])
         elif isList dataType then
             let item =
                 match (if dataType.IsArray then dataType.GetElementType() else dataType.GetGenericArguments()[0]) with
@@ -97,23 +143,25 @@ let rec private schemaOf (ids: Ids) (dataType: Type) : JsonNode option =
 
             // Grammar-enforced cap: Gemma can fall into repeating one op until the output is cut off
             // (DECISIONS 8 Dec). Real pages never needed more than 10.
-            schemaOf ids item
+            schemaOf scope item
             |> Option.map (fun items -> node [ "type", text "array"; "items", items; "maxItems", JsonValue.Create maxItems ])
         elif FSharpType.IsRecord(dataType, true) then
-            fieldsObj ids (FSharpType.GetRecordFields(dataType, true))
+            fieldsObj scope (FSharpType.GetRecordFields(dataType, true))
         elif FSharpType.IsUnion(dataType, true) then
-            unionSchema ids dataType
+            unionSchema scope dataType
         else
             failwith $"Schema: unsupported type {dataType.FullName}"
 
-and private unionSchema ids unionType =
+and private unionSchema scope unionType =
     let cases = FSharpType.GetUnionCases(unionType, true)
 
     // Single-case unions wrapping one value are written as the value itself.
     if cases.Length = 1 && cases[0].GetFields().Length = 1 then
         let only = cases[0].GetFields()
-        schemaOf ids only[0].PropertyType
+        schemaOf scope only[0].PropertyType
     else
+        let cases = cases |> Array.filter (visible scope)
+
         let fieldless = cases |> Array.filter (fun unionCase -> unionCase.GetFields().Length = 0) |> Array.map _.Name |> Array.toList
 
         let withFields =
@@ -125,9 +173,9 @@ and private unionSchema ids unionType =
 
                 let body =
                     if fields.Length = 1 && FSharpType.IsRecord(fields[0].PropertyType, true) then
-                        schemaOf ids fields[0].PropertyType
+                        schemaOf scope fields[0].PropertyType
                     else
-                        fieldsObj ids fields
+                        fieldsObj scope fields
 
                 body |> Option.map (fun bodySchema -> obj [ unionCase.Name, bodySchema ]))
 
@@ -138,24 +186,41 @@ and private unionSchema ids unionType =
         | all -> Some(anyOf all)
 
 /// A record's (or a case's) fields as an object; None if any field has none.
-and private fieldsObj ids (fields: Reflection.PropertyInfo array) =
+and private fieldsObj scope (fields: Reflection.PropertyInfo array) =
     fields
     |> Array.toList
-    |> List.traverseOptionM (fun field -> schemaOf ids field.PropertyType |> Option.map (fun schema -> field.Name, schema))
+    |> List.traverseOptionM (fun field -> schemaOf scope field.PropertyType |> Option.map (fun schema -> field.Name, schema))
     |> Option.map obj
 
-/// The schema for 'T with the given ids, as a JSON string.
-let forType<'T> (ids: Ids) =
-    match schemaOf ids typeof<'T> with
-    | Some schema -> schema.ToJsonString()
+/// The schema for 'T with the given ids, hiding these cases (a union type and a case name) as well as the
+/// `[<ModelHidden>]` ones; None when it has no valid shape (a fight with nobody left to give an order).
+let tryForTypeHiding<'T> (hidden: (Type * string) list) (ids: Ids) =
+    schemaOf { Ids = ids; Hidden = hidden } typeof<'T> |> Option.map _.ToJsonString()
+
+/// `tryForTypeHiding` that fails when there is no valid shape.
+let forTypeHiding<'T> (hidden: (Type * string) list) (ids: Ids) =
+    match tryForTypeHiding<'T> hidden ids with
+    | Some schema -> schema
     | None -> failwith $"Schema: {typeof<'T>.Name} has no valid shape with these ids"
 
-/// Case names of a union that survive with these ids (for prompts that list the allowed ops).
-let casesWithIds<'T> (ids: Ids) =
+/// The schema for 'T with the given ids, as a JSON string.
+let forType<'T> (ids: Ids) = forTypeHiding<'T> [] ids
+
+/// The schema for 'T with the given ids, or None when it has no valid shape.
+let tryForType<'T> (ids: Ids) = tryForTypeHiding<'T> [] ids
+
+/// Case names of a union that survive with these ids and hidden cases (for prompts that list the allowed ops).
+let casesHiding<'T> (hidden: (Type * string) list) (ids: Ids) =
+    let scope = { Ids = ids; Hidden = hidden }
+
     FSharpType.GetUnionCases(typeof<'T>, true)
-    |> Array.filter (fun unionCase -> unionCase.GetFields() |> Array.forall (fun field -> (schemaOf ids field.PropertyType).IsSome))
+    |> Array.filter (visible scope)
+    |> Array.filter (fun unionCase -> unionCase.GetFields() |> Array.forall (fun field -> (schemaOf scope field.PropertyType).IsSome))
     |> Array.map _.Name
     |> Array.toList
+
+/// Case names of a union that survive with these ids (for prompts that list the allowed ops).
+let casesWithIds<'T> (ids: Ids) = casesHiding<'T> [] ids
 
 /// Three short moves the reader might write next (#43): one bold, one careful, one strange. Offered as chips under the
 /// quill and never written into the story. Three named fields, not a list, so the grammar asks for exactly three.

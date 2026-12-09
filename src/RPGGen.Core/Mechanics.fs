@@ -71,6 +71,10 @@ let private step (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
         match action.Kind with
         | NoRoll _ -> commit outcome (Unrolled actor.Id) []
         | Impossible reason -> refuse outcome actor.Id reason
+        // Fight orders (model-hidden; Combat.round plays them). Outside a fight they mean nothing.
+        | Dodge _
+        | Flee _
+        | Yield _ -> refuse outcome actor.Id "there is no fight"
         | Check(_, kind, difficulty, advantage) -> commit outcome (Checks.check rng world actor kind difficulty advantage) []
         | Contest(kind, opponentId, opposing) ->
             match world.Characters.TryFind opponentId with
