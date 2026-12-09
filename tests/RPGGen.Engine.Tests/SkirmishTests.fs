@@ -66,8 +66,8 @@ let tests =
               let worlds = pages |> List.scan (fun before page -> Evolve.fold before page.Events) Evolve.empty
 
               for (before, after), page in List.zip (List.pairwise worlds) pages do
-                  Expect.isEmpty (Invariants.check before after) $"page {page.Number}"
-                  Expect.isEmpty (Invariants.checkPage before page) $"page {page.Number} turns"
+                  Expect.equal (Invariants.check before after) [] $"page {page.Number}"
+                  Expect.equal (Invariants.checkPage before page) [] $"page {page.Number} turns"
 
                   match before.Combat, page.Round with
                   | _, Some _ ->
