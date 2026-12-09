@@ -29,6 +29,8 @@ type CopiedObjects = { Objects: CopiedObject list }
 
 type Engine =
     { Interpreter: Llm.Agent
+      /// The combat Interpreter (#99): the same job for one round of a fight, with its own instructions and schema.
+      Orders: Llm.Agent
       ObjectCopier: Llm.Agent
       Resolver: Llm.Agent
       Narrator: Llm.Agent
@@ -45,6 +47,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
     let client = Llm.chatClient http settings
 
     { Interpreter = Llm.agent client "interpreter" Prompts.interpreter 0.2f
+      Orders = Llm.agent client "orders" Prompts.orders 0.2f
       ObjectCopier = Llm.agent client "objects" Prompts.objectCopier 0.0f
       Resolver = Llm.agent client "resolver" Prompts.resolver 0.4f
       Narrator = Llm.agent client "narrator" Prompts.narrator 0.9f
@@ -173,35 +176,11 @@ let private askOdds (engine: Engine) agent rule question answers (ct: Cancellati
         return answerOdds, oddsCall
     }
 
-let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct =
+/// The object check (Core/Objects.fs): the player gave the actor something nobody has. The words are copied by their
+/// own call; inside the Interpreter the extra field shifted roll choices (DECISIONS 8 Dec). Returns the checked
+/// actions and the calls (the copier, then the owner questions).
+let private checkObjects (engine: Engine) (world: World) (input: string) (actions: PlannedAction list) (ct: CancellationToken) =
     task {
-        use span = Telemetry.span "interpret"
-        span.Tag("rpggen.input", input)
-        let schema = Schema.forType<Interpretation> (Schema.Ids.ofWorld world)
-        let! result, _, call = Llm.runJson<Interpretation> engine.Interpreter "Interpretation" schema (Prompts.interpretUser slice input) ct
-        engine.Calls.Enqueue call
-
-        // Only party members act on the player's word (foes act in Phase 5 combat rounds).
-        let partyOnly (action: PlannedAction) =
-            if not (world.Party |> List.contains action.Actor) then
-                { action with Kind = Impossible "only the party acts on the player's word" }
-            else
-                action
-
-        match
-            result
-            |> Result.map (fun interpretation ->
-                interpretation.Actions
-                |> Mechanics.dropUnasked world input
-                |> List.map (partyOnly >> Mechanics.settleTrivial))
-        with
-        | Error error ->
-            span.Fail error
-            return Error error, call, []
-        | Ok actions ->
-            span.Tag("rpggen.actions.interpreted", Json.serialize actions)
-            // The object check (Core/Objects.fs): the player gave the actor something nobody has. The words are
-            // copied by their own call; inside the Interpreter the extra field shifted roll choices (DECISIONS 8 Dec).
             let open' = actions |> List.filter (fun action -> not action.Kind.IsImpossible)
 
             let! copied, objectsCall =
@@ -269,6 +248,39 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                         | Some reason -> { action with Kind = Impossible reason }
                         | None -> action)
 
+            return checkedActions, Option.toList objectsCall @ ownerCalls
+    }
+
+/// Only party members act on the player's word (foes act on code's orders in a round).
+let private partyOnly (world: World) (action: PlannedAction) =
+    if not (world.Party |> List.contains action.Actor) then
+        { action with Kind = Impossible "only the party acts on the player's word" }
+    else
+        action
+
+let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct =
+    task {
+        use span = Telemetry.span "interpret"
+        span.Tag("rpggen.input", input)
+        let schema = Schema.forType<Interpretation> (Schema.Ids.ofWorld world)
+        let! result, _, call = Llm.runJson<Interpretation> engine.Interpreter "Interpretation" schema (Prompts.interpretUser slice input) ct
+        engine.Calls.Enqueue call
+
+        match
+            result
+            |> Result.map (fun interpretation ->
+                interpretation.Actions
+                |> Mechanics.dropUnasked world input
+                |> List.map (partyOnly world >> Mechanics.settleTrivial))
+        with
+        | Error error ->
+            span.Fail error
+            return Error error, call, []
+        | Ok actions ->
+            span.Tag("rpggen.actions.interpreted", Json.serialize actions)
+            let! checkedActions, objectCalls = checkObjects engine world input actions ct
+            let odds agent rule question answers = askOdds engine agent rule question answers ct
+
             // The roll check (Mechanics.settleByOdds): Easy checks that may need no roll at all. The question sees
             // the player's words for a single action, otherwise the action's intent (as in the spike).
             let! rolled =
@@ -319,7 +331,42 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                     }
 
             span.Tag("rpggen.actions", Json.serialize final)
-            return Ok final, call, (Option.toList objectsCall @ ownerCalls @ rollCalls @ restCalls)
+            return Ok final, call, (objectCalls @ rollCalls @ restCalls)
+    }
+
+/// The combat Interpreter (#99, docs/combat-rounds.md §5): the player's words as one order per party member for this
+/// round, with the combat-only schema (`Orders.RoundOrders`, role ids from `Schema.Ids.forFight`). Then, as outside a
+/// fight: `dropUnasked`, the party only, `settleTrivial` and the object check. No roll or rest check: a round has no
+/// rests, and every act in a fight is worth its roll. Nobody able to act: no call and no orders.
+let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: string) (input: string) ct =
+    task {
+        use span = Telemetry.span "orders"
+        span.Tag("rpggen.input", input)
+        let ids = Schema.Ids.forFight PartySide world fight
+
+        if ids.Members.IsEmpty then
+            return Ok [], None, []
+        else
+            let schema = Schema.forType<Orders.RoundOrders> ids
+            let prompt = Prompts.ordersUser slice (Prompts.roundBlock world fight) input
+            let! result, _, call = Llm.runJson<Orders.RoundOrders> engine.Orders "RoundOrders" schema prompt ct
+            engine.Calls.Enqueue call
+
+            match
+                result
+                |> Result.map (fun answer ->
+                    answer.Orders
+                    |> List.map Orders.toAction
+                    |> Mechanics.dropUnasked world input
+                    |> List.map (partyOnly world >> Mechanics.settleTrivial))
+            with
+            | Error error ->
+                span.Fail error
+                return Error error, Some call, []
+            | Ok actions ->
+                let! checkedActions, objectCalls = checkObjects engine world input actions ct
+                span.Tag("rpggen.actions", Json.serialize checkedActions)
+                return Ok checkedActions, Some call, objectCalls
     }
 
 let private resolve (engine: Engine) (world: World) (prompt: string) ct =
@@ -479,6 +526,11 @@ type Resolved =
       RestDropped: Op list // of the kept answer (Attempt.RestDropped)
       FallDropped: Op list // of the kept answer (Attempt.FallDropped)
       SlipDropped: Op list // bludgeoning Damage the slip check dropped, from the first answer and the repair
+      /// On a round page (#99), the kept answer's Damage to combatants, dropped before anything else (the dice did
+      /// the harm); empty on other pages.
+      HarmDropped: Op list
+      /// On a round page, the kept answer's AwardXp ops, dropped (code awards the fight's XP); empty on other pages.
+      XpDropped: Op list
       Repaired: bool
       FirstOps: Op list // the first answer as the model gave it, before the rest rule (the Resolver set scores it)
       First: Attempt // the first answer applied
@@ -488,20 +540,31 @@ type Resolved =
       /// The side questions' calls (hostile check, quest check, slip check), first answer and repair.
       SettleCalls: Llm.CallRecord list }
 
-/// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops.
-/// Public so the Resolver's labelled set can call it on frozen worlds with forced dice.
-let resolveStep (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) (summaries: string list) (input: string)
-                (actions: PlannedAction list) (rng: Rng) (emit: TurnEvent -> unit) ct =
+/// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops. `fight`: the
+/// fight a round page plays (#99), which adds the combat note and drops the answer's harm and XP (Combat.dropResolverOps)
+/// before the side questions; None on every other page, where nothing differs.
+let private resolveWith (fight: Combat option) (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) (summaries: string list)
+                        (input: string) (actions: PlannedAction list) (rng: Rng) (emit: TurnEvent -> unit) ct =
     taskResult {
         emit (Stage "resolving")
         use span = Telemetry.span "resolve"
         let slice1 = Prompts.stateSlice mechanics.World summaries
         let rollText = Prompts.rolls mechanics.World mechanics.Rolls
         let mechanicsFacts = Prompts.facts world0 mechanics.World mechanics.Events
-        let prompt = Prompts.resolveUser slice1 input actions rollText mechanicsFacts + Prompts.questNote mechanics.World
+        let note = fight |> Option.map (fun fight -> Prompts.combatNote fight.Round) |> Option.defaultValue ""
+        let prompt = Prompts.resolveUser slice1 input actions rollText mechanicsFacts + Prompts.questNote mechanics.World + note
         let context: Decide.Ctx = { Rng = rng; AttackedThisPage = mechanics.Attacked }
+
+        let dropFight (resolution: Resolution) =
+            match fight with
+            | None -> resolution, [], []
+            | Some fight ->
+                let kept, harm, xp = Combat.dropResolverOps fight resolution.Ops
+                { resolution with Ops = kept }, harm, xp
+
         let! unsettled, _, resolveCall = resolve engine mechanics.World prompt ct |> Task.map withExtras
-        let! raw1, slipDropped1, settleCalls1 = settle engine mechanics.World actions input unsettled ct
+        let undropped1, harm1, xp1 = dropFight unsettled
+        let! raw1, slipDropped1, settleCalls1 = settle engine mechanics.World actions input undropped1 ct
         // The rest already advanced the clock: the Resolver's AdvanceTime is dropped (attempt); a dropped op does not
         // call for a repair.
         let first = attempt context mechanics.World mechanics.Rested raw1
@@ -512,7 +575,7 @@ let resolveStep (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) 
         span.Tag("rpggen.falldropped", Json.serialize first.FallDropped)
         span.Tag("rpggen.slipdropped", Json.serialize slipDropped1)
 
-        let resolved (kept: Attempt) (repairCall: Llm.CallRecord option) (slipDropped: Op list) (settleCalls: Llm.CallRecord list) =
+        let resolved (kept: Attempt) (repairCall: Llm.CallRecord option) (slipDropped: Op list) (settleCalls: Llm.CallRecord list) (harm, xp) =
             { Resolution = kept.Resolution
               World = kept.World
               Events = kept.Events
@@ -520,6 +583,8 @@ let resolveStep (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) 
               RestDropped = kept.RestDropped
               FallDropped = kept.FallDropped
               SlipDropped = slipDropped
+              HarmDropped = harm
+              XpDropped = xp
               Repaired = repairCall.IsSome
               FirstOps = raw1.Ops
               First = first
@@ -529,18 +594,20 @@ let resolveStep (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) 
               SettleCalls = settleCalls }
 
         if first.Rejected.IsEmpty then
-            return resolved first None slipDropped1 settleCalls1
+            return resolved first None slipDropped1 settleCalls1 (harm1, xp1)
         else
             emit (Stage "repairing")
             use repairSpan = Telemetry.span "repair"
             let! unsettledRepair, _, repairCall = resolve engine mechanics.World (Prompts.repairUser prompt first.Rejected) ct
 
-            let! second, slipDropped2, settleCalls2 =
+            let! second, slipDropped2, settleCalls2, drops2 =
                 match unsettledRepair with
                 | Ok repair ->
-                    settle engine mechanics.World actions input repair ct
-                    |> Task.map (fun (settled, dropped, calls) -> Ok settled, dropped, calls)
-                | Error error -> Threading.Tasks.Task.FromResult(Error error, [], [])
+                    let undropped, harm, xp = dropFight repair
+
+                    settle engine mechanics.World actions input undropped ct
+                    |> Task.map (fun (settled, dropped, calls) -> Ok settled, dropped, calls, (harm, xp))
+                | Error error -> Threading.Tasks.Task.FromResult(Error error, [], [], ([], []))
 
             // A repair that fails keeps the first.
             let kept =
@@ -548,10 +615,17 @@ let resolveStep (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) 
                 | Ok repair -> better first (attempt context mechanics.World mechanics.Rested repair)
                 | Error _ -> first
 
-            repairSpan.Tag("rpggen.repair.kept", obj.ReferenceEquals(kept, first) |> not)
+            let keptRepair = obj.ReferenceEquals(kept, first) |> not
+            repairSpan.Tag("rpggen.repair.kept", keptRepair)
             repairSpan.Tag("rpggen.rejected", Json.serialize kept.Rejected)
-            return resolved kept (Some repairCall) (slipDropped1 @ slipDropped2) (settleCalls1 @ settleCalls2)
+            let drops = if keptRepair then drops2 else (harm1, xp1)
+            return resolved kept (Some repairCall) (slipDropped1 @ slipDropped2) (settleCalls1 @ settleCalls2) drops
     }
+
+/// Resolve the rolled actions of a page outside a fight. Public so the Resolver's labelled set can call it on frozen
+/// worlds with forced dice.
+let resolveStep engine world0 mechanics summaries input actions rng emit ct =
+    resolveWith None engine world0 mechanics summaries input actions rng emit ct
 
 /// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
 /// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "restdropped": the kept answer's AdvanceTime ops dropped after a rest, and "falldropped": its Damage ops dropped because a Fall does that damage, which are in neither Requested
@@ -607,56 +681,115 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
 
         // 1. Interpret; a slash command (Core/Commands.fs, #89) is parsed by code instead, with no model call, and a
         // command that does not fit the world fails the turn with its reason. The Resolver and Narrator read a
-        // command as its actions' intents; the page keeps what was typed.
+        // command as its actions' intents; the page keeps what was typed. While a fight runs (#99), the player's
+        // words are this round's orders (the combat Interpreter); a command line is parsed as a fight line.
         let! actions, interpretCall, extraCalls, said =
-            match Commands.ofInput world0 input with
-            | None ->
+            match Commands.ofInput world0 input, world0.Combat with
+            | None, None ->
                 task {
                     emit (Stage "interpreting")
                     let! interpreted = interpret engine world0 slice0 input ct
                     return interpreted |> withExtras |> Result.map (fun (actions, call, extra) -> actions, call, extra, input)
                 }
-            | Some parsed ->
+            | None, Some fight ->
+                task {
+                    emit (Stage "interpreting")
+                    let! result, call, extra = interpretOrders engine world0 fight slice0 input ct
+                    return result |> Result.map (fun actions -> actions, call |> Option.defaultValue commandCall, extra, input)
+                }
+            | Some parsed, _ ->
                 span.Tag("rpggen.command", parsed |> Result.either Json.serialize id)
                 parsed
                 |> Result.map (fun actions -> actions, commandCall, [], Commands.said actions)
                 |> Threading.Tasks.Task.FromResult
         emit (Interpreted actions)
 
-        // 2. Mechanics
+        // A round page (#99): the fight runs, or a party attack that passes every guard starts one (round 1).
+        let lastRound =
+            match world0.Combat, List.tryLast pages with
+            | Some _, Some last when last.Round.IsSome -> last.Actions
+            | _ -> []
+
+        let play =
+            let foes =
+                if world0.Combat.IsSome then
+                    []
+                else
+                    Combat.partyAttacks header.Seed number world0 actions |> Combat.startingFoes world0
+
+            Combat.playRound header.Seed number world0 foes lastRound actions
+
+        // 2. Mechanics: the page's actions in order, or on a round page every combatant's turn in initiative order
+        // (each from its own dice stream).
         emit (Stage "rolling")
         let mechanics, rollText =
             use mechanicsSpan = Telemetry.span "mechanics"
-            let mechanics = Mechanics.run rng world0 actions
+
+            let mechanics =
+                match play with
+                | None -> Mechanics.run rng world0 actions
+                | Some play ->
+                    { World = play.Outcome.World
+                      Rolls = play.Outcome.Rolls
+                      Events = play.Outcome.Events
+                      Attacked =
+                        play.Outcome.Rolls
+                        |> List.choose (function
+                            | Attacked(_, target, _, _, _, _, _, _) -> Some target
+                            | _ -> None)
+                        |> Set.ofList
+                      Rested = false }
+
             let rollText = Prompts.rolls mechanics.World mechanics.Rolls
             mechanicsSpan.Tag("rpggen.rolls", rollText)
             mechanicsSpan.Tag("rpggen.events", Json.serialize mechanics.Events)
             mechanics, rollText
         emit (Rolled rollText)
 
+        // A round page's actions are every order played, the defaults included, in initiative order.
+        let played = play |> Option.map _.Orders |> Option.defaultValue actions
+
         // 3. Resolve, with one repair pass
-        let! resolved = resolveStep engine world0 mechanics summaries said actions rng emit ct
+        let! resolved = resolveWith (play |> Option.map _.Fight) engine world0 mechanics summaries said played rng emit ct
         let resolution, world2, events2, rejected, repaired =
             resolved.Resolution, resolved.World, resolved.Events, resolved.Rejected, resolved.Repaired
         // The first answer as applied (rest-dropped ops out of both, as on the final answer's Requested/Rejected).
         let first, rejected1 = resolved.First.Resolution.Ops, resolved.First.Rejected
         emit (Resolved(resolution.Beat, resolution.Summary, rejected.Length, Some resolution.Illustration))
 
+        // The round closes after the Resolver's ops: the fight's end (with code's fight XP) or the next round.
+        let closing = if play.IsSome then Combat.close world2 else []
+        let world3 = Evolve.fold world2 closing
+
         // 4. Narrate
         emit (Stage "narrating")
-        let allEvents = mechanics.Events @ events2
-        let facts = Prompts.facts world0 world2 allEvents
-        let slice2 = Prompts.stateSlice world2 summaries
+        let allEvents = mechanics.Events @ events2 @ closing
+        // The next round's start is the next page's business, not a fact of this one.
+        let facts = Prompts.facts world0 world3 (allEvents |> List.filter (fun event -> not event.IsRoundBegan))
+        let slice2 = Prompts.stateSlice world3 summaries
         let worn = if engine.WornNote then Prompts.wornPhrases (pages |> List.map _.Narration) else []
-        let! narration, narrateCall = narrate engine (Prompts.narrateUser slice2 said resolution.Beat facts worn) emit ct
+        let roundNote = play |> Option.map (fun play -> Prompts.roundNote play.Round) |> Option.defaultValue ""
+        let! narration, narrateCall = narrate engine (Prompts.narrateUser slice2 said resolution.Beat facts worn + roundNote) emit ct
+
+        let timings = pageTimings interpretCall extraCalls resolved narrateCall (seconds total)
+
+        // Round pages carry their counts (docs/evals.md § 2b), 0 included; other pages never do.
+        let timings =
+            match play with
+            | None -> timings
+            | Some play ->
+                timings
+                |> Map.add "foefallbacks" (float play.FoeFallbacks)
+                |> Map.add "harmdropped" (float resolved.HarmDropped.Length)
+                |> Map.add "xpdropped" (float resolved.XpDropped.Length)
 
         let page =
             { Number = number
               Input = input
-              Actions = actions
+              Actions = played
               Rolls = mechanics.Rolls
-              Round = None
-              Defaulted = None
+              Round = play |> Option.map _.Round
+              Defaulted = play |> Option.map _.Defaulted
               Requested = resolution.Ops
               Rejected = rejected
               Repaired = repaired
@@ -670,7 +803,7 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
               ImagePrompt = None
               Image = None
               Audio = None
-              Timings = pageTimings interpretCall extraCalls resolved narrateCall (seconds total) }
+              Timings = timings }
 
         emit (PageReady page)
         return page

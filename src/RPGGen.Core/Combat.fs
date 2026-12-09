@@ -19,6 +19,22 @@ type RoundOutcome =
       /// side was swapped, or a foe with nobody to fight dodged (counted later as `foefallbacks`).
       Fallbacks: CharacterId list }
 
+/// One round page as played by code (#99): the fight started first on round 1, the defaults filled in, every turn
+/// played. The Engine adds the Resolver's ops and `Combat.close` after it.
+type RoundPlay =
+    { /// The round this page plays.
+      Round: int
+      /// The fight as the round began (after FightBegan on round 1).
+      Fight: Combat
+      /// Every order played, the defaults included, in initiative order (the page's Actions).
+      Orders: PlannedAction list
+      /// Party members whose order came from code (the page's Defaulted).
+      Defaulted: CharacterId list
+      /// Foe turns whose order code changed (`RoundOutcome.Fallbacks` on the foe side; "foefallbacks").
+      FoeFallbacks: int
+      /// The round: initiative rolls first on round 1, then the turns; FightBegan first among the events.
+      Outcome: RoundOutcome }
+
 [<RequireQualifiedAccess; CompilationRepresentation(CompilationRepresentationFlags.ModuleSuffix)>]
 module Combat =
 
@@ -494,3 +510,131 @@ module Combat =
         match world.Combat with
         | Some combat -> [ RoundBegan(combat.Round + 1) ]
         | None -> []
+
+    // ---------- round pages in play (#99, ticket 5a) ----------
+
+    /// At most this many combatants in a fight (§6): every role list stays well under the schema's 16-item cap.
+    let maxCombatants = 8
+
+    /// The party members' attacks on this page that pass every guard (`Mechanics.run` on a throwaway stream, so no
+    /// die of the page moves): the characters they strike. Empty: the page starts no fight (a refused attack, on a
+    /// companion or someone not here, starts none).
+    let partyAttacks (storySeed: uint64) (page: int) (world: World) (actions: PlannedAction list) =
+        let party (action: PlannedAction) = world.Party |> List.contains action.Actor
+
+        if not (actions |> List.exists (fun action -> party action && action.Kind.IsAttack)) then
+            []
+        else
+            let dry = Mechanics.run (Rng.forKey storySeed page "fight-start") world (actions |> List.filter party)
+
+            dry.Rolls
+            |> List.choose (function
+                | Attacked(_, target, _, _, _, _, _, _) -> Some target
+                | _ -> None)
+            |> List.distinct
+
+    /// The foes a party attack brings into the fight (§3.1): the attacked first, Close (they were within reach), then
+    /// every other present, living, Hostile NonPlayer, Near; cut to `maxCombatants` with the party. Nobody attacked:
+    /// no foes (attitude alone never starts a fight).
+    let startingFoes (world: World) (attacked: CharacterId list) =
+        let room = max 0 (maxCombatants - (partyEntrants world).Length)
+
+        let others =
+            World.present world
+            |> List.filter (fun character ->
+                character.Kind = NonPlayer
+                && character.Life = Alive
+                && character.Attitude = Hostile
+                && not (List.contains character.Id attacked))
+            |> List.sortBy (fun character -> Id.character character.Id)
+            |> List.map (fun character -> character.Id, Near)
+
+        if attacked.IsEmpty then
+            []
+        else
+            (attacked |> List.map (fun id -> id, Close)) @ others |> List.truncate room
+
+    /// Play a round page: on round 1 (`world` has no fight and `foes` is not empty) the fight starts first, with
+    /// initiative; then every combatant without an order gets code's default (`withDefaults`; `lastRound` is the
+    /// previous round page's Actions) and the round runs. None if there is no fight to play.
+    let playRound (storySeed: uint64) (page: int) (world: World) (foes: (CharacterId * Zone) list) (lastRound: PlannedAction list) (orders: PlannedAction list) =
+        let started =
+            match world.Combat, foes with
+            | Some _, _ -> Some([], [])
+            | None, [] -> None
+            | None, foes ->
+                let began, rolls = start storySeed page world false foes
+                Some([ began ], rolls)
+
+        started
+        |> Option.bind (fun (startEvents, initiative) ->
+            let begun = Evolve.fold world startEvents
+
+            begun.Combat
+            |> Option.map (fun fight ->
+                let all, defaulted = withDefaults begun fight lastRound orders
+                let outcome = round (streams storySeed page fight) begun all
+
+                let position id =
+                    fight.Order
+                    |> List.tryFindIndex (fun combatant -> combatant.Id = id)
+                    |> Option.defaultValue fight.Order.Length
+
+                let sideOf id =
+                    combatantOf fight id |> Option.map _.Side
+
+                { Round = fight.Round
+                  Fight = fight
+                  Orders = all |> List.sortBy (fun order -> position order.Actor)
+                  Defaulted = defaulted |> List.filter (fun id -> sideOf id = Some PartySide)
+                  FoeFallbacks = outcome.Fallbacks |> List.filter (fun id -> sideOf id = Some FoeSide) |> List.length
+                  Outcome =
+                    { outcome with
+                        Rolls = initiative @ outcome.Rolls
+                        Events = startEvents @ outcome.Events } }))
+
+    /// The Resolver's ops a round page does not take (§7), each dropped and counted, never rejected: Damage to a
+    /// combatant (harm in a fight comes from the dice; a Fall stays, for a shove off a ledge) and AwardXp (code awards
+    /// the fight's XP when it is won). Returns the kept ops, the harm dropped and the XP dropped.
+    let dropResolverOps (fight: Combat) (ops: Op list) =
+        let inFight id =
+            fight.Order |> List.exists (fun combatant -> combatant.Id = id)
+
+        let harm, rest =
+            ops
+            |> List.partition (function
+                | Damage(who, _, _, _) -> inFight who
+                | _ -> false)
+
+        let xp, kept = rest |> List.partition _.IsAwardXp
+        kept, harm, xp
+
+    /// How the fight has ended, if it has (§3.2): Won when no foe in the order is alive, Hostile and at the party's
+    /// place (whatever became of the party); PartyFell when no party member in the order is alive and here (D3,
+    /// Ryan's call). Fleeing and yielding wait for ticket 6.
+    let ending (world: World) (fight: Combat) =
+        let standingOnSide side extra =
+            fight.Order
+            |> List.exists (fun combatant ->
+                combatant.Side = side
+                && standing world combatant.Id
+                && world.Characters.TryFind combatant.Id |> Option.exists extra)
+
+        if not (standingOnSide FoeSide (fun character -> character.Attitude = Hostile)) then Some FightEnd.Won
+        elif not (standingOnSide PartySide (fun _ -> true)) then Some FightEnd.PartyFell
+        else None
+
+    /// The events that close a round page, after the Resolver's ops: the fight's end, with code's fight XP for a won
+    /// fight (every foe in the order counts as defeated: `Decide.awardFightXp`), or the next round.
+    let close (world: World) =
+        match world.Combat with
+        | None -> []
+        | Some fight ->
+            match ending world fight with
+            | Some FightEnd.Won ->
+                let defeated =
+                    fight.Order |> List.filter (fun combatant -> combatant.Side = FoeSide) |> List.map _.Id
+
+                FightEnded FightEnd.Won :: Decide.awardFightXp world defeated
+            | Some other -> [ FightEnded other ]
+            | None -> endRound world

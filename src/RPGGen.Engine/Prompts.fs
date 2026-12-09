@@ -364,6 +364,70 @@ End on a moment that invites the next deed, without asking a question."""
 let interpretUser (slice: string) (input: string) =
     $"{slice}\nTHE PLAYER WRITES:\n{input}"
 
+// ---------- round pages (#99, docs/combat-rounds.md §5, §7): only ever in a prompt while a fight runs ----------
+
+/// The combat Interpreter (§5): the exploration Interpreter's job for one round, with a combat-only schema.
+let orders =
+    """You turn what the player writes into orders for one round of a fight in a D&D 5e storybook game. The code
+rolls the dice; you only classify. Write one order for each party member the player gives one to. A member the
+player does not mention gets no order: the code gives them one. Words for the whole group ("we fight", "everyone
+attacks") give every member an order. Field order is your reasoning order: actor, a one-line present-tense
+intent, then the kind.
+
+Kinds:
+- Attack: striking a foe in the fight. Give the target and the weapon item the actor holds (null for unarmed).
+- Check: something that could fail and is not an attack. The reason, then the skill (SkillCheck), a raw ability
+  (AbilityCheck) or a saving throw (SavingThrow), then the difficulty: Easy 10, Medium 15, Hard 20. Advantage or
+  Disadvantage only when circumstances clearly help or hinder. Tending a fallen friend is Medicine.
+- Contest: acting against a foe who resists: a shove or grapple is Athletics against Athletics or Acrobatics; a
+  feint or trick is Deception against Insight.
+- Dodge: the member only defends this round.
+- Flee: the party breaks off and leaves by an exit.
+- Yield: the party gives up the fight.
+- Talk: words to the foes with no roll. A threat or plea meant to change their minds is a Check (Intimidation,
+  Persuasion or Deception).
+- Impossible: the rules or the sheet forbid it (an item nobody holds, a foe who is not here, magic the
+  character does not have, a second action in the same round). Say why.
+Use only the ids in the lists you are given. One order per member."""
+
+/// How someone looks in a fight, never their numbers.
+let private health (character: Character) =
+    match character.Life with
+    | Dead -> "dead"
+    | Down -> "down"
+    | Alive when character.Hp.Current >= character.Hp.Max -> "unhurt"
+    | Alive when character.Hp.Current * 2 <= character.Hp.Max -> "badly hurt"
+    | Alive -> "hurt"
+
+/// The fight as a round page begins: the order of battle with each combatant's side, distance and health.
+let roundBlock (world: World) (fight: Combat) =
+    let lines =
+        fight.Order
+        |> List.map (fun combatant ->
+            let side, distance =
+                match combatant.Side, combatant.Zone with
+                | PartySide, _ -> "party", ""
+                | FoeSide, Some zone -> "foe", $", {zoneWords zone}"
+                | FoeSide, None -> "foe", ""
+
+            let state = world.Characters.TryFind combatant.Id |> Option.map health |> Option.defaultValue "gone"
+            $"- {name world combatant.Id} [{Id.character combatant.Id}]: {side}{distance}, {state}")
+        |> String.concat "\n"
+
+    $"THE FIGHT, ROUND {fight.Round}, in turn order:\n{lines}"
+
+let ordersUser (slice: string) (block: string) (input: string) =
+    $"{slice}\n{block}\n\nTHE PLAYER WRITES:\n{input}"
+
+/// Appended to the Resolver's request on a round page (§7): the dice above are the whole round, and the harm and the
+/// fight's XP are code's.
+let combatNote (round: int) =
+    $"\n\nTHIS PAGE IS ROUND {round} OF A FIGHT. The dice above are every turn of the round, in turn order, and the code has already applied all their harm. Write no Damage for anyone in the fight and no AwardXp: the code awards the fight's XP when it is won. Write the beat in turn order. Ops are only for what the dice do not cover: a condition from a won shove or grapple, a dropped or taken weapon, a foe who runs."
+
+/// Appended to the narrator's request on a round page (§7).
+let roundNote (round: int) =
+    $"\n\nThis page is round {round} of the fight; tell what happens in the order of the facts."
+
 /// The object copier (8 Dec). It sees only the player's words and who acts, never the state: with the sheet in
 /// view the model filled the field from the inventory instead of copying (spike, DECISIONS 8 Dec).
 let objectCopier =
