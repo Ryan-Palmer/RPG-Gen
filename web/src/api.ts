@@ -223,10 +223,12 @@ export const getStory = (id: string) => getJson<StoryView>(`/api/stories/${encod
 export const tearOut = (id: string) =>
   getJson<StoryView>(`/api/stories/${encodeURIComponent(id)}/undo`, { method: "POST" });
 
-/** Turn one SSE block ("event: X\ndata: {...}") into a typed event. */
+/** Turn one SSE block ("event: X\ndata: {...}") into a typed event. Several data lines are one payload. */
 function parseEvent(block: string): TurnEvent | undefined {
-  const name = /^event: (.*)$/m.exec(block)?.[1];
-  const data = /^data: (.*)$/m.exec(block)?.[1];
+  const lines = block.split(/\r?\n/);
+  const field = (line: string, key: string) => line.slice(key.length + 1).replace(/^ /, "");
+  const name = lines.find((line) => line.startsWith("event:"))?.slice("event:".length).trim();
+  const data = lines.filter((line) => line.startsWith("data:")).map((line) => field(line, "data")).join("\n");
   if (!name || !data) return undefined;
   const payload = (JSON.parse(data) as Record<string, unknown>)[name] as Record<string, unknown>;
   switch (name) {
@@ -278,12 +280,23 @@ async function streamPost(
     const { value, done } = await reader.read();
     if (done) break;
     buffer += value;
-    let end: number;
-    while ((end = buffer.indexOf("\n\n")) >= 0) {
-      const event = parseEvent(buffer.slice(0, end));
-      buffer = buffer.slice(end + 2);
+    const blocks = buffer.split(/\r?\n\r?\n/);
+    buffer = blocks.pop() ?? ""; // the part after the last blank line: not yet a whole event
+    for (const block of blocks) {
+      const event = parseEvent(block);
       if (event) onEvent(event);
     }
+  }
+  // The last event, if the stream closed without the blank line after it (a cut-off one is dropped).
+  if (buffer.trim()) {
+    const last = (() => {
+      try {
+        return parseEvent(buffer);
+      } catch {
+        return undefined;
+      }
+    })();
+    if (last) onEvent(last);
   }
   return response;
 }

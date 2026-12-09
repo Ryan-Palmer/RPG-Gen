@@ -581,6 +581,7 @@ button { font: inherit; color: inherit; }
   font-size: clamp(13px, 1.95cqh, 18px);
 }
 .panel[hidden] { display: none; }
+.panel:focus { outline: none; } /* it takes the focus when it opens; its frame already shows where it is */
 @keyframes panel-in { from { transform: translateY(-3%) rotate(-1.2deg); opacity: 0; } to { transform: rotate(-0.35deg); opacity: 1; } }
 .panel::before {
   content: ""; position: absolute; inset: 0.7em;
