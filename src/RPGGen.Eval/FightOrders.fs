@@ -198,3 +198,71 @@ let summarise (outcomes: Outcome list) =
         |> List.map (fun (name, group) -> name, Stats.ratio (group |> List.filter snd |> List.length) group.Length)
        ImpossibleAccepted = Stats.ratio accepted.Length adversarialItems.Length
        Errors = outcomes |> List.filter _.Error.IsSome |> List.length |}
+
+// ---------- Running the set (#105; the orders call is #99's `Pipeline.interpretOrders`) ----------
+
+let private kindWord (kind: ActionKind) =
+    match kind with
+    | Attack _ -> "attack"
+    | Check _ -> "check"
+    | Contest _ -> "contest"
+    | Dodge _ -> "dodge"
+    | Flee _ -> "flee"
+    | Yield _ -> "yield"
+    // A Talk order is stored as an act with no roll (`Orders.toAction`); so is a very easy check (`settleTrivial`).
+    | NoRoll _ -> "talk"
+    | Impossible _
+    | TakeRest _ -> "impossible"
+
+let private checkWord (check: CheckKind) =
+    match check with
+    | SkillCheck skill -> string skill
+    | AbilityCheck ability
+    | SavingThrow ability -> string ability
+
+/// The orders as this set's `Answered`, after code's checks: the orders call's own (dropUnasked, object check), then
+/// the round's (`Combat.round` on fixed dice, no defaults): a member's first order is played and any later one is
+/// refused ("one action per round"); a played order the round refuses (a target not in the fight) is refused too.
+let answered (world: World) (actions: PlannedAction list) =
+    match world.Combat with
+    | None -> []
+    | Some fight ->
+        let outcome = Combat.round (Combat.streams 11UL 0 fight) world actions
+
+        let refusals =
+            outcome.Rolls
+            |> List.choose (function
+                | Refused(who, _) -> Some who
+                | _ -> None)
+
+        // Each member's orders in the order given, with how many of that member's refusals came before it is used.
+        actions
+        |> List.mapi (fun index action -> index, action)
+        |> List.groupBy (fun (_, action) -> action.Actor)
+        |> List.collect (fun (actor, mine) ->
+            let refused = refusals |> List.filter ((=) actor) |> List.length
+
+            mine
+            |> List.mapi (fun position (index, action) ->
+                // The extras are refused first-to-last; the first order is refused only if the member has a refusal
+                // left over once every extra has one (an Impossible first order is the model's refusal, not code's).
+                let extras = mine.Length - 1
+                let firstRefused = not (snd mine.Head).Kind.IsImpossible && refused > extras
+
+                index,
+                { Member = Id.character actor
+                  Kind = kindWord action.Kind
+                  Target =
+                    match action.Kind with
+                    | Attack(target, _)
+                    | Contest(_, target, _) -> Some(Id.character target)
+                    | Flee toward -> Some(Id.location toward)
+                    | _ -> None
+                  Checks =
+                    match action.Kind with
+                    | Check(_, check, _, _) -> [ checkWord check ]
+                    | Contest(check, _, _) -> [ checkWord check ]
+                    | _ -> []
+                  Refused = if position = 0 then firstRefused else true }))
+        |> List.sortBy fst
+        |> List.map snd

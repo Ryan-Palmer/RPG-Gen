@@ -174,8 +174,14 @@ labels do not depend on the combat schema's types (#98).
 Reported (`FightOrders.summarise`): labels right by class, items with every label right, errors, and
 **`ImpossibleAccepted`** (#28's score): adversarial items where an adversarial label missed / adversarial items.
 
-Not built yet: the run command (`labelled --set fight-orders`, mapping #98's orders to `Answered`), the tactics set
-(needs the Tactician, 5b) and the Resolver fight items (need `StartFight`, ticket 6).
+Run: `labelled --set fight-orders [--repeats 3] [--label L]` (dev items) or `--set fight-orders-blind`. Each item's line
+goes through #99's orders call (`Pipeline.interpretOrders`) on its fixture; `FightOrders.answered` maps the orders to
+`Answered` after code's checks: the call's own (`dropUnasked`, object check), then the round's (`Combat.round` on fixed
+dice, no defaults): a member's first order is played, any later one is refused, and a played order the round refuses
+(a target not in the fight) is refused too. A Talk order and a very easy check (`settleTrivial`) both read as `talk`.
+Output in `evals/runs/<stamp>-<label>/` (`outcomes.jsonl`, `summary.json` with the misses).
+
+Not built yet: the tactics set (needs the Tactician, 5b) and the Resolver fight items (need `StartFight`, ticket 6).
 
 ### Fight scenarios (stories)
 

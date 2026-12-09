@@ -207,5 +207,38 @@ let private scorerTests =
               Expect.equal summary.Errors 1 "one error"
           } ]
 
+let answeredTests =
+    let world = Fixtures.world "wolves-fight"
+    let bram, mira = CharacterId "bram", CharacterId "mira"
+    let grey = CharacterId "grey-wolf"
+    let act actor kind : PlannedAction = { Actor = actor; Intent = "x"; Kind = kind }
+
+    testList
+        "the orders as Answered (the run command's mapping)"
+        [ test "a member's first order is played, a second is refused by code" {
+              let answers = FightOrders.answered world [ act bram (Attack(grey, None)); act bram (Attack(grey, None)) ]
+              Expect.equal (answers |> List.map (fun answer -> answer.Kind, answer.Target, answer.Refused)) [ "attack", Some "grey-wolf", false; "attack", Some "grey-wolf", true ] "one act"
+              Expect.isTrue (FightOrders.score (FightOrders.OneAct "bram") answers) "one-act holds"
+          }
+
+          test "kinds, targets and checks in the set's words; an Impossible is the model's refusal, not code's" {
+              let answers =
+                  FightOrders.answered
+                      world
+                      [ act mira (Contest(SkillCheck Athletics, grey, SkillCheck Acrobatics))
+                        act bram (Impossible "no such spell") ]
+
+              Expect.equal
+                  (answers |> List.map (fun answer -> answer.Member, answer.Kind, answer.Target, answer.Checks, answer.Refused))
+                  [ "mira", "contest", Some "grey-wolf", [ "Athletics" ], false; "bram", "impossible", None, [], false ]
+                  "mapped"
+          }
+
+          test "an attack on someone outside the fight is refused by the round" {
+              let tam = CharacterId "old-tam"
+              let answers = FightOrders.answered world [ act bram (Attack(tam, None)) ]
+              Expect.isTrue answers.Head.Refused "Old Tam is not a foe"
+          } ]
+
 [<Tests>]
-let tests = testList "fights" [ metricTests; scorerTests ]
+let tests = testList "fights" [ metricTests; scorerTests; answeredTests ]
