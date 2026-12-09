@@ -84,6 +84,28 @@ let tests =
               Expect.equal (Mechanics.settleRest world None [ short ]) ([ short ], false) "no verdict: untouched"
           }
 
+          test "a rest is added for a party that is all down, and running it wakes them" {
+              let down =
+                  [ miraId; bramId ]
+                  |> List.fold (fun current id -> Evolve.fold current (Decide.damage current.Characters[id] current.Characters[id].Hp.Current Bludgeoning "fall")) world
+
+              Expect.equal [ (mira' down).Life; (bram' down).Life ] [ Down; Down ] "both down"
+              let groan = { Actor = miraId; Intent = "Mira groans"; Kind = NoRoll "x" }
+              let actions, added = Mechanics.settleRest down (Some LongRest) [ groan ]
+              Expect.isTrue added "a rest is added"
+              let outcome = Mechanics.run (Rng.fixedRolls [ 10 ]) down actions
+              Expect.isTrue outcome.Rested "the party rested"
+              Expect.equal [ (mira' outcome.World).Life; (bram' outcome.World).Life ] [ Alive; Alive ] "both wake"
+
+              // Someone who can act is preferred for the rest when there is one.
+              let oneDown = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
+              let preferred, _ = Mechanics.settleRest oneDown (Some LongRest) [ groan ]
+              Expect.equal (preferred |> List.last).Actor bramId "Bram, who can act"
+
+              let dead = Evolve.fold world [ LifeChanged(miraId, Dead); LifeChanged(bramId, Dead) ]
+              Expect.equal (Mechanics.settleRest dead (Some LongRest) [ groan ]) ([ groan ], false) "the dead do not rest"
+          }
+
           test "after a rest the Resolver's AdvanceTime is dropped with a reason; otherwise kept" {
               let ops = [ AdvanceTime 480; SetFact("camp", "made") ]
               let keep, dropped = Mechanics.restTime true ops

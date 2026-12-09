@@ -186,8 +186,8 @@ let restVerdict (odds: Map<string, float> option list) =
     }
 
 /// Apply the verdict. A rest the Interpreter gave takes the verdict's kind (every rest on the page, since only the
-/// first is applied); with no rest at all, one is added for the first party member able to act. Never removes a
-/// rest. Returns the actions and whether a rest was added.
+/// first is applied); with no rest at all, one is added for the first party member able to act, or failing that
+/// the first not dead. Never removes a rest. Returns the actions and whether a rest was added.
 let settleRest (world: World) (verdict: RestKind option) (actions: PlannedAction list) =
     match verdict with
     | None -> actions, false
@@ -197,15 +197,21 @@ let settleRest (world: World) (verdict: RestKind option) (actions: PlannedAction
             |> List.map (fun action -> if action.Kind.IsTakeRest then { action with Kind = TakeRest kind } else action),
             false
         else
-            let able (id: CharacterId) =
-                world.Characters.TryFind id |> Option.exists (fun character -> character.Life = Alive)
+            let holds (test: Character -> bool) (id: CharacterId) =
+                world.Characters.TryFind id |> Option.exists test
 
-            let actor =
+            // The first party member in the actions, else in the party, who passes `test`.
+            let first test =
                 actions
                 |> List.map _.Actor
-                |> List.filter (fun id -> List.contains id world.Party && able id)
+                |> List.filter (fun id -> List.contains id world.Party && holds test id)
                 |> List.tryHead
-                |> Option.orElse (world.Party |> List.tryFind able)
+                |> Option.orElse (world.Party |> List.tryFind (holds test))
+
+            // Someone who can act if anyone can; otherwise anyone not dead, since a rest needs nobody to act and
+            // wakes the downed (Mechanics.step lets a Down member's rest through). A party all down still sleeps.
+            let actor =
+                first Sheet.canAct |> Option.orElse (first (fun character -> character.Life <> Dead))
 
             match actor with
             | None -> actions, false
