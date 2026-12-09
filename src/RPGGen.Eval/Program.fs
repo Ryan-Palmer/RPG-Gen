@@ -150,6 +150,8 @@ let main argv =
         // Story metrics recomputed from a saved run's pages (no model calls); a folder name or a path.
         let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
         Runner.rescore folder (flag "--out" rest |> Option.defaultValue (Path.Combine(folder, "rescore.json")))
+    // Pictures for a saved story through ComfyUI (127.0.0.1:8188), and a contact sheet in its folder.
+    | "illustrate" :: folder :: rest -> wait (Illustrations.run folder (flag "--pages" rest))
     | "labelled" :: rest -> wait (labelled rest)
     | "resolver-labelled" :: rest -> wait (resolverLabelled rest)
     | "run" :: set :: rest ->
@@ -186,5 +188,5 @@ let main argv =
 
         0
     | _ ->
-        eprintfn "usage: RPGGen.Eval probe | play [--record <folder> | --script <file>] | labelled [--set confirm] [--repeats N] [--label L] | resolver-labelled [--set confirm] [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | rescore <run> [--out <file>] | dump <folder> | compare <base>[,<base>...] <new>[,<new>...] [--all]"
+        eprintfn "usage: RPGGen.Eval probe | play [--record <folder> | --script <file>] | labelled [--set confirm] [--repeats N] [--label L] | resolver-labelled [--set confirm] [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | rescore <run> [--out <file>] | dump <folder> | illustrate <story folder> [--pages 1-3] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
         2
