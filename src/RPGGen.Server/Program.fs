@@ -63,8 +63,12 @@ let private loadOpened (services: Services) (id: string) =
         else
             Ok story)
 
+/// A story's header for the library, with its cover when drawn (#38).
+let private shelved (services: Services) (header: StoryHeader) =
+    StoryView.headerDrawn (fun _ -> Pictures.hasCover services.Stories header.Id) header
+
 let listStories (services: Services) : HttpHandler =
-    fun next ctx -> json (Store.list services.Stories |> List.map StoryView.headerView) next ctx
+    fun next ctx -> json (Store.list services.Stories |> List.map (shelved services)) next ctx
 
 /// The story as the book shows it, with the portraits drawn in its folder (every look's, #44).
 let private storyView (services: Services) (id: string) (story: Store.Story) =
@@ -322,7 +326,7 @@ let fork (services: Services) (id: string) : HttpHandler =
                         let seed = uint64 (Random.Shared.NextInt64())
 
                         match Store.fork services.Stories id page seed DateTimeOffset.UtcNow with
-                        | Ok header -> return! (setStatusCode 201 >=> json (StoryView.headerView header)) next ctx
+                        | Ok header -> return! (setStatusCode 201 >=> json (shelved services header)) next ctx
                         | Error error -> return! problem 400 (Failures.ofError "the story could not be forked" error) next ctx
                     finally
                         Scribe.release scribe claim
@@ -455,10 +459,14 @@ let main args =
         | NoPictures -> Pictures.none ()
         | ComfyAt address ->
             printfn $"Pictures: ComfyUI at {address} (each page is shown first; its picture follows, or is logged as missing)."
-            Pictures.engraver (Pictures.comfy stories address) (eprintfn "Pictures: %s")
+            let pages, covers = Pictures.comfy stories address
+            Pictures.engraver pages (eprintfn "Pictures: %s") |> Pictures.withCovers covers
         | FakePlates ->
-            printfn "Pictures: the fake plate, a few seconds after each page (no GPU)."
-            Pictures.engraver (Pictures.fake stories (TimeSpan.FromSeconds(8.0 * settings.FakePace))) (eprintfn "Pictures: %s")
+            printfn "Pictures: the fake plate, a few seconds after each page, and a fake cover after a story's first (no GPU)."
+            let pause = TimeSpan.FromSeconds(8.0 * settings.FakePace)
+
+            Pictures.engraver (Pictures.fake stories pause) (eprintfn "Pictures: %s")
+            |> Pictures.withCovers (Pictures.fakeCover stories pause)
 
     let services =
         { Stories = stories

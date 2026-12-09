@@ -384,6 +384,88 @@ let tests =
                       })
           }
 
+          testTask "the cover is drawn once, behind a story's page picture, and turns wait for it (#38)" {
+              do!
+                  withStory before (fun stories header ->
+                      task {
+                          let order = ConcurrentQueue<string>()
+                          let release = TaskCompletionSource()
+
+                          let illustrator: Pictures.Illustrator =
+                              fun _ number _ ->
+                                  order.Enqueue $"page {number}"
+                                  Task.FromResult(Ok drawing)
+
+                          let fakeCover = Pictures.fakeCover stories TimeSpan.Zero
+
+                          let artist: Pictures.CoverArtist =
+                              fun story ct ->
+                                  task {
+                                      order.Enqueue $"cover of {story.Pages.Length} pages"
+                                      do! release.Task
+                                      return! fakeCover story ct
+                                  }
+
+                          let engraver = Pictures.engraver illustrator ignore |> Pictures.withCovers artist
+                          let events = ConcurrentQueue<Pipeline.TurnEvent>()
+
+                          let first =
+                              Pictures.pageThenPicture engraver stories header before (writer (Ok written)) ignore events.Enqueue CancellationToken.None
+
+                          do! Task.Delay 100
+                          Expect.isFalse (Pictures.settled engraver).IsCompleted "a turn waits while the cover is drawn"
+                          Expect.equal (shapes (List.ofSeq events)) [ "narrating"; "PageReady"; "illustrating"; "PictureReady" ] "the picture is shown first"
+                          release.SetResult()
+                          let! _ = first
+                          do! Pictures.settled engraver
+                          Expect.isTrue (Pictures.hasCover stories header.Id) "cover.png written"
+                          let bytes = File.ReadAllBytes(Path.Combine(Store.folder stories header.Id, Illustrate.coverPath))
+                          Expect.isOk (Illustrate.pngSize bytes) "a PNG"
+
+                          // The next page finds the cover drawn: no second cover.
+                          let next = { written with Number = 2 }
+                          let story = Expect.wantOk (Store.load stories header.Id) "loads"
+                          let! _ = Pictures.pageThenPicture engraver stories header story.Pages (writer (Ok next)) ignore ignore CancellationToken.None
+                          Expect.equal (List.ofSeq order) [ "page 1"; "cover of 2 pages"; "page 2" ] "one cover, after the first picture"
+                      })
+          }
+
+          testTask "no cover without a page picture, and a failed cover is only logged (#38)" {
+              do!
+                  withStory before (fun stories header ->
+                      task {
+                          let covers = ConcurrentQueue<string>()
+                          let logged = ConcurrentQueue<string>()
+
+                          let artist: Pictures.CoverArtist =
+                              fun story _ ->
+                                  covers.Enqueue story.Header.Id
+                                  Task.FromResult(Error "ComfyUI is busy")
+
+                          let failing: Pictures.Illustrator = fun _ _ _ -> Task.FromResult(Error "ComfyUI is not answering")
+                          let noPicture = Pictures.engraver failing logged.Enqueue |> Pictures.withCovers artist
+                          let! page = Pictures.pageThenPicture noPicture stories header before (writer (Ok written)) ignore ignore CancellationToken.None
+                          Expect.isOk page "the page"
+                          Expect.isEmpty covers "no cover asked for when the page's picture failed"
+
+                          let pictured = Pictures.engraver succeeds logged.Enqueue |> Pictures.withCovers artist
+                          let story = Expect.wantOk (Store.load stories header.Id) "loads"
+                          let next = { written with Number = 2 }
+                          let! page = Pictures.pageThenPicture pictured stories header story.Pages (writer (Ok next)) ignore ignore CancellationToken.None
+                          Expect.isOk page "the page all the same"
+                          Expect.equal (List.ofSeq covers) [ header.Id ] "asked once"
+                          Expect.isFalse (Pictures.hasCover stories header.Id) "no cover.png"
+                          Expect.exists logged (fun line -> line.Contains "no cover (ComfyUI is busy)") "the reason is logged"
+                      })
+          }
+
+          test "a header shows its cover only once drawn (#38)" {
+              let header = Fixture.story.Header
+              Expect.isNone (StoryView.headerDrawn (fun _ -> false) header).Cover "not drawn"
+              Expect.equal (StoryView.headerDrawn (fun path -> path = "cover.png") header).Cover (Some "cover.png") "drawn"
+              Expect.isNone (StoryView.ofStoryDrawn (fun _ -> false) Fixture.story).Header.Cover "the story view too"
+          }
+
           test "the players' view keeps the picture" {
               let page = Store.withPicture (Pictures.picture 1 drawing) written
               Expect.equal (StoryView.forPlayers page).Image (Some "pages/1.png") "the path reaches the page"

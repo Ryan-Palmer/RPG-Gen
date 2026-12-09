@@ -100,7 +100,7 @@ let tests =
 
                   let file (id: string) (relative: string) = Path.Combine(Store.folder stories id, relative.Replace('/', Path.DirectorySeparatorChar))
 
-                  for relative in [ Illustrate.pagePath 0; Illustrate.pagePath 1; Illustrate.pagePath 3; "portraits/mira.png"; "portraits/nobody.png" ] do
+                  for relative in [ Illustrate.pagePath 0; Illustrate.pagePath 1; Illustrate.pagePath 3; "portraits/mira.png"; "portraits/nobody.png"; Illustrate.coverPath ] do
                       Directory.CreateDirectory(Path.GetDirectoryName(file header.Id relative) |> string) |> ignore
                       File.WriteAllBytes(file header.Id relative, [| 1uy |])
 
@@ -124,6 +124,8 @@ let tests =
                   Expect.isFalse (File.Exists(file forked.Id (Illustrate.pagePath 3))) "a later page's picture stays behind"
                   Expect.isTrue (File.Exists(file forked.Id "portraits/mira.png")) "Mira's portrait"
                   Expect.isFalse (File.Exists(file forked.Id "portraits/nobody.png")) "nobody's portrait stays behind"
+                  Expect.isTrue (File.Exists(file forked.Id Illustrate.coverPath)) "the cover, which shows the opening (#38)"
+                  Expect.stringContains reply "\"Cover\":\"cover.png\"" "and the new header says so"
 
                   let! missing, _ = post stories header.Id "{}"
                   Expect.equal missing 400 "no page named"

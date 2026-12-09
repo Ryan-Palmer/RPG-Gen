@@ -31,6 +31,9 @@ let keptFromTop = 0.5
 let portraitSize = 768, 1024
 let pageSize = 1024, 768
 
+/// A book's front cover (#38): upright, like a portrait.
+let coverSize = 768, 1024
+
 /// At most this many characters (and so references) in a page image.
 let maxCast = 4
 
@@ -57,6 +60,8 @@ let seedOf (parts: string list) =
 let pageSeed (storyId: string) (page: int) = seedOf [ storyId; "page"; string page ]
 
 let portraitSeed (storyId: string) (CharacterId id) = seedOf [ storyId; "portrait"; id ]
+
+let coverSeed (storyId: string) = seedOf [ storyId; "cover" ]
 
 // ---------- Graphs ----------
 
@@ -182,6 +187,44 @@ let pagePrompt (style: string) (shot: Shot) (place: Location option) (cast: Char
     [ Some(sentence shot.Shot); setting; mood; Some staging ]
     |> List.choose id
     |> fun parts -> parts @ who @ [ "Clear, natural anatomy."; $"Style: {sentence style}"; noText ]
+    |> String.concat " "
+
+/// The front cover's prompt (#38): the party (in reference order) at the first place, composed as an old book's cover.
+/// The title is the tale's theme, never lettered: FLUX renders lettering as gibberish (`noText`), so the library sets
+/// the title over the picture itself.
+let coverPrompt (style: string) (title: string) (place: Location option) (cast: Character list) =
+    let theme = $"The front cover illustration of an old storybook, the tale of {title.Trim()}."
+
+    let where =
+        place
+        |> Option.map (fun place ->
+            if String.IsNullOrWhiteSpace place.Visual then $"The place: {sentence place.Name}"
+            else $"The place: {place.Name}, {sentence place.Visual}")
+
+    let who =
+        match cast with
+        | [] -> [ "The place alone, wide and inviting, seen from the road that leads into it." ]
+        | _ ->
+            let cited =
+                cast
+                |> List.mapi (fun index character -> $"{character.Name} is the person in <ref_image_{index}>")
+                |> String.concat "; "
+
+            let described = cast |> List.map (fun character -> $"{character.Name}: {sentence (looks character)}")
+
+            [ "The travellers stand together in the lower half, looking out at the reader, the place rising behind them."
+              $"{cited}; keep their faces, hair, clothes and equipment." ]
+            @ described
+
+    [ Some theme; where ]
+    |> List.choose id
+    |> fun parts ->
+        parts
+        @ who
+        @ [ "Leave calm open space at the top of the picture."
+            "Clear, natural anatomy."
+            $"Style: {sentence style}"
+            noText ]
     |> String.concat " "
 
 // ---------- Which page, who is in it ----------
@@ -368,6 +411,53 @@ let private uploadReference client (folder: string) (storyId: string) (relative:
         return ({ Image = image; Width = width; Height = height }: Reference)
     }
 
+/// The cast of a picture drawn as they look on page `number` (#44): their missing portraits made, then uploaded as the
+/// picture's references in cast order. The cast as drawn, the portraits made (with seconds) and the references.
+let private sit client (folder: string) (story: Store.Story) (style: string) (number: int) (people: Character list) ct =
+    taskResult {
+        let storyId = story.Header.Id
+        let looks = Portraits.at story.Pages number
+
+        let sitters =
+            people
+            |> List.map (fun character ->
+                match looks |> Map.tryFind character.Id with
+                | Some(path, look) -> path, Portraits.drawn look character
+                | None -> portraitPath character.Id, character)
+
+        let! portraitSeconds =
+            sitters
+            |> List.traverseTaskResultM (fun (path, character) ->
+                ensurePortrait client folder storyId style path character ct
+                |> TaskResult.map (Option.map (fun seconds -> (character.Id, path), seconds)))
+            |> TaskResult.map (List.choose id)
+
+        let! references = sitters |> List.traverseTaskResultM (fun (path, _) -> uploadReference client folder storyId path ct)
+        return List.map snd sitters, portraitSeconds, references
+    }
+
+/// Draw `picture` into `relative` (inside the story folder) and describe it, its portraits' timings beside its own
+/// under `stage`.
+let private drawInto client (folder: string) (relative: string) (stage: string) (picture: Picture) (cast: Character list) portraitSeconds ct =
+    taskResult {
+        let! made = Comfy.run client (graph picture) ct
+        do! writeFile (absolute folder relative) made.Bytes
+
+        return
+            { Image = relative
+              Prompt = picture.Prompt
+              Seed = picture.Seed
+              Cast = cast |> List.map _.Id
+              Portraits = portraitSeconds |> List.map (fst >> snd)
+              Timings =
+                Map(
+                    (stage, made.Seconds)
+                    :: (portraitSeconds |> List.map (fun ((id, _), seconds) -> $"portrait-{idText id}", seconds))
+                )
+              GpuBefore = 0 // filled in by `evicting`
+              Freed = Ok 0 }
+    }
+
 let private illustrate client (folder: string) (story: Store.Story) (number: int) ct =
     taskResult {
         let! page =
@@ -378,53 +468,47 @@ let private illustrate client (folder: string) (story: Store.Story) (number: int
         let world = worldAt story.Pages number
         let style = styleOf world.Bible
         let shot = shotOf page world
-        let storyId = story.Header.Id
-        let looks = Portraits.at story.Pages number
-
-        // Each as their look on this page draws them, with that look's portrait (#44).
-        let sitters =
-            cast world shot.Shot
-            |> List.map (fun character ->
-                match looks |> Map.tryFind character.Id with
-                | Some(path, look) -> path, Portraits.drawn look character
-                | None -> portraitPath character.Id, character)
-
-        let cast = sitters |> List.map snd
-
-        let! portraitSeconds =
-            sitters
-            |> List.traverseTaskResultM (fun (path, character) ->
-                ensurePortrait client folder storyId style path character ct
-                |> TaskResult.map (Option.map (fun seconds -> (character.Id, path), seconds)))
-            |> TaskResult.map (List.choose id)
-
-        let! references = sitters |> List.traverseTaskResultM (fun (path, _) -> uploadReference client folder storyId path ct)
+        let! cast, portraitSeconds, references = sit client folder story style number (cast world shot.Shot) ct
         let width, height = pageSize
-        let prompt = pagePrompt style shot (World.tryLocation world.PartyLocation world) cast
 
         let picture: Picture =
-            { Prompt = prompt
-              Seed = pageSeed storyId number
+            { Prompt = pagePrompt style shot (World.tryLocation world.PartyLocation world) cast
+              Seed = pageSeed story.Header.Id number
               Width = width
               Height = height
               References = references }
 
-        let! made = Comfy.run client (graph picture) ct
-        do! writeFile (absolute folder (pagePath number)) made.Bytes
+        return! drawInto client folder (pagePath number) "page" picture cast portraitSeconds ct
+    }
 
-        return
-            { Image = pagePath number
-              Prompt = prompt
-              Seed = picture.Seed
-              Cast = cast |> List.map _.Id
-              Portraits = portraitSeconds |> List.map (fst >> snd)
-              Timings =
-                Map(
-                    ("page", made.Seconds)
-                    :: (portraitSeconds |> List.map (fun ((id, _), seconds) -> $"portrait-{idText id}", seconds))
-                )
-              GpuBefore = 0 // filled in by `page`
-              Freed = Ok 0 }
+/// Where a story's cover is drawn, relative to its folder (#38).
+let coverPath = "cover.png"
+
+/// The cover's party: those standing in the party on the opening page, in sheet order, at most `maxCast`.
+let coverCast (world: World) =
+    world.Party
+    |> List.choose (fun id -> World.tryCharacter id world)
+    |> List.filter (fun character -> character.Life = Alive)
+    |> List.truncate maxCast
+
+let private drawCover client (folder: string) (story: Store.Story) ct =
+    taskResult {
+        do! Result.requireFalse $"story {story.Header.Id} has no opening page" story.Pages.IsEmpty
+        // The opening page's world: a cover drawn late for an old story still shows how the tale began.
+        let opening = story.Pages |> List.map _.Number |> List.min
+        let world = worldAt story.Pages opening
+        let style = styleOf world.Bible
+        let! cast, portraitSeconds, references = sit client folder story style opening (coverCast world) ct
+        let width, height = coverSize
+
+        let picture: Picture =
+            { Prompt = coverPrompt style story.Header.Title (World.tryLocation world.PartyLocation world) cast
+              Seed = coverSeed story.Header.Id
+              Width = width
+              Height = height
+              References = references }
+
+        return! drawInto client folder coverPath "cover" picture cast portraitSeconds ct
     }
 
 /// The longest a page's pictures may take before the server gives up on them (#68): every image at its own
@@ -448,22 +532,18 @@ let private freeAndSettle (client: Client) (gpuUsed: CancellationToken -> Thread
             Gpu.waitUntilAtMost gpuUsed (before + freedMargin) (TimeSpan.FromMilliseconds 200.0) client.Settings.FreeTimeout bounded.Token
     }
 
-/// Illustrate one stored page: make the missing portraits of its cast as they look on it (Portraits), then the page
-/// image (pages/<n>.png, replaced if there), then evict FLUX.3 (/free, then wait until `gpuUsed`, MiB in use on the
-/// device, is back near where it was), whether or not the pictures were made. A made picture is returned even when the
-/// memory did not come back (`Freed` says why). The returned paths are relative to the story folder; the caller
-/// records them (pages.jsonl is not changed here). `gpuUsed` is Gpu.used outside tests.
-let page
+/// Draw with FLUX.3, then evict it (/free, then wait until `gpuUsed`, MiB in use on the device, is back near where it
+/// was), whether or not the picture was made. A made picture is returned even when the memory did not come back
+/// (`Freed` says why).
+let private evicting
     (client: Client)
     (gpuUsed: CancellationToken -> Threading.Tasks.Task<Result<int, string>>)
-    (root: Store.StoriesRoot)
-    (story: Store.Story)
-    (number: int)
+    (draw: unit -> Threading.Tasks.Task<Result<Illustration, string>>)
     (ct: CancellationToken)
     =
     taskResult {
         let! before = gpuUsed ct |> TaskResult.mapError (sprintf "GPU memory before illustrating: %s")
-        let! illustrated = illustrate client (Store.folder root story.Header.Id) story number ct |> Task.map Ok
+        let! illustrated = draw () |> Task.map Ok
         let freeing = Diagnostics.Stopwatch.StartNew()
         let! freed = freeAndSettle client gpuUsed before |> Task.map Ok
         let freeSeconds = Math.Round(freeing.Elapsed.TotalSeconds, 2)
@@ -476,3 +556,28 @@ let page
                     GpuBefore = before
                     Freed = freed |> Result.mapError (sprintf "ComfyUI did not free its memory: %s") })
     }
+
+/// Illustrate one stored page: make the missing portraits of its cast as they look on it (Portraits), then the page
+/// image (pages/<n>.png, replaced if there), then evict FLUX.3 (`evicting`). The returned paths are relative to the
+/// story folder; the caller records them (pages.jsonl is not changed here). `gpuUsed` is Gpu.used outside tests.
+let page
+    (client: Client)
+    (gpuUsed: CancellationToken -> Threading.Tasks.Task<Result<int, string>>)
+    (root: Store.StoriesRoot)
+    (story: Store.Story)
+    (number: int)
+    (ct: CancellationToken)
+    =
+    evicting client gpuUsed (fun () -> illustrate client (Store.folder root story.Header.Id) story number ct) ct
+
+/// Draw the story's front cover (#38) into cover.png (replaced if there): the party standing on the opening page,
+/// with their portraits as references (made if missing), at the first place, in the story's art style; then evict
+/// FLUX.3 (`evicting`). The caller decides when (once per story: the server, when cover.png is missing).
+let cover
+    (client: Client)
+    (gpuUsed: CancellationToken -> Threading.Tasks.Task<Result<int, string>>)
+    (root: Store.StoriesRoot)
+    (story: Store.Story)
+    (ct: CancellationToken)
+    =
+    evicting client gpuUsed (fun () -> drawCover client (Store.folder root story.Header.Id) story ct) ct

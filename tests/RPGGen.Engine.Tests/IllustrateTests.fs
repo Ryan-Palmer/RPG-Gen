@@ -201,6 +201,28 @@ let tests =
               Expect.isFalse (prompt.Contains "Mood:") "no empty mood"
           }
 
+          test "cover prompt: the tale, the first place, the party cited in order, the style, never lettered (#38)" {
+              let place = World.tryLocation opened.PartyLocation opened
+              let prompt = coverPrompt engraving "The Silver Compass" place [ mira; bram ]
+              Expect.stringStarts prompt "The front cover illustration of an old storybook, the tale of The Silver Compass." "the tale first"
+              Expect.stringContains prompt $"The place: {place.Value.Name}, {place.Value.Visual}" "the place"
+
+              Expect.stringContains
+                  prompt
+                  "Mira is the person in <ref_image_0>; Bram is the person in <ref_image_1>; keep their faces, hair, clothes and equipment."
+                  "references cited in party order"
+
+              Expect.stringEnds prompt $"Style: {engraving}. No text, no lettering, no signature." "style, no text"
+              Expect.isFalse ((coverPrompt engraving "Empty" None []).Contains "<ref_image") "no party, no references"
+          }
+
+          test "cover cast: the standing party in sheet order, at most four (#38)" {
+              let party = coverCast opened |> List.map _.Id
+              Expect.equal party (opened.Party |> List.truncate maxCast) "the party as on the sheet"
+              Expect.equal (coverSeed "a") (coverSeed "a") "the cover's seed is fixed by the story"
+              Expect.notEqual (coverSeed "a") (pageSeed "a" 0) "and is not page 0's"
+          }
+
           test "style: the story's own wins, engraving when it has none" {
               Expect.equal (styleOf { opened.Bible with ArtStyle = "" }) engraving "default"
               Expect.equal (styleOf { opened.Bible with ArtStyle = " watercolour " }) "watercolour" "the story's"

@@ -17,45 +17,57 @@ open RPGGen.Server.Backend
 /// Draw page `number` of the story (the page is the story's last). Paths in the answer are relative to the story folder.
 type Illustrator = Store.Story -> int -> CancellationToken -> Task<Result<Illustrate.Illustration, string>>
 
+/// Draw a story's front cover (#38): its path, relative to the story folder, is Illustrate.coverPath.
+type CoverArtist = Store.Story -> CancellationToken -> Task<Result<Illustrate.Illustration, string>>
+
+/// `work` while holding `turn`. When `ct` fires the lock is given back, even if the work does not stop for its token
+/// (a hung call): it is abandoned.
+let private holding (turn: SemaphoreSlim) (work: CancellationToken -> Task<'result>) (ct: CancellationToken) =
+    task {
+        do! turn.WaitAsync ct
+
+        try
+            return! (work ct).WaitAsync ct
+        finally
+            turn.Release() |> ignore
+    }
+
+/// `work` with a deadline of the server's own, given up (an Error) past it.
+let private bounded (deadline: TimeSpan) (work: CancellationToken -> Task<Result<'result, string>>) (ct: CancellationToken) =
+    task {
+        use limit = CancellationTokenSource.CreateLinkedTokenSource ct
+        limit.CancelAfter deadline
+
+        try
+            return! (work limit.Token).WaitAsync limit.Token
+        with :? OperationCanceledException when not ct.IsCancellationRequested ->
+            return Error $"no picture within {deadline.TotalMinutes:F1} minutes (given up)"
+    }
+
 /// The illustrator, one page at a time across the whole server. Two stories turning at once would otherwise load
 /// FLUX.3 twice, and one page's eviction would pull the model from under the other. When `ct` fires the lock is
 /// given back, even if the drawing does not stop for its token (a hung call): it is abandoned.
 let oneAtATime (illustrator: Illustrator) : Illustrator =
     let turn = new SemaphoreSlim(1, 1)
-
-    fun story number ct ->
-        task {
-            do! turn.WaitAsync ct
-
-            try
-                return! (illustrator story number ct).WaitAsync ct
-            finally
-                turn.Release() |> ignore
-        }
+    fun story number ct -> holding turn (illustrator story number) ct
 
 /// The illustrator with a deadline of the server's own for the whole drawing, the wait for the lock included (#68):
 /// past it the picture is given up (an Error, so the page stays without one) and the turn lets go of the story.
 let withDeadline (deadline: TimeSpan) (illustrator: Illustrator) : Illustrator =
-    fun story number ct ->
-        task {
-            use limit = CancellationTokenSource.CreateLinkedTokenSource ct
-            limit.CancelAfter deadline
+    fun story number ct -> bounded deadline (illustrator story number) ct
 
-            try
-                return! (illustrator story number limit.Token).WaitAsync limit.Token
-            with :? OperationCanceledException when not ct.IsCancellationRequested ->
-                return Error $"no picture within {deadline.TotalMinutes:F1} minutes (given up)"
-        }
-
-/// ComfyUI at `address`, with nvidia-smi for the GPU memory checks around each page, one page at a time, each
+/// ComfyUI at `address`, with nvidia-smi for the GPU memory checks around each picture: the page illustrator and the
+/// cover artist (#38), sharing one lock (one picture at a time across the whole server, pages and covers alike), each
 /// drawing given at most `Illustrate.longestDrawing`.
-let comfy (root: Store.StoriesRoot) (address: Uri) : Illustrator =
+let comfy (root: Store.StoriesRoot) (address: Uri) : Illustrator * CoverArtist =
     // One client for the server's life. Each HTTP exchange is short; Comfy.wait bounds the whole image.
     let settings = { Comfy.defaults with Address = address }
     let client = Comfy.client (new HttpClient()) settings
+    let turn = new SemaphoreSlim(1, 1)
+    let deadline = Illustrate.longestDrawing settings
 
-    oneAtATime (fun story number ct -> Illustrate.page client Gpu.used root story number ct)
-    |> withDeadline (Illustrate.longestDrawing settings)
+    (fun story number ct -> bounded deadline (holding turn (Illustrate.page client Gpu.used root story number)) ct),
+    (fun story ct -> bounded deadline (holding turn (Illustrate.cover client Gpu.used root story)) ct)
 
 /// The fake engraver's plate: a 32 x 24 hatched PNG (148 bytes).
 let private fakePlate =
@@ -95,6 +107,35 @@ let fake (root: Store.StoriesRoot) (pause: TimeSpan) : Illustrator =
                 )
         }
 
+/// The fake engine's cover artist (no GPU, #38): after `pause` it writes the fake plate as the story's cover.png.
+let fakeCover (root: Store.StoriesRoot) (pause: TimeSpan) : CoverArtist =
+    fun story ct ->
+        task {
+            if pause > TimeSpan.Zero then
+                do! Task.Delay(pause, ct)
+
+            let folder = Store.folder root story.Header.Id
+            Directory.CreateDirectory folder |> ignore
+            do! File.WriteAllBytesAsync(Path.Combine(folder, Illustrate.coverPath), fakePlate, ct)
+
+            return
+                Ok(
+                    { Image = Illustrate.coverPath
+                      Prompt = $"The fake engraver's cover for {story.Header.Title}"
+                      Seed = 0UL
+                      Cast = []
+                      Portraits = []
+                      Timings = Map [ "cover", pause.TotalSeconds; "fake", 1.0 ]
+                      GpuBefore = 0
+                      Freed = Ok 0 }
+                    : Illustrate.Illustration
+                )
+        }
+
+/// Whether the story's cover is drawn (#38).
+let hasCover (root: Store.StoriesRoot) (storyId: string) =
+    File.Exists(Path.Combine(Store.folder root storyId, Illustrate.coverPath))
+
 /// The pictures.jsonl line for page `number`'s picture: the path, the prompt, and the picture's timings under the
 /// page's stage names (page -> picture, free -> picture-free; portrait-<id> as it is).
 let picture (number: int) (illustration: Illustrate.Illustration) : Store.Picture =
@@ -116,6 +157,8 @@ let picture (number: int) (illustration: Illustrate.Illustration) : Store.Pictur
 type Engraver =
     private
         { Illustrator: Illustrator option
+          /// Draws a story's cover once, after a page picture, when it has none (#38).
+          Covers: CoverArtist option
           Log: string -> unit
           /// The pictures being drawn: done when the drawing is over and its turn has let go of the story. A shared
           /// concurrent sink (the CLAUDE.md exception to "no mutable state"), like the scribes.
@@ -124,12 +167,18 @@ type Engraver =
 /// An engraver drawing with `illustrator`. `log` hears why a picture is missing, or why ComfyUI kept its memory.
 let engraver (illustrator: Illustrator) (log: string -> unit) =
     { Illustrator = Some illustrator
+      Covers = None
       Log = log
       Drawing = ConcurrentDictionary() }
+
+/// The engraver, also drawing each story's cover with `artist` (#38): queued behind a page's picture, once that
+/// picture is made, when the story has no cover.png. Share one lock between the two (`comfy` does).
+let withCovers (artist: CoverArtist) (engraver: Engraver) = { engraver with Covers = Some artist }
 
 /// No pictures (`--comfy off`): pages are stored and shown, and nothing is drawn.
 let none () =
     { Illustrator = None
+      Covers = None
       Log = ignore
       Drawing = ConcurrentDictionary() }
 
@@ -209,6 +258,24 @@ let pageThenPicture
                             match Store.appendPicture root header.Id recorded with
                             | Ok() -> emit (Pipeline.PictureReady recorded)
                             | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: picture made, but {error}"
+
+                            // The cover, behind the page's picture and only after one was made (a ComfyUI that cannot
+                            // draw pages costs no second wait). Still under this drawing, so turns wait for it too.
+                            match engraver.Covers with
+                            | Some artist when not (hasCover root header.Id) ->
+                                let! covered =
+                                    task {
+                                        try
+                                            return! artist story CancellationToken.None
+                                        with error ->
+                                            return Error error.Message
+                                    }
+
+                                match covered with
+                                | Ok { Freed = Error error } -> engraver.Log $"story {header.Id}: cover made, but {error}"
+                                | Ok _ -> ()
+                                | Error error -> engraver.Log $"story {header.Id}: no cover ({error})"
+                            | _ -> ()
                         | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: no picture ({error})"
                     finally
                         letGo ()

@@ -551,6 +551,30 @@ export function underParents(stories: StoryHeader[]): StoryHeader[] {
   return stories.filter((story) => !story.Parent || !ids.has(story.Parent.Story)).flatMap((story) => withForks(story, new Set()));
 }
 
+/** A volume's book (#38): its spine, and its cover, drawn by FLUX when it has one, over a tooled-leather design that
+ *  shows when it has none (no ComfyUI, not drawn yet, or the picture fails to load). */
+function tome(story: StoryHeader): HTMLElement {
+  const cover = el(
+    "span",
+    { class: "cover" },
+    el("span", { class: "cover-label" }, el("span", { class: "volume-title", text: story.Title })),
+  );
+  if (story.Cover) {
+    const image = el("img", { class: "cover-image", src: storyFile(story.Id, story.Cover), alt: "", loading: "lazy" });
+    image.addEventListener("error", () => {
+      image.remove();
+      cover.closest(".volume")?.classList.remove("has-cover");
+    });
+    cover.prepend(image);
+  }
+  return el(
+    "span",
+    { class: "tome" },
+    el("span", { class: "spine", "aria-hidden": "true" }, el("span", { class: "spine-title", text: story.Title })),
+    cover,
+  );
+}
+
 function library(stories: StoryHeader[], tales: Tale[], currentId: string | undefined, actions: PanelActions): HTMLElement[] {
   const parentOf = (story: StoryHeader) => stories.find((other) => other.Id === story.Parent?.Story);
   const shelf = el(
@@ -562,10 +586,10 @@ function library(stories: StoryHeader[], tales: Tale[], currentId: string | unde
         "button",
         {
           type: "button",
-          class: `volume${story.Id === currentId ? " current" : ""}${parent ? " fork" : ""}`,
+          class: `volume${story.Id === currentId ? " current" : ""}${parent ? " fork" : ""}${story.Cover ? " has-cover" : ""}`,
           "data-story": story.Id,
         },
-        el("span", { class: "volume-title", text: story.Title }),
+        tome(story),
         parent && story.Parent
           ? el("span", { class: "volume-parent", text: `Another telling of ${parent.Title}, from page ${story.Parent.Page}` })
           : null,

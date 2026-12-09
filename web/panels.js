@@ -279,15 +279,29 @@ export function underParents(stories) {
     const withForks = (story, seen) => seen.has(story.Id) ? [] : [story, ...forksOf(story.Id).flatMap((fork) => withForks(fork, new Set([...seen, story.Id])))];
     return stories.filter((story) => !story.Parent || !ids.has(story.Parent.Story)).flatMap((story) => withForks(story, new Set()));
 }
+/** A volume's book (#38): its spine, and its cover, drawn by FLUX when it has one, over a tooled-leather design that
+ *  shows when it has none (no ComfyUI, not drawn yet, or the picture fails to load). */
+function tome(story) {
+    const cover = el("span", { class: "cover" }, el("span", { class: "cover-label" }, el("span", { class: "volume-title", text: story.Title })));
+    if (story.Cover) {
+        const image = el("img", { class: "cover-image", src: storyFile(story.Id, story.Cover), alt: "", loading: "lazy" });
+        image.addEventListener("error", () => {
+            image.remove();
+            cover.closest(".volume")?.classList.remove("has-cover");
+        });
+        cover.prepend(image);
+    }
+    return el("span", { class: "tome" }, el("span", { class: "spine", "aria-hidden": "true" }, el("span", { class: "spine-title", text: story.Title })), cover);
+}
 function library(stories, tales, currentId, actions) {
     const parentOf = (story) => stories.find((other) => other.Id === story.Parent?.Story);
     const shelf = el("ul", { class: "shelf" }, ...underParents(stories).map((story) => {
         const parent = parentOf(story);
         const button = el("button", {
             type: "button",
-            class: `volume${story.Id === currentId ? " current" : ""}${parent ? " fork" : ""}`,
+            class: `volume${story.Id === currentId ? " current" : ""}${parent ? " fork" : ""}${story.Cover ? " has-cover" : ""}`,
             "data-story": story.Id,
-        }, el("span", { class: "volume-title", text: story.Title }), parent && story.Parent
+        }, tome(story), parent && story.Parent
             ? el("span", { class: "volume-parent", text: `Another telling of ${parent.Title}, from page ${story.Parent.Page}` })
             : null, el("span", { class: "volume-date", text: new Date(story.Created).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) }), el("span", { class: "volume-id", text: story.Id }));
         button.addEventListener("click", () => actions.openStory(story.Id));
