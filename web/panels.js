@@ -1,3 +1,4 @@
+import { storyFile } from "./api.js";
 import { coin, el, signed, svg } from "./dom.js";
 import { bust, icons, itemIcon } from "./icons.js";
 const title = (text, icon) => el("h2", { class: "panel-title" }, svg(icon, "panel-icon"), el("span", { text }));
@@ -39,9 +40,16 @@ function inventory(character) {
     const carried = character.Items.filter((item) => !item.Equipped);
     return el("section", { class: "inventory", "aria-label": `${character.Name}'s pack` }, el("div", { class: "inventory-head" }, el("h4", { text: "Worn and wielded" }), el("span", { class: "purse", title: "Coin" }, svg(icons.coin, "purse-icon"), coin(character.Gold))), equipped.length ? el("ul", { class: "items" }, ...equipped.map(itemCard)) : empty("Nothing in hand."), el("h4", { text: "In the pack" }), carried.length ? el("ul", { class: "items" }, ...carried.map(itemCard)) : empty("The pack is empty."));
 }
-function memberCard(character) {
+/** The drawn portrait in an oval cameo (head and shoulders), or the engraved bust and initial until it is drawn. */
+function portrait(character, storyId) {
+    if (!character.Portrait)
+        return el("div", { class: "portrait", title: character.Visual }, svg(bust), el("span", { class: "portrait-initial", text: character.Name.slice(0, 1) }));
+    const url = storyFile(storyId, character.Portrait);
+    return el("a", { class: "portrait drawn", href: url, target: "_blank", rel: "noopener", title: `${character.Name}: ${character.Visual}` }, el("img", { class: "portrait-image", src: url, alt: `Portrait of ${character.Name}` }));
+}
+function memberCard(character, storyId) {
     const classLine = [character.ClassName, character.ClassName ? `level ${character.Level}` : ""].filter(Boolean).join(", ");
-    return el("article", { class: `member life-${character.Life}`, "data-id": character.Id }, el("div", { class: "member-head" }, el("div", { class: "portrait", title: character.Visual }, svg(bust), el("span", { class: "portrait-initial", text: character.Name.slice(0, 1) })), el("div", { class: "member-names" }, el("h3", { class: "member-name", text: character.Name }), classLine ? el("p", { class: "member-class", text: classLine }) : null, el("p", { class: "member-concept", text: character.Concept }), el("p", { class: "member-description", text: character.Description })), el("div", { class: "armor-class", title: "Armour Class" }, svg(icons.armorClass), el("span", { class: "armor-class-number", text: String(character.ArmorClass) }), el("span", { class: "armor-class-label", text: "AC" }))), hpBar(character), tags(character), abilities(character), character.Skills.length
+    return el("article", { class: `member life-${character.Life}`, "data-id": character.Id }, el("div", { class: "member-head" }, portrait(character, storyId), el("div", { class: "member-names" }, el("h3", { class: "member-name", text: character.Name }), classLine ? el("p", { class: "member-class", text: classLine }) : null, el("p", { class: "member-concept", text: character.Concept }), el("p", { class: "member-description", text: character.Description })), el("div", { class: "armor-class", title: "Armour Class" }, svg(icons.armorClass), el("span", { class: "armor-class-number", text: String(character.ArmorClass) }), el("span", { class: "armor-class-label", text: "AC" }))), hpBar(character), tags(character), abilities(character), character.Skills.length
         ? el("p", { class: "skills" }, el("span", { class: "skills-label", text: "Skilled in " }), ...character.Skills.flatMap((skill, index) => [
             index > 0 ? ", " : "",
             el("span", { class: skill.Expertise ? "skill expertise" : "skill", text: `${skill.Name} ${signed(skill.Bonus)}` }),
@@ -52,7 +60,7 @@ function party(view) {
     return [
         title("The Party", icons.people),
         el("p", { class: "panel-sub", text: ["As the tale stands now", view.Clock, view.Weather].filter(Boolean).join(" · ") }),
-        view.Party.length ? el("div", { class: "members" }, ...view.Party.map(memberCard)) : empty("No one has joined the tale yet."),
+        view.Party.length ? el("div", { class: "members" }, ...view.Party.map((character) => memberCard(character, view.Header.Id))) : empty("No one has joined the tale yet."),
     ];
 }
 // ---------- Quests, places, journal ----------

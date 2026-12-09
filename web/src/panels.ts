@@ -1,5 +1,6 @@
 // The ribbon panels: Party (sheets and packs), Quests, Places, Journal, and the Library of stories.
 import type { ItemView, MemberView, PlaceView, QuestView, StoryHeader, StoryView } from "./api.js";
+import { storyFile } from "./api.js";
 import { coin, el, signed, svg } from "./dom.js";
 import { bust, icons, itemIcon } from "./icons.js";
 
@@ -103,7 +104,19 @@ function inventory(character: MemberView): HTMLElement {
   );
 }
 
-function memberCard(character: MemberView): HTMLElement {
+/** The drawn portrait in an oval cameo (head and shoulders), or the engraved bust and initial until it is drawn. */
+function portrait(character: MemberView, storyId: string): HTMLElement {
+  if (!character.Portrait)
+    return el("div", { class: "portrait", title: character.Visual }, svg(bust), el("span", { class: "portrait-initial", text: character.Name.slice(0, 1) }));
+  const url = storyFile(storyId, character.Portrait);
+  return el(
+    "a",
+    { class: "portrait drawn", href: url, target: "_blank", rel: "noopener", title: `${character.Name}: ${character.Visual}` },
+    el("img", { class: "portrait-image", src: url, alt: `Portrait of ${character.Name}` }),
+  );
+}
+
+function memberCard(character: MemberView, storyId: string): HTMLElement {
   const classLine = [character.ClassName, character.ClassName ? `level ${character.Level}` : ""].filter(Boolean).join(", ");
   return el(
     "article",
@@ -111,7 +124,7 @@ function memberCard(character: MemberView): HTMLElement {
     el(
       "div",
       { class: "member-head" },
-      el("div", { class: "portrait", title: character.Visual }, svg(bust), el("span", { class: "portrait-initial", text: character.Name.slice(0, 1) })),
+      portrait(character, storyId),
       el(
         "div",
         { class: "member-names" },
@@ -150,7 +163,7 @@ function party(view: StoryView): HTMLElement[] {
   return [
     title("The Party", icons.people),
     el("p", { class: "panel-sub", text: ["As the tale stands now", view.Clock, view.Weather].filter(Boolean).join(" · ") }),
-    view.Party.length ? el("div", { class: "members" }, ...view.Party.map(memberCard)) : empty("No one has joined the tale yet."),
+    view.Party.length ? el("div", { class: "members" }, ...view.Party.map((character) => memberCard(character, view.Header.Id))) : empty("No one has joined the tale yet."),
   ];
 }
 

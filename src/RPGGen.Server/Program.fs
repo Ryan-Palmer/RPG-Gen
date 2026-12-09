@@ -56,10 +56,19 @@ let private loadOpened (services: Services) (id: string) =
 let listStories (services: Services) : HttpHandler =
     fun next ctx -> json (Store.list services.Stories) next ctx
 
+/// A character's portrait in the story folder, if it has been drawn.
+let private portraitOnDisk (services: Services) (id: string) (character: CharacterId) =
+    let path = Illustrate.portraitPath character
+
+    if File.Exists(Path.Combine(Store.folder services.Stories id, path.Replace('/', Path.DirectorySeparatorChar))) then
+        Some path
+    else
+        None
+
 let getStory (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
         match loadOpened services id with
-        | Ok story -> json (StoryView.ofStory story) next ctx
+        | Ok story -> json (StoryView.ofStoryWith (portraitOnDisk services id) story) next ctx
         | Error error -> problem 404 error next ctx
 
 /// The page as players see it (StoryView.forPlayers: no events, which hold the DM notebook and hidden exits).

@@ -85,6 +85,7 @@ export interface MemberView {
   Life: "alive" | "down" | "dead";
   Gold: number; // copper pieces
   Items: ItemView[];
+  Portrait?: string; // relative to the story folder, once drawn (Phase 3)
 }
 
 export interface QuestView {

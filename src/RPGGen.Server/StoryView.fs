@@ -52,7 +52,9 @@ type MemberView =
       /// alive | down | dead
       Life: string
       Gold: int // copper pieces
-      Items: ItemView list }
+      Items: ItemView list
+      /// The character's portrait, relative to the story folder, once it has been drawn (Phase 3).
+      Portrait: string option }
 
 type QuestView =
     { Id: string
@@ -173,7 +175,7 @@ let private life =
     | Down -> "down"
     | Dead -> "dead"
 
-let memberView (world: World) (character: Character) : MemberView =
+let memberView (portraitOf: CharacterId -> string option) (world: World) (character: Character) : MemberView =
     { Id = Id.character character.Id
       Name = character.Name
       Concept = character.Concept
@@ -206,7 +208,8 @@ let memberView (world: World) (character: Character) : MemberView =
       Exhaustion = character.Exhaustion
       Life = life character.Life
       Gold = character.Gold
-      Items = carried world character }
+      Items = carried world character
+      Portrait = portraitOf character.Id }
 
 let questView (quest: Quest) : QuestView =
     let status, outcome =
@@ -309,13 +312,14 @@ let clock (GameTime minutes) =
 /// exits (everything the page needs from them is in the view's other fields).
 let forPlayers (page: Page) : Page = { page with Events = [] }
 
-let ofStory (story: Store.Story) : StoryView =
+/// The story as the book shows it; `portraitOf` says where a character's drawn portrait is (None: not drawn).
+let ofStoryWith (portraitOf: CharacterId -> string option) (story: Store.Story) : StoryView =
     let world = story.World
 
     { Header = story.Header
       Pages = story.Pages |> List.map forPlayers
       Sheet = Prompts.stateSlice world []
-      Party = world.Party |> List.choose (fun id -> World.tryCharacter id world) |> List.map (memberView world)
+      Party = world.Party |> List.choose (fun id -> World.tryCharacter id world) |> List.map (memberView portraitOf world)
       Quests =
         world.Quests.Values
         |> Seq.map questView
@@ -340,3 +344,6 @@ let ofStory (story: Store.Story) : StoryView =
       Names = world.Characters |> Seq.map (fun pair -> Id.character pair.Key, pair.Value.Name) |> Map.ofSeq
       Clock = clock world.Clock
       Weather = world.Weather }
+
+/// The story with no portraits (tests, and stories never illustrated).
+let ofStory (story: Store.Story) = ofStoryWith (fun _ -> None) story

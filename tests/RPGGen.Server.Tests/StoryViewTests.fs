@@ -123,4 +123,12 @@ let tests =
           test "words splits case names" {
               Expect.equal (StoryView.words "SleightOfHand") "Sleight of Hand" "spaced, 'of' lower case"
               Expect.equal (StoryView.words "Stealth") "Stealth" "one word unchanged"
+          }
+
+          test "a drawn portrait reaches its member's card; undrawn ones stay empty" {
+              let drawn (CharacterId id) = if id = "mira" then Some $"portraits/{id}.png" else None
+              let story = StoryView.ofStoryWith drawn fixture
+              Expect.equal (memberNamed "Mira" story).Portrait (Some "portraits/mira.png") "Mira's portrait"
+              Expect.isNone (memberNamed "Bram" story).Portrait "Bram not drawn yet"
+              Expect.isNone (memberNamed "Mira" view).Portrait "ofStory draws none"
           } ]
