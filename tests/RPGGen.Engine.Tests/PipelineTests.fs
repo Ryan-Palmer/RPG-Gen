@@ -82,7 +82,7 @@ let tests =
               let! pages, _ = playAll ()
               let root = Path.Combine(Path.GetTempPath(), "rpggen-store-" + Guid.NewGuid().ToString("N"))
               let stories = Store.StoriesRoot root
-              Store.create stories header
+              Expect.wantOk (Store.create stories header) "created"
 
               pages |> List.iter (Store.append stories header.Id)
 

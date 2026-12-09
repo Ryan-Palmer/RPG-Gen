@@ -69,38 +69,43 @@ let getStory (id: string) : HttpHandler =
         | Error error -> problem 404 error next ctx
 
 let createStory: HttpHandler =
-    fun _ ctx ->
+    fun next ctx ->
         task {
-            let now = DateTimeOffset.Now
+            let now = DateTimeOffset.UtcNow
+            let seed = uint64 (Random.Shared.NextInt64())
 
-            let header =
+            let header id =
                 { LogVersion = Store.currentLogVersion
-                  Id = Store.newStoryId Samples.compass.Bible.Title now
+                  Id = id
                   Title = Samples.compass.Bible.Title
-                  Seed = uint64 (Random.Shared.NextInt64())
+                  Seed = seed
                   Created = now }
 
-            Store.create stories header
-            ctx.Response.Headers["X-Story-Id"] <- header.Id
+            // Two stories begun in the same second get distinct ids; an existing story is never overwritten.
+            match Store.createUnique stories header (Store.newStoryId Samples.compass.Bible.Title now) with
+            | Error error -> return! problem 500 error next ctx
+            | Ok header ->
+                ctx.Response.Headers["X-Story-Id"] <- header.Id
 
-            do!
-                Sse.stream ctx (fun emit ->
-                    task {
-                        // A failed opening leaves no story behind (a header with no pages cannot be played).
-                        try
-                            let! outcome = Pipeline.opening engine Samples.compass emit ctx.RequestAborted
+                do!
+                    Sse.stream ctx (fun emit ->
+                        task {
+                            // A failed opening leaves no story behind (a header with no pages cannot be played).
+                            // Only this request's own story: createUnique made it.
+                            try
+                                let! outcome = Pipeline.opening engine Samples.compass emit ctx.RequestAborted
 
-                            match outcome with
-                            | Ok page -> Store.append stories header.Id page
-                            | Error _ -> Store.discard stories header.Id
+                                match outcome with
+                                | Ok page -> Store.append stories header.Id page
+                                | Error _ -> Store.discard stories header.Id
 
-                            return outcome
-                        with error ->
-                            Store.discard stories header.Id
-                            return Error error.Message
-                    })
+                                return outcome
+                            with error ->
+                                Store.discard stories header.Id
+                                return Error error.Message
+                        })
 
-            return Some ctx
+                return Some ctx
         }
 
 let takeTurn (id: string) : HttpHandler =

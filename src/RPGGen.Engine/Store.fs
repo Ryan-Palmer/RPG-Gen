@@ -41,10 +41,38 @@ let folder (StoriesRoot root) (id: string) = Path.Combine(root, id)
 let private headerPath root id = Path.Combine(folder root id, "story.json")
 let private pagesPath root id = Path.Combine(folder root id, "pages.jsonl")
 
-let create root (header: StoryHeader) =
-    Directory.CreateDirectory(folder root header.Id) |> ignore
-    File.WriteAllText(headerPath root header.Id, Json.serialize header)
-    File.WriteAllText(pagesPath root header.Id, "")
+/// Write a file that must not exist yet (FileMode.CreateNew, so of two racing writers only one succeeds).
+let private writeNew (path: string) (text: string) =
+    tryRead
+        (fun (newPath: string) ->
+            use stream = new FileStream(newPath, FileMode.CreateNew, FileAccess.Write)
+            use writer = new StreamWriter(stream)
+            writer.Write text)
+        path
+
+/// A new story's folder, header and empty pages. An Error, touching nothing, if the id is taken: an existing
+/// story is never overwritten.
+let create root (header: StoryHeader) : Result<unit, string> =
+    result {
+        do! isStoryId header.Id |> Result.requireTrue $"'{header.Id}' is not a story id"
+        do! not (Directory.Exists(folder root header.Id)) |> Result.requireTrue $"story '{header.Id}' already exists"
+        Directory.CreateDirectory(folder root header.Id) |> ignore
+
+        // The header claims the id: a create racing this one fails here.
+        do! writeNew (headerPath root header.Id) (Json.serialize header) |> Result.requireSome $"story '{header.Id}' already exists"
+        do! writeNew (pagesPath root header.Id) "" |> Result.requireSome $"story '{header.Id}' cannot be written"
+    }
+
+/// Create the story under the first free id of `baseId`, `baseId-2`, `baseId-3` ... (two stories begun in the
+/// same second share newStoryId's stamp). The header made for the id that was free.
+let createUnique root (makeHeader: string -> StoryHeader) (baseId: string) =
+    seq {
+        yield baseId
+        for suffix in 2..99 -> $"{baseId}-{suffix}"
+    }
+    |> Seq.map makeHeader
+    |> Seq.tryFind (create root >> Result.isOk)
+    |> Result.requireSome $"no free story id for '{baseId}'"
 
 /// Remove a story that never got its opening page (the opening failed). Nothing else is ever deleted.
 let discard root (id: string) =
@@ -113,5 +141,5 @@ let tearOut root (id: string) =
 let newStoryId (title: string) (now: DateTimeOffset) =
     // Cut so the id stays well inside maxIdLength (isStoryId).
     let slug = (Slug.ofName title |> fun full -> full.Substring(0, min 60 full.Length)).TrimEnd '-'
-    let stamp = now.ToString("yyyyMMdd-HHmmss")
+    let stamp = now.UtcDateTime.ToString("yyyyMMdd-HHmmss")
     $"""{stamp}-{(if slug = "" then "story" else slug)}"""
