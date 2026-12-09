@@ -161,6 +161,7 @@ const stageWords: Record<string, string> = {
   resolving: "Fate weighs the outcome…",
   repairing: "The rules are consulted…",
   narrating: "The tale is set down…",
+  illustrating: "The engraver cuts the plate…",
 };
 
 /** The right page of a page still being written: it fills in as the turn's events arrive. */
@@ -187,7 +188,7 @@ export class LivePage {
     this.stage.textContent = stageWords[name] ?? name;
     this.stage.classList.remove("error");
     if (name === "rolling" || name === "resolving" || name === "repairing") this.roll();
-    if (name === "narrating") this.stage.classList.add("quiet");
+    this.stage.classList.toggle("quiet", name === "narrating");
   }
 
   /** Tumble a die until the outcome is known. */

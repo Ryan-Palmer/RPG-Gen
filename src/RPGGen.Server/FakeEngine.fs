@@ -80,7 +80,7 @@ let create (title: string) (canned: Page list) (pace: float) : Backend =
 
     { Title = title
       Opening =
-        fun emit cancel ->
+        fun _ emit cancel ->
             task {
                 do! pause pauses.Interpret cancel
                 return! narrate { canned.Head with Timings = canned.Head.Timings.Add("fake", 1.0) } emit cancel
