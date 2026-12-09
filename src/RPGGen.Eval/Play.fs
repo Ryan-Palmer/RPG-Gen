@@ -56,7 +56,12 @@ let run (mode: Cassette.Mode) (storiesRoot: string) (script: string list) =
                 printfn "opening failed: %s" error
                 return 1
             | Ok opening ->
-                Store.append stories header.Id opening
+                let store page =
+                    match Store.append stories header.Id page with
+                    | Ok() -> ()
+                    | Error error -> printfn "  NOT STORED: %s" error
+
+                store opening
 
                 // One input at a time, in order: each turn sees the pages before it.
                 let! pages, failures =
@@ -68,7 +73,7 @@ let run (mode: Cassette.Mode) (storiesRoot: string) (script: string list) =
 
                                 match! Pipeline.turn engine header pages input print ct with
                                 | Ok page ->
-                                    Store.append stories header.Id page
+                                    store page
                                     return pages @ [ page ], failures
                                 | Error error ->
                                     printfn "  TURN FAILED: %s" error

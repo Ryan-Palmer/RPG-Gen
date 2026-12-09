@@ -94,12 +94,12 @@ let createStory: HttpHandler =
                             // Only this request's own story: createUnique made it.
                             try
                                 let! outcome = Pipeline.opening engine Samples.compass emit ctx.RequestAborted
+                                let stored = outcome |> Result.bind (fun page -> Store.append stories header.Id page |> Result.map (fun () -> page))
 
-                                match outcome with
-                                | Ok page -> Store.append stories header.Id page
-                                | Error _ -> Store.discard stories header.Id
+                                if stored.IsError then
+                                    Store.discard stories header.Id
 
-                                return outcome
+                                return stored
                             with error ->
                                 Store.discard stories header.Id
                                 return Error error.Message
@@ -135,8 +135,7 @@ let takeTurn (id: string) : HttpHandler =
                                 Sse.stream ctx (fun emit ->
                                     task {
                                         let! outcome = Pipeline.turn engine story.Header story.Pages input emit ctx.RequestAborted
-                                        outcome |> Result.iter (fun page -> Store.append stories id page)
-                                        return outcome
+                                        return outcome |> Result.bind (fun page -> Store.append stories id page |> Result.map (fun () -> page))
                                     })
 
                             return Some ctx

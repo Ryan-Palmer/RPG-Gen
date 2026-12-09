@@ -90,7 +90,7 @@ let tests =
               let stories = Store.StoriesRoot root
               Expect.wantOk (Store.create stories header) "created"
 
-              pages |> List.iter (Store.append stories header.Id)
+              pages |> List.iter (fun page -> Expect.wantOk (Store.append stories header.Id page) "stored")
 
               let story = Expect.wantOk (Store.load stories header.Id) "the story loads"
               Expect.equal story.Pages pages "same pages"

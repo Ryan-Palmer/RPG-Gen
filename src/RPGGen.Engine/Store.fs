@@ -79,14 +79,21 @@ let discard root (id: string) =
     if Directory.Exists(folder root id) then
         Directory.Delete(folder root id, true)
 
-let append root (id: string) (page: Page) =
-    File.AppendAllText(pagesPath root id, Json.serialize page + "\n")
-
 /// Ok if `id` is a story id with a story.json (errors name the id, never a path).
 let private requireStory root (id: string) =
     result {
         do! isStoryId id |> Result.requireTrue "no such story"
         do! File.Exists(headerPath root id) |> Result.requireTrue $"no story '{id}'"
+    }
+
+/// Add a page to a story. The error names no path (it reaches the browser in the turn's Failed event).
+let append root (id: string) (page: Page) =
+    result {
+        do! requireStory root id
+
+        return!
+            tryRead (fun path -> File.AppendAllText(path, Json.serialize page + "\n")) (pagesPath root id)
+            |> Result.requireSome "the page could not be stored"
     }
 
 let load root (id: string) : Result<Story, string> =
