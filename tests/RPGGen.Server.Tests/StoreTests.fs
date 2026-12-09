@@ -118,6 +118,16 @@ let tests =
                   Expect.equal again.Pages [ page 0; page 1; page 2 ] "appending after a tear-out continues the log")
           }
 
+          test "discard removes a story whose opening failed, and a missing one is fine" {
+              withStories (fun stories ->
+                  let story = header "failed-opening" (day 1)
+                  Store.create stories story
+                  Store.discard stories story.Id
+                  Expect.isError (Store.load stories story.Id) "gone"
+                  Expect.isEmpty (Store.list stories) "not listed"
+                  Store.discard stories story.Id)
+          }
+
           test "load of a missing story is an Error" {
               withStories (fun stories ->
                   Expect.isError (Store.load stories "no-such-story") "a missing id does not load")

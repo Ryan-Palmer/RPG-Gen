@@ -35,6 +35,11 @@ let create root (header: StoryHeader) =
     File.WriteAllText(headerPath root header.Id, Json.serialize header)
     File.WriteAllText(pagesPath root header.Id, "")
 
+/// Remove a story that never got its opening page (the opening failed). Nothing else is ever deleted.
+let discard root (id: string) =
+    if Directory.Exists(folder root id) then
+        Directory.Delete(folder root id, true)
+
 let append root (id: string) (page: Page) =
     File.AppendAllText(pagesPath root id, Json.serialize page + "\n")
 

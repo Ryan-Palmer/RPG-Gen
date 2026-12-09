@@ -59,6 +59,15 @@ let refused (refusal: Scribe.Refusal) : HttpHandler =
     | Scribe.NotAnswering -> problem 503 "the story is not answering; try again"
     | Scribe.Failed message -> problem 400 message
 
+/// A story with its opening page written. One without (its opening failed) cannot be shown or played.
+let private loadOpened (id: string) =
+    Store.load stories id
+    |> Result.bind (fun story ->
+        if story.Pages.IsEmpty then
+            Error $"story '{id}' has no opening page (its opening failed)"
+        else
+            Ok story)
+
 let view (story: Store.Story) =
     { Header = story.Header
       Pages = story.Pages
@@ -68,7 +77,7 @@ let listStories: HttpHandler = fun next ctx -> json (Store.list stories) next ct
 
 let getStory (id: string) : HttpHandler =
     fun next ctx ->
-        match Store.load stories id with
+        match loadOpened id with
         | Ok story -> json (view story) next ctx
         | Error error -> problem 404 error next ctx
 
@@ -125,9 +134,18 @@ let createStory: HttpHandler =
             do!
                 sse ctx (fun emit ->
                     task {
-                        let! outcome = Pipeline.opening engine Samples.compass emit ctx.RequestAborted
-                        outcome |> Result.iter (fun page -> Store.append stories header.Id page)
-                        return outcome
+                        // A failed opening leaves no story behind (a header with no pages cannot be played).
+                        try
+                            let! outcome = Pipeline.opening engine Samples.compass emit ctx.RequestAborted
+
+                            match outcome with
+                            | Ok page -> Store.append stories header.Id page
+                            | Error _ -> Store.discard stories header.Id
+
+                            return outcome
+                        with error ->
+                            Store.discard stories header.Id
+                            return Error error.Message
                     })
 
             return Some ctx
@@ -153,7 +171,7 @@ let takeTurn (id: string) : HttpHandler =
                 | Error refusal -> return! refused refusal next ctx
                 | Ok claim ->
                     try
-                        match Store.load stories id with
+                        match loadOpened id with
                         | Error error -> return! problem 404 error next ctx
                         | Ok story ->
                             do!
