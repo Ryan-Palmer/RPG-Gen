@@ -94,12 +94,16 @@ let evolve (world: World) (event: Event) : World =
             changed
         else
             changed |> updateCombat (fun combat -> { combat with DeathSaves = combat.DeathSaves.Remove who })
+    // A change to a condition supersedes its round timer (#103); a timed condition in a fight is ConditionAdded
+    // followed by RoundTimerSet.
     | ConditionAdded(who, condition, until) ->
         world
         |> updateCharacter who (fun character -> { character with Conditions = character.Conditions.Add(condition, until) })
+        |> updateCombat (fun combat -> { combat with Timers = combat.Timers |> List.filter (not << sameTimer who condition) })
     | ConditionRemoved(who, condition) ->
         world
         |> updateCharacter who (fun character -> { character with Conditions = character.Conditions.Remove condition })
+        |> updateCombat (fun combat -> { combat with Timers = combat.Timers |> List.filter (not << sameTimer who condition) })
     | ExhaustionSet(who, level) -> world |> updateCharacter who (fun character -> { character with Exhaustion = level })
     | AttitudeChanged(who, attitude) -> world |> updateCharacter who (fun character -> { character with Attitude = attitude })
     | TagSet(target, tag) -> world |> tags target (Set.add tag)

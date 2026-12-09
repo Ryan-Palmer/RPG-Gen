@@ -538,6 +538,136 @@ let private playFight ((seed, _, _) as fight) =
     let orders, _ = Combat.withDefaults current combat lastRound []
     Combat.round (Combat.streams seed 4 combat) current orders
 
+// ---------- round timers (#103) ----------
+
+let private timerFight = arena |> fighting [ party miraId 20; foe wolfId 10 Near ]
+
+/// The world after `rounds` round ends (no turns played): endRound's events folded in.
+let private endRounds rounds (start: World) =
+    List.init rounds id |> List.fold (fun current _ -> Evolve.fold current (Combat.endRound current)) start
+
+let private stunWolf minutes (current: World) =
+    let after, _ = apply current [ AddCondition(wolfId, Stunned, Some minutes) ]
+    after
+
+let private wolfStunned (current: World) = current.Characters[wolfId].Conditions.ContainsKey Stunned
+
+let private timerTests =
+    testList
+        "round timers"
+        [ test "a timed condition in a fight becomes a round timer, with no minute expiry" {
+              let stunned = stunWolf 1 timerFight
+              Expect.equal stunned.Characters[wolfId].Conditions[Stunned] None "no minute expiry while the timer runs"
+              Expect.equal (combatOf stunned).Timers [ { Who = wolfId; Condition = Stunned; EndsAfterRound = 11 } ] "round 1 + 10"
+              Expect.equal stunned.Clock timerFight.Clock "the clock is not touched"
+          }
+
+          test "a 1-minute stun ends after 10 rounds" {
+              let stunned = stunWolf 1 timerFight
+
+              for rounds in 1 .. 10 do
+                  Expect.isTrue (wolfStunned (endRounds rounds stunned)) $"still stunned after {rounds} round ends"
+
+              let over = endRounds 11 stunned
+              Expect.isFalse (wolfStunned over) "gone at the end of round 11 (the stun lasted rounds 1..11)"
+              Expect.isEmpty (combatOf over).Timers "timer cleared"
+              Expect.equal (combatOf over).Round 12 "the next round"
+
+              let ended = Combat.endRound (endRounds 10 stunned)
+              Expect.contains ended (ConditionRemoved(wolfId, Stunned)) "the event"
+              Expect.contains ended (RoundTimerCleared(wolfId, Stunned)) "and the clearing"
+          }
+
+          test "a condition with no duration, or outside a fight, keeps minutes (unchanged)" {
+              let forever, _ = apply timerFight [ AddCondition(wolfId, Stunned, None) ]
+              Expect.isEmpty (combatOf forever).Timers "no timer"
+              Expect.isTrue (wolfStunned (endRounds 30 forever)) "until removed"
+
+              let outside = stunWolf 5 arena
+              Expect.equal outside.Characters[wolfId].Conditions[Stunned] (Some(GameTime(World.minutes arena.Clock + 5))) "minutes"
+              Expect.isNone outside.Combat "no fight"
+              Expect.equal (Combat.endRound outside) [] "nothing to end"
+          }
+
+          test "removing or re-adding a condition supersedes its timer" {
+              let stunned = stunWolf 1 timerFight
+              let removed, _ = apply stunned [ RemoveCondition(wolfId, Stunned) ]
+              Expect.isEmpty (combatOf removed).Timers "removed: no timer"
+
+              let permanent, _ = apply stunned [ AddCondition(wolfId, Stunned, None) ]
+              Expect.isEmpty (combatOf permanent).Timers "re-added for good: no timer"
+              Expect.isTrue (wolfStunned (endRounds 20 permanent)) "stays"
+
+              let longer = stunWolf 2 stunned
+              Expect.equal (combatOf longer).Timers [ { Who = wolfId; Condition = Stunned; EndsAfterRound = 21 } ] "re-timed"
+          }
+
+          test "a downed character's Unconscious is not expired by a timer" {
+              let downed =
+                  timerFight
+                  |> update miraId (fun character ->
+                      { character with
+                          Life = Down
+                          Conditions = Map [ Unconscious, None; Prone, None ] })
+
+              let timed = Evolve.fold downed [ RoundTimerSet { Who = miraId; Condition = Unconscious; EndsAfterRound = 1 } ]
+              let after = Evolve.fold timed (Combat.endRound timed)
+              Expect.isTrue (after.Characters[miraId].Conditions.ContainsKey Unconscious) "only healing wakes them"
+              Expect.isEmpty (combatOf after).Timers "the timer is spent"
+          }
+
+          property "a timer ends its condition exactly at its round, whatever the length" (Gen.choose (1, 6)) <| fun minutes ->
+              let stunned = stunWolf minutes timerFight
+              let ends = 1 + 10 * minutes
+              Expect.isTrue (wolfStunned (endRounds (ends - 1) stunned)) "up to the round before"
+              Expect.isFalse (wolfStunned (endRounds ends stunned)) "gone at its end"
+
+          property "timers survive tear-out and fork: any cut of the log replays the same world" (Gen.choose (0, 25)) <| fun cut ->
+              let blank number events : Page =
+                  { Number = number
+                    Input = ""
+                    Actions = []
+                    Rolls = []
+                    Round = None
+                    Defaulted = None
+                    Requested = []
+                    Rejected = []
+                    Repaired = false
+                    FirstOps = None
+                    FirstRejected = None
+                    Events = events
+                    Beat = ""
+                    Summary = ""
+                    Narration = ""
+                    Shot = None
+                    ImagePrompt = None
+                    Image = None
+                    Audio = None
+                    Timings = Map.empty }
+
+              let began = world |> fighting [ party miraId 20; foe wolfId 10 Near ]
+              let beginPage = blank 10 [ FightBegan(combatOf began) ]
+              let basis = Evolve.ofPages [ blank 0 setupEvents; beginPage ]
+              let _, stunEvents = apply basis [ AddCondition(wolfId, Stunned, Some 1) ]
+
+              let pages, _ =
+                  List.init 25 id
+                  |> List.fold
+                      (fun (pages, current) index ->
+                          let events = Combat.endRound current
+                          pages @ [ blank (12 + index) events ], Evolve.fold current events)
+                      ([ blank 0 setupEvents; beginPage; blank 11 stunEvents ], Evolve.fold basis stunEvents)
+
+              let whole = Evolve.ofPages pages
+              Expect.isFalse (wolfStunned whole) "over by now"
+
+              let upTo = Evolve.ofPages (List.take (3 + cut) pages)
+              Expect.equal (Evolve.fold upTo (pages |> List.skip (3 + cut) |> List.collect _.Events)) whole "a fork goes on as the parent did"
+
+              // Cut at or before round 11's end the timer is still on the books, exactly as set.
+              if cut < 11 then
+                  Expect.equal (combatOf upTo).Timers [ { Who = wolfId; Condition = Stunned; EndsAfterRound = 11 } ] "the timer was kept" ]
+
 let private invariantTests =
     testList
         "invariants"
@@ -586,4 +716,4 @@ let private invariantTests =
               Expect.isEmpty (Invariants.check current outcome.World) "the world stays sound" ]
 
 [<Tests>]
-let tests = testList "combat round" [ initiativeTests; defaultTests; roundTests; invariantTests ]
+let tests = testList "combat round" [ initiativeTests; defaultTests; roundTests; timerTests; invariantTests ]

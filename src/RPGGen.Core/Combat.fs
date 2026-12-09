@@ -489,8 +489,26 @@ module Combat =
             |> List.fold (fun state order -> add state (Refused(order.Actor, "not in the fight")) []) played
             |> _.Outcome
 
-    /// The round's end: the next page plays the next round. Timers (ticket 8) and fight endings (ticket 6) join here.
+    /// The timers that are up when `combat.Round` ends: those ending after this round or earlier (#103). For each,
+    /// the condition goes (if the character still has it; a downed character's Unconscious stays, as in
+    /// `Decide.expiries`) and the timer is cleared.
+    let timerExpiries (world: World) (combat: Combat) =
+        [ for timer in combat.Timers do
+              if timer.EndsAfterRound <= combat.Round then
+                  let stillHeld =
+                      world.Characters.TryFind timer.Who
+                      |> Option.exists (fun character ->
+                          character.Conditions.ContainsKey timer.Condition
+                          && not (timer.Condition = Unconscious && character.Life = Down))
+
+                  if stillHeld then
+                      ConditionRemoved(timer.Who, timer.Condition)
+
+                  RoundTimerCleared(timer.Who, timer.Condition) ]
+
+    /// The round's end: timers that are up expire, then the next page plays the next round. Fight endings (ticket 6)
+    /// join here.
     let endRound (world: World) =
         match world.Combat with
-        | Some combat -> [ RoundBegan(combat.Round + 1) ]
+        | Some combat -> timerExpiries world combat @ [ RoundBegan(combat.Round + 1) ]
         | None -> []

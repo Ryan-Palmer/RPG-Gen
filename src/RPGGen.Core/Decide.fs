@@ -672,11 +672,20 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                 else
                     minutes |> Option.map (fun duration -> GameTime(World.minutes world.Clock + duration))
 
+            // In a fight a duration counts rounds, not minutes (docs/combat-rounds.md §8.3, #103): 10 rounds a minute,
+            // ending after round `current + 10m`; the condition carries no minute expiry while the timer runs.
+            let roundTimer =
+                match world.Combat, minutes, until with
+                | Some combat, Some duration, Some _ ->
+                    Some { Who = character.Id; Condition = condition; EndsAfterRound = combat.Round + 10 * duration }
+                | _ -> None
+
             return
-                [ ConditionAdded(character.Id, condition, until)
+                [ yield ConditionAdded(character.Id, condition, (if roundTimer.IsSome then None else until))
+                  yield! roundTimer |> Option.map RoundTimerSet |> Option.toList
                   // SRD 5.2.1 Unconscious: "You have the Incapacitated and Prone conditions"; Prone stays after (#88).
                   if condition = Unconscious && not (character.Conditions.ContainsKey Prone) then
-                      ConditionAdded(character.Id, Prone, None) ]
+                      yield ConditionAdded(character.Id, Prone, None) ]
         }
 
     | RemoveCondition(who, condition) ->
