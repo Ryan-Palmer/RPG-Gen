@@ -99,6 +99,20 @@ let private holder (world: World) (itemId: ItemId option) (Destination text) =
             return InContainer box.Id
         }
 
+/// The place a holder is in: the place itself, where the holding person stands, or where the container is.
+[<TailCall>]
+let rec private placeOf (world: World) (seen: Set<ItemId>) (holder: Holder) =
+    match holder with
+    | InLocation id -> Some id
+    | HeldBy id -> world.Characters.TryFind id |> Option.map _.Location
+    | InContainer box ->
+        match world.Items.TryFind box with
+        | Some container when not (seen.Contains box) -> placeOf world (seen.Add box) container.Holder
+        | _ -> None
+
+let private placeName (world: World) (id: LocationId) =
+    world.Locations.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.location id)
+
 let private newId (world: World) (name: string) =
     let slug = Slug.ofName name
     if slug = "" then Error [ $"'{name}' gives an empty id" ] else Ok(Slug.unique (World.idTaken world) slug)
@@ -478,6 +492,17 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
         validation {
             let! item = findItem world id
             let! newHolder = holder world (Some id) toward
+
+            // An item changes hands only within one place (#54): a reward is not handed over by someone elsewhere.
+            do!
+                match placeOf world Set.empty item.Holder, placeOf world Set.empty newHolder with
+                | Some from, Some into when from <> into ->
+                    let (Destination target) = toward
+
+                    Error
+                        [ $"{item.Name} is at {placeName world from} but '{target}' is at {placeName world into}; "
+                          + "an item changes hands only within one place (move someone there first)" ]
+                | _ -> Ok()
 
             let unequip =
                 [ for character in world.Characters.Values do

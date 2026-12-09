@@ -378,6 +378,42 @@ let tests =
               Expect.equal (guard.Equipped.Count) 3 "chain shirt, shield, spear"
           }
 
+          test "an item changes hands only within one place (#54)" {
+              let tamId = CharacterId "old-tam"
+              let gift name destination =
+                  CreateItem
+                      { Name = name
+                        Description = ""
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        ValueCp = None
+                        Destination = Destination destination
+                        Quantity = 1 }
+
+              // Old Tam with a lamp and a pouch holding a coin; a mirror lies here and a bone in the cave.
+              let stocked, _ =
+                  apply
+                      world
+                      [ gift "Lamp" "old-tam"
+                        gift "Pouch" "old-tam"
+                        gift "Coin" "pouch"
+                        gift "Mirror" "here"
+                        gift "Bone" "ledge-cave" ]
+
+              Expect.isOk (decide [ 1 ] stocked (TransferItem(ItemId "lamp", Destination "mira"))) "both here"
+              Expect.isOk (decide [ 1 ] stocked (TransferItem(ItemId "mirror", Destination "mira"))) "picked up here"
+              decide [ 1 ] stocked (TransferItem(ItemId "bone", Destination "mira")) |> rejectedWith 1
+              decide [ 1 ] stocked (TransferItem(ItemId "mira-rope", Destination "ledge-cave")) |> rejectedWith 1
+
+              let apart, _ = apply stocked [ MoveCharacter(tamId, Place "ledge-cave") ]
+              decide [ 1 ] apart (TransferItem(ItemId "lamp", Destination "mira")) |> rejectedWith 1
+              decide [ 1 ] apart (TransferItem(ItemId "coin", Destination "mira")) |> rejectedWith 1
+              decide [ 1 ] apart (TransferItem(ItemId "mira-rope", Destination "old-tam")) |> rejectedWith 1
+              decide [ 1 ] apart (TransferItem(ItemId "mira-rope", Destination "pouch")) |> rejectedWith 1
+              Expect.isOk (decide [ 1 ] apart (TransferItem(ItemId "bone", Destination "old-tam"))) "Tam picks up the bone"
+              Expect.isOk (decide [ 1 ] apart (TransferItem(ItemId "coin", Destination "ledge-cave"))) "Tam drops the coin"
+          }
+
           test "containers cannot contain themselves" {
               let withContainers, _ =
                   apply
