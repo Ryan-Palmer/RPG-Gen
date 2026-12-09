@@ -17,6 +17,7 @@
     <Compile Include="DiceTests.fs" />
     <Compile Include="CreationTests.fs" />
     <Compile Include="EvolveTests.fs" />
+    <Compile Include="CombatTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

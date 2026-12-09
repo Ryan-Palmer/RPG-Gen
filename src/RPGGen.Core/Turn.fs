@@ -46,7 +46,8 @@ module ActionKinds =
         | _ -> false
 
 /// Party actions come from the Interpreter; in Phase 5 foes' actions (chosen by the model, rolled by code) use the
-/// same type, so a combat round is just a longer action list. The actor's sheet says whose side they are on.
+/// same type, so a combat round is just a longer action list, stored in initiative order. The fight's order of battle
+/// (World.Combat) says whose side each actor is on.
 type PlannedAction =
     { Actor: CharacterId
       Intent: string // one line, present tense: "Mira climbs the cliff"
@@ -78,6 +79,16 @@ type RollResult =
         damage: int
     | Unrolled of actor: CharacterId
     | Refused of actor: CharacterId * reason: string
+    // Round pages (docs/combat-rounds.md §7). A lost or spent turn is Skipped or Closed, never Refused, so it is not
+    // counted as a refusal.
+    /// One initiative roll; a roll shared by the foes of one stat block lists every one of them.
+    | Initiative of who: CharacterId list * roll: D20 * total: int
+    /// A downed party member's turn; the tally after the roll.
+    | DeathSave of who: CharacterId * roll: D20 * tally: DeathSaves
+    /// A turn that could not be taken (Down, Dead, Stunned, stable).
+    | Skipped of who: CharacterId * reason: string
+    /// A turn spent closing the distance on a target (§8.4).
+    | Closed of who: CharacterId * toward: CharacterId * zone: Zone
 
 // ---------- Resolver output (model) ----------
 
@@ -100,8 +111,12 @@ type Rejection = { Op: Op; Errors: string list }
 type Page =
     { Number: int // 0 is the opening page (story setup)
       Input: string // what the player typed ("" on the opening page)
-      Actions: PlannedAction list // party actions, then (Phase 5) foes' actions
-      Rolls: RollResult list
+      Actions: PlannedAction list // party actions; on a round page, every combatant's, in initiative order
+      Rolls: RollResult list // in the order rolled (initiative order on a round page)
+      /// The fight's round on this page; None outside a fight. Missing = None (older logs).
+      Round: int option
+      /// Party members whose order this round came from code, not the player. Missing = None.
+      Defaulted: CharacterId list option
       Requested: Op list // as finally asked for (after any repair)
       Rejected: Rejection list
       Repaired: bool

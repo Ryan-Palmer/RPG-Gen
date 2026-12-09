@@ -128,6 +128,8 @@ let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit)
               Input = ""
               Actions = []
               Rolls = []
+              Round = None
+              Defaulted = None
               Requested = []
               Rejected = []
               Repaired = false
@@ -653,6 +655,8 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
               Input = input
               Actions = actions
               Rolls = mechanics.Rolls
+              Round = None
+              Defaulted = None
               Requested = resolution.Ops
               Rejected = rejected
               Repaired = repaired

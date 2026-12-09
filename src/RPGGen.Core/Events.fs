@@ -39,4 +39,14 @@ type Event =
     | GoldChanged of who: CharacterId * cp: int
     | DescriptionUpdated of target: EntityRef * text: string
     | NotebookUpdated of DmNotebook
-    | CombatSet of Combat option
+    // Combat (docs/combat-rounds.md §4). Every number (initiative, tallies, rounds) is decided by Decide or the round
+    // runner; Evolve only copies it in. CombatSet (never emitted, in no stored log) was replaced by these on 9 Dec.
+    | FightBegan of Combat // order and initiative already rolled
+    | RoundBegan of round: int
+    | CombatantJoined of Combatant // reinforcements; initiative rolled by code
+    | CombatantLeft of who: CharacterId * how: LeftHow
+    | ZoneChanged of who: CharacterId * zone: Zone
+    | RoundTimerSet of RoundTimer
+    | RoundTimerCleared of who: CharacterId * condition: Condition
+    | DeathSaveRolled of who: CharacterId * tally: DeathSaves // tally after
+    | FightEnded of ending: FightEnd // Combat -> None

@@ -51,6 +51,7 @@ type Character =
       HitDie: int // sides: 6, 8, 10 or 12
       HitDice: Resource
       Attacks: AttackProfile list // from a stat block; empty for PCs
+      StatBlock: string option // the SRD stat-block key an NPC was made from (fight XP, multiattack); missing = None
       ArmorClass: int // derived from equipment and recomputed by code
       Conditions: Map<Condition, GameTime option> // expiry, if any
       Exhaustion: int // 0..6
@@ -125,11 +126,57 @@ type DmNotebook =
       Agendas: Map<CharacterId, string>
       Clocks: ProgressClock list }
 
-/// A combat in progress (Phase 5). One page is one round.
+// ---------- Combat (Phase 5, docs/combat-rounds.md §4) ----------
+// All combat state lives in events (Events.fs: FightBegan .. FightEnded), so tearing out a page or forking a story
+// mid-fight replays it exactly. One fight at a time, in the party's place; one page is one round.
+
+/// Whose side a combatant fights on. NPC allies are Party (they arrive in a later ticket).
+type Side =
+    | PartySide
+    | FoeSide
+
+/// Distance from the party (a non-party combatant only; the party is one group). docs/combat-rounds.md §8.4.
+type Zone =
+    | Close // within reach: melee works; ranged attacks have Disadvantage
+    | Near // a move away: a melee attack first closes the distance
+    | Far // ranged only, at Disadvantage (long range)
+
+type Combatant =
+    { Id: CharacterId
+      Side: Side
+      Initiative: int // the total; the page keeps the roll
+      Zone: Zone option } // None for party members
+
+/// A condition that ends at the end of a round, not at a minute of game time (§8.3).
+type RoundTimer =
+    { Who: CharacterId
+      Condition: Condition
+      EndsAfterRound: int }
+
+/// A downed party member's death saves so far, each 0..3 (§8.1).
+type DeathSaves = { Successes: int; Failures: int }
+
+/// A fight in progress.
 type Combat =
-    { Round: int
-      Order: CharacterId list // initiative order
-      Initiative: Map<CharacterId, int> }
+    { Round: int // the round the next page plays
+      Order: Combatant list // initiative order, highest first
+      Timers: RoundTimer list
+      DeathSaves: Map<CharacterId, DeathSaves> // Down party members only
+      StartedOnPage: int }
+
+/// How a combatant leaves a fight that goes on without them.
+[<RequireQualifiedAccess>]
+type LeftHow =
+    | Fled
+    | Yielded
+
+/// How a fight ends. PartyFell waits on Ryan's call (D3).
+[<RequireQualifiedAccess>]
+type FightEnd =
+    | Won
+    | Fled
+    | Surrendered
+    | PartyFell
 
 type World =
     { Bible: WorldBible

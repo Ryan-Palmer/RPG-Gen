@@ -64,4 +64,71 @@ let tests =
                   """{"LogVersion":1,"Id":"s","Title":"t","Seed":18446744073709551615,"Created":"2026-12-07T00:00:00+00:00"}"""
 
               Expect.isOk (Json.deserialize<StoryHeader> header) "max uint64 seed"
+          }
+
+          // The combat log shape (#95). Later combat tickets write these into stories, so the shape is pinned here.
+          test "combat events, roll results and a round page have a fixed JSON shape" {
+              let mira = CharacterId "mira"
+              let wolf = CharacterId "wolf"
+
+              let pinned (value: 'T) (json: string) =
+                  Expect.equal (Json.serialize value) json (sprintf "%A" value)
+                  Expect.equal (Json.deserialize<'T> json) (Ok value) json
+
+              let fight =
+                  { Round = 1
+                    Order =
+                      [ { Id = mira; Side = PartySide; Initiative = 18; Zone = None }
+                        { Id = wolf; Side = FoeSide; Initiative = 12; Zone = Some Near } ]
+                    Timers = [ { Who = wolf; Condition = Prone; EndsAfterRound = 2 } ]
+                    DeathSaves = Map [ CharacterId "bram", { Successes = 1; Failures = 0 } ]
+                    StartedOnPage = 3 }
+
+              pinned
+                  (FightBegan fight)
+                  """{"FightBegan":{"Round":1,"Order":[{"Id":"mira","Side":"PartySide","Initiative":18},{"Id":"wolf","Side":"FoeSide","Initiative":12,"Zone":"Near"}],"Timers":[{"Who":"wolf","Condition":"Prone","EndsAfterRound":2}],"DeathSaves":{"bram":{"Successes":1,"Failures":0}},"StartedOnPage":3}}"""
+
+              pinned (CombatantLeft(wolf, LeftHow.Fled)) """{"CombatantLeft":{"who":"wolf","how":"Fled"}}"""
+              pinned (DeathSaveRolled(mira, { Successes = 0; Failures = 2 })) """{"DeathSaveRolled":{"who":"mira","tally":{"Successes":0,"Failures":2}}}"""
+              pinned (FightEnded FightEnd.Won) """{"FightEnded":{"ending":"Won"}}"""
+
+              let roll =
+                  { Faces = [ 9 ]
+                    Kept = 9
+                    Modifier = 2
+                    Total = 11
+                    Advantage = Normal }
+
+              pinned
+                  (Initiative([ wolf; CharacterId "wolf-2" ], roll, 11))
+                  """{"Initiative":{"who":["wolf","wolf-2"],"roll":{"Faces":[9],"Kept":9,"Modifier":2,"Total":11,"Advantage":"Normal"},"total":11}}"""
+
+              pinned (Skipped(mira, "down")) """{"Skipped":{"who":"mira","reason":"down"}}"""
+              pinned (Closed(wolf, mira, Close)) """{"Closed":{"who":"wolf","toward":"mira","zone":"Close"}}"""
+
+              let page =
+                  { Number = 4
+                    Input = "we fight"
+                    Actions = []
+                    Rolls = [ Skipped(mira, "down") ]
+                    Round = Some 2
+                    Defaulted = Some [ CharacterId "bram" ]
+                    Requested = []
+                    Rejected = []
+                    Repaired = false
+                    FirstOps = None
+                    FirstRejected = None
+                    Events = [ RoundBegan 3 ]
+                    Beat = ""
+                    Summary = ""
+                    Narration = ""
+                    Shot = None
+                    ImagePrompt = None
+                    Image = None
+                    Audio = None
+                    Timings = Map.empty }
+
+              pinned
+                  page
+                  """{"Number":4,"Input":"we fight","Actions":[],"Rolls":[{"Skipped":{"who":"mira","reason":"down"}}],"Round":2,"Defaulted":["bram"],"Requested":[],"Rejected":[],"Repaired":false,"Events":[{"RoundBegan":{"round":3}}],"Beat":"","Summary":"","Narration":"","Timings":{}}"""
           } ]

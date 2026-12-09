@@ -150,6 +150,9 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
     let violations =
         List.pairwise worlds
         |> List.collect (fun (before, after) -> Invariants.check before after)
+        |> fun broken ->
+            // Page-level ones too (#95: fights begin one at a time with a foe; the fallen take no turns).
+            broken @ [ for index in 1 .. pages.Length - 1 do yield! Invariants.checkPage worlds[index - 1] pages[index] ]
         |> List.distinct
 
     let narrations = pages |> List.map _.Narration

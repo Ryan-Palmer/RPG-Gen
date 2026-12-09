@@ -27,7 +27,34 @@ let private withPage (events: Event list) : Store.Story =
 let tests =
     testList
         "story view"
-        [ test "the party in sheet order, with class, level, HP, AC and coin" {
+        [ test "round-page rolls (#95): initiative and death saves have dice; a lost or spent turn is not a refusal" {
+              let world = Evolve.ofPages fixture.Pages
+              let mira, bram = CharacterId "mira", CharacterId "bram"
+
+              let roll kept =
+                  { Faces = [ kept ]
+                    Kept = kept
+                    Modifier = 3
+                    Total = kept + 3
+                    Advantage = Normal }
+
+              let rolls =
+                  [ Initiative([ mira; bram ], roll 12, 15)
+                    DeathSave(bram, roll 9, { Successes = 0; Failures = 1 })
+                    Skipped(bram, "down")
+                    Closed(mira, bram, Close) ]
+
+              let views = StoryView.rollViews world rolls
+              Expect.equal (views |> List.map _.Outcome) [ "initiative"; "failure"; "skipped"; "closed" ] "outcomes"
+              Expect.equal views.Head.Who "Mira, Bram" "a shared roll names everyone"
+              Expect.isFalse (views |> List.exists (fun view -> view.Outcome = "refused")) "nothing reads as refused"
+
+              let lines = Prompts.rolls world rolls
+              Expect.stringContains lines "- Mira, Bram: initiative rolled 12 + 3 = 15: 15" "initiative for the Resolver"
+              Expect.stringContains lines "- Bram: loses the turn (down)" "a skipped turn"
+          }
+
+          test "the party in sheet order, with class, level, HP, AC and coin" {
               Expect.equal (view.Party |> List.map _.Name) [ "Mira"; "Bram" ] "party members in sheet order"
               let mira = memberNamed "Mira" view
               Expect.equal mira.ClassName (Some "Rogue") "class display name"
