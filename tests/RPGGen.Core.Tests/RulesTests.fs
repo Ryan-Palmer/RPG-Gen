@@ -258,6 +258,31 @@ let checks =
               | other -> failtestf "%A" other
           }
 
+          test "a downed PC is Prone: a ranged attack on them is a straight roll, a melee one has advantage (#88)" {
+              let armed, _ =
+                  apply
+                      world
+                      [ CreateItem
+                            { Name = "Shortbow"
+                              Description = ""
+                              Category = ItemCategory.Weapon
+                              SrdKey = Some "shortbow"
+                              ValueCp = None
+                              Destination = Destination "wolf"
+                              Quantity = 1 } ]
+
+              let down = Evolve.fold armed (Decide.damage (mira' armed) 9 Bludgeoning "fall")
+              let archer = wolf down
+
+              match Checks.attack (Rng.fixedRolls [ 15; 3 ]) down archer (mira' down) (Some(ItemId "shortbow")) with
+              | Attacked(_, _, _, roll, _, _, _, _), _ -> Expect.equal roll.Advantage Normal "Unconscious advantage cancels Prone"
+              | other -> failtestf "%A" other
+
+              match Checks.attack (Rng.fixedRolls [ 15; 3 ]) down archer (mira' down) None with
+              | Attacked(_, _, _, roll, _, _, _, _), _ -> Expect.equal roll.Advantage Advantage "melee"
+              | other -> failtestf "%A" other
+          }
+
           test "a contest tie goes against the actor" {
               match Checks.contest (Rng.fixedRolls [ 10; 12 ]) world (mira' world) (SkillCheck Stealth) (wolf world) (SkillCheck Perception) with
               | Contested(_, stealth, _, perception, wins) ->
