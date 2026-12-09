@@ -323,6 +323,25 @@ let tests =
               decide [ 1 ] withIsle (MoveParty(LocationId "far-isle")) |> rejectedWith 1
           }
 
+          test "the party enters a new place only by a route from where it is (#83)" {
+              let place name connectTo enters =
+                  CreateLocation
+                      { Name = name
+                        Description = "d"
+                        Visual = "v"
+                        ConnectTo = connectTo |> Option.map Place
+                        WayThere = "on"
+                        WayBack = "back"
+                        PartyEntersNow = enters }
+
+              let built, _ = apply world [ place "Far Isle" None false; place "Upper Ledge" (Some "ledge-cave") false ]
+              decide [ 1 ] built (place "Isle Hut" (Some "far-isle") true) |> rejectedWith 1
+              Expect.isOk (decide [ 1 ] built (place "Isle Hut" (Some "far-isle") false)) "made, but not entered"
+              Expect.isOk (decide [ 1 ] built (place "Rock Pool" (Some "here") true)) "beside the party"
+              let entered, _ = apply built [ place "Gull Nest" (Some "upper-ledge") true ]
+              Expect.equal entered.PartyLocation (LocationId "gull-nest") "two hops away, by exits"
+          }
+
           test "new things get ids from their names, uniquely" {
               let withSecond, _ = apply world [ npc "Old Tam" None ]
               Expect.isTrue (withSecond.Characters.ContainsKey(CharacterId "old-tam-2")) "second Old Tam"

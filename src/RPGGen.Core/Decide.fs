@@ -405,8 +405,16 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
 
             let here = LocationId id
 
+            // Entering needs a route from the party's place (#83): the new place must join one the party can reach
+            // by exits, here included. That is MoveParty's rule, so it allows exactly what CreateLocation (not
+            // entering) followed by MoveParty already allows; joining only "here" would make the one op stricter
+            // than the two.
             let! () =
-                require [ not spec.PartyEntersNow || connect.IsSome, "the party can only enter a new place connected to a known one" ]
+                require
+                    [ not spec.PartyEntersNow || connect.IsSome, "the party can only enter a new place connected to a known one"
+                      not spec.PartyEntersNow
+                      || connect |> Option.forall (reachable world world.PartyLocation),
+                      "the party can only enter a new place joined to here or to a place it can reach from here" ]
 
             return
                 [ LocationCreated
