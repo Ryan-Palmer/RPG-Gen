@@ -147,7 +147,7 @@ let tests =
 
               try
                   let context = contextWith ""
-                  let! _ = Program.listStories { Stories = stories; Backend = { Tales = []; Opening = (fun _ _ _ _ -> Task.FromResult(Error "not used")); Turn = (fun _ _ _ _ _ -> Task.FromResult(Error "not used")) } } finish context
+                  let! _ = Program.listStories { Stories = stories; Backend = { Tales = []; Opening = (fun _ _ _ _ -> Task.FromResult(Error "not used")); Turn = (fun _ _ _ _ _ -> Task.FromResult(Error "not used")) }; Pictures = Pictures.none () } finish context
                   let text = body context
                   Expect.stringContains text story.Header.Id "the story is listed"
                   Expect.equal (leaks text) [] "no seed"
@@ -170,7 +170,7 @@ let tests =
 
               try
                   let context = contextWith """{"Input":"We look around."}"""
-                  let! _ = Program.takeTurn { Stories = stories; Backend = backend } story.Header.Id finish context
+                  let! _ = Program.takeTurn { Stories = stories; Backend = backend; Pictures = Pictures.none () } story.Header.Id finish context
                   let text = body context
                   Expect.stringContains text "event: PageReady" "the page was sent"
                   Expect.equal (leaks text) [] "nothing hidden in the stream"
