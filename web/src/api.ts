@@ -36,8 +36,6 @@ export interface Page {
   Image?: string; // relative to the story folder (Phase 3)
   ImagePrompt?: string; // what the picture was drawn from (its version in the URL)
   Audio?: string; // Phase 4
-  Round?: number; // the fight's round on a round page
-  Defaulted?: string[]; // party members whose order this round came from code
 }
 
 export interface AbilityView {

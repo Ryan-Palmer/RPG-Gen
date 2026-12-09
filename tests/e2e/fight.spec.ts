@@ -104,6 +104,13 @@ test("a fight on the page: Round N, the order of battle, dice by turn, foe seals
   expect(book).toContain("Order of battle: Mira (unhurt), Grey Wolf (bloodied), Scarred Wolf (unhurt), Bram (hurt)");
   expect(book).toContain('<p class="turn-head">Initiative</p>');
   expect(book).toContain("loses the turn (dead).");
+
+  // The printed round 1 spread, as the browser lays it out.
+  await page.goto(`/api/stories/${id}/book`);
+  const spread = page.locator("#page-1");
+  await expect(spread.locator(".round-head")).toHaveText("Round 1");
+  await expect(spread.locator(".marginalia .turn")).toHaveCount(4); // initiative, Mira, Grey Wolf, Scarred Wolf
+  if (takeScreens) await spread.screenshot({ path: path.join(screens, "fight-book-round-1.png") });
 });
 
 test("round pages fit a phone: the order of battle and the turns stack", async ({ page, request }) => {

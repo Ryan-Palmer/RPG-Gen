@@ -177,7 +177,7 @@ function roundDice(rolls: RollView[]): HTMLElement {
 function orderOfBattle(round: number, order: CombatantView[]): HTMLElement {
   return el(
     "div",
-    { class: "battle", "aria-label": `Round ${round}: the order of battle` },
+    { class: "battle", role: "group", "aria-label": `Round ${round}: the order of battle` },
     el("span", { class: "round-label", text: `Round ${round}` }),
     el(
       "ol",

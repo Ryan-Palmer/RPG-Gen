@@ -111,6 +111,29 @@ let tests =
                   "ordinary pages' dice are unchanged"
           }
 
+          test "a saving throw forced on someone stays in the turn that forced it" {
+              let save =
+                  Checked(bram, SavingThrow Constitution, 12, { Faces = [ 9 ]; Kept = 9; Modifier = 2; Total = 11; Advantage = Normal }, false)
+
+              let withSave =
+                  { fight with
+                      Pages =
+                          fight.Pages
+                          |> List.map (fun page ->
+                              if page.Number = 1 then
+                                  let rolls = page.Rolls
+                                  let greyBite = rolls |> List.findIndex (function Attacked(who, _, _, _, _, _, _, _) -> who = CharacterId "grey-wolf" | _ -> false)
+                                  { page with Rolls = List.insertAt (greyBite + 1) save rolls }
+                              else
+                                  page) }
+
+              let rolls = (StoryView.ofStory withSave).Dice[1].Rolls
+              let saveView = rolls |> List.find (fun roll -> roll.What = "Constitution saving throw")
+              Expect.equal saveView.Turn (Some "grey-wolf") "part of the wolf's turn"
+              Expect.equal saveView.Side (Some "party") "but Bram's seal"
+              Expect.equal (rolls |> List.choose _.Turn |> List.distinct) [ "mira"; "grey-wolf"; "scarred-wolf" ] "no extra turn"
+          }
+
           test "the order of battle: names in initiative order, health in words, the defaulted marked" {
               let words (number: int) =
                   (dice number).Order |> Option.defaultValue [] |> List.map (fun combatant -> combatant.Name, combatant.Side, combatant.Health)

@@ -291,8 +291,8 @@ let private checkName =
     | AbilityCheck ability -> $"{ability} check"
     | SavingThrow ability -> $"{ability} saving throw"
 
-/// Whose turn a roll belongs to: the one who rolled it. None for initiative (before the turns) and a roll-free turn.
-let private turnOf =
+/// Who rolled: the first named for a shared initiative roll; None for a turn with no roll.
+let private rollerOf =
     function
     | Checked(who, _, _, _, _)
     | Contested(who, _, _, _, _)
@@ -301,8 +301,21 @@ let private turnOf =
     | DeathSave(who, _, _)
     | Skipped(who, _)
     | Closed(who, _, _) -> Some who
-    | Unrolled _
-    | Initiative _ -> None
+    | Initiative(who, _, _) -> List.tryHead who
+    | Unrolled _ -> None
+
+/// Whose turn each roll belongs to: the roller's, except a saving throw, which is no turn of the saver's (Core's
+/// `checkPage`) but part of the turn it was forced in; None for initiative, which comes before the turns.
+let private turnsOf (rolls: RollResult list) =
+    rolls
+    |> List.mapFold
+        (fun previous roll ->
+            match roll with
+            | Initiative _ -> None, None
+            | Checked(_, SavingThrow _, _, _, _) -> previous, previous
+            | other -> rollerOf other, rollerOf other)
+        None
+    |> fst
 
 let private sideWord =
     function
@@ -335,22 +348,17 @@ let private rollViewsIn (world: World) (round: int option) (sideOf: CharacterId 
         { rolled who what { Faces = []; Kept = 0; Modifier = 0; Total = 0; Advantage = Normal } "" outcome None with
             Reason = Some reason }
 
-    let onRound (result: RollResult) (view: RollView) =
+    let onRound (result: RollResult) (turn: CharacterId option) (view: RollView) =
         match round with
         | None -> view
         | Some _ ->
-            let roller =
-                match result with
-                | Initiative(who, _, _) -> List.tryHead who
-                | other -> turnOf other
-
             { view with
-                Side = roller |> Option.bind sideOf |> Option.map sideWord
-                Turn = turnOf result |> Option.map Id.character
+                Side = rollerOf result |> Option.bind sideOf |> Option.map sideWord
+                Turn = turn |> Option.map Id.character
                 Round = round }
 
-    rolls
-    |> List.collect (fun result ->
+    List.zip rolls (turnsOf rolls)
+    |> List.collect (fun (result, turn) ->
         match result with
         | Checked(who, check, dc, roll, success) ->
             [ rolled (name who) (checkName check) roll $"DC {dc}" (if success then "success" else "failure") None ]
@@ -370,7 +378,7 @@ let private rollViewsIn (world: World) (round: int option) (sideOf: CharacterId 
             [ rolled (name who) "death saving throw" roll "DC 10" (if roll.Kept >= 10 then "success" else "failure") None ]
         | Skipped(who, reason) -> [ unrolled (name who) "loses the turn" "skipped" reason ]
         | Closed(who, toward, _) -> [ unrolled (name who) $"closes on {name toward}" "closed" "the turn spent closing the distance" ]
-        |> List.map (onRound result))
+        |> List.map (onRound result turn))
 
 /// One page's rolls for the dice badge, off a round page; actions that needed no roll are left out.
 let rollViews (world: World) (rolls: RollResult list) : RollView list = rollViewsIn world None (fun _ -> None) rolls

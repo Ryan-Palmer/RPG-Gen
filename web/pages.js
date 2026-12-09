@@ -85,7 +85,7 @@ function roundDice(rolls) {
 }
 /** "Round 2" and the order of battle: each combatant in initiative order with a word for how they stand. */
 function orderOfBattle(round, order) {
-    return el("div", { class: "battle", "aria-label": `Round ${round}: the order of battle` }, el("span", { class: "round-label", text: `Round ${round}` }), el("ol", { class: "order-of-battle" }, ...order.map((combatant) => el("li", {
+    return el("div", { class: "battle", role: "group", "aria-label": `Round ${round}: the order of battle` }, el("span", { class: "round-label", text: `Round ${round}` }), el("ol", { class: "order-of-battle" }, ...order.map((combatant) => el("li", {
         class: `combatant side-${combatant.Side} health-${combatant.Health}${combatant.Defaulted ? " defaulted" : ""}`,
         "data-id": combatant.Id,
         title: `${combatant.Name}: ${combatant.Health}${combatant.Defaulted ? "; no order given, so kept on guard" : ""}`,
