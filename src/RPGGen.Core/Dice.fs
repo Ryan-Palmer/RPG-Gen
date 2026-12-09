@@ -64,15 +64,20 @@ module Rng =
     /// streams start at scattered points. Wiring it changes every roll (see the review report).
     let forPageMixed (storySeed: uint64) (page: int) = seeded (pageSeedMixed storySeed page)
 
+    /// FNV-1a over the text's UTF-8 bytes: a hash that is stable across processes, unlike String.GetHashCode.
+    let hashText (text: string) =
+        System.Text.Encoding.UTF8.GetBytes text
+        |> Array.fold (fun hash (byte: byte) -> (hash ^^^ uint64 byte) * 0x100000001B3UL) 0xCBF29CE484222325UL
+
     /// PROPOSED, not wired in: an eval story's seed from its scenario name and seed number, so two scenarios with
     /// the same seed number do not share dice. FNV-1a over the name's UTF-8 bytes (stable across processes,
     /// unlike String.GetHashCode), mixed with the number.
-    let scenarioSeed (scenario: string) (seed: int) =
-        let hash =
-            System.Text.Encoding.UTF8.GetBytes scenario
-            |> Array.fold (fun hash (byte: byte) -> (hash ^^^ uint64 byte) * 0x100000001B3UL) 0xCBF29CE484222325UL
+    let scenarioSeed (scenario: string) (seed: int) = mix (hashText scenario ^^^ uint64 seed)
 
-        mix (hash ^^^ uint64 seed)
+    /// A stream of its own for one key on one page (round pages: each combatant, and each initiative roll group,
+    /// docs/combat-rounds.md §7): `forPage` of the story seed mixed with the key's hash. Draws from one key's
+    /// stream never move another key's dice.
+    let forKey (storySeed: uint64) (page: int) (key: string) = forPage (storySeed ^^^ mix (hashText key)) page
 
     /// A fixed sequence, for tests: returns the values in order, cycling. An empty list is allowed (Resolver-set items
     /// with no dice, which normally never roll) but drawing from it raises a clear error, not a division by zero.

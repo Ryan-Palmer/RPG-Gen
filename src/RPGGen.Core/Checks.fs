@@ -69,9 +69,18 @@ let check (rng: Rng) (world: World) (character: Character) (kind: CheckKind) (di
 /// Opposed checks: the higher total wins; a tie keeps things as they were, so the actor does not win. A Strength or
 /// Dexterity save that fails automatically (Paralyzed, Unconscious...) loses whatever the roll (#88); the SRD has no
 /// automatic failure for ability checks, so those rolls stand.
-let contest (rng: Rng) (world: World) (actor: Character) (kind: CheckKind) (opponent: Character) (opposing: CheckKind) =
+/// `contest` with an asked advantage for the opponent's roll (a dodger's Dexterity save on a round page).
+let contestWith
+    (rng: Rng)
+    (world: World)
+    (actor: Character)
+    (kind: CheckKind)
+    (opponent: Character)
+    (opposing: CheckKind)
+    (opposingAsked: Advantage)
+    =
     let actorRoll = test rng world actor kind Normal
-    let opponentRoll = test rng world opponent opposing Normal
+    let opponentRoll = test rng world opponent opposing opposingAsked
 
     let wins =
         match autoFail actor kind, autoFail opponent opposing with
@@ -81,9 +90,20 @@ let contest (rng: Rng) (world: World) (actor: Character) (kind: CheckKind) (oppo
 
     Contested(actor.Id, actorRoll, opponent.Id, opponentRoll, wins)
 
+let contest (rng: Rng) (world: World) (actor: Character) (kind: CheckKind) (opponent: Character) (opposing: CheckKind) =
+    contestWith rng world actor kind opponent opposing Normal
+
 /// An attack roll and, on a hit, its damage. Natural 20 always hits and doubles the damage dice;
 /// natural 1 always misses. Melee hits on a Paralyzed or Unconscious target are critical.
-let attack (rng: Rng) (world: World) (attacker: Character) (target: Character) (weapon: ItemId option) =
+/// `attack` with extra advantage sources from outside both sheets (on a round page: a Dodge, a zone).
+let attackWithSources
+    (rng: Rng)
+    (world: World)
+    (attacker: Character)
+    (target: Character)
+    (weapon: ItemId option)
+    (extra: Advantage list)
+    =
     let line = Sheet.attackWith world attacker weapon
 
     let sources =
@@ -96,7 +116,8 @@ let attack (rng: Rng) (world: World) (attacker: Character) (target: Character) (
           if has target Invisible then Disadvantage
           if [ Blinded; Paralyzed; Restrained; Stunned; Unconscious; Petrified ] |> List.exists (has target) then
               Advantage
-          if has target Prone then (if line.Ranged then Disadvantage else Advantage) ]
+          if has target Prone then (if line.Ranged then Disadvantage else Advantage)
+          yield! extra ]
 
     let roll = rollD20 rng (Rules.combine sources) (line.ToHit + exhaustionPenalty attacker)
     let ac = target.ArmorClass
@@ -116,3 +137,6 @@ let attack (rng: Rng) (world: World) (attacker: Character) (target: Character) (
             max 0 (snd (Rng.roll rng dice))
 
     Attacked(attacker.Id, target.Id, line.Name, roll, ac, hit, critical, damage), line.DamageType
+
+let attack (rng: Rng) (world: World) (attacker: Character) (target: Character) (weapon: ItemId option) =
+    attackWithSources rng world attacker target weapon []

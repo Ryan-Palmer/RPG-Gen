@@ -24,6 +24,40 @@ let private commit (outcome: Outcome) roll events =
 let private names (character: Character) (text: string) =
     Cues.namesSomeone character.Name (Id.character character.Id) text
 
+/// An attack whose target has passed its guards: the weapon (if any) must be held and not destroyed; then the roll,
+/// the damage on a hit, and an NPC target turns Hostile. Shared by the party's turn and a round page's turns, with
+/// `sources` for advantage from outside both sheets (a Dodge, a zone). Error is the refusal reason.
+let strike (rng: Rng) (world: World) (actor: Character) (target: Character) (weapon: ItemId option) (sources: Advantage list) =
+    // A weapon, or any other held object as an improvised weapon (SRD); none means unarmed.
+    let weaponHeld =
+        result {
+            match weapon with
+            | None -> return ()
+            | Some weaponId ->
+                let! held = world.Items.TryFind weaponId |> Result.requireSome "no such weapon"
+                // Destroyed things stay held as remains (ItemDestroyed only tags them, #84).
+                do! held.Tags.Contains "destroyed" |> Result.requireFalse $"{held.Name} is destroyed"
+                do! held.Holder = HeldBy actor.Id |> Result.requireTrue $"{actor.Name} is not holding {held.Name}"
+        }
+
+    weaponHeld
+    |> Result.map (fun () ->
+        let roll, damageType = Checks.attackWithSources rng world actor target weapon sources
+
+        let events =
+            match roll with
+            | Attacked(_, _, name, _, _, true, _, amount) ->
+                [ yield! Decide.damage target amount damageType $"{actor.Name}'s {name}"
+                  if target.Kind = NonPlayer && target.Attitude <> Hostile then
+                      AttitudeChanged(target.Id, Hostile) ]
+            | _ ->
+                if target.Kind = NonPlayer && target.Attitude <> Hostile then
+                    [ AttitudeChanged(target.Id, Hostile) ]
+                else
+                    []
+
+        roll, events)
+
 let private step (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
     let world = outcome.World
 
@@ -57,36 +91,9 @@ let private step (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
             | Some target when target.Attitude <> Hostile && not (names target action.Intent) ->
                 refuse outcome actor.Id $"there is no such foe here ({target.Name} is not hostile)"
             | Some target ->
-                // A weapon, or any other held object as an improvised weapon (SRD); none means unarmed.
-                let weaponHeld =
-                    result {
-                        match weapon with
-                        | None -> return ()
-                        | Some weaponId ->
-                            let! held = world.Items.TryFind weaponId |> Result.requireSome "no such weapon"
-                            // Destroyed things stay held as remains (ItemDestroyed only tags them, #84).
-                            do! held.Tags.Contains "destroyed" |> Result.requireFalse $"{held.Name} is destroyed"
-                            do! held.Holder = HeldBy actor.Id |> Result.requireTrue $"{actor.Name} is not holding {held.Name}"
-                    }
-
-                match weaponHeld with
+                match strike rng world actor target weapon [] with
                 | Error reason -> refuse outcome actor.Id reason
-                | Ok() ->
-                    let roll, damageType = Checks.attack rng world actor target weapon
-
-                    let events =
-                        match roll with
-                        | Attacked(_, _, name, _, _, true, _, amount) ->
-                            [ yield! Decide.damage target amount damageType $"{actor.Name}'s {name}"
-                              if target.Kind = NonPlayer && target.Attitude <> Hostile then
-                                  AttitudeChanged(target.Id, Hostile) ]
-                        | _ ->
-                            if target.Kind = NonPlayer && target.Attitude <> Hostile then
-                                [ AttitudeChanged(target.Id, Hostile) ]
-                            else
-                                []
-
-                    { commit outcome roll events with Attacked = outcome.Attacked.Add target.Id }
+                | Ok(roll, events) -> { commit outcome roll events with Attacked = outcome.Attacked.Add target.Id }
         | TakeRest kind ->
             // One rest per page covers the whole party, however many members asked for it.
             let events = if outcome.Rested then [] else Decide.rest rng world kind
