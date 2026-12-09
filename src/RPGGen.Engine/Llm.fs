@@ -225,21 +225,38 @@ let firstWordOdds
         return odds, record
     }
 
-/// One item of streamed prose: a text delta with the seconds since the call started, then the total when it ends.
+/// One item of streamed prose: a text delta with the seconds since the call started, `Capped` if the stream was
+/// stopped at the cap, then the total when it ends.
 type StreamItem =
     | Delta of text: string * at: float
+    | Capped of deltas: int
     | Finished of seconds: float
 
-/// Streamed prose: deltas as they come, then `Finished`. `streamRecord` builds the call record from them.
+/// Output cap for streamed prose, in deltas. LM Studio streams one token per delta (in the compass cassette every
+/// narration's completion_tokens is its deltas + 1); the longest narration there is 197 deltas, and the longest of
+/// 7,090 stored pages is 964 characters (about 220 tokens). A repetition loop at temperature 0.9 would otherwise run
+/// to the end of the context. Counted here, not sent as max_tokens: that would change every recorded request body
+/// (the cassette's key), and stopping the enumeration disposes the HTTP response, which ends the generation.
+let maxProseDeltas = 1200
+
+/// Streamed prose: deltas as they come, then `Finished`; `Capped` before it when the stream reached
+/// `maxProseDeltas` (the rest is never read). `streamRecord` builds the call record from them.
 let stream (chatAgent: Agent) (prompt: string) (ct: CancellationToken) =
     taskSeq {
         let stopwatch = Stopwatch.StartNew()
 
-        for update in chatAgent.Inner.RunStreamingAsync(prompt, cancellationToken = ct) do
-            let text = update.Text
+        let deltas =
+            chatAgent.Inner.RunStreamingAsync(prompt, cancellationToken = ct)
+            |> TaskSeq.map _.Text
+            |> TaskSeq.filter (String.IsNullOrEmpty >> not)
+            |> TaskSeq.indexed
+            |> TaskSeq.truncate (maxProseDeltas + 1)
 
-            if not (String.IsNullOrEmpty text) then
+        for index, text in deltas do
+            if index < maxProseDeltas then
                 yield Delta(text, stopwatch.Elapsed.TotalSeconds)
+            else
+                yield Capped maxProseDeltas
 
         yield Finished stopwatch.Elapsed.TotalSeconds
     }

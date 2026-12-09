@@ -63,29 +63,42 @@ let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) 
                 elif trimmed = "thought" || trimmed.StartsWith "thought\n" then trimmed.Substring(7).TrimStart()
                 else trimmed
 
-        // Text so far (newest first), the first token's time, and the total once the stream finishes.
-        let! parts, firstAt, total =
+        // Text so far (newest first), the first token's time, whether the cap stopped it, and the total once the
+        // stream finishes.
+        let! parts, firstAt, capped, total =
             Llm.stream engine.Narrator prompt ct
             |> TaskSeq.fold
-                (fun (parts: string list, firstAt: float option, total: float option) item ->
+                (fun (parts: string list, firstAt: float option, capped: bool, total: float option) item ->
                     match item with
                     | Llm.Delta(text, at) ->
                         let firstAt = firstAt |> Option.orElse (Some at)
 
                         match clean (not parts.IsEmpty) text with
-                        | "" -> parts, firstAt, total
+                        | "" -> parts, firstAt, capped, total
                         | delta ->
                             emit (NarrationDelta delta)
-                            delta :: parts, firstAt, total
-                    | Llm.Finished seconds -> parts, firstAt, Some seconds)
-                ([], None, None)
+                            delta :: parts, firstAt, capped, total
+                    | Llm.Capped _ -> parts, firstAt, true, total
+                    | Llm.Finished seconds -> parts, firstAt, capped, Some seconds)
+                ([], None, false, None)
 
         let record = total |> Option.map (Llm.streamRecord engine.Narrator.Name firstAt)
         record |> Option.iter engine.Calls.Enqueue
         let narration = String.Concat(List.rev parts).Trim()
         span.Tag("rpggen.narration", narration)
         firstAt |> Option.iter (fun first -> span.Tag("rpggen.first_text_seconds", first))
-        return narration, record
+
+        // Neither is a page: a narration at the cap is a repetition loop, and an empty one tells nothing.
+        if capped then
+            let error = $"the storyteller ran past {Llm.maxProseDeltas} tokens without finishing (a repetition loop)"
+            span.Fail error
+            return Error error
+        elif narration = "" then
+            let error = "the storyteller wrote nothing"
+            span.Fail error
+            return Error error
+        else
+            return Ok(narration, record)
     }
 
 /// A step's result with its extra values carried inside the Ok, for `let!` in taskResult.
