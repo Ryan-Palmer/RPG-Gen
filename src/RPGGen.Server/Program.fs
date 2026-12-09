@@ -267,8 +267,8 @@ let settings (args: string array) (configuration: IConfiguration) =
         | Some text when text.Trim().ToLowerInvariant() = "off" -> None
         | Some text ->
             match Uri.TryCreate(text.Trim(), UriKind.Absolute) with
-            | true, NonNull address -> Some address
-            | _ -> failwith $"comfy: '{text}' is not an address (give one like http://127.0.0.1:8188, or off)"
+            | true, NonNull address when address.Scheme = Uri.UriSchemeHttp || address.Scheme = Uri.UriSchemeHttps -> Some address
+            | _ -> failwith $"comfy: '{text}' is not an http address (give one like http://127.0.0.1:8188, or off)"
         | None -> if fake then None else Some Comfy.defaults.Address }
 
 [<EntryPoint>]

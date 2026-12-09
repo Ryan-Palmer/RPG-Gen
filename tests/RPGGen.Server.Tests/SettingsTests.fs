@@ -35,6 +35,14 @@ let tests =
                   "the given address"
 
               Expect.throws (fun () -> Program.settings [||] (configuration [ "comfy", "nowhere" ]) |> ignore) "not an address"
+
+              for other in [ "file:///I:/ComfyUI"; "ftp://127.0.0.1:8188" ] do
+                  Expect.throws (fun () -> Program.settings [||] (configuration [ "comfy", other ]) |> ignore) $"{other}: only http(s)"
+
+              Expect.equal
+                  (Program.settings [||] (configuration [ "comfy", "https://comfy.example:8443" ])).Pictures
+                  (Some(System.Uri "https://comfy.example:8443"))
+                  "https is fine"
           }
 
           test "--fake alone keeps its pages out of the real library" {
