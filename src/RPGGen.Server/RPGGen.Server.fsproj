@@ -6,6 +6,7 @@
     <Compile Include="Replies.fs" />
     <Compile Include="Backend.fs" />
     <Compile Include="FakeEngine.fs" />
+    <Compile Include="Pictures.fs" />
     <Compile Include="StoryView.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>

@@ -12,8 +12,8 @@ type Emit = Pipeline.TurnEvent -> unit
 type Backend =
     { /// A new story's title (written to its header before the opening page exists).
       Title: string
-      /// Write the opening page (page 0) of a new story.
-      Opening: Emit -> CancellationToken -> Task<Result<Page, string>>
+      /// Write the opening page (page 0) of a new story, given its header.
+      Opening: StoryHeader -> Emit -> CancellationToken -> Task<Result<Page, string>>
       /// Write the next page from the player's input, given the story so far.
       Turn: StoryHeader -> Page list -> string -> Emit -> CancellationToken -> Task<Result<Page, string>> }
 
@@ -22,5 +22,5 @@ let live () =
     let engine = Pipeline.create (Cassette.httpClient Cassette.Live) Llm.defaults
 
     { Title = Samples.compass.Bible.Title
-      Opening = Pipeline.opening engine Samples.compass
+      Opening = fun _ -> Pipeline.opening engine Samples.compass
       Turn = Pipeline.turn engine }

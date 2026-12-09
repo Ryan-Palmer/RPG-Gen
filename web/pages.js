@@ -48,6 +48,16 @@ function heading(page, title) {
         : el("h2", { class: "action", text: page.Input });
 }
 /** Narration as paragraphs (the first carries the drop cap). Reuses existing paragraphs, so streaming is smooth. */
+/** While page `number`'s picture is drawn: its empty plate shows the engraver at work. */
+export function engrave(container, number) {
+    const plate = container.querySelector(`.plate-page[data-number="${number}"] .plate-placeholder`);
+    if (!plate)
+        return;
+    plate.classList.add("engraving");
+    const note = plate.querySelector(".plate-note");
+    if (note)
+        note.textContent = "The engraver is at work";
+}
 export function fillNarration(container, text) {
     const parts = paragraphs(text);
     const existing = Array.from(container.children);
@@ -71,6 +81,7 @@ const stageWords = {
     resolving: "Fate weighs the outcome…",
     repairing: "The rules are consulted…",
     narrating: "The tale is set down…",
+    illustrating: "The engraver cuts the plate…",
 };
 /** The right page of a page still being written: it fills in as the turn's events arrive. */
 export class LivePage {
@@ -95,8 +106,7 @@ export class LivePage {
         this.stage.classList.remove("error");
         if (name === "rolling" || name === "resolving" || name === "repairing")
             this.roll();
-        if (name === "narrating")
-            this.stage.classList.add("quiet");
+        this.stage.classList.toggle("quiet", name === "narrating");
     }
     /** Tumble a die until the outcome is known. */
     roll() {

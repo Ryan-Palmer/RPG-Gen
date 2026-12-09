@@ -93,7 +93,7 @@ let createStory (services: Services) : HttpHandler =
                             // A failed opening leaves no story behind (a header with no pages cannot be played).
                             // Only this request's own story: createUnique made it.
                             try
-                                let! outcome = services.Backend.Opening (forPlayers emit) ctx.RequestAborted
+                                let! outcome = services.Backend.Opening header (forPlayers emit) ctx.RequestAborted
 
                                 let stored =
                                     outcome
@@ -165,14 +165,17 @@ let endpoints (services: Services) =
             routef "/api/stories/%s/turns" (Replies.storyId (takeTurn services))
             routef "/api/stories/%s/undo" (Replies.storyId (undo services)) ] ]
 
-/// Settings from the command line (`--urls http://127.0.0.1:5081`, `--fake`) or the environment
-/// (RPGGEN_URLS, RPGGEN_STORIES, RPGGEN_FAKE_ENGINE=1, RPGGEN_FAKE_STORY, RPGGEN_FAKE_PACE).
+/// Settings from the command line (`--urls http://127.0.0.1:5081`, `--fake`, `--comfy off`) or the environment
+/// (RPGGEN_URLS, RPGGEN_STORIES, RPGGEN_FAKE_ENGINE=1, RPGGEN_FAKE_STORY, RPGGEN_FAKE_PACE, RPGGEN_COMFY).
 type Settings =
     { Urls: string
       StoriesFolder: string
       /// The canned story folder, when the fake engine writes the pages.
       Fake: string option
-      FakePace: float }
+      FakePace: float
+      /// ComfyUI, when new pages get pictures: on for the real engine (127.0.0.1:8188), off for the fake one
+      /// unless an address is given; `off` turns them off.
+      Pictures: Uri option }
 
 let private environment (name: string) =
     Environment.GetEnvironmentVariable name |> Option.ofObj |> Option.filter (String.IsNullOrWhiteSpace >> not)
@@ -204,7 +207,15 @@ let settings (args: string array) (configuration: IConfiguration) =
             match Double.TryParse(text, Globalization.CultureInfo.InvariantCulture) with
             | true, pace -> Some pace
             | _ -> None)
-        |> Option.defaultValue 1.0 }
+        |> Option.defaultValue 1.0
+      Pictures =
+        match setting "comfy" "RPGGEN_COMFY" with
+        | Some text when text.Trim().ToLowerInvariant() = "off" -> None
+        | Some text ->
+            match Uri.TryCreate(text.Trim(), UriKind.Absolute) with
+            | true, NonNull address -> Some address
+            | _ -> failwith $"comfy: '{text}' is not an address (give one like http://127.0.0.1:8188, or off)"
+        | None -> if fake then None else Some Comfy.defaults.Address }
 
 [<EntryPoint>]
 let main args =
@@ -217,7 +228,7 @@ let main args =
     let builder = WebApplication.CreateBuilder(args |> Array.filter (fun arg -> arg <> "--fake"))
     let settings = settings args builder.Configuration
 
-    let backend =
+    let written =
         match settings.Fake with
         | None -> Backend.live ()
         | Some folder ->
@@ -228,9 +239,17 @@ let main args =
             | Error error -> failwith $"fake engine: {error}"
 
     Directory.CreateDirectory settings.StoriesFolder |> ignore
+    let stories = Store.StoriesRoot settings.StoriesFolder
+
+    let backend =
+        match settings.Pictures with
+        | None -> written
+        | Some address ->
+            printfn $"Pictures: ComfyUI at {address} (a page is stored without one when it cannot be made)."
+            Pictures.illustrated (Pictures.comfy stories address) (eprintfn "Pictures: %s") written
 
     let services =
-        { Stories = Store.StoriesRoot settings.StoriesFolder
+        { Stories = stories
           Backend = backend }
 
     builder.Services.AddGiraffe() |> ignore
@@ -247,8 +266,15 @@ let main args =
         )
     )
     |> ignore
-    // Story assets (Phase 3 images, Phase 4 audio) by their page-relative path: /story-files/<id>/<path>.
-    app.UseStaticFiles(StaticFileOptions(FileProvider = new PhysicalFileProvider(settings.StoriesFolder), RequestPath = PathString "/story-files"))
+    // Story assets (Phase 3 images, Phase 4 audio) by their page-relative path: /story-files/<id>/<path>. Revalidated
+    // too: a torn-out page's replacement reuses its picture's path (pages/<n>.png).
+    app.UseStaticFiles(
+        StaticFileOptions(
+            FileProvider = new PhysicalFileProvider(settings.StoriesFolder),
+            RequestPath = PathString "/story-files",
+            OnPrepareResponse = fun context -> context.Context.Response.Headers.CacheControl <- "no-cache"
+        )
+    )
     |> ignore
     app.UseRouting().UseGiraffe(endpoints services) |> ignore
     app.Run(settings.Urls)
