@@ -142,7 +142,7 @@ let createStory (services: Services) : HttpHandler =
                                     return stored
                                 with error ->
                                     Store.discard services.Stories header.Id
-                                    return Error error.Message
+                                    return Error(Failures.ofException "an opening failed" error)
                             })
 
                     return Some ctx

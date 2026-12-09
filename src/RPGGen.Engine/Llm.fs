@@ -123,7 +123,8 @@ let runJson<'T> (chatAgent: Agent) (schemaName: string) (schemaJson: string) (pr
                 let parsed =
                     Json.deserialize<'T> text
                     |> Result.bind (loopCheck text)
-                    |> Result.mapError (fun error -> $"{error}\n{text}")
+                    // The first line is for the reader (the server shows them only that); the rest for the logs.
+                    |> Result.mapError (fun error -> $"the {chatAgent.Name}'s answer could not be read\n{error}\n{text}")
 
                 return parsed, text, response.Usage
             }

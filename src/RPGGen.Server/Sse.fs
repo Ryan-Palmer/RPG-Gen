@@ -30,10 +30,10 @@ let stream (ctx: HttpContext) (run: (Pipeline.TurnEvent -> unit) -> Task<Result<
                     let! outcome = run (channel.Writer.TryWrite >> ignore)
 
                     match outcome with
-                    | Error error -> channel.Writer.TryWrite(Pipeline.Failed error) |> ignore
+                    | Error error -> channel.Writer.TryWrite(Pipeline.Failed(Failures.ofError "a page was not written" error)) |> ignore
                     | Ok _ -> ()
                 with error ->
-                    channel.Writer.TryWrite(Pipeline.Failed error.Message) |> ignore
+                    channel.Writer.TryWrite(Pipeline.Failed(Failures.ofException "a page was not written" error)) |> ignore
 
                 channel.Writer.Complete()
             }

@@ -1,0 +1,62 @@
+/// What the reader is told when something fails (#78): a short sentence, never a model's raw reply or an
+/// exception's text (which can name absolute paths). The whole text goes to the server log instead.
+module RPGGen.Server.Tests.FailuresTests
+
+open System
+open System.IO
+open System.Net.Http
+open System.Threading.Tasks
+open Expecto
+open Microsoft.AspNetCore.Http
+open RPGGen.Core
+open RPGGen.Server
+
+/// The SSE text of a stream whose run ends with `run`'s outcome (or exception).
+let private streamed (run: unit -> Task<Result<Page, string>>) =
+    task {
+        let context = DefaultHttpContext()
+        let body = new MemoryStream()
+        context.Response.Body <- body
+        do! Sse.stream context (fun _ -> run ())
+        return Text.Encoding.UTF8.GetString(body.ToArray())
+    }
+
+/// The one Failed event's message.
+let private failedMessage (text: string) =
+    let data = text.Split('\n') |> Array.find (fun line -> line.StartsWith "data: {\"Failed\"")
+    use document = Text.Json.JsonDocument.Parse(data.Substring 6)
+    document.RootElement.GetProperty("Failed").GetProperty("error").GetString() |> string
+
+let private secretPath = @"C:\Users\someone\stories\secret\story.json"
+
+[<Tests>]
+let tests =
+    testList
+        "failures"
+        [ testTask "an engine error: the reader gets its first line, not the raw reply after it" {
+              let error = $"the resolver's answer could not be read\nJSON: unexpected end\n{{\"Beat\": \"{secretPath}\""
+              let! text = streamed (fun () -> Task.FromResult(Error error))
+              Expect.equal (failedMessage text) "the resolver's answer could not be read" "the first line only"
+              Expect.isFalse (text.Contains "someone") "no raw reply"
+          }
+
+          testTask "an exception: a fixed sentence, never its message" {
+              let! text = streamed (fun () -> raise (FileNotFoundException($"Could not find file '{secretPath}'")))
+              Expect.equal (failedMessage text) "the server hit an unexpected error (the details are in its log)" "fixed"
+              Expect.isFalse (text.Contains "someone") "no path"
+          }
+
+          testTask "the model server not answering says so, without the address or message" {
+              let! text =
+                  streamed (fun () ->
+                      raise (InvalidOperationException("wrapped", HttpRequestException $"No connection ({secretPath})")))
+
+              Expect.equal (failedMessage text) "the model server did not answer" "named, briefly"
+              Expect.isFalse (text.Contains "someone") "no message"
+          }
+
+          test "a long first line is clipped" {
+              let message = Failures.readerPart (String('x', 500) + "\nmore")
+              Expect.equal message.Length Failures.longest "clipped"
+              Expect.isTrue (message.EndsWith "…") "marked as clipped"
+          } ]

@@ -17,6 +17,7 @@
     <Compile Include="RepliesTests.fs" />
     <Compile Include="UndoTests.fs" />
     <Compile Include="PlayersViewTests.fs" />
+    <Compile Include="FailuresTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

@@ -1,4 +1,5 @@
-/// The Narrator's stream against a stub chat client (no cassette): the output cap and the empty narration (#76).
+/// Model calls against stub chat clients (no cassette): the narration cap and the empty narration (#76), and an
+/// unreadable structured reply (#78).
 module RPGGen.Engine.Tests.NarrationTests
 
 open System
@@ -107,4 +108,32 @@ let tests =
               let longest = recordedNarrations () |> List.max
               Expect.isGreaterThan longest 100 "the cassette's narrations were found"
               Expect.isGreaterThanOrEqual Llm.maxProseDeltas (5 * longest) $"five times the longest ({longest} deltas)"
+          } ]
+
+/// A chat client whose every (non-streamed) reply is `text`.
+type StubReply(text: string) =
+    interface IChatClient with
+        member _.GetResponseAsync(_, _, _) =
+            Task.FromResult(ChatResponse(ChatMessage(ChatRole.Assistant, text)))
+
+        member _.GetStreamingResponseAsync(_, _, _) = failwith "not streamed"
+        member _.GetService(_, _) = null
+        member _.Dispose() = ()
+
+[<Tests>]
+let unreadable =
+    testList
+        "model errors"
+        [ testTask "an unreadable structured reply: the first line is for the reader, the raw reply follows (#78)" {
+              let raw = """{"Beat": "C:\Users\someone\secret.txt" and then it stops"""
+              let resolver = Llm.agent (new StubReply(raw)) "resolver" Prompts.resolver 0.4f
+
+              let! (result: Result<RPGGen.Core.Resolution, string>), _, (call: Llm.CallRecord) =
+                  Llm.runJson<RPGGen.Core.Resolution> resolver "Resolution" "{}" "prompt" CancellationToken.None
+
+              let error = Expect.wantError result "does not parse"
+              let lines = error.Split '\n'
+              Expect.equal lines[0] "the resolver's answer could not be read" "a short first line"
+              Expect.stringContains error raw "the raw reply is kept after it (for the logs)"
+              Expect.isTrue call.Resampled "resampled once"
           } ]

@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
+    <Compile Include="Failures.fs" />
     <Compile Include="Scribe.fs" />
     <Compile Include="Sse.fs" />
     <Compile Include="Replies.fs" />
