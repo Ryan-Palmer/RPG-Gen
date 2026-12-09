@@ -4,15 +4,12 @@ open System
 open System.Collections.Concurrent
 open System.IO
 open System.Threading
-open System.Threading.Channels
 open System.Threading.Tasks
 open Microsoft.AspNetCore.Builder
 open Microsoft.AspNetCore.Http
 open Microsoft.Extensions.DependencyInjection
 open Microsoft.Extensions.FileProviders
 open Microsoft.Extensions.Hosting
-open Microsoft.FSharp.Reflection
-open FSharp.Control
 open FsToolkit.ErrorHandling
 open Giraffe
 open Giraffe.EndpointRouting
@@ -81,41 +78,6 @@ let getStory (id: string) : HttpHandler =
         | Ok story -> json (view story) next ctx
         | Error error -> problem 404 error next ctx
 
-/// The event's case name ("NarrationDelta"), which is also its JSON tag.
-let private eventName (event: Pipeline.TurnEvent) =
-    (fst (FSharpValue.GetUnionFields(event, typeof<Pipeline.TurnEvent>))).Name
-
-/// Server-sent events: one `event: <Case>` + `data: <json>` per pipeline event.
-let private sse (ctx: HttpContext) (run: (Pipeline.TurnEvent -> unit) -> Task<Result<Page, string>>) =
-    task {
-        ctx.Response.ContentType <- "text/event-stream"
-        ctx.Response.Headers.CacheControl <- "no-cache"
-        let channel = Channel.CreateUnbounded<Pipeline.TurnEvent>()
-
-        let work =
-            task {
-                try
-                    let! outcome = run (channel.Writer.TryWrite >> ignore)
-                    match outcome with
-                    | Error error -> channel.Writer.TryWrite(Pipeline.Failed error) |> ignore
-                    | Ok _ -> ()
-                with error ->
-                    channel.Writer.TryWrite(Pipeline.Failed error.Message) |> ignore
-
-                channel.Writer.Complete()
-            }
-
-        do!
-            channel.Reader.ReadAllAsync(ctx.RequestAborted)
-            |> TaskSeq.iterAsync (fun event ->
-                task {
-                    do! ctx.Response.WriteAsync($"event: {eventName event}\ndata: {Json.serialize event}\n\n")
-                    do! ctx.Response.Body.FlushAsync()
-                })
-
-        do! work
-    }
-
 let createStory: HttpHandler =
     fun _ ctx ->
         task {
@@ -132,7 +94,7 @@ let createStory: HttpHandler =
             ctx.Response.Headers["X-Story-Id"] <- header.Id
 
             do!
-                sse ctx (fun emit ->
+                Sse.stream ctx (fun emit ->
                     task {
                         // A failed opening leaves no story behind (a header with no pages cannot be played).
                         try
@@ -175,7 +137,7 @@ let takeTurn (id: string) : HttpHandler =
                         | Error error -> return! problem 404 error next ctx
                         | Ok story ->
                             do!
-                                sse ctx (fun emit ->
+                                Sse.stream ctx (fun emit ->
                                     task {
                                         let! outcome = Pipeline.turn engine story.Header story.Pages input emit ctx.RequestAborted
                                         outcome |> Result.iter (fun page -> Store.append stories id page)

@@ -8,6 +8,7 @@
   <ItemGroup>
     <Compile Include="ScribeTests.fs" />
     <Compile Include="StoreTests.fs" />
+    <Compile Include="SseTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

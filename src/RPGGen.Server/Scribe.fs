@@ -5,6 +5,7 @@ module RPGGen.Server.Scribe
 
 open System
 open System.Collections.Concurrent
+open System.Threading.Tasks
 
 /// Why the scribe said no.
 type Refusal =
@@ -22,10 +23,18 @@ type private State =
     | Idle
     | Busy of Claim
 
+/// A tear-out waiting in the mailbox. `Start` decides, once, whether the work runs: the scribe sets it to true
+/// as it starts the work, a caller that gave up waiting sets it to false, and whichever comes first wins. So a
+/// tear-out whose caller was told NotAnswering never runs later. `Reply` carries the outcome.
+type private TearOutRequest =
+    { Work: unit -> Result<unit, string>
+      Start: TaskCompletionSource<bool>
+      Reply: TaskCompletionSource<Result<unit, Refusal>> }
+
 type private Message =
     | Take of Claim * AsyncReplyChannel<Result<Claim, Refusal>>
     | Release of Claim
-    | TearOut of (unit -> Result<unit, string>) * AsyncReplyChannel<Result<unit, Refusal>>
+    | TearOut of TearOutRequest
 
 type Scribe = private Scribe of MailboxProcessor<Message>
 
@@ -39,17 +48,20 @@ let private answer state message =
         State.Busy holder
     | Release claim, State.Busy holder when claim = holder -> Idle
     | Release _, state -> state
-    | TearOut(_, reply), State.Busy holder ->
-        reply.Reply(Error Refusal.Busy)
+    | TearOut request, State.Busy holder ->
+        request.Reply.TrySetResult(Error Refusal.Busy) |> ignore
         State.Busy holder
-    | TearOut(work, reply), Idle ->
-        let outcome =
-            try
-                work () |> Result.mapError Failed
-            with error ->
-                Error(Failed error.Message)
+    | TearOut request, Idle ->
+        // False when the caller has already given up: then the work must not run.
+        if request.Start.TrySetResult true then
+            let outcome =
+                try
+                    request.Work() |> Result.mapError Failed
+                with error ->
+                    Error(Failed error.Message)
 
-        reply.Reply outcome
+            request.Reply.TrySetResult outcome |> ignore
+
         Idle
 
 /// A message that throws must not stop the scribe (a dead MailboxProcessor leaves every later caller
@@ -114,6 +126,26 @@ let claim scribe =
         return outcome
     }
 
-/// Run `work` (the tear-out) while no turn is being written.
-let tearOut scribe (work: unit -> Result<unit, string>) =
-    ask scribe (fun reply -> TearOut(work, reply))
+/// Run `work` (the tear-out) while no turn is being written, waiting at most `wait` for the scribe to start it.
+/// NotAnswering means the work has not run and never will; once started, its outcome is awaited.
+let tearOutWithin (wait: TimeSpan) (Scribe agent) (work: unit -> Result<unit, string>) =
+    task {
+        let request =
+            { Work = work
+              Start = TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously)
+              Reply = TaskCompletionSource<Result<unit, Refusal>>(TaskCreationOptions.RunContinuationsAsynchronously) }
+
+        agent.Post(TearOut request)
+        let! first = Task.WhenAny(request.Reply.Task :> Task, Task.Delay wait)
+
+        if obj.ReferenceEquals(first, request.Reply.Task) then
+            return request.Reply.Task.Result
+        elif request.Start.TrySetResult false then
+            return Error NotAnswering
+        else
+            // The scribe started the work before we gave up: its outcome is on the way.
+            return! request.Reply.Task
+    }
+
+/// Run `work` (the tear-out) while no turn is being written (`tearOutWithin` the scribe's usual 5 s).
+let tearOut scribe (work: unit -> Result<unit, string>) = tearOutWithin timeout scribe work
