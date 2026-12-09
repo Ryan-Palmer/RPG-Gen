@@ -1,5 +1,6 @@
 /// Record and replay model traffic at the HTTP layer, so pipeline tests run without a GPU and give the same
-/// answers every time. A cassette is a folder of <sha256 of the request body>.json files.
+/// answers every time. A cassette is a folder of <key>.json files, the key a hash of the request body with its line
+/// endings normalised (`key`), so a cassette recorded on Windows replays on Linux.
 module RPGGen.Engine.Cassette
 
 open System
@@ -9,6 +10,7 @@ open System.Net.Http
 open System.Security.Cryptography
 open System.Text
 open System.Threading.Tasks
+open FsToolkit.ErrorHandling
 
 type Mode =
     | Live
@@ -22,8 +24,47 @@ type Entry =
       ContentType: string
       Response: string }
 
-let private key (body: string) =
-    SHA256.HashData(Encoding.UTF8.GetBytes body) |> Convert.ToHexString |> _.Substring(0, 24).ToLowerInvariant()
+/// The request body with CRLF turned into LF, both as the JSON escape text a serialised chat request carries (a
+/// backslash, r, a backslash, n) and as raw characters. Prompt literals are checked out with CRLF on Windows
+/// (core.autocrlf) and the state block joins lines with Environment.NewLine, so the same request differs by platform
+/// only in its line endings.
+let normalise (body: string) =
+    body.Replace(@"\r\n", @"\n").Replace("\r\n", "\n")
+
+/// The cassette key of a request body: the first 24 hex digits of the SHA-256 of the normalised body.
+let key (body: string) =
+    SHA256.HashData(Encoding.UTF8.GetBytes(normalise body))
+    |> Convert.ToHexString
+    |> _.Substring(0, 24).ToLowerInvariant()
+
+/// Renames every entry in `folder` to the key of its stored request (after a change to `key`). Returns
+/// (old name, new name) for each renamed file; renames nothing if any entry fails to read or two would share a name.
+let rekey (folder: string) : Result<(string * string) list, string> =
+    result {
+        let! names =
+            Directory.GetFiles(folder, "*.json")
+            |> Array.sort
+            |> Array.toList
+            |> List.traverseResultM (fun path ->
+                Json.deserialize<Entry> (File.ReadAllText path)
+                |> Result.map (fun entry -> Path.GetFileName path, key entry.Request + ".json")
+                |> Result.mapError (fun error -> $"{path}: {error}"))
+
+        let clashes = names |> List.countBy snd |> List.filter (fun (_, count) -> count > 1)
+
+        do! if clashes.IsEmpty then Ok() else Error $"entries would share a name: %A{clashes}"
+
+        let renames = names |> List.filter (fun (oldName, newName) -> oldName <> newName)
+
+        // Through temporary names, so a new name that is another entry's old name is never overwritten.
+        for oldName, _ in renames do
+            File.Move(Path.Combine(folder, oldName), Path.Combine(folder, oldName + ".rekey"))
+
+        for oldName, newName in renames do
+            File.Move(Path.Combine(folder, oldName + ".rekey"), Path.Combine(folder, newName))
+
+        return renames
+    }
 
 /// A response carrying `text` with the recorded content type.
 let private respond (status: HttpStatusCode) (text: string) (contentType: string) =

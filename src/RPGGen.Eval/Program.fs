@@ -130,6 +130,18 @@ let main argv =
     | [ "play"; "--script"; file ] ->
         let lines = File.ReadAllLines file |> Array.map _.Trim() |> Array.filter (fun line -> line <> "") |> List.ofArray
         wait (Play.run Cassette.Live stories lines)
+    // Rename a cassette's entries to the current key of their recorded requests (after a change to Cassette.key).
+    | [ "cassette"; "rekey"; folder ] ->
+        match Cassette.rekey folder with
+        | Ok renames ->
+            for oldName, newName in renames do
+                printfn "%s -> %s" oldName newName
+
+            printfn "%d of %d entries renamed" renames.Length (Directory.GetFiles(folder, "*.json").Length)
+            0
+        | Error error ->
+            eprintfn "rekey failed, nothing renamed: %s" error
+            1
     | "compare" :: baseRuns :: newRuns :: rest ->
         // Per-item comparison of labelled runs (Interpreter or Resolver); comma-joined runs are pooled per side.
         Compare.run (Path.Combine(repoRoot, "evals", "runs")) baseRuns newRuns (rest |> List.contains "--all")

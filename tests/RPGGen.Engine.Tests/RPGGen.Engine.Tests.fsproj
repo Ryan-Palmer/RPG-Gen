@@ -9,6 +9,7 @@
     <Compile Include="Arbs.fs" />
     <Compile Include="JsonTests.fs" />
     <Compile Include="SchemaTests.fs" />
+    <Compile Include="CassetteTests.fs" />
     <Compile Include="PipelineTests.fs" />
     <Compile Include="ComfyTests.fs" />
     <Compile Include="IllustrateTests.fs" />
