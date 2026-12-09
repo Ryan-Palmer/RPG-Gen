@@ -18,7 +18,8 @@ open RPGGen.Engine
 open RPGGen.Server.Backend
 open RPGGen.Server.Replies // after Giraffe: its json is ours
 
-type TurnRequest = { Input: string }
+/// A turn's body; Input missing or null reads as None (a 400, like empty words).
+type TurnRequest = { Input: string option }
 
 /// A new story: a world written in the wizard, or a tale (Backend.Tales key); neither: the first tale.
 type NewStoryRequest =
@@ -172,19 +173,30 @@ let createStory (services: Services) : HttpHandler =
                     return Some ctx
         }
 
+/// The player's words from a turn's body, or None for a body that is not JSON with some words in Input.
+let private turnInput (ctx: HttpContext) =
+    task {
+        try
+            let! request = ctx.BindJsonAsync<TurnRequest>()
+
+            return
+                match box request with
+                | null -> None
+                | _ -> request.Input |> Option.map _.Trim() |> Option.filter (fun input -> input <> "")
+        with _ ->
+            return None
+    }
+
 let takeTurn (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
         task {
-            let! request = ctx.BindJsonAsync<TurnRequest>()
+            let! input = turnInput ctx
 
-            let input =
-                match box request with
-                | null -> ""
-                | _ -> request.Input.Trim()
-
-            if input = "" then
-                return! problem 400 "say what the party does" next ctx
-            else
+            match input with
+            | None -> return! problem 400 "say what the party does" next ctx
+            // A scribe only for a story on disk.
+            | Some _ when not (Store.exists services.Stories id) -> return! problem 404 $"no story '{id}'" next ctx
+            | Some input ->
                 let scribe = Scribe.forStory id
 
                 // Claim before loading, so the pages this turn builds on cannot change under it.
@@ -224,9 +236,13 @@ let undo (services: Services) (id: string) : HttpHandler =
             let tearOut () =
                 Store.tearOut services.Stories id |> Result.map (fun () -> pruneAfterTearOut services id)
 
-            match! Scribe.tearOut (Scribe.forStory id) tearOut with
-            | Ok() -> return! getStory services id next ctx
-            | Error refusal -> return! refused refusal next ctx
+            // A scribe only for a story on disk.
+            if not (Store.exists services.Stories id) then
+                return! problem 404 $"no story '{id}'" next ctx
+            else
+                match! Scribe.tearOut (Scribe.forStory id) tearOut with
+                | Ok() -> return! getStory services id next ctx
+                | Error refusal -> return! refused refusal next ctx
         }
 
 let endpoints (services: Services) =
@@ -241,6 +257,23 @@ let endpoints (services: Services) =
             route "/api/stories/check" (checkBeginning services)
             routef "/api/stories/%s/turns" (Replies.storyId (takeTurn services))
             routef "/api/stories/%s/undo" (Replies.storyId (undo services)) ] ]
+
+/// The only files /story-files serves: pictures and sound, by extension in any case. story.json, pages.jsonl and
+/// anything else in a story folder are not served (no content type, and unknown types are refused).
+let storyFileTypes =
+    let types =
+        dict
+            [ ".png", "image/png"
+              ".jpg", "image/jpeg"
+              ".jpeg", "image/jpeg"
+              ".webp", "image/webp"
+              ".wav", "audio/wav"
+              ".ogg", "audio/ogg"
+              ".mp3", "audio/mpeg" ]
+
+    Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider(
+        Collections.Generic.Dictionary<string, string>(types, StringComparer.OrdinalIgnoreCase)
+    )
 
 /// Settings from the command line (`--urls http://127.0.0.1:5081`, `--fake`, `--comfy off`) or the environment
 /// (RPGGEN_URLS, RPGGEN_STORIES, RPGGEN_FAKE_ENGINE=1, RPGGEN_FAKE_STORY, RPGGEN_FAKE_PACE, RPGGEN_COMFY).
@@ -349,6 +382,7 @@ let main args =
         StaticFileOptions(
             FileProvider = new PhysicalFileProvider(settings.StoriesFolder),
             RequestPath = PathString "/story-files",
+            ContentTypeProvider = storyFileTypes,
             OnPrepareResponse = fun context -> context.Context.Response.Headers.CacheControl <- "no-cache"
         )
     )
