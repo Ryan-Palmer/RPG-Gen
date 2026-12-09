@@ -45,15 +45,16 @@ let tests =
           }
 
           testTask "a transport error is retried once; a model error is not" {
-              let calls = ref 0
+              // The attempts, recorded (a test's own sink).
+              let attempts = System.Collections.Concurrent.ConcurrentQueue<string>()
 
               let failing message () =
-                  calls.Value <- calls.Value + 1
+                  attempts.Enqueue message
                   failwith message
 
               let! thrown, retried = Runner.withRetry (failing "predict request failed")
               Expect.isTrue retried "retried"
-              Expect.equal calls.Value 2 "two attempts"
+              Expect.equal attempts.Count 2 "two attempts"
               Expect.isTrue (thrown |> Result.isError) "still failed"
 
               let! refused, retriedRefusal = Runner.withRetry (fun () -> Task.FromResult(Error "bad JSON"))
