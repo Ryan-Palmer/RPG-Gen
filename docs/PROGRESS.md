@@ -28,6 +28,8 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
+#95 combat stage 1 (branch `claude/elastic-bassi-4f5ed0`, not merged): combat state, events, round page fields and roll cases in Core, minimal consumers, fold/tear-out/fork tests and a frozen pre-change log fixture (`tests/old-logs/pre-combat`); combat invariants in their own commit. No behaviour change (dump byte-identical, cassette unchanged). Core contract change: see DECISIONS 9 Dec, flag at checkpoint.
+
 #25 combat-rounds design (branch `claude/determined-bhabha-9b0247`, not merged): `docs/combat-rounds.md`, advisor-checked twice; staged tickets in its section 12, decision tickets D1-D6 for Ryan. Design only, no code.
 #44 (branch `claude/determined-tu-efbee9`, not merged): portraits change with the character: a character `UpdateDescription` makes a new look, drawn (same seed) with the next page they are in, at `portraits/<id>/<hash>.png`; the old one stays as history on the Party panel; tear-out and fork handle looks (`Engine/Portraits.fs`). Needs a live check on ComfyUI. See DECISIONS 9 Dec.
 

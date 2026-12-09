@@ -88,6 +88,7 @@ let newPc (world: World) (spec: PcSpec) (location: LocationId) : Validation<Even
               HitDie = classData.HitDie
               HitDice = { Current = 1; Max = 1; Recharge = OnLongRest }
               Attacks = []
+              StatBlock = None
               ArmorClass = 10 + Rules.modifier spec.Abilities.Dex
               Conditions = Map.empty
               Exhaustion = 0

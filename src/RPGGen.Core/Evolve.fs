@@ -48,6 +48,14 @@ let private updateQuest id update (world: World) =
     | Some quest -> { world with Quests = world.Quests.Add(id, update quest) }
     | None -> world
 
+/// Change the fight in progress; outside a fight a combat event changes nothing.
+let private updateCombat update (world: World) =
+    match world.Combat with
+    | Some combat -> { world with Combat = Some(update combat) }
+    | None -> world
+
+let private sameTimer who condition (timer: RoundTimer) = timer.Who = who && timer.Condition = condition
+
 let private tags target update (world: World) =
     match target with
     | Character id -> world |> updateCharacter id (fun character -> { character with Tags = update character.Tags })
@@ -78,7 +86,14 @@ let evolve (world: World) (event: Event) : World =
     | ItemDestroyed(id, _) -> world |> updateItem id (fun item -> { item with Tags = item.Tags.Add "destroyed" })
     | Damaged(who, _, _, _, hp)
     | Healed(who, _, hp) -> world |> updateCharacter who (fun character -> { character with Hp = hp })
-    | LifeChanged(who, life) -> world |> updateCharacter who (fun character -> { character with Life = life })
+    | LifeChanged(who, life) ->
+        let changed = world |> updateCharacter who (fun character -> { character with Life = life })
+
+        // A death-save tally belongs to the downed: waking (healed, a natural 20) or dying ends it.
+        if life = Down then
+            changed
+        else
+            changed |> updateCombat (fun combat -> { combat with DeathSaves = combat.DeathSaves.Remove who })
     | ConditionAdded(who, condition, until) ->
         world
         |> updateCharacter who (fun character -> { character with Conditions = character.Conditions.Add(condition, until) })
@@ -126,7 +141,38 @@ let evolve (world: World) (event: Event) : World =
         | Location id -> world |> updateLocation id (fun location -> { location with Description = text })
         | Quest id -> world |> updateQuest id (fun quest -> { quest with Goal = text })
     | NotebookUpdated notebook -> { world with Notebook = notebook }
-    | CombatSet combat -> { world with Combat = combat }
+    | FightBegan combat -> { world with Combat = Some combat }
+    | RoundBegan round -> world |> updateCombat (fun combat -> { combat with Round = round })
+    | CombatantJoined joiner ->
+        world
+        |> updateCombat (fun combat ->
+            if combat.Order |> List.exists (fun combatant -> combatant.Id = joiner.Id) then
+                combat
+            else
+                // After everyone with the same or a higher total: the order stays highest first, and a newcomer
+                // never jumps an equal (FightBegan's order carries the full tie rules).
+                let ahead, behind = combat.Order |> List.partition (fun combatant -> combatant.Initiative >= joiner.Initiative)
+                { combat with Order = ahead @ [ joiner ] @ behind })
+    | CombatantLeft(who, _) ->
+        world
+        |> updateCombat (fun combat -> { combat with Order = combat.Order |> List.filter (fun combatant -> combatant.Id <> who) })
+    | ZoneChanged(who, zone) ->
+        world
+        |> updateCombat (fun combat ->
+            { combat with
+                Order =
+                    combat.Order
+                    |> List.map (fun combatant -> if combatant.Id = who then { combatant with Zone = Some zone } else combatant) })
+    | RoundTimerSet timer ->
+        world
+        |> updateCombat (fun combat ->
+            { combat with Timers = (combat.Timers |> List.filter (not << sameTimer timer.Who timer.Condition)) @ [ timer ] })
+    | RoundTimerCleared(who, condition) ->
+        world
+        |> updateCombat (fun combat -> { combat with Timers = combat.Timers |> List.filter (not << sameTimer who condition) })
+    | DeathSaveRolled(who, tally) ->
+        world |> updateCombat (fun combat -> { combat with DeathSaves = combat.DeathSaves.Add(who, tally) })
+    | FightEnded _ -> { world with Combat = None }
 
 let fold (world: World) (events: Event seq) = Seq.fold evolve world events
 

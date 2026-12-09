@@ -199,6 +199,19 @@ let private note (roll: RollView) =
             "note outcome-refused"
             [ block "span" "note-who" [ Text roll.Who ]
               Text $""" cannot: {roll.Reason |> Option.defaultValue "it cannot be done"}. """ ]
+    elif roll.Outcome = "skipped" || roll.Outcome = "closed" then
+        // A round page's lost or spent turn (#95): no dice. Ticket 7 lays out the round.
+        block
+            "p"
+            $"note outcome-{roll.Outcome}"
+            [ block "span" "note-who" [ Text roll.Who ]
+              Text $""" {roll.What}{roll.Reason |> Option.map (sprintf " (%s)") |> Option.defaultValue ""}. """ ]
+    elif roll.Outcome = "initiative" then
+        block
+            "p"
+            "note outcome-initiative"
+            [ block "span" "note-who" [ Text roll.Who ]
+              Text $", initiative: {roll.Kept} {signed roll.Modifier} = {roll.Total}. " ]
     else
         let faces =
             match roll.Faces with

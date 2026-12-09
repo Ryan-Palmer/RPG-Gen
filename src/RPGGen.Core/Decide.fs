@@ -331,6 +331,7 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
           HitDie = statBlock.Hp.Sides
           HitDice = { Current = statBlock.Hp.Count; Max = statBlock.Hp.Count; Recharge = OnLongRest }
           Attacks = statBlock.Attacks
+          StatBlock = Some statBlock.Key // the block actually used (a commoner when none or an unknown key was asked for)
           ArmorClass = statBlock.Ac
           Conditions = Map.empty
           Exhaustion = 0

@@ -94,10 +94,10 @@ type RollView =
       Total: int
       /// "DC 15", "AC 13", "vs 12"; "" when nothing was rolled
       Against: string
-      /// success | failure | hit | critical | miss | win | loss | refused
+      /// success | failure | hit | critical | miss | win | loss | refused; on round pages also initiative | skipped | closed
       Outcome: string
       Damage: int option
-      Reason: string option } // why a refused action could not be done
+      Reason: string option } // why a refused or skipped turn could not be taken, or what a closed one was spent on
 
 type PageDice = { Number: int; Rolls: RollView list }
 
@@ -271,8 +271,8 @@ let rollViews (world: World) (rolls: RollResult list) : RollView list =
     let name id =
         world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
 
-    let rolled who what (roll: D20) against outcome damage =
-        { Who = name who
+    let rolled (who: string) what (roll: D20) against outcome damage =
+        { Who = who
           What = what
           Faces = roll.Faces
           Kept = roll.Kept
@@ -283,32 +283,41 @@ let rollViews (world: World) (rolls: RollResult list) : RollView list =
           Damage = damage
           Reason = None }
 
+    // A turn with no dice: why it could not be done, or what it was spent on.
+    let unrolled who what outcome reason =
+        { Who = who
+          What = what
+          Faces = []
+          Kept = 0
+          Modifier = 0
+          Total = 0
+          Against = ""
+          Outcome = outcome
+          Damage = None
+          Reason = Some reason }
+
     rolls
     |> List.collect (fun result ->
         match result with
         | Checked(who, check, dc, roll, success) ->
-            [ rolled who (checkName check) roll $"DC {dc}" (if success then "success" else "failure") None ]
+            [ rolled (name who) (checkName check) roll $"DC {dc}" (if success then "success" else "failure") None ]
         | Contested(who, roll, opponent, opposing, actorWins) ->
-            [ rolled who $"against {name opponent}" roll $"vs {opposing.Total}" (if actorWins then "win" else "loss") None ]
+            [ rolled (name who) $"against {name opponent}" roll $"vs {opposing.Total}" (if actorWins then "win" else "loss") None ]
         | Attacked(attacker, target, weapon, roll, targetAc, hit, critical, damage) ->
             let outcome =
                 if critical then "critical"
                 elif hit then "hit"
                 else "miss"
 
-            [ rolled attacker $"attacks {name target} with {weapon}" roll $"AC {targetAc}" outcome (if hit then Some damage else None) ]
-        | Refused(who, reason) ->
-            [ { Who = name who
-                What = "cannot"
-                Faces = []
-                Kept = 0
-                Modifier = 0
-                Total = 0
-                Against = ""
-                Outcome = "refused"
-                Damage = None
-                Reason = Some reason } ]
-        | Unrolled _ -> [])
+            [ rolled (name attacker) $"attacks {name target} with {weapon}" roll $"AC {targetAc}" outcome (if hit then Some damage else None) ]
+        | Refused(who, reason) -> [ unrolled (name who) "cannot" "refused" reason ]
+        | Unrolled _ -> []
+        // Round pages (#95), minimal: ticket 7 adds the side, the turn and the round to the view.
+        | Initiative(who, roll, _) -> [ rolled (String.Join(", ", who |> List.map name)) "initiative" roll "" "initiative" None ]
+        | DeathSave(who, roll, _) ->
+            [ rolled (name who) "death saving throw" roll "DC 10" (if roll.Kept >= 10 then "success" else "failure") None ]
+        | Skipped(who, reason) -> [ unrolled (name who) "loses the turn" "skipped" reason ]
+        | Closed(who, toward, _) -> [ unrolled (name who) $"closes on {name toward}" "closed" "the turn spent closing the distance" ])
 
 /// "Day 2, early morning"
 let clock (GameTime minutes) =

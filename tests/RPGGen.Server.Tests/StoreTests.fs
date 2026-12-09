@@ -21,6 +21,8 @@ let private page (number: int) : Page =
       Input = (if number = 0 then "" else $"input {number}")
       Actions = []
       Rolls = []
+      Round = None
+      Defaulted = None
       Requested = []
       Rejected = []
       Repaired = false
@@ -537,4 +539,79 @@ let tests =
                       (File.ReadAllText(Path.Combine(folder, "pictures.jsonl")))
                       (String.concat "" [ for number in [ 0..1 ] -> Json.serialize (drawn number $"pages/{number}.png" $"shot {number}") + "\n" ])
                       "the kept lines, each ended")
+          }
+
+          test "a fork or a tear-out taken mid-fight keeps the fight exactly as it stood on that page" {
+              withStories (fun stories ->
+                  let mira, wolf = CharacterId "mira", CharacterId "wolf"
+
+                  let fight =
+                      { Round = 1
+                        Order =
+                          [ { Id = mira; Side = PartySide; Initiative = 15; Zone = None }
+                            { Id = wolf; Side = FoeSide; Initiative = 11; Zone = Some Far } ]
+                        Timers = []
+                        DeathSaves = Map.empty
+                        StartedOnPage = 1 }
+
+                  let round number events = { page number with Round = Some number; Events = events }
+
+                  let pages =
+                      [ { page 0 with Events = [ StoryBegan(Evolve.emptyBible, LocationId "shore") ] }
+                        { round 1 [ FightBegan fight ] with Defaulted = Some [ mira ] }
+                        round 2 [ RoundBegan 2; ZoneChanged(wolf, Close); RoundTimerSet { Who = wolf; Condition = Prone; EndsAfterRound = 3 } ]
+                        round 3 [ RoundBegan 3; DeathSaveRolled(mira, { Successes = 1; Failures = 1 }) ]
+                        { page 4 with Events = [ FightEnded FightEnd.Won ] } ]
+
+                  create stories (header "brawl" (day 1))
+                  pages |> List.iter (append stories "brawl")
+
+                  let worldAt count = Evolve.ofPages (List.take count pages)
+                  let parent = Expect.wantOk (Store.load stories "brawl") "the parent loads"
+                  Expect.equal parent.Pages pages "every round page reads back as written"
+                  Expect.isNone (Evolve.ofPages parent.Pages).Combat "the fight is over at the end"
+
+                  let forked = Expect.wantOk (Store.fork stories "brawl" 3 9UL (day 2)) "forked at round 3"
+                  let fork = Expect.wantOk (Store.load stories forked.Id) "the fork loads"
+                  Expect.equal (Evolve.ofPages fork.Pages) (worldAt 4) "the fork's world is the parent's at page 3"
+                  Expect.isSome (Evolve.ofPages fork.Pages).Combat "mid-fight"
+
+                  Expect.wantOk (Store.tearOut stories "brawl") "the ending torn out"
+                  let torn = Expect.wantOk (Store.load stories "brawl") "the parent loads again"
+                  Expect.equal (Evolve.ofPages torn.Pages) (worldAt 4) "back to round 3, the tally and the timer kept"
+
+                  Expect.wantOk (Store.tearOut stories "brawl") "round 3 torn out"
+                  let back = Evolve.ofPages (Expect.wantOk (Store.load stories "brawl") "loads").Pages
+                  Expect.equal back (worldAt 3) "back to round 2"
+                  Expect.isEmpty (back.Combat |> Option.map _.DeathSaves |> Option.defaultValue Map.empty) "no tally before round 3")
+          }
+
+          // A frozen log written before the combat events (#95): a real smoke run of 8 Dec, copied verbatim (only
+          // story.json's id was changed to the folder's name). New fields are options, so it must load unchanged.
+          test "a story log from before combat rounds still loads, folds and writes back without the new keys" {
+              let fixtures = Store.StoriesRoot(Path.Combine(RPGGen.Server.Program.repoRoot, "tests", "old-logs"))
+              let story = Expect.wantOk (Store.load fixtures "pre-combat") "the old log loads"
+              Expect.equal story.Pages.Length 9 "every page"
+              let world = Evolve.ofPages story.Pages
+              Expect.isNone world.Combat "no fight"
+              Expect.isNonEmpty (world.Characters.Values |> Seq.filter (fun character -> character.Kind = NonPlayer)) "it has NPCs"
+
+              let worlds = story.Pages |> List.scan (fun world page -> Evolve.fold world page.Events) Evolve.empty |> List.tail
+
+              for before, after in List.pairwise worlds do
+                  Expect.isEmpty (Invariants.check before after) "no broken invariants"
+
+
+              for page in story.Pages do
+                  let line = Json.serialize page
+
+                  for key in [ "\"Round\":"; "\"Defaulted\":" ] do
+                      Expect.isFalse (line.Contains key) $"page {page.Number} writes back without {key}"
+
+                  // (StatBlock is already a field of the CreateCharacter op, so look at the created sheets only.)
+                  for event in page.Events do
+                      match event with
+                      | CharacterCreated character ->
+                          Expect.isFalse ((Json.serialize character).Contains "\"StatBlock\":") $"{character.Name} writes back without a stat block"
+                      | _ -> ()
           } ]

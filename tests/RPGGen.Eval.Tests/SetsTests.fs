@@ -15,6 +15,12 @@ let tests =
               Expect.isError (Labelled.setName (Some "confrim")) "a typo is not the main set"
           }
 
+          test "a round page's lost or spent turn is not a refusal (#95)" {
+              let mira = RPGGen.Core.CharacterId "mira"
+              Expect.isFalse (Labelled.refused [] [ RPGGen.Core.Skipped(mira, "down"); RPGGen.Core.Closed(mira, mira, RPGGen.Core.Close) ]) "skipped, closed"
+              Expect.isTrue (Labelled.refused [] [ RPGGen.Core.Refused(mira, "no") ]) "a refusal still counts"
+          }
+
           test "the Resolver's sets" {
               Expect.equal (ResolverSet.setName None) (Ok "resolver") "main"
               Expect.equal (ResolverSet.setName (Some "confirm")) (Ok "resolver-confirm") "confirm"
