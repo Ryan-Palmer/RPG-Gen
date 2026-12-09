@@ -347,7 +347,12 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: stri
         if ids.Members.IsEmpty then
             return Ok [], None, []
         else
-            let schema = Schema.forType<Orders.RoundOrders> ids
+            // At most one order per member who can act: the grammar ends a repetition loop there. Without it, a line for
+            // a downed member (not in the member list) looped the other member's order to the 16-item cap (skirmish
+            // recording, 9 Dec). Code still refuses a second order for one member.
+            let schema =
+                Schema.forType<Orders.RoundOrders> ids |> Schema.capTopList "Orders" ids.Members.Length
+
             let prompt = Prompts.ordersUser slice (Prompts.roundBlock world fight) input
             let! result, _, call = Llm.runJson<Orders.RoundOrders> engine.Orders "RoundOrders" schema prompt ct
             engine.Calls.Enqueue call

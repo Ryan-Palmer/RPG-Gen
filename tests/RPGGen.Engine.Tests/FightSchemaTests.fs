@@ -190,6 +190,14 @@ let tests =
                   "role ids back to world ids; a talk is an act with no roll"
           }
 
+
+          test "the round's orders are capped at one per member who can act (#99)" {
+              let ids = Schema.Ids.forFight PartySide fightWorld (combat fightWorld)
+              let capped = Schema.forType<Orders.RoundOrders> ids |> Schema.capTopList "Orders" ids.Members.Length
+              let root = Text.Json.Nodes.JsonNode.Parse capped |> nonNull
+              Expect.equal (root["properties"] |> nonNull |> fun properties -> properties["Orders"] |> nonNull |> fun orders -> orders["maxItems"] |> nonNull |> _.GetValue<int>()) ids.Members.Length "capped"
+              Expect.equal (Schema.capTopList "Nothing" 1 capped) capped "no such field: unchanged"
+          }
           test "a reply in the foe orders shape parses" {
               let reply =
                   """{"Orders":[{"Foe":"wolf","Intent":"The wolf lunges at Mira","Kind":{"Strike":{"target":"mira","attack":"Bite"}}},
