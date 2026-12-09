@@ -85,17 +85,17 @@ let private forPlayers (emit: Pipeline.TurnEvent -> unit) (event: Pipeline.TurnE
 let listTales (services: Services) : HttpHandler =
     fun next ctx -> json services.Backend.Tales next ctx
 
-let listClasses: HttpHandler = fun next ctx -> json StoryView.classes next ctx
+let creation: HttpHandler = fun next ctx -> json StoryView.creation next ctx
 
 /// What a new-story request body asks to begin from, and its title. An empty body: the first tale. A written world is
 /// built and checked by Creation.opening here, before any story folder exists; unreadable JSON is an error, never
-/// quietly the first tale.
-let beginningOf (tales: Tale list) (body: string) : Result<string * Beginning, string> =
+/// quietly the first tale. Every reason it is refused, one per line.
+let beginningOf (tales: Tale list) (body: string) : Result<string * Beginning, string list> =
     let request =
         if String.IsNullOrWhiteSpace body then
             Ok { Tale = None; World = None }
         else
-            Json.deserialize<NewStoryRequest> body |> Result.mapError (sprintf "unreadable request: %s")
+            Json.deserialize<NewStoryRequest> body |> Result.mapError (sprintf "unreadable request: %s" >> List.singleton)
 
     let fromTale (tale: Tale) = tale.Title, FromTale tale.Key
 
@@ -105,9 +105,8 @@ let beginningOf (tales: Tale list) (body: string) : Result<string * Beginning, s
         | Some world, _ ->
             Creation.opening world
             |> Result.map (fun spec -> spec.Bible.Title, Written spec)
-            |> Result.mapError (String.concat "; ")
-        | None, Some key -> tales |> List.tryFind (fun tale -> tale.Key = key) |> Option.map fromTale |> Result.requireSome $"no tale '{key}'"
-        | None, None -> tales |> List.tryHead |> Option.map fromTale |> Result.requireSome "there are no tales to begin")
+        | None, Some key -> tales |> List.tryFind (fun tale -> tale.Key = key) |> Option.map fromTale |> Result.requireSome [ $"no tale '{key}'" ]
+        | None, None -> tales |> List.tryHead |> Option.map fromTale |> Result.requireSome [ "there are no tales to begin" ])
 
 let private requestedBeginning (services: Services) (ctx: HttpContext) =
     task {
@@ -116,11 +115,22 @@ let private requestedBeginning (services: Services) (ctx: HttpContext) =
         return beginningOf services.Backend.Tales body
     }
 
+/// Check a new-story request without beginning it: the wizard shows the reasons beside its form, and only a request
+/// that passes begins a story. 200 with the title, or 400 with every reason (`reasons`, and joined as `error`).
+let checkBeginning (services: Services) : HttpHandler =
+    fun next ctx ->
+        task {
+            match! requestedBeginning services ctx with
+            | Ok(title, _) -> return! json {| title = title |} next ctx
+            | Error reasons ->
+                return! (setStatusCode 400 >=> json {| error = String.concat "; " reasons; reasons = reasons |}) next ctx
+        }
+
 let createStory (services: Services) : HttpHandler =
     fun next ctx ->
         task {
             match! requestedBeginning services ctx with
-            | Error error -> return! problem 400 error next ctx
+            | Error reasons -> return! problem 400 (String.concat "; " reasons) next ctx
             | Ok(title, beginning) ->
                 let now = DateTimeOffset.UtcNow
                 let seed = uint64 (Random.Shared.NextInt64())
@@ -223,11 +233,12 @@ let endpoints (services: Services) =
     // Ids from URLs pass Replies.storyId first: 404 before any scribe or path.
     [ GET
           [ route "/api/tales" (listTales services)
-            route "/api/classes" listClasses
+            route "/api/creation" creation
             route "/api/stories" (listStories services)
             routef "/api/stories/%s" (Replies.storyId (getStory services)) ]
       POST
           [ route "/api/stories" (createStory services)
+            route "/api/stories/check" (checkBeginning services)
             routef "/api/stories/%s/turns" (Replies.storyId (takeTurn services))
             routef "/api/stories/%s/undo" (Replies.storyId (undo services)) ] ]
 

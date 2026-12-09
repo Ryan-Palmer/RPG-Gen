@@ -1,0 +1,347 @@
+// The new-story wizard: a world and a party of one to four, by the SRD's rules as Core offers them
+// (GET /api/creation). The page holds no rules of its own: it offers the choices, keeps the Standard Array a
+// permutation, and shows the server's reasons when it refuses the whole request.
+import type { AbilityChoice, ClassView, CreationView, PcChoice, WorldChoice } from "./api.js";
+import { el, svg } from "./dom.js";
+import { icons } from "./icons.js";
+
+export interface WizardActions {
+  /** Check and begin the world: every reason it was refused, or none once it has begun. */
+  begin: (world: WorldChoice) => Promise<string[]>;
+  back: () => void;
+}
+
+type Control = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+
+function field(label: string, control: Control, hint?: string): HTMLElement {
+  return el(
+    "label",
+    { class: "wizard-field" },
+    el("span", { class: "wizard-label", text: label }),
+    control,
+    hint ? el("span", { class: "wizard-hint", text: hint }) : null,
+  );
+}
+
+const line = (name: string, max: number, placeholder: string, value = "") =>
+  Object.assign(el("input", { type: "text", name, maxlength: max, placeholder, autocomplete: "off" }), { value });
+
+const lines = (name: string, max: number, placeholder: string, value = "") =>
+  Object.assign(el("textarea", { name, maxlength: max, rows: 2, placeholder }), { value });
+
+const bonus = (score: number) => {
+  const value = Math.floor((score - 10) / 2);
+  return value >= 0 ? `+${value}` : `${value}`;
+};
+
+const hourName = (hour: number) =>
+  `${String(hour).padStart(2, "0")}:00 (${hour < 5 ? "night" : hour < 12 ? "morning" : hour < 18 ? "afternoon" : hour < 22 ? "evening" : "night"})`;
+
+let cards = 0; // radio groups need names unique on the page
+
+/** One character: name, looks, class; the array placed on the abilities; the +2 and +1; skills; expertise. */
+class CharacterCard {
+  readonly root: HTMLElement;
+  private readonly number = ++cards;
+  private readonly name: HTMLInputElement;
+  private readonly concept: HTMLInputElement;
+  private readonly looks: HTMLTextAreaElement;
+  private readonly classSelect: HTMLSelectElement;
+  private readonly heading: HTMLElement;
+  private readonly abilities: HTMLElement;
+  private readonly skills: HTMLElement;
+  private readonly expertise: HTMLElement;
+  private readonly about: HTMLElement;
+  private chosenClass: ClassView;
+  private scores: Record<string, number> = {};
+  private plus2 = "";
+  private plus1 = "";
+  private chosenSkills: string[] = [];
+  private chosenExpertise: string[] = [];
+
+  constructor(
+    private readonly offer: CreationView,
+    onRemove: (card: CharacterCard) => void,
+  ) {
+    this.chosenClass = offer.Classes[0];
+    this.heading = el("h4", { class: "character-heading", text: "A new character" });
+    this.name = line("name", offer.MaxName, "Wren");
+    this.name.addEventListener("input", () => (this.heading.textContent = this.name.value.trim() || "A new character"));
+    this.concept = line("concept", offer.MaxLine, "a quiet thief who owes the wrong people");
+    this.looks = lines("looks", offer.MaxLine, "a thin young woman, cropped black hair, grey hooded cloak, a scar across her chin");
+    this.classSelect = el("select", { name: "class" }, ...offer.Classes.map((view) => el("option", { value: view.Key, text: view.Name })));
+    this.classSelect.addEventListener("change", () => this.setClass(this.classSelect.value));
+    this.abilities = el("table", { class: "abilities-table" });
+    this.skills = el("fieldset", { class: "choices skills-choice" });
+    this.expertise = el("fieldset", { class: "choices expertise-choice" });
+    this.about = el("p", { class: "class-about" });
+    const remove = el("button", { type: "button", class: "remove-character", "aria-label": "Remove this character" }, svg(icons.cross, "remove-icon"));
+    remove.addEventListener("click", () => onRemove(this));
+
+    this.root = el(
+      "li",
+      { class: "character-card" },
+      el("header", { class: "character-top" }, this.heading, remove),
+      field("Name", this.name),
+      field("Concept", this.concept, "Who they are, in a line."),
+      field("Looks", this.looks, "Drawn from this every time: keep it to what a painter needs."),
+      field("Class", this.classSelect),
+      this.about,
+      el("p", { class: "wizard-label", text: "Abilities" }),
+      el("p", { class: "wizard-hint", text: "The Standard Array, placed as the class suggests: change a score to swap it with another. Then +2 and +1 from a background." }),
+      this.abilities,
+      this.skills,
+      this.expertise,
+    );
+    this.setClass(this.chosenClass.Key);
+  }
+
+  /** A new class: its suggested array, the increase on its two best abilities, no skills chosen yet. */
+  private setClass(key: string): void {
+    this.chosenClass = this.offer.Classes.find((view) => view.Key === key) ?? this.offer.Classes[0];
+    this.classSelect.value = this.chosenClass.Key;
+    this.scores = { ...this.chosenClass.Suggested };
+    const best = [...this.offer.Abilities].sort((first, second) => this.scores[second.Field] - this.scores[first.Field]);
+    this.plus2 = best[0].Key;
+    this.plus1 = best[1].Key;
+    this.chosenSkills = [];
+    this.chosenExpertise = [];
+    const view = this.chosenClass;
+    this.about.replaceChildren(
+      el("span", { text: `Hit die d${view.HitDie}. Saves: ${view.Saves.join(", ")}.` }),
+      el("br"),
+      el("span", { text: `Starts with ${view.Kit.join(", ")}, and ${view.GoldGp} gp.` }),
+    );
+    this.renderAbilities();
+    this.renderSkills();
+  }
+
+  private renderAbilities(): void {
+    const head = el(
+      "tr",
+      {},
+      el("th", { scope: "col", text: "Ability" }),
+      el("th", { scope: "col", text: "Array" }),
+      el("th", { scope: "col", text: "+2" }),
+      el("th", { scope: "col", text: "+1" }),
+      el("th", { scope: "col", text: "Score" }),
+    );
+    const rows = this.offer.Abilities.map((ability) => this.abilityRow(ability));
+    this.abilities.replaceChildren(el("thead", {}, head), el("tbody", {}, ...rows));
+  }
+
+  private abilityRow(ability: AbilityChoice): HTMLElement {
+    const select = el(
+      "select",
+      { "aria-label": `${ability.Name} from the array`, "data-ability": ability.Key },
+      ...this.offer.StandardArray.map((value) => el("option", { value: String(value), text: String(value) })),
+    );
+    select.value = String(this.scores[ability.Field]);
+    select.addEventListener("change", () => {
+      // Swap with the ability that held the new value, so the scores stay the Standard Array.
+      const value = Number(select.value);
+      const old = this.scores[ability.Field];
+      const holder = this.offer.Abilities.find((other) => other.Field !== ability.Field && this.scores[other.Field] === value);
+      if (holder) this.scores[holder.Field] = old;
+      this.scores[ability.Field] = value;
+      this.renderAbilities();
+    });
+    const radio = (group: "plus2" | "plus1") => {
+      const input = el("input", {
+        type: "radio",
+        name: `${group}-${this.number}`,
+        value: ability.Key,
+        "aria-label": `${group === "plus2" ? "+2" : "+1"} to ${ability.Name}`,
+      });
+      input.checked = this[group] === ability.Key;
+      input.addEventListener("change", () => {
+        // The +2 and the +1 go to different abilities: taking the other's ability swaps them.
+        const other = group === "plus2" ? "plus1" : "plus2";
+        if (this[other] === ability.Key) this[other] = this[group];
+        this[group] = ability.Key;
+        this.renderAbilities();
+      });
+      return input;
+    };
+    const total = this.scores[ability.Field] + (this.plus2 === ability.Key ? 2 : 0) + (this.plus1 === ability.Key ? 1 : 0);
+    return el(
+      "tr",
+      {},
+      el("th", { scope: "row", text: ability.Name }),
+      el("td", {}, select),
+      el("td", {}, radio("plus2")),
+      el("td", {}, radio("plus1")),
+      el("td", { class: "ability-total" }, el("strong", { text: String(total) }), ` (${bonus(total)})`),
+    );
+  }
+
+  private renderSkills(): void {
+    const view = this.chosenClass;
+    const full = this.chosenSkills.length >= view.SkillCount;
+    this.skills.replaceChildren(
+      el("legend", { text: `Skills: choose ${view.SkillCount}` }),
+      ...view.Skills.map((skill) => {
+        const box = el("input", { type: "checkbox", value: skill.Key, name: `skill-${this.number}` });
+        box.checked = this.chosenSkills.includes(skill.Key);
+        box.disabled = full && !box.checked;
+        box.addEventListener("change", () => {
+          this.chosenSkills = box.checked ? [...this.chosenSkills, skill.Key] : this.chosenSkills.filter((key) => key !== skill.Key);
+          this.chosenExpertise = this.chosenExpertise.filter((key) => this.chosenSkills.includes(key));
+          this.renderSkills();
+        });
+        return el("label", { class: "choice" }, box, skill.Name);
+      }),
+    );
+    this.renderExpertise();
+  }
+
+  private renderExpertise(): void {
+    const view = this.chosenClass;
+    this.expertise.hidden = view.Expertise === 0;
+    if (view.Expertise === 0) return this.expertise.replaceChildren();
+    const full = this.chosenExpertise.length >= view.Expertise;
+    const offered = view.Skills.filter((skill) => this.chosenSkills.includes(skill.Key));
+    this.expertise.replaceChildren(
+      el("legend", { text: `Expertise: choose ${view.Expertise} of your skills (double proficiency)` }),
+      ...(offered.length
+        ? offered.map((skill) => {
+            const box = el("input", { type: "checkbox", value: skill.Key, name: `expertise-${this.number}` });
+            box.checked = this.chosenExpertise.includes(skill.Key);
+            box.disabled = full && !box.checked;
+            box.addEventListener("change", () => {
+              this.chosenExpertise = box.checked
+                ? [...this.chosenExpertise, skill.Key]
+                : this.chosenExpertise.filter((key) => key !== skill.Key);
+              this.renderExpertise();
+            });
+            return el("label", { class: "choice" }, box, skill.Name);
+          })
+        : [el("span", { class: "wizard-hint", text: "Choose skills first." })]),
+    );
+  }
+
+  choice(): PcChoice {
+    return {
+      Name: this.name.value,
+      Concept: this.concept.value,
+      Looks: this.looks.value,
+      Class: this.chosenClass.Key,
+      Array: { ...this.scores },
+      Plus2: this.plus2,
+      Plus1: this.plus1,
+      Skills: [...this.chosenSkills],
+      Expertise: [...this.chosenExpertise],
+    };
+  }
+}
+
+/** The wizard's form. Built once and kept by the caller, so what is typed survives the panel's re-renders. */
+export function createWizard(offer: CreationView, actions: WizardActions): HTMLElement {
+  const world = {
+    Title: line("title", offer.MaxTitle, "The Lantern Road"),
+    Genre: lines("genre", offer.MaxLine, "low fantasy on a cold, foggy coast"),
+    Tone: lines("tone", offer.MaxLine, "wry and warm, with real danger"),
+    Magic: lines("magic", offer.MaxLine, "rare and feared; hedge-witches and old relics"),
+    Limits: lines("limits", offer.MaxLine, "no gods walk the world; the dead stay dead"),
+    ArtStyle: lines("art-style", offer.MaxLine, "", offer.ArtStyle),
+    Place: line("place", offer.MaxName, "Mill Ford"),
+    PlaceDescription: lines("place-description", offer.MaxLine, "A ford by a ruined mill, where the old road crosses the river."),
+    PlaceLooks: lines("place-looks", offer.MaxLine, "a shallow river crossing beside a ruined stone watermill, willows, a muddy road"),
+    Weather: line("weather", offer.MaxLine, "a thin cold rain"),
+  };
+  const hour = el("select", { name: "start-hour" }, ...Array.from({ length: 24 }, (_, value) => el("option", { value: String(value), text: hourName(value) })));
+  hour.value = "9";
+
+  const party = el("ol", { class: "party-cards" });
+  const characters: CharacterCard[] = [];
+  const add = el("button", { type: "button", class: "add-character" }, svg(icons.quill, "begin-icon"), "Add a character");
+  const refresh = () => {
+    party.replaceChildren(...characters.map((card) => card.root));
+    add.disabled = characters.length >= offer.MaxParty;
+    party.classList.toggle("alone", characters.length === 1);
+  };
+  const remove = (card: CharacterCard) => {
+    if (characters.length === 1) return;
+    characters.splice(characters.indexOf(card), 1);
+    refresh();
+  };
+  add.addEventListener("click", () => {
+    if (characters.length >= offer.MaxParty) return;
+    characters.push(new CharacterCard(offer, remove));
+    refresh();
+  });
+  characters.push(new CharacterCard(offer, remove));
+  refresh();
+
+  const errors = el("div", { class: "wizard-errors", role: "alert", hidden: true });
+  const submit = el("button", { type: "submit", class: "begin" }, svg(icons.quill, "begin-icon"), "Begin this tale");
+  const back = el("button", { type: "button", class: "wizard-back", text: "Back to the library" });
+  back.addEventListener("click", actions.back);
+
+  const form = el(
+    "form",
+    { class: "wizard", novalidate: true },
+    el("h2", { class: "panel-title" }, svg(icons.quill, "panel-icon"), el("span", { text: "A Tale of Your Own" })),
+    el("p", {
+      class: "wizard-intro",
+      text: "Set the scene and make the party. The rules are the SRD's: the Standard Array, a background's +2 and +1, your class's skills and starting kit.",
+    }),
+    el(
+      "fieldset",
+      { class: "wizard-section" },
+      el("legend", { text: "The world" }),
+      field("Title", world.Title),
+      field("Genre", world.Genre),
+      field("Tone", world.Tone),
+      field("Magic", world.Magic, "How it works and what it costs."),
+      field("Limits", world.Limits, "What never happens in this world."),
+      field("Art style", world.ArtStyle, "Every picture is drawn in this style."),
+    ),
+    el(
+      "fieldset",
+      { class: "wizard-section" },
+      el("legend", { text: "Where it begins" }),
+      field("Place", world.Place),
+      field("Description", world.PlaceDescription, "What the party finds there."),
+      field("Looks", world.PlaceLooks, "For the pictures."),
+      field("Weather", world.Weather),
+      field("Hour", hour),
+    ),
+    el("fieldset", { class: "wizard-section" }, el("legend", { text: "The party" }), party, add),
+    errors,
+    el("div", { class: "wizard-actions" }, back, submit),
+  );
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const chosen: WorldChoice = {
+      Title: world.Title.value,
+      Genre: world.Genre.value,
+      Tone: world.Tone.value,
+      Magic: world.Magic.value,
+      Limits: world.Limits.value,
+      ArtStyle: world.ArtStyle.value,
+      Place: world.Place.value,
+      PlaceDescription: world.PlaceDescription.value,
+      PlaceLooks: world.PlaceLooks.value,
+      Weather: world.Weather.value,
+      StartHour: Number(hour.value),
+      Party: characters.map((card) => card.choice()),
+    };
+    submit.disabled = true;
+    errors.hidden = true;
+    void actions.begin(chosen).then((reasons) => {
+      submit.disabled = false;
+      if (reasons.length) {
+        errors.replaceChildren(
+          el("p", { class: "wizard-errors-title", text: "Not yet: the tale needs" }),
+          el("ul", {}, ...reasons.map((reason) => el("li", { text: reason }))),
+        );
+        errors.hidden = false;
+        errors.scrollIntoView({ block: "nearest" });
+      }
+    });
+  });
+
+  return form;
+}

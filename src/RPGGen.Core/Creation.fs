@@ -183,6 +183,7 @@ type WorldChoice =
       Party: PcChoice list }
 
 /// Free text goes into every prompt: names stay short and descriptions stay a sentence or two.
+let maxTitle = 60
 let maxName = 40
 let maxLine = 300
 let maxParty = 4
@@ -252,7 +253,7 @@ let opening (choice: WorldChoice) : Validation<Setup.OpeningSpec, string> =
         // and!: the world's errors and every character's errors are reported together.
         let! () =
             require (
-                text "the title" 60 choice.Title
+                text "the title" maxTitle choice.Title
                 @ text "the genre" maxLine choice.Genre
                 @ optionalText "the tone" maxLine choice.Tone
                 @ optionalText "the magic" maxLine choice.Magic

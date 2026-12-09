@@ -73,8 +73,21 @@ async function streamPost(path, body, onEvent) {
     return response;
 }
 export const takeTurn = (id, input, onEvent) => streamPost(`/api/stories/${encodeURIComponent(id)}/turns`, { Input: input }, onEvent);
+export const getCreation = () => getJson("/api/creation");
+/** Check a beginning without starting it: no reasons when it would begin, else every reason it is refused. */
+export async function checkBeginning(beginning) {
+    const response = await fetch("/api/stories/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(beginning),
+    });
+    if (response.ok)
+        return [];
+    const body = (await response.json().catch(() => ({})));
+    return body.reasons ?? [body.error ?? response.statusText];
+}
 /** Start a new story; the new id is in the X-Story-Id header. */
-export const newStory = (tale, onEvent) => streamPost("/api/stories", { Tale: tale }, onEvent);
+export const newStory = (beginning, onEvent) => streamPost("/api/stories", beginning, onEvent);
 /** A short, stable hash of a text (FNV-1a, 32 bits, base 36). */
 export function versionOf(text) {
     let hash = 0x811c9dc5;

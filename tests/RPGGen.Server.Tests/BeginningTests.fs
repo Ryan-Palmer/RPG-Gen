@@ -55,11 +55,11 @@ let tests =
 
           test "an unknown tale or unreadable JSON is an error, never the first tale" {
               Expect.stringContains
-                  (Expect.wantError (Program.beginningOf tales (body { Tale = Some "nowhere"; World = None })) "unknown key")
+                  (Expect.wantError (Program.beginningOf tales (body { Tale = Some "nowhere"; World = None })) "unknown key" |> String.concat "; ")
                   "no tale"
                   "says which"
 
-              Expect.stringContains (Expect.wantError (Program.beginningOf tales "{\"World\": {\"Title\": 3}") "bad JSON") "unreadable" "unreadable"
+              Expect.stringContains (Expect.wantError (Program.beginningOf tales "{\"World\": {\"Title\": 3}") "bad JSON" |> String.concat "; ") "unreadable" "unreadable"
           }
 
           test "a written world becomes its opening spec, titled by the world" {
@@ -74,9 +74,34 @@ let tests =
 
           test "a written world that breaks the rules is refused with every reason" {
               let bad = { world with Title = ""; Party = [ { rogue with Expertise = [] } ] }
-              let error = Expect.wantError (Program.beginningOf tales (body { Tale = None; World = Some bad })) "refused"
+              let reasons = Expect.wantError (Program.beginningOf tales (body { Tale = None; World = Some bad })) "refused"
+              Expect.isGreaterThanOrEqual reasons.Length 2 "one reason per line"
+              let error = String.concat "; " reasons
               Expect.stringContains error "title is empty" "the title"
               Expect.stringContains error "Expertise" "the expertise"
+          }
+
+          test "a world with a null or missing text field is refused, never a server error" {
+              let written = body { Tale = None; World = Some world }
+
+              for broken in
+                  [ written.Replace("\"Title\":\"Mill Ford\"", "\"Title\":null")
+                    written.Replace("\"Genre\":\"fantasy\",", "")
+                    written.Replace("\"Name\":\"Wren\"", "\"Name\":null") ] do
+                  Expect.notEqual broken written "the test changed the body"
+
+                  match (try Ok(Program.beginningOf tales broken) with error -> Error error.Message) with
+                  | Ok outcome -> Expect.isError outcome broken
+                  | Error thrown -> failtest $"threw instead of refusing: {thrown}"
+          }
+
+          test "the wizard's offer: classes, the six abilities with their fields, the array, limits and a style" {
+              let offer = StoryView.creation
+              Expect.equal offer.Classes.Length 12 "twelve classes"
+              Expect.equal (offer.Abilities |> List.map _.Field) [ "Str"; "Dex"; "Con"; "Int"; "Wis"; "Cha" ] "fields"
+              Expect.equal offer.StandardArray Creation.standardArray "the array"
+              Expect.isNotEmpty offer.ArtStyle "a default style (Creation requires one)"
+              Expect.equal (offer.MaxParty, offer.MaxTitle) (4, 60) "limits"
           }
 
           test "the class data offers the twelve SRD classes with their skills and kits" {

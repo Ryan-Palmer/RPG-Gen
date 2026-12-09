@@ -249,8 +249,89 @@ async function streamPost(path: string, body: unknown, onEvent: (event: TurnEven
 export const takeTurn = (id: string, input: string, onEvent: (event: TurnEvent) => void) =>
   streamPost(`/api/stories/${encodeURIComponent(id)}/turns`, { Input: input }, onEvent);
 
+// ---------- The new-story wizard (GET /api/creation; Core.Creation holds the rules) ----------
+
+export interface SkillChoice {
+  Key: string; // the Skill case, e.g. "SleightOfHand"
+  Name: string;
+}
+
+export interface ClassView {
+  Key: string;
+  Name: string;
+  HitDie: number;
+  Saves: string[];
+  SkillCount: number;
+  Skills: SkillChoice[];
+  Expertise: number;
+  Suggested: Record<string, number>; // Str, Dex, Con, Int, Wis, Cha
+  Kit: string[];
+  GoldGp: number;
+}
+
+export interface AbilityChoice {
+  Key: string; // the Ability case, e.g. "Dexterity"
+  Name: string;
+  Field: string; // its field in Suggested and PcChoice.Array
+}
+
+export interface CreationView {
+  Classes: ClassView[];
+  Abilities: AbilityChoice[];
+  StandardArray: number[];
+  ArtStyle: string;
+  MaxParty: number;
+  MaxTitle: number;
+  MaxName: number;
+  MaxLine: number;
+}
+
+export interface PcChoice {
+  Name: string;
+  Concept: string;
+  Looks: string;
+  Class: string;
+  Array: Record<string, number>;
+  Plus2: string;
+  Plus1: string;
+  Skills: string[];
+  Expertise: string[];
+}
+
+export interface WorldChoice {
+  Title: string;
+  Genre: string;
+  Tone: string;
+  Magic: string;
+  Limits: string;
+  ArtStyle: string;
+  Place: string;
+  PlaceDescription: string;
+  PlaceLooks: string;
+  Weather: string;
+  StartHour: number;
+  Party: PcChoice[];
+}
+
+/** What a new story begins from: one of the tales, or a world written in the wizard. */
+export type Beginning = { Tale: string } | { World: WorldChoice };
+
+export const getCreation = () => getJson<CreationView>("/api/creation");
+
+/** Check a beginning without starting it: no reasons when it would begin, else every reason it is refused. */
+export async function checkBeginning(beginning: Beginning): Promise<string[]> {
+  const response = await fetch("/api/stories/check", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(beginning),
+  });
+  if (response.ok) return [];
+  const body = (await response.json().catch(() => ({}))) as { reasons?: string[]; error?: string };
+  return body.reasons ?? [body.error ?? response.statusText];
+}
+
 /** Start a new story; the new id is in the X-Story-Id header. */
-export const newStory = (tale: string, onEvent: (event: TurnEvent) => void) => streamPost("/api/stories", { Tale: tale }, onEvent);
+export const newStory = (beginning: Beginning, onEvent: (event: TurnEvent) => void) => streamPost("/api/stories", beginning, onEvent);
 
 /** A short, stable hash of a text (FNV-1a, 32 bits, base 36). */
 export function versionOf(text: string): string {

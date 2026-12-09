@@ -8,6 +8,7 @@ import { LivePage, engrave, leftPage, rightPage, sketch } from "./pages.js";
 import type { PageContext } from "./pages.js";
 import { panelContent } from "./panels.js";
 import type { PanelName } from "./panels.js";
+import { createWizard } from "./wizard.js";
 
 const book = new Book(byId("book"), byId("spread"), byId("left-page"), byId("right-page"));
 const form = byId<HTMLFormElement>("turn");
@@ -32,6 +33,8 @@ interface State {
   live?: LivePage;
   writing: boolean;
   panel?: PanelName;
+  /** The wizard's form, kept while it is open or refused, so what was typed survives. */
+  wizard?: HTMLElement;
 }
 
 const state: State = { stories: [], tales: [], pages: [], index: 0, writing: false };
@@ -254,19 +257,21 @@ async function play(typed: string): Promise<void> {
 }
 
 /** Begin a new story from a tale (chosen in the library, so no confirmation: the open book stays on its shelf). */
-async function beginStory(tale: string): Promise<void> {
-  if (state.writing) return;
+/** Begin a story from a tale or a written world. True once it has begun. */
+async function beginStory(beginning: api.Beginning): Promise<boolean> {
+  if (state.writing) return false;
   closePanel();
   const previousId = state.view?.Header.Id;
   const page = draft(0, "");
   state.view = undefined;
   state.live?.dispose();
-  const live = new LivePage(page, { storyId: "", title: "A New Tale" });
+  const title = "World" in beginning ? beginning.World.Title.trim() || "A New Tale" : "A New Tale";
+  const live = new LivePage(page, { storyId: "", title });
   state.live = live;
   state.pages = [page];
   state.index = 0;
   state.writing = true;
-  byId("story-title").textContent = "A New Tale";
+  byId("story-title").textContent = title;
   byId("almanac").textContent = "";
   byId("book").classList.remove("closed"); // the very first story opens a closed book
   book.show(spreadAt(0));
@@ -274,7 +279,7 @@ async function beginStory(tale: string): Promise<void> {
   say("A new story is being set down…");
   let failure: string | undefined;
   try {
-    const response = await api.newStory(tale, (event) => {
+    const response = await api.newStory(beginning, (event) => {
       if (event.kind === "Failed") failure = event.error;
       feed(live, event);
     });
@@ -284,7 +289,7 @@ async function beginStory(tale: string): Promise<void> {
     if (id && !failure) {
       await openStory(id, 0);
       say("");
-      return;
+      return true;
     }
   } catch (error) {
     failure = (error as Error).message;
@@ -304,6 +309,7 @@ async function beginStory(tale: string): Promise<void> {
     byId("book").classList.add("closed");
     updateControls();
   }
+  return false;
 }
 
 form.addEventListener("submit", (event) => {
@@ -340,8 +346,37 @@ byId("new-story").addEventListener("click", () => openPanel("library"));
 
 const ribbons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-panel]"));
 
+/** Open the wizard: its form is made once (from Core's offer) and kept until its story has begun. */
+async function writeOwn(): Promise<void> {
+  if (!state.wizard) {
+    const offer = await api.getCreation().catch((error: Error) => {
+      say(error.message, true);
+      return undefined;
+    });
+    if (!offer) return;
+    state.wizard ??= createWizard(offer, {
+      back: () => openPanel("library"),
+      begin: async (world) => {
+        if (state.writing) return ["Wait for the page being written to finish."];
+        const reasons = await api.checkBeginning({ World: world }).catch((error: Error) => [error.message]);
+        if (reasons.length) return reasons;
+        // Checked: begin it. The form is kept if the opening itself fails, so nothing typed is lost.
+        void beginStory({ World: world }).then((begun) => {
+          if (begun) state.wizard = undefined;
+        });
+        return [];
+      },
+    });
+  }
+  openPanel("wizard");
+}
+
 function renderPanel(): void {
   if (!state.panel) return;
+  if (state.panel === "wizard") {
+    if (state.wizard && panelBody.firstChild !== state.wizard) panelBody.replaceChildren(state.wizard);
+    return;
+  }
   const content = panelContent(state.panel, state.view, state.stories, state.tales, state.index, {
     goToPage: (number) => {
       closePanel();
@@ -352,7 +387,8 @@ function renderPanel(): void {
       if (state.writing) return say("Wait for the page being written to finish.", true);
       void openStory(id).catch((error: Error) => say(error.message, true));
     },
-    newStory: (tale) => void beginStory(tale),
+    newStory: (tale) => void beginStory({ Tale: tale }),
+    writeOwn: () => void writeOwn(),
   });
   const scroll = panelBody.scrollTop;
   panelBody.replaceChildren(...content);

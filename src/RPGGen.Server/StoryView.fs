@@ -366,6 +366,21 @@ type ClassView =
       Kit: string list
       GoldGp: int }
 
+/// An ability as the wizard offers it: `Field` is its name in AbilityScores (the placed array).
+type AbilityChoice = { Key: Ability; Name: string; Field: string }
+
+/// Everything the wizard's page offers, from Core: the page holds no rules of its own.
+type CreationView =
+    { Classes: ClassView list
+      Abilities: AbilityChoice list
+      StandardArray: int list
+      /// The art style a new world starts with (Illustrate's default engraving).
+      ArtStyle: string
+      MaxParty: int
+      MaxTitle: int
+      MaxName: int
+      MaxLine: int }
+
 /// The twelve SRD classes the wizard offers.
 let classes: ClassView list =
     Srd.classes
@@ -384,3 +399,16 @@ let classes: ClassView list =
                   Kit = kit.Gear |> List.map _.Name
                   GoldGp = kit.GoldGp }
         | _ -> None)
+
+/// The wizard's offer.
+let creation: CreationView =
+    { Classes = classes
+      Abilities =
+        [ Strength, "Str"; Dexterity, "Dex"; Constitution, "Con"; Intelligence, "Int"; Wisdom, "Wis"; Charisma, "Cha" ]
+        |> List.map (fun (ability, field) -> { Key = ability; Name = string ability; Field = field })
+      StandardArray = Creation.standardArray
+      ArtStyle = Illustrate.engraving
+      MaxParty = Creation.maxParty
+      MaxTitle = Creation.maxTitle
+      MaxName = Creation.maxName
+      MaxLine = Creation.maxLine }
