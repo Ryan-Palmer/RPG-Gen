@@ -32,6 +32,8 @@ Core rules engine and its tests (7 Dec). Character sheets gained `Expertise`, `H
 
 ## Next step
 
+**Post-merge regression gate (written 9 Dec before the run; `postmerge-dev`, `run dev --seeds 3` on v2 d5937c3, built to `.run/postmerge-eval`).** Baselines `20261209-114132-merged-dev` (OpRejectionFirst 18.1%, Final 5.1%) and `20261209-124450-falls-story` (21.5%, 3.8%); noise = their spread (3.4 and 1.3 points). Pass if: TurnFailures 0; InvariantViolations empty; OpRejectionFirst within 14.7-24.9% and Final within 2.5-6.4% overall (and the phase-1 marks hold: GameWords <= 5%, LengthOk >= 80%, OpRejectionFirst <= 25%); per scenario, OpRejectionFirst above both baselines on at most 2 of 8. #54 (TransferItem presence) and #83 may raise rejections by design: every rejection reason not seen in the two baselines is read and classed as intended (a rule now refusing what it should) or a regression (an issue each). Result in DECISIONS.
+
 **For Ryan, evening of 9 Dec (what happened while you were at work):**
 - **Heldout gate passed** (every docs/evals.md mark; `20261209-093325-gate-heldout`). Faults found and listed below; the refused-rest bug fixed (405794f).
 - **Hostile check merged** (32ec0fc): everyday people created Hostile on calm pages 14 -> 1 per dev run; blind cases 20/20 people, 0/20 foes.
