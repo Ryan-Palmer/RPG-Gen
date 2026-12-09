@@ -186,5 +186,5 @@ let main argv =
 
         0
     | _ ->
-        eprintfn "usage: RPGGen.Eval probe | play [--record <folder> | --script <file>] | labelled [--set confirm] [--repeats N] [--label L] | resolver-labelled [--set confirm] [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | rescore <run> [--out <file>] | dump <folder> | illustrate <story folder> [--pages 1-3] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
+        eprintfn "usage: RPGGen.Eval probe | play [--record <folder> | --script <file>] | labelled [--set confirm] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | rescore <run> [--out <file>] | dump <folder> | illustrate <story folder> [--pages 1-3] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
         2

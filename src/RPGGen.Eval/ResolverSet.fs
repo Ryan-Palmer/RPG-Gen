@@ -35,7 +35,8 @@ let setName (set: string option) =
     match set with
     | None -> Ok "resolver"
     | Some "confirm" -> Ok "resolver-confirm"
-    | Some other -> Error $"unknown set '{other}' (use confirm, or no --set for the main set)"
+    | Some "falls" -> Ok "resolver-falls"
+    | Some other -> Error $"unknown set '{other}' (use confirm or falls, or no --set for the main set)"
 
 let load (path: string) =
     use doc = JsonDocument.Parse(File.ReadAllText path)

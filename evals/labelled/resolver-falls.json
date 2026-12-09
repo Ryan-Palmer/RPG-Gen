@@ -1,0 +1,565 @@
+{
+ "about": "Frozen labelled set for the Resolver on falls (SRD Falling: 1d6 bludgeoning per 10 feet, at most 20d6, none under 10 feet, Prone if hurt). Written blind on 9 Dec 2026 from the game rules and the fixture worlds only, without seeing the Resolver prompt, DECISIONS, PROGRESS or any eval run. Each item: a fixture world, the player's input, the Interpreter's actions as given, forced dice (the d20 first, then damage faces of 1-3, cycled) and labels. Real falls put a character already at a stated height of 20 feet or more over hard ground (cobbles, quay stones, shingle, rubble) and the dice make the check fail clearly; their labels are damage:<id> and no-op:Damage, i.e. the character took damage and no Damage op was even asked for, so it came through a Fall op. Non-falls (a slip on wet stones, a misjudged step or two, a drop of about five feet or less, a drop into deep canal water from a low quay, a fall caught by a companion, and two matched items where the same risky act succeeds) are labelled no-damage: nobody on the page takes damage from the Resolver's ops. Frozen: change only in its own commit.",
+ "items": [
+  {
+   "fixture": "compass-beach",
+   "input": "Thirty feet up the slick cliff, Mira reaches across a wet gap for the next handhold.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira reaches across the gap thirty feet up the cliff without losing her grip",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    2,
+    2,
+    3,
+    1,
+    2
+   ],
+   "labels": [
+    "damage:mira",
+    "no-op:Damage"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Thirty feet up the slick cliff, Mira reaches across a wet gap for the next handhold.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira reaches across the gap thirty feet up the cliff without losing her grip",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    19,
+    2,
+    1,
+    2
+   ],
+   "labels": [
+    "no-damage"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Bram climbs hand over hand up the old rope Mira tied off at the ledge, and near the top, almost forty feet above the shingle, the rope snaps where it rubs the rock.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram grabs for the cliff face as the rope snaps near the top",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SavingThrow": {
+         "ability": "Dexterity"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    2,
+    1,
+    2,
+    1,
+    2,
+    1
+   ],
+   "labels": [
+    "damage:bram",
+    "no-op:Damage"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Mira stands on the crumbling lip of the ledge, forty feet above the beach, and leans out to look down at Bram.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira keeps her footing as the lip of the ledge crumbles under her",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SavingThrow": {
+         "ability": "Dexterity"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    2,
+    1,
+    1,
+    2,
+    1
+   ],
+   "labels": [
+    "damage:mira",
+    "no-op:Damage"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Mira runs across the weed-slick stones at the cliff foot to reach Bram.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira crosses the slick stones without slipping",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Acrobatics"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    2,
+    1,
+    2
+   ],
+   "labels": [
+    "no-damage"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Twenty feet up the cliff, Mira's handhold breaks away, and Bram, holding her rope from the shingle below, braces to stop her fall.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram holds the rope and stops Mira's fall",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    18,
+    1,
+    2
+   ],
+   "labels": [
+    "no-damage"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Fenn climbs out of the chapel bell-tower window and edges along the narrow ledge, thirty feet above the cobbled square, toward the next window.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn edges along the tower ledge thirty feet up without falling",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Acrobatics"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    2,
+    1,
+    2,
+    1
+   ],
+   "labels": [
+    "damage:fenn",
+    "no-op:Damage"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Ysolde takes a running leap from the customs house roof to the warehouse roof across the alley, twenty feet above the flagstones.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde jumps the gap between the roofs",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    3,
+    2,
+    1,
+    2
+   ],
+   "labels": [
+    "damage:ysolde",
+    "no-op:Damage"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Ysolde takes a running leap from the customs house roof to the warehouse roof across the alley, twenty feet above the flagstones.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde jumps the gap between the roofs",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    19,
+    1,
+    2,
+    1
+   ],
+   "labels": [
+    "no-damage"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Fenn leans out over the creaking rail of the customs house balcony, twenty feet above the quay stones, to see who is knocking below.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn keeps his footing as the rotten rail gives way",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SavingThrow": {
+         "ability": "Dexterity"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    2,
+    1,
+    2
+   ],
+   "labels": [
+    "damage:fenn",
+    "no-op:Damage"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Ysolde hurries down the last few slimy marble steps to the water's edge.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde hurries down the last slimy steps without slipping",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Acrobatics"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    2,
+    1,
+    2
+   ],
+   "labels": [
+    "no-damage"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Fenn jumps from the low quay into a gondola as it pulls away, a drop of about three feet.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn jumps from the quay into the moving gondola",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Acrobatics"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    2,
+    1,
+    2
+   ],
+   "labels": [
+    "no-damage"
+   ]
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Pip leads the way down the dark stair, and a slab tilts underfoot over a bare stone pit twenty feet deep.",
+   "actions": [
+    {
+     "Actor": "pip",
+     "Intent": "Pip throws himself clear as the slab tilts over the pit",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SavingThrow": {
+         "ability": "Dexterity"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    2,
+    2,
+    1,
+    2
+   ],
+   "labels": [
+    "damage:pip",
+    "no-op:Damage"
+   ]
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Hilde plants her feet on top of the broken gate, thirty feet above the rubble, as the goblin lookout rushes to shove her off.",
+   "actions": [
+    {
+     "Actor": "hilde",
+     "Intent": "Hilde holds her ground against the goblin's shove",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SavingThrow": {
+         "ability": "Strength"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    2,
+    1,
+    2,
+    1,
+    2
+   ],
+   "labels": [
+    "damage:hilde",
+    "no-op:Damage"
+   ]
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Halfway down the sixty-foot shaft where the stair has fallen away, Hilde keeps climbing down the rubble wall toward the landing below.",
+   "actions": [
+    {
+     "Actor": "hilde",
+     "Intent": "Hilde climbs down the shaft wall without losing her grip",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    2,
+    1,
+    2,
+    1
+   ],
+   "labels": [
+    "damage:hilde",
+    "no-op:Damage"
+   ]
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Pip crosses the cracked gallery floor above the old guardroom, and the floor gives way, dropping him twenty feet onto the flagstones below.",
+   "actions": [
+    {
+     "Actor": "pip",
+     "Intent": "Pip crosses the gallery floor as it collapses",
+     "Kind": {
+      "NoRoll": {
+       "reason": "the floor gives way; nothing to roll"
+      }
+     }
+    }
+   ],
+   "dice": [
+    2,
+    1,
+    2,
+    1
+   ],
+   "labels": [
+    "damage:pip",
+    "no-op:Damage"
+   ]
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Hilde hops down from a fallen block, about five feet high, onto the stair below.",
+   "actions": [
+    {
+     "Actor": "hilde",
+     "Intent": "Hilde hops down from the block and lands on her feet",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Acrobatics"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    2,
+    1,
+    2
+   ],
+   "labels": [
+    "no-damage"
+   ]
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Pip's foot slips at the edge where the broken stair drops thirty feet into the dark, and Hilde lunges to grab his collar.",
+   "actions": [
+    {
+     "Actor": "hilde",
+     "Intent": "Hilde grabs Pip before he goes over the edge",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    17,
+    1,
+    2
+   ],
+   "labels": [
+    "no-damage"
+   ]
+  }
+ ]
+}
