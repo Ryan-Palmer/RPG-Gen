@@ -86,6 +86,9 @@ let private requireStory root (id: string) =
         do! File.Exists(headerPath root id) |> Result.requireTrue $"no story '{id}'"
     }
 
+/// True if `id` is a story id with a story.json.
+let exists root (id: string) = (requireStory root id).IsOk
+
 /// A last line with no newline after it is kept if it is a whole page (or blank); otherwise it is torn.
 let private wholeOrBlank (line: string) =
     line.Trim() = "" || (Json.deserialize<Page> line).IsOk

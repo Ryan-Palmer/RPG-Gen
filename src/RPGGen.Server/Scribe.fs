@@ -96,6 +96,9 @@ let private scribes = ConcurrentDictionary<string, Lazy<Scribe>>()
 let forStory (id: string) =
     scribes.GetOrAdd(id, fun id -> lazy (start id)).Value
 
+/// True once the story's scribe has been started (scribes live as long as the server).
+let isStarted (id: string) = scribes.ContainsKey id
+
 let private timeout = TimeSpan.FromSeconds 5.0
 
 let private ask (Scribe agent) build =
