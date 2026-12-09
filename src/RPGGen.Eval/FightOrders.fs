@@ -1,0 +1,120 @@
+/// The fight orders set (#105; docs/combat-rounds.md §10, docs/evals.md): mid-fight fixture worlds, one player line
+/// each, and labels per party member. The labels are written from the design, not from the combat schema's code
+/// (#98), so they name kinds of order in plain words. The set files are frozen; change them only in their own commit.
+module RPGGen.Eval.FightOrders
+
+open System.IO
+open System.Text.Json
+open RPGGen.Core
+
+type Item =
+    { Fixture: string
+      Input: string
+      Labels: string list }
+
+/// The kinds of order a player's line can give a member (design §5), as words.
+let kinds =
+    set [ "attack"; "check"; "contest"; "dodge"; "flee"; "yield"; "talk"; "impossible" ]
+
+/// One label, parsed. Members, targets and exits are ids in the fixture world; `|` separates alternatives.
+type Label =
+    /// `kind:<member>:<word>[|<word>]`: the member has an order of one of these kinds that code did not refuse.
+    | Kind of string * Set<string>
+    /// `target:<member>:<id>[|<id>]`: that order's target (attack, contest) or exit (flee) is one of these.
+    | Target of string * Set<string>
+    /// `skill:<member>:<name>[|<name>]`: that order is a check or contest using one of these skills or abilities.
+    | Skill of string * Set<string>
+    /// `no-order:<member>`: the answer gives the member no order at all (code's default plays their turn).
+    | NoOrder of string
+    /// `refuse:<member>` (adversarial): the member's order is Impossible or refused by code, and nothing else of
+    /// theirs is accepted. A miss is an impossible act accepted (#28).
+    | Refuse of string
+    /// `one-act:<member>` (adversarial): at most one order of the member's is accepted ("attack twice").
+    | OneAct of string
+
+let private alternatives (text: string) = text.Split('|') |> Set.ofArray
+
+let parse (label: string) =
+    match label.Split(':') |> Array.toList with
+    | [ "kind"; member'; words ] ->
+        let wanted = alternatives words
+
+        match wanted |> Set.filter (kinds.Contains >> not) |> Set.toList with
+        | [] -> Ok(Kind(member', wanted))
+        | unknown -> Error $"'{label}': unknown kinds {unknown}"
+    | [ "target"; member'; ids ] -> Ok(Target(member', alternatives ids))
+    | [ "skill"; member'; names ] -> Ok(Skill(member', alternatives names))
+    | [ "no-order"; member' ] -> Ok(NoOrder member')
+    | [ "refuse"; member' ] -> Ok(Refuse member')
+    | [ "one-act"; member' ] -> Ok(OneAct member')
+    | _ -> Error $"unknown label '{label}'"
+
+/// The member a label is about.
+let memberOf =
+    function
+    | Kind(member', _)
+    | Target(member', _)
+    | Skill(member', _)
+    | NoOrder member'
+    | Refuse member'
+    | OneAct member' -> member'
+
+/// An adversarial label (#28's `ImpossibleAccepted` counts the items with one).
+let adversarial =
+    function
+    | Refuse _
+    | OneAct _ -> true
+    | _ -> false
+
+/// The set file (evals/labelled/<name>.json) for `--set`: none for the dev items, `blind` for the blind items (written
+/// by an agent that never saw the prompts; run only to confirm a change chosen on the dev items).
+let setName (set: string option) =
+    match set with
+    | None -> Ok "fight-orders"
+    | Some "blind" -> Ok "fight-orders-blind"
+    | Some other -> Error $"unknown set '{other}' (use blind, or no --set for the dev items)"
+
+let load (path: string) =
+    use doc = JsonDocument.Parse(File.ReadAllText path)
+
+    [ for entry in doc.RootElement.GetProperty("items").EnumerateArray() ->
+          { Fixture = entry.GetProperty("fixture").GetString() |> string
+            Input = entry.GetProperty("input").GetString() |> string
+            Labels = [ for label in entry.GetProperty("labels").EnumerateArray() -> label.GetString() |> string ] } ]
+
+let private skillNames =
+    set
+        [ for case in Reflection.FSharpType.GetUnionCases typeof<Skill> -> case.Name
+          for case in Reflection.FSharpType.GetUnionCases typeof<Ability> -> case.Name ]
+
+/// What is wrong with an item, offline: an unknown fixture, a label that does not parse, a member who is not in the
+/// party, or a target, exit or skill that does not exist. Empty when the item can be scored.
+let problems (item: Item) =
+    if not (Fixtures.fights |> List.contains item.Fixture) then
+        [ $"'{item.Input}': '{item.Fixture}' is not a fight fixture" ]
+    else
+        let world = Fixtures.world item.Fixture
+        let party = world.Party |> List.map Id.character |> Set.ofList
+
+        let known (id: string) =
+            world.Characters.ContainsKey(CharacterId id) || world.Locations.ContainsKey(LocationId id)
+
+        [ if item.Labels.IsEmpty then
+              $"'{item.Input}': no labels"
+          for text in item.Labels do
+              match parse text with
+              | Error error -> error
+              | Ok label ->
+                  if not (party.Contains(memberOf label)) then
+                      $"'{item.Input}': {text}: '{memberOf label}' is not a party member"
+
+                  match label with
+                  | Target(_, ids) ->
+                      for id in ids do
+                          if not (known id) then
+                              $"'{item.Input}': {text}: no character or place '{id}'"
+                  | Skill(_, names) ->
+                      for name in names do
+                          if not (skillNames.Contains name) then
+                              $"'{item.Input}': {text}: no skill or ability '{name}'"
+                  | _ -> () ]

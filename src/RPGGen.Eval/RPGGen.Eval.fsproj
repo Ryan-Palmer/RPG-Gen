@@ -12,6 +12,7 @@
     <Compile Include="ModelGuard.fs" />
     <Compile Include="Labelled.fs" />
     <Compile Include="ResolverSet.fs" />
+    <Compile Include="FightOrders.fs" />
     <Compile Include="Metrics.fs" />
     <Compile Include="Runner.fs" />
     <Compile Include="Compare.fs" />
