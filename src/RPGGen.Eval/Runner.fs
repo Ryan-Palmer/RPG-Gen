@@ -43,7 +43,7 @@ type StoryRun =
       Seed: int
       Metrics: Metrics.StoryMetrics }
 
-let private git (args: string) =
+let git (args: string) =
     try
         let startInfo = ProcessStartInfo("git", args, RedirectStandardOutput = true, UseShellExecute = false)
 

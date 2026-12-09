@@ -18,10 +18,13 @@ open RPGGen.Engine
 open RPGGen.Server.Backend
 open RPGGen.Server.Replies // after Giraffe: its json is ours
 
-type TurnRequest = { Input: string }
+/// A turn's body; Input missing or null reads as None (a 400, like empty words).
+type TurnRequest = { Input: string option }
 
-/// A new story's tale (Backend.Tales key); none: the first tale.
-type NewStoryRequest = { Tale: string option }
+/// A new story: a world written in the wizard, or a tale (Backend.Tales key); neither: the first tale.
+type NewStoryRequest =
+    { Tale: string option
+      World: Creation.WorldChoice option }
 
 /// Where stories live and what writes their pages.
 type Services =
@@ -80,47 +83,70 @@ let private forPlayers (emit: Pipeline.TurnEvent -> unit) = StoryView.eventForPl
 let listTales (services: Services) : HttpHandler =
     fun next ctx -> json services.Backend.Tales next ctx
 
-/// The tale a request asks for: its key, or the first tale when the body names none (or is empty).
-let private requestedTale (services: Services) (ctx: HttpContext) =
+let creation: HttpHandler = fun next ctx -> json StoryView.creation next ctx
+
+/// What a new-story request body asks to begin from, and its title. An empty body: the first tale. A written world is
+/// built and checked by Creation.opening here, before any story folder exists; unreadable JSON is an error, never
+/// quietly the first tale. Every reason it is refused, one per line.
+let beginningOf (tales: Tale list) (body: string) : Result<string * Beginning, string list> =
+    let request =
+        if String.IsNullOrWhiteSpace body then
+            Ok { Tale = None; World = None }
+        else
+            // The parser's own message goes to the log, not the reader (#78).
+            Json.deserialize<NewStoryRequest> body
+            |> Result.mapError (fun error ->
+                [ Failures.ofError "a new-story request was unreadable" $"the request could not be read (unreadable JSON)
+{error}" ])
+
+    let fromTale (tale: Tale) = tale.Title, FromTale tale.Key
+
+    request
+    |> Result.bind (fun request ->
+        match request.World, request.Tale with
+        | Some world, _ ->
+            Creation.opening world
+            |> Result.map (fun spec -> spec.Bible.Title, Written spec)
+        | None, Some key -> tales |> List.tryFind (fun tale -> tale.Key = key) |> Option.map fromTale |> Result.requireSome [ $"no tale '{key}'" ]
+        | None, None -> tales |> List.tryHead |> Option.map fromTale |> Result.requireSome [ "there are no tales to begin" ])
+
+let private requestedBeginning (services: Services) (ctx: HttpContext) =
     task {
-        let! asked =
-            task {
-                try
-                    let! request = ctx.BindJsonAsync<NewStoryRequest>()
-
-                    return
-                        match box request with
-                        | null -> None
-                        | _ -> request.Tale
-                with _ ->
-                    return None
-            }
-
-        return
-            match asked with
-            | None -> services.Backend.Tales |> List.tryHead |> Result.requireSome "there are no tales to begin"
-            | Some key -> services.Backend.Tales |> List.tryFind (fun tale -> tale.Key = key) |> Result.requireSome $"no tale '{key}'"
+        use reader = new StreamReader(ctx.Request.Body)
+        let! body = reader.ReadToEndAsync()
+        return beginningOf services.Backend.Tales body
     }
+
+/// Check a new-story request without beginning it: the wizard shows the reasons beside its form, and only a request
+/// that passes begins a story. 200 with the title, or 400 with every reason (`reasons`, and joined as `error`).
+let checkBeginning (services: Services) : HttpHandler =
+    fun next ctx ->
+        task {
+            match! requestedBeginning services ctx with
+            | Ok(title, _) -> return! json {| title = title |} next ctx
+            | Error reasons ->
+                return! (setStatusCode 400 >=> json {| error = String.concat "; " reasons; reasons = reasons |}) next ctx
+        }
 
 let createStory (services: Services) : HttpHandler =
     fun next ctx ->
         task {
-            match! requestedTale services ctx with
-            | Error error -> return! problem 400 error next ctx
-            | Ok tale ->
+            match! requestedBeginning services ctx with
+            | Error reasons -> return! problem 400 (String.concat "; " reasons) next ctx
+            | Ok(title, beginning) ->
                 let now = DateTimeOffset.UtcNow
                 let seed = uint64 (Random.Shared.NextInt64())
 
                 let header id =
                     { LogVersion = Store.currentLogVersion
                       Id = id
-                      Title = tale.Title
+                      Title = title
                       Seed = seed
                       Created = now }
 
                 // Two stories begun in the same second get distinct ids; an existing story is never overwritten.
-                match Store.createUnique services.Stories header (Store.newStoryId tale.Title now) with
-                | Error error -> return! problem 500 error next ctx
+                match Store.createUnique services.Stories header (Store.newStoryId title now) with
+                | Error error -> return! problem 500 (Failures.ofError "a story could not be begun" error) next ctx
                 | Ok header ->
                     ctx.Response.Headers["X-Story-Id"] <- header.Id
 
@@ -130,7 +156,7 @@ let createStory (services: Services) : HttpHandler =
                                 // A failed opening leaves no story behind (a header with no pages cannot be played).
                                 // Only this request's own story: createUnique made it.
                                 try
-                                    let! outcome = services.Backend.Opening tale.Key header (forPlayers emit) ctx.RequestAborted
+                                    let! outcome = services.Backend.Opening beginning header (forPlayers emit) ctx.RequestAborted
 
                                     let stored =
                                         outcome
@@ -148,19 +174,30 @@ let createStory (services: Services) : HttpHandler =
                     return Some ctx
         }
 
+/// The player's words from a turn's body, or None for a body that is not JSON with some words in Input.
+let private turnInput (ctx: HttpContext) =
+    task {
+        try
+            let! request = ctx.BindJsonAsync<TurnRequest>()
+
+            return
+                match box request with
+                | null -> None
+                | _ -> request.Input |> Option.map _.Trim() |> Option.filter (fun input -> input <> "")
+        with _ ->
+            return None
+    }
+
 let takeTurn (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
         task {
-            let! request = ctx.BindJsonAsync<TurnRequest>()
+            let! input = turnInput ctx
 
-            let input =
-                match box request with
-                | null -> ""
-                | _ -> request.Input.Trim()
-
-            if input = "" then
-                return! problem 400 "say what the party does" next ctx
-            else
+            match input with
+            | None -> return! problem 400 "say what the party does" next ctx
+            // A scribe only for a story on disk.
+            | Some _ when not (Store.exists services.Stories id) -> return! problem 404 $"no story '{id}'" next ctx
+            | Some input ->
                 let scribe = Scribe.forStory id
 
                 // Claim before loading, so the pages this turn builds on cannot change under it.
@@ -200,21 +237,44 @@ let undo (services: Services) (id: string) : HttpHandler =
             let tearOut () =
                 Store.tearOut services.Stories id |> Result.map (fun () -> pruneAfterTearOut services id)
 
-            match! Scribe.tearOut (Scribe.forStory id) tearOut with
-            | Ok() -> return! getStory services id next ctx
-            | Error refusal -> return! refused refusal next ctx
+            // A scribe only for a story on disk.
+            if not (Store.exists services.Stories id) then
+                return! problem 404 $"no story '{id}'" next ctx
+            else
+                match! Scribe.tearOut (Scribe.forStory id) tearOut with
+                | Ok() -> return! getStory services id next ctx
+                | Error refusal -> return! refused refusal next ctx
         }
 
 let endpoints (services: Services) =
     // Ids from URLs pass Replies.storyId first: 404 before any scribe or path.
     [ GET
           [ route "/api/tales" (listTales services)
+            route "/api/creation" creation
             route "/api/stories" (listStories services)
             routef "/api/stories/%s" (Replies.storyId (getStory services)) ]
       POST
           [ route "/api/stories" (createStory services)
+            route "/api/stories/check" (checkBeginning services)
             routef "/api/stories/%s/turns" (Replies.storyId (takeTurn services))
             routef "/api/stories/%s/undo" (Replies.storyId (undo services)) ] ]
+
+/// The only files /story-files serves: pictures and sound, by extension in any case. story.json, pages.jsonl and
+/// anything else in a story folder are not served (no content type, and unknown types are refused).
+let storyFileTypes =
+    let types =
+        dict
+            [ ".png", "image/png"
+              ".jpg", "image/jpeg"
+              ".jpeg", "image/jpeg"
+              ".webp", "image/webp"
+              ".wav", "audio/wav"
+              ".ogg", "audio/ogg"
+              ".mp3", "audio/mpeg" ]
+
+    Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider(
+        Collections.Generic.Dictionary<string, string>(types, StringComparer.OrdinalIgnoreCase)
+    )
 
 /// Settings from the command line (`--urls http://127.0.0.1:5081`, `--fake`, `--comfy off`) or the environment
 /// (RPGGEN_URLS, RPGGEN_STORIES, RPGGEN_FAKE_ENGINE=1, RPGGEN_FAKE_STORY, RPGGEN_FAKE_PACE, RPGGEN_COMFY).
@@ -267,13 +327,6 @@ let settings (args: string array) (configuration: IConfiguration) =
             | true, NonNull address when address.Scheme = Uri.UriSchemeHttp || address.Scheme = Uri.UriSchemeHttps -> Some address
             | _ -> failwith $"comfy: '{text}' is not an http address (give one like http://127.0.0.1:8188, or off)"
         | None -> if fake then None else Some Comfy.defaults.Address }
-
-/// The only kinds of file /story-files serves (anything else is a 404).
-let storyFileTypes () =
-    let types =
-        dict [ ".png", "image/png"; ".jpg", "image/jpeg"; ".webp", "image/webp"; ".wav", "audio/wav"; ".mp3", "audio/mpeg"; ".ogg", "audio/ogg" ]
-
-    Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider(Collections.Generic.Dictionary(types, StringComparer.OrdinalIgnoreCase))
 
 [<EntryPoint>]
 let main args =
@@ -331,7 +384,7 @@ let main args =
         StaticFileOptions(
             FileProvider = new PhysicalFileProvider(settings.StoriesFolder),
             RequestPath = PathString "/story-files",
-            ContentTypeProvider = storyFileTypes (),
+            ContentTypeProvider = storyFileTypes,
             OnPrepareResponse = fun context -> context.Context.Response.Headers.CacheControl <- "no-cache"
         )
     )

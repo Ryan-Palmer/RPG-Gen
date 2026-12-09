@@ -15,7 +15,10 @@ export default defineConfig({
   retries: 0,
   timeout: 45_000,
   expect: { timeout: 10_000 },
-  reporter: [["list"]],
+  // In CI (GitHub Actions sets CI) also an HTML report, uploaded when a test fails.
+  reporter: process.env.CI
+    ? [["list"], ["html", { open: "never", outputFolder: path.join(here, "playwright-report") }]]
+    : [["list"]],
   use: {
     baseURL: `http://127.0.0.1:${port}`,
     trace: "retain-on-failure",

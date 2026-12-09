@@ -1,0 +1,553 @@
+/// `images draw | judge | sheets | compare | calibrate` (docs/evals.md § 3): pictures for a frozen set of story
+/// pages through ComfyUI, the Gemma 4 vision checklist over them, one contact sheet per scenario, the paired
+/// comparison of two draws and the calibration sample for Ryan.
+module RPGGen.Eval.Images
+
+open System
+open System.IO
+open System.Net.Http
+open System.Text.Json
+open System.Threading
+open FSharp.Control
+open FsToolkit.ErrorHandling
+open RPGGen.Core
+open RPGGen.Engine
+
+// ---------- The frozen set and the run folder ----------
+
+/// What `images draw` made: images-run.json in the run folder.
+type RunManifest =
+    { Set: string
+      Label: string
+      Reseed: string option
+      GitCommit: string
+      Created: string
+      Stories: {| Scenario: string; Story: string |} list }
+
+let manifestFile = "images-run.json"
+
+/// A frozen set file (lines of a run's pages.jsonl) -> (scenario, seed, pages in order), by scenario name.
+let readSet (path: string) =
+    File.ReadAllLines path
+    |> Array.toList
+    |> List.filter (fun line -> line.Trim() <> "")
+    |> List.mapi (fun index line -> Json.deserialize<Runner.SavedPage> line |> Result.mapError (sprintf "%s line %d: %s" path (index + 1)))
+    |> List.sequenceResultM
+    |> Result.map (fun lines ->
+        lines
+        |> List.groupBy (fun line -> line.Scenario, line.Seed)
+        |> List.map (fun ((scenario, seed), lines) -> scenario, seed, lines |> List.map _.Page |> List.sortBy _.Number)
+        |> List.sortBy (fun (scenario, _, _) -> scenario))
+
+/// The story folder of a scenario: its name, or its name and the reseed tag (the story id seeds every picture, so
+/// a tag redraws the same pages with other seeds).
+let storyId (scenario: string) (reseed: string option) =
+    match reseed with
+    | Some tag -> $"{scenario}-{tag}"
+    | None -> scenario
+
+/// Write a scenario's pages as a story the illustrator can draw (story.json and pages.jsonl), and load it back.
+let export (root: Store.StoriesRoot) (scenario: string) (seed: int) (reseed: string option) (pages: Page list) =
+    result {
+        let id = storyId scenario reseed
+
+        let header =
+            { LogVersion = Store.currentLogVersion
+              Id = id
+              Title = (Evolve.ofPages pages).Bible.Title
+              Seed = uint64 seed
+              Created = DateTimeOffset.UnixEpoch }
+
+        do! Store.create root header
+        do! pages |> List.traverseResultM (Store.append root id) |> Result.ignore
+        return! Store.load root id
+    }
+
+/// Where a run's stories, records and sheets are: a run folder from `images draw`, or one story folder.
+type Source =
+    { Folder: string
+      RunId: string
+      Root: Store.StoriesRoot
+      Stories: {| Scenario: string; Story: string |} list
+      SheetsFolder: string
+      /// From the sheets folder to a story folder.
+      Prefix: string -> string }
+
+let source (path: string) : Result<Source, string> =
+    let folder = Path.GetFullPath path
+    let name = Path.GetFileName(Path.TrimEndingDirectorySeparator folder)
+
+    if File.Exists(Path.Combine(folder, manifestFile)) then
+        Json.deserialize<RunManifest> (File.ReadAllText(Path.Combine(folder, manifestFile)))
+        |> Result.map (fun manifest ->
+            { Folder = folder
+              RunId = name
+              Root = Store.StoriesRoot(Path.Combine(folder, "stories"))
+              Stories = manifest.Stories
+              SheetsFolder = Path.Combine(folder, "sheets")
+              Prefix = fun story -> $"../stories/{story}/" })
+    elif File.Exists(Path.Combine(folder, "story.json")) then
+        let parent = Path.GetDirectoryName folder |> Option.ofObj |> Option.defaultValue "."
+
+        Ok
+            { Folder = folder
+              RunId = name
+              Root = Store.StoriesRoot parent
+              Stories = [ {| Scenario = name; Story = name |} ]
+              SheetsFolder = Path.Combine(folder, "sheets")
+              Prefix = fun _ -> "../" }
+    else
+        Error $"{path} is neither an images run (no {manifestFile}) nor a story folder (no story.json)"
+
+let private readLines<'T> (path: string) =
+    if File.Exists path then
+        File.ReadAllLines path
+        |> Array.toList
+        |> List.filter (fun line -> line.Trim() <> "")
+        |> List.mapi (fun index line -> Json.deserialize<'T> line |> Result.mapError (sprintf "%s line %d: %s" path (index + 1)))
+        |> List.sequenceResultM
+    else
+        Ok []
+
+let drawnFile (folder: string) = Path.Combine(folder, "drawn.jsonl")
+
+/// judged.jsonl and images.json, or judged-<name>.jsonl and images-<name>.json (a second judging of one draw).
+let judgedFile (folder: string) (name: string option) =
+    Path.Combine(folder, name |> Option.map (sprintf "judged-%s.jsonl") |> Option.defaultValue "judged.jsonl")
+
+let reportFile (folder: string) (name: string option) =
+    Path.Combine(folder, name |> Option.map (sprintf "images-%s.json") |> Option.defaultValue "images.json")
+
+let readDrawn (folder: string) = readLines<ImageSheets.Drawn> (drawnFile folder)
+
+let readJudged (folder: string) (name: string option) = readLines<Vision.Judged> (judgedFile folder name)
+
+let private appendLine (path: string) (value: 'T) =
+    File.AppendAllText(path, Json.serialize value + "\n")
+
+let private hasImage (root: Store.StoriesRoot) (story: string) (relative: string) =
+    File.Exists(Path.Combine(Store.folder root story, relative.Replace('/', Path.DirectorySeparatorChar)))
+
+/// Only the named scenarios (`--scenarios a,b`), or all.
+let private chosen (filter: string option) (scenario: string) =
+    match filter with
+    | Some names -> names.Split(',', StringSplitOptions.RemoveEmptyEntries) |> Array.exists (fun name -> name.Trim() = scenario)
+    | None -> true
+
+// ---------- Sheets ----------
+
+/// Every scenario's contact sheet and the index, from the stories, drawn.jsonl and the judged answers on disk.
+let writeSheets (source: Source) (judgedName: string option) =
+    result {
+        let! drawn = readDrawn source.Folder
+        let! judged = readJudged source.Folder judgedName
+        let answers = Vision.majorities judged
+        let flipped = (Vision.judgeNoise judged).FlippedKeys |> Set.ofList
+        Directory.CreateDirectory source.SheetsFolder |> ignore
+
+        let! perScenario =
+            source.Stories
+            |> List.traverseResultM (fun entry ->
+                result {
+                    let! story = Store.load source.Root entry.Story
+                    let storyAnswers = answers |> List.filter (fun (question, _) -> question.Story = entry.Story)
+
+                    let html =
+                        ImageSheets.storySheet
+                            { Scenario = entry.Scenario
+                              Story = entry.Story
+                              Prefix = source.Prefix entry.Story
+                              Pages = story.Pages
+                              Drawn = drawn |> List.filter (fun line -> line.Story = entry.Story) |> List.map (fun line -> line.Page, line) |> Map.ofList
+                              Answers = storyAnswers
+                              Flipped = flipped
+                              HasImage = hasImage source.Root entry.Story }
+
+                    File.WriteAllText(Path.Combine(source.SheetsFolder, $"{entry.Scenario}.html"), html)
+                    return entry.Scenario, (if storyAnswers.IsEmpty then None else Some(Vision.score storyAnswers))
+                })
+
+        let overall = if answers.IsEmpty then None else Some(Vision.score answers)
+        let path = Path.Combine(source.SheetsFolder, "index.html")
+        File.WriteAllText(path, ImageSheets.index $"RPGGen pictures {source.RunId}" perScenario overall)
+        return path
+    }
+
+let sheets (path: string) (judgedName: string option) =
+    match source path |> Result.bind (fun source -> writeSheets source judgedName) with
+    | Ok index ->
+        printfn "contact sheets: %s" index
+        0
+    | Error error ->
+        eprintfn "%s" error
+        2
+
+// ---------- Draw ----------
+
+/// What `images draw` draws: a frozen set (evals/images/<name>.jsonl), or one seed of a dev story run's pages
+/// (for looking only: not frozen, so not for decisions).
+type DrawFrom =
+    | FrozenSet of name: string
+    | StoryRun of folder: string * seed: int
+
+/// The stories to draw, one per scenario.
+let storiesOf (repoRoot: string) (from: DrawFrom) =
+    match from with
+    | FrozenSet name -> readSet (Path.Combine(repoRoot, "evals", "images", $"{name}.jsonl"))
+    | StoryRun(folder, seed) ->
+        readSet (Path.Combine(folder, "pages.jsonl"))
+        |> Result.map (List.filter (fun (_, storySeed, _) -> storySeed = seed))
+
+/// `images draw`: a new run folder with the stories drawn through ComfyUI (127.0.0.1:8188).
+let draw (repoRoot: string) (from: DrawFrom) (label: string) (reseed: string option) (scenarios: string option) (pagesSpec: string option) =
+    task {
+        let set =
+            match from with
+            | FrozenSet name -> name
+            | StoryRun(folder, seed) -> $"from {Path.GetFileName(Path.TrimEndingDirectorySeparator folder)} seed {seed}"
+
+        let prepared =
+            result {
+                do! reseed |> Option.forall Store.isStoryId |> Result.requireTrue "--reseed takes lower-case letters, digits and hyphens"
+                let! stories = storiesOf repoRoot from
+                let! pages = pagesSpec |> Option.map Illustrations.parsePages |> Option.sequenceResult
+                return stories |> List.filter (fun (scenario, _, _) -> chosen scenarios scenario), pages
+            }
+
+        match prepared with
+        | Error error ->
+            eprintfn "%s" error
+            return 2
+        | Ok([], _) ->
+            eprintfn "no scenario of set %s matches %A" set scenarios
+            return 2
+        | Ok(stories, pagesWanted) ->
+            let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
+            let folder = Path.Combine(repoRoot, "evals", "runs", runId)
+            let root = Store.StoriesRoot(Path.Combine(folder, "stories"))
+            Directory.CreateDirectory(Path.Combine(folder, "stories")) |> ignore
+
+            let manifest =
+                { Set = set
+                  Label = label
+                  Reseed = reseed
+                  GitCommit = Runner.git "rev-parse --short HEAD"
+                  Created = DateTime.Now.ToString("s")
+                  Stories = stories |> List.map (fun (scenario, _, _) -> {| Scenario = scenario; Story = storyId scenario reseed |}) }
+
+            File.WriteAllText(Path.Combine(folder, manifestFile), JsonSerializer.Serialize(manifest, Runner.reportOptions))
+            use http = new HttpClient()
+            let client = Comfy.client http Comfy.defaults
+            printfn "images draw %s: set %s, %d stories, reseed %A" runId set stories.Length reseed
+
+            let! fine =
+                stories
+                |> TaskSeq.ofList
+                |> TaskSeq.mapAsync (fun (scenario, seed, pages) ->
+                    task {
+                        match export root scenario seed reseed pages with
+                        | Error error ->
+                            printfn "%s: cannot write the story: %s" scenario error
+                            return [ false ]
+                        | Ok story ->
+                            let numbers =
+                                story.Pages
+                                |> List.map _.Number
+                                |> List.filter (fun number -> pagesWanted |> Option.forall (List.contains number))
+
+                            return!
+                                numbers
+                                |> TaskSeq.ofList
+                                |> TaskSeq.mapAsync (fun number ->
+                                    task {
+                                        let! outcome = Illustrate.page client Gpu.used root story number CancellationToken.None
+
+                                        let line: ImageSheets.Drawn =
+                                            match outcome with
+                                            | Ok made ->
+                                                { Scenario = scenario
+                                                  Story = story.Header.Id
+                                                  Page = number
+                                                  Image = Some made.Image
+                                                  Prompt = made.Prompt
+                                                  Seed = made.Seed
+                                                  Cast = made.Cast |> List.map Id.character
+                                                  Portraits = made.Portraits
+                                                  Timings = made.Timings
+                                                  GpuBefore = made.GpuBefore
+                                                  GpuAfter = made.Freed |> Result.toOption
+                                                  Error = made.Freed |> Result.either (fun _ -> None) Some }
+                                            | Error error ->
+                                                { Scenario = scenario
+                                                  Story = story.Header.Id
+                                                  Page = number
+                                                  Image = None
+                                                  Prompt = ""
+                                                  Seed = Illustrate.pageSeed story.Header.Id number
+                                                  Cast = []
+                                                  Portraits = []
+                                                  Timings = Map.empty
+                                                  GpuBefore = 0
+                                                  GpuAfter = None
+                                                  Error = Some error }
+
+                                        appendLine (drawnFile folder) line
+                                        let timings = line.Timings |> Map.toList |> List.map (fun (stage, seconds) -> $"{stage} {seconds:F1}s") |> String.concat ", "
+                                        printfn "  %s p%d %s %s" scenario number (line.Error |> Option.defaultValue "ok") timings
+                                        return line.Error.IsNone
+                                    })
+                                |> TaskSeq.toListAsync
+                    })
+                |> TaskSeq.toListAsync
+
+            match source folder |> Result.bind (fun source -> writeSheets source None) with
+            | Ok index -> printfn "contact sheets: %s" index
+            | Error error -> printfn "sheets: %s" error
+
+            printfn "written: %s" folder
+            return if fine |> List.concat |> List.forall id then 0 else 1
+    }
+
+// ---------- Judge ----------
+
+/// Each metric's lowest and highest value over the repeats.
+let ranges (byRepeat: Vision.ImageMetrics list) =
+    match byRepeat |> List.map ImageSheets.metricRows with
+    | [] -> []
+    | first :: _ as rows ->
+        first
+        |> List.mapi (fun index (name, _) ->
+            let rates =
+                rows
+                |> List.map (fun (row: (string * Stats.Ratio) list) -> (snd (List.item index row)).Rate)
+                |> List.filter (Double.IsNaN >> not)
+
+            {| Metric = name
+               Min = (if rates.IsEmpty then nan else List.min rates)
+               Max = (if rates.IsEmpty then nan else List.max rates) |})
+
+let calibrationFile (repoRoot: string) = Path.Combine(repoRoot, "evals", "images", "calibration.json")
+
+/// images.json: the metrics of a judged run (majority, per repeat, per scenario), the judge's noise, per character,
+/// the most missed attributes, timings, and agreement with Ryan when the calibration file is about this run.
+let report (repoRoot: string) (source: Source) (judgedName: string option) (judged: Vision.Judged list) (drawn: ImageSheets.Drawn list) (model: obj) =
+    let answers = Vision.majorities judged
+    let repeats = judged |> List.map _.Repeat |> List.distinct |> List.sort
+
+    let byRepeat =
+        repeats
+        |> List.map (fun repeat ->
+            judged |> List.filter (fun line -> line.Repeat = repeat) |> List.map (fun line -> line.Question, Vision.answerOf line) |> Vision.score)
+
+    let noise = Vision.judgeNoise judged
+
+    let calibration =
+        let path = calibrationFile repoRoot
+
+        if File.Exists path then
+            match Json.deserialize<Vision.CalibrationItem list> (File.ReadAllText path) with
+            | Ok items when items |> List.exists (fun item -> item.Run = source.RunId) ->
+                Some(Vision.agreement (items |> List.filter (fun item -> item.Run = source.RunId)) answers)
+            | _ -> None
+        else
+            None
+
+    let seconds (key: string -> bool) =
+        let values = drawn |> List.collect (fun line -> line.Timings |> Map.toList |> List.filter (fst >> key) |> List.map snd)
+        {| P50 = Stats.median values; P95 = Stats.percentile 0.95 values; Count = values.Length |}
+
+    {| RunId = source.RunId
+       Judged = judgedName |> Option.defaultValue "judged"
+       GitCommit = Runner.git "rev-parse --short HEAD"
+       Model = model
+       Repeats = repeats.Length
+       QuestionsPerRepeat = answers.Length
+       SecondsPerQuestion =
+        {| P50 = Stats.median (judged |> List.map _.Seconds)
+           P95 = Stats.percentile 0.95 (judged |> List.map _.Seconds) |}
+       Majority = Vision.score answers
+       Readable = ImageSheets.metricRows (Vision.score answers) |> List.map (fun (name, ratio) -> $"{name}: {Stats.format ratio}")
+       ByRepeat = byRepeat
+       Range = ranges byRepeat
+       ByScenario =
+        answers
+        |> List.groupBy (fun (question, _) -> question.Scenario)
+        |> List.map (fun (scenario, rows) -> {| Scenario = scenario; Metrics = Vision.score rows |})
+       Noise = {| Flips = noise.Flips; LargestSpread = noise.LargestSpread |}
+       Characters = Vision.characters answers
+       MissedAttributes = Vision.missedAttributes answers
+       Drawing =
+        {| Page = seconds ((=) "page")
+           Portrait = seconds (fun stage -> stage.StartsWith "portrait-")
+           Free = seconds ((=) "free")
+           GpuMiBBefore = drawn |> List.map _.GpuBefore |> List.fold max 0
+           GpuMiBAfter = drawn |> List.choose _.GpuAfter |> List.fold max 0
+           Failed = drawn |> List.filter _.Error.IsSome |> List.length |}
+       Calibration = calibration |}
+
+/// `images judge`: every question of every drawn picture, `repeats` times, through LM Studio's Gemma 4 with vision.
+let judge (repoRoot: string) (path: string) (repeats: int) (judgedName: string option) (scenarios: string option) (pagesSpec: string option) =
+    task {
+        let prepared =
+            result {
+                let! source = source path
+                let! drawn = readDrawn source.Folder
+                let! pages = pagesSpec |> Option.map Illustrations.parsePages |> Option.sequenceResult
+                do! not (File.Exists(judgedFile source.Folder judgedName)) |> Result.requireTrue $"{judgedFile source.Folder judgedName} exists: judge again with --as <name>"
+
+                let! questions =
+                    source.Stories
+                    |> List.filter (fun entry -> chosen scenarios entry.Scenario)
+                    |> List.traverseResultM (fun entry ->
+                        Store.load source.Root entry.Story
+                        |> Result.map (fun story ->
+                            let drawnCast (number: int) =
+                                drawn |> List.tryFind (fun line -> line.Story = entry.Story && line.Page = number && line.Image.IsSome) |> Option.map _.Cast
+
+                            Vision.questions entry.Scenario entry.Story story.Pages drawnCast (hasImage source.Root entry.Story)
+                            |> List.filter (fun question ->
+                                match pages, question.Page with
+                                | Some wanted, Some page -> List.contains page wanted
+                                | Some _, None -> false // --pages: page pictures only
+                                | None, _ -> true)))
+                    |> Result.map List.concat
+
+                return source, drawn, questions
+            }
+
+        match prepared with
+        | Error error ->
+            eprintfn "%s" error
+            return 2
+        | Ok(_, _, []) ->
+            eprintfn "nothing to judge: no pictures matched"
+            return 2
+        | Ok(source, drawn, questions) ->
+            use http = new HttpClient(Timeout = TimeSpan.FromMinutes 5.0)
+            let! model = Runner.loadedModel http
+            let output = judgedFile source.Folder judgedName
+            let images = questions |> List.map (fun question -> question.Story, question.Image) |> List.distinct
+            printfn "images judge %s: %d questions on %d pictures x %d repeats; model %A" source.RunId questions.Length images.Length repeats model
+
+            let! judged, stopped =
+                Vision.judgeAll
+                    (fun repeat question -> Vision.ask http Llm.defaults (Store.folder source.Root question.Story) repeat question CancellationToken.None)
+                    (fun index line ->
+                        appendLine output line
+
+                        if (index + 1) % 100 = 0 || index + 1 = questions.Length then
+                            printfn "  repeat %d: %d/%d questions (last %.2f s, %s %s)" line.Repeat (index + 1) questions.Length line.Seconds line.Question.Story line.Question.Image)
+                    repeats
+                    questions
+
+            match stopped with
+            | Some why when judged.IsEmpty ->
+                eprintfn "images judge stopped: %s" why
+                return 2
+            | _ ->
+                stopped |> Option.iter (eprintfn "images judge STOPPED part-way (the answers so far are in %s): %s" output)
+
+                let unansweredCount = judged |> List.filter (Vision.answerOf >> Vision.unanswered) |> List.length
+                let modelInfo = model |> Option.map (fun (state, context) -> {| Name = Llm.defaults.Model; State = state; Context = context |} :> obj) |> Option.defaultValue (Llm.defaults.Model :> obj)
+                let summary = report repoRoot source judgedName judged drawn modelInfo
+                File.WriteAllText(reportFile source.Folder judgedName, JsonSerializer.Serialize(summary, Runner.reportOptions))
+                printfn "%s" (String.Join("\n", summary.Readable))
+                printfn "unanswered %d of %d; seconds per question p50 %.2f" unansweredCount judged.Length summary.SecondsPerQuestion.P50
+
+                match writeSheets source judgedName with
+                | Ok index -> printfn "contact sheets: %s" index
+                | Error error -> printfn "sheets: %s" error
+
+                printfn "written: %s" (reportFile source.Folder judgedName)
+                return if summary.Majority.Usable && stopped.IsNone then 0 else 1
+    }
+
+// ---------- Compare ----------
+
+let private runFolder (repoRoot: string) (run: string) =
+    if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
+
+/// `images compare <base>[,<base>] <new>`: passes gained and lost question by question, and the call per class.
+let compare (repoRoot: string) (baseRuns: string) (newRun: string) (judgedName: string option) =
+    let load (run: string) =
+        readJudged (runFolder repoRoot run) judgedName |> Result.map (fun judged -> run, judged)
+
+    let loaded =
+        result {
+            let! bases = baseRuns.Split(',', StringSplitOptions.RemoveEmptyEntries) |> List.ofArray |> List.traverseResultM load
+            let! candidate = load newRun
+            do! (bases @ [ candidate ]) |> List.forall (snd >> List.isEmpty >> not) |> Result.requireTrue "a run has no judged answers"
+            return bases, candidate
+        }
+
+    match loaded with
+    | Error error ->
+        eprintfn "%s" error
+        2
+    | Ok(bases, (newName, newJudged)) ->
+        let verdictsOf (judged: Vision.Judged list) = Vision.verdicts (Vision.majorities judged)
+        let after = verdictsOf newJudged
+        let against = bases |> List.map (fun (name, judged) -> name, Vision.pairs (verdictsOf judged) after)
+
+        let between =
+            match bases with
+            | [ (_, first); (_, second) ] -> Some(Vision.pairs (verdictsOf first) (verdictsOf second))
+            | _ -> None
+
+        let flips =
+            (bases @ [ newName, newJudged ])
+            |> List.map (snd >> Vision.flipsByClass)
+
+        for cls in Vision.classes do
+            let nets = against |> List.map (fun (_, pairs) -> pairs[cls].Gained - pairs[cls].Lost)
+            let baselineNet = between |> Option.map (fun pairs -> pairs[cls].Gained - pairs[cls].Lost) |> Option.defaultValue 0
+            let judgeFlips = flips |> List.map (fun flipped -> flipped.TryFind cls |> Option.defaultValue 0) |> List.fold max 0
+
+            let lines =
+                against
+                |> List.map (fun (name, pairs) -> $"vs {name}: +{pairs[cls].Gained} -{pairs[cls].Lost} of {pairs[cls].Paired}")
+                |> String.concat "; "
+
+            printfn "%A: %s; between baselines %s; judge flips %d -> %A" cls lines (between |> Option.map (fun _ -> string baselineNet) |> Option.defaultValue "n/a (one baseline)") judgeFlips (Vision.call nets baselineNet judgeFlips)
+
+        if between.IsNone then
+            printfn "(one baseline: the drawing noise is unknown; docs/evals.md asks for two baseline draws)"
+
+        0
+
+// ---------- Calibrate ----------
+
+/// `images calibrate <run>`: 60 Shown questions for Ryan (evals/images/calibration.json, never overwritten) and a
+/// page in the run folder showing each picture with its question (the judge's answer is not shown).
+let calibrate (repoRoot: string) (run: string) (judgedName: string option) =
+    let path = calibrationFile repoRoot
+
+    let made =
+        result {
+            do! not (File.Exists path) |> Result.requireTrue $"{path} exists (it is frozen; remove it in a commit of its own to start again)"
+            let! source = source (runFolder repoRoot run)
+            let! judged = readJudged source.Folder judgedName
+            do! (not judged.IsEmpty) |> Result.requireTrue "the run has not been judged"
+            let items = Vision.calibrationSample source.RunId (Vision.majorities judged)
+            File.WriteAllText(path, JsonSerializer.Serialize(items, Runner.reportOptions))
+
+            let rows =
+                items
+                |> List.mapi (fun index item ->
+                    let image = Path.Combine(Store.folder source.Root item.Story, item.Image).Replace('\\', '/')
+                    let width = if item.Image.StartsWith "portraits/" then 240 else 512
+                    $"<div style='margin:12px 0'><b>{index + 1}.</b> Is this shown on <b>{Net.WebUtility.HtmlEncode item.Name}</b>: {Net.WebUtility.HtmlEncode item.Attribute}?<br><img src='file:///{image}' width={width}></div>")
+                |> String.concat ""
+
+            let page = Path.Combine(source.Folder, "calibration.html")
+            File.WriteAllText(page, $"<!doctype html><meta charset=utf-8><title>Calibration</title><body style='font:15px sans-serif;margin:16px'><p>Answer each in evals/images/calibration.json (Answer: yes, no or unsure), in the same order.</p>{rows}")
+            return items.Length, page
+        }
+
+    match made with
+    | Ok(count, page) ->
+        printfn "%d questions written to %s; to answer by eye: %s" count path page
+        0
+    | Error error ->
+        eprintfn "%s" error
+        2

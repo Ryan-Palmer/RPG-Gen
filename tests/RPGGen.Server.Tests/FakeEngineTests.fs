@@ -85,7 +85,7 @@ let tests =
           }
 
           testTask "an opening streams narration then the canned opening page" {
-              let! outcome, events = record (instant.Opening "canned" Fixture.story.Header)
+              let! outcome, events = record (instant.Opening (Backend.FromTale "canned") Fixture.story.Header)
               let page: Page = Expect.wantOk outcome "the fake opening succeeds"
               Expect.equal (shape (List.head events)) "Stage narrating" "the opening only narrates"
               Expect.equal page.Events canned.Head.Events "the canned opening's events"

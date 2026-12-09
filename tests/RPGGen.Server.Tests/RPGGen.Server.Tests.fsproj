@@ -10,12 +10,14 @@
     <Compile Include="ScribeTests.fs" />
     <Compile Include="FakeEngineTests.fs" />
     <Compile Include="PicturesTests.fs" />
+    <Compile Include="BeginningTests.fs" />
     <Compile Include="StoryViewTests.fs" />
     <Compile Include="SettingsTests.fs" />
     <Compile Include="StoreTests.fs" />
     <Compile Include="SseTests.fs" />
     <Compile Include="RepliesTests.fs" />
     <Compile Include="UndoTests.fs" />
+    <Compile Include="TurnTests.fs" />
     <Compile Include="PlayersViewTests.fs" />
     <Compile Include="FailuresTests.fs" />
     <Compile Include="Main.fs" />

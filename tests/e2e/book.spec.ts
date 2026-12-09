@@ -192,13 +192,14 @@ test.describe("the book", () => {
     await page.goto(`/#/${story}`);
     await expect(book(page)).toHaveAttribute("data-state", "still");
     await page.getByRole("button", { name: "New story" }).click(); // opens the library at its tales
-    await expect(page.locator(".tale")).toHaveCount(1); // the fake engine has one tale
+    await expect(page.locator(".tale:not(.own-tale)")).toHaveCount(1); // the fake engine has one tale
+    await expect(page.locator(".own-tale")).toHaveCount(1); // and the wizard's card
     await expect(page.locator(".tale-party")).toHaveText("with Mira and Bram");
     await expect(page.locator(".volume")).toHaveCount(2);
     await snap(page, "library");
 
     page.once("dialog", (dialog) => void dialog.accept());
-    await page.locator(".begin").click();
+    await page.locator("[data-tale]").click();
     await expect(page.locator("#right-page .live")).toBeVisible();
     await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
     await settledOn(page, 0);
@@ -268,7 +269,7 @@ test.describe("the book", () => {
     await snap(page, "first-run");
 
     empty = false;
-    await page.locator(".begin").click(); // no story open, so no confirmation
+    await page.locator("[data-tale]").click(); // no story open, so no confirmation
     await expect(book(page)).not.toHaveClass(/closed/);
     await expect(page.locator("#right-page .live")).toBeVisible();
     await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
@@ -321,5 +322,96 @@ test.describe("with reduced motion", () => {
     await page.locator("body").press("ArrowRight");
     await settledOn(page, last);
     expect(leaves.filter((count) => count > 0)).toEqual([]);
+  });
+});
+
+test.describe("the new-story wizard", () => {
+  /** Open the wizard from the library. */
+  async function openWizard(page: BrowserPage) {
+    await page.goto(`/#/${story}`);
+    await expect(book(page)).toHaveAttribute("data-state", "still");
+    await page.getByRole("button", { name: "New story" }).click();
+    await page.locator("[data-own]").click();
+    await expect(page.locator("form.wizard")).toBeVisible();
+  }
+
+  const wizard = (page: BrowserPage) => page.locator("form.wizard");
+  const card = (page: BrowserPage, index: number) => page.locator(".character-card").nth(index);
+
+  test("offers Core's classes, keeps the array a permutation, and lists every reason it is refused", async ({ page }) => {
+    await openWizard(page);
+    await expect(card(page, 0).locator("select[name=class] option")).toHaveCount(12);
+
+    // The rogue's suggested array; then Strength takes the 15 and Dexterity gets Strength's 12.
+    await card(page, 0).locator("select[name=class]").selectOption("rogue");
+    await expect(card(page, 0).locator("select[data-ability=Dexterity]")).toHaveValue("15");
+    await card(page, 0).locator("select[data-ability=Strength]").selectOption("15");
+    await expect(card(page, 0).locator("select[data-ability=Dexterity]")).toHaveValue("12");
+
+    // Expertise is offered only among the skills ticked.
+    await expect(card(page, 0).locator(".expertise-choice input")).toHaveCount(0);
+    await card(page, 0).locator(".skills-choice input").first().check();
+    await expect(card(page, 0).locator(".expertise-choice input")).toHaveCount(1);
+
+    await wizard(page).locator("[name=title]").fill("The Lantern Road");
+    await wizard(page).getByRole("button", { name: "Begin this tale" }).click();
+    const reasons = page.locator(".wizard-errors li");
+    await expect(reasons.first()).toBeVisible();
+    await expect(reasons.filter({ hasText: "the genre is empty" })).toHaveCount(1);
+    await expect(reasons.filter({ hasText: "Expertise" })).toHaveCount(1);
+    await snap(page, "wizard-refused");
+
+    // Nothing typed is lost: not on refusal, not on closing and reopening.
+    await expect(wizard(page).locator("[name=title]")).toHaveValue("The Lantern Road");
+    await page.locator("#panel-close").click();
+    await page.getByRole("button", { name: "New story" }).click();
+    await page.locator("[data-own]").click();
+    await expect(wizard(page).locator("[name=title]")).toHaveValue("The Lantern Road");
+  });
+
+  test("a written world begins a story under its own title, and the request carries the choices", async ({ page }) => {
+    await openWizard(page);
+    const form = wizard(page);
+    await form.locator("[name=title]").fill("The Lantern Road");
+    await form.locator("[name=genre]").fill("low fantasy on a cold coast");
+    await form.locator("[name=place]").fill("Mill Ford");
+    await form.locator("[name=place-description]").fill("A ford by a ruined mill.");
+    await form.locator("[name=place-looks]").fill("a river crossing by a ruined stone watermill");
+
+    await card(page, 0).locator("[name=name]").fill("Wren");
+    await card(page, 0).locator("[name=looks]").fill("a thin young woman in a grey hooded cloak");
+    await card(page, 0).locator("select[name=class]").selectOption("fighter");
+    await card(page, 0).locator(".skills-choice input").nth(0).check();
+    await card(page, 0).locator(".skills-choice input").nth(1).check();
+    await expect(card(page, 0).locator(".skills-choice input:disabled")).toHaveCount(
+      (await card(page, 0).locator(".skills-choice input").count()) - 2,
+    );
+
+    await form.getByRole("button", { name: "Add a character" }).click();
+    await card(page, 1).locator("[name=name]").fill("Odo");
+    await card(page, 1).locator("[name=looks]").fill("a stout old man with a white beard and a patched blue robe");
+    await card(page, 1).locator("select[name=class]").selectOption("wizard");
+    await card(page, 1).locator(".skills-choice input").nth(0).check();
+    await card(page, 1).locator(".skills-choice input").nth(1).check();
+
+    const begun = page.waitForRequest((request) => request.method() === "POST" && new URL(request.url()).pathname === "/api/stories");
+    await form.getByRole("button", { name: "Begin this tale" }).click();
+    const body = (await begun).postDataJSON() as {
+      World: { Title: string; StartHour: number; Party: { Name: string; Class: string; Array: Record<string, number>; Plus2: string; Plus1: string; Skills: string[] }[] };
+    };
+    expect(body.World.Title).toBe("The Lantern Road");
+    expect(body.World.Party.map((pc) => [pc.Name, pc.Class])).toEqual([["Wren", "fighter"], ["Odo", "wizard"]]);
+    for (const pc of body.World.Party) {
+      expect(Object.values(pc.Array).sort((first, second) => first - second)).toEqual([8, 10, 12, 13, 14, 15]);
+      expect(pc.Plus2).not.toBe(pc.Plus1);
+      expect(pc.Skills).toHaveLength(2);
+    }
+
+    // The fake engine writes its canned opening, but the story is the wizard's: its title, its own folder.
+    await expect(page.locator("#story-title")).toHaveText("The Lantern Road");
+    await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+    await settledOn(page, 0);
+    await expect(page).toHaveURL(/#\/\d{8}-\d{6}-the-lantern-road\/0$/);
+    await expect(page.locator("#panel")).toBeHidden();
   });
 });

@@ -1,0 +1,113 @@
+/// What a new-story request begins from: a tale by key, the first tale for an empty body, a written world checked by
+/// Core.Creation before any folder exists, and never the first tale by accident (review, 9 Dec).
+module RPGGen.Server.Tests.BeginningTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Server
+open RPGGen.Server.Backend
+
+let private tales: Tale list =
+    [ { Key = "compass"; Title = "The Silver Compass"; Genre = "coast"; Party = [ "Mira"; "Bram" ] }
+      { Key = "bell"; Title = "The Drowned Bell"; Genre = "canals"; Party = [ "Ysolde"; "Fenn" ] } ]
+
+let private rogue: Creation.PcChoice =
+    { Name = "Wren"
+      Concept = "a quiet thief"
+      Looks = "a thin woman in a grey cloak"
+      Class = "rogue"
+      Array = (Creation.suggested "rogue").Value
+      Plus2 = Dexterity
+      Plus1 = Intelligence
+      Skills = [ Stealth; Perception; Acrobatics; Investigation ]
+      Expertise = [ Stealth; Perception ] }
+
+let private world: Creation.WorldChoice =
+    { Title = "Mill Ford"
+      Genre = "fantasy"
+      Tone = "wry"
+      Magic = "rare"
+      Limits = "no gods"
+      ArtStyle = "woodcut engraving"
+      Place = "Mill Ford"
+      PlaceDescription = "A ford by a ruined mill."
+      PlaceLooks = "a river crossing by a ruined watermill"
+      Weather = "rain"
+      StartHour = 9
+      Party = [ rogue ] }
+
+let private body (request: Program.NewStoryRequest) = Json.serialize request
+
+[<Tests>]
+let tests =
+    testList
+        "beginnings"
+        [ test "an empty body begins the first tale; a key begins that tale" {
+              Expect.equal (Program.beginningOf tales "") (Ok("The Silver Compass", FromTale "compass")) "empty: the first"
+              Expect.equal (Program.beginningOf tales "{}") (Ok("The Silver Compass", FromTale "compass")) "{}: the first"
+
+              Expect.equal
+                  (Program.beginningOf tales (body { Tale = Some "bell"; World = None }))
+                  (Ok("The Drowned Bell", FromTale "bell"))
+                  "the named tale"
+          }
+
+          test "an unknown tale or unreadable JSON is an error, never the first tale" {
+              Expect.stringContains
+                  (Expect.wantError (Program.beginningOf tales (body { Tale = Some "nowhere"; World = None })) "unknown key" |> String.concat "; ")
+                  "no tale"
+                  "says which"
+
+              Expect.stringContains (Expect.wantError (Program.beginningOf tales "{\"World\": {\"Title\": 3}") "bad JSON" |> String.concat "; ") "unreadable" "unreadable"
+          }
+
+          test "a written world becomes its opening spec, titled by the world" {
+              match Program.beginningOf tales (body { Tale = None; World = Some world }) with
+              | Ok(title, Written spec) ->
+                  Expect.equal title "Mill Ford" "the world's title"
+                  Expect.equal (spec.Party |> List.map _.Name) [ "Wren" ] "the party"
+                  Expect.equal spec.Party.Head.Abilities.Dex 17 "15 + 2"
+                  Expect.isNonEmpty spec.Party.Head.Gear "the rogue's kit"
+              | other -> failtest $"expected a written world, got %A{other}"
+          }
+
+          test "a written world that breaks the rules is refused with every reason" {
+              let bad = { world with Title = ""; Party = [ { rogue with Expertise = [] } ] }
+              let reasons = Expect.wantError (Program.beginningOf tales (body { Tale = None; World = Some bad })) "refused"
+              Expect.isGreaterThanOrEqual reasons.Length 2 "one reason per line"
+              let error = String.concat "; " reasons
+              Expect.stringContains error "title is empty" "the title"
+              Expect.stringContains error "Expertise" "the expertise"
+          }
+
+          test "a world with a null or missing text field is refused, never a server error" {
+              let written = body { Tale = None; World = Some world }
+
+              for broken in
+                  [ written.Replace("\"Title\":\"Mill Ford\"", "\"Title\":null")
+                    written.Replace("\"Genre\":\"fantasy\",", "")
+                    written.Replace("\"Name\":\"Wren\"", "\"Name\":null") ] do
+                  Expect.notEqual broken written "the test changed the body"
+
+                  match (try Ok(Program.beginningOf tales broken) with error -> Error error.Message) with
+                  | Ok outcome -> Expect.isError outcome broken
+                  | Error thrown -> failtest $"threw instead of refusing: {thrown}"
+          }
+
+          test "the wizard's offer: classes, the six abilities with their fields, the array, limits and a style" {
+              let offer = StoryView.creation
+              Expect.equal offer.Classes.Length 12 "twelve classes"
+              Expect.equal (offer.Abilities |> List.map _.Field) [ "Str"; "Dex"; "Con"; "Int"; "Wis"; "Cha" ] "fields"
+              Expect.equal offer.StandardArray Creation.standardArray "the array"
+              Expect.isNotEmpty offer.ArtStyle "a default style (Creation requires one)"
+              Expect.equal (offer.MaxParty, offer.MaxTitle) (4, 60) "limits"
+          }
+
+          test "the class data offers the twelve SRD classes with their skills and kits" {
+              Expect.equal StoryView.classes.Length 12 "twelve classes"
+              let rogueView = StoryView.classes |> List.find (fun view -> view.Key = "rogue")
+              Expect.equal rogueView.Expertise 2 "rogue expertise"
+              Expect.contains (rogueView.Skills |> List.map _.Name) "Sleight of Hand" "spaced skill names"
+              Expect.contains rogueView.Kit "Thieves' Tools" "the kit"
+          } ]

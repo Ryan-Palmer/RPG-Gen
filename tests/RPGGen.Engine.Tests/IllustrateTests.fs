@@ -271,6 +271,16 @@ let tests =
                       Directory.Delete(folder, true)
           }
 
+          test "the state slice leaves out empty world-bible parts (issue #72)" {
+              let full = Prompts.stateSlice opened []
+              Expect.stringContains full " Tone: " "a tale has a tone"
+
+              let quiet = { opened with Bible = { opened.Bible with Tone = ""; Magic = " "; Limits = "" } }
+              let slice = Prompts.stateSlice quiet []
+              let worldLine = slice.Split('\n') |> Array.find (fun line -> line.StartsWith "WORLD:") |> _.TrimEnd()
+              Expect.equal worldLine $"WORLD: {opened.Bible.Title}. Genre: {opened.Bible.Genre}." "no bare labels"
+          }
+
           test "PNG size from the header" {
               Expect.equal (pngSize (pngHeader 768 1024)) (Ok(768, 1024)) "size"
               Expect.isError (pngSize (Encoding.ASCII.GetBytes "not an image at all, really")) "not a PNG"

@@ -137,11 +137,13 @@ let heal (character: Character) (amount: int) =
           LifeChanged(character.Id, Alive)
           ConditionRemoved(character.Id, Unconscious) ]
 
-/// Conditions whose time is up when the clock reaches `now`.
+/// Conditions whose time is up when the clock reaches `now`. A downed character's Unconscious never expires: only
+/// healing ends it (#82).
 let expiries (world: World) (now: int) =
     [ for character in world.Characters.Values do
           for KeyValue(condition, until) in character.Conditions do
               match until with
+              | Some _ when condition = Unconscious && character.Life = Down -> ()
               | Some(GameTime expiresAt) when expiresAt <= now -> ConditionRemoved(character.Id, condition)
               | _ -> () ]
 
@@ -194,6 +196,11 @@ let rest (rng: Rng) (world: World) (kind: RestKind) =
               if recharges |> List.contains resource.Recharge && resource.Current < resource.Max then
                   ResourceSet(character.Id, name, resource.Max) ]
 
+    // The clock moves after the recovery, against the world it leaves, so a condition the recovery already
+    // ended (a downed PC's Unconscious) is not removed a second time by expiry (#82).
+    let thenTime minutes recovery =
+        recovery @ advanceTime (Evolve.fold world recovery) minutes
+
     match kind with
     | ShortRest ->
         [ for character in members do
@@ -206,8 +213,8 @@ let rest (rng: Rng) (world: World) (kind: RestKind) =
               if hp <> character.Hp.Current then
                   yield! heal character (hp - character.Hp.Current)
 
-              yield! refill character [ OnShortRest ]
-          yield! advanceTime world 60 ]
+              yield! refill character [ OnShortRest ] ]
+        |> thenTime 60
     | LongRest ->
         [ for character in members do
               if character.Hp.Current < character.Hp.Max then
@@ -219,8 +226,8 @@ let rest (rng: Rng) (world: World) (kind: RestKind) =
               yield! refill character [ OnShortRest; OnLongRest ]
 
               if character.Exhaustion > 0 then
-                  ExhaustionSet(character.Id, character.Exhaustion - 1)
-          yield! advanceTime world 480 ]
+                  ExhaustionSet(character.Id, character.Exhaustion - 1) ]
+        |> thenTime 480
 
 /// Breadth-first search over exits: `seen` holds every place queued so far, `frontier` the queue.
 [<TailCall>]
@@ -398,8 +405,16 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
 
             let here = LocationId id
 
+            // Entering needs a route from the party's place (#83): the new place must join one the party can reach
+            // by exits, here included. That is MoveParty's rule, so it allows exactly what CreateLocation (not
+            // entering) followed by MoveParty already allows; joining only "here" would make the one op stricter
+            // than the two.
             let! () =
-                require [ not spec.PartyEntersNow || connect.IsSome, "the party can only enter a new place connected to a known one" ]
+                require
+                    [ not spec.PartyEntersNow || connect.IsSome, "the party can only enter a new place connected to a known one"
+                      not spec.PartyEntersNow
+                      || connect |> Option.forall (reachable world world.PartyLocation),
+                      "the party can only enter a new place joined to here or to a place it can reach from here" ]
 
             return
                 [ LocationCreated
@@ -567,7 +582,14 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                       minutes |> Option.forall (fun duration -> duration > 0),
                       "minutes must be positive (or null for until removed)" ]
 
-            let until = minutes |> Option.map (fun duration -> GameTime(World.minutes world.Clock + duration))
+            // A downed PC is unconscious until healed (#82): a timed Unconscious on them keeps no expiry, or the
+            // clock would wake them at 0 HP. Accepted rather than refused, so no repair round for a harmless op.
+            let until =
+                if condition = Unconscious && character.Life = Down then
+                    None
+                else
+                    minutes |> Option.map (fun duration -> GameTime(World.minutes world.Clock + duration))
+
             return [ ConditionAdded(character.Id, condition, until) ]
         }
 

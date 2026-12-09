@@ -8,6 +8,10 @@
   <ItemGroup>
     <Compile Include="RunnerTests.fs" />
     <Compile Include="SetsTests.fs" />
+    <Compile Include="ChecklistTests.fs" />
+    <Compile Include="VisionTests.fs" />
+    <Compile Include="ImagesTests.fs" />
+    <Compile Include="JudgeRunTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

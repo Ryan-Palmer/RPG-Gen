@@ -1,5 +1,6 @@
 /// Only what the players may see leaves the server (#77): no hidden exits or the places behind them, no DM
-/// notebook, facts or lore, no Resolver ops or beat, no dice seed. Checked on the JSON the browser gets.
+/// notebook, facts or lore, no Resolver ops or beat, no dice seed. Checked on the JSON the browser gets (the
+/// /story-files filter is tested in TurnTests).
 module RPGGen.Server.Tests.PlayersViewTests
 
 open System
@@ -175,13 +176,4 @@ let tests =
                   Expect.equal (leaks text) [] "nothing hidden in the stream"
               finally
                   Directory.Delete(root, true)
-          }
-
-          test "story files are pictures and sound only, never the story's own files" {
-              let types = Program.storyFileTypes ()
-              let served (path: string) = fst (types.TryGetContentType path)
-              Expect.isTrue (served "s/pages/3.png") "a page's picture"
-              Expect.isTrue (served "s/portraits/MIRA.PNG") "any case"
-              Expect.isFalse (served "s/story.json") "the header (the seed)"
-              Expect.isFalse (served "s/pages.jsonl") "the page log (the notebook)"
           } ]

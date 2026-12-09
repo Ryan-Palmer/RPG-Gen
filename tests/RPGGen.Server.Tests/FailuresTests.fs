@@ -60,3 +60,13 @@ let tests =
               Expect.equal message.Length Failures.longest "clipped"
               Expect.isTrue (message.EndsWith "…") "marked as clipped"
           } ]
+
+[<Tests>]
+let beginnings =
+    testList
+        "failures (new story)"
+        [ test "an unreadable new-story request names no parser detail (#78)" {
+              let tales: Backend.Tale list = []
+              let reasons = Expect.wantError (Program.beginningOf tales "{\"World\": {\"Title\": 3}") "unreadable"
+              Expect.equal reasons [ "the request could not be read (unreadable JSON)" ] "one short reason"
+          } ]

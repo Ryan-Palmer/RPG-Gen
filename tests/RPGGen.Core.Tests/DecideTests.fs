@@ -237,6 +237,30 @@ let tests =
               Expect.exists errors (fun error -> error.Contains "expertise is chosen twice") "expertise"
           }
 
+          test "the start place gets a valid id: cut to the limit, a fallback when the name gives none (#86)" {
+              let startOf name =
+                  let events = Expect.wantOk (Setup.opening { Fixture.opening with StartName = name }) "valid"
+                  let opened = Evolve.fold Evolve.empty events
+                  Expect.isEmpty (Invariants.check Evolve.empty opened) $"no broken invariants for '{name}'"
+                  Id.location opened.PartyLocation
+
+              Expect.equal (startOf "Cliff Foot") "cliff-foot" "a short name is unchanged"
+              let long = startOf "The Long Grey Shingle Beach Beneath The Weeping Cliffs Of Morrow"
+              Expect.equal long "the-long-grey-shingle-beach-beneath-the" "cut to 40, no trailing hyphen"
+              Expect.equal (startOf "北の森") "start" "no ASCII letters: the fallback"
+          }
+
+          test "a sheet wears one body armour and one shield at most (#86)" {
+              let withGear gear = { Fixture.bram with Gear = Fixture.bram.Gear @ gear }
+              let refusedFor spec = Expect.wantError (Setup.opening { Fixture.opening with Party = [ spec ] }) "refused"
+              let plate = { Name = "Plate"; Kind = Armor "plate-armor"; Equip = true }: Setup.GearSpec
+              Expect.exists (refusedFor (withGear [ plate ])) (fun error -> error.Contains "body armour") "two suits"
+              let shield = { Name = "Buckler"; Kind = Armor "shield"; Equip = true }: Setup.GearSpec
+              Expect.exists (refusedFor (withGear [ shield ])) (fun error -> error.Contains "shield") "two shields"
+              let spare = Setup.opening { Fixture.opening with Party = [ withGear [ { plate with Equip = false } ] ] }
+              Expect.isOk spare "a spare suit carried, not worn, is fine"
+          }
+
           test "a PC at 0 HP goes down and unconscious; an NPC dies" {
               let events = Decide.damage (mira' world) 9 Bludgeoning "fall"
               Expect.contains events (LifeChanged(miraId, Down)) ""
@@ -321,6 +345,25 @@ let tests =
                               PartyEntersNow = false } ]
 
               decide [ 1 ] withIsle (MoveParty(LocationId "far-isle")) |> rejectedWith 1
+          }
+
+          test "the party enters a new place only by a route from where it is (#83)" {
+              let place name connectTo enters =
+                  CreateLocation
+                      { Name = name
+                        Description = "d"
+                        Visual = "v"
+                        ConnectTo = connectTo |> Option.map Place
+                        WayThere = "on"
+                        WayBack = "back"
+                        PartyEntersNow = enters }
+
+              let built, _ = apply world [ place "Far Isle" None false; place "Upper Ledge" (Some "ledge-cave") false ]
+              decide [ 1 ] built (place "Isle Hut" (Some "far-isle") true) |> rejectedWith 1
+              Expect.isOk (decide [ 1 ] built (place "Isle Hut" (Some "far-isle") false)) "made, but not entered"
+              Expect.isOk (decide [ 1 ] built (place "Rock Pool" (Some "here") true)) "beside the party"
+              let entered, _ = apply built [ place "Gull Nest" (Some "upper-ledge") true ]
+              Expect.equal entered.PartyLocation (LocationId "gull-nest") "two hops away, by exits"
           }
 
           test "new things get ids from their names, uniquely" {
@@ -439,6 +482,43 @@ let tests =
               Expect.isFalse ((mira' later).Conditions.ContainsKey Poisoned) ""
           }
 
+          test "a downed PC stays unconscious until healed: a timed Unconscious keeps no expiry (#82)" {
+              let down = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
+              Expect.equal (mira' down).Life Down "down"
+
+              let events = Expect.wantOk (decide [ 1 ] down (AddCondition(miraId, Unconscious, Some 10))) "accepted"
+              Expect.equal events [ ConditionAdded(miraId, Unconscious, None) ] "the minutes are ignored"
+              let later, _ = apply (Evolve.fold down events) [ AdvanceTime 20 ]
+              Expect.equal ((mira' later).Conditions.TryFind Unconscious) (Some None) "still unconscious, no expiry"
+
+              // A PC who is up can still be knocked out for a time.
+              Expect.equal
+                  (Expect.wantOk (decide [ 1 ] world (AddCondition(miraId, Unconscious, Some 10))) "accepted")
+                  [ ConditionAdded(miraId, Unconscious, Some(GameTime(World.minutes world.Clock + 10))) ]
+                  "timed when up"
+          }
+
+          test "a timed Unconscious on a downed PC (old state) never expires, and a rest removes it once (#82)" {
+              let down = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
+              let timed = Evolve.fold down [ ConditionAdded(miraId, Unconscious, Some(GameTime(World.minutes down.Clock + 10))) ]
+              Expect.isNonEmpty (Invariants.check world timed) "the invariant catches it"
+
+              let advanced = Decide.advanceTime timed 20
+              Expect.isFalse (advanced |> List.contains (ConditionRemoved(miraId, Unconscious))) "no expiry while down"
+
+              for kind in [ ShortRest; LongRest ] do
+                  let rested = Decide.rest (Rng.fixedRolls [ 3 ]) timed kind
+                  Expect.equal (List.distinct rested) rested $"{kind}: no event twice"
+                  Expect.equal (rested |> List.filter ((=) (ConditionRemoved(miraId, Unconscious))) |> List.length) 1 $"{kind}: woken once"
+          }
+
+          test "the invariants: Down implies Unconscious until healed (#82)" {
+              let down = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
+              Expect.isEmpty (Invariants.check world down) "a real down is fine"
+              let awake = Evolve.fold down [ ConditionRemoved(miraId, Unconscious) ]
+              Expect.isNonEmpty (Invariants.check world awake) "down but not unconscious"
+          }
+
           test "a long rest restores HP and takes eight hours" {
               let hurt = Evolve.fold world (Decide.damage (bram' world) 5 Slashing "cut")
               let before = World.minutes hurt.Clock
@@ -555,6 +635,26 @@ let tests =
               match (Mechanics.run (Rng.fixedRolls [ 15 ]) world [ named ]).Rolls with
               | [ Attacked _ ] -> ()
               | other -> failtestf "naming him allows it: %A" other
+          }
+
+          test "a destroyed weapon gives no attack line, and an attack with it is refused (#84)" {
+              let sword = ItemId "bram-longsword"
+              let rope = ItemId "mira-rope"
+              let broken, _ = apply world [ DestroyItem(sword, "snapped"); DestroyItem(rope, "burned") ]
+              Expect.equal broken.Items[sword].Holder (HeldBy bramId) "the remains are still in hand"
+              Expect.equal (Sheet.attackWith broken (bram' broken) (Some sword)).Name "Unarmed Strike" "not the longsword"
+              Expect.equal (Sheet.attackWith broken (mira' broken) (Some rope)).Name "Unarmed Strike" "not an improvised rope"
+
+              let swing =
+                  { Actor = bramId
+                    Intent = "Bram swings his sword at the wolf"
+                    Kind = Attack(CharacterId "wolf", Some sword) }
+
+              let outcome = Mechanics.run (Rng.fixedRolls [ 15; 5 ]) broken [ swing ]
+
+              match outcome.Rolls with
+              | [ Refused _ ] -> Expect.equal (outcome.World.Characters[CharacterId "wolf"]).Hp.Current 11 "unhurt"
+              | other -> failtestf "%A" other
           }
 
           test "mechanics: a downed character cannot act" {
