@@ -29,7 +29,10 @@ let private step (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
 
     match world.Characters.TryFind action.Actor with
     | None -> refuse outcome action.Actor $"no character '{Id.character action.Actor}'"
-    | Some actor when not (Sheet.canAct actor) -> refuse outcome action.Actor $"{actor.Name} cannot act right now"
+    // A rest covers the whole party and needs nobody to act: the downed or sleeping rest too (Decide.rest wakes
+    // the downed). Refusing it lost a night's sleep in the heldout gate (9 Dec). The dead do not rest.
+    | Some actor when not (Sheet.canAct actor) && not (action.Kind.IsTakeRest && actor.Life <> Dead) ->
+        refuse outcome action.Actor $"{actor.Name} cannot act right now"
     | Some actor ->
         match action.Kind with
         | NoRoll _ -> commit outcome (Unrolled actor.Id) []

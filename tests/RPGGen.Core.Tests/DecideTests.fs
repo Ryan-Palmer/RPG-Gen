@@ -380,4 +380,29 @@ let tests =
               match outcome.Rolls with
               | [ Refused _ ] -> ()
               | other -> failtestf "%A" other
+          }
+
+          test "mechanics: a rest given to a downed character still rests the party" {
+              // Heldout gate, 9 Dec (compass s2 p11): "We sleep in the lee of the cliff" put the LongRest on the
+              // downed Mira; it was refused and the party never slept.
+              let down = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
+              let sleep = { Actor = miraId; Intent = "Mira sleeps"; Kind = TakeRest LongRest }
+              let outcome = Mechanics.run (Rng.fixedRolls [ 10 ]) down [ sleep ]
+
+              match outcome.Rolls with
+              | [ Unrolled _ ] -> ()
+              | other -> failtestf "%A" other
+
+              Expect.isTrue outcome.Rested ""
+              Expect.equal (mira' outcome.World).Life Alive "woken by the night's sleep"
+              Expect.equal (mira' outcome.World).Hp.Current (mira' world).Hp.Max "fully healed"
+          }
+
+          test "mechanics: the dead do not rest" {
+              let dead = Evolve.fold world [ LifeChanged(miraId, Dead) ]
+              let outcome = Mechanics.run (Rng.fixedRolls [ 10 ]) dead [ { Actor = miraId; Intent = "Mira rests"; Kind = TakeRest ShortRest } ]
+
+              match outcome.Rolls with
+              | [ Refused _ ] -> Expect.isFalse outcome.Rested ""
+              | other -> failtestf "%A" other
           } ]
