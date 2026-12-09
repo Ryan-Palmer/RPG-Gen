@@ -94,8 +94,12 @@ let armorClass (world: World) (character: Character) =
             | _, None -> armor.BaseAc + dexterity)
         |> Option.defaultValue (10 + dexterity)
 
+    // SRD 5.2.1 "Armor Training": without training a Shield gives no AC benefit (#93).
     let shield =
-        if equipped |> List.exists (function ShieldItem _ -> true | _ -> false) then 2 else 0
+        if equipped |> List.exists (function ShieldItem armor -> armorTrained character armor | _ -> false) then
+            2
+        else
+            0
 
     body + shield
 

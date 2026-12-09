@@ -105,6 +105,41 @@ let sheets =
               Expect.equal (wearing "plate-armor" 8) 18 "plate 18, Dex -1 ignored"
           }
 
+          test "a shield gives its +2 only to those trained with shields (#93)" {
+              // SRD 5.2.1 Armor Training: without training a Shield gives no AC benefit.
+              let shield = { Name = "Shield"; Kind = Armor "shield"; Equip = true }: Setup.GearSpec
+
+              let withShield (className: string) =
+                  let classData = (Srd.tryClass className).Value
+
+                  let spec =
+                      { mira with
+                          Name = "Hilde"
+                          Class = className
+                          Skills = classData.SkillChoices |> List.truncate classData.SkillCount
+                          Expertise = []
+                          Abilities = { mira.Abilities with Dex = 14 }
+                          Gear = [ shield ] }
+
+                  let created = Expect.wantOk (Setup.newPc world spec world.PartyLocation) "a valid PC"
+                  let after = Evolve.fold world created
+                  after, after.Characters[CharacterId "hilde"]
+
+              for className, expected in [ "fighter", 14; "cleric", 14; "rogue", 12; "wizard", 12 ] do
+                  let after, character = withShield className
+                  Expect.equal (Sheet.armorClass after character) expected $"{className}: 10 + Dex 2, +2 only if trained"
+                  Expect.equal character.ArmorClass expected $"{className}: stored AC agrees"
+                  Expect.isEmpty (Invariants.check after after) $"{className}: the PC AC invariant still holds"
+
+              // Equipping later goes through Decide, which re-derives AC from the same rule.
+              let after, wizard = withShield "wizard"
+              let shieldId = wizard.Equipped |> Seq.exactlyOne
+              let unequipped, _ = apply after [ Unequip(wizard.Id, shieldId) ]
+              let reequipped, _ = apply unequipped [ Equip(wizard.Id, shieldId) ]
+              Expect.equal reequipped.Characters[wizard.Id].ArmorClass 12 "an untrained wizard re-equips for no AC"
+              Expect.isEmpty (Invariants.check reequipped reequipped) "and the invariant holds"
+          }
+
           test "weapon attacks: finesse uses the better ability; class training gives proficiency" {
               let rogue = mira' world
               let shortsword = rogue.Equipped |> Seq.find (fun item -> world.Items[item].Kind = Weapon "shortsword")
