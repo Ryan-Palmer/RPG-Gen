@@ -243,6 +243,13 @@ let healDice =
 
 // ---------- NPC stat blocks ----------
 
+/// A stat block's Multiattack action (SRD 5.2.1), as data.
+type Multiattack =
+    /// "one Bite attack and one Claw attack": these lines, in this order.
+    | Sequence of lines: string list
+    /// "two attacks, using Scimitar and Pistol in any combination": `count` attacks, each with any of `lines`.
+    | AnyOf of count: int * lines: string list
+
 type StatBlock =
     { Key: string
       Name: string
@@ -254,6 +261,7 @@ type StatBlock =
       Saves: Ability list // proficient
       Attacks: AttackProfile list
       Gear: string list // SRD weapon/armour keys
+      Multiattack: Multiattack option // None: one attack per turn
       Xp: int }
 
 let private statBlock
@@ -285,6 +293,7 @@ let private statBlock
       Saves = saves
       Attacks = attacks
       Gear = gear
+      Multiattack = None
       Xp = xp }
 
 let private attack name toHit dice damageType ranged =
@@ -293,6 +302,9 @@ let private attack name toHit dice damageType ranged =
       Damage = dice
       DamageType = damageType
       Ranged = ranged }
+
+let private withMultiattack multiattack (block: StatBlock) =
+    { block with Multiattack = Some multiattack }
 
 let statBlocks: StatBlock list =
     [ statBlock "commoner" "Commoner" 10 (Dice.d 1 8) (10, 10, 10, 10, 10, 10) [] [] []
@@ -306,6 +318,7 @@ let statBlocks: StatBlock list =
           [ attack "Scimitar" 5 (Dice.d 1 6 |> Dice.plus 3) Slashing false
             attack "Pistol" 5 (Dice.d 1 10 |> Dice.plus 3) Piercing true ]
           [ "pistol"; "scimitar"; "studded-leather-armor" ] 450
+      |> withMultiattack (AnyOf(2, [ "Scimitar"; "Pistol" ])) // "two attacks, using Scimitar and Pistol in any combination"
       statBlock "cultist" "Cultist" 12 (Dice.d 2 8) (11, 12, 10, 10, 11, 10) [ Deception; Religion ] [] [ Wisdom ]
           [ attack "Ritual Sickle" 3 (Dice.d 1 4 |> Dice.plus 1) Slashing false ] [ "leather-armor"; "sickle" ] 25
       statBlock "goblin-warrior" "Goblin Warrior" 15 (Dice.d 3 6) (8, 15, 10, 10, 8, 8) [] [ Stealth ] []
@@ -325,6 +338,7 @@ let statBlocks: StatBlock list =
           [ attack "Shortsword" 4 (Dice.d 1 6 |> Dice.plus 2) Piercing false
             attack "Longbow" 4 (Dice.d 1 8 |> Dice.plus 2) Piercing true ]
           [ "leather-armor"; "longbow"; "shortsword" ] 100
+      |> withMultiattack (AnyOf(2, [ "Shortsword"; "Longbow" ])) // "two attacks, using Shortsword and Longbow in any combination"
       statBlock "skeleton" "Skeleton" 14 (Dice.d 2 8 |> Dice.plus 4) (10, 16, 15, 6, 8, 5) [] [] []
           [ attack "Shortsword" 5 (Dice.d 1 6 |> Dice.plus 3) Piercing false
             attack "Shortbow" 5 (Dice.d 1 6 |> Dice.plus 3) Piercing true ]
@@ -339,6 +353,7 @@ let statBlocks: StatBlock list =
           [ attack "Bite" 5 (Dice.d 1 8 |> Dice.plus 3) Piercing false
             attack "Claw" 5 (Dice.d 1 4 |> Dice.plus 3) Slashing false ]
           [] 200
+      |> withMultiattack (Sequence [ "Bite"; "Claw" ]) // "one Bite attack and one Claw attack"
       statBlock "giant-rat" "Giant Rat" 13 (Dice.d 2 6) (7, 16, 11, 2, 10, 4) [ Perception ] [] [ Dexterity ]
           [ attack "Bite" 5 (Dice.d 1 4 |> Dice.plus 3) Piercing false ] [] 25
       statBlock "wolf" "Wolf" 12 (Dice.d 2 8 |> Dice.plus 2) (14, 15, 12, 3, 12, 6) [ Stealth ] [ Perception ] []

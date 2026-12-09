@@ -171,10 +171,8 @@ let expiries (world: World) (now: int) =
 let advanceTime (world: World) (minutes: int) =
     TimeAdvanced minutes :: expiries world (World.minutes world.Clock + minutes)
 
-/// XP for every living party member, and any level-ups it brings.
-let awardXp (world: World) (size: XpAward) =
-    let amount = Srd.xpAward size (partyLevel world)
-
+/// `amount` XP for every living party member, and any level-ups it brings.
+let private grantXp (world: World) (amount: int) =
     [ for character in world.Party |> List.choose world.Characters.TryFind do
           if character.Life <> Dead then
               XpGained(character.Id, amount)
@@ -192,6 +190,41 @@ let awardXp (world: World) (size: XpAward) =
                   |> List.scan (fun (_, hp) level -> level, grow hp) (character.Level, character.Hp)
                   |> List.tail
                   |> List.map (fun (level, hp) -> LevelGained(character.Id, level, hp)) ]
+
+/// XP for every living party member, and any level-ups it brings.
+let awardXp (world: World) (size: XpAward) = grantXp world (Srd.xpAward size (partyLevel world))
+
+/// The SRD XP of a defeated foe, from its stat block (a NonPlayer with none recorded counts as a commoner;
+/// anyone else, or an unknown id, is worth nothing).
+let foeXp (world: World) (foe: CharacterId) =
+    world.Characters.TryFind foe
+    |> Option.filter (fun character -> character.Kind = NonPlayer)
+    |> Option.map (fun character ->
+        character.StatBlock
+        |> Option.bind Srd.tryStatBlock
+        |> Option.defaultValue Srd.commoner
+        |> _.Xp)
+    |> Option.defaultValue 0
+
+/// What each living party member earns for a fight (SRD 5.2.1): the stat-block XP of every foe defeated (Dead, Down,
+/// Yielded or Fled), shared among the party members who are not Dead, rounded down.
+let fightXpEach (world: World) (defeated: CharacterId list) =
+    let sharers =
+        world.Party
+        |> List.choose world.Characters.TryFind
+        |> List.filter (fun character -> character.Life <> Dead)
+        |> List.length
+
+    if sharers = 0 then
+        0
+    else
+        (defeated |> List.distinct |> List.sumBy (foeXp world)) / sharers
+
+/// Code's XP for a fight that has ended, with any level-ups it brings (replaces the Resolver's `AwardXp` there).
+let awardFightXp (world: World) (defeated: CharacterId list) =
+    match fightXpEach world defeated with
+    | 0 -> []
+    | amount -> grantXp world amount
 
 /// Spend Hit Dice one at a time (rolled, plus Con) while at least half a die's worth of HP is missing.
 /// Returns the HP and Hit Dice left.

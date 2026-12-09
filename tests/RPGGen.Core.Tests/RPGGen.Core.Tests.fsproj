@@ -19,6 +19,7 @@
     <Compile Include="EvolveTests.fs" />
     <Compile Include="CombatTests.fs" />
     <Compile Include="CombatRoundTests.fs" />
+    <Compile Include="StatBlockTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 
