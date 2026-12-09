@@ -184,13 +184,32 @@ let sheets (path: string) (judgedName: string option) =
 
 // ---------- Draw ----------
 
-/// `images draw`: a new run folder with the set's stories drawn through ComfyUI (127.0.0.1:8188).
-let draw (repoRoot: string) (set: string) (label: string) (reseed: string option) (scenarios: string option) (pagesSpec: string option) =
+/// What `images draw` draws: a frozen set (evals/images/<name>.jsonl), or one seed of a dev story run's pages
+/// (for looking only: not frozen, so not for decisions).
+type DrawFrom =
+    | FrozenSet of name: string
+    | StoryRun of folder: string * seed: int
+
+/// The stories to draw, one per scenario.
+let storiesOf (repoRoot: string) (from: DrawFrom) =
+    match from with
+    | FrozenSet name -> readSet (Path.Combine(repoRoot, "evals", "images", $"{name}.jsonl"))
+    | StoryRun(folder, seed) ->
+        readSet (Path.Combine(folder, "pages.jsonl"))
+        |> Result.map (List.filter (fun (_, storySeed, _) -> storySeed = seed))
+
+/// `images draw`: a new run folder with the stories drawn through ComfyUI (127.0.0.1:8188).
+let draw (repoRoot: string) (from: DrawFrom) (label: string) (reseed: string option) (scenarios: string option) (pagesSpec: string option) =
     task {
+        let set =
+            match from with
+            | FrozenSet name -> name
+            | StoryRun(folder, seed) -> $"from {Path.GetFileName(Path.TrimEndingDirectorySeparator folder)} seed {seed}"
+
         let prepared =
             result {
                 do! reseed |> Option.forall Store.isStoryId |> Result.requireTrue "--reseed takes lower-case letters, digits and hyphens"
-                let! stories = readSet (Path.Combine(repoRoot, "evals", "images", $"{set}.jsonl"))
+                let! stories = storiesOf repoRoot from
                 let! pages = pagesSpec |> Option.map Illustrations.parsePages |> Option.sequenceResult
                 return stories |> List.filter (fun (scenario, _, _) -> chosen scenarios scenario), pages
             }
@@ -410,35 +429,37 @@ let judge (repoRoot: string) (path: string) (repeats: int) (judgedName: string o
             let images = questions |> List.map (fun question -> question.Story, question.Image) |> List.distinct
             printfn "images judge %s: %d questions on %d pictures x %d repeats; model %A" source.RunId questions.Length images.Length repeats model
 
-            let! judged =
-                [ for repeat in 1..repeats do
-                      for index, question in List.indexed questions -> repeat, index, question ]
-                |> TaskSeq.ofList
-                |> TaskSeq.mapAsync (fun (repeat, index, question) ->
-                    task {
-                        let! line = Vision.ask http Llm.defaults (Store.folder source.Root question.Story) repeat question CancellationToken.None
+            let! judged, stopped =
+                Vision.judgeAll
+                    (fun repeat question -> Vision.ask http Llm.defaults (Store.folder source.Root question.Story) repeat question CancellationToken.None)
+                    (fun index line ->
                         appendLine output line
 
                         if (index + 1) % 100 = 0 || index + 1 = questions.Length then
-                            printfn "  repeat %d: %d/%d questions (last %.2f s, %s %s)" repeat (index + 1) questions.Length line.Seconds question.Story question.Image
+                            printfn "  repeat %d: %d/%d questions (last %.2f s, %s %s)" line.Repeat (index + 1) questions.Length line.Seconds line.Question.Story line.Question.Image)
+                    repeats
+                    questions
 
-                        return line
-                    })
-                |> TaskSeq.toListAsync
+            match stopped with
+            | Some why when judged.IsEmpty ->
+                eprintfn "images judge stopped: %s" why
+                return 2
+            | _ ->
+                stopped |> Option.iter (eprintfn "images judge STOPPED part-way (the answers so far are in %s): %s" output)
 
-            let unansweredCount = judged |> List.filter (Vision.answerOf >> Vision.unanswered) |> List.length
-            let modelInfo = model |> Option.map (fun (state, context) -> {| Name = Llm.defaults.Model; State = state; Context = context |} :> obj) |> Option.defaultValue (Llm.defaults.Model :> obj)
-            let summary = report repoRoot source judgedName judged drawn modelInfo
-            File.WriteAllText(reportFile source.Folder judgedName, JsonSerializer.Serialize(summary, Runner.reportOptions))
-            printfn "%s" (String.Join("\n", summary.Readable))
-            printfn "unanswered %d of %d; seconds per question p50 %.2f" unansweredCount judged.Length summary.SecondsPerQuestion.P50
+                let unansweredCount = judged |> List.filter (Vision.answerOf >> Vision.unanswered) |> List.length
+                let modelInfo = model |> Option.map (fun (state, context) -> {| Name = Llm.defaults.Model; State = state; Context = context |} :> obj) |> Option.defaultValue (Llm.defaults.Model :> obj)
+                let summary = report repoRoot source judgedName judged drawn modelInfo
+                File.WriteAllText(reportFile source.Folder judgedName, JsonSerializer.Serialize(summary, Runner.reportOptions))
+                printfn "%s" (String.Join("\n", summary.Readable))
+                printfn "unanswered %d of %d; seconds per question p50 %.2f" unansweredCount judged.Length summary.SecondsPerQuestion.P50
 
-            match writeSheets source judgedName with
-            | Ok index -> printfn "contact sheets: %s" index
-            | Error error -> printfn "sheets: %s" error
+                match writeSheets source judgedName with
+                | Ok index -> printfn "contact sheets: %s" index
+                | Error error -> printfn "sheets: %s" error
 
-            printfn "written: %s" (reportFile source.Folder judgedName)
-            return if summary.Majority.Usable then 0 else 1
+                printfn "written: %s" (reportFile source.Folder judgedName)
+                return if summary.Majority.Usable && stopped.IsNone then 0 else 1
     }
 
 // ---------- Compare ----------

@@ -169,6 +169,7 @@ let tests =
                     P = answer.P
                     Count = answer.Count
                     Odds = []
+                    Errors = []
                     Seconds = 0.1 }
 
               let lines =
@@ -182,7 +183,7 @@ let tests =
               let noise = judgeNoise lines
               Expect.equal (noise.Flips.Hits, noise.Flips.Of) (2, 3) "mira and the count flipped"
               Expect.floatClose Accuracy.high noise.LargestSpread 0.5 "0.9 to 0.4"
-              Expect.equal (flipsByClass lines |> Map.toList) [ PagePresent, 1; FiguresEnough, 1 ] "per class"
+              Expect.equal (flipsByClass lines |> Map.toList) [ PagePresent, 1; Recognisable, 1 ] "Mira present, so recognisable; the counts 2 and 3 both cover a cast of 2"
           }
 
           test "paired comparison and the call" {
@@ -192,6 +193,8 @@ let tests =
               Expect.equal (pairs[PageShown].Gained, pairs[PageShown].Lost, pairs[PageShown].Paired) (3, 0, 8) "three page attributes gained"
               Expect.equal pairs[PortraitShown].Gained 0 "portraits unchanged"
               Expect.equal pairs[FiguresEnough].Paired 2 "both pages' counts"
+              Expect.equal (pairs[Recognisable].Paired, pairs[Recognisable].Gained) (4, 0) "slots: Bram on page 1 is still not present"
+              Expect.equal (pairs[CastAccurate].Paired, pairs[CastAccurate].Gained) (2, 0) "pages"
               Expect.equal (call [ 3; 4 ] 1 1) Better "beats the baselines' spread"
               Expect.equal (call [ 3; 1 ] 1 1) Noise "not against both"
               Expect.equal (call [ -5; -3 ] 1 1) Worse "worse"

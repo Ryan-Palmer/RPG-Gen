@@ -176,6 +176,7 @@ let parseOdds (answers: string list) (completion: string) =
 
 /// One question at temperature 0 whose answer is one word, and the odds of each word in `answers` (see
 /// firstWordOdds). `user` is the user turn's content: a string, or a list of content parts (text and images).
+/// Error says why there are no odds (the HTTP status and reply, or the exception).
 let private oddsOfFirstWord
     (http: HttpClient)
     (settings: Settings)
@@ -205,10 +206,18 @@ let private oddsOfFirstWord
                     use! response = http.PostAsync(settings.Endpoint.TrimEnd('/') + "/chat/completions", content, ct)
                     let! text = response.Content.ReadAsStringAsync(ct)
 
-                    return if response.IsSuccessStatusCode then parseOdds answers text else None
+                    let shown = if text.Length > 400 then text.Substring(0, 400) + "..." else text
+
+                    return
+                        if not response.IsSuccessStatusCode then
+                            Error $"HTTP {int response.StatusCode}: {shown}"
+                        else
+                            match parseOdds answers text with
+                            | Some odds -> Ok odds
+                            | None -> Error $"no logprobs in the reply: {shown}"
                 with
                 | :? OperationCanceledException as cancelled when ct.IsCancellationRequested -> return raise cancelled
-                | _ -> return None
+                | error -> return Error error.Message
             }
 
         let record =
@@ -236,14 +245,17 @@ let firstWordOdds
     (answers: string list)
     (ct: CancellationToken)
     =
-    oddsOfFirstWord http settings agentName system (user :> obj) answers ct
+    task {
+        let! odds, record = oddsOfFirstWord http settings agentName system (user :> obj) answers ct
+        return Result.toOption odds, record
+    }
 
 /// A data URL for a PNG, as the OpenAI image content part takes it.
 let pngDataUrl (png: byte array) =
     "data:image/png;base64," + Convert.ToBase64String png
 
 /// firstWordOdds about pictures (the image judge, docs/evals.md § 3): the user turn is each PNG, then the question.
-/// Needs a model loaded with its vision projector (Gemma 4's mmproj in LM Studio).
+/// Needs a model loaded with its vision projector (Gemma 4's mmproj in LM Studio). Error says why there are no odds.
 let firstWordOddsSeeing
     (http: HttpClient)
     (settings: Settings)

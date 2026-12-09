@@ -113,6 +113,7 @@ let tests =
                                  P = (if question.Kind = Vision.Figures then None else Some 0.8)
                                  Count = (if question.Kind = Vision.Figures then Some 2 else None)
                                  Odds = []
+                                 Errors = []
                                  Seconds = 0.2 }: Vision.Judged))
 
                   File.WriteAllLines(Images.judgedFile folder None, judged)

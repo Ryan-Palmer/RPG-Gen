@@ -63,6 +63,8 @@ type Judged =
       Count: int option
       /// The odds per option order, as read (empty when none came back).
       Odds: Map<string, float> list
+      /// Why an order got no odds (LM Studio's status and reply); empty when every order answered.
+      Errors: string list
       Seconds: float }
 
 let answerOf (judged: Judged) = { P = judged.P; Count = judged.Count }
@@ -166,6 +168,24 @@ let private figuresOf (scenario: string) (story: string) (image: string) (page: 
       Asked = [ Prompts.figuresQuestion ]
       Answers = Prompts.figureDigits }
 
+/// A name without numbers, case or extra spaces ("Grey Wolf 2" = "grey wolf").
+let private plainName (name: string) =
+    Text.RegularExpressions.Regex.Replace(name.ToLowerInvariant(), @"[\d\s]+", " ").Trim()
+
+let private attributeSet (character: Character) =
+    Checklist.attributes (Illustrate.looks character) |> List.map _.ToLowerInvariant() |> Set.ofList
+
+/// The control for the portrait of `portrayed[index]`: the next portrayed character (in order, wrapping round) with
+/// a different name and no attribute in common, whose honest answer on this portrait is NO. None if there is none.
+let controlFor (portrayed: Character list) (index: int) =
+    let owner = portrayed[index]
+
+    [ 1 .. portrayed.Length - 1 ]
+    |> List.map (fun step -> portrayed[(index + step) % portrayed.Length])
+    |> List.tryFind (fun other ->
+        plainName other.Name <> plainName owner.Name
+        && Set.intersect (attributeSet other) (attributeSet owner) |> Set.isEmpty)
+
 /// A page's cast in reference order, as Illustrate.page chooses it (code, from the pages up to that one).
 let castOf (pages: Page list) (number: int) =
     let world = Illustrate.worldAt pages number
@@ -201,11 +221,9 @@ let questions
             let own = shownOf scenario story image None false character
 
             let control =
-                match portrayed with
-                | [] | [ _ ] -> []
-                | _ ->
-                    let other = portrayed[(index + 1) % portrayed.Length]
-                    presentOf scenario story image None true other :: shownOf scenario story image None true other
+                match controlFor portrayed index with
+                | Some other -> presentOf scenario story image None true other :: shownOf scenario story image None true other
+                | None -> []
 
             own @ control)
 
@@ -247,15 +265,76 @@ let ask (http: HttpClient) (settings: Llm.Settings) (storyFolder: string) (repea
                 })
             |> TaskSeq.toListAsync
 
-        let answer = answerFromOdds question.Kind orders
+        let odds = orders |> List.map Result.toOption
+        let answer = answerFromOdds question.Kind odds
 
         return
             { Repeat = repeat
               Question = question
               P = answer.P
               Count = answer.Count
-              Odds = orders |> List.map (Option.defaultValue Map.empty)
+              Odds = odds |> List.map (Option.defaultValue Map.empty)
+              Errors =
+                orders
+                |> List.choose (function
+                    | Error error -> Some error
+                    | Ok _ -> None)
+                |> List.distinct
               Seconds = Math.Round(stopwatch.Elapsed.TotalSeconds, 3) }
+    }
+
+
+// ---------- A whole judge run ----------
+
+/// A judge run stops after this many unanswered questions in a row (docs/evals.md, Noise).
+let maxSilent = 20
+
+/// Ask every question `repeats` times, in order, handing each answer to `record` as it comes (with its index in
+/// `questions`). First the first question is asked once and not recorded: if it is unanswered nothing is asked
+/// or recorded (a judge that cannot see, or LM Studio refusing logprobs with a picture). The run also stops after
+/// `maxSilent` unanswered in a row. Returns the answers and, if it stopped, why.
+let judgeAll
+    (askOne: int -> Question -> Threading.Tasks.Task<Judged>)
+    (record: int -> Judged -> unit)
+    (repeats: int)
+    (questions: Question list)
+    =
+    task {
+        match questions with
+        | [] -> return [], None
+        | first :: _ ->
+            let! probe = askOne 0 first
+
+            if unanswered (answerOf probe) then
+                let why = if probe.Errors.IsEmpty then "the odds were not on the answer words" else String.Join(" | ", probe.Errors)
+                return [], Some $"the first question came back unanswered, so nothing was asked: {why}"
+            else
+                let! lines, _, stopped =
+                    [ for repeat in 1..repeats do
+                          for index, question in List.indexed questions -> repeat, index, question ]
+                    |> TaskSeq.ofList
+                    |> TaskSeq.foldAsync
+                        (fun (lines: Judged list, silent: int, stopped: string option) (repeat, index, question) ->
+                            task {
+                                if stopped.IsSome then
+                                    return lines, silent, stopped
+                                else
+                                    let! line = askOne repeat question
+                                    record index line
+                                    let silent = if unanswered (answerOf line) then silent + 1 else 0
+
+                                    let stopped =
+                                        if silent >= maxSilent then
+                                            let errors = String.Join(" | ", line.Errors)
+                                            Some $"{maxSilent} questions in a row came back unanswered: {errors}"
+                                        else
+                                            None
+
+                                    return line :: lines, silent, stopped
+                            })
+                        ([], 0, None)
+
+                return List.rev lines, stopped
     }
 
 // ---------- Majority over repeats ----------
@@ -453,37 +532,58 @@ let judgeNoise (judged: Judged list) =
 
 // ---------- Paired comparison ----------
 
-/// The classes of questions compared pass for pass between draws.
+/// The classes compared pass for pass between draws.
 type Class =
     | PagePresent
     | PageShown
     | PortraitShown
-    /// The figure count is at least the cast size.
+    /// The figure count is at least the cast size (per page).
     | FiguresEnough
+    /// Present and at least half the attributes shown (per page and cast member; keyed by its Present question).
+    | Recognisable
+    /// Every cast member recognisable and enough figures (per page; keyed by its Figures question).
+    | CastAccurate
 
-let classes = [ PagePresent; PageShown; PortraitShown; FiguresEnough ]
+let classes = [ PagePresent; PageShown; PortraitShown; FiguresEnough; Recognisable; CastAccurate ]
 
-/// The pass/fail of every comparable question, by class and key, from one side's majority answers.
+/// The pass/fail of every comparable question, slot and page, by class and key, from one answer per question.
 let verdicts (answers: (Question * Answer) list) : Map<Class * Key, bool> =
-    let castSizes =
-        answers
-        |> List.filter (fun (question, _) -> onPage question && question.Kind = Present && not question.Control)
-        |> List.countBy (fun (question, _) -> question.Story, question.Page)
+    let slotResults =
+        slots answers
+        |> List.choose (fun ((story, page, _), slot) ->
+            slot
+            |> List.tryFind (fun (question, _) -> question.Kind = Present)
+            |> Option.map (fun (present, _) -> (story, page), present, recognisable slot))
+
+    let castSizes = slotResults |> List.countBy (fun (page, _, _) -> page) |> Map.ofList
+
+    let everyoneRecognisable =
+        slotResults
+        |> List.groupBy (fun (page, _, _) -> page)
+        |> List.map (fun (page, members) -> page, members |> List.forall (fun (_, _, recognised) -> recognised))
         |> Map.ofList
 
-    answers
-    |> List.filter (snd >> unanswered >> not)
-    |> List.choose (fun (question, answer) ->
-        match question.Kind, question.Page, question.Control with
-        | _, _, true -> None
-        | Present, Some _, _ -> Some((PagePresent, keyOf question), passes answer)
-        | Shown, Some _, _ -> Some((PageShown, keyOf question), passes answer)
-        | Shown, None, _ -> Some((PortraitShown, keyOf question), passes answer)
-        | Figures, page, _ ->
-            castSizes.TryFind(question.Story, page)
-            |> Option.map (fun size -> (FiguresEnough, keyOf question), answer.Count |> Option.exists (fun count -> count >= size))
-        | Present, None, _ -> None)
-    |> Map.ofList
+    let perQuestion =
+        answers
+        |> List.filter (snd >> unanswered >> not)
+        |> List.collect (fun (question, answer) ->
+            match question.Kind, question.Page, question.Control with
+            | _, _, true -> []
+            | Present, Some _, _ -> [ (PagePresent, keyOf question), passes answer ]
+            | Shown, Some _, _ -> [ (PageShown, keyOf question), passes answer ]
+            | Shown, None, _ -> [ (PortraitShown, keyOf question), passes answer ]
+            | Figures, page, _ ->
+                match castSizes.TryFind(question.Story, page), answer.Count with
+                | Some size, Some count ->
+                    [ (FiguresEnough, keyOf question), count >= size
+                      (CastAccurate, keyOf question), count >= size && everyoneRecognisable[(question.Story, page)] ]
+                | _ -> []
+            | Present, None, _ -> [])
+
+    let perSlot =
+        slotResults |> List.map (fun (_, present, recognised) -> (Recognisable, keyOf present), recognised)
+
+    perQuestion @ perSlot |> Map.ofList
 
 /// Passes gained and lost going from `before` to `after`, per class, over questions both sides answered.
 let pairs (before: Map<Class * Key, bool>) (after: Map<Class * Key, bool>) =
@@ -517,13 +617,11 @@ let call (againstEach: int list) (betweenBaselines: int) (judgeFlips: int) =
 
 /// Flips between a run's repeats, per class (questions whose verdict differs between repeats).
 let flipsByClass (judged: Judged list) =
-    let flipped = (judgeNoise judged).FlippedKeys |> Set.ofList
-
     judged
-    |> List.map (fun line -> line.Question, answerOf line)
-    |> verdicts
-    |> Map.toList
-    |> List.filter (fun ((_, key), _) -> flipped.Contains key)
+    |> List.groupBy _.Repeat
+    |> List.collect (fun (_, lines) -> lines |> List.map (fun line -> line.Question, answerOf line) |> verdicts |> Map.toList)
+    |> List.groupBy fst
+    |> List.filter (fun (_, verdicts) -> (verdicts |> List.map snd |> List.distinct).Length > 1)
     |> List.countBy (fst >> fst)
     |> Map.ofList
 
