@@ -240,6 +240,7 @@ let private poolText (name: string) (character: Character) =
             match pool.Recharge with
             | OnShortRest -> " They come back on a short or long rest."
             | OnLongRest -> " They come back on a long rest."
+            | OneOnShortRest -> " One comes back on a short rest, and all of them on a long rest."
             | Never -> ""
 
         Some $"{character.Name} has {pool.Current} of {pool.Max} uses of {poolWords name} left.{back}"
