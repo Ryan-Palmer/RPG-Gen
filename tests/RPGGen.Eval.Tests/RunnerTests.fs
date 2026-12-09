@@ -91,6 +91,36 @@ let tests =
               Expect.isError (Runner.withSetup [ wolf; nobody ] opening) "a refused setup op is an error"
           }
 
+          test "every combat scenario's setup is accepted and leaves foes at the party's place (#105)" {
+              let scenarios = Runner.loadScenarios (System.IO.Path.Combine(Program.repoRoot, "evals", "scenarios", "combat"))
+              Expect.isNonEmpty scenarios "the combat folder has scenarios"
+
+              for scenario in scenarios do
+                  let events =
+                      RPGGen.Core.Setup.opening Samples.openings[scenario.Opening]
+                      |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+
+                  let opening: RPGGen.Core.Page =
+                      { Number = 0; Input = ""; Actions = []; Rolls = []; Round = None; Defaulted = None; Requested = []
+                        Rejected = []; Repaired = false; FirstOps = None; FirstRejected = None; Events = events; Beat = ""
+                        Summary = ""; Narration = ""; Shot = None; ImagePrompt = None; Image = None; Audio = None
+                        Timings = Map.empty }
+
+                  match Runner.withSetup scenario.Setup opening with
+                  | Error error -> failtest $"{scenario.Name}: {error}"
+                  | Ok page ->
+                      let world = RPGGen.Core.Evolve.fold RPGGen.Core.Evolve.empty page.Events
+
+                      let foes =
+                          world.Characters.Values
+                          |> Seq.filter (fun character ->
+                              character.Attitude = RPGGen.Core.Hostile && character.Location = world.PartyLocation)
+
+                      Expect.isGreaterThanOrEqual (Seq.length foes) 2 $"{scenario.Name}: two foes at the party's place"
+                      Expect.isNonEmpty world.Locations[world.PartyLocation].Exits $"{scenario.Name}: a way to fall back"
+                      Expect.equal scenario.Script.Length 10 $"{scenario.Name}: ten lines"
+          }
+
           test "the dev and heldout scenarios have no setup" {
               for set in [ "dev"; "heldout" ] do
                   for scenario in Runner.loadScenarios (System.IO.Path.Combine(Program.repoRoot, "evals", "scenarios", set)) do

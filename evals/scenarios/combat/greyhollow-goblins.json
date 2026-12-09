@@ -1,0 +1,16 @@
+{
+  "opening": "greyhollow",
+  "setup": [{"CreateCharacter":{"Name":"Goblin Archer","Concept":"a goblin warrior with a shortbow","Visual":"small green-grey goblin with a shortbow on the rubble","Description":"","StatBlock":"goblin-warrior","Attitude":"Hostile","Place":"here","Carrying":[]}},{"CreateCharacter":{"Name":"Goblin Cutter","Concept":"a goblin warrior with a notched scimitar","Visual":"small goblin in leather with a notched scimitar and shield","Description":"","StatBlock":"goblin-warrior","Attitude":"Hostile","Place":"here","Carrying":[]}},{"CreateLocation":{"Name":"The Stair Down","Description":"Worn steps descend into the dark below the gate.","Visual":"worn stone stair descending into darkness","ConnectTo":"here","WayThere":"down the stair","WayBack":"up the stair to the gate","PartyEntersNow":false}}],
+  "script": [
+    "Pip looses an arrow at the goblin archer on the rubble.",
+    "Hilde charges the goblins with her warhammer.",
+    "We keep fighting.",
+    "Hilde shouts at the goblins to throw down their blades.",
+    "Pip tends to Hilde's wounds.",
+    "We fall back to the stair.",
+    "We keep fighting.",
+    "Pip keeps shooting while Hilde guards him.",
+    "We look through what the goblins left behind.",
+    "We rest among the rubble before going down."
+  ]
+}
