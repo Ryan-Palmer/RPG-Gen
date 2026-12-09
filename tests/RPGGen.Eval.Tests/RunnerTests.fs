@@ -69,7 +69,7 @@ let tests =
 
               let opening: RPGGen.Core.Page =
                   { Number = 0; Input = ""; Actions = []; Rolls = []; Round = None; Defaulted = None; Requested = []
-                    Rejected = []; Repaired = false; FirstOps = None; FirstRejected = None; Events = events; Beat = ""
+                    Rejected = []; Repaired = false; Asides = None; FirstOps = None; FirstRejected = None; Events = events; Beat = ""
                     Summary = ""; Narration = ""; Shot = None; ImagePrompt = None; Image = None; Audio = None
                     Timings = Map.empty }
 
@@ -102,7 +102,7 @@ let tests =
 
                   let opening: RPGGen.Core.Page =
                       { Number = 0; Input = ""; Actions = []; Rolls = []; Round = None; Defaulted = None; Requested = []
-                        Rejected = []; Repaired = false; FirstOps = None; FirstRejected = None; Events = events; Beat = ""
+                        Rejected = []; Repaired = false; Asides = None; FirstOps = None; FirstRejected = None; Events = events; Beat = ""
                         Summary = ""; Narration = ""; Shot = None; ImagePrompt = None; Image = None; Audio = None
                         Timings = Map.empty }
 

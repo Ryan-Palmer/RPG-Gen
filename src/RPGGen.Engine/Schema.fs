@@ -253,8 +253,12 @@ let worldChoice (artStyle: string) =
     (properties (nonNull party["items"]))["Class"] <- enumOf worldClasses
     schema.ToJsonString()
 
-/// The DM's answer to a player's question at the table (#120), told from what the players know.
-type Told = { Answer: string }
+/// The DM's answer to a player's question at the table (#120), told from what the players know, then any new facts
+/// the answer sets (none when it only repeats what is known). Code checks each fact (Ask.settle) and stores the aside;
+/// a refused fact turns the answer into "you can't tell from here".
+type Told =
+    { Answer: string
+      NewFacts: Ask.TableFact list }
 
 /// A question only a roll can settle ("is he lying?", "are there traps?"): the skill that would settle it, then a
 /// short line saying so. Code offers the roll as a `/check` command (Ask.checkOffer) that turns a page as usual.
@@ -262,7 +266,7 @@ type CheckNeeded = { Skill: Skill; Answer: string }
 
 /// The kind of answer comes first, so the model decides whether a roll is needed before it writes. Every case is an
 /// object (a bare-string or null choice was the model's lazy pick, DECISIONS 7 Dec); Told is listed first, since most
-/// questions are answered. Never stored.
+/// questions are answered. Stored as an aside on the latest page (Store.appendAside).
 type TableAnswer =
     | Told of Told
     | NeedsCheck of CheckNeeded
@@ -270,5 +274,15 @@ type TableAnswer =
 /// The asker's whole reply.
 type TableReply = { Reply: TableAnswer }
 
-/// The asker's schema.
-let tableReply = forType<TableReply> Ids.Empty
+/// The ids a table answer may describe: only what the players can see (Ask.visible), never a place (a place keeps
+/// its description), so the grammar itself cannot name anything hidden.
+let tableIds (world: World) =
+    let characters, items, quests = Ask.visible world
+
+    { Ids.Empty with
+        Characters = characters |> List.map Id.character
+        Items = items |> List.map Id.item
+        Quests = quests |> List.map Id.quest }
+
+/// The asker's schema for this world.
+let tableReply (world: World) = forType<TableReply> (tableIds world)

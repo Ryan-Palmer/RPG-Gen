@@ -4,6 +4,14 @@
 import * as api from "./api.js";
 import { el } from "./dom.js";
 import { SuggestedMoves } from "./suggest.js";
+import { TableTalk } from "./table.js";
+/** `/ask <question>`: a question to the DM (#120), answered beside the book; never a page. */
+export const askVerb = { Verb: "ask", Usage: "/ask <question>", Help: "ask the DM a question; no page, no time passes" };
+/** The question after `/ask`, or undefined when the words are not an ask. */
+export function askOf(typed) {
+    const match = /^\/ask(?:\s+([\s\S]*))?$/i.exec(typed.trim());
+    return match ? (match[1] ?? "").trim() : undefined;
+}
 /** Commands about the book itself: done in the page, no page written. */
 export const bookVerbs = [
     { Verb: "tear-out", Help: "tear out the last page" },
@@ -35,8 +43,9 @@ export function optionsFor(text, verbs) {
     if (space < 0) {
         const typed = text.slice(1).toLowerCase();
         const story = verbs.map((verb) => ({ label: verb.Usage, note: verb.Help, text: `/${verb.Verb} `, verb: verb.Verb }));
+        const asking = [{ label: askVerb.Usage, note: askVerb.Help, text: "/ask ", verb: askVerb.Verb }];
         const book = bookVerbs.map((verb) => ({ label: `/${verb.Verb}`, note: verb.Help, text: `/${verb.Verb}`, verb: verb.Verb }));
-        return [...story, ...book]
+        return [...story, ...asking, ...book]
             .filter((option) => option.verb.startsWith(typed))
             .map(({ label, note, text: accepted }) => ({ label, note, text: accepted }));
     }
@@ -90,10 +99,13 @@ export class Quill {
     dismissed = false;
     checking = false;
     loading = 0;
+    storyShown;
     list;
     note;
     /** Suggested moves under the quill when the reader pauses (#43; a reader setting, off by default). */
     moves;
+    /** The DM's answers to `/ask`, on a card beside the book (#120). */
+    table;
     constructor(form, input, hooks) {
         this.input = input;
         this.hooks = hooks;
@@ -104,6 +116,7 @@ export class Quill {
         form.querySelector(".quill-row")?.after(this.note);
         form.append(this.list);
         this.moves = new SuggestedMoves(form, input);
+        this.table = new TableTalk(hooks.tableCard, input);
         input.setAttribute("role", "combobox");
         input.setAttribute("aria-autocomplete", "list");
         input.setAttribute("aria-controls", this.list.id);
@@ -128,6 +141,9 @@ export class Quill {
     setStory(id) {
         const ticket = ++this.loading;
         this.moves.reset(id);
+        if (id !== this.storyShown)
+            this.table.clear();
+        this.storyShown = id;
         if (!id) {
             this.verbs = [];
             return;
@@ -153,6 +169,9 @@ export class Quill {
         this.moves.clear();
         if (!typed.startsWith("/"))
             return play(typed);
+        const question = askOf(typed);
+        if (question !== undefined)
+            return this.ask(question);
         const verb = bookVerb(typed);
         if (verb) {
             // Before any await: /bind opens a tab, which needs the keypress that sent it.
@@ -180,6 +199,36 @@ export class Quill {
         }
         finally {
             this.checking = false;
+        }
+    }
+    /** Ask the DM: the answer goes on the card beside the book, the quill is cleared, and no page is turned. */
+    async ask(question) {
+        const id = this.hooks.storyId();
+        if (!id || this.checking)
+            return;
+        if (!question) {
+            this.say("Ask a question: /ask <question>");
+            return;
+        }
+        this.checking = true;
+        this.say("");
+        this.table.pending(question);
+        try {
+            const answer = await api.ask(id, question);
+            this.table.show(answer);
+            if (answer.Source === "dm")
+                this.hooks.answered();
+            // The reader may have written something else meanwhile: clear only the question they sent.
+            if (askOf(this.input.value) === question)
+                this.input.value = "";
+        }
+        catch (error) {
+            this.table.failed();
+            this.say(error.message);
+        }
+        finally {
+            this.checking = false;
+            this.input.focus();
         }
     }
     say(text) {

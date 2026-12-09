@@ -42,6 +42,7 @@ let private page number events : Page =
       Requested = []
       Rejected = []
       Repaired = false
+      Asides = None
       FirstOps = None
       FirstRejected = None
       Events = events

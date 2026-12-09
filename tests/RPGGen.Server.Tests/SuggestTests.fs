@@ -24,7 +24,7 @@ let private suggesting (calls: int ref) (answer: Result<Schema.Suggestions, stri
             Interlocked.Increment &calls.contents |> ignore
             Task.FromResult answer
       RollWorld = fun _ _ -> Task.FromResult(Error "not used")
-      Ask = fun _ _ -> Task.FromResult(Error "not used") }
+      Ask = fun _ _ _ -> Task.FromResult(Error "not used") }
 
 /// The fixture stored under a story id of its own (scribes are per id and live as long as the process).
 let private stored () =

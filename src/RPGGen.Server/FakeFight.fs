@@ -89,6 +89,7 @@ let private page (number: int) (input: string) (round: int) (defaulted: Characte
       Requested = []
       Rejected = []
       Repaired = false
+      Asides = None
       FirstOps = None
       FirstRejected = None
       Events = script.Events

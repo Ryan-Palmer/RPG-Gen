@@ -206,7 +206,11 @@ function journal(view, actions, current) {
             const head = chapter
                 ? el("li", { class: "journal-chapter", "data-chapter": chapter.Number }, el("span", { class: "journal-chapter-number", text: `Chapter ${roman(chapter.Number)}` }), el("span", { class: "journal-chapter-name", text: chapter.Title }))
                 : null;
-            const line = el("li", { class: entry.Number === current ? "entry current" : "entry" }, el("button", { type: "button", class: "entry-button", "data-page": entry.Number }, el("span", { class: "entry-number", text: entry.Number === 0 ? "Opening" : `Page ${entry.Number}` }), entry.Input ? el("span", { class: "entry-input", text: entry.Input }) : null, el("span", { class: "entry-summary", text: entry.Summary || (entry.Number === 0 ? "The tale begins." : "") })), el("button", { type: "button", class: "entry-fork", "data-fork": entry.Number, text: "Tell it another way from here" }));
+            const line = el("li", { class: entry.Number === current ? "entry current" : "entry" }, el("button", { type: "button", class: "entry-button", "data-page": entry.Number }, el("span", { class: "entry-number", text: entry.Number === 0 ? "Opening" : `Page ${entry.Number}` }), entry.Input ? el("span", { class: "entry-input", text: entry.Input }) : null, el("span", { class: "entry-summary", text: entry.Summary || (entry.Number === 0 ? "The tale begins." : "") })), el("button", { type: "button", class: "entry-fork", "data-fork": entry.Number, text: "Tell it another way from here" }), 
+            // Asked at the table on this page (#120): kept with it, torn out with it.
+            entry.Asides?.length
+                ? el("ul", { class: "entry-asides", "aria-label": "Asked at the table" }, ...entry.Asides.map((aside) => el("li", { class: "entry-aside" }, el("span", { class: "entry-aside-question", text: aside.Question }), el("span", { class: "entry-aside-answer", text: aside.Answer }))))
+                : null);
             return head ? [head, line] : [line];
         })),
     ]

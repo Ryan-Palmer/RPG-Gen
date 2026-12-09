@@ -139,6 +139,7 @@ let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit)
               Requested = []
               Rejected = []
               Repaired = false
+              Asides = None
               FirstOps = None
               FirstRejected = None
               Events = events
@@ -666,6 +667,7 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
               Requested = resolution.Ops
               Rejected = rejected
               Repaired = repaired
+              Asides = None
               FirstOps = if repaired then Some first else None
               FirstRejected = if repaired then Some rejected1 else None
               Events = allEvents
@@ -711,10 +713,11 @@ let rollWorld (engine: Engine) (prompt: string) (ct: CancellationToken) =
     }
 
 /// The DM's answer to a player's question between pages (#120). `prompt` is Prompts.askUser over the players' view
-/// only. Never part of a turn: nothing is stored, no time passes, and the call is not queued in `engine.Calls`.
-let ask (engine: Engine) (prompt: string) (ct: CancellationToken) =
+/// only, `schema` is Schema.tableReply for the world. Never part of a turn: the caller settles and stores the answer
+/// (Ask.settle, Store.appendAside), no time passes, and the call is not queued in `engine.Calls`.
+let ask (engine: Engine) (schema: string) (prompt: string) (ct: CancellationToken) =
     task {
-        let! result, _, _ = Llm.runJson<Schema.TableReply> engine.Asker "answer" Schema.tableReply prompt ct
+        let! result, _, _ = Llm.runJson<Schema.TableReply> engine.Asker "answer" schema prompt ct
 
         return
             result

@@ -48,6 +48,7 @@ let nextPage (canned: Page list) (pages: Page list) (input: string) : Page =
                 Requested = []
                 Rejected = []
                 Repaired = false
+                Asides = None
                 FirstOps = None
                 FirstRejected = None
                 Events = [] }
@@ -63,8 +64,17 @@ let suggestions: Schema.Suggestions =
       Careful = "Search the clifftop for tracks before moving on"
       Strange = "Ask the wind where the compass went" }
 
+/// The fact key the fake engine's tower answer sets (#120).
+let towerFact = "tower-distance"
+
+/// A fact key the fake engine tells for "secret": the canned story (silver-compass) already holds it, hidden, so
+/// the answer is refused and becomes "you can't tell from here".
+let secretFact = "strange-tide-rumors"
+
 /// The fake engine's answers to a question at the table (#120), by the question's words in the asker's prompt (the
-/// "THE PLAYER ASKS:" line): "lying" needs an Insight check, "trap" a Perception check, anything else one fixed answer.
+/// "THE PLAYER ASKS:" line): "lying" needs an Insight check, "trap" a Perception check, "secret" tells a fact the world
+/// already holds under another value (`secretFact`, refused by Ask.settle), anything else the tower's distance, told as a
+/// new fact the first time and from what was told after (the prompt's "TOLD AT THE TABLE BEFORE" holds it).
 let answer (prompt: string) : Schema.TableAnswer =
     let question =
         prompt.Split('\n')
@@ -80,8 +90,18 @@ let answer (prompt: string) : Schema.TableAnswer =
         Schema.NeedsCheck
             { Skill = Perception
               Answer = "Nothing jumps out at you, but you would have to look carefully to be sure." }
+    elif question.Contains "secret" then
+        Schema.Told
+            { Answer = "The tide brings in nothing but driftwood."
+              NewFacts = [ Ask.Fact(secretFact, "nothing but driftwood") ] }
+    elif prompt.Contains towerFact then
+        Schema.Told
+            { Answer = "As you were told, the tower is half a day's walk north, past the old ford."
+              NewFacts = [] }
     else
-        Schema.Told { Answer = "As far as you know, the tower is half a day's walk north, past the old ford." }
+        Schema.Told
+            { Answer = "As far as you know, the tower is half a day's walk north, past the old ford."
+              NewFacts = [ Ask.Fact(towerFact, "half a day's walk north, past the old ford") ] }
 
 /// The fake engine's rolled world (#42): the same world and party every time, by Core's rules, so Playwright can find
 /// it in the wizard's form. The fighter's array is not the class's suggested one (it fills the form as given).
@@ -222,7 +242,7 @@ let create (title: string) (canned: Page list) (pace: float) : Backend =
                 return Ok suggestions
             }
       Ask =
-        fun prompt cancel ->
+        fun _ prompt cancel ->
             task {
                 do! pause pauses.Interpret cancel
                 return Ok(answer prompt)

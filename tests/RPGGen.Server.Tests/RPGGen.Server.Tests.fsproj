@@ -30,6 +30,7 @@
     <Compile Include="SuggestTests.fs" />
     <Compile Include="RollTests.fs" />
     <Compile Include="QuestionsTests.fs" />
+    <Compile Include="AsideStoreTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 
@@ -40,6 +41,8 @@
   <ItemGroup>
     <PackageReference Include="FSharp.Core" />
     <PackageReference Include="Expecto" />
+    <PackageReference Include="Expecto.FsCheck" />
+    <PackageReference Include="FsCheck" />
   </ItemGroup>
 
 </Project>

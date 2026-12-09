@@ -116,6 +116,7 @@ let tests =
                     Requested = []
                     Rejected = []
                     Repaired = false
+                    Asides = None
                     FirstOps = None
                     FirstRejected = None
                     Events = [ RoundBegan 3 ]

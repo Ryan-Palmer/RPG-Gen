@@ -126,6 +126,12 @@ export async function rollWorld(line, signal) {
 export const getCommands = (id) => getJson(`/api/stories/${encodeURIComponent(id)}/commands`);
 /** Ask for suggested moves; 409 while a turn is being written. `signal` aborts the request (and the model call). */
 export const getSuggestions = (id, signal) => getJson(`/api/stories/${encodeURIComponent(id)}/suggestions`, { signal });
+/** Ask the DM; 409 while a turn is being written (for a question the model answers). */
+export const ask = (id, question) => getJson(`/api/stories/${encodeURIComponent(id)}/ask`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ Question: question }),
+});
 /** Would this command be refused now? Its reason, or undefined when it fits (free text always fits). */
 export async function checkCommand(id, input) {
     const response = await fetch(`/api/stories/${encodeURIComponent(id)}/commands/check`, {

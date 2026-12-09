@@ -294,3 +294,95 @@ let answer (world: World) (speaker: CharacterId option) (question: string) : str
             match speakers |> List.choose (poolText name) with
             | [] -> None
             | lines -> Some(String.concat " " lines)
+
+// ---------- Facts told at the table (#120) ----------
+
+/// A new fact a DM's answer may set, as the asker writes it (every case an object). Code turns each into an op
+/// (`opOf`) that goes through Decide like any other.
+type TableFact =
+    /// A short fact about the world, by key ("ford-depth" -> "knee-deep in summer").
+    | Fact of key: string * value: string
+    /// A line of the world's lore.
+    | Lore of text: string
+    /// Something about a person or thing the party can see, now known ("the ferryman's boat is patched with tar").
+    | Describe of target: EntityRef * text: string
+
+let opOf (fact: TableFact) : Op =
+    match fact with
+    | Fact(key, value) -> SetFact(key, value)
+    | Lore text -> AddLore text
+    | Describe(target, text) -> UpdateDescription(target, text)
+
+/// The answer given when a fact the DM wanted to tell is refused: nothing is invented.
+let cannotTell = "You can't tell from here."
+
+/// What the players can see and so a table answer may describe: the party and the people with them, the party's
+/// items and what lies here (never anything destroyed), and the quests.
+let visible (world: World) =
+    let here = world.PartyLocation
+    let live (item: Item) = not (item.Tags.Contains "destroyed")
+
+    let characters =
+        (world.Party |> List.choose world.Characters.TryFind) @ World.present world
+        |> List.map _.Id
+        |> List.distinct
+
+    let items =
+        (world.Party |> List.collect (fun id -> World.itemsHeldBy id world)) @ World.itemsAt here world
+        |> List.filter live
+        |> List.map _.Id
+        |> List.distinct
+
+    characters, items, world.Quests |> Map.toList |> List.map fst
+
+/// Why code refuses a told fact before Decide sees it: a fact key already set (hidden or not: the answer must not
+/// overrule the world, and the reason never says what it holds), something the players cannot see, or any other op.
+let private told (world: World) (op: Op) : string list =
+    let characters, items, quests = visible world
+
+    match op with
+    | SetFact(key, _) when world.Facts.ContainsKey(Slug.ofName key) -> [ "that is already settled" ]
+    | SetFact _
+    | AddLore _ -> []
+    | UpdateDescription(Character id, _) when not (List.contains id characters) -> [ "the party cannot see them" ]
+    | UpdateDescription(Item id, _) when not (List.contains id items) -> [ "the party cannot see it" ]
+    | UpdateDescription(Quest id, _) when not (List.contains id quests) -> [ "the party knows no such quest" ]
+    | UpdateDescription _ -> []
+    | _ -> [ "a table answer may only set facts, lore or a description" ]
+
+/// The aside for a DM's answer and the facts it tells: each op is checked against what is known (`told`), then
+/// decided against the world like any other op. All or nothing: if any is refused, the answer becomes `cannotTell`
+/// and no fact is set, so the DM never invents what the world contradicts. No dice are drawn and no time passes.
+let settle (world: World) (question: string) (answer: string) (facts: TableFact list) : Aside =
+    let requested = facts |> List.map opOf
+    let refusedByCode = requested |> List.choose (fun op -> match told world op with [] -> None | errors -> Some { Op = op; Errors = errors })
+
+    let events, rejected =
+        if refusedByCode.IsEmpty then
+            let noDice = Rng.fixedRolls []
+            let _, events, rejected = Decide.applyOps { Rng = noDice; AttackedThisPage = Set.empty } world requested
+            events, rejected
+        else
+            [], refusedByCode
+
+    // Only facts, lore and descriptions: anything else in the events (there should be nothing) is a refusal too.
+    let onlyFacts =
+        events
+        |> List.forall (function
+            | FactSet _
+            | LoreAdded _
+            | DescriptionUpdated _ -> true
+            | _ -> false)
+
+    if rejected.IsEmpty && onlyFacts then
+        { Question = question
+          Answer = answer
+          Requested = requested
+          Rejected = []
+          Events = events }
+    else
+        { Question = question
+          Answer = cannotTell
+          Requested = requested
+          Rejected = rejected
+          Events = [] }

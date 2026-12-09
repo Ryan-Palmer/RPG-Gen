@@ -155,7 +155,7 @@ let tests =
                           prompts.Enqueue prompt
                           Task.FromResult(Ok FakeEngine.suggestions)
                     RollWorld = fun _ _ -> Task.FromResult(Error "not used")
-                    Ask = fun _ _ -> Task.FromResult(Error "not used") }
+                    Ask = fun _ _ _ -> Task.FromResult(Error "not used") }
 
               try
                   let context = contextWith ""
@@ -169,7 +169,7 @@ let tests =
           }
 
           test "the asker's prompt holds nothing hidden (#120)" {
-              let prompt = Questions.prompt (StoryView.ofStory story) "what is behind the wall?"
+              let prompt = Questions.prompt story "what is behind the wall?"
               Expect.stringContains prompt "Mira" "a member"
               Expect.stringContains prompt "THE PLAYER ASKS: what is behind the wall?" "the question"
               Expect.stringContains prompt (List.last story.Pages).Narration.[0..40] "the latest page's words"
@@ -194,7 +194,8 @@ let tests =
                     Suggest = fun _ _ -> Task.FromResult(Error "not used")
                     RollWorld = fun _ _ -> Task.FromResult(Error "not used")
                     Ask =
-                      fun prompt _ ->
+                      fun schema prompt _ ->
+                          prompts.Enqueue schema
                           prompts.Enqueue prompt
                           Task.FromResult(Ok(FakeEngine.answer prompt)) }
 
@@ -202,7 +203,8 @@ let tests =
                   let context = contextWith """{"Question":"/ask is anything hidden here?"}"""
                   let! _ = Questions.ask stories backend (Pictures.none ()) id finish context
                   Expect.equal context.Response.StatusCode 200 "answered"
-                  Expect.equal prompts.Count 1 "one model call"
+                  Expect.equal prompts.Count 2 "one model call: its schema and prompt"
+                  Expect.isFalse (prompts |> Seq.exists _.Contains("secret-vault")) "no hidden place id in the schema or prompt"
                   Expect.equal (prompts |> Seq.collect leaks |> Seq.toList) [] "nothing hidden in the prompt"
                   Expect.equal (leaks (body context)) [] "nothing hidden in the reply"
               finally
@@ -300,7 +302,7 @@ let tests =
 
               try
                   let context = contextWith ""
-                  let! _ = Program.listStories { Stories = stories; Backend = { Tales = []; Opening = (fun _ _ _ _ -> Task.FromResult(Error "not used")); Turn = (fun _ _ _ _ _ -> Task.FromResult(Error "not used")); Suggest = (fun _ _ -> Task.FromResult(Error "not used")); RollWorld = (fun _ _ -> Task.FromResult(Error "not used")); Ask = (fun _ _ -> Task.FromResult(Error "not used")) }; Pictures = Pictures.none () } finish context
+                  let! _ = Program.listStories { Stories = stories; Backend = { Tales = []; Opening = (fun _ _ _ _ -> Task.FromResult(Error "not used")); Turn = (fun _ _ _ _ _ -> Task.FromResult(Error "not used")); Suggest = (fun _ _ -> Task.FromResult(Error "not used")); RollWorld = (fun _ _ -> Task.FromResult(Error "not used")); Ask = (fun _ _ _ -> Task.FromResult(Error "not used")) }; Pictures = Pictures.none () } finish context
                   let text = body context
                   Expect.stringContains text story.Header.Id "the story is listed"
                   Expect.equal (leaks text) [] "no seed"
@@ -322,7 +324,7 @@ let tests =
                           Task.FromResult(Ok { page with Number = story.Pages.Length })
                     Suggest = fun _ _ -> Task.FromResult(Error "not used")
                     RollWorld = fun _ _ -> Task.FromResult(Error "not used")
-                    Ask = fun _ _ -> Task.FromResult(Error "not used") }
+                    Ask = fun _ _ _ -> Task.FromResult(Error "not used") }
 
               try
                   let context = contextWith """{"Input":"We look around."}"""

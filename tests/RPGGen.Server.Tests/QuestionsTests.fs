@@ -1,6 +1,7 @@
 /// The ask route (#120): a question to the DM between pages. Rules questions are answered by code with no model call;
-/// others by the asker, never while a turn is being written; a check is offered as a `/check` command; nothing is
-/// stored and no time passes. The players-only prompt is checked for leaks in PlayersViewTests.
+/// others by the asker, never while a turn is being written; a check is offered as a `/check` command; a model's
+/// answer is stored as an aside on the latest page with the facts it told, checked by Core; no time passes. The
+/// players-only prompt is checked for leaks in PlayersViewTests.
 module RPGGen.Server.Tests.QuestionsTests
 
 open System
@@ -24,7 +25,7 @@ let private asking (calls: int ref) : Backend.Backend =
       Suggest = fun _ _ -> Task.FromResult(Error "not used")
       RollWorld = fun _ _ -> Task.FromResult(Error "not used")
       Ask =
-        fun prompt _ ->
+        fun _ prompt _ ->
             Interlocked.Increment &calls.contents |> ignore
             Task.FromResult(Ok(FakeEngine.answer prompt)) }
 
@@ -65,19 +66,20 @@ let private replyOf (text: string) =
     | Ok reply -> reply
     | Error error -> failtest error
 
-/// The story as stored: unchanged by any question.
+/// The story as stored: no page written, no time passed. Its asides, if any.
 let private unchanged (stories: Store.StoriesRoot) (id: string) =
     match Store.load stories id with
     | Ok story ->
-        Expect.equal story.Pages Fixture.story.Pages "no page written"
+        Expect.equal (story.Pages |> List.map (fun page -> { page with Asides = None })) Fixture.story.Pages "no page written"
         Expect.equal story.World.Clock Fixture.story.World.Clock "no time passed"
+        story.Pages |> List.collect (fun page -> page.Asides |> Option.defaultValue [])
     | Error error -> failtest error
 
 [<Tests>]
 let tests =
     testList
         "ask route (#120)"
-        [ testTask "a question for the DM: one model call, the answer, nothing stored" {
+        [ testTask "a question for the DM: one model call, the answer and its new fact stored as an aside" {
               let root, stories, id = stored ()
               let calls = ref 0
 
@@ -90,7 +92,69 @@ let tests =
                   Expect.equal reply.Source "dm" "the DM's"
                   Expect.isNone reply.Check "no check"
                   Expect.equal reply.Page (Fixture.story.Pages.Length - 1) "the latest page"
-                  unchanged stories id
+
+                  match unchanged stories id with
+                  | [ aside ] ->
+                      Expect.equal aside.Question "how far is the tower?" "the question"
+                      Expect.equal aside.Answer reply.Answer "the answer"
+                      Expect.equal aside.Events [ FactSet(FakeEngine.towerFact, "half a day's walk north, past the old ford") ] "the fact"
+                  | other -> failtestf "one aside expected: %A" other
+
+                  // The fact is in the world, so later pages' state slice holds it.
+                  let story = Expect.wantOk (Store.load stories id) "loads"
+                  Expect.equal (story.World.Facts.TryFind FakeEngine.towerFact) (Some "half a day's walk north, past the old ford") "in the world"
+
+                  // Asked again: answered from what was told, and nothing new.
+                  let! _, again = post stories (asking calls) id "how far is the tower?"
+                  Expect.stringStarts (replyOf again).Answer "As you were told" "from the table's record"
+
+                  match unchanged stories id with
+                  | [ _; second ] -> Expect.isEmpty second.Events "no new fact"
+                  | other -> failtestf "two asides expected: %A" other
+              finally
+                  Directory.Delete(root, true)
+          }
+
+          testTask "an answer whose fact the world contradicts is refused: you can't tell from here" {
+              let root, stories, id = stored ()
+
+              try
+                  let before = Fixture.story.World.Facts[FakeEngine.secretFact]
+                  let! status, text = post stories (asking (ref 0)) id "what is the secret of the tide?"
+                  Expect.equal status 200 "answered"
+                  Expect.equal (replyOf text).Answer Ask.cannotTell "nothing invented"
+                  Expect.isFalse (text.Contains before) "the hidden value is not told"
+
+                  match unchanged stories id with
+                  | [ aside ] ->
+                      Expect.isEmpty aside.Events "no fact set"
+                      Expect.isNonEmpty aside.Rejected "the refusal is kept for the DM"
+                  | other -> failtestf "one aside expected: %A" other
+
+                  let story = Expect.wantOk (Store.load stories id) "loads"
+                  Expect.equal story.World.Facts[FakeEngine.secretFact] before "the world is unchanged"
+              finally
+                  Directory.Delete(root, true)
+          }
+
+          testTask "tearing out the page takes its asides; a fork keeps those up to its page" {
+              let root, stories, id = stored ()
+
+              try
+                  let last = Fixture.story.Pages.Length - 1
+                  let! _ = post stories (asking (ref 0)) id "how far is the tower?"
+
+                  let forked = Expect.wantOk (Store.fork stories id last 7UL DateTimeOffset.UtcNow) "forked"
+                  let child = Expect.wantOk (Store.load stories forked.Id) "the fork loads"
+                  Expect.equal (child.World.Facts.TryFind FakeEngine.towerFact) (Some "half a day's walk north, past the old ford") "carried"
+                  let earlier = Expect.wantOk (Store.fork stories id (last - 1) 8UL DateTimeOffset.UtcNow) "forked earlier"
+                  let before = Expect.wantOk (Store.load stories earlier.Id) "loads"
+                  Expect.isNone (before.World.Facts.TryFind FakeEngine.towerFact) "not before its page"
+
+                  Expect.isOk (Store.tearOut stories id) "torn out"
+                  let torn = Expect.wantOk (Store.load stories id) "loads"
+                  Expect.isNone (torn.World.Facts.TryFind FakeEngine.towerFact) "gone with its page"
+                  Expect.isTrue (torn.Pages |> List.forall (fun page -> page.Asides.IsNone)) "no asides left"
               finally
                   Directory.Delete(root, true)
           }
@@ -104,7 +168,7 @@ let tests =
                   let reply = replyOf text
                   Expect.equal reply.Check (Some "/check insight") "the offer"
                   Expect.equal reply.Skill (Some "Insight") "its skill"
-                  unchanged stories id
+                  Expect.isEmpty (unchanged stories id |> List.collect _.Events) "no fact"
               finally
                   Directory.Delete(root, true)
           }
@@ -128,7 +192,7 @@ let tests =
                       finally
                           Scribe.release scribe claim
 
-                  unchanged stories id
+                  Expect.isEmpty (unchanged stories id) "a rules answer is not stored"
               finally
                   Directory.Delete(root, true)
           }
@@ -177,19 +241,21 @@ let tests =
           }
 
           test "the asker's schema offers both kinds of answer, every one an object, and the skills by name" {
-              let schema = Schema.tableReply
+              let schema = Schema.tableReply Fixture.story.World
               Expect.stringContains schema "\"Told\"" "told"
               Expect.stringContains schema "\"NeedsCheck\"" "needs a check"
               Expect.stringContains schema "\"Insight\"" "a skill"
               Expect.isFalse (schema.Contains "\"null\"") "no null choice"
               Expect.isLessThan (schema.IndexOf "\"Told\"") (schema.IndexOf "\"NeedsCheck\"") "told first"
+              Expect.stringContains schema "\"mira\"" "a party member may be described"
+              Expect.isFalse (schema.Contains "\"Location\"") "never a place"
           }
 
           test "the asker's prompt ends with the question and the ask" {
-              let prompt = Questions.prompt (StoryView.ofStory Fixture.story) "  how far is the tower? "
+              let prompt = Questions.prompt Fixture.story "  how far is the tower? "
               Expect.stringContains prompt "THE PLAYER ASKS: how far is the tower?" "the question, trimmed"
               Expect.stringEnds prompt "Your answer as the DM." "the ask last"
-              Expect.stringContains Prompts.asker "Never invent new facts" "the asker keeps to what it was shown"
+              Expect.stringContains Prompts.asker "Never decide secrets" "the asker keeps secrets undecided"
           }
 
           test "a long answer is cut on a word" {

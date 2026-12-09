@@ -409,6 +409,21 @@ function journal(view: StoryView, actions: PanelActions, current: number): HTMLE
             el("span", { class: "entry-summary", text: entry.Summary || (entry.Number === 0 ? "The tale begins." : "") }),
           ),
           el("button", { type: "button", class: "entry-fork", "data-fork": entry.Number, text: "Tell it another way from here" }),
+          // Asked at the table on this page (#120): kept with it, torn out with it.
+          entry.Asides?.length
+            ? el(
+                "ul",
+                { class: "entry-asides", "aria-label": "Asked at the table" },
+                ...entry.Asides.map((aside) =>
+                  el(
+                    "li",
+                    { class: "entry-aside" },
+                    el("span", { class: "entry-aside-question", text: aside.Question }),
+                    el("span", { class: "entry-aside-answer", text: aside.Answer }),
+                  ),
+                ),
+              )
+            : null,
         );
         return head ? [head, line] : [line];
       }),

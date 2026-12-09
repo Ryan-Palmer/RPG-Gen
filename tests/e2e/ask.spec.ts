@@ -1,0 +1,110 @@
+// Ask the DM (#120) against the fake engine: `/ask` answers beside the book without turning a page or passing time,
+// and the DM's answer is kept in the Journal under the latest page; a rules question is answered from the sheet; an
+// answer the world contradicts becomes "you can't tell from here"; a question a roll would settle offers the check,
+// which fills the quill and turns a page only when the reader sends it.
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Page as BrowserPage } from "@playwright/test";
+
+const story = "silver-compass";
+
+async function stored(request: APIRequestContext): Promise<{ pages: number; clock: string }> {
+  const response = await request.get(`/api/stories/${story}`);
+  expect(response.ok()).toBeTruthy();
+  const view = (await response.json()) as { Pages: unknown[]; Clock: string };
+  return { pages: view.Pages.length, clock: view.Clock };
+}
+
+const quill = (page: BrowserPage) => page.locator("#input");
+const card = (page: BrowserPage) => page.locator("#table-talk");
+const answers = (page: BrowserPage) => page.locator("#table-talk .table-talk-item:not(.pending)");
+
+async function open(page: BrowserPage, request: APIRequestContext) {
+  const before = await stored(request);
+  await page.goto(`/#/${story}`);
+  await expect(page.locator("#book")).toHaveAttribute("data-page", String(before.pages - 1));
+  await expect(quill(page)).toBeEnabled();
+  await quill(page).focus();
+  return before;
+}
+
+async function ask(page: BrowserPage, question: string) {
+  await quill(page).fill(`/ask ${question}`);
+  await quill(page).press("Enter");
+}
+
+test.describe("ask the DM", () => {
+  test("the popup offers /ask", async ({ page, request }) => {
+    await open(page, request);
+    await quill(page).pressSequentially("/as");
+    await expect(page.locator("#quill-options [role=option]")).toHaveCount(1);
+    await expect(page.locator("#quill-options [role=option]").first()).toContainText("/ask <question>");
+    await quill(page).press("Tab");
+    await expect(quill(page)).toHaveValue("/ask ");
+  });
+
+  test("a question is answered beside the book: no page, no time passes", async ({ page, request }) => {
+    const before = await open(page, request);
+    await expect(card(page)).toBeHidden();
+    await ask(page, "how far is the tower?");
+
+    await expect(card(page)).toBeVisible();
+    await expect(answers(page).first()).toContainText("how far is the tower?");
+    await expect(answers(page).first()).toContainText("half a day's walk north");
+    await expect(answers(page).first()).toHaveAttribute("data-source", "dm");
+    await expect(quill(page)).toHaveValue("");
+    await expect(page.locator("#book")).toHaveAttribute("data-page", String(before.pages - 1));
+    expect(await stored(request)).toEqual(before);
+
+    // Beside the book: the card does not sit inside it.
+    await expect(page.locator("#book #table-talk")).toHaveCount(0);
+
+    // Kept in the Journal under the latest page.
+    await page.locator(".ribbon-journal").click();
+    const aside = page.locator(`.journal .entry:has([data-page="${before.pages - 1}"]) .entry-aside`).last();
+    await expect(aside).toContainText("how far is the tower?");
+    await expect(aside).toContainText("half a day's walk north");
+
+    await page.locator(".table-talk-close").click();
+    await expect(card(page)).toBeHidden();
+  });
+
+  test("an answer the world contradicts is refused: nothing is invented", async ({ page, request }) => {
+    const before = await open(page, request);
+    await ask(page, "what is the secret of the tide?");
+    await expect(answers(page).first().locator(".table-talk-answer")).toHaveText("You can't tell from here.");
+    expect(await stored(request)).toEqual(before);
+  });
+
+  test("a rules question is answered from the sheet", async ({ page, request }) => {
+    const before = await open(page, request);
+    await ask(page, "how many hit points do we have?");
+    await expect(answers(page).first()).toHaveAttribute("data-source", "rules");
+    await expect(answers(page).first()).toContainText(/has \d+ of \d+ hit points/);
+    expect(await stored(request)).toEqual(before);
+  });
+
+  test("an empty question is refused in the quill", async ({ page, request }) => {
+    await open(page, request);
+    await quill(page).fill("/ask");
+    await quill(page).press("Enter");
+    await expect(page.locator("#quill-note")).toHaveText("Ask a question: /ask <question>");
+    await expect(card(page)).toBeHidden();
+  });
+
+  test("a question a roll would settle offers the check, which turns a page when sent", async ({ page, request }) => {
+    const before = await open(page, request);
+    await ask(page, "is he lying?");
+    const offer = answers(page).first().locator(".table-talk-check");
+    await expect(offer).toHaveText("Make an Insight check");
+    expect(await stored(request)).toEqual(before);
+
+    await offer.click();
+    await expect(quill(page)).toHaveValue("/check insight");
+    await expect(quill(page)).toBeFocused();
+    expect((await stored(request)).pages).toBe(before.pages);
+
+    await quill(page).press("Enter");
+    await expect(page.locator("#book")).toHaveAttribute("data-page", String(before.pages), { timeout: 20_000 });
+    await expect.poll(async () => (await stored(request)).pages, { timeout: 20_000 }).toBe(before.pages + 1);
+  });
+});
