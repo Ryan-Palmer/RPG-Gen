@@ -176,47 +176,55 @@ texts; only the picture code under test differs. Heldout stories are drawn only 
   (ComfyUI): `evals/runs/<stamp>-<label>/stories/<scenario>/` (story.json, pages.jsonl, `pages/<n>.png`,
   `portraits/<id>.png`, drawn by `Illustrate.page` exactly as the server draws) and `drawn.jsonl` (per page:
   prompt, seed, cast, timings, GPU memory).
-- `images judge <run> [--repeats N] [--scenarios ...] [--pages ...]` (LM Studio: Gemma 4 with its vision
-  projector): `judged.jsonl` (every question, its repeat and its odds) and `images.json` (the metrics below).
+- `images judge <run> [--repeats N] [--as <name>] [--scenarios ...] [--pages ...]` (LM Studio: Gemma 4 with its
+  vision projector; one repeat by default): `judged.jsonl` (every question, its repeat and its odds) and
+  `images.json` (the metrics below). A second judging of the same draw (a new judge prompt) goes to
+  `judged-<name>.jsonl` and `images-<name>.json` with `--as <name>`; a judged file is never appended to.
 - `images sheets <run or story folder>`: one contact sheet per scenario, `sheets/<scenario>.html`, and
   `sheets/index.html`; draw and judge write them too. Where `drawn.jsonl` is missing (a story drawn by the
   server or by `illustrate`), the prompt, seed and cast are recomputed from `Illustrate`'s pure functions and
   marked "recomputed".
 - `images compare <base>[,<base>] <new>`: the paired comparison (Decisions, below).
+- `images calibrate <run>`: the calibration sample (Calibration, below).
 
 Metrics are computed by code from `judged.jsonl` alone, so they can be recomputed offline after a metric change.
 
 ### The checklist (code, no model)
 
 A character's attributes come from `Illustrate.looks` (the frozen `Visual`, or the `Description` when a sheet
-has none: the text the picture prompt used), by these rules, in order:
+has none: the text the picture prompt used), by these rules, in order (amended 9 Dec while implementing, before
+any judging: rule 2 drops a pose phrase whole, rule 3 got its article guard, cuts come before splits, and an -ing
+word followed by a noun is an adjective; see the DECISIONS entry):
 
 1. Split into sentences at `.`, `;`, `!`, `?`.
-2. In a sentence, a comma clause whose first word is an -ing word starts a trailing phrase that runs to the end
-   of the sentence, commas included (`moving with a jerky, unnatural gait`).
+2. In a sentence, a comma clause that starts with an -ing verb (below) starts a trailing phrase that runs to the
+   end of the sentence, commas included. It is kept as a piece only if that verb is holding, carrying, gripping,
+   clutching, wielding, wearing or bearing (something held or worn: `holding a heavy oar`); otherwise it is a
+   pose, a motion or a look, which a page need not show, and is dropped whole (`moving with a jerky, unnatural
+   gait`, `sitting behind a massive oak desk`, `rowing silently through the fog`).
 3. Split the rest at commas. A clause that ends in "a", "an" or "the" and one word (`A large`, `a man in a
-   damp`) joins the next one: that comma was between two adjectives (`a man in a damp ink-stained livery`).
-4. Split each piece at " with ", " in a ", " in an ", " over a ", " over an ", and at " and " when both sides
-   have at least two words (`a receding hairline and ink-stained fingers` -> two; `eyes wide and frantic` stays
-   one).
-5. Cut each piece at a relative clause (" that ", " which ", " who ") and before "partially", "obscured",
+   damp`) joins the next one, unless the next starts with "a", "an" or "the": that comma was between two
+   adjectives (`a man in a damp ink-stained livery`).
+4. Cut each piece at a relative clause (" that ", " which ", " who ") and before "partially", "obscured",
    "hidden" or "half-hidden": the rest of the piece is dropped (`hooded shape partially obscured by crates and
    fog` -> `hooded shape`; `dark cloak that smells of salt and rot` -> `dark cloak`). Cut it before an -ing word
    followed by a preposition (from, through, behind, at, with, into, out, over, across, in, on, under, along,
    toward, towards, around, by, of, past, up, down, beside, near): the rest becomes its own piece
    (`glowing eyes peering from the cave mouth` -> `glowing eyes` + `peering from the cave mouth`).
-6. A piece whose first word is an -ing word is kept only if that word is holding, carrying, gripping, clutching,
-   wielding, wearing or bearing (something held or worn); any other is a pose, a motion or a look, which a page
-   need not show, and is dropped (`peering from the cave mouth`, `sitting behind a massive oak desk`, `looking
-   very annoyed`).
+5. Split each piece at " with ", " in a ", " in an ", " over a ", " over an ", and at " and " when both sides
+   have at least two words (`a receding hairline and ink-stained fingers` -> two; `eyes wide and frantic` stays
+   one).
+6. Drop a piece that starts with an -ing verb, unless the verb holds or wears something (as in rule 2):
+   `peering from the cave mouth`, `looking very annoyed`.
 7. Drop any piece naming a smell or a sound (smell, scent, stench, reek, odour, odor, sound, noise, voice, with
    plurals and -ing or -ed forms).
 8. Drop a leading "a", "an", "the", "its", "his", "her" or "their"; trim; drop empty pieces and repeats (ignoring
    case). Keep the first 8.
 
 An -ing word is a word of six or more letters ending in "ing" that is not a noun on a fixed list (clothing,
-earring, string, carving, painting, binding, lining, padding, stocking, building, ceiling, morning, evening,
-and their plurals). "glowing eyes" and "trembling hands" are kept by rule 5, since no preposition follows.
+earring, string, carving, painting, binding, lining, padding, stocking, building, ceiling, morning, evening). It
+is a verb when nothing follows it, or a preposition, "a", "an", "the", "his", "her", "its", "their", "very" or an
+-ly word does; before a noun it is an adjective and stays (`glowing eyes`, `trembling hands`, `flowing robes`).
 
 Examples from the frozen set: Bram "tall broad man in his forties, close-cropped grey beard, scar across his left
 eyebrow, dented steel breastplate over a blue tunic, round wooden shield" -> tall broad man in his forties |
@@ -225,9 +233,11 @@ shield. City Watchman "A stout man in a blue-and-gold tabard, carrying a heavy h
 -> stout man | blue-and-gold tabard | carrying a heavy halberd. Cave Dweller "A massive, hunched silhouette with
 glowing eyes peering from the cave mouth" -> massive hunched silhouette | glowing eyes. Known limits: a long
 noun phrase stays one attribute (all of it must be drawn to pass); "in a messy braid" becomes its own attribute;
-an attribute shared by two characters (two green hoods) can pass on the wrong one. The contact sheet lists every
-character's attributes, so a bad split is seen. The rules are pinned by unit tests on all 20 character texts of
-the frozen set. A change to them is a metric change (its own commit, before anything it scores).
+"a sailor, gold earring" would join into one (rule 3 cannot tell a noun from an adjective); a bare "man" is an
+attribute; an attribute shared by two characters (two green hoods) can pass on the wrong one. The contact sheet
+lists every character's attributes, so a bad split is seen. The rules are pinned by unit tests on all 20
+character texts of the frozen set. A change to them is a metric change (its own commit, before anything it
+scores).
 
 ### The questions (Gemma 4 vision)
 
@@ -266,7 +276,7 @@ A question **passes** when `P(yes) >= 0.5`. Rates come with Wilson 95% intervals
   cast members count (their attributes mostly fail).
 - `Recognisable`: (page, cast member) slots where Present passes and at least half of the member's attributes
   (rounded up) pass Shown on that page / all slots. Pages with an empty cast have no slots.
-- `CastCount`: over pages with a cast, the share where Figures equals the cast size (`CastExact`), is lower
+- `CastCount`: over pages with a cast and an answered Figures count, the share where Figures equals the cast size (`CastExact`), is lower
   (`CastFewer`: someone the prompt asked for was not drawn; the fault this metric is for), or higher
   (`CastMore`: descriptive only, since a shot may ask for bystanders, a crowd or a creature not in the cast).
 - `CastAccurate` (headline): pages with a cast where every member is Recognisable and Figures is at least the
@@ -277,11 +287,12 @@ A question **passes** when `P(yes) >= 0.5`. Rates come with Wilson 95% intervals
   against the page. Attributes below the top-half crop reach the page only through the text; that is part of
   what it measures.
 - `JudgeFalseYes` (control): for each portrait, the Present question and every Shown question of the next
-  character of the same story (in id order, wrapping round) are asked on it; the right answer is NO. Reported:
+  character of the same story that has a portrait (in id order, wrapping round) are asked on it; the right answer is NO. Reported:
   Present passes / asked (headline) and Shown passes / asked (inflated by attributes the two share).
 - `Unanswered`: unanswered questions / questions asked.
 - Descriptive: per character (portrait and page checklist, recognisable), the most often failed attributes,
-  judge seconds per question, drawing timings and peak GPU memory from `drawn.jsonl`.
+  judge seconds per question, drawing timings and GPU memory before and after each page from
+  `drawn.jsonl` (nvidia-smi; the peak while sampling is not read here).
 
 A run's checklist numbers are not used when `Unanswered` is above 5% or the Present control's false-yes rate
 is above 10%.
@@ -316,7 +327,7 @@ the judge's repeats. Otherwise it is noise, and the decision stays with Ryan's e
 pages; half passing, half failing by the judge) and writes `evals/images/calibration.json` with the image, the
 character, the attribute and an empty answer. Ryan answers by eye (yes / no / unsure); the file is committed on
 its own, and the judge's agreement with it (accuracy, false yes, false no; unsure left out) is reported by every
-later judge run. No pass mark is set until that agreement is known; below 80% the checklist is reported but not
+judge run of that same draw (calibration.json names the run; other draws are other pictures). No pass mark is set until that agreement is known; below 80% the checklist is reported but not
 used.
 
 No pass marks are written yet: the first baseline is descriptive.
