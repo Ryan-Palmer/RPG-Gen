@@ -943,3 +943,79 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
   .die.rolling { animation: none !important; }
   .stage::after { content: "\2026"; animation: none !important; }
 }
+
+/* ---------- The new-story wizard (a tale of your own) ---------- */
+
+.own-tale { border-style: dashed; background: rgba(255, 250, 235, 0.2); }
+.wizard { max-width: 46em; margin: 0 auto; }
+.wizard-intro { text-align: center; font-style: italic; color: var(--ink-soft); margin: 0.2em auto 1.2em; max-width: 36em; }
+.wizard-section { margin: 0 0 1.4em; padding: 0.6em 1em 0.9em; border: 1px solid rgba(43, 29, 20, 0.35); }
+.wizard-section > legend {
+  padding: 0 0.5em;
+  font-variant: small-caps; letter-spacing: 0.12em; font-size: 1.1em; color: var(--vermilion);
+}
+.wizard-field { display: grid; grid-template-columns: 8.5em 1fr; gap: 0.1em 0.9em; align-items: baseline; margin: 0.45em 0; }
+.wizard-field .wizard-hint { grid-column: 2; }
+.wizard-label { font-variant: small-caps; letter-spacing: 0.06em; color: var(--ink-soft); }
+.wizard-hint { font-size: 0.85em; font-style: italic; color: var(--faded); margin: 0; }
+.wizard input[type="text"], .wizard textarea, .wizard select {
+  font: inherit; font-size: 1rem; color: var(--ink);
+  padding: 0.25rem 0.2rem;
+  border: 0; border-bottom: 1px solid rgba(43, 29, 20, 0.45);
+  background: rgba(255, 252, 240, 0.45);
+  width: 100%; box-sizing: border-box;
+}
+.wizard textarea { font-style: italic; background: rgba(255, 252, 240, 0.45); resize: vertical; }
+.wizard input[type="text"]::placeholder, .wizard textarea::placeholder { color: rgba(122, 100, 73, 0.5); font-style: italic; }
+.wizard select { width: auto; cursor: pointer; }
+.wizard input:focus-visible, .wizard select:focus-visible { outline: 2px solid var(--gilt); outline-offset: 2px; }
+
+.party-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.2em; }
+.character-card { padding: 0.6em 0.9em 0.8em; border-top: 2px solid var(--ink); border-bottom: 1px solid rgba(43, 29, 20, 0.4); }
+.character-top { display: flex; align-items: center; justify-content: space-between; }
+.character-heading { margin: 0.1em 0 0.3em; font-weight: 400; font-size: 1.2em; font-variant: small-caps; letter-spacing: 0.06em; }
+.remove-character {
+  width: 1.8em; height: 1.8em; padding: 0.25em;
+  border: 1px solid rgba(43, 29, 20, 0.4); border-radius: 50%; background: transparent; cursor: pointer; color: var(--ink-soft);
+}
+.remove-character:hover { color: var(--vermilion); border-color: var(--vermilion); }
+.party-cards.alone .remove-character { visibility: hidden; }
+.remove-icon { width: 100%; height: 100%; }
+.class-about { margin: 0.2em 0 0.6em 9.4em; font-size: 0.9em; color: var(--ink-soft); line-height: 1.45; }
+
+.abilities-table { border-collapse: collapse; margin: 0.3em 0 0.8em; font-variant-numeric: lining-nums tabular-nums; }
+.abilities-table th, .abilities-table td { padding: 0.15em 0.7em; text-align: center; }
+.abilities-table thead th { font-weight: 400; font-variant: small-caps; letter-spacing: 0.06em; color: var(--faded); border-bottom: 1px solid rgba(43, 29, 20, 0.35); }
+.abilities-table tbody th { text-align: left; font-weight: 400; }
+.abilities-table input[type="radio"] { accent-color: var(--vermilion); cursor: pointer; }
+.ability-total { text-align: left; min-width: 4.5em; }
+
+.choices { margin: 0.4em 0 0.6em; padding: 0.3em 0.8em 0.5em; border: 1px dotted rgba(43, 29, 20, 0.4); display: flex; flex-wrap: wrap; gap: 0.25em 1.2em; }
+.choices > legend { padding: 0 0.4em; font-variant: small-caps; letter-spacing: 0.06em; color: var(--ink-soft); }
+.choice { display: inline-flex; align-items: center; gap: 0.35em; cursor: pointer; }
+.choice input { accent-color: var(--vermilion); }
+.choice:has(input:disabled) { color: var(--faded); cursor: default; }
+
+.add-character {
+  display: flex; align-items: center; gap: 0.5em; margin: 1em auto 0.2em; padding: 0.35em 1em;
+  border: 1px solid rgba(43, 29, 20, 0.5); background: transparent; color: var(--ink-soft);
+  font-variant: small-caps; letter-spacing: 0.08em; cursor: pointer;
+}
+.add-character:disabled { opacity: 0.45; cursor: not-allowed; }
+.wizard-errors {
+  margin: 0 0 1em; padding: 0.6em 0.9em;
+  border-left: 3px solid var(--vermilion); background: rgba(156, 44, 28, 0.07); color: var(--vermilion);
+  line-height: 1.45;
+}
+.wizard-errors-title { margin: 0 0 0.2em; font-variant: small-caps; letter-spacing: 0.06em; }
+.wizard-errors ul { margin: 0; padding-left: 1.2em; }
+.wizard-errors li::first-letter { text-transform: uppercase; }
+.wizard-actions { display: flex; justify-content: center; align-items: center; gap: 1.5em; margin-bottom: 1.5em; }
+.wizard-actions .begin { margin: 0; }
+.wizard-actions .begin:disabled { opacity: 0.5; cursor: wait; }
+.wizard-back { border: 0; background: none; color: var(--ink-soft); text-decoration: underline; cursor: pointer; font: inherit; font-style: italic; }
+@media (max-width: 640px) {
+  .wizard-field { grid-template-columns: 1fr; }
+  .wizard-field .wizard-hint { grid-column: 1; }
+  .class-about { margin-left: 0; }
+}

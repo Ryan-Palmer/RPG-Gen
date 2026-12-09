@@ -19,6 +19,7 @@
     <Compile Include="Hostility.fs" />
     <Compile Include="Completion.fs" />
     <Compile Include="Setup.fs" />
+    <Compile Include="Creation.fs" />
     <Compile Include="Invariants.fs" />
   </ItemGroup>
 
