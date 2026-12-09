@@ -108,7 +108,8 @@ export class LivePage {
         this.root = rightPage(page, context);
         this.root.classList.add("live");
         this.narration = this.root.querySelector(".narration");
-        this.stage = el("p", { class: "stage", role: "status" });
+        // Not a live region: the quill line's #status says each stage once (the page's narration is not announced).
+        this.stage = el("p", { class: "stage" });
         this.tray = el("div", { class: "dice-tray", hidden: true });
         const scroll = this.root.querySelector(".text-scroll");
         scroll.insertBefore(this.tray, scroll.querySelector(".rule"));

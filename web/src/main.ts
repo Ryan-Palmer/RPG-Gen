@@ -299,7 +299,7 @@ function pictureDone(storyId: string, number: number): void {
 /** A turn's page is stored: the quill is free at once, and the page is shown as stored (its plate still to come). */
 async function turnShown(storyId: string): Promise<void> {
   input.value = "";
-  say("");
+  say("The page is written."); // said once, by the one status region (the engraver's stage may follow it)
   state.writing = false;
   await refresh(storyId).catch((error: Error) => say(error.message, true));
   focusQuill();

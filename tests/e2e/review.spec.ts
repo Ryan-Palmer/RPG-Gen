@@ -233,3 +233,33 @@ test.describe("keyboard focus (#63)", () => {
     await expect(party).toBeFocused();
   });
 });
+
+test("one status region speaks for a turn; the page itself is not a live region (#64)", async ({ page, request }) => {
+  const last = await lastPage(request);
+  await mockTurns(
+    page,
+    sse([
+      ["Stage", { name: "narrating" }],
+      ["NarrationDelta", { text: "The fog rolls in" }],
+      ["NarrationDelta", { text: " off the water." }],
+      ["Failed", { error: "held for the test" }],
+    ]),
+  );
+  await page.goto(`/#/${story}`);
+  await settledOn(page, last);
+  await expect(page.locator("#right-page")).not.toHaveAttribute("aria-live", /.*/);
+  await write(page, "We wait for the fog to lift.");
+  await expect(page.locator("#right-page .live .narration")).toContainText("off the water");
+  await expect(page.locator("[aria-live], [role=status], [role=alert]")).toHaveCount(1);
+  await expect(page.locator("#status")).toHaveAttribute("role", "status");
+});
+
+test("the status says once that the page is written (#64)", async ({ page, request }) => {
+  const last = await lastPage(request);
+  await mockTurns(page, sse([["Stage", { name: "narrating" }], ["NarrationDelta", { text: "The fog lifts." }], ["PageReady", { Number: last + 1 }]]));
+  await page.goto(`/#/${story}`);
+  await settledOn(page, last);
+  await write(page, "We wait for the fog to lift.");
+  await expect(page.locator("#status")).toHaveText("The page is written.");
+  await expect(page.locator("#input")).toHaveValue("");
+});
