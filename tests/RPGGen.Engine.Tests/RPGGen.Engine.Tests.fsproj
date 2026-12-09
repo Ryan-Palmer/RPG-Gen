@@ -15,6 +15,7 @@
     <Compile Include="IllustrateTests.fs" />
     <Compile Include="ResolveTests.fs" />
     <Compile Include="NarrationTests.fs" />
+    <Compile Include="SuggestTests.fs" />
     <None Include="cassettes\**\*.json" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="Main.fs" />
   </ItemGroup>

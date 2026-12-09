@@ -57,6 +57,12 @@ let nextPage (canned: Page list) (pages: Page list) (input: string) : Page =
         Input = input
         Timings = page.Timings.Add("fake", 1.0) }
 
+/// The fake engine's suggested moves (#43): the same three every time, so Playwright can find them.
+let suggestions: Schema.Suggestions =
+    { Bold = "Climb down the cliff face to the ledge"
+      Careful = "Search the clifftop for tracks before moving on"
+      Strange = "Ask the wind where the compass went" }
+
 /// A fake backend over canned pages (at least the opening and one turn). `pace` scales every pause:
 /// 1.0 is realistic, 0.0 is instant (unit tests).
 let create (title: string) (canned: Page list) (pace: float) : Backend =
@@ -122,6 +128,12 @@ let create (title: string) (canned: Page list) (pace: float) : Backend =
                     do! pause pauses.Resolve cancel
                     emit (Pipeline.Resolved(page.Beat, page.Summary, page.Rejected.Length, page.Shot))
                     return! narrate page emit cancel
+            }
+      Suggest =
+        fun _ cancel ->
+            task {
+                do! pause pauses.Interpret cancel
+                return Ok suggestions
             } }
 
 /// The canned story in `folder` (story.json + pages.jsonl), checked to hold an opening and at least one turn.

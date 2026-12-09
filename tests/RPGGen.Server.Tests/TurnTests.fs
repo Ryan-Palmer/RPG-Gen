@@ -30,7 +30,8 @@ let private recording (inputs: ConcurrentQueue<string>) : Backend.Backend =
                     { last with
                         Number = pages.Length
                         Input = input }
-            ) }
+            )
+      Suggest = fun _ _ -> Task.FromResult(Error "not used") }
 
 /// The JSON serializer the server registers, so BindJsonAsync works as it does in the app.
 let private requestServices =

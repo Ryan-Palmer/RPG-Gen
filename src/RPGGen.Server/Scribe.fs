@@ -35,6 +35,8 @@ type private Message =
     | Take of Claim * AsyncReplyChannel<Result<Claim, Refusal>>
     | Release of Claim
     | TearOut of TearOutRequest
+    /// Is a page being written? Asked without taking the pen (#43: no suggestion call while a turn runs).
+    | Writing of AsyncReplyChannel<Result<bool, Refusal>>
 
 type Scribe = private Scribe of MailboxProcessor<Message>
 
@@ -48,6 +50,9 @@ let private answer state message =
         State.Busy holder
     | Release claim, State.Busy holder when claim = holder -> Idle
     | Release _, state -> state
+    | Writing reply, state ->
+        reply.Reply(Ok state.IsBusy)
+        state
     | TearOut request, State.Busy holder ->
         request.Reply.TrySetResult(Error Refusal.Busy) |> ignore
         State.Busy holder
@@ -113,6 +118,14 @@ let private ask (Scribe agent) build =
 
 /// Give the pen back (only the claim that holds it can).
 let release (Scribe agent) claim = agent.Post(Release claim)
+
+/// Is a page being written now? Never takes the pen, so it cannot refuse a turn; a scribe that does not answer in time
+/// counts as writing.
+let isWriting scribe =
+    task {
+        let! outcome = ask scribe Writing
+        return outcome |> Result.defaultValue true
+    }
 
 /// Take the pen: Ok with the claim if no turn is being written. Every Ok must be followed by `release`.
 /// If the scribe does not answer in time, the claim is released anyway: the mailbox is first in, first out,

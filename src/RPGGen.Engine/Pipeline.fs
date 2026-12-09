@@ -32,6 +32,8 @@ type Engine =
       ObjectCopier: Llm.Agent
       Resolver: Llm.Agent
       Narrator: Llm.Agent
+      /// Three moves for a hesitating reader (#43); never part of a turn.
+      Suggester: Llm.Agent
       /// For direct calls that need what the Agent Framework does not surface (logprobs: the roll check).
       Http: HttpClient
       Settings: Llm.Settings
@@ -46,6 +48,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       ObjectCopier = Llm.agent client "objects" Prompts.objectCopier 0.0f
       Resolver = Llm.agent client "resolver" Prompts.resolver 0.4f
       Narrator = Llm.agent client "narrator" Prompts.narrator 0.9f
+      Suggester = Llm.agent client "suggester" Prompts.suggester 0.9f
       Http = http
       Settings = settings
       Calls = Collections.Concurrent.ConcurrentQueue()
@@ -667,4 +670,21 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
 
         emit (PageReady page)
         return page
+    }
+
+/// Three moves for a hesitating reader (#43). `prompt` is Prompts.suggestUser over the players' view only. Never part
+/// of a turn: nothing is stored or logged as a page, and the call is not queued in `engine.Calls` (turn timings).
+let suggest (engine: Engine) (prompt: string) (ct: CancellationToken) =
+    task {
+        let! result, _, _ = Llm.runJson<Schema.Suggestions> engine.Suggester "suggestions" Schema.suggestions prompt ct
+
+        return
+            result
+            |> Result.map (fun (moves: Schema.Suggestions) ->
+                { moves with
+                    Bold = Prompts.tidyMove moves.Bold
+                    Careful = Prompts.tidyMove moves.Careful
+                    Strange = Prompts.tidyMove moves.Strange })
+            // The first line is for the reader; the page shows no chips on any failure anyway.
+            |> Result.mapError (fun error -> error.Split('\n')[0])
     }

@@ -25,6 +25,7 @@
     <Compile Include="PlayersViewTests.fs" />
     <Compile Include="FailuresTests.fs" />
     <Compile Include="CommandsTests.fs" />
+    <Compile Include="SuggestTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

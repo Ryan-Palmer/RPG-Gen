@@ -13,6 +13,7 @@
     <Compile Include="Bound.fs" />
     <EmbeddedResource Include="Bound.css" LogicalName="RPGGen.Server.Bound.css" />
     <Compile Include="Quill.fs" />
+    <Compile Include="Suggest.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 

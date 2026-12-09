@@ -156,3 +156,13 @@ let casesWithIds<'T> (ids: Ids) =
     |> Array.filter (fun unionCase -> unionCase.GetFields() |> Array.forall (fun field -> (schemaOf ids field.PropertyType).IsSome))
     |> Array.map _.Name
     |> Array.toList
+
+/// Three short moves the reader might write next (#43): one bold, one careful, one strange. Offered as chips under the
+/// quill and never written into the story. Three named fields, not a list, so the grammar asks for exactly three.
+type Suggestions =
+    { Bold: string
+      Careful: string
+      Strange: string }
+
+/// The suggester's schema: the three moves, by name.
+let suggestions = forType<Suggestions> Ids.Empty

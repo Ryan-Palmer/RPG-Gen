@@ -127,6 +127,45 @@ let tests =
               Expect.equal (leaks sheet) [] "nothing hidden"
           }
 
+          test "the suggester's prompt holds nothing hidden (#43)" {
+              let prompt = Suggest.prompt (StoryView.ofStory story)
+              Expect.stringContains prompt "Mira" "a member"
+              Expect.stringContains prompt (List.last story.Pages).Narration.[0..40] "the latest page's words"
+              Expect.equal (leaks prompt) [] "nothing hidden"
+          }
+
+          testTask "the suggestions route sends the model nothing hidden (#43)" {
+              // Under an id of its own: the turn test below holds this story's pen while it runs.
+              let root = Path.Combine(Path.GetTempPath(), $"rpggen-players-{Guid.NewGuid():N}")
+              let stories = Store.StoriesRoot root
+              let id = $"suggest-{Guid.NewGuid():N}"
+              Expect.isOk (Store.create stories { story.Header with Id = id }) "created"
+
+              for page in story.Pages do
+                  Expect.isOk (Store.append stories id page) $"page {page.Number}"
+
+              let prompts = Collections.Concurrent.ConcurrentQueue<string>()
+
+              let backend: Backend.Backend =
+                  { Tales = []
+                    Opening = fun _ _ _ _ -> Task.FromResult(Error "not used")
+                    Turn = fun _ _ _ _ _ -> Task.FromResult(Error "not used")
+                    Suggest =
+                      fun prompt _ ->
+                          prompts.Enqueue prompt
+                          Task.FromResult(Ok FakeEngine.suggestions) }
+
+              try
+                  let context = contextWith ""
+                  let! _ = Suggest.suggestions stories backend (Pictures.none ()) id finish context
+                  Expect.equal context.Response.StatusCode 200 "answered"
+                  Expect.equal prompts.Count 1 "one model call"
+                  Expect.equal (prompts |> Seq.collect leaks |> Seq.toList) [] "nothing hidden in the prompt"
+                  Expect.equal (leaks (body context)) [] "nothing hidden in the reply"
+              finally
+                  Directory.Delete(root, true)
+          }
+
           test "a place behind a hidden exit shows once the party has been there" {
               let last = List.last story.Pages
 
@@ -218,7 +257,7 @@ let tests =
 
               try
                   let context = contextWith ""
-                  let! _ = Program.listStories { Stories = stories; Backend = { Tales = []; Opening = (fun _ _ _ _ -> Task.FromResult(Error "not used")); Turn = (fun _ _ _ _ _ -> Task.FromResult(Error "not used")) }; Pictures = Pictures.none () } finish context
+                  let! _ = Program.listStories { Stories = stories; Backend = { Tales = []; Opening = (fun _ _ _ _ -> Task.FromResult(Error "not used")); Turn = (fun _ _ _ _ _ -> Task.FromResult(Error "not used")); Suggest = (fun _ _ -> Task.FromResult(Error "not used")) }; Pictures = Pictures.none () } finish context
                   let text = body context
                   Expect.stringContains text story.Header.Id "the story is listed"
                   Expect.equal (leaks text) [] "no seed"
@@ -237,7 +276,8 @@ let tests =
                       fun _ _ _ emit _ ->
                           emit (Pipeline.Resolved(page.Beat, "summary", 1, None))
                           emit (Pipeline.PageReady { page with Number = story.Pages.Length })
-                          Task.FromResult(Ok { page with Number = story.Pages.Length }) }
+                          Task.FromResult(Ok { page with Number = story.Pages.Length })
+                    Suggest = fun _ _ -> Task.FromResult(Error "not used") }
 
               try
                   let context = contextWith """{"Input":"We look around."}"""

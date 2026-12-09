@@ -619,3 +619,53 @@ let figureDigits = [ for digit in 0..9 -> string digit ]
 
 let figuresQuestion =
     "How many figures are drawn in this picture? Count every person and every creature, however small or far away; do not count statues, carvings or pictures within the picture.\nAnswer with one number from 0 to 9 (9 means nine or more)."
+
+// ---------- Suggested moves (#43) ----------
+
+/// The suggester: three moves for a reader who is unsure what to write. It sees only the players' view (never the
+/// state slice above, which holds hidden exits, facts, lore and people's hit points), so a move cannot give a secret
+/// away. No example moves (docs/holly-lessons.md: quoted phrasings become stock phrases).
+let suggester =
+    """You suggest what the party might do next in a D&D storybook game, for a reader who is unsure what to write.
+You see only what the players know. Write three different moves for the party, each one short sentence of at most
+twelve words, in the imperative, naming who acts when it matters:
+  Bold: a daring move that takes a risk.
+  Careful: a cautious move that learns more or keeps the party safe.
+  Strange: an odd or surprising move that still fits this world.
+Use only the people, places and things named below, and only what the party could try right now.
+Never say how a move turns out."""
+
+/// The journal lines the suggester sees: the latest few, oldest first.
+let suggestionJournal = 6
+
+/// A move as long as the chip shows it, at most.
+let maxMove = 120
+
+/// The suggester's user turn, from players-safe parts only: the players' sheet (StoryView.playersSheet), the people
+/// with the party as the party saw them, the journal's one-line summaries and the latest page's words.
+let suggestUser (sheet: string) (people: string list) (journal: string list) (latestPage: string) =
+    let recent = journal |> List.skip (max 0 (journal.Length - suggestionJournal))
+
+    let section (title: string) (lines: string list) =
+        if lines.IsEmpty then [] else [ ""; title; yield! lines ]
+
+    [ sheet.Trim()
+      yield! section "PEOPLE WITH THE PARTY:" people
+      yield! section "STORY SO FAR (one line per page):" (recent |> List.map (fun line -> $"- {line.Trim()}"))
+      yield! section "THE LATEST PAGE:" (if String.IsNullOrWhiteSpace latestPage then [] else [ latestPage.Trim() ])
+      ""
+      "Three moves for the party now: one bold, one careful, one strange." ]
+    |> String.concat "\n"
+
+/// One move as the chip shows it: on one line, spaces collapsed, cut at `maxMove` on a word.
+let tidyMove (move: string) =
+    let single = String.Join(" ", move.Split([| ' '; '\t'; '\r'; '\n' |], StringSplitOptions.RemoveEmptyEntries))
+
+    if single.Length <= maxMove then
+        single
+    else
+        let cut = single.Substring(0, maxMove)
+
+        match cut.LastIndexOf ' ' with
+        | space when space > 0 -> cut.Substring(0, space).TrimEnd(',', ';', ':') + "…"
+        | _ -> cut + "…"

@@ -27,7 +27,10 @@ type Backend =
       /// Write the opening page (page 0) of a new story, given the story's header.
       Opening: Beginning -> StoryHeader -> Emit -> CancellationToken -> Task<Result<Page, string>>
       /// Write the next page from the player's input, given the story so far.
-      Turn: StoryHeader -> Page list -> string -> Emit -> CancellationToken -> Task<Result<Page, string>> }
+      Turn: StoryHeader -> Page list -> string -> Emit -> CancellationToken -> Task<Result<Page, string>>
+      /// Three moves for a hesitating reader (#43), from the suggester's prompt (Suggest.prompt: the players' view
+      /// only). Never stored.
+      Suggest: string -> CancellationToken -> Task<Result<Schema.Suggestions, string>> }
 
 let tale (key: string) (spec: Setup.OpeningSpec) =
     { Key = key
@@ -52,4 +55,5 @@ let live () =
                 match samples |> List.tryFind (fun (candidate, _) -> candidate = key) with
                 | Some(_, spec) -> Pipeline.opening engine spec emit ct
                 | None -> Task.FromResult(Error $"no tale '{key}'")
-      Turn = Pipeline.turn engine }
+      Turn = Pipeline.turn engine
+      Suggest = Pipeline.suggest engine }
