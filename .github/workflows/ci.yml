@@ -2,9 +2,8 @@
 # and Playwright against the fake engine. No GPU, no model and no ComfyUI: the Engine tests replay the compass
 # cassette, the Server tests and the e2e run use the fake engine.
 #
-# Windows, not Linux: a cassette is keyed by the SHA-256 of the request body, and the bodies were recorded on
-# Windows with CRLF line endings (prompt literals checked out with core.autocrlf=true, and Environment.NewLine in
-# Prompts.fs). On Linux every request would miss the cassette.
+# Linux: cassette keys hash the request body with its line endings normalised (Cassette.key, #90), so the compass
+# cassette recorded on Windows replays here. Steps use pwsh, which the ubuntu image includes.
 name: CI
 
 on:
@@ -23,7 +22,7 @@ concurrency:
 
 jobs:
   test:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     defaults:
       run:
@@ -33,10 +32,6 @@ jobs:
       DOTNET_CLI_TELEMETRY_OPTOUT: "1"
       DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
     steps:
-      # The cassette keys depend on CRLF checkouts (see the note at the top); don't rely on the image's default.
-      - name: Check out with CRLF line endings
-        run: git config --global core.autocrlf true
-
       - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v6
@@ -115,7 +110,7 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         uses: actions/cache@v6
         with:
-          path: ~/AppData/Local/ms-playwright
+          path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
 
       - name: Install Chromium
