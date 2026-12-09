@@ -439,6 +439,43 @@ let tests =
               Expect.isFalse ((mira' later).Conditions.ContainsKey Poisoned) ""
           }
 
+          test "a downed PC stays unconscious until healed: a timed Unconscious keeps no expiry (#82)" {
+              let down = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
+              Expect.equal (mira' down).Life Down "down"
+
+              let events = Expect.wantOk (decide [ 1 ] down (AddCondition(miraId, Unconscious, Some 10))) "accepted"
+              Expect.equal events [ ConditionAdded(miraId, Unconscious, None) ] "the minutes are ignored"
+              let later, _ = apply (Evolve.fold down events) [ AdvanceTime 20 ]
+              Expect.equal ((mira' later).Conditions.TryFind Unconscious) (Some None) "still unconscious, no expiry"
+
+              // A PC who is up can still be knocked out for a time.
+              Expect.equal
+                  (Expect.wantOk (decide [ 1 ] world (AddCondition(miraId, Unconscious, Some 10))) "accepted")
+                  [ ConditionAdded(miraId, Unconscious, Some(GameTime(World.minutes world.Clock + 10))) ]
+                  "timed when up"
+          }
+
+          test "a timed Unconscious on a downed PC (old state) never expires, and a rest removes it once (#82)" {
+              let down = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
+              let timed = Evolve.fold down [ ConditionAdded(miraId, Unconscious, Some(GameTime(World.minutes down.Clock + 10))) ]
+              Expect.isNonEmpty (Invariants.check world timed) "the invariant catches it"
+
+              let advanced = Decide.advanceTime timed 20
+              Expect.isFalse (advanced |> List.contains (ConditionRemoved(miraId, Unconscious))) "no expiry while down"
+
+              for kind in [ ShortRest; LongRest ] do
+                  let rested = Decide.rest (Rng.fixedRolls [ 3 ]) timed kind
+                  Expect.equal (List.distinct rested) rested $"{kind}: no event twice"
+                  Expect.equal (rested |> List.filter ((=) (ConditionRemoved(miraId, Unconscious))) |> List.length) 1 $"{kind}: woken once"
+          }
+
+          test "the invariants: Down implies Unconscious until healed (#82)" {
+              let down = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
+              Expect.isEmpty (Invariants.check world down) "a real down is fine"
+              let awake = Evolve.fold down [ ConditionRemoved(miraId, Unconscious) ]
+              Expect.isNonEmpty (Invariants.check world awake) "down but not unconscious"
+          }
+
           test "a long rest restores HP and takes eight hours" {
               let hurt = Evolve.fold world (Decide.damage (bram' world) 5 Slashing "cut")
               let before = World.minutes hurt.Clock
