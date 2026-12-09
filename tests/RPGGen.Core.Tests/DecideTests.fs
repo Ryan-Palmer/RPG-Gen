@@ -189,7 +189,15 @@ let tests =
               for input in [ "I, Bram, hold the rope."; "I'm Bram. I hold the rope."; "I am Bram and I hold the rope." ] do
                   Expect.equal (ids (Mechanics.dropUnasked world input climb)) [ bramId ] input
 
-              // "I'm" followed by something that is not a name still speaks as the unnamed member.
+              // "I'm" followed by something that is not a name still speaks as the unnamed member, even when a name
+              // comes a word later.
+              for input in
+                  [ "I'm helping Bram up while he holds the rope."
+                    "I'm with Bram: I climb, he holds the rope."
+                    "I am following Bram up the rope."
+                    "I, with Bram's help, climb the rope." ] do
+                  Expect.equal (ids (Mechanics.dropUnasked world input climb)) [ miraId; bramId ] input
+
               Expect.equal
                   (ids (Mechanics.dropUnasked world "I'm climbing while Bram holds the rope." climb))
                   [ miraId; bramId ]
