@@ -478,7 +478,7 @@ let private genFight =
         return seed, [ miraHp; bramHp; wolfHp; greyHp ], initiatives
     }
 
-/// A generated fight's world: HP and initiative as drawn, everyone Close, everyone on code's default orders.
+/// A generated fight's world: HP and initiative as drawn, everyone Close.
 let private fightWorld (_: uint64, hps: int list, initiatives: int list) =
     let ids = [ miraId; bramId; wolfId; greyId ]
     let hurt = List.zip ids hps |> List.fold (fun current (id, hp) -> withHp id hp current) arena
@@ -493,7 +493,15 @@ let private fightWorld (_: uint64, hps: int list, initiatives: int list) =
 let private playFight ((seed, _, _) as fight) =
     let current = fightWorld fight
     let combat = combatOf current
-    let orders, _ = Combat.withDefaults current combat [] []
+    // Last round Mira and Bram both went for the wolf, so they keep at it: foes can fall before their turn too, and
+    // Bram retargets when Mira kills the wolf first.
+    let lastRound: PlannedAction list =
+        [ for attacker in [ miraId; bramId ] ->
+              { Actor = attacker
+                Intent = "attacks the wolf"
+                Kind = Attack(wolfId, weaponOf attacker current) } ]
+
+    let orders, _ = Combat.withDefaults current combat lastRound []
     Combat.round (Combat.streams seed 4 combat) current orders
 
 let private invariantTests =
