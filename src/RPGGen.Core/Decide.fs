@@ -519,6 +519,31 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
             return damage character amount damageType reason
         }
 
+    | Fall(who, feet, reason) ->
+        validation {
+            let! character = findCharacter world who
+            do! require [ alive character; feet >= 0, "Feet must not be negative" ]
+
+            match Srd.fallDamage feet with
+            | None -> return [] // under 10 feet: no damage (SRD)
+            | Some dice ->
+                let _, amount = Rng.roll ctx.Rng dice
+                let hurt = damage character amount Bludgeoning reason
+
+                let dead =
+                    hurt
+                    |> List.exists (function
+                        | LifeChanged(_, Dead) -> true
+                        | _ -> false)
+
+                // The SRD's fall leaves a creature that took damage Prone.
+                return
+                    if dead || character.Conditions.ContainsKey Prone then
+                        hurt
+                    else
+                        hurt @ [ ConditionAdded(character.Id, Prone, None) ]
+        }
+
     | Heal(who, _, size) ->
         validation {
             let! character = findCharacter world who

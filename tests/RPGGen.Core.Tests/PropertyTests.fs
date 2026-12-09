@@ -87,6 +87,7 @@ let genOp (current: World) : Gen<Op> =
               anyCharacter
               (pick [ Nuisance; Deadly ])
               (pick [ Fire; Cold ])
+          Gen.map2 (fun character feet -> Fall(character, feet, "fell")) anyCharacter (pick [ -10; 5; 10; 30; 250 ])
           Gen.map2 (fun character size -> Heal(character, "potion", size)) anyCharacter (pick [ Light; Greater; Full ])
           Gen.map3
               (fun character condition duration -> AddCondition(character, condition, duration))

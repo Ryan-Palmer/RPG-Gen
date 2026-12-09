@@ -28,6 +28,13 @@ let srd =
               Expect.equal (Srd.xpAward Moderate 20) 13200 ""
           }
 
+          test "falling: 1d6 per 10 feet, at most 20d6, nothing under 10 feet" {
+              Expect.equal (Srd.fallDamage 9) None "under 10 feet"
+              Expect.equal (Srd.fallDamage 10) (Some(Dice.d 1 6)) "10 feet"
+              Expect.equal (Srd.fallDamage 45) (Some(Dice.d 4 6)) "45 feet"
+              Expect.equal (Srd.fallDamage 500) (Some(Dice.d 20 6)) "capped"
+          }
+
           test "trap damage tiers" {
               Expect.equal (Srd.hazardDamage Nuisance 1) (Dice.d 1 10) ""
               Expect.equal (Srd.hazardDamage Deadly 4) (Dice.d 2 10) ""

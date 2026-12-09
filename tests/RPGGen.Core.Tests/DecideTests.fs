@@ -209,6 +209,27 @@ let tests =
               | other -> failtestf "%A" other
           }
 
+          test "a fall rolls the SRD's 1d6 per 10 feet and leaves the creature Prone; under 10 feet does nothing" {
+              match decide [ 3; 4 ] world (Fall(miraId, 25, "slid down the scree")) with
+              | Ok [ Damaged(_, 7, Bludgeoning, _, hp); ConditionAdded(_, Prone, None) ] -> Expect.equal hp.Current 2 "9 - (3 + 4)"
+              | other -> failtestf "25 feet: %A" other
+
+              match decide [ 6 ] world (Fall(miraId, 8, "tripped off a step")) with
+              | Ok [] -> ()
+              | other -> failtestf "8 feet: %A" other
+
+              decide [ 1 ] world (Fall(miraId, -5, "upward")) |> rejectedWith 1
+          }
+
+          test "a fall that kills does not also add Prone" {
+              // 9 HP Mira: 60 feet is 6d6; sixes give 36, overflow 27 >= max HP 9: dead outright.
+              match decide [ 6 ] world (Fall(miraId, 60, "off the cliff")) with
+              | Ok events ->
+                  Expect.contains events (LifeChanged(miraId, Dead)) "dead"
+                  Expect.isFalse (events |> List.exists (function ConditionAdded(_, Prone, _) -> true | _ -> false)) "no Prone"
+              | other -> failtestf "%A" other
+          }
+
           test "the party never splits" {
               decide [ 1 ] world (MoveCharacter(miraId, Place "ledge-cave")) |> rejectedWith 1
           }
