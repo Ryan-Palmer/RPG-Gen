@@ -181,3 +181,55 @@ test.describe("stories that cannot be opened (#62)", () => {
     await expect(page.locator("#status")).toContainText("no opening page");
   });
 });
+
+test.describe("keyboard focus (#63)", () => {
+  test("focus stays on the corner through a turn, and moves to the quill at the latest page", async ({ page, request }) => {
+    const last = await lastPage(request);
+    await page.goto(`/#/${story}`);
+    await settledOn(page, last);
+    await page.locator("#previous").focus();
+    await page.keyboard.press("Enter");
+    await settledOn(page, last - 1);
+    await expect(page.locator("#previous")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await settledOn(page, last - 2);
+    await expect(page.locator("#previous")).toBeFocused();
+
+    await page.locator("#next").focus();
+    await page.keyboard.press("Enter");
+    await settledOn(page, last - 1);
+    await expect(page.locator("#next")).toBeFocused();
+    await page.keyboard.press("Enter"); // onto the latest page: the corner goes, the quill takes the focus
+    await settledOn(page, last);
+    await expect(page.locator("#input")).toBeFocused();
+
+    await page.locator("#previous").focus();
+    await page.keyboard.press("Home");
+    await settledOn(page, 0);
+    await expect(page.locator("#next")).toBeFocused(); // the first page has no previous corner: focus goes across
+    await page.locator("#latest").focus();
+    await page.keyboard.press("Enter");
+    await settledOn(page, last);
+    await expect(page.locator("#input")).toBeFocused();
+  });
+
+  test("a panel takes the focus, gives it back, and the page keys rest behind it", async ({ page, request }) => {
+    const last = await lastPage(request);
+    await page.goto(`/#/${story}`);
+    await settledOn(page, last);
+    const party = page.getByRole("button", { name: "Party" });
+    await party.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#panel")).toBeVisible();
+    expect(await page.evaluate(() => document.getElementById("panel")!.contains(document.activeElement))).toBe(true);
+
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("Home");
+    await pause(1200);
+    await expect(book(page)).toHaveAttribute("data-page", String(last));
+
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#panel")).toBeHidden();
+    await expect(party).toBeFocused();
+  });
+});

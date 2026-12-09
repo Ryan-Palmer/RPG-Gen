@@ -43,8 +43,12 @@ function spreadAt(index) {
 function updateControls() {
     const onLatest = state.index === latest();
     const turning = book.isTurning;
-    previous.disabled = state.writing || turning || state.index <= 0;
-    next.disabled = state.writing || turning || state.index >= latest();
+    // A leaf in the air only pauses the corners (aria-disabled; goTo ignores them meanwhile): disabling them would drop
+    // a keyboard reader's focus to the page body on every turn.
+    previous.disabled = state.writing || state.index <= 0;
+    next.disabled = state.writing || state.index >= latest();
+    previous.setAttribute("aria-disabled", String(turning));
+    next.setAttribute("aria-disabled", String(turning));
     input.disabled = state.writing || !onLatest || !state.view;
     go.disabled = input.disabled;
     latestButton.hidden = onLatest || state.pages.length === 0;
@@ -106,25 +110,43 @@ async function goTo(index) {
     if (target === state.index)
         return;
     const direction = target > state.index ? "forward" : "backward";
+    const focused = document.activeElement;
     state.index = target;
     const turned = book.turn(direction, spreadAt(target));
     updateControls();
     await turned;
     updateControls();
+    // A corner that went at the first or last page hands the focus on: to the quill on the latest page, else across.
+    if ((focused === previous || focused === next) && focused.disabled) {
+        if (state.index === latest() && !input.disabled)
+            input.focus();
+        else
+            (focused === previous ? next : previous).focus();
+    }
+}
+/** Put the focus back on the quill, unless the reader has moved it somewhere else meanwhile. */
+function focusQuill() {
+    const focused = document.activeElement;
+    if (!focused || focused === document.body || focused === input)
+        input.focus();
 }
 previous.addEventListener("click", () => void goTo(state.index - 1));
 next.addEventListener("click", () => void goTo(state.index + 1));
-latestButton.addEventListener("click", () => void goTo(latest()));
+// The button goes once the latest page is reached: the quill takes the focus.
+latestButton.addEventListener("click", () => void goTo(latest()).then(() => state.index === latest() && input.focus()));
 document.addEventListener("keydown", (event) => {
-    const target = event.target;
-    if (target && (target.tagName === "TEXTAREA" || target.tagName === "INPUT" || target.isContentEditable))
-        return;
     if (event.altKey || event.ctrlKey || event.metaKey)
         return;
     if (event.key === "Escape" && state.panel) {
         closePanel();
         return;
     }
+    // The page keys rest while a panel is open (it has the focus, and its own lists and fields), and in any field.
+    const target = event.target;
+    if (state.panel)
+        return;
+    if (target && (["TEXTAREA", "INPUT", "SELECT"].includes(target.tagName) || target.isContentEditable))
+        return;
     const moves = {
         ArrowLeft: () => state.index - 1,
         ArrowRight: () => state.index + 1,
@@ -260,7 +282,7 @@ async function turnShown(storyId) {
     say("");
     state.writing = false;
     await refresh(storyId).catch((error) => say(error.message, true));
-    input.focus();
+    focusQuill();
 }
 const draft = (number, typed) => ({
     Number: number,
@@ -329,8 +351,7 @@ async function play(typed) {
                 state.writing = false;
                 updateControls();
             }
-            if (!failed)
-                input.focus();
+            focusQuill(); // after a failure too: the typed words are still there to mend
         }
     }
 }
@@ -454,6 +475,7 @@ tearOutButton.addEventListener("click", async () => {
         state.index = latest();
         book.show(spreadAt(state.index));
         updateControls();
+        input.focus(); // the button may be gone (no page left to tear out)
     }
     catch (error) {
         say(error.message, true);
@@ -523,7 +545,12 @@ function renderPanel() {
     panelBody.replaceChildren(...content);
     panelBody.scrollTop = scroll;
 }
+/** What had the focus before a panel opened, to give it back when the panel closes. */
+let beforePanel;
 function openPanel(name) {
+    const focused = document.activeElement;
+    if (!state.panel && focused instanceof HTMLElement && !panel.contains(focused))
+        beforePanel = focused;
     state.panel = name;
     panel.hidden = false;
     panel.dataset.panel = name;
@@ -536,8 +563,11 @@ function openPanel(name) {
     renderPanel();
     if (name === "library")
         void loadLibrary();
+    // The panel itself takes the focus (its body is redrawn as the library loads, which would drop it from inside).
+    panel.focus();
 }
 function closePanel() {
+    const hadFocus = panel.contains(document.activeElement) || document.activeElement === document.body;
     state.panel = undefined;
     panel.hidden = true;
     delete panel.dataset.panel;
@@ -545,6 +575,10 @@ function closePanel() {
         ribbon.setAttribute("aria-expanded", "false");
         ribbon.classList.remove("open");
     });
+    const giveBack = beforePanel;
+    beforePanel = undefined;
+    if (hadFocus)
+        (giveBack?.isConnected && !giveBack.closest("[hidden]") ? giveBack : input).focus();
 }
 ribbons.forEach((ribbon) => ribbon.addEventListener("click", () => {
     const name = ribbon.dataset.panel;
