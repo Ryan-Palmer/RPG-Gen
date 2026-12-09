@@ -118,6 +118,22 @@ let tests =
               Expect.isFalse ((section "page-1" html).Contains "marginalia") "no margin notes without dice"
           }
 
+          test "a contest reads 'vs', not 'against vs'" {
+              let roll total =
+                  { Faces = [ total - 2 ]
+                    Kept = total - 2
+                    Modifier = 2
+                    Total = total
+                    Advantage = Normal }
+
+              let story =
+                  withPageChanged 2 (fun page -> { page with Rolls = [ Contested(CharacterId "mira", roll 16, CharacterId "bram", roll 12, true) ] })
+
+              let page = section "page-2" (bind story)
+              Expect.stringContains page "Mira</span>, against Bram: 14 +2 = 16 vs 12. <span class=\"verdict\">Wins.</span>" "the contest note"
+              Expect.isFalse (page.Contains "against vs") "no doubled word"
+          }
+
           test "pictures on disk are shown; missing, torn-out and unsafe ones are not" {
               let story =
                   { fixture with

@@ -207,6 +207,10 @@ let private note (roll: RollView) =
 
         let verdict = outcomeWords.TryFind roll.Outcome |> Option.defaultValue roll.Outcome
 
+        // "DC 15" and "AC 13" read "against DC 15"; a contest's "vs 12" stands alone.
+        let against =
+            if roll.Against.StartsWith "vs" then roll.Against else $"against {roll.Against}"
+
         let damage =
             match roll.Damage with
             | Some amount -> $", {amount} damage"
@@ -216,7 +220,7 @@ let private note (roll: RollView) =
             "p"
             $"note outcome-{roll.Outcome}"
             [ block "span" "note-who" [ Text roll.Who ]
-              Text $", {roll.What}: {roll.Kept} {signed roll.Modifier} = {roll.Total}{faces} against {roll.Against}. "
+              Text $", {roll.What}: {roll.Kept} {signed roll.Modifier} = {roll.Total}{faces} {against}. "
               block "span" "verdict" [ Text $"{verdict}{damage}." ] ]
 
 let private plate (pictures: string -> string option) (page: Page) =
@@ -377,9 +381,9 @@ let private company (pictures: string -> string option) (view: StoryView) =
 
 let private link (address: string) = Element("a", [ "href", address ], [ Text address ])
 
-/// The attribution the SRD 5.2.1 asks for (CC-BY-4.0), word for word.
+/// The attribution the SRD 5.2.1 asks for (CC-BY-4.0), word for word from its first page.
 let attribution =
-    [ Text "This work includes material from the System Reference Document 5.2.1 (\"SRD 5.2.1\") by Wizards of the Coast LLC, available at "
+    [ Text "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at "
       link "https://www.dndbeyond.com/srd"
       Text ". The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at "
       link "https://creativecommons.org/licenses/by/4.0/legalcode"
