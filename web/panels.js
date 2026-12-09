@@ -91,6 +91,12 @@ function taleCard(tale, actions) {
     begin.addEventListener("click", () => actions.newStory(tale.Key));
     return el("li", { class: "tale" }, el("h3", { class: "tale-title", text: tale.Title }), el("p", { class: "tale-genre", text: tale.Genre }), tale.Party.length ? el("p", { class: "tale-party", text: `with ${names(tale.Party)}` }) : null, begin);
 }
+/** The last card among the tales: a world and party of the reader's own (the wizard). */
+function ownTaleCard(actions) {
+    const write = el("button", { type: "button", class: "begin", "data-own": "" }, svg(icons.quill, "begin-icon"), "Write your own");
+    write.addEventListener("click", () => actions.writeOwn());
+    return el("li", { class: "tale own-tale" }, el("h3", { class: "tale-title", text: "A tale of your own" }), el("p", { class: "tale-genre", text: "Your world, your place, your party of one to four." }), write);
+}
 function library(stories, tales, currentId, actions) {
     const shelf = el("ul", { class: "shelf" }, ...stories.map((story) => {
         const button = el("button", { type: "button", class: story.Id === currentId ? "volume current" : "volume", "data-story": story.Id }, el("span", { class: "volume-title", text: story.Title }), el("span", { class: "volume-date", text: new Date(story.Created).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) }), el("span", { class: "volume-id", text: story.Id }));
@@ -100,12 +106,12 @@ function library(stories, tales, currentId, actions) {
     return [
         title("The Library", icons.book),
         el("h4", { class: "library-heading", text: "Begin a new tale" }),
-        el("ul", { class: "tales" }, ...tales.map((tale) => taleCard(tale, actions))),
+        el("ul", { class: "tales" }, ...tales.map((tale) => taleCard(tale, actions)), ownTaleCard(actions)),
         el("h4", { class: "library-heading", text: "On the shelves" }),
         stories.length ? shelf : empty("The shelves are bare."),
     ];
 }
-/** The contents of a panel. */
+/** The contents of a panel (not the wizard's: main keeps its one form). */
 export function panelContent(name, view, stories, tales, current, actions) {
     if (name === "library")
         return library(stories, tales, view?.Header.Id, actions);

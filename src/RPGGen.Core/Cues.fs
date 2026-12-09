@@ -24,7 +24,7 @@ let outsideQuotes (text: string) = quoted.Replace(text, " ")
 /// "I, Mira, ...", "I'm Mira", "I am Mira": the one word right after the speaker introduces themself (to be tested
 /// for a name). Only the next word: "I'm helping Bram up" does not make the speaker Bram.
 let private introduction =
-    Regex(@"\bI(?:\s*,|['’]m|\s+am)\s+([A-Za-z][\w-]*)", RegexOptions.CultureInvariant)
+    Regex(@"\bI(?:\s*,|['’]m|\s+am)\s+([A-Za-z][\w-]*)", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
 
 /// The word after each place the speaker says who they are.
 let introductions (text: string) =

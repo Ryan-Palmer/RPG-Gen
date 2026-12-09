@@ -174,6 +174,63 @@ let parseOdds (answers: string list) (completion: string) =
         | _ -> None
     | _ -> None
 
+/// One question at temperature 0 whose answer is one word, and the odds of each word in `answers` (see
+/// firstWordOdds). `user` is the user turn's content: a string, or a list of content parts (text and images).
+/// Error says why there are no odds (the HTTP status and reply, or the exception).
+let private oddsOfFirstWord
+    (http: HttpClient)
+    (settings: Settings)
+    (agentName: string)
+    (system: string)
+    (user: obj)
+    (answers: string list)
+    (ct: CancellationToken)
+    =
+    task {
+        let stopwatch = Stopwatch.StartNew()
+
+        let body =
+            JsonSerializer.Serialize
+                {| model = settings.Model
+                   temperature = 0
+                   max_tokens = 2
+                   reasoning_effort = "none"
+                   logprobs = true
+                   top_logprobs = 10
+                   messages = [| {| role = "system"; content = (system :> obj) |}; {| role = "user"; content = user |} |] |}
+
+        let! odds =
+            task {
+                try
+                    use content = new StringContent(body, Text.Encoding.UTF8, "application/json")
+                    use! response = http.PostAsync(settings.Endpoint.TrimEnd('/') + "/chat/completions", content, ct)
+                    let! text = response.Content.ReadAsStringAsync(ct)
+
+                    let shown = if text.Length > 400 then text.Substring(0, 400) + "..." else text
+
+                    return
+                        if not response.IsSuccessStatusCode then
+                            Error $"HTTP {int response.StatusCode}: {shown}"
+                        else
+                            match parseOdds answers text with
+                            | Some odds -> Ok odds
+                            | None -> Error $"no logprobs in the reply: {shown}"
+                with
+                | :? OperationCanceledException as cancelled when ct.IsCancellationRequested -> return raise cancelled
+                | error -> return Error error.Message
+            }
+
+        let record =
+            { Agent = agentName
+              Seconds = stopwatch.Elapsed.TotalSeconds
+              FirstTokenSeconds = None
+              InputTokens = None
+              OutputTokens = None
+              Resampled = false }
+
+        return odds, record
+    }
+
 /// One plain-text question at temperature 0 whose answer is one word, and the odds of each word in `answers`,
 /// read from the first token's top_logprobs with case and spacing variants summed (Holly's first_word_odds,
 /// docs/holly-lessons.md). A direct HTTP call: the Agent Framework does not surface logprobs, and the cassette
@@ -189,41 +246,32 @@ let firstWordOdds
     (ct: CancellationToken)
     =
     task {
-        let stopwatch = Stopwatch.StartNew()
-
-        let body =
-            JsonSerializer.Serialize
-                {| model = settings.Model
-                   temperature = 0
-                   max_tokens = 2
-                   reasoning_effort = "none"
-                   logprobs = true
-                   top_logprobs = 10
-                   messages = [| {| role = "system"; content = system |}; {| role = "user"; content = user |} |] |}
-
-        let! odds =
-            task {
-                try
-                    use content = new StringContent(body, Text.Encoding.UTF8, "application/json")
-                    use! response = http.PostAsync(settings.Endpoint.TrimEnd('/') + "/chat/completions", content, ct)
-                    let! text = response.Content.ReadAsStringAsync(ct)
-
-                    return if response.IsSuccessStatusCode then parseOdds answers text else None
-                with
-                | :? OperationCanceledException as cancelled when ct.IsCancellationRequested -> return raise cancelled
-                | _ -> return None
-            }
-
-        let record =
-            { Agent = agentName
-              Seconds = stopwatch.Elapsed.TotalSeconds
-              FirstTokenSeconds = None
-              InputTokens = None
-              OutputTokens = None
-              Resampled = false }
-
-        return odds, record
+        let! odds, record = oddsOfFirstWord http settings agentName system (user :> obj) answers ct
+        return Result.toOption odds, record
     }
+
+/// A data URL for a PNG, as the OpenAI image content part takes it.
+let pngDataUrl (png: byte array) =
+    "data:image/png;base64," + Convert.ToBase64String png
+
+/// firstWordOdds about pictures (the image judge, docs/evals.md § 3): the user turn is each PNG, then the question.
+/// Needs a model loaded with its vision projector (Gemma 4's mmproj in LM Studio). Error says why there are no odds.
+let firstWordOddsSeeing
+    (http: HttpClient)
+    (settings: Settings)
+    (agentName: string)
+    (system: string)
+    (pngs: byte array list)
+    (user: string)
+    (answers: string list)
+    (ct: CancellationToken)
+    =
+    let images =
+        pngs |> List.map (fun png -> {| ``type`` = "image_url"; image_url = {| url = pngDataUrl png |} |} :> obj)
+
+    let parts = Array.ofList (images @ [ {| ``type`` = "text"; text = user |} :> obj ])
+
+    oddsOfFirstWord http settings agentName system (parts :> obj) answers ct
 
 /// One item of streamed prose: a text delta with the seconds since the call started, then the total when it ends.
 type StreamItem =

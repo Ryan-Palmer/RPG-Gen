@@ -84,6 +84,27 @@ let sheets =
               Expect.equal rogue.Gold 800 "8 gp in copper"
           }
 
+          test "heavy armour adds no Dex; medium caps it at +2 but keeps a penalty; light is uncapped (#81)" {
+              let clumsy = { bram' world with Abilities = { (bram' world).Abilities with Dex = 8 } }
+              Expect.equal (Sheet.armorClass world clumsy) 18 "chain mail 16 + shield 2, Dex -1 ignored"
+
+              let wearing armour dexterity =
+                  let spec =
+                      { bram with
+                          Name = "Hilde"
+                          Abilities = { bram.Abilities with Dex = dexterity }
+                          Gear = [ { Name = "Armour"; Kind = Armor armour; Equip = true } ] }
+
+                  let created = Expect.wantOk (Setup.newPc world spec world.PartyLocation) "a valid PC"
+                  let after = Evolve.fold world created
+                  Sheet.armorClass after after.Characters[CharacterId "hilde"]
+
+              Expect.equal (wearing "hide-armor" 8) 11 "hide 12, Dex -1"
+              Expect.equal (wearing "hide-armor" 18) 14 "hide 12, Dex +4 capped at +2"
+              Expect.equal (wearing "leather-armor" 18) 15 "leather 11, Dex +4"
+              Expect.equal (wearing "plate-armor" 8) 18 "plate 18, Dex -1 ignored"
+          }
+
           test "weapon attacks: finesse uses the better ability; class training gives proficiency" {
               let rogue = mira' world
               let shortsword = rogue.Equipped |> Seq.find (fun item -> world.Items[item].Kind = Weapon "shortsword")

@@ -93,7 +93,9 @@ let tests =
                   let middle = header "a-middle" (day 2)
                   let newest = header "b-newest" (day 3)
                   let oldest = header "c-oldest" (day 1)
-                  [ newest; oldest; middle ] |> List.iter (create stories)
+                  for story in [ newest; oldest; middle ] do
+                      create stories story
+                      append stories story.Id (page 0)
 
                   let garbage = Store.folder stories "d-garbage"
                   Directory.CreateDirectory garbage |> ignore
@@ -101,6 +103,30 @@ let tests =
                   Directory.CreateDirectory(Store.folder stories "e-no-header") |> ignore
 
                   Expect.equal (Store.list stories) [ newest; middle; oldest ] "newest first, garbage skipped")
+          }
+
+          test "list leaves out a story whose opening never got stored, and keeps its folder (#75)" {
+              withStories (fun stories ->
+                  let opened = header "opened" (day 1)
+                  create stories opened
+                  append stories opened.Id (page 0)
+
+                  // Interrupted before the opening was stored: a header and an empty log.
+                  let interrupted = header "interrupted" (day 2)
+                  create stories interrupted
+
+                  // Interrupted while the opening was being written: only half a page.
+                  let torn = header "torn-opening" (day 3)
+                  create stories torn
+                  File.WriteAllText(Path.Combine(Store.folder stories torn.Id, "pages.jsonl"), (Json.serialize (page 0)).Substring(0, 30))
+
+                  Expect.equal (Store.list stories) [ opened ] "only the story with a page"
+                  Expect.isTrue (Directory.Exists(Store.folder stories interrupted.Id)) "the interrupted story's folder stays"
+                  Expect.isTrue (Directory.Exists(Store.folder stories torn.Id)) "so does the torn one's"
+
+                  // Its opening stored after all (another server still writing it): it is listed.
+                  append stories interrupted.Id (page 0)
+                  Expect.equal (Store.list stories) [ interrupted; opened ] "listed once it has a page")
           }
 
           test "list of a missing stories folder is empty" {
@@ -131,6 +157,128 @@ let tests =
                   append stories story.Id (page 2)
                   let again = Expect.wantOk (Store.load stories story.Id) "the story loads after a new page"
                   Expect.equal again.Pages [ page 0; page 1; page 2 ] "appending after a tear-out continues the log")
+          }
+
+          test "tearOut writes the log with \n line endings, like append (#73)" {
+              withStories (fun stories ->
+                  let story = header "line-endings" (day 1)
+                  create stories story
+                  [ page 0; page 1; page 2 ] |> List.iter (append stories story.Id)
+
+                  Expect.isOk (Store.tearOut stories story.Id) "torn out"
+                  let pagesFile = Path.Combine(Store.folder stories story.Id, "pages.jsonl")
+                  let text = File.ReadAllText pagesFile
+                  Expect.isFalse (text.Contains "\r") "no \r in the log"
+                  Expect.isTrue (text.EndsWith "\n") "the last page ends in a newline"
+                  Expect.isFalse (File.Exists(pagesFile + ".tmp")) "no temp file left behind")
+          }
+
+          test "a tear-out whose write fails leaves the log as it was (#73)" {
+              withStories (fun stories ->
+                  let story = header "failed-tear-out" (day 1)
+                  create stories story
+                  [ page 0; page 1; page 2 ] |> List.iter (append stories story.Id)
+                  let pagesFile = Path.Combine(Store.folder stories story.Id, "pages.jsonl")
+                  let before = File.ReadAllBytes pagesFile
+
+                  // The temp file held by someone else: the tear-out cannot write it.
+                  let failed =
+                      using (new FileStream(pagesFile + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None)) (fun _ ->
+                          Store.tearOut stories story.Id)
+
+                  match failed with
+                  | Ok() -> failtest "torn out without writing"
+                  | Error error -> Expect.isFalse (error.Contains(Path.GetTempPath()) || error.Contains "\\") error
+
+                  Expect.equal (File.ReadAllBytes pagesFile) before "the log is byte for byte as it was"
+                  let loaded = Expect.wantOk (Store.load stories story.Id) "the story loads"
+                  Expect.equal loaded.Pages [ page 0; page 1; page 2 ] "every page is still there"
+
+                  // Once the temp file is free again (a stale one from the failure is overwritten), the tear-out works.
+                  Expect.isOk (Store.tearOut stories story.Id) "torn out"
+                  let after = Expect.wantOk (Store.load stories story.Id) "the story loads"
+                  Expect.equal after.Pages [ page 0; page 1 ] "the last page is gone")
+          }
+
+          test "a torn last line is left out and reported, and the next append cuts it off (#74)" {
+              withStories (fun stories ->
+                  let story = header "torn-tail" (day 1)
+                  create stories story
+                  [ page 0; page 1 ] |> List.iter (append stories story.Id)
+                  let pagesFile = Path.Combine(Store.folder stories story.Id, "pages.jsonl")
+                  // Half of page 2, as a write cut short leaves it: no closing brace, no newline.
+                  let half = (Json.serialize (page 2)).Substring(0, 40)
+                  File.AppendAllText(pagesFile, half)
+
+                  let reports = Collections.Generic.List<string>()
+                  let loaded = Expect.wantOk (Store.loadWith reports.Add stories story.Id) "the story still loads"
+                  Expect.equal loaded.Pages [ page 0; page 1 ] "the whole pages"
+                  Expect.equal reports.Count 1 "the torn line is reported once"
+                  Expect.stringContains reports[0] story.Id "the report names the story"
+
+                  append stories story.Id (page 2)
+                  let reportsAfter = Collections.Generic.List<string>()
+                  let after = Expect.wantOk (Store.loadWith reportsAfter.Add stories story.Id) "the story loads"
+                  Expect.equal after.Pages [ page 0; page 1; page 2 ] "the new page follows the whole ones"
+                  Expect.isEmpty reportsAfter "nothing torn now"
+                  Expect.isFalse ((File.ReadAllText pagesFile).Contains(half + "{")) "the half page is gone")
+          }
+
+          test "an unended last line that is a whole page is a page, and the next append ends it (#74)" {
+              withStories (fun stories ->
+                  let story = header "unended" (day 1)
+                  create stories story
+                  append stories story.Id (page 0)
+                  let pagesFile = Path.Combine(Store.folder stories story.Id, "pages.jsonl")
+                  File.AppendAllText(pagesFile, Json.serialize (page 1))
+
+                  let reports = Collections.Generic.List<string>()
+                  let loaded = Expect.wantOk (Store.loadWith reports.Add stories story.Id) "the story loads"
+                  Expect.equal loaded.Pages [ page 0; page 1 ] "the unended page counts"
+                  Expect.isEmpty reports "nothing torn"
+
+                  append stories story.Id (page 2)
+                  let after = Expect.wantOk (Store.load stories story.Id) "the story loads"
+                  Expect.equal after.Pages [ page 0; page 1; page 2 ] "the unended page got its newline")
+          }
+
+          test "a bad line that ends in a newline is an Error, last or in the middle (#74)" {
+              withStories (fun stories ->
+                  let story = header "bad-line" (day 1)
+                  create stories story
+                  append stories story.Id (page 0)
+                  let pagesFile = Path.Combine(Store.folder stories story.Id, "pages.jsonl")
+                  File.AppendAllText(pagesFile, "{ not a page\n")
+                  Expect.isError (Store.loadWith ignore stories story.Id) "a bad last line with its newline"
+
+                  append stories story.Id (page 1)
+                  Expect.isError (Store.loadWith ignore stories story.Id) "a bad line in the middle")
+          }
+
+          test "a tear-out with a torn last line tears out the last whole page and drops the torn line (#74)" {
+              withStories (fun stories ->
+                  let story = header "torn-tear-out" (day 1)
+                  create stories story
+                  [ page 0; page 1; page 2 ] |> List.iter (append stories story.Id)
+                  let pagesFile = Path.Combine(Store.folder stories story.Id, "pages.jsonl")
+                  File.AppendAllText(pagesFile, "{\"Number\":3,\"Inp")
+
+                  Expect.isOk (Store.tearOut stories story.Id) "torn out"
+                  let reports = Collections.Generic.List<string>()
+                  let loaded = Expect.wantOk (Store.loadWith reports.Add stories story.Id) "the story loads"
+                  Expect.equal loaded.Pages [ page 0; page 1 ] "page 2 is torn out"
+                  Expect.isEmpty reports "the torn line went with the rewrite")
+          }
+
+          test "a log written with \r\n by an older build loads, and appends continue it (#74)" {
+              withStories (fun stories ->
+                  let story = header "crlf" (day 1)
+                  create stories story
+                  let pagesFile = Path.Combine(Store.folder stories story.Id, "pages.jsonl")
+                  File.WriteAllText(pagesFile, Json.serialize (page 0) + "\r\n" + Json.serialize (page 1) + "\r\n")
+                  append stories story.Id (page 2)
+                  let loaded = Expect.wantOk (Store.load stories story.Id) "the story loads"
+                  Expect.equal loaded.Pages [ page 0; page 1; page 2 ] "every page")
           }
 
           test "discard removes a story whose opening failed, and a missing one is fine" {
@@ -299,4 +447,47 @@ let tests =
                   create stories (header "plain" (day 2))
                   Expect.wantOk (Store.keepPicturesUpTo stories "plain" 0) "nothing to trim is fine"
                   Expect.isFalse (File.Exists(Path.Combine(Store.folder stories "plain", "pictures.jsonl"))) "and makes no file")
+          }
+
+          test "a torn last picture line is left out on load and cut off by the next picture, as pages are" {
+              withStories (fun stories ->
+                  create stories (header "torn-picture" (day 1))
+                  [ 0..2 ] |> List.iter (page >> append stories "torn-picture")
+                  let file = Path.Combine(Store.folder stories "torn-picture", "pictures.jsonl")
+                  Expect.wantOk (Store.appendPicture stories "torn-picture" (drawn 1 "pages/1.png" "one")) "recorded"
+                  File.AppendAllText(file, "{\"Number\":2,\"Ima") // a write cut short
+                  let loaded = Expect.wantOk (Store.load stories "torn-picture") "the story loads"
+                  Expect.equal (loaded.Pages |> List.map _.Image) [ None; Some "pages/1.png"; None ] "the torn line is left out"
+                  Expect.wantOk (Store.appendPicture stories "torn-picture" (drawn 2 "pages/2.png" "two")) "recorded"
+
+                  Expect.equal
+                      (File.ReadAllText file)
+                      (String.concat "" [ for picture in [ drawn 1 "pages/1.png" "one"; drawn 2 "pages/2.png" "two" ] -> Json.serialize picture + "\n" ])
+                      "exactly the whole lines: the torn one cut off, the new one after"
+
+                  // An unended last line that is a whole picture is kept and gets its newline.
+                  File.WriteAllText(file, Json.serialize (drawn 0 "pages/0.png" "zero"))
+                  Expect.wantOk (Store.appendPicture stories "torn-picture" (drawn 1 "pages/1.png" "one")) "recorded"
+                  let reloaded = Expect.wantOk (Store.load stories "torn-picture") "loads"
+                  Expect.equal (reloaded.Pages |> List.map _.Image) [ Some "pages/0.png"; Some "pages/1.png"; None ] "both kept")
+          }
+
+          test "the tear-out rewrite of pictures.jsonl goes through a temp file and leaves none behind" {
+              withStories (fun stories ->
+                  create stories (header "rewritten" (day 1))
+                  [ 0..2 ] |> List.iter (page >> append stories "rewritten")
+                  let folder = Store.folder stories "rewritten"
+
+                  for number in [ 0..2 ] do
+                      Expect.wantOk (Store.appendPicture stories "rewritten" (drawn number $"pages/{number}.png" $"shot {number}")) "recorded"
+
+                  // A stale temp file from a crash is overwritten, not read.
+                  File.WriteAllText(Path.Combine(folder, "pictures.jsonl.tmp"), "junk")
+                  Expect.wantOk (Store.keepPicturesUpTo stories "rewritten" 1) "trimmed"
+                  Expect.isFalse (File.Exists(Path.Combine(folder, "pictures.jsonl.tmp"))) "no temp file left"
+
+                  Expect.equal
+                      (File.ReadAllText(Path.Combine(folder, "pictures.jsonl")))
+                      (String.concat "" [ for number in [ 0..1 ] -> Json.serialize (drawn number $"pages/{number}.png" $"shot {number}") + "\n" ])
+                      "the kept lines, each ended")
           } ]

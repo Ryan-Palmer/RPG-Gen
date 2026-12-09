@@ -8,6 +8,7 @@ import { LivePage, leftPage, redrawPlate, rightPage, sketch, stageText } from ".
 import type { PageContext } from "./pages.js";
 import { panelContent } from "./panels.js";
 import type { PanelName } from "./panels.js";
+import { createWizard } from "./wizard.js";
 
 const book = new Book(byId("book"), byId("spread"), byId("left-page"), byId("right-page"));
 const form = byId<HTMLFormElement>("turn");
@@ -34,6 +35,8 @@ interface State {
   /** The page shown whose picture is still being drawn (the quill is free meanwhile). */
   engraving?: { storyId: string; number: number };
   panel?: PanelName;
+  /** The wizard's form, kept while it is open or refused, so what was typed survives. */
+  wizard?: HTMLElement;
 }
 
 const state: State = { stories: [], tales: [], pages: [], index: 0, writing: false };
@@ -317,20 +320,21 @@ async function play(typed: string): Promise<void> {
   }
 }
 
-/** Begin a new story from a tale (chosen in the library, so no confirmation: the open book stays on its shelf). */
-async function beginStory(tale: string): Promise<void> {
-  if (state.writing) return;
+/** Begin a story from a tale or a written world. True once it has begun. */
+async function beginStory(beginning: api.Beginning): Promise<boolean> {
+  if (state.writing) return false;
   closePanel();
   const previousId = state.view?.Header.Id;
   const page = draft(0, "");
   state.view = undefined;
   state.live?.dispose();
-  const live = new LivePage(page, { storyId: "", title: "A New Tale" });
+  const title = "World" in beginning ? beginning.World.Title.trim() || "A New Tale" : "A New Tale";
+  const live = new LivePage(page, { storyId: "", title });
   state.live = live;
   state.pages = [page];
   state.index = 0;
   state.writing = true;
-  byId("story-title").textContent = "A New Tale";
+  byId("story-title").textContent = title;
   byId("almanac").textContent = "";
   byId("book").classList.remove("closed"); // the very first story opens a closed book
   book.show(spreadAt(0));
@@ -342,7 +346,7 @@ async function beginStory(tale: string): Promise<void> {
   let shown: Promise<void> | undefined;
   try {
     const response = await api.newStory(
-      tale,
+      beginning,
       (event) => {
         const id = storyId;
         if (shown && id) shown = shown.then(() => onPicture(id, 0, event));
@@ -351,7 +355,10 @@ async function beginStory(tale: string): Promise<void> {
           shown = loadLibrary()
             .then(() => openStory(id, 0))
             .then(() => say(""))
-            .catch((error: Error) => say(error.message, true));
+            // The story is stored: it has begun, even if showing it fails now (a reload will find it).
+            .catch((error: Error) =>
+              say(`The story began, but could not be shown: ${error.message}. Reload to open it.`, true),
+            );
         } else {
           if (event.kind === "Failed") failure = event.error;
           feed(live, event);
@@ -362,21 +369,27 @@ async function beginStory(tale: string): Promise<void> {
     if (shown && storyId) {
       await shown;
       pictureDone(storyId, 0);
-      return;
+      return true;
     }
     const id = response.headers.get("X-Story-Id");
     state.writing = false;
-    await loadLibrary();
     if (id && !failure) {
-      await openStory(id, 0);
-      say("");
-      return;
+      // The story is stored: it has begun, even if showing it fails now (a reload will find it).
+      try {
+        await loadLibrary();
+        await openStory(id, 0);
+        say("");
+      } catch (error) {
+        say(`The story began, but could not be shown: ${(error as Error).message}. Reload to open it.`, true);
+      }
+      return true;
     }
+    await loadLibrary().catch(() => undefined);
   } catch (error) {
     if (shown && storyId) {
       await shown; // the story began; only its picture's stream broke
       pictureDone(storyId, 0);
-      return;
+      return true;
     }
     failure = (error as Error).message;
     live.fail(failure);
@@ -395,6 +408,7 @@ async function beginStory(tale: string): Promise<void> {
     byId("book").classList.add("closed");
     updateControls();
   }
+  return false;
 }
 
 form.addEventListener("submit", (event) => {
@@ -431,8 +445,42 @@ byId("new-story").addEventListener("click", () => openPanel("library"));
 
 const ribbons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-panel]"));
 
+/** Open the wizard: its form is made once (from Core's offer) and kept until its story has begun. */
+async function writeOwn(): Promise<void> {
+  if (!state.wizard) {
+    const offer = await api.getCreation().catch((error: Error) => {
+      say(error.message, true);
+      return undefined;
+    });
+    if (!offer) return;
+    state.wizard ??= createWizard(offer, {
+      back: () => openPanel("library"),
+      begin: async (world) => {
+        const busy = ["Wait for the page being written to finish."];
+        if (state.writing) return busy;
+        const reasons = await api.checkBeginning({ World: world }).catch((error: Error) => [error.message]);
+        if (reasons.length) return reasons;
+        if (state.writing) return busy;
+        // Checked: begin it. The form leaves at once, so it cannot be sent twice (reopening the wizard while the
+        // opening is written gives a fresh form); it comes back only if the opening fails, so nothing typed is lost.
+        const form = state.wizard;
+        state.wizard = undefined;
+        void beginStory({ World: world }).then((begun) => {
+          if (!begun && !state.wizard) state.wizard = form;
+        });
+        return [];
+      },
+    });
+  }
+  openPanel("wizard");
+}
+
 function renderPanel(): void {
   if (!state.panel) return;
+  if (state.panel === "wizard") {
+    if (state.wizard && panelBody.firstChild !== state.wizard) panelBody.replaceChildren(state.wizard);
+    return;
+  }
   const content = panelContent(state.panel, state.view, state.stories, state.tales, state.index, {
     goToPage: (number) => {
       closePanel();
@@ -443,7 +491,8 @@ function renderPanel(): void {
       if (state.writing) return say("Wait for the page being written to finish.", true);
       void openStory(id).catch((error: Error) => say(error.message, true));
     },
-    newStory: (tale) => void beginStory(tale),
+    newStory: (tale) => void beginStory({ Tale: tale }),
+    writeOwn: () => void writeOwn(),
   });
   const scroll = panelBody.scrollTop;
   panelBody.replaceChildren(...content);

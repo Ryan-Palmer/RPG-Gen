@@ -4,12 +4,13 @@ import { storyFile } from "./api.js";
 import { coin, el, signed, svg } from "./dom.js";
 import { bust, icons, itemIcon } from "./icons.js";
 
-export type PanelName = "party" | "quests" | "places" | "journal" | "library";
+export type PanelName = "party" | "quests" | "places" | "journal" | "library" | "wizard";
 
 export interface PanelActions {
   goToPage: (number: number) => void;
   openStory: (id: string) => void;
   newStory: (tale: string) => void;
+  writeOwn: () => void;
 }
 
 const title = (text: string, icon: string) =>
@@ -254,6 +255,19 @@ function taleCard(tale: Tale, actions: PanelActions): HTMLElement {
   );
 }
 
+/** The last card among the tales: a world and party of the reader's own (the wizard). */
+function ownTaleCard(actions: PanelActions): HTMLElement {
+  const write = el("button", { type: "button", class: "begin", "data-own": "" }, svg(icons.quill, "begin-icon"), "Write your own");
+  write.addEventListener("click", () => actions.writeOwn());
+  return el(
+    "li",
+    { class: "tale own-tale" },
+    el("h3", { class: "tale-title", text: "A tale of your own" }),
+    el("p", { class: "tale-genre", text: "Your world, your place, your party of one to four." }),
+    write,
+  );
+}
+
 function library(stories: StoryHeader[], tales: Tale[], currentId: string | undefined, actions: PanelActions): HTMLElement[] {
   const shelf = el(
     "ul",
@@ -273,15 +287,15 @@ function library(stories: StoryHeader[], tales: Tale[], currentId: string | unde
   return [
     title("The Library", icons.book),
     el("h4", { class: "library-heading", text: "Begin a new tale" }),
-    el("ul", { class: "tales" }, ...tales.map((tale) => taleCard(tale, actions))),
+    el("ul", { class: "tales" }, ...tales.map((tale) => taleCard(tale, actions)), ownTaleCard(actions)),
     el("h4", { class: "library-heading", text: "On the shelves" }),
     stories.length ? shelf : empty("The shelves are bare."),
   ];
 }
 
-/** The contents of a panel. */
+/** The contents of a panel (not the wizard's: main keeps its one form). */
 export function panelContent(
-  name: PanelName,
+  name: Exclude<PanelName, "wizard">,
   view: StoryView | undefined,
   stories: StoryHeader[],
   tales: Tale[],

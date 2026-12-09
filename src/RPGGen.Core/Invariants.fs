@@ -26,6 +26,9 @@ let check (before: World) (world: World) : string list =
           if not (world.Locations.ContainsKey character.Location) then $"{character.Name} is nowhere"
           if (character.Life = Down) <> (character.Hp.Current = 0 && character.Life <> Dead) then
               $"{character.Name} down/HP mismatch {character.Life} {character.Hp}"
+          // Down means unconscious until healed: no expiry, or the clock would wake them at 0 HP (#82).
+          if character.Life = Down && character.Conditions.TryFind Unconscious <> Some None then
+              $"{character.Name} is down but not unconscious until healed"
           for itemId in character.Equipped do
               match world.Items.TryFind itemId with
               | Some item when item.Tags.Contains "destroyed" -> $"{character.Name} equips {item.Name}, which is destroyed"
