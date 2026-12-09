@@ -175,13 +175,13 @@ let heal (character: Character) (amount: int) =
           LifeChanged(character.Id, Alive)
           ConditionRemoved(character.Id, Unconscious) ]
 
-/// Conditions whose time is up when the clock reaches `now`. A downed character's Unconscious never expires: only
-/// healing ends it (#82).
+/// Conditions whose time is up when the clock reaches `now`. A downed character's Unconscious and Prone never expire:
+/// only healing ends them (#82, #94), even if a timed Prone was there before the fall.
 let expiries (world: World) (now: int) =
     [ for character in world.Characters.Values do
           for KeyValue(condition, until) in character.Conditions do
               match until with
-              | Some _ when condition = Unconscious && character.Life = Down -> ()
+              | Some _ when (condition = Unconscious || condition = Prone) && character.Life = Down -> ()
               | Some(GameTime expiresAt) when expiresAt <= now -> ConditionRemoved(character.Id, condition)
               | _ -> ()
           // A Concentration spell whose duration is up ends, with what it held (#24).

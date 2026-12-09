@@ -30,11 +30,22 @@ let private lower (text: string) = text.ToLowerInvariant()
 let private mentions (text: string) (phrase: string) =
     phrase <> "" && Regex.IsMatch(text, $@"(^|[^a-z0-9-]){Regex.Escape phrase}($|[^a-z0-9-])")
 
-/// Ways a character is named: their whole name, and its first word ("Old Tam", "old").
+/// Words in a name that name nobody on their own: articles and titles ("The Ferryman", "Old Tam", "Sir Bram").
+let private commonWords =
+    set [ "the"; "a"; "an"; "of"; "old"; "young"; "big"; "little"; "sir"; "lady"; "lord"; "dame"; "master"; "mistress"
+          "captain"; "brother"; "sister"; "mother"; "father"; "mr"; "mrs"; "ms"; "miss" ]
+
+/// Ways a character is named: their whole name, and each word of it that names them on its own ("Grey Wolf": "grey",
+/// "wolf"; "Old Tam": "tam"; "The Ferryman": "ferryman").
 let private namesOf (character: Character) =
     let name = lower (character.Name.Trim())
-    let first = name.Split(' ', StringSplitOptions.RemoveEmptyEntries) |> Array.tryHead |> Option.toList
-    (name :: first) |> List.distinct |> List.filter (fun word -> word.Length > 1)
+
+    let words =
+        name.Split([| ' '; ',' |], StringSplitOptions.RemoveEmptyEntries)
+        |> Array.toList
+        |> List.filter (fun word -> word.Length > 2 && not (commonWords.Contains word))
+
+    (name :: words) |> List.distinct |> List.filter (fun word -> word.Length > 1)
 
 let private named (text: string) (character: Character) = namesOf character |> List.exists (mentions text)
 
@@ -52,16 +63,20 @@ let private isSlotPool (name: string) =
 /// ("what does Fire Bolt do?", "can I cast Light?"), so "is there any light?" stays with the DM.
 let private spellAsked (text: string) =
     let aboutSpells =
-        [ "what does"; "what is"; "what's"; "how does"; "spell"; "cast"; "tell me about" ] |> List.exists text.Contains
+        [ "what does"; "how does"; "spell"; "cast"; "tell me about" ] |> List.exists text.Contains
 
-    if not aboutSpells then
-        None
-    else
-        Spells.spells
-        |> List.filter (fun spell -> mentions text (lower spell.Name))
-        |> List.sortByDescending _.Name.Length
-        |> List.tryHead
-        |> Option.map _.Key
+    // "What is" counts only right before the spell's name ("what is fire bolt?"), so "what is the light in the
+    // tower?" stays with the DM.
+    let askedAbout (name: string) =
+        aboutSpells || [ $"what is {name}"; $"what's {name}" ] |> List.exists text.Contains
+
+    Spells.spells
+    |> List.filter (fun spell ->
+        let name = lower spell.Name
+        mentions text name && askedAbout name)
+    |> List.sortByDescending _.Name.Length
+    |> List.tryHead
+    |> Option.map _.Key
 
 /// The topic of a question, from its words; None when it is not a rules question code answers.
 let private topicOf (party: Character list) (text: string) =

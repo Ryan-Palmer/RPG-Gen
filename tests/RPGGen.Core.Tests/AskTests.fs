@@ -91,6 +91,23 @@ let tests =
               Expect.isNone (ask "is Old Tam poisoned?") "nor Old Tam's"
           }
 
+          test "a creature is named by any word of its name that names it, never by a title or article (review)" {
+              let renamed =
+                  world.Characters
+                  |> Map.change (CharacterId "wolf") (Option.map (fun wolf -> { wolf with Name = "Grey Wolf" }))
+                  |> Map.change (CharacterId "old-tam") (Option.map (fun tam -> { tam with Name = "The Ferryman" }))
+
+              let asked question = Ask.answer { world with Characters = renamed } (Some mira) question
+              Expect.isNone (asked "is the wolf poisoned?") "the wolf's question is the DM's"
+              Expect.isNone (asked "does the ferryman have hit points left?") "and the ferryman's"
+              Expect.isSome (asked "what are our hit points?") "\"the\" names nobody: the party's sheets answer"
+          }
+
+          test "\"what is\" asks about a spell only right before its name (review)" {
+              Expect.isNone (ask "what is the light in the tower?") "the DM's"
+              Expect.isSome (ask "what is fire bolt?") "a spell question"
+          }
+
           test "a question code does not cover goes to the DM" {
               Expect.isNone (ask "how far is the cave?") "the DM's"
               Expect.isNone (ask "is he lying?") "a check, the DM's to offer"

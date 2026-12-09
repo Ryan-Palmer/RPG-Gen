@@ -490,8 +490,8 @@ module Combat =
             |> _.Outcome
 
     /// The timers that are up when `combat.Round` ends: those ending after this round or earlier (#103). For each,
-    /// the condition goes (if the character still has it; a downed character's Unconscious stays, as in
-    /// `Decide.expiries`) and the timer is cleared.
+    /// the condition goes (if the character still has it; a downed character's Unconscious and Prone stay,
+    /// as in `Decide.expiries`) and the timer is cleared.
     let timerExpiries (world: World) (combat: Combat) =
         [ for timer in combat.Timers do
               if timer.EndsAfterRound <= combat.Round then
@@ -499,7 +499,7 @@ module Combat =
                       world.Characters.TryFind timer.Who
                       |> Option.exists (fun character ->
                           character.Conditions.ContainsKey timer.Condition
-                          && not (timer.Condition = Unconscious && character.Life = Down))
+                          && not ((timer.Condition = Unconscious || timer.Condition = Prone) && character.Life = Down))
 
                   if stillHeld then
                       ConditionRemoved(timer.Who, timer.Condition)

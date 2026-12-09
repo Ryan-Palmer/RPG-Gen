@@ -644,6 +644,16 @@ let tests =
               Expect.isNonEmpty (Invariants.check world awake) "down but not unconscious"
           }
 
+          test "a timed Prone from before the fall does not expire while down (#94, review)" {
+              let tripped = Evolve.fold world [ ConditionAdded(miraId, Prone, Some(GameTime(World.minutes world.Clock + 1))) ]
+              let down = Evolve.fold tripped (Decide.damage (mira' tripped) 9 Bludgeoning "fall")
+              Expect.isEmpty (Invariants.check world down) "down and Prone"
+
+              let advanced = Decide.advanceTime down 5
+              Expect.isFalse (advanced |> List.contains (ConditionRemoved(miraId, Prone))) "no expiry while down"
+              Expect.isEmpty (Invariants.check world (Evolve.fold down advanced)) "still Prone"
+          }
+
           test "the invariants: Down implies Prone (#94)" {
               let down = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
               Expect.isEmpty (Invariants.check world down) "a real down is Prone"
