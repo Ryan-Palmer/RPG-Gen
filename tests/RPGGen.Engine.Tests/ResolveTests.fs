@@ -15,6 +15,7 @@ let private call agent resampled : Llm.CallRecord =
 
 let private resolution: Resolution =
     { Beat = "beat"
+      Time = Moments 6
       Ops = []
       Illustration = { Shot = "shot"; Mood = "mood" }
       Summary = "summary" }

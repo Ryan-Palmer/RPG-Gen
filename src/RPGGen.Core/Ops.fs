@@ -78,7 +78,8 @@ type Op =
     | UpdateQuest of quest: QuestId * note: string
     | CompleteQuest of quest: QuestId * outcome: string
     | FailQuest of quest: QuestId * outcome: string
-    | AdvanceTime of minutes: int
+    /// Kept for stored logs; the Resolver now picks each page's time as `Resolution.Time` (#1).
+    | [<ModelHidden>] AdvanceTime of minutes: int
     | SetWeather of weather: string
     | AwardXp of reason: string * size: XpAward
     | Equip of who: CharacterId * item: ItemId
