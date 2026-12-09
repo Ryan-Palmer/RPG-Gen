@@ -114,6 +114,18 @@ let tests =
               Expect.equal (Mechanics.restTime false ops) (ops, []) "no rest: untouched"
           }
 
+          test "a fall is its own damage: bludgeoning Damage to the one who falls is dropped, other damage kept" {
+              let bram = CharacterId "bram"
+              let fall = Fall(miraId, 30, "slipped")
+              let doubled = Damage(miraId, "hit the shingle", Nuisance, Bludgeoning)
+              let burned = Damage(miraId, "torch oil", Nuisance, Fire)
+              let other = Damage(bram, "rockfall", Nuisance, Bludgeoning)
+              let keep, dropped = Mechanics.fallDamage [ fall; doubled; burned; other ]
+              Expect.equal keep [ fall; burned; other ] "the fall, another kind of damage, someone else's damage"
+              Expect.equal (dropped |> List.map _.Op) [ doubled ] "the doubled bludgeoning"
+              Expect.equal (Mechanics.fallDamage [ doubled ]) ([ doubled ], []) "no fall: untouched"
+          }
+
           test "the roll check asks only about Easy skill and ability checks, never Stealth or saves" {
               let act check difficulty =
                   { Actor = miraId

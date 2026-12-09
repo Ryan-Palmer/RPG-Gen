@@ -243,6 +243,32 @@ let restTime (rested: bool) (ops: Op list) =
             { Op = op
               Errors = [ "the rest already advanced the clock" ] })
 
+/// A fall is its own damage (Srd.fallDamage, rolled by Decide), but the Resolver sometimes adds a bludgeoning Damage
+/// op for the same fall, so the character would be hurt twice (4 of 30 real falls in the blind falls set, run
+/// `20261209-133023-falls-blind`, three of them Deadly). Splits the ops into those to apply and the bludgeoning
+/// Damage ops to drop for anyone who falls on the same page, each with the reason. Like restTime, dropping is
+/// code's own decision, counted in the page's timings ("falldropped"), not in Rejected.
+let fallDamage (ops: Op list) =
+    let fallers =
+        ops
+        |> List.choose (function
+            | Fall(who, _, _) -> Some who
+            | _ -> None)
+        |> Set.ofList
+
+    let doubled (op: Op) =
+        match op with
+        | Damage(who, _, _, Bludgeoning) -> fallers.Contains who
+        | _ -> false
+
+    let drop, keep = ops |> List.partition doubled
+
+    keep,
+    drop
+    |> List.map (fun op ->
+        { Op = op
+          Errors = [ "the fall already does this damage" ] })
+
 /// Roll every planned action in order, each against the world the previous ones left.
 let run (rng: Rng) (world: World) (actions: PlannedAction list) =
     actions

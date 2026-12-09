@@ -24,7 +24,8 @@ let private applied: Pipeline.Attempt =
       World = Evolve.empty
       Events = []
       Rejected = []
-      RestDropped = [] }
+      RestDropped = []
+      FallDropped = [] }
 
 let private resolved (repairCall: Llm.CallRecord option) : Pipeline.Resolved =
     { Resolution = resolution
@@ -32,6 +33,7 @@ let private resolved (repairCall: Llm.CallRecord option) : Pipeline.Resolved =
       Events = []
       Rejected = []
       RestDropped = []
+      FallDropped = []
       Repaired = repairCall.IsSome
       FirstOps = []
       First = applied
@@ -77,6 +79,20 @@ let tests =
 
               Expect.equal timings["resampled"] 3.0 "interpret, resolve, objects"
               Expect.equal timings["restadded"] 1.0 "the marker"
+          }
+
+          test "a Damage op beside the same character's Fall is dropped: neither requested nor rejected, counted as falldropped" {
+              let mira = CharacterId "mira"
+              let fall = Fall(mira, 30, "slipped from the cliff")
+              let first = Pipeline.attempt (context ()) world false (answer [ fall; Damage(mira, "the fall", Deadly, Bludgeoning) ])
+              Expect.equal first.Resolution.Ops [ fall ] "only the fall is requested"
+              Expect.equal first.FallDropped [ Damage(mira, "the fall", Deadly, Bludgeoning) ] "dropped by code"
+              Expect.isEmpty first.Rejected "no rule rejected anything"
+
+              let timings =
+                  Pipeline.pageTimings (call "interpret" false) [] { resolved None with FallDropped = first.FallDropped } None 1.0
+
+              Expect.equal timings["falldropped"] 1.0 "the count marker"
           }
 
           test "after a rest, AdvanceTime is dropped: neither requested nor rejected, counted as restdropped" {

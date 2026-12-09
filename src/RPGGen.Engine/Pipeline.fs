@@ -386,19 +386,23 @@ type Attempt =
       World: World
       Events: Event list
       Rejected: Rejection list // by the rules (Decide); never the rest-dropped ops
-      RestDropped: Op list } // AdvanceTime ops dropped because the rest already advanced the clock
+      RestDropped: Op list // AdvanceTime ops dropped because the rest already advanced the clock
+      FallDropped: Op list } // bludgeoning Damage ops dropped because the same character's Fall does that damage
 
-/// Apply one answer: drop its AdvanceTime ops if the party rested (Mechanics.restTime; code's own decision, not a
-/// rule rejection, so they are neither rejected nor requested), then apply the rest.
+/// Apply one answer: drop its AdvanceTime ops if the party rested (Mechanics.restTime) and any bludgeoning Damage to
+/// someone who falls on the page (Mechanics.fallDamage); both are code's own decisions, not rule rejections, so the
+/// dropped ops are neither rejected nor requested. Then apply the rest.
 let attempt (context: Decide.Ctx) (world: World) (rested: bool) (raw: Resolution) =
-    let ops, dropped = Mechanics.restTime rested raw.Ops
+    let afterRest, restDropped = Mechanics.restTime rested raw.Ops
+    let ops, fallDropped = Mechanics.fallDamage afterRest
     let after, events, rejected = Decide.applyOps context world ops
 
     { Resolution = { raw with Ops = ops }
       World = after
       Events = events
       Rejected = rejected
-      RestDropped = dropped |> List.map _.Op }
+      RestDropped = restDropped |> List.map _.Op
+      FallDropped = fallDropped |> List.map _.Op }
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
 /// valid answer); on a tie in accepted ops, fewer rejections wins.
@@ -416,6 +420,7 @@ type Resolved =
       Events: Event list // from the accepted ops only (mechanics events are in the Mechanics.Outcome)
       Rejected: Rejection list
       RestDropped: Op list // of the kept answer (Attempt.RestDropped)
+      FallDropped: Op list // of the kept answer (Attempt.FallDropped)
       Repaired: bool
       FirstOps: Op list // the first answer as the model gave it, before the rest rule (the Resolver set scores it)
       First: Attempt // the first answer applied
@@ -446,6 +451,7 @@ let resolveStep (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) 
         span.Tag("rpggen.ops", Json.serialize first.Resolution.Ops)
         span.Tag("rpggen.rejected", Json.serialize first.Rejected)
         span.Tag("rpggen.restdropped", Json.serialize first.RestDropped)
+        span.Tag("rpggen.falldropped", Json.serialize first.FallDropped)
 
         let resolved (kept: Attempt) (repairCall: Llm.CallRecord option) (settleCalls: Llm.CallRecord list) =
             { Resolution = kept.Resolution
@@ -453,6 +459,7 @@ let resolveStep (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) 
               Events = kept.Events
               Rejected = kept.Rejected
               RestDropped = kept.RestDropped
+              FallDropped = kept.FallDropped
               Repaired = repairCall.IsSome
               FirstOps = raw1.Ops
               First = first
@@ -487,7 +494,7 @@ let resolveStep (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) 
     }
 
 /// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
-/// rest; "hostilecheck", "questcheck": seconds of those side questions; "restdropped": the kept answer's AdvanceTime ops dropped after a rest, which are in neither Requested
+/// rest; "hostilecheck", "questcheck": seconds of those side questions; "restdropped": the kept answer's AdvanceTime ops dropped after a rest, and "falldropped": its Damage ops dropped because a Fall does that damage, which are in neither Requested
 /// nor Rejected; "resampled": model calls whose first reply did not parse, the repair call included).
 let pageTimings (interpretCall: Llm.CallRecord) (extraCalls: Llm.CallRecord list) (resolved: Resolved)
                 (narrateCall: Llm.CallRecord option) (totalSeconds: float) =
@@ -503,6 +510,7 @@ let pageTimings (interpretCall: Llm.CallRecord) (extraCalls: Llm.CallRecord list
           "restcheck", secondsOf "restcheck"
           "restadded", float (byAgent "restadded").Length
           "restdropped", float resolved.RestDropped.Length
+          "falldropped", float resolved.FallDropped.Length
           "resolve", resolved.ResolveCall.Seconds
           "hostilecheck", resolved.SettleCalls |> List.filter (fun call -> call.Agent = "hostilecheck") |> List.sumBy _.Seconds
           "questcheck", resolved.SettleCalls |> List.filter (fun call -> call.Agent = "questcheck") |> List.sumBy _.Seconds
