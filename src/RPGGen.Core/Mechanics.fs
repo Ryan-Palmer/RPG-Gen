@@ -229,7 +229,8 @@ let settleRest (world: World) (verdict: RestKind option) (actions: PlannedAction
 
 /// On a page with a rest, the rest already advanced the clock (Decide.rest), but the Resolver asks for the time
 /// again on every rest page (29 of 29 in three story runs, 8 Dec; a prompt line did not change it). Splits its
-/// ops into those to apply and the AdvanceTime ops to drop, each with the reason, for the page's Rejected list.
+/// ops into those to apply and the AdvanceTime ops to drop, each with the reason. Dropping is code's own decision,
+/// not a rule rejection: the page counts them in its timings ("restdropped"), not in Rejected (review, 9 Dec).
 let restTime (rested: bool) (ops: Op list) =
     if not rested then
         ops, []

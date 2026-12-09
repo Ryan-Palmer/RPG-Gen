@@ -308,14 +308,45 @@ let private resolve (engine: Engine) (world: World) (prompt: string) ct =
         return result, raw, call
     }
 
+/// One Resolver answer after the rest rule, applied to the world.
+type Attempt =
+    { Resolution: Resolution // its ops without the rest-dropped ones
+      World: World
+      Events: Event list
+      Rejected: Rejection list // by the rules (Decide); never the rest-dropped ops
+      RestDropped: Op list } // AdvanceTime ops dropped because the rest already advanced the clock
+
+/// Apply one answer: drop its AdvanceTime ops if the party rested (Mechanics.restTime; code's own decision, not a
+/// rule rejection, so they are neither rejected nor requested), then apply the rest.
+let attempt (context: Decide.Ctx) (world: World) (rested: bool) (raw: Resolution) =
+    let ops, dropped = Mechanics.restTime rested raw.Ops
+    let after, events, rejected = Decide.applyOps context world ops
+
+    { Resolution = { raw with Ops = ops }
+      World = after
+      Events = events
+      Rejected = rejected
+      RestDropped = dropped |> List.map _.Op }
+
+/// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
+/// valid answer); on a tie in accepted ops, fewer rejections wins.
+let better (first: Attempt) (repair: Attempt) =
+    let accepted (attempt: Attempt) = attempt.Resolution.Ops.Length - attempt.Rejected.Length
+
+    if accepted repair > accepted first || (accepted repair = accepted first && repair.Rejected.Length <= first.Rejected.Length) then
+        repair
+    else
+        first
+
 type Resolved =
     { Resolution: Resolution
       World: World // after mechanics and the accepted ops
       Events: Event list // from the accepted ops only (mechanics events are in the Mechanics.Outcome)
       Rejected: Rejection list
+      RestDropped: Op list // of the kept answer (Attempt.RestDropped)
       Repaired: bool
-      FirstOps: Op list
-      FirstRejected: Rejection list
+      FirstOps: Op list // the first answer as the model gave it, before the rest rule (the Resolver set scores it)
+      First: Attempt // the first answer applied
       ResolveCall: Llm.CallRecord
       RepairCall: Llm.CallRecord option // the repair call, if there was one (kept or not)
       RepairSeconds: float }
@@ -333,60 +364,48 @@ let resolveStep (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) 
         let prompt = Prompts.resolveUser slice1 input actions rollText mechanicsFacts + Prompts.questNote mechanics.World
         let context: Decide.Ctx = { Rng = rng; AttackedThisPage = mechanics.Attacked }
         let! raw1, _, resolveCall = resolve engine mechanics.World prompt ct |> Task.map withExtras
-        // The rest already advanced the clock: drop the Resolver's AdvanceTime (Mechanics.restTime). Dropped ops
-        // are logged as rejected but do not call for a repair.
-        let ops1, restDropped = Mechanics.restTime mechanics.Rested raw1.Ops
-        let first = { raw1 with Ops = ops1 }
-        let world1, events1, rejected1 = Decide.applyOps context mechanics.World first.Ops
-        span.Tag("rpggen.beat", first.Beat)
-        span.Tag("rpggen.ops", Json.serialize first.Ops)
-        span.Tag("rpggen.rejected", Json.serialize (rejected1 @ restDropped))
+        // The rest already advanced the clock: the Resolver's AdvanceTime is dropped (attempt); a dropped op does not
+        // call for a repair.
+        let first = attempt context mechanics.World mechanics.Rested raw1
+        span.Tag("rpggen.beat", first.Resolution.Beat)
+        span.Tag("rpggen.ops", Json.serialize first.Resolution.Ops)
+        span.Tag("rpggen.rejected", Json.serialize first.Rejected)
+        span.Tag("rpggen.restdropped", Json.serialize first.RestDropped)
 
-        let keepFirst (repairCall: Llm.CallRecord option) =
-            { Resolution = first
-              World = world1
-              Events = events1
-              Rejected = rejected1 @ restDropped
+        let resolved (kept: Attempt) (repairCall: Llm.CallRecord option) =
+            { Resolution = kept.Resolution
+              World = kept.World
+              Events = kept.Events
+              Rejected = kept.Rejected
+              RestDropped = kept.RestDropped
               Repaired = repairCall.IsSome
               FirstOps = raw1.Ops
-              FirstRejected = rejected1 @ restDropped
+              First = first
               ResolveCall = resolveCall
               RepairCall = repairCall
               RepairSeconds = repairCall |> Option.map (fun call -> max call.Seconds 0.001) |> Option.defaultValue 0.0 }
 
-        if rejected1.IsEmpty then
-            return keepFirst None
+        if first.Rejected.IsEmpty then
+            return resolved first None
         else
             emit (Stage "repairing")
             use repairSpan = Telemetry.span "repair"
-            let! second, _, repairCall = resolve engine mechanics.World (Prompts.repairUser prompt rejected1) ct
-            let repaired = Some repairCall
+            let! second, _, repairCall = resolve engine mechanics.World (Prompts.repairUser prompt first.Rejected) ct
 
-            // Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a
-            // mostly valid answer); on a tie in accepted ops, fewer rejections wins. A repair that fails keeps the first.
-            let better (repair: Resolution) =
-                let repair = { repair with Ops = fst (Mechanics.restTime mechanics.Rested repair.Ops) }
-                let world2, events2, rejected2 = Decide.applyOps context mechanics.World repair.Ops
-                let accepted1 = first.Ops.Length - rejected1.Length
-                let accepted2 = repair.Ops.Length - rejected2.Length
+            // A repair that fails keeps the first.
+            let kept =
+                match second with
+                | Ok repair -> better first (attempt context mechanics.World mechanics.Rested repair)
+                | Error _ -> first
 
-                if accepted2 > accepted1 || (accepted2 = accepted1 && rejected2.Length <= rejected1.Length) then
-                    { keepFirst repaired with
-                        Resolution = repair
-                        World = world2
-                        Events = events2
-                        Rejected = rejected2 @ restDropped }
-                else
-                    keepFirst repaired
-
-            let kept = second |> Result.map better |> Result.defaultValue (keepFirst repaired)
-            repairSpan.Tag("rpggen.repair.kept", obj.ReferenceEquals(kept.Resolution, first) |> not)
+            repairSpan.Tag("rpggen.repair.kept", obj.ReferenceEquals(kept, first) |> not)
             repairSpan.Tag("rpggen.rejected", Json.serialize kept.Rejected)
-            return kept
+            return resolved kept (Some repairCall)
     }
 
 /// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
-/// rest; "resampled": model calls whose first reply did not parse, the repair call included).
+/// rest; "restdropped": the kept answer's AdvanceTime ops dropped after a rest, which are in neither Requested
+/// nor Rejected; "resampled": model calls whose first reply did not parse, the repair call included).
 let pageTimings (interpretCall: Llm.CallRecord) (extraCalls: Llm.CallRecord list) (resolved: Resolved)
                 (narrateCall: Llm.CallRecord option) (totalSeconds: float) =
     let byAgent name = extraCalls |> List.filter (fun call -> call.Agent = name)
@@ -400,6 +419,7 @@ let pageTimings (interpretCall: Llm.CallRecord) (extraCalls: Llm.CallRecord list
           "rollcheck", secondsOf "rollcheck"
           "restcheck", secondsOf "restcheck"
           "restadded", float (byAgent "restadded").Length
+          "restdropped", float resolved.RestDropped.Length
           "resolve", resolved.ResolveCall.Seconds
           "repair", resolved.RepairSeconds
           "narrate", narrateCall |> Option.map _.Seconds |> Option.defaultValue 0.0
@@ -442,7 +462,8 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
         let! resolved = resolveStep engine world0 mechanics summaries input actions rng emit ct
         let resolution, world2, events2, rejected, repaired =
             resolved.Resolution, resolved.World, resolved.Events, resolved.Rejected, resolved.Repaired
-        let first, rejected1 = resolved.FirstOps, resolved.FirstRejected
+        // The first answer as applied (rest-dropped ops out of both, as on the final answer's Requested/Rejected).
+        let first, rejected1 = resolved.First.Resolution.Ops, resolved.First.Rejected
         emit (Resolved(resolution.Beat, resolution.Summary, rejected.Length))
 
         // 4. Narrate

@@ -19,17 +19,37 @@ let private resolution: Resolution =
       Illustration = { Shot = "shot"; Mood = "mood" }
       Summary = "summary" }
 
+let private applied: Pipeline.Attempt =
+    { Resolution = resolution
+      World = Evolve.empty
+      Events = []
+      Rejected = []
+      RestDropped = [] }
+
 let private resolved (repairCall: Llm.CallRecord option) : Pipeline.Resolved =
     { Resolution = resolution
       World = Evolve.empty
       Events = []
       Rejected = []
+      RestDropped = []
       Repaired = repairCall.IsSome
       FirstOps = []
-      FirstRejected = []
+      First = applied
       ResolveCall = call "resolve" false
       RepairCall = repairCall
       RepairSeconds = repairCall |> Option.map _.Seconds |> Option.defaultValue 0.0 }
+
+/// The fixture world of the Core tests is not visible here: the compass opening will do.
+let private world =
+    match Setup.opening Samples.compass with
+    | Ok events -> Evolve.fold Evolve.empty events
+    | Error errors -> failwithf "%A" errors
+
+let private context () : Decide.Ctx =
+    { Rng = Rng.fixedRolls [ 4 ]
+      AttackedThisPage = Set.empty }
+
+let private answer ops = { resolution with Ops = ops }
 
 [<Tests>]
 let tests =
@@ -56,4 +76,35 @@ let tests =
 
               Expect.equal timings["resampled"] 3.0 "interpret, resolve, objects"
               Expect.equal timings["restadded"] 1.0 "the marker"
+          }
+
+          test "after a rest, AdvanceTime is dropped: neither requested nor rejected, counted as restdropped" {
+              let first = Pipeline.attempt (context ()) world true (answer [ AdvanceTime 480; SetFact("camp", "made") ])
+              Expect.equal first.Resolution.Ops [ SetFact("camp", "made") ] "requested: the op that was applied"
+              Expect.isEmpty first.Rejected "no rule rejected anything"
+              Expect.equal first.RestDropped [ AdvanceTime 480 ] "dropped by code"
+
+              let timings =
+                  Pipeline.pageTimings (call "interpret" false) [] { resolved None with RestDropped = first.RestDropped } None 1.0
+
+              Expect.equal timings["restdropped"] 1.0 "the count marker"
+
+              let unrested = Pipeline.attempt (context ()) world false (answer [ AdvanceTime 480 ])
+              Expect.equal (unrested.Resolution.Ops, unrested.RestDropped) ([ AdvanceTime 480 ], []) "no rest: kept"
+          }
+
+          test "a kept repair brings its own dropped list" {
+              // The first answer drops one AdvanceTime and has one op the rules reject; the repair drops two and has
+              // none rejected.
+              let first =
+                  Pipeline.attempt (context ()) world true (answer [ AdvanceTime 480; SetFact("!!!", "x") ])
+
+              let repair =
+                  Pipeline.attempt (context ()) world true (answer [ AdvanceTime 480; AdvanceTime 60; SetFact("camp", "made") ])
+
+              Expect.equal first.Rejected.Length 1 "the bad fact key"
+              let kept = Pipeline.better first repair
+              Expect.isTrue (obj.ReferenceEquals(kept, repair)) "the repair is better"
+              Expect.equal kept.RestDropped [ AdvanceTime 480; AdvanceTime 60 ] "its own dropped ops, not the first's"
+              Expect.isTrue (obj.ReferenceEquals(Pipeline.better repair first, repair)) "and the first is not better than it"
           } ]
