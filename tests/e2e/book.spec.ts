@@ -254,6 +254,16 @@ test.describe("the book", () => {
     await page.getByRole("button", { name: "Places" }).click();
     await expect(panel.locator(".place.here")).toHaveCount(1);
     await expect(panel.locator(".place")).toHaveCount(2);
+    // the atlas: a dot per place, the party's place marked, a road, a compass; a click scrolls to the entry
+    await expect(panel.locator(".atlas .map-place")).toHaveCount(2);
+    await expect(panel.locator(".atlas .map-place.here")).toHaveCount(1);
+    await expect(panel.locator(".atlas .map-road")).toHaveCount(1);
+    await expect(panel.locator(".atlas .map-compass")).toHaveCount(1);
+    const dot = panel.locator(".atlas .map-place:not(.here)");
+    const target = await dot.getAttribute("data-place");
+    await dot.click();
+    await expect(panel.locator(`.place[data-place="${target}"]`)).toHaveClass(/flash/);
+    await snap(page, "places");
 
     await page.getByRole("button", { name: "Journal" }).click();
     await expect(panel.locator(".entry")).toHaveCount(all.length);
