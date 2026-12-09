@@ -653,7 +653,10 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                 require
                     [ character.Conditions.ContainsKey condition, $"{character.Name} is not {condition}"
                       not (condition = Unconscious && character.Life = Down),
-                      $"{character.Name} is down at 0 HP; heal them instead" ]
+                      $"{character.Name} is down at 0 HP; heal them instead"
+                      // SRD 5.2.1 Unconscious: a downed PC is Prone until they wake (#94).
+                      not (condition = Prone && character.Life = Down),
+                      $"{character.Name} is down and unconscious, so stays Prone; heal them first" ]
 
             return [ ConditionRemoved(character.Id, condition) ]
         }

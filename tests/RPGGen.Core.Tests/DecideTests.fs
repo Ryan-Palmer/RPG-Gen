@@ -620,6 +620,23 @@ let tests =
                   Expect.equal (rested |> List.filter ((=) (ConditionRemoved(miraId, Unconscious))) |> List.length) 1 $"{kind}: woken once"
           }
 
+          test "a downed PC cannot stand up: RemoveCondition Prone is refused until healed (#94)" {
+              let down = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
+
+              match decide [ 1 ] down (RemoveCondition(miraId, Prone)) with
+              | Error [ message ] -> Expect.stringContains message "stays Prone" "a clear reason"
+              | other -> failtestf "expected one rejection, got %A" other
+
+              // Healed, she is awake and may stand (waking leaves her Prone).
+              let healed = Evolve.fold down (Decide.heal (mira' down) 3)
+              Expect.isOk (decide [ 1 ] healed (RemoveCondition(miraId, Prone))) "standing up once awake"
+
+              // An awake Prone PC was never blocked.
+              let prone = { mira' world with Conditions = Map [ Prone, None ] }
+              let proneWorld = { world with Characters = world.Characters.Add(miraId, prone) }
+              Expect.isOk (decide [ 1 ] proneWorld (RemoveCondition(miraId, Prone))) "awake and Prone"
+          }
+
           test "the invariants: Down implies Unconscious until healed (#82)" {
               let down = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
               Expect.isEmpty (Invariants.check world down) "a real down is fine"
