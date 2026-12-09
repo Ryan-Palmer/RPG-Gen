@@ -380,6 +380,24 @@ let ownerQuestion (actor: string) (thing: string) (input: string) (order: string
     let words = String.Join(", ", order)
     $"Sentence: {input}\nWhose is the {thing} in this sentence?\n{lines}\nAnswer with one word: {words}."
 
+/// The hostile question (9 Dec, spikes/phase1/hostile_odds.fsx): on a calm page (talk or no-roll acts) the
+/// Resolver often brings on everyday people as Hostile (the Chapel Keeper answering his door). Asked about each
+/// non-player it creates Hostile on such a page, from the page's beat only. Two orders.
+let hostileRule =
+    "You help run a D&D storybook game. An enemy is a monster, beast or foe who would fight the party. A townsperson, worker, official or traveller who is only wary, rude or unhelpful is not an enemy."
+
+let hostileOrders = [ [ "ENEMY"; "NOT" ]; [ "NOT"; "ENEMY" ] ]
+
+let hostileQuestion (name: string) (concept: string) (beat: string) (order: string list) =
+    let options =
+        Map
+            [ "ENEMY", $"{name} would fight or harm the party"
+              "NOT", $"{name} would not fight the party, even if wary, rude or unhelpful" ]
+
+    let lines = order |> List.map (fun word -> $"{word}: {options[word]}") |> fun parts -> String.Join("\n", parts)
+    let words = String.Join(", ", order)
+    $"Scene: {beat}\nCharacter: {name} ({concept})\nIs {name} an enemy of the party?\n{lines}\nAnswer with one word: {words}."
+
 let objectsUser (world: World) (input: string) (actions: PlannedAction list) =
     let actors =
         actions

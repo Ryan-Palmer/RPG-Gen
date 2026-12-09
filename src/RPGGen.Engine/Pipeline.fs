@@ -133,6 +133,26 @@ let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit)
         return page
     }
 
+/// Sequential, in list order (one model, parallel 1): the call order is part of the cassette.
+let private inOrder (step: 'a -> Threading.Tasks.Task<'b>) (items: 'a list) =
+    TaskSeq.ofList items |> TaskSeq.mapAsync step |> TaskSeq.toListAsync
+
+/// A side question read from odds (Llm.firstWordOdds), recorded with the engine's calls.
+let private askOdds (engine: Engine) agent rule question answers (ct: CancellationToken) =
+    task {
+        // A direct HTTP call (not through the chat client), so its span is ours: the question and the odds.
+        use span = Telemetry.span agent
+        span.Tag("rpggen.question", question)
+        let! answerOdds, oddsCall = Llm.firstWordOdds engine.Http engine.Settings agent rule question answers ct
+        engine.Calls.Enqueue oddsCall
+
+        match answerOdds with
+        | Some found -> span.Tag("rpggen.odds", found |> Map.toList |> List.map (fun (answer, odds) -> $"{answer} {odds:F2}") |> String.concat ", ")
+        | None -> span.Fail "no odds"
+
+        return answerOdds, oddsCall
+    }
+
 let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct =
     task {
         use span = Telemetry.span "interpret"
@@ -187,25 +207,7 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                         return words, Some copyCall
                     }
 
-            // A side question read from odds (Llm.firstWordOdds), recorded with the engine's calls.
-            let odds agent rule question answers =
-                task {
-                    // A direct HTTP call (not through the chat client), so its span is ours: the question and the odds.
-                    use span = Telemetry.span agent
-                    span.Tag("rpggen.question", question)
-                    let! answerOdds, oddsCall = Llm.firstWordOdds engine.Http engine.Settings agent rule question answers ct
-                    engine.Calls.Enqueue oddsCall
-
-                    match answerOdds with
-                    | Some found -> span.Tag("rpggen.odds", found |> Map.toList |> List.map (fun (answer, odds) -> $"{answer} {odds:F2}") |> String.concat ", ")
-                    | None -> span.Fail "no odds"
-
-                    return answerOdds, oddsCall
-                }
-
-            // Sequential, in list order (one model, parallel 1): the call order is part of the cassette.
-            let inOrder (step: 'a -> Threading.Tasks.Task<'b>) (items: 'a list) =
-                TaskSeq.ofList items |> TaskSeq.mapAsync step |> TaskSeq.toListAsync
+            let odds agent rule question answers = askOdds engine agent rule question answers ct
 
             // The owner question (8 Dec): when another character is named before the his/her/their/its in front of
             // the copied object, ask whose it is; someone else's thing ("borrow his oilskin coat") is not checked.
@@ -308,6 +310,38 @@ let private resolve (engine: Engine) (world: World) (prompt: string) ct =
         return result, raw, call
     }
 
+/// The hostile check (Core/Hostility.fs): on a calm page, each character the Resolver creates Hostile is asked
+/// about from the beat; a confident NOT makes them Indifferent. Any failure keeps them Hostile.
+let private settleHostile (engine: Engine) (actions: PlannedAction list) (resolution: Resolution) ct =
+    task {
+        if not (Hostility.calm actions) then
+            return resolution, []
+        else
+            let! settled =
+                resolution.Ops
+                |> inOrder (fun op ->
+                    task {
+                        match Hostility.createdHostile op with
+                        | None -> return op, []
+                        | Some created ->
+                            let! answers =
+                                Prompts.hostileOrders
+                                |> inOrder (fun order ->
+                                    askOdds
+                                        engine
+                                        "hostilecheck"
+                                        Prompts.hostileRule
+                                        (Prompts.hostileQuestion created.Name created.Concept resolution.Beat order)
+                                        [ "ENEMY"; "NOT" ]
+                                        ct)
+
+                            let calls = answers |> List.map snd
+                            return (if Hostility.notEnemy (answers |> List.map fst) then Hostility.calmDown op else op), calls
+                    })
+
+            return { resolution with Ops = settled |> List.map fst }, settled |> List.collect snd
+    }
+
 type Resolved =
     { Resolution: Resolution
       World: World // after mechanics and the accepted ops
@@ -317,7 +351,9 @@ type Resolved =
       FirstOps: Op list
       FirstRejected: Rejection list
       ResolveCall: Llm.CallRecord
-      RepairSeconds: float }
+      RepairSeconds: float
+      /// The hostile check's calls, first answer and repair.
+      HostileCalls: Llm.CallRecord list }
 
 /// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops.
 /// Public so the Resolver's labelled set can call it on frozen worlds with forced dice.
@@ -331,7 +367,8 @@ let resolveStep (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) 
         let mechanicsFacts = Prompts.facts world0 mechanics.World mechanics.Events
         let prompt = Prompts.resolveUser slice1 input actions rollText mechanicsFacts + Prompts.questNote mechanics.World
         let context: Decide.Ctx = { Rng = rng; AttackedThisPage = mechanics.Attacked }
-        let! raw1, _, resolveCall = resolve engine mechanics.World prompt ct |> Task.map withExtras
+        let! unsettled, _, resolveCall = resolve engine mechanics.World prompt ct |> Task.map withExtras
+        let! raw1, hostileCalls1 = settleHostile engine actions unsettled ct
         // The rest already advanced the clock: drop the Resolver's AdvanceTime (Mechanics.restTime). Dropped ops
         // are logged as rejected but do not call for a repair.
         let ops1, restDropped = Mechanics.restTime mechanics.Rested raw1.Ops
@@ -350,14 +387,22 @@ let resolveStep (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) 
               FirstOps = raw1.Ops
               FirstRejected = rejected1 @ restDropped
               ResolveCall = resolveCall
-              RepairSeconds = repairSeconds }
+              RepairSeconds = repairSeconds
+              HostileCalls = hostileCalls1 }
 
         if rejected1.IsEmpty then
             return keepFirst 0.0
         else
             emit (Stage "repairing")
             use repairSpan = Telemetry.span "repair"
-            let! second, _, repairCall = resolve engine mechanics.World (Prompts.repairUser prompt rejected1) ct
+            let! unsettledRepair, _, repairCall = resolve engine mechanics.World (Prompts.repairUser prompt rejected1) ct
+
+            let! second, hostileCalls2 =
+                match unsettledRepair with
+                | Ok repair ->
+                    settleHostile engine actions repair ct
+                    |> Task.map (fun (settled, calls) -> Ok settled, calls)
+                | Error error -> Threading.Tasks.Task.FromResult(Error error, [])
             let repairSeconds = max repairCall.Seconds 0.001
 
             // Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a
@@ -377,7 +422,9 @@ let resolveStep (engine: Engine) (world0: World) (mechanics: Mechanics.Outcome) 
                 else
                     keepFirst repairSeconds
 
-            let kept = second |> Result.map better |> Result.defaultValue (keepFirst repairSeconds)
+            let kept =
+                { (second |> Result.map better |> Result.defaultValue (keepFirst repairSeconds)) with
+                    HostileCalls = hostileCalls1 @ hostileCalls2 }
             repairSpan.Tag("rpggen.repair.kept", obj.ReferenceEquals(kept.Resolution, first) |> not)
             repairSpan.Tag("rpggen.rejected", Json.serialize kept.Rejected)
             return kept
@@ -460,6 +507,7 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
                       "restcheck", secondsOf "restcheck"
                       "restadded", float (byAgent "restadded").Length
                       "resolve", resolveCall.Seconds
+                      "hostilecheck", resolved.HostileCalls |> List.sumBy _.Seconds
                       "repair", repairSeconds
                       "narrate", narrateCall |> Option.map _.Seconds |> Option.defaultValue 0.0
                       "narrate_first", narrateCall |> Option.bind _.FirstTokenSeconds |> Option.defaultValue 0.0
