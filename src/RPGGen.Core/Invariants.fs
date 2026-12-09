@@ -40,6 +40,18 @@ let check (before: World) (world: World) : string list =
           // A PC's AC is derived from their equipment (NPCs keep their stat block's).
           if character.Kind = PlayerCharacter && character.ArmorClass <> Sheet.armorClass world character then
               $"{character.Name} AC {character.ArmorClass}, equipment gives {Sheet.armorClass world character}"
+          // Spellcasting (#24): pools stay in 0..Max; Concentration is on one known Concentration spell, by someone
+          // who can act (SRD 5.2.1: it ends on Incapacitated or death).
+          for KeyValue(name, pool) in character.Resources do
+              if pool.Current < 0 || pool.Current > pool.Max then $"{character.Name} {name} {pool.Current}/{pool.Max}"
+          match character.Concentration with
+          | None -> ()
+          | Some held ->
+              if not (Spells.tryFind held.Spell |> Option.exists _.Concentration) then
+                  $"{character.Name} concentrates on {held.Spell}, not a Concentration spell"
+              if not (character.Spells |> Option.exists _.Contains(held.Spell)) then
+                  $"{character.Name} concentrates on {held.Spell}, which they do not know"
+              if not (Sheet.canAct character) then $"{character.Name} concentrates but cannot act"
       for item in world.Items.Values do
           let holderExists =
               match item.Holder with
