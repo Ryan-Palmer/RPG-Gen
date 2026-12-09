@@ -146,6 +146,181 @@ the party as an enemy on page 1). Counted by code from the saved pages (`Metrics
 On 9 Dec (`rescore`): `-220503-cap` 88 calm pages, 13 Hostile created, 6 people; `-225742-attitude-order`
 91, 13, 9; `-210821-questnote` 88, 17, 10. The Chapel Keeper is created Hostile 2 to 4 times per run.
 
+## 3. Images (Phase 3; definitions written 9 Dec, before any code that scores them)
+
+Purpose: tell whether a picture change (crop height, staging line, number of references, prompt wording, model
+settings) draws the characters more faithfully, not just differently. Phase 0 found a free-form vision judge to
+be noise at n=6 (`docs/phase0-findings.md`, staging rerun): it scored near-identical sets 2/6 to 5/6 and missed
+two wolves. So these metrics ask narrow yes/no questions, each about one thing, include a control whose right
+answer is NO, and stay descriptive until the judge is checked against Ryan's eye (Calibration, below).
+Decisions on pictures are still taken by eye on the contact sheets; the numbers say where to look and whether a
+change beats the noise.
+
+Reviewed by the advisor (9 Dec) before any code. Changed as a result: the Shown question describes the figure
+without the attribute it asks about (the full text gave the answer away); a swap control (`JudgeFalseYes`) was
+added; the checklist rules were walked over every character text of the frozen set and tightened (adjective
+commas, pose and motion phrases, relative clauses); judge repeats run on one draw only, after a one-page smoke
+run that measures seconds per question; changes are compared question by question.
+
+### The frozen picture set
+
+Stories diverge by seed, so pictures are compared on **the same pages**: `evals/images/dev.jsonl` holds the
+seed-1 stories of the dev run `20261209-124450-falls-story` (commit 87648f4; 8 scenarios, 104 pages, 20
+characters; lines as in a run's `pages.jsonl`). It is frozen in a commit of its own and changes only in a commit
+of its own. Each scenario is redrawn from its pages: same shots, casts (`Illustrate.cast`), places and character
+texts; only the picture code under test differs. Heldout stories are drawn only at a phase gate.
+
+### What a run makes
+
+- `RPGGen.Eval images draw [--set dev] --label <name> [--reseed <tag>] [--scenarios a,b] [--pages 0,2-3]`
+  (ComfyUI): `evals/runs/<stamp>-<label>/stories/<scenario>/` (story.json, pages.jsonl, `pages/<n>.png`,
+  `portraits/<id>.png`, drawn by `Illustrate.page` exactly as the server draws) and `drawn.jsonl` (per page:
+  prompt, seed, cast, timings, GPU memory).
+- `images judge <run> [--repeats N] [--scenarios ...] [--pages ...]` (LM Studio: Gemma 4 with its vision
+  projector): `judged.jsonl` (every question, its repeat and its odds) and `images.json` (the metrics below).
+- `images sheets <run or story folder>`: one contact sheet per scenario, `sheets/<scenario>.html`, and
+  `sheets/index.html`; draw and judge write them too. Where `drawn.jsonl` is missing (a story drawn by the
+  server or by `illustrate`), the prompt, seed and cast are recomputed from `Illustrate`'s pure functions and
+  marked "recomputed".
+- `images compare <base>[,<base>] <new>`: the paired comparison (Decisions, below).
+
+Metrics are computed by code from `judged.jsonl` alone, so they can be recomputed offline after a metric change.
+
+### The checklist (code, no model)
+
+A character's attributes come from `Illustrate.looks` (the frozen `Visual`, or the `Description` when a sheet
+has none: the text the picture prompt used), by these rules, in order:
+
+1. Split into sentences at `.`, `;`, `!`, `?`.
+2. In a sentence, a comma clause whose first word is an -ing word starts a trailing phrase that runs to the end
+   of the sentence, commas included (`moving with a jerky, unnatural gait`).
+3. Split the rest at commas. A clause that ends in "a", "an" or "the" and one word (`A large`, `a man in a
+   damp`) joins the next one: that comma was between two adjectives (`a man in a damp ink-stained livery`).
+4. Split each piece at " with ", " in a ", " in an ", " over a ", " over an ", and at " and " when both sides
+   have at least two words (`a receding hairline and ink-stained fingers` -> two; `eyes wide and frantic` stays
+   one).
+5. Cut each piece at a relative clause (" that ", " which ", " who ") and before "partially", "obscured",
+   "hidden" or "half-hidden": the rest of the piece is dropped (`hooded shape partially obscured by crates and
+   fog` -> `hooded shape`; `dark cloak that smells of salt and rot` -> `dark cloak`). Cut it before an -ing word
+   followed by a preposition (from, through, behind, at, with, into, out, over, across, in, on, under, along,
+   toward, towards, around, by, of, past, up, down, beside, near): the rest becomes its own piece
+   (`glowing eyes peering from the cave mouth` -> `glowing eyes` + `peering from the cave mouth`).
+6. A piece whose first word is an -ing word is kept only if that word is holding, carrying, gripping, clutching,
+   wielding, wearing or bearing (something held or worn); any other is a pose, a motion or a look, which a page
+   need not show, and is dropped (`peering from the cave mouth`, `sitting behind a massive oak desk`, `looking
+   very annoyed`).
+7. Drop any piece naming a smell or a sound (smell, scent, stench, reek, odour, odor, sound, noise, voice, with
+   plurals and -ing or -ed forms).
+8. Drop a leading "a", "an", "the", "its", "his", "her" or "their"; trim; drop empty pieces and repeats (ignoring
+   case). Keep the first 8.
+
+An -ing word is a word of six or more letters ending in "ing" that is not a noun on a fixed list (clothing,
+earring, string, carving, painting, binding, lining, padding, stocking, building, ceiling, morning, evening,
+and their plurals). "glowing eyes" and "trembling hands" are kept by rule 5, since no preposition follows.
+
+Examples from the frozen set: Bram "tall broad man in his forties, close-cropped grey beard, scar across his left
+eyebrow, dented steel breastplate over a blue tunic, round wooden shield" -> tall broad man in his forties |
+close-cropped grey beard | scar across his left eyebrow | dented steel breastplate | blue tunic | round wooden
+shield. City Watchman "A stout man in a blue-and-gold tabard, carrying a heavy halberd and looking very annoyed."
+-> stout man | blue-and-gold tabard | carrying a heavy halberd. Cave Dweller "A massive, hunched silhouette with
+glowing eyes peering from the cave mouth" -> massive hunched silhouette | glowing eyes. Known limits: a long
+noun phrase stays one attribute (all of it must be drawn to pass); "in a messy braid" becomes its own attribute;
+an attribute shared by two characters (two green hoods) can pass on the wrong one. The contact sheet lists every
+character's attributes, so a bad split is seen. The rules are pinned by unit tests on all 20 character texts of
+the frozen set. A change to them is a metric change (its own commit, before anything it scores).
+
+### The questions (Gemma 4 vision)
+
+Asked like the other side questions (`Llm.firstWordOdds`, `docs/holly-lessons.md`): temperature 0, thinking off,
+a one-word answer, odds read from the first token's top logprobs. The user message is the image (PNG as a data
+URL), then the question; questions about one image are asked one after another. Yes/no questions are asked in
+both option orders; in each order `P(yes)` = YES / (YES + NO), and the two are averaged. When YES + NO hold less
+than half the probability mass in either order, the question is **unanswered** (counted, never scored).
+
+The exact wording (code in `Engine/Prompts.fs`, pinned by a test against this text; it changes only in a commit
+of its own, like a metric). `{looks}` is the character's full text; `{others}` is their checklist without the
+attribute asked about, joined with ", ".
+
+- Rule (system): "You look at pictures from an illustrated storybook and answer questions about what is drawn.
+  Judge only what you can see in the picture."
+- **Present** (each cast member on each page image; also the swap control): "{Name} looks like this: {looks}
+  / Is {Name} drawn in this picture? / YES: some figure in the picture fits this description / NO: no figure in
+  the picture fits it / Answer with one word: YES, NO." (options in this order, then reversed)
+- **Shown** (each attribute of each cast member on each page image, and of each character on their own
+  portrait): "{Name} is drawn as: {others} / Is this shown on {Name}: {attribute}? / YES: it is clearly drawn on
+  {Name} / NO: it is missing or different, or it is only on someone else / Answer with one word: YES, NO." With
+  no other attributes the first line is "Look at {Name}, the main figure." (only on portraits; on a page such a
+  character is described by the attribute itself, which is the price of a one-attribute text).
+- **Figures** (each page image, once): "How many figures are drawn in this picture? Count every person and every
+  creature, however small or far away; do not count statues, carvings or pictures within the picture. / Answer
+  with one number from 0 to 9 (9 means nine or more)." The count is the digit with the highest odds; when the
+  ten digits hold less than half the mass the question is unanswered.
+
+### Metrics (per run, per scenario and per repeat)
+
+A question **passes** when `P(yes) >= 0.5`. Rates come with Wilson 95% intervals (`Stats`).
+
+- `PortraitChecklist`: Shown passes on a character's own portrait / Shown asked, pooled over every portrait.
+  Measures the portrait prompt (text to image, no references).
+- `PageChecklist`: Shown passes on pages / Shown asked on pages, pooled over every (page, cast member). Absent
+  cast members count (their attributes mostly fail).
+- `Recognisable`: (page, cast member) slots where Present passes and at least half of the member's attributes
+  (rounded up) pass Shown on that page / all slots. Pages with an empty cast have no slots.
+- `CastCount`: over pages with a cast, the share where Figures equals the cast size (`CastExact`), is lower
+  (`CastFewer`: someone the prompt asked for was not drawn; the fault this metric is for), or higher
+  (`CastMore`: descriptive only, since a shot may ask for bystanders, a crowd or a creature not in the cast).
+- `CastAccurate` (headline): pages with a cast where every member is Recognisable and Figures is at least the
+  cast size / pages with a cast.
+- `PortraitToPage` (consistency): over every (page, cast member), attributes passing on both the member's
+  portrait and the page / attributes passing on the portrait (answers from the same repeat). What a page loses
+  of what its reference had; attributes the portrait lacks are left out, so a weak portrait does not count
+  against the page. Attributes below the top-half crop reach the page only through the text; that is part of
+  what it measures.
+- `JudgeFalseYes` (control): for each portrait, the Present question and every Shown question of the next
+  character of the same story (in id order, wrapping round) are asked on it; the right answer is NO. Reported:
+  Present passes / asked (headline) and Shown passes / asked (inflated by attributes the two share).
+- `Unanswered`: unanswered questions / questions asked.
+- Descriptive: per character (portrait and page checklist, recognisable), the most often failed attributes,
+  judge seconds per question, drawing timings and peak GPU memory from `drawn.jsonl`.
+
+A run's checklist numbers are not used when `Unanswered` is above 5% or the Present control's false-yes rate
+is above 10%.
+
+### Noise
+
+Two sources, measured before any decision:
+1. **The judge:** `images judge <run> --repeats 3` on one draw (the same images, every question asked again).
+   Reported: the share of questions whose verdict differs between repeats, the largest `P(yes)` spread, and
+   each metric's min-max over repeats. Temperature 0 does not make LM Studio bitwise repeatable, so this is not
+   assumed to be zero.
+2. **The drawing:** `images draw --reseed b` redraws the same set with other seeds (the story id, and so every
+   seed, gets the suffix). Two baseline draws on the same build (default seeds, and `b`), the second judged
+   once; each metric's difference between them is the drawing noise.
+
+Before the baseline, a smoke run (`images judge <run> --scenarios compass-shore --pages 1`) confirms that LM
+Studio returns logprobs with an image attached and measures seconds per question; the baseline's duration is
+quoted from that.
+
+### Decisions (paired by question)
+
+Every draw of the frozen set asks the same questions (same page, character, attribute), so changes are compared
+question by question, as `compare` does for labelled items: a question's verdict on a side is its majority over
+that side's repeats. `images compare <base> <new>` reports, per metric, passes gained and lost. A picture
+change counts on a metric only if its net gain against **each** baseline draw is larger than the absolute net
+gain between the two baseline draws plus the number of that metric's questions whose verdict flipped between
+the judge's repeats. Otherwise it is noise, and the decision stays with Ryan's eye on the sheets.
+
+### Calibration (before any pass mark)
+
+`images calibrate <run>` picks 60 Shown questions from a judged run with a fixed seed (20 on portraits, 40 on
+pages; half passing, half failing by the judge) and writes `evals/images/calibration.json` with the image, the
+character, the attribute and an empty answer. Ryan answers by eye (yes / no / unsure); the file is committed on
+its own, and the judge's agreement with it (accuracy, false yes, false no; unsure left out) is reported by every
+later judge run. No pass mark is set until that agreement is known; below 80% the checklist is reported but not
+used.
+
+No pass marks are written yet: the first baseline is descriptive.
+
 ## Noise and decisions
 
 - Model sampling is not seeded; seeds drive the dice. Stories diverge after the first sample, so seeds are
