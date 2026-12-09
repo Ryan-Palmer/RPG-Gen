@@ -173,6 +173,8 @@ async function openStory(id: string, page?: number): Promise<boolean> {
   const ask = ++asked;
   const view = await api.getStory(id);
   if (ask !== asked || state.writing) return false;
+  // The server answers 404 for a story whose opening failed; a view with no pages would leave no page to show.
+  if (!view.Pages.length) throw new Error(`"${view.Header.Title}" has no pages: its opening was never written.`);
   state.view = view;
   state.pages = view.Pages;
   state.live?.dispose();
@@ -570,12 +572,16 @@ async function start(): Promise<void> {
   const { id, page } = readHash();
   const chosen = state.stories.find((story) => story.Id === id) ?? state.stories[0];
   if (chosen) {
-    await openStory(chosen.Id, chosen.Id === id ? page : undefined);
-  } else {
-    byId("book").classList.add("closed");
-    updateControls();
-    openPanel("library");
+    try {
+      await openStory(chosen.Id, chosen.Id === id ? page : undefined);
+      return;
+    } catch (error) {
+      say((error as Error).message, true); // and offer the library, so another story can be chosen
+    }
   }
+  byId("book").classList.add("closed");
+  updateControls();
+  openPanel("library");
 }
 
 window.addEventListener("hashchange", () => {
