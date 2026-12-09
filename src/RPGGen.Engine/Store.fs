@@ -338,8 +338,8 @@ let tearOut root (id: string) =
         let! lines, _ = readPageLines root id
         do! lines.Length > 1 |> Result.requireTrue "the opening page cannot be torn out"
 
-        // The torn page's asides go first (#120): a crash between the two writes leaves them on a page still there,
-        // never on a page written again under its number.
+        // The torn page's asides go first (#120): if the page rewrite then fails, the page stays without its asides
+        // (a lost answer), never a later page written under its number with the torn page's asides.
         if File.Exists(asidesPath root id) then
             let kept =
                 recordedAsides root id

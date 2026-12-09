@@ -251,6 +251,19 @@ let tests =
               Expect.isFalse (schema.Contains "\"Location\"") "never a place"
           }
 
+          test "someone hidden with the party is neither in the asker's schema nor in what it may describe" {
+              let world = Fixture.story.World
+
+              match World.present world |> List.tryFind (fun character -> not (world.Party |> List.contains character.Id)) with
+              | None -> failtest "the fixture should have someone with the party"
+              | Some other ->
+                  let id = Id.character other.Id
+                  Expect.stringContains (Schema.tableReply world) $"\"{id}\"" "visible: in the schema"
+                  let hidden = Evolve.fold world [ TagSet(Character other.Id, "hidden") ]
+                  Expect.isFalse ((Schema.tableReply hidden).Contains $"\"{id}\"") "hidden: not in the schema"
+                  Expect.isFalse (Questions.describable hidden |> List.exists _.Contains(id)) "nor in the prompt's list"
+          }
+
           test "the asker's prompt ends with the question and the ask" {
               let prompt = Questions.prompt Fixture.story "  how far is the tower? "
               Expect.stringContains prompt "THE PLAYER ASKS: how far is the tower?" "the question, trimmed"

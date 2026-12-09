@@ -316,14 +316,15 @@ let opOf (fact: TableFact) : Op =
 /// The answer given when a fact the DM wanted to tell is refused: nothing is invented.
 let cannotTell = "You can't tell from here."
 
-/// What the players can see and so a table answer may describe: the party and the people with them, the party's
-/// items and what lies here (never anything destroyed), and the quests.
+/// What the players can see and so a table answer may describe: the party and the people with them (never anyone
+/// hidden), the party's items and what lies here (never anything hidden or destroyed), and the quests.
 let visible (world: World) =
     let here = world.PartyLocation
-    let live (item: Item) = not (item.Tags.Contains "destroyed")
+    let live (item: Item) = not (item.Tags.Contains "destroyed" || item.Tags.Contains "hidden")
 
     let characters =
-        (world.Party |> List.choose world.Characters.TryFind) @ World.present world
+        (world.Party |> List.choose world.Characters.TryFind)
+        @ (World.present world |> List.filter (fun character -> not (character.Tags.Contains "hidden")))
         |> List.map _.Id
         |> List.distinct
 
@@ -353,8 +354,18 @@ let private told (world: World) (op: Op) : string list =
 /// The aside for a DM's answer and the facts it tells: each op is checked against what is known (`told`), then
 /// decided against the world like any other op. All or nothing: if any is refused, the answer becomes `cannotTell`
 /// and no fact is set, so the DM never invents what the world contradicts. No dice are drawn and no time passes.
+/// A fact the world already holds just as told (the same fact value, lore line or description): nothing to add.
+let private restates (world: World) (op: Op) =
+    match op with
+    | SetFact(key, value) -> world.Facts.TryFind(Slug.ofName key) = Some value
+    | AddLore text -> world.Lore |> List.contains text
+    | UpdateDescription(Character id, text) -> world.Characters.TryFind id |> Option.exists (fun character -> character.Description = text)
+    | UpdateDescription(Item id, text) -> world.Items.TryFind id |> Option.exists (fun item -> item.Description = text)
+    | _ -> false
+
 let settle (world: World) (question: string) (answer: string) (facts: TableFact list) : Aside =
-    let requested = facts |> List.map opOf
+    // What only restates the world is dropped, not refused: an answer from what is known adds nothing.
+    let requested = facts |> List.map opOf |> List.filter (restates world >> not)
     let refusedByCode = requested |> List.choose (fun op -> match told world op with [] -> None | errors -> Some { Op = op; Errors = errors })
 
     let events, rejected =

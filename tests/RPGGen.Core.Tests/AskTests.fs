@@ -203,6 +203,26 @@ let asideTests =
               Expect.isFalse (again.Rejected |> List.exists (fun rejection -> rejection.Errors |> List.exists _.Contains("half a day"))) "the known value is not told"
           }
 
+          test "a fact told again as it stands is dropped, not refused: nothing to add" {
+              let told = Ask.settle world "how far?" "Half a day." [ Ask.Fact("tower-distance", "half a day") ]
+              let known = Evolve.fold world told.Events
+              let again = Ask.settle known "how far?" "Half a day, as I said." [ Ask.Fact("tower-distance", "half a day") ]
+              Expect.equal again.Answer "Half a day, as I said." "answered"
+              Expect.isEmpty again.Events "nothing new"
+              Expect.isEmpty again.Rejected "nothing refused"
+          }
+
+          test "someone or something hidden here is not visible, so cannot be described" {
+              let hidden =
+                  Evolve.fold world [ TagSet(Character(CharacterId "old-tam"), "hidden"); TagSet(Character(CharacterId "wolf"), "hidden") ]
+
+              let characters, _, _ = Ask.visible hidden
+              Expect.isFalse (List.contains (CharacterId "old-tam") characters) "hidden Old Tam"
+              Expect.contains characters (CharacterId "mira") "the party"
+              let aside = Ask.settle hidden "q" "a" [ Ask.Describe(Character(CharacterId "old-tam"), "watching") ]
+              Expect.equal aside.Answer Ask.cannotTell "refused"
+          }
+
           test "all or nothing: one refused fact sets none" {
               let aside =
                   Ask.settle world "q" "a" [ Ask.Lore "the old kings sleep"; Ask.Describe(Character(CharacterId "ghost"), "pale") ]

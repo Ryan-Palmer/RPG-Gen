@@ -58,12 +58,14 @@ type private Step =
       Moments: Moment list }
 
 let private step (before: World) (page: Page) =
-    let worlds = page.Events |> List.scan Evolve.evolve before
+    // The page's events, then its asides' (#120: a description told at the table).
+    let events = Evolve.pageEvents page
+    let worlds = events |> List.scan Evolve.evolve before
 
     { Page = page
       Before = before
       After = List.last worlds
-      Moments = List.map3 (fun event before after -> { Event = event; Before = before; After = after }) page.Events (List.take page.Events.Length worlds) (List.tail worlds) }
+      Moments = List.map3 (fun event before after -> { Event = event; Before = before; After = after }) events (List.take events.Length worlds) (List.tail worlds) }
 
 let private steps (pages: Page list) =
     pages
