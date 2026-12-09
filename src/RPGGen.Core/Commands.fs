@@ -182,6 +182,22 @@ let verbs =
       { Verb = "check"; Usage = "/check <skill> [for <character>]"; Help = "try something that needs a skill" }
       { Verb = "say"; Usage = "/say <character> \"...\""; Help = "speak to someone here" } ]
 
+/// The commands that only make sense in a fight (#104): refused outside one, offered only during one.
+let fightVerbs =
+    [ { Verb = "dodge"; Usage = "/dodge"; Help = "take the Dodge action: attacks against you have Disadvantage this round" }
+      { Verb = "flee"; Usage = "/flee <exit>"; Help = "the whole party breaks off and leaves by an exit" }
+      { Verb = "yield"; Usage = "/yield [words]"; Help = "the whole party gives up the fight" } ]
+
+/// Commands that make no sense while a fight is on: the round has no time for them (leaving is `/flee`).
+let private notInFight = [ "rest"; "go" ]
+
+/// The commands on offer: the fight's in a fight (without those that wait for peace), the others outside one.
+let verbsFor (world: World) =
+    if world.Combat.IsSome then
+        fightVerbs @ (verbs |> List.filter (fun verb -> not (List.contains verb.Verb notInFight)))
+    else
+        verbs
+
 /// The player's words are a command (they start with a slash).
 let isCommand (input: string) = input.TrimStart().StartsWith '/'
 
@@ -234,11 +250,15 @@ let private go (world: World) (actor: Character) (phrase: string) =
 
         action actor.Id $"{actor.Name} leads the party to {destination}, {exit.Label}" (NoRoll "moving along a known way"))
 
+/// Everyone is "in the fight" when there is none; in one, only its combatants.
+let private inFight (world: World) (id: CharacterId) =
+    world.Combat |> Option.forall (fun combat -> combat.Order |> List.exists (fun combatant -> combatant.Id = id))
+
 let private attack (world: World) (actor: Character) (phrase: string) =
     // Foes still standing first (a dead wolf and a live one share a name); anyone else here only words the refusal.
     let foes =
         others world actor.Id
-        |> List.filter (fun character -> character.Kind = NonPlayer && character.Life <> Dead)
+        |> List.filter (fun character -> character.Kind = NonPlayer && character.Life <> Dead && inFight world character.Id)
         |> List.map characterCandidate
 
     let target (said: string) =
@@ -368,6 +388,22 @@ let private check (world: World) (actor: Character) (phrase: string) =
     | Some(Error reason) -> forActor () |> Result.mapError (fun _ -> reason)
     | None -> forActor ()
 
+let private dodge (actor: Character) =
+    action actor.Id $"{actor.Name} dodges" (Dodge "the player ordered a dodge")
+
+let private flee (world: World) (actor: Character) (phrase: string) =
+    find phrase (exits world |> List.map (exitCandidate world))
+    |> required $"there is no way {phrase.Trim()} from here" phrase
+    |> Result.map (fun exit ->
+        let destination =
+            world.Locations.TryFind exit.To |> Option.map _.Name |> Option.defaultValue (Id.location exit.To)
+
+        action actor.Id $"the party flees to {destination}, {exit.Label}" (Flee exit.To))
+
+let private yieldFight (actor: Character) (words: string) =
+    let said = if words = "" then "we yield" else words
+    action actor.Id $"the party yields: \"{said}\"" (Yield said)
+
 let private quotes = [| '"'; '“'; '”' |]
 
 let private say (world: World) (actor: Character) (phrase: string) =
@@ -393,10 +429,14 @@ let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAc
     let space = text.IndexOf ' '
     let verb = (if space < 0 then text else text.Substring(0, space)).ToLowerInvariant()
     let argument = if space < 0 then "" else text.Substring(space + 1).Trim()
-    let known = verbs |> List.map (fun verb -> $"/{verb.Verb}") |> String.concat ", "
+    let available = verbsFor world
+    let known = available |> List.map (fun verb -> $"/{verb.Verb}") |> String.concat ", "
 
     let usage verb =
-        verbs |> List.tryFind (fun candidate -> candidate.Verb = verb) |> Option.map _.Usage |> Option.defaultValue ""
+        fightVerbs @ verbs
+        |> List.tryFind (fun candidate -> candidate.Verb = verb)
+        |> Option.map _.Usage
+        |> Option.defaultValue ""
 
     match world.Characters.TryFind actor with
     | None -> Error $"no character '{Id.character actor}'"
@@ -404,18 +444,86 @@ let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAc
     | Some character ->
         match verb with
         | "" -> Error $"type a command after the slash: {known}"
-        | _ when not (verbs |> List.exists (fun candidate -> candidate.Verb = verb)) ->
+        | _ when fightVerbs |> List.exists (fun candidate -> candidate.Verb = verb) && world.Combat.IsNone ->
+            Error $"there is no fight, so /{verb} has no use now"
+        | _ when world.Combat.IsSome && List.contains verb notInFight ->
+            Error(if verb = "go" then "the party cannot walk off in a fight; use /flee <exit>" else "there is no time to rest in a fight")
+        | _ when not (available |> List.exists (fun candidate -> candidate.Verb = verb)) ->
             Error $"there is no /{verb} command; the commands are {known}"
         | "rest" -> rest world argument
+        | "yield" | "dodge" when not (Sheet.canAct character) -> Error $"{character.Name} cannot act right now"
+        | "yield" -> Ok(yieldFight character argument)
+        | "dodge" -> Ok(dodge character)
         | _ when argument = "" -> Error $"say more: {usage verb}"
         // /check may act for another party member, who is checked there.
         | "check" -> check world character argument
         | _ when not (Sheet.canAct character) -> Error $"{character.Name} cannot act right now"
         | "go" -> go world character argument
+        | "flee" -> flee world character argument
         | "attack" -> attack world character argument
         | "use" -> useItem world character argument
         | "give" -> give world character argument
         | _ -> say world character argument
+
+/// A line's parts: split at each semicolon that is not inside quotes, so `/say bram "wait; listen"` stays one.
+let private parts (line: string) =
+    let step (parts: string list, quoted: bool) (letter: char) =
+        if Array.contains letter quotes then
+            (match parts with
+             | current :: rest -> (current + string letter) :: rest
+             | [] -> [ string letter ]),
+            not quoted
+        elif letter = ';' && not quoted then
+            "" :: parts, quoted
+        else
+            (match parts with
+             | current :: rest -> (current + string letter) :: rest
+             | [] -> [ string letter ]),
+            quoted
+
+    line
+    |> Seq.fold step ([ "" ], false)
+    |> fst
+    |> List.rev
+    |> List.map _.Trim()
+    |> List.filter (fun part -> part <> "")
+
+/// One order of a fight line: `mira: /dodge` is for Mira, `/dodge` for the default actor.
+let private order (world: World) (defaultActor: CharacterId) (part: string) =
+    let colon = part.IndexOf ':'
+    let slash = part.IndexOf '/'
+
+    if colon > 0 && (slash < 0 || colon < slash) then
+        let said = part.Substring(0, colon)
+        let party = world.Party |> List.choose world.Characters.TryFind
+
+        find said (party |> List.map characterCandidate)
+        |> required $"{said.Trim()} is not in the party" said
+        |> Result.bind (fun who -> parse world who (part.Substring(colon + 1)))
+    else
+        parse world defaultActor part
+
+/// A fight line (#104): several orders, one per party member, joined by semicolons: `/attack wolf; mira: /dodge`.
+/// A refused part refuses the whole line. `/flee` and `/yield` are the whole party's, so they stand alone.
+let private fightLine (world: World) (defaultActor: CharacterId) (input: string) =
+    let results = parts (input.Trim()) |> List.map (order world defaultActor)
+
+    match results |> List.tryPick (function Error reason -> Some reason | Ok _ -> None) with
+    | Some reason -> Error reason
+    | None ->
+        let actions = results |> List.collect (function Ok actions -> actions | Error _ -> [])
+
+        let named (character: CharacterId) = name world character
+
+        match actions |> List.tryFind (fun action -> action.Kind.IsFlee || action.Kind.IsYield), actions with
+        | Some _, _ :: _ :: _ -> Error "fleeing or yielding is the whole party's order; give it alone"
+        | _ ->
+            actions
+            |> List.countBy _.Actor
+            |> List.tryFind (fun (_, count) -> count > 1)
+            |> function
+                | Some(character, _) -> Error $"{named character} has two orders; one for each member"
+                | None -> Ok actions
 
 /// A turn's input as actions, when it is a command: None for free text (the Interpreter reads it); Some Error when
 /// the command does not fit the world or nobody can act. The actor is `defaultActor` (part B may let the quill pick).
@@ -423,10 +531,13 @@ let ofInput (world: World) (input: string) : Result<PlannedAction list, string> 
     if not (isCommand input) then
         None
     else
+        let run (actor: CharacterId) =
+            if world.Combat.IsSome then fightLine world actor input else parse world actor input
+
         match defaultActor world, world.Party with
-        | Some actor, _ -> Some(parse world actor input)
+        | Some actor, _ -> Some(run actor)
         // Nobody can act, but a rest needs nobody to act (Mechanics.settleRest picks who); the rest is refused.
-        | None, first :: _ -> Some(parse world first input)
+        | None, first :: _ -> Some(run first)
         | None, [] -> Some(Error "there is no party")
 
 /// The words the Resolver and Narrator read for a command turn: the actions' intents, as prose.
@@ -490,6 +601,18 @@ let private forActor (world: World) (actor: Character) =
             if named |> List.filter (fst >> (=) shown) |> List.length > 1 then choice id id else choice shown id)
 
     let characters list = list |> List.map (fun (character: Character) -> character.Name, Id.character character.Id) |> byName
+
+    // In a fight a foe is shown with how far off it stands ("near").
+    let zoned (choices: Choice list) =
+        choices
+        |> List.map (fun choice ->
+            world.Combat
+            |> Option.bind (fun combat ->
+                combat.Order
+                |> List.tryFind (fun combatant -> Some(Id.character combatant.Id) = choice.Id)
+                |> Option.bind _.Zone)
+            |> Option.map (fun zone -> { choice with Note = Some((string zone).ToLowerInvariant()) })
+            |> Option.defaultValue choice)
     let items list = list |> List.map (fun (item: Item) -> item.Name, Id.item item.Id) |> byName
     let present = others world actor.Id
     let targets = present |> List.filter (fun character -> character.Kind = NonPlayer && character.Life <> Dead)
@@ -508,7 +631,10 @@ let private forActor (world: World) (actor: Character) =
         match verb with
         | "rest" -> [ argument "kind" None false [ for kind in [ "short"; "long" ] -> { Value = kind; Id = None; Note = None } ] ]
         | "go" -> [ argument "exit" None false (exits world |> List.map (fun exit -> choice exit.Label (Id.location exit.To))) ]
-        | "attack" -> [ argument "target" None false (characters targets); argument "weapon" (Some "with") true (items holding) ]
+        | "dodge" -> []
+        | "flee" -> [ argument "exit" None false (exits world |> List.map (fun exit -> choice exit.Label (Id.location exit.To))) ]
+        | "yield" -> [ argument "words" None true [] ]
+        | "attack" -> [ argument "target" None false (characters (targets |> List.filter (fun character -> inFight world character.Id)) |> zoned); argument "weapon" (Some "with") true (items holding) ]
         | "use" ->
             [ argument "item" None false (items (holding @ lyingHere world))
               argument "target" (Some "on") true (characters present @ items (holding @ lyingHere world)) ]
@@ -519,7 +645,7 @@ let private forActor (world: World) (actor: Character) =
     { Actor = Id.character actor.Id
       Name = actor.Name
       Verbs =
-        verbs
+        verbsFor world
         |> List.map (fun verb ->
             { Verb = verb.Verb
               Usage = verb.Usage
