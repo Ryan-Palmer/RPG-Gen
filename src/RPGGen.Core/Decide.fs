@@ -168,8 +168,46 @@ let expiries (world: World) (now: int) =
               | Some(GameTime expiresAt) when expiresAt <= now -> ConditionRemoved(character.Id, condition)
               | _ -> () ]
 
-let advanceTime (world: World) (minutes: int) =
-    TimeAdvanced minutes :: expiries world (World.minutes world.Clock + minutes)
+/// Move the clock on by `seconds`: whole minutes as TimeAdvanced, the rest as SecondsPassed, then the conditions
+/// whose time is up at the minute the clock reaches.
+let passTime (world: World) (seconds: int) =
+    let minutes, rest = seconds / 60, seconds % 60
+
+    [ if minutes > 0 then
+          TimeAdvanced minutes
+      if rest > 0 then
+          SecondsPassed rest ]
+    @ expiries world (World.minutes world.Clock + (world.Seconds + seconds) / 60)
+
+let advanceTime (world: World) (minutes: int) = passTime world (minutes * 60)
+
+/// The longest a page may take: 30 days (as AdvanceTime).
+let longestPageMinutes = 60 * 24 * 30
+
+/// The shortest: one 6-second round, so every page moves the clock a little (#1).
+let shortestPageSeconds = 6
+
+/// A page's time in seconds, clamped rather than refused: Moments 6 to 59 seconds, Minutes and Hours at least one
+/// and at most 30 days, Travel worked out from the miles, pace and terrain (`Srd.travelMinutes`), at least 6 seconds.
+let secondsOf (time: TimePassed) =
+    let minutes count = max 1 (min longestPageMinutes count) * 60
+
+    match time with
+    | Moments seconds -> max shortestPageSeconds (min 59 seconds)
+    | Minutes count -> minutes count
+    | Hours count -> minutes (max 1 (min (longestPageMinutes / 60) count) * 60)
+    | Travel(miles, pace, terrain) ->
+        let journey = Srd.travelMinutes (min 1000 miles) pace terrain
+        max shortestPageSeconds (min longestPageMinutes journey * 60)
+
+/// The time a page takes (#1, like a tabletop DM): the Resolver's pick, in seconds by `secondsOf`. Nothing on a page
+/// with a rest (the rest already moved the clock) or in a fight (rounds keep the time there, docs/combat-rounds.md
+/// §8.3).
+let pageTime (world: World) (rested: bool) (time: TimePassed) =
+    if rested || world.Combat.IsSome then
+        []
+    else
+        passTime world (secondsOf time)
 
 /// `amount` XP for every living party member, and any level-ups it brings.
 let private grantXp (world: World) (amount: int) =
@@ -670,7 +708,9 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                 if condition = Unconscious && character.Life = Down then
                     None
                 else
-                    minutes |> Option.map (fun duration -> GameTime(World.minutes world.Clock + duration))
+                    // Part way through a minute the expiry rounds up, so a condition never ends early (#1).
+                    let started = World.minutes world.Clock + (if world.Seconds > 0 then 1 else 0)
+                    minutes |> Option.map (fun duration -> GameTime(started + duration))
 
             // In a fight a duration counts rounds, not minutes (docs/combat-rounds.md §8.3, #103): 10 rounds a minute,
             // ending after round `current + 10m`; the condition carries no minute expiry while the timer runs.

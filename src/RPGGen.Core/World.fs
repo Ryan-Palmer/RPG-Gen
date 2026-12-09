@@ -189,6 +189,8 @@ type World =
       Facts: Map<string, string> // generic escape hatch: "bridge-state" -> "burned"
       Lore: string list // canon notes, newest last
       Clock: GameTime
+      /// Seconds past the clock's minute (0-59): pages shorter than a minute add up here (#1).
+      Seconds: int
       Weather: string
       Notebook: DmNotebook
       Combat: Combat option }
