@@ -24,23 +24,72 @@ const outcomeWords = {
     win: "Wins",
     loss: "Loses",
     refused: "Cannot",
+    initiative: "Initiative",
+    skipped: "Turn lost",
+    closed: "Closes in",
 };
+/** The mark in the seal of a turn with no die: never a number, so never a "0". */
+const noDieMarks = { refused: "✕", skipped: "–", closed: "→" };
+/** A badge with no die: a refused action, or a round's lost (skipped) or spent (closed) turn. */
+function markBadge(roll, side) {
+    const refused = roll.Outcome === "refused";
+    const verdict = outcomeWords[roll.Outcome] ?? roll.Outcome;
+    const title = refused
+        ? `${roll.Who} cannot: ${roll.Reason ?? ""}`
+        : `${roll.Who} ${roll.What}${roll.Reason ? ` (${roll.Reason})` : ""}. ${verdict}.`;
+    return el("div", { class: `badge outcome-${roll.Outcome}${side}`, title }, el("div", { class: "seal" }, el("span", { class: "seal-mark", text: noDieMarks[roll.Outcome] ?? "•" })), el("div", { class: "badge-text" }, el("span", { class: "badge-who", text: roll.Who }), refused
+        ? el("span", { class: "badge-what", text: roll.Reason ?? "cannot do this" })
+        : el("span", { class: "badge-what", text: roll.What }), !refused && roll.Reason ? el("span", { class: "badge-sum", text: roll.Reason }) : null, el("span", { class: "badge-verdict", text: verdict })));
+}
 /** A dice badge: a wax seal holding the die that counted, and the sum beside it. */
 export function diceBadge(roll) {
-    if (roll.Outcome === "refused") {
-        return el("div", { class: "badge outcome-refused", title: `${roll.Who} cannot: ${roll.Reason ?? ""}` }, el("div", { class: "seal" }, el("span", { class: "seal-mark", text: "✕" })), el("div", { class: "badge-text" }, el("span", { class: "badge-who", text: roll.Who }), el("span", { class: "badge-what", text: roll.Reason ?? "cannot do this" }), el("span", { class: "badge-verdict", text: "Cannot" })));
-    }
+    const side = roll.Side ? ` side-${roll.Side}` : "";
+    if (roll.Faces.length === 0)
+        return markBadge(roll, side);
     const natural = roll.Kept === 20 ? "natural-20" : roll.Kept === 1 ? "natural-1" : "";
     const faces = roll.Faces.length > 1
         ? el("span", { class: "badge-faces" }, ...roll.Faces.map((face, index) => el("span", { class: face === roll.Kept && roll.Faces.indexOf(roll.Kept) === index ? "kept" : "dropped", text: String(face) })))
         : null;
     const sum = `${roll.Kept} ${signed(roll.Modifier).replace(/^([+−])/, "$1 ")} = ${roll.Total}`;
-    const verdict = outcomeWords[roll.Outcome] ?? roll.Outcome;
+    // Initiative is the total itself; anything else is weighed against something (a DC, an AC, a contest).
+    const initiative = roll.Outcome === "initiative";
+    const verdict = initiative ? `Initiative ${roll.Total}` : (outcomeWords[roll.Outcome] ?? roll.Outcome);
     const damage = roll.Damage !== undefined ? `, ${roll.Damage} damage` : "";
+    const against = roll.Against ? ` against ${roll.Against}` : "";
     return el("div", {
-        class: `badge outcome-${roll.Outcome} ${natural}`,
-        title: `${roll.Who}: ${roll.What}. Rolled ${sum} against ${roll.Against}. ${verdict}${damage}.`,
-    }, el("div", { class: "seal" }, el("span", { class: "seal-number", text: String(roll.Kept) })), el("div", { class: "badge-text" }, el("span", { class: "badge-who", text: roll.Who }), el("span", { class: "badge-what", text: roll.What }), el("span", { class: "badge-sum" }, faces, faces ? " " : null, `${sum} · ${roll.Against}`), el("span", { class: "badge-verdict", text: verdict + damage })));
+        class: `badge outcome-${roll.Outcome} ${natural}${side}`,
+        title: `${roll.Who}: ${roll.What}. Rolled ${sum}${against}. ${verdict}${damage}.`,
+    }, el("div", { class: "seal" }, el("span", { class: "seal-number", text: String(roll.Kept) })), el("div", { class: "badge-text" }, el("span", { class: "badge-who", text: roll.Who }), el("span", { class: "badge-what", text: roll.What }), el("span", { class: "badge-sum" }, faces, faces ? " " : null, roll.Against ? `${sum} · ${roll.Against}` : sum), el("span", { class: "badge-verdict", text: verdict + damage })));
+}
+/** A round's rolls in runs of one turn each, in the order rolled (initiative order); initiative is its own run. */
+function turnRuns(rolls) {
+    return rolls.reduce((runs, roll) => {
+        const last = runs[runs.length - 1];
+        if (last && last[0].Turn === roll.Turn)
+            last.push(roll);
+        else
+            runs.push([roll]);
+        return runs;
+    }, []);
+}
+/** A round page's dice: the initiative seals first (round 1), then each turn's seals under the actor's name. */
+function roundDice(rolls) {
+    return el("div", { class: "dice-row round-dice" }, ...turnRuns(rolls).map((run) => {
+        const first = run[0];
+        const initiative = first.Turn === undefined;
+        return el("div", {
+            class: initiative ? "turn-group turn-initiative" : `turn-group side-${first.Side ?? "party"}`,
+            "data-turn": first.Turn,
+        }, el("span", { class: "turn-name", text: initiative ? "Initiative" : first.Who }), el("div", { class: "turn-seals" }, ...run.map(diceBadge)));
+    }));
+}
+/** "Round 2" and the order of battle: each combatant in initiative order with a word for how they stand. */
+function orderOfBattle(round, order) {
+    return el("div", { class: "battle", "aria-label": `Round ${round}: the order of battle` }, el("span", { class: "round-label", text: `Round ${round}` }), el("ol", { class: "order-of-battle" }, ...order.map((combatant) => el("li", {
+        class: `combatant side-${combatant.Side} health-${combatant.Health}${combatant.Defaulted ? " defaulted" : ""}`,
+        "data-id": combatant.Id,
+        title: `${combatant.Name}: ${combatant.Health}${combatant.Defaulted ? "; no order given, so kept on guard" : ""}`,
+    }, el("span", { class: "combatant-name", text: combatant.Name }), el("span", { class: "combatant-health", text: combatant.Health }), combatant.Defaulted ? el("span", { class: "combatant-default", text: "on guard" }) : null))));
 }
 function heading(page, title) {
     return isOpening(page)
@@ -81,7 +130,13 @@ export function rightPage(page, context) {
     const narration = el("div", { class: "narration" });
     fillNarration(narration, page.Narration);
     const dice = context.dice ?? [];
-    return el("div", { class: "page-content text-page", "data-number": page.Number }, el("header", { class: "running-head", text: context.title }), el("div", { class: "text-scroll" }, heading(page, context.title), dice.length ? el("div", { class: "dice-row" }, ...dice.map(diceBadge)) : null, svg(fleuron, "rule"), narration), el("footer", { class: "folio folio-right", text: page.Number === 0 ? "" : String(page.Number) }));
+    const round = context.round;
+    const diceRow = !dice.length
+        ? null
+        : round !== undefined
+            ? roundDice(dice)
+            : el("div", { class: "dice-row" }, ...dice.map(diceBadge));
+    return el("div", { class: round !== undefined ? "page-content text-page round-page" : "page-content text-page", "data-number": page.Number }, el("header", { class: "running-head", text: context.title }), round !== undefined && context.order?.length ? orderOfBattle(round, context.order) : null, el("div", { class: "text-scroll" }, heading(page, context.title), diceRow, svg(fleuron, "rule"), narration), el("footer", { class: "folio folio-right", text: page.Number === 0 ? "" : String(page.Number) }));
 }
 const stageWords = {
     interpreting: "The scribe reads your words…",

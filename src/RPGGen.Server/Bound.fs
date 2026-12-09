@@ -200,7 +200,7 @@ let private note (roll: RollView) =
             [ block "span" "note-who" [ Text roll.Who ]
               Text $""" cannot: {roll.Reason |> Option.defaultValue "it cannot be done"}. """ ]
     elif roll.Outcome = "skipped" || roll.Outcome = "closed" then
-        // A round page's lost or spent turn (#95): no dice. Ticket 7 lays out the round.
+        // A round page's lost or spent turn (#95): no dice.
         block
             "p"
             $"note outcome-{roll.Outcome}"
@@ -255,11 +255,48 @@ let private plate (pictures: string -> string option) (page: Page) =
           [ block "span" "plate-number" [ Text $"Plate {roman page.Number}." ]
             Text $" {page.Summary}" ] ]
 
+/// A round's rolls in runs of one turn each (initiative first, as its own run), in the order rolled.
+let private turns (rolls: RollView list) =
+    rolls
+    |> List.fold
+        (fun runs (roll: RollView) ->
+            match runs with
+            | (turn, run) :: earlier when turn = roll.Turn -> (turn, roll :: run) :: earlier
+            | _ -> (roll.Turn, [ roll ]) :: runs)
+        []
+    |> List.rev
+    |> List.map (fun (turn, run) -> turn, List.rev run)
+
+/// A round page's margin: the initiative, then each turn's notes, foes' set apart by their side.
+let private roundNotes (rolls: RollView list) =
+    turns rolls
+    |> List.map (fun (turn, run) ->
+        match turn with
+        | None -> block "div" "turn turn-initiative" (block "p" "turn-head" [ Text "Initiative" ] :: List.map note run)
+        | Some _ ->
+            let side = run.Head.Side |> Option.defaultValue "party"
+            block "div" $"turn turn-{side}" (List.map note run))
+
+/// "Round 2" over a round page's action, and the order of battle as the page ends.
+let private roundHead (dice: PageDice) =
+    match dice.Round with
+    | None -> []
+    | Some round ->
+        [ block "p" "round-head" [ Text $"Round {round}" ]
+          match dice.Order with
+          | Some order when not order.IsEmpty ->
+              block
+                  "p"
+                  "order-of-battle"
+                  [ Text "Order of battle: "
+                    Text(order |> List.map (fun combatant -> $"{combatant.Name} ({combatant.Health})") |> String.concat ", ") ]
+          | _ -> () ]
+
 let private spread (pictures: string -> string option) (view: StoryView) (page: Page) =
     let opening = page.Number = 0
-
-    let rolls =
-        view.Dice |> List.tryFind (fun dice -> dice.Number = page.Number) |> Option.map _.Rolls |> Option.defaultValue []
+    let dice = view.Dice |> List.tryFind (fun dice -> dice.Number = page.Number)
+    let rolls = dice |> Option.map _.Rolls |> Option.defaultValue []
+    let round = dice |> Option.bind _.Round
 
     let heading =
         if opening then
@@ -278,7 +315,8 @@ let private spread (pictures: string -> string option) (view: StoryView) (page: 
           block
               "div"
               "recto"
-              [ heading
+              [ yield! dice |> Option.map roundHead |> Option.defaultValue []
+                heading
                 if rolls.IsEmpty then
                     block "div" "page-body" [ narration ]
                 else
@@ -286,7 +324,11 @@ let private spread (pictures: string -> string option) (view: StoryView) (page: 
                         "div"
                         "page-body with-dice"
                         [ narration
-                          Element("aside", [ "class", "marginalia"; "aria-label", "The dice" ], rolls |> List.map note) ]
+                          Element(
+                              "aside",
+                              [ "class", "marginalia"; "aria-label", "The dice" ],
+                              if round.IsSome then roundNotes rolls else rolls |> List.map note
+                          ) ]
                 block "p" "folio" [ Text(if opening then "" else string page.Number) ] ] ]
     )
 

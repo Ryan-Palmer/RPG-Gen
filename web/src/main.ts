@@ -65,10 +65,13 @@ let asked = 0;
 
 function context(page: Page): PageContext {
   const storyId = state.view?.Header.Id ?? "";
+  const dice = state.view?.Dice.find((dice) => dice.Number === page.Number);
   return {
     storyId,
     title: state.view?.Header.Title ?? "A New Tale",
-    dice: state.view?.Dice.find((dice) => dice.Number === page.Number)?.Rolls,
+    dice: dice?.Rolls,
+    round: dice?.Round,
+    order: dice?.Order,
     engraving: state.engraving?.storyId === storyId && state.engraving.number === page.Number,
   };
 }

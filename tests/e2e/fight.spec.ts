@@ -1,0 +1,119 @@
+// A round of a fight on the page (#102), against the fake engine's canned fight: words about wolves start it, and each
+// turn plays the next round. Its own new story, so no other test's story is left mid-fight. The page shows "Round N"
+// and the order of battle under the running head, the dice grouped by turn in initiative order (initiative first),
+// foe seals in darker wax, and seals with a mark (never a "0") for turns with no die; the bound book heads each round.
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Page as BrowserPage } from "@playwright/test";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const screens = path.join(path.dirname(fileURLToPath(import.meta.url)), "screens");
+const takeScreens = process.env.RPGGEN_SCREENS === "1";
+
+async function shot(page: BrowserPage, name: string) {
+  if (takeScreens) await page.screenshot({ path: path.join(screens, `${name}.png`) });
+}
+
+/** A new story from the fake engine's tale (its opening is the canned story's: Mira and Bram at the cliff foot). */
+async function newStory(request: APIRequestContext): Promise<string> {
+  const response = await request.post("/api/stories", { data: { Tale: "canned" } });
+  expect(response.ok()).toBeTruthy();
+  await response.body(); // the opening's events, streamed to the end
+  const id = response.headers()["x-story-id"];
+  expect(id).toBeTruthy();
+  return id!;
+}
+
+const right = (page: BrowserPage) => page.locator("#right-page");
+
+/** Write a turn in the quill and wait for its page to settle. */
+async function turn(page: BrowserPage, words: string, number: number) {
+  await expect(page.locator("#input")).toBeEnabled({ timeout: 20_000 });
+  await page.locator("#input").fill(words);
+  await page.locator("#input").press("Enter");
+  await expect(right(page).locator(".live")).toHaveCount(0, { timeout: 20_000 });
+  await expect(page.locator("#book")).toHaveAttribute("data-page", String(number));
+  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+}
+
+const combatants = (page: BrowserPage) => right(page).locator(".order-of-battle .combatant");
+const turnNames = (page: BrowserPage) => right(page).locator(".round-dice .turn-name");
+
+test("a fight on the page: Round N, the order of battle, dice by turn, foe seals, and no 0 seal", async ({ page, request }) => {
+  const id = await newStory(request);
+  await page.goto(`/#/${id}`);
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "0");
+  await expect(right(page).locator(".battle")).toHaveCount(0); // no fight yet
+
+  // Round 1: initiative first, then Mira, the grey wolf, the scarred wolf closing in; Bram had no order.
+  await turn(page, "Wolves come out of the dusk: Mira draws her sword", 1);
+  await expect(right(page).locator(".round-label")).toHaveText("Round 1");
+  await expect(combatants(page).locator(".combatant-name")).toHaveText(["Mira", "Grey Wolf", "Scarred Wolf", "Bram"]);
+  await expect(combatants(page).locator(".combatant-health")).toHaveText(["unhurt", "bloodied", "unhurt", "hurt"]);
+  await expect(right(page).locator(".combatant.defaulted .combatant-name")).toHaveText("Bram");
+  await expect(right(page).locator(".combatant.side-foe")).toHaveCount(2);
+
+  await expect(turnNames(page)).toHaveText(["Initiative", "Mira", "Grey Wolf", "Scarred Wolf"]);
+  const initiative = right(page).locator(".turn-initiative .badge");
+  await expect(initiative).toHaveCount(3);
+  await expect(initiative.locator(".badge-verdict")).toHaveText(["Initiative 18", "Initiative 14", "Initiative 4"]);
+  await expect(initiative.nth(1)).toHaveClass(/side-foe/); // the wolves' shared roll is a foe seal
+  await expect(right(page).locator('.turn-group.side-foe[data-turn="grey-wolf"] .badge.side-foe')).toHaveCount(1);
+  const closed = right(page).locator(".badge.outcome-closed");
+  await expect(closed.locator(".seal-mark")).toHaveText("→");
+  await expect(closed.locator(".badge-what")).toHaveText("closes on Bram");
+  await expect(right(page).locator(".seal-number", { hasText: /^0$/ })).toHaveCount(0);
+
+  // Foe seals are a darker wax than the party's.
+  const wax = (selector: string) =>
+    right(page).locator(selector).first().evaluate((seal) => getComputedStyle(seal).getPropertyValue("--wax").trim());
+  expect(await wax('[data-turn="mira"] .seal')).not.toBe(await wax('[data-turn="grey-wolf"] .seal'));
+  await shot(page, "fight-round-1");
+
+  // Round 2: the grey wolf is slain and loses its turn; Bram goes down and makes a death save.
+  await turn(page, "Mira strikes the grey wolf again", 2);
+  await expect(right(page).locator(".round-label")).toHaveText("Round 2");
+  await expect(combatants(page).locator(".combatant-health")).toHaveText(["unhurt", "dead", "unhurt", "down"]);
+  await expect(turnNames(page)).toHaveText(["Mira", "Grey Wolf", "Scarred Wolf", "Bram"]);
+  const skipped = right(page).locator(".badge.outcome-skipped");
+  await expect(skipped.locator(".seal-mark")).toHaveText("–");
+  await expect(skipped.locator(".badge-verdict")).toHaveText("Turn lost");
+  await expect(right(page).locator('[data-turn="bram"] .badge-what')).toHaveText("death saving throw");
+  await expect(right(page).locator(".seal-number", { hasText: /^0$/ })).toHaveCount(0);
+  await shot(page, "fight-round-2");
+
+  // Round 3: the scarred wolf falls and the fight is won; the next page is no round.
+  await turn(page, "Mira finishes the scarred wolf", 3);
+  await expect(right(page).locator(".round-label")).toHaveText("Round 3");
+  await expect(combatants(page).locator(".combatant-health")).toHaveText(["unhurt", "dead", "dead", "down"]);
+  await expect(right(page).locator(".badge.outcome-critical")).toHaveCount(1);
+
+  // Paging back shows an earlier round as it was.
+  await page.goto(`/#/${id}/1`);
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "1");
+  await expect(right(page).locator(".round-label")).toHaveText("Round 1");
+
+  // The story view never carries the seed or the fight's numbers beyond the dice.
+  const view = await (await request.get(`/api/stories/${id}`)).json();
+  expect(JSON.stringify(view)).not.toContain("Seed");
+  expect(JSON.stringify(view.Dice)).not.toContain("Hp");
+
+  // The bound book: each round headed, its order of battle, its notes grouped by turn.
+  const book = await (await request.get(`/api/stories/${id}/book`)).text();
+  expect(book).toContain('<p class="round-head">Round 1</p>');
+  expect(book).toContain("Order of battle: Mira (unhurt), Grey Wolf (bloodied), Scarred Wolf (unhurt), Bram (hurt)");
+  expect(book).toContain('<p class="turn-head">Initiative</p>');
+  expect(book).toContain("loses the turn (dead).");
+});
+
+test("round pages fit a phone: the order of battle and the turns stack", async ({ page, request }) => {
+  const id = await newStory(request);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/#/${id}`);
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "0");
+  await turn(page, "The wolves!", 1);
+  await expect(page.locator(".round-label").first()).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  await shot(page, "fight-phone");
+});
