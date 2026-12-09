@@ -49,6 +49,31 @@ module Rng =
     let forPage (storySeed: uint64) (page: int) =
         seeded (storySeed ^^^ (uint64 page * 0x9E3779B97F4A7C15UL))
 
+    /// SplitMix64's output mix on its own: a bijection of 64-bit values that scatters nearby inputs.
+    let private mix (value: uint64) =
+        let mixed = (value ^^^ (value >>> 30)) * 0xBF58476D1CE4E5B9UL
+        let mixed = (mixed ^^^ (mixed >>> 27)) * 0x94D049BB133111EBUL
+        mixed ^^^ (mixed >>> 31)
+
+    /// The page's generator seed in `forPageMixed`.
+    let pageSeedMixed (storySeed: uint64) (page: int) = mix (storySeed ^^^ mix (uint64 page + 1UL))
+
+    /// PROPOSED, not wired in (review finding 10, 9 Dec): `forPage` steps the page seed by the same constant
+    /// SplitMix64 adds per draw, so with a small story seed page n+1's rolls are page n's shifted by one draw
+    /// (exactly so for seed 0). Here the page number and the story seed are mixed before seeding, so the pages'
+    /// streams start at scattered points. Wiring it changes every roll (see the review report).
+    let forPageMixed (storySeed: uint64) (page: int) = seeded (pageSeedMixed storySeed page)
+
+    /// PROPOSED, not wired in: an eval story's seed from its scenario name and seed number, so two scenarios with
+    /// the same seed number do not share dice. FNV-1a over the name's UTF-8 bytes (stable across processes,
+    /// unlike String.GetHashCode), mixed with the number.
+    let scenarioSeed (scenario: string) (seed: int) =
+        let hash =
+            System.Text.Encoding.UTF8.GetBytes scenario
+            |> Array.fold (fun hash (byte: byte) -> (hash ^^^ uint64 byte) * 0x100000001B3UL) 0xCBF29CE484222325UL
+
+        mix (hash ^^^ uint64 seed)
+
     /// A fixed sequence, for tests: returns the values in order, cycling.
     let fixedRolls (values: int list) =
         let rolls = List.toArray values
