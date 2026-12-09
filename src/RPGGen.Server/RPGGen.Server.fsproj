@@ -6,6 +6,7 @@
     <Compile Include="Sse.fs" />
     <Compile Include="Replies.fs" />
     <Compile Include="Backend.fs" />
+    <Compile Include="FakeFight.fs" />
     <Compile Include="FakeEngine.fs" />
     <Compile Include="Pictures.fs" />
     <Compile Include="Bestiary.fs" />

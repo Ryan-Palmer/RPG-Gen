@@ -97,9 +97,34 @@ type RollView =
       /// success | failure | hit | critical | miss | win | loss | refused; on round pages also initiative | skipped | closed
       Outcome: string
       Damage: int option
-      Reason: string option } // why a refused or skipped turn could not be taken, or what a closed one was spent on
+      Reason: string option // why a refused or skipped turn could not be taken, or what a closed one was spent on
+      // Round pages only (#102); None elsewhere, so other pages' JSON is unchanged.
+      /// party | foe: the side of whoever rolled.
+      Side: string option
+      /// Whose turn the roll belongs to (a character id; their name is `Who`). None for initiative, which comes
+      /// before the turns. The page groups a round's rolls by it, in initiative order.
+      Turn: string option
+      /// The fight's round.
+      Round: int option }
 
-type PageDice = { Number: int; Rolls: RollView list }
+/// One combatant in a round page's order of battle, as the players see them: a word for their health, never numbers.
+type CombatantView =
+    { Id: string
+      Name: string
+      /// party | foe
+      Side: string
+      /// unhurt | hurt | bloodied (half or less) | down | dead, as the page ends
+      Health: string
+      /// A party member whose order this round came from code, not the player.
+      Defaulted: bool }
+
+type PageDice =
+    { Number: int
+      Rolls: RollView list
+      /// The fight's round on this page; None outside a fight.
+      Round: int option
+      /// The order of battle on a round page (initiative order, highest first); None outside a fight.
+      Order: CombatantView list option }
 
 /// A story's header as the players see it: no RNG seed (with it the dice could be foretold).
 type HeaderView =
@@ -266,8 +291,40 @@ let private checkName =
     | AbilityCheck ability -> $"{ability} check"
     | SavingThrow ability -> $"{ability} saving throw"
 
-/// One page's rolls for the dice badge; actions that needed no roll are left out.
-let rollViews (world: World) (rolls: RollResult list) : RollView list =
+/// Who rolled: the first named for a shared initiative roll; None for a turn with no roll.
+let private rollerOf =
+    function
+    | Checked(who, _, _, _, _)
+    | Contested(who, _, _, _, _)
+    | Attacked(who, _, _, _, _, _, _, _)
+    | Refused(who, _)
+    | DeathSave(who, _, _)
+    | Skipped(who, _)
+    | Closed(who, _, _) -> Some who
+    | Initiative(who, _, _) -> List.tryHead who
+    | Unrolled _ -> None
+
+/// Whose turn each roll belongs to: the roller's, except a saving throw, which is no turn of the saver's (Core's
+/// `checkPage`) but part of the turn it was forced in; None for initiative, which comes before the turns.
+let private turnsOf (rolls: RollResult list) =
+    rolls
+    |> List.mapFold
+        (fun previous roll ->
+            match roll with
+            | Initiative _ -> None, None
+            | Checked(_, SavingThrow _, _, _, _) -> previous, previous
+            | other -> rollerOf other, rollerOf other)
+        None
+    |> fst
+
+let private sideWord =
+    function
+    | PartySide -> "party"
+    | FoeSide -> "foe"
+
+/// A round page's rolls (`round` Some) carry the roller's side, whose turn it is and the round; `sideOf` says which
+/// side someone fights on. Elsewhere those stay None.
+let private rollViewsIn (world: World) (round: int option) (sideOf: CharacterId -> Side option) (rolls: RollResult list) : RollView list =
     let name id =
         world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
 
@@ -281,23 +338,27 @@ let rollViews (world: World) (rolls: RollResult list) : RollView list =
           Against = against
           Outcome = outcome
           Damage = damage
-          Reason = None }
+          Reason = None
+          Side = None
+          Turn = None
+          Round = None }
 
     // A turn with no dice: why it could not be done, or what it was spent on.
     let unrolled who what outcome reason =
-        { Who = who
-          What = what
-          Faces = []
-          Kept = 0
-          Modifier = 0
-          Total = 0
-          Against = ""
-          Outcome = outcome
-          Damage = None
-          Reason = Some reason }
+        { rolled who what { Faces = []; Kept = 0; Modifier = 0; Total = 0; Advantage = Normal } "" outcome None with
+            Reason = Some reason }
 
-    rolls
-    |> List.collect (fun result ->
+    let onRound (result: RollResult) (turn: CharacterId option) (view: RollView) =
+        match round with
+        | None -> view
+        | Some _ ->
+            { view with
+                Side = rollerOf result |> Option.bind sideOf |> Option.map sideWord
+                Turn = turn |> Option.map Id.character
+                Round = round }
+
+    List.zip rolls (turnsOf rolls)
+    |> List.collect (fun (result, turn) ->
         match result with
         | Checked(who, check, dc, roll, success) ->
             [ rolled (name who) (checkName check) roll $"DC {dc}" (if success then "success" else "failure") None ]
@@ -312,12 +373,62 @@ let rollViews (world: World) (rolls: RollResult list) : RollView list =
             [ rolled (name attacker) $"attacks {name target} with {weapon}" roll $"AC {targetAc}" outcome (if hit then Some damage else None) ]
         | Refused(who, reason) -> [ unrolled (name who) "cannot" "refused" reason ]
         | Unrolled _ -> []
-        // Round pages (#95), minimal: ticket 7 adds the side, the turn and the round to the view.
         | Initiative(who, roll, _) -> [ rolled (String.Join(", ", who |> List.map name)) "initiative" roll "" "initiative" None ]
         | DeathSave(who, roll, _) ->
             [ rolled (name who) "death saving throw" roll "DC 10" (if roll.Kept >= 10 then "success" else "failure") None ]
         | Skipped(who, reason) -> [ unrolled (name who) "loses the turn" "skipped" reason ]
-        | Closed(who, toward, _) -> [ unrolled (name who) $"closes on {name toward}" "closed" "the turn spent closing the distance" ])
+        | Closed(who, toward, _) -> [ unrolled (name who) $"closes on {name toward}" "closed" "the turn spent closing the distance" ]
+        |> List.map (onRound result turn))
+
+/// One page's rolls for the dice badge, off a round page; actions that needed no roll are left out.
+let rollViews (world: World) (rolls: RollResult list) : RollView list = rollViewsIn world None (fun _ -> None) rolls
+
+/// unhurt | hurt | bloodied | down | dead: how someone looks, never their numbers.
+let healthWord (character: Character) =
+    match character.Life with
+    | Dead -> "dead"
+    | Down -> "down"
+    | Alive when character.Hp.Current >= character.Hp.Max -> "unhurt"
+    | Alive when character.Hp.Current * 2 > character.Hp.Max -> "hurt"
+    | Alive -> "bloodied"
+
+/// One page's dice, given the world before it (for the fight as it ran on that page) and `world`, the story's latest
+/// world (for names). On a round page, the order of battle is the fight's order during the page (its last state, so
+/// a fight won on this page still shows), each with their health as the page ends; hidden combatants are left out.
+let pageDice (world: World) (before: World) (page: Page) : PageDice =
+    match page.Round with
+    | None ->
+        { Number = page.Number
+          Rolls = rollViews world page.Rolls
+          Round = None
+          Order = None }
+    | Some _ ->
+        let worlds = page.Events |> List.scan Evolve.evolve before
+        let after = List.last worlds
+        let combat = worlds |> List.choose _.Combat |> List.tryLast
+        let order = combat |> Option.map _.Order |> Option.defaultValue []
+        let defaulted = page.Defaulted |> Option.defaultValue []
+
+        let sideOf id =
+            order
+            |> List.tryFind (fun combatant -> combatant.Id = id)
+            |> Option.map _.Side
+            |> Option.orElse (Some(if List.contains id world.Party then PartySide else FoeSide)) // left the fight
+
+        let view (combatant: Combatant) =
+            after.Characters.TryFind combatant.Id
+            |> Option.filter (fun character -> not (character.Tags.Contains "hidden"))
+            |> Option.map (fun character ->
+                { Id = Id.character combatant.Id
+                  Name = character.Name
+                  Side = sideWord combatant.Side
+                  Health = healthWord character
+                  Defaulted = List.contains combatant.Id defaulted })
+
+        { Number = page.Number
+          Rolls = rollViewsIn world page.Round sideOf page.Rolls
+          Round = page.Round
+          Order = combat |> Option.map (fun combat -> combat.Order |> List.choose view) }
 
 /// "Day 2, early morning"
 let clock (GameTime minutes) =
@@ -456,10 +567,10 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
               Input = page.Input
               Summary = page.Summary })
       Dice =
+        // Each page's dice from the world before it (a round page's order of battle is that page's fight).
         story.Pages
-        |> List.map (fun page ->
-            { Number = page.Number
-              Rolls = rollViews world page.Rolls })
+        |> List.mapFold (fun before page -> pageDice world before page, Evolve.fold before page.Events) Evolve.empty
+        |> fst
       Names =
         (party |> List.map (fun character -> character.Id, character.Name))
         @ (people |> List.map (fun person -> person.Id, person.Name))

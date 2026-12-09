@@ -1,0 +1,253 @@
+/// The fake engine's canned fight (#102): three round pages against two wolves, for UI work and Playwright. A turn
+/// whose words mention wolves starts it (round 1: the wolves appear, initiative, a foe closing in, a defaulted
+/// member); while the fight runs, each turn plays the next round (round 2: a wolf slain, a member downed, a death
+/// save; round 3: the last wolf slain and the fight won). Every number is fixed, and every state change comes from
+/// Core (`Decide.newNpc`, `Decide.damage`, `Decide.awardFightXp`), so the pages fold like real ones.
+module RPGGen.Server.FakeFight
+
+open System
+open RPGGen.Core
+
+/// The words that start the canned fight.
+let starts (input: string) =
+    input.Contains("wolves", StringComparison.OrdinalIgnoreCase)
+
+let private greyWolf = CharacterId "grey-wolf"
+let private scarredWolf = CharacterId "scarred-wolf"
+
+let private d20 (kept: int) (modifier: int) =
+    { Faces = [ kept ]
+      Kept = kept
+      Modifier = modifier
+      Total = kept + modifier
+      Advantage = Normal }
+
+let private wolf (world: World) (id: CharacterId) (name: string) (look: string) =
+    Decide.newNpc
+        world
+        { Name = name
+          Concept = "a hungry wolf of the pack"
+          Visual = look
+          Description = $"A {look} wolf, lips drawn back from yellow teeth."
+          StatBlock = Some "wolf"
+          Attitude = Hostile
+          Place = Place "here"
+          Carrying = [] }
+        world.PartyLocation
+        id
+
+/// The party members standing at the party's place, in party order: the one the player speaks for, and the rest.
+let private standing (world: World) =
+    world.Party
+    |> List.choose world.Characters.TryFind
+    |> List.filter (fun character -> character.Location = world.PartyLocation && character.Life = Alive)
+
+/// A member's attack with their first equipped weapon (the unarmed strike if none).
+let private attackWith (world: World) (attacker: Character) =
+    let weapon =
+        attacker.Equipped
+        |> Seq.tryFind (fun id -> world.Items.TryFind id |> Option.exists _.Kind.IsWeapon)
+
+    weapon, Sheet.attackWith world attacker weapon
+
+/// One page's worth of state changes, applied in order: each step sees the world the earlier ones left.
+type private Script = { World: World; Events: Event list; Rolls: RollResult list; Actions: PlannedAction list }
+
+let private apply (events: Event list) (script: Script) =
+    { script with
+        World = Evolve.fold script.World events
+        Events = script.Events @ events }
+
+let private roll (result: RollResult) (script: Script) = { script with Rolls = script.Rolls @ [ result ] }
+
+let private act (actor: CharacterId) (intent: string) (kind: ActionKind) (script: Script) =
+    { script with Actions = script.Actions @ [ { Actor = actor; Intent = intent; Kind = kind } ] }
+
+/// `attacker` hits or misses `target` with a fixed die; a hit deals `amount` through `Decide.damage`.
+let private strike (attacker: CharacterId) (target: CharacterId) (kept: int) (amount: int) (script: Script) =
+    let world = script.World
+    let attackerSheet = world.Characters[attacker]
+    let targetSheet = world.Characters[target]
+    let weapon, profile = attackWith world attackerSheet
+    let die = d20 kept profile.ToHit
+    let critical = kept = 20
+    let hit = critical || die.Total >= targetSheet.ArmorClass
+    let amount = if hit then max 1 amount else 0
+
+    script
+    |> act attacker $"{attackerSheet.Name} attacks {targetSheet.Name}" (Attack(target, weapon))
+    |> roll (Attacked(attacker, target, profile.Name, die, targetSheet.ArmorClass, hit, critical, amount))
+    |> apply (if hit then Decide.damage targetSheet amount profile.DamageType "" else [])
+
+let private page (number: int) (input: string) (round: int) (defaulted: CharacterId list) (script: Script) (summary: string) (narration: string) (shot: string) : Page =
+    { Number = number
+      Input = input
+      Actions = script.Actions
+      Rolls = script.Rolls
+      Round = Some round
+      Defaulted = Some defaulted
+      Requested = []
+      Rejected = []
+      Repaired = false
+      FirstOps = None
+      FirstRejected = None
+      Events = script.Events
+      Beat = ""
+      Summary = summary
+      Narration = narration
+      Shot = Some { Shot = shot; Mood = "grey dusk, teeth and steel" }
+      ImagePrompt = None
+      Image = None
+      Audio = None
+      Timings = Map [ "fake", 1.0 ] }
+
+/// Round 1: two wolves come out of the dusk; initiative; the leader strikes the grey wolf, which bites the next
+/// member; the scarred wolf spends its turn closing in; the next member, given no order, keeps on guard.
+let private roundOne (world: World) (number: int) (input: string) =
+    match standing world with
+    | leader :: rest ->
+        let guard = rest |> List.tryHead
+        let bitten = guard |> Option.defaultValue leader
+        let dex (character: Character) = Sheet.modifier character Dexterity
+        let wolves = wolf world greyWolf "Grey Wolf" "grey" @ wolf world scarredWolf "Scarred Wolf" "scarred, one-eared"
+        let withWolves = Evolve.fold world wolves
+        let wolfDex = Sheet.modifier withWolves.Characters[greyWolf] Dexterity
+        let leaderRoll = d20 15 (dex leader)
+        let wolvesRoll = d20 12 wolfDex
+        let guardRoll = guard |> Option.map (fun character -> character, d20 3 (dex character))
+
+        let order =
+            [ { Id = leader.Id; Side = PartySide; Initiative = leaderRoll.Total; Zone = None }
+              { Id = greyWolf; Side = FoeSide; Initiative = wolvesRoll.Total; Zone = Some Close }
+              { Id = scarredWolf; Side = FoeSide; Initiative = wolvesRoll.Total; Zone = Some Near }
+              match guardRoll with
+              | Some(character, die) -> { Id = character.Id; Side = PartySide; Initiative = die.Total; Zone = None }
+              | None -> () ]
+            |> Combat.sortOrder withWolves
+
+        let script =
+            { World = world; Events = []; Rolls = []; Actions = [] }
+            |> apply wolves
+            |> apply
+                [ FightBegan
+                      { Round = 1
+                        Order = order
+                        Timers = []
+                        DeathSaves = Map.empty
+                        StartedOnPage = number } ]
+            |> roll (Initiative([ leader.Id ], leaderRoll, leaderRoll.Total))
+            |> roll (Initiative([ greyWolf; scarredWolf ], wolvesRoll, wolvesRoll.Total))
+            |> fun script ->
+                match guardRoll with
+                | Some(character, die) -> script |> roll (Initiative([ character.Id ], die, die.Total))
+                | None -> script
+
+        // Turns in initiative order (fixed by the rolls above: the leader, the wolves, then the guard).
+        let script =
+            script
+            |> strike leader.Id greyWolf 14 6
+            |> strike greyWolf bitten.Id 13 (min 4 (bitten.Hp.Current - 1))
+            |> act scarredWolf $"Scarred Wolf closes on {bitten.Name}" (Attack(bitten.Id, None))
+            |> roll (Closed(scarredWolf, bitten.Id, Close))
+            |> apply [ ZoneChanged(scarredWolf, Close) ]
+            |> fun script ->
+                match guard with
+                | Some character ->
+                    script
+                    |> act character.Id $"{character.Name} keeps on guard" (Dodge "no order given")
+                    |> roll (Unrolled character.Id)
+                | None -> script
+            |> apply [ RoundBegan 2 ]
+
+        Ok(
+            page
+                number
+                input
+                1
+                (guard |> Option.map _.Id |> Option.toList)
+                script
+                "Two wolves come out of the dusk and the fight begins."
+                $"Two wolves slid out of the dusk, a grey one in front and a scarred one circling wide. {leader.Name} was quickest: steel flashed and the grey wolf yelped, but it lunged past and its teeth found {bitten.Name}. The scarred wolf loped in close, and the pack's breath steamed in the cold."
+                $"{leader.Name} strikes at a grey wolf while a scarred wolf circles in"
+        )
+    | [] -> Error "nobody in the party can fight"
+
+/// Round 2: the leader slays the grey wolf (whose turn is lost); the scarred wolf drops the bitten member, who makes
+/// a death save on their turn.
+let private roundTwo (world: World) (combat: Combat) (number: int) (input: string) =
+    let inOrder side =
+        combat.Order |> List.filter (fun combatant -> combatant.Side = side) |> List.map _.Id
+
+    match inOrder PartySide |> List.choose world.Characters.TryFind with
+    | leader :: rest ->
+        let bitten = rest |> List.tryHead |> Option.defaultValue leader
+        let grey = world.Characters[greyWolf]
+
+        let script =
+            { World = world; Events = []; Rolls = []; Actions = [] }
+            |> strike leader.Id greyWolf 16 (grey.Hp.Current + 2)
+            |> roll (Skipped(greyWolf, "dead"))
+            |> fun script ->
+                // With nobody else to bite, the wolf only grazes the leader, who must stand for round 3.
+                let amount = if bitten.Id = leader.Id then 1 else script.World.Characters[bitten.Id].Hp.Current
+                script |> strike scarredWolf bitten.Id 17 amount
+            |> fun script ->
+                let tally = { Successes = 1; Failures = 0 }
+
+                if bitten.Id <> leader.Id && script.World.Characters[bitten.Id].Life = Down then
+                    script
+                    |> roll (DeathSave(bitten.Id, d20 13 0, tally))
+                    |> apply [ DeathSaveRolled(bitten.Id, tally) ]
+                else
+                    script
+            |> apply [ RoundBegan 3 ]
+
+        Ok(
+            page
+                number
+                input
+                2
+                []
+                script
+                $"The grey wolf falls; {bitten.Name} goes down under the scarred wolf."
+                $"{leader.Name} drove the blade home and the grey wolf lay still. The scarred wolf did not stop: it hit {bitten.Name} at the knees and bore them down into the frost. {bitten.Name} lay there, breath ragged, holding on."
+                $"{bitten.Name} down in the frost, a scarred wolf over them, {leader.Name} turning"
+        )
+    | [] -> Error "nobody in the party can fight"
+
+/// Round 3: the leader slays the scarred wolf with a critical hit and the fight is won; fight XP by Core.
+let private roundThree (world: World) (combat: Combat) (number: int) (input: string) =
+    match combat.Order |> List.filter (fun combatant -> combatant.Side = PartySide) |> List.choose (fun combatant -> world.Characters.TryFind combatant.Id) with
+    | leader :: _ ->
+        let scarred = world.Characters[scarredWolf]
+
+        let script =
+            { World = world; Events = []; Rolls = []; Actions = [] }
+            |> strike leader.Id scarredWolf 20 (scarred.Hp.Current + 3)
+            |> fun script ->
+                script
+                |> apply [ FightEnded FightEnd.Won ]
+                |> apply (Decide.awardFightXp script.World [ greyWolf; scarredWolf ])
+
+        Ok(
+            page
+                number
+                input
+                3
+                []
+                script
+                "The scarred wolf falls and the fight is won."
+                $"{leader.Name} met the scarred wolf's leap with the point of the blade. It fell without a sound, and the dusk was quiet again."
+                $"{leader.Name} standing over two still wolves in the frost"
+        )
+    | [] -> Error "nobody in the party can fight"
+
+/// The canned fight's next page after `world` (the story so far), if this turn belongs to it: the next round while
+/// a fight runs, or round 1 when the words mention wolves. None: not a fight turn.
+let next (world: World) (number: int) (input: string) : Result<Page, string> option =
+    match world.Combat with
+    | Some combat when combat.Round = 2 -> Some(roundTwo world combat number input)
+    | Some combat when combat.Round >= 3 -> Some(roundThree world combat number input)
+    | Some _ -> Some(Error "the canned fight only knows rounds 1 to 3")
+    | None when starts input -> Some(roundOne world number input)
+    | None -> None

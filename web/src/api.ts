@@ -120,24 +120,53 @@ export interface JournalEntry {
   Summary: string;
 }
 
-export type RollOutcome = "success" | "failure" | "hit" | "critical" | "miss" | "win" | "loss" | "refused";
+export type RollOutcome =
+  | "success"
+  | "failure"
+  | "hit"
+  | "critical"
+  | "miss"
+  | "win"
+  | "loss"
+  | "refused"
+  // Round pages (#102)
+  | "initiative"
+  | "skipped"
+  | "closed";
+
+export type SideWord = "party" | "foe";
 
 export interface RollView {
   Who: string;
   What: string;
-  Faces: number[];
+  Faces: number[]; // empty when no die was rolled (a refused, skipped or closed turn)
   Kept: number;
   Modifier: number;
   Total: number;
-  Against: string;
+  Against: string; // "" for initiative and turns with no die
   Outcome: RollOutcome;
   Damage?: number;
   Reason?: string;
+  /** Round pages only: the roller's side, whose turn (a character id; none for initiative) and the round. */
+  Side?: SideWord;
+  Turn?: string;
+  Round?: number;
+}
+
+/** One combatant in a round page's order of battle: a word for their health, never numbers. */
+export interface CombatantView {
+  Id: string;
+  Name: string;
+  Side: SideWord;
+  Health: "unhurt" | "hurt" | "bloodied" | "down" | "dead";
+  Defaulted: boolean; // a party member given no order this round
 }
 
 export interface PageDice {
   Number: number;
   Rolls: RollView[];
+  Round?: number; // the fight's round; absent outside a fight
+  Order?: CombatantView[]; // initiative order, highest first; absent outside a fight
 }
 
 export interface StoryView {

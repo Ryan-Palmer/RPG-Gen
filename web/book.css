@@ -398,6 +398,65 @@ button { font: inherit; color: inherit; }
 .outcome-failure .badge-verdict, .outcome-miss .badge-verdict, .outcome-loss .badge-verdict { color: var(--woad); }
 .natural-20 .badge-verdict { color: var(--ochre); }
 
+/* ---------- A round of a fight (#102) ---------- */
+
+/* Turns with no die: a pale seal with a mark (never a "0"). Foes' seals are a darker wax. */
+.outcome-skipped .seal, .outcome-closed .seal { --wax: #7d6a52; --wax-dark: #3e3124; }
+.outcome-skipped .badge-verdict, .outcome-closed .badge-verdict { color: var(--faded); }
+.outcome-initiative .seal { --wax: #8a6a2a; --wax-dark: #4a3510; }
+.outcome-initiative .badge-verdict { color: var(--ochre); }
+.side-foe .seal { --wax: #4a1810; --wax-dark: #1e0804; }
+.side-foe.outcome-failure .seal, .side-foe.outcome-miss .seal { --wax: #2e3338; --wax-dark: #101214; }
+.side-foe.natural-20 .seal { --wax: #7a5410; --wax-dark: #3a2604; }
+
+/* The order of battle, under the running head: names in initiative order with a word for how each stands. */
+.battle {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em 0.7em;
+  flex-wrap: wrap;
+  font-size: 0.8em;
+  margin: -0.2em 0 0.5em;
+  padding-bottom: 0.4em;
+  border-bottom: 1px dotted rgba(43, 29, 20, 0.35);
+}
+.round-label { font-variant: small-caps; letter-spacing: 0.14em; color: var(--vermilion); font-weight: 600; }
+.order-of-battle { display: flex; flex-wrap: wrap; gap: 0.25em 0.2em; margin: 0; padding: 0; list-style: none; }
+.combatant { display: inline-flex; align-items: baseline; gap: 0.3em; }
+.combatant + .combatant::before { content: "›"; color: var(--faded); margin-right: 0.2em; }
+.combatant-name { font-variant: small-caps; letter-spacing: 0.04em; }
+.side-foe .combatant-name { color: var(--leather); font-weight: 600; }
+.combatant-health { font-style: italic; color: var(--faded); }
+.health-bloodied .combatant-health { color: var(--vermilion); }
+.health-down .combatant-health, .health-dead .combatant-health { color: var(--ink); font-weight: 600; }
+.health-dead .combatant-name { text-decoration: line-through; color: var(--faded); }
+.combatant-default {
+  font-size: 0.85em; font-variant: small-caps; letter-spacing: 0.06em;
+  color: var(--woad); border: 1px solid rgba(47, 75, 94, 0.4); border-radius: 0.6em; padding: 0 0.35em;
+}
+
+/* A round's dice, grouped by turn in initiative order: the actor's name over their seals. */
+.round-dice { flex-direction: column; align-items: stretch; gap: 0.45em; }
+.turn-group { display: grid; grid-template-columns: 7.5em 1fr; align-items: center; gap: 0.6em; }
+.turn-name {
+  font-variant: small-caps; letter-spacing: 0.06em; font-size: 0.86em;
+  text-align: right; color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+.turn-group.side-foe .turn-name { color: var(--leather); font-weight: 600; }
+.turn-initiative .turn-name { color: var(--ochre); }
+.turn-seals { display: flex; flex-wrap: wrap; gap: 0.5em 1.1em; }
+/* A turn's name heads its group, so its seals need not repeat it (initiative seals keep theirs). Initiative seals
+   are compact (who and the total), so they share a row and leave the story room. */
+.turn-group:not(.turn-initiative) .badge-who { display: none; }
+.turn-initiative { align-items: start; }
+.turn-initiative .turn-name { padding-top: 0.9em; }
+.turn-initiative .badge-what, .turn-initiative .badge-sum { display: none; }
+@media (max-width: 700px) {
+  .turn-group { grid-template-columns: 1fr; gap: 0.2em; }
+  .turn-name { text-align: left; }
+}
+
 /* ---------- A page being written ---------- */
 
 .stage {

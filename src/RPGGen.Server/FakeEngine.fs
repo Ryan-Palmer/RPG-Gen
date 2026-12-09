@@ -109,21 +109,28 @@ let create (title: string) (canned: Page list) (pace: float) : Backend =
                 match Commands.ofInput world input with
                 | Some(Error reason) -> return Error reason
                 | command ->
-                    let canned = nextPage canned pages input
-
+                // The canned fight (#102): a turn that mentions wolves starts it, and each turn while it runs plays
+                // the next round, with its own orders; any other turn is the next canned page.
+                match FakeFight.next world pages.Length input with
+                | Some(Error reason) -> return Error reason
+                | fight ->
                     let page =
-                        match command with
-                        | Some(Ok actions) -> { canned with Actions = actions }
-                        | _ -> canned
+                        match fight, command with
+                        | Some(Ok round), _ -> round
+                        | _, Some(Ok actions) -> { nextPage canned pages input with Actions = actions }
+                        | _ -> nextPage canned pages input
 
                     if command.IsNone then
                         emit (Pipeline.Stage "interpreting")
                         do! pause pauses.Interpret cancel
 
+                    // The dice lines name the round's wolves, which round 1's own events bring in.
+                    let named = if page.Round.IsSome then Evolve.fold world page.Events else world
+
                     emit (Pipeline.Interpreted page.Actions)
                     emit (Pipeline.Stage "rolling")
                     do! pause pauses.Roll cancel
-                    emit (Pipeline.Rolled(Prompts.rolls world page.Rolls))
+                    emit (Pipeline.Rolled(Prompts.rolls named page.Rolls))
                     emit (Pipeline.Stage "resolving")
                     do! pause pauses.Resolve cancel
                     emit (Pipeline.Resolved(page.Beat, page.Summary, page.Rejected.Length, page.Shot))

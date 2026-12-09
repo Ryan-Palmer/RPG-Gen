@@ -143,6 +143,18 @@ figure img { display: block; width: 100%; height: auto; }
 .outcome-failure .verdict, .outcome-miss .verdict, .outcome-loss .verdict { color: var(--ink-soft); }
 .outcome-refused { color: var(--vermilion); }
 
+/* A round page (#102): "Round N" over the action, the order of battle, the margin's notes grouped by turn. */
+.round-head {
+  margin: 0 0 1mm;
+  font-variant: small-caps; letter-spacing: 0.12em;
+  color: var(--vermilion);
+}
+.order-of-battle { margin: 0 0 3mm; font-size: 0.8em; font-style: italic; color: var(--ink-soft); }
+.turn { margin: 0 0 1.2em; break-inside: avoid; }
+.turn .note { margin-bottom: 0.3em; }
+.turn-head { margin: 0 0 0.3em; font-style: normal; font-variant: small-caps; letter-spacing: 0.06em; color: var(--ink); }
+.turn-foe { padding-left: 2mm; border-left: 2px solid var(--ink-soft); }
+
 .folio { margin: 1em 0 0; text-align: center; color: var(--faded); font-size: 0.85em; }
 
 /* The company's sheets */
