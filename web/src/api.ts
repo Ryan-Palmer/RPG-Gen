@@ -148,6 +148,32 @@ export interface StoryView {
   Names: Record<string, string>;
   Clock: string;
   Weather: string;
+  People: PersonView[];
+}
+
+/** Something the party saw happen to someone they met, on a page. */
+export interface PersonNote {
+  Page: number;
+  Text: string;
+}
+
+/** A non-player character the party has met, as last seen (StoryView's Bestiary.PersonView). */
+export interface PersonView {
+  Id: string;
+  Name: string;
+  Visual: string;
+  Description: string;
+  Attitude: "hostile" | "indifferent" | "friendly";
+  Befriended: boolean;
+  Life: "alive" | "down" | "dead";
+  Fate: "slain" | "dead" | "fallen" | "fled" | "here" | "parted";
+  FatePage?: number;
+  Met: number;
+  MetAt: string;
+  LastSeen: number;
+  LastSeenAt: string;
+  Notes: PersonNote[];
+  Portrait?: string;
 }
 
 /** A stored page's picture, drawn after the page was shown (a pictures.jsonl line). */

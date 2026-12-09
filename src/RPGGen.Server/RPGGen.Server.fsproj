@@ -8,6 +8,7 @@
     <Compile Include="Backend.fs" />
     <Compile Include="FakeEngine.fs" />
     <Compile Include="Pictures.fs" />
+    <Compile Include="Bestiary.fs" />
     <Compile Include="StoryView.fs" />
     <Compile Include="Bound.fs" />
     <EmbeddedResource Include="Bound.css" LogicalName="RPGGen.Server.Bound.css" />

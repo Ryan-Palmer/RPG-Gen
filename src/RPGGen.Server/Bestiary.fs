@@ -1,0 +1,245 @@
+/// The Bestiary ribbon: the non-player characters the party has met, as the party saw them. Players-safe by
+/// construction: someone counts as met only on pages where they stood (not hidden) where the party stood, and
+/// everything shown comes from those pages: their state as last seen, and what happened to them on pages the
+/// party was there for. Never their concept (the DM's private notion of them), stats, hit points, tags, or
+/// where they went after the party lost sight of them.
+module RPGGen.Server.Bestiary
+
+open System
+open RPGGen.Core
+
+/// Something the party saw happen to them, on a page.
+type PersonNote = { Page: int; Text: string }
+
+type PersonView =
+    { Id: string
+      Name: string
+      Visual: string
+      /// As last seen.
+      Description: string
+      /// hostile | indifferent | friendly, as last seen
+      Attitude: string
+      /// Turned friendly while the party was there.
+      Befriended: bool
+      /// alive | down | dead, as last seen
+      Life: string
+      /// slain | dead | fallen | fled | here | parted
+      Fate: string
+      /// The page that sealed the fate (slain, dead, fallen, fled).
+      FatePage: int option
+      Met: int
+      MetAt: string
+      LastSeen: int
+      LastSeenAt: string
+      Notes: PersonNote list
+      /// Their portrait, relative to the story folder, once it has been drawn.
+      Portrait: string option }
+
+let private placeName (world: World) =
+    world.Locations.TryFind world.PartyLocation |> Option.map _.Name |> Option.defaultValue ""
+
+/// A non-player character standing with the party, not hidden.
+let private withParty (world: World) (id: CharacterId) =
+    match World.tryCharacter id world with
+    | Some character ->
+        character.Kind = NonPlayer
+        && character.Location = world.PartyLocation
+        && not (character.Tags.Contains "hidden")
+    | None -> false
+
+/// One event of a page and the world on either side of it.
+type private Moment = { Event: Event; Before: World; After: World }
+
+/// One page, the world on either side of it, and its events one by one.
+type private Step =
+    { Page: Page
+      Before: World
+      After: World
+      Moments: Moment list }
+
+let private step (before: World) (page: Page) =
+    let worlds = page.Events |> List.scan Evolve.evolve before
+
+    { Page = page
+      Before = before
+      After = List.last worlds
+      Moments = List.map3 (fun event before after -> { Event = event; Before = before; After = after }) page.Events (List.take page.Events.Length worlds) (List.tail worlds) }
+
+let private steps (pages: Page list) =
+    pages
+    |> List.mapFold (fun world page -> let next = step world page in next, next.After) Evolve.empty
+    |> fst
+
+/// Hidden when the page ends: unseen for the whole page. A character the Resolver creates and then tags hidden
+/// passes through an untagged moment between the two events; that moment must not count as meeting them.
+let private hiddenAtEnd (id: CharacterId) (step: Step) =
+    World.tryCharacter id step.After |> Option.exists (fun character -> character.Tags.Contains "hidden")
+
+/// The events of a page that happened while they were with the party (just before or just after each one):
+/// nothing that happened to them once the party had left them, or before the party arrived.
+let private seenEvents (id: CharacterId) (step: Step) =
+    if hiddenAtEnd id step then
+        []
+    else
+        step.Moments |> List.filter (fun moment -> withParty moment.Before id || withParty moment.After id)
+
+/// Every state of the world during a page: before it, and after each of its events.
+let private states (step: Step) =
+    step.Before :: (step.Moments |> List.map _.After)
+
+/// The party saw them on this page.
+let private seenOn (id: CharacterId) (step: Step) =
+    not (hiddenAtEnd id step) && states step |> List.exists (fun world -> withParty world id)
+
+/// Where the party stood with them on a page: the first or the last place they were together.
+let private together (pick: (World -> bool) -> World list -> World option) (id: CharacterId) (step: Step) =
+    states step |> pick (fun world -> withParty world id) |> Option.map placeName |> Option.defaultValue ""
+
+/// The world as the party last saw them on a page: its end if they were still there, else just after the last
+/// thing the party saw (they left, or the party did).
+let private scene (id: CharacterId) (step: Step) =
+    if withParty step.After id then
+        step.After
+    else
+        seenEvents id step |> List.tryLast |> Option.map _.After |> Option.defaultValue step.Before
+
+
+let private attitude =
+    function
+    | Hostile -> "hostile"
+    | Indifferent -> "indifferent"
+    | Friendly -> "friendly"
+
+let private life =
+    function
+    | Alive -> "alive"
+    | Down -> "down"
+    | Dead -> "dead"
+
+/// "SleightOfHand" -> "sleight of hand"
+let private lowerWords (caseName: string) =
+    caseName
+    |> Seq.mapi (fun index letter -> if index > 0 && Char.IsUpper letter then $" {letter}" else string letter)
+    |> String.concat ""
+    |> _.ToLowerInvariant()
+
+/// The party members who struck them on a page (its attack rolls), by name.
+let private struckBy (world: World) (id: CharacterId) (page: Page) =
+    page.Rolls
+    |> List.choose (function
+        | Attacked(attacker, target, _, _, _, hit, _, _) when target = id && hit && List.contains attacker world.Party ->
+            World.tryCharacter attacker world |> Option.map _.Name
+        | _ -> None)
+    |> List.distinct
+
+let private names (list: string list) =
+    match List.rev list with
+    | [] -> ""
+    | [ one ] -> one
+    | last :: rest -> $"""{String.Join(", ", List.rev rest)} and {last}"""
+
+/// What the party saw happen to them on one page.
+let private notesOn (id: CharacterId) (step: Step) : string list =
+    seenEvents id step
+    |> List.map _.Event
+    |> List.choose (function
+        | AttitudeChanged(who, value) when who = id -> Some $"Turned {attitude value}"
+        | DescriptionUpdated(Character who, text) when who = id -> Some text
+        | Damaged(who, amount, _, reason, _) when who = id -> Some $"Took {amount} damage ({reason})"
+        | Healed(who, amount, _) when who = id -> Some $"Healed {amount}"
+        | LifeChanged(who, Dead) when who = id ->
+            match struckBy step.After id step.Page with
+            | [] -> Some "Died"
+            | strikers -> Some $"Slain by {names strikers}"
+        | LifeChanged(who, Down) when who = id -> Some "Fell"
+        | LifeChanged(who, Alive) when who = id -> Some "Back on their feet"
+        | ConditionAdded(who, condition, _) when who = id -> Some $"Became {lowerWords (string condition)}"
+        | ConditionRemoved(who, condition) when who = id -> Some $"No longer {lowerWords (string condition)}"
+        | CharacterMoved(who, _) when who = id && not (withParty step.After id) -> Some "Left the party's sight"
+        | _ -> None)
+
+/// Something the party saw happen to them on a page.
+let private saw (id: CharacterId) (step: Step) (happened: Event -> bool) =
+    seenEvents id step |> List.exists (fun moment -> happened moment.Event)
+
+let private died id step =
+    saw id step (function
+        | LifeChanged(who, Dead) -> who = id
+        | _ -> false)
+
+let private fell id step =
+    saw id step (function
+        | LifeChanged(who, Down) -> who = id
+        | _ -> false)
+
+/// They moved away from the party (fled, or went their way) on this page.
+let private wentOff id (step: Step) =
+    not (withParty step.After id)
+    && saw id step (function
+        | CharacterMoved(who, _) -> who = id
+        | _ -> false)
+
+let private turnedFriendly id step =
+    saw id step (function
+        | AttitudeChanged(who, Friendly) -> who = id
+        | _ -> false)
+
+/// One person, from the pages the party saw them on (oldest first; at least one).
+let private personView
+    (portraitOf: CharacterId -> string option)
+    (now: World)
+    (id: CharacterId)
+    (first: Step, last: Step, seen: Step list)
+    (character: Character)
+    =
+    let pageOf (step: Step) = step.Page.Number
+
+    let fate, fatePage =
+        match character.Life with
+        | Dead ->
+            let death = seen |> List.tryFindBack (died id)
+            let slain = death |> Option.exists (fun step -> not (struckBy step.After id step.Page).IsEmpty)
+            (if slain then "slain" else "dead"), death |> Option.map pageOf
+        | Down -> "fallen", seen |> List.tryFindBack (fell id) |> Option.map pageOf
+        | Alive when withParty now id -> "here", None
+        | Alive when wentOff id last -> "fled", Some(pageOf last)
+        | Alive -> "parted", None
+
+    { Id = Id.character id
+      Name = character.Name
+      Visual = character.Visual
+      Description = character.Description
+      Attitude = attitude character.Attitude
+      Befriended = character.Attitude = Friendly && seen |> List.exists (turnedFriendly id)
+      Life = life character.Life
+      Fate = fate
+      FatePage = fatePage
+      Met = pageOf first
+      MetAt = together List.tryFind id first
+      LastSeen = pageOf last
+      LastSeenAt = together List.tryFindBack id last
+      Notes =
+        { Page = pageOf first
+          Text = $"Met at {together List.tryFind id first}" }
+        :: (seen |> List.collect (fun step -> notesOn id step |> List.map (fun text -> { Page = pageOf step; Text = text })))
+      Portrait = portraitOf id }
+
+/// Everyone the party has met, in the order they were met.
+let people (portraitOf: CharacterId -> string option) (pages: Page list) : PersonView list =
+    let steps = steps pages
+    let now = steps |> List.tryLast |> Option.map _.After |> Option.defaultValue Evolve.empty
+
+    now.Characters.Values
+    |> Seq.filter (fun character -> character.Kind = NonPlayer)
+    |> Seq.toList
+    |> List.choose (fun character ->
+        let seen = steps |> List.filter (seenOn character.Id)
+
+        match seen with
+        | [] -> None
+        | first :: _ ->
+            let last = List.last seen
+
+            World.tryCharacter character.Id (scene character.Id last)
+            |> Option.map (personView portraitOf now character.Id (first, last, seen)))
+    |> List.sortBy (fun person -> person.Met, person.Name)

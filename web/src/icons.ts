@@ -66,6 +66,12 @@ export const icons = {
   map: icon(
     `<path d="M4 7l7-3 10 3 7-3v21l-7 3-10-3-7 3Z"/><path d="M11 4v21M21 7v21" stroke-width="1"/><path d="M14 14l2 2 3-4" stroke-width="1.2"/>`,
   ),
+  frame: icon(
+    `<rect x="4" y="5" width="24" height="22" rx="1"/><rect x="8" y="9" width="16" height="14" stroke-width="1"/><path d="M8 20l5-5 4 4 3-3 4 4" stroke-width="1.1"/><circle cx="20" cy="13" r="1.4" stroke-width="1"/>`,
+  ),
+  eye: icon(
+    `<path d="M3 16c3.5-5.5 8-8 13-8s9.5 2.5 13 8c-3.5 5.5-8 8-13 8S6.5 21.5 3 16Z"/><circle cx="16" cy="16" r="4.2"/><circle cx="16" cy="16" r="1.3" stroke-width="1"/>`,
+  ),
   tear: icon(`<path d="M6 5h20v22H6z"/><path d="M6 17l4-2 3 3 4-3 3 2 3-2 3 2" stroke-width="1.2"/>`),
 };
 

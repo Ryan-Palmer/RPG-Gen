@@ -1,0 +1,140 @@
+/// The Bestiary: the non-player characters met, only as the party saw them.
+module RPGGen.Server.Tests.BestiaryTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Server
+
+let private fixture = Fixture.story
+let private people (story: Store.Story) = Bestiary.people (fun _ -> None) story.Pages
+let private tam = CharacterId "old-tam"
+let private landing = LocationId "old-ferry-landing" // where the party is at the end of the fixture
+let private cliffFoot = LocationId "cliff-foot"
+
+/// The fixture with more pages, each carrying its events.
+let private withPages (pages: Event list list) : Store.Story =
+    let last = List.last fixture.Pages
+
+    { fixture with
+        Pages =
+            fixture.Pages
+            @ (pages
+               |> List.mapi (fun index events ->
+                   { last with
+                       Number = last.Number + 1 + index
+                       Rolls = []
+                       Events = events })) }
+
+/// A new non-player character, made from Old Tam: alive, somewhere, with tags.
+let private stranger (id: string) (name: string) (location: LocationId) (tags: string list) =
+    let tamThen = fixture.World.Characters[tam]
+
+    { tamThen with
+        Id = CharacterId id
+        Name = name
+        Location = location
+        Life = Alive
+        Hp = { tamThen.Hp with Current = tamThen.Hp.Max }
+        Attitude = Indifferent
+        Description = $"{name}, as first seen"
+        Tags = Set.ofList tags }
+
+let private named (name: string) (list: Bestiary.PersonView list) = list |> List.find (fun person -> person.Name = name)
+
+[<Tests>]
+let tests =
+    testList
+        "bestiary"
+        [ test "Old Tam: met on page 2 at the landing, slain by Bram on page 6, as last seen" {
+              let tamView = people fixture |> List.exactlyOne
+              Expect.equal tamView.Name "Old Tam" "the fixture's only non-player character"
+              Expect.equal tamView.Met 2 "met when he was created beside the party"
+              Expect.equal tamView.MetAt "Old Ferry Landing" "where the party was"
+              Expect.equal tamView.Fate "slain" "a party member's hit killed him"
+              Expect.equal tamView.FatePage (Some 6) "on page 6"
+              Expect.equal tamView.Life "dead" "dead"
+              Expect.equal tamView.Description "a lifeless fisherman lying on the pier" "his description as last seen"
+              let notes = tamView.Notes |> List.map (fun note -> note.Page, note.Text)
+              Expect.contains notes (2, "Met at Old Ferry Landing") "how they met"
+              Expect.contains notes (6, "Took 7 damage (Bram's Longsword)") "the blow"
+              Expect.contains notes (6, "Slain by Bram") "who slew him"
+          }
+
+          test "the view carries the people, with a drawn portrait" {
+              let drawn (CharacterId id) = if id = "old-tam" then Some "portraits/old-tam.png" else None
+              let view = StoryView.ofStoryWith drawn fixture
+              Expect.equal (view.People |> List.map _.Portrait) [ Some "portraits/old-tam.png" ] "Old Tam's portrait"
+          }
+
+          test "someone never where the party was, or hidden where it is, has not been met" {
+              // The Resolver's NewCharacter has no tags: a hidden character comes as CharacterCreated, then TagSet.
+              let story =
+                  withPages
+                      [ [ CharacterCreated(stranger "far-off" "Far-Off Fenn" cliffFoot [])
+                          CharacterCreated(stranger "lurker" "The Lurker" landing [])
+                          TagSet(Character(CharacterId "lurker"), "hidden")
+                          Damaged(CharacterId "lurker", 1, Piercing, "a bramble", { Current = 3; Max = 4; Temp = 0 }) ] ]
+
+              Expect.equal (people story |> List.map _.Name) [ "Old Tam" ] "only Old Tam"
+              let json = Json.serialize (StoryView.ofStory story).People
+              Expect.isFalse (json.Contains "Fenn" || json.Contains "Lurker") "neither is in the view's People"
+          }
+
+          test "someone hidden is met on the page they are revealed, with nothing from before" {
+              let lurker = CharacterId "lurker"
+
+              let story =
+                  withPages
+                      [ [ CharacterCreated(stranger "lurker" "The Lurker" landing [ "hidden" ])
+                          AttitudeChanged(lurker, Hostile) ]
+                        [ TagRemoved(Character lurker, "hidden") ] ]
+
+              let lurkerView = people story |> named "The Lurker"
+              Expect.equal lurkerView.Met 10 "met when revealed"
+              Expect.equal (lurkerView.Notes |> List.map _.Text) [ "Met at Old Ferry Landing" ] "the hidden turn is not seen"
+          }
+
+          test "what happens after the party leaves someone stays unknown" {
+              let bess = CharacterId "bess"
+
+              let story =
+                  withPages
+                      [ [ CharacterCreated(stranger "bess" "Bess" landing []) ]
+                        [ PartyMoved(cliffFoot, fixture.World.Party) ]
+                        [ Damaged(bess, 9, Piercing, "an arrow from the dark", { Current = 0; Max = 4; Temp = 0 })
+                          LifeChanged(bess, Dead)
+                          DescriptionUpdated(Character bess, "a body in the reeds")
+                          AttitudeChanged(bess, Hostile) ] ]
+
+              let bessView = people story |> named "Bess"
+              Expect.equal bessView.Life "alive" "alive as last seen"
+              Expect.equal bessView.Fate "parted" "the party went its way"
+              Expect.equal bessView.Attitude "indifferent" "as last seen"
+              Expect.equal bessView.Description "Bess, as first seen" "as last seen"
+              Expect.equal bessView.LastSeen 10 "on the page the party left"
+              Expect.equal bessView.LastSeenAt "Old Ferry Landing" "at the landing"
+              Expect.equal (bessView.Notes |> List.map _.Text) [ "Met at Old Ferry Landing" ] "nothing from off stage"
+          }
+
+          test "someone who walks away flees; someone who turns friendly is befriended; someone present is here" {
+              let gull = CharacterId "gull"
+              let wren = CharacterId "wren"
+
+              let story =
+                  withPages
+                      [ [ CharacterCreated(stranger "gull" "Gull" landing [])
+                          CharacterCreated(stranger "wren" "Wren" landing []) ]
+                        [ AttitudeChanged(gull, Hostile); CharacterMoved(gull, cliffFoot); AttitudeChanged(wren, Friendly) ] ]
+
+              let met = people story
+              let gullView = met |> named "Gull"
+              Expect.equal gullView.Fate "fled" "moved off on page 10"
+              Expect.equal gullView.FatePage (Some 10) "page 10"
+              Expect.equal gullView.Attitude "hostile" "turned hostile before leaving"
+              Expect.contains (gullView.Notes |> List.map _.Text) "Left the party's sight" "the party saw him go"
+              let wrenView = met |> named "Wren"
+              Expect.equal wrenView.Fate "here" "still with the party"
+              Expect.isTrue wrenView.Befriended "turned friendly in front of the party"
+              Expect.equal (met |> List.map _.Name) [ "Old Tam"; "Gull"; "Wren" ] "in the order met"
+          } ]

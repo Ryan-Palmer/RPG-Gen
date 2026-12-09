@@ -1,5 +1,5 @@
 import { storyFile } from "./api.js";
-import { coin, el, signed, svg } from "./dom.js";
+import { coin, el, roman, signed, svg } from "./dom.js";
 import { bust, icons, itemIcon } from "./icons.js";
 import { bindLink } from "./bind.js";
 const title = (text, icon) => el("h2", { class: "panel-title" }, svg(icon, "panel-icon"), el("span", { text }));
@@ -85,6 +85,70 @@ function journal(view, actions, current) {
         return node;
     });
 }
+// ---------- Gallery ----------
+/** One plate in the gallery: the picture, or the shot it will show on an empty plate; a click opens its page. */
+function galleryPlate(page, view, actions) {
+    const opening = page.Number === 0;
+    const picture = page.Image
+        ? el("img", {
+            class: "gallery-image",
+            src: storyFile(view.Header.Id, page.Image, page.ImagePrompt),
+            alt: page.Shot?.Shot ?? (opening ? `Frontispiece: ${view.Header.Title}` : `Plate ${roman(page.Number)}`),
+            loading: "lazy",
+        })
+        : el("span", { class: "gallery-empty" }, el("span", { class: "gallery-shot", text: page.Shot?.Shot ?? (opening ? view.Header.Title : "No shot was set down for this plate.") }), el("span", { class: "gallery-note", text: "Plate to be engraved" }));
+    const open = el("button", { type: "button", class: "gallery-button", "data-page": page.Number, title: opening ? "Open the opening page" : `Open page ${page.Number}` }, el("span", { class: "gallery-frame" }, picture), el("span", { class: "gallery-caption" }, el("span", { class: "gallery-number", text: opening ? "Frontispiece" : `Plate ${roman(page.Number)} · page ${page.Number}` }), el("span", { class: "gallery-action", text: opening ? view.Header.Title : page.Input })));
+    open.addEventListener("click", () => actions.goToPage(page.Number));
+    return el("li", { class: page.Image ? "gallery-plate drawn" : "gallery-plate", "data-number": page.Number }, open);
+}
+/** Every plate of the story in one view, then the party's portraits. */
+function gallery(view, actions) {
+    const drawn = view.Pages.filter((page) => page.Image).length;
+    const count = view.Pages.length;
+    return [
+        title("The Gallery", icons.frame),
+        el("p", { class: "panel-sub", text: `${drawn} of ${count} ${count === 1 ? "plate" : "plates"} engraved` }),
+        el("ol", { class: "gallery" }, ...view.Pages.map((page) => galleryPlate(page, view, actions))),
+        el("h4", { class: "gallery-heading", text: "The party" }),
+        view.Party.length
+            ? el("ul", { class: "gallery-party" }, ...view.Party.map((character) => el("li", { class: "gallery-sitter", "data-id": character.Id }, portrait(character, view.Header.Id), el("span", { class: "gallery-sitter-name", text: character.Name }))))
+            : empty("No one has joined the tale yet."),
+    ];
+}
+// ---------- Bestiary ----------
+const fates = {
+    slain: "Slain",
+    dead: "Dead",
+    fallen: "Fallen",
+    fled: "Fled",
+    here: "With the party",
+    parted: "Parted",
+};
+/** A page reference that opens the page. */
+function pageLink(number, actions, text = number === 0 ? "opening" : `p. ${number}`) {
+    const link = el("button", { type: "button", class: "page-link", "data-page": number, title: number === 0 ? "Open the opening page" : `Open page ${number}`, text });
+    link.addEventListener("click", () => actions.goToPage(number));
+    return link;
+}
+function personCard(person, storyId, actions) {
+    const mood = person.Befriended ? "Befriended" : person.Attitude.charAt(0).toUpperCase() + person.Attitude.slice(1);
+    const fate = fates[person.Fate] ?? person.Fate;
+    const fatePage = person.FatePage;
+    return el("article", { class: `person fate-${person.Fate} attitude-${person.Attitude}${person.Befriended ? " befriended" : ""}`, "data-id": person.Id }, el("div", { class: "person-head" }, portrait(person, storyId), el("div", { class: "person-names" }, el("h3", { class: "person-name", text: person.Name }), el("ul", { class: "tags", "aria-label": "Attitude and fate" }, el("li", { class: "tag attitude", text: mood }), el("li", { class: "tag fate", title: fatePage !== undefined ? `On page ${fatePage}` : "" }, fate, fatePage !== undefined ? ` · p. ${fatePage}` : "")), el("p", { class: "person-description", text: person.Description }))), el("p", { class: "person-met" }, "Met ", pageLink(person.Met, actions, person.Met === 0 ? "at the opening" : `on page ${person.Met}`), person.MetAt ? ` at ${person.MetAt}` : "", person.LastSeen !== person.Met
+        ? el("span", {}, "; last seen ", pageLink(person.LastSeen, actions, `on page ${person.LastSeen}`), person.LastSeenAt && person.LastSeenAt !== person.MetAt ? ` at ${person.LastSeenAt}` : "")
+        : null, "."), person.Notes.length > 1
+        ? el("ol", { class: "person-notes", "aria-label": "What the party saw" }, ...person.Notes.slice(1).map((note) => el("li", {}, pageLink(note.Page, actions), el("span", { class: "person-note", text: note.Text }))))
+        : null);
+}
+function bestiary(view, actions) {
+    return [
+        title("The Bestiary", icons.eye),
+        el("p", { class: "panel-sub", text: "Every soul and creature the party has met, as last seen" }),
+        view.People.length
+            ? el("div", { class: "people" }, ...view.People.map((person) => personCard(person, view.Header.Id, actions)))
+            : empty("The party has met no one yet."),
+    ];
+}
 // ---------- Library ----------
 /** "And" between the last two names: "Mira and Bram", "Ysolde, Fenn and Tam". */
 const names = (list) => (list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`);
@@ -134,5 +198,9 @@ export function panelContent(name, view, stories, tales, current, actions) {
             ];
         case "journal":
             return journal(view, actions, current);
+        case "gallery":
+            return gallery(view, actions);
+        case "bestiary":
+            return bestiary(view, actions);
     }
 }
