@@ -2,20 +2,21 @@ module RPGGen.Server.Program
 
 open System
 open System.IO
-open System.Threading.Channels
+open System.Threading
 open System.Threading.Tasks
 open Microsoft.AspNetCore.Builder
 open Microsoft.AspNetCore.Http
 open Microsoft.Extensions.Configuration
 open Microsoft.Extensions.DependencyInjection
 open Microsoft.Extensions.FileProviders
-open Microsoft.FSharp.Reflection
-open FSharp.Control
+open Microsoft.Extensions.Hosting
+open FsToolkit.ErrorHandling
 open Giraffe
 open Giraffe.EndpointRouting
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Server.Backend
+open RPGGen.Server.Replies // after Giraffe: its json is ours
 
 type TurnRequest = { Input: string }
 
@@ -35,16 +36,6 @@ let rec private findRoot (directory: DirectoryInfo) =
 
 let repoRoot = findRoot (DirectoryInfo(AppContext.BaseDirectory))
 
-let json (value: 'T) : HttpHandler =
-    fun _ ctx ->
-        task {
-            ctx.Response.ContentType <- "application/json; charset=utf-8"
-            do! ctx.Response.WriteAsync(Json.serialize value)
-            return Some ctx
-        }
-
-let problem status (message: string) : HttpHandler =
-    setStatusCode status >=> json {| error = message |}
 
 /// The answer for a scribe's refusal.
 let refused (refusal: Scribe.Refusal) : HttpHandler =
@@ -71,79 +62,53 @@ let getStory (services: Services) (id: string) : HttpHandler =
         | Ok story -> json (StoryView.ofStory story) next ctx
         | Error error -> problem 404 error next ctx
 
-/// The event's case name ("NarrationDelta"), which is also its JSON tag.
-let private eventName (event: Pipeline.TurnEvent) =
-    (fst (FSharpValue.GetUnionFields(event, typeof<Pipeline.TurnEvent>))).Name
-
-/// Server-sent events: one `event: <Case>` + `data: <json>` per pipeline event.
-let private sse (ctx: HttpContext) (run: Emit -> Task<Result<Page, string>>) =
-    task {
-        ctx.Response.ContentType <- "text/event-stream"
-        ctx.Response.Headers.CacheControl <- "no-cache"
-        let channel = Channel.CreateUnbounded<Pipeline.TurnEvent>()
-
-        let work =
-            task {
-                try
-                    let! outcome = run (channel.Writer.TryWrite >> ignore)
-                    match outcome with
-                    | Error error -> channel.Writer.TryWrite(Pipeline.Failed error) |> ignore
-                    | Ok _ -> ()
-                with error ->
-                    channel.Writer.TryWrite(Pipeline.Failed error.Message) |> ignore
-
-                channel.Writer.Complete()
-            }
-
-        do!
-            channel.Reader.ReadAllAsync(ctx.RequestAborted)
-            |> TaskSeq.iterAsync (fun event ->
-                let event =
-                    match event with
-                    | Pipeline.PageReady page -> Pipeline.PageReady(StoryView.forPlayers page)
-                    | other -> other
-
-                task {
-                    do! ctx.Response.WriteAsync($"event: {eventName event}\ndata: {Json.serialize event}\n\n")
-                    do! ctx.Response.Body.FlushAsync()
-                })
-
-        do! work
-    }
+/// The page as players see it (StoryView.forPlayers: no events, which hold the DM notebook and hidden exits).
+let private forPlayers (emit: Pipeline.TurnEvent -> unit) (event: Pipeline.TurnEvent) =
+    match event with
+    | Pipeline.PageReady page -> emit (Pipeline.PageReady(StoryView.forPlayers page))
+    | other -> emit other
 
 let createStory (services: Services) : HttpHandler =
-    fun _ ctx ->
+    fun next ctx ->
         task {
-            let now = DateTimeOffset.Now
+            let now = DateTimeOffset.UtcNow
+            let seed = uint64 (Random.Shared.NextInt64())
 
-            let header =
+            let header id =
                 { LogVersion = Store.currentLogVersion
-                  Id = Store.newStoryId services.Backend.Title now
+                  Id = id
                   Title = services.Backend.Title
-                  Seed = uint64 (Random.Shared.NextInt64())
+                  Seed = seed
                   Created = now }
 
-            Store.create services.Stories header
-            ctx.Response.Headers["X-Story-Id"] <- header.Id
+            // Two stories begun in the same second get distinct ids; an existing story is never overwritten.
+            match Store.createUnique services.Stories header (Store.newStoryId services.Backend.Title now) with
+            | Error error -> return! problem 500 error next ctx
+            | Ok header ->
+                ctx.Response.Headers["X-Story-Id"] <- header.Id
 
-            do!
-                sse ctx (fun emit ->
-                    task {
-                        // A failed opening leaves no story behind (a header with no pages cannot be played).
-                        try
-                            let! outcome = services.Backend.Opening emit ctx.RequestAborted
+                do!
+                    Sse.stream ctx (fun emit ->
+                        task {
+                            // A failed opening leaves no story behind (a header with no pages cannot be played).
+                            // Only this request's own story: createUnique made it.
+                            try
+                                let! outcome = services.Backend.Opening (forPlayers emit) ctx.RequestAborted
 
-                            match outcome with
-                            | Ok page -> Store.append services.Stories header.Id page
-                            | Error _ -> Store.discard services.Stories header.Id
+                                let stored =
+                                    outcome
+                                    |> Result.bind (fun page -> Store.append services.Stories header.Id page |> Result.map (fun () -> page))
 
-                            return outcome
-                        with error ->
-                            Store.discard services.Stories header.Id
-                            return Error error.Message
-                    })
+                                if stored.IsError then
+                                    Store.discard services.Stories header.Id
 
-            return Some ctx
+                                return stored
+                            with error ->
+                                Store.discard services.Stories header.Id
+                                return Error error.Message
+                        })
+
+                return Some ctx
         }
 
 let takeTurn (services: Services) (id: string) : HttpHandler =
@@ -170,11 +135,13 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
                         | Error error -> return! problem 404 error next ctx
                         | Ok story ->
                             do!
-                                sse ctx (fun emit ->
+                                Sse.stream ctx (fun emit ->
                                     task {
-                                        let! outcome = services.Backend.Turn story.Header story.Pages input emit ctx.RequestAborted
-                                        outcome |> Result.iter (fun page -> Store.append services.Stories id page)
-                                        return outcome
+                                        let! outcome = services.Backend.Turn story.Header story.Pages input (forPlayers emit) ctx.RequestAborted
+
+                                        return
+                                            outcome
+                                            |> Result.bind (fun page -> Store.append services.Stories id page |> Result.map (fun () -> page))
                                     })
 
                             return Some ctx
@@ -191,11 +158,12 @@ let undo (services: Services) (id: string) : HttpHandler =
         }
 
 let endpoints (services: Services) =
-    [ GET [ route "/api/stories" (listStories services); routef "/api/stories/%s" (getStory services) ]
+    // Ids from URLs pass Replies.storyId first: 404 before any scribe or path.
+    [ GET [ route "/api/stories" (listStories services); routef "/api/stories/%s" (Replies.storyId (getStory services)) ]
       POST
           [ route "/api/stories" (createStory services)
-            routef "/api/stories/%s/turns" (takeTurn services)
-            routef "/api/stories/%s/undo" (undo services) ] ]
+            routef "/api/stories/%s/turns" (Replies.storyId (takeTurn services))
+            routef "/api/stories/%s/undo" (Replies.storyId (undo services)) ] ]
 
 /// Settings from the command line (`--urls http://127.0.0.1:5081`, `--fake`) or the environment
 /// (RPGGEN_URLS, RPGGEN_STORIES, RPGGEN_FAKE_ENGINE=1, RPGGEN_FAKE_STORY, RPGGEN_FAKE_PACE).

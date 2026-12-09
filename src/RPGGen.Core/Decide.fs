@@ -313,14 +313,15 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
           for name in spec.Carrying do
               name, Gear, false ]
 
-    // Each item's id must differ from the ids already given to this character's earlier items.
+    // Each item's id must differ from the character's own (not in the world yet) and from the ids already given
+    // to this character's earlier items.
     let kit =
         wanted
         |> List.fold
             (fun (made, taken: Set<string>) (name, kind, equip) ->
                 let item = gearItem world taken.Contains id name kind
                 (item, equip) :: made, taken.Add(Id.item item.Id))
-            ([], Set.empty)
+            ([], Set.singleton (Id.character id))
         |> fst
         |> List.rev
 
@@ -343,7 +344,10 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                     [ notBlank "Name" spec.Name
                       notBlank "Visual" spec.Visual
                       (spec.StatBlock |> Option.forall (Srd.tryStatBlock >> Option.isSome)),
-                      $"""unknown stat block; use one of: {Srd.statBlocks |> List.map _.Key |> String.concat ", "}, or null""" ]
+                      $"""unknown stat block; use one of: {Srd.statBlocks |> List.map _.Key |> String.concat ", "}, or null"""
+                      // Each carried thing becomes an item with an id from its name.
+                      for name in spec.Carrying do
+                          Slug.ofName name <> "", $"Carrying: '{name}' is not a name (it gives an empty id)" ]
 
             return newNpc world spec locationId (CharacterId id)
         }
@@ -484,12 +488,20 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
         validation {
             let! item = findItem world id
 
-            let unequip =
-                [ for character in world.Characters.Values do
-                      if character.Equipped.Contains item.Id then
-                          Unequipped(character.Id, item.Id) ]
+            let wearers = world.Characters.Values |> Seq.filter _.Equipped.Contains(item.Id) |> Seq.toList
+            let unequip = wearers |> List.map (fun character -> Unequipped(character.Id, item.Id))
 
-            return unequip @ [ ItemDestroyed(item.Id, reason) ]
+            // What was inside stays in the world: it falls to whoever or wherever held the container.
+            let spilled =
+                world.Items.Values
+                |> Seq.filter (fun content -> content.Holder = InContainer item.Id && not (content.Tags.Contains "destroyed"))
+                |> Seq.map (fun content -> ItemTransferred(content.Id, item.Holder))
+                |> Seq.toList
+
+            // Whoever wore it (a shield, armour) may have a new AC.
+            return
+                wearers
+                |> List.fold (fun events wearer -> acAfter world wearer events) (unequip @ spilled @ [ ItemDestroyed(item.Id, reason) ])
         }
 
     | Damage(who, reason, severity, damageType) ->
@@ -575,7 +587,12 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
         validation {
             let tag = Slug.ofName tag
             let! () = entityExists world target
-            and! () = require [ Slug.isValid tag, "tag must be a short word or phrase like 'locked'" ]
+
+            and! () =
+                require
+                    [ Slug.isValid tag, "tag must be a short word or phrase like 'locked'"
+                      // On an item, "destroyed" hides it from everything (ItemDestroyed); only DestroyItem sets it.
+                      not (target.IsItem && tag = "destroyed"), "to destroy an item use DestroyItem" ]
             return [ TagSet(target, tag) ]
         }
 

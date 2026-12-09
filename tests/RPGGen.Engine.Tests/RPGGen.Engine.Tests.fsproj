@@ -12,6 +12,7 @@
     <Compile Include="PipelineTests.fs" />
     <Compile Include="ComfyTests.fs" />
     <Compile Include="IllustrateTests.fs" />
+    <Compile Include="ResolveTests.fs" />
     <None Include="cassettes\**\*.json" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="Main.fs" />
   </ItemGroup>

@@ -84,6 +84,28 @@ let tests =
               Expect.equal (Mechanics.settleRest world None [ short ]) ([ short ], false) "no verdict: untouched"
           }
 
+          test "a rest is added for a party that is all down, and running it wakes them" {
+              let down =
+                  [ miraId; bramId ]
+                  |> List.fold (fun current id -> Evolve.fold current (Decide.damage current.Characters[id] current.Characters[id].Hp.Current Bludgeoning "fall")) world
+
+              Expect.equal [ (mira' down).Life; (bram' down).Life ] [ Down; Down ] "both down"
+              let groan = { Actor = miraId; Intent = "Mira groans"; Kind = NoRoll "x" }
+              let actions, added = Mechanics.settleRest down (Some LongRest) [ groan ]
+              Expect.isTrue added "a rest is added"
+              let outcome = Mechanics.run (Rng.fixedRolls [ 10 ]) down actions
+              Expect.isTrue outcome.Rested "the party rested"
+              Expect.equal [ (mira' outcome.World).Life; (bram' outcome.World).Life ] [ Alive; Alive ] "both wake"
+
+              // Someone who can act is preferred for the rest when there is one.
+              let oneDown = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
+              let preferred, _ = Mechanics.settleRest oneDown (Some LongRest) [ groan ]
+              Expect.equal (preferred |> List.last).Actor bramId "Bram, who can act"
+
+              let dead = Evolve.fold world [ LifeChanged(miraId, Dead); LifeChanged(bramId, Dead) ]
+              Expect.equal (Mechanics.settleRest dead (Some LongRest) [ groan ]) ([ groan ], false) "the dead do not rest"
+          }
+
           test "after a rest the Resolver's AdvanceTime is dropped with a reason; otherwise kept" {
               let ops = [ AdvanceTime 480; SetFact("camp", "made") ]
               let keep, dropped = Mechanics.restTime true ops
@@ -139,6 +161,15 @@ let tests =
                   (ids (Mechanics.dropUnasked world "Ask Old Tam for directions." withNpc))
                   [ miraId; tam ]
                   "an NPC named alone names no party member, so nothing is dropped"
+
+              // Naming someone who gets no action of their own (the one acted on or with) drops nobody: the actor
+              // is the unnamed "she" or "I".
+              for input, intent in
+                  [ "She throws the rope up to Bram.", "Mira throws the rope up to Bram"
+                    "Give Bram the potion.", "Mira gives Bram the potion"
+                    "I climb while Bram holds the rope.", "Mira climbs" ] do
+                  let actions = [ act miraId intent ]
+                  Expect.equal (ids (Mechanics.dropUnasked world input actions)) [ miraId ] input
           }
 
           test "a PC at 0 HP goes down and unconscious; an NPC dies" {
@@ -287,6 +318,34 @@ let tests =
               Expect.isFalse (ids |> List.exists world.Items.ContainsKey) "none clash with Mira's rope"
           }
 
+          test "a new character's kit never shares the character's id, and blank kit names are refused" {
+              let carrying name things : Op =
+                  CreateCharacter
+                      { Name = name
+                        Concept = name
+                        Visual = name
+                        Description = ""
+                        StatBlock = None
+                        Attitude = Friendly
+                        Place = Place "here"
+                        Carrying = things }
+
+              // "Rope" is free as an id in the fixture (Mira's is "mira-rope"): the character takes it.
+              let after, events = apply world [ carrying "Rope" [ "Rope" ] ]
+              Expect.isTrue (after.Characters.ContainsKey(CharacterId "rope")) "the character is 'rope'"
+              let ropes = events |> List.choose (function ItemCreated item when item.Name = "Rope" -> Some(Id.item item.Id) | _ -> None)
+              Expect.equal ropes [ "rope-2" ] "the rope takes the next id"
+              Expect.isEmpty (Invariants.check world after) "no broken invariants"
+
+              decide [ 1 ] world (carrying "Pip" [ ""; "!!!"; "Rope" ]) |> rejectedWith 2
+          }
+
+          test "the invariants catch one id used by two kinds" {
+              let item = world.Items[ItemId "mira-rope"]
+              let clash = { world with Items = world.Items.Add(ItemId "mira", { item with Id = ItemId "mira" }) }
+              Expect.isNonEmpty (Invariants.check world clash) "mira is a character and an item"
+          }
+
           test "conditions expire when time passes" {
               let poisoned, _ = apply world [ AddCondition(miraId, Poisoned, Some 60) ]
               let later, events = apply poisoned [ AdvanceTime 61 ]
@@ -324,6 +383,45 @@ let tests =
               let given, _ = apply world [ TransferItem(shield, Destination "mira") ]
               Expect.isFalse ((bram' given).Equipped.Contains shield) ""
               Expect.equal (bram' given).ArmorClass 16 ""
+          }
+
+          test "destroying an equipped shield recomputes AC" {
+              let shield = ItemId "bram-shield"
+              Expect.isTrue ((bram' world).Equipped.Contains shield) "the fixture's shield is equipped"
+              let smashed, _ = apply world [ DestroyItem(shield, "split by an axe") ]
+              Expect.isFalse ((bram' smashed).Equipped.Contains shield) "unequipped"
+              Expect.equal (bram' smashed).ArmorClass 16 "chain mail alone"
+              Expect.isEmpty (Invariants.check world smashed) "no broken invariants"
+          }
+
+          test "destroying a container leaves its contents with the container's holder" {
+              let sack: Op =
+                  CreateItem
+                      { Name = "Sack"
+                        Description = ""
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        ValueCp = None
+                        Destination = Destination "mira"
+                        Quantity = 1 }
+
+              let packed, _ = apply world [ sack; TransferItem(ItemId "mira-rope", Destination "sack") ]
+              Expect.equal packed.Items[ItemId "mira-rope"].Holder (InContainer(ItemId "sack")) "the rope is in the sack"
+              let burst, _ = apply packed [ DestroyItem(ItemId "sack", "torn open") ]
+              Expect.equal burst.Items[ItemId "mira-rope"].Holder (HeldBy miraId) "the rope falls to Mira"
+              Expect.isOk (decide [ 1 ] burst (TransferItem(ItemId "mira-rope", Destination "bram"))) "the rope can still be used"
+              Expect.isEmpty (Invariants.check world burst) "no broken invariants"
+          }
+
+          test "the reserved tag 'destroyed' cannot be set on an item" {
+              decide [ 1 ] world (SetTag(Item(ItemId "mira-rope"), "destroyed")) |> rejectedWith 1
+              decide [ 1 ] world (SetTag(Item(ItemId "mira-rope"), "Destroyed")) |> rejectedWith 1
+              Expect.isOk (decide [ 1 ] world (SetTag(Location(LocationId "ledge-cave"), "destroyed"))) "a place may be"
+          }
+
+          test "the invariants catch a PC whose AC is out of date" {
+              let stale = { world with Characters = world.Characters.Add(bramId, { bram' world with ArmorClass = 99 }) }
+              Expect.isNonEmpty (Invariants.check world stale) "stale AC"
           }
 
           test "mechanics: an attack's damage is applied once, and angers the target" {

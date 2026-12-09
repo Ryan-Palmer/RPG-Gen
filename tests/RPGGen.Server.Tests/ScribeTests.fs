@@ -118,6 +118,33 @@ let tests =
               Expect.isTrue (isBusy other) $"the second handle sees the claim, got %A{other}"
           }
 
+          testTask "a tear-out that timed out never runs later" {
+              let scribe = freshScribe ()
+              let gate = TaskCompletionSource<unit>()
+
+              // The first tear-out holds the scribe (its work runs inside the mailbox) until the gate opens.
+              let blocking =
+                  Scribe.tearOut scribe (fun () ->
+                      gate.Task.Wait()
+                      Ok())
+
+              let ranLate = TaskCompletionSource<unit>()
+
+              let! timedOut =
+                  Scribe.tearOutWithin (TimeSpan.FromMilliseconds 200.0) scribe (fun () ->
+                      ranLate.TrySetResult() |> ignore
+                      Ok())
+
+              Expect.equal timedOut (Error Scribe.NotAnswering) "the second tear-out gave up waiting"
+              gate.SetResult()
+              let! first = blocking
+              Expect.equal first (Ok()) "the first tear-out finished"
+              // The mailbox is first in, first out: once this claim is answered, the timed-out message was handled.
+              let! claim = Scribe.claim scribe
+              Expect.isOk claim "the scribe is idle"
+              Expect.isFalse ranLate.Task.IsCompleted "the timed-out tear-out did not run"
+          }
+
           testTask "20 racing claims on a fresh scribe grant exactly one" {
               let scribe = freshScribe ()
 
