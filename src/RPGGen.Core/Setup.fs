@@ -48,6 +48,8 @@ let newPc (world: World) (spec: PcSpec) (location: LocationId) : Validation<Even
                   $"{spec.Name}: a skill is not on the {classData.Name} list"
                   spec.Expertise |> List.forall (fun skill -> spec.Skills |> List.contains skill),
                   "expertise needs proficiency in the skill"
+                  List.distinct spec.Skills = spec.Skills, $"{spec.Name}: a skill is chosen twice"
+                  List.distinct spec.Expertise = spec.Expertise, $"{spec.Name}: an expertise is chosen twice"
                   [ spec.Abilities.Str; spec.Abilities.Dex; spec.Abilities.Con; spec.Abilities.Int; spec.Abilities.Wis; spec.Abilities.Cha ]
                   |> List.forall (fun score -> score >= 3 && score <= 20),
                   "ability scores are 3 to 20" ]

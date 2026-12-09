@@ -107,7 +107,8 @@ let settleTrivial (action: PlannedAction) =
 /// the first unnamed member with an action, in the Interpreter's order, keeps theirs (in a party of two, exactly
 /// the speaker). No frozen eval input is in the first person, so this changes no eval result (9 Dec, issue #6).
 let dropUnasked (world: World) (input: string) (actions: PlannedAction list) =
-    let group = Cues.group.IsMatch input
+    // Group words in a quoted line ("Everyone, down!") are a character speaking, not the player's party.
+    let group = Cues.group.IsMatch(Cues.outsideQuotes input)
 
     // Only party members count: a text that names just an NPC ("Ask the guard...") names no actor.
     let namedParty =
