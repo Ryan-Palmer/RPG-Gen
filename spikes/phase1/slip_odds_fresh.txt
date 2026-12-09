@@ -1,0 +1,55 @@
+=== framing: input
+SLIP     SLIP 1.00/1.00 | Mira | Mira hurries down the cliff steps to meet Old Tam on the beach.
+KEEP     SLIP 0.00/0.00 | Pip | Pip climbs the broken stair toward the upper gatehouse.
+SLIP     SLIP 0.98/0.99 | Fenn | Fenn sprints along the quay after the customs runner.
+KEEP     SLIP 0.00/0.00 | Hilde | "I'll pull that lever by the gate," says Hilde.
+SLIP     SLIP 1.00/1.00 | Bram | Bram chases the gull that stole his bread across the shingle.
+KEEP     SLIP 0.00/0.00 | Mira | Mira digs at the cave mouth, looking for anything buried.
+SLIP     SLIP 0.99/1.00 | Pip | Pip jumps down from the broken stair to the gate floor, six feet below.
+KEEP     SLIP 0.00/0.00 | Ysolde | Ysolde climbs the ladder inside the chapel bell tower.
+SLIP     SLIP 1.00/1.00 | Ysolde | Ysolde steps out of the gondola onto the canal steps.
+KEEP     SLIP 0.00/0.00 | Fenn | Fenn waits under the chapel arch for the rain to ease off.
+SLIP     SLIP 0.26/0.00 | Hilde | Hilde ducks into the low passage behind the guardroom.
+KEEP     SLIP 0.00/0.00 | Bram | Bram steps into the inner chamber of the sea cave.
+SLIP     SLIP 1.00/1.00 | Fenn | Fenn swings over the quay wall onto the moored barge.
+KEEP     SLIP 0.00/0.00 | Mira | "Let me see that wreck," Mira says, leaning out from the cliff path.
+SLIP     SLIP 0.99/1.00 | Bram | Bram leaps down off the big boulder onto the sand.
+KEEP     SLIP 0.00/0.00 | Hilde | Hilde takes a run at the gap in the broken stair.
+SLIP     SLIP 1.00/1.00 | Mira | Mira wades out to check Old Tam's lobster pots by the cave mouth.
+KEEP     SLIP 0.00/0.00 | Pip | Pip creeps down the old guardroom corridor, keeping to the wall.
+SLIP     SLIP 1.00/1.00 | Pip | Pip hops across the stepping stones in the stream under the gate.
+KEEP     SLIP 0.00/0.00 | Fenn | "I can get in through that high window," Fenn says, and shins up the customs house drainpipe.
+SLIP     SLIP 0.85/0.51 | Fenn | Fenn squeezes through the gap in the customs house shutters.
+KEEP     SLIP 0.00/0.00 | Ysolde | Ysolde opens the crypt door under the chapel and goes in.
+UNCLEAR  SLIP 0.00/0.00 | Bram | Bram jumps from the cave ledge down to the beach, roughly ten feet.
+SLIP     SLIP 1.00/1.00 | Hilde | Hilde shoulders past the rubble heap into the old guardroom.
+KEEP     SLIP 0.00/0.00 | Hilde | Let Hilde search the guardroom shelves for an old key ring.
+SLIP     SLIP 0.99/0.91 | Ysolde | Ysolde gets out of the gondola at the chapel landing.
+KEEP     SLIP 0.00/0.00 | Mira | Mira carries a lantern deeper into the sea cave.
+SLIP     SLIP 1.00/1.00 | Mira | "Back up the cliff path, quick, before the tide turns," Mira says.
+KEEP     SLIP 0.00/0.00 | Pip | Pip darts under the rusted portcullis of the gate.
+SLIP     SLIP 1.00/1.00 | Pip | Pip wants to reach the guardroom door without the goblin hearing.
+UNCLEAR  SLIP 0.00/0.00 | Fenn | Fenn takes the long stone stair down from the chapel two at a time.
+KEEP     SLIP 0.00/0.00 | Bram | Bram scrambles up the sea cliff to reach a gull's nest.
+SLIP     SLIP 1.00/1.00 | Ysolde | Ysolde runs up the chapel steps to ring the bell.
+KEEP     SLIP 0.00/0.00 | Fenn | Fenn shelters from the fog in the warehouse behind the customs house.
+SLIP     SLIP 0.11/0.22 | Bram | Bram crawls into the sea cave on hands and knees.
+KEEP     SLIP 0.00/0.00 | Hilde | Hilde sets her shoulder to the rubble choking the gate passage.
+SLIP     SLIP 0.99/1.00 | Hilde | Hilde lowers herself through the hole in the guardroom floor.
+KEEP     SLIP 0.00/0.00 | Ysolde | Ysolde inches around the bell tower's outer ledge toward the broken shutter.
+SLIP     SLIP 0.21/0.00 | Fenn | Fenn leaps from one gondola to the next across the canal.
+KEEP     SLIP 0.00/0.00 | Pip | Pip picks his way over the scree under the leaning gate tower.
+SLIP     SLIP 0.99/0.98 | Bram | Bram drags the iron chest up the shingle toward the cave.
+KEEP     SLIP 0.00/0.00 | Mira | Mira lowers herself down the sea cliff on Old Tam's rope.
+SLIP     SLIP 1.00/1.00 | Hilde | Hilde backs away from the Goblin Lookout across the stair landing.
+KEEP     SLIP 0.00/0.00 | Fenn | Fenn jogs down the quay toward Harbourmaster Corvo's office.
+SLIP     SLIP 1.00/1.00 | Ysolde | Ysolde hurries across the customs house floor, dripping from the rain.
+KEEP     SLIP 0.00/0.00 | Bram | Bram leans out over the cliff edge to look for the cave below.
+
+input threshold 0.50: SLIP dropped 19/22, KEEP dropped (wrong) 0/22, UNCLEAR dropped 0/2
+input threshold 0.60: SLIP dropped 18/22, KEEP dropped (wrong) 0/22, UNCLEAR dropped 0/2
+input threshold 0.70: SLIP dropped 18/22, KEEP dropped (wrong) 0/22, UNCLEAR dropped 0/2
+input threshold 0.80: SLIP dropped 18/22, KEEP dropped (wrong) 0/22, UNCLEAR dropped 0/2
+input threshold 0.90: SLIP dropped 18/22, KEEP dropped (wrong) 0/22, UNCLEAR dropped 0/2
+input threshold 0.95: SLIP dropped 17/22, KEEP dropped (wrong) 0/22, UNCLEAR dropped 0/2
+
