@@ -1,9 +1,11 @@
-/// Pictures on new pages: the backend's page is held until its picture is drawn, then shown and returned once; a
-/// picture that cannot be made never costs the page.
+/// Pictures on new pages: the page is stored and shown first (PageReady), then its picture is drawn, recorded in
+/// pictures.jsonl and shown (PictureReady); a picture that cannot be made never costs the page, and nothing waiting
+/// on `settled` runs beside a picture.
 module RPGGen.Server.Tests.PicturesTests
 
 open System
 open System.Collections.Concurrent
+open System.IO
 open System.Threading
 open System.Threading.Tasks
 open Expecto
@@ -11,20 +13,14 @@ open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Server
 
-let private header = Fixture.story.Header
 let private before = Fixture.story.Pages |> List.take 1
 let private written = { (List.item 1 Fixture.story.Pages) with Image = None; ImagePrompt = None }
 
-/// A backend whose turn streams a stage and then the page (or fails), as the real pipeline does.
-let private backend (outcome: Result<Page, string>) : Backend.Backend =
-    let write (emit: Backend.Emit) =
-        emit (Pipeline.Stage "narrating")
-        outcome |> Result.iter (fun page -> emit (Pipeline.PageReady page))
-        Task.FromResult outcome
-
-    { Tales = []
-      Opening = fun _ _ emit _ -> write emit
-      Turn = fun _ _ _ emit _ -> write emit }
+/// A page writer that streams a stage and then the page (or fails), as the real pipeline does.
+let private writer (outcome: Result<Page, string>) (emit: Backend.Emit) (_: CancellationToken) =
+    emit (Pipeline.Stage "narrating")
+    outcome |> Result.iter (fun page -> emit (Pipeline.PageReady page))
+    Task.FromResult outcome
 
 let private drawing: Illustrate.Illustration =
     { Image = "pages/1.png"
@@ -36,26 +32,68 @@ let private drawing: Illustrate.Illustration =
       GpuBefore = 16000
       Freed = Ok 16500 }
 
-/// Run one turn through the wrapped backend: its outcome, its events, the stories the illustrator was given and
-/// what was logged.
-let private turn
-    (illustrator: Pictures.Illustrator)
-    (outcome: Result<Page, string>)
-    : Task<Result<Page, string> * Pipeline.TurnEvent list * (Store.Story * int) list * string list> =
+/// A fresh stories folder holding the fixture's story up to `pages`, removed after `test`.
+let private withStory (pages: Page list) (test: Store.StoriesRoot -> StoryHeader -> Task<'result>) : Task<'result> =
     task {
-        let events = ConcurrentQueue<Pipeline.TurnEvent>()
-        let asked = ConcurrentQueue<Store.Story * int>()
-        let logged = ConcurrentQueue<string>()
+        let root = Path.Combine(Path.GetTempPath(), $"rpggen-pictures-{Guid.NewGuid():N}")
+        let stories = Store.StoriesRoot root
+        let header = { Fixture.story.Header with Id = "pictured" }
 
-        let watched: Pictures.Illustrator =
-            fun story number ct ->
-                asked.Enqueue(story, number)
-                illustrator story number ct
+        try
+            Expect.isOk (Store.create stories header) "created"
 
-        let wrapped = Pictures.illustrated watched logged.Enqueue (backend outcome)
-        let! result = wrapped.Turn header before "look around" events.Enqueue CancellationToken.None
-        return result, List.ofSeq events, List.ofSeq asked, List.ofSeq logged
+            for page in pages do
+                Expect.isOk (Store.append stories header.Id page) $"page {page.Number}"
+
+            return! test stories header
+        finally
+            if Directory.Exists root then
+                Directory.Delete(root, true)
     }
+
+type private Outcome =
+    { Result: Result<Page, string>
+      Events: Pipeline.TurnEvent list
+      Asked: (Store.Story * int) list
+      Logged: string list
+      /// The story as a reload sees it afterwards.
+      Loaded: Store.Story }
+
+/// Run one turn after `before` through pageThenPicture.
+let private turn (illustrator: Pictures.Illustrator) (outcome: Result<Page, string>) : Task<Outcome> =
+    withStory before (fun stories header ->
+                task {
+                    let events = ConcurrentQueue<Pipeline.TurnEvent>()
+                    let asked = ConcurrentQueue<Store.Story * int>()
+                    let logged = ConcurrentQueue<string>()
+
+                    let watched: Pictures.Illustrator =
+                        fun story number ct ->
+                            asked.Enqueue(story, number)
+                            illustrator story number ct
+
+                    let engraver = Pictures.engraver watched logged.Enqueue
+
+                    let! written =
+                        Pictures.pageThenPicture engraver stories header before (writer outcome) ignore events.Enqueue CancellationToken.None
+
+                    return
+                        { Result = written
+                          Events = List.ofSeq events
+                          Asked = List.ofSeq asked
+                          Logged = List.ofSeq logged
+                          Loaded = Expect.wantOk (Store.load stories header.Id) "loads" }
+                })
+
+/// The events' shapes: the stage names, and the page and picture events by name.
+let private shapes (events: Pipeline.TurnEvent list) =
+    events
+    |> List.choose (function
+        | Pipeline.Stage name -> Some name
+        | Pipeline.PageReady _ -> Some "PageReady"
+        | Pipeline.PictureReady _ -> Some "PictureReady"
+        | Pipeline.Failed _ -> Some "Failed"
+        | _ -> None)
 
 let private ready (events: Pipeline.TurnEvent list) =
     events
@@ -63,36 +101,65 @@ let private ready (events: Pipeline.TurnEvent list) =
         | Pipeline.PageReady page -> Some page
         | _ -> None)
 
-let private stages (events: Pipeline.TurnEvent list) =
+let private pictures (events: Pipeline.TurnEvent list) =
     events
     |> List.choose (function
-        | Pipeline.Stage name -> Some name
+        | Pipeline.PictureReady picture -> Some picture
         | _ -> None)
+
+let private succeeds: Pictures.Illustrator = fun _ _ _ -> Task.FromResult(Ok drawing)
 
 [<Tests>]
 let tests =
     testList
         "pictures"
-        [ testTask "a drawn page carries its picture, shown once, after the illustrating stage" {
-              let! result, events, asked, logged = turn (fun _ _ _ -> Task.FromResult(Ok drawing)) (Ok written)
-              let page = Expect.wantOk result "the page"
-              Expect.equal page.Image (Some "pages/1.png") "the picture's path"
-              Expect.equal page.ImagePrompt (Some "A wide shot.") "the prompt"
-              Expect.equal (ready events) [ page ] "one PageReady, with the picture"
-              Expect.equal (stages events) [ "narrating"; "illustrating" ] "the backend's stages, then illustrating"
-              Expect.isEmpty logged "nothing to report"
+        [ testTask "the page is shown first, without waiting for its picture; the picture follows" {
+              let! outcome = turn succeeds (Ok written)
+              let page = Expect.wantOk outcome.Result "the page"
+              Expect.equal page written "the page as written: no picture yet"
+              Expect.equal (shapes outcome.Events) [ "narrating"; "PageReady"; "illustrating"; "PictureReady" ] "page, then picture"
+              Expect.equal (ready outcome.Events) [ written ] "one PageReady, the page alone"
 
-              match asked with
+              Expect.equal
+                  (pictures outcome.Events)
+                  [ { Number = written.Number
+                      Image = "pages/1.png"
+                      ImagePrompt = "A wide shot."
+                      Timings = Map [ "picture", 15.0; "picture-free", 1.5; "portrait-mira", 11.0 ] } ]
+                  "one PictureReady: number, path, prompt and timings"
+
+              Expect.isEmpty outcome.Logged "nothing to report"
+
+              match outcome.Asked with
               | [ (story: Store.Story), number ] ->
                   Expect.equal number written.Number "the new page's number"
                   Expect.equal story.Pages (before @ [ written ]) "the story so far with the new page last"
-                  Expect.equal story.Header header "the story's header"
               | other -> failtest $"the illustrator should be asked once, was asked {other.Length} times"
           }
 
-          testTask "the picture's timings join the page's under their own names" {
-              let! result, _, _, _ = turn (fun _ _ _ -> Task.FromResult(Ok drawing)) (Ok written)
-              let page = Expect.wantOk result "the page"
+          testTask "PageReady comes only once the page is stored" {
+              do!
+                  withStory before (fun stories header ->
+                      task {
+                          let storedAtPageReady = ConcurrentQueue<int>()
+
+                          let emit (event: Pipeline.TurnEvent) =
+                              match event with
+                              | Pipeline.PageReady _ ->
+                                  storedAtPageReady.Enqueue((Expect.wantOk (Store.load stories header.Id) "loads").Pages.Length)
+                              | _ -> ()
+
+                          let engraver = Pictures.engraver succeeds ignore
+                          let! _ = Pictures.pageThenPicture engraver stories header before (writer (Ok written)) ignore emit CancellationToken.None
+                          Expect.equal (List.ofSeq storedAtPageReady) [ 2 ] "the new page was on disk"
+                      })
+          }
+
+          testTask "a reload finds the picture on its page, with its timings beside the page's own" {
+              let! outcome = turn succeeds (Ok written)
+              let page = outcome.Loaded.Pages |> List.last
+              Expect.equal page.Image (Some "pages/1.png") "the picture's path"
+              Expect.equal page.ImagePrompt (Some "A wide shot.") "the prompt"
 
               for stage, seconds in [ "picture", 15.0; "picture-free", 1.5; "portrait-mira", 11.0 ] do
                   Expect.equal (page.Timings.TryFind stage) (Some seconds) stage
@@ -101,79 +168,135 @@ let tests =
                   Expect.equal (page.Timings.TryFind stage) (Some seconds) $"the page's own {stage}"
           }
 
-          testTask "a picture that fails leaves the page whole, without one, and says why" {
-              let! result, events, _, logged = turn (fun _ _ _ -> Task.FromResult(Error "ComfyUI is not answering")) (Ok written)
-              let page = Expect.wantOk result "the page is still written"
-              Expect.equal page written "unchanged"
-              Expect.equal (ready events) [ written ] "shown once"
-              Expect.equal (List.length logged) 1 "one line in the log"
-              Expect.stringContains (List.head logged) "ComfyUI is not answering" "the reason"
+          testTask "a picture that fails leaves the page stored, without one, and says why" {
+              let! outcome = turn (fun _ _ _ -> Task.FromResult(Error "ComfyUI is not answering")) (Ok written)
+              Expect.equal (Expect.wantOk outcome.Result "the page is still written") written "unchanged"
+              Expect.equal (shapes outcome.Events) [ "narrating"; "PageReady"; "illustrating" ] "no PictureReady, no Failed"
+              Expect.equal (outcome.Loaded.Pages |> List.last) written "stored without a picture"
+              Expect.equal (List.length outcome.Logged) 1 "one line in the log"
+              Expect.stringContains (List.head outcome.Logged) "ComfyUI is not answering" "the reason"
           }
 
           testTask "an illustrator that throws is a failed picture, not a failed page" {
-              let! result, events, _, logged = turn (fun _ _ _ -> raise (InvalidOperationException "boom")) (Ok written)
-              Expect.equal (Expect.wantOk result "the page") written "unchanged"
-              Expect.equal (List.length (ready events)) 1 "shown once"
-              Expect.stringContains (List.head logged) "boom" "the reason"
+              let! outcome = turn (fun _ _ _ -> raise (InvalidOperationException "boom")) (Ok written)
+              Expect.equal (Expect.wantOk outcome.Result "the page") written "unchanged"
+              Expect.equal outcome.Loaded.Pages.Length 2 "stored"
+              Expect.stringContains (List.head outcome.Logged) "boom" "the reason"
           }
 
-          testTask "a failed turn is not illustrated" {
-              let! result, events, asked, _ = turn (fun _ _ _ -> Task.FromResult(Ok drawing)) (Error "the model did not answer")
-              Expect.equal result (Error "the model did not answer") "the turn's own error"
-              Expect.isEmpty asked "no picture asked for"
-              Expect.isFalse (stages events |> List.contains "illustrating") "no illustrating stage"
+          testTask "a failed turn is neither stored nor illustrated" {
+              let! outcome = turn succeeds (Error "the model did not answer")
+              Expect.equal outcome.Result (Error "the model did not answer") "the turn's own error"
+              Expect.isEmpty outcome.Asked "no picture asked for"
+              Expect.equal (shapes outcome.Events) [ "narrating" ] "no PageReady, no illustrating"
+              Expect.equal outcome.Loaded.Pages before "nothing stored"
           }
 
           testTask "the opening page is drawn too, as page 0 of a story with no pages before it" {
-              let asked = ConcurrentQueue<Store.Story * int>()
+              do!
+                  withStory [] (fun stories header ->
+                      task {
+                          let asked = ConcurrentQueue<Store.Story * int>()
 
-              let illustrator: Pictures.Illustrator =
-                  fun story number _ ->
-                      asked.Enqueue(story, number)
-                      Task.FromResult(Ok { drawing with Image = "pages/0.png" })
+                          let illustrator: Pictures.Illustrator =
+                              fun story number _ ->
+                                  asked.Enqueue(story, number)
+                                  Task.FromResult(Ok { drawing with Image = "pages/0.png" })
 
-              let opening = Fixture.story.Pages.Head
-              let wrapped = Pictures.illustrated illustrator ignore (backend (Ok opening))
-              let! result = wrapped.Opening "test" header ignore CancellationToken.None
-              Expect.equal (Expect.wantOk result "the opening").Image (Some "pages/0.png") "the plate"
-              Expect.equal (List.ofSeq asked |> List.map (fun (story, number) -> story.Pages, number)) [ [ opening ], 0 ] "page 0 alone"
+                          let opening = Fixture.story.Pages.Head
+                          let engraver = Pictures.engraver illustrator ignore
+                          let! result = Pictures.pageThenPicture engraver stories header [] (writer (Ok opening)) ignore ignore CancellationToken.None
+                          Expect.equal (Expect.wantOk result "the opening") opening "shown as written"
+                          let loaded = Expect.wantOk (Store.load stories header.Id) "loads"
+                          Expect.equal loaded.Pages.Head.Image (Some "pages/0.png") "the plate on reload"
+                          Expect.equal (List.ofSeq asked |> List.map (fun (story, number) -> story.Pages, number)) [ [ opening ], 0 ] "page 0 alone"
+                      })
           }
 
           testTask "a picture made while ComfyUI kept its memory is kept, and the log says so" {
               let kept = { drawing with Freed = Error "ComfyUI did not free its memory: GPU memory still 25000 MiB" }
-              let! result, events, _, logged = turn (fun _ _ _ -> Task.FromResult(Ok kept)) (Ok written)
-              let page = Expect.wantOk result "the page"
-              Expect.equal page.Image (Some "pages/1.png") "the picture stays"
-              Expect.equal (ready events) [ page ] "shown once, with the picture"
-              Expect.equal (List.length logged) 1 "one line in the log"
-              Expect.stringContains (List.head logged) "25000 MiB" "the reason"
+              let! outcome = turn (fun _ _ _ -> Task.FromResult(Ok kept)) (Ok written)
+              Expect.equal (pictures outcome.Events |> List.map _.Image) [ "pages/1.png" ] "the picture is shown"
+              Expect.equal (outcome.Loaded.Pages |> List.last).Image (Some "pages/1.png") "and recorded"
+              Expect.equal (List.length outcome.Logged) 1 "one line in the log"
+              Expect.stringContains (List.head outcome.Logged) "25000 MiB" "the reason"
           }
 
           testTask "the picture is drawn on the server's time: a reader who goes away does not cancel it" {
-              let reader = new CancellationTokenSource()
-              let given = ConcurrentQueue<CancellationToken>()
+              do!
+                  withStory before (fun stories header ->
+                      task {
+                          let reader = new CancellationTokenSource()
+                          let given = ConcurrentQueue<CancellationToken>()
 
-              let illustrator: Pictures.Illustrator =
-                  fun _ _ ct ->
-                      given.Enqueue ct
-                      Task.FromResult(Ok drawing)
+                          let illustrator: Pictures.Illustrator =
+                              fun _ _ ct ->
+                                  given.Enqueue ct
+                                  Task.FromResult(Ok drawing)
 
-              // The reader leaves while the text is being written, before the picture.
-              let leaving: Backend.Backend =
-                  { Tales = []
-                    Opening = fun _ _ _ _ -> Task.FromResult(Ok written)
-                    Turn =
-                      fun _ _ _ _ _ ->
-                          reader.Cancel()
-                          Task.FromResult(Ok written) }
+                          // The reader leaves while the text is being written, before the picture.
+                          let leaving _ _ =
+                              reader.Cancel()
+                              Task.FromResult(Ok written)
 
-              let wrapped = Pictures.illustrated illustrator ignore leaving
-              let! result = wrapped.Turn header before "look around" ignore reader.Token
-              Expect.equal (Expect.wantOk result "the page").Image (Some "pages/1.png") "drawn anyway"
+                          let engraver = Pictures.engraver illustrator ignore
+                          let! _ = Pictures.pageThenPicture engraver stories header before leaving ignore ignore reader.Token
+                          let loaded = Expect.wantOk (Store.load stories header.Id) "loads"
+                          Expect.equal (loaded.Pages |> List.last).Image (Some "pages/1.png") "drawn anyway"
 
-              match List.ofSeq given with
-              | [ token ] -> Expect.isFalse token.IsCancellationRequested "not the reader's token"
-              | other -> failtest $"asked {other.Length} times"
+                          match List.ofSeq given with
+                          | [ token ] -> Expect.isFalse token.IsCancellationRequested "not the reader's token"
+                          | other -> failtest $"asked {other.Length} times"
+                      })
+          }
+
+          testTask "with no pictures the page is stored and shown, and nothing is drawn" {
+              do!
+                  withStory before (fun stories header ->
+                      task {
+                          let events = ConcurrentQueue<Pipeline.TurnEvent>()
+
+                          let! result =
+                              Pictures.pageThenPicture (Pictures.none ()) stories header before (writer (Ok written)) ignore events.Enqueue CancellationToken.None
+
+                          Expect.equal (Expect.wantOk result "the page") written "written"
+                          Expect.equal (shapes (List.ofSeq events)) [ "narrating"; "PageReady" ] "no illustrating stage"
+                          Expect.isFalse (File.Exists(Path.Combine(Store.folder stories header.Id, "pictures.jsonl"))) "no picture line"
+                      })
+          }
+
+          testTask "settled waits for a picture being drawn; the turn lets go of the story before it is done" {
+              do!
+                  withStory before (fun stories header ->
+                      task {
+                          let started = TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
+                          let release = TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
+                          let order = ConcurrentQueue<string>()
+
+                          let slow: Pictures.Illustrator =
+                              fun _ _ _ ->
+                                  task {
+                                      started.SetResult()
+                                      do! release.Task
+                                      return Ok drawing
+                                  }
+
+                          let engraver = Pictures.engraver slow ignore
+                          Expect.isTrue (Pictures.settled engraver).IsCompleted "nothing drawn yet: settled at once"
+
+                          let turning =
+                              Pictures.pageThenPicture engraver stories header before (writer (Ok written)) (fun () -> order.Enqueue "let go") ignore CancellationToken.None
+
+                          do! started.Task
+                          let waiting = (Pictures.settled engraver).ContinueWith(fun (_: Task) -> order.Enqueue "settled")
+                          do! Task.Delay 100
+                          Expect.isFalse waiting.IsCompleted "a turn waiting on settled does not start while the picture is drawn"
+                          release.SetResult()
+                          let! _ = turning
+                          do! waiting
+                          Expect.equal (List.ofSeq order) [ "let go"; "settled" ] "the pen is given back before the waiting turn goes on"
+                          Expect.isTrue (Pictures.settled engraver).IsCompleted "nothing left to wait for"
+                      })
           }
 
           testTask "one picture at a time across the server" {
@@ -201,7 +324,25 @@ let tests =
               Expect.equal (List.ofSeq seen) [ 1; 1 ] "never two at once"
           }
 
+          testTask "the fake illustrator writes a real PNG as the page's picture, with a prompt of its own" {
+              do!
+                  withStory Fixture.story.Pages (fun stories header ->
+                      task {
+                          let story = Expect.wantOk (Store.load stories header.Id) "loads"
+                          let fake = Pictures.fake stories TimeSpan.Zero
+                          let! first = fake story 1 CancellationToken.None
+                          let! second = fake story 2 CancellationToken.None
+                          let first = Expect.wantOk first "drawn"
+                          let second = Expect.wantOk second "drawn"
+                          Expect.equal first.Image "pages/1.png" "the page's picture path"
+                          Expect.notEqual first.Prompt second.Prompt "each page its own prompt (its ?v= version)"
+                          let bytes = File.ReadAllBytes(Path.Combine(Store.folder stories header.Id, "pages", "1.png"))
+                          Expect.isOk (Illustrate.pngSize bytes) "a PNG"
+                          Expect.equal (Pictures.picture 1 first).Timings.["fake"] 1.0 "marked fake"
+                      })
+          }
+
           test "the players' view keeps the picture" {
-              let page = Pictures.attach drawing written
+              let page = Store.withPicture (Pictures.picture 1 drawing) written
               Expect.equal (StoryView.forPlayers page).Image (Some "pages/1.png") "the path reaches the page"
           } ]

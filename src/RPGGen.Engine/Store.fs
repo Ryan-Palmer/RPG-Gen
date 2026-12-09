@@ -16,6 +16,22 @@ type Story =
     member story.World = Evolve.ofPages story.Pages
     member story.Summaries = story.Pages |> List.map _.Summary |> List.filter (fun summary -> summary <> "")
 
+/// A page's drawn picture, recorded beside the page log in pictures.jsonl: the page is stored and shown first, and
+/// pages.jsonl is append-only. `load` puts each picture on its page. Paths are relative to the story folder.
+type Picture =
+    { Number: int
+      Image: string
+      ImagePrompt: string
+      /// The picture's timings under the page's stage names (picture, picture-free, portrait-<id>), in seconds.
+      Timings: Map<string, float> }
+
+/// The page with its picture: the path, the prompt, and the picture's timings beside the page's own.
+let withPicture (picture: Picture) (page: Page) =
+    { page with
+        Image = Some picture.Image
+        ImagePrompt = Some picture.ImagePrompt
+        Timings = picture.Timings |> Map.fold (fun timings stage seconds -> Map.add stage seconds timings) page.Timings }
+
 /// The folder that holds one sub-folder per story.
 type StoriesRoot = StoriesRoot of string
 
@@ -40,6 +56,7 @@ let isStoryId (id: string) =
 let folder (StoriesRoot root) (id: string) = Path.Combine(root, id)
 let private headerPath root id = Path.Combine(folder root id, "story.json")
 let private pagesPath root id = Path.Combine(folder root id, "pages.jsonl")
+let private picturesPath root id = Path.Combine(folder root id, "pictures.jsonl")
 
 /// Write a file that must not exist yet (FileMode.CreateNew, so of two racing writers only one succeeds).
 let private writeNew (path: string) (text: string) =
@@ -96,6 +113,36 @@ let append root (id: string) (page: Page) =
             |> Result.requireSome "the page could not be stored"
     }
 
+/// Record a stored page's picture (a line in pictures.jsonl). The error names no path.
+let appendPicture root (id: string) (picture: Picture) =
+    result {
+        do! requireStory root id
+
+        return!
+            tryRead (fun path -> File.AppendAllText(path, Json.serialize picture + "\n")) (picturesPath root id)
+            |> Result.requireSome "the picture could not be recorded"
+    }
+
+/// The pictures.jsonl lines that read as pictures. A line that does not (a write cut short) is skipped: a picture
+/// never costs the story. No file: none (every story from before pictures.jsonl).
+let private recordedPictures root (id: string) =
+    tryRead File.ReadAllLines (picturesPath root id)
+    |> Option.defaultValue [||]
+    |> Array.filter (fun line -> line.Trim() <> "")
+    |> Array.choose (fun line -> Json.deserialize<Picture> line |> Result.toOption)
+    |> Array.toList
+
+/// Each page with its latest recorded picture. A page with none keeps its own Image (pages stored with their
+/// picture, before pictures.jsonl); a picture with no page is ignored.
+let private withPictures (pictures: Picture list) (pages: Page list) =
+    let latest = pictures |> List.fold (fun byNumber picture -> Map.add picture.Number picture byNumber) Map.empty
+
+    pages
+    |> List.map (fun page ->
+        match latest.TryFind page.Number with
+        | Some picture -> withPicture picture page
+        | None -> page)
+
 let load root (id: string) : Result<Story, string> =
     result {
         do! requireStory root id
@@ -116,7 +163,9 @@ let load root (id: string) : Result<Story, string> =
                 Json.deserialize<Page> line |> Result.mapError (fun error -> $"page line {index + 1}: {error}"))
             |> List.sequenceResultM
 
-        return { Header = header; Pages = pages }
+        return
+            { Header = header
+              Pages = withPictures (recordedPictures root id) pages }
     }
 
 /// Every readable story header, newest first.
@@ -143,6 +192,23 @@ let tearOut root (id: string) =
         return!
             tryRead (fun path -> File.WriteAllLines(path, lines[.. lines.Length - 2])) (pagesPath root id)
             |> Result.requireSome "the page could not be torn out"
+    }
+
+/// After a tear-out: keep only the recorded pictures of pages up to `lastPage`, so a page written again under a
+/// torn-out number never shows the torn page's picture. Unreadable lines go too. Errors name no path.
+let keepPicturesUpTo root (id: string) (lastPage: int) =
+    result {
+        do! requireStory root id
+
+        if File.Exists(picturesPath root id) then
+            let kept =
+                recordedPictures root id
+                |> List.filter (fun picture -> picture.Number <= lastPage)
+                |> List.map Json.serialize
+
+            return!
+                tryRead (fun path -> File.WriteAllLines(path, kept)) (picturesPath root id)
+                |> Result.requireSome "the torn-out page's picture could not be forgotten"
     }
 
 let newStoryId (title: string) (now: DateTimeOffset) =

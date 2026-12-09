@@ -40,6 +40,19 @@ let tests =
               Expect.stringStarts json """{"CreateItem":{"Name":"Rope","Description":"Hempen, 50 feet","Category":"Gear",""" json
           }
 
+          test "a picture line and its PictureReady event have one shape (the page reads payload[\"PictureReady\"])" {
+              let picture: Store.Picture =
+                  { Number = 3
+                    Image = "pages/3.png"
+                    ImagePrompt = "A wide shot."
+                    Timings = Map [ "picture", 15.5 ] }
+
+              let line = """{"Number":3,"Image":"pages/3.png","ImagePrompt":"A wide shot.","Timings":{"picture":15.5}}"""
+              Expect.equal (Json.serialize picture) line "the pictures.jsonl line"
+              Expect.equal (Json.deserialize<Store.Picture> line) (Ok picture) "reads back"
+              Expect.equal (Json.serialize (Pipeline.PictureReady picture)) $"""{{"PictureReady":{line}}}""" "the event: the line, unwrapped"
+          }
+
           test "a missing option field reads as None (new fields never break old logs)" {
               let json =
                   """{"Name":"Old Tam","Concept":"ferryman","Visual":"v","Description":"d","Attitude":"Friendly","Place":"here","Carrying":[]}"""

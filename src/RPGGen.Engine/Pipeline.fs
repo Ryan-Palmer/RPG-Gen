@@ -18,6 +18,8 @@ type TurnEvent =
     | Resolved of beat: string * summary: string * rejected: int * shot: Shot option
     | NarrationDelta of text: string
     | PageReady of Page
+    /// The stored page's picture, drawn after its PageReady (the server's engraver; never from the pipeline itself).
+    | PictureReady of Store.Picture
     | Failed of error: string
 
 /// The object copier's reply: for each actor, the object words copied from the player's text ("" for none).
