@@ -107,9 +107,18 @@ function writeHash(): void {
   if (location.hash !== hash) history.replaceState(null, "", hash);
 }
 
+/** The story and page named in the address (`#/<id>/<page>`). A page that is not a whole number, or an id that does
+ *  not decode, is left out rather than trusted. */
 function readHash(): { id?: string; page?: number } {
   const [, id, page] = location.hash.split("/");
-  return { id: id ? decodeURIComponent(id) : undefined, page: page !== undefined && page !== "" ? Number(page) : undefined };
+  const decoded = (() => {
+    try {
+      return id ? decodeURIComponent(id) : undefined;
+    } catch {
+      return undefined; // a malformed escape
+    }
+  })();
+  return { id: decoded, page: page !== undefined && /^\d+$/.test(page) ? Number(page) : undefined };
 }
 
 function say(text: string, error = false): void {
@@ -120,7 +129,7 @@ function say(text: string, error = false): void {
 // ---------- Paging ----------
 
 async function goTo(index: number): Promise<void> {
-  if (state.writing || book.isTurning) return;
+  if (state.writing || book.isTurning || !Number.isInteger(index)) return;
   const target = Math.max(0, Math.min(latest(), index));
   if (target === state.index) return;
   const direction: Direction = target > state.index ? "forward" : "backward";

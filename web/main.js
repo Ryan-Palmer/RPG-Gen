@@ -80,9 +80,19 @@ function writeHash() {
     if (location.hash !== hash)
         history.replaceState(null, "", hash);
 }
+/** The story and page named in the address (`#/<id>/<page>`). A page that is not a whole number, or an id that does
+ *  not decode, is left out rather than trusted. */
 function readHash() {
     const [, id, page] = location.hash.split("/");
-    return { id: id ? decodeURIComponent(id) : undefined, page: page !== undefined && page !== "" ? Number(page) : undefined };
+    const decoded = (() => {
+        try {
+            return id ? decodeURIComponent(id) : undefined;
+        }
+        catch {
+            return undefined; // a malformed escape
+        }
+    })();
+    return { id: decoded, page: page !== undefined && /^\d+$/.test(page) ? Number(page) : undefined };
 }
 function say(text, error = false) {
     statusLine.textContent = text;
@@ -90,7 +100,7 @@ function say(text, error = false) {
 }
 // ---------- Paging ----------
 async function goTo(index) {
-    if (state.writing || book.isTurning)
+    if (state.writing || book.isTurning || !Number.isInteger(index))
         return;
     const target = Math.max(0, Math.min(latest(), index));
     if (target === state.index)

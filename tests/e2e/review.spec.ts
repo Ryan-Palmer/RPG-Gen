@@ -136,3 +136,18 @@ test("a story opened while a leaf turns is the spread left showing (#60)", async
   await pause(1200);
   await expect(page.locator("#left-page .page-content")).toHaveAttribute("data-number", "5");
 });
+
+test("a bad page number or a broken address does not crash paging (#61)", async ({ page, request }) => {
+  const last = await lastPage(request);
+  const errors = pageErrors(page);
+  await page.goto(`/#/${story}/abc`);
+  await settledOn(page, last);
+  await page.evaluate((id) => (location.hash = `#/${id}/1.5`), story);
+  await page.locator("body").press("ArrowLeft");
+  await settledOn(page, last - 1);
+  await page.goto("/#/%E0%A4%A/2"); // a malformed escape in the story id
+  await expect(book(page)).toHaveAttribute("data-state", "still");
+  await expect(book(page)).not.toHaveClass(/closed/);
+  await expect(page.locator("#right-page .page-content")).toBeVisible();
+  expect(errors).toEqual([]);
+});
