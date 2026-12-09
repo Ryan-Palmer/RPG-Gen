@@ -228,6 +228,12 @@ let hazardDamage (severity: Severity) (level: int) =
 
     Dice.d counts[band] 10
 
+/// SRD "Falling": 1d6 bludgeoning per 10 feet fallen, at most 20d6. Under 10 feet: no damage (None).
+let fallDamage (feet: int) =
+    match min 20 (feet / 10) with
+    | dice when dice <= 0 -> None
+    | dice -> Some(Dice.d dice 6)
+
 /// Potion of Healing 2d4+2, Potion of Greater Healing 4d4+4 (SRD magic items).
 let healDice =
     function

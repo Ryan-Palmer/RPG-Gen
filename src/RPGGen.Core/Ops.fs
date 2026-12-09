@@ -60,8 +60,11 @@ type Op =
     | MoveParty of toward: LocationId
     | TransferItem of item: ItemId * toward: Destination
     | DestroyItem of item: ItemId * reason: string
-    /// Hazards only (falls, traps, fire, poison), never attacks. Code rolls by severity and level.
+    /// Hazards other than falls (traps, fire, poison, freezing water), never attacks. Code rolls by severity and level.
     | Damage of who: CharacterId * reason: string * severity: Severity * damageType: DamageType
+    /// Someone falls `feet` (SRD "Falling"): code rolls 1d6 bludgeoning per 10 feet, at most 20d6, none under
+    /// 10 feet; a creature hurt by the fall lands Prone. A slip or stumble with no real fall is not an op at all.
+    | Fall of who: CharacterId * feet: int * reason: string
     | Heal of who: CharacterId * reason: string * size: HealSize
     | AddCondition of who: CharacterId * condition: Condition * minutes: int option
     | RemoveCondition of who: CharacterId * condition: Condition

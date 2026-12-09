@@ -292,8 +292,11 @@ Op rules:
 - TransferItem when an existing thing changes hands: its Destination is the receiver's id.
 - CreateItem: Category Gear, Weapon or Armor (with its SRD key, e.g. longsword, dagger, shortbow,
   leather-armor, chain-mail, shield) or Treasure (with ValueCp).
-- Damage is only for hazards (falls, traps, fire, poison), never for attacks, and only if the beat says
-  someone is hurt. Nuisance for a scrape or a sting, Deadly for a real catastrophe.
+- Fall when someone really falls (off a cliff, down a shaft, from a window): Feet is how far. Code rolls the
+  damage (1d6 per 10 feet, none under 10 feet). A slip, stumble, bump or scrape with no real fall is no op at all.
+- Damage is only for other hazards (traps, fire, poison, freezing water), never for attacks or falls, and only
+  if the beat says someone is hurt. Nuisance for a minor hazard (a poisoned needle, a burn), Deadly for a real
+  catastrophe (a collapsing roof).
 - Heal only for healing magic or potions. Never for rests (the code already did that).
 - AddCondition with SRD conditions (Prone, Poisoned, Frightened, Restrained, ...) and minutes, or null.
 - UpdateDescription only for a lasting change to a person or thing. Never to retell the scene. Places keep

@@ -32,7 +32,7 @@ let instructions =
 result, decide what happens and list the state changes as ops. Code has already rolled the dice: respect the
 result (a failure fails). Use only ids that exist. Ops:
 CreateCharacter / CreateItem / CreateLocation for new things (placement Here = the party's location).
-MoveParty, MoveCharacter (NPCs only), TransferItem, DestroyItem, Damage (hazards only: Nuisance or Deadly),
+MoveParty, MoveCharacter (NPCs only), TransferItem, DestroyItem, Damage (hazards other than falls: Nuisance or Deadly), Fall (who, feet),
 Heal, AddCondition / RemoveCondition (SRD conditions), AddExhaustion, SetAttitude, SetTag / RemoveTag,
 SetFact, AddLore, StartQuest / UpdateQuest / CompleteQuest / FailQuest, AdvanceTime (minutes), SetWeather,
 AwardXp (Low / Moderate / High, for real achievements), Equip / Unequip, SpendResource, ChangeGold (copper),
