@@ -342,7 +342,20 @@ async function play(typed: string): Promise<void> {
         feed(live, event);
       }
     });
-    if (!shown && !failed) say("");
+    if (!shown && !failed) {
+      // The stream closed with neither the page nor a failure. The page counts only if it was stored after all
+      // (else the reader would send it twice); otherwise say so, and keep the words to send again.
+      const stored = await api.getStory(storyId).then(
+        (stored) => stored.Pages.length > page.Number,
+        () => false,
+      );
+      if (stored) shown = turnShown(storyId);
+      else {
+        failed = true;
+        live.fail("the story stopped answering before the page was written");
+        say("The story stopped answering before the page was written. Your words are kept: send them again.", true);
+      }
+    }
   } catch (error) {
     if (!shown) {
       failed = true;
@@ -420,6 +433,9 @@ async function beginStory(beginning: api.Beginning): Promise<boolean> {
       return true;
     }
     const id = response.headers.get("X-Story-Id");
+    // No PageReady: the stream closed early. The story has begun only if its opening was stored after all.
+    if (id && !failure && !(await api.getStory(id).then(() => true, () => false)))
+      failure = "the story stopped answering before its opening was written";
     if (id && !failure) {
       state.writing = false;
       // The story is stored: it has begun, even if showing it fails now (a reload will find it).

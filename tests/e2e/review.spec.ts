@@ -263,3 +263,71 @@ test("the status says once that the page is written (#64)", async ({ page, reque
   await expect(page.locator("#status")).toHaveText("The page is written.");
   await expect(page.locator("#input")).toHaveValue("");
 });
+
+test.describe("streams that end early (#65)", () => {
+  test("a turn whose stream ends before the page is written says so and keeps the words", async ({ page, request }) => {
+    const last = await lastPage(request);
+    await mockTurns(page, sse([["Stage", { name: "narrating" }], ["NarrationDelta", { text: "The fog" }]]));
+    await page.goto(`/#/${story}`);
+    await settledOn(page, last);
+    const typed = "We light a lantern.";
+    await write(page, typed);
+    await expect(page.locator("#status")).toHaveClass(/error/);
+    await expect(page.locator("#status")).toContainText("before the page was written");
+    await expect(page.locator("#input")).toBeEnabled({ timeout: 6000 });
+    await expect(page.locator("#input")).toHaveValue(typed);
+    await expect(page.locator("#input")).toBeFocused();
+    await settledOn(page, last);
+  });
+
+  test("a stream that ends early after the page was stored counts the page as written", async ({ page, request }) => {
+    const last = await lastPage(request);
+    const typed = "We bar the door.";
+    let sent = false; // once the turn is sent, the story answers with its page stored (as if the stream broke after)
+    await page.route(`**/api/stories/${story}/turns`, async (route) => {
+      sent = true;
+      await route.fulfill({ status: 200, headers: { "Content-Type": "text/event-stream" }, body: sse([["Stage", { name: "narrating" }]]) });
+    });
+    await page.route(`**/api/stories/${story}`, async (route) => {
+      const response = await route.fetch();
+      const view = (await response.json()) as { Pages: { Number: number; Input: string }[] };
+      if (sent) view.Pages.push({ ...view.Pages[view.Pages.length - 1], Number: view.Pages.length, Input: typed });
+      await route.fulfill({ response, json: view });
+    });
+    await page.goto(`/#/${story}`);
+    await settledOn(page, last);
+    await write(page, typed);
+    await expect(page.locator("#status")).toHaveText("The page is written.");
+    await settledOn(page, last + 1);
+    await expect(page.locator("#input")).toHaveValue("");
+  });
+
+  test("the last event is read even without a closing blank line, and CRLF streams are read", async ({ page, request }) => {
+    const last = await lastPage(request);
+    const body = sse([["Stage", { name: "interpreting" }], ["Failed", { error: "the tide took the page" }]], "\r\n\r\n").trimEnd();
+    await mockTurns(page, body.replaceAll("\n", "\r\n").replaceAll("\r\r\n", "\r\n"));
+    await page.goto(`/#/${story}`);
+    await settledOn(page, last);
+    await write(page, "We wade out.");
+    await expect(page.locator("#status")).toContainText("the tide took the page");
+    await expect(page.locator("#status")).toHaveClass(/error/);
+  });
+
+  test("a new story whose stream ends before its opening is written did not begin", async ({ page }) => {
+    await page.route("**/api/stories", async (route) => {
+      if (route.request().method() !== "POST") return route.fallback();
+      await route.fulfill({
+        status: 200,
+        headers: { "Content-Type": "text/event-stream", "X-Story-Id": "never-written" },
+        body: sse([["Stage", { name: "opening" }]]),
+      });
+    });
+    await page.goto(`/#/${story}`);
+    await expect(book(page)).toHaveAttribute("data-state", "still");
+    await page.getByRole("button", { name: "New story" }).click();
+    page.once("dialog", (dialog) => void dialog.accept());
+    await page.locator("[data-tale]").click();
+    await expect(page.locator("#status")).toContainText("could not begin");
+    await expect(page.locator("#status")).toHaveClass(/error/);
+  });
+});
