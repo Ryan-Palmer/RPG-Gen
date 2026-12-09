@@ -27,7 +27,10 @@ type ForkRequest = { Page: int option }
 /// A new story: a world written in the wizard, or a tale (Backend.Tales key); neither: the first tale.
 type NewStoryRequest =
     { Tale: string option
-      World: Creation.WorldChoice option }
+      World: Creation.WorldChoice option
+      /// With a written world: the art style preset (#10, an `Illustrate.styles` key). Its prompt replaces the world's
+      /// ArtStyle text. Missing: the world's ArtStyle text as written.
+      Style: string option }
 
 /// Where stories live, what writes their pages and what draws their pictures.
 type Services =
@@ -116,7 +119,7 @@ let creation: HttpHandler = fun next ctx -> json StoryView.creation next ctx
 let beginningOf (tales: Tale list) (body: string) : Result<string * Beginning, string list> =
     let request =
         if String.IsNullOrWhiteSpace body then
-            Ok { Tale = None; World = None }
+            Ok { Tale = None; World = None; Style = None }
         else
             // The parser's own message goes to the log, not the reader (#78).
             Json.deserialize<NewStoryRequest> body
@@ -130,8 +133,27 @@ let beginningOf (tales: Tale list) (body: string) : Result<string * Beginning, s
     |> Result.bind (fun request ->
         match request.World, request.Tale with
         | Some world, _ ->
-            Creation.opening world
-            |> Result.map (fun spec -> spec.Bible.Title, Written spec)
+            let preset =
+                match request.Style with
+                | None -> Ok None
+                | Some key ->
+                    let known = Illustrate.styles |> List.map _.Key |> String.concat ", "
+
+                    Illustrate.tryStyle key
+                    |> Option.map Some
+                    |> Result.requireSome [ $"the art style '{key}' is not one of {known}" ]
+
+            // The preset's prompt stands in for the written ArtStyle, so the bible keeps the style it is drawn in.
+            let written =
+                match preset with
+                | Ok(Some preset) -> { world with ArtStyle = preset.Prompt }
+                | _ -> world
+
+            match Creation.opening written, preset with
+            | Ok spec, Ok preset -> Ok(spec.Bible.Title, Written(spec, preset |> Option.map _.Key))
+            | Error reasons, Ok _
+            | Ok _, Error reasons -> Error reasons
+            | Error first, Error second -> Error(first @ second)
         | None, Some key -> tales |> List.tryFind (fun tale -> tale.Key = key) |> Option.map fromTale |> Result.requireSome [ $"no tale '{key}'" ]
         | None, None -> tales |> List.tryHead |> Option.map fromTale |> Result.requireSome [ "there are no tales to begin" ])
 
@@ -170,7 +192,8 @@ let createStory (services: Services) : HttpHandler =
                       Id = id
                       Title = title
                       Seed = seed
-                      Created = now; Parent = None }
+                      Created = now; Parent = None
+                      Style = Backend.styleOf beginning }
 
                 // Two stories begun in the same second get distinct ids; an existing story is never overwritten.
                 match Store.createUnique services.Stories header (Store.newStoryId title now) with

@@ -572,19 +572,19 @@ async function writeOwn(): Promise<void> {
     if (!offer) return;
     state.wizard ??= createWizard(offer, {
       back: () => openPanel("library"),
-      check: (world) => api.checkBeginning({ World: world }).catch((error: Error) => [error.message]),
+      check: (written) => api.checkBeginning(written).catch((error: Error) => [error.message]),
       roll: (line) => api.rollWorld(line),
-      begin: async (world) => {
+      begin: async (written) => {
         const busy = ["Wait for the page being written to finish."];
         if (state.writing) return busy;
-        const reasons = await api.checkBeginning({ World: world }).catch((error: Error) => [error.message]);
+        const reasons = await api.checkBeginning(written).catch((error: Error) => [error.message]);
         if (reasons.length) return reasons;
         if (state.writing) return busy;
         // Checked: begin it. The form leaves at once, so it cannot be sent twice (reopening the wizard while the
         // opening is written gives a fresh form); it comes back only if the opening fails, so nothing typed is lost.
         const form = state.wizard;
         state.wizard = undefined;
-        void beginStory({ World: world }).then((begun) => {
+        void beginStory(written).then((begun) => {
           if (!begun && !state.wizard) state.wizard = form;
         });
         return [];

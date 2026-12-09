@@ -87,6 +87,26 @@ let tests =
                       Directory.Delete(root, true)
           }
 
+          test "a fork keeps its parent's art style preset, and an old story's none (#10)" {
+              let root = Path.Combine(Path.GetTempPath(), $"rpggen-fork-{Guid.NewGuid():N}")
+              let stories = Store.StoriesRoot root
+
+              try
+                  for id, style in [ "styled-parent", Some "ink-and-wash"; "plain-parent", None ] do
+                      let header = { Fixture.story.Header with Id = id; Style = style }
+                      Expect.isOk (Store.create stories header) "created"
+
+                      for page in Fixture.story.Pages do
+                          Expect.isOk (Store.append stories id page) $"page {page.Number}"
+
+                      let forked = Expect.wantOk (Store.fork stories id 0 2UL DateTimeOffset.UnixEpoch) "forked"
+                      Expect.equal forked.Style style $"{id}: the parent's style"
+                      Expect.equal (Expect.wantOk (Store.load stories forked.Id) "loaded").Header.Style style "stored"
+              finally
+                  if Directory.Exists root then
+                      Directory.Delete(root, true)
+          }
+
           testTask "POST fork copies the pages up to the chosen one with their pictures and portraits" {
               let root = Path.Combine(Path.GetTempPath(), $"rpggen-fork-{Guid.NewGuid():N}")
               let stories = Store.StoriesRoot root

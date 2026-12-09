@@ -10,6 +10,7 @@ export interface StoryHeader {
   Parent?: { Story: string; Page: number };
   /** The cover drawn for the library (#38), relative to the story folder; missing until drawn. */
   Cover?: string;
+  Style?: string; // the art style preset its pictures are drawn in (#10); none: the world's own
 }
 
 export interface Shot {
@@ -372,11 +373,17 @@ export interface AbilityChoice {
   Field: string; // its field in Suggested and PcChoice.Array
 }
 
+/** An art style preset (#10): every picture of a story is drawn in the one chosen in the wizard. */
+export interface StyleView {
+  Key: string;
+  Name: string;
+}
+
 export interface CreationView {
   Classes: ClassView[];
   Abilities: AbilityChoice[];
   StandardArray: number[];
-  ArtStyle: string;
+  Styles: StyleView[]; // the default first
   MaxParty: number;
   MaxTitle: number;
   MaxName: number;
@@ -410,8 +417,11 @@ export interface WorldChoice {
   Party: PcChoice[];
 }
 
+/** A world written in the wizard, with its art style preset (#10; a `StyleView` key, whose prompt replaces ArtStyle). */
+export type Written = { World: WorldChoice; Style: string };
+
 /** What a new story begins from: one of the tales, or a world written in the wizard. */
-export type Beginning = { Tale: string } | { World: WorldChoice };
+export type Beginning = { Tale: string } | Written;
 
 export const getCreation = () => getJson<CreationView>("/api/creation");
 

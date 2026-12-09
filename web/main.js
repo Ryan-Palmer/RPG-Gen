@@ -564,13 +564,13 @@ async function writeOwn() {
             return;
         state.wizard ??= createWizard(offer, {
             back: () => openPanel("library"),
-            check: (world) => api.checkBeginning({ World: world }).catch((error) => [error.message]),
+            check: (written) => api.checkBeginning(written).catch((error) => [error.message]),
             roll: (line) => api.rollWorld(line),
-            begin: async (world) => {
+            begin: async (written) => {
                 const busy = ["Wait for the page being written to finish."];
                 if (state.writing)
                     return busy;
-                const reasons = await api.checkBeginning({ World: world }).catch((error) => [error.message]);
+                const reasons = await api.checkBeginning(written).catch((error) => [error.message]);
                 if (reasons.length)
                     return reasons;
                 if (state.writing)
@@ -579,7 +579,7 @@ async function writeOwn() {
                 // opening is written gives a fresh form); it comes back only if the opening fails, so nothing typed is lost.
                 const form = state.wizard;
                 state.wizard = undefined;
-                void beginStory({ World: world }).then((begun) => {
+                void beginStory(written).then((begun) => {
                     if (!begun && !state.wizard)
                         state.wizard = form;
                 });

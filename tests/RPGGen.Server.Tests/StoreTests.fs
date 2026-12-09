@@ -13,7 +13,7 @@ let private header (id: string) (created: DateTimeOffset) : StoryHeader =
       Id = id
       Title = $"title of {id}"
       Seed = 7UL
-      Created = created; Parent = None }
+      Created = created; Parent = None; Style = None }
 
 /// The least a page needs: a number and some narration to tell pages apart.
 let private page (number: int) : Page =
@@ -69,7 +69,19 @@ let private append stories (id: string) (page: Page) =
 let tests =
     testList
         "store"
-        [ test "create, append and load round-trip the header and pages" {
+        [ test "a header's art style preset: omitted when None, and a story.json from before presets reads as None (#10)" {
+              let plain = header "plain" (day 1)
+              Expect.isFalse ((Json.serialize plain).Contains "Style") "None is omitted"
+              let styled = { plain with Style = Some "watercolour" }
+              Expect.equal (Json.deserialize<StoryHeader> (Json.serialize styled)) (Ok styled) "round-trips"
+
+              let old =
+                  """{"LogVersion":1,"Id":"old","Title":"An old tale","Seed":7,"Created":"2026-12-08T10:00:00+00:00"}"""
+
+              Expect.equal (Json.deserialize<StoryHeader> old |> Result.map _.Style) (Ok None) "no field: None"
+          }
+
+          test "create, append and load round-trip the header and pages" {
               withStories (fun stories ->
                   let story = header "round-trip" (day 1)
                   let pages = [ page 0; page 1; page 2 ]
