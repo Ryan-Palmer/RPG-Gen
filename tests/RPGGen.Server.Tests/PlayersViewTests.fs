@@ -142,6 +142,77 @@ let tests =
               Expect.contains names "secret-vault-name" "reached, so known"
           }
 
+          test "only the party and the people met are named (#91)" {
+              let last = List.last story.Pages
+              let mira = World.tryCharacter story.World.Party.Head story.World |> Option.get
+              let here = story.World.PartyLocation
+
+              let stranger name place tags =
+                  CharacterCreated
+                      { mira with
+                          Id = CharacterId name
+                          Name = name
+                          Kind = NonPlayer
+                          Location = place
+                          Tags = tags }
+
+              let met =
+                  { story with
+                      Pages =
+                          story.Pages
+                          @ [ { last with
+                                  Number = last.Number + 1
+                                  Events =
+                                    [ stranger "never-met-far-away" vault Set.empty
+                                      stranger "never-met-hidden-here" here (set [ "hidden" ])
+                                      stranger "met-friend-here" here Set.empty ] } ] }
+
+              let view = StoryView.ofStory met
+              let json = RPGGen.Engine.Json.serialize view
+              Expect.isTrue (met.World.Characters.ContainsKey(CharacterId "never-met-far-away")) "the stranger is in the world"
+              Expect.isTrue (met.World.Characters.ContainsKey(CharacterId "never-met-hidden-here")) "the lurker is in the world"
+              Expect.isFalse (view.Names.ContainsKey "never-met-far-away") "not met: elsewhere"
+              Expect.isFalse (view.Names.ContainsKey "never-met-hidden-here") "not met: hidden"
+              Expect.isFalse (json.Contains "never-met") "neither name anywhere in the JSON"
+              Expect.equal (view.Names.TryFind "met-friend-here") (Some "met-friend-here") "met, so named"
+              Expect.equal (view.Names.TryFind(Id.character mira.Id)) (Some mira.Name) "the party is named"
+              Expect.isTrue (view.People |> List.exists (fun person -> person.Id = "met-friend-here")) "and in the Bestiary"
+          }
+
+          test "a place is visited once the party has stood there, not when only heard of (#91)" {
+              let last = List.last story.Pages
+              let start = story.World.PartyLocation
+              let rumoured = LocationId "rumoured-place"
+
+              let moved =
+                  { story with
+                      Pages =
+                          story.Pages
+                          @ [ { last with
+                                  Number = last.Number + 1
+                                  Events =
+                                    [ LocationCreated
+                                          { Id = rumoured
+                                            Name = "rumoured-place"
+                                            Description = "only heard of"
+                                            Visual = ""
+                                            Exits = []
+                                            Tags = Set.empty }
+                                      ExitAdded(vault, { To = rumoured; Label = "a far road"; Tags = Set.empty })
+                                      PartyMoved(vault, story.World.Party) ] } ] }
+
+              let places = (StoryView.ofStory moved).Places
+              let find id = places |> List.find (fun place -> place.Id = Id.location id)
+              Expect.isTrue (find vault).Here "the party is in the vault"
+              Expect.isTrue (find vault).Visited "here is visited"
+              Expect.isFalse (find start).Here "left the old place"
+              Expect.isTrue (find start).Visited "but it was visited"
+              Expect.isFalse (find rumoured).Visited "only heard of"
+              Expect.isFalse
+                  ((find start).Exits |> List.exists (fun exit -> exit.To = Id.location vault))
+                  "the hidden exit to a visited place stays hidden"
+          }
+
           testTask "the story list sends no seed" {
               let root, stories = stored ()
 

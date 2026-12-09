@@ -133,3 +133,15 @@ let fold (world: World) (events: Event seq) = Seq.fold evolve world events
 /// The world after a list of pages (the whole story, or up to the page being viewed).
 let ofPages (pages: Page seq) =
     pages |> Seq.collect _.Events |> fold empty
+
+/// Every place the party has stood: where the story began and everywhere it moved to (#91). These are the only
+/// events that set PartyLocation, so the set always holds the place the party is in now. Derived from the log,
+/// not stored in World.
+let visited (events: Event seq) : Set<LocationId> =
+    events
+    |> Seq.choose (fun event ->
+        match event with
+        | StoryBegan(_, start) -> Some start
+        | PartyMoved(toward, _) -> Some toward
+        | _ -> None)
+    |> Set.ofSeq

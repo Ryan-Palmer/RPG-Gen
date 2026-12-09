@@ -113,7 +113,7 @@ type StoryView =
       Places: PlaceView list
       Journal: JournalEntry list
       Dice: PageDice list
-      Names: Map<string, string> // every character id -> name
+      Names: Map<string, string> // character id -> name, for the party and the people met (#91)
       Clock: string // "Day 1, evening"
       Weather: string
       /// The non-player characters met, as the party saw them (the Bestiary ribbon; Bestiary.people).
@@ -233,7 +233,8 @@ let questView (quest: Quest) : QuestView =
       Outcome = outcome
       Notes = quest.Notes }
 
-let placeView (world: World) (location: Location) : PlaceView =
+/// A place as the players see it; `visited` is every place the party has stood (Evolve.visited).
+let placeView (world: World) (visited: Set<LocationId>) (location: Location) : PlaceView =
     let nameOf id =
         world.Locations.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.location id)
 
@@ -241,7 +242,7 @@ let placeView (world: World) (location: Location) : PlaceView =
       Name = location.Name
       Description = location.Description
       Here = location.Id = world.PartyLocation
-      Visited = location.Id = world.PartyLocation || location.Tags.Contains "visited"
+      Visited = visited.Contains location.Id
       Exits =
         location.Exits
         |> List.filter (fun exit -> not (exit.Tags.Contains "hidden"))
@@ -341,18 +342,8 @@ let eventForPlayers (event: Pipeline.TurnEvent) : Pipeline.TurnEvent =
     | Pipeline.Resolved(_, summary, rejected, shot) -> Pipeline.Resolved("", summary, rejected, shot)
     | other -> other
 
-/// Places the players have not found: not here, never reached on any page, and every way to them hidden.
-let private undiscovered (world: World) (pages: Page list) =
-    let reached =
-        pages
-        |> List.collect _.Events
-        |> List.choose (fun event ->
-            match event with
-            | StoryBegan(_, start) -> Some start
-            | PartyMoved(toward, _) -> Some toward
-            | _ -> None)
-        |> Set.ofList
-
+/// Places the players have not found: never visited (`visited` holds here too), and every way to them hidden.
+let private undiscovered (world: World) (visited: Set<LocationId>) =
     let waysTo (place: LocationId) =
         world.Locations.Values |> Seq.collect _.Exits |> Seq.filter (fun exit -> exit.To = place) |> Seq.toList
 
@@ -360,8 +351,7 @@ let private undiscovered (world: World) (pages: Page list) =
     |> Seq.filter (fun location ->
         let ways = waysTo location.Id
 
-        location.Id <> world.PartyLocation
-        && not (reached.Contains location.Id)
+        not (visited.Contains location.Id)
         && not ways.IsEmpty
         && ways |> List.forall (fun exit -> exit.Tags.Contains "hidden"))
     |> Seq.map _.Id
@@ -416,7 +406,9 @@ let playersSheet (title: string) (clockText: string) (weather: string) (party: M
 /// The story as the book shows it; `portraitOf` says where a character's drawn portrait is (None: not drawn).
 let ofStoryWith (portraitOf: CharacterId -> string option) (story: Store.Story) : StoryView =
     let world = story.World
-    let hiddenPlaces = undiscovered world story.Pages
+    let visited = story.Pages |> Seq.collect _.Events |> Evolve.visited
+    let hiddenPlaces = undiscovered world visited
+    let people = Bestiary.people portraitOf story.Pages
     let party = world.Party |> List.choose (fun id -> World.tryCharacter id world) |> List.map (memberView portraitOf world)
 
     let quests =
@@ -428,7 +420,7 @@ let ofStoryWith (portraitOf: CharacterId -> string option) (story: Store.Story) 
     let places =
         world.Locations.Values
         |> Seq.filter (fun location -> not (hiddenPlaces.Contains location.Id))
-        |> Seq.map (placeView world)
+        |> Seq.map (placeView world visited)
         |> Seq.sortBy (fun place -> not place.Here, place.Name)
         |> Seq.toList
 
@@ -449,10 +441,13 @@ let ofStoryWith (portraitOf: CharacterId -> string option) (story: Store.Story) 
         |> List.map (fun page ->
             { Number = page.Number
               Rolls = rollViews world page.Rolls })
-      Names = world.Characters |> Seq.map (fun pair -> Id.character pair.Key, pair.Value.Name) |> Map.ofSeq
+      Names =
+        (party |> List.map (fun character -> character.Id, character.Name))
+        @ (people |> List.map (fun person -> person.Id, person.Name))
+        |> Map.ofList
       Clock = clock world.Clock
       Weather = world.Weather
-      People = Bestiary.people portraitOf story.Pages }
+      People = people }
 
 /// The story with no portraits (tests, and stories never illustrated).
 let ofStory (story: Store.Story) = ofStoryWith (fun _ -> None) story
