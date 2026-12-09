@@ -269,6 +269,77 @@ let tests =
               Expect.contains events (LifeChanged(CharacterId "wolf", Dead)) ""
           }
 
+          test "going down adds Prone with Unconscious, once; waking leaves the PC Prone (#88)" {
+              // SRD 5.2.1 Unconscious: "Inert. You have the Incapacitated and Prone conditions ... When this condition
+              // ends, you remain Prone."
+              let events = Decide.damage (mira' world) 9 Bludgeoning "fall"
+              Expect.contains events (ConditionAdded(miraId, Prone, None)) "Prone with Unconscious"
+
+              let alreadyProne = { mira' world with Conditions = Map [ Prone, None ] }
+              let events = Decide.damage alreadyProne 9 Bludgeoning "rocks"
+              Expect.isFalse (events |> List.exists (function ConditionAdded(_, Prone, _) -> true | _ -> false)) "not twice"
+
+              // A fall that downs her: one Prone, not two.
+              match decide [ 6 ] world (Fall(miraId, 20, "off the wall")) with
+              | Ok events ->
+                  Expect.contains events (LifeChanged(miraId, Down)) "down"
+                  Expect.equal (events |> List.filter (function ConditionAdded(_, Prone, _) -> true | _ -> false)).Length 1 "one Prone"
+              | other -> failtestf "%A" other
+
+              let down = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
+              let healed = Evolve.fold down (Decide.heal (mira' down) 3)
+              Expect.isTrue ((mira' healed).Conditions.ContainsKey Prone) "still Prone after waking"
+
+              // A PC knocked out (not down) is Prone too.
+              let knocked = Expect.wantOk (decide [ 1 ] world (AddCondition(miraId, Unconscious, Some 10))) "accepted"
+              Expect.contains knocked (ConditionAdded(miraId, Prone, None)) "Prone with Unconscious"
+          }
+
+          test "a rest stands up a Prone member who is awake (#88)" {
+              let down = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
+              let rested = Evolve.fold down (Decide.rest (Rng.fixedRolls [ 1 ]) down ShortRest)
+              Expect.equal (mira' rested).Life Alive "awake"
+              Expect.isFalse ((mira' rested).Conditions.ContainsKey Prone) "on her feet"
+          }
+
+          test "Healed records what was restored, not the roll (#88)" {
+              let hurt = Evolve.fold world (Decide.damage (mira' world) 2 Slashing "cut") // 7 of 9
+              match Decide.heal (mira' hurt) 7 with
+              | Healed(_, amount, hp) :: _ ->
+                  Expect.equal amount 2 "only 2 were missing"
+                  Expect.equal hp.Current 9 "full"
+              | other -> failtestf "%A" other
+          }
+
+          test "removing Exhaustion at level 0 changes nothing and emits nothing (#88)" {
+              Expect.equal (decide [ 1 ] world (AddExhaustion(miraId, -1))) (Ok []) "no-op"
+          }
+
+          test "party level: the average of the living, rounded down (#88)" {
+              // SRD 5.2.1 "Round Down": "Whenever you divide or multiply a number in the game, round down if you end up
+              // with a fraction, even if the fraction is one-half or greater."
+              let withLevels miraLevel bramLevel (miraLife: Life) =
+                  { world with
+                      Characters =
+                          world.Characters
+                              .Add(miraId, { mira' world with Level = miraLevel; Life = miraLife })
+                              .Add(bramId, { bram' world with Level = bramLevel }) }
+
+              Expect.equal (Decide.partyLevel (withLevels 3 4 Alive)) 3 "3.5 rounds down"
+              Expect.equal (Decide.partyLevel (withLevels 2 5 Alive)) 3 "3.5 rounds down"
+              Expect.equal (Decide.partyLevel (withLevels 1 5 Dead)) 5 "the dead do not count"
+              Expect.equal (Decide.partyLevel (withLevels 2 3 Down)) 2 "the downed still count"
+          }
+
+          test "a spent Hit Die heals at least 1 HP (#88)" {
+              // SRD 5.2.1 Short Rest: "You regain Hit Points equal to the total (minimum of 1 Hit Point)."
+              let frail = { bram' world with Abilities = { (bram' world).Abilities with Con = 6 } } // Con -2
+              let withFrail = { world with Characters = world.Characters.Add(bramId, frail) }
+              let hurt = Evolve.fold withFrail (Decide.damage frail 10 Slashing "cut") // 2 of 12
+              let rested = Evolve.fold hurt (Decide.rest (Rng.fixedRolls [ 1 ]) hurt ShortRest)
+              Expect.equal (bram' rested).Hp.Current 3 "1 - 2 on the die still heals 1"
+          }
+
           test "massive damage kills a PC outright" {
               let events = Decide.damage (mira' world) 18 Bludgeoning "rockfall"
               Expect.contains events (LifeChanged(miraId, Dead)) "9 HP, 9 left over = max HP"
@@ -527,10 +598,11 @@ let tests =
               let later, _ = apply (Evolve.fold down events) [ AdvanceTime 20 ]
               Expect.equal ((mira' later).Conditions.TryFind Unconscious) (Some None) "still unconscious, no expiry"
 
-              // A PC who is up can still be knocked out for a time.
+              // A PC who is up can still be knocked out for a time (and is Prone with it, #88).
               Expect.equal
                   (Expect.wantOk (decide [ 1 ] world (AddCondition(miraId, Unconscious, Some 10))) "accepted")
-                  [ ConditionAdded(miraId, Unconscious, Some(GameTime(World.minutes world.Clock + 10))) ]
+                  [ ConditionAdded(miraId, Unconscious, Some(GameTime(World.minutes world.Clock + 10)))
+                    ConditionAdded(miraId, Prone, None) ]
                   "timed when up"
           }
 

@@ -227,6 +227,37 @@ let checks =
               Expect.equal guardRoll Normal "stat-block armour"
           }
 
+          test "a hit with a damage penalty can deal 0, not less (#88)" {
+              // SRD 5.2.1 Damage Rolls: "If there's a penalty to the damage, it's possible to deal 0 damage but not
+              // negative damage."
+              let weakling = { bram' world with Abilities = { (bram' world).Abilities with Str = 6 } } // Str -2
+              let longsword = weakling.Equipped |> Seq.find (fun item -> world.Items[item].Kind = Weapon "longsword")
+
+              match Checks.attack (Rng.fixedRolls [ 15; 1 ]) world weakling (wolf world) (Some longsword) with
+              | Attacked(_, _, _, _, _, true, false, damage), _ -> Expect.equal damage 0 "1 - 2, floored at 0"
+              | other -> failtestf "%A" other
+          }
+
+          test "a paralyzed or unconscious creature fails a Strength or Dexterity save in a contest (#88)" {
+              // SRD 5.2.1 Paralyzed / Unconscious: "You automatically fail Strength and Dexterity saving throws."
+              let paralyzed = { wolf world with Conditions = Map [ Paralyzed, None ] }
+
+              match Checks.contest (Rng.fixedRolls [ 2; 20 ]) world (bram' world) (SkillCheck Athletics) paralyzed (SavingThrow Strength) with
+              | Contested(_, _, _, _, wins) -> Expect.isTrue wins "the save fails whatever the roll"
+              | other -> failtestf "%A" other
+
+              let sleeping = { mira' world with Conditions = Map [ Unconscious, None ] }
+
+              match Checks.contest (Rng.fixedRolls [ 20; 2 ]) world sleeping (SavingThrow Dexterity) (wolf world) (SkillCheck Athletics) with
+              | Contested(_, _, _, _, wins) -> Expect.isFalse wins "the actor's own save fails too"
+              | other -> failtestf "%A" other
+
+              // Ability checks have no automatic failure in the SRD: the roll stands.
+              match Checks.contest (Rng.fixedRolls [ 2; 20 ]) world (bram' world) (SkillCheck Athletics) paralyzed (SkillCheck Athletics) with
+              | Contested(_, _, _, _, wins) -> Expect.isFalse wins "a check, not a save"
+              | other -> failtestf "%A" other
+          }
+
           test "a contest tie goes against the actor" {
               match Checks.contest (Rng.fixedRolls [ 10; 12 ]) world (mira' world) (SkillCheck Stealth) (wolf world) (SkillCheck Perception) with
               | Contested(_, stealth, _, perception, wins) ->

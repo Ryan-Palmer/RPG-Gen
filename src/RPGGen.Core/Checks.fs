@@ -66,11 +66,20 @@ let check (rng: Rng) (world: World) (character: Character) (kind: CheckKind) (di
     let success = not (autoFail character kind) && roll.Total >= dc
     Checked(character.Id, kind, dc, roll, success)
 
-/// Opposed checks: the higher total wins; a tie keeps things as they were, so the actor does not win.
+/// Opposed checks: the higher total wins; a tie keeps things as they were, so the actor does not win. A Strength or
+/// Dexterity save that fails automatically (Paralyzed, Unconscious...) loses whatever the roll (#88); the SRD has no
+/// automatic failure for ability checks, so those rolls stand.
 let contest (rng: Rng) (world: World) (actor: Character) (kind: CheckKind) (opponent: Character) (opposing: CheckKind) =
     let actorRoll = test rng world actor kind Normal
     let opponentRoll = test rng world opponent opposing Normal
-    Contested(actor.Id, actorRoll, opponent.Id, opponentRoll, actorRoll.Total > opponentRoll.Total)
+
+    let wins =
+        match autoFail actor kind, autoFail opponent opposing with
+        | true, _ -> false
+        | false, true -> true
+        | false, false -> actorRoll.Total > opponentRoll.Total
+
+    Contested(actor.Id, actorRoll, opponent.Id, opponentRoll, wins)
 
 /// An attack roll and, on a hit, its damage. Natural 20 always hits and doubles the damage dice;
 /// natural 1 always misses. Melee hits on a Paralyzed or Unconscious target are critical.
@@ -103,6 +112,7 @@ let attack (rng: Rng) (world: World) (attacker: Character) (target: Character) (
             0
         else
             let dice = if critical then { line.Damage with Count = line.Damage.Count * 2 } else line.Damage
-            max 1 (snd (Rng.roll rng dice))
+            // SRD 5.2.1 Damage Rolls: "it's possible to deal 0 damage but not negative damage" (#88).
+            max 0 (snd (Rng.roll rng dice))
 
     Attacked(attacker.Id, target.Id, line.Name, roll, ac, hit, critical, damage), line.DamageType
