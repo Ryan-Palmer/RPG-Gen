@@ -77,6 +77,25 @@ let getStory (services: Services) (id: string) : HttpHandler =
         | Ok story -> json (StoryView.ofStoryWith (portraitOnDisk services id) story) next ctx
         | Error error -> problem 404 error next ctx
 
+/// "Bind this book" (Bound.fs): the whole story as one printable page, its pictures from /story-files.
+let bindBook (services: Services) (id: string) : HttpHandler =
+    fun next ctx ->
+        match loadOpened services id with
+        | Ok story ->
+            ctx.Response.Headers.ContentSecurityPolicy <- Bound.policy
+            htmlString (Bound.served (Store.folder services.Stories id) (StoryView.ofStoryWith (portraitOnDisk services id) story)) next ctx
+        | Error error -> problem 404 error next ctx
+
+/// The bound book as a folder in a zip: book.html beside the pictures it shows (never the log).
+let bookFolder (services: Services) (id: string) : HttpHandler =
+    fun next ctx ->
+        match loadOpened services id with
+        | Ok story ->
+            let bytes = Bound.zip (Store.folder services.Stories id) (StoryView.ofStoryWith (portraitOnDisk services id) story)
+            ctx.Response.Headers.ContentDisposition <- $"attachment; filename=\"{id}.zip\""
+            (setContentType "application/zip" >=> setBody bytes) next ctx
+        | Error error -> problem 404 error next ctx
+
 /// Events as players see them (StoryView.eventForPlayers: no committed events, raw ops or beat).
 let private forPlayers (emit: Pipeline.TurnEvent -> unit) = StoryView.eventForPlayers >> emit
 
@@ -252,7 +271,9 @@ let endpoints (services: Services) =
           [ route "/api/tales" (listTales services)
             route "/api/creation" creation
             route "/api/stories" (listStories services)
-            routef "/api/stories/%s" (Replies.storyId (getStory services)) ]
+            routef "/api/stories/%s" (Replies.storyId (getStory services))
+            routef "/api/stories/%s/book" (Replies.storyId (bindBook services))
+            routef "/api/stories/%s/book.zip" (Replies.storyId (bookFolder services)) ]
       POST
           [ route "/api/stories" (createStory services)
             route "/api/stories/check" (checkBeginning services)

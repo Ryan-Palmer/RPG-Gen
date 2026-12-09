@@ -3,6 +3,7 @@ import type { ItemView, MemberView, PlaceView, QuestView, StoryHeader, StoryView
 import { storyFile } from "./api.js";
 import { coin, el, signed, svg } from "./dom.js";
 import { bust, icons, itemIcon } from "./icons.js";
+import { bindLink } from "./bind.js";
 
 export type PanelName = "party" | "quests" | "places" | "journal" | "library" | "wizard";
 
@@ -212,6 +213,7 @@ function placeCard(place: PlaceView): HTMLElement {
 function journal(view: StoryView, actions: PanelActions, current: number): HTMLElement[] {
   return [
     title("The Journal", icons.book),
+    bindLink(view.Header.Id),
     el(
       "ol",
       { class: "journal" },

@@ -9,6 +9,8 @@
     <Compile Include="FakeEngine.fs" />
     <Compile Include="Pictures.fs" />
     <Compile Include="StoryView.fs" />
+    <Compile Include="Bound.fs" />
+    <EmbeddedResource Include="Bound.css" LogicalName="RPGGen.Server.Bound.css" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 
