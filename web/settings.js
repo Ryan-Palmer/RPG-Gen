@@ -1,7 +1,10 @@
-// Reader settings (#50): text size, high-contrast paper, a reduced-motion switch. Saved in localStorage and applied
-// as data attributes on <html>, which book.css reads. Loaded by its own script tag so main.ts stays untouched.
+// Reader settings (#50): text size, high-contrast paper, a reduced-motion switch, and suggested moves under the quill
+// (#43, off by default). Saved in localStorage and applied as data attributes on <html>, which book.css reads.
+// Loaded by its own script tag so main.ts stays untouched.
 const storageKey = "rpggen.settings";
-const defaults = { size: "normal", contrast: "normal", motion: "system" };
+const defaults = { size: "normal", contrast: "normal", motion: "system", suggest: "off" };
+/** Sent on the document when a setting changes, so other parts of the page (the quill's suggestions) can follow it. */
+export const changedEvent = "rpggen:settings";
 const sizes = [["small", "Small"], ["normal", "Normal"], ["large", "Large"], ["larger", "Larger"]];
 function load() {
     try {
@@ -10,6 +13,7 @@ function load() {
             size: sizes.some(([size]) => size === stored.size) ? stored.size : defaults.size,
             contrast: stored.contrast === "high" ? "high" : "normal",
             motion: stored.motion === "reduce" ? "reduce" : "system",
+            suggest: stored.suggest === "on" ? "on" : "off",
         };
     }
     catch {
@@ -21,9 +25,11 @@ function apply(settings) {
     root.dataset.textSize = settings.size;
     root.dataset.contrast = settings.contrast;
     root.dataset.motion = settings.motion;
+    root.dataset.suggest = settings.suggest;
 }
 function save(settings) {
     apply(settings);
+    document.dispatchEvent(new CustomEvent(changedEvent));
     try {
         localStorage.setItem(storageKey, JSON.stringify(settings));
     }
@@ -62,7 +68,7 @@ if (button) {
     panel.hidden = true;
     panel.setAttribute("role", "group");
     panel.setAttribute("aria-label", "Reader settings");
-    panel.append(group("Text size", "text-size", sizes, settings.size), group("Paper", "contrast", [["normal", "Aged paper"], ["high", "High contrast"]], settings.contrast), group("Motion", "motion", [["system", "Follow my device"], ["reduce", "Reduce motion"]], settings.motion));
+    panel.append(group("Text size", "text-size", sizes, settings.size), group("Paper", "contrast", [["normal", "Aged paper"], ["high", "High contrast"]], settings.contrast), group("Motion", "motion", [["system", "Follow my device"], ["reduce", "Reduce motion"]], settings.motion), group("Suggestions", "suggest", [["off", "Off"], ["on", "Offer three moves when I pause"]], settings.suggest));
     panel.addEventListener("change", (event) => {
         const input = event.target;
         if (input.name === "text-size")
@@ -71,6 +77,8 @@ if (button) {
             settings = { ...settings, contrast: input.value };
         else if (input.name === "motion")
             settings = { ...settings, motion: input.value };
+        else if (input.name === "suggest")
+            settings = { ...settings, suggest: input.value };
         save(settings);
     });
     button.after(panel);
@@ -89,4 +97,3 @@ if (button) {
             toggle(false);
     });
 }
-export {};

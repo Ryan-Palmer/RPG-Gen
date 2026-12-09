@@ -4,6 +4,7 @@
 import * as api from "./api.js";
 import type { CommandVerb } from "./api.js";
 import { el } from "./dom.js";
+import { SuggestedMoves } from "./suggest.js";
 
 /** Commands about the book itself: done in the page, no page written. */
 export const bookVerbs = [
@@ -108,6 +109,8 @@ export class Quill {
   private loading = 0;
   private readonly list: HTMLUListElement;
   private readonly note: HTMLParagraphElement;
+  /** Suggested moves under the quill when the reader pauses (#43; a reader setting, off by default). */
+  private readonly moves: SuggestedMoves;
 
   constructor(
     form: HTMLFormElement,
@@ -121,6 +124,7 @@ export class Quill {
 
     form.querySelector(".quill-row")?.after(this.note);
     form.append(this.list);
+    this.moves = new SuggestedMoves(form, input);
     input.setAttribute("role", "combobox");
     input.setAttribute("aria-autocomplete", "list");
     input.setAttribute("aria-controls", this.list.id);
@@ -144,6 +148,7 @@ export class Quill {
   /** The story is open or a page was written or torn out: fetch the commands' choices again. */
   setStory(id: string | undefined): void {
     const ticket = ++this.loading;
+    this.moves.reset(id);
     if (!id) {
       this.verbs = [];
       return;
@@ -165,6 +170,7 @@ export class Quill {
   /** The quill's words are sent: a book command is done here, a command is checked, then `play` turns the page. */
   async submit(typed: string, play: (typed: string) => Promise<void>): Promise<void> {
     this.close();
+    this.moves.clear();
     if (!typed.startsWith("/")) return play(typed);
     const verb = bookVerb(typed);
     if (verb) {

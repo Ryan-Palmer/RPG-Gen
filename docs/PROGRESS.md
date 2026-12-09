@@ -28,6 +28,8 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
+#43 (branch `claude/exciting-mclaren-67001c`, not merged): suggested moves under the quill. A reader setting (off by default) offers three chips (bold, careful, strange) after a 6 s pause on the latest page; a chip fills the quill and the reader still sends it. `GET /api/stories/{id}/suggestions` builds its prompt from the players' view only and never stores anything; the fake engine answers three canned moves. New prompt, unmeasured (DECISIONS 9 Dec). **Left:** one live check of the wording on Gemma.
+
 #25 combat-rounds design (branch `claude/determined-bhabha-9b0247`, not merged): `docs/combat-rounds.md`, advisor-checked twice; staged tickets in its section 12, decision tickets D1-D6 for Ryan. Design only, no code.
 #44 (branch `claude/determined-tu-efbee9`, not merged): portraits change with the character: a character `UpdateDescription` makes a new look, drawn (same seed) with the next page they are in, at `portraits/<id>/<hash>.png`; the old one stays as history on the Party panel; tear-out and fork handle looks (`Engine/Portraits.fs`). Needs a live check on ComfyUI. See DECISIONS 9 Dec.
 

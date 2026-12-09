@@ -39,33 +39,31 @@ let suggestions (stories: Store.StoriesRoot) (backend: Backend.Backend) (picture
             if not (Store.exists stories id) then
                 return! problem 404 $"no story '{id}'" next ctx
             else
-                match! writing () with
-                | true -> return! problem 409 "a turn is being written" next ctx
-                | false ->
-                    try
-                        do! (Pictures.settled pictures).WaitAsync(ctx.RequestAborted)
+                try
+                    // The latest page's picture is drawn while its turn still holds the pen: wait for it first (the
+                    // reader often pauses just then), then ask whether a turn is being written.
+                    do! (Pictures.settled pictures).WaitAsync(ctx.RequestAborted)
 
-                        // Loaded after the wait, and the pen checked again: a turn may have been written meanwhile.
+                    match! writing () with
+                    | true -> return! problem 409 "a turn is being written" next ctx
+                    | false ->
                         match Store.load stories id with
                         | Error error -> return! problem 404 error next ctx
                         | Ok story when story.Pages.IsEmpty ->
                             return! problem 404 $"story '{id}' has no opening page (its opening failed)" next ctx
                         | Ok story ->
-                            match! writing () with
-                            | true -> return! problem 409 "a turn is being written" next ctx
-                            | false ->
-                                match! backend.Suggest (prompt (StoryView.ofStory story)) ctx.RequestAborted with
-                                | Ok moves ->
-                                    return!
-                                        json
-                                            { Page = story.Pages.Length - 1
-                                              Bold = moves.Bold
-                                              Careful = moves.Careful
-                                              Strange = moves.Strange }
-                                            next
-                                            ctx
-                                | Error error -> return! problem 502 (Failures.ofError "no suggestions" error) next ctx
-                    with
-                    | :? OperationCanceledException when ctx.RequestAborted.IsCancellationRequested -> return Some ctx
-                    | error -> return! problem 502 (Failures.ofException "no suggestions" error) next ctx
+                            match! backend.Suggest (prompt (StoryView.ofStory story)) ctx.RequestAborted with
+                            | Ok moves ->
+                                return!
+                                    json
+                                        { Page = story.Pages.Length - 1
+                                          Bold = moves.Bold
+                                          Careful = moves.Careful
+                                          Strange = moves.Strange }
+                                        next
+                                        ctx
+                            | Error error -> return! problem 502 (Failures.ofError "no suggestions" error) next ctx
+                with
+                | :? OperationCanceledException when ctx.RequestAborted.IsCancellationRequested -> return Some ctx
+                | error -> return! problem 502 (Failures.ofException "no suggestions" error) next ctx
         }

@@ -1020,6 +1020,22 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
 .quill-note { margin: 0.25rem 0 0; font-size: 0.88rem; color: var(--vermilion); text-align: center; }
 .quill-note[hidden] { display: none; }
 
+/* Suggested moves under the quill (#43): three chips that fill the quill line; off unless the reader turns them on. */
+.quill-suggestions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem 0.5rem; margin: 0.4rem 0 0; }
+.quill-suggestions[hidden] { display: none; }
+.suggestion-chip {
+  display: inline-flex; align-items: baseline; gap: 0.45em; max-width: 100%;
+  padding: 0.2rem 0.75rem 0.25rem;
+  border: 1px solid rgba(43, 29, 20, 0.4); border-radius: 999px;
+  background: rgba(178, 125, 42, 0.08); color: var(--ink);
+  font: inherit; font-size: 0.9rem; font-style: italic; text-align: left;
+  cursor: pointer;
+}
+.suggestion-chip:hover { background: rgba(178, 125, 42, 0.2); }
+.suggestion-chip:focus-visible { outline: 2px solid var(--vermilion); outline-offset: 2px; }
+.suggestion-kind { font-style: normal; font-variant: small-caps; letter-spacing: 0.06em; color: var(--faded); }
+.suggestion-chip.bold .suggestion-kind { color: var(--vermilion); }
+
 /* ---------- Small screens: one page above the other, no turning leaf ---------- */
 
 @media (max-width: 800px), (max-aspect-ratio: 1/1) {

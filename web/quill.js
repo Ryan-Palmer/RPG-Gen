@@ -3,6 +3,7 @@
 // command checked before its page is turned, so a refused one keeps its words with the reason beside them.
 import * as api from "./api.js";
 import { el } from "./dom.js";
+import { SuggestedMoves } from "./suggest.js";
 /** Commands about the book itself: done in the page, no page written. */
 export const bookVerbs = [
     { Verb: "tear-out", Help: "tear out the last page" },
@@ -91,6 +92,8 @@ export class Quill {
     loading = 0;
     list;
     note;
+    /** Suggested moves under the quill when the reader pauses (#43; a reader setting, off by default). */
+    moves;
     constructor(form, input, hooks) {
         this.input = input;
         this.hooks = hooks;
@@ -100,6 +103,7 @@ export class Quill {
         this.note.hidden = true;
         form.querySelector(".quill-row")?.after(this.note);
         form.append(this.list);
+        this.moves = new SuggestedMoves(form, input);
         input.setAttribute("role", "combobox");
         input.setAttribute("aria-autocomplete", "list");
         input.setAttribute("aria-controls", this.list.id);
@@ -123,6 +127,7 @@ export class Quill {
     /** The story is open or a page was written or torn out: fetch the commands' choices again. */
     setStory(id) {
         const ticket = ++this.loading;
+        this.moves.reset(id);
         if (!id) {
             this.verbs = [];
             return;
@@ -145,6 +150,7 @@ export class Quill {
     /** The quill's words are sent: a book command is done here, a command is checked, then `play` turns the page. */
     async submit(typed, play) {
         this.close();
+        this.moves.clear();
         if (!typed.startsWith("/"))
             return play(typed);
         const verb = bookVerb(typed);

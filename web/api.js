@@ -112,6 +112,8 @@ export async function checkBeginning(beginning) {
     return body.reasons ?? [body.error ?? response.statusText];
 }
 export const getCommands = (id) => getJson(`/api/stories/${encodeURIComponent(id)}/commands`);
+/** Ask for suggested moves; 409 while a turn is being written. `signal` aborts the request (and the model call). */
+export const getSuggestions = (id, signal) => getJson(`/api/stories/${encodeURIComponent(id)}/suggestions`, { signal });
 /** Would this command be refused now? Its reason, or undefined when it fits (free text always fits). */
 export async function checkCommand(id, input) {
     const response = await fetch(`/api/stories/${encodeURIComponent(id)}/commands/check`, {

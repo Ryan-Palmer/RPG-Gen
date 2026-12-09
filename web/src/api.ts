@@ -426,6 +426,18 @@ export interface Completions {
 
 export const getCommands = (id: string) => getJson<Completions>(`/api/stories/${encodeURIComponent(id)}/commands`);
 
+/** Three moves for a hesitating reader (#43), made for page `Page` (the latest when asked). Never written into the story. */
+export interface Suggestions {
+  Page: number;
+  Bold: string;
+  Careful: string;
+  Strange: string;
+}
+
+/** Ask for suggested moves; 409 while a turn is being written. `signal` aborts the request (and the model call). */
+export const getSuggestions = (id: string, signal: AbortSignal) =>
+  getJson<Suggestions>(`/api/stories/${encodeURIComponent(id)}/suggestions`, { signal });
+
 /** Would this command be refused now? Its reason, or undefined when it fits (free text always fits). */
 export async function checkCommand(id: string, input: string): Promise<string | undefined> {
   const response = await fetch(`/api/stories/${encodeURIComponent(id)}/commands/check`, {
