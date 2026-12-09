@@ -1212,3 +1212,22 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
   .settings-panel { position: fixed; top: 3.4rem; right: 0.6rem; left: 0.6rem; }
   .quill-line { padding: 0.5rem 0.8rem 0.9rem; }
 }
+
+/* The atlas: places and exits as an old inked map. */
+.atlas-wrap { max-width: 46em; margin: 0 auto 0.5em; }
+.atlas { display: block; width: 100%; height: auto; background: rgba(214, 190, 140, 0.25); border-radius: 4px; font-family: inherit; }
+.map-frame { fill: none; stroke: #2b1d14; stroke-width: 1.5; stroke-dasharray: 1 0; }
+.map-road { fill: none; stroke: #2b1d14; stroke-width: 1.6; stroke-dasharray: 2 6; stroke-linecap: round; }
+.map-road.unvisited { opacity: 0.35; }
+.map-place { cursor: pointer; color: #2b1d14; }
+.map-dot { fill: #f1e3c3; stroke: #2b1d14; stroke-width: 2; }
+.map-label { fill: #2b1d14; font-size: 14px; font-variant: small-caps; letter-spacing: 0.04em; }
+.map-place.unvisited { opacity: 0.4; }
+.map-place.here .map-dot { fill: var(--vermilion); }
+.map-here-mark { fill: var(--vermilion); }
+.map-place:hover .map-dot, .map-place:focus .map-dot { stroke-width: 3.5; }
+.map-compass { color: #2b1d14; }
+.map-ring { fill: none; stroke: #2b1d14; stroke-width: 1; }
+.map-rose { fill: #2b1d14; fill-opacity: 0.6; stroke: #2b1d14; stroke-width: 1; }
+.map-north { fill: #2b1d14; font-size: 12px; }
+.place.flash { background: rgba(160, 50, 30, 0.12); transition: background 0.4s; }

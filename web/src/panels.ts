@@ -197,7 +197,7 @@ function questCard(quest: QuestView): HTMLElement {
 function placeCard(place: PlaceView): HTMLElement {
   return el(
     "li",
-    { class: `place${place.Here ? " here" : ""}${place.Visited ? " visited" : ""}` },
+    { "data-place": place.Id, class: `place${place.Here ? " here" : ""}${place.Visited ? " visited" : ""}` },
     el("span", { class: "place-mark" }, svg(place.Here ? icons.compass : icons.map)),
     el(
       "div",
@@ -213,6 +213,117 @@ function placeCard(place: PlaceView): HTMLElement {
         : null,
     ),
   );
+}
+
+// ---------- The atlas: places and exits drawn as an old map ----------
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const MAP_WIDTH = 600;
+const MAP_HEIGHT = 360;
+
+function inkElement(tag: string, attributes: Record<string, string | number>, text?: string): SVGElement {
+  const element = document.createElementNS(SVG_NS, tag);
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, String(value));
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+
+/** A small stable number from a string, so the hand-drawn wobble never changes between renders. */
+function wobble(text: string): number {
+  return [...text].reduce((hash, character) => (hash * 31 + character.charCodeAt(0)) % 1000, 7) / 1000 - 0.5;
+}
+
+/** Breadth-first rings outward from the party's place (or the first one); unreached places start new rings. */
+function rings(places: PlaceView[]): PlaceView[][] {
+  const known = new Map(places.map((place) => [place.Id, place]));
+  const neighbours = (place: PlaceView) =>
+    places.filter((other) => other.Id !== place.Id && (place.Exits.some((exit) => exit.To === other.Id) || other.Exits.some((exit) => exit.To === place.Id)));
+  const root = places.find((place) => place.Here) ?? places[0];
+  const levels: PlaceView[][] = [];
+  const seen = new Set<string>();
+  let frontier: PlaceView[] = root ? [root] : [];
+  while (frontier.length || seen.size < known.size) {
+    if (!frontier.length) frontier = [places.find((place) => !seen.has(place.Id))!];
+    frontier.forEach((place) => seen.add(place.Id));
+    levels.push(frontier);
+    frontier = [...new Set(frontier.flatMap(neighbours))].filter((place) => !seen.has(place.Id));
+  }
+  return levels;
+}
+
+function compassRose(x: number, y: number): SVGElement {
+  const group = inkElement("g", { class: "map-compass", transform: `translate(${x} ${y})` });
+  group.append(
+    inkElement("circle", { r: 20, class: "map-ring" }),
+    inkElement("path", { d: "M0-30 6-6 0 0-6-6ZM0 30 6 6 0 0-6 6ZM-30 0-6-6 0 0-6 6ZM30 0 6-6 0 0 6 6Z", class: "map-rose" }),
+    inkElement("text", { y: -34, "text-anchor": "middle", class: "map-north" }, "N"),
+  );
+  return group;
+}
+
+function atlas(places: PlaceView[], onPick: (place: PlaceView) => void): SVGElement {
+  const map = inkElement("svg", { viewBox: `0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`, class: "atlas", role: "img", "aria-label": "Map of the places the party knows" });
+  const positions = new Map<string, { x: number; y: number }>();
+  rings(places).forEach((level, depth) =>
+    level.forEach((place, index) => {
+      const angle = (2 * Math.PI * (index + 0.5)) / level.length + depth * 0.9 - Math.PI / 2;
+      positions.set(place.Id, depth === 0 && level.length === 1
+        ? { x: MAP_WIDTH / 2, y: MAP_HEIGHT / 2 }
+        : { x: MAP_WIDTH / 2 + Math.cos(angle) * depth * 150, y: MAP_HEIGHT / 2 + Math.sin(angle) * depth * 95 });
+    }),
+  );
+  map.append(inkElement("rect", { x: 6, y: 6, width: MAP_WIDTH - 12, height: MAP_HEIGHT - 12, class: "map-frame", rx: 4 }));
+  const byId = new Map(places.map((place) => [place.Id, place]));
+  const roads = new Set<string>();
+  places.forEach((place) =>
+    place.Exits.forEach((exit) => {
+      const from = positions.get(place.Id);
+      const to = positions.get(exit.To);
+      const key = [place.Id, exit.To].sort().join("|");
+      if (!from || !to || roads.has(key) || place.Id === exit.To) return;
+      roads.add(key);
+      const both = place.Visited && byId.get(exit.To)?.Visited;
+      const bend = wobble(key) * 60;
+      const middleX = (from.x + to.x) / 2 - (to.y - from.y) * 0.12 + bend * 0.3;
+      const middleY = (from.y + to.y) / 2 + (to.x - from.x) * 0.12 + bend;
+      map.append(inkElement("path", { d: `M${from.x} ${from.y}Q${middleX} ${middleY} ${to.x} ${to.y}`, class: `map-road${both ? "" : " unvisited"}` }));
+    }),
+  );
+  places.forEach((place) => {
+    const at = positions.get(place.Id)!;
+    const group = inkElement("g", {
+      class: `map-place${place.Here ? " here" : ""}${place.Visited ? " visited" : " unvisited"}`,
+      transform: `translate(${at.x} ${at.y})`,
+      "data-place": place.Id,
+      tabindex: 0,
+      role: "link",
+      "aria-label": place.Name,
+    });
+    group.append(
+      inkElement("circle", { r: place.Here ? 11 : 8, class: "map-dot" }),
+      inkElement("text", { y: 26, "text-anchor": "middle", class: "map-label" }, place.Name),
+    );
+    if (place.Here) group.append(inkElement("path", { d: "M0-30 5-20h-10Z", class: "map-here-mark" }));
+    group.addEventListener("click", () => onPick(place));
+    group.addEventListener("keydown", (event) => {
+      if ((event as KeyboardEvent).key === "Enter") onPick(place);
+    });
+    map.append(group);
+  });
+  map.append(compassRose(MAP_WIDTH - 56, 58));
+  return map;
+}
+
+function placesPanel(places: PlaceView[]): HTMLElement[] {
+  if (!places.length) return [empty("Nowhere yet.")];
+  const list = el("ul", { class: "places" }, ...places.map(placeCard));
+  const pick = (place: PlaceView) => {
+    const entry = list.querySelector<HTMLElement>(`[data-place="${CSS.escape(place.Id)}"]`);
+    entry?.scrollIntoView({ behavior: "smooth", block: "center" });
+    entry?.classList.add("flash");
+    setTimeout(() => entry?.classList.remove("flash"), 1400);
+  };
+  return [el("div", { class: "atlas-wrap" }, atlas(places, pick) as unknown as Node), list];
 }
 
 function journal(view: StoryView, actions: PanelActions, current: number): HTMLElement[] {
@@ -477,7 +588,7 @@ export function panelContent(
     case "places":
       return [
         title("Places Known", icons.map),
-        view.Places.length ? el("ul", { class: "places" }, ...view.Places.map(placeCard)) : empty("Nowhere yet."),
+        ...placesPanel(view.Places),
       ];
     case "journal":
       return journal(view, actions, current);
