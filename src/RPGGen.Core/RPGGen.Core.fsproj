@@ -22,6 +22,7 @@
     <Compile Include="Completion.fs" />
     <Compile Include="Slips.fs" />
     <Compile Include="Commands.fs" />
+    <Compile Include="Ask.fs" />
     <Compile Include="Setup.fs" />
     <Compile Include="Creation.fs" />
     <Compile Include="Invariants.fs" />
