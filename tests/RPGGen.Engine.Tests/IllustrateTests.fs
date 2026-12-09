@@ -272,6 +272,10 @@ let tests =
           }
 
           test "pruning tries every stale picture: a locked one is reported, the rest still go (#71)" {
+              // An open file blocks deletion only on Windows (Linux unlinks it anyway; CI runs on ubuntu).
+              if not (OperatingSystem.IsWindows()) then
+                  skiptest "file locks block deletion only on Windows"
+
               let root = Path.Combine(Path.GetTempPath(), $"rpggen-prune-{Guid.NewGuid():N}")
               let stories = Store.StoriesRoot root
               let header = { LogVersion = Store.currentLogVersion; Id = "pruned"; Title = "t"; Seed = 1UL; Created = DateTimeOffset.UnixEpoch }
