@@ -45,6 +45,22 @@ Core rules engine and its tests (7 Dec). Character sheets gained `Expertise`, `H
 
 ## Next step
 
+**#99 gate, second try (written 9 Dec before the code change and the runs; the coordinating session asked for it).**
+- **Change.** Code owns combatants' movement on round pages:
+  - While a fight runs, Decide refuses the Resolver's `MoveCharacter` for a combatant and its `MoveParty`, with a reason.
+  - A party `Flee` order plays (§3.2). It is refused ("the party leaves together") unless every member who can act flees through the same exit. After the round's turns, each Close foe who can act makes one opportunity attack on the weakest standing member (#109: leaving reach provokes). Then `PartyMoved`, and the fight ends Fled, with no XP. If no member is left standing, the ending is PartyFell.
+  - Pursuit is the DM's call (#109). It is out of scope here: after Fled the Resolver may move foes, and the move is not refused.
+  - `Combat.ending`:
+    - Won only when every foe in the order is Down, Dead or no longer Hostile.
+    - New `FightEnd.Routed` when no foe stands here but one is alive and Hostile somewhere else. It pays no XP.
+- **Runs.** One session, one after another, on the same machine state: head dev, 5a dev, head dev, 5a dev (`run dev --seeds 3`; labels `head99-dev-c`, `5a2-dev-c`, `head99-dev-d`, `5a2-dev-d`). Head is the existing `.run/eval-head-99` (2507c0f). 5a is the fixed build in `.run/eval-5a2-99`. Then 5a combat twice (`5a2-combat-a/-b`).
+- **Marks.** Items 1-5 stay as written. Item 2's band uses the same formula on all four head runs (a, b, c, d): [lowest - noise, highest + noise], with noise = their spread, at least 3.4 (First) and 1.3 (Final). Each new 5a run must fall within it. The result against the first band (9.5-18.8%, 0.5-5.6%) is also reported, as information. The 5a runs a and b from the first try are not judged again.
+- **Added to item 3.**
+  - No Won fight has a foe that is alive and Hostile at the end.
+  - Every Fled and Routed ending pays no XP.
+  - No round page accepts a `MoveParty` or a combatant's `MoveCharacter`.
+- **Skirmish.** The cassette is re-recorded only if it no longer replays.
+
 **#99 next (9 Dec, after the gate failed on item 2).** The branch `claude/festive-rubin-425728` is pushed and not merged. Ryan or the coordinating session decides:
 1. Whether to run an interleaved head and 5a dev pair (`.run/eval-head-99` and `.run/eval-5a-99`, run alternately) to tell drift from a regression in OpRejectionFirst.
 2. Whether gate fault (a) must be fixed before merge. A retreat or a rout ends a fight as Won with XP. The fix is to give code the combatants' movement on round pages and add a flight ending. It is a Core rule change, so it needs a new skirmish cassette and new runs.
