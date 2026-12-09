@@ -70,10 +70,18 @@ let private steps (pages: Page list) =
     |> List.mapFold (fun world page -> let next = step world page in next, next.After) Evolve.empty
     |> fst
 
+/// Hidden when the page ends: unseen for the whole page. A character the Resolver creates and then tags hidden
+/// passes through an untagged moment between the two events; that moment must not count as meeting them.
+let private hiddenAtEnd (id: CharacterId) (step: Step) =
+    World.tryCharacter id step.After |> Option.exists (fun character -> character.Tags.Contains "hidden")
+
 /// The events of a page that happened while they were with the party (just before or just after each one):
 /// nothing that happened to them once the party had left them, or before the party arrived.
 let private seenEvents (id: CharacterId) (step: Step) =
-    step.Moments |> List.filter (fun moment -> withParty moment.Before id || withParty moment.After id)
+    if hiddenAtEnd id step then
+        []
+    else
+        step.Moments |> List.filter (fun moment -> withParty moment.Before id || withParty moment.After id)
 
 /// Every state of the world during a page: before it, and after each of its events.
 let private states (step: Step) =
@@ -81,7 +89,7 @@ let private states (step: Step) =
 
 /// The party saw them on this page.
 let private seenOn (id: CharacterId) (step: Step) =
-    states step |> List.exists (fun world -> withParty world id)
+    not (hiddenAtEnd id step) && states step |> List.exists (fun world -> withParty world id)
 
 /// Where the party stood with them on a page: the first or the last place they were together.
 let private together (pick: (World -> bool) -> World list -> World option) (id: CharacterId) (step: Step) =
@@ -177,11 +185,13 @@ let private turnedFriendly id step =
         | _ -> false)
 
 /// One person, from the pages the party saw them on (oldest first; at least one).
-let private personView (portraitOf: CharacterId -> string option) (now: World) (id: CharacterId) (seen: Step list) =
-    let first = List.head seen
-    let last = List.last seen
-    let lastWorld = scene id last
-    let character = (World.tryCharacter id lastWorld).Value
+let private personView
+    (portraitOf: CharacterId -> string option)
+    (now: World)
+    (id: CharacterId)
+    (first: Step, last: Step, seen: Step list)
+    (character: Character)
+    =
     let pageOf (step: Step) = step.Page.Number
 
     let fate, fatePage =
@@ -224,5 +234,12 @@ let people (portraitOf: CharacterId -> string option) (pages: Page list) : Perso
     |> Seq.toList
     |> List.choose (fun character ->
         let seen = steps |> List.filter (seenOn character.Id)
-        if seen.IsEmpty then None else Some(personView portraitOf now character.Id seen))
+
+        match seen with
+        | [] -> None
+        | first :: _ ->
+            let last = List.last seen
+
+            World.tryCharacter character.Id (scene character.Id last)
+            |> Option.map (personView portraitOf now character.Id (first, last, seen)))
     |> List.sortBy (fun person -> person.Met, person.Name)

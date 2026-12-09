@@ -68,14 +68,31 @@ let tests =
           }
 
           test "someone never where the party was, or hidden where it is, has not been met" {
+              // The Resolver's NewCharacter has no tags: a hidden character comes as CharacterCreated, then TagSet.
               let story =
                   withPages
                       [ [ CharacterCreated(stranger "far-off" "Far-Off Fenn" cliffFoot [])
-                          CharacterCreated(stranger "lurker" "The Lurker" landing [ "hidden" ]) ] ]
+                          CharacterCreated(stranger "lurker" "The Lurker" landing [])
+                          TagSet(Character(CharacterId "lurker"), "hidden")
+                          Damaged(CharacterId "lurker", 1, Piercing, "a bramble", { Current = 3; Max = 4; Temp = 0 }) ] ]
 
               Expect.equal (people story |> List.map _.Name) [ "Old Tam" ] "only Old Tam"
               let json = Json.serialize (StoryView.ofStory story).People
-              Expect.isFalse (json.Contains "Fenn" || json.Contains "Lurker") "neither reaches the page"
+              Expect.isFalse (json.Contains "Fenn" || json.Contains "Lurker") "neither is in the view's People"
+          }
+
+          test "someone hidden is met on the page they are revealed, with nothing from before" {
+              let lurker = CharacterId "lurker"
+
+              let story =
+                  withPages
+                      [ [ CharacterCreated(stranger "lurker" "The Lurker" landing [ "hidden" ])
+                          AttitudeChanged(lurker, Hostile) ]
+                        [ TagRemoved(Character lurker, "hidden") ] ]
+
+              let lurkerView = people story |> named "The Lurker"
+              Expect.equal lurkerView.Met 10 "met when revealed"
+              Expect.equal (lurkerView.Notes |> List.map _.Text) [ "Met at Old Ferry Landing" ] "the hidden turn is not seen"
           }
 
           test "what happens after the party leaves someone stays unknown" {

@@ -72,9 +72,6 @@ export const icons = {
   eye: icon(
     `<path d="M3 16c3.5-5.5 8-8 13-8s9.5 2.5 13 8c-3.5 5.5-8 8-13 8S6.5 21.5 3 16Z"/><circle cx="16" cy="16" r="4.2"/><circle cx="16" cy="16" r="1.3" stroke-width="1"/>`,
   ),
-  skull: icon(
-    `<path d="M8 20c-2-2-3-4.5-3-7.5C5 7 10 4 16 4s11 3 11 8.5c0 3-1 5.5-3 7.5v4H8Z"/><circle cx="11.5" cy="14" r="2.3"/><circle cx="20.5" cy="14" r="2.3"/><path d="M16 17.5l-1.2 2.5h2.4ZM12 24v3M16 24v3M20 24v3" stroke-width="1.1"/>`,
-  ),
   tear: icon(`<path d="M6 5h20v22H6z"/><path d="M6 17l4-2 3 3 4-3 3 2 3-2 3 2" stroke-width="1.2"/>`),
 };
 
