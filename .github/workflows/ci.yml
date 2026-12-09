@@ -9,7 +9,7 @@ name: CI
 
 on:
   push:
-    branches: [v2, claude/ci-2a153f] # TEMP: claude/ci-2a153f while the workflow is being tested
+    branches: [v2]
   pull_request:
     branches: [v2]
   workflow_dispatch:
