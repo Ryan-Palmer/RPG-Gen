@@ -113,6 +113,40 @@ function gallery(view, actions) {
             : empty("No one has joined the tale yet."),
     ];
 }
+// ---------- Bestiary ----------
+const fates = {
+    slain: "Slain",
+    dead: "Dead",
+    fallen: "Fallen",
+    fled: "Fled",
+    here: "With the party",
+    parted: "Parted",
+};
+/** A page reference that opens the page. */
+function pageLink(number, actions, text = number === 0 ? "opening" : `p. ${number}`) {
+    const link = el("button", { type: "button", class: "page-link", "data-page": number, title: number === 0 ? "Open the opening page" : `Open page ${number}`, text });
+    link.addEventListener("click", () => actions.goToPage(number));
+    return link;
+}
+function personCard(person, storyId, actions) {
+    const mood = person.Befriended ? "Befriended" : person.Attitude.charAt(0).toUpperCase() + person.Attitude.slice(1);
+    const fate = fates[person.Fate] ?? person.Fate;
+    const fatePage = person.FatePage;
+    return el("article", { class: `person fate-${person.Fate} attitude-${person.Attitude}${person.Befriended ? " befriended" : ""}`, "data-id": person.Id }, el("div", { class: "person-head" }, portrait(person, storyId), el("div", { class: "person-names" }, el("h3", { class: "person-name", text: person.Name }), el("ul", { class: "tags", "aria-label": "Attitude and fate" }, el("li", { class: "tag attitude", text: mood }), el("li", { class: "tag fate", title: fatePage !== undefined ? `On page ${fatePage}` : "" }, fate, fatePage !== undefined ? ` · p. ${fatePage}` : "")), el("p", { class: "person-description", text: person.Description }))), el("p", { class: "person-met" }, "Met ", pageLink(person.Met, actions, person.Met === 0 ? "at the opening" : `on page ${person.Met}`), person.MetAt ? ` at ${person.MetAt}` : "", person.LastSeen !== person.Met
+        ? el("span", {}, "; last seen ", pageLink(person.LastSeen, actions, `on page ${person.LastSeen}`), person.LastSeenAt && person.LastSeenAt !== person.MetAt ? ` at ${person.LastSeenAt}` : "")
+        : null, "."), person.Notes.length > 1
+        ? el("ol", { class: "person-notes", "aria-label": "What the party saw" }, ...person.Notes.slice(1).map((note) => el("li", {}, pageLink(note.Page, actions), el("span", { class: "person-note", text: note.Text }))))
+        : null);
+}
+function bestiary(view, actions) {
+    return [
+        title("The Bestiary", icons.eye),
+        el("p", { class: "panel-sub", text: "Every soul and creature the party has met, as last seen" }),
+        view.People.length
+            ? el("div", { class: "people" }, ...view.People.map((person) => personCard(person, view.Header.Id, actions)))
+            : empty("The party has met no one yet."),
+    ];
+}
 // ---------- Library ----------
 /** "And" between the last two names: "Mira and Bram", "Ysolde, Fenn and Tam". */
 const names = (list) => (list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`);
@@ -164,5 +198,7 @@ export function panelContent(name, view, stories, tales, current, actions) {
             return journal(view, actions, current);
         case "gallery":
             return gallery(view, actions);
+        case "bestiary":
+            return bestiary(view, actions);
     }
 }

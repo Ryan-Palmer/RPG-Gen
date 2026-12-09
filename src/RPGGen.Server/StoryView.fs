@@ -109,7 +109,9 @@ type StoryView =
       Dice: PageDice list
       Names: Map<string, string> // every character id -> name
       Clock: string // "Day 1, evening"
-      Weather: string }
+      Weather: string
+      /// The non-player characters met, as the party saw them (the Bestiary ribbon; Bestiary.people).
+      People: Bestiary.PersonView list }
 
 /// "SleightOfHand" -> "Sleight of Hand"
 let words (caseName: string) =
@@ -343,7 +345,8 @@ let ofStoryWith (portraitOf: CharacterId -> string option) (story: Store.Story) 
               Rolls = rollViews world page.Rolls })
       Names = world.Characters |> Seq.map (fun pair -> Id.character pair.Key, pair.Value.Name) |> Map.ofSeq
       Clock = clock world.Clock
-      Weather = world.Weather }
+      Weather = world.Weather
+      People = Bestiary.people portraitOf story.Pages }
 
 /// The story with no portraits (tests, and stories never illustrated).
 let ofStory (story: Store.Story) = ofStoryWith (fun _ -> None) story

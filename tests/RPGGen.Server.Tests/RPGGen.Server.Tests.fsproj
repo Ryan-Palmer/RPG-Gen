@@ -12,6 +12,7 @@
     <Compile Include="PicturesTests.fs" />
     <Compile Include="BeginningTests.fs" />
     <Compile Include="StoryViewTests.fs" />
+    <Compile Include="BestiaryTests.fs" />
     <Compile Include="SettingsTests.fs" />
     <Compile Include="StoreTests.fs" />
     <Compile Include="SseTests.fs" />

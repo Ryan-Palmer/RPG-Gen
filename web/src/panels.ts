@@ -1,10 +1,10 @@
-// The ribbon panels: Party (sheets and packs), Quests, Places, Journal, Gallery, and the Library of stories.
-import type { ItemView, MemberView, Page, PlaceView, QuestView, StoryHeader, StoryView, Tale } from "./api.js";
+// The ribbon panels: Party (sheets and packs), Quests, Places, Journal, Bestiary, Gallery, and the Library.
+import type { ItemView, MemberView, Page, PersonView, PlaceView, QuestView, StoryHeader, StoryView, Tale } from "./api.js";
 import { storyFile } from "./api.js";
 import { coin, el, roman, signed, svg } from "./dom.js";
 import { bust, icons, itemIcon } from "./icons.js";
 
-export type PanelName = "party" | "quests" | "places" | "journal" | "gallery" | "library" | "wizard";
+export type PanelName = "party" | "quests" | "places" | "journal" | "bestiary" | "gallery" | "library" | "wizard";
 
 export interface PanelActions {
   goToPage: (number: number) => void;
@@ -299,6 +299,79 @@ function gallery(view: StoryView, actions: PanelActions): HTMLElement[] {
   ];
 }
 
+// ---------- Bestiary ----------
+
+const fates: Record<PersonView["Fate"], string> = {
+  slain: "Slain",
+  dead: "Dead",
+  fallen: "Fallen",
+  fled: "Fled",
+  here: "With the party",
+  parted: "Parted",
+};
+
+/** A page reference that opens the page. */
+function pageLink(number: number, actions: PanelActions, text = number === 0 ? "opening" : `p. ${number}`): HTMLElement {
+  const link = el("button", { type: "button", class: "page-link", "data-page": number, title: number === 0 ? "Open the opening page" : `Open page ${number}`, text });
+  link.addEventListener("click", () => actions.goToPage(number));
+  return link;
+}
+
+function personCard(person: PersonView, storyId: string, actions: PanelActions): HTMLElement {
+  const mood = person.Befriended ? "Befriended" : person.Attitude.charAt(0).toUpperCase() + person.Attitude.slice(1);
+  const fate = fates[person.Fate] ?? person.Fate;
+  const fatePage = person.FatePage;
+  return el(
+    "article",
+    { class: `person fate-${person.Fate} attitude-${person.Attitude}${person.Befriended ? " befriended" : ""}`, "data-id": person.Id },
+    el(
+      "div",
+      { class: "person-head" },
+      portrait(person, storyId),
+      el(
+        "div",
+        { class: "person-names" },
+        el("h3", { class: "person-name", text: person.Name }),
+        el(
+          "ul",
+          { class: "tags", "aria-label": "Attitude and fate" },
+          el("li", { class: "tag attitude", text: mood }),
+          el("li", { class: "tag fate", title: fatePage !== undefined ? `On page ${fatePage}` : "" }, fate, fatePage !== undefined ? ` · p. ${fatePage}` : ""),
+        ),
+        el("p", { class: "person-description", text: person.Description }),
+      ),
+    ),
+    el(
+      "p",
+      { class: "person-met" },
+      "Met ",
+      pageLink(person.Met, actions, person.Met === 0 ? "at the opening" : `on page ${person.Met}`),
+      person.MetAt ? ` at ${person.MetAt}` : "",
+      person.LastSeen !== person.Met
+        ? el("span", {}, "; last seen ", pageLink(person.LastSeen, actions, `on page ${person.LastSeen}`), person.LastSeenAt && person.LastSeenAt !== person.MetAt ? ` at ${person.LastSeenAt}` : "")
+        : null,
+      ".",
+    ),
+    person.Notes.length > 1
+      ? el(
+          "ol",
+          { class: "person-notes", "aria-label": "What the party saw" },
+          ...person.Notes.slice(1).map((note) => el("li", {}, pageLink(note.Page, actions), el("span", { class: "person-note", text: note.Text }))),
+        )
+      : null,
+  );
+}
+
+function bestiary(view: StoryView, actions: PanelActions): HTMLElement[] {
+  return [
+    title("The Bestiary", icons.eye),
+    el("p", { class: "panel-sub", text: "Every soul and creature the party has met, as last seen" }),
+    view.People.length
+      ? el("div", { class: "people" }, ...view.People.map((person) => personCard(person, view.Header.Id, actions)))
+      : empty("The party has met no one yet."),
+  ];
+}
+
 // ---------- Library ----------
 
 /** "And" between the last two names: "Mira and Bram", "Ysolde, Fenn and Tam". */
@@ -383,5 +456,7 @@ export function panelContent(
       return journal(view, actions, current);
     case "gallery":
       return gallery(view, actions);
+    case "bestiary":
+      return bestiary(view, actions);
   }
 }

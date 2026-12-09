@@ -250,6 +250,39 @@ test.describe("the book", () => {
     await settledOn(page, 4);
   });
 
+  test("the Bestiary lists everyone met, as last seen: attitude, fate, and what the party saw", async ({ page }) => {
+    await withPictures(page, (view) => {
+      view.People![0].Portrait = "portraits/old-tam.png";
+    });
+    await page.goto(`/#/${story}`);
+    await expect(book(page)).toHaveAttribute("data-state", "still");
+
+    await page.getByRole("button", { name: "Bestiary" }).click();
+    const panel = page.locator("#panel");
+    await expect(panel.locator(".person")).toHaveCount(1); // the canned story's only non-player character
+    const tam = panel.locator('.person[data-id="old-tam"]');
+    await expect(tam.locator(".person-name")).toHaveText("Old Tam");
+    await expect(tam.locator(".tag.attitude")).toHaveText("Hostile");
+    await expect(tam.locator(".tag.fate")).toHaveText("Slain · p. 6");
+    await expect(tam.locator(".person-description")).toHaveText("a lifeless fisherman lying on the pier");
+    await expect(tam.locator(".person-met")).toContainText("Met on page 2 at Old Ferry Landing");
+    await expect(tam.locator(".person-notes li")).toContainText(["Took 7 damage (Bram's Longsword)", "Slain by Bram", "a lifeless fisherman"]);
+    const cameo = tam.locator("img.portrait-image");
+    await expect(cameo).toHaveAttribute("src", new RegExp(`^/story-files/${story}/portraits/old-tam\\.png\\?v=`));
+    await expect.poll(() => cameo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    await snap(page, "bestiary");
+
+    // A note's page reference opens that page.
+    await tam.locator(".person-notes li", { hasText: "Slain by Bram" }).locator(".page-link").click();
+    await expect(panel).toBeHidden();
+    await settledOn(page, 6);
+
+    // Six ribbons still fit on a narrow screen.
+    await page.setViewportSize({ width: 820, height: 1000 });
+    await expect(page.locator(".ribbon")).toHaveCount(6);
+    await shot(page, "ribbons-narrow");
+  });
+
   test("the library lists stories and New story writes an opening", async ({ page }) => {
     await page.goto(`/#/${story}`);
     await expect(book(page)).toHaveAttribute("data-state", "still");

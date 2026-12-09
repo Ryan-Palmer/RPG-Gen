@@ -802,6 +802,33 @@ button { font: inherit; color: inherit; }
 .entry-input { font-style: italic; }
 .entry-summary { color: var(--ink-soft); font-size: 0.92em; }
 
+/* Bestiary: everyone met, as last seen */
+.ribbon-bestiary { --silk: #3d3a36; --silk-light: #5e5850; }
+.people { display: grid; grid-template-columns: repeat(auto-fit, minmax(22em, 1fr)); gap: 1.2em 2.2em; }
+.person { padding: 0.9em 1em 0.8em; border-top: 2px solid var(--ink); border-bottom: 1px solid rgba(43, 29, 20, 0.4); }
+.person-head { display: grid; grid-template-columns: auto 1fr; gap: 0.9em; align-items: start; }
+.person-name { margin: 0; font-size: 1.35em; font-weight: 400; font-variant: small-caps; letter-spacing: 0.06em; line-height: 1.1; }
+.person .tags { margin: 0.35em 0 0.4em; }
+.person .tag.attitude { color: var(--ochre); background: rgba(178, 125, 42, 0.07); }
+.attitude-hostile .tag.attitude { color: var(--vermilion); background: rgba(156, 44, 28, 0.06); }
+.attitude-friendly .tag.attitude { color: var(--verdigris); background: rgba(79, 107, 74, 0.08); }
+.person .tag.fate { color: var(--woad); background: rgba(47, 75, 94, 0.06); }
+.fate-slain .tag.fate, .fate-dead .tag.fate { color: var(--ink); background: rgba(0, 0, 0, 0.08); }
+.fate-here .tag.fate { color: var(--verdigris); background: rgba(79, 107, 74, 0.08); }
+.fate-slain .portrait, .fate-dead .portrait { filter: grayscale(0.85); }
+.fate-slain .person-name::after, .fate-dead .person-name::after { content: " \2020"; color: var(--faded); }
+.person-description { margin: 0; font-style: italic; color: var(--ink-soft); font-size: 0.92em; line-height: 1.4; }
+.person-met { margin: 0.7em 0 0.3em; font-size: 0.88em; color: var(--faded); }
+.person-notes { list-style: none; margin: 0.2em 0 0; padding: 0; font-size: 0.9em; }
+.person-notes li { display: grid; grid-template-columns: 3.4em 1fr; gap: 0.5em; padding: 0.2em 0; border-bottom: 1px dotted rgba(43, 29, 20, 0.25); }
+.person-note { color: var(--ink-soft); }
+.page-link {
+  padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; font-variant: small-caps; letter-spacing: 0.06em; color: var(--vermilion);
+  text-align: left; text-decoration: underline dotted; text-underline-offset: 0.2em;
+}
+.page-link:hover { color: var(--vermilion-bright); text-decoration-style: solid; }
+
 /* Gallery: every plate as a small framed print, then the party's cameos */
 .ribbon-gallery { --silk: #5b2e4a; --silk-light: #7c4566; }
 .gallery {
