@@ -79,4 +79,65 @@ let check (before: World) (world: World) : string list =
                 world.Quests.Keys |> Seq.map Id.quest ]
           |> Seq.countBy id do
           if count > 1 then $"id {shared} names {count} things"
-      if not (List.isEmpty before.Party) && world.Party <> before.Party then "the party changed" ]
+      if not (List.isEmpty before.Party) && world.Party <> before.Party then "the party changed"
+      // A fight in progress (docs/combat-rounds.md §4). A combatant who left is no longer in the order.
+      match world.Combat with
+      | None -> ()
+      | Some combat ->
+          for combatant in combat.Order do
+              match world.Characters.TryFind combatant.Id with
+              | None -> $"combatant {Id.character combatant.Id} is missing"
+              | Some character when character.Location <> world.PartyLocation -> $"{character.Name} fights from elsewhere"
+              | _ -> ()
+
+          for shared, count in combat.Order |> List.countBy _.Id do
+              if count > 1 then $"{Id.character shared} is in the order of battle {count} times"
+
+          for KeyValue(id, tally) in combat.DeathSaves do
+              match world.Characters.TryFind id with
+              | Some character when character.Kind = PlayerCharacter && character.Life = Down ->
+                  if tally.Successes < 0 || tally.Successes > 3 || tally.Failures < 0 || tally.Failures > 3 then
+                      $"{character.Name} death saves {tally.Successes}/{tally.Failures}"
+              | _ -> $"death saves for {Id.character id}, who is not a downed party member" ]
+
+/// Broken invariants of one page that the worlds alone cannot show, given the world `before` it: fights begin one at a
+/// time and with a foe, and on a round page nobody Down or Dead at its start takes a turn (a death save is not a turn;
+/// a saving throw is not one either). Someone who falls during the round is not caught here.
+let checkPage (before: World) (page: Page) : string list =
+    let name id =
+        before.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
+
+    let began =
+        page.Events
+        |> List.fold
+            (fun (world: World, broken) event ->
+                let found =
+                    match event with
+                    | FightBegan _ when world.Combat.IsSome -> [ $"page {page.Number}: a fight began while one was running" ]
+                    | FightBegan combat when not (combat.Order |> List.exists (fun combatant -> combatant.Side = FoeSide)) ->
+                        [ $"page {page.Number}: a fight began with no foe" ]
+                    | _ -> []
+
+                Evolve.evolve world event, broken @ found)
+            (before, [])
+        |> snd
+
+    let fallen id =
+        before.Characters.TryFind id |> Option.exists (fun character -> character.Life <> Alive)
+
+    let turns =
+        if page.Round.IsNone then
+            []
+        else
+            page.Rolls
+            |> List.choose (function
+                | Checked(actor, (SkillCheck _ | AbilityCheck _), _, _, _)
+                | Contested(actor, _, _, _, _)
+                | Attacked(actor, _, _, _, _, _, _, _)
+                | Closed(actor, _, _) -> Some actor
+                | _ -> None)
+            |> List.filter fallen
+            |> List.distinct
+            |> List.map (fun actor -> $"page {page.Number}: {name actor} takes a turn while {before.Characters[actor].Life}")
+
+    began @ turns

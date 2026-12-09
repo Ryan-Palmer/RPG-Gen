@@ -601,6 +601,8 @@ let tests =
               for before, after in List.pairwise worlds do
                   Expect.isEmpty (Invariants.check before after) "no broken invariants"
 
+              for index in 1 .. story.Pages.Length - 1 do
+                  Expect.isEmpty (Invariants.checkPage worlds[index - 1] story.Pages[index]) $"no broken page invariants on page {index}"
 
               for page in story.Pages do
                   let line = Json.serialize page

@@ -209,6 +209,89 @@ let tests =
                   let rest = List.skip (at + 1) pages
                   Expect.equal (Evolve.fold forked (rest |> List.collect _.Events)) (Evolve.ofPages pages) $"forked at {at}")
 
+          test "invariants: combatants exist, stand with the party and appear once" {
+              let began = Evolve.fold world [ FightBegan fight ]
+              Expect.isEmpty (Invariants.check world began) "a sound fight"
+
+              let ghost = Evolve.fold began [ CombatantJoined(combatant (CharacterId "ghost") FoeSide 5 (Some Near)) ]
+              Expect.contains (Invariants.check began ghost) "combatant ghost is missing" "missing"
+
+              let away = Evolve.fold began [ CharacterMoved(wolfId, LocationId "ledge-cave") ]
+              Expect.contains (Invariants.check began away) "Wolf fights from elsewhere" "elsewhere"
+
+              let twice = Evolve.fold world [ FightBegan { fight with Order = fight.Order @ [ combatant wolfId FoeSide 3 None ] } ]
+              Expect.contains (Invariants.check world twice) "wolf is in the order of battle 2 times" "twice"
+
+              let fled = Evolve.fold away [ CombatantLeft(wolfId, LeftHow.Fled) ]
+              Expect.isEmpty (Invariants.check began fled) "a foe who left may be elsewhere"
+          }
+
+          test "invariants: death saves only for downed party members, each count 0 to 3" {
+              let downed id (current: World) =
+                  let character = current.Characters[id]
+
+                  { current with
+                      Characters =
+                          current.Characters.Add(
+                              id,
+                              { character with
+                                  Life = Down
+                                  Hp = { character.Hp with Current = 0 }
+                                  Conditions = Map [ Unconscious, None; Prone, None ] }
+                          ) }
+
+              let began = Evolve.fold world [ FightBegan fight ] |> downed bramId |> downed wolfId
+              let deathSaves (after: World) = Invariants.check began after |> List.filter _.Contains("death saves")
+
+              Expect.isEmpty (deathSaves (Evolve.fold began [ DeathSaveRolled(bramId, { Successes = 3; Failures = 2 }) ])) "Bram is down"
+              Expect.isNonEmpty (deathSaves (Evolve.fold began [ DeathSaveRolled(bramId, { Successes = 0; Failures = 4 }) ])) "four failures"
+              Expect.isNonEmpty (deathSaves (Evolve.fold began [ DeathSaveRolled(miraId, { Successes = 1; Failures = 0 }) ])) "Mira stands"
+              Expect.isNonEmpty (deathSaves (Evolve.fold began [ DeathSaveRolled(wolfId, { Successes = 1; Failures = 0 }) ])) "a foe makes none"
+          }
+
+          test "page invariants: one fight at a time, a foe when it begins, the fallen take no turn" {
+              let roll =
+                  { Faces = [ 15 ]
+                    Kept = 15
+                    Modifier = 2
+                    Total = 17
+                    Advantage = Normal }
+
+              Expect.isEmpty (Invariants.checkPage world (page 3 [ FightBegan fight ])) "a sound start"
+
+              Expect.equal
+                  (Invariants.checkPage world (page 3 [ FightBegan { fight with Order = [ combatant miraId PartySide 18 None ] } ]))
+                  [ "page 3: a fight began with no foe" ]
+                  "no foe"
+
+              let running = Evolve.fold world [ FightBegan fight ]
+
+              Expect.equal
+                  (Invariants.checkPage running (page 4 [ FightBegan fight ]))
+                  [ "page 4: a fight began while one was running" ]
+                  "a second fight"
+
+              Expect.isEmpty (Invariants.checkPage world (page 4 [ FightEnded FightEnd.Won; FightBegan fight ])) "one ends, the next begins"
+
+              let fallen =
+                  { running with Characters = running.Characters.Add(bramId, { bram' running with Life = Down }) }
+
+              let attack = Attacked(bramId, wolfId, "Longsword", roll, 13, true, false, 6)
+              let roundPage = { page 4 [] with Round = Some 2; Rolls = [ attack ] }
+
+              Expect.equal (Invariants.checkPage fallen roundPage) [ "page 4: Bram takes a turn while Down" ] "a downed attacker"
+
+              let saves =
+                  { roundPage with
+                      Rolls =
+                          [ DeathSave(bramId, roll, { Successes = 1; Failures = 0 })
+                            Checked(bramId, SavingThrow Constitution, 10, roll, true)
+                            Skipped(bramId, "down") ] }
+
+              Expect.isEmpty (Invariants.checkPage fallen saves) "a death save, a save and a skipped turn are not turns"
+              Expect.isEmpty (Invariants.checkPage fallen { roundPage with Round = None }) "outside a round page this is not checked"
+          }
+
           test "the generated logs reach mid-fight states" {
               let samples = Gen.sample 200 genPages
               let midFight = samples |> Array.filter (fun pages -> (Evolve.ofPages pages).Combat.IsSome) |> Array.length
