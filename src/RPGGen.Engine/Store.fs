@@ -131,6 +131,31 @@ let list (StoriesRoot root) =
         |> Array.sortByDescending _.Created
         |> Array.toList
 
+/// Replace the file at `path` with `lines`, each ending in "\n" (as `append` writes them), without ever leaving it
+/// half-written: the lines go to `path.tmp` (a stale one from a crash is overwritten) and are flushed to disk, then
+/// that file replaces `path` in one move. If the write fails, `path` is untouched and the temp file is removed.
+/// Throws on failure (callers wrap it in tryRead).
+let private replaceLines (lines: string seq) (path: string) =
+    let temporary = path + ".tmp"
+
+    try
+        let bytes = Text.UTF8Encoding(false).GetBytes(lines |> Seq.map (fun line -> line + "\n") |> String.concat "")
+
+        do
+            use stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None)
+            stream.Write(bytes, 0, bytes.Length)
+            stream.Flush true
+
+        File.Move(temporary, path, true)
+    with _ ->
+        // Best effort: a temp file someone else holds open stays, and the next tear-out overwrites it.
+        (try
+            File.Delete temporary
+         with _ ->
+             ())
+
+        reraise ()
+
 /// Tear out the last page (never the opening page). Its assets stay on disk.
 /// Only a story with a story.json: never a folder of something else. Errors name no path.
 let tearOut root (id: string) =
@@ -141,7 +166,7 @@ let tearOut root (id: string) =
         do! lines.Length > 1 |> Result.requireTrue "the opening page cannot be torn out"
 
         return!
-            tryRead (fun path -> File.WriteAllLines(path, lines[.. lines.Length - 2])) (pagesPath root id)
+            tryRead (replaceLines (lines[.. lines.Length - 2])) (pagesPath root id)
             |> Result.requireSome "the page could not be torn out"
     }
 

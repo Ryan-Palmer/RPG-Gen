@@ -126,6 +126,47 @@ let tests =
                   Expect.equal again.Pages [ page 0; page 1; page 2 ] "appending after a tear-out continues the log")
           }
 
+          test "tearOut writes the log with \n line endings, like append (#73)" {
+              withStories (fun stories ->
+                  let story = header "line-endings" (day 1)
+                  create stories story
+                  [ page 0; page 1; page 2 ] |> List.iter (append stories story.Id)
+
+                  Expect.isOk (Store.tearOut stories story.Id) "torn out"
+                  let pagesFile = Path.Combine(Store.folder stories story.Id, "pages.jsonl")
+                  let text = File.ReadAllText pagesFile
+                  Expect.isFalse (text.Contains "\r") "no \r in the log"
+                  Expect.isTrue (text.EndsWith "\n") "the last page ends in a newline"
+                  Expect.isFalse (File.Exists(pagesFile + ".tmp")) "no temp file left behind")
+          }
+
+          test "a tear-out whose write fails leaves the log as it was (#73)" {
+              withStories (fun stories ->
+                  let story = header "failed-tear-out" (day 1)
+                  create stories story
+                  [ page 0; page 1; page 2 ] |> List.iter (append stories story.Id)
+                  let pagesFile = Path.Combine(Store.folder stories story.Id, "pages.jsonl")
+                  let before = File.ReadAllBytes pagesFile
+
+                  // The temp file held by someone else: the tear-out cannot write it.
+                  let failed =
+                      using (new FileStream(pagesFile + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None)) (fun _ ->
+                          Store.tearOut stories story.Id)
+
+                  match failed with
+                  | Ok() -> failtest "torn out without writing"
+                  | Error error -> Expect.isFalse (error.Contains(Path.GetTempPath()) || error.Contains "\\") error
+
+                  Expect.equal (File.ReadAllBytes pagesFile) before "the log is byte for byte as it was"
+                  let loaded = Expect.wantOk (Store.load stories story.Id) "the story loads"
+                  Expect.equal loaded.Pages [ page 0; page 1; page 2 ] "every page is still there"
+
+                  // Once the temp file is free again (a stale one from the failure is overwritten), the tear-out works.
+                  Expect.isOk (Store.tearOut stories story.Id) "torn out"
+                  let after = Expect.wantOk (Store.load stories story.Id) "the story loads"
+                  Expect.equal after.Pages [ page 0; page 1 ] "the last page is gone")
+          }
+
           test "discard removes a story whose opening failed, and a missing one is fine" {
               withStories (fun stories ->
                   let story = header "failed-opening" (day 1)
