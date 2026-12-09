@@ -178,14 +178,4 @@ SRD text is at `.run/srd/srd.txt` (re-extract with `.run/tools/Scripts/python.ex
 - Done (c6b1f7c): Regex patterns as named module values or active patterns (`mayCue`, `mayRest`, `dropUnasked`'s group words).
 
 ## Later (ideas outside the current phase)
-- Pictures: show the page as soon as its text is ready and send the plate with an image-ready event, so the next action can be typed while the engraver works. The draft plate could show the shot once the Resolver gives one (it shows "not yet cut" until the page arrives).
-- Falls: 3 of 24 slip/steps runs still take Nuisance Damage (`20261209-133427-falls-blind-dedupe`); a prompt fix needs the usual A/B. Prone with minutes 0 read as "until removed" (the Prone-minutes-0 repair is most of OpRejectionFirst); needs its own A/B.
-- dropUnasked: "I climb while Bram holds the rope" still drops the speaker's action; a first-person cue could keep the first unnamed member's action. Needs a rescore of saved runs.
-- (Dropped 9 Dec) The "party sheet runs fields together" nit was the Aspire Preview tab rendering markdown: `Prompts.sheet` puts Looks and Carrying on their own lines (`Prompts.fs:78-80`). Use the Raw tab to read prompts exactly.
-
-- Kev (open, Apache-2.0, Qwen3.5-4B LoRA, its own Python server, https://github.com/jaredpalmer/kev) as a yes/no classifier, if the Interpreter's object extraction proves the weak link. Try giving the Interpreter the last page or two first (Holly's approach). Needs Ryan's OK to download. Jev is hosted only, so out.
-
-- FLUX.3 base model for portraits (once per character), if identity quality needs more.
-- Gemma experts on CPU (`--n-cpu-moe`) if VRAM gets tight; needs an LM Studio per-model setting that Holly would share.
-- Phase 3: top-50% portrait crops + staging line + visual text (default), measure peak VRAM with 4 refs, sharper image judge.
-- Phase 4: wire `/park`/`/unpark` into the turn; consider torch.compile for voice.
+Moved to GitHub on 9 Dec: issues https://github.com/Ryan-Palmer/RPG-Gen/issues and the project board https://github.com/users/Ryan-Palmer/projects/1 (lanes: Backlog, Next, In progress, Waiting on Ryan, Done; labels `decision`, `rules`, `eval`, `pictures`, `ui`, `voice`, `infra`, `phase-N`). New ideas go there as issues, not here. Ryan's open decisions are the `decision` issues (#1 conditions expiry, #2 web font, #3 play checkpoint 1).

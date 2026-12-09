@@ -10,6 +10,8 @@ An illustrated, narrated D&D storybook written by playing. v2 is in progress on 
 
 Update `docs/PROGRESS.md` at the end of each unit of work and before any long-running command.
 
+Backlog and open decisions live on GitHub (since 9 Dec): issues in `Ryan-Palmer/RPG-Gen` and the project board "RPGGen v2" (`gh project view 1 --owner Ryan-Palmer --web`; lanes Backlog, Next, In progress, Waiting on Ryan, Done). `gh` is at `C:\Program Files\GitHub CLI\gh.exe` (a shell opened before 9 Dec may need it on PATH). Add an idea with `gh issue create` and `gh project item-add 1 --owner Ryan-Palmer --url <issue>`; close an issue in the commit that finishes it ("Fixes #N"). The repo is public: issues are public too. PROGRESS.md stays the handoff note for the current phase.
+
 ## Standing rules
 
 - Commit and push freely in this repo. Work on `v2`.
