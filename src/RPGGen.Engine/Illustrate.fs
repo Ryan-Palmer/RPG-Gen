@@ -275,6 +275,44 @@ let private writeFile (path: string) (bytes: byte array) =
             return Error $"cannot write {path}: {error.Message}"
     }
 
+/// The story's pictures that no page or character owns any more (after a tear-out): page pictures past its last
+/// page, and portraits of characters it no longer has (a character made again under the same id gets a new
+/// portrait). Paths relative to the story folder.
+let stale (folder: string) (pages: Page list) =
+    let lastPage = pages |> List.fold (fun last page -> max last page.Number) -1
+    let portraits = Evolve.ofPages pages |> _.Characters |> Map.keys |> Seq.map portraitPath |> Set.ofSeq
+
+    let pictures (subfolder: string) (isStale: string -> bool) =
+        let directory = Path.Combine(folder, subfolder)
+
+        if Directory.Exists directory then
+            Directory.GetFiles(directory, "*.png")
+            |> Array.map (fun path -> $"{subfolder}/{Path.GetFileName path}")
+            |> Array.filter isStale
+            |> Array.sort
+            |> List.ofArray
+        else
+            []
+
+    let pastTheLastPage (relative: string) =
+        match Int32.TryParse(Path.GetFileNameWithoutExtension relative) with
+        | true, number -> number > lastPage
+        | _ -> false
+
+    pictures "pages" pastTheLastPage @ pictures "portraits" (portraits.Contains >> not)
+
+/// Delete the stale pictures of a story (see `stale`). The paths removed, or why one could not be.
+let prune (root: Store.StoriesRoot) (story: Store.Story) =
+    let folder = Store.folder root story.Header.Id
+
+    stale folder story.Pages
+    |> List.traverseResultM (fun relative ->
+        try
+            File.Delete(absolute folder relative)
+            Ok relative
+        with error ->
+            Error $"cannot delete {relative}: {error.Message}")
+
 // ---------- Making them ----------
 
 /// One story page's pictures: the paths are relative to the story folder.
@@ -286,8 +324,10 @@ type Illustration =
       /// Portraits made by this call (the others were on disk already).
       Portraits: string list
       Timings: Map<string, float> // portrait-<id>, page, free (seconds)
-      /// MiB in use on the GPU before the pictures and after the eviction.
-      GpuMegabytes: int * int }
+      /// MiB in use on the GPU before the pictures.
+      GpuBefore: int
+      /// MiB in use after the eviction, or why ComfyUI did not give the memory back (the pictures are made either way).
+      Freed: Result<int, string> }
 
 /// ComfyUI's input subfolder for our references.
 let private inputFolder = "rpggen"
@@ -368,7 +408,8 @@ let private illustrate client (folder: string) (story: Store.Story) (number: int
                     ("page", made.Seconds)
                     :: (portraitSeconds |> List.map (fun (id, seconds) -> $"portrait-{idText id}", seconds))
                 )
-              GpuMegabytes = 0, 0 } // filled in by `page`
+              GpuBefore = 0 // filled in by `page`
+              Freed = Ok 0 }
     }
 
 /// After /free, the GPU must come back to within this of where it was before the page (PLAN: idle + 1.5 GB; ComfyUI
@@ -388,8 +429,9 @@ let private freeAndSettle (client: Client) (gpuUsed: CancellationToken -> Thread
 
 /// Illustrate one stored page: make the missing portraits of its cast (portraits/<character-id>.png), then the page
 /// image (pages/<n>.png, replaced if there), then evict FLUX.3 (/free, then wait until `gpuUsed`, MiB in use on the
-/// device, is back near where it was), whether or not the pictures were made. The returned paths are relative to the
-/// story folder; the caller records them (pages.jsonl is not changed here). `gpuUsed` is Gpu.used outside tests.
+/// device, is back near where it was), whether or not the pictures were made. A made picture is returned even when the
+/// memory did not come back (`Freed` says why). The returned paths are relative to the story folder; the caller
+/// records them (pages.jsonl is not changed here). `gpuUsed` is Gpu.used outside tests.
 let page
     (client: Client)
     (gpuUsed: CancellationToken -> Threading.Tasks.Task<Result<int, string>>)
@@ -406,13 +448,10 @@ let page
         let freeSeconds = Math.Round(freeing.Elapsed.TotalSeconds, 2)
 
         return!
-            match illustrated, freed with
-            | Ok illustration, Ok after ->
-                Ok
-                    { illustration with
-                        Timings = illustration.Timings |> Map.add "free" freeSeconds
-                        GpuMegabytes = before, after }
-            | Ok illustration, Error error ->
-                Error $"made {illustration.Image}, but ComfyUI did not free its memory: {error}"
-            | Error error, _ -> Error error
+            illustrated
+            |> Result.map (fun illustration ->
+                { illustration with
+                    Timings = illustration.Timings |> Map.add "free" freeSeconds
+                    GpuBefore = before
+                    Freed = freed |> Result.mapError (sprintf "ComfyUI did not free its memory: %s") })
     }

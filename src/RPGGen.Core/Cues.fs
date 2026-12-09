@@ -15,6 +15,21 @@ let ownership =
 /// Words for the speaker: the player speaking as one party member ("I climb while Bram holds the rope").
 let firstPerson = wholeWords [ "I"; "me"; "my"; "myself" ] // not "mine": a mine cart
 
+/// Words in double quotes (straight or curly) are someone's spoken line, not the player's own voice.
+let private quoted = Regex("\"[^\"]*\"|“[^”]*”", RegexOptions.CultureInvariant)
+
+/// The text with every quoted line blanked out: `Bram says "I will hold it"` is not the player speaking as I.
+let outsideQuotes (text: string) = quoted.Replace(text, " ")
+
+/// "I, Mira, ...", "I'm Mira", "I am Mira": the one or two words after the speaker introduces themself (to be tested
+/// for a name).
+let private introduction =
+    Regex(@"\bI(?:\s*,|['’]m|\s+am)\s+([A-Za-z][\w'-]*(?:\s+[A-Za-z][\w'-]*)?)", RegexOptions.CultureInvariant)
+
+/// The words after each place the speaker says who they are.
+let introductions (text: string) =
+    introduction.Matches text |> Seq.map _.Groups[1].Value |> List.ofSeq
+
 /// Words that speak for the whole party rather than one member.
 let group =
     wholeWords [ "we"; "us"; "our"; "they"; "them"; "everyone"; "everybody"; "all"; "together"; "party"; "both"; "others"; "rest" ]

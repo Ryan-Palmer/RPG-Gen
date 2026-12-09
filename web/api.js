@@ -76,4 +76,16 @@ export const takeTurn = (id, input, onEvent) => streamPost(`/api/stories/${encod
 /** Start a new story; the new id is in the X-Story-Id header. */
 export const newStory = (tale, onEvent) => streamPost("/api/stories", { Tale: tale }, onEvent);
 /** Where a page's image is served from (Phase 3 fills Page.Image). */
-export const storyFile = (storyId, path) => `/story-files/${encodeURIComponent(storyId)}/${path.split("/").map(encodeURIComponent).join("/")}`;
+/** A short, stable hash of a text (FNV-1a, 32 bits, base 36). */
+export function versionOf(text) {
+    let hash = 0x811c9dc5;
+    for (let index = 0; index < text.length; index++) {
+        hash ^= text.charCodeAt(index);
+        hash = Math.imul(hash, 0x01000193) >>> 0;
+    }
+    return hash.toString(36);
+}
+/** A file in the story folder. `drawnFrom` (the prompt or description it was drawn from) versions the URL, so a
+ *  page or portrait drawn again under the same path is never shown from the browser's cache. */
+export const storyFile = (storyId, path, drawnFrom) => `/story-files/${encodeURIComponent(storyId)}/${path.split("/").map(encodeURIComponent).join("/")}` +
+    (drawnFrom ? `?v=${versionOf(drawnFrom)}` : "");

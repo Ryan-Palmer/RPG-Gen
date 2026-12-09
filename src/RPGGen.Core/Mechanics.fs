@@ -124,8 +124,18 @@ let dropUnasked (world: World) (input: string) (actions: PlannedAction list) =
     else
         let inParty (action: PlannedAction) = List.contains action.Actor world.Party
 
+        // The player's own voice, not a character's quoted line: `Bram says "I will hold it"` has no speaker.
+        let voice = Cues.outsideQuotes input
+
+        // "I, Bram, hold the rope" or "I'm Bram": the speaker is named, so no unnamed member speaks.
+        let speakerNamed =
+            Cues.introductions voice
+            |> List.exists (fun words ->
+                world.Party
+                |> List.exists (fun id -> world.Characters.TryFind id |> Option.exists (fun character -> names character words)))
+
         let speaker =
-            if Cues.firstPerson.IsMatch input then
+            if Cues.firstPerson.IsMatch voice && not speakerNamed then
                 actions
                 |> List.tryFind (fun action -> inParty action && not (namedParty.Contains action.Actor))
                 |> Option.map _.Actor
@@ -265,7 +275,8 @@ let fallDamage (ops: Op list) =
     let fallers =
         ops
         |> List.choose (function
-            | Fall(who, _, _) -> Some who
+            // Only a fall that does damage covers one: under 10 feet the SRD gives none (issue #20).
+            | Fall(who, feet, _) when (Srd.fallDamage feet).IsSome -> Some who
             | _ -> None)
         |> Set.ofList
 

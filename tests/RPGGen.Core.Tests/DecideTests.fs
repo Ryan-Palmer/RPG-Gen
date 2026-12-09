@@ -124,6 +124,8 @@ let tests =
               Expect.equal keep [ fall; burned; other ] "the fall, another kind of damage, someone else's damage"
               Expect.equal (dropped |> List.map _.Op) [ doubled ] "the doubled bludgeoning"
               Expect.equal (Mechanics.fallDamage [ doubled ]) ([ doubled ], []) "no fall: untouched"
+              let short = Fall(miraId, 5, "stepped off the cart")
+              Expect.equal (Mechanics.fallDamage [ short; doubled ]) ([ short; doubled ], []) "a 5-foot fall does no damage: the Damage stays"
           }
 
           test "the roll check asks only about Easy skill and ability checks, never Stealth or saves" {
@@ -176,6 +178,22 @@ let tests =
 
               Expect.equal (ids (Mechanics.dropUnasked world "Bram, help me up." climb)) [ miraId; bramId ] "me"
               Expect.equal (ids (Mechanics.dropUnasked world "Bram holds the rope." climb)) [ bramId ] "no first person: dropped as before"
+
+              // A quoted line is the character's voice, not the player's (issue #19).
+              for input in
+                  [ "Bram says \"I will hold the rope.\""
+                    "Bram grins: “Leave it to me.”" ] do
+                  Expect.equal (ids (Mechanics.dropUnasked world input climb)) [ bramId ] input
+
+              // The speaker names themself: no unnamed member is speaking.
+              for input in [ "I, Bram, hold the rope."; "I'm Bram. I hold the rope."; "I am Bram and I hold the rope." ] do
+                  Expect.equal (ids (Mechanics.dropUnasked world input climb)) [ bramId ] input
+
+              // "I'm" followed by something that is not a name still speaks as the unnamed member.
+              Expect.equal
+                  (ids (Mechanics.dropUnasked world "I'm climbing while Bram holds the rope." climb))
+                  [ miraId; bramId ]
+                  "I'm climbing"
 
               let tam = CharacterId "old-tam"
               let withNpc = [ act miraId "Mira asks for directions"; act tam "Old Tam points the way" ]

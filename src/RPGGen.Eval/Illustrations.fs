@@ -135,13 +135,16 @@ let run (storyFolder: string) (pagesSpec: string option) =
                         match outcome with
                         | Ok illustration ->
                             printfn
-                                "page %d -> %s; new portraits %A; cast %A; timings %A; GPU MiB before/after %A"
+                                "page %d -> %s; new portraits %A; cast %A; timings %A; GPU MiB before %d, after %s"
                                 number
                                 illustration.Image
                                 illustration.Portraits
                                 illustration.Cast
                                 (illustration.Timings |> Map.toList)
-                                illustration.GpuMegabytes
+                                illustration.GpuBefore
+                                (match illustration.Freed with
+                                 | Ok after -> string after
+                                 | Error error -> error)
                         | Error error -> printfn "page %d failed: %s" number error
 
                         return { Number = number; Outcome = outcome }
@@ -149,5 +152,9 @@ let run (storyFolder: string) (pagesSpec: string option) =
                 |> TaskSeq.toListAsync
 
             printfn "contact sheet: %s" (sheet story.Header.Title folder lines)
-            return if lines |> List.forall (fun line -> Result.isOk line.Outcome) then 0 else 1
+            // A picture made without the memory coming back still fails the run: the next page would start short.
+            let fine (line: Line) =
+                line.Outcome |> Result.bind _.Freed |> Result.isOk
+
+            return if lines |> List.forall fine then 0 else 1
     }

@@ -236,13 +236,18 @@ test.describe("the book", () => {
   test("a page with an image shows it in the plate frame (Phase 3 fills Page.Image)", async ({ page }) => {
     await page.route(`**/api/stories/${story}`, async (route) => {
       const response = await route.fetch();
-      const view = (await response.json()) as { Pages: { Image?: string }[] };
+      const view = (await response.json()) as { Pages: { Image?: string; ImagePrompt?: string }[] };
       view.Pages[2].Image = "images/page-2.png";
+      view.Pages[2].ImagePrompt = "A wide shot: Mira at the gate.";
       await route.fulfill({ response, json: view });
     });
     await page.goto(`/#/${story}/2`);
     await settledOn(page, 2);
-    await expect(page.locator("#left-page img.plate-image")).toHaveAttribute("src", `/story-files/${story}/images/page-2.png`);
+    // Versioned by what it was drawn from, so a page drawn again is never shown from the cache.
+    await expect(page.locator("#left-page img.plate-image")).toHaveAttribute(
+      "src",
+      new RegExp(`^/story-files/${story}/images/page-2\\.png\\?v=[0-9a-z]+$`),
+    );
     await expect(page.locator("#left-page .plate-placeholder")).toHaveCount(0);
   });
 
