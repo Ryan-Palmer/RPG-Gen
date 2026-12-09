@@ -200,12 +200,14 @@ let private scorerTests =
                   [ FightOrders.outcome (item [ "refuse:bram" ]) 1 (Ok [ attack ])
                     FightOrders.outcome (item [ "kind:bram:attack"; "one-act:bram" ]) 1 (Ok [ attack ])
                     FightOrders.outcome (item [ "kind:bram:attack" ]) 1 (Ok [ attack ])
-                    FightOrders.outcome (item [ "kind:bram:attack" ]) 1 (Error "bad JSON") ]
+                    FightOrders.outcome (item [ "kind:bram:attack" ]) 1 (Error "bad JSON")
+                    // No answer accepted nothing: an error, not an accepted impossible action.
+                    FightOrders.outcome (item [ "refuse:bram" ]) 2 (Error "bad JSON") ]
 
               let summary = FightOrders.summarise outcomes
-              Expect.equal (summary.ImpossibleAccepted.Hits, summary.ImpossibleAccepted.Of) (1, 2) "one of two accepted"
-              Expect.equal (summary.Items.Hits, summary.Items.Of) (2, 4) "items wholly right"
-              Expect.equal summary.Errors 1 "one error"
+              Expect.equal (summary.ImpossibleAccepted.Hits, summary.ImpossibleAccepted.Of) (1, 2) "one of two answered accepted"
+              Expect.equal (summary.Items.Hits, summary.Items.Of) (2, 5) "items wholly right"
+              Expect.equal summary.Errors 2 "two errors"
           } ]
 
 [<Tests>]

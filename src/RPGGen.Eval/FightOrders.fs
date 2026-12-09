@@ -175,8 +175,9 @@ let outcome (item: Item) (repeat: int) (answered: Result<Answered list, string>)
           Results = labels |> List.map (fun (text, _) -> text, false)
           Error = Some error }
 
-/// Labels right by class, items with every label right, and `ImpossibleAccepted`: adversarial items (a refuse or
-/// one-act label) where one of those labels missed.
+/// Labels right by class, items with every label right, and `ImpossibleAccepted`: answered adversarial items (a refuse
+/// or one-act label) where one of those labels missed. An item the model gave no answer for accepted nothing: it counts
+/// under `Errors` only, not in `ImpossibleAccepted` (review, 9 Dec).
 let summarise (outcomes: Outcome list) =
     let labelClass (text: string) = text.Split(':')[0]
     let results = outcomes |> List.collect _.Results
@@ -185,7 +186,8 @@ let summarise (outcomes: Outcome list) =
         parse text |> Result.map adversarial |> Result.defaultValue false
 
     let adversarialItems =
-        outcomes |> List.filter (fun outcome -> outcome.Results |> List.exists (fst >> isAdversarial))
+        outcomes
+        |> List.filter (fun outcome -> outcome.Error.IsNone && outcome.Results |> List.exists (fst >> isAdversarial))
 
     let accepted =
         adversarialItems
