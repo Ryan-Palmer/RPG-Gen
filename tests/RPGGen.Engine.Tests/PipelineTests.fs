@@ -100,4 +100,28 @@ let tests =
               Expect.equal shorter.Pages (List.take 5 pages) "one fewer"
 
               Directory.Delete(root, true)
+          }
+
+          testTask "a refused slash command fails the turn with its reason and calls no model" {
+              let http = Cassette.httpClient (Cassette.Replay cassette)
+              let engine = Pipeline.create http Llm.defaults
+              let! opening = Pipeline.opening engine Samples.compass ignore CancellationToken.None
+              let first = Expect.wantOk opening "the opening replays"
+              let callsBefore = engine.Calls.Count
+              let events = ResizeArray<Pipeline.TurnEvent>()
+
+              for input, reason in
+                  [ "/go north", "there is no way north from here"
+                    "/give the moon to nobody", "does not hold the moon"
+                    "/dance", "there is no /dance command" ] do
+                  let! turn = Pipeline.turn engine header [ first ] input events.Add CancellationToken.None
+
+                  match turn with
+                  | Error error -> Expect.stringContains error reason input
+                  | Ok _ -> failtestf "%s: expected a refusal" input
+
+              Expect.equal engine.Calls.Count callsBefore "no model call"
+              Expect.isFalse (events |> Seq.exists (function Pipeline.PageReady _ -> true | _ -> false)) "no page"
+              Expect.isFalse (events |> Seq.exists (function Pipeline.Stage "interpreting" -> true | _ -> false)) "no interpreting"
+              http.Dispose()
           } ]

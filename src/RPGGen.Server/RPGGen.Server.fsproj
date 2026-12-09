@@ -11,6 +11,7 @@
     <Compile Include="StoryView.fs" />
     <Compile Include="Bound.fs" />
     <EmbeddedResource Include="Bound.css" LogicalName="RPGGen.Server.Bound.css" />
+    <Compile Include="Quill.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 

@@ -295,6 +295,7 @@ let endpoints (services: Services) =
           [ route "/api/tales" (listTales services)
             route "/api/creation" creation
             route "/api/stories" (listStories services)
+            routef "/api/stories/%s/commands" (Replies.storyId (Quill.commands services.Stories))
             routef "/api/stories/%s" (Replies.storyId (getStory services))
             routef "/api/stories/%s/book" (Replies.storyId (bindBook services))
             routef "/api/stories/%s/book.zip" (Replies.storyId (bookFolder services)) ]

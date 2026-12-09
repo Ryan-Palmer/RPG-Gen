@@ -96,18 +96,32 @@ let create (title: string) (canned: Page list) (pace: float) : Backend =
       Turn =
         fun _ pages input emit cancel ->
             task {
-                let page = nextPage canned pages input
                 let world = Evolve.ofPages pages
-                emit (Pipeline.Stage "interpreting")
-                do! pause pauses.Interpret cancel
-                emit (Pipeline.Interpreted page.Actions)
-                emit (Pipeline.Stage "rolling")
-                do! pause pauses.Roll cancel
-                emit (Pipeline.Rolled(Prompts.rolls world page.Rolls))
-                emit (Pipeline.Stage "resolving")
-                do! pause pauses.Resolve cancel
-                emit (Pipeline.Resolved(page.Beat, page.Summary, page.Rejected.Length, page.Shot))
-                return! narrate page emit cancel
+
+                // A slash command is parsed as in the real pipeline: refused with its reason (no page), or the
+                // canned page carries the command's actions in place of the Interpreter's.
+                match Commands.ofInput world input with
+                | Some(Error reason) -> return Error reason
+                | command ->
+                    let canned = nextPage canned pages input
+
+                    let page =
+                        match command with
+                        | Some(Ok actions) -> { canned with Actions = actions }
+                        | _ -> canned
+
+                    if command.IsNone then
+                        emit (Pipeline.Stage "interpreting")
+                        do! pause pauses.Interpret cancel
+
+                    emit (Pipeline.Interpreted page.Actions)
+                    emit (Pipeline.Stage "rolling")
+                    do! pause pauses.Roll cancel
+                    emit (Pipeline.Rolled(Prompts.rolls world page.Rolls))
+                    emit (Pipeline.Stage "resolving")
+                    do! pause pauses.Resolve cancel
+                    emit (Pipeline.Resolved(page.Beat, page.Summary, page.Rejected.Length, page.Shot))
+                    return! narrate page emit cancel
             } }
 
 /// The canned story in `folder` (story.json + pages.jsonl), checked to hold an opening and at least one turn.

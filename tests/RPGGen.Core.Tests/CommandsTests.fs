@@ -1,0 +1,231 @@
+module RPGGen.Core.Tests.CommandsTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Core.Tests.Fixture
+
+let private mira = CharacterId "mira"
+let private bram = CharacterId "bram"
+
+let private parse input = Commands.parse world mira input
+
+let private parsed input =
+    Expect.wantOk (parse input) $"{input} parses"
+
+let private refused input reason =
+    Expect.equal (parse input) (Error reason) $"{input} is refused"
+
+let private only input =
+    match parsed input with
+    | [ action ] -> action
+    | actions -> failtestf "%s: one action expected, got %A" input actions
+
+let private withCharacter (update: Character -> Character) (id: CharacterId) (current: World) =
+    { current with Characters = current.Characters.Add(id, update current.Characters[id]) }
+
+/// The fixture with its one exit (up to the cave) hidden.
+let private hiddenExit =
+    let here = world.Locations[world.PartyLocation]
+
+    let exits =
+        here.Exits |> List.map (fun exit -> { exit with Tags = exit.Tags.Add "hidden" })
+
+    { world with Locations = world.Locations.Add(here.Id, { here with Exits = exits }) }
+
+[<Tests>]
+let tests =
+    testList
+        "commands"
+        [ test "free text is not a command" {
+              Expect.isNone (Commands.ofInput world "Mira climbs the cliff") "no slash"
+              Expect.isSome (Commands.ofInput world "  /rest short") "a slash after spaces"
+          }
+
+          test "/rest short and long rest the party; anything else is refused" {
+              Expect.equal (only "/rest short").Kind (TakeRest ShortRest) "short"
+              Expect.equal (only "/REST Long").Kind (TakeRest LongRest) "long, any case"
+              refused "/rest" "rest short or long: /rest short|long"
+              refused "/rest forever" "rest short or long: /rest short|long"
+          }
+
+          test "/go takes an exit by its label, its place's name or id, or a prefix" {
+              for input in [ "/go up the slick rock"; "/go Ledge Cave"; "/go ledge-cave"; "/go up"; "/go cave" ] do
+                  let action = only input
+                  Expect.equal action.Kind (NoRoll "moving along a known way") input
+                  Expect.stringContains action.Intent "Ledge Cave" input
+          }
+
+          test "/go refuses a way that is not there" {
+              refused "/go north" "there is no way north from here"
+              refused "/go" "say more: /go <exit>"
+              refused "/go -" "there is no way - from here"
+          }
+
+          test "a hidden exit is never accepted, with the same reason as no exit at all" {
+              Expect.equal (Commands.parse hiddenExit mira "/go ledge cave") (Error "there is no way ledge cave from here") "hidden"
+              Expect.equal (Commands.parse hiddenExit mira "/go up the slick rock") (Error "there is no way up the slick rock from here") "by label"
+          }
+
+          test "/attack a target, with a held weapon or none" {
+              let armed = only "/attack wolf with shortsword"
+              Expect.equal armed.Kind (Attack(CharacterId "wolf", Some(ItemId "mira-shortsword"))) "with the shortsword"
+              Expect.equal armed.Actor mira "Mira attacks"
+              Expect.equal (only "/attack the Wolf").Kind (Attack(CharacterId "wolf", None)) "unarmed"
+          }
+
+          test "/attack refuses the absent, the dead, companions and weapons not held" {
+              refused "/attack goblin" "there is no goblin here"
+              refused "/attack bram" "Mira will not attack Bram, a companion"
+              refused "/attack wolf with longsword" "Mira does not hold a longsword"
+              let dead = world |> withCharacter (fun wolf -> { wolf with Life = Dead }) (CharacterId "wolf")
+              Expect.equal (Commands.parse dead mira "/attack wolf") (Error "Wolf is already dead") "dead"
+          }
+
+          test "/use an item, alone or on someone or something" {
+              Expect.equal (only "/use rope").Intent "Mira uses Rope" "alone"
+              Expect.equal (only "/use rope on tam").Intent "Mira uses Rope on Old Tam" "on a character, by a word of the name"
+              Expect.equal (only "/use rope on shortsword").Intent "Mira uses Rope on Shortsword" "on an item"
+          }
+
+          test "/use refuses what is not to hand and targets not here" {
+              refused "/use lantern" "Mira has no lantern to hand"
+              refused "/use rope on goblin" "there is no goblin here"
+          }
+
+          test "/give a held item to someone here" {
+              let action = only "/give rope to bram"
+              Expect.equal action.Intent "Mira gives Rope to Bram" "intent"
+              Expect.equal action.Kind (NoRoll "handing something over") "no roll"
+          }
+
+          test "/give refuses things not held, people not here, and no receiver" {
+              refused "/give longsword to bram" "Mira does not hold a longsword"
+              refused "/give an apple to bram" "Mira does not hold an apple"
+              refused "/give rope to goblin" "there is no goblin here"
+              refused "/give rope" "say who gets it: /give <item> to <character>"
+          }
+
+          test "/check a skill, for the actor or another party member, at Medium" {
+              let action = only "/check perception"
+              Expect.equal action.Actor mira "Mira"
+              Expect.equal action.Kind (Check("the player asked for a Perception check", SkillCheck Perception, Medium, Normal)) "kind"
+              let forBram = only "/check sleight of hand for Bram"
+              Expect.equal forBram.Actor bram "for Bram"
+              Expect.equal forBram.Intent "Bram makes a Sleight of Hand check" "intent"
+              Expect.equal (only "/check SleightOfHand").Actor mira "the skill's id"
+          }
+
+          test "/check refuses unknown skills, ambiguous prefixes and people outside the party" {
+              refused "/check cooking" "there is no skill called cooking"
+              refused "/check per" "\"per\" could be Perception, Performance or Persuasion; say which"
+              refused "/check stealth for tam" "tam is not in the party"
+          }
+
+          test "/say words in quotes to someone here" {
+              let action = only "/say tam \"Can you take us across?\""
+              Expect.equal action.Intent "Mira says to Old Tam: \"Can you take us across?\"" "intent"
+              Expect.equal action.Kind (NoRoll "talking") "no roll"
+              Expect.equal (only "/say Bram “Quiet.”").Intent "Mira says to Bram: \"Quiet.\"" "curly quotes"
+          }
+
+          test "/say refuses words without quotes, nobody, and people not here" {
+              refused "/say tam hello" "put the words in quotes: /say <character> \"...\""
+              refused "/say \"hello\"" "say who to: /say <character> \"...\""
+              refused "/say goblin \"hi\"" "there is no goblin here"
+              refused "/say tam \"\"" "say something: /say <character> \"...\""
+          }
+
+          test "an unknown verb names the commands" {
+              refused "/dance" "there is no /dance command; the commands are /rest, /go, /attack, /use, /give, /check, /say"
+              refused "/" "type a command after the slash: /rest, /go, /attack, /use, /give, /check, /say"
+          }
+
+          test "a party member who cannot act is refused; the turn's actor is the first who can" {
+              let downed = world |> withCharacter (fun mira -> { mira with Life = Down }) mira
+              Expect.equal (Commands.parse downed mira "/attack wolf") (Error "Mira cannot act right now") "Mira is down"
+              Expect.equal (Commands.parse downed mira "/check stealth") (Error "Mira cannot act right now") "no check either"
+
+              match Commands.ofInput downed "/attack wolf" with
+              | Some(Ok [ action ]) -> Expect.equal action.Actor bram "Bram acts"
+              | other -> failtestf "expected Bram's attack, got %A" other
+
+              Expect.equal (Commands.parse world (CharacterId "old-tam") "/rest short") (Error "only the party acts on the player's word") "not party"
+          }
+
+          test "every accepted command gets through Mechanics without a refusal" {
+              for input in
+                  [ "/rest short"; "/go cave"; "/attack wolf with shortsword"; "/use rope on tam"; "/give rope to bram"
+                    "/check stealth"; "/say tam \"hello\"" ] do
+                  let outcome = Mechanics.run (Rng.fixedRolls [ 12; 12; 12; 12 ]) world (parsed input)
+
+                  let refusals = outcome.Rolls |> List.filter _.IsRefused
+                  Expect.isEmpty refusals input
+          }
+
+          test "a command's actions read as prose for the Resolver and Narrator" {
+              Expect.equal (Commands.said (parsed "/give rope to bram")) "Mira gives Rope to Bram." "said"
+              Expect.equal (Commands.said (parsed "/say tam \"Across?\"")) "Mira says to Old Tam: \"Across?\"" "a quote ends it"
+              Expect.equal (Commands.said (parsed "/go cave")) "Mira leads the party to Ledge Cave, up the slick rock." "the way"
+          }
+
+          test "completions offer what the players can see, for each party member" {
+              let completions = Commands.completions world
+              Expect.equal completions.Default (Some "mira") "Mira acts by default"
+              Expect.equal (completions.Actors |> List.map _.Actor) [ "mira"; "bram" ] "the party, in sheet order"
+              let miras = completions.Actors.Head
+              let arguments verb = (miras.Verbs |> List.find (fun choices -> choices.Verb = verb)).Arguments
+              let values (argument: Commands.Argument) = argument.Choices |> List.map _.Value
+
+              Expect.equal (miras.Verbs |> List.map _.Verb) [ "rest"; "go"; "attack"; "use"; "give"; "check"; "say" ] "verbs"
+              Expect.equal (values (arguments "go").Head) [ "up the slick rock" ] "the exit"
+              Expect.equal (values (arguments "attack").Head |> List.sort) [ "Old Tam"; "Wolf" ] "targets: no companions"
+              Expect.equal (values (List.item 1 (arguments "attack"))).Head "Shortsword" "weapons first"
+              Expect.equal (List.item 1 (arguments "attack")).Keyword (Some "with") "keyword"
+              Expect.containsAll (values (arguments "give").Head) [ "Rope"; "Shortsword" ] "what Mira holds"
+              Expect.equal (values (List.item 1 (arguments "give")) |> List.sort) [ "Bram"; "Old Tam"; "Wolf" ] "people here but Mira"
+              let skills = (arguments "check").Head.Choices
+              Expect.equal skills.Length 18 "every skill"
+
+              Expect.equal
+                  (skills |> List.takeWhile (fun skill -> skill.Note = Some "proficient") |> List.map _.Value |> List.sort)
+                  [ "Acrobatics"; "Athletics"; "Perception"; "Stealth" ]
+                  "Mira's proficient skills first"
+
+              Expect.equal (values (List.item 1 (arguments "check"))) [ "Mira"; "Bram" ] "the party"
+          }
+
+          test "two wolves: the live one is attacked, the id tells them apart, and completions insert ids" {
+              let packed, _ = apply world [ npc "Wolf" (Some "wolf") ]
+              let second = CharacterId "wolf-2"
+              Expect.isTrue (packed.Characters.ContainsKey second) "a second wolf"
+
+              let oneDead = packed |> withCharacter (fun wolf -> { wolf with Life = Dead }) (CharacterId "wolf")
+              Expect.equal (Commands.parse oneDead mira "/attack wolf" |> Result.map (List.map _.Kind)) (Ok [ Attack(second, None) ]) "the live wolf"
+
+              Expect.equal (Commands.parse packed mira "/attack wolf" |> Result.map (List.map _.Kind)) (Ok [ Attack(CharacterId "wolf", None) ]) "the id"
+              Expect.equal (Commands.parse packed mira "/attack wolf-2" |> Result.map (List.map _.Kind)) (Ok [ Attack(second, None) ]) "the other id"
+
+              Expect.equal
+                  (Commands.parse packed mira "/give rope to wol")
+                  (Error "\"wol\" could be Wolf (wolf) or Wolf (wolf-2); say which")
+                  "a shared prefix is ambiguous, with ids"
+
+              let attack = (Commands.completions packed).Actors.Head.Verbs |> List.find (fun choices -> choices.Verb = "attack")
+              Expect.equal (attack.Arguments.Head.Choices |> List.map _.Value |> List.sort) [ "Old Tam"; "wolf"; "wolf-2" ] "ids for the wolves"
+
+              let afterOne = (Commands.completions oneDead).Actors.Head.Verbs |> List.find (fun choices -> choices.Verb = "attack")
+              Expect.equal (afterOne.Arguments.Head.Choices |> List.map _.Value |> List.sort) [ "Old Tam"; "Wolf" ] "the dead wolf is not a target"
+          }
+
+          test "completions never offer a hidden exit or a destroyed item" {
+              let hidden = Commands.completions hiddenExit
+              let go = hidden.Actors.Head.Verbs |> List.find (fun choices -> choices.Verb = "go")
+              Expect.isEmpty go.Arguments.Head.Choices "no hidden exit"
+
+              let ropeGone =
+                  { world with Items = world.Items.Add(ItemId "mira-rope", { world.Items[ItemId "mira-rope"] with Tags = Set [ "destroyed" ] }) }
+
+              let give = (Commands.completions ropeGone).Actors.Head.Verbs |> List.find (fun choices -> choices.Verb = "give")
+              Expect.isFalse (give.Arguments.Head.Choices |> List.exists (fun choice -> choice.Value = "Rope")) "no destroyed rope"
+              Expect.equal (Commands.parse ropeGone mira "/give rope to bram") (Error "Mira does not hold a rope") "and not accepted"
+          } ]
