@@ -76,6 +76,9 @@ module Rng =
 
     /// A fixed sequence, for tests: returns the values in order, cycling.
     let fixedRolls (values: int list) =
+        if values.IsEmpty then
+            invalidArg (nameof values) "fixedRolls needs at least one value to return"
+
         let rolls = List.toArray values
         let mutable index = -1
 

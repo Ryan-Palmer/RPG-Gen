@@ -30,6 +30,15 @@ let tests =
               Expect.isEmpty mixed $"no overlap: %A{mixed |> List.truncate 5}"
           }
 
+          test "fixedRolls cycles its values, and refuses an empty list up front" {
+              let rng = Rng.fixedRolls [ 3; 5 ]
+              Expect.equal (List.init 5 (fun _ -> rng.Next 20)) [ 3; 5; 3; 5; 3 ] "cycling"
+
+              Expect.throwsC
+                  (fun () -> Rng.fixedRolls [] |> ignore)
+                  (fun error -> Expect.isTrue (error :? System.ArgumentException) $"an argument error, got {error.GetType().Name}")
+          }
+
           test "scenarioSeed is stable and tells scenarios and seed numbers apart" {
               let names = [ "compass-beach"; "bell-steps"; "greyhollow-gate"; "tam-nets" ]
               let seeds = [ for name in names do for number in 1..5 -> Rng.scenarioSeed name number ]
