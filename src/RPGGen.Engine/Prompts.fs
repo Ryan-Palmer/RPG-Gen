@@ -112,7 +112,14 @@ let stateSlice (world: World) (summaries: string list) =
     let section title (lines: string list) =
         if lines.IsEmpty then [] else "" :: title :: lines
 
-    [ yield $"WORLD: {bible.Title}. Genre: {bible.Genre}. Tone: {bible.Tone}. Magic: {bible.Magic}. Never: {bible.Limits}."
+    // A written world may leave tone, magic or limits empty: those parts are left out, not sent as bare labels.
+    let worldLine =
+        [ "Tone", bible.Tone; "Magic", bible.Magic; "Never", bible.Limits ]
+        |> List.filter (fun (_, value) -> not (String.IsNullOrWhiteSpace value))
+        |> List.map (fun (label, value) -> $" {label}: {value}.")
+        |> String.concat ""
+
+    [ yield $"WORLD: {bible.Title}. Genre: {bible.Genre}.{worldLine}"
       yield $"TIME: {clock world.Clock}. WEATHER: {world.Weather}."
       yield ""
       yield "PARTY:"
