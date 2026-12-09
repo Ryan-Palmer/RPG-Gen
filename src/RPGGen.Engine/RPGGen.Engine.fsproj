@@ -8,6 +8,7 @@
     <Compile Include="Llm.fs" />
     <Compile Include="Cassette.fs" />
     <Compile Include="Prompts.fs" />
+    <Compile Include="Portraits.fs" />
     <Compile Include="Store.fs" />
     <Compile Include="Gpu.fs" />
     <Compile Include="Comfy.fs" />

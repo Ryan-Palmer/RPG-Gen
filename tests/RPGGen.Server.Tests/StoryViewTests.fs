@@ -131,4 +131,20 @@ let tests =
               Expect.equal (memberNamed "Mira" story).Portrait (Some "portraits/mira.png") "Mira's portrait"
               Expect.isNone (memberNamed "Bram" story).Portrait "Bram not drawn yet"
               Expect.isNone (memberNamed "Mira" view).Portrait "ofStory draws none"
+          }
+
+          test "a changed look: the cameo is the newest portrait drawn, the earlier ones are kept for the sheet (#44)" {
+              let story = withPage [ DescriptionUpdated(EntityRef.Character(CharacterId "mira"), "a fresh scar across her cheek") ]
+              let miraLooks = Portraits.paths story.Pages |> Map.find (CharacterId "mira")
+              Expect.equal miraLooks.Length 2 "two looks"
+              let scarred = List.item 1 miraLooks
+
+              let drawnOnly (drawn: string list) = StoryView.ofStoryDrawn (fun path -> List.contains path drawn) story
+              let mira (drawn: string list) = memberNamed "Mira" (drawnOnly drawn)
+
+              Expect.equal ((mira [ "portraits/mira.png" ]).Portrait, (mira [ "portraits/mira.png" ]).EarlierPortraits) (Some "portraits/mira.png", []) "the new look not drawn yet: the old cameo"
+              let both = mira [ "portraits/mira.png"; scarred ]
+              Expect.equal (both.Portrait, both.EarlierPortraits) (Some scarred, [ "portraits/mira.png" ]) "the new cameo, the old one in history"
+              Expect.equal ((mira []).Portrait, (mira []).EarlierPortraits) (None, []) "nothing drawn"
+              Expect.equal (memberNamed "Bram" (drawnOnly [ "portraits/bram.png"; scarred ])).Portrait (Some "portraits/bram.png") "Bram's own"
           } ]

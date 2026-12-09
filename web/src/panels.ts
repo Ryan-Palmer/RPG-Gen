@@ -123,6 +123,22 @@ function portrait(character: Sitter, storyId: string): HTMLElement {
   );
 }
 
+/** How the character looked before (#44): their earlier portraits, oldest first, as small cameos. */
+function likenesses(character: MemberView, storyId: string): HTMLElement | null {
+  const earlier = character.EarlierPortraits ?? [];
+  if (!earlier.length) return null;
+  return el(
+    "div",
+    { class: "likenesses" },
+    el("span", { class: "likenesses-label", text: earlier.length === 1 ? "Earlier likeness" : "Earlier likenesses" }),
+    el(
+      "ul",
+      { class: "likenesses-list" },
+      ...earlier.map((path) => el("li", { class: "likeness" }, portrait({ Name: character.Name, Visual: character.Visual, Portrait: path }, storyId))),
+    ),
+  );
+}
+
 function memberCard(character: MemberView, storyId: string): HTMLElement {
   const classLine = [character.ClassName, character.ClassName ? `level ${character.Level}` : ""].filter(Boolean).join(", ");
   return el(
@@ -148,6 +164,7 @@ function memberCard(character: MemberView, storyId: string): HTMLElement {
         el("span", { class: "armor-class-label", text: "AC" }),
       ),
     ),
+    likenesses(character, storyId),
     hpBar(character),
     tags(character),
     abilities(character),

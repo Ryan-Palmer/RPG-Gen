@@ -66,19 +66,17 @@ let private loadOpened (services: Services) (id: string) =
 let listStories (services: Services) : HttpHandler =
     fun next ctx -> json (Store.list services.Stories |> List.map StoryView.headerView) next ctx
 
-/// A character's portrait in the story folder, if it has been drawn.
-let private portraitOnDisk (services: Services) (id: string) (character: CharacterId) =
-    let path = Illustrate.portraitPath character
+/// The story as the book shows it, with the portraits drawn in its folder (every look's, #44).
+let private storyView (services: Services) (id: string) (story: Store.Story) =
+    let onDisk (path: string) =
+        File.Exists(Path.Combine(Store.folder services.Stories id, path.Replace('/', Path.DirectorySeparatorChar)))
 
-    if File.Exists(Path.Combine(Store.folder services.Stories id, path.Replace('/', Path.DirectorySeparatorChar))) then
-        Some path
-    else
-        None
+    StoryView.ofStoryDrawn onDisk story
 
 let getStory (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
         match loadOpened services id with
-        | Ok story -> json (StoryView.ofStoryWith (portraitOnDisk services id) story) next ctx
+        | Ok story -> json (storyView services id story) next ctx
         | Error error -> problem 404 error next ctx
 
 /// "Bind this book" (Bound.fs): the whole story as one printable page, its pictures from /story-files.
@@ -87,7 +85,7 @@ let bindBook (services: Services) (id: string) : HttpHandler =
         match loadOpened services id with
         | Ok story ->
             ctx.Response.Headers.ContentSecurityPolicy <- Bound.policy
-            htmlString (Bound.served (Store.folder services.Stories id) (StoryView.ofStoryWith (portraitOnDisk services id) story)) next ctx
+            htmlString (Bound.served (Store.folder services.Stories id) (storyView services id story)) next ctx
         | Error error -> problem 404 error next ctx
 
 /// The bound book as a folder in a zip: book.html beside the pictures it shows (never the log).
@@ -95,7 +93,7 @@ let bookFolder (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
         match loadOpened services id with
         | Ok story ->
-            let bytes = Bound.zip (Store.folder services.Stories id) (StoryView.ofStoryWith (portraitOnDisk services id) story)
+            let bytes = Bound.zip (Store.folder services.Stories id) (storyView services id story)
             ctx.Response.Headers.ContentDisposition <- $"attachment; filename=\"{id}.zip\""
             (setContentType "application/zip" >=> setBody bytes) next ctx
         | Error error -> problem 404 error next ctx
@@ -259,7 +257,7 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
                         Scribe.release scribe claim
         }
 
-/// After a tear-out, the torn page's picture and the portraits of characters it made go too, and so does its line in
+/// After a tear-out, the torn page's picture and the portraits of characters and looks it made go too, and its line in
 /// pictures.jsonl, so a page or character made again under the same number or id gets its own picture. A picture
 /// that cannot be deleted never fails the tear-out; it is logged.
 let private pruneAfterTearOut (services: Services) (id: string) =

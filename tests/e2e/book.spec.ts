@@ -52,7 +52,7 @@ const engraving = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"
   <circle cx="150" cy="150" r="14" fill="#2b1d14"/><path d="M135 230 L150 165 L165 230Z" fill="#2b1d14"/>
 </svg>`;
 
-type MockView = { Pages: { Image?: string; ImagePrompt?: string }[]; Party: { Portrait?: string }[]; People?: { Portrait?: string }[] };
+type MockView = { Pages: { Image?: string; ImagePrompt?: string }[]; Party: { Portrait?: string; EarlierPortraits?: string[] }[]; People?: { Portrait?: string }[] };
 
 /** Pretend some pictures have been drawn: change the story's view, and serve the engraving for every story file. */
 async function withPictures(page: BrowserPage, change: (view: MockView) => void) {
@@ -270,6 +270,25 @@ test.describe("the book", () => {
     await page.getByRole("button", { name: "Quests" }).click();
     await page.keyboard.press("Escape");
     await expect(panel).toBeHidden();
+  });
+
+  test("a changed look: the cameo is the newest portrait, the earlier ones are on the sheet (#44)", async ({ page, request }) => {
+    const all = await pages(request);
+    await withPictures(page, (view) => {
+      view.Party[0].Portrait = "portraits/mira/0123456789ab.png";
+      view.Party[0].EarlierPortraits = ["portraits/mira.png"];
+    });
+    await page.goto(`/#/${story}`);
+    await settledOn(page, all.length - 1);
+
+    await page.getByRole("button", { name: "Party" }).click();
+    const panel = page.locator("#panel");
+    const mira = panel.locator('.member[data-id="mira"]');
+    await expect(mira.locator(".member-head img.portrait-image")).toHaveAttribute("src", /portraits\/mira\/0123456789ab\.png\?v=/);
+    await expect(mira.locator(".likenesses-label")).toHaveText("Earlier likeness");
+    await expect(mira.locator(".likeness img.portrait-image")).toHaveAttribute("src", /portraits\/mira\.png\?v=/);
+    await expect(panel.locator('.member[data-id="bram"] .likenesses')).toHaveCount(0);
+    await snap(page, "party-likenesses");
   });
 
   test("the Gallery shows every plate, drawn or still to engrave, and the party; a plate opens its page", async ({ page, request }) => {

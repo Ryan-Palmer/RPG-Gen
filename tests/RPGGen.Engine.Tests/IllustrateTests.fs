@@ -271,6 +271,62 @@ let tests =
                       Directory.Delete(folder, true)
           }
 
+          test "looks: one per character until a description update changes how they are drawn (#44)" {
+              let scar = DescriptionUpdated(EntityRef.Character mira.Id, "a fresh scar across her cheek")
+
+              let pages =
+                  [ pageOf 0 openingEvents None
+                    pageOf 1 [ CharacterCreated { tam with Location = opened.PartyLocation; Description = "he knows every tide" } ] None
+                    pageOf 2 [ scar; DescriptionUpdated(EntityRef.Item(ItemId "rope"), "frayed") ] None
+                    pageOf 3 [ XpGained(mira.Id, 300) ] None ]
+
+              let looks = Portraits.looksOf pages
+              Expect.equal (looks[tam.Id] |> List.map _.Text) [ tam.Visual ] "an NPC's first description is not a look"
+              Expect.equal (looks[bram.Id] |> List.map _.Page) [ 0 ] "Bram never changes"
+
+              Expect.equal
+                  looks[mira.Id]
+                  [ { Page = 0; Text = mira.Visual.Trim() }
+                    { Page = 2; Text = $"{Portraits.sentence mira.Visual} Now: a fresh scar across her cheek." } ]
+                  "the scar is a second look; the XP is not"
+
+              let paths = Portraits.paths pages
+              Expect.equal paths[mira.Id].Head "portraits/mira.png" "the first look keeps the old path"
+              Expect.stringStarts (List.item 1 paths[mira.Id]) "portraits/mira/" "later looks in the character's folder"
+              Expect.equal (Portraits.at pages 1 |> Map.find mira.Id |> fst) "portraits/mira.png" "page 1: the first look"
+              Expect.equal (Portraits.at pages 3 |> Map.find mira.Id |> fst) (List.item 1 paths[mira.Id]) "page 3: the scar"
+
+              // Unchanged characters are drawn from exactly the same prompt as before #44.
+              let first = Portraits.at pages 3
+              let style = styleOf opened.Bible
+
+              for character in [ bram; { tam with Description = "he knows every tide" } ] do
+                  let _, look = first[character.Id]
+                  Expect.equal (portraitPrompt style (Portraits.drawn look character)) (portraitPrompt style character) $"{character.Name}'s prompt"
+          }
+
+          test "a torn-out change of look leaves its portrait stale, and only that one (#44)" {
+              let folder = Path.Combine(Path.GetTempPath(), $"rpggen-stale-looks-{Guid.NewGuid():N}")
+
+              let pages =
+                  [ pageOf 0 openingEvents None
+                    pageOf 1 [ DescriptionUpdated(EntityRef.Character mira.Id, "soaked to the skin") ] None ]
+
+              let scarred = Portraits.paths pages |> Map.find mira.Id |> List.item 1
+
+              try
+                  for relative in [ "portraits/mira.png"; scarred; "portraits/bram.png" ] do
+                      let path = Path.Combine(folder, relative.Replace('/', Path.DirectorySeparatorChar))
+                      Directory.CreateDirectory(Path.GetDirectoryName path |> string) |> ignore
+                      File.WriteAllBytes(path, pngHeader 8 8)
+
+                  Expect.equal (stale folder pages) [] "every look still on a page"
+                  Expect.equal (stale folder (List.take 1 pages)) [ scarred ] "page 1 torn out: its look goes, the first stays"
+              finally
+                  if Directory.Exists folder then
+                      Directory.Delete(folder, true)
+          }
+
           test "pruning tries every stale picture: a locked one is reported, the rest still go (#71)" {
               // An open file blocks deletion only on Windows (Linux unlinks it anyway; CI runs on ubuntu).
               if not (OperatingSystem.IsWindows()) then
@@ -389,6 +445,77 @@ let tests =
 
                   let! missing = Illustrate.page (clientOf again) idleGpu (Store.StoriesRoot root) story 7 CancellationToken.None
                   Expect.equal missing (Error "story test-story has no page 7") "no such page"
+              finally
+                  if Directory.Exists root then
+                      Directory.Delete(root, true)
+          }
+
+          testTask "page: a changed look redraws the portrait with the same seed, keeps the old one, and the plate uses the new (#44)" {
+              let root = Path.Combine(Path.GetTempPath(), $"rpggen-illustrate-{Guid.NewGuid():N}")
+              let storyId = "test-story"
+              let climb = Some { Shot = "Mira climbs the rope"; Mood = "" }
+
+              let story: Store.Story =
+                  { Header =
+                      { LogVersion = Store.currentLogVersion
+                        Id = storyId
+                        Title = "test"
+                        Seed = 1UL
+                        Created = DateTimeOffset.UnixEpoch; Parent = None }
+                    Pages =
+                      [ pageOf 0 openingEvents None
+                        pageOf 1 [] climb
+                        pageOf 2 [ DescriptionUpdated(EntityRef.Character mira.Id, "a fresh scar across her cheek") ] climb ] }
+
+              // Each picture a different height, so a reference shows which portrait it was cut from.
+              let comfy (request: Seen) (earlier: Seen list) =
+                  match request.Path with
+                  | "/upload/image" -> 200, utf8 """{"name":"x.png","subfolder":"rpggen","type":"input"}"""
+                  | "/prompt" -> 200, utf8 """{"prompt_id":"x"}"""
+                  | path when path.StartsWith "/history/" -> 200, utf8 (succeeded (path.Substring 9))
+                  | "/view" -> 200, pngHeader 768 (1000 + (earlier |> List.filter (fun seen -> seen.Path = "/view") |> List.length))
+                  | "/free" -> 200, [||]
+                  | _ -> 404, [||]
+
+              let prompts (fake: FakeComfy) = fake.Seen |> List.filter (fun request -> request.Path = "/prompt") |> List.map _.Body
+              let uploads (fake: FakeComfy) = fake.Seen |> List.filter (fun request -> request.Path = "/upload/image") |> List.map _.Body
+              let scarred = Portraits.paths story.Pages |> Map.find mira.Id |> List.item 1
+              let file (relative: string) = Path.Combine(root, storyId, relative.Replace('/', Path.DirectorySeparatorChar))
+
+              try
+                  let before = new FakeComfy(comfy)
+                  let! first = Illustrate.page (clientOf before) idleGpu (Store.StoriesRoot root) story 1 CancellationToken.None
+                  Expect.equal (Expect.wantOk first "page 1").Portraits [ "portraits/mira.png"; "portraits/bram.png" ] "first looks"
+                  let firstPortrait = prompts before |> List.head
+
+                  let after = new FakeComfy(comfy)
+                  let! second = Illustrate.page (clientOf after) idleGpu (Store.StoriesRoot root) story 2 CancellationToken.None
+                  let second = Expect.wantOk second "page 2"
+                  Expect.equal second.Portraits [ scarred ] "only Mira is drawn again"
+                  Expect.isTrue (File.Exists(file "portraits/mira.png")) "the old portrait is kept"
+                  Expect.isTrue (File.Exists(file scarred)) "the new one beside it"
+
+                  let redrawn = prompts after |> List.head
+                  Expect.stringContains redrawn "Now: a fresh scar across her cheek." "the new look"
+                  Expect.isFalse (firstPortrait.Contains "fresh scar") "the first had none"
+                  let seed = $"\"seed\":{portraitSeed storyId mira.Id}"
+                  Expect.stringContains firstPortrait seed "the portrait seed"
+                  Expect.stringContains redrawn seed "the same seed"
+
+                  let plate = prompts after |> List.last
+                  Expect.stringContains plate "Mira: " "the plate describes Mira"
+                  Expect.stringContains plate "Now: a fresh scar across her cheek." "as she looks now"
+                  let named = uploads after
+                  Expect.stringContains named[0] $"filename={Illustrate.uploadName storyId scarred}" "the new portrait is Mira's reference"
+                  Expect.stringContains named[1] "filename=test-story-bram.png" "Bram's is unchanged"
+                  Expect.notEqual (Illustrate.uploadName storyId scarred) "test-story-mira.png" "a look has its own upload name"
+
+                  // Page 1 again: drawn as Mira looked then, from the first portrait, and nothing redrawn.
+                  let again = new FakeComfy(comfy)
+                  let! back = Illustrate.page (clientOf again) idleGpu (Store.StoriesRoot root) story 1 CancellationToken.None
+                  Expect.equal (Expect.wantOk back "page 1 again").Portraits [] "no portrait drawn"
+                  Expect.stringContains (uploads again |> List.head) "filename=test-story-mira.png" "the first look's portrait"
+                  Expect.isFalse ((prompts again |> List.last).Contains "fresh scar") "no fresh scar yet on page 1"
               finally
                   if Directory.Exists root then
                       Directory.Delete(root, true)

@@ -28,6 +28,8 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
+#44 (branch `claude/determined-tu-efbee9`, not merged): portraits change with the character: a character `UpdateDescription` makes a new look, drawn (same seed) with the next page they are in, at `portraits/<id>/<hash>.png`; the old one stays as history on the Party panel; tear-out and fork handle looks (`Engine/Portraits.fs`). Needs a live check on ComfyUI. See DECISIONS 9 Dec.
+
 #91 (branch `claude/heuristic-zhukovsky-70ef96`, not merged): visited places and people met derived from the log (`Evolve.visited`, `StoryView.Names` from the party and the Bestiary). See DECISIONS 9 Dec.
 
 Core rules engine and its tests (7 Dec). Character sheets gained `Expertise`, `HitDie` and `Attacks` (needed for SRD stat-block numbers; nothing logged yet, so no migration).

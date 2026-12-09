@@ -9,6 +9,7 @@ open Expecto
 open Microsoft.AspNetCore.Http
 open Giraffe
 open Microsoft.Extensions.DependencyInjection
+open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Server
 
@@ -47,7 +48,44 @@ let private post (stories: Store.StoriesRoot) (id: string) (body: string) =
 let tests =
     testList
         "fork"
-        [ testTask "POST fork copies the pages up to the chosen one with their pictures and portraits" {
+        [ test "a fork copies the portraits of the looks up to its page, not later ones (#44)" {
+              let root = Path.Combine(Path.GetTempPath(), $"rpggen-fork-looks-{Guid.NewGuid():N}")
+              let stories = Store.StoriesRoot root
+              let header = { Fixture.story.Header with Id = "looks-parent" }
+              let last = List.last Fixture.story.Pages
+
+              let scarPage =
+                  { last with
+                      Number = last.Number + 1
+                      Events = [ DescriptionUpdated(EntityRef.Character(CharacterId "mira"), "a fresh scar across her cheek") ] }
+
+              let pages = Fixture.story.Pages @ [ scarPage ]
+              let scarred = Portraits.paths pages |> Map.find (CharacterId "mira") |> List.item 1
+              let file (id: string) (relative: string) = Path.Combine(Store.folder stories id, relative.Replace('/', Path.DirectorySeparatorChar))
+
+              try
+                  Expect.isOk (Store.create stories header) "created"
+
+                  for page in pages do
+                      Expect.isOk (Store.append stories header.Id page) $"page {page.Number}"
+
+                  for relative in [ "portraits/mira.png"; scarred ] do
+                      Directory.CreateDirectory(Path.GetDirectoryName(file header.Id relative) |> string) |> ignore
+                      File.WriteAllBytes(file header.Id relative, [| 1uy |])
+
+                  let before = Expect.wantOk (Store.fork stories header.Id last.Number 2UL DateTimeOffset.UnixEpoch) "forked before"
+                  Expect.isTrue (File.Exists(file before.Id "portraits/mira.png")) "the first look"
+                  Expect.isFalse (File.Exists(file before.Id scarred)) "not the later look"
+
+                  let after = Expect.wantOk (Store.fork stories header.Id scarPage.Number 3UL DateTimeOffset.UnixEpoch) "forked after"
+                  Expect.isTrue (File.Exists(file after.Id scarred)) "the later look too"
+                  Expect.isTrue (File.Exists(file after.Id "portraits/mira.png")) "and the first"
+              finally
+                  if Directory.Exists root then
+                      Directory.Delete(root, true)
+          }
+
+          testTask "POST fork copies the pages up to the chosen one with their pictures and portraits" {
               let root = Path.Combine(Path.GetTempPath(), $"rpggen-fork-{Guid.NewGuid():N}")
               let stories = Store.StoriesRoot root
               let header = { Fixture.story.Header with Id = "fork-parent" }

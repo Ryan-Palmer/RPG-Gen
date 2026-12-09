@@ -361,9 +361,9 @@ let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset
         let kept = parent.Pages |> List.filter (fun storyPage -> storyPage.Number <= page)
         let pictures = recordedPictures root parentId |> List.filter (fun picture -> picture.Number <= page)
 
-        let characters = Evolve.ofPages kept |> _.Characters |> Map.keys |> Seq.map (fun (CharacterId id) -> $"portraits/{id}.png")
+        // Every look's portrait up to the page (#44); the parent's page pictures are the latest recorded ones (load).
+        let characters = Portraits.allPaths kept
 
-        // Illustrate.portraitPath's shape; the parent's page pictures are the latest recorded ones (load).
         let files =
             (kept |> List.choose _.Image) @ (pictures |> List.map _.Image) @ List.ofSeq characters |> List.distinct
 
