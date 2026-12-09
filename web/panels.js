@@ -1,6 +1,7 @@
 import { storyFile } from "./api.js";
 import { coin, el, signed, svg } from "./dom.js";
 import { bust, icons, itemIcon } from "./icons.js";
+import { bindLink } from "./bind.js";
 const title = (text, icon) => el("h2", { class: "panel-title" }, svg(icon, "panel-icon"), el("span", { text }));
 const empty = (text) => el("p", { class: "panel-empty", text });
 // ---------- Party ----------
@@ -77,6 +78,7 @@ function placeCard(place) {
 function journal(view, actions, current) {
     return [
         title("The Journal", icons.book),
+        bindLink(view.Header.Id),
         el("ol", { class: "journal" }, ...view.Journal.map((entry) => el("li", { class: entry.Number === current ? "entry current" : "entry" }, el("button", { type: "button", class: "entry-button", "data-page": entry.Number }, el("span", { class: "entry-number", text: entry.Number === 0 ? "Opening" : `Page ${entry.Number}` }), entry.Input ? el("span", { class: "entry-input", text: entry.Input }) : null, el("span", { class: "entry-summary", text: entry.Summary || (entry.Number === 0 ? "The tale begins." : "") }))))),
     ].map((node) => {
         node.querySelectorAll(".entry-button").forEach((button) => button.addEventListener("click", () => actions.goToPage(Number(button.dataset.page))));

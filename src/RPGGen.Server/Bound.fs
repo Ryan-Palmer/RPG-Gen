@@ -1,0 +1,495 @@
+/// "Bind this book": the whole story as one printable HTML document, from the StoryView only (never the raw log).
+/// A title page with the frontispiece, a contents page, each page as a spread (plate; the action as a heading; the
+/// dice as marginal notes; the narration with a drop cap), the party's sheets at the back and the SRD attribution.
+///
+/// Every string from the story is escaped by `render` (model output is never markup); only the hand-written
+/// stylesheet, script and ornaments below are `Trusted`. Pictures are referenced, not inlined: a plate is ~1.7 MB, so
+/// data URIs would make a long story's book tens of megabytes. The served book points at /story-files; the folder
+/// export (`zip`) holds book.html beside the pictures it shows, under the same relative paths as the story folder.
+module RPGGen.Server.Bound
+
+open System
+open System.Globalization
+open System.IO
+open System.IO.Compression
+open System.Security.Cryptography
+open System.Text
+open System.Text.RegularExpressions
+open RPGGen.Core
+open RPGGen.Server.StoryView
+
+// ---------- A small HTML tree that escapes on output ----------
+
+/// Text for HTML text and attribute values: & < > " ' all escaped.
+let escape (text: string) =
+    text.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace("\"", "&quot;").Replace("'", "&#39;")
+
+type Node =
+    | Element of tag: string * attributes: (string * string) list * children: Node list
+    | Text of string
+    /// Hand-written markup from this file only (stylesheet, script, ornaments); never story text.
+    | Trusted of string
+
+let private voidTags = set [ "img"; "meta" ]
+
+let rec render (node: Node) : string =
+    match node with
+    | Text text -> escape text
+    | Trusted markup -> markup
+    | Element(tag, attributes, children) ->
+        let attributeText =
+            attributes |> List.map (fun (name, value) -> $" {name}=\"{escape value}\"") |> String.concat ""
+
+        if voidTags.Contains tag then
+            $"<{tag}{attributeText}>"
+        else
+            $"<{tag}{attributeText}>{children |> List.map render |> String.concat String.Empty}</{tag}>"
+
+/// An element with a class.
+let private block (tag: string) (className: string) (children: Node list) = Element(tag, [ "class", className ], children)
+
+let private plain (tag: string) (text: string) = Element(tag, [], [ Text text ])
+
+// ---------- Words and numbers ----------
+
+/// I, II, III ... for plate numbers.
+let roman (value: int) =
+    [ 1000, "M"; 900, "CM"; 500, "D"; 400, "CD"; 100, "C"; 90, "XC"; 50, "L"; 40, "XL"; 10, "X"; 9, "IX"; 5, "V"; 4, "IV"; 1, "I" ]
+    |> List.fold (fun (rest, text) (size, letters) -> rest % size, text + String.replicate (rest / size) letters) (max value 0, "")
+    |> snd
+
+let private signed (value: int) = if value >= 0 then $"+{value}" else $"−{-value}"
+
+/// "Mira and Bram", "Ysolde, Fenn and Tam".
+let names (list: string list) =
+    match List.rev list with
+    | [] -> ""
+    | [ one ] -> one
+    | last :: rest -> $"""{rest |> List.rev |> String.concat ", "} and {last}"""
+
+/// Copper pieces as "8 gp 5 sp".
+let coin (copper: int) =
+    let parts =
+        [ copper / 100, "gp"; copper % 100 / 10, "sp"; copper % 10, "cp" ]
+        |> List.filter (fun (count, _) -> count > 0)
+        |> List.map (fun (count, unit) -> $"{count} {unit}")
+
+    if parts.IsEmpty then "no coin" else String.concat " " parts
+
+/// Narration as paragraphs (blank lines separate them), as the storybook page splits it.
+let paragraphs (text: string) =
+    Regex.Split(text, @"\n\s*\n") |> Array.map _.Trim() |> Array.filter (fun paragraph -> paragraph <> "") |> Array.toList
+
+// ---------- Pictures ----------
+
+let private plainSegment (segment: string) =
+    segment <> ""
+    && segment <> "."
+    && segment <> ".."
+    && segment |> Seq.forall (fun letter -> Char.IsAsciiLetterOrDigit letter || letter = '-' || letter = '_' || letter = '.')
+
+let private pictureExtensions = set [ ".png"; ".jpg"; ".jpeg"; ".webp" ]
+
+/// A picture path from the log, if it is a plain relative path ("pages/3.png"): no root, scheme, backslash or "..".
+let plainPath (path: string) =
+    if
+        pictureExtensions.Contains(Path.GetExtension(path).ToLowerInvariant())
+        && path.Split '/' |> Array.forall plainSegment
+    then
+        Some path
+    else
+        None
+
+let private onDiskPath (folder: string) (relative: string) =
+    Path.Combine(folder, relative.Replace('/', Path.DirectorySeparatorChar))
+
+/// The story's pictures as the book shows them: a plain path whose file is in the story folder becomes its `source`;
+/// anything else (not drawn, torn out, or not a plain path) is None, and the book shows no picture there.
+let onDisk (folder: string) (source: string -> string) (path: string) : string option =
+    plainPath path |> Option.filter (onDiskPath folder >> File.Exists) |> Option.map source
+
+/// A relative path with each segment URL-encoded.
+let private encoded (relative: string) =
+    relative.Split '/' |> Array.map Uri.EscapeDataString |> String.concat "/"
+
+/// Where the running server serves a story's picture.
+let servedSource (storyId: string) (relative: string) =
+    $"/story-files/{Uri.EscapeDataString storyId}/{encoded relative}"
+
+// ---------- The parts of the book ----------
+
+/// A rule with a small flower in the middle (as the storybook's fleuron).
+let private fleuron =
+    Trusted
+        """<svg class="fleuron" viewBox="0 0 240 20" aria-hidden="true"><path d="M4 10h92M144 10h92" stroke="currentColor" stroke-width=".8"/><path d="M30 10h66M144 10h66" stroke="currentColor" stroke-width="2.2" stroke-dasharray="0 6" stroke-linecap="round"/><path d="M120 3c4 4 4 10 0 14-4-4-4-10 0-14Z" fill="currentColor"/></svg>"""
+
+let private image (source: string) (alt: string) = Element("img", [ "src", source; "alt", alt ], [])
+
+let private date (created: DateTimeOffset) =
+    created.ToString("d MMMM yyyy", CultureInfo.InvariantCulture)
+
+let private titlePage (pictures: string -> string option) (view: StoryView) =
+    let frontispiece =
+        view.Pages |> List.tryFind (fun page -> page.Number = 0) |> Option.bind _.Image |> Option.bind pictures
+
+    let party = view.Party |> List.map _.Name
+
+    Element(
+        "section",
+        [ "class", "leaf title-page"; "id", "title" ],
+        [ match frontispiece with
+          | Some source -> block "figure" "frontispiece" [ image source $"Frontispiece: {view.Header.Title}" ]
+          | None -> fleuron
+          Element("h1", [ "class", "book-title" ], [ Text view.Header.Title ])
+          if not party.IsEmpty then
+              block "p" "company-line" [ Text $"Being the adventures of {names party}" ]
+          block "p" "begun" [ Text $"Begun {date view.Header.Created}" ] ]
+    )
+
+let private pageTitle (title: string) (page: Page) = if page.Number = 0 then title else page.Input
+
+let private contents (view: StoryView) =
+    let entry (target: string) (number: string) (title: string) (summary: string) =
+        Element(
+            "li",
+            [],
+            [ Element(
+                  "a",
+                  [ "href", $"#{target}" ],
+                  [ block "span" "entry-number" [ Text number ]
+                    block "span" "entry-title" [ Text title ]
+                    if summary <> "" then
+                        block "span" "entry-summary" [ Text summary ] ]
+              ) ]
+        )
+
+    Element(
+        "section",
+        [ "class", "leaf contents"; "id", "contents" ],
+        [ plain "h2" "Contents"
+          block
+              "ol"
+              "contents-list"
+              [ for page in view.Pages do
+                    entry
+                        $"page-{page.Number}"
+                        (if page.Number = 0 then "Here begins" else string page.Number)
+                        (pageTitle view.Header.Title page)
+                        page.Summary
+                if not view.Party.IsEmpty then
+                    entry "company" "" "The Company" (names (view.Party |> List.map _.Name))
+                entry "colophon" "" "A note on the rules" "" ] ]
+    )
+
+let private outcomeWords =
+    Map
+        [ "success", "Success"
+          "failure", "Failure"
+          "hit", "Hit"
+          "critical", "Critical hit"
+          "miss", "Miss"
+          "win", "Wins"
+          "loss", "Loses" ]
+
+/// One roll as a marginal note: "Mira, Stealth check: 14 +5 = 19 against DC 15. Success."
+let private note (roll: RollView) =
+    if roll.Outcome = "refused" then
+        block
+            "p"
+            "note outcome-refused"
+            [ block "span" "note-who" [ Text roll.Who ]
+              Text $""" cannot: {roll.Reason |> Option.defaultValue "it cannot be done"}. """ ]
+    else
+        let faces =
+            match roll.Faces with
+            | [ _ ] | [] -> ""
+            | many -> $""" (rolled {many |> List.map string |> String.concat " and "})"""
+
+        let verdict = outcomeWords.TryFind roll.Outcome |> Option.defaultValue roll.Outcome
+
+        let damage =
+            match roll.Damage with
+            | Some amount -> $", {amount} damage"
+            | None -> ""
+
+        block
+            "p"
+            $"note outcome-{roll.Outcome}"
+            [ block "span" "note-who" [ Text roll.Who ]
+              Text $", {roll.What}: {roll.Kept} {signed roll.Modifier} = {roll.Total}{faces} against {roll.Against}. "
+              block "span" "verdict" [ Text $"{verdict}{damage}." ] ]
+
+let private plate (pictures: string -> string option) (page: Page) =
+    let picture = page.Image |> Option.bind pictures
+    let shot = page.Shot |> Option.map _.Shot |> Option.defaultValue ""
+
+    [ match picture, page.Shot with
+      | Some source, _ -> block "figure" "plate" [ image source shot ]
+      | None, Some shot ->
+          block
+              "figure"
+              "plate unengraved"
+              [ block "p" "plate-shot" [ Text shot.Shot ]
+                block "p" "plate-note" [ Text "Plate not engraved" ] ]
+      | None, None -> fleuron
+      block
+          "p"
+          "plate-caption"
+          [ block "span" "plate-number" [ Text $"Plate {roman page.Number}." ]
+            Text $" {page.Summary}" ] ]
+
+let private spread (pictures: string -> string option) (view: StoryView) (page: Page) =
+    let opening = page.Number = 0
+
+    let rolls =
+        view.Dice |> List.tryFind (fun dice -> dice.Number = page.Number) |> Option.map _.Rolls |> Option.defaultValue []
+
+    let heading =
+        if opening then
+            Element("h2", [ "class", "action opening" ], [ block "span" "chapter" [ Text "Here begins" ]; Text view.Header.Title ])
+        else
+            Element("h2", [ "class", "action" ], [ Text page.Input ])
+
+    let narration =
+        block "div" "narration" (paragraphs page.Narration |> List.map (fun paragraph -> Element("p", [], [ Text paragraph ])))
+
+    Element(
+        "section",
+        [ "class", (if opening then "leaf spread opening" else "leaf spread"); "id", $"page-{page.Number}" ],
+        [ if not opening then
+              block "div" "verso" (plate pictures page)
+          block
+              "div"
+              "recto"
+              [ heading
+                if rolls.IsEmpty then
+                    block "div" "page-body" [ narration ]
+                else
+                    block
+                        "div"
+                        "page-body with-dice"
+                        [ narration
+                          Element("aside", [ "class", "marginalia"; "aria-label", "The dice" ], rolls |> List.map note) ]
+                block "p" "folio" [ Text(if opening then "" else string page.Number) ] ] ]
+    )
+
+let private equippedWord (item: ItemView) =
+    match item.Category with
+    | "armor"
+    | "shield" -> "worn"
+    | _ -> "in hand"
+
+let private gearLine (item: ItemView) =
+    Element(
+        "li",
+        [ "class", $"gear-{item.Category}" ],
+        [ Text item.Name
+          if item.Quantity > 1 then
+              Text $" ×{item.Quantity}"
+          if item.Equipped then
+              block "span" "equipped" [ Text $" ({equippedWord item})" ]
+          match item.ValueCp with
+          | Some value -> Text $", worth {coin value}"
+          | None -> ()
+          match item.Inside with
+          | Some container -> block "span" "inside" [ Text $" in the {container}" ]
+          | None -> () ]
+    )
+
+let private sheet (pictures: string -> string option) (character: MemberView) =
+    let initial = character.Name |> Seq.tryHead |> Option.map string |> Option.defaultValue "?"
+
+    let calling =
+        [ character.ClassName |> Option.map (fun name -> $"{name}, level {character.Level}")
+          Some character.Concept |> Option.filter (fun concept -> concept <> "") ]
+        |> List.choose id
+        |> String.concat " · "
+
+    let hitPoints =
+        if character.HpTemp > 0 then $"{character.Hp} of {character.HpMax} (+{character.HpTemp})"
+        else $"{character.Hp} of {character.HpMax}"
+
+    let vitals =
+        [ "Hit points", hitPoints
+          "Armour class", string character.ArmorClass
+          "Proficiency", signed character.Proficiency
+          "Purse", coin character.Gold
+          if character.Life <> "alive" then
+              "State", character.Life
+          if not character.Conditions.IsEmpty then
+              "Conditions", String.concat ", " character.Conditions
+          if character.Exhaustion > 0 then
+              "Exhaustion", string character.Exhaustion ]
+
+    Element(
+        "article",
+        [ "class", $"sheet life-{character.Life}"; "id", $"sheet-{character.Id}" ],
+        [ match character.Portrait |> Option.bind pictures with
+          | Some source -> block "figure" "portrait" [ image source $"Portrait of {character.Name}" ]
+          | None -> Element("div", [ "class", "portrait cameo"; "aria-hidden", "true" ], [ Text initial ])
+          block
+              "div"
+              "sheet-body"
+              [ plain "h3" character.Name
+                if calling <> "" then
+                    block "p" "calling" [ Text calling ]
+                if character.Description <> "" then
+                    block "p" "description" [ Text character.Description ]
+                block "dl" "vitals" (vitals |> List.collect (fun (term, value) -> [ plain "dt" term; plain "dd" value ]))
+                block
+                    "div"
+                    "abilities"
+                    [ for ability in character.Abilities ->
+                          Element(
+                              "div",
+                              [ "class", (if ability.Save then "ability save" else "ability"); "title", ability.Name ],
+                              [ block "span" "ability-key" [ Text ability.Key ]
+                                block "span" "ability-score" [ Text(string ability.Score) ]
+                                block "span" "ability-modifier" [ Text(signed ability.Modifier) ] ]
+                          ) ]
+                if not character.Skills.IsEmpty then
+                    block
+                        "p"
+                        "skills"
+                        [ block "span" "label" [ Text "Skills: " ]
+                          Text(
+                              character.Skills
+                              |> List.map (fun skill ->
+                                  let expertise = if skill.Expertise then " (expertise)" else ""
+                                  $"{skill.Name} {signed skill.Bonus}{expertise}")
+                              |> String.concat ", "
+                          ) ]
+                if not character.Items.IsEmpty then
+                    block "div" "gear" [ block "p" "label" [ Text "Gear" ]; block "ul" "gear-list" (character.Items |> List.map gearLine) ] ] ]
+    )
+
+let private company (pictures: string -> string option) (view: StoryView) =
+    Element(
+        "section",
+        [ "class", "leaf company"; "id", "company" ],
+        [ plain "h2" "The Company"; yield! view.Party |> List.map (sheet pictures) ]
+    )
+
+let private link (address: string) = Element("a", [ "href", address ], [ Text address ])
+
+/// The attribution the SRD 5.2.1 asks for (CC-BY-4.0), word for word.
+let attribution =
+    [ Text "This work includes material from the System Reference Document 5.2.1 (\"SRD 5.2.1\") by Wizards of the Coast LLC, available at "
+      link "https://www.dndbeyond.com/srd"
+      Text ". The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at "
+      link "https://creativecommons.org/licenses/by/4.0/legalcode"
+      Text "." ]
+
+let private colophon =
+    Element(
+        "section",
+        [ "class", "leaf colophon"; "id", "colophon" ],
+        [ plain "h2" "A note on the rules"
+          block "p" "colophon-text" [ Text "Written by playing, with RPGGen. The dice fell by the rules of the SRD 5.2.1." ]
+          block "p" "attribution" attribution
+          fleuron ]
+    )
+
+// ---------- The document ----------
+
+let private stylesheet =
+    match typeof<Node>.Assembly.GetManifestResourceStream "RPGGen.Server.Bound.css" with
+    | null -> failwith "Bound.css is not embedded in the server assembly"
+    | stream ->
+        use reader = new StreamReader(stream)
+        reader.ReadToEnd()
+
+/// The page's only script: the print button.
+let private script =
+    """document.getElementById("print-book")?.addEventListener("click", () => window.print());"""
+
+/// Content-Security-Policy for the served book: no scripts but the one above, no requests but its own pictures.
+let policy =
+    let hash = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes script))
+
+    $"default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'sha256-{hash}'; base-uri 'none'; form-action 'none'"
+
+/// How the book is made: where its pictures are, and the folder export's address when the server offers one.
+type Binding =
+    { Pictures: string -> string option
+      Download: string option }
+
+let private toolbar (download: string option) =
+    Element(
+        "nav",
+        [ "class", "toolbar"; "aria-label", "Binding" ],
+        [ Element("button", [ "type", "button"; "id", "print-book" ], [ Text "Print, or save as PDF" ])
+          match download with
+          | Some address -> Element("a", [ "class", "download"; "href", address; "download", "" ], [ Text "Save as a folder (.zip)" ])
+          | None -> ()
+          block "span" "hint" [ Text "Choose A4 or Letter in the print dialog." ] ]
+    )
+
+/// The whole book as one HTML document.
+let document (binding: Binding) (view: StoryView) : string =
+    let html =
+        Element(
+            "html",
+            [ "lang", "en" ],
+            [ Element(
+                  "head",
+                  [],
+                  [ Element("meta", [ "charset", "utf-8" ], [])
+                    Element("meta", [ "name", "viewport"; "content", "width=device-width, initial-scale=1" ], [])
+                    plain "title" view.Header.Title
+                    Element("style", [], [ Trusted stylesheet ]) ]
+              )
+              Element(
+                  "body",
+                  [],
+                  [ toolbar binding.Download
+                    Element(
+                        "main",
+                        [ "class", "bound-book" ],
+                        [ titlePage binding.Pictures view
+                          contents view
+                          yield! view.Pages |> List.sortBy _.Number |> List.map (spread binding.Pictures view)
+                          if not view.Party.IsEmpty then
+                              company binding.Pictures view
+                          colophon ]
+                    )
+                    Element("script", [], [ Trusted script ]) ]
+              ) ]
+        )
+
+    "<!doctype html>\n" + render html
+
+/// The book as the running server shows it: pictures from /story-files, and the folder export offered.
+let served (folder: string) (view: StoryView) =
+    let storyId = view.Header.Id
+
+    document
+        { Pictures = onDisk folder (servedSource storyId)
+          Download = Some $"/api/stories/{Uri.EscapeDataString storyId}/book.zip" }
+        view
+
+/// The pictures the book shows that are on disk (plain paths only), each once.
+let pictures (folder: string) (view: StoryView) =
+    (view.Pages |> List.choose _.Image) @ (view.Party |> List.choose _.Portrait)
+    |> List.filter (onDisk folder id >> Option.isSome)
+    |> List.distinct
+
+let private writeArchive (stream: Stream) (folder: string) (view: StoryView) =
+    use archive = new ZipArchive(stream, ZipArchiveMode.Create, true)
+    let root = view.Header.Id
+    let book = archive.CreateEntry($"{root}/book.html", CompressionLevel.Optimal)
+
+    do
+        use writer = new StreamWriter(book.Open(), UTF8Encoding(false))
+        writer.Write(document { Pictures = onDisk folder encoded; Download = None } view)
+
+    // Pictures are already compressed.
+    for relative in pictures folder view do
+        archive.CreateEntryFromFile(onDiskPath folder relative, $"{root}/{relative}", CompressionLevel.NoCompression) |> ignore
+
+/// The folder export: book.html with the pictures it shows, under one folder named for the story. Never the log
+/// (pages.jsonl, story.json): only what the book prints. Built in memory, since Kestrel refuses synchronous writes.
+let zip (folder: string) (view: StoryView) : byte array =
+    use memory = new MemoryStream()
+    writeArchive memory folder view
+    memory.ToArray()
