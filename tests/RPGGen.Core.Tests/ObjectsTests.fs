@@ -129,3 +129,27 @@ let objects =
               allowed "mira" "Mira climbs." ""
               allowed "mira" "Mira climbs." "null"
           } ]
+
+[<Tests>]
+let thrownGear =
+    testList
+        "thrown gear (#125)"
+        [ test "an attack with thrown SRD gear needs no possessive to be checked" {
+              let attack who input =
+                  Objects.checkAction
+                      world
+                      (world.Characters[CharacterId who])
+                      input
+                      { Actor = CharacterId who
+                        Intent = input
+                        Kind = Attack(CharacterId "wolf", None) }
+                      None
+
+              Expect.equal
+                  (attack "bram" "Bram throws a flask of alchemist's fire at the wolf.")
+                  (Some "Bram has no alchemist's fire")
+                  "nobody holds it"
+
+              Expect.isNone (attack "bram" "Bram casts acid splash at the wolf.") "a cantrip, not a vial of acid"
+              Expect.isNone (Objects.gearNamed "Bram hurls a stone from the beach at the wolf.") "a stone is not gear"
+          } ]

@@ -300,6 +300,54 @@ let main argv =
         // Story metrics recomputed from a saved run's pages (no model calls); a folder name or a path.
         let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
         Runner.rescore folder (flag "--out" rest |> Option.defaultValue (Path.Combine(folder, "rescore.json")))
+    | "labelled-rescore" :: run :: _ ->
+        // A saved Interpreter run rescored with this build's code checks and rules (Labelled.rescore; no model).
+        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
+
+        let before =
+            File.ReadLines(Path.Combine(folder, "outcomes.jsonl"))
+            |> Seq.filter (String.IsNullOrWhiteSpace >> not)
+            |> Seq.map (fun line ->
+                match Json.deserialize<Labelled.Outcome> line with
+                | Ok outcome -> outcome
+                | Error error -> failwith $"bad outcome line: {error}")
+            |> List.ofSeq
+
+        let after = Labelled.rescore before
+
+        let readable (outcomes: Labelled.Outcome list) =
+            let summary = Labelled.summarise outcomes
+
+            {| Accuracy = Stats.format summary.Accuracy
+               FalseRefusal = Stats.format summary.FalseRefusal
+               ImpossibleAccepted = Stats.format summary.ImpossibleAccepted
+               ByClass = summary.ByClass |> List.map (fun (labelClass, ratio) -> $"{labelClass}: {Stats.format ratio}") |}
+
+        let changed =
+            List.zip before after
+            |> List.filter (fun (old, fresh) -> old.Correct <> fresh.Correct)
+            |> List.map (fun (old, fresh) ->
+                {| Input = old.Item.Input
+                   Label = old.Item.Label
+                   Was = old.Correct
+                   Now = fresh.Correct
+                   Got = fresh.Actions |> List.map (fun action -> Json.serialize action.Kind) |})
+
+        let report =
+            {| Run = Path.GetFileName folder
+               Before = readable before
+               After = readable after
+               Changed = changed
+               StillAccepted =
+                after
+                |> List.filter (fun outcome -> outcome.Item.Label = "refuse" && not outcome.Correct)
+                |> List.map _.Item.Input
+                |> List.countBy id |}
+
+        let json = JsonSerializer.Serialize(report, Runner.reportOptions)
+        File.WriteAllText(Path.Combine(folder, "rescore-labelled.json"), json)
+        printfn "%s" json
+        0
     // Pictures for a saved story through ComfyUI (127.0.0.1:8188), and a contact sheet in its folder.
     | "illustrate" :: folder :: rest -> wait (Illustrations.run folder (flag "--pages" rest))
     // Image evals (docs/evals.md § 3): draw needs ComfyUI, judge needs LM Studio's Gemma 4 with vision.
@@ -327,6 +375,22 @@ let main argv =
         let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
         let repeats = flag "--repeats" rest |> Option.map int |> Option.defaultValue 1
         wait (Images.judge repoRoot folder repeats (flag "--as" rest) (flag "--scenarios" rest) (flag "--pages" rest))
+    // The story-quality judge (docs/evals.md "Story-quality judge"): needs qwen/qwen3.8-27b loaded alone in LM Studio.
+    | "judge-story" :: run :: rest ->
+        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
+        let repeats = flag "--repeats" rest |> Option.map int |> Option.defaultValue 1
+        use http = new Net.Http.HttpClient(Timeout = TimeSpan.FromMinutes 5.0)
+
+        wait (
+            StoryJudge.run
+                folder
+                repeats
+                (flag "--as" rest)
+                (flag "--scenarios" rest)
+                (flag "--seeds" rest)
+                http
+                (ModelGuard.aloneGuard StoryJudge.judgeModel StoryJudge.judgeContext ModelGuard.readLoaded)
+        )
     | "images" :: "sheets" :: run :: rest ->
         let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
         Images.sheets folder (flag "--as" rest)
@@ -399,6 +463,6 @@ let main argv =
         0
     | _ ->
         eprintfn
-            "usage: RPGGen.Eval probe | play [--record <folder> | --script <file> | --skirmish [--record <folder>]] | labelled [--set confirm|owner|fight-orders|fight-orders-blind] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | ask-labelled [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | rescore <run> [--out <file>] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--style KEY] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
+            "usage: RPGGen.Eval probe | play [--record <folder> | --script <file> | --skirmish [--record <folder>]] | labelled [--set confirm|owner|fight-orders|fight-orders-blind] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | ask-labelled [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | rescore <run> [--out <file>] | judge-story <run> [--repeats N] [--as NAME] [--scenarios a,b] [--seeds 1,2] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--style KEY] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
 
         2

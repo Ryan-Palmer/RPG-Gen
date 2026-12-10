@@ -1530,3 +1530,11 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .entry-aside-question { font-style: italic; color: var(--ink-soft); }
 .entry-aside-question::before { content: "Asked: "; font-style: normal; color: var(--faded); }
 .entry-aside-answer { display: block; }
+
+/* The tale's end (#126): a closing line under the last page, and tear-out and fork in place of the quill. */
+.tale-end-line { margin: 1.2rem 0 0; text-align: center; font-style: italic; font-variant: small-caps; letter-spacing: 0.12em; color: var(--faded); }
+.tale-end { text-align: center; }
+.tale-end[hidden] { display: none; }
+.tale-end-note { margin: 0 0 0.5rem; font-style: italic; color: var(--faded); }
+.tale-end-buttons { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; }
+.quill-row[hidden] { display: none; }

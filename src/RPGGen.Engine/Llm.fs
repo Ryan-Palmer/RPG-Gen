@@ -269,6 +269,121 @@ let firstWordOdds
         return Result.toOption odds, record
     }
 
+/// A structured reply with its tokens' odds (the story judge, docs/evals.md "Story-quality judge").
+type JsonReply =
+    {
+        Text: string
+        /// Each generated token with its top alternatives (trimmed token text -> probability, variants summed).
+        Tokens: (string * Map<string, float>) list
+        CompletionTokens: int option
+    }
+
+/// The content, the tokens' top logprobs and the completion token count from a chat completion. Tokens are empty
+/// when the reply has no logprobs.
+let parseJsonReply (completion: string) : Result<JsonReply, string> =
+    try
+        use doc = JsonDocument.Parse completion
+
+        match doc.RootElement with
+        | Prop "choices" (ArrayValue & choices) when choices.GetArrayLength() > 0 ->
+            let choice = choices[0]
+
+            let text =
+                match choice with
+                | Prop "message" (Prop "content" content) when content.ValueKind = JsonValueKind.String ->
+                    content.GetString() |> Option.ofObj |> Option.defaultValue ""
+                | _ -> ""
+
+            let tokens =
+                match choice with
+                | Prop "logprobs" (Prop "content" (ArrayValue & content)) ->
+                    [ for position in content.EnumerateArray() do
+                          let token =
+                              position.GetProperty("token").GetString() |> Option.ofObj |> Option.defaultValue ""
+
+                          let tops =
+                              match position with
+                              | Prop "top_logprobs" (ArrayValue & tops) ->
+                                  [ for top in tops.EnumerateArray() ->
+                                        (top.GetProperty("token").GetString() |> Option.ofObj |> Option.defaultValue "")
+                                            .Trim(),
+                                        exp (top.GetProperty("logprob").GetDouble()) ]
+                                  |> List.groupBy fst
+                                  |> List.map (fun (word, pairs) -> word, List.sumBy snd pairs)
+                                  |> Map.ofList
+                              | _ -> Map.empty
+
+                          token, tops ]
+                | _ -> []
+
+            let completionTokens =
+                match doc.RootElement with
+                | Prop "usage" (Prop "completion_tokens" count) when count.ValueKind = JsonValueKind.Number ->
+                    Some(count.GetInt32())
+                | _ -> None
+
+            Ok
+                { Text = text
+                  Tokens = tokens
+                  CompletionTokens = completionTokens }
+        | _ -> Error "no choices in the reply"
+    with error ->
+        Error error.Message
+
+/// One structured question at temperature 0 with thinking off, the reply grammar-constrained to `schemaJson`, with
+/// every token's top logprobs (Holly's judges: `json_schema` strict works in LM Studio). A direct HTTP call: the
+/// Agent Framework does not surface logprobs. Error says why there is no reply (the HTTP status and reply, or the
+/// exception). Returns the seconds taken as well.
+let jsonWithLogprobs
+    (http: HttpClient)
+    (settings: Settings)
+    (system: string)
+    (user: string)
+    (schemaName: string)
+    (schemaJson: string)
+    (maxTokens: int)
+    (ct: CancellationToken)
+    =
+    task {
+        let stopwatch = Stopwatch.StartNew()
+
+        let body =
+            JsonSerializer.Serialize
+                {| model = settings.Model
+                   temperature = 0
+                   max_tokens = maxTokens
+                   reasoning_effort = "none"
+                   logprobs = true
+                   top_logprobs = 10
+                   response_format =
+                    {| ``type`` = "json_schema"
+                       json_schema =
+                        {| name = schemaName
+                           strict = true
+                           schema = Nodes.JsonNode.Parse schemaJson |} |}
+                   messages = [| {| role = "system"; content = system |}; {| role = "user"; content = user |} |] |}
+
+        let! reply =
+            task {
+                try
+                    use content = new StringContent(body, Text.Encoding.UTF8, "application/json")
+                    use! response = http.PostAsync(settings.Endpoint.TrimEnd('/') + "/chat/completions", content, ct)
+                    let! text = response.Content.ReadAsStringAsync(ct)
+                    let shown = if text.Length > 400 then text.Substring(0, 400) + "..." else text
+
+                    return
+                        if response.IsSuccessStatusCode then
+                            parseJsonReply text |> Result.mapError (fun error -> $"{error}: {shown}")
+                        else
+                            Error $"HTTP {int response.StatusCode}: {shown}"
+                with
+                | :? OperationCanceledException as cancelled when ct.IsCancellationRequested -> return raise cancelled
+                | error -> return Error error.Message
+            }
+
+        return reply, stopwatch.Elapsed.TotalSeconds
+    }
+
 /// A data URL for a PNG, as the OpenAI image content part takes it.
 let pngDataUrl (png: byte array) = "data:image/png;base64," + Convert.ToBase64String png
 

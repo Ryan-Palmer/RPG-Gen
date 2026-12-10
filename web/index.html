@@ -63,7 +63,14 @@
   <footer class="quill-line">
     <form id="turn" class="quill-form">
       <p id="where" class="where"></p>
-      <div class="quill-row">
+      <div id="tale-end" class="tale-end" hidden>
+        <p class="tale-end-note">Every one of the party is dead, and the tale is closed. Go back to tell it another way.</p>
+        <div class="tale-end-buttons">
+          <button id="end-fork" class="plain-button" type="button">Tell it another way from the page before</button>
+          <button id="end-undo" class="plain-button" type="button">Tear out the last page</button>
+        </div>
+      </div>
+      <div id="quill-row" class="quill-row">
         <label for="input" class="visually-hidden">What does the party do?</label>
         <textarea id="input" rows="2" placeholder="What does the party do?"></textarea>
         <div class="quill-buttons">

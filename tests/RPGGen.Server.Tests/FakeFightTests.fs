@@ -72,6 +72,26 @@ let tests =
               Expect.equal world.Characters[bram].Life Down "Bram is still down"
           }
 
+          test "an avalanche kills the whole party by Core's rules and keeps every invariant (#126)" {
+              let pages = Fixture.story.Pages
+              let before = Evolve.ofPages pages
+              Expect.isFalse (World.partyDead before) "alive at first"
+              Expect.isNone (FakeFight.next before pages.Length "We walk on") "an ordinary turn"
+
+              match FakeFight.next before pages.Length "An avalanche!" with
+              | Some(Ok page) ->
+                  Expect.isNone page.Round "not a fight page"
+                  Expect.isEmpty (Invariants.checkPage before page) "the page is sound"
+                  let after = Evolve.fold before page.Events
+                  Expect.isEmpty (Invariants.check before after) "the world is sound"
+                  Expect.isTrue (World.partyDead after) "the whole party is dead"
+
+                  Expect.isTrue
+                      (FakeFight.next after (pages.Length + 1) "Another avalanche" |> Option.exists _.IsError)
+                      "nobody left to bury"
+              | other -> failtestf "%A" other
+          }
+
           test "a second fight gets its own wolf ids and plays through" {
               let finished = Evolve.ofPages fight.Pages
               let opening = fight.Pages.Length

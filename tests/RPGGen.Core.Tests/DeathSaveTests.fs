@@ -216,4 +216,15 @@ let tests =
               let healed = Evolve.fold miraDown (Decide.heal (mira' miraDown) 2)
               Expect.equal (Decide.pageDeathSaves seed page miraDown healed) ([], []) "healed on the page"
               Expect.equal (Decide.pageDeathSaves seed page world world) ([], []) "nobody dying: no die"
+          }
+
+          test "the party is dead only when every player character is (#126)" {
+              let dies id (current: World) = Evolve.fold current [ LifeChanged(id, Dead) ]
+              Expect.isFalse (World.partyDead world) "all alive"
+              Expect.isFalse (World.partyDead miraDown) "down is not dead"
+              Expect.isFalse (World.partyDead (world |> dies miraId)) "one dead, one alive"
+              Expect.isFalse (World.partyDead (miraDown |> dies bramId)) "one dead, one down: the dying may yet live"
+              Expect.isTrue (World.partyDead (world |> dies miraId |> dies bramId)) "both dead"
+              Expect.isTrue (World.partyDead (world |> dies bramId |> dies miraId)) "in either order"
+              Expect.isFalse (World.partyDead { world with Party = [] }) "no party: not over"
           } ]

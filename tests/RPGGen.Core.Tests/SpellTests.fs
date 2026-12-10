@@ -856,3 +856,89 @@ let properties =
               let casts = samples |> Array.sumBy (fun sample -> let _, _, casts = play sample in casts)
               Expect.isGreaterThan casts 100 $"{casts} accepted casts in 2000 steps"
           } ]
+
+// ---------- the spell check on the player's words (#125) ----------
+
+let private check (input: string) (actors: string list) =
+    actors
+    |> List.map (fun actor ->
+        { Actor = CharacterId actor
+          Intent = input
+          Kind = Check("casting", SkillCheck Religion, Medium, Normal) })
+    |> Spellcasting.refuseUnknown casters input
+    |> List.map (fun action ->
+        match action.Kind with
+        | Impossible reason -> Id.character action.Actor, Some reason
+        | _ -> Id.character action.Actor, None)
+
+[<Tests>]
+let spellCheck =
+    testList
+        "the spell check (#125)"
+        [ test "a non-caster, a spell above the caster's slots and a spell not prepared are refused" {
+              Expect.equal
+                  (check "Bram casts cure wounds on Cora." [ "bram" ])
+                  [ "bram", Some "Bram casts no spells" ]
+                  ""
+
+              Expect.equal
+                  (check "Cora casts spirit guardians." [ "cora" ])
+                  [ "cora", Some "Cora cannot cast Spirit Guardians yet (a level 3 spell)" ]
+                  ""
+
+              Expect.equal
+                  (check "Cora casts sanctuary on Bram." [ "cora" ])
+                  [ "cora", Some "Cora does not know Sanctuary" ]
+                  ""
+          }
+
+          test "a known spell, or no spell named after cast, is left alone" {
+              Expect.equal (check "Cora casts bless on Bram and herself." [ "cora" ]) [ "cora", None ] "known"
+              Expect.equal (check "Cora casts light on her holy symbol." [ "cora" ]) [ "cora", None ] "cantrip"
+              Expect.equal (check "Wren casts a portal spell." [ "wren" ]) [ "wren", None ] "not an SRD name"
+              Expect.equal (check "Bram casts a net over the wolf." [ "bram" ]) [ "bram", None ] "not a spell"
+              Expect.equal (check "Bram sleeps by the fire." [ "bram" ]) [ "bram", None ] "a spell name, no cast"
+          }
+
+          test "the caster is the member named first before cast; only their actions are refused" {
+              Expect.equal
+                  (check "Bram lays a hand on Wren and casts cure wounds." [ "bram"; "wren" ])
+                  [ "bram", Some "Bram casts no spells"; "wren", None ]
+                  "Bram, not Wren (neither knows it)"
+
+              Expect.equal
+                  (check "I cast shield of faith on Bram." [ "wren" ])
+                  [ "wren", Some "Wren does not know Shield of Faith" ]
+                  "the only actor speaks"
+          }
+
+          test "a cast by someone else, or one a named member knows, is left to the Interpreter" {
+              Expect.equal
+                  (check "Bram holds the door while Cora casts bless." [ "bram"; "cora" ])
+                  [ "bram", None; "cora", None ]
+                  "Cora knows bless"
+
+              Expect.equal (check "Bram asks Cora to cast bless on him." [ "bram" ]) [ "bram", None ] "asked"
+
+              Expect.equal
+                  (check "Bram asks the bandit to cast cure wounds on him." [ "bram" ])
+                  [ "bram", None ]
+                  "someone here who is not in the party"
+          }
+
+          test "a thing casting, or cast meaning throw, is not a spell" {
+              Expect.equal (check "Bram casts his shield aside and charges." [ "bram" ]) [ "bram", None ] "shield"
+              Expect.equal (check "Bram's lantern casts light across the cave." [ "bram" ]) [ "bram", None ] "light"
+          }
+
+          test "a caster with no spell list (a log before #24) is not checked" {
+              let old =
+                  { who "cora" casters with
+                      Spells = None }
+
+              Expect.isNone (Spellcasting.unknownReason old (spell "sanctuary")) "not checked"
+          }
+
+          test "a quoted line is a character speaking, not a cast" {
+              Expect.equal (check "Bram shouts \"cast sanctuary!\" at Cora." [ "bram" ]) [ "bram", None ] ""
+          } ]

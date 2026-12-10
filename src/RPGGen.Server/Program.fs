@@ -263,6 +263,9 @@ let private turnInput (ctx: HttpContext) =
             return None
     }
 
+/// Why a turn on a story whose whole party is dead is refused (#126).
+let tellEnded = "the tale has ended: the whole party is dead. Tear out a page or fork to go back."
+
 let takeTurn (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
         task {
@@ -285,6 +288,9 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
                     try
                         match loadOpened services id with
                         | Error error -> return! problem 404 error next ctx
+                        // The tale is over when every player character is dead (#126): no new page, no model call.
+                        // Tear-out and fork are not refused, so the reader can go back.
+                        | Ok story when World.partyDead story.World -> return! problem 409 tellEnded next ctx
                         | Ok story ->
                             do!
                                 Sse.stream ctx (fun emit ->
