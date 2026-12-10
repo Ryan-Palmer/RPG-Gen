@@ -144,8 +144,12 @@ let rec private schemaOf (scope: Scope) (dataType: Type) : JsonNode option =
         elif dataType = typeof<float> || dataType = typeof<float32> || dataType = typeof<decimal> then
             Some(typ "number")
         elif isOption dataType then
-            schemaOf scope (dataType.GetGenericArguments()[0])
-            |> Option.map (fun inner -> anyOf [ inner; typ "null" ])
+            // An option over an id kind with no ids still has its None: only null fits (#153: an attack with no gear to
+            // name is still an attack).
+            match schemaOf scope (dataType.GetGenericArguments()[0]) with
+            | Some inner -> Some(anyOf [ inner; typ "null" ])
+            | None when (idEnum scope.Ids (dataType.GetGenericArguments()[0])) = Some [] -> Some(typ "null")
+            | None -> None
         elif isList dataType then
             let item =
                 match (if dataType.IsArray then dataType.GetElementType() else dataType.GetGenericArguments()[0]) with

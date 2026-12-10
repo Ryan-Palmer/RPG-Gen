@@ -61,6 +61,17 @@ let tests =
               Expect.isFalse (schema.Contains "UpdateQuest") "absent from the schema"
           }
 
+          test "an optional id with no ids is null only, and its case stays (#153)" {
+              let noGear = { ids with Items = [] }
+
+              Expect.isTrue
+                  (Schema.casesWithIds<ActionKind> noGear |> List.contains "Attack")
+                  "an unarmed attack with no items in the world"
+
+              let schema = Schema.forType<PlannedAction> noGear
+              Expect.stringContains schema """"weapon":{"type":"null"}""" "the weapon can only be null"
+          }
+
           test "fieldless cases are a string enum; record cases are unwrapped" {
               let schema = Schema.forType<Op> ids |> parse
               let text = schema.ToJsonString()
