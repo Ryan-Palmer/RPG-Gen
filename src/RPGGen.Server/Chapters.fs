@@ -6,7 +6,9 @@
 ///   3. follows a page on which a quest was completed ("After the …", the quest's title).
 /// The first that holds, in that order, names the chapter. No chapter begins while a fight runs. Whether a page begins
 /// a chapter depends only on the pages up to it, so tear-out and fork keep earlier chapters as they were. Titles use
-/// only what the players see: the names of places the party stood in and the titles of their quests.
+/// only what the players see: the names of places the party stood in and the titles of their quests. A chapter's
+/// page may carry a model-written title (#113, `Page.ChapterTitle`, set by ChapterTitles when the page is written),
+/// which replaces the code-made one; the code-made one stays the fallback and decides where chapters begin.
 module RPGGen.Server.Chapters
 
 open RPGGen.Core
@@ -83,6 +85,12 @@ type private Walk =
         Begun: (int * string) list
     }
 
+/// The title the book shows for the chapter that begins on `page`: its model-written one if it has one, else `codeTitle`.
+let private written (page: Page) (codeTitle: string) =
+    page.ChapterTitle
+    |> Option.filter (fun title -> not (System.String.IsNullOrWhiteSpace title))
+    |> Option.defaultValue codeTitle
+
 let private step (walk: Walk) (page: Page) : Walk =
     let after = Evolve.fold walk.World (Evolve.pageEvents page)
 
@@ -98,7 +106,7 @@ let private step (walk: Walk) (page: Page) : Walk =
       Previous = page.Events
       Begun =
         match begins with
-        | Some title -> (page.Number, title) :: walk.Begun
+        | Some title -> (page.Number, written page title) :: walk.Begun
         | None -> walk.Begun }
 
 /// The story's chapters, in order, from its pages (with their events: call before `StoryView.forPlayers`).

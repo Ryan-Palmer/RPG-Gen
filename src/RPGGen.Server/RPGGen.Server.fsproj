@@ -5,12 +5,13 @@
     <Compile Include="Scribe.fs" />
     <Compile Include="Sse.fs" />
     <Compile Include="Replies.fs" />
+    <Compile Include="Chapters.fs" />
+    <Compile Include="ChapterTitles.fs" />
     <Compile Include="Backend.fs" />
     <Compile Include="FakeFight.fs" />
     <Compile Include="FakeEngine.fs" />
     <Compile Include="Pictures.fs" />
     <Compile Include="Bestiary.fs" />
-    <Compile Include="Chapters.fs" />
     <Compile Include="Recap.fs" />
     <Compile Include="StoryView.fs" />
     <Compile Include="Bound.fs" />

@@ -1,7 +1,9 @@
 // Chapters (#39), against the fake engine. Code decides the breaks from the log: the canned story's opening begins
 // chapter I at Cliff Foot, and the page after the quest is done (page 7) begins chapter II. A chapter's first page
 // shows its number and title, a vine and an illuminated initial; the Journal has a contents page; the bound book's
-// contents lists each chapter. A new story with the canned fight shows a chapter after the fight is won.
+// contents lists each chapter. A new story with the canned fight shows a chapter after the fight is won. In a new story
+// the fake engine titles each chapter as the model would (#113: the same titles every time, in order), kept on the page
+// log; the canned story's stored pages carry none, so its chapters keep their code-made names.
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Page as BrowserPage } from "@playwright/test";
 import path from "node:path";
@@ -38,6 +40,8 @@ async function view(request: APIRequestContext, id = story): Promise<View> {
 }
 
 const right = (page: BrowserPage) => page.locator("#right-page");
+// The fake engine's chapter titles (FakeEngine.chapterTitles), taken in order.
+const modelTitles = ["The Gathering Dusk", "A Shadow on the Shore"];
 const romans = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
 async function openAt(page: BrowserPage, id: string, number: number) {
@@ -135,13 +139,15 @@ test.describe("chapters", () => {
     await expect(page).toHaveURL(/#chapter-2$/);
   });
 
-  test("a new story: once the fight with the wolves is won, the next page begins a chapter", async ({ page, request }) => {
+  test("a new story: chapters are titled as the model would (#113); once the fight with the wolves is won, the next page begins one", async ({ page, request }) => {
     test.setTimeout(120_000);
     const response = await request.post("/api/stories", { data: { Tale: "canned" } });
     expect(response.ok()).toBeTruthy();
     await response.body();
     const id = response.headers()["x-story-id"]!;
     await openAt(page, id, 0);
+    // The opening begins chapter I, titled by the (fake) model, not named for the place.
+    await expect(right(page).locator(".action.opening + .chapter-head .chapter-name")).toHaveText(modelTitles[0]);
 
     const turn = async (words: string, number: number) => {
       await expect(page.locator("#input")).toBeEnabled({ timeout: 30_000 });
@@ -159,16 +165,21 @@ test.describe("chapters", () => {
     await turn("Wolves come out of the dusk: Mira draws her sword", 4);
     await turn("Mira strikes the grey wolf again", 5);
     await turn("Mira finishes the scarred wolf", 6);
-    expect((await view(request, id)).Chapters.map((chapter) => chapter.Title)).toEqual(["Cliff Foot"]);
+    expect((await view(request, id)).Chapters.map((chapter) => chapter.Title)).toEqual([modelTitles[0]]);
 
     await turn("We catch our breath and bind our wounds.", 7);
     const chapters = (await view(request, id)).Chapters;
     expect(chapters.map((chapter) => [chapter.First, chapter.Title])).toEqual([
-      [0, "Cliff Foot"],
-      [7, "After the Battle at Old Ferry Landing"],
+      [0, modelTitles[0]],
+      [7, modelTitles[1]],
     ]);
     await expect(right(page).locator(".chapter-number")).toHaveText("Chapter II");
-    await expect(right(page).locator(".chapter-name")).toHaveText("After the Battle at Old Ferry Landing");
+    await expect(right(page).locator(".chapter-name")).toHaveText(modelTitles[1]);
+    // Kept on the page log: reopening the story reads the same titles, and the Journal's contents lists them.
+    await page.reload();
+    await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+    await page.getByRole("button", { name: "Journal" }).click();
+    await expect(page.getByRole("navigation", { name: "Contents" }).locator(".contents-name")).toHaveText([modelTitles[0], modelTitles[1]]);
     await shot(page, "chapter-after-fight");
   });
 });

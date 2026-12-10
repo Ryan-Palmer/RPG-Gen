@@ -118,6 +118,7 @@ let private page
       Rejected = []
       Repaired = false
       Asides = None
+      ChapterTitle = None
       FirstOps = None
       FirstRejected = None
       Events = script.Events

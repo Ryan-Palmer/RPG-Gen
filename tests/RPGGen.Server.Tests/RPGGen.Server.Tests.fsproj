@@ -15,6 +15,7 @@
     <Compile Include="BoundTests.fs" />
     <Compile Include="ChaptersTests.fs" />
     <Compile Include="RecapTests.fs" />
+    <Compile Include="ChapterTitlesTests.fs" />
     <Compile Include="FakeFightTests.fs" />
     <Compile Include="BestiaryTests.fs" />
     <Compile Include="SettingsTests.fs" />
