@@ -331,7 +331,7 @@ let sheets =
           }
 
           test "XP that raises a level raises the slots too" {
-              let after, _ = apply casters (List.replicate 6 (AwardXp("deeds", High)))
+              let after, _ = apply casters (List.replicate 12 (AwardXp("deeds", Low)))
               let wren = who "wren" after
               Expect.isGreaterThan wren.Level 1 "levelled"
 

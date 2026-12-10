@@ -393,6 +393,180 @@ let healDice =
     | Greater -> Some(Dice.d 4 4 |> Dice.plus 4)
     | Full -> None
 
+// ---------- prices (#133) ----------
+
+/// SRD 5.2.1 prices in copper (1 SP = 10 CP, 1 GP = 100 CP), by lower-case name: the Weapons, Armor, Adventuring
+/// Gear and Food, Drink, and Lodging tables (pages 91, 92, 95, 101). Names with a comma in the SRD are written in
+/// plain order ("Lantern, Hooded" is "hooded lantern"). Left out: "Varies" entries (ammunition, foci), packs, spell
+/// scrolls, lodging and meals.
+let prices: (string * int) list =
+    let gp count = count * 100
+    let sp count = count * 10
+
+    [ // Weapons (p. 91)
+      "club", sp 1
+      "dagger", gp 2
+      "greatclub", sp 2
+      "handaxe", gp 5
+      "javelin", sp 5
+      "light hammer", gp 2
+      "mace", gp 5
+      "quarterstaff", sp 2
+      "sickle", gp 1
+      "spear", gp 1
+      "dart", 5
+      "light crossbow", gp 25
+      "shortbow", gp 25
+      "sling", sp 1
+      "battleaxe", gp 10
+      "flail", gp 10
+      "glaive", gp 20
+      "greataxe", gp 30
+      "greatsword", gp 50
+      "halberd", gp 20
+      "lance", gp 10
+      "longsword", gp 15
+      "maul", gp 10
+      "morningstar", gp 15
+      "pike", gp 5
+      "rapier", gp 25
+      "scimitar", gp 25
+      "shortsword", gp 10
+      "trident", gp 5
+      "warhammer", gp 15
+      "war pick", gp 5
+      "whip", gp 2
+      "blowgun", gp 10
+      "hand crossbow", gp 75
+      "heavy crossbow", gp 50
+      "longbow", gp 50
+      "musket", gp 500
+      "pistol", gp 250
+      // Armor (p. 92)
+      "padded armor", gp 5
+      "leather armor", gp 10
+      "studded leather armor", gp 45
+      "hide armor", gp 10
+      "chain shirt", gp 50
+      "scale mail", gp 50
+      "breastplate", gp 400
+      "half plate armor", gp 750
+      "ring mail", gp 30
+      "chain mail", gp 75
+      "splint armor", gp 200
+      "plate armor", gp 1500
+      "shield", gp 10
+      // Adventuring Gear (p. 95)
+      "acid", gp 25
+      "alchemist's fire", gp 50
+      "antitoxin", gp 50
+      "backpack", gp 2
+      "ball bearings", gp 1
+      "barrel", gp 2
+      "basket", sp 4
+      "bedroll", gp 1
+      "bell", gp 1
+      "blanket", sp 5
+      "block and tackle", gp 1
+      "book", gp 25
+      "glass bottle", gp 2
+      "bucket", 5
+      "caltrops", gp 1
+      "candle", 1
+      "crossbow bolt case", gp 1
+      "map case", gp 1
+      "scroll case", gp 1
+      "chain", gp 5
+      "chest", gp 5
+      "climber's kit", gp 25
+      "fine clothes", gp 15
+      "traveler's clothes", gp 2
+      "component pouch", gp 25
+      "costume", gp 5
+      "crowbar", gp 2
+      "flask", 2
+      "grappling hook", gp 2
+      "healer's kit", gp 5
+      "holy water", gp 25
+      "hunting trap", gp 5
+      "ink", gp 10
+      "ink pen", 2
+      "jug", 2
+      "ladder", sp 1
+      "lamp", sp 5
+      "bullseye lantern", gp 10
+      "hooded lantern", gp 5
+      "lock", gp 10
+      "magnifying glass", gp 100
+      "manacles", gp 2
+      "map", gp 1
+      "mirror", gp 5
+      "net", gp 1
+      "oil", sp 1
+      "paper", sp 2
+      "parchment", sp 1
+      "perfume", gp 5
+      "basic poison", gp 100
+      "pole", 5
+      "iron pot", gp 2
+      "potion of healing", gp 50
+      "pouch", sp 5
+      "quiver", gp 1
+      "portable ram", gp 4
+      "rations", sp 5
+      "robe", gp 1
+      "rope", gp 1
+      "sack", 1
+      "shovel", gp 2
+      "signal whistle", 5
+      "iron spikes", gp 1
+      "spyglass", gp 1000
+      "string", sp 1
+      "tent", gp 2
+      "tinderbox", sp 5
+      "torch", 1
+      "vial", gp 1
+      "waterskin", sp 2
+      // Food, Drink, and Lodging (p. 101)
+      "ale", 4
+      "bread", 2
+      "cheese", sp 1
+      "wine", sp 2 ]
+
+let private priceTable = Map.ofList prices
+
+/// The SRD price of one of a thing, in copper, by its name: exact, without a leading article or count, or singular
+/// ("torches", "flasks of oil" is not matched: only whole names). None for anything the tables do not list.
+let priceOf (name: string) =
+    let plain =
+        System.Text.RegularExpressions.Regex.Replace(
+            name.Trim().ToLowerInvariant().Replace('’', '\''),
+            @"^(?:a|an|the|some|\d+)\s+",
+            ""
+        )
+
+    let singulars =
+        [ plain
+          if plain.EndsWith "es" then
+              plain[.. plain.Length - 3]
+          if plain.EndsWith "s" then
+              plain[.. plain.Length - 2]
+          if plain.StartsWith "loaf of " then
+              plain.Substring 8
+          if plain.StartsWith "mug of " then
+              plain.Substring 7
+          if plain.StartsWith "bottle of " then
+              plain.Substring 10 ]
+
+    singulars |> List.tryPick priceTable.TryFind
+
+/// The SRD price of a weapon or armour by its key ("chain-mail"): its name's price.
+let priceOfKey (key: string) =
+    match tryWeapon key, tryArmor key with
+    | Some weapon, _ -> priceOf weapon.Name
+    | None, Some armour -> priceOf armour.Name
+    | None, None -> priceOf (key.Replace('-', ' '))
+
 // ---------- travel (#1) ----------
 
 /// Minutes per mile at a travel pace (SRD 5.2.1 Travel Pace: Slow 2, Normal 3, Fast 4 miles an hour); difficult

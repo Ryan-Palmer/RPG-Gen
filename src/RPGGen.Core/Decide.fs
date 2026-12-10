@@ -386,6 +386,10 @@ let awardFightXp (world: World) (defeated: CharacterId list) =
     | 0 -> []
     | amount -> grantXp world amount
 
+/// The XP a completed quest pays each living party member (#133): a High award for the party's level (SRD "XP Budget
+/// per Character"), as the design's move 6 says.
+let questXp (world: World) = awardXp world High
+
 /// Spend Hit Dice one at a time (rolled, plus Con) while at least half a die's worth of HP is missing.
 /// Returns the HP and Hit Dice left.
 [<TailCall>]
@@ -611,6 +615,37 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
 
           if equip then
               Equipped(id, item.Id) ]
+
+/// The events for a condition on a living character for `minutes` (None: until removed), once its checks have
+/// passed: the AddCondition op's, and code's own for a won shove or grapple (Rulings, #133).
+let conditionAdded (world: World) (character: Character) (condition: Condition) (minutes: int option) =
+    // A downed PC is unconscious until healed (#82): a timed Unconscious on them keeps no expiry, or the
+    // clock would wake them at 0 HP. So does a timed Prone (#94: down implies Prone). Accepted rather than
+    // refused, so no repair round for a harmless op.
+    let until =
+        if (condition = Unconscious || condition = Prone) && character.Life = Down then
+            None
+        else
+            // Part way through a minute the expiry rounds up, so a condition never ends early (#1).
+            let started = World.minutes world.Clock + (if world.Seconds > 0 then 1 else 0)
+            minutes |> Option.map (fun duration -> GameTime(started + duration))
+
+    // In a fight a duration counts rounds, not minutes (docs/combat-rounds.md §8.3, #103): 10 rounds a minute,
+    // ending after round `current + 10m`; the condition carries no minute expiry while the timer runs.
+    let roundTimer =
+        match world.Combat, minutes, until with
+        | Some combat, Some duration, Some _ ->
+            Some
+                { Who = character.Id
+                  Condition = condition
+                  EndsAfterRound = combat.Round + 10 * duration }
+        | _ -> None
+
+    [ yield ConditionAdded(character.Id, condition, (if roundTimer.IsSome then None else until))
+      yield! roundTimer |> Option.map RoundTimerSet |> Option.toList
+      // SRD 5.2.1 Unconscious: "You have the Incapacitated and Prone conditions"; Prone stays after (#88).
+      if condition = Unconscious && character.Conditions.TryFind Prone <> Some None then
+          yield ConditionAdded(character.Id, Prone, None) ]
 
 // ---------- decide one op ----------
 
@@ -926,34 +961,7 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                       minutes |> Option.forall (fun duration -> duration > 0),
                       "minutes must be positive (or null for until removed)" ]
 
-            // A downed PC is unconscious until healed (#82): a timed Unconscious on them keeps no expiry, or the
-            // clock would wake them at 0 HP. So does a timed Prone (#94: down implies Prone). Accepted rather than
-            // refused, so no repair round for a harmless op.
-            let until =
-                if (condition = Unconscious || condition = Prone) && character.Life = Down then
-                    None
-                else
-                    // Part way through a minute the expiry rounds up, so a condition never ends early (#1).
-                    let started = World.minutes world.Clock + (if world.Seconds > 0 then 1 else 0)
-                    minutes |> Option.map (fun duration -> GameTime(started + duration))
-
-            // In a fight a duration counts rounds, not minutes (docs/combat-rounds.md §8.3, #103): 10 rounds a minute,
-            // ending after round `current + 10m`; the condition carries no minute expiry while the timer runs.
-            let roundTimer =
-                match world.Combat, minutes, until with
-                | Some combat, Some duration, Some _ ->
-                    Some
-                        { Who = character.Id
-                          Condition = condition
-                          EndsAfterRound = combat.Round + 10 * duration }
-                | _ -> None
-
-            return
-                [ yield ConditionAdded(character.Id, condition, (if roundTimer.IsSome then None else until))
-                  yield! roundTimer |> Option.map RoundTimerSet |> Option.toList
-                  // SRD 5.2.1 Unconscious: "You have the Incapacitated and Prone conditions"; Prone stays after (#88).
-                  if condition = Unconscious && character.Conditions.TryFind Prone <> Some None then
-                      yield ConditionAdded(character.Id, Prone, None) ]
+            return conditionAdded world character condition minutes
         }
 
     | RemoveCondition(who, condition) ->
@@ -1067,12 +1075,11 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
             let! quest = findQuest world id
             do! require [ quest.Status = Active, $"'{quest.Title}' is already over"; notBlank "outcome" outcome ]
 
-            let status =
+            // A completed quest pays High XP by rule (#133, move 6 of the #130 audit); a failed one pays nothing.
+            return
                 match op with
-                | CompleteQuest _ -> Completed outcome
-                | _ -> Failed outcome
-
-            return [ QuestEnded(quest.Id, status) ]
+                | CompleteQuest _ -> QuestEnded(quest.Id, Completed outcome) :: questXp world
+                | _ -> [ QuestEnded(quest.Id, Failed outcome) ]
         }
 
     | AdvanceTime minutes ->
@@ -1087,10 +1094,12 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
             return [ WeatherSet weather ]
         }
 
-    | AwardXp(reason, size) ->
+    // Code pays quests and foes by rule (#133); the Resolver's own award is a small bonus for clever play, so
+    // any size it asks for pays Low.
+    | AwardXp(reason, _) ->
         validation {
             do! require [ notBlank "reason" reason; not world.Party.IsEmpty, "there is no party" ]
-            return awardXp world size
+            return awardXp world Low
         }
 
     | Equip(who, id) ->

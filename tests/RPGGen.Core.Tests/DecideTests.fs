@@ -757,7 +757,7 @@ let tests =
           }
 
           test "XP levels the party up with fixed HP" {
-              let levelled, events = apply world [ for _ in 1..3 -> AwardXp("deeds", High) ]
+              let levelled, events = apply world [ for _ in 1..6 -> AwardXp("deeds", Low) ]
               Expect.equal (bram' levelled).Level 2 "300 XP"
               Expect.equal (bram' levelled).Hp.Max 20 "12 + (10/2 + 1 + 2)"
               Expect.contains events (LevelGained(bramId, 2, { Current = 20; Max = 20; Temp = 0 })) ""
