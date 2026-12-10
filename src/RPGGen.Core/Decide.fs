@@ -338,6 +338,108 @@ let endFight (world: World) (ending: FightEnd) =
 
         time @ carried @ [ FightEnded ending ]
 
+/// How long a condition lasts when the model gives no minutes (#138, docs/design/conditions.md §2): the SRD 5.2.1's
+/// most common figure for it. None: no clock (Petrified lasts until magic removes it; Prone ends on the next act,
+/// #87).
+let conditionSpan (condition: Condition) =
+    match condition with
+    | Prone
+    | Petrified -> None
+    // "until the end of its next turn" (Sleep's first save, Stunning Strike): momentary.
+    | Incapacitated
+    | Stunned -> Some(Spells.Rounds 1)
+    // Charm Person and Invisibility last an hour; "the Poisoned condition for 1 hour" (Potion of Poison, poisons).
+    | Charmed
+    | Invisible
+    | Poisoned -> Some(Spells.Hours 1)
+    // "for 1 minute" (Blindness/Deafness, Fear, Hold Person, Sleep, Entangle). For Grappled and Restrained the minute
+    // is the backstop behind the escape check (`breakFree`): ten tries, one a round.
+    | Blinded
+    | Deafened
+    | Frightened
+    | Grappled
+    | Paralyzed
+    | Restrained
+    | Unconscious -> Some(Spells.Minutes 1)
+
+/// The events of the Resolver's AddCondition (#138, docs/design/conditions.md §2): every condition gets an end that
+/// code owns. Positive minutes are kept; with none (null, 0 or less) the condition lasts its `conditionSpan`. In a
+/// fight the duration is a round timer (§8.3, #103: 10 rounds a minute, ending after round `current + rounds`, with
+/// no minute expiry while it runs; `endFight` carries it to the clock); outside one a minute expiry, rounded up part
+/// way through a minute so it never ends early (#1). A re-add keeps the later end: it never shortens a condition
+/// or removes its expiry, and one a Concentration spell holds stays the spell's. Without a clock: Prone (it ends on
+/// the next act, #87; its minutes are ignored, #5), Petrified, and a downed character's Unconscious and Prone (#82,
+/// #94: healing ends those, so a timed one is accepted with no expiry rather than refused).
+let addCondition (world: World) (character: Character) (condition: Condition) (minutes: int option) =
+    let id = character.Id
+    let downed = (condition = Unconscious || condition = Prone) && character.Life = Down
+    let running = character.Conditions.TryFind condition
+
+    let span =
+        match minutes with
+        | Some given when given > 0 && condition <> Prone -> Some(Spells.Minutes given)
+        | _ -> conditionSpan condition
+
+    let timer =
+        world.Combat
+        |> Option.bind (fun combat ->
+            combat.Timers |> List.tryFind (fun timer -> timer.Who = id && timer.Condition = condition))
+
+    let spellHeld =
+        running = Some None
+        && timer.IsNone
+        && world.Characters.Values
+           |> Seq.exists (fun caster ->
+               caster.Concentration
+               |> Option.exists (fun held -> held.Holds |> List.contains { Bearer = id; Effect = condition }))
+
+    let events =
+        match span, world.Combat with
+        | _ when downed -> [ ConditionAdded(id, condition, None) ]
+        | None, _ -> [ ConditionAdded(id, condition, None) ]
+        | Some _, _ when spellHeld -> []
+        | Some span, Some combat ->
+            let ends = combat.Round + Spellcasting.roundsOf span
+
+            match running, timer with
+            | Some _, Some current when current.EndsAfterRound >= ends -> []
+            // A minute expiry from before the fight that is the later end stays.
+            | Some(Some(GameTime at)), None when at >= World.startMinute world + Spellcasting.minutesOf span -> []
+            | _ ->
+                [ ConditionAdded(id, condition, None)
+                  RoundTimerSet
+                      { Who = id
+                        Condition = condition
+                        EndsAfterRound = ends } ]
+        | Some span, None ->
+            let ends = World.startMinute world + Spellcasting.minutesOf span
+
+            match running with
+            | Some(Some(GameTime at)) when at >= ends -> []
+            | _ -> [ ConditionAdded(id, condition, Some(GameTime ends)) ]
+
+    events
+    // SRD 5.2.1 Unconscious: "You have the Incapacitated and Prone conditions"; Prone stays after (#88).
+    @ [ if condition = Unconscious && character.Conditions.TryFind Prone <> Some None then
+            ConditionAdded(id, Prone, None) ]
+
+/// The escape check (#138, docs/design/conditions.md §4). SRD 5.2.1 "Ending a Grapple": "A Grappled creature can use
+/// its action to make a Strength (Athletics) or Dexterity (Acrobatics) check against the grapple's escape DC, ending
+/// the condition on itself on a success"; nets and the spells that restrain say the same of Restrained. A Grappled
+/// or Restrained character who succeeds on their own Strength or Dexterity check is free of both. The DC is the
+/// check's own (the Interpreter's pick): code does not know what holds them.
+let breakFree (actor: Character) (roll: RollResult) =
+    match roll with
+    | Checked(who,
+              (SkillCheck Athletics | SkillCheck Acrobatics | AbilityCheck Strength | AbilityCheck Dexterity),
+              _,
+              _,
+              true) when who = actor.Id ->
+        [ for condition in [ Grappled; Restrained ] do
+              if actor.Conditions.ContainsKey condition then
+                  ConditionRemoved(actor.Id, condition) ]
+    | _ -> []
+
 /// The longest a page may take: 30 days (as AdvanceTime).
 let longestPageMinutes = 60 * 24 * 30
 
@@ -944,45 +1046,9 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
     | AddCondition(who, condition, minutes) ->
         validation {
             let! character = findCharacter world who
-            // Prone has no timer: it ends when the character stands up as part of their next action (#87, Ryan
-            // 9 Dec, as in the rules; Mechanics.standUp). Its minutes are ignored, 0 included, so no repair (#5).
-            // Any other condition still refuses 0 minutes (#131): read as until removed, it left PCs Restrained or
-            // Poisoned to the end of the story (`20261210-174533-131-dev-a`); the repair drops or times them instead.
-            let minutes = if condition = Prone then None else minutes
-
-            do!
-                require
-                    [ alive character
-                      minutes |> Option.forall (fun duration -> duration > 0),
-                      "minutes must be positive (or null for until removed)" ]
-
-            // A downed PC is unconscious until healed (#82): a timed Unconscious on them keeps no expiry, or the
-            // clock would wake them at 0 HP. So does a timed Prone (#94: down implies Prone). Accepted rather than
-            // refused, so no repair round for a harmless op.
-            let until =
-                if (condition = Unconscious || condition = Prone) && character.Life = Down then
-                    None
-                else
-                    // Part way through a minute the expiry rounds up, so a condition never ends early (#1).
-                    minutes |> Option.map (fun duration -> GameTime(World.startMinute world + duration))
-
-            // In a fight a duration counts rounds, not minutes (docs/combat-rounds.md §8.3, #103): 10 rounds a minute,
-            // ending after round `current + 10m`; the condition carries no minute expiry while the timer runs.
-            let roundTimer =
-                match world.Combat, minutes, until with
-                | Some combat, Some duration, Some _ ->
-                    Some
-                        { Who = character.Id
-                          Condition = condition
-                          EndsAfterRound = combat.Round + 10 * duration }
-                | _ -> None
-
-            return
-                [ yield ConditionAdded(character.Id, condition, (if roundTimer.IsSome then None else until))
-                  yield! roundTimer |> Option.map RoundTimerSet |> Option.toList
-                  // SRD 5.2.1 Unconscious: "You have the Incapacitated and Prone conditions"; Prone stays after (#88).
-                  if condition = Unconscious && character.Conditions.TryFind Prone <> Some None then
-                      yield ConditionAdded(character.Id, Prone, None) ]
+            // No minutes (null, 0 or less) is never refused: code picks the duration (#138, `addCondition`).
+            do! require [ alive character ]
+            return addCondition world character condition minutes
         }
 
     | RemoveCondition(who, condition) ->

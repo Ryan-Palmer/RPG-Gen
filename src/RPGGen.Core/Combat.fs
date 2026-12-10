@@ -560,7 +560,11 @@ module Combat =
         | Check(reason, check, difficulty, advantage) ->
             let roll = Checks.check rng world actor check difficulty advantage
             // A Medicine check can stabilise a dying companion (#26).
-            add state roll (Decide.stabilise world actor (order.Intent + " " + reason) roll)
+            // A Strength or Dexterity check frees a Grappled or Restrained actor (#138): the turn's action.
+            add
+                state
+                roll
+                (Decide.stabilise world actor (order.Intent + " " + reason) roll @ Decide.breakFree actor roll)
         | Contest(check, opponentId, opposing) ->
             match world.Characters.TryFind opponentId with
             | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->

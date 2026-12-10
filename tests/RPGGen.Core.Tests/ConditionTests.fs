@@ -1,5 +1,6 @@
 /// When conditions end (docs/design/conditions.md): a fight's rounds reach the clock and its round timers become
-/// minute expiries when it ends (#142).
+/// minute expiries when it ends (#142); with no minutes code picks the duration, and a held character can break free
+/// (#138).
 module RPGGen.Core.Tests.ConditionTests
 
 open Expecto
@@ -235,5 +236,215 @@ let private fightEndTests =
               Expect.isNone (expiry miraId Poisoned none) "no condition appears"
           } ]
 
+let private timers (current: World) = current.Combat |> Option.map _.Timers |> Option.defaultValue []
+
+let private timerOf id condition (current: World) =
+    timers current
+    |> List.tryFind (fun timer -> timer.Who = id && timer.Condition = condition)
+    |> Option.map _.EndsAfterRound
+
+let private noMinutes = [ None; Some 0; Some -3 ]
+
+let private durationTests =
+    testList
+        "no minutes: code picks the duration (#138)"
+        [ test "null and 0 minutes take the condition's SRD duration, and neither is refused" {
+              for minutes in noMinutes do
+                  let ends condition =
+                      let after, _ = apply world [ AddCondition(miraId, condition, minutes) ]
+                      expiry miraId condition after
+
+                  let at minute = Some(Some(GameTime(start + minute)))
+                  Expect.equal (ends Restrained) (at 1) $"Restrained: a minute ({minutes})"
+                  Expect.equal (ends Grappled) (at 1) $"Grappled: a minute ({minutes})"
+                  Expect.equal (ends Frightened) (at 1) $"Frightened: a minute ({minutes})"
+                  Expect.equal (ends Poisoned) (at 60) $"Poisoned: an hour ({minutes})"
+                  Expect.equal (ends Charmed) (at 60) $"Charmed: an hour ({minutes})"
+                  // Momentary: one round, which is a minute on the clock outside a fight.
+                  Expect.equal (ends Stunned) (at 1) $"Stunned: a round ({minutes})"
+                  Expect.equal (ends Petrified) (Some None) $"Petrified: until magic removes it ({minutes})"
+          }
+
+          test "minutes the model gives are kept" {
+              let after, _ = apply world [ AddCondition(miraId, Restrained, Some 480) ]
+              Expect.equal (expiry miraId Restrained after) (Some(Some(GameTime(start + 480)))) "a night in a cell"
+          }
+
+          test "in a fight, no minutes is a round timer" {
+              for minutes in noMinutes do
+                  let after, _ =
+                      apply
+                          fight
+                          [ AddCondition(miraId, Stunned, minutes)
+                            AddCondition(bramId, Restrained, minutes)
+                            AddCondition(wolfId, Poisoned, minutes) ]
+
+                  Expect.equal (timerOf miraId Stunned after) (Some 2) "a round: through the next one"
+                  Expect.equal (timerOf bramId Restrained after) (Some 11) "a minute"
+                  Expect.equal (timerOf wolfId Poisoned after) (Some 601) "an hour"
+          }
+
+          test "nothing the Resolver adds is left without an end, in a fight or out of one" {
+              let endless = set [ Prone; Petrified ]
+
+              let conditions =
+                  [ Blinded
+                    Charmed
+                    Deafened
+                    Frightened
+                    Grappled
+                    Incapacitated
+                    Invisible
+                    Paralyzed
+                    Poisoned
+                    Restrained
+                    Stunned
+                    Unconscious ]
+
+              for current in [ world; fight ] do
+                  for condition in conditions do
+                      for minutes in [ None; Some 0; Some 5 ] do
+                          let after, _ = apply current [ AddCondition(miraId, condition, minutes) ]
+
+                          let ends =
+                              expiry miraId condition after |> Option.flatten |> Option.isSome
+                              || (timerOf miraId condition after).IsSome
+
+                          Expect.isTrue ends $"{condition} for {minutes} ends"
+
+              Expect.isFalse (endless.Contains Poisoned) "only Prone and Petrified have no clock"
+          }
+
+          test "a re-add keeps the later end and never removes an expiry" {
+              let ends (current: World) = expiry bramId Frightened current
+              let first, _ = apply world [ AddCondition(bramId, Frightened, Some 5) ]
+              Expect.equal (ends first) (Some(Some(GameTime(start + 5)))) "five minutes"
+
+              for minutes in [ None; Some 0; Some 2 ] do
+                  let again, events = apply first [ AddCondition(bramId, Frightened, minutes) ]
+
+                  Expect.equal
+                      (ends again)
+                      (Some(Some(GameTime(start + 5))))
+                      $"a shorter re-add ({minutes}) changes nothing"
+
+                  Expect.isEmpty events "and is no event"
+
+              let longer, _ = apply first [ AddCondition(bramId, Frightened, Some 10) ]
+              Expect.equal (ends longer) (Some(Some(GameTime(start + 10)))) "a longer one extends it"
+          }
+
+          test "in a fight a re-add keeps the later timer" {
+              let first, _ = apply fight [ AddCondition(bramId, Frightened, Some 2) ]
+              Expect.equal (timerOf bramId Frightened first) (Some 21) "two minutes of rounds"
+              let again, _ = apply first [ AddCondition(bramId, Frightened, None) ]
+              Expect.equal (timerOf bramId Frightened again) (Some 21) "the default minute is shorter: kept"
+              let longer, _ = apply first [ AddCondition(bramId, Frightened, Some 3) ]
+              Expect.equal (timerOf bramId Frightened longer) (Some 31) "extended"
+
+              // A minute expiry from before the fight is kept when it is the later end.
+              let before, _ = apply arena [ AddCondition(bramId, Poisoned, Some 30) ]
+
+              let inFight =
+                  Evolve.fold
+                      before
+                      [ FightBegan
+                            { Round = 1
+                              Order = [ party miraId 20; party bramId 15; foe wolfId 10 Close ]
+                              Timers = []
+                              StartedOnPage = 3 } ]
+
+              let readded, _ = apply inFight [ AddCondition(bramId, Poisoned, Some 1) ]
+              Expect.equal (expiry bramId Poisoned readded) (Some(Some(GameTime(start + 30)))) "the half hour stays"
+              Expect.isNone (timerOf bramId Poisoned readded) "no shorter timer"
+          }
+
+          test "a condition a Concentration spell holds stays the spell's" {
+              let held =
+                  Evolve.fold
+                      world
+                      [ ConditionAdded(wolfId, Paralyzed, None)
+                        ConcentrationStarted(
+                            miraId,
+                            { Spell = "hold-person"
+                              Until = Some(GameTime(start + 1))
+                              EndsAfterRound = None
+                              Holds = [ { Bearer = wolfId; Effect = Paralyzed } ] }
+                        ) ]
+
+              let after, events = apply held [ AddCondition(wolfId, Paralyzed, Some 10) ]
+              Expect.equal (expiry wolfId Paralyzed after) (Some None) "it ends with the Concentration"
+              Expect.isEmpty events "no event"
+          }
+
+          test "a condition left without an end by an older log gets one when it is added again" {
+              let old = Evolve.fold world [ ConditionAdded(bramId, Restrained, None) ]
+              let after, _ = apply old [ AddCondition(bramId, Restrained, None) ]
+              Expect.equal (expiry bramId Restrained after) (Some(Some(GameTime(start + 1)))) "a minute from now"
+          }
+
+          test "sleep is a minute, and the sleeper lies Prone; a downed character's Unconscious keeps no end" {
+              let asleep, _ = apply world [ AddCondition(miraId, Unconscious, None) ]
+              Expect.equal (expiry miraId Unconscious asleep) (Some(Some(GameTime(start + 1)))) "a minute"
+              Expect.equal (expiry miraId Prone asleep) (Some None) "Prone, until they act"
+
+              let down = Evolve.fold world (Decide.damage (bram' world) (bram' world).Hp.Current Bludgeoning "a blow")
+
+              let after, _ = apply down [ AddCondition(bramId, Unconscious, Some 0) ]
+              Expect.equal (expiry bramId Unconscious after) (Some None) "until healed (#82)"
+          } ]
+
+let private held =
+    Evolve.fold world [ ConditionAdded(bramId, Restrained, None); ConditionAdded(bramId, Grappled, None) ]
+
+let private check actor kind difficulty = act actor (Check("to get free", kind, difficulty, Normal))
+
+let private heldConditions (current: World) =
+    [ Grappled; Restrained ] |> List.filter (bram' current).Conditions.ContainsKey
+
+let private escapeTests =
+    testList
+        "the escape check (#138)"
+        [ test "a held character's own successful Strength or Dexterity check frees them" {
+              for kind in [ SkillCheck Athletics; SkillCheck Acrobatics; AbilityCheck Strength; AbilityCheck Dexterity ] do
+                  let outcome = Mechanics.run (Rng.fixedRolls [ 15 ]) held [ check bramId kind Easy ]
+                  Expect.isEmpty (heldConditions outcome.World) $"{kind}: free of both"
+                  Expect.contains outcome.Events (ConditionRemoved(bramId, Restrained)) "the event"
+                  Expect.contains outcome.Events (ConditionRemoved(bramId, Grappled)) "and the grapple"
+          }
+
+          test "a failed check, another kind of check, or someone else's check frees nobody" {
+              let after actions rolls = (Mechanics.run (Rng.fixedRolls rolls) held actions).World
+              let both = [ Grappled; Restrained ]
+              Expect.equal (heldConditions (after [ check bramId (SkillCheck Athletics) Hard ] [ 2 ])) both "failed"
+              Expect.equal (heldConditions (after [ check bramId (SkillCheck Perception) Easy ] [ 19 ])) both "Wisdom"
+              Expect.equal (heldConditions (after [ check miraId (SkillCheck Athletics) Easy ] [ 19 ])) both "Mira's"
+          }
+
+          test "in a fight the escape check is the turn's action" {
+              let inFight =
+                  Evolve.fold
+                      held
+                      [ AttitudeChanged(wolfId, Hostile)
+                        FightBegan
+                            { Round = 1
+                              Order = [ party miraId 20; party bramId 15; foe wolfId 10 Close ]
+                              Timers = []
+                              StartedOnPage = 3 } ]
+
+              // Only Bram rolls (the others dodge).
+              let dice (_: CharacterId) = Rng.fixedRolls [ 15 ]
+
+              let outcome =
+                  Combat.round
+                      dice
+                      Set.empty
+                      inFight
+                      [ act miraId (Dodge "wary"); check bramId (SkillCheck Athletics) Easy; act wolfId (Dodge "wary") ]
+
+              Expect.isEmpty (heldConditions outcome.World) "free"
+              Expect.contains outcome.Events (ConditionRemoved(bramId, Restrained)) "the event"
+          } ]
+
 [<Tests>]
-let tests = testList "conditions" [ fightEndTests ]
+let tests = testList "conditions" [ fightEndTests; durationTests; escapeTests ]

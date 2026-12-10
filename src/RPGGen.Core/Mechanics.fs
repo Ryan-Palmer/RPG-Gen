@@ -98,7 +98,11 @@ let private act (rng: Rng) (outcome: Outcome) (actor: Character) (action: Planne
     | Check(reason, kind, difficulty, advantage) ->
         let roll = Checks.check rng world actor kind difficulty advantage
         // A Medicine check can stabilise a dying companion (#26).
-        commit outcome roll (Decide.stabilise world actor (action.Intent + " " + reason) roll)
+        // A Strength or Dexterity check frees a Grappled or Restrained actor (#138).
+        commit
+            outcome
+            roll
+            (Decide.stabilise world actor (action.Intent + " " + reason) roll @ Decide.breakFree actor roll)
     | Contest(kind, opponentId, opposing) ->
         match world.Characters.TryFind opponentId with
         | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->

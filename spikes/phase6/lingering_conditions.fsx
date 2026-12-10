@@ -20,14 +20,9 @@ open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
 
-/// The proposed default durations, in minutes (docs/design/conditions.md); None: until removed.
+/// Code's default durations, in minutes (`Decide.conditionSpan`, docs/design/conditions.md); None: until removed.
 let defaultMinutes (condition: Condition) =
-    match condition with
-    | Petrified -> None
-    | Charmed
-    | Invisible
-    | Poisoned -> Some 60
-    | _ -> Some 1
+    Decide.conditionSpan condition |> Option.map Spellcasting.minutesOf
 
 type Stretch =
     { Scenario: string
