@@ -342,8 +342,16 @@ let private openingWords =
           "something"
           "whatever" ]
 
-/// Letters only, lower case, so "Hunter's Mark" and "hunters mark" match.
-let private squeeze (text: string) = String(text.ToLowerInvariant() |> Seq.filter Char.IsLetter |> Seq.toArray)
+/// Lower-case words, apostrophes dropped, one space apart and one at each end: " hunters mark ".
+let private wordsOf (text: string) =
+    " " + Regex.Replace(text.ToLowerInvariant().Replace("'", ""), "[^a-z]+", " ").Trim() + " "
+
+/// The text names the spell as whole words, or as one run-together word ("firebolt"): "lightning bolt" does not name
+/// Light.
+let private names (text: string) (name: string) =
+    let words = wordsOf text
+    let named = wordsOf name
+    words.Contains named || words.Contains(" " + named.Replace(" ", "") + " ")
 
 /// What the player's words ask to cast, for each "cast" outside quotes: Some spell for an SRD spell name, None for a
 /// name code does not know ("cone of cold"); left out when the words name no spell at all.
@@ -376,7 +384,6 @@ let private askedFor (input: string) =
 /// the words leave open ("Ysolde casts a healing spell on Fenn") is kept.
 let refuseMismatch (input: string) (actions: PlannedAction list) =
     let asked = askedFor input
-    let words = squeeze input
 
     actions
     |> List.map (fun action ->
@@ -385,7 +392,7 @@ let refuseMismatch (input: string) (actions: PlannedAction list) =
             let name =
                 Spells.tryFind (Id.spell chosen) |> Option.map _.Name |> Option.defaultValue (Id.spell chosen)
 
-            if words.Contains(squeeze name) then
+            if names input name then
                 action
             else
                 let reason =

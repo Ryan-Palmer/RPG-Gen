@@ -1115,6 +1115,11 @@ let mismatch =
                   (chosen "Wren casts cone of cold on the wolf." "fire-bolt")
                   (Some "the words ask for a spell other than Fire Bolt")
                   "a spell code does not know"
+
+              Expect.equal
+                  (chosen "Wren casts lightning bolt at the door." "light")
+                  (Some "the words ask for Lightning Bolt, not Light")
+                  "a known name inside another's is not named"
           }
 
           test "the named spell, words that name none, or no cast at all are kept" {
