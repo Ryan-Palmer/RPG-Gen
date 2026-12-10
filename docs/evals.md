@@ -376,6 +376,22 @@ push the story every turn, so few stalls is expected there; a passive player-bot
 to show a DM with no plan. Noise is not measured: two runs of the passive set at one commit come first, then the
 threshold and run length may be revisited (a metric-definition change, in its own commit).
 
+### Failed rolls (#30; written 10 Dec, before the fail-forward note; descriptive, no pass mark)
+
+Fail forward: a failed roll changes the situation, it does not block it. `FailedStuck` counts the pages where it
+did not (`Metrics.failedRoll`, in `Stalls.FailedPages` and `Stalls.FailedUnchanged`):
+
+- **Failed page:** a turn page on which a party member failed a check or saving throw, or lost a contest. A missed
+  attack is not counted (the fight goes on), and nor is a round page.
+- **Unchanged:** the party is in the same place after the page and none of its events is substantive (the two
+  tests of "Stalled scenes"; prose is not looked at).
+- `FailedStuck` = unchanged / failed pages, pooled by summing. `rescore` prints it.
+
+First readings, saved runs rescored on 10 Dec (no model): passive set `-113627-passive-a` 42/62 (68%) and
+`-115111-passive-b` 49/71 (69%), the same commit, so the noise there is about 1 point; dev set
+`-162243-v2head-dev` 90/143 (63%), `-155735-chronicle-dev` 88/143 (62%); long set `-152731-long-base` 44/88 (50%).
+The same two passive runs give the stall noise: 4 and 3 stalls, 35/102 and 33/105 stuck pages, longest run 6 and 6.
+
 ### The player-bot (#122; 10 Dec)
 
 A scenario file has either `"script"` (a list of inputs) or `"persona"` and `"turns"`: then the player-bot writes

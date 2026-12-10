@@ -365,6 +365,8 @@ let overall (runs: StoryRun list) =
        StalledPages = ratio (total (fun story -> List.sum story.Stalls.Runs)) (total _.Pages)
        LongestStuckRun = metrics |> List.map _.Stalls.LongestRun |> List.fold max 0
        StallStories = metrics |> List.filter (fun story -> not story.Stalls.Runs.IsEmpty) |> List.length
+       // Failed rolls that change nothing (#30, fail forward; docs/evals.md "Failed rolls"): information only.
+       FailedStuck = ratio (total _.Stalls.FailedUnchanged) (total _.Stalls.FailedPages)
        UnknownNames = ratio (total _.UnknownNamePages) (total _.Pages)
        UnknownNameSamples =
         metrics
@@ -556,6 +558,14 @@ let rescore (folder: string) (output: string) =
 
         for kind in rescored.Overall.FirstRejectedByKind do
             printfn "    %3d  %s" kind.Count kind.Kind
+
+        let failedStuck = rescored.Overall.FailedStuck
+
+        printfn
+            "  failed-roll pages that change nothing %d/%d (%.1f%%)"
+            failedStuck.Hits
+            failedStuck.Of
+            (100.0 * failedStuck.Rate)
 
         0
 

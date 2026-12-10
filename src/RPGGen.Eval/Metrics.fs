@@ -59,12 +59,18 @@ type Repetition =
 
 /// Stalled scenes (#122; docs/evals.md "Stalled scenes"), over turn pages. Counts, so stories pool by summing.
 type Stalls =
-    { SamePlacePages: int // the party is where it was before the page
-      NoNewsPages: int // no substantive event
-      RepeatedPages: int // repeated share of the page's phrases at least stallRepeat
-      StuckPages: int // all three
-      Runs: int list // the length of each stall: stallLength or more consecutive stuck turn pages
-      LongestRun: int } // the longest run of consecutive stuck turn pages, any length
+    {
+        SamePlacePages: int // the party is where it was before the page
+        NoNewsPages: int // no substantive event
+        RepeatedPages: int // repeated share of the page's phrases at least stallRepeat
+        StuckPages: int // all three
+        Runs: int list // the length of each stall: stallLength or more consecutive stuck turn pages
+        LongestRun: int // the longest run of consecutive stuck turn pages, any length
+        /// Turn pages on which a party member failed a check or lost a contest (docs/evals.md "Failed rolls").
+        FailedPages: int
+        /// Of them, pages that left the party in the same place with no substantive event.
+        FailedUnchanged: int
+    }
 
 type StoryMetrics =
     {
@@ -741,9 +747,25 @@ let stuckRuns (stuck: bool option list) =
 
     (if current > 0 then current :: finished else finished) |> List.rev
 
+/// A party member failed a check or lost a contest on the page. A missed attack is not counted: the fight goes on.
+let failedRoll (party: CharacterId list) (page: Page) =
+    page.Rolls
+    |> List.exists (fun roll ->
+        match roll with
+        | Checked(actor, _, _, _, false)
+        | Contested(actor, _, _, _, false) -> List.contains actor party
+        | _ -> false)
+
 /// Stalled scenes over `pages` (the opening first); `worlds[index]` is the state after page `index`.
 let stalls (pages: Page list) (worlds: World list) =
     let narrations = pages |> List.map _.Narration
+
+    // Each turn page with a failed roll: did it leave the party in place with no news?
+    let failed =
+        [ for index in 1 .. pages.Length - 1 do
+              if pages[index].Round.IsNone && failedRoll worlds[index - 1].Party pages[index] then
+                  worlds[index - 1].PartyLocation = worlds[index].PartyLocation
+                  && not (pages[index].Events |> List.exists substantive) ]
 
     // Per turn page: same place, no news, repeated prose. None for round pages (they end a run).
     let flags =
@@ -770,7 +792,9 @@ let stalls (pages: Page list) (worlds: World list) =
       RepeatedPages = count (fun (_, _, repeated) -> repeated)
       StuckPages = count (fun (same, quiet, repeated) -> same && quiet && repeated)
       Runs = runs |> List.filter (fun length -> length >= stallLength)
-      LongestRun = if runs.IsEmpty then 0 else List.max runs }
+      LongestRun = if runs.IsEmpty then 0 else List.max runs
+      FailedPages = failed.Length
+      FailedUnchanged = failed |> List.filter id |> List.length }
 
 /// A rejection's kind (#131): the op's case and its first reason, with the world's names, quoted text and numbers
 /// blanked, so "Fenn is in the party" and "Bram is in the party" count as one kind. `world`: after the page, so names

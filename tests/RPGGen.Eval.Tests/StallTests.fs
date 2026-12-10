@@ -152,6 +152,40 @@ let tests =
               Expect.isEmpty stalls.Runs "2-3 and 5: the round page splits them"
           }
 
+          test "a failed check that changes nothing is counted; one with news, or a pass, is not" {
+              let mira = (Evolve.ofPages [ opening.Value ]).Party |> List.head
+
+              let roll success =
+                  Checked(
+                      mira,
+                      SkillCheck Athletics,
+                      15,
+                      { Faces = [ 7 ]
+                        Kept = 7
+                        Modifier = 2
+                        Total = 9
+                        Advantage = Normal },
+                      success
+                  )
+
+              let pages =
+                  opening.Value
+                  :: [ { page 1 [] loop with
+                           Rolls = [ roll false ] }
+                       { page 2 [ FactSet("rope", "frayed") ] loop with
+                           Rolls = [ roll false ] }
+                       { page 3 [] loop with
+                           Rolls = [ roll true ] }
+                       page 4 [] loop
+                       { page 5 [] loop with
+                           Rolls = [ roll false ]
+                           Round = Some 1 } ]
+
+              let stalls = (Metrics.ofStory pages 0 0).Stalls
+              Expect.equal stalls.FailedPages 2 "pages 1 and 2 (page 5 is a round page)"
+              Expect.equal stalls.FailedUnchanged 1 "page 2 set a fact"
+          }
+
           test "runs are split by any page that is not stuck" {
               Expect.equal
                   (Metrics.stuckRuns
