@@ -633,6 +633,9 @@ type Resolved =
         HarmDropped: Op list
         /// On a round page, the kept answer's AwardXp ops, dropped (code awards the fight's XP); empty on other pages.
         XpDropped: Op list
+        /// On a round page (#117), the kept answer's Prone on combatants who lost no contest, dropped (code owns Prone
+        /// in a fight: Combat.dropResolverProne); empty on other pages.
+        ProneDropped: Op list
         Repaired: bool
         FirstOps: Op list // the first answer as the model gave it, before the rest rule (the Resolver set scores it)
         First: Attempt // the first answer applied
@@ -645,6 +648,7 @@ type Resolved =
 
 /// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops. `fight`: the
 /// fight a round page plays (#99), which adds the combat note and drops the answer's harm and XP (Combat.dropResolverOps)
+/// and Prone (Combat.dropResolverProne, #117)
 /// before the side questions; None on every other page, where nothing differs.
 let private resolveWith
     (fight: Combat option)
@@ -683,13 +687,14 @@ let private resolveWith
 
         let dropFight (resolution: Resolution) =
             match fight with
-            | None -> resolution, [], []
+            | None -> resolution, ([], [], [])
             | Some fight ->
-                let kept, harm, xp = Combat.dropResolverOps fight resolution.Ops
-                { resolution with Ops = kept }, harm, xp
+                let unharmed, harm, xp = Combat.dropResolverOps fight resolution.Ops
+                let kept, prone = Combat.dropResolverProne fight mechanics.Rolls unharmed
+                { resolution with Ops = kept }, (harm, xp, prone)
 
         let! unsettled, _, resolveCall = resolve engine mechanics.World prompt ct |> Task.map withExtras
-        let undropped1, harm1, xp1 = dropFight unsettled
+        let undropped1, drops1 = dropFight unsettled
         let! raw1, slipDropped1, settleCalls1 = settle engine mechanics.World actions input undropped1 ct
         // The rest already advanced the clock: the Resolver's AdvanceTime is dropped (attempt); a dropped op does not
         // call for a repair.
@@ -706,7 +711,7 @@ let private resolveWith
             (repairCall: Llm.CallRecord option)
             (slipDropped: Op list)
             (settleCalls: Llm.CallRecord list)
-            (harm, xp)
+            (harm, xp, prone)
             =
             { Resolution = kept.Resolution
               World = kept.World
@@ -717,6 +722,7 @@ let private resolveWith
               SlipDropped = slipDropped
               HarmDropped = harm
               XpDropped = xp
+              ProneDropped = prone
               Repaired = repairCall.IsSome
               FirstOps = raw1.Ops
               First = first
@@ -726,7 +732,7 @@ let private resolveWith
               SettleCalls = settleCalls }
 
         if first.Rejected.IsEmpty then
-            return resolved first None slipDropped1 settleCalls1 (harm1, xp1)
+            return resolved first None slipDropped1 settleCalls1 drops1
         else
             emit (Stage "repairing")
             use repairSpan = Telemetry.span "repair"
@@ -737,11 +743,11 @@ let private resolveWith
             let! second, slipDropped2, settleCalls2, drops2 =
                 match unsettledRepair with
                 | Ok repair ->
-                    let undropped, harm, xp = dropFight repair
+                    let undropped, drops = dropFight repair
 
                     settle engine mechanics.World actions input undropped ct
-                    |> Task.map (fun (settled, dropped, calls) -> Ok settled, dropped, calls, (harm, xp))
-                | Error error -> Threading.Tasks.Task.FromResult(Error error, [], [], ([], []))
+                    |> Task.map (fun (settled, dropped, calls) -> Ok settled, dropped, calls, drops)
+                | Error error -> Threading.Tasks.Task.FromResult(Error error, [], [], ([], [], []))
 
             // A repair that fails keeps the first.
             let kept =
@@ -752,7 +758,7 @@ let private resolveWith
             let keptRepair = obj.ReferenceEquals(kept, first) |> not
             repairSpan.Tag("rpggen.repair.kept", keptRepair)
             repairSpan.Tag("rpggen.rejected", Json.serialize kept.Rejected)
-            let drops = if keptRepair then drops2 else (harm1, xp1)
+            let drops = if keptRepair then drops2 else drops1
             return resolved kept (Some repairCall) (slipDropped1 @ slipDropped2) (settleCalls1 @ settleCalls2) drops
     }
 
@@ -961,6 +967,7 @@ let turn
                 |> Map.add "foefallbacks" (float play.FoeFallbacks)
                 |> Map.add "harmdropped" (float resolved.HarmDropped.Length)
                 |> Map.add "xpdropped" (float resolved.XpDropped.Length)
+                |> Map.add "pronedropped" (float resolved.ProneDropped.Length)
 
         let page =
             { Number = number
