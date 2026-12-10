@@ -444,12 +444,13 @@ let ordersUser (slice: string) (block: string) (input: string) = $"{slice}\n{blo
 let combatNote (round: int) (down: string) =
     $"\n\nTHIS PAGE IS ROUND {round} OF A FIGHT. The dice above are every turn of the round, in turn order, and the code has already applied all their harm. Write no Damage for anyone in the fight and no AwardXp: the code awards the fight's XP when it is won. Write the beat in turn order. Ops are only for what the dice do not cover: a condition from a won shove or grapple, a dropped or taken weapon, a foe who runs.{down}"
 
-/// Who in the fight is down on a round page (#115), between the world as the round began and as it ended: those down
-/// all round take no part in it, and those who fell take no part after their fall. Empty when nobody is down.
+/// Which party members are down on a round page (#115), between the world as the round began and as it ended: those
+/// down all round take no part in it, and those who fell take no part after their fall. Empty when nobody is down.
+/// Foes are left out: slain foes stay in the order.
 let downNote (before: World) (after: World) (fight: Combat) =
     let down (world: World) id = world.Characters.TryFind id |> Option.exists (fun character -> character.Life <> Alive)
 
-    let ids = fight.Order |> List.map _.Id
+    let ids = fight.Order |> List.filter (fun combatant -> combatant.Side = PartySide) |> List.map _.Id
     let names (chosen: CharacterId list) = chosen |> List.map (name after) |> String.concat ", "
     let allRound = ids |> List.filter (fun id -> down before id && down after id)
     let fell = ids |> List.filter (fun id -> not (down before id) && down after id)

@@ -298,6 +298,10 @@ let tests =
               Expect.equal (fallen "We keep fighting.") [ bramId ] "group words"
               Expect.equal (fallen "I pull Mira back.") [ bramId ] "first person: the speaker can act"
               Expect.equal (fallen "Keep fighting.") [ bramId ] "nobody named"
+              Expect.equal (fallen "Tend to Mira.") [ bramId ] "Mira is the one tended: Bram was asked"
+              Expect.equal (fallen "Drag Mira clear of the wolves.") [ bramId ] "the same"
+              Expect.equal (fallen "Mira's wound needs binding.") [ bramId ] "her wound, not her act"
+              Expect.equal (fallen "Mira, hold on!") [ bramId ] "an address"
 
               Expect.equal
                   (ids (Mechanics.dropForTheFallen world "Mira stabs at the wolf." watch))

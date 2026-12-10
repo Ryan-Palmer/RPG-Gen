@@ -228,6 +228,8 @@ let tests =
               Expect.stringContains note "DOWN ALL ROUND: Mira." "down before and after"
               Expect.stringContains note "FELL THIS ROUND: Bram." "fell in the round"
               Expect.equal (Prompts.downNote fightWorld fightWorld fight) "" "nobody down: no note"
+              let wolfDown = fightWorld |> down wolfId
+              Expect.equal (Prompts.downNote wolfDown wolfDown fight) "" "a slain foe is not named"
               Expect.stringEnds (Prompts.roundNote 2 note) note "the narrator's note carries it"
               Expect.stringEnds (Prompts.combatNote 2 note) note "so does the Resolver's"
           }
