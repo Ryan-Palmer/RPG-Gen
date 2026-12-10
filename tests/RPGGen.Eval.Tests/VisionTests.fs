@@ -130,6 +130,70 @@ let tests =
               Expect.stringContains doc (pinned Prompts.figuresQuestion) "figures"
           }
 
+          test "a body description is asked as a look, the rest as before (docs/evals.md, Shown)" {
+              let doc = evalsDoc ()
+
+              let body =
+                  pinned (Prompts.shownQuestion "Mira" [ "{others}" ] false "tall woman" [ "YES"; "NO" ])
+                  |> _.Replace("Mira", "{Name}")
+                  |> _.Replace("tall woman", "{attribute}")
+
+              Expect.stringContains
+                  doc
+                  "Does {Name} look like this: {attribute}? Judge by the body and face, not the clothes."
+                  "the body line"
+
+              Expect.stringContains
+                  body
+                  "Does {Name} look like this: {attribute}? Judge by the body and face, not the clothes."
+                  "used"
+
+              Expect.stringContains body "YES: it can be seen on {Name}" "same options"
+
+              for attribute in
+                  [ "tall woman"
+                    "stocky dwarf woman"
+                    "slender elf"
+                    "tall broad man in his forties"
+                    "man"
+                    "weathered man" ] do
+                  Expect.isTrue (Prompts.bodyAttribute attribute) attribute
+
+              for attribute in
+                  [ "mace at her hip"
+                    "freckles"
+                    "chain shirt"
+                    "hunched back"
+                    "manacled wrists"
+                    "leather satchel of books"
+                    "lean hungry-looking wolf" ] do
+                  Expect.isFalse (Prompts.bodyAttribute attribute) attribute
+
+              let plain = Prompts.shownQuestion "Mira" [ "red hair" ] false "mace at her hip" [ "YES"; "NO" ]
+              Expect.stringContains plain "Is this shown on Mira: mace at her hip?" "the usual line"
+          }
+
+          test "the body words catch exactly the body attributes of the frozen set" {
+              let attributes =
+                  ChecklistTests.frozenCharacters ()
+                  |> List.collect (fun (_, texts) -> texts |> List.collect Checklist.attributes)
+                  |> List.distinct
+
+              Expect.equal
+                  (attributes |> List.filter Prompts.bodyAttribute |> List.sort)
+                  [ "large imposing man"
+                    "man"
+                    "slender elf"
+                    "small halfling woman"
+                    "stocky dwarf woman"
+                    "stout man"
+                    "tall broad man in his forties"
+                    "tall woman"
+                    "weathered man"
+                    "wiry young man" ]
+                  "ten body attributes, no others"
+          }
+
           test "the reversed order reverses the options" {
               let text = Prompts.presentQuestion "Mira" "a halfling" [ "NO"; "YES" ]
               Expect.isTrue (text.IndexOf "NO: " < text.IndexOf "YES: ") "NO first"

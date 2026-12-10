@@ -770,14 +770,24 @@ let presentQuestion (name: string) (looks: string) (order: string list) =
           yield oneWord order ]
     )
 
+/// Words that make an attribute a description of the body (species, sex, age: "tall woman", "slender elf",
+/// "weathered man"), which is asked as a look, not as a thing that is shown (docs/evals.md, Shown).
+let bodyWords =
+    set [ "man"; "woman"; "boy"; "girl"; "child"; "human"; "elf"; "dwarf"; "halfling"; "gnome"; "orc" ]
+
+let bodyAttribute (attribute: string) =
+    attribute.ToLowerInvariant().Split([| ' '; '-'; ','; '.' |], StringSplitOptions.RemoveEmptyEntries)
+    |> Array.exists bodyWords.Contains
+
 /// Is one attribute drawn on this character? `described` is the figure's description without the attribute asked
 /// about (it would give the answer away). Empty: on a portrait the figure is the main one; on a page the attribute
 /// itself must describe the figure.
 let shownQuestion (name: string) (described: string list) (onPortrait: bool) (attribute: string) (order: string list) =
     let options =
         Map
-            [ "YES", $"it is clearly drawn on {name}"
-              "NO", "it is missing or different, or it is only on someone else" ]
+            [ "YES", $"it can be seen on {name}, even if it is small or partly hidden"
+              "NO",
+              $"it cannot be seen on {name}, or something different is drawn instead, or it is only on someone else" ]
 
     let figure =
         match described with
@@ -785,13 +795,13 @@ let shownQuestion (name: string) (described: string list) (onPortrait: bool) (at
         | [] -> $"{name} is drawn as: {attribute}"
         | others -> $"""{name} is drawn as: {String.Join(", ", others)}"""
 
-    String.Join(
-        "\n",
-        [ yield figure
-          yield $"Is this shown on {name}: {attribute}?"
-          yield! optionLines options order
-          yield oneWord order ]
-    )
+    let asked =
+        if bodyAttribute attribute then
+            $"Does {name} look like this: {attribute}? Judge by the body and face, not the clothes."
+        else
+            $"Is this shown on {name}: {attribute}?"
+
+    String.Join("\n", [ yield figure; yield asked; yield! optionLines options order; yield oneWord order ])
 
 /// The answers to the figure count: one digit.
 let figureDigits = [ for digit in 0..9 -> string digit ]
