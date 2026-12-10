@@ -167,6 +167,8 @@ type Engraver =
             Illustrator: Illustrator option
             /// Draws a story's cover once, after a page picture, when it has none (#38).
             Covers: CoverArtist option
+            /// Writes the chronicle entry after a page, when one is due (#29), behind its picture.
+            Chronicler: Chronicles.Chronicler option
             Log: string -> unit
             /// The narration read aloud (#14): spoken around the picture, never while it is drawn.
             Voice: Voice.Voice
@@ -179,6 +181,7 @@ type Engraver =
 let engraver (illustrator: Illustrator) (log: string -> unit) =
     { Illustrator = Some illustrator
       Covers = None
+      Chronicler = None
       Log = log
       Voice = Voice.silent ()
       Drawing = ConcurrentDictionary() }
@@ -195,6 +198,7 @@ let withVoice (voice: Voice.Voice) (engraver: Engraver) = { engraver with Voice 
 let none () =
     { Illustrator = None
       Covers = None
+      Chronicler = None
       Log = ignore
       Voice = Voice.silent ()
       Drawing = ConcurrentDictionary() }
@@ -204,11 +208,18 @@ let none () =
 /// turn holds the pen); across stories a picture does not wait for another story's turn already running.
 let settled (engraver: Engraver) : Task = Task.WhenAll engraver.Drawing.Values
 
-/// Write a page, store it and show it, then draw its picture. `write` is the backend's opening or turn; its own
-/// PageReady is held until the page is stored, so PageReady always means "stored". After that nothing fails the page:
-/// the picture is drawn on the server's own time (a reader who leaves does not cancel it; ComfyUI's own timeouts
-/// bound it), recorded in pictures.jsonl and sent as PictureReady, or logged when it cannot be made. `letGo` runs once
-/// the drawing is over (a turn gives back the story's pen there), before anyone waiting in `settled` goes on.
+/// The engraver, also writing each story's chronicle entry when one is due (#29), after the page's picture and cover.
+let withChronicler (chronicler: Chronicles.Chronicler) (engraver: Engraver) =
+    { engraver with
+        Chronicler = Some chronicler }
+
+/// Write a page, store it and show it, then draw its picture and write the chronicle entry when one is due (#29).
+/// `write` is the backend's opening or turn; its own PageReady is held until the page is stored, so PageReady always
+/// means "stored". After that nothing fails the page: the picture is drawn on the server's own time (a reader who
+/// leaves does not cancel it; ComfyUI's own timeouts bound it), recorded in pictures.jsonl and sent as PictureReady,
+/// or logged when it cannot be made; then the chronicle entry, recorded in chronicle.jsonl and sent as ChronicleReady
+/// (Chronicles.recorder bounds and logs it). `letGo` runs once both are over (a turn gives back the story's pen there),
+/// before anyone waiting in `settled` goes on.
 let pageThenPicture
     (engraver: Engraver)
     (root: Store.StoriesRoot)
@@ -282,7 +293,7 @@ let pageThenPicture
             return Error error
         | Ok page ->
             match engraver.Illustrator with
-            | None when not (Voice.isOn engraver.Voice) ->
+            | None when not (Voice.isOn engraver.Voice) && engraver.Chronicler.IsNone ->
                 let stored = store page
                 stored |> Result.iter (Pipeline.PageReady >> emit)
                 return stored
@@ -324,6 +335,15 @@ let pageThenPicture
                         | Voice.DrawFirst ->
                             do! picture ()
                             do! pageVoice.Speak()
+
+                        // The chronicle entry, when one is due (#29): after the picture and the reading, so the
+                        // chronicler never runs beside FLUX.3 or the voice.
+                        match engraver.Chronicler with
+                        | Some chronicler ->
+                            match! chronicler header story.Pages with
+                            | Some line -> emit (Pipeline.ChronicleReady line)
+                            | None -> ()
+                        | None -> ()
                     finally
                         letGo ()
                         engraver.Drawing.TryRemove key |> ignore

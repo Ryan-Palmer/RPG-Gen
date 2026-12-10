@@ -20,6 +20,7 @@ let private unused: Backend.Backend =
       Turn = fun _ _ _ _ _ -> Task.FromResult(Error "not used")
       Suggest = fun _ _ -> Task.FromResult(Error "not used")
       RollWorld = fun _ _ -> Task.FromResult(Error "not used")
+      Chronicle = fun _ _ -> Task.FromResult(Error "not used")
       Ask = fun _ _ _ -> Task.FromResult(Error "not used") }
 
 /// POST the fork route's handler with `body`: the status and the reply's text.

@@ -53,6 +53,7 @@ let nextPage (canned: Page list) (pages: Page list) (input: string) : Page =
                 Repaired = false
                 Asides = None
                 ChapterTitle = None
+                Chronicle = None
                 FirstOps = None
                 FirstRejected = None
                 Events = [] }
@@ -167,6 +168,14 @@ let rollWorld (line: string) : Creation.WorldChoice =
     else
         rolledWorld
 
+/// The fake chronicler's entry (#29): the same every time, so Playwright can find it in the Journal. A real
+/// chronicler's words are never these.
+let chronicle: Schema.ChronicleReply =
+    { ThesePages =
+        "The party kept to the trail of the lost compass, asked along the shore and followed what it learned."
+      WholeStory =
+        "The party woke at the cliff foot, took up the search for the lost compass and followed its trail along the shore." }
+
 /// A fake backend over canned pages, before chapter titles (see `create`).
 let private plain (title: string) (canned: Page list) (pace: float) : Backend =
     let pause (milliseconds: int) (cancel: CancellationToken) =
@@ -265,6 +274,12 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
             task {
                 do! pause pauses.Resolve cancel
                 return Ok(rollWorld prompt)
+            }
+      Chronicle =
+        fun _ cancel ->
+            task {
+                do! pause pauses.Resolve cancel
+                return Ok chronicle
             } }
 
 /// The fake chapter titler's titles (#113), taken in order by how many chapters came before: the same every time, so

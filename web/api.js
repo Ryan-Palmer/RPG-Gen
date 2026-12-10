@@ -50,6 +50,8 @@ function parseEvent(block) {
             return { kind: "PageReady", page: payload };
         case "PictureReady":
             return { kind: "PictureReady", picture: payload };
+        case "ChronicleReady":
+            return { kind: "ChronicleReady", number: Number(payload["Number"]) };
         case "Failed":
             return { kind: "Failed", error: String(payload["error"]) };
         default:

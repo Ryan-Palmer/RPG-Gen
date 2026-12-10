@@ -327,6 +327,13 @@ let main argv =
         flag "--out" rest |> Option.iter (fun out -> File.WriteAllText(out, json))
         printfn "%s" json
         0
+    | "quiz" :: run :: rest ->
+        // The continuity quiz (#29, docs/evals.md) over a saved run's stories; needs LM Studio.
+        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
+        let every = flag "--every" rest |> Option.map int |> Option.defaultValue Quiz.defaultEvery
+        // `--without-chronicle` (#29): every page's line, as if no entry had been written (the paired arm).
+        let withChronicle = not (rest |> List.contains "--without-chronicle")
+        wait (Quiz.run repoRoot folder (flag "--label" rest |> Option.defaultValue "quiz") every withChronicle)
     | "labelled-rescore" :: run :: _ ->
         // A saved Interpreter run rescored with this build's code checks and rules (Labelled.rescore; no model).
         let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
@@ -470,7 +477,9 @@ let main argv =
         let seeds = flag "--seeds" rest |> Option.map int |> Option.defaultValue 3
         let label = flag "--label" rest |> Option.defaultValue set
         let worn = not (rest |> List.contains "--no-worn-note")
-        wait (Runner.run repoRoot set seeds label worn)
+        // The rolling chronicle (#29) during play, as the server writes it; `--no-chronicle` for the arm without.
+        let chronicle = not (rest |> List.contains "--no-chronicle")
+        wait (Runner.run repoRoot set seeds label worn chronicle)
     | [ "dump"; folder ] ->
         // The sample world after its opening, its state slice, and the model schemas (for prompt experiments).
         let events =

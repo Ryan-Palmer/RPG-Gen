@@ -27,7 +27,8 @@ let private rolling
         fun prompt _ ->
             prompts.Enqueue prompt
             Task.FromResult answer
-      Ask = fun _ _ _ -> Task.FromResult(Error "not used") }
+      Ask = fun _ _ _ -> Task.FromResult(Error "not used")
+      Chronicle = fun _ _ -> Task.FromResult(Error "not used") }
 
 /// POST the route with `body`: the status and the reply's text.
 let private post (backend: Backend.Backend) (body: string) : Task<int * string> =
