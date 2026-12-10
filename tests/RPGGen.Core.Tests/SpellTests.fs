@@ -902,14 +902,41 @@ let spellCheck =
 
           test "the caster is the member named first before cast; only their actions are refused" {
               Expect.equal
-                  (check "Bram lays a hand on Cora and casts cure wounds." [ "bram"; "cora" ])
-                  [ "bram", Some "Bram casts no spells"; "cora", None ]
-                  "Bram, not Cora"
+                  (check "Bram lays a hand on Wren and casts cure wounds." [ "bram"; "wren" ])
+                  [ "bram", Some "Bram casts no spells"; "wren", None ]
+                  "Bram, not Wren (neither knows it)"
 
               Expect.equal
                   (check "I cast shield of faith on Bram." [ "wren" ])
                   [ "wren", Some "Wren does not know Shield of Faith" ]
                   "the only actor speaks"
+          }
+
+          test "a cast by someone else, or one a named member knows, is left to the Interpreter" {
+              Expect.equal
+                  (check "Bram holds the door while Cora casts bless." [ "bram"; "cora" ])
+                  [ "bram", None; "cora", None ]
+                  "Cora knows bless"
+
+              Expect.equal (check "Bram asks Cora to cast bless on him." [ "bram" ]) [ "bram", None ] "asked"
+
+              Expect.equal
+                  (check "Bram asks the bandit to cast cure wounds on him." [ "bram" ])
+                  [ "bram", None ]
+                  "someone here who is not in the party"
+          }
+
+          test "a thing casting, or cast meaning throw, is not a spell" {
+              Expect.equal (check "Bram casts his shield aside and charges." [ "bram" ]) [ "bram", None ] "shield"
+              Expect.equal (check "Bram's lantern casts light across the cave." [ "bram" ]) [ "bram", None ] "light"
+          }
+
+          test "a caster with no spell list (a log before #24) is not checked" {
+              let old =
+                  { who "cora" casters with
+                      Spells = None }
+
+              Expect.isNone (Spellcasting.unknownReason old (spell "sanctuary")) "not checked"
           }
 
           test "a quoted line is a character speaking, not a cast" {
