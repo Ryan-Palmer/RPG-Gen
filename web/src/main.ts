@@ -7,6 +7,7 @@ import { byId } from "./dom.js";
 import { LivePage, leftPage, redrawPlate, rightPage, sketch, stageText } from "./pages.js";
 import type { PageContext } from "./pages.js";
 import { panelContent } from "./panels.js";
+import { Previously } from "./previously.js";
 import type { PanelName } from "./panels.js";
 import { bookAddress } from "./bind.js";
 import { Quill } from "./quill.js";
@@ -24,6 +25,8 @@ const previous = byId<HTMLButtonElement>("previous");
 const next = byId<HTMLButtonElement>("next");
 const panel = byId("panel");
 const panelBody = byId("panel-body");
+// "Previously..." (#49): the recap card, shown when a story is reopened at its latest page.
+const previously = new Previously(byId("previously"));
 
 // The quill's slash commands (#89): completions, book commands done here, a command checked before its page.
 const quill = new Quill(form, input, {
@@ -163,6 +166,7 @@ async function goTo(index: number): Promise<void> {
   if (target === state.index) return;
   const direction: Direction = target > state.index ? "forward" : "backward";
   const focused = document.activeElement;
+  previously.hide();
   state.index = target;
   const turned = book.turn(direction, spreadAt(target));
   updateControls();
@@ -192,6 +196,10 @@ document.addEventListener("keydown", (event) => {
     closePanel();
     return;
   }
+  if (event.key === "Escape" && previously.visible) {
+    previously.hide();
+    return;
+  }
   // The page keys rest while a panel is open (it has the focus, and its own lists and fields), and in any field.
   const target = event.target as HTMLElement | null;
   if (state.panel) return;
@@ -212,8 +220,9 @@ document.addEventListener("keydown", (event) => {
 
 // ---------- Stories ----------
 
-/** Open a story. False if its answer came too late to be shown (another story was asked for, or a turn began). */
-async function openStory(id: string, page?: number): Promise<boolean> {
+/** Open a story. False if its answer came too late to be shown (another story was asked for, or a turn began).
+ *  `recap`: a story being reopened, so the "Previously..." card is laid over it if it opens on its latest page. */
+async function openStory(id: string, page?: number, recap = false): Promise<boolean> {
   const ask = ++asked;
   const view = await api.getStory(id);
   if (ask !== asked || state.writing) return false;
@@ -230,6 +239,8 @@ async function openStory(id: string, page?: number): Promise<boolean> {
   document.title = `${view.Header.Title} — RPGGen`;
   book.show(spreadAt(state.index));
   byId("book").classList.remove("closed");
+  previously.hide();
+  if (recap && view.Recap && state.index === latest()) previously.show(view.Recap);
   if (state.panel === "library") closePanel();
   else renderPanel();
   updateControls();
@@ -379,6 +390,7 @@ async function play(typed: string): Promise<void> {
   const view = state.view;
   if (!view || state.writing) return;
   asked++; // a story asked for before this turn began is not opened over it
+  previously.hide();
   const page = draft(state.pages.length, typed);
   const live = new LivePage(page, context(page));
   state.live = live;
@@ -446,6 +458,7 @@ async function play(typed: string): Promise<void> {
 async function beginStory(beginning: api.Beginning): Promise<boolean> {
   if (state.writing) return false;
   asked++; // a story asked for before this one began is not opened over it
+  previously.hide();
   closePanel();
   const previousId = state.view?.Header.Id;
   const page = draft(0, "");
@@ -622,7 +635,7 @@ function renderPanel(): void {
     openStory: (id) => {
       // A turn in progress would land its refresh on top of the other story.
       if (state.writing) return say("Wait for the page being written to finish.", true);
-      void openStory(id).catch((error: Error) => say(error.message, true));
+      void openStory(id, undefined, true).catch((error: Error) => say(error.message, true));
     },
     newStory: (tale) => void beginStory({ Tale: tale }),
     writeOwn: () => void writeOwn(),
@@ -685,7 +698,7 @@ async function start(): Promise<void> {
   const chosen = state.stories.find((story) => story.Id === id) ?? state.stories[0];
   if (chosen) {
     try {
-      await openStory(chosen.Id, chosen.Id === id ? page : undefined);
+      await openStory(chosen.Id, chosen.Id === id ? page : undefined, true);
       return;
     } catch (error) {
       say((error as Error).message, true); // and offer the library, so another story can be chosen
