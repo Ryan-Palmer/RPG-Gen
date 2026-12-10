@@ -161,6 +161,7 @@ let tests =
                           prompts.Enqueue prompt
                           Task.FromResult(Ok FakeEngine.suggestions)
                     RollWorld = fun _ _ -> Task.FromResult(Error "not used")
+                    Chronicle = fun _ _ -> Task.FromResult(Error "not used")
                     Ask = fun _ _ _ -> Task.FromResult(Error "not used") }
 
               try
@@ -199,6 +200,7 @@ let tests =
                     Turn = fun _ _ _ _ _ -> Task.FromResult(Error "not used")
                     Suggest = fun _ _ -> Task.FromResult(Error "not used")
                     RollWorld = fun _ _ -> Task.FromResult(Error "not used")
+                    Chronicle = fun _ _ -> Task.FromResult(Error "not used")
                     Ask =
                       fun schema prompt _ ->
                           prompts.Enqueue schema
@@ -338,6 +340,7 @@ let tests =
                                 Turn = (fun _ _ _ _ _ -> Task.FromResult(Error "not used"))
                                 Suggest = (fun _ _ -> Task.FromResult(Error "not used"))
                                 RollWorld = (fun _ _ -> Task.FromResult(Error "not used"))
+                                Chronicle = (fun _ _ -> Task.FromResult(Error "not used"))
                                 Ask = (fun _ _ _ -> Task.FromResult(Error "not used")) }
                             Pictures = Pictures.none () }
                           finish
@@ -374,6 +377,7 @@ let tests =
                           )
                     Suggest = fun _ _ -> Task.FromResult(Error "not used")
                     RollWorld = fun _ _ -> Task.FromResult(Error "not used")
+                    Chronicle = fun _ _ -> Task.FromResult(Error "not used")
                     Ask = fun _ _ _ -> Task.FromResult(Error "not used") }
 
               try

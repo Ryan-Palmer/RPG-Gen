@@ -90,6 +90,12 @@ type PlaceView =
 /// A question asked at the table and the DM's answer (#120), as the Journal shows it.
 type AsideView = { Question: string; Answer: string }
 
+/// A chronicle entry (#29) as the Journal shows it: what happened on pages From to Through.
+type ChronicleView =
+    { From: int
+      Through: int
+      Text: string }
+
 type JournalEntry =
     {
         Number: int
@@ -97,6 +103,8 @@ type JournalEntry =
         Summary: string
         /// The questions asked at the table while this was the latest page (#120), oldest first.
         Asides: AsideView list
+        /// The chronicle entry written after this page (#29), if one was.
+        Chronicle: ChronicleView option
     }
 
 /// One roll, ready for the dice badge.
@@ -686,7 +694,13 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
                 |> Option.defaultValue []
                 |> List.map (fun aside ->
                     { Question = aside.Question
-                      Answer = aside.Answer }) })
+                      Answer = aside.Answer })
+              Chronicle =
+                page.Chronicle
+                |> Option.map (fun chronicle ->
+                    { From = chronicle.From
+                      Through = page.Number
+                      Text = chronicle.ThesePages }) })
       Chapters = chapters
       Recap = Recap.ofPages story.Pages chapters
       Dice =

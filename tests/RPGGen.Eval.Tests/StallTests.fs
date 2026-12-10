@@ -18,6 +18,7 @@ let private page number events narration : Page =
       Repaired = false
       Asides = None
       ChapterTitle = None
+      Chronicle = None
       FirstOps = None
       FirstRejected = None
       Events = events

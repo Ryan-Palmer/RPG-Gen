@@ -24,6 +24,7 @@ let private asking (calls: int ref) : Backend.Backend =
       Turn = fun _ _ _ _ _ -> Task.FromResult(Error "not used")
       Suggest = fun _ _ -> Task.FromResult(Error "not used")
       RollWorld = fun _ _ -> Task.FromResult(Error "not used")
+      Chronicle = fun _ _ -> Task.FromResult(Error "not used")
       Ask =
         fun _ prompt _ ->
             Interlocked.Increment &calls.contents |> ignore

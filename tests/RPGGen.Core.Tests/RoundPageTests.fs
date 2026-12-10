@@ -41,6 +41,7 @@ let private pageOf (number: int) (play: RoundPlay) : Page =
       Repaired = false
       Asides = None
       ChapterTitle = None
+      Chronicle = None
       FirstOps = None
       FirstRejected = None
       Events = play.Outcome.Events

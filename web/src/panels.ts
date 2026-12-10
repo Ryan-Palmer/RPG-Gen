@@ -1,5 +1,5 @@
 // The ribbon panels: Party (sheets and packs), Quests, Places, Journal, Bestiary, Gallery, and the Library.
-import type { ChapterView, ItemView, MemberView, Page, PersonView, PlaceView, QuestView, StoryHeader, StoryView, Tale } from "./api.js";
+import type { ChapterView, ChronicleView, ItemView, MemberView, Page, PersonView, PlaceView, QuestView, StoryHeader, StoryView, Tale } from "./api.js";
 import { storyFile } from "./api.js";
 import { coin, el, roman, signed, svg } from "./dom.js";
 import { bust, icons, itemIcon } from "./icons.js";
@@ -351,6 +351,19 @@ function chapterPages(chapter: ChapterView): string {
   return chapter.First === 0 ? `the opening to page ${chapter.Last}` : `pages ${chapter.First} to ${chapter.Last}`;
 }
 
+/** "In brief: the opening to page 7", "In brief: pages 8 to 15" (a chronicle entry's heading, #29). */
+function chronicleHeading(chronicle: ChronicleView): string {
+  const span =
+    chronicle.From === chronicle.Through
+      ? chronicle.From === 0
+        ? "the opening"
+        : `page ${chronicle.From}`
+      : chronicle.From === 0
+        ? `the opening to page ${chronicle.Through}`
+        : `pages ${chronicle.From} to ${chronicle.Through}`;
+  return `In brief: ${span}`;
+}
+
 /** The Journal's contents page (#39): each chapter, its title and pages; a click opens its first page. */
 function contents(chapters: ChapterView[], current: number): HTMLElement | null {
   if (!chapters.length) return null;
@@ -425,7 +438,17 @@ function journal(view: StoryView, actions: PanelActions, current: number): HTMLE
               )
             : null,
         );
-        return head ? [head, line] : [line];
+        // The chronicle entry written after this page (#29): what happened on its pages, in short.
+        const brief = entry.Chronicle
+          ? el(
+              "li",
+              { class: "journal-chronicle", "data-through": entry.Chronicle.Through },
+              el("span", { class: "journal-chronicle-heading", text: chronicleHeading(entry.Chronicle) }),
+              el("p", { class: "journal-chronicle-text", text: entry.Chronicle.Text }),
+            )
+          : null;
+        const nodes: (HTMLElement | null)[] = [head, line, brief];
+        return nodes.filter((node): node is HTMLElement => node !== null);
       }),
     ),
   ]

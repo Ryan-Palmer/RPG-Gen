@@ -51,6 +51,7 @@ let pageOf number events shot : Page =
       Repaired = false
       Asides = None
       ChapterTitle = None
+      Chronicle = None
       FirstOps = None
       FirstRejected = None
       Events = events

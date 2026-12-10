@@ -1530,3 +1530,8 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .entry-aside-question { font-style: italic; color: var(--ink-soft); }
 .entry-aside-question::before { content: "Asked: "; font-style: normal; color: var(--faded); }
 .entry-aside-answer { display: block; }
+
+/* The rolling chronicle in the Journal (#29): each entry's account of its pages, after the page it was written on. */
+.journal-chronicle { margin: 0.4em 0 0.6em; padding: 0.7em 1em 0.6em; border-left: 3px double var(--ochre); background: rgba(178, 125, 42, 0.06); }
+.journal-chronicle-heading { display: block; font-variant: small-caps; letter-spacing: 0.08em; color: var(--vermilion); font-size: 0.9em; }
+.journal-chronicle-text { margin: 0.25em 0 0; font-style: italic; color: var(--ink-soft); }

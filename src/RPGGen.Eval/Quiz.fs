@@ -249,7 +249,8 @@ let storyAt (pages: Page list) (checkpoint: int) =
 /// `quiz <run> --label <name> [--every N]`: the quiz over every story of a saved run (its pages.jsonl), written to
 /// evals/runs/<stamp>-<label>/ as quiz.jsonl (one line per question) and quiz.json (totals overall, by kind, and
 /// before and from page 8). Needs LM Studio with Gemma loaded.
-let run (root: string) (source: string) (label: string) (every: int) =
+/// `--without-chronicle` (#29): the story-so-far lines as if no chronicle entry had been written (the paired arm).
+let run (root: string) (source: string) (label: string) (every: int) (withChronicle: bool) =
     task {
         let lines = File.ReadAllLines(Path.Combine(source, "pages.jsonl"))
 
@@ -277,7 +278,11 @@ let run (root: string) (source: string) (label: string) (every: int) =
             let stories =
                 saved
                 |> List.groupBy (fun line -> line.Scenario, line.Seed)
-                |> List.map (fun (key, lines) -> key, lines |> List.map _.Page |> List.sortBy _.Number)
+                |> List.map (fun (key, lines) ->
+                    key,
+                    lines
+                    |> List.map (fun line -> if withChronicle then line.Page else { line.Page with Chronicle = None })
+                    |> List.sortBy _.Number)
 
             let sets =
                 [ for (scenario, seed), pages in stories do
@@ -335,6 +340,7 @@ let run (root: string) (source: string) (label: string) (every: int) =
                 {| RunId = runId
                    Source = Path.GetFileName(Path.TrimEndingDirectorySeparator source)
                    Every = every
+                   WithChronicle = withChronicle
                    GitCommit = Runner.git "rev-parse --short HEAD"
                    GitDirty = Runner.git "status --porcelain" <> ""
                    Model = Llm.defaults.Model

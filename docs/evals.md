@@ -218,6 +218,10 @@ Pass mark for a memory change (written before any run): on the same stories, the
 at the last checkpoint. The full log holds more, so the change may score a little lower; the claim is "nearly as good,
 in a bounded prompt". Noise first: the quiz twice over one run (temperature 0, so the spread should be small).
 
+Arms for the chronicle (#29, added with it): `run` writes chronicle entries during play as the server does
+(`--no-chronicle` for a run without); `quiz <run> --without-chronicle` asks from every page's line on the same stories
+(the paired arm). Neither changes the questions or the scoring.
+
 ### Proposed: `Recreations` (same-name re-creation; 8 Dec, descriptive only, no pass mark)
 
 The Resolver sometimes creates a character who already exists in the story under the same name, which breaks

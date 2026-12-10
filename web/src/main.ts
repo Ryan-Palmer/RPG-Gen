@@ -340,6 +340,9 @@ function onPicture(storyId: string, number: number, event: TurnEvent): void {
     }
     pictureDone(storyId, number);
     if (Object.keys(event.picture.Timings ?? {}).some((stage) => stage.startsWith("portrait-"))) void refreshPortraits(storyId);
+  } else if (event.kind === "ChronicleReady") {
+    // A chronicle entry was written after the page (#29): the Journal shows it.
+    void refreshJournal(storyId);
   }
 }
 
@@ -352,8 +355,8 @@ async function refreshPortraits(storyId: string): Promise<void> {
   renderPanel();
 }
 
-/** The DM answered at the table (#120): the Journal now holds the aside, and the answer may have changed the party or
- *  the people met. No page is written and no time passes, so the pages stay as they are. */
+/** The DM answered at the table (#120), or a chronicle entry was written (#29): the Journal now holds it, and an answer
+ *  may have changed the party or the people met. No page is written and no time passes, so the pages stay as they are. */
 async function refreshJournal(storyId: string): Promise<void> {
   const view = await api.getStory(storyId).catch(() => undefined);
   if (!view || state.view?.Header.Id !== storyId) return;

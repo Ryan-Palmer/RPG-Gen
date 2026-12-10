@@ -188,6 +188,17 @@ function chapterPages(chapter) {
         return chapter.First === 0 ? "the opening" : `page ${chapter.First}`;
     return chapter.First === 0 ? `the opening to page ${chapter.Last}` : `pages ${chapter.First} to ${chapter.Last}`;
 }
+/** "In brief: the opening to page 7", "In brief: pages 8 to 15" (a chronicle entry's heading, #29). */
+function chronicleHeading(chronicle) {
+    const span = chronicle.From === chronicle.Through
+        ? chronicle.From === 0
+            ? "the opening"
+            : `page ${chronicle.From}`
+        : chronicle.From === 0
+            ? `the opening to page ${chronicle.Through}`
+            : `pages ${chronicle.From} to ${chronicle.Through}`;
+    return `In brief: ${span}`;
+}
 /** The Journal's contents page (#39): each chapter, its title and pages; a click opens its first page. */
 function contents(chapters, current) {
     if (!chapters.length)
@@ -211,7 +222,12 @@ function journal(view, actions, current) {
             entry.Asides?.length
                 ? el("ul", { class: "entry-asides", "aria-label": "Asked at the table" }, ...entry.Asides.map((aside) => el("li", { class: "entry-aside" }, el("span", { class: "entry-aside-question", text: aside.Question }), el("span", { class: "entry-aside-answer", text: aside.Answer }))))
                 : null);
-            return head ? [head, line] : [line];
+            // The chronicle entry written after this page (#29): what happened on its pages, in short.
+            const brief = entry.Chronicle
+                ? el("li", { class: "journal-chronicle", "data-through": entry.Chronicle.Through }, el("span", { class: "journal-chronicle-heading", text: chronicleHeading(entry.Chronicle) }), el("p", { class: "journal-chronicle-text", text: entry.Chronicle.Text }))
+                : null;
+            const nodes = [head, line, brief];
+            return nodes.filter((node) => node !== null);
         })),
     ]
         .filter((node) => node !== null)

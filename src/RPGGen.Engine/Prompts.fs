@@ -93,16 +93,32 @@ let private npcLine (world: World) (character: Character) =
 
     $"- {character.Name} [{Id.character character.Id}]: {character.Concept}; {character.Attitude}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {conditions character}{tags character.Tags}{carrying}. {character.Description}"
 
-/// The slice's account of the story so far, from the pages before the one being written: its lines (a blank line, the
-/// heading, one line per page with the page's number), or none before the first page. The continuity quiz
-/// (Eval/Quiz.fs) asks from these same lines, so it measures what a turn would see.
+/// The latest page with a chronicle entry (#29), and the entry.
+let latestChronicle (pages: Page list) : (Page * Chronicle) option =
+    pages
+    |> List.choose (fun page -> page.Chronicle |> Option.map (fun chronicle -> page, chronicle))
+    |> List.tryLast
+
+/// The slice's account of the story so far, from the pages before the one being written: its lines, or none before
+/// the first page. With no chronicle entry: a blank line, the heading and one line per page with the page's number.
+/// With one (#29): the latest entry's whole story, then one line per page since. The continuity quiz (Eval/Quiz.fs)
+/// asks from these same lines, so it measures what a turn would see.
 let storySoFar (pages: Page list) : string list =
-    if pages.IsEmpty then
-        []
-    else
-        [ yield ""
-          yield "STORY SO FAR (one line per page):"
-          for page in pages -> $"{page.Number}. {page.Summary}" ]
+    let lines (pages: Page list) = [ for page in pages -> $"{page.Number}. {page.Summary}" ]
+
+    match pages, latestChronicle pages with
+    | [], _ -> []
+    | _, None -> [ ""; "STORY SO FAR (one line per page):"; yield! lines pages ]
+    | _, Some(chronicled, chronicle) ->
+        let since = pages |> List.filter (fun page -> page.Number > chronicled.Number)
+
+        [ ""
+          $"STORY SO FAR (pages 0 to {chronicled.Number}, in short):"
+          chronicle.WholeStory
+          if not since.IsEmpty then
+              ""
+              "SINCE THEN (one line per page):"
+              yield! lines since ]
 
 /// The state slice: everything the models may rely on, with ids in [brackets], ending with the story so far
 /// (storySoFar) over `pages`, the pages before the one being written.
@@ -908,6 +924,120 @@ let tidyChapterTitle (title: string) : string option =
         None
     else
         Some cleaned
+
+// ---------- The rolling chronicle (#29) ----------
+
+/// How often the chronicler writes: once this many pages have been written since its last entry.
+let chronicleEvery = 8
+
+/// The newest pages the chronicler reads in full (summary and words); older pages since its last entry, as after a
+/// failed entry or in a story begun before the chronicle, are read as their one-line summaries only, so an old story
+/// of N pages costs about N summary lines (as its slice did before the chronicle), not N pages of words.
+let chronicleFullPages = 8
+
+/// The longest account the book keeps, in characters: of the new pages, and of the whole story.
+let maxThesePages = 700
+let maxWholeStory = 1600
+
+/// Whether an entry is due after the last of `pages`: at least `chronicleEvery` pages since the latest entry (or since
+/// before the opening). A failed entry is simply due again after the next page.
+let chronicleDue (pages: Page list) =
+    match List.tryLast pages with
+    | None -> false
+    | Some last ->
+        let since = latestChronicle pages |> Option.map (fun (page, _) -> page.Number) |> Option.defaultValue -1
+
+        last.Number - since >= chronicleEvery
+
+/// The chronicler: it re-tells the story so far from what the players have read (summaries and the pages' words; never
+/// the state slice, the beat, facts or lore), because the Journal shows its words. It writes for the storyteller, so
+/// plain facts and names, not prose. No example phrasings (docs/holly-lessons.md). Temperature 0 (holly-lessons:
+/// folds and summaries).
+let chronicler =
+    """You keep the chronicle of a D&D storybook: a short record of the story so far, which the storyteller reads before
+writing each new page. You see what the players have read: the chronicle so far, if there is one, and the pages written
+since. Write two things. ThesePages: what happened on the new pages, in two to four plain sentences, in order.
+WholeStory: the whole story so far in at most 200 words, in order: the chronicle so far with the new pages folded in,
+the oldest events told most briefly. Keep what later pages may need: the people the party met and where, the places it
+reached and in what order, what it found, carries or owes, the quests and promises it took up or finished, and who was
+hurt, killed or turned against it. Use names exactly as the pages write them. Write plain facts in the past tense, not
+storytelling. Never add anything the pages do not say."""
+
+/// The chronicler's user turn, for an entry after the last of `pages` (chronicleDue): the story's title, the party's
+/// names, the latest entry's whole story (if any), and every page since it, the newest `chronicleFullPages` in full.
+let chronicleUser (story: string) (party: string list) (pages: Page list) =
+    let previous = latestChronicle pages
+
+    let since =
+        match previous with
+        | Some(chronicled, _) -> pages |> List.filter (fun page -> page.Number > chronicled.Number)
+        | None -> pages
+
+    let full = since |> List.skip (max 0 (since.Length - chronicleFullPages))
+    let fullFrom = full |> List.tryHead |> Option.map _.Number |> Option.defaultValue Int32.MaxValue
+
+    let pageLines (page: Page) =
+        let name = if page.Number = 0 then "The opening" else $"Page {page.Number}"
+        let summary = page.Summary.Trim()
+
+        [ if page.Number >= fullFrom then
+              ""
+              $"{name}: {summary}"
+
+              if not (String.IsNullOrWhiteSpace page.Narration) then
+                  page.Narration.Trim()
+          else
+              $"{name}: {summary}" ]
+
+    [ $"STORY: {story.Trim()}"
+      $"""THE PARTY: {String.Join(", ", party)}"""
+      match previous with
+      | Some(chronicled, chronicle) ->
+          ""
+          $"THE CHRONICLE SO FAR (the opening to page {chronicled.Number}):"
+          chronicle.WholeStory.Trim()
+      | None -> ()
+      ""
+      "THE PAGES SINCE:"
+      yield! since |> List.collect pageLines
+      ""
+      "Write the chronicle with these pages folded in." ]
+    |> String.concat "\n"
+
+/// `text` on one line, spaces collapsed, cut to `limit` characters at the last sentence's end inside it (or at a word,
+/// with an ellipsis, when no sentence ends there).
+let private tidyAccount (limit: int) (text: string) =
+    let single =
+        String.Join(" ", text.Split([| ' '; '\t'; '\r'; '\n' |], StringSplitOptions.RemoveEmptyEntries))
+
+    if single.Length <= limit then
+        single
+    else
+        let cut = single.Substring(0, limit)
+
+        match cut.LastIndexOfAny [| '.'; '!'; '?' |] with
+        | stop when stop > limit / 2 -> cut.Substring(0, stop + 1)
+        | _ ->
+            match cut.LastIndexOf ' ' with
+            | space when space > 0 -> cut.Substring(0, space).TrimEnd(',', ';', ':') + "…"
+            | _ -> cut + "…"
+
+/// The entry after the last of `pages` from the chronicler's answer, or Error when either account is empty (the entry
+/// is then due again after the next page).
+let tidyChronicle (pages: Page list) (reply: Schema.ChronicleReply) : Result<Chronicle, string> =
+    let from =
+        latestChronicle pages |> Option.map (fun (page, _) -> page.Number + 1) |> Option.defaultValue 0
+
+    let these = tidyAccount maxThesePages reply.ThesePages
+    let whole = tidyAccount maxWholeStory reply.WholeStory
+
+    if these = "" || whole = "" then
+        Error "the chronicler wrote an empty account"
+    else
+        Ok
+            { From = from
+              ThesePages = these
+              WholeStory = whole }
 
 // ---------- Player-bot (evals only; docs/PLAN.md "Scenarios", #122) ----------
 

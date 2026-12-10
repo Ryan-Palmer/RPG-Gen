@@ -194,6 +194,20 @@ type Aside =
       Rejected: Rejection list
       Events: Event list }
 
+/// The rolling chronicle (#29): every few pages the chronicler re-tells the story so far from what the players have
+/// read, after the page it is written on. The slice then carries the whole story in short and one line per page since
+/// (Prompts.storySoFar); the Journal shows each entry's account of its pages. Stored beside the page log (Store:
+/// chronicle.jsonl), so a torn-out page takes its entry with it and a fork keeps those up to its page.
+type Chronicle =
+    {
+        /// The first page `ThesePages` tells of; it ends with the page the entry is on.
+        From: int
+        /// What happened on pages From to this one, in a few plain sentences.
+        ThesePages: string
+        /// The whole story up to this page, in short: the earlier entry's with these pages folded in.
+        WholeStory: string
+    }
+
 type Page =
     {
         Number: int // 0 is the opening page (story setup)
@@ -227,6 +241,9 @@ type Page =
         /// it begins one and the model answered; None otherwise (and in older logs): the chapter keeps its code-made name.
         /// Kept on the log so a title never changes. Missing = None.
         ChapterTitle: string option
+        /// The chronicle entry written after this page (#29), if one was. Never written in pages.jsonl (Store merges
+        /// chronicle.jsonl on load). Missing = None.
+        Chronicle: Chronicle option
     }
 
 /// Where a forked story came from: the parent story and the page the fork was taken at (its pages 0..Page are the parent's).

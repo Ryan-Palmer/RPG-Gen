@@ -167,6 +167,8 @@ type Engraver =
             Illustrator: Illustrator option
             /// Draws a story's cover once, after a page picture, when it has none (#38).
             Covers: CoverArtist option
+            /// Writes the chronicle entry after a page, when one is due (#29), behind its picture.
+            Chronicler: Chronicles.Chronicler option
             Log: string -> unit
             /// The pictures being drawn: done when the drawing is over and its turn has let go of the story. A shared
             /// concurrent sink (the CLAUDE.md exception to "no mutable state"), like the scribes.
@@ -177,6 +179,7 @@ type Engraver =
 let engraver (illustrator: Illustrator) (log: string -> unit) =
     { Illustrator = Some illustrator
       Covers = None
+      Chronicler = None
       Log = log
       Drawing = ConcurrentDictionary() }
 
@@ -188,6 +191,7 @@ let withCovers (artist: CoverArtist) (engraver: Engraver) = { engraver with Cove
 let none () =
     { Illustrator = None
       Covers = None
+      Chronicler = None
       Log = ignore
       Drawing = ConcurrentDictionary() }
 
@@ -196,11 +200,72 @@ let none () =
 /// turn holds the pen); across stories a picture does not wait for another story's turn already running.
 let settled (engraver: Engraver) : Task = Task.WhenAll engraver.Drawing.Values
 
-/// Write a page, store it and show it, then draw its picture. `write` is the backend's opening or turn; its own
-/// PageReady is held until the page is stored, so PageReady always means "stored". After that nothing fails the page:
-/// the picture is drawn on the server's own time (a reader who leaves does not cancel it; ComfyUI's own timeouts
-/// bound it), recorded in pictures.jsonl and sent as PictureReady, or logged when it cannot be made. `letGo` runs once
-/// the drawing is over (a turn gives back the story's pen there), before anyone waiting in `settled` goes on.
+/// The engraver, also writing each story's chronicle entry when one is due (#29), after the page's picture and cover.
+let withChronicler (chronicler: Chronicles.Chronicler) (engraver: Engraver) =
+    { engraver with
+        Chronicler = Some chronicler }
+
+/// Draw a stored page's picture (and the story's cover, when it has none), record it and send PictureReady; log what
+/// cannot be made. Never fails.
+let private drawPicture
+    (engraver: Engraver)
+    (illustrator: Illustrator)
+    (root: Store.StoriesRoot)
+    (story: Store.Story)
+    (page: Page)
+    (emit: Emit)
+    =
+    task {
+        let header = story.Header
+        emit (Pipeline.Stage "illustrating")
+
+        let! drawing =
+            task {
+                try
+                    return! illustrator story page.Number CancellationToken.None
+                with error ->
+                    return Error error.Message
+            }
+
+        match drawing with
+        | Ok illustration ->
+            match illustration.Freed with
+            | Ok _ -> ()
+            | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: picture made, but {error}"
+
+            let recorded = picture page.Number illustration
+
+            match Store.appendPicture root header.Id recorded with
+            | Ok() -> emit (Pipeline.PictureReady recorded)
+            | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: picture made, but {error}"
+
+            // The cover, behind the page's picture and only after one was made (a ComfyUI that cannot draw pages costs
+            // no second wait). Still under this drawing, so turns wait for it too.
+            match engraver.Covers with
+            | Some artist when not (hasCover root header.Id) ->
+                let! covered =
+                    task {
+                        try
+                            return! artist story CancellationToken.None
+                        with error ->
+                            return Error error.Message
+                    }
+
+                match covered with
+                | Ok { Freed = Error error } -> engraver.Log $"story {header.Id}: cover made, but {error}"
+                | Ok _ -> ()
+                | Error error -> engraver.Log $"story {header.Id}: no cover ({error})"
+            | _ -> ()
+        | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: no picture ({error})"
+    }
+
+/// Write a page, store it and show it, then draw its picture and write the chronicle entry when one is due (#29).
+/// `write` is the backend's opening or turn; its own PageReady is held until the page is stored, so PageReady always
+/// means "stored". After that nothing fails the page: the picture is drawn on the server's own time (a reader who
+/// leaves does not cancel it; ComfyUI's own timeouts bound it), recorded in pictures.jsonl and sent as PictureReady,
+/// or logged when it cannot be made; then the chronicle entry, recorded in chronicle.jsonl and sent as ChronicleReady
+/// (Chronicles.recorder bounds and logs it). `letGo` runs once both are over (a turn gives back the story's pen there),
+/// before anyone waiting in `settled` goes on.
 let pageThenPicture
     (engraver: Engraver)
     (root: Store.StoriesRoot)
@@ -222,12 +287,12 @@ let pageThenPicture
         match! write held ct with
         | Error error -> return Error error
         | Ok page ->
-            match engraver.Illustrator with
-            | None ->
+            match engraver.Illustrator, engraver.Chronicler with
+            | None, None ->
                 let stored = store page
                 stored |> Result.iter (Pipeline.PageReady >> emit)
                 return stored
-            | Some illustrator ->
+            | illustrator, chronicler ->
                 // Registered before the page is stored: whoever finds the page finds its picture to wait for.
                 let drawn = TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
                 let key = Guid.NewGuid()
@@ -241,53 +306,21 @@ let pageThenPicture
                 | Ok page ->
                     try
                         emit (Pipeline.PageReady page)
-                        emit (Pipeline.Stage "illustrating")
 
                         let story: Store.Story =
                             { Header = header
                               Pages = before @ [ page ] }
 
-                        let! drawing =
-                            task {
-                                try
-                                    return! illustrator story page.Number CancellationToken.None
-                                with error ->
-                                    return Error error.Message
-                            }
+                        match illustrator with
+                        | Some illustrator -> do! drawPicture engraver illustrator root story page emit
+                        | None -> ()
 
-                        match drawing with
-                        | Ok illustration ->
-                            match illustration.Freed with
-                            | Ok _ -> ()
-                            | Error error ->
-                                engraver.Log $"story {header.Id}, page {page.Number}: picture made, but {error}"
-
-                            let recorded = picture page.Number illustration
-
-                            match Store.appendPicture root header.Id recorded with
-                            | Ok() -> emit (Pipeline.PictureReady recorded)
-                            | Error error ->
-                                engraver.Log $"story {header.Id}, page {page.Number}: picture made, but {error}"
-
-                            // The cover, behind the page's picture and only after one was made (a ComfyUI that cannot
-                            // draw pages costs no second wait). Still under this drawing, so turns wait for it too.
-                            match engraver.Covers with
-                            | Some artist when not (hasCover root header.Id) ->
-                                let! covered =
-                                    task {
-                                        try
-                                            return! artist story CancellationToken.None
-                                        with error ->
-                                            return Error error.Message
-                                    }
-
-                                match covered with
-                                | Ok { Freed = Error error } ->
-                                    engraver.Log $"story {header.Id}: cover made, but {error}"
-                                | Ok _ -> ()
-                                | Error error -> engraver.Log $"story {header.Id}: no cover ({error})"
-                            | _ -> ()
-                        | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: no picture ({error})"
+                        match chronicler with
+                        | Some chronicler ->
+                            match! chronicler header story.Pages with
+                            | Some line -> emit (Pipeline.ChronicleReady line)
+                            | None -> ()
+                        | None -> ()
                     finally
                         letGo ()
                         engraver.Drawing.TryRemove key |> ignore
