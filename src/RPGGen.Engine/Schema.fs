@@ -277,7 +277,8 @@ type ChapterTitle = { Title: string }
 let chapterTitle = forType<ChapterTitle> Ids.Empty
 
 /// The chronicler's answer (#29): the new pages' account first, then the whole story with them folded in (field order
-/// is the writing order). Lengths are checked in code (Prompts.tidyChronicle), not by the grammar.
+/// is the writing order). Lengths are checked in code (Prompts.tidyChronicle), not by the grammar: a grammar cap
+/// (maxLength) would close the string mid-sentence and lose the newest pages just as a cut would (#152).
 type ChronicleReply =
     { ThesePages: string
       WholeStory: string }

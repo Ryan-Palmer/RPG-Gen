@@ -1040,7 +1040,8 @@ let chronicleEvery = 8
 /// of N pages costs about N summary lines (as its slice did before the chronicle), not N pages of words.
 let chronicleFullPages = 8
 
-/// The longest account the book keeps, in characters: of the new pages, and of the whole story.
+/// The longest account the book keeps, in characters: of the new pages (cut to fit; only the Journal shows it), and of
+/// the whole story (never cut: a longer one is refused, #152, since its tail is the newest pages).
 let maxThesePages = 700
 let maxWholeStory = 1600
 
@@ -1109,11 +1110,14 @@ let chronicleUser (story: string) (party: string list) (pages: Page list) =
       "Write the chronicle with these pages folded in." ]
     |> String.concat "\n"
 
-/// `text` on one line, spaces collapsed, cut to `limit` characters at the last sentence's end inside it (or at a word,
-/// with an ellipsis, when no sentence ends there).
+/// `text` on one line, spaces collapsed.
+let private oneLine (text: string) =
+    String.Join(" ", text.Split([| ' '; '\t'; '\r'; '\n' |], StringSplitOptions.RemoveEmptyEntries))
+
+/// `text` on one line (oneLine), cut to `limit` characters at the last sentence's end inside it (or at a word, with an
+/// ellipsis, when no sentence ends there).
 let private tidyAccount (limit: int) (text: string) =
-    let single =
-        String.Join(" ", text.Split([| ' '; '\t'; '\r'; '\n' |], StringSplitOptions.RemoveEmptyEntries))
+    let single = oneLine text
 
     if single.Length <= limit then
         single
@@ -1127,17 +1131,21 @@ let private tidyAccount (limit: int) (text: string) =
             | space when space > 0 -> cut.Substring(0, space).TrimEnd(',', ';', ':') + "…"
             | _ -> cut + "…"
 
-/// The entry after the last of `pages` from the chronicler's answer, or Error when either account is empty (the entry
-/// is then due again after the next page).
+/// The entry after the last of `pages` from the chronicler's answer, or Error when either account is empty or the
+/// whole story is longer than `maxWholeStory` (the entry is then due again after the next page). The whole story is
+/// never cut (#152): it is told in order, so a cut would drop the newest pages, and the slice (storySoFar) lists one
+/// line per page only after the entry. Refused, the slice keeps the earlier entry and one line for every page since.
 let tidyChronicle (pages: Page list) (reply: Schema.ChronicleReply) : Result<Chronicle, string> =
     let from =
         latestChronicle pages |> Option.map (fun (page, _) -> page.Number + 1) |> Option.defaultValue 0
 
     let these = tidyAccount maxThesePages reply.ThesePages
-    let whole = tidyAccount maxWholeStory reply.WholeStory
+    let whole = oneLine reply.WholeStory
 
     if these = "" || whole = "" then
         Error "the chronicler wrote an empty account"
+    elif whole.Length > maxWholeStory then
+        Error $"the chronicler's whole story is {whole.Length} characters, over {maxWholeStory}"
     else
         Ok
             { From = from
