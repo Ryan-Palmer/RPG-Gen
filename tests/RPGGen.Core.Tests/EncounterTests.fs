@@ -89,20 +89,35 @@ let tests =
           }
 
           test "the party's budget sums each living PC's High budget at their own level" {
-              Expect.equal (Encounter.budget world) 200 "two level-1 PCs"
+              Expect.equal (Encounter.budget High world) 200 "two level-1 PCs"
 
               let levelled = Evolve.fold world [ LevelGained(CharacterId "bram", 3, (bram' world).Hp) ]
 
-              Expect.equal (Encounter.budget levelled) (100 + 400) "levels 1 and 3"
+              Expect.equal (Encounter.budget High levelled) (100 + 400) "levels 1 and 3"
 
               let fallen = Evolve.fold world [ LifeChanged(CharacterId "bram", Dead) ]
-              Expect.equal (Encounter.budget fallen) 100 "the dead are not counted"
+              Expect.equal (Encounter.budget High fallen) 100 "the dead are not counted"
+          }
+
+          test "the tier is a parameter (#154 will make it a setting); today's is High" {
+              Expect.equal Encounter.defaultTier High "today's behaviour"
+              Expect.equal (Encounter.budget Low world) 100 "Low: 50 a level-1 PC"
+              Expect.equal (Encounter.budget Moderate world) 150 "Moderate: 75 a level-1 PC"
+
+              // A brown bear (200 XP) fits High's 200; it is over Moderate's 150 but within its 225 ceiling, and over
+              // Low's 100 and its 150 ceiling.
+              let bear = hostile "Brown Bear" (Some "brown-bear")
+              Expect.isEmpty (errorsOf (Decide.Budget.Strict High) world bear) "High"
+              let errors = errorsOf (Decide.Budget.Strict Moderate) world bear
+              Expect.stringContains errors[0] "may total 150 XP" "Moderate's budget"
+              Expect.isEmpty (errorsOf (Decide.Budget.OneOver Moderate) world bear) "within Moderate's 225 ceiling"
+              Expect.isNonEmpty (errorsOf (Decide.Budget.OneOver Low) world bear) "over Low's 150 ceiling"
           }
 
           test
               "a bandit captain (450 XP) against two level-1 PCs is over; the refusal names the budget and smaller foes" {
               let captain = hostile "Hooded Watchman" (Some "bandit-captain")
-              let errors = errorsOf Decide.Budget.Strict world captain
+              let errors = errorsOf (Decide.Budget.Strict High) world captain
               Expect.isNonEmpty errors "refused"
               Expect.stringContains errors[0] "may total 200 XP" "the budget"
               Expect.stringContains errors[0] "this one is 450 XP" "its XP"
@@ -114,10 +129,12 @@ let tests =
           }
 
           test "under budget, not Hostile, or unchecked: accepted" {
-              Expect.isEmpty (errorsOf Decide.Budget.Strict world (hostile "Cutpurse" (Some "bandit"))) "a bandit"
+              Expect.isEmpty
+                  (errorsOf (Decide.Budget.Strict High) world (hostile "Cutpurse" (Some "bandit")))
+                  "a bandit"
 
               Expect.isEmpty
-                  (errorsOf Decide.Budget.Strict world (npc "Captain Vell" (Some "bandit-captain")))
+                  (errorsOf (Decide.Budget.Strict High) world (npc "Captain Vell" (Some "bandit-captain")))
                   "an Indifferent captain"
 
               Expect.isEmpty
@@ -128,12 +145,12 @@ let tests =
           test "foes already there count; down and dead ones do not" {
               let bears =
                   [ hostile "Brown Bear" (Some "brown-bear") ]
-                  |> Decide.applyOps (budgetCtx Decide.Budget.Strict) world
+                  |> Decide.applyOps (budgetCtx (Decide.Budget.Strict High)) world
                   |> fun (after, _, rejected) ->
                       Expect.isEmpty rejected "a bear fits"
                       after
 
-              let errors = errorsOf Decide.Budget.Strict bears (hostile "Cutpurse" (Some "bandit"))
+              let errors = errorsOf (Decide.Budget.Strict High) bears (hostile "Cutpurse" (Some "bandit"))
               Expect.stringContains errors[0] "200 XP are there already" "the bear is counted"
               Expect.stringContains errors[1] "no Hostile creature fits" "nothing is left"
 
@@ -141,14 +158,19 @@ let tests =
                   bears.Characters.Values |> Seq.find (fun character -> character.Name = "Brown Bear") |> _.Id
 
               let downed = Evolve.fold bears [ LifeChanged(bearId, Down) ]
-              Expect.isEmpty (errorsOf Decide.Budget.Strict downed (hostile "Cutpurse" (Some "bandit"))) "a downed bear"
+
+              Expect.isEmpty
+                  (errorsOf (Decide.Budget.Strict High) downed (hostile "Cutpurse" (Some "bandit")))
+                  "a downed bear"
           }
 
           test "the chapter's one foe over the budget may go up to 1.5 times it, not above (Ryan, 10 Dec)" {
               Expect.equal (Encounter.ceiling 200) 300 "1.5 times 200"
 
               // A captain alone (450 XP) is over the 300 ceiling: refused even as the chapter's first.
-              let errors = errorsOf Decide.Budget.OneOver world (hostile "Hooded Watchman" (Some "bandit-captain"))
+              let errors =
+                  errorsOf (Decide.Budget.OneOver High) world (hostile "Hooded Watchman" (Some "bandit-captain"))
+
               Expect.stringContains errors[0] "may total 200 XP" "the budget"
               Expect.stringContains errors[1] "fits in 300 XP" "what is left, up to the ceiling"
               Expect.stringContains errors[1] "brown-bear (200 XP)" "the strongest that fits"
@@ -157,11 +179,14 @@ let tests =
 
           test "one foe over the budget a page: the first is allowed up to the ceiling, the second refused" {
               let bears, _, _ =
-                  Decide.applyOps (budgetCtx Decide.Budget.Strict) world [ hostile "Brown Bear" (Some "brown-bear") ]
+                  Decide.applyOps
+                      (budgetCtx (Decide.Budget.Strict High))
+                      world
+                      [ hostile "Brown Bear" (Some "brown-bear") ]
 
               let _, events, rejected =
                   Decide.applyOps
-                      (budgetCtx Decide.Budget.OneOver)
+                      (budgetCtx (Decide.Budget.OneOver High))
                       bears
                       [ hostile "Scout Vell" (Some "scout"); hostile "Scout Rusk" (Some "scout") ]
 
@@ -182,14 +207,16 @@ let tests =
 
               let ogreId = ogreWorld.Characters.Values |> Seq.find (fun character -> character.Name = "Ogre") |> _.Id
 
-              let errors = errorsOf Decide.Budget.Strict ogreWorld (SetAttitude(ogreId, Hostile))
+              let errors = errorsOf (Decide.Budget.Strict High) ogreWorld (SetAttitude(ogreId, Hostile))
               Expect.stringContains errors[1] "leave Ogre Indifferent" "keep them as they are"
 
               Expect.isNonEmpty
-                  (errorsOf Decide.Budget.OneOver ogreWorld (SetAttitude(ogreId, Hostile)))
+                  (errorsOf (Decide.Budget.OneOver High) ogreWorld (SetAttitude(ogreId, Hostile)))
                   "an ogre (450 XP) is over the ceiling"
 
-              Expect.isEmpty (errorsOf Decide.Budget.Strict ogreWorld (SetAttitude(ogreId, Friendly))) "not Hostile"
+              Expect.isEmpty
+                  (errorsOf (Decide.Budget.Strict High) ogreWorld (SetAttitude(ogreId, Friendly)))
+                  "not Hostile"
 
               let scoutWorld, _, _ =
                   Decide.applyOps
@@ -201,11 +228,11 @@ let tests =
                   scoutWorld.Characters.Values |> Seq.find (fun character -> character.Name = "Scout") |> _.Id
 
               Expect.isEmpty
-                  (errorsOf Decide.Budget.OneOver scoutWorld (SetAttitude(scoutId, Hostile)))
+                  (errorsOf (Decide.Budget.OneOver High) scoutWorld (SetAttitude(scoutId, Hostile)))
                   "a scout beside a bear: 300 XP, the allowance"
 
               Expect.isNonEmpty
-                  (errorsOf Decide.Budget.Strict scoutWorld (SetAttitude(scoutId, Hostile)))
+                  (errorsOf (Decide.Budget.Strict High) scoutWorld (SetAttitude(scoutId, Hostile)))
                   "with the allowance used"
           }
 
@@ -213,11 +240,11 @@ let tests =
               let opening = [ page 0 [] setupEvents ]
               let captain = hostile "Captain Vell" (Some "bandit-captain")
               let withCaptain = played opening [ captain ]
-              Expect.isFalse (Encounter.allowanceUsed opening) "nothing yet"
-              Expect.isTrue (Encounter.allowanceUsed withCaptain) "the captain used it"
+              Expect.isFalse (Encounter.allowanceUsed High opening) "nothing yet"
+              Expect.isTrue (Encounter.allowanceUsed High withCaptain) "the captain used it"
 
               Expect.equal
-                  (Encounter.overBudgetArrivals world (List.last withCaptain) |> List.map (fst >> _.Name))
+                  (Encounter.overBudgetArrivals High world (List.last withCaptain) |> List.map (fst >> _.Name))
                   [ "Captain Vell" ]
                   "the arrival is found on its page"
 
@@ -225,11 +252,11 @@ let tests =
               let quiet = played (played withCaptain []) []
               let cave = played quiet [ MoveParty(LocationId "ledge-cave") ]
               Expect.equal (Chapters.ofPages cave |> List.map _.First) [ 0; 4 ] "chapter II begins at the cave"
-              Expect.isFalse (Encounter.allowanceUsed cave) "a new chapter"
+              Expect.isFalse (Encounter.allowanceUsed High cave) "a new chapter"
           }
 
           test "the scenario's own foes on the opening page do not use the allowance" {
               let _, events, _ = Decide.applyOps (ctx [ 4 ]) world [ hostile "Captain Vell" (Some "bandit-captain") ]
 
-              Expect.isFalse (Encounter.allowanceUsed [ page 0 [] (setupEvents @ events) ]) "page 0"
+              Expect.isFalse (Encounter.allowanceUsed High [ page 0 [] (setupEvents @ events) ]) "page 0"
           } ]

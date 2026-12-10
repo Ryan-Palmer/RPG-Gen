@@ -13,10 +13,11 @@ type Budget =
     | Unchecked
     /// Checked, and one foe over it may still come (the chapter has had none), if the foes already there fit it and
     /// with that foe they fit 1.5 times it (`Encounter.ceiling`; Ryan, 10 Dec).
-    /// `applyOps` spends it: a later op on the same page is Strict.
-    | OneOver
-    /// Checked; no foe over it may come.
-    | Strict
+    /// `applyOps` spends it: a later op on the same page is Strict. The tier is the SRD difficulty the budget uses
+    /// (`Encounter.defaultTier`, High; #154 will make it a setting).
+    | OneOver of tier: XpAward
+    /// Checked at a tier; no foe over it may come.
+    | Strict of tier: XpAward
 
 type Ctx =
     {
@@ -546,16 +547,21 @@ let private acAfter (world: World) (character: Character) (events: Event list) =
 /// Whether a Hostile arrival (`arrival` as it would stand, Hostile, at its place) fits the encounter budget. `advice`
 /// says what to do instead, given what is left. The first line's wording stays fixed (Eval's rejection kinds).
 let private withinBudget (ctx: Ctx) (world: World) (arrival: Character) (advice: int -> string) : V<unit> =
-    match ctx.Budget, Encounter.over world arrival with
-    | Budget.Unchecked, _
-    | _, None -> Ok()
+    let checkedAt, oneOver =
+        match ctx.Budget with
+        | Budget.Unchecked -> None, false
+        | Budget.OneOver tier -> Some tier, true
+        | Budget.Strict tier -> Some tier, false
+
+    match checkedAt |> Option.bind (fun tier -> Encounter.over tier world arrival) with
+    | None -> Ok()
     // The chapter's one foe over the budget, if the foes already there fit it and with it they fit the ceiling.
-    | Budget.OneOver, Some over when over.WithinCeiling -> Ok()
-    | budget, Some over ->
+    | Some over when oneOver && over.WithinCeiling -> Ok()
+    | Some over ->
         let ceiling = Encounter.ceiling over.Budget
         // Under OneOver, what is left is up to the ceiling (a foe that fits it would come); otherwise up to the budget.
         let left =
-            if budget = Budget.OneOver && over.Spent <= over.Budget then
+            if oneOver && over.Spent <= over.Budget then
                 ceiling - over.Spent
             else
                 max 0 (over.Budget - over.Spent)
@@ -563,10 +569,10 @@ let private withinBudget (ctx: Ctx) (world: World) (arrival: Character) (advice:
         Error
             [ $"over the encounter budget: the party's Hostile foes in one place may total {over.Budget} XP, {over.Spent} XP are there already, and this one is {over.Xp} XP"
               advice left
-              if budget = Budget.Strict then
-                  "this chapter has already had its one foe over the budget"
+              if oneOver then
+                  $"one foe a chapter may go over the budget, but only up to {ceiling} XP in all"
               else
-                  $"one foe a chapter may go over the budget, but only up to {ceiling} XP in all" ]
+                  "this chapter has already had its one foe over the budget" ]
 
 /// What to make instead of a Hostile creature over the budget: a stat block that fits, or a creature not Hostile.
 let private smallerFoe (left: int) =
@@ -1265,24 +1271,25 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
 /// Apply ops in order, each against the world left by the ones before. Rejected ops change nothing.
 let applyOps (ctx: Ctx) (world: World) (ops: Op list) =
     // An op that brings on the chapter's one foe over the encounter budget spends it (#134): later ops are Strict.
-    let spends (world: World) (decided: Event list) =
+    let spends tier (world: World) (decided: Event list) =
         decided
         |> List.exists (fun event ->
             match event with
-            | CharacterCreated character when character.Attitude = Hostile -> (Encounter.over world character).IsSome
+            | CharacterCreated character when character.Attitude = Hostile ->
+                (Encounter.over tier world character).IsSome
             | AttitudeChanged(who, Hostile) ->
                 world.Characters.TryFind who
-                |> Option.exists (fun character -> (Encounter.over world { character with Attitude = Hostile }).IsSome)
+                |> Option.exists (fun character ->
+                    (Encounter.over tier world { character with Attitude = Hostile }).IsSome)
             | _ -> false)
 
     let folder (ctx: Ctx, world, events, rejections) op =
         match decide ctx world op with
         | Ok decided ->
             let ctx =
-                if ctx.Budget = Budget.OneOver && spends world decided then
-                    { ctx with Budget = Budget.Strict }
-                else
-                    ctx
+                match ctx.Budget with
+                | Budget.OneOver tier when spends tier world decided -> { ctx with Budget = Budget.Strict tier }
+                | _ -> ctx
 
             // Concentration ends for anyone the op left unable to act (#24): a condition, a fall to 0 HP.
             let decided = decided @ Spellcasting.lapses (Evolve.fold world decided)

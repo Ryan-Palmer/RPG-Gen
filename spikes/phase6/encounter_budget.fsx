@@ -53,7 +53,7 @@ let measure (folder: string) =
             List.zip pages befores
             |> List.filter (fun (page, _) -> page.Number > 0)
             |> List.collect (fun (page, before) ->
-                Encounter.overBudgetArrivals before page
+                Encounter.overBudgetArrivals High before page
                 |> List.map (fun (character, broke) ->
                     { Story = story
                       Page = page.Number
@@ -82,13 +82,13 @@ let measure (folder: string) =
                           MayStopFighting = Set.empty
                           Budget = budget }
 
-                    let _, _, strict = Decide.applyOps (context Decide.Budget.Strict) before ops
+                    let _, _, strict = Decide.applyOps (context (Decide.Budget.Strict High)) before ops
 
                     let budget =
                         if used.Contains chapter then
-                            Decide.Budget.Strict
+                            Decide.Budget.Strict High
                         else
-                            Decide.Budget.OneOver
+                            Decide.Budget.OneOver High
 
                     let _, events, softRejected = Decide.applyOps (context budget) before ops
 
@@ -98,7 +98,7 @@ let measure (folder: string) =
                             Asides = None
                             Requested = ops
                             Rejected = softRejected }
-                        |> Encounter.overBudgetArrivals before
+                        |> Encounter.overBudgetArrivals High before
                         |> List.isEmpty
                         |> not
 
