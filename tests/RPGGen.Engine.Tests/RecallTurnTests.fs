@@ -15,13 +15,19 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Engine
 
-/// The system message of a chat request (the agent's instructions, or a side question's rule).
+/// The system message of a chat request (the agent's instructions, or a side question's rule), with CRLF turned into
+/// LF: the compass cassette was recorded on Windows, where prompt literals carry CRLF, and on Linux the same prompts
+/// carry LF (as Cassette.key normalises request bodies, #90).
 let private systemOf (body: string) =
     use document = JsonDocument.Parse body
 
     document.RootElement.GetProperty("messages").[0].GetProperty("content").GetString()
     |> Option.ofObj
     |> Option.defaultValue ""
+    |> _.Replace("\r\n", "\n")
+
+/// An agent's instructions as `systemOf` gives them.
+let private normal (instructions: string) = instructions.Replace("\r\n", "\n")
 
 /// A model that answers each request with the first recording (by file name) of the same agent in `folder`, whatever
 /// the request's user turn says, and keeps every request as (system message, body). A request from an agent the
@@ -91,7 +97,7 @@ let private turn (recall: bool) (pages: Page list) (input: string) =
     }
 
 let private bodiesOf (system: string) (sent: (string * string) list) =
-    sent |> List.filter (fun (agent, _) -> agent = system) |> List.map snd
+    sent |> List.filter (fun (agent, _) -> agent = normal system) |> List.map snd
 
 let private hidden =
     [ "hidden-truth-of-the-ferry"
@@ -204,7 +210,7 @@ let tests =
               Expect.isNonEmpty (bodiesOf Prompts.interpreter sentOn) "the Interpreter was asked"
 
               for system, body in sentOn do
-                  if system <> Prompts.resolver then
+                  if system <> normal Prompts.resolver then
                       Expect.isFalse (body.Contains Recall.heading) "no other request has the section"
 
               // The notebook is in no request and in nothing that was embedded.
