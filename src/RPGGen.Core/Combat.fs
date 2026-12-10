@@ -160,7 +160,6 @@ module Combat =
             { Round = 1
               Order = order
               Timers = []
-              DeathSaves = Map.empty
               StartedOnPage = page },
         rolls
 
@@ -206,7 +205,7 @@ module Combat =
     // ---------- who the round's orders may name (§5, §6; Engine `Schema.Ids.forFight`) ----------
 
     /// The combatants on one side who can act this round, in initiative order: standing (alive and here) and able
-    /// to act. The downed are left out: their turn is code's (a death save).
+    /// to act. The downed are left out: their turn is code's (a death save, #26).
     let actors (world: World) (combat: Combat) (side: Side) =
         standingOn world combat side
         |> List.filter (fun combatant -> world.Characters.TryFind combatant.Id |> Option.exists Sheet.canAct)
@@ -558,8 +557,10 @@ module Combat =
         | NoRoll _ -> add state (Unrolled actor.Id) []
         | Impossible reason -> add state (Refused(actor.Id, reason)) []
         | TakeRest _ -> add state (Refused(actor.Id, "there is no resting in a fight")) []
-        | Check(_, check, difficulty, advantage) ->
-            add state (Checks.check rng world actor check difficulty advantage) []
+        | Check(reason, check, difficulty, advantage) ->
+            let roll = Checks.check rng world actor check difficulty advantage
+            // A Medicine check can stabilise a dying companion (#26).
+            add state roll (Decide.stabilise world actor (order.Intent + " " + reason) roll)
         | Contest(check, opponentId, opposing) ->
             match world.Characters.TryFind opponentId with
             | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->
@@ -675,8 +676,9 @@ module Combat =
             | _ -> taken
 
     /// Play one round: every combatant in the order at the round's start takes its turn in initiative order, against
-    /// the world the turns before it left. Someone Down, Dead or unable to act at their turn (even if they fell
-    /// earlier this round) is Skipped, never Refused; Down party members' death saves arrive with #26. A combatant's
+    /// the world the turns before it left. A downed party member's turn is a death save (`Decide.deathSave`, from its
+    /// own stream; Skipped "stable" once stable), even if they fell earlier this round. Anyone else Down, Dead or
+    /// unable to act at their turn is Skipped, never Refused. A combatant's
     /// first order is its action; a second is Refused ("one action per round") after its turn; orders from anyone
     /// outside the order are Refused at the end. A foe that yielded, or anyone not here, is Skipped. When the whole
     /// party yields, the foes accept: their turns are Skipped and the round ends the fight Surrendered (no XP). Every die on a turn comes from the turn-taker's stream (`streamOf`;
@@ -719,6 +721,12 @@ module Combat =
                         let afterTurn =
                             match state.Outcome.World.Characters.TryFind combatant.Id with
                             | None -> add state (Skipped(combatant.Id, "gone")) []
+                            // A downed party member's turn is a death save (#26), even if they fell this round.
+                            | Some character when DeathSaves.rolling character ->
+                                let roll, events = Decide.deathSave (streamOf combatant.Id) character
+                                add state roll events
+                            | Some character when character.Kind = PlayerCharacter && character.Life = Down ->
+                                add state (Skipped(combatant.Id, "stable")) []
                             | Some character when not (Sheet.canAct character) ->
                                 add state (Skipped(combatant.Id, lostTurn character)) []
                             | Some _ ->
@@ -970,6 +978,12 @@ module Combat =
                 let defeated = fight.Order |> List.filter (fun combatant -> combatant.Side = FoeSide) |> List.map _.Id
 
                 FightEnded FightEnd.Won :: Decide.awardFightXp world defeated
+            // D3: a beaten party is captured or left for dead, not finished off, so the dying become stable.
+            | Some FightEnd.PartyFell ->
+                [ for character in world.Party |> List.choose world.Characters.TryFind do
+                      if DeathSaves.rolling character then
+                          DeathSaveRolled(character.Id, DeathSaves.stable)
+                  FightEnded FightEnd.PartyFell ]
             | Some other -> [ FightEnded other ]
             | None -> endRound world
 

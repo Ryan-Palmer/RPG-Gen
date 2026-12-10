@@ -148,8 +148,9 @@ let partyLevel (world: World) =
     | members -> (members |> List.sumBy _.Level) / members.Length
 
 /// HP after damage (temporary HP first), and what that does to life: a PC at 0 HP goes Down (unconscious);
-/// damage that leaves at least the HP maximum still to take kills outright; an NPC at 0 HP dies.
-let damage (character: Character) (amount: int) (damageType: DamageType) (reason: string) =
+/// damage that leaves at least the HP maximum still to take kills outright; an NPC at 0 HP dies. Damage to a PC who
+/// is already Down is a death-save failure, two from a Critical Hit (`critical`); a third failure kills (#26).
+let hurt (critical: bool) (character: Character) (amount: int) (damageType: DamageType) (reason: string) =
     // SRD 5.2.1 Rage: "Resistance to Bludgeoning, Piercing, and Slashing damage" (Resistance halves, rounded down; #27).
     let amount =
         match damageType with
@@ -179,13 +180,17 @@ let damage (character: Character) (amount: int) (damageType: DamageType) (reason
               // A timed Prone (a shove, a fall) becomes untimed: it must not run out while they are down.
               if character.Conditions.TryFind Prone <> Some None then
                   ConditionAdded(character.Id, Prone, None)
-      elif
-          current = 0
-          && character.Life = Down
-          && character.Kind = PlayerCharacter
-          && overflow >= character.Hp.Max
-      then
-          LifeChanged(character.Id, Dead) ]
+      elif current = 0 && character.Life = Down && character.Kind = PlayerCharacter && amount > 0 then
+          let tally = DeathSaves.afterDamage critical (DeathSaves.ofCharacter character)
+
+          if overflow >= character.Hp.Max || DeathSaves.isDead tally then
+              LifeChanged(character.Id, Dead)
+          else
+              DeathSaveRolled(character.Id, tally) ]
+
+/// `hurt` by anything but a Critical Hit.
+let damage (character: Character) (amount: int) (damageType: DamageType) (reason: string) =
+    hurt false character amount damageType reason
 
 /// `damage`, then Concentration (#24): a concentrating character who took damage makes the Constitution save, and one
 /// who went down or died loses it. `world` is the world before the damage. Dice are drawn only for a concentrating
@@ -193,12 +198,13 @@ let damage (character: Character) (amount: int) (damageType: DamageType) (reason
 let damageRolled
     (rng: Rng)
     (world: World)
+    (critical: bool)
     (character: Character)
     (amount: int)
     (damageType: DamageType)
     (reason: string)
     =
-    let hurt = damage character amount damageType reason
+    let hurt = hurt critical character amount damageType reason
 
     // The save's DC is half the damage taken: what the Damaged event records, after resistance (Rage halves B/P/S).
     let taken =
@@ -222,6 +228,55 @@ let heal (character: Character) (amount: int) =
       if character.Life = Down && hp.Current > 0 then
           LifeChanged(character.Id, Alive)
           ConditionRemoved(character.Id, Unconscious) ]
+
+/// One death saving throw (SRD 5.2.1, #26): a d20 with no modifier. 10 or more is a success, under 10 a failure, a 1
+/// two failures; three successes make the character stable, three failures kill; a 20 wakes them with 1 HP. The roll
+/// carries the tally after it (0/0 on a 20). No tally event on death or waking: those end it (Evolve).
+let deathSave (rng: Rng) (character: Character) =
+    let die = Checks.rollD20 rng Normal 0
+
+    match DeathSaves.afterRoll die.Kept (DeathSaves.ofCharacter character) with
+    | None -> DeathSave(character.Id, die, DeathSaves.none), heal character 1
+    | Some tally when DeathSaves.isDead tally ->
+        DeathSave(character.Id, die, tally), [ LifeChanged(character.Id, Dead) ]
+    | Some tally -> DeathSave(character.Id, die, tally), [ DeathSaveRolled(character.Id, tally) ]
+
+/// A successful Medicine check stabilises a dying party member here (SRD 5.2.1: DC 10 Wisdom (Medicine)): the one the
+/// check's words name, else the only one dying. A check has no target in its schema, so code picks (#26).
+let stabilise (world: World) (actor: Character) (words: string) (roll: RollResult) =
+    match roll with
+    | Checked(_, SkillCheck Medicine, _, _, true) ->
+        let dying =
+            world.Party
+            |> List.choose world.Characters.TryFind
+            |> List.filter (fun character ->
+                character.Id <> actor.Id && character.Location = actor.Location && DeathSaves.rolling character)
+
+        let named =
+            dying
+            |> List.filter (fun character -> Cues.namesSomeone character.Name (Id.character character.Id) words)
+
+        match named, dying with
+        | [ one ], _
+        | [], [ one ] -> [ DeathSaveRolled(one.Id, DeathSaves.stable) ]
+        | _ -> []
+    | _ -> []
+
+/// The death saves of a page that is not a round page (#110, Ryan's call: one per page, as the rules ask each turn):
+/// every party member dying both at the page's start (`before`) and after its events (`after`), each from its own
+/// stream (`Rng.forKey ... "death-save:<id>"`, so no other die moves). One who fell on this page saves from the next.
+/// Returns the rolls and the events, in party order.
+let pageDeathSaves (storySeed: uint64) (page: int) (before: World) (after: World) =
+    let dying (world: World) id = world.Characters.TryFind id |> Option.filter DeathSaves.rolling
+
+    after.Party
+    |> List.choose (fun id ->
+        match dying before id, dying after id with
+        | Some _, Some character ->
+            Some(deathSave (Rng.forKey storySeed page ("death-save:" + Id.character id)) character)
+        | _ -> None)
+    |> List.unzip
+    |> fun (rolls, events) -> rolls, List.concat events
 
 /// Conditions whose time is up when the clock reaches `now`. A downed character's Unconscious and Prone never expire:
 /// only healing ends them (#82, #94), even if a timed Prone was there before the fall.
@@ -373,14 +428,14 @@ let arcaneRecovery (character: Character) =
 /// Rests for the whole party (SRD). Short rest: one hour; spend Hit Dice (rolled, plus Con) while at least
 /// half a die's worth of HP is missing; short-rest pools refill. Long rest: eight hours; full HP, all Hit Dice,
 /// every pool, one level of Exhaustion removed.
-/// Phase 1 rule (docs/rules-cuts.md): with no death saves yet, a character who is Down is stable and wakes on a
-/// rest: on a short rest with 1 HP (the SRD's "a stable creature regains 1 HP after 1d4 hours") and may then
-/// spend Hit Dice; on a long rest, fully healed. The dead stay dead.
+/// A stable character who is Down wakes on a rest (docs/rules-cuts.md): on a short rest with 1 HP (the SRD's "a stable
+/// creature regains 1 HP after 1d4 hours") and may then spend Hit Dice; on a long rest, fully healed. One still
+/// making death saves gains nothing from it (#26); the page's death save still comes. The dead stay dead.
 let rest (rng: Rng) (world: World) (kind: RestKind) =
     let members =
         world.Party
         |> List.choose world.Characters.TryFind
-        |> List.filter (fun character -> character.Life <> Dead)
+        |> List.filter (fun character -> character.Life <> Dead && not (DeathSaves.rolling character))
 
     // Short rest: pools that refill on one, and one use of those that regain one (Rage, Second Wind, Channel
     // Divinity, Wild Shape; #27). Long rest: every pool.
@@ -526,7 +581,8 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
           Tags = Set.empty
           Spells = None // no SRD stat block here casts spells
           Concentration = None
-          Active = None }
+          Active = None
+          DeathSaves = None }
 
     let wanted =
         [ for key in statBlock.Gear do
@@ -808,7 +864,7 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
 
             let level = if character.Kind = PlayerCharacter then character.Level else partyLevel world
             let _, amount = Rng.roll ctx.Rng (Srd.hazardDamage severity level)
-            return damageRolled ctx.Rng world character amount damageType reason
+            return damageRolled ctx.Rng world false character amount damageType reason
         }
 
     | Fall(who, feet, reason) ->
@@ -820,7 +876,7 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
             | None -> return [] // under 10 feet: no damage (SRD)
             | Some dice ->
                 let _, amount = Rng.roll ctx.Rng dice
-                let hurt = damageRolled ctx.Rng world character amount Bludgeoning reason
+                let hurt = damageRolled ctx.Rng world false character amount Bludgeoning reason
 
                 let dead =
                     hurt
@@ -1364,7 +1420,7 @@ let private castPaid (free: string option) (rng: Rng) (world: World) (request: C
 
         let hurt (state: Resolving) (target: Character) amount damageType =
             if amount > 0 && target.Life <> Dead then
-                damageRolled rng state.World target amount damageType reason
+                damageRolled rng state.World false target amount damageType reason
             else
                 []
 
@@ -1733,7 +1789,7 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : V<FeatureOutcom
 
                     let hurt =
                         if taken > 0 then
-                            damageRolled rng world found taken Radiant $"{user.Name}'s Divine Spark"
+                            damageRolled rng world false found taken Radiant $"{user.Name}'s Divine Spark"
                         else
                             []
 
@@ -1787,7 +1843,7 @@ let sneakAttack (rng: Rng) (world: World) (attacker: Character) (weapon: ItemId 
             && ClassFeatures.sneakAttackApplies world attacker target weaponData d20.Advantage
             ->
             let _, extra = Rng.roll rng (ClassFeatures.sneakAttackDice attacker critical)
-            extra, damageRolled rng world target extra data.DamageType $"{attacker.Name}'s Sneak Attack"
+            extra, damageRolled rng world critical target extra data.DamageType $"{attacker.Name}'s Sneak Attack"
         | _ -> 0, []
     | _ -> 0, []
 

@@ -51,7 +51,6 @@ let private fighting zone (current: World) =
                       Initiative = 10
                       Zone = Some zone } ]
                 Timers = []
-                DeathSaves = Map.empty
                 StartedOnPage = 3 } ]
 
 let private dice (rolls: (CharacterId * int list) list) =

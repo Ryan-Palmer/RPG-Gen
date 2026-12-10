@@ -938,6 +938,16 @@ let turn
 
                 Combat.ambush header.Seed number world2 accepted
 
+        // Off a round page, every party member dying since the page began makes one death save (#26, #110), each
+        // from its own stream; nobody else's dice move, and a page with nobody dying rolls nothing.
+        let closing, ambushRolls =
+            match play with
+            | Some _ -> closing, ambushRolls
+            | None ->
+                let saveRolls, saves = Decide.pageDeathSaves header.Seed number world0 (Evolve.fold world2 closing)
+
+                closing @ saves, ambushRolls @ saveRolls
+
         let world3 = Evolve.fold world2 closing
 
         // 4. Narrate

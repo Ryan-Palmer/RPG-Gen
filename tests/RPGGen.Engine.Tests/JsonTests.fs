@@ -99,12 +99,18 @@ let tests =
                       [ { Who = wolf
                           Condition = Prone
                           EndsAfterRound = 2 } ]
-                    DeathSaves = Map [ CharacterId "bram", { Successes = 1; Failures = 0 } ]
                     StartedOnPage = 3 }
 
               pinned
                   (FightBegan fight)
-                  """{"FightBegan":{"Round":1,"Order":[{"Id":"mira","Side":"PartySide","Initiative":18},{"Id":"wolf","Side":"FoeSide","Initiative":12,"Zone":"Near"}],"Timers":[{"Who":"wolf","Condition":"Prone","EndsAfterRound":2}],"DeathSaves":{"bram":{"Successes":1,"Failures":0}},"StartedOnPage":3}}"""
+                  """{"FightBegan":{"Round":1,"Order":[{"Id":"mira","Side":"PartySide","Initiative":18},{"Id":"wolf","Side":"FoeSide","Initiative":12,"Zone":"Near"}],"Timers":[{"Who":"wolf","Condition":"Prone","EndsAfterRound":2}],"StartedOnPage":3}}"""
+
+              // Logs written before #26 kept the tally in the fight: the field is ignored on reading.
+              Expect.equal
+                  (Json.deserialize<Event>
+                      """{"FightBegan":{"Round":1,"Order":[{"Id":"mira","Side":"PartySide","Initiative":18},{"Id":"wolf","Side":"FoeSide","Initiative":12,"Zone":"Near"}],"Timers":[{"Who":"wolf","Condition":"Prone","EndsAfterRound":2}],"DeathSaves":{"bram":{"Successes":1,"Failures":0}},"StartedOnPage":3}}""")
+                  (Ok(FightBegan fight))
+                  "an old FightBegan still reads"
 
               pinned (CombatantLeft(wolf, LeftHow.Fled)) """{"CombatantLeft":{"who":"wolf","how":"Fled"}}"""
 

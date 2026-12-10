@@ -58,7 +58,6 @@ let private fighting (order: Combatant list) (current: World) =
               { Round = 1
                 Order = order
                 Timers = []
-                DeathSaves = Map.empty
                 StartedOnPage = 3 } ]
 
 let private combatOf (current: World) =
@@ -418,24 +417,28 @@ let private defaultTests =
 let private roundTests =
     testList
         "round"
-        [ test "a member downed earlier in the round takes no turn" {
+        [ test "a member downed earlier in the round makes a death save on its turn, not its order (#26)" {
               let current = arena |> withHp bramId 3 |> fighting [ foe wolfId 20 Close; party bramId 10 ]
               // Bite +4: 15 hits AC 18, and at least 3 damage downs Bram at 3 HP.
               let outcome =
                   freshRound
-                      (dice [ wolfId, [ 15; 1; 1 ]; bramId, [] ])
+                      (dice [ wolfId, [ 15; 1; 1 ]; bramId, [ 12 ] ])
                       current
                       [ attack wolfId bramId None; attack bramId wolfId (weaponOf bramId current) ]
 
               match outcome.Rolls with
-              | [ Attacked(attacker, target, _, _, _, true, _, _); Skipped(skipped, "down") ] ->
+              | [ Attacked(attacker, target, _, _, _, true, _, _); DeathSave(saver, roll, tally) ] ->
                   Expect.equal
-                      (attacker, target, skipped)
+                      (attacker, target, saver)
                       (wolfId, bramId, bramId)
-                      "the wolf downs Bram, whose turn is lost"
+                      "the wolf downs Bram, whose turn is a death save"
+
+                  Expect.equal roll.Kept 12 "from Bram's own stream"
+                  Expect.equal tally { Successes = 1; Failures = 0 } "a success"
               | other -> failtestf "%A" other
 
               Expect.equal (bram' outcome.World).Life Down "Bram is down"
+              Expect.equal (bram' outcome.World).DeathSaves (Some { Successes = 1; Failures = 0 }) "the tally kept"
           }
 
           test "a foe killed before its turn takes none; a member whose target fell attacks another" {
@@ -498,7 +501,11 @@ let private roundTests =
 
               Expect.equal
                   (advantages (
-                      Combat.round (dice [ wolfId, [ 15; 3 ]; greyId, [ 15; 3 ] ]) (set [ bramId ]) stunned orders
+                      Combat.round
+                          (dice [ wolfId, [ 15; 3 ]; greyId, [ 15; 3 ]; bramId, [ 10 ] ])
+                          (set [ bramId ])
+                          stunned
+                          orders
                    )
                    |> List.head)
                   (wolfId, Advantage)

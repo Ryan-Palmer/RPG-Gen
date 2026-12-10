@@ -112,10 +112,11 @@ let tests =
                                   current.Characters[id]
                                   current.Characters[id].Hp.Current
                                   Bludgeoning
-                                  "fall"))
+                                  "fall"
+                               @ [ DeathSaveRolled(id, DeathSaves.stable) ]))
                       world
 
-              Expect.equal [ (mira' down).Life; (bram' down).Life ] [ Down; Down ] "both down"
+              Expect.equal [ (mira' down).Life; (bram' down).Life ] [ Down; Down ] "both down (and stable, #26)"
 
               let groan =
                   { Actor = miraId
@@ -445,7 +446,11 @@ let tests =
           }
 
           test "a rest stands up a Prone member who is awake (#88)" {
-              let down = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
+              let down =
+                  Evolve.fold
+                      world
+                      (Decide.damage (mira' world) 9 Bludgeoning "fall" @ [ DeathSaveRolled(miraId, DeathSaves.stable) ]) // stable: a rest wakes her (#26)
+
               let rested = Evolve.fold down (Decide.rest (Rng.fixedRolls [ 1 ]) down ShortRest)
               Expect.equal (mira' rested).Life Alive "awake"
               Expect.isFalse ((mira' rested).Conditions.ContainsKey Prone) "on her feet"
@@ -856,7 +861,10 @@ let tests =
           }
 
           test "a timed Unconscious on a downed PC (old state) never expires, and a rest removes it once (#82)" {
-              let down = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
+              let down =
+                  Evolve.fold
+                      world
+                      (Decide.damage (mira' world) 9 Bludgeoning "fall" @ [ DeathSaveRolled(miraId, DeathSaves.stable) ]) // stable: a rest wakes her (#26)
 
               let timed =
                   Evolve.fold
@@ -1051,8 +1059,12 @@ let tests =
               Expect.isTrue (unarmed.Attacked.Contains(CharacterId "wolf")) ""
           }
 
-          test "a downed PC wakes with 1 HP on a short rest, then spends Hit Dice" {
-              let down = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
+          test "a stable downed PC wakes with 1 HP on a short rest, then spends Hit Dice" {
+              let down =
+                  Evolve.fold
+                      world
+                      (Decide.damage (mira' world) 9 Bludgeoning "fall" @ [ DeathSaveRolled(miraId, DeathSaves.stable) ]) // stable: a rest wakes her (#26)
+
               Expect.equal (mira' down).Life Down ""
               let rested = Evolve.fold down (Decide.rest (Rng.fixedRolls [ 3 ]) down ShortRest)
               Expect.equal (mira' rested).Life Alive ""
@@ -1129,7 +1141,10 @@ let tests =
           test "mechanics: a rest given to a downed character still rests the party" {
               // Heldout gate, 9 Dec (compass s2 p11): "We sleep in the lee of the cliff" put the LongRest on the
               // downed Mira; it was refused and the party never slept.
-              let down = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
+              let down =
+                  Evolve.fold
+                      world
+                      (Decide.damage (mira' world) 9 Bludgeoning "fall" @ [ DeathSaveRolled(miraId, DeathSaves.stable) ]) // stable: a rest wakes her (#26)
 
               let sleep =
                   { Actor = miraId

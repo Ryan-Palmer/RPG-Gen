@@ -605,7 +605,7 @@ let concentration =
               let wren = who "wren" slept
 
               // 1 + Con 1 fails DC 10: the sleepers wake.
-              let failed = Decide.damageRolled (Rng.fixedRolls [ 1 ]) slept wren 4 Piercing "an arrow"
+              let failed = Decide.damageRolled (Rng.fixedRolls [ 1 ]) slept false wren 4 Piercing "an arrow"
 
               Expect.contains
                   failed
@@ -615,7 +615,7 @@ let concentration =
               Expect.contains failed (ConditionRemoved(CharacterId "wolf", Incapacitated)) "the wolf wakes"
 
               // 9 + 1 = 10 meets DC 10.
-              let kept = Decide.damageRolled (Rng.fixedRolls [ 9 ]) slept wren 4 Piercing "an arrow"
+              let kept = Decide.damageRolled (Rng.fixedRolls [ 9 ]) slept false wren 4 Piercing "an arrow"
               Expect.isFalse (kept |> List.exists _.IsConcentrationEnded) "kept"
 
               let save amount =
@@ -660,14 +660,14 @@ let concentration =
 
               let wren = who "wren" sturdy
               // 30 piercing is 15 after the Rage: DC 10 (1 + Con 1 fails it); unresisted, 30 would be DC 15.
-              let resisted = Decide.damageRolled (Rng.fixedRolls [ 1 ]) sturdy wren 30 Piercing "an arrow"
+              let resisted = Decide.damageRolled (Rng.fixedRolls [ 1 ]) sturdy false wren 30 Piercing "an arrow"
 
               Expect.contains
                   resisted
                   (ConcentrationEnded(CharacterId "wren", "sleep", "failed a DC 10 Constitution save (2)"))
                   "DC from the 15 taken"
 
-              let burned = Decide.damageRolled (Rng.fixedRolls [ 1 ]) sturdy wren 30 Fire "a torch"
+              let burned = Decide.damageRolled (Rng.fixedRolls [ 1 ]) sturdy false wren 30 Fire "a torch"
 
               Expect.contains
                   burned
@@ -682,6 +682,7 @@ let concentration =
                   Decide.damageRolled
                       (Rng.fixedRolls [])
                       slept
+                      false
                       (who "wren" slept)
                       (who "wren" slept).Hp.Current
                       Piercing

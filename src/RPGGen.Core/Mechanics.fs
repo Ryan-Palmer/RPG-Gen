@@ -54,8 +54,8 @@ let strike
 
         let events =
             match roll with
-            | Attacked(_, _, name, _, _, true, _, amount) ->
-                [ yield! Decide.damageRolled rng world target amount damageType $"{actor.Name}'s {name}"
+            | Attacked(_, _, name, _, _, true, critical, amount) ->
+                [ yield! Decide.damageRolled rng world critical target amount damageType $"{actor.Name}'s {name}"
                   if target.Kind = NonPlayer && target.Attitude <> Hostile then
                       AttitudeChanged(target.Id, Hostile) ]
             | _ ->
@@ -95,8 +95,10 @@ let private act (rng: Rng) (outcome: Outcome) (actor: Character) (action: Planne
     | Dodge _
     | Flee _
     | Yield _ -> refuse outcome actor.Id "there is no fight"
-    | Check(_, kind, difficulty, advantage) ->
-        commit outcome (Checks.check rng world actor kind difficulty advantage) []
+    | Check(reason, kind, difficulty, advantage) ->
+        let roll = Checks.check rng world actor kind difficulty advantage
+        // A Medicine check can stabilise a dying companion (#26).
+        commit outcome roll (Decide.stabilise world actor (action.Intent + " " + reason) roll)
     | Contest(kind, opponentId, opposing) ->
         match world.Characters.TryFind opponentId with
         | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->

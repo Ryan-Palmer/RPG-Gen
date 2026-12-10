@@ -126,6 +126,15 @@ let tests =
                        | DeathSave(who, _, _) -> who = bram
                        | _ -> false))
                   "Bram's death save"
+
+              // Core's rules (#26): a 13 is one success, kept on his sheet after the fight is won.
+              let after = Evolve.ofPages fight.Pages
+              Expect.isNone after.Combat "the fight is over"
+
+              Expect.equal
+                  after.Characters[bram].DeathSaves
+                  (Some { Successes = 1; Failures = 0 })
+                  "the tally outlives it"
           }
 
           test "round dice carry side, turn and round; other pages' do not" {

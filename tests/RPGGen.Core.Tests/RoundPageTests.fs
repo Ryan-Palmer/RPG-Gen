@@ -268,7 +268,13 @@ let endTests =
           test "the whole party down: the fight ends (PartyFell, D3)" {
               let play = roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get
               let fallen = play.Outcome.World |> fresh wolfId |> fresh greyId |> down miraId |> down bramId
-              Expect.equal (Combat.close fallen) [ FightEnded FightEnd.PartyFell ] "party fell"
+              // D3: a beaten party is captured or left for dead, not finished off: the dying become stable (#26).
+              Expect.equal
+                  (Combat.close fallen)
+                  [ DeathSaveRolled(miraId, DeathSaves.stable)
+                    DeathSaveRolled(bramId, DeathSaves.stable)
+                    FightEnded FightEnd.PartyFell ]
+                  "party fell"
           }
 
           test "a foe who is no longer hostile is out of the fight" {

@@ -1,0 +1,219 @@
+/// Death saving throws (#26, SRD 5.2.1; outside fights one per page, #110).
+module RPGGen.Core.Tests.DeathSaveTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Core.Tests.Fixture
+
+let private miraId = CharacterId "mira"
+let private bramId = CharacterId "bram"
+let private wolfId = CharacterId "wolf"
+
+/// Mira at 0 HP: Down, Unconscious and Prone, no save yet.
+let private miraDown =
+    Evolve.fold world (Decide.damage (mira' world) (mira' world).Hp.Current Bludgeoning "a fall")
+
+let private withTally id tally (current: World) = Evolve.fold current [ DeathSaveRolled(id, tally) ]
+
+let private tally successes failures =
+    { Successes = successes
+      Failures = failures }
+
+let private save rolls (current: World) = Decide.deathSave (Rng.fixedRolls rolls) (mira' current)
+
+let private fighting (order: Combatant list) (current: World) =
+    Evolve.fold
+        current
+        [ FightBegan
+              { Round = 1
+                Order = order
+                Timers = []
+                StartedOnPage = 3 } ]
+
+let private partyAt id initiative =
+    { Id = id
+      Side = PartySide
+      Initiative = initiative
+      Zone = None }
+
+let private dice (rolls: (CharacterId * int list) list) =
+    let streams = rolls |> List.map (fun (id, values) -> id, Rng.fixedRolls values) |> Map.ofList
+
+    fun id -> streams.TryFind id |> Option.defaultWith (fun () -> failtestf "no dice for %A" id)
+
+let private medicine actor : PlannedAction =
+    { Actor = actor
+      Intent = "Bram presses a cloth to the wound"
+      Kind = Check("to stop the bleeding", SkillCheck Medicine, Easy, Normal) }
+
+[<Tests>]
+let tests =
+    testList
+        "death saves"
+        [ test "the tally: 10 or more succeeds, under 10 fails, a 1 is two failures, a 20 wakes" {
+              Expect.equal (DeathSaves.afterRoll 10 DeathSaves.none) (Some(tally 1 0)) "10 succeeds"
+              Expect.equal (DeathSaves.afterRoll 9 DeathSaves.none) (Some(tally 0 1)) "9 fails"
+              Expect.equal (DeathSaves.afterRoll 1 (tally 1 0)) (Some(tally 1 2)) "a 1: two failures"
+              Expect.equal (DeathSaves.afterRoll 1 (tally 0 2)) (Some(tally 0 3)) "failures stop at 3"
+              Expect.equal (DeathSaves.afterRoll 20 (tally 0 2)) None "a 20 wakes"
+              Expect.equal (DeathSaves.afterRoll 15 (tally 2 2)) (Some DeathSaves.stable) "a third success: stable"
+              Expect.equal DeathSaves.stable (tally 3 0) "stable resets the failures (SRD)"
+          }
+
+          test "a save rolls a plain d20 and records the tally" {
+              match save [ 12 ] miraDown with
+              | DeathSave(who, roll, after), events ->
+                  Expect.equal (who, roll.Kept, roll.Modifier, roll.Total) (miraId, 12, 0, 12) "no modifier"
+                  Expect.equal after (tally 1 0) "one success"
+                  Expect.equal events [ DeathSaveRolled(miraId, tally 1 0) ] "the tally after"
+              | other -> failtestf "%A" other
+          }
+
+          test "three successes make her stable: still down, and no more saves" {
+              let stable = miraDown |> withTally miraId (tally 2 1)
+              let _, events = save [ 10 ] stable
+              Expect.equal events [ DeathSaveRolled(miraId, DeathSaves.stable) ] "stable"
+              let after = Evolve.fold stable events
+              Expect.equal (mira' after).Life Down "still down"
+              Expect.isFalse (DeathSaves.rolling (mira' after)) "no more saves"
+          }
+
+          test "three failures kill" {
+              let failing = miraDown |> withTally miraId (tally 1 2)
+
+              match save [ 5 ] failing with
+              | DeathSave(_, _, after), events ->
+                  Expect.equal after (tally 1 3) "the roll shows the third failure"
+                  Expect.equal events [ LifeChanged(miraId, Dead) ] "dead, with no tally left"
+                  let dead = Evolve.fold failing events
+                  Expect.equal (mira' dead).Life Dead "dead"
+                  Expect.isNone (mira' dead).DeathSaves "the tally ends"
+                  Expect.isEmpty (Invariants.check failing dead) "no broken invariant"
+              | other -> failtestf "%A" other
+
+              let _, events = save [ 1 ] (miraDown |> withTally miraId (tally 0 1))
+              Expect.equal events [ LifeChanged(miraId, Dead) ] "a 1 on one failure is the third"
+          }
+
+          test "a 20 wakes her with 1 HP" {
+              let failing = miraDown |> withTally miraId (tally 0 2)
+              let _, events = save [ 20 ] failing
+              let woken = Evolve.fold failing events
+              Expect.equal (mira' woken).Life Alive "awake"
+              Expect.equal (mira' woken).Hp.Current 1 "1 HP"
+              Expect.isFalse ((mira' woken).Conditions.ContainsKey Unconscious) "not Unconscious"
+              Expect.isTrue ((mira' woken).Conditions.ContainsKey Prone) "still Prone (SRD)"
+              Expect.isNone (mira' woken).DeathSaves "the tally ends"
+              Expect.isEmpty (Invariants.check failing woken) "no broken invariant"
+          }
+
+          test "damage while down is a failure, a critical two; a third kills; massive damage still kills" {
+              let hurt critical amount (current: World) = Decide.hurt critical (mira' current) amount Piercing "a bite"
+
+              Expect.contains (hurt false 1 miraDown) (DeathSaveRolled(miraId, tally 0 1)) "one failure"
+              Expect.contains (hurt true 1 miraDown) (DeathSaveRolled(miraId, tally 0 2)) "a critical: two"
+
+              let two = miraDown |> withTally miraId (tally 2 2)
+              Expect.contains (hurt false 1 two) (LifeChanged(miraId, Dead)) "the third failure kills"
+              Expect.isFalse (hurt false 1 two |> List.exists _.IsDeathSaveRolled) "no tally on death"
+
+              Expect.contains
+                  (hurt false (mira' miraDown).Hp.Max miraDown)
+                  (LifeChanged(miraId, Dead))
+                  "damage of at least the HP maximum kills outright"
+
+              let stable = miraDown |> withTally miraId DeathSaves.stable
+              let after = Evolve.fold stable (hurt false 1 stable)
+              Expect.equal (mira' after).DeathSaves (Some(tally 0 1)) "stable no more: one failure from 0/0"
+              Expect.isTrue (DeathSaves.rolling (mira' after)) "she saves again"
+          }
+
+          test "a critical hit from a real attack counts two failures" {
+              let wolfNow = wolf miraDown
+
+              match
+                  Mechanics.strike (Rng.fixedRolls [ 20; 20; 1; 1; 1; 1 ]) miraDown wolfNow (mira' miraDown) None []
+              with
+              | Ok(Attacked(_, _, _, _, _, true, true, _), events) ->
+                  Expect.contains events (DeathSaveRolled(miraId, tally 0 2)) "two failures"
+              | other -> failtestf "%A" other
+          }
+
+          test "healing resets the count" {
+              let failing = miraDown |> withTally miraId (tally 2 2)
+              let healed = Evolve.fold failing (Decide.heal (mira' failing) 3)
+              Expect.isNone (mira' healed).DeathSaves "reset"
+
+              let downAgain =
+                  Evolve.fold healed (Decide.damage (mira' healed) (mira' healed).Hp.Current Slashing "again")
+
+              Expect.equal (DeathSaves.ofCharacter (mira' downAgain)) DeathSaves.none "a new fall starts at 0/0"
+          }
+
+          test "in a fight: a stable member's turn is Skipped and draws no die; a 20 wakes them" {
+              let current = miraDown |> fighting [ partyAt bramId 15; partyAt miraId 10 ]
+              let stable = current |> withTally miraId DeathSaves.stable
+
+              let outcome = Combat.round (dice [ miraId, [] ]) Set.empty stable []
+              Expect.equal outcome.Rolls [ Skipped(bramId, "no order"); Skipped(miraId, "stable") ] "stable"
+
+              let woken = Combat.round (dice [ miraId, [ 20 ] ]) Set.empty current []
+              Expect.equal (mira' woken.World).Life Alive "a 20: awake with 1 HP"
+              Expect.equal (mira' woken.World).Hp.Current 1 ""
+          }
+
+          test "a Medicine check stabilises the dying companion, in a fight and out of one" {
+              let outside = Mechanics.run (Rng.fixedRolls [ 15 ]) miraDown [ medicine bramId ]
+              Expect.contains outside.Events (DeathSaveRolled(miraId, DeathSaves.stable)) "out of a fight"
+              Expect.isFalse (DeathSaves.rolling (mira' outside.World)) "stable"
+
+              let failed = Mechanics.run (Rng.fixedRolls [ 2 ]) miraDown [ medicine bramId ]
+              Expect.isEmpty failed.Events "a failed check does nothing"
+
+              let current = miraDown |> fighting [ partyAt bramId 15; partyAt miraId 10 ]
+              let inFight = Combat.round (dice [ bramId, [ 15 ]; miraId, [] ]) Set.empty current [ medicine bramId ]
+
+              Expect.equal
+                  (inFight.Rolls |> List.last)
+                  (Skipped(miraId, "stable"))
+                  "stabilised before her turn, she makes no save"
+
+              Expect.isEmpty (Decide.stabilise world (bram' world) "" outside.Rolls.Head) "nobody dying: nothing"
+          }
+
+          test "a rest wakes the stable, not the dying" {
+              let dyingRest = Evolve.fold miraDown (Decide.rest (Rng.fixedRolls [ 3 ]) miraDown LongRest)
+              Expect.equal (mira' dyingRest).Life Down "still dying"
+
+              let stable = miraDown |> withTally miraId DeathSaves.stable
+              let stableRest = Evolve.fold stable (Decide.rest (Rng.fixedRolls [ 3 ]) stable LongRest)
+              Expect.equal (mira' stableRest).Life Alive "the stable wake"
+          }
+
+          test "outside a fight: one save a page for each member dying since the page began, from its own stream" {
+              let seed, page = 42UL, 7
+
+              let rolls, events = Decide.pageDeathSaves seed page miraDown miraDown
+
+              let expected = Checks.rollD20 (Rng.forKey seed page "death-save:mira") Normal 0
+
+              match rolls with
+              | [ DeathSave(who, roll, _) ] ->
+                  Expect.equal who miraId "Mira saves"
+                  Expect.equal roll expected "from her own stream"
+              | other -> failtestf "%A" other
+
+              Expect.isNonEmpty events "the save's events"
+
+              Expect.equal
+                  (Decide.pageDeathSaves seed page world miraDown)
+                  ([], [])
+                  "she fell on this page: she saves from the next"
+
+              let stable = miraDown |> withTally miraId DeathSaves.stable
+              Expect.equal (Decide.pageDeathSaves seed page miraDown stable) ([], []) "stabilised on the page"
+
+              let healed = Evolve.fold miraDown (Decide.heal (mira' miraDown) 2)
+              Expect.equal (Decide.pageDeathSaves seed page miraDown healed) ([], []) "healed on the page"
+              Expect.equal (Decide.pageDeathSaves seed page world world) ([], []) "nobody dying: no die"
+          } ]
