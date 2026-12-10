@@ -764,6 +764,18 @@ Cautions: the sample is half passing and half failing by the judge at 0.50, so i
 all questions; the threshold is picked and scored on the same 49 questions; the controls are easy negatives
 (another character's portrait, no shared attribute) and are asked on portraits only.
 
+Result (10 Dec; judge run on the rebuilt draw `20261209-161932-img-base-a`, 1,864 questions, unanswered 0; its
+metrics equal the first baseline's, and 0.50 gives the calibration's 61% agreement, false no 40%): the grid gives
+agreement 80% (39/49) at 0.05, 76% at 0.10, 65% at 0.25 to 0.35, 61% at 0.50 to 0.70, 53% at 0.90 and 0.95; false
+no falls from 40% to 21% as `t` falls to 0.05; control false yes is 0/110 on the whole grid. The pick is 0.05,
+the lowest threshold tried, so by the rule the threshold alone does not work, and nothing is adopted. Why: the
+judge's `P(yes)` is bimodal and confidently wrong where it is wrong. Of Ryan's 48 yes answers, 19 have `P(yes)`
+below 0.5 and 12 of those below 0.1, three below 0.001. The control questions top out at 0.008. Looked at
+after the rule was fixed (not part of it): `t = 0.02` gives 86%, `0.01` gives 90% (false no 10%) and `0.001` gives
+94% with control false yes 5/110; at `0.0001` it is 98% with 16/110. Those thresholds sit in the tail where the
+easy controls start to pass, the one "no" answer (chain shirt, 0.00002) is not a real test of false yes, and a
+single threshold that low is a different judge from the one the checklist was written for. Not adopted.
+
 ### Shown question: proposed wording (#114; not applied)
 
 Not in force. The wording above stays until a run says otherwise; a change is its own commit with a run id (and
@@ -778,6 +790,12 @@ Where agreement is likely worst:
    These may never be judgeable; if the sweep confirms it, drop them from the checklist (a metric change).
 3. **Body descriptions**: stocky dwarf woman, tall broad man in his forties, slender elf, tall woman. Several
    claims in one attribute; "stocky dwarf woman" is five of Ryan's 11 "unsure" (Hilde is drawn as a man, #112).
+
+Measured on the rebuilt draw (`images calibrate <run> --sweep`, per attribute at 0.50, Ryan's yes and no answers
+only, small counts): the judge agreed with Ryan on 0 of 4 Ysolde "tall woman", 0 of 2 Mira "freckles", 0 of 2 Pip "longbow across
+his back", 0 of 1 Bram scar, 0 of 1 Ysolde "close-cropped black hair", 1 of 5 Ysolde "mace at her hip", 1 of 2
+chain shirt and 1 of 2 sea-grey robes. This fits the three groups above, plus a fourth: **position claims**
+("across his back", "at her hip") that a figure seen from the front may hide.
 
 Proposed lines, replacing the two option lines of **Shown** (the rest of the question is unchanged):
 - YES: "it can be seen on {Name}, even if it is small or partly hidden"
