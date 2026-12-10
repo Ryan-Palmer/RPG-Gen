@@ -1107,6 +1107,8 @@ climb or another feat is safe. Give the one skill that would settle it (Percepti
 search, Insight to read a person, Arcana, History, Nature or Religion to recall lore, Survival for tracks and the
 wild, Athletics to climb, jump or swim) and say in one sentence that the party would have to try; never give the
 result. Never answer such a question by saying the party notices nothing or cannot tell: that gives the result.
+No roll tells the future: a question about what will happen is never NeedsCheck. Choose Told, and say the party
+cannot know yet, or give a hint they can already see.
 Otherwise choose Told. Answer from what is written below first. If it is there, use it and add no new facts.
 If it is not, you may decide a small, ordinary detail the party could plainly see or already know (how far a place is,
 what the weather is like on the road, what a common thing looks like), and write each new detail in NewFacts: a Fact
