@@ -469,6 +469,7 @@ let substantive (event: Event) =
     | TagSet _
     | TagRemoved _
     | TimeAdvanced _
+    | SecondsPassed _
     | WeatherSet _
     | Equipped _
     | Unequipped _
