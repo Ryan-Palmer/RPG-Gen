@@ -181,3 +181,25 @@ let readLoaded () =
 /// A guard that `model` is loaded alone (the story judge).
 let aloneGuard (model: string) (minContext: int) (reading: unit -> Task<Result<(string * int) list, string>>) =
     fun () -> task { let! loaded = reading () in return alone model minContext loaded }
+
+// ---------- The embedder beside the writer (#31, docs/design/retrieval.md) ----------
+
+/// `model` must be loaded (beside whatever else is): the eval runner never loads a model, and a request for one that
+/// is not loaded would have LM Studio load it with its own settings. Error says how to load it.
+let has (model: string) (loaded: Result<(string * int) list, string>) =
+    match loaded with
+    | Error reason -> Error $"could not read LM Studio's loaded models ({reason})"
+    | Ok models when models |> List.exists (fun (identifier, _) -> identifier = model) -> Ok()
+    | Ok _ -> Error $"{model} is not loaded (lms load {model} --gpu off)"
+
+/// A guard that `model` is loaded.
+let hasGuard (model: string) (reading: unit -> Task<Result<(string * int) list, string>>) =
+    fun () -> task { let! loaded = reading () in return has model loaded }
+
+/// Stop unless `model` is loaded; `where` says at which point.
+let ensureHas (model: string) (where: string) =
+    task {
+        match! hasGuard model readLoaded () with
+        | Ok() -> ()
+        | Error message -> raise (ModelChanged $"run stopped {where}: {message}.")
+    }

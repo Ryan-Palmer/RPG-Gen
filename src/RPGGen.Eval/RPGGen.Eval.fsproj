@@ -16,6 +16,7 @@
     <Compile Include="Metrics.fs" />
     <Compile Include="Runner.fs" />
     <Compile Include="Quiz.fs" />
+    <Compile Include="RecallEval.fs" />
     <Compile Include="Compare.fs" />
     <Compile Include="AskSet.fs" />
     <Compile Include="Illustrations.fs" />

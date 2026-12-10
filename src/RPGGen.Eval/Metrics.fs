@@ -960,3 +960,40 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
             |> List.filter (List.isEmpty >> not)
             |> List.length }
       Fight = fightOf pages worlds }
+
+// ---------- Retrieval (#31; docs/evals.md "Retrieval") ----------
+
+/// What retrieval did over a story's turn pages, from the counts each page's Timings carry when the switch is on
+/// (Pipeline.turn: "recall", "recalled", "recalledchars", "recallcandidates", "recallbelow", "recallfailed"). All 0 for
+/// a story played with it off. Counts, so stories pool by summing.
+type RecallMarks =
+    {
+        /// Turn pages on which retrieval ran (the switch on, no fight).
+        Pages: int
+        /// Of them, pages that had anything to recall from (a candidate).
+        WithCandidates: int
+        /// Of them, pages on which at least one item was recalled.
+        Recalled: int
+        Items: int
+        Characters: int
+        Candidates: int
+        /// Candidates that scored under the floor.
+        BelowFloor: int
+        /// Pages on which the embedder failed (the page was written with nothing recalled).
+        Failures: int
+    }
+
+/// The recall marks from a story's timings (StoryMetrics.Timings: each key's values over the turn pages that carry it).
+let recallMarks (timings: Map<string, float list>) : RecallMarks =
+    let values (key: string) = timings.TryFind key |> Option.defaultValue []
+    let total (key: string) = values key |> List.sumBy (fun value -> int (round value))
+    let positive (key: string) = values key |> List.filter (fun value -> value > 0.0) |> List.length
+
+    { Pages = (values "recall").Length
+      WithCandidates = positive "recallcandidates"
+      Recalled = positive "recalled"
+      Items = total "recalled"
+      Characters = total "recalledchars"
+      Candidates = total "recallcandidates"
+      BelowFloor = total "recallbelow"
+      Failures = total "recallfailed" }

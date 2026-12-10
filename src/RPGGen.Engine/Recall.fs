@@ -466,6 +466,8 @@ type Outcome =
         /// The section for the Resolver (`section`), "" when nothing was recalled.
         Text: string
         Picked: Scored list
+        /// Every candidate that has a vector, the closest first (what `pick` chose from).
+        Ranked: Scored list
         /// How many memories could have been recalled, and how many of them scored under the floor.
         Candidates: int
         BelowFloor: int
@@ -491,16 +493,19 @@ let recall
         let stopwatch = Stopwatch.StartNew()
         let memories = candidates slice world pages
 
-        let outcome (picked: Scored list) (belowFloor: int) (problem: string option) =
+        let outcome (ranked: Scored list) (problem: string option) =
+            let picked = pick recaller.Settings ranked
+
             { Text = section recaller.Settings picked
               Picked = picked
+              Ranked = ranked
               Candidates = memories.Length
-              BelowFloor = belowFloor
+              BelowFloor = ranked |> List.filter (fun scored -> scored.Score < recaller.Settings.Floor) |> List.length
               Seconds = Math.Round(stopwatch.Elapsed.TotalSeconds, 3)
               Problem = problem }
 
         if memories.IsEmpty || query.Trim() = "" then
-            return outcome [] 0 None
+            return outcome [] None
         else
             use limit = CancellationTokenSource.CreateLinkedTokenSource ct
             limit.CancelAfter deadline
@@ -528,9 +533,6 @@ let recall
                 }
 
             match ranked with
-            | Error problem -> return outcome [] 0 (Some problem)
-            | Ok ranked ->
-                let below = ranked |> List.filter (fun scored -> scored.Score < recaller.Settings.Floor) |> List.length
-
-                return outcome (pick recaller.Settings ranked) below None
+            | Error problem -> return outcome [] (Some problem)
+            | Ok ranked -> return outcome ranked None
     }

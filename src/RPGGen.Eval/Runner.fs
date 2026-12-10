@@ -487,12 +487,34 @@ let overall (runs: StoryRun list) =
            DownedActingBeat = ratio (sum _.DownedActingBeat) (sum _.DownedRoundPages)
            ProneOnStanding = sum _.ProneOnStanding
            ProneDropped = recorded _.ProneDropped |}
+       // Retrieval (#31; docs/evals.md "Retrieval"): information only; all 0 with the switch off.
+       Recall =
+        (let marks = metrics |> List.map (fun story -> Metrics.recallMarks story.Timings)
+         let sum (count: Metrics.RecallMarks -> int) = marks |> List.sumBy count
+
+         {| Pages = sum _.Pages
+            WithCandidates = sum _.WithCandidates
+            Recalled = ratio (sum _.Recalled) (sum _.Pages)
+            Items = sum _.Items
+            Characters = sum _.Characters
+            Candidates = sum _.Candidates
+            BelowFloor = sum _.BelowFloor
+            Failures = sum _.Failures
+            Seconds = timing "recall" |})
        Interpret = timing "interpret"
        Resolve = timing "resolve"
        Repair = timing "repair"
        Narrate = timing "narrate"
        NarrateFirst = timing "narrate_first"
        Total = timing "total" |}
+
+/// Retrieval for an eval (#31): the nomic embedder in LM Studio over `http`, or with `lexical` the word-hash stand-in
+/// (no model: the offline baseline), with a memo kept in memory for the run.
+let recaller (http: HttpClient) (lexical: bool) : Recall.Recaller =
+    { Embedder = if lexical then Recall.lexical else Recall.embedder http Llm.defaults Recall.model
+      Model = if lexical then "lexical" else Recall.model
+      Shelf = Recall.inMemory ()
+      Settings = Recall.defaults }
 
 /// One line of a run's pages.jsonl.
 type SavedPage =
@@ -642,6 +664,19 @@ let rescore (folder: string) (output: string) =
             notebook.SecretLeaks.Hits
             notebook.SecretLeaks.Of
             notebook.NoteEchoes.Hits
+
+        let recall = rescored.Overall.Recall
+
+        printfn
+            "  recall: ran on %d pages (%d with candidates), recalled on %d, %d items, %d characters, %d of %d candidates under the floor, %d failures"
+            recall.Pages
+            recall.WithCandidates
+            recall.Recalled.Hits
+            recall.Items
+            recall.Characters
+            recall.BelowFloor
+            recall.Candidates
+            recall.Failures
 
         0
 
