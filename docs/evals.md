@@ -658,6 +658,17 @@ texts; only the picture code under test differs. Heldout stories are drawn only 
   marked "recomputed".
 - `images compare <base>[,<base>] <new>`: the paired comparison (Decisions, below).
 - `images calibrate <run>`: the calibration sample (Calibration, below).
+- `images label <run> [--all] [--out <file>] [--port N] [--no-open]` (#114; no model): Ryan's portrait labels. Serves
+  a page on `http://127.0.0.1:5091/` (another free port if that one is taken; never 5080) and opens the browser: one
+  question at a time on its portrait, Yes (Y) / No (N) / Can't tell (C), Back (B), progress and the running count
+  of "no" answers. Every click is written to `evals/images/calibration-portraits.json` of the checkout it runs in
+  (the calibration file's shape; `--out` elsewhere); reopening resumes; Finish (or Ctrl+C) stops it. It asks every
+  portrait-only Shown question on the run's portraits (`--all`: every Shown question on them), except those already
+  answered yes or no in `calibration.json`, plus 8 controls (another character's portrait-only attribute on a
+  portrait, `"Control": true`, not marked on the page). On `20261209-161932-img-base-a`: 45 questions on 21
+  portraits (37 + 8 controls), or 108 on 24 with `--all`. The judge says no on 8 of the 37 and on 23 of all 113
+  portrait questions, so 15 "no" answers likely need `--all`. `images calibrate <run> --sweep` reads the answers
+  (Calibration, below).
 
 Metrics are computed by code from `judged.jsonl` alone, so they can be recomputed offline after a metric change.
 

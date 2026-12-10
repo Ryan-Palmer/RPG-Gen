@@ -401,7 +401,7 @@ let calibrationFile (repoRoot: string) = Path.Combine(repoRoot, "evals", "images
 /// Ryan's portrait labels (`images label`, #114): a second sample in the calibration file's shape.
 let portraitLabelsFile (repoRoot: string) = Path.Combine(repoRoot, "evals", "images", "calibration-portraits.json")
 
-let private readCalibrationFile (path: string) =
+let readCalibrationFile (path: string) =
     if File.Exists path then
         Json.deserialize<Vision.CalibrationItem list>(File.ReadAllText path)
         |> Result.mapError (sprintf "%s: %s" path)
