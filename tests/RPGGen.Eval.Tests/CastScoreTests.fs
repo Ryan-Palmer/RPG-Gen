@@ -90,7 +90,7 @@ let tests =
                               let checkedActions =
                                   [ action ]
                                   |> Spellcasting.refuseUnknown world item.Input
-                                  |> Spellcasting.refuseMismatch item.Input
+                                  |> Spellcasting.refuseMismatch world item.Input
 
                               let answers = FightOrders.answered world checkedActions
                               item.Input, action, FightOrders.score (FightOrders.Refuse memberId) answers)))

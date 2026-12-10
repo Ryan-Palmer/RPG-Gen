@@ -831,16 +831,21 @@ module Combat =
                     |> List.mapi (fun index roll -> roll, (if index = 0 then events else []))
                     |> List.fold (fun state (roll, events) -> add state roll events) state
 
-            // A harmful spell at one foe who fell earlier this round goes to another, as an attack does (`attackTurn`).
-            match harmfulCast order.Kind, attacker.Side with
-            | Some [ target ], PartySide when
+            // A harmful spell drops the foes who fell earlier this round (#161) and goes on at those still standing;
+            // if none is left it goes to another foe, as an attack does (`attackTurn`).
+            let fellThisRound target =
                 standingAtStart.Contains target
                 && combatantOf combat target |> Option.exists (fun other -> other.Side = FoeSide)
                 && not (standing world target)
-                ->
-                match partyRetarget world combat with
-                | Some other -> cast (fallback state attacker.Id) [ other ]
-                | None -> add (fallback state attacker.Id) (Skipped(attacker.Id, "no foe left standing")) []
+
+            match harmfulCast order.Kind, attacker.Side with
+            | Some aimed, PartySide when aimed |> List.exists fellThisRound ->
+                match aimed |> List.filter (fellThisRound >> not) with
+                | [] ->
+                    match partyRetarget world combat with
+                    | Some other -> cast (fallback state attacker.Id) [ other ]
+                    | None -> add (fallback state attacker.Id) (Skipped(attacker.Id, "no foe left standing")) []
+                | left -> cast (fallback state attacker.Id) left
             | _ -> cast state targets
 
     /// Where the party flees this round (§3.2: the party leaves together): Ok when every party member who can act

@@ -1128,6 +1128,46 @@ let castKind =
               Expect.isGreaterThan outcome.World.Characters[CharacterId "bram"].Hp.Current 7 "healed"
           }
 
+          test "a cast whose own slots are spent uses the lowest higher slot left (#160)" {
+              let coraId = CharacterId "cora"
+
+              let upOnly =
+                  Evolve.fold
+                      (hurtBy 20 "bram" casters)
+                      [ ResourceSet(coraId, Spellcasting.slotPool 1, 0)
+                        ResourceGranted(
+                            coraId,
+                            Spellcasting.slotPool 2,
+                            { Current = 2
+                              Max = 2
+                              Recharge = OnLongRest }
+                        )
+                        ResourceGranted(
+                            coraId,
+                            Spellcasting.slotPool 3,
+                            { Current = 1
+                              Max = 1
+                              Recharge = OnLongRest }
+                        ) ]
+
+              let bramBefore = (who "bram" upOnly).Hp.Current
+
+              let outcome =
+                  Mechanics.run (Rng.fixedRolls [ 1 ]) upOnly [ cast "cora" "Cora heals Bram" "cure-wounds" [ "bram" ] ]
+
+              Expect.isNone (refusal outcome) "cast, not refused"
+              Expect.equal (slots "cora" (Spellcasting.slotPool 2) outcome.World) 1 "a level 2 slot spent"
+              Expect.equal (slots "cora" (Spellcasting.slotPool 3) outcome.World) 1 "the level 3 slot kept"
+              Expect.equal (who "bram" outcome.World).Hp.Current (bramBefore + 6) "upcast: 4d8 at 1 each + Wis 2"
+
+              let noneLeft = Evolve.fold upOnly [ ResourceSet(coraId, Spellcasting.slotPool 2, 0) ]
+              let _, after = castOk [ 1 ] noneLeft "cora" "cure-wounds" None [ "bram" ]
+              Expect.equal (slots "cora" (Spellcasting.slotPool 3) after) 0 "then level 3"
+
+              let allSpent = Evolve.fold noneLeft [ ResourceSet(coraId, Spellcasting.slotPool 3, 0) ]
+              refused [ 1 ] allSpent "cora" "cure-wounds" None [ "bram" ] "no level 1 spell slot left"
+          }
+
           test "a harmful cast names its first target for the named-target check; a heal names none" {
               Expect.equal
                   (Targets.aimedAt (ActionKind.Cast(SpellId "burning-hands", [ wolfId; CharacterId "bandit" ])))
@@ -1159,7 +1199,7 @@ let castKind =
 
 let private chosen input spell =
     [ cast "wren" input spell [ "wolf" ] ]
-    |> Spellcasting.refuseMismatch input
+    |> Spellcasting.refuseMismatch casters input
     |> List.map (fun action ->
         match action.Kind with
         | Impossible reason -> Some reason
@@ -1220,7 +1260,78 @@ let mismatch =
                     Intent = "Wren stabs the wolf"
                     Kind = Attack(wolfId, None) }
 
-              Expect.equal (Spellcasting.refuseMismatch "Wren casts cone of cold." [ attack ]) [ attack ] ""
+              Expect.equal (Spellcasting.refuseMismatch casters "Wren casts cone of cold." [ attack ]) [ attack ] ""
+          }
+
+          test "one character's spell words do not refuse another's cast (#162)" {
+              let cora input spell =
+                  [ cast "cora" input spell [ "bram" ] ]
+                  |> Spellcasting.refuseMismatch casters input
+                  |> List.map _.Kind
+
+              let cure = [ ActionKind.Cast(SpellId "cure-wounds", [ CharacterId "bram" ]) ]
+
+              Expect.equal (cora "Wren casts fire bolt at the wolf and Cora heals Bram." "cure-wounds") cure "fire bolt"
+              Expect.equal (cora "Bram casts the net; Cora heals Bram." "cure-wounds") cure "the net"
+
+              Expect.equal
+                  (cora "Wren sneaks to Bram's side and casts sleep. Cora heals Bram." "cure-wounds")
+                  cure
+                  "Wren's"
+
+              // The caster's own words still count, and a "cast" that names nobody counts for everyone.
+              Expect.equal
+                  (chosen "Wren casts magic missile at the wolf and Cora heals Bram." "fire-bolt")
+                  (Some "the words ask for Magic Missile, not Fire Bolt")
+                  "Wren's own"
+
+              Expect.equal
+                  (chosen "Cora heals Bram while Wren casts magic missile at the wolf." "fire-bolt")
+                  (Some "the words ask for Magic Missile, not Fire Bolt")
+                  "named after another"
+
+              Expect.equal
+                  (chosen "Then casts magic missile at the wolf." "fire-bolt")
+                  (Some "the words ask for Magic Missile, not Fire Bolt")
+                  "nobody named"
+
+              // A member the words only act on, or do not name, is held to every "cast".
+              Expect.equal
+                  (chosen "Cora casts bless on Wren." "fire-bolt")
+                  (Some "the words ask for Bless, not Fire Bolt")
+                  "Wren is only blessed"
+
+              Expect.equal
+                  (chosen "Cora casts bless on Bram." "fire-bolt")
+                  (Some "the words ask for Bless, not Fire Bolt")
+                  "Wren is not named"
+
+              Expect.equal
+                  (chosen "Cora casts bless on Bram and Wren." "fire-bolt")
+                  (Some "the words ask for Bless, not Fire Bolt")
+                  "Wren is blessed too"
+          }
+
+          test "a shorter spell name inside a longer one is not named (#162)" {
+              let cora input spell =
+                  [ cast "cora" input spell [ "bram" ] ]
+                  |> Spellcasting.refuseMismatch casters input
+                  |> List.map _.Kind
+
+              Expect.equal
+                  (cora "Cora casts shield of faith on Bram." "shield")
+                  [ Impossible "the words ask for Shield of Faith, not Shield" ]
+                  "Shield"
+
+              Expect.equal
+                  (cora "Cora casts mass healing word." "healing-word")
+                  [ Impossible "the words ask for Mass Healing Word, not Healing Word" ]
+                  "Healing Word"
+
+              Expect.equal
+                  (cora "Cora casts shield of faith on Bram." "shield-of-faith")
+                  [ ActionKind.Cast(SpellId "shield-of-faith", [ CharacterId "bram" ]) ]
+                  "the named spell"
           } ]
 
 // ---------- a cast on a round page (#119) ----------
@@ -1311,6 +1422,78 @@ let castInARound =
                         cast "cora" "Cora calls flame on the wolf" "sacred-flame" [ "wolf" ] ]
 
               Expect.contains outcome.Rolls (Skipped(CharacterId "cora", "no foe left standing")) "not refused"
+          }
+
+          test "a harmful spell at several foes drops the one who fell earlier in the round and hits the rest (#161)" {
+              let banditId = CharacterId "bandit"
+              let coraId = CharacterId "cora"
+
+              let twoFoes =
+                  Evolve.fold
+                      wolfHostile
+                      [ AttitudeChanged(banditId, Hostile)
+                        FightBegan
+                            { Round = 1
+                              Order =
+                                [ { Id = coraId
+                                    Side = PartySide
+                                    Initiative = 16
+                                    Zone = None }
+                                  { Id = wrenId
+                                    Side = PartySide
+                                    Initiative = 15
+                                    Zone = None }
+                                  { Id = wolfId
+                                    Side = FoeSide
+                                    Initiative = 5
+                                    Zone = Some Near }
+                                  { Id = banditId
+                                    Side = FoeSide
+                                    Initiative = 4
+                                    Zone = Some Near } ]
+                              Timers = []
+                              StartedOnPage = 2 } ]
+
+              let weak =
+                  { twoFoes with
+                      Characters =
+                          twoFoes.Characters.Change(
+                              wolfId,
+                              Option.map (fun wolf ->
+                                  { wolf with
+                                      Hp = { wolf.Hp with Current = 1 } })
+                          ) }
+
+              let streams = Map.ofList [ coraId, Rng.fixedRolls [ 1 ]; wrenId, Rng.fixedRolls [ 1 ] ]
+
+              let outcome =
+                  Combat.round
+                      (fun id -> streams[id])
+                      Set.empty
+                      weak
+                      [ cast "cora" "Cora calls flame on the wolf" "sacred-flame" [ "wolf" ]
+                        cast "wren" "Wren looses darts at the wolf and the bandit" "magic-missile" [ "wolf"; "bandit" ] ]
+
+              Expect.equal outcome.World.Characters[wolfId].Life Dead "Cora's flame killed the wolf first"
+
+              Expect.isFalse
+                  (outcome.Rolls
+                   |> List.exists (function
+                       | Refused(actor, _) -> actor = wrenId
+                       | _ -> false))
+                  "Wren's cast is not refused"
+
+              Expect.exists
+                  outcome.Events
+                  (function
+                  | Damaged(target, _, _, "Wren's Magic Missile", _) -> target = banditId
+                  | _ -> false)
+                  "the bandit is hit"
+
+              Expect.isLessThan
+                  outcome.World.Characters[banditId].Hp.Current
+                  weak.Characters[banditId].Hp.Current
+                  "the bandit is hurt"
           } ]
 
 [<Tests>]

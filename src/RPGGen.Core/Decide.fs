@@ -1249,7 +1249,7 @@ let applyOps (ctx: Ctx) (world: World) (ops: Op list) =
 type Cast =
     { Caster: CharacterId
       Spell: string // SRD key, e.g. "fire-bolt"
-      SlotLevel: int option // None: the spell's own level (a Warlock always casts at their pact slot level)
+      SlotLevel: int option // None: the lowest slot left of the spell's level or higher (a Warlock: their pact slot)
       Targets: CharacterId list }
 
 /// What a cast rolled and did. `SlotLevel` is 0 for a cantrip.
@@ -1284,7 +1284,16 @@ let private slotFor (character: Character) (entry: Spells.ClassCasting) (spell: 
             | Spells.PactCaster -> Spellcasting.pactSlotLevel character.Level, Spellcasting.pactPool
             | Spells.FullCaster
             | Spells.HalfCaster ->
-                let level = defaultArg asked spell.Level
+                // SRD 5.2.1: a spell can use a slot of its level or higher. Unasked, the lowest one left (#160).
+                let left level =
+                    character.Resources.TryFind(Spellcasting.slotPool level)
+                    |> Option.exists (fun slots -> slots.Current >= 1)
+
+                let level =
+                    asked
+                    |> Option.orElse ([ spell.Level .. 9 ] |> List.tryFind left)
+                    |> Option.defaultValue spell.Level
+
                 level, Spellcasting.slotPool level
 
         let left = character.Resources.TryFind pool |> Option.map _.Current |> Option.defaultValue 0

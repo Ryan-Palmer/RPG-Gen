@@ -357,7 +357,7 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                 interpretation.Actions
                 |> Mechanics.dropUnasked world input
                 |> Spellcasting.refuseUnknown world input
-                |> Spellcasting.refuseMismatch input
+                |> Spellcasting.refuseMismatch world input
                 |> Targets.refuseAbsent world slice input
                 |> List.map (partyOnly world >> Mechanics.settleTrivial world))
         with
@@ -466,7 +466,7 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: stri
                     // The spell checks, as outside a fight (#119): an unknown spell, or a cast the words ask for
                     // by another name.
                     |> Spellcasting.refuseUnknown world input
-                    |> Spellcasting.refuseMismatch input
+                    |> Spellcasting.refuseMismatch world input
                     |> Targets.refuseAbsent world slice input
                     |> List.map (partyOnly world >> Mechanics.settleTrivial world))
             with
