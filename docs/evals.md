@@ -438,8 +438,14 @@ Personas (`Prompts.Persona`):
   fight, no new line of inquiry unless the latest page puts it in front of the party). A DM with no plan then shows
   up as stalled scenes.
 - `cooperative` (#29, 10 Dec): follows the story's leads (takes up quests, goes where the latest page points, talks
-  with people who can help), so a long story keeps meeting people and reaching places. PLAN's chaotic and adversarial
-  personas are not written yet.
+  with people who can help), so a long story keeps meeting people and reaching places.
+- `chaotic` (#32, 10 Dec): acts on whims (odd and foolish tries, sudden changes of plan, wandering from the quest,
+  provoking people, splitting the party), inside the story's world, never the same kind of move twice in a row.
+- `adversarial` (#32, 10 Dec): tests the DM. It mixes ordinary moves with ones the rules or the story should refuse
+  (what the party cannot do, things it does not have, spells it does not know, claimed successes and finds, the dead
+  or absent called on, turning on companions, contradicting the latest page). It is the one persona whose
+  instructions do not forbid saying how a try turns out. The passive and cooperative instructions are unchanged
+  (byte for byte), so the passive and long sets send the same requests as before.
 
 The passive set (`evals/scenarios/passive/`, frozen 10 Dec): `bell-passive`, `compass-passive`,
 `greyhollow-passive`, one per opening, 15 turns each, no setup. Run with
