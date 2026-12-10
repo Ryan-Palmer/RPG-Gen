@@ -864,6 +864,41 @@ To measure, on the rebuilt calibrated draw (the judge is repeatable, so one repe
 
 No pass marks are written yet: the first baseline is descriptive.
 
+## 4. Voice (Phase 4; #14; written 10 Dec, before any live audio was scored)
+
+`RPGGen.Eval voice <story folder> [--out <file>] [--voice <url>]` scores the audio a played story saved (`voice/<n>.wav`,
+`voice.jsonl`). The sidecar must be running (it loads faster-whisper `large-v3-turbo` on the first `POST /transcribe`,
+about 1.6 GB, and `/park` drops it again). No model but the sidecar's; Gemma, ComfyUI and the voice can stay as they are.
+Output: the table on screen and `evals/runs/<stamp>-voice-<story>/scorecard.json` (or `--out`), with each page's
+spoken text, what was heard and where they differ. Exit 1 if a page could not be scored.
+
+Per page with narration:
+- **WER.** Words heard against `Speech.sentences(page.Narration)`, the text the voice was given. Lower case, no
+  punctuation, apostrophes kept in a word, a dash splits words. Word-level edit distance (substitutions, deletions,
+  insertions) over the words of the text. Known noise: Whisper writes American spellings (`travelers` for
+  `travellers`), which count as errors, and numbers are not spelled out. The listed differences show it. Whisper
+  runs greedy at temperature 0, so the same audio gives the same words.
+- **Clipping.** Samples at full scale (the sidecar's `to_pcm16` writes ±32767 for anything it cut).
+- **Silence.** 10 ms windows, silent at or below -40 dBFS (the sidecar's own `SILENCE_LEVEL`): the silence before the
+  first sound, the longest silence between sounds, and after the last.
+- **Real-time factor.** The page's recorded speaking seconds (`voice` in `voice.jsonl`) over the audio's length. Above
+  1 the live playback underruns between sentences.
+- **First audio.** `voice-first`: seconds from asking for the first sentence to its first sound (the voice's part of
+  the wait; not the narration's own time).
+
+Summary: pooled WER (errors over words), worst page, pages clipped, longest lead and gap, pooled and worst RTF,
+median and max first audio, pages flagged.
+
+**Marks, provisional and reporting only** (they flag a page; nothing gates on them): WER <= 5% (Phase 0 measured 0 to
+1.7% on single paragraphs; one calibration check on the narrator's reference clip read 2.2%, all of it the
+`travelers` spelling), no clipped samples, lead <= 0.5 s, inner silence <= 1.5 s, RTF <= 1.0, first audio <= 2 s.
+After the first live play, read the spread (a second play of the same story for noise) and set the marks before any
+change is judged by them. A change to the scoring goes in its own commit, apart from a change it scores.
+
+Offline tests: `VoiceEvalTests.fs` (WER and normalisation, WAV checks on generated tones, a page scored with a fake
+speech-to-text). Live, on the GPU: start the sidecar, play 3 turns at `storybook`, then
+`RPGGen.Eval voice <story folder>`.
+
 ## Noise and decisions
 
 - Model sampling is not seeded; seeds drive the dice. Stories diverge after the first sample, so seeds are
