@@ -306,10 +306,21 @@ let main argv =
                 | Error error -> failwith $"bad outcome line: {error}")
             |> List.ofSeq
 
+        let after = before |> List.map FightOrders.rescore
+
         let report =
             {| Run = Path.GetFileName folder
                // The run's own summary.json holds the numbers as scored when it ran.
-               Rescored = FightOrders.readable (before |> List.map FightOrders.rescore) |}
+               Rescored = FightOrders.readable after
+               // Items whose labels scored differently once rescored (code checks and scorer of this build).
+               Changed =
+                List.zip before after
+                |> List.filter (fun (old, fresh) -> old.Results <> fresh.Results)
+                |> List.map (fun (old, fresh) ->
+                    {| Input = old.Item.Input
+                       Repeat = old.Repeat
+                       Was = old.Results |> List.filter (snd >> not) |> List.map fst
+                       Now = fresh.Results |> List.filter (snd >> not) |> List.map fst |}) |}
 
         let json = JsonSerializer.Serialize(report, Runner.reportOptions)
 

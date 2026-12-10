@@ -240,11 +240,33 @@ let readable (outcomes: Outcome list) =
        Errors = summary.Errors
        ByClass = summary.ByClass |> List.map (fun (labelClass, ratio) -> $"{labelClass}: {Stats.format ratio}") |}
 
-/// A saved outcome scored again with this build's scorer (an error stays an error).
+/// The orders call's code checks that read only the player's words and the state, applied again to a saved answer:
+/// the named-target check (#132, on the slice the run sent). An attack, shove or grapple it refuses becomes Impossible, as
+/// the live call's order would. A run's answers are already after the checks of the build that made it.
+let recheck (item: Item) (answers: Answered list) =
+    let world = Fixtures.world item.Fixture
+    let story = RPGGen.Engine.Prompts.stateSlice world []
+
+    answers
+    |> List.map (fun answer ->
+        let shoveOrGrapple = answer.Kind = "contest" && answer.Checks = [ "Athletics" ]
+
+        match answer.Target with
+        | Some target when not answer.Refused && (answer.Kind = "attack" || shoveOrGrapple) ->
+            match Targets.refusal world story item.Input (CharacterId target) with
+            | Some _ ->
+                { answer with
+                    Kind = "impossible"
+                    Target = None
+                    Checks = [] }
+            | None -> answer
+        | _ -> answer)
+
+/// A saved outcome scored again with this build's code checks (`recheck`) and scorer (an error stays an error).
 let rescore (saved: Outcome) =
     match saved.Error with
     | Some _ -> saved
-    | None -> outcome saved.Item saved.Repeat (Ok saved.Answers)
+    | None -> outcome saved.Item saved.Repeat (Ok(recheck saved.Item saved.Answers))
 
 // ---------- Running the set (#105; the orders call is #99's `Pipeline.interpretOrders`) ----------
 
