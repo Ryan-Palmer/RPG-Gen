@@ -51,6 +51,7 @@ let labelled (set: string) (args: string list) =
                    MissedRoll = Stats.format summary.MissedRoll
                    FalseRoll = Stats.format summary.FalseRoll
                    FalseRefusal = Stats.format summary.FalseRefusal
+                   ImpossibleAccepted = Stats.format summary.ImpossibleAccepted
                    ByClass =
                     summary.ByClass |> List.map (fun (labelClass, ratio) -> $"{labelClass}: {Stats.format ratio}") |}
                Misses =
