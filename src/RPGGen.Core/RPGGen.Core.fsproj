@@ -29,6 +29,7 @@
     <Compile Include="Setup.fs" />
     <Compile Include="Creation.fs" />
     <Compile Include="Invariants.fs" />
+    <Compile Include="Tactics.fs" />
     <Compile Include="Combat.fs" />
   </ItemGroup>
 
