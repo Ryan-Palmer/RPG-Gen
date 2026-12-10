@@ -338,6 +338,19 @@ per-scenario numbers.
 - `RoundOrderNarration`: per round page, Kendall's tau between the initiative order and the order of first mention
   (full name, ignoring case) of the combatants the narration names; pages naming fewer than two are left out.
   Information only.
+- `DownedRoundPages`: round pages with a party member down all round (not Alive before and after the page).
+  `DownedActing` (#115): of them, the share whose narration writes such a member acting (`Metrics.downedActing`:
+  the name, then within one word a verb of acting or speaking, or "Mira's voice"; body parts excluded).
+  `DownedActingBeat`: the same on the Resolver's beat. A heuristic, information only. Words tuned by hand on the
+  downed pages of `-194100-5a-combat-a` and `-233528-5a3-combat-a` (6 of 6 and 4 of about 5 found). Held out,
+  `-194800-5a-combat-b` and `-234232-5a3-combat-b`: precision 5/5, recall 5/7 (misses: "Mira's movement was a
+  desperate dance", "Mira stirred ... as she lunged").
+- `ProneOnStanding` (#117): on round pages, `ConditionAdded Prone` for a combatant who is Alive at the page's end
+  and lost no contest on it (a hit does not knock anyone down). All 8 in `-234232-5a3-combat-b` read by hand are
+  the fault. `pronedropped` (a round page's Timings key): Resolver Prone ops code dropped; not recorded before #117.
+- Head numbers (10 Dec `rescore` of the 9 Dec runs; DownedActing hits / downed pages, DownedActingBeat hits,
+  ProneOnStanding): `-194100-5a-combat-a` 6/22, 5, 9; `-194800-5a-combat-b` 3/18, 3, 14; `-233528-5a3-combat-a`
+  4/26, 5, 12; `-234232-5a3-combat-b` 2/21, 1, 8.
 
 `ImpossibleAccepted` is on the orders set (above). The Resolver set's `xp` label already counts `XpGained` from the
 mechanics' events and from the ops. Whether it sees 5a's fight XP depends on where 5a awards it. If 5a awards it
