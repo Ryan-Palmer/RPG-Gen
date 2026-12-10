@@ -243,14 +243,17 @@ let deathSave (rng: Rng) (character: Character) =
 
 /// A successful Medicine check stabilises a dying party member here (SRD 5.2.1: DC 10 Wisdom (Medicine)): the one the
 /// check's words name, else the only one dying. A check has no target in its schema, so code picks (#26).
+/// The party members the actor could stabilise: dying, here, and not the actor.
+let dyingNear (world: World) (actor: Character) =
+    world.Party
+    |> List.choose world.Characters.TryFind
+    |> List.filter (fun character ->
+        character.Id <> actor.Id && character.Location = actor.Location && DeathSaves.rolling character)
+
 let stabilise (world: World) (actor: Character) (words: string) (roll: RollResult) =
     match roll with
     | Checked(_, SkillCheck Medicine, _, _, true) ->
-        let dying =
-            world.Party
-            |> List.choose world.Characters.TryFind
-            |> List.filter (fun character ->
-                character.Id <> actor.Id && character.Location = actor.Location && DeathSaves.rolling character)
+        let dying = dyingNear world actor
 
         let named =
             dying
@@ -916,6 +919,8 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
             let! character = findCharacter world who
             // Prone has no timer: it ends when the character stands up as part of their next action (#87, Ryan
             // 9 Dec, as in the rules; Mechanics.standUp). Its minutes are ignored, 0 included, so no repair (#5).
+            // Any other condition still refuses 0 minutes (#131): read as until removed, it left PCs Restrained or
+            // Poisoned to the end of the story (`20261210-174533-131-dev-a`); the repair drops or times them instead.
             let minutes = if condition = Prone then None else minutes
 
             do!

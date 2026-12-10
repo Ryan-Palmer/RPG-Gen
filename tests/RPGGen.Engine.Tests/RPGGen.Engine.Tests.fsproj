@@ -24,6 +24,9 @@
     <Compile Include="WorldRollTests.fs" />
     <Compile Include="TableAnswerTests.fs" />
     <Compile Include="SpeechTests.fs" />
+    <Compile Include="NotebookPromptTests.fs" />
+    <Compile Include="NotebookStepTests.fs" />
+    <Compile Include="StoreSharingTests.fs" />
     <None Include="cassettes\**\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="snapshots\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="snapshots\*.txt" CopyToOutputDirectory="PreserveNewest" />

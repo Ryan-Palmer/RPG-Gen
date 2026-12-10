@@ -51,14 +51,14 @@ let tests =
                     Intent = "Mira lights her torch"
                     Kind = Check("lighting a torch", AbilityCheck Dexterity, difficulty, Normal) }
 
-              Expect.isTrue (Mechanics.settleTrivial (act VeryEasy)).Kind.IsNoRoll "VeryEasy"
-              Expect.equal (Mechanics.settleTrivial (act Easy)) (act Easy) "Easy"
+              Expect.isTrue (Mechanics.settleTrivial world (act VeryEasy)).Kind.IsNoRoll "VeryEasy"
+              Expect.equal (Mechanics.settleTrivial world (act Easy)) (act Easy) "Easy"
 
               let save =
                   { act VeryEasy with
                       Kind = Check("dodging", SavingThrow Dexterity, VeryEasy, Normal) }
 
-              Expect.equal (Mechanics.settleTrivial save) save "a save keeps its roll"
+              Expect.equal (Mechanics.settleTrivial world save) save "a save keeps its roll"
           }
 
           test "the rest verdict needs every order sure and enough mass; settling sets kinds, adds one, never removes" {
@@ -150,6 +150,65 @@ let tests =
               Expect.equal (Mechanics.restTime false ops) (ops, []) "no rest: untouched"
           }
 
+          test "moves in a refused shape are fixed by code (#131)" {
+              let bram = CharacterId "bram"
+              let tam = CharacterId "old-tam"
+              let beach = world.PartyLocation
+              let cave = LocationId "ledge-cave"
+              let shape ops = Mechanics.shapeMoves world ops |> fun (keep, dropped) -> keep, dropped |> List.map _.Op
+
+              Expect.equal (shape [ MoveParty beach ]) ([], [ MoveParty beach ]) "MoveParty to where the party is"
+              Expect.equal (shape [ MoveParty cave ]) ([ MoveParty cave ], []) "a real move is kept"
+
+              Expect.equal
+                  (shape [ MoveCharacter(miraId, Place "cave") ] |> fst)
+                  [ MoveParty(LocationId "cave") ]
+                  "a member's move becomes MoveParty; Decide judges the place"
+
+              Expect.equal
+                  (shape [ MoveCharacter(miraId, Place "here"); MoveCharacter(bram, Place(Id.location beach)) ])
+                  ([], [ MoveCharacter(miraId, Place "here"); MoveCharacter(bram, Place(Id.location beach)) ])
+                  "a member moved here, or to where the party is: dropped"
+
+              Expect.equal
+                  (shape [ MoveCharacter(miraId, Place "ledge-cave"); MoveCharacter(bram, Place "ledge-cave") ])
+                  ([ MoveParty cave ], [ MoveCharacter(bram, Place "ledge-cave") ])
+                  "each member to the same place: the party moves once"
+
+              Expect.equal
+                  (shape [ MoveParty cave; MoveParty beach ])
+                  ([ MoveParty cave; MoveParty beach ], [])
+                  "a move back after a move is a real move"
+
+              Expect.equal
+                  (shape [ MoveCharacter(tam, Place "here") ])
+                  ([ MoveCharacter(tam, Place "here") ], [])
+                  "an NPC's move is untouched"
+
+              let entered =
+                  CreateLocation
+                      { Name = "Tide Pool"
+                        Description = "a pool"
+                        Visual = "a pool"
+                        ConnectTo = Some(Place "here")
+                        WayThere = "along the rocks"
+                        WayBack = "back"
+                        PartyEntersNow = true }
+
+              Expect.equal
+                  (shape [ entered; MoveParty beach ])
+                  ([ entered; MoveParty beach ], [])
+                  "after entering a new place, a move back is kept"
+
+              // Applied: the converted move takes the party up to the cave, with nothing rejected.
+              let after, _ = apply world (shape [ MoveCharacter(miraId, Place "ledge-cave") ] |> fst)
+              Expect.equal after.PartyLocation cave "the party moved"
+          }
+
+          test "AddCondition with 0 minutes is still refused, so the repair drops or times it (#131)" {
+              Expect.isError (Decide.decide (ctx [ 1 ]) world (AddCondition(miraId, Frightened, Some 0))) "0 minutes"
+          }
+
           test "a fall is its own damage: bludgeoning Damage to the one who falls is dropped, other damage kept" {
               let bram = CharacterId "bram"
               let fall = Fall(miraId, 30, "slipped")
@@ -174,11 +233,11 @@ let tests =
                     Intent = "x"
                     Kind = Check("x", check, difficulty, Normal) }
 
-              Expect.isTrue (Mechanics.rollCheckCandidate (act (SkillCheck Arcana) Easy)) "Easy Arcana"
-              Expect.isTrue (Mechanics.rollCheckCandidate (act (AbilityCheck Strength) Easy)) "Easy Strength"
-              Expect.isFalse (Mechanics.rollCheckCandidate (act (SkillCheck Stealth) Easy)) "Stealth"
-              Expect.isFalse (Mechanics.rollCheckCandidate (act (SavingThrow Dexterity) Easy)) "save"
-              Expect.isFalse (Mechanics.rollCheckCandidate (act (SkillCheck Arcana) Medium)) "Medium"
+              Expect.isTrue (Mechanics.rollCheckCandidate world (act (SkillCheck Arcana) Easy)) "Easy Arcana"
+              Expect.isTrue (Mechanics.rollCheckCandidate world (act (AbilityCheck Strength) Easy)) "Easy Strength"
+              Expect.isFalse (Mechanics.rollCheckCandidate world (act (SkillCheck Stealth) Easy)) "Stealth"
+              Expect.isFalse (Mechanics.rollCheckCandidate world (act (SavingThrow Dexterity) Easy)) "save"
+              Expect.isFalse (Mechanics.rollCheckCandidate world (act (SkillCheck Arcana) Medium)) "Medium"
           }
 
           test "the roll is dropped only when both orders are sure, and kept on any missing or thin odds" {

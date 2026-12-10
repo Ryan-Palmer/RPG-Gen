@@ -463,7 +463,7 @@ type VoiceSource =
 
 /// Settings from the command line (`--urls http://127.0.0.1:5081`, `--fake`, `--comfy off`, `--voice off`) or the
 /// environment (RPGGEN_URLS, RPGGEN_STORIES, RPGGEN_FAKE_ENGINE=1, RPGGEN_FAKE_STORY, RPGGEN_FAKE_PACE, RPGGEN_COMFY,
-/// RPGGEN_VOICE, RPGGEN_VOICE_ORDER).
+/// RPGGEN_VOICE, RPGGEN_VOICE_ORDER, RPGGEN_PACING).
 type Settings =
     {
         Urls: string
@@ -477,9 +477,12 @@ type Settings =
         /// Who reads new pages aloud: the sidecar for the real engine (127.0.0.1:8766), the fake tone for the fake
         /// one, unless an address is given; `off` turns it off.
         Voice: VoiceSource
-        /// When a page is read: `speak-first` (as its narration streams, the default) or `draw-first` (after its
-        /// picture).
+        /// When a page is read: `draw-first` (after its picture, the default; Ryan, 10 Dec) or `speak-first` (as its
+        /// narration streams).
         VoiceOrder: Voice.Order
+        /// The DM's notebook and the fail-forward note (#30, docs/design/dm-notebook.md): `--pacing on`. Off by default
+        /// until its A/B passes; off, every model request is as before and no plot step runs.
+        Pacing: bool
     }
 
 let private environment (name: string) =
@@ -539,10 +542,16 @@ let settings (args: string array) (configuration: IConfiguration) =
         | None -> if fake then FakeVoice else SidecarAt Speech.defaultAddress
       VoiceOrder =
         match setting "voice-order" "RPGGEN_VOICE_ORDER" |> Option.map _.Trim().ToLowerInvariant() with
-        | None
         | Some "speak-first" -> Voice.SpeakFirst
+        | None
         | Some "draw-first" -> Voice.DrawFirst
-        | Some other -> failwith $"voice-order: '{other}' is not speak-first or draw-first" }
+        | Some other -> failwith $"voice-order: '{other}' is not speak-first or draw-first"
+      Pacing =
+        match setting "pacing" "RPGGEN_PACING" |> Option.map _.Trim().ToLowerInvariant() with
+        | None
+        | Some "off" -> false
+        | Some "on" -> true
+        | Some other -> failwith $"pacing: '{other}' is not on or off" }
 
 [<EntryPoint>]
 let main args =
@@ -557,14 +566,17 @@ let main args =
     let builder = WebApplication.CreateBuilder(args |> Array.filter (fun arg -> arg <> "--fake"))
     let settings = settings args builder.Configuration
 
-    let written =
+    // The backend, and the plot step's calls when pacing is on (#30).
+    let written, plotter =
         match settings.Fake with
-        | None -> Backend.live ()
+        | None -> Backend.liveWith settings.Pacing
         | Some folder ->
             match FakeEngine.load folder with
             | Ok canned ->
                 printfn $"Fake engine: canned pages from {folder} (pace {settings.FakePace}); no model calls."
-                FakeEngine.create canned.Header.Title canned.Pages settings.FakePace
+
+                FakeEngine.create canned.Header.Title canned.Pages settings.FakePace,
+                (if settings.Pacing then Some FakeEngine.plotter else None)
             | Error error -> failwith $"fake engine: {error}"
 
     Directory.CreateDirectory settings.StoriesFolder |> ignore
@@ -592,6 +604,14 @@ let main args =
     let pictures =
         pictures
         |> Pictures.withChronicler (Chronicles.recorder written.Chronicle stories (eprintfn "Chronicle: %s"))
+
+    // The DM's notebook (#30): after each stored page, last of all, when pacing is on.
+    let pictures =
+        match plotter with
+        | Some calls ->
+            printfn "Pacing: on (the DM's notebook moves after each page; a failed roll must change the situation)."
+            pictures |> Pictures.withPlotter (Plots.recorder calls stories (eprintfn "Notebook: %s"))
+        | None -> pictures
 
     let voice =
         match settings.Voice with

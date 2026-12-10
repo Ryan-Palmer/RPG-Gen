@@ -219,12 +219,26 @@ let private step (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
             | Some(Refused(_, reason)) -> refuse outcome actor.Id reason
             | _ -> acted
 
+/// A Medicine check by someone with a dying party member here (`Decide.dyingNear`): a check to stabilise (#143).
+let stabilising (world: World) (action: PlannedAction) =
+    match action.Kind with
+    | Check(_, SkillCheck Medicine, _, _) ->
+        world.Characters.TryFind action.Actor
+        |> Option.exists (fun actor -> not (Decide.dyingNear world actor).IsEmpty)
+    | _ -> false
+
 /// A very easy task (DC 5) succeeds without a roll (docs/rules-cuts.md, 8 Dec). The Interpreter chooses VeryEasy
 /// only for acts that need no roll: in six main-set runs, the confirmation runs and five story runs every one was
 /// lighting a torch or lantern, the straps of one's own armour, and the like. Saving throws keep their roll: a save
 /// resists something that happens to the character, which is not a trivial act.
-let settleTrivial (action: PlannedAction) =
+///
+/// A Medicine check while a party member here is dying is an attempt to stabilise them (#143): code sets the SRD's
+/// DC 10 (Easy) whatever the model chose, and keeps the roll (`Decide.stabilise` needs a rolled success).
+let settleTrivial (world: World) (action: PlannedAction) =
     match action.Kind with
+    | Check(reason, SkillCheck Medicine, _, advantage) when stabilising world action ->
+        { action with
+            Kind = Check(reason, SkillCheck Medicine, Easy, advantage) }
     | AbilityOrSkillCheck(reason, _, VeryEasy) ->
         { action with
             Kind = NoRoll $"very easy, no roll needed ({reason})" }
@@ -321,8 +335,10 @@ let dropForTheFallen (world: World) (input: string) (actions: PlannedAction list
 /// drops the roll only when the model is sure in both option orders. These are the checks it may ask about:
 /// Easy skill or ability checks. Not saves (something happening to the character), not Stealth (whether anyone is
 /// watching depends on the scene, which the call does not see), not Medium or harder (the model judged it hard).
-let rollCheckCandidate (action: PlannedAction) =
+/// Never a check to stabilise the dying (#143).
+let rollCheckCandidate (world: World) (action: PlannedAction) =
     match action.Kind with
+    | _ when stabilising world action -> false
     | AbilityOrSkillCheck(_, SkillCheck Stealth, _) -> false
     | AbilityOrSkillCheck(_, _, Easy) -> true
     | _ -> false
@@ -443,6 +459,49 @@ let restTime (rested: bool) (ops: Op list) =
         |> List.map (fun op ->
             { Op = op
               Errors = [ "the rest already advanced the clock" ] })
+
+/// Moves the Resolver writes in a shape the rules refuse, for an intent they allow (#131, move 1 of the #130 audit):
+/// in `20261210-103242-t1-dev-new`, 12 first-attempt rejections were a MoveParty to where the party stood and 9 a
+/// MoveCharacter for a party member. Code fixes the shape instead of asking for a repair. Going through the ops in
+/// order, with the party's place as the earlier ops leave it:
+/// - a MoveParty to where the party is is dropped;
+/// - a party member's MoveCharacter becomes a MoveParty to that place (the party moves together), and is dropped
+///   when that place is "here" or where the party is.
+/// A converted MoveParty still goes through Decide, so "no route" stays a real rejection with its repair hint.
+/// Returns the ops to apply and the ones dropped, each with the reason. Like restTime, dropping is code's own
+/// decision, counted in the page's timings ("shapedropped"), not in Rejected.
+let shapeMoves (world: World) (ops: Op list) =
+    let isMember (who: CharacterId) =
+        world.Characters.TryFind who |> Option.exists (fun character -> character.Kind <> NonPlayer)
+
+    let dropped op =
+        Error
+            { Op = op
+              Errors = [ "the party is already there" ] }
+
+    // `here`: the party's place after the earlier ops; None once a new place may have been entered (its id is made
+    // at commit, so no MoveParty in this answer can name it, and a move back is a real move).
+    let step (here: LocationId option) (op: Op) =
+        let toward (target: LocationId) =
+            if Some target = here then here, dropped op else Some target, Ok(MoveParty target)
+
+        match op with
+        | MoveParty target -> toward target
+        | MoveCharacter(who, Place text) when isMember who ->
+            if text.Trim().ToLowerInvariant() = "here" then here, dropped op else toward (LocationId text)
+        | CreateLocation location when location.PartyEntersNow -> None, Ok op
+        | other -> here, Ok other
+
+    let shaped =
+        ops
+        |> List.mapFold (fun here op -> step here op |> fun (after, result) -> result, after) (Some world.PartyLocation)
+        |> fst
+
+    shaped |> List.choose Result.toOption,
+    shaped
+    |> List.choose (function
+        | Error drop -> Some drop
+        | Ok _ -> None)
 
 /// A fall is its own damage (Srd.fallDamage, rolled by Decide), but the Resolver sometimes adds a bludgeoning Damage
 /// op for the same fall, so the character would be hurt twice (4 of 30 real falls in the blind falls set, run

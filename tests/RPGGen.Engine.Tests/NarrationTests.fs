@@ -136,12 +136,61 @@ let unreadable =
               let raw = """{"Beat": "C:\Users\someone\secret.txt" and then it stops"""
               let resolver = Llm.agent (new StubReply(raw)) "resolver" Prompts.resolver 0.4f
 
-              let! (result: Result<RPGGen.Core.Resolution, string>), _, (call: Llm.CallRecord) =
-                  Llm.runJson<RPGGen.Core.Resolution> resolver "Resolution" "{}" "prompt" CancellationToken.None
+              let! (result: Result<int, string>), _, (call: Llm.CallRecord) =
+                  Llm.runJson<int> resolver "Count" "{}" "prompt" CancellationToken.None
 
               let error = Expect.wantError result "does not parse"
               let lines = error.Split '\n'
               Expect.equal lines[0] "the resolver's answer could not be read" "a short first line"
               Expect.stringContains error raw "the raw reply is kept after it (for the logs)"
               Expect.isTrue call.Resampled "resampled once"
+          } ]
+
+/// A chat client that answers each call from `replies`, in order, with 10 input and 5 output tokens counted for each.
+type CountedReplies(replies: string list) =
+    let calls = ref 0
+
+    interface IChatClient with
+        member _.GetResponseAsync(_, _, _) =
+            let reply = replies[min calls.Value (replies.Length - 1)]
+            calls.Value <- calls.Value + 1
+
+            let response = ChatResponse(ChatMessage(ChatRole.Assistant, reply))
+            response.Usage <- UsageDetails(InputTokenCount = 10L, OutputTokenCount = 5L)
+            Task.FromResult response
+
+        member _.GetStreamingResponseAsync(_, _, _) = failwith "not streamed"
+        member _.GetService(_, _) = null
+        member _.Dispose() = ()
+
+[<Tests>]
+let tokens =
+    testList
+        "model call tokens (#153)"
+        [ testTask "a resampled call counts the tokens of both attempts, as it counts the seconds of both" {
+              let resolver = Llm.agent (new CountedReplies([ "not json"; "5" ])) "resolver" Prompts.resolver 0.4f
+
+              let! (_: Result<int, string>), _, (call: Llm.CallRecord) =
+                  Llm.runJson<int> resolver "Count" "{}" "prompt" CancellationToken.None
+
+              Expect.isTrue call.Resampled "the first reply did not parse"
+              Expect.equal (call.InputTokens, call.OutputTokens) (Some 20L, Some 10L) "two calls' worth"
+          }
+
+          testTask "a call that parses the first time counts one attempt" {
+              let resolver = Llm.agent (new CountedReplies([ "5" ])) "resolver" Prompts.resolver 0.4f
+
+              let! (_: Result<int, string>), _, (call: Llm.CallRecord) =
+                  Llm.runJson<int> resolver "Count" "{}" "prompt" CancellationToken.None
+
+              Expect.isFalse call.Resampled "no resample"
+              Expect.equal (call.InputTokens, call.OutputTokens) (Some 10L, Some 5L) "one call's worth"
+          }
+
+          test "the engine keeps no list of every call that only grows (#153)" {
+              let calls =
+                  typeof<RPGGen.Engine.Pipeline.Engine>.GetProperties()
+                  |> Array.filter (fun property -> property.Name = "Calls")
+
+              Expect.isEmpty calls "a long-lived server would hold every call record for ever"
           } ]

@@ -446,6 +446,26 @@ let main argv =
             (flag "--threshold" rest
              |> Option.map (fun text -> Double.Parse(text, Globalization.CultureInfo.InvariantCulture)))
     | "images" :: "calibrate" :: run :: rest -> Images.calibrate repoRoot run (flag "--as" rest)
+    // Ryan's portrait labels (#114): a page on 127.0.0.1 that saves to evals/images/calibration-portraits.json.
+    | "images" :: "label" :: run :: rest ->
+        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
+
+        // Only the frozen sample's yes and no answers leave the page; the label file is resumed, never dropped.
+        match Images.source folder, Images.readCalibrationFile (Images.calibrationFile repoRoot) with
+        | Ok source, Ok frozen ->
+            wait (
+                PortraitLabels.run
+                    source
+                    (List.contains "--all" rest)
+                    frozen
+                    (flag "--out" rest |> Option.defaultValue (Images.portraitLabelsFile repoRoot))
+                    (flag "--port" rest |> Option.map int |> Option.defaultValue PortraitLabels.defaultPort)
+                    (not (List.contains "--no-open" rest))
+            )
+        | Error error, _
+        | _, Error error ->
+            eprintfn "%s" error
+            2
     // An unknown --set is an error, never a silent run of the main set.
     | "labelled" :: rest when (flag "--set" rest |> Option.exists (fun set -> set.StartsWith "fight-orders")) ->
         // `--set fight-orders` (dev items) or `--set fight-orders-blind`.
@@ -479,7 +499,14 @@ let main argv =
         let worn = not (rest |> List.contains "--no-worn-note")
         // The rolling chronicle (#29) during play, as the server writes it; `--no-chronicle` for the arm without.
         let chronicle = not (rest |> List.contains "--no-chronicle")
-        wait (Runner.run repoRoot set seeds label worn chronicle)
+        // The DM's notebook and the fail-forward note (#30): off unless asked for, so a plain run is the head arm.
+        let arm: Runner.Arm =
+            { WornNote = worn
+              Chronicle = chronicle
+              Notebook = rest |> List.contains "--notebook"
+              FailForward = rest |> List.contains "--fail-forward" }
+
+        wait (Runner.run repoRoot set seeds label arm)
     | [ "dump"; folder ] ->
         // The sample world after its opening, its state slice, and the model schemas (for prompt experiments).
         let events =
@@ -515,6 +542,6 @@ let main argv =
         0
     | _ ->
         eprintfn
-            "usage: RPGGen.Eval probe | play [--record <folder> | --script <file> | --skirmish [--record <folder>]] | labelled [--set confirm|owner|fight-orders|fight-orders-blind] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | ask-labelled [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | rescore <run> [--out <file>] | judge-story <run> [--repeats N] [--as NAME] [--scenarios a,b] [--seeds 1,2] | voice <story folder> [--out <file>] [--voice <url>] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--style KEY] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] [--sweep | --threshold P] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
+            "usage: RPGGen.Eval probe | play [--record <folder> | --script <file> | --skirmish [--record <folder>]] | labelled [--set confirm|owner|fight-orders|fight-orders-blind] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | ask-labelled [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | rescore <run> [--out <file>] | judge-story <run> [--repeats N] [--as NAME] [--scenarios a,b] [--seeds 1,2] | voice <story folder> [--out <file>] [--voice <url>] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--style KEY] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] [--sweep | --threshold P] | images label <run> [--all] [--out <file>] [--port N] [--no-open] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
 
         2

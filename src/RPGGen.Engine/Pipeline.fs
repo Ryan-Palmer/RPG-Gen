@@ -47,12 +47,18 @@ type Engine =
         ChapterTitler: Llm.Agent
         /// The rolling chronicle (#29): the story so far re-told every few pages; never part of a turn's own calls.
         Chronicler: Llm.Agent
+        /// The DM planning between pages (#30): secrets, clocks and scene questions; never part of a turn's own calls.
+        Plotter: Llm.Agent
         /// For direct calls that need what the Agent Framework does not surface (logprobs: the roll check).
         Http: HttpClient
         Settings: Llm.Settings
-        Calls: Collections.Concurrent.ConcurrentQueue<Llm.CallRecord>
         /// Holly's worn-phrase note for the narrator (switchable for eval arms).
         WornNote: bool
+        /// The DM's notebook (#30): the Resolver's turn-page request carries the notebook's note (Prompts.notebookNote).
+        /// Off by default; with it off, or with an empty notebook, every request is as before.
+        Notebook: bool
+        /// The fail-forward note (#30, Prompts.failNote) on a turn page with a failed roll. Off by default.
+        FailForward: bool
     }
 
 let create (http: HttpClient) (settings: Llm.Settings) =
@@ -68,10 +74,12 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       Asker = Llm.agent client "asker" Prompts.asker 0.4f
       ChapterTitler = Llm.agent client "chaptertitler" Prompts.chapterTitler 0.6f
       Chronicler = Llm.agent client "chronicler" Prompts.chronicler 0.0f
+      Plotter = Llm.agent client "plotter" Prompts.plotter 0.8f
       Http = http
       Settings = settings
-      Calls = Collections.Concurrent.ConcurrentQueue()
-      WornNote = true }
+      WornNote = true
+      Notebook = false
+      FailForward = false }
 
 let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) (ct: CancellationToken) =
     task {
@@ -107,7 +115,6 @@ let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) 
                 ([], None, false, None)
 
         let record = total |> Option.map (Llm.streamRecord engine.Narrator.Name firstAt)
-        record |> Option.iter engine.Calls.Enqueue
         let narration = String.Concat(List.rev parts).Trim()
         span.Tag("rpggen.narration", narration)
         firstAt |> Option.iter (fun first -> span.Tag("rpggen.first_text_seconds", first))
@@ -157,6 +164,7 @@ let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit)
               Asides = None
               ChapterTitle = None
               Chronicle = None
+              Plotted = None
               FirstOps = None
               FirstRejected = None
               Events = events
@@ -182,14 +190,13 @@ let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit)
 let private inOrder (step: 'a -> Threading.Tasks.Task<'b>) (items: 'a list) =
     TaskSeq.ofList items |> TaskSeq.mapAsync step |> TaskSeq.toListAsync
 
-/// A side question read from odds (Llm.firstWordOdds), recorded with the engine's calls.
+/// A side question read from odds (Llm.firstWordOdds).
 let private askOdds (engine: Engine) agent rule question answers (ct: CancellationToken) =
     task {
         // A direct HTTP call (not through the chat client), so its span is ours: the question and the odds.
         use span = Telemetry.span agent
         span.Tag("rpggen.question", question)
         let! answerOdds, oddsCall = Llm.firstWordOdds engine.Http engine.Settings agent rule question answers ct
-        engine.Calls.Enqueue oddsCall
 
         match answerOdds with
         | Some found ->
@@ -230,8 +237,6 @@ let private checkObjects
                             schema
                             (Prompts.objectsUser world input open')
                             ct
-
-                    engine.Calls.Enqueue copyCall
 
                     // A failed copy never refuses anything.
                     let words =
@@ -341,8 +346,6 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
 
         let! result, _, call = Llm.runJson<Interpretation> engine.Interpreter "Interpretation" schema prompt ct
 
-        engine.Calls.Enqueue call
-
         match
             result
             |> Result.map (fun interpretation ->
@@ -351,7 +354,7 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                 |> Spellcasting.refuseUnknown world input
                 |> Spellcasting.refuseMismatch input
                 |> Targets.refuseAbsent world slice input
-                |> List.map (partyOnly world >> Mechanics.settleTrivial))
+                |> List.map (partyOnly world >> Mechanics.settleTrivial world))
         with
         | Error error ->
             span.Fail error
@@ -367,7 +370,7 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                 checkedActions
                 |> inOrder (fun action ->
                     task {
-                        if Mechanics.rollCheckCandidate action then
+                        if Mechanics.rollCheckCandidate world action then
                             let text = if checkedActions.Length = 1 then input else action.Intent
 
                             let! answers =
@@ -447,7 +450,6 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: stri
 
 
             let! result, _, call = Llm.runJson<Orders.RoundOrders> engine.Orders "RoundOrders" schema prompt ct
-            engine.Calls.Enqueue call
 
             match
                 result
@@ -461,7 +463,7 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: stri
                     |> Spellcasting.refuseUnknown world input
                     |> Spellcasting.refuseMismatch input
                     |> Targets.refuseAbsent world slice input
-                    |> List.map (partyOnly world >> Mechanics.settleTrivial))
+                    |> List.map (partyOnly world >> Mechanics.settleTrivial world))
             with
             | Error error ->
                 span.Fail error
@@ -476,7 +478,6 @@ let private resolve (engine: Engine) (world: World) (prompt: string) ct =
     task {
         let schema = Schema.forType<Resolution>(Schema.Ids.ofWorld world)
         let! result, raw, call = Llm.runJson<Resolution> engine.Resolver "Resolution" schema prompt ct
-        engine.Calls.Enqueue call
         return result, raw, call
     }
 
@@ -613,16 +614,19 @@ type Attempt =
       Events: Event list
       Rejected: Rejection list // by the rules (Decide); never the rest-dropped ops
       RestDropped: Op list // AdvanceTime ops dropped because the rest already advanced the clock
-      FallDropped: Op list } // bludgeoning Damage ops dropped because the same character's Fall does that damage
+      FallDropped: Op list // bludgeoning Damage ops dropped because the same character's Fall does that damage
+      ShapeDropped: Op list } // moves to where the party already is (Mechanics.shapeMoves, #131)
 
 /// Apply one answer: drop its AdvanceTime ops if the party rested (Mechanics.restTime) and any bludgeoning Damage to
-/// someone who falls on the page (Mechanics.fallDamage); both are code's own decisions, not rule rejections, so the
-/// dropped ops are neither rejected nor requested. The page's time passes first (`Decide.pageTime`, #1: nothing on a
+/// someone who falls on the page (Mechanics.fallDamage), and fix the shape of its moves (Mechanics.shapeMoves: a party
+/// member's MoveCharacter becomes MoveParty, a move to where the party is goes, #131); all are code's own decisions,
+/// not rule rejections, so the dropped ops are neither rejected nor requested. The page's time passes first (`Decide.pageTime`, #1: nothing on a
 /// rest page or in a fight), so conditions already running can end and one the page adds starts at its end. Then
 /// apply the rest.
 let attempt (context: Decide.Ctx) (world: World) (rested: bool) (raw: Resolution) =
     let afterRest, restDropped = Mechanics.restTime rested raw.Ops
-    let ops, fallDropped = Mechanics.fallDamage afterRest
+    let afterFall, fallDropped = Mechanics.fallDamage afterRest
+    let ops, shapeDropped = Mechanics.shapeMoves world afterFall
     let time = Decide.pageTime world rested raw.Time
     let after, events, rejected = Decide.applyOps context (Evolve.fold world time) ops
 
@@ -631,7 +635,8 @@ let attempt (context: Decide.Ctx) (world: World) (rested: bool) (raw: Resolution
       Events = time @ events
       Rejected = rejected
       RestDropped = restDropped |> List.map _.Op
-      FallDropped = fallDropped |> List.map _.Op }
+      FallDropped = fallDropped |> List.map _.Op
+      ShapeDropped = shapeDropped |> List.map _.Op }
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
 /// valid answer); on a tie in accepted ops, fewer rejections wins.
@@ -654,6 +659,7 @@ type Resolved =
         Rejected: Rejection list
         RestDropped: Op list // of the kept answer (Attempt.RestDropped)
         FallDropped: Op list // of the kept answer (Attempt.FallDropped)
+        ShapeDropped: Op list // of the kept answer (Attempt.ShapeDropped)
         SlipDropped: Op list // bludgeoning Damage the slip check dropped, from the first answer and the repair
         /// On a round page (#99), the kept answer's Damage to combatants, dropped before anything else (the dice did
         /// the harm); empty on other pages.
@@ -701,10 +707,20 @@ let private resolveWith
             |> Option.map (fun fight -> Prompts.combatNote fight.Round (Prompts.downNote world0 mechanics.World fight))
             |> Option.defaultValue ""
 
+        // The DM's notebook and the fail-forward rule (#30), on turn pages only and only when switched on: with both
+        // off (or nothing to say) the request is byte-identical.
+        let pacing =
+            match fight with
+            | Some _ -> ""
+            | None ->
+                (if engine.Notebook then Prompts.notebookNote world0 pages else "")
+                + (if engine.FailForward then Prompts.failNote world0.Party mechanics.Rolls else "")
+
         let prompt =
             Prompts.resolveUser slice1 input actions rollText mechanicsFacts
             + Prompts.questNote mechanics.World
             + note
+            + pacing
 
         let context: Decide.Ctx =
             { Rng = rng
@@ -731,6 +747,7 @@ let private resolveWith
         span.Tag("rpggen.rejected", Json.serialize first.Rejected)
         span.Tag("rpggen.restdropped", Json.serialize first.RestDropped)
         span.Tag("rpggen.falldropped", Json.serialize first.FallDropped)
+        span.Tag("rpggen.shapedropped", Json.serialize first.ShapeDropped)
         span.Tag("rpggen.slipdropped", Json.serialize slipDropped1)
 
         let resolved
@@ -746,6 +763,7 @@ let private resolveWith
               Rejected = kept.Rejected
               RestDropped = kept.RestDropped
               FallDropped = kept.FallDropped
+              ShapeDropped = kept.ShapeDropped
               SlipDropped = slipDropped
               HarmDropped = harm
               XpDropped = xp
@@ -795,7 +813,7 @@ let resolveStep engine world0 mechanics pages input actions rng emit ct =
     resolveWith None engine world0 mechanics pages input actions rng emit ct
 
 /// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
-/// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "restdropped": the kept answer's AdvanceTime ops dropped after a rest, and "falldropped": its Damage ops dropped because a Fall does that damage, which are in neither Requested
+/// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "restdropped": the kept answer's AdvanceTime ops dropped after a rest, "falldropped": its Damage ops dropped because a Fall does that damage, and "shapedropped": its moves to where the party already is (#131), which are in neither Requested
 /// nor Rejected; "slipdropped": Damage ops the slip check dropped, first answer and repair; "resampled": model calls whose first reply did not parse, the repair call included).
 let pageTimings
     (interpretCall: Llm.CallRecord)
@@ -817,6 +835,7 @@ let pageTimings
           "restadded", float (byAgent "restadded").Length
           "restdropped", float resolved.RestDropped.Length
           "falldropped", float resolved.FallDropped.Length
+          "shapedropped", float resolved.ShapeDropped.Length
           "resolve", resolved.ResolveCall.Seconds
           "hostilecheck",
           resolved.SettleCalls
@@ -1018,6 +1037,7 @@ let turn
               Asides = None
               ChapterTitle = None
               Chronicle = None
+              Plotted = None
               FirstOps = if repaired then Some first else None
               FirstRejected = if repaired then Some rejected1 else None
               Events = allEvents
@@ -1137,4 +1157,188 @@ let ask (engine: Engine) (schema: string) (prompt: string) (ct: CancellationToke
                             Answer = Prompts.tidyAnswer needed.Answer })
             // The first line is for the reader; the rest went to the logs with the call.
             |> Result.mapError (fun error -> error.Split('\n')[0])
+    }
+
+// ---------- The plot step (#30, docs/design/dm-notebook.md §3) ----------
+
+/// The plot step's model calls, so a fake can stand in for them (the server's fake engine, the tests).
+type Plotter =
+    {
+        /// A yes/no side question about the page just written: the agent's name, the rule, and the question for an
+        /// option order. The odds in each order (Prompts.yesNoOrders); None where there were none.
+        Odds:
+            string
+                -> string
+                -> (string list -> string)
+                -> CancellationToken
+                -> Threading.Tasks.Task<Map<string, float> option list>
+        /// The plotter's whole plan for a world, from Prompts.plotUser.
+        Plan: World -> string -> CancellationToken -> Threading.Tasks.Task<Result<Plot.Plan, string>>
+        /// The plotter's next scene alone, from Prompts.plotUser.
+        Scene: string -> CancellationToken -> Threading.Tasks.Task<Result<Plot.NextScene, string>>
+    }
+
+/// The plot step's calls against the model. Never part of a turn: none is queued in `engine.Calls`.
+let plotter (engine: Engine) : Plotter =
+    let firstLine (error: string) = error.Split('\n')[0]
+
+    { Odds =
+        fun agent rule question ct ->
+            Prompts.yesNoOrders
+            |> inOrder (fun order ->
+                task {
+                    use span = Telemetry.span agent
+                    let asked = question order
+                    span.Tag("rpggen.question", asked)
+                    let! odds, _ = Llm.firstWordOdds engine.Http engine.Settings agent rule asked [ "YES"; "NO" ] ct
+
+                    if odds.IsNone then
+                        span.Fail "no odds"
+
+                    return odds
+                })
+      Plan =
+        fun world prompt ct ->
+            task {
+                use span = Telemetry.span "plot"
+                let! result, _, _ = Llm.runJson<Plot.Plan> engine.Plotter "plan" (Schema.plan world) prompt ct
+                return result |> Result.mapError firstLine
+            }
+      Scene =
+        fun prompt ct ->
+            task {
+                use span = Telemetry.span "plot"
+                let! result, _, _ = Llm.runJson<Plot.NextScene> engine.Plotter "scene" Schema.nextScene prompt ct
+                return result |> Result.mapError firstLine
+            } }
+
+/// What the plot step did after a page.
+type PlotStep =
+    {
+        /// The notebook to record after the page; None when nothing changed.
+        Notebook: DmNotebook option
+        /// Why the plotter wrote nothing, when it was asked and failed (it is asked again after the next page).
+        Problem: string option
+    }
+
+/// The plot step after the last of `pages` (#30): the DM's notebook moved on by one page.
+/// 1. After a turn page with a notebook in play, three narrow questions about the page (the scene answered, each clue
+///    that was on offer found, each running clock's plan hindered); YES needs both option orders (Notebook.yes), and
+///    any failure answers no.
+/// 2. Code moves the notebook (Notebook.advance): no model, no dice.
+/// 3. If something is now missing (Notebook.needs: on the opening page, everything), the plotter writes it and code
+///    keeps what it asked for (Notebook.merge). A plotter that fails costs nothing but its words: the notebook as code
+///    moved it is still recorded.
+/// After a round page only step 3 runs.
+let plotStep (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
+    task {
+        match List.tryLast pages with
+        | None -> return { Notebook = None; Problem = None }
+        | Some last ->
+            let world = Evolve.ofPages pages
+            let before = world.Notebook
+
+            let ask agent rule question =
+                task {
+                    try
+                        let! odds = calls.Odds agent rule question ct
+                        return Notebook.yes odds
+                    with
+                    | :? OperationCanceledException -> return raise (OperationCanceledException ct)
+                    | _ -> return false
+                }
+
+            let! advanced =
+                if last.Number = 0 || last.Round.IsSome || Notebook.isEmpty before then
+                    Threading.Tasks.Task.FromResult before
+                else
+                    task {
+                        // What the Resolver was shown when it wrote the page: the world before it.
+                        let shown = Evolve.ofPages (List.truncate (pages.Length - 1) pages)
+
+                        let! sceneAnswered =
+                            match before.Scene with
+                            | Some scene ->
+                                ask "scenecheck" Prompts.sceneRule (Prompts.sceneQuestion scene last.Input last.Beat)
+                            | None -> Threading.Tasks.Task.FromResult false
+
+                        let! found =
+                            Notebook.cluesOnOffer shown
+                            |> inOrder (fun (place, clue) ->
+                                task {
+                                    let! got =
+                                        ask
+                                            "cluecheck"
+                                            Prompts.clueRule
+                                            (Prompts.clueQuestion clue last.Input last.Beat)
+
+                                    return if got then Some place else None
+                                })
+
+                        let! hindered =
+                            Notebook.runningClocks before
+                            |> inOrder (fun (index, clock) ->
+                                task {
+                                    let! setBack =
+                                        ask
+                                            "hindercheck"
+                                            Prompts.hinderRule
+                                            (Prompts.hinderQuestion clock last.Input last.Beat)
+
+                                    return if setBack then Some index else None
+                                })
+
+                        return
+                            Notebook.advance
+                                pages
+                                { SceneAnswered = sceneAnswered
+                                  Found = List.choose id found
+                                  Hindered = List.choose id hindered }
+                    }
+
+            let wanted = Notebook.needs advanced
+
+            let! planned, problem =
+                if not wanted.Any then
+                    Threading.Tasks.Task.FromResult(advanced, None)
+                else
+                    task {
+                        let lastScene =
+                            advanced.Pending
+                            |> List.tryPick (fun note ->
+                                match note with
+                                | SceneOver question -> Some question
+                                | _ -> None)
+
+                        let prompt =
+                            Prompts.plotUser (Evolve.fold world [ NotebookUpdated advanced ]) pages wanted lastScene
+
+                        let! plan =
+                            task {
+                                try
+                                    if wanted.Secret || wanted.Clock then
+                                        return! calls.Plan world prompt ct
+                                    else
+                                        let! next = calls.Scene prompt ct
+
+                                        return
+                                            next
+                                            |> Result.map (fun (next: Plot.NextScene) ->
+                                                ({ Secrets = []
+                                                   Clocks = []
+                                                   Scene = next.Scene }
+                                                : Plot.Plan))
+                                with
+                                | :? OperationCanceledException -> return raise (OperationCanceledException ct)
+                                | error -> return Error $"transport: {error.Message}"
+                            }
+
+                        match plan with
+                        | Ok plan -> return Notebook.merge world last.Number wanted plan advanced, None
+                        | Error error -> return advanced, Some error
+                    }
+
+            return
+                { Notebook = (if planned = before then None else Some planned)
+                  Problem = problem }
     }

@@ -217,6 +217,34 @@ let playOne (engine: Pipeline.Engine) (chronicle: bool) (scenario: Scenario) (se
                     | _ -> return pages
             }
 
+        // The pages with the DM's notebook as the plot step leaves it after the last of them (#30), when the engine's
+        // notebook is on: as the server does (Plots.recorder), the opening included. Its seconds go on the page's
+        // timings as "plot"; a plotter that wrote nothing is logged, and is asked again after the next page.
+        let plotted (pages: Page list) =
+            task {
+                if not engine.Notebook then
+                    return pages
+                else
+                    let stopwatch = Diagnostics.Stopwatch.StartNew()
+                    let! step = Pipeline.plotStep (Pipeline.plotter engine) pages CancellationToken.None
+                    let seconds = Math.Round(stopwatch.Elapsed.TotalSeconds, 2)
+
+                    match List.rev pages with
+                    | last :: earlier ->
+                        step.Problem
+                        |> Option.iter (fun problem ->
+                            log $"  {scenario.Name} s{seed} p{last.Number} NO PLOT: {problem}")
+
+                        return
+                            List.rev (
+                                { last with
+                                    Plotted = step.Notebook |> Option.orElse last.Plotted
+                                    Timings = last.Timings.Add("plot", seconds) }
+                                :: earlier
+                            )
+                    | [] -> return pages
+            }
+
         let opened () =
             task {
                 let! page = Pipeline.opening engine opening ignoreEvent CancellationToken.None
@@ -257,6 +285,9 @@ let playOne (engine: Pipeline.Engine) (chronicle: bool) (scenario: Scenario) (se
             log $"  {scenario.Name} s{seed} OPENING FAILED: {error}"
             return [], 1 + scenario.Player.Turns, (if retried then 1 else 0)
         | Ok first, openingRetried ->
+            // The DM's first plan, written after the opening (#30).
+            let! opened = plotted [ first ]
+
             // One input at a time, in order: each turn sees the pages before it.
             let! story =
                 TaskSeq.ofList [ 0 .. scenario.Player.Turns - 1 ]
@@ -285,6 +316,7 @@ let playOne (engine: Pipeline.Engine) (chronicle: bool) (scenario: Scenario) (se
                                     let total = page.Timings.TryFind "total" |> Option.defaultValue 0.0
                                     log $"  {scenario.Name} s{seed} p{page.Number} {total:F1}s"
                                     let! pages = chronicled (progress.Pages @ [ page ])
+                                    let! pages = plotted pages
                                     return { progress with Pages = pages }
                                 | Error error ->
                                     log $"  {scenario.Name} s{seed} TURN FAILED: {error}"
@@ -293,7 +325,7 @@ let playOne (engine: Pipeline.Engine) (chronicle: bool) (scenario: Scenario) (se
                                         { progress with
                                             Failures = progress.Failures + 1 }
                         })
-                    { Pages = [ first ]
+                    { Pages = opened
                       Failures = 0
                       Retries = if openingRetried then 1 else 0 }
 
@@ -321,6 +353,15 @@ let overall (runs: StoryRun list) =
        OpRejectionFirst = ratio (total _.FirstOpsRejected) (total _.FirstOpsRequested)
        OpsAcceptedPerPage = float (total _.OpsRequested - total _.OpsRejected) / float (max 1 (total _.Pages))
        RepairRate = ratio (total _.RepairPages) (total _.Pages)
+       // Information only (#131; docs/evals.md "Rejections by kind"): first-attempt rejections on turn pages.
+       FirstRejectedByKind =
+        metrics
+        |> List.collect _.FirstRejectedKinds
+        |> List.groupBy fst
+        |> List.map (fun (kind, counts) ->
+            {| Kind = kind
+               Count = counts |> List.sumBy snd |})
+        |> List.sortBy (fun kind -> -kind.Count, kind.Kind)
        RollRate = ratio (total _.RollingActions) (total _.Actions)
        CheckSuccess = ratio (total _.ChecksPassed) (total _.Checks)
        DcHistogram = metrics |> List.collect _.Dcs |> List.countBy id |> List.sort
@@ -356,6 +397,22 @@ let overall (runs: StoryRun list) =
        StalledPages = ratio (total (fun story -> List.sum story.Stalls.Runs)) (total _.Pages)
        LongestStuckRun = metrics |> List.map _.Stalls.LongestRun |> List.fold max 0
        StallStories = metrics |> List.filter (fun story -> not story.Stalls.Runs.IsEmpty) |> List.length
+       // Failed rolls that change nothing (#30, fail forward; docs/evals.md "Failed rolls"): information only.
+       FailedStuck = ratio (total _.Stalls.FailedUnchanged) (total _.Stalls.FailedPages)
+       // The DM's notebook (#30; docs/evals.md "The DM's notebook"): information only; all 0 with the notebook off.
+       Notebook =
+        {| PlotSteps = total _.Notebook.PlotSteps
+           MissingPlotSteps = total _.Notebook.MissingPlotSteps
+           ScenesAnswered = total _.Notebook.ScenesAnswered
+           ClockSteps = total _.Notebook.ClockSteps
+           ClocksFilled = total _.Notebook.ClocksFilled
+           ClocksStopped = total _.Notebook.ClocksStopped
+           Complications = total _.Notebook.Complications
+           CluesFound = total _.Notebook.CluesFound
+           SecretsEarned = total _.Notebook.SecretsEarned
+           Secrets = total _.Notebook.Secrets
+           SecretLeaks = ratio (total _.Notebook.SecretLeakPages) (total _.Pages)
+           NoteEchoes = ratio (total _.Notebook.NoteEchoPages) (total _.Pages) |}
        UnknownNames = ratio (total _.UnknownNamePages) (total _.Pages)
        UnknownNameSamples =
         metrics
@@ -457,12 +514,12 @@ let rescore (folder: string) (output: string) =
             Json.deserialize<SavedPage> line |> Result.mapError (sprintf "line %d: %s" (index + 1)))
         |> List.sequenceResultM
 
-    // (scenario, seed) -> (turn failures, transport retries), from the original scorecard.
+    // ((scenario, seed), (turn failures, transport retries)) in the original scorecard's order.
     let counted =
         let path = Path.Combine(folder, "scorecard.json")
 
         if not (File.Exists path) then
-            Map.empty
+            []
         else
             use doc = JsonDocument.Parse(File.ReadAllText path)
 
@@ -474,8 +531,7 @@ let rescore (folder: string) (output: string) =
                       (story.GetProperty("Scenario").GetString() |> string, story.GetProperty("Seed").GetInt32()),
                       (metrics.GetProperty("TurnFailures").GetInt32(),
                        metrics.GetProperty("TransportRetries").GetInt32()) ]
-                |> Map.ofList
-            | _ -> Map.empty
+            | _ -> []
 
     match saved with
     | Error error ->
@@ -486,15 +542,28 @@ let rescore (folder: string) (output: string) =
 
         2
     | Ok saved ->
-        let runs =
+        let pages =
             saved
             |> List.groupBy (fun line -> line.Scenario, line.Seed)
-            |> List.map (fun ((scenario, seed), lines) ->
-                let failures, retries = counted.TryFind(scenario, seed) |> Option.defaultValue (0, 0)
+            |> List.map (fun (key, lines) -> key, lines |> List.map _.Page)
+
+        let counts = Map.ofList counted
+        let pagesOf = Map.ofList pages
+
+        // Every story of the original scorecard, a failed opening too (no pages, #140), then any story with pages
+        // the scorecard does not list.
+        let keys = (counted |> List.map fst) @ (pages |> List.map fst) |> List.distinct
+
+        let runs =
+            keys
+            |> List.map (fun (scenario, seed) ->
+                let failures, retries = counts.TryFind(scenario, seed) |> Option.defaultValue (0, 0)
+
+                let story = pagesOf.TryFind(scenario, seed) |> Option.defaultValue []
 
                 ({ Scenario = scenario
                    Seed = seed
-                   Metrics = Metrics.ofStory (lines |> List.map _.Page) failures retries }
+                   Metrics = Metrics.ofStory story failures retries }
                 : StoryRun))
 
         let rescored =
@@ -533,6 +602,47 @@ let rescore (folder: string) (output: string) =
             rescored.Overall.LongestStuckRun
             output
 
+        let first = rescored.Overall.OpRejectionFirst
+        let repairs = rescored.Overall.RepairRate
+
+        printfn
+            "  first-attempt rejections %d/%d (%.1f%%), repair pages %d/%d (%.1f%%); by kind:"
+            first.Hits
+            first.Of
+            (100.0 * first.Rate)
+            repairs.Hits
+            repairs.Of
+            (100.0 * repairs.Rate)
+
+        for kind in rescored.Overall.FirstRejectedByKind do
+            printfn "    %3d  %s" kind.Count kind.Kind
+
+        let failedStuck = rescored.Overall.FailedStuck
+
+        printfn
+            "  failed-roll pages that change nothing %d/%d (%.1f%%)"
+            failedStuck.Hits
+            failedStuck.Of
+            (100.0 * failedStuck.Rate)
+
+        let notebook = rescored.Overall.Notebook
+
+        printfn
+            "  notebook: plot steps %d (missing %d), scenes answered %d, clock steps %d (filled %d, stopped %d), complications %d, clues found %d, secrets earned %d/%d, secret leaks %d/%d pages, note echoes %d"
+            notebook.PlotSteps
+            notebook.MissingPlotSteps
+            notebook.ScenesAnswered
+            notebook.ClockSteps
+            notebook.ClocksFilled
+            notebook.ClocksStopped
+            notebook.Complications
+            notebook.CluesFound
+            notebook.SecretsEarned
+            notebook.Secrets
+            notebook.SecretLeaks.Hits
+            notebook.SecretLeaks.Of
+            notebook.NoteEchoes.Hits
+
         0
 
 let private html (title: string) (scorecardJson: string) (samples: (string * Page list) list) =
@@ -555,14 +665,30 @@ let private html (title: string) (scorecardJson: string) (samples: (string * Pag
               $"<p class=p>{encode page.Narration}</p>" ]
     |> String.concat ""
 
-let run (root: string) (set: string) (seeds: int) (label: string) (wornNote: bool) (chronicle: bool) =
+/// One arm of a story run: the switches that differ between arms.
+type Arm =
+    {
+        WornNote: bool
+        /// The rolling chronicle (#29) written during play.
+        Chronicle: bool
+        /// The DM's notebook (#30): the plot step after each page and the Resolver's note.
+        Notebook: bool
+        /// The fail-forward note (#30).
+        FailForward: bool
+    }
+
+let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
+    let wornNote, chronicle = arm.WornNote, arm.Chronicle
+
     task {
         let scenarios = loadScenarios (Path.Combine(root, "evals", "scenarios", set))
         use http = Cassette.httpClient Cassette.Live
 
         let engine =
             { Pipeline.create http Llm.defaults with
-                WornNote = wornNote }
+                WornNote = wornNote
+                Notebook = arm.Notebook
+                FailForward = arm.FailForward }
 
         let stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss")
         let runId = $"{stamp}-{label}"
@@ -579,7 +705,7 @@ let run (root: string) (set: string) (seeds: int) (label: string) (wornNote: boo
         let! model = loadedModel http
 
         log
-            $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; worn note {wornNote}; chronicle {chronicle}"
+            $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; worn note {wornNote}; chronicle {chronicle}; notebook {arm.Notebook}; fail forward {arm.FailForward}"
 
         match model with
         | Some(_, context) when context > 0 && context < 12288 ->
@@ -633,6 +759,8 @@ let run (root: string) (set: string) (seeds: int) (label: string) (wornNote: boo
                Loaded = model |> Option.map (fun (state, context) -> {| State = state; Context = context |})
                WornNote = wornNote
                Chronicle = chronicle
+               Notebook = arm.Notebook
+               FailForward = arm.FailForward
                Overall = overall runs
                ByScenario =
                 runs

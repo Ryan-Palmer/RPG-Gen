@@ -61,9 +61,14 @@ let tale (key: string) (spec: Setup.OpeningSpec) =
 let private samples =
     [ "compass", Samples.compass; "bell", Samples.drownedBell; "greyhollow", Samples.greyhollow ]
 
-/// The real pipeline against LM Studio.
-let live () =
-    let engine = Pipeline.create (Cassette.httpClient Cassette.Live) Llm.defaults
+/// The real pipeline against LM Studio, and its plot step's calls when `pacing` is on (#30: the DM's notebook and the
+/// fail-forward note; off, every request is as before and there is no plot step).
+let liveWith (pacing: bool) =
+    let engine =
+        { Pipeline.create (Cassette.httpClient Cassette.Live) Llm.defaults with
+            Notebook = pacing
+            FailForward = pacing }
+
     // Each page that begins a chapter is titled by the model (#113); any failure leaves the code-made name.
     let titler = Pipeline.titleChapter engine
 
@@ -80,4 +85,8 @@ let live () =
       Suggest = Pipeline.suggest engine
       Ask = Pipeline.ask engine
       RollWorld = Pipeline.rollWorld engine
-      Chronicle = Pipeline.chronicle engine }
+      Chronicle = Pipeline.chronicle engine },
+    (if pacing then Some(Pipeline.plotter engine) else None)
+
+/// The real pipeline against LM Studio, pacing off.
+let live () = liveWith false |> fst

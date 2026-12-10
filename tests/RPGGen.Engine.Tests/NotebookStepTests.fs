@@ -1,0 +1,228 @@
+/// The plot step (#30, Pipeline.plotStep) with a fake model: which questions it asks after which page, what the
+/// plotter is asked to write, and what is recorded when a call fails. And the plotter's schema.
+module RPGGen.Engine.Tests.NotebookStepTests
+
+open System.Collections.Concurrent
+open System.Text.Json.Nodes
+open System.Threading
+open System.Threading.Tasks
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Engine.Tests.NotebookPromptTests
+
+let private yes = Some(Map [ "YES", 1.0; "NO", 0.0 ])
+let private no = Some(Map [ "YES", 0.0; "NO", 1.0 ])
+
+let private plan: Plot.Plan =
+    { Secrets =
+        [ { Truth = "planned-truth"
+            Clues =
+              [ { Clue = "planned-clue-one"
+                  Where = AtPlace mill }
+                { Clue = "planned-clue-two"
+                  Where = WithPerson tam } ] } ]
+      Clocks =
+        [ { Name = "planned-clock"
+            Owner = OwnerId "old-tam"
+            Wants = "planned-wants"
+            Steps = [ "planned-step-one"; "planned-step-two" ]
+            Pace = Plot.Fast } ]
+      Scene =
+        { Question = "planned-question?"
+          Endings = [ "planned-ending" ] } }
+
+/// A fake model: `answer` gives the odds for a question (by agent and its text in the first order), `plan` the
+/// plotter's reply. Everything asked is kept, in order.
+type private Fake =
+    { Asked: ConcurrentQueue<string * string>
+      Calls: Pipeline.Plotter }
+
+let private fake (answer: string -> string -> Map<string, float> option) (planned: Result<Plot.Plan, string>) =
+    let asked = ConcurrentQueue<string * string>()
+
+    { Asked = asked
+      Calls =
+        { Odds =
+            fun agent _ question _ ->
+                let text = question [ "YES"; "NO" ]
+                asked.Enqueue(agent, text)
+                Task.FromResult [ answer agent text; answer agent text ]
+          Plan =
+            fun _ prompt _ ->
+                asked.Enqueue("plan", prompt)
+                Task.FromResult planned
+          Scene =
+            fun prompt _ ->
+                asked.Enqueue("scene", prompt)
+                Task.FromResult(planned |> Result.map (fun whole -> ({ Scene = whole.Scene }: Plot.NextScene))) } }
+
+let private step (model: Fake) (story: Page list) =
+    (Pipeline.plotStep model.Calls story CancellationToken.None).GetAwaiter().GetResult()
+
+/// The opening (with `plotted` after it), then turn pages with these (input, beat) pairs.
+let private story (plotted: DmNotebook option) (turns: (string * string) list) =
+    { blank 0 with
+        Events = setupEvents
+        Plotted = plotted }
+    :: (turns
+        |> List.mapi (fun index (input, beat) ->
+            { blank (index + 1) with
+                Input = input
+                Beat = beat
+                Narration = $"fresh words for page {index + 1}, never said before or again: {beat}" }))
+
+let private agents (model: Fake) = model.Asked |> Seq.map fst |> Seq.toList
+
+let private parse (json: string) =
+    match JsonNode.Parse json with
+    | null -> failwith "null schema"
+    | node -> node
+
+[<Tests>]
+let tests =
+    testList
+        "plot step"
+        [ test "after the opening the plotter writes the whole plan and no question is asked" {
+              let model = fake (fun _ _ -> no) (Ok plan)
+              let result = step model (story None [])
+              Expect.equal (agents model) [ "plan" ] "one call: the plan"
+              let written = Expect.wantSome result.Notebook "a notebook to record"
+              Expect.equal (written.Secrets |> List.map _.Truth) [ "planned-truth" ] "the secret"
+              Expect.equal (written.Clocks |> List.map _.Owner) [ Some tam ] "the clock, owned by Tam"
+              Expect.equal written.Agendas (Map [ tam, "planned-wants" ]) "and what Tam wants"
+              Expect.equal (written.Scene |> Option.map _.Question) (Some "planned-question?") "the scene"
+              Expect.isNone result.Problem "no problem"
+              let prompt = model.Asked |> Seq.head |> snd
+              Expect.stringContains prompt "YOUR NOTEBOOK:\n(empty)" "the plotter was shown an empty notebook"
+          }
+
+          test "after a turn page: the scene, each clue on offer and each running clock are asked about" {
+              let model = fake (fun _ _ -> no) (Ok plan)
+              let result = step model (story (Some notebook) [ "We search the beach.", "They find nothing." ])
+              Expect.equal (agents model) [ "scenecheck"; "cluecheck"; "cluecheck"; "hindercheck" ] "in this order"
+              let asked = model.Asked |> Seq.map snd |> Seq.toList
+              Expect.stringContains asked[1] "Clue: clue-on-the-beach" "the clue at the party's place"
+              Expect.stringContains asked[2] "Clue: clue-tam-carries" "the clue with Tam, who is here"
+              Expect.isFalse (asked |> List.exists _.Contains("clue-in-the-mill")) "never the clue in the mill"
+              Expect.stringContains asked[0] "The player wrote: We search the beach." "the player's words"
+              Expect.stringContains asked[0] "What happened: They find nothing." "and the beat"
+              let after = Expect.wantSome result.Notebook "the clock waited: a change to record"
+              Expect.equal after.Clocks[0].Waited 1 "one page waited"
+              Expect.equal after.Secrets notebook.Secrets "nothing found"
+              Expect.equal after.Scene notebook.Scene "the scene is still open"
+          }
+
+          test "a clue the page gave is marked found; the plotter is not asked while nothing is missing" {
+              let model =
+                  fake
+                      (fun agent text -> if agent = "cluecheck" && text.Contains "clue-tam-carries" then yes else no)
+                      (Ok plan)
+
+              let result = step model (story (Some notebook) [ "We ask Tam.", "Tam lets his purse slip." ])
+              let after = Expect.wantSome result.Notebook "a change"
+              Expect.equal (after.Secrets[0].Clues |> List.map _.FoundOn) [ None; None; Some 1 ] "Tam's clue, on page 1"
+              Expect.isFalse (agents model |> List.contains "plan") "no plan"
+              Expect.isFalse (agents model |> List.contains "scene") "no scene"
+          }
+
+          test "an answered scene is closed and the plotter writes only the next one" {
+              let model = fake (fun agent _ -> if agent = "scenecheck" then yes else no) (Ok plan)
+              let result = step model (story (Some notebook) [ "We leave.", "They walk away for good." ])
+              Expect.equal (List.last (agents model)) "scene" "the scene-only call"
+              Expect.isFalse (agents model |> List.contains "plan") "not the whole plan"
+              let after = Expect.wantSome result.Notebook "a change"
+
+              Expect.equal
+                  after.Scene
+                  (Some
+                      { Question = "planned-question?"
+                        Endings = [ "planned-ending" ]
+                        Began = 1 })
+                  "the new scene, written after page 1"
+
+              Expect.equal after.Pending [ SceneOver "scene-question?" ] "the Resolver is told the old one is over"
+              Expect.equal after.Secrets notebook.Secrets "the secrets are left alone"
+              let prompt = model.Asked |> Seq.last |> snd
+              Expect.stringContains prompt "its question was: scene-question?" "the plotter is told what ended"
+          }
+
+          test "a plotter that fails costs only its words: the notebook as code moved it is recorded" {
+              let model = fake (fun agent _ -> if agent = "scenecheck" then yes else no) (Error "the model said no")
+              let result = step model (story (Some notebook) [ "We leave.", "They walk away for good." ])
+              let after = Expect.wantSome result.Notebook "still recorded"
+              Expect.isNone after.Scene "the scene is closed, with none to replace it yet"
+              Expect.equal after.Clocks[0].Waited 1 "the clock still waited"
+              Expect.equal result.Problem (Some "the model said no") "the reason is reported"
+              Expect.isTrue (Notebook.needs after).Scene "so the plotter is asked again after the next page"
+          }
+
+          test "a question that throws answers no, and a plotter that throws is a problem, not a crash" {
+              let throwing: Pipeline.Plotter =
+                  { Odds = fun _ _ _ _ -> failwith "connection refused"
+                    Plan = fun _ _ _ -> failwith "connection refused"
+                    Scene = fun _ _ -> failwith "connection refused" }
+
+              let quiet =
+                  (Pipeline.plotStep throwing (story (Some notebook) [ "We wait.", "Nothing." ]) CancellationToken.None)
+                      .GetAwaiter()
+                      .GetResult()
+
+              Expect.equal (quiet.Notebook |> Option.map _.Scene) (Some notebook.Scene) "nothing answered"
+              Expect.isNone quiet.Problem "the plotter was not needed"
+
+              let opening =
+                  (Pipeline.plotStep throwing (story None []) CancellationToken.None).GetAwaiter().GetResult()
+
+              Expect.isNone opening.Notebook "nothing to record"
+              Expect.equal opening.Problem (Some "transport: connection refused") "the reason"
+          }
+
+          test "after a round page nothing is asked and nothing moves" {
+              let model = fake (fun _ _ -> yes) (Ok plan)
+              let pages = story (Some notebook) [ "We fight.", "Steel rings." ]
+              let fight = [ pages[0]; { pages[1] with Round = Some 1 } ]
+              let result = step model fight
+              Expect.isEmpty (agents model) "no call"
+              Expect.isNone result.Notebook "nothing to record"
+          }
+
+          test "with the notebook empty and switched off elsewhere, a story with no pages records nothing" {
+              let model = fake (fun _ _ -> yes) (Ok plan)
+              let result = step model []
+              Expect.isNone result.Notebook "nothing"
+              Expect.isEmpty (agents model) "no call"
+          }
+
+          test "the plan's schema names only non-players and always offers nobody as a clock's owner" {
+              let withTam = Schema.plan world
+              Expect.stringContains withTam "\"WithPerson\"" "a clue can be with a person"
+              Expect.stringContains withTam "[\"nobody\",\"old-tam\"]" "the owner enum"
+              Expect.isFalse (withTam.Contains "\"mira\"") "never a party member"
+              let root = parse withTam
+              let properties = root["properties"] |> nonNull
+
+              let cap (name: string) =
+                  let list = properties[name] |> nonNull
+                  list["maxItems"] |> nonNull |> _.GetValue<int>()
+
+              Expect.equal (cap "Secrets") Notebook.maxOpenSecrets "secrets capped"
+              Expect.equal (cap "Clocks") Notebook.maxRunningClocks "clocks capped"
+
+              let alone = Schema.plan (Evolve.fold Evolve.empty opening)
+              Expect.isFalse (alone.Contains "\"WithPerson\"") "nobody to hold a clue yet"
+              Expect.stringContains alone "[\"nobody\"]" "a clock still has a shape"
+              Expect.stringContains alone "\"AtPlace\"" "and a clue a place"
+              Expect.stringContains Schema.nextScene "\"Endings\"" "the scene alone"
+          }
+
+          test "a plan in the schema's shape reads back" {
+              let reply =
+                  """{"Secrets":[{"Truth":"t","Clues":[{"Clue":"c","Where":{"AtPlace":{"place":"old-mill"}}},{"Clue":"d","Where":{"Anywhere":{"how":"a rumour"}}}]}],"Clocks":[{"Name":"n","Owner":"nobody","Wants":"w","Steps":["a","b"],"Pace":"Steady"}],"Scene":{"Question":"q?","Endings":["e"]}}"""
+
+              let read = Expect.wantOk (Json.deserialize<Plot.Plan> reply) "reads"
+              Expect.equal read.Clocks[0].Owner (OwnerId "nobody") "the owner"
+              Expect.equal read.Clocks[0].Pace Plot.Steady "the pace"
+              Expect.equal read.Secrets[0].Clues[0].Where (AtPlace mill) "a site"
+              Expect.equal read.Secrets[0].Clues[1].Where (Anywhere "a rumour") "another"
+          } ]

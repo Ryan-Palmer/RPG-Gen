@@ -1,10 +1,14 @@
 /// The story runner, without a model: a client whose every request fails stands in for LM Studio going away.
 module RPGGen.Eval.Tests.RunnerTests
 
+open System
+open System.IO
 open System.Net.Http
+open System.Text.Json
 open System.Threading
 open System.Threading.Tasks
 open Expecto
+open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
 
@@ -23,6 +27,33 @@ let private scenario: Runner.Scenario =
       Opening = "compass"
       Setup = []
       Player = Runner.Scripted [ "Mira looks around."; "Bram waits." ] }
+
+/// An opening page with these events.
+let private opening events : Page =
+    { Number = 0
+      Input = ""
+      Actions = []
+      Rolls = []
+      Round = None
+      Defaulted = None
+      Requested = []
+      Rejected = []
+      Repaired = false
+      Asides = None
+      ChapterTitle = None
+      Chronicle = None
+      Plotted = None
+      FirstOps = None
+      FirstRejected = None
+      Events = events
+      Beat = ""
+      Summary = ""
+      Narration = ""
+      Shot = None
+      ImagePrompt = None
+      Image = None
+      Audio = None
+      Timings = Map.empty }
 
 [<Tests>]
 let tests =
@@ -81,6 +112,7 @@ let tests =
                     Asides = None
                     ChapterTitle = None
                     Chronicle = None
+                    Plotted = None
                     FirstOps = None
                     FirstRejected = None
                     Events = events
@@ -141,6 +173,7 @@ let tests =
                         Asides = None
                         ChapterTitle = None
                         Chronicle = None
+                        Plotted = None
                         FirstOps = None
                         FirstRejected = None
                         Events = events
@@ -191,4 +224,52 @@ let tests =
               for scenario in scenarios do
                   Expect.equal scenario.Player (Runner.Bot(Prompts.Passive, 15)) scenario.Name
                   Expect.isEmpty scenario.Setup scenario.Name
+          }
+
+          test "rescore keeps a story whose opening failed (#140)" {
+              let folder = Path.Combine(Path.GetTempPath(), $"rpggen-rescore-{Guid.NewGuid():N}")
+              Directory.CreateDirectory folder |> ignore
+
+              try
+                  let events =
+                      Setup.opening Samples.compass |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+
+                  // One story with its opening page; a second whose opening failed has no line, as playOne records it.
+                  File.WriteAllText(
+                      Path.Combine(folder, "pages.jsonl"),
+                      Json.serialize
+                          {| Scenario = "kept"
+                             Seed = 1
+                             Page = opening events |}
+                      + "\n"
+                  )
+
+                  let story (name: string) failures retries =
+                      JsonSerializer.Serialize
+                          {| Scenario = name
+                             Seed = 1
+                             Metrics =
+                              {| TurnFailures = failures
+                                 TransportRetries = retries |} |}
+
+                  File.WriteAllText(
+                      Path.Combine(folder, "scorecard.json"),
+                      $$"""{"Stories":[{{story "kept" 1 0}},{{story "failed" 3 1}}]}"""
+                  )
+
+                  let output = Path.Combine(folder, "rescore.json")
+                  Expect.equal (Runner.rescore folder output) 0 "rescored"
+                  use doc = JsonDocument.Parse(File.ReadAllText output)
+                  let overall = doc.RootElement.GetProperty "Overall"
+                  Expect.equal (overall.GetProperty("Stories").GetInt32()) 2 "both stories"
+                  Expect.equal (overall.GetProperty("TurnFailures").GetInt32()) 4 "the failed story's turns too"
+                  Expect.equal (overall.GetProperty("TransportRetries").GetInt32()) 1 "and its retry"
+
+                  Expect.equal
+                      [ for scenario in doc.RootElement.GetProperty("ByScenario").EnumerateArray() ->
+                            scenario.GetProperty("Scenario").GetString() ]
+                      [ "kept"; "failed" ]
+                      "in ByScenario, in the scorecard's order"
+              finally
+                  Directory.Delete(folder, true)
           } ]

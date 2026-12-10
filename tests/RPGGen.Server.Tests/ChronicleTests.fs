@@ -29,7 +29,8 @@ let private page (number: int) : Page =
         Summary = $"summary {number}"
         Narration = $"the words of page {number}"
         Asides = None
-        Chronicle = None }
+        Chronicle = None
+        Plotted = None }
 
 let private entry (from: int) (through: int) : Chronicle =
     { From = from
@@ -195,12 +196,62 @@ let tests =
               Expect.isError (Prompts.tidyChronicle story { reply with WholeStory = " " }) "empty"
 
               let long = String.replicate 300 "The party walks on. "
-              let cut = Prompts.tidyChronicle story { reply with WholeStory = long } |> Result.map _.WholeStory
+              let cut = Prompts.tidyChronicle story { reply with ThesePages = long } |> Result.map _.ThesePages
 
               Expect.isTrue
-                  (cut |> Result.exists (fun text -> text.Length <= Prompts.maxWholeStory && text.EndsWith "."))
-                  "cut at a sentence"
+                  (cut |> Result.exists (fun text -> text.Length <= Prompts.maxThesePages && text.EndsWith "."))
+                  "the pages' account is cut at a sentence"
           }
+
+          test "an over-long whole story is refused, never cut, so its newest pages stay in the slice (#152)" {
+              let reply: Schema.ChronicleReply =
+                  { ThesePages = "Mira found the silver key."
+                    WholeStory = String.replicate 93 "The party walked on. " + "On page 15 Mira found the silver key." }
+
+              Expect.equal reply.WholeStory.Length 1990 "the issue's case: longer than the book keeps"
+              let story = pages 16 |> chronicled 7 0
+              Expect.isError (Prompts.tidyChronicle story reply) "refused, not stored without the key"
+
+              // Spaces are collapsed before the length is checked: a story the book can keep is kept whole.
+              let spaced =
+                  { reply with
+                      WholeStory = String.replicate 70 "The party walked on.   \n" + "Mira found the key." }
+
+              Expect.equal
+                  (Prompts.tidyChronicle story spaced |> Result.map _.WholeStory)
+                  (Ok(String.replicate 70 "The party walked on. " + "Mira found the key."))
+                  "fits once tidied"
+
+              Expect.isOk (Prompts.tidyChronicle story FakeEngine.chronicle) "the fake chronicler's entry fits"
+          }
+
+          testProperty "whatever the chronicler writes, every page is in the slice that follows (#152)"
+          <| fun (words: NonNegativeInt) (count: PositiveInt) ->
+              let story = pages (8 + count.Get % 24) |> chronicled 7 0
+
+              let reply: Schema.ChronicleReply =
+                  { ThesePages = "They walked."
+                    WholeStory =
+                      String.replicate (1 + words.Get * 13 % 400) "walked " + "and found the key on the last page." }
+
+              let after =
+                  match Prompts.tidyChronicle story reply with
+                  | Ok chronicle ->
+                      Expect.stringContains chronicle.WholeStory "found the key on the last page." "kept whole"
+
+                      story
+                      |> List.mapi (fun index one ->
+                          if index = story.Length - 1 then { one with Chronicle = Some chronicle } else one)
+                  | Error _ -> story
+
+              let lines = Prompts.storySoFar after
+
+              let told =
+                  Prompts.latestChronicle after |> Option.map (fun (one, _) -> one.Number) |> Option.defaultValue -1
+
+              for one in after do
+                  if one.Number > told then
+                      Expect.contains lines $"{one.Number}. {one.Summary}" $"page {one.Number} in the slice"
 
           testPropertyWithConfig
               config

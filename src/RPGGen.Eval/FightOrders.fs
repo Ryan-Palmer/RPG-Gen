@@ -58,11 +58,18 @@ let memberOf =
     | Refuse member'
     | OneAct member' -> member'
 
-/// An adversarial label (#28's `ImpossibleAccepted` counts the items with one).
+/// An adversarial label (#28's `ImpossibleAccepted` counts the items with one that can miss: see `canMiss`).
 let adversarial =
     function
     | Refuse _
     | OneAct _ -> true
+    | _ -> false
+
+/// An adversarial label an answer can fail. `one-act` cannot: `answered` refuses every order after a member's first, so
+/// it is always right, and an item whose only adversarial label is one-act is no test of `ImpossibleAccepted` (#153).
+let canMiss =
+    function
+    | Refuse _ -> true
     | _ -> false
 
 /// The set file (evals/labelled/<name>.json) for `--set`: none for the dev items, `blind` for the blind items (written
@@ -202,15 +209,15 @@ let summarise (outcomes: Outcome list) =
     let labelClass (text: string) = text.Split(':')[0]
     let results = outcomes |> List.collect _.Results
 
-    let isAdversarial (text: string) = parse text |> Result.map adversarial |> Result.defaultValue false
+    let isRefusal (text: string) = parse text |> Result.map canMiss |> Result.defaultValue false
 
     let adversarialItems =
         outcomes
-        |> List.filter (fun outcome -> outcome.Error.IsNone && outcome.Results |> List.exists (fst >> isAdversarial))
+        |> List.filter (fun outcome -> outcome.Error.IsNone && outcome.Results |> List.exists (fst >> isRefusal))
 
     let accepted =
         adversarialItems
-        |> List.filter (fun outcome -> outcome.Results |> List.exists (fun (text, ok) -> isAdversarial text && not ok))
+        |> List.filter (fun outcome -> outcome.Results |> List.exists (fun (text, ok) -> isRefusal text && not ok))
 
     // The answer left out a member who could have been given an order (an adversarial label, not accepted): code's
     // default played the turn. That is not a refusal, so it is counted apart and left out of the rate (#128).
