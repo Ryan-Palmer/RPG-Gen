@@ -73,7 +73,7 @@ let private story =
          let roundOn (number: int) (world: World) (orders: PlannedAction list) =
              let combat = world.Combat |> Option.defaultWith (fun () -> failtest "a fight")
              let all, defaulted = Combat.withDefaults world combat [] orders
-             let outcome = Combat.round (Combat.streams seed number combat) world all
+             let outcome = Combat.round (Combat.streams seed number combat) Set.empty world all
              outcome, defaulted |> List.filter (fun id -> world.Party |> List.contains id)
 
          let swing: PlannedAction =

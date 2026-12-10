@@ -35,7 +35,8 @@ type RoundPlay =
         Defaulted: CharacterId list
         /// Foe turns whose order code changed (`RoundOutcome.Fallbacks` on the foe side; "foefallbacks").
         FoeFallbacks: int
-        /// The round: initiative rolls first on round 1, then the turns; FightBegan first among the events.
+        /// The round: initiative rolls first on round 1, then the turns; on round 1 the events start with the foes
+        /// turning Hostile (if any were not), then FightBegan.
         Outcome: RoundOutcome
     }
 
@@ -187,9 +188,20 @@ module Combat =
         | PartySide -> FoeSide
         | FoeSide -> PartySide
 
-    /// The standing combatants on one side, in initiative order.
+    /// Why a combatant that could act takes no turn: it is not here, or it is a foe that stopped being Hostile
+    /// (yielded, §3.2: out of the fight, but still in the order, so it counts for the fight's XP).
+    let private outOfFight (world: World) (combatant: Combatant) =
+        match world.Characters.TryFind combatant.Id with
+        | None -> Some "gone"
+        | Some character when character.Location <> world.PartyLocation -> Some "gone"
+        | Some character when combatant.Side = FoeSide && character.Attitude <> Hostile -> Some "yielded"
+        | Some _ -> None
+
+    /// The standing combatants on one side, in initiative order (a foe that yielded is not one).
     let private standingOn (world: World) (combat: Combat) (side: Side) =
-        combat.Order |> List.filter (fun combatant -> combatant.Side = side && standing world combatant.Id)
+        combat.Order
+        |> List.filter (fun combatant ->
+            combatant.Side = side && standing world combatant.Id && (outOfFight world combatant).IsNone)
 
     // ---------- who the round's orders may name (§5, §6; Engine `Schema.Ids.forFight`) ----------
 
@@ -231,9 +243,42 @@ module Combat =
 
     // ---------- default orders (§5, §6) ----------
 
+    /// The party member a foe with no order attacks (#118): attacks are spread, so the standing member fewest foes
+    /// already go for this round (`assigned`); ties go to whoever attacked this foe last round (the nearest threat),
+    /// then to the foe's own last target, then to the lowest current HP, then to the earlier in the initiative order.
+    let private spreadTarget
+        (world: World)
+        (combat: Combat)
+        (lastRound: PlannedAction list)
+        (assigned: Map<CharacterId, int>)
+        (foe: CharacterId)
+        =
+        let attacked attacker target =
+            lastRound
+            |> List.exists (fun action ->
+                action.Actor = attacker
+                && (match action.Kind with
+                    | Attack(id, _) -> id = target
+                    | _ -> false))
+
+        standingOn world combat PartySide
+        |> List.mapi (fun position combatant ->
+            let id = combatant.Id
+
+            (assigned.TryFind id |> Option.defaultValue 0,
+             (if attacked id foe then 0 else 1),
+             (if attacked foe id then 0 else 1),
+             world.Characters[id].Hp.Current,
+             position),
+            id)
+        |> List.sortBy fst
+        |> List.tryHead
+        |> Option.map snd
+
     /// Fill in an order for every combatant who can act and has none. A party member repeats last round's attack
-    /// (same target and weapon) if that target still stands, else Dodges (D1, Ryan's call). A foe attacks the
-    /// party's weakest standing member with its first line (`foeTarget`), else Dodges. Those who cannot act get
+    /// (same target and weapon) if that target still stands, else Dodges (D1, Ryan's call). A foe attacks a standing
+    /// party member with its first line, spread across the party (`spreadTarget`, counting the foes' given orders
+    /// too), else Dodges. Those who cannot act get
     /// nothing (their turn is Skipped). Returns the orders (given first, then the defaults in initiative order) and
     /// who was defaulted, party and foes alike (a page's `Defaulted` keeps the party members).
     let withDefaults (world: World) (combat: Combat) (lastRound: PlannedAction list) (orders: PlannedAction list) =
@@ -241,11 +286,38 @@ module Combat =
 
         let name id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
 
-        let defaults =
+        let needing =
             combat.Order
             |> List.filter (fun combatant ->
                 not (ordered.Contains combatant.Id)
-                && world.Characters.TryFind combatant.Id |> Option.exists Sheet.canAct)
+                && world.Characters.TryFind combatant.Id |> Option.exists Sheet.canAct
+                && (outOfFight world combatant).IsNone)
+
+        let isFoe id = combatantOf combat id |> Option.exists (fun combatant -> combatant.Side = FoeSide)
+
+        let given =
+            orders
+            |> List.choose (fun order ->
+                match order.Kind with
+                | Attack(target, _) when isFoe order.Actor -> Some target
+                | _ -> None)
+            |> List.countBy id
+            |> Map.ofList
+
+        let _, foeTargets =
+            needing
+            |> List.filter (fun combatant -> combatant.Side = FoeSide)
+            |> List.fold
+                (fun (assigned: Map<CharacterId, int>, picks: Map<CharacterId, CharacterId>) foe ->
+                    match spreadTarget world combat lastRound assigned foe.Id with
+                    | Some target ->
+                        assigned.Add(target, (assigned.TryFind target |> Option.defaultValue 0) + 1),
+                        picks.Add(foe.Id, target)
+                    | None -> assigned, picks)
+                (given, Map.empty)
+
+        let defaults =
+            needing
             |> List.map (fun combatant ->
                 let act =
                     (match combatant.Side with
@@ -256,12 +328,13 @@ module Combat =
                              | Attack(target, weapon) when action.Actor = combatant.Id -> Some(target, weapon)
                              | _ -> None)
                          |> Option.filter (fun (target, _) ->
-                             combatantOf combat target |> Option.exists (fun foe -> foe.Side = FoeSide)
+                             combatantOf combat target
+                             |> Option.exists (fun foe -> foe.Side = FoeSide && (outOfFight world foe).IsNone)
                              && standing world target)
                          |> Option.map (fun (target, weapon) ->
                              $"{name combatant.Id} keeps attacking {name target}", Attack(target, weapon))
                      | FoeSide ->
-                         foeTarget world combat
+                         foeTargets.TryFind combatant.Id
                          |> Option.map (fun target ->
                              $"{name combatant.Id} attacks {name target}", Attack(target, None)))
                     |> Option.defaultValue ($"{name combatant.Id} keeps on guard", Dodge "no order given")
@@ -289,7 +362,8 @@ module Combat =
     type private State =
         {
             Outcome: RoundOutcome
-            /// Who declared a Dodge this round (an order, or a foe left with nobody to fight).
+            /// Who is dodging now: from its own turn (an order, or a foe left with nobody to fight) to the start of its
+            /// next, so a Dodge from last round lasts until the dodger's turn this round.
             Dodgers: Set<CharacterId>
             /// Who stood up from Prone at the start of their turn this round (#87): half their movement is spent.
             Stood: Set<CharacterId>
@@ -443,6 +517,7 @@ module Combat =
         (start: Combat)
         (standingAtStart: Set<CharacterId>)
         (leaving: Result<LocationId, string>)
+        (surrender: Result<unit, string>)
         (state: State)
         (attacker: Combatant)
         (order: PlannedAction)
@@ -464,9 +539,22 @@ module Combat =
                      | Ok _ -> "")
                 ))
                 []
-        | Dodge _
-        // Giving up is a fight ending (ticket 6); until then the turn is spent and nothing rolls.
-        | Yield _
+        // The party gives up together; the fight ends at the round's end (`round`).
+        | Yield _ when surrender.IsOk -> add state (Unrolled actor.Id) []
+        | Yield _ ->
+            add
+                state
+                (Refused(
+                    actor.Id,
+                    (match surrender with
+                     | Error reason -> reason
+                     | Ok() -> "")
+                ))
+                []
+        // A Dodge starts on the dodger's turn and lasts until the start of its next (SRD 5.2.1).
+        | Dodge _ ->
+            { add state (Unrolled actor.Id) [] with
+                Dodgers = state.Dodgers.Add actor.Id }
         | NoRoll _ -> add state (Unrolled actor.Id) []
         | Impossible reason -> add state (Refused(actor.Id, reason)) []
         | TakeRest _ -> add state (Refused(actor.Id, "there is no resting in a fight")) []
@@ -509,6 +597,16 @@ module Combat =
                 Error "there is no such way out of here"
         | [] -> Error "nobody flees"
         | _ -> Error "the party leaves together, by one way out"
+
+    /// Whether the party yields this round (§3.2): Ok when every party member who can act has a Yield order.
+    let private yielding (world: World) (start: Combat) (first: PlannedAction list) =
+        let yields =
+            actors world start PartySide
+            |> List.map (fun id -> first |> List.exists (fun order -> order.Actor = id && order.Kind.IsYield))
+
+        if not yields.IsEmpty && List.forall id yields then Ok()
+        elif List.exists id yields then Error "the party yields together"
+        else Error "nobody yields"
 
     /// The party leaves at the round's end, after every turn (§3.2). Each foe Close to the party that can act makes
     /// one opportunity attack on the weakest standing member as the party leaves its reach (#109, Ryan's call: by the
@@ -579,9 +677,11 @@ module Combat =
     /// the world the turns before it left. Someone Down, Dead or unable to act at their turn (even if they fell
     /// earlier this round) is Skipped, never Refused; Down party members' death saves arrive with #26. A combatant's
     /// first order is its action; a second is Refused ("one action per round") after its turn; orders from anyone
-    /// outside the order are Refused at the end. Every die on a turn comes from the turn-taker's stream (`streamOf`;
-    /// `streams` in play, fixed rolls per id in tests). Round end is `endRound`.
-    let round (streamOf: CharacterId -> Rng) (world: World) (orders: PlannedAction list) =
+    /// outside the order are Refused at the end. A foe that yielded, or anyone not here, is Skipped. When the whole
+    /// party yields, the foes accept: their turns are Skipped and the round ends the fight Surrendered (no XP). Every die on a turn comes from the turn-taker's stream (`streamOf`;
+    /// `streams` in play, fixed rolls per id in tests). `dodging`: who dodged last round (`lastDodgers`), still
+    /// protected until their own turn. Round end is `endRound`.
+    let round (streamOf: CharacterId -> Rng) (dodging: Set<CharacterId>) (world: World) (orders: PlannedAction list) =
         let empty =
             { Outcome =
                 { World = world
@@ -601,25 +701,35 @@ module Combat =
 
             let first = orders |> List.filter (fun order -> inOrder order.Actor) |> List.distinctBy _.Actor
 
-            let dodgers = first |> List.filter _.Kind.IsDodge |> List.map _.Actor |> Set.ofList
-
             let standingAtStart = start.Order |> List.map _.Id |> List.filter (standing world) |> Set.ofList
 
             let leaving = fleeing world start first
+            let surrender = yielding world start first
 
             let played =
                 start.Order
                 |> List.fold
                     (fun (state: State) combatant ->
+                        // The start of a turn ends the combatant's last Dodge, whether or not it can act now.
+                        let state =
+                            { state with
+                                Dodgers = state.Dodgers.Remove combatant.Id }
+
                         let afterTurn =
                             match state.Outcome.World.Characters.TryFind combatant.Id with
                             | None -> add state (Skipped(combatant.Id, "gone")) []
                             | Some character when not (Sheet.canAct character) ->
                                 add state (Skipped(combatant.Id, lostTurn character)) []
                             | Some _ ->
-                                match first |> List.tryFind (fun order -> order.Actor = combatant.Id) with
-                                | None -> add state (Skipped(combatant.Id, "no order")) []
-                                | Some order -> turn streamOf start standingAtStart leaving state combatant order
+                                match outOfFight state.Outcome.World combatant with
+                                | Some reason -> add state (Skipped(combatant.Id, reason)) []
+                                | None when surrender.IsOk && combatant.Side = FoeSide ->
+                                    add state (Skipped(combatant.Id, "the party yields")) []
+                                | None ->
+                                    match first |> List.tryFind (fun order -> order.Actor = combatant.Id) with
+                                    | None -> add state (Skipped(combatant.Id, "no order")) []
+                                    | Some order ->
+                                        turn streamOf start standingAtStart leaving surrender state combatant order
 
                         let extras =
                             match orders |> List.filter (fun order -> order.Actor = combatant.Id) with
@@ -630,12 +740,21 @@ module Combat =
                         |> List.fold
                             (fun state order -> add state (Refused(order.Actor, "one action per round")) [])
                             afterTurn)
-                    { empty with Dodgers = dodgers }
+                    { empty with
+                        Dodgers = dodging |> Set.filter inOrder }
 
             let played =
-                match leaving with
-                | Ok toward -> leave streamOf start played toward
-                | Error _ -> played
+                match leaving, surrender with
+                | Ok toward, _ -> leave streamOf start played toward
+                | _, Ok() ->
+                    let ended = [ FightEnded FightEnd.Surrendered ]
+
+                    { played with
+                        Outcome =
+                            { played.Outcome with
+                                World = Evolve.fold played.Outcome.World ended
+                                Events = played.Outcome.Events @ ended } }
+                | Error _, Error _ -> played
 
             orders
             |> List.filter (fun order -> not (inOrder order.Actor))
@@ -724,6 +843,14 @@ module Combat =
         else
             (attacked |> List.map (fun id -> id, Close)) @ others |> List.truncate room
 
+    /// Who dodged last round (its orders), still protected until their own turn this round.
+    let lastDodgers (lastRound: PlannedAction list) =
+        lastRound
+        |> List.distinctBy _.Actor // a second order was refused, never played
+        |> List.filter _.Kind.IsDodge
+        |> List.map _.Actor
+        |> Set.ofList
+
     /// Play a round page: on round 1 (`world` has no fight and `foes` is not empty) the fight starts first, with
     /// initiative; then every combatant without an order gets code's default (`withDefaults`; `lastRound` is the
     /// previous round page's Actions) and the round runs. None if there is no fight to play.
@@ -740,8 +867,15 @@ module Combat =
             | Some _, _ -> Some([], [])
             | None, [] -> None
             | None, foes ->
-                let began, rolls = start storySeed page world false foes
-                Some([ began ], rolls)
+                // The attacked turn Hostile as the fight begins (a named bystander, §3.1), so none starts yielded.
+                let hostile =
+                    foes
+                    |> List.choose (fun (id, _) -> world.Characters.TryFind id)
+                    |> List.filter (fun foe -> foe.Kind = NonPlayer && foe.Attitude <> Hostile)
+                    |> List.map (fun foe -> AttitudeChanged(foe.Id, Hostile))
+
+                let began, rolls = start storySeed page (Evolve.fold world hostile) false foes
+                Some(hostile @ [ began ], rolls)
 
         started
         |> Option.bind (fun (startEvents, initiative) ->
@@ -750,7 +884,7 @@ module Combat =
             begun.Combat
             |> Option.map (fun fight ->
                 let all, defaulted = withDefaults begun fight lastRound orders
-                let outcome = round (streams storySeed page fight) begun all
+                let outcome = round (streams storySeed page fight) (lastDodgers lastRound) begun all
 
                 let position id =
                     fight.Order
@@ -786,8 +920,8 @@ module Combat =
 
     /// How the fight has ended, if it has (§3.2). While a foe in the order is alive, Hostile and here, the fight goes
     /// on unless no party member is alive and here (PartyFell: D3, Ryan's call). With none here: Routed (no XP) if a
-    /// foe is still alive and Hostile somewhere else, else Won (every foe Down, Dead or no longer Hostile). A party
-    /// that flees ends the fight in the round itself (`leave`: Fled); party yields wait for ticket 6.
+    /// foe is still alive and Hostile somewhere else, else Won (every foe Down, Dead or yielded: a truce counts). A
+    /// party that flees or yields ends the fight in the round itself (`round`: Fled, Surrendered).
     let ending (world: World) (fight: Combat) =
         let fighting =
             fight.Order
@@ -815,3 +949,76 @@ module Combat =
                 FightEnded FightEnd.Won :: Decide.awardFightXp world defeated
             | Some other -> [ FightEnded other ]
             | None -> endRound world
+
+    // ---------- endings the Resolver may ask for (#101, §3.1, §3.2) ----------
+
+    let private socialSkills = set [ Persuasion; Deception; Intimidation ]
+
+    /// The foes with a cause to stop fighting this round (§3.2), for `Decide.Ctx.MayStopFighting`: every foe in the
+    /// fight when a party member's Persuasion, Deception or Intimidation check or contest succeeded; otherwise each
+    /// foe whose own order was Yield or Flee. Empty when no fight runs.
+    let stopCauses (world: World) (orders: PlannedAction list) (rolls: RollResult list) =
+        match world.Combat with
+        | None -> Set.empty
+        | Some fight ->
+            let party id = world.Party |> List.contains id
+
+            let social (actor: CharacterId) =
+                orders
+                |> List.exists (fun order ->
+                    order.Actor = actor
+                    && (match order.Kind with
+                        | Contest(SkillCheck skill, _, _) -> socialSkills.Contains skill
+                        | _ -> false))
+
+            let persuaded =
+                rolls
+                |> List.exists (function
+                    | Checked(actor, SkillCheck skill, _, _, true) -> party actor && socialSkills.Contains skill
+                    | Contested(actor, _, _, _, true) -> party actor && social actor
+                    | _ -> false)
+
+            let foes = fight.Order |> List.filter (fun combatant -> combatant.Side = FoeSide) |> List.map _.Id
+
+            if persuaded then
+                Set.ofList foes
+            else
+                orders
+                |> List.filter (fun order ->
+                    List.contains order.Actor foes && (order.Kind.IsYield || order.Kind.IsFlee))
+                |> List.map _.Actor
+                |> Set.ofList
+
+    /// A fight the Resolver starts on a page that has none (§3.1, `StartFight`, accepted ops only): the foes it names
+    /// that are still present, alive, Hostile NPCs after the page's ops, Near, cut to `maxCombatants` with the party;
+    /// the party is surprised if any StartFight says so. The FightBegan event and the initiative rolls, rolled at
+    /// commit; round 1 is the next page. Nothing when a fight runs or no foe qualifies.
+    let ambush (storySeed: uint64) (page: int) (world: World) (ops: Op list) =
+        let starts =
+            ops
+            |> List.choose (function
+                | StartFight(foes, surprised, _) -> Some(foes, surprised)
+                | _ -> None)
+
+        let room = max 0 (maxCombatants - (partyEntrants world).Length)
+
+        let foes =
+            starts
+            |> List.collect fst
+            |> List.distinct
+            |> List.filter (fun id ->
+                world.Characters.TryFind id
+                |> Option.exists (fun foe ->
+                    foe.Kind = NonPlayer
+                    && foe.Location = world.PartyLocation
+                    && foe.Life = Alive
+                    && foe.Attitude = Hostile))
+            |> List.truncate room
+
+        if world.Combat.IsSome || foes.IsEmpty then
+            [], []
+        else
+            let began, rolls =
+                start storySeed page world (starts |> List.exists snd) (foes |> List.map (fun id -> id, Near))
+
+            [ began ], rolls

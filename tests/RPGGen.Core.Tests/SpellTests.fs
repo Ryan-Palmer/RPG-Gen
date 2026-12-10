@@ -815,7 +815,8 @@ let private play (steps: Step list, seed: int) =
                     let _, made, _ =
                         Decide.applyOps
                             { Rng = rng
-                              AttackedThisPage = Set.empty }
+                              AttackedThisPage = Set.empty
+                              MayStopFighting = Set.empty }
                             current
                             ops
 

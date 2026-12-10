@@ -294,7 +294,8 @@ with a reason), which keeps every list well under the 16-item cap.
   Strike with any line of a multiattack rolls the whole multiattack against the same target, or the next
   standing one.
 - **Missing and broken orders.** A foe with no order, or with a second order, gets code's default: Strike
-  the party member at its zone with the lowest current HP, using its first valid line. If a target has
+  a standing party member with its first valid line, spread across the party (#118: the member fewest foes
+  go for this round; ties to whoever attacked it last round, then its last target, then the lowest HP). If a target has
   gone Down, Dead or out of the fight by the foe's turn, code retargets to another standing party member,
   or else the foe Dodges. If the Tactician's reply cannot be parsed after the resample, every foe gets the
   default and the page goes on. This is counted, and it is not a TurnFailure.
@@ -415,11 +416,10 @@ a rejection):
 - "until the end of its next turn" effects on a condition (some spells) end after the next round;
 - the `Conditions` map keeps `None` for them while the timer runs.
 
-**Dodge is not a condition and has no timer.** A declared Dodge covers the whole round it is declared in:
-attacks against the dodger have Disadvantage, and its Dexterity saves have Advantage, for every turn on
-that page. It is page-local: code reads it from the page's orders and keeps no state. In the SRD it lasts
-until the start of the dodger's next turn. Over a round that is nearly the same, and it keeps a late
-dodger protected (rules-cuts row: "A Dodge lasts the round it is declared in").
+**Dodge is not a condition and has no timer.** As in the SRD, a Dodge starts on the dodger's turn and lasts
+until the start of its next: attacks against the dodger have Disadvantage, and its Dexterity saves have
+Advantage. Code keeps no state: it reads last round's Dodge from the previous round page's orders (#123;
+the earlier "whole round" cut is gone).
 
 At each round's end, `Decide` emits `ConditionRemoved` and `RoundTimerCleared` for timers that are up.
 When the fight ends:
@@ -550,7 +550,7 @@ Also new rows with no choice in them:
 - "Zones are per foe, relative to the party";
 - "Foes of one kind share an initiative roll" (SRD option);
 - "At most 8 combatants in a fight";
-- "A Dodge lasts the round it is declared in".
+- (dropped, #123: Dodge follows the SRD.)
 
 ## 12. Staged plan (tickets)
 

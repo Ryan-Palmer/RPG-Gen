@@ -33,7 +33,8 @@ let private npc name statBlock : Op =
 let private fightWorld =
     let ctx: Decide.Ctx =
         { Rng = Rng.fixedRolls [ 4 ]
-          AttackedThisPage = Set.empty }
+          AttackedThisPage = Set.empty
+          MayStopFighting = Set.empty }
 
     let built, _, rejected =
         Decide.applyOps

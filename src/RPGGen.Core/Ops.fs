@@ -90,3 +90,7 @@ type Op =
     | SpendResource of who: CharacterId * resource: string * amount: int
     | ChangeGold of who: CharacterId * cp: int // negative spends
     | UpdateDescription of target: EntityRef * text: string
+    /// Foes who strike first, or an ambush (#101, docs/combat-rounds.md §3.1): present, alive, Hostile NPCs. Code
+    /// rolls initiative at commit (the surprised party at Disadvantage); round 1 is the next page. Hidden from the
+    /// model until its measured prompt change.
+    | [<ModelHidden>] StartFight of foes: CharacterId list * surprised: bool * reason: string

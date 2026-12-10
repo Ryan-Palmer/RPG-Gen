@@ -672,7 +672,9 @@ let private resolveWith
 
         let context: Decide.Ctx =
             { Rng = rng
-              AttackedThisPage = mechanics.Attacked }
+              AttackedThisPage = mechanics.Attacked
+              // On a round page, the foes with a cause to stop fighting (§3.2); off one, nobody is a foe.
+              MayStopFighting = Combat.stopCauses mechanics.World actions mechanics.Rolls }
 
         let dropFight (resolution: Resolution) =
             match fight with
@@ -914,8 +916,17 @@ let turn
         let first, rejected1 = resolved.First.Resolution.Ops, resolved.First.Rejected
         emit (Resolved(resolution.Beat, resolution.Summary, rejected.Length, Some resolution.Illustration))
 
-        // The round closes after the Resolver's ops: the fight's end (with code's fight XP) or the next round.
-        let closing = if play.IsSome then Combat.close world2 else []
+        // The round closes after the Resolver's ops: the fight's end (with code's fight XP) or the next round. Off a
+        // round page, an accepted StartFight begins a fight with initiative rolled now; round 1 is the next page.
+        let closing, ambushRolls =
+            match play with
+            | Some _ -> Combat.close world2, []
+            | None ->
+                let accepted =
+                    resolution.Ops |> List.filter (fun op -> not (rejected |> List.exists (fun no -> no.Op = op)))
+
+                Combat.ambush header.Seed number world2 accepted
+
         let world3 = Evolve.fold world2 closing
 
         // 4. Narrate
@@ -946,7 +957,7 @@ let turn
             { Number = number
               Input = input
               Actions = played
-              Rolls = mechanics.Rolls
+              Rolls = mechanics.Rolls @ ambushRolls
               Round = play |> Option.map _.Round
               Defaulted = play |> Option.map _.Defaulted
               Requested = resolution.Ops

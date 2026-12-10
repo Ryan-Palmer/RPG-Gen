@@ -54,7 +54,8 @@ let private world =
 
 let private context () : Decide.Ctx =
     { Rng = Rng.fixedRolls [ 4 ]
-      AttackedThisPage = Set.empty }
+      AttackedThisPage = Set.empty
+      MayStopFighting = Set.empty }
 
 let private answer ops = { resolution with Ops = ops }
 

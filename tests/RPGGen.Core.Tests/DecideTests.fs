@@ -498,7 +498,8 @@ let tests =
           test "a character attacked this page cannot also take hazard damage" {
               let attacked =
                   { ctx [ 5 ] with
-                      AttackedThisPage = Set [ CharacterId "wolf" ] }
+                      AttackedThisPage = Set [ CharacterId "wolf" ]
+                      MayStopFighting = Set.empty }
 
               Decide.decide attacked world (Damage(CharacterId "wolf", "rocks", Nuisance, Bludgeoning))
               |> rejectedWith 1

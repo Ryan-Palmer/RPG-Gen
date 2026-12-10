@@ -27,8 +27,8 @@ type ActionKind =
     | Impossible of reason: string
     // Round pages only (docs/combat-rounds.md §5). Code makes these from a fight's orders; the exploration
     // Interpreter never sees them, so its schema stays byte-identical.
-    /// Attacks against the dodger have Disadvantage and its Dexterity saves Advantage, for the whole round it is
-    /// declared in (page-local, no state; §8.3).
+    /// Attacks against the dodger have Disadvantage and its Dexterity saves Advantage, from its turn to the start of
+    /// its next (SRD 5.2.1; carried from the last round page's orders, #123).
     | [<ModelHidden>] Dodge of reason: string
     /// Leave the fight through the exit to this place (the party leaves together; ticket 6 plays it).
     | [<ModelHidden>] Flee of toward: LocationId
