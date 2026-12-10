@@ -5,7 +5,6 @@
     <Compile Include="Scribe.fs" />
     <Compile Include="Sse.fs" />
     <Compile Include="Replies.fs" />
-    <Compile Include="Chapters.fs" />
     <Compile Include="ChapterTitles.fs" />
     <Compile Include="Backend.fs" />
     <Compile Include="FakeFight.fs" />

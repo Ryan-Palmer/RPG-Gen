@@ -1,0 +1,101 @@
+/// The encounter budget for new Hostile creatures (#134, move 5 of the #130 audit; Ryan, 10 Dec: a soft cap).
+/// SRD 5.2.1 "Combat Encounter Difficulty": a High encounter's XP budget is the sum, over the party, of each
+/// character's High "XP Budget per Character" (Srd.xpBudget) at their own level. A creature the Resolver brings on
+/// Hostile, or turns Hostile, must fit that budget together with the Hostile foes already at its place; one that does
+/// not fit may still come if it is not Hostile. One over-budget foe a chapter is allowed (`Decide.Budget`, set by the
+/// Engine from `allowanceUsed`). Code-made hostility (an attacked NPC, a fight's start) is never checked: that is the
+/// party's choice. Pure: Decide, the Engine and the offline measure (spikes/phase6/encounter_budget.fsx) share it.
+module RPGGen.Core.Encounter
+
+/// The party's High budget: each living PC's High XP budget per character, at that PC's level.
+let budget (world: World) =
+    world.Characters.Values
+    |> Seq.filter (fun character -> character.Kind = PlayerCharacter && character.Life <> Dead)
+    |> Seq.sumBy (fun character -> Srd.xpAward High character.Level)
+
+/// A creature's XP: its stat block's, or a commoner's when it has none.
+let xp (character: Character) =
+    character.StatBlock |> Option.bind Srd.tryStatBlock |> Option.defaultValue Srd.commoner |> _.Xp
+
+/// The Hostile foes standing at a place: NPCs neither down nor dead.
+let foesAt (world: World) (place: LocationId) =
+    world.Characters.Values
+    |> Seq.filter (fun character ->
+        character.Kind = NonPlayer
+        && character.Attitude = Hostile
+        && character.Life = Alive
+        && character.Location = place)
+    |> Seq.toList
+
+/// How a Hostile arrival breaks the budget: the party's budget, the XP of the foes already at its place, its own XP.
+type Over = { Budget: int; Spent: int; Xp: int }
+
+/// Whether `arrival`, Hostile at its location, takes the foes there over the party's budget. `world` is the world
+/// before it arrives or turns Hostile.
+let over (world: World) (arrival: Character) : Over option =
+    let spent =
+        foesAt world arrival.Location |> List.filter (fun foe -> foe.Id <> arrival.Id) |> List.sumBy xp
+
+    let budget = budget world
+
+    if spent + xp arrival <= budget then
+        None
+    else
+        Some
+            { Budget = budget
+              Spent = spent
+              Xp = xp arrival }
+
+/// The stat blocks that fit in `left` XP, strongest first.
+let fitting (left: int) = Srd.statBlocks |> List.filter (fun block -> block.Xp <= left) |> List.sortByDescending _.Xp
+
+/// The Hostile arrivals on a page that broke the budget, in order: characters created Hostile, and those the page's
+/// accepted `SetAttitude ... Hostile` ops turned (not code's own: an attack, a fight's start). `before` is the world
+/// before the page.
+let overBudgetArrivals (before: World) (page: Page) =
+    let rejected = page.Rejected |> List.map _.Op
+
+    let turned =
+        page.Requested
+        |> List.filter (fun op -> not (List.contains op rejected))
+        |> List.choose (fun op ->
+            match op with
+            | SetAttitude(who, Hostile) -> Some who
+            | _ -> None)
+        |> Set.ofList
+
+    Evolve.pageEvents page
+    |> List.fold
+        (fun (world, found) event ->
+            let arrival =
+                match event with
+                | CharacterCreated character when character.Kind = NonPlayer && character.Attitude = Hostile ->
+                    Some character
+                | AttitudeChanged(who, Hostile) when turned.Contains who ->
+                    world.Characters.TryFind who |> Option.map (fun character -> { character with Attitude = Hostile })
+                | _ -> None
+
+            let found =
+                match arrival with
+                | Some character when (over world character).IsSome -> character :: found
+                | _ -> found
+
+            Evolve.evolve world event, found)
+        (before, [])
+    |> snd
+    |> List.rev
+
+/// Whether the current chapter (the latest begun among `pages`, the story so far) has already had a Hostile arrival
+/// over the budget: its one allowance is used. The opening page is not counted: its foes are the scenario's own.
+let allowanceUsed (pages: Page list) =
+    match Chapters.ofPages pages |> List.tryLast with
+    | None -> false
+    | Some chapter ->
+        let befores =
+            pages
+            |> List.scan (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
+            |> List.take pages.Length
+
+        List.zip pages befores
+        |> List.exists (fun (page, before) ->
+            page.Number > 0 && page.Number >= chapter.First && not (overBudgetArrivals before page).IsEmpty)

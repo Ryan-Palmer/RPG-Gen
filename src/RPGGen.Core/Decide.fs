@@ -6,12 +6,24 @@ open FsToolkit.ErrorHandling
 
 /// Per-page context: the page's dice, and who was attacked by the mechanics step (their damage is already
 /// applied, so a Resolver Damage op on them would apply it twice).
+/// The encounter budget for Hostile arrivals (#134, Encounter.fs).
+[<RequireQualifiedAccess>]
+type Budget =
+    /// Not checked: scenario setup, fixtures, table answers.
+    | Unchecked
+    /// Checked, and one foe over it may still come (the chapter has had none), if the foes already there fit.
+    /// `applyOps` spends it: a later op on the same page is Strict.
+    | OneOver
+    /// Checked; no foe over it may come.
+    | Strict
+
 type Ctx =
     {
         Rng: Rng
         AttackedThisPage: Set<CharacterId>
         /// Foes with a cause to stop fighting this round (§3.2, `Combat.stopCauses`); empty off round pages.
         MayStopFighting: Set<CharacterId>
+        Budget: Budget
     }
 
 type V<'a> = Validation<'a, string>
@@ -528,6 +540,31 @@ let private acAfter (world: World) (character: Character) (events: Event list) =
             events @ [ ArmorClassSet(character.Id, Sheet.armorClass after updated) ]
         | _ -> events
 
+// ---------- the encounter budget (#134) ----------
+
+/// Whether a Hostile arrival (`arrival` as it would stand, Hostile, at its place) fits the encounter budget. `advice`
+/// says what to do instead, given what is left. The first line's wording stays fixed (Eval's rejection kinds).
+let private withinBudget (ctx: Ctx) (world: World) (arrival: Character) (advice: int -> string) : V<unit> =
+    match ctx.Budget, Encounter.over world arrival with
+    | Budget.Unchecked, _
+    | _, None -> Ok()
+    // The chapter's one foe over the budget, if the foes already there fit it.
+    | Budget.OneOver, Some over when over.Spent <= over.Budget -> Ok()
+    | budget, Some over ->
+        Error
+            [ $"over the encounter budget: the party's Hostile foes in one place may total {over.Budget} XP, {over.Spent} XP are there already, and this one is {over.Xp} XP"
+              advice (max 0 (over.Budget - over.Spent))
+              if budget = Budget.Strict then
+                  "this chapter has already had its one foe over the budget" ]
+
+/// What to make instead of a Hostile creature over the budget: a stat block that fits, or a creature not Hostile.
+let private smallerFoe (left: int) =
+    match Encounter.fitting left with
+    | [] -> "no Hostile creature fits: bring them on Indifferent, or not at all"
+    | blocks ->
+        let named = blocks |> List.map (fun block -> $"{block.Key} ({block.Xp} XP)") |> String.concat ", "
+        $"for a Hostile creature use a stat block that fits in {left} XP: {named}; or bring them on Indifferent"
+
 // ---------- new things ----------
 
 let private gearItem (world: World) (taken: string -> bool) (owner: CharacterId) (name: string) (kind: ItemKind) =
@@ -647,7 +684,18 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                             [ $"{existing.Name} is already here, with the id '{Id.character existing.Id}': refer to that id, do not create them again" ]
                     | None -> Ok()
 
-            return newNpc world spec locationId (CharacterId id)
+            let events = newNpc world spec locationId (CharacterId id)
+
+            do!
+                events
+                |> List.tryPick (fun event ->
+                    match event with
+                    | CharacterCreated character when character.Attitude = Hostile -> Some character
+                    | _ -> None)
+                |> Option.map (fun character -> withinBudget ctx world character smallerFoe)
+                |> Option.defaultValue (Ok())
+
+            return events
         }
 
     | CreateItem spec ->
@@ -1002,6 +1050,14 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                       ),
                       $"{character.Name} has no cause to stop fighting" ]
 
+            // Turning on the party is a Hostile arrival (#134); an attack still turns anyone Hostile (Mechanics).
+            do!
+                if attitude = Hostile && character.Kind = NonPlayer && character.Life = Alive then
+                    withinBudget ctx world { character with Attitude = Hostile } (fun _ ->
+                        $"leave {character.Name} {character.Attitude}: a fight with them is the party's choice")
+                else
+                    Ok()
+
             return [ AttitudeChanged(character.Id, attitude) ]
         }
 
@@ -1197,17 +1253,35 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
 
 /// Apply ops in order, each against the world left by the ones before. Rejected ops change nothing.
 let applyOps (ctx: Ctx) (world: World) (ops: Op list) =
-    let folder (world, events, rejections) op =
+    // An op that brings on the chapter's one foe over the encounter budget spends it (#134): later ops are Strict.
+    let spends (world: World) (decided: Event list) =
+        decided
+        |> List.exists (fun event ->
+            match event with
+            | CharacterCreated character when character.Attitude = Hostile -> (Encounter.over world character).IsSome
+            | AttitudeChanged(who, Hostile) ->
+                world.Characters.TryFind who
+                |> Option.exists (fun character -> (Encounter.over world { character with Attitude = Hostile }).IsSome)
+            | _ -> false)
+
+    let folder (ctx: Ctx, world, events, rejections) op =
         match decide ctx world op with
         | Ok decided ->
+            let ctx =
+                if ctx.Budget = Budget.OneOver && spends world decided then
+                    { ctx with Budget = Budget.Strict }
+                else
+                    ctx
+
             // Concentration ends for anyone the op left unable to act (#24): a condition, a fall to 0 HP.
             let decided = decided @ Spellcasting.lapses (Evolve.fold world decided)
             // So does a Rage, or one whose bearer put on Heavy armour (#27).
             let decided = decided @ ClassFeatures.lapses (Evolve.fold world decided)
-            Evolve.fold world decided, events @ decided, rejections
-        | Error errors -> world, events, rejections @ [ { Op = op; Errors = errors } ]
+            ctx, Evolve.fold world decided, events @ decided, rejections
+        | Error errors -> ctx, world, events, rejections @ [ { Op = op; Errors = errors } ]
 
-    ops |> List.fold folder (world, [], [])
+    let _, after, events, rejections = ops |> List.fold folder (ctx, world, [], [])
+    after, events, rejections
 
 // ---------- spellcasting (#24, SRD 5.2.1) ----------
 

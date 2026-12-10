@@ -412,7 +412,8 @@ let fleeTests =
 
 let private causes (current: World) (ids: CharacterId list) : Decide.Ctx =
     { ctx [ 9 ] with
-        MayStopFighting = Set.ofList ids }
+        MayStopFighting = Set.ofList ids
+        Budget = Decide.Budget.Unchecked }
 
 let private yields actor = act actor "throws down the sword" (Yield "we yield")
 

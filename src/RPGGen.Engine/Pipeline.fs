@@ -697,7 +697,9 @@ let private resolveWith
             { Rng = rng
               AttackedThisPage = mechanics.Attacked
               // On a round page, the foes with a cause to stop fighting (§3.2); off one, nobody is a foe.
-              MayStopFighting = Combat.stopCauses mechanics.World actions mechanics.Rolls }
+              MayStopFighting = Combat.stopCauses mechanics.World actions mechanics.Rolls
+              // One Hostile foe over the encounter budget a chapter (#134), counted over the pages already written.
+              Budget = if Encounter.allowanceUsed pages then Decide.Budget.Strict else Decide.Budget.OneOver }
 
         let dropFight (resolution: Resolution) =
             match fight with

@@ -9,9 +9,8 @@
 /// only what the players see: the names of places the party stood in and the titles of their quests. A chapter's
 /// page may carry a model-written title (#113, `Page.ChapterTitle`, set by ChapterTitles when the page is written),
 /// which replaces the code-made one; the code-made one stays the fallback and decides where chapters begin.
-module RPGGen.Server.Chapters
-
-open RPGGen.Core
+/// In Core since #134: the encounter budget allows one over-budget foe a chapter (Encounter.allowanceUsed).
+module RPGGen.Core.Chapters
 
 type ChapterView =
     {

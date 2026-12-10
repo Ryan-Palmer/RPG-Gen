@@ -1,0 +1,201 @@
+/// The encounter budget for new Hostile creatures (#134): SRD High budget per character, summed over the party; one
+/// foe over it a chapter.
+module RPGGen.Core.Tests.EncounterTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Core.Tests.Fixture
+
+let private budgetCtx budget : Decide.Ctx = { ctx [ 4 ] with Budget = budget }
+
+let private hostile name statBlock : Op =
+    CreateCharacter
+        { Name = name
+          Concept = name
+          Visual = name
+          Description = name
+          StatBlock = statBlock
+          Attitude = Hostile
+          Place = Place "here"
+          Carrying = [] }
+
+let private errorsOf (budget: Decide.Budget) (current: World) (op: Op) =
+    match Decide.decide (budgetCtx budget) current op with
+    | Ok _ -> []
+    | Error errors -> errors
+
+let private page number requested events : Page =
+    { Number = number
+      Input = ""
+      Actions = []
+      Rolls = []
+      Round = None
+      Defaulted = None
+      Requested = requested
+      Rejected = []
+      Repaired = false
+      Asides = None
+      ChapterTitle = None
+      Chronicle = None
+      FirstOps = None
+      FirstRejected = None
+      Events = events
+      Beat = ""
+      Summary = ""
+      Narration = ""
+      Shot = None
+      ImagePrompt = None
+      Image = None
+      Audio = None
+      Timings = Map.empty }
+
+/// A page on which `ops` are decided (all accepted) against the story so far.
+let private played (pages: Page list) (ops: Op list) =
+    let before = pages |> List.fold (fun current page -> Evolve.fold current page.Events) Evolve.empty
+    let _, events, rejected = Decide.applyOps (budgetCtx Decide.Budget.Unchecked) before ops
+    Expect.isEmpty rejected "the page's ops are accepted"
+    pages @ [ page pages.Length ops events ]
+
+[<Tests>]
+let tests =
+    testList
+        "encounter budget"
+        [ test "the High column of XP Budget per Character (SRD 5.2.1, Combat Encounter Difficulty)" {
+              let high = [ 1..20 ] |> List.map (Srd.xpAward High)
+
+              Expect.equal
+                  high
+                  [ 100
+                    200
+                    400
+                    500
+                    1100
+                    1400
+                    1700
+                    2100
+                    2600
+                    3100
+                    4100
+                    4700
+                    5400
+                    6200
+                    7800
+                    9800
+                    11700
+                    14200
+                    17200
+                    22000 ]
+                  "High budget per character, levels 1-20"
+          }
+
+          test "the party's budget sums each living PC's High budget at their own level" {
+              Expect.equal (Encounter.budget world) 200 "two level-1 PCs"
+
+              let levelled = Evolve.fold world [ LevelGained(CharacterId "bram", 3, (bram' world).Hp) ]
+
+              Expect.equal (Encounter.budget levelled) (100 + 400) "levels 1 and 3"
+
+              let fallen = Evolve.fold world [ LifeChanged(CharacterId "bram", Dead) ]
+              Expect.equal (Encounter.budget fallen) 100 "the dead are not counted"
+          }
+
+          test
+              "a bandit captain (450 XP) against two level-1 PCs is over; the refusal names the budget and smaller foes" {
+              let captain = hostile "Hooded Watchman" (Some "bandit-captain")
+              let errors = errorsOf Decide.Budget.Strict world captain
+              Expect.isNonEmpty errors "refused"
+              Expect.stringContains errors[0] "may total 200 XP" "the budget"
+              Expect.stringContains errors[0] "this one is 450 XP" "its XP"
+              Expect.stringContains errors[1] "fits in 200 XP" "what is left"
+              Expect.stringContains errors[1] "brown-bear (200 XP)" "the strongest that fits"
+              Expect.stringContains errors[1] "bandit (25 XP)" "a bandit fits"
+              Expect.isFalse (errors[1].Contains "ogre") "an ogre does not"
+              Expect.stringContains errors[2] "one foe over the budget" "the chapter's allowance is used"
+          }
+
+          test "under budget, not Hostile, or unchecked: accepted" {
+              Expect.isEmpty (errorsOf Decide.Budget.Strict world (hostile "Cutpurse" (Some "bandit"))) "a bandit"
+
+              Expect.isEmpty
+                  (errorsOf Decide.Budget.Strict world (npc "Captain Vell" (Some "bandit-captain")))
+                  "an Indifferent captain"
+
+              Expect.isEmpty
+                  (errorsOf Decide.Budget.Unchecked world (hostile "Captain Vell" (Some "bandit-captain")))
+                  "setup is not checked"
+          }
+
+          test "foes already there count; down and dead ones do not" {
+              let bears =
+                  [ hostile "Brown Bear" (Some "brown-bear") ]
+                  |> Decide.applyOps (budgetCtx Decide.Budget.Strict) world
+                  |> fun (after, _, rejected) ->
+                      Expect.isEmpty rejected "a bear fits"
+                      after
+
+              let errors = errorsOf Decide.Budget.Strict bears (hostile "Cutpurse" (Some "bandit"))
+              Expect.stringContains errors[0] "200 XP are there already" "the bear is counted"
+              Expect.stringContains errors[1] "no Hostile creature fits" "nothing is left"
+
+              let bearId =
+                  bears.Characters.Values |> Seq.find (fun character -> character.Name = "Brown Bear") |> _.Id
+
+              let downed = Evolve.fold bears [ LifeChanged(bearId, Down) ]
+              Expect.isEmpty (errorsOf Decide.Budget.Strict downed (hostile "Cutpurse" (Some "bandit"))) "a downed bear"
+          }
+
+          test "one foe over the budget a page: the first is allowed, the second refused" {
+              let _, events, rejected =
+                  Decide.applyOps
+                      (budgetCtx Decide.Budget.OneOver)
+                      world
+                      [ hostile "Captain Vell" (Some "bandit-captain"); hostile "Captain Rusk" (Some "bandit-captain") ]
+
+              Expect.equal
+                  (events
+                   |> List.choose (fun event ->
+                       match event with
+                       | CharacterCreated character -> Some character.Name
+                       | _ -> None))
+                  [ "Captain Vell" ]
+                  "only the first comes"
+
+              Expect.equal rejected.Length 1 "the second is refused"
+          }
+
+          test "turning Hostile is checked too, with its own advice; an attack is not" {
+              let ogre = world |> fun current -> Decide.applyOps (ctx [ 4 ]) current [ npc "Ogre" (Some "ogre") ]
+              let ogreWorld, _, _ = ogre
+
+              let ogreId = ogreWorld.Characters.Values |> Seq.find (fun character -> character.Name = "Ogre") |> _.Id
+
+              let errors = errorsOf Decide.Budget.Strict ogreWorld (SetAttitude(ogreId, Hostile))
+              Expect.stringContains errors[1] "leave Ogre Indifferent" "keep them as they are"
+              Expect.isEmpty (errorsOf Decide.Budget.OneOver ogreWorld (SetAttitude(ogreId, Hostile))) "the allowance"
+              Expect.isEmpty (errorsOf Decide.Budget.Strict ogreWorld (SetAttitude(ogreId, Friendly))) "not Hostile"
+          }
+
+          test "the allowance is used once a chapter, and a new chapter restores it" {
+              let opening = [ page 0 [] setupEvents ]
+              let captain = hostile "Captain Vell" (Some "bandit-captain")
+              let withCaptain = played opening [ captain ]
+              Expect.isFalse (Encounter.allowanceUsed opening) "nothing yet"
+              Expect.isTrue (Encounter.allowanceUsed withCaptain) "the captain used it"
+
+              Expect.equal
+                  (Encounter.overBudgetArrivals world (List.last withCaptain) |> List.map _.Name)
+                  [ "Captain Vell" ]
+                  "the arrival is found on its page"
+
+              // Pages 2-3 are quiet; page 4 climbs to the cave, a place the party has never stood in: chapter II.
+              let quiet = played (played withCaptain []) []
+              let cave = played quiet [ MoveParty(LocationId "ledge-cave") ]
+              Expect.equal (Chapters.ofPages cave |> List.map _.First) [ 0; 4 ] "chapter II begins at the cave"
+              Expect.isFalse (Encounter.allowanceUsed cave) "a new chapter"
+          }
+
+          test "the scenario's own foes on the opening page do not use the allowance" {
+              let _, events, _ = Decide.applyOps (ctx [ 4 ]) world [ hostile "Captain Vell" (Some "bandit-captain") ]
+
+              Expect.isFalse (Encounter.allowanceUsed [ page 0 [] (setupEvents @ events) ]) "page 0"
+          } ]
