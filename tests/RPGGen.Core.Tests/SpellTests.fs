@@ -1351,6 +1351,78 @@ let castInARound =
                         cast "cora" "Cora calls flame on the wolf" "sacred-flame" [ "wolf" ] ]
 
               Expect.contains outcome.Rolls (Skipped(CharacterId "cora", "no foe left standing")) "not refused"
+          }
+
+          test "a harmful spell at several foes drops the one who fell earlier in the round and hits the rest (#161)" {
+              let banditId = CharacterId "bandit"
+              let coraId = CharacterId "cora"
+
+              let twoFoes =
+                  Evolve.fold
+                      wolfHostile
+                      [ AttitudeChanged(banditId, Hostile)
+                        FightBegan
+                            { Round = 1
+                              Order =
+                                [ { Id = coraId
+                                    Side = PartySide
+                                    Initiative = 16
+                                    Zone = None }
+                                  { Id = wrenId
+                                    Side = PartySide
+                                    Initiative = 15
+                                    Zone = None }
+                                  { Id = wolfId
+                                    Side = FoeSide
+                                    Initiative = 5
+                                    Zone = Some Near }
+                                  { Id = banditId
+                                    Side = FoeSide
+                                    Initiative = 4
+                                    Zone = Some Near } ]
+                              Timers = []
+                              StartedOnPage = 2 } ]
+
+              let weak =
+                  { twoFoes with
+                      Characters =
+                          twoFoes.Characters.Change(
+                              wolfId,
+                              Option.map (fun wolf ->
+                                  { wolf with
+                                      Hp = { wolf.Hp with Current = 1 } })
+                          ) }
+
+              let streams = Map.ofList [ coraId, Rng.fixedRolls [ 1 ]; wrenId, Rng.fixedRolls [ 1 ] ]
+
+              let outcome =
+                  Combat.round
+                      (fun id -> streams[id])
+                      Set.empty
+                      weak
+                      [ cast "cora" "Cora calls flame on the wolf" "sacred-flame" [ "wolf" ]
+                        cast "wren" "Wren looses darts at the wolf and the bandit" "magic-missile" [ "wolf"; "bandit" ] ]
+
+              Expect.equal outcome.World.Characters[wolfId].Life Dead "Cora's flame killed the wolf first"
+
+              Expect.isFalse
+                  (outcome.Rolls
+                   |> List.exists (function
+                       | Refused(actor, _) -> actor = wrenId
+                       | _ -> false))
+                  "Wren's cast is not refused"
+
+              Expect.exists
+                  outcome.Events
+                  (function
+                  | Damaged(target, _, _, "Wren's Magic Missile", _) -> target = banditId
+                  | _ -> false)
+                  "the bandit is hit"
+
+              Expect.isLessThan
+                  outcome.World.Characters[banditId].Hp.Current
+                  weak.Characters[banditId].Hp.Current
+                  "the bandit is hurt"
           } ]
 
 [<Tests>]
