@@ -366,26 +366,26 @@ let pageThenPicture
 
                         entry |> Option.iter (Pipeline.ChronicleReady >> emit)
 
+                        // The pages as they are stored now: the new chronicle entry on its page.
+                        let chronicled =
+                            story.Pages
+                            |> List.map (fun written ->
+                                match entry with
+                                | Some line when line.Number = written.Number ->
+                                    { written with
+                                        Chronicle = Some line.Chronicle }
+                                | _ -> written)
+
                         // The page's memories (#31), after the chronicle entry so that a new entry is embedded with
                         // its page. Nothing is sent to the page.
                         match engraver.Rememberer with
-                        | Some rememberer ->
-                            let chronicled =
-                                story.Pages
-                                |> List.map (fun written ->
-                                    match entry with
-                                    | Some line when line.Number = written.Number ->
-                                        { written with
-                                            Chronicle = Some line.Chronicle }
-                                    | _ -> written)
-
-                            do! rememberer header chronicled
+                        | Some rememberer -> do! rememberer header chronicled
                         | None -> ()
 
-                        // The DM's notebook (#30), last: the plot step reads the page just stored. Nothing is sent to
-                        // the page.
+                        // The DM's notebook (#30), last: the plot step reads the page just stored, with its
+                        // chronicle entry (#164), as the eval runner's does. Nothing is sent to the page.
                         match engraver.Plotter with
-                        | Some plotter -> do! plotter header story.Pages
+                        | Some plotter -> do! plotter header chronicled
                         | None -> ()
                     finally
                         letGo ()
