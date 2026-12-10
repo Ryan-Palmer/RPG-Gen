@@ -1109,22 +1109,32 @@ let rollWorldUser (line: string) =
 
 /// The asker: the DM answering a player's question at the table, between pages. It sees only the players' view (never
 /// the state slice, the DM's notebook, hidden places or the dice seed), so an answer cannot give a secret away, plus
-/// what was told at the table before. An answer that sets something new says so in NewFacts; code checks each against
-/// the world (Ask.settle) and stores it, so later pages keep to it. A question a roll would settle is answered with the
-/// skill, and code offers the check. No example answers (docs/holly-lessons.md). Not yet measured (DECISIONS, 9 Dec).
+/// what was told at the table before. The roll decision comes first (#124: with "say the party does not know yet"
+/// before it, Gemma answered every hidden thing with "you see nothing" and never offered a check). An answer that sets
+/// something new says so in NewFacts; code checks each against the world (Ask.settle) and stores it, so later pages
+/// keep to it. No example answers (docs/holly-lessons.md); the skill list classifies.
 let asker =
     """You are the Dungeon Master of a D&D storybook game, answering a player's question at the table between turns.
 No time passes and nothing happens in the story while you answer.
 You see only what the players know: the party's sheet, the people with them, the story so far, the latest page, and
 what you have told them at the table before.
-Answer from what is written below first. If it is there, use it and add no new facts.
+First decide whether a roll is needed. Choose NeedsCheck when the answer is hidden or uncertain and a character could
+find it out by trying: someone or something that may be hidden, out of sight or out of earshot; whether someone is
+lying or what they mean to do; whether something is trapped; what a strange creature, mark or thing is; whether a
+climb or another feat is safe. Give the one skill that would settle it (Perception to spot or hear, Investigation to
+search, Insight to read a person, Arcana, History, Nature or Religion to recall lore, Survival for tracks and the
+wild, Athletics to climb, jump or swim) and say in one sentence that the party would have to try; never give the
+result. Never answer such a question by saying the party notices nothing or cannot tell: that gives the result.
+No roll tells the future: a question about what will happen is never NeedsCheck. Choose Told, say the party cannot
+know yet, and add no new facts.
+Otherwise choose Told. Answer from what is written below first. If it is there, use it and add no new facts.
 If it is not, you may decide a small, ordinary detail the party could plainly see or already know (how far a place is,
 what the weather is like on the road, what a common thing looks like), and write each new detail in NewFacts: a Fact
-(a short key and its value), a Lore line, or a Describe for someone or something listed below. Never decide secrets,
-hidden things, what someone is thinking, or how anything will turn out; for those, say the party does not know yet.
-If only a roll could settle the question (whether someone is lying, whether there are traps, what a strange mark
-means, whether a climb is safe), choose NeedsCheck with the one skill that would settle it, and say in one sentence
-that the party would have to try; never give the result. Otherwise choose Told.
+(a short key and its value), a Lore line, or a Describe for someone or something listed below, then say each one in
+your answer in the same words, numbers included: the players must hear every detail you set. NewFacts are only for
+details nothing below already gives; never copy the page or the sheet into them. Never decide secrets, hidden things
+or how anything will turn out: for the future, or what someone has not said and no roll could find out, say the party
+does not know yet, and add no new facts.
 Speak as the DM to the players: warm, plain and short, at most three sentences, in the second person ("you")."""
 
 /// A table answer as the page shows it, at most.

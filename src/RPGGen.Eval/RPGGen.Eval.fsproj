@@ -16,6 +16,7 @@
     <Compile Include="Metrics.fs" />
     <Compile Include="Runner.fs" />
     <Compile Include="Compare.fs" />
+    <Compile Include="AskSet.fs" />
     <Compile Include="Illustrations.fs" />
     <Compile Include="Checklist.fs" />
     <Compile Include="Vision.fs" />
@@ -27,6 +28,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\RPGGen.Engine\RPGGen.Engine.fsproj" />
+    <!-- The asker's prompt and settling (#124): Questions.prompt reads the players' view (StoryView). -->
+    <ProjectReference Include="..\RPGGen.Server\RPGGen.Server.fsproj" />
   </ItemGroup>
 
   <ItemGroup>
