@@ -298,7 +298,7 @@ let worldChoice (artStyle: string) =
     schema.ToJsonString()
 
 /// The story-quality judge's verdict on one page and one quality (docs/evals.md "Story-quality judge", #33): the
-/// evidence first, then the reason, then the score (Holly's order).
+/// evidence first, then the reason, then the score (evidence before the verdict, as in Holly's checklists).
 type StoryVerdict =
     { Quote: string
       Reason: string

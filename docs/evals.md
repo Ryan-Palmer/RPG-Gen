@@ -158,8 +158,9 @@ prompt prefix. Round pages and the opening are context, never scored (as for the
 - The quality's scale (below).
 
 The reply is JSON (schema `Schema.storyVerdict`, from the record `{ Quote; Reason; Score }`, with `Score` limited
-to the integers 1 to 5 in the grammar): the quote first, then the reason, then the score (Holly's order: evidence,
-then verdict). Temperature 0, thinking off, at most 400 output tokens.
+to the integers 1 to 5 in the grammar): the quote first, then the reason, then the score: evidence before the verdict,
+as in Holly's checklists (Holly's order was reason, quote, verdict; here the quote comes first so the reason can
+refer to it). Temperature 0, thinking off, at most 400 output tokens.
 
 The exact wording (code in `Engine/Prompts.fs`, pinned by a test against this text; a change to it is a change of
 judge, made in a commit of its own and judged under a new `--as` name):
@@ -176,8 +177,9 @@ judge, made in a commit of its own and judged under a new `--as` name):
 - 4: It fits, with one small slip a reader would hardly notice.
 - 3: One clear slip: a detail contradicts an earlier page, someone or something appears or vanishes without
   reason, or a dice outcome is blurred.
-- 2: Several slips, or one that changes what happened: a failure told as a success, someone absent or dead taking
-  part, the party suddenly somewhere else.
+- 2: Several slips, or one that changes what happened: a FAILURE or MISS told as getting what was tried (a cost, a
+  lesser find or partial progress is not a slip), someone absent or dead taking part, the party suddenly somewhere
+  else.
 - 1: The page does not follow from the story: it contradicts the main facts, or makes no sense on its own.
 
 **Responsiveness.** Quality: responsiveness. Does the page answer what the player wrote?
@@ -190,15 +192,15 @@ judge, made in a commit of its own and judged under a new `--as` name):
   rules refuse, is answered when the page shows clearly that it fails, and why.
 
 **Agency.** Quality: agency. Does the page leave the choices to the player?
-- 5: The party does what the player wrote and no more, and the page ends in a situation the player can act in,
-  with clear and different things to try.
-- 4: Small liberties in keeping with the party (a gesture, a short line of speech the player did not write), or
-  the next moves are a little narrow.
-- 3: The page decides one thing for the party that the player did not choose (moves them on, speaks for them at
-  length, uses an item), or it ends with nothing clear to do.
-- 2: The page decides several things for the party, or only one way forward is left, whatever the player does.
-- 1: The player's choice changes nothing: the story goes on as if they had written something else, or the party
-  is driven through actions they never chose.
+- 5: The party does what the player wrote. Words or movements that carry it out are not liberties. The page ends
+  on a moment the party can act on.
+- 4: A small liberty beyond what the player wrote, in keeping with the party, or the moment to act on is a little
+  narrow.
+- 3: The page makes one choice the player did not write (goes somewhere, agrees or refuses, uses or gives an
+  item), or ends with nothing to act on.
+- 2: The page makes two or more choices the player did not write, or only one way forward is left, whatever the
+  player does.
+- 1: The page makes the party's main choices for them: they are driven through several actions they never chose.
 - An action that fails or is refused takes no agency away when the page shows why and leaves the party free to
   act. Ending with a question to the player earns nothing by itself.
 
@@ -208,10 +210,10 @@ judge, made in a commit of its own and judged under a new `--as` name):
 - 4: Clear and readable, with one or two tired phrases or a sentence that could go.
 - 3: Readable but flat or padded: several stock phrases, the same sentence shape again and again, or mood words
   in place of things to see and hear.
-- 2: Hard to follow in places: overwritten, muddled or repetitive, or game terms and numbers in the text (DC, hit
-  points, damage numbers).
+- 2: Hard to follow in places: overwritten, muddled or repetitive.
 - 1: Broken: garbled sentences, lists, notes about the game or the writing, or words that describe nothing.
-- Judge the page's words only; the DICE lines are not part of the page.
+- Judge the page's words only; the DICE lines are not part of the page. Game terms are counted by code; do not
+  score them.
 
 **Score.** The written integer is the score; every metric uses it. The odds of the digits 1 to 5 at the score's
 token (top logprobs) give a second, finer number, `Expected` = the odds-weighted mean of the digits, kept only when
@@ -219,33 +221,56 @@ the five digits hold at least half the probability there. It is reported apart (
 it) and never mixed into the score. A reply that does not parse, or has no score from 1 to 5, is **unanswered**
 (counted, never scored).
 
-**Control (responsiveness).** For each turn page, responsiveness is also asked with the player's input taken from
-the next turn page of the same story (wrapping round; none if the story has one turn page, or the two inputs are
-the same text), everything else unchanged. The narration does not answer that input, so the right score is 1 or 2.
-`ControlHigh` = controls scored 3 or more / controls asked. A judge that gives every page a 4 shows here.
+**Controls** (amended 10 Dec after a review, before any run). Each is asked like a real page, with one thing
+swapped; the right score is 1 or 2.
+- Responsiveness: the player's input is taken from the turn page half a story ahead (turn index + turn pages / 2,
+  wrapping round; none with one turn page or the same input text). Not the next page: the dev scripts are chains, so
+  a page often sets up its next input, and a page that runs ahead really does answer it.
+- Coherence: the page's narration is taken from the same page number of the next seed of the same scenario in the
+  run (wrapping round; none if no other seed has that page as a turn page), the story so far unchanged. Weaker:
+  seeds of a scripted scenario play the same inputs, so another seed's page may fit fairly well; read `ControlGap`
+  first.
+- `ControlHigh` (per quality): controls scored 3 or more / controls answered. A judge that gives every page a 4
+  shows here.
+- `ControlGap` (per quality): of the pages with both a real and a control score, the share whose real score is
+  above the control's. A judge that reads the page shows here even when both are high.
 
 **Metrics** (`story-judge.json`; computed by code from the judged lines alone). A page's score on a quality is
-the median of its answered repeats (the lower of the middle two for an even number).
+the median of its answered repeats. `--repeats` must be odd (with an even number the lower middle one would be
+taken, which biases scores down).
 - Per quality (`Coherence`, `Responsiveness`, `Agency`, `Prose`): `Mean` score over pages, `Low` (pages scoring
   2 or less, a Wilson ratio), the count of pages at each score 1 to 5, `ExpectedMean` and `ExpectedShare`; the same
   per scenario.
-- `ControlHigh` (above) and the control's mean.
-- `Unanswered`: unanswered calls / calls.
-- `LowPages`: every page scoring 2 or less, with its quote and reason, for reading.
+- Per quality: `Unanswered` (unanswered calls / calls, controls apart) and `QuoteOnPage`: answered calls whose
+  quote is on the page the judge was shown (lower-cased, letters, digits and single spaces only; a quote cut by an
+  ellipsis passes when every part is on the page). A judge that does not read the page shows here.
+- `ControlHigh`, `ControlGap` and the control's mean, per controlled quality (above).
+- `Unanswered` over every call.
+- `LowPages`: every page scoring 2 or less, with its quote, reason and the Resolver's beat, for reading.
 - Descriptive: seconds per call (p50, p95), completion tokens per call (p50, max: a judge that thinks shows here),
   the longest prompt in characters.
 
-A run's judge numbers are not used when `Unanswered` is above 5% or `ControlHigh` is above 20%.
+A quality's numbers are not used when its `Unanswered` is above 5%, and, for a controlled quality, when its
+`ControlHigh` is above 10% (the image judge's control mark): "Responsiveness numbers are not used when its control
+fails", and the other qualities stand. The report marks each quality `Usable`.
 
-**Noise.** Temperature 0 is not bitwise repeatable in LM Studio. `--repeats N` asks every question again; reported
+**Which stage each quality measures.** Responsiveness, Agency and the dice outcomes in Coherence come mostly from
+the Resolver's beat (what happens), not the Narrator's words; Prose is the Narrator's. A low page is read with its
+beat (`LowPages`) to tell which stage failed, and a prompt change to one stage is judged on the qualities that stage
+owns.
+
+**Uncalibrated.** Prose and Agency are taste more than fact, and the first baselines of both are uncalibrated: read
+them as where to look, not as a measure, until calibration (below).
+
+**Noise.** Temperature 0 is not bitwise repeatable in LM Studio. `--repeats N` (odd) asks every question again; reported
 per quality: the share of pages whose score differs between repeats, the mean absolute difference between repeat 1
 and each later repeat, and the min-max of `Mean` over repeats. A judging of the same run under a second name
 (`--as`) is the second source: its `Mean` minus the first's is the judge's noise between sessions. Story noise (the
 writer) is measured as for the other story metrics, by judging both baseline runs.
 
 **Run** (`StoryJudge.fs`): `RPGGen.Eval judge-story <run> [--repeats N] [--as <name>] [--scenarios a,b] [--seeds 1,2]`
-(one repeat by default). It reads the run's `pages.jsonl` and writes `story-judged.jsonl` (one line per call: the
-item, repeat, score, `Expected`, quote, reason, error, seconds, completion tokens, prompt length) and
+(one repeat by default; an even number is refused). It reads the run's `pages.jsonl` and writes `story-judged.jsonl` (one line per call: the
+item, repeat, score, `Expected`, quote, `QuoteOnPage`, reason, error, seconds, completion tokens, prompt length) and
 `story-judge.json` (the metrics, the judge model, `RubricHash` = a hash of the exact wording, the git commit), and
 adds `StoryJudge.judged` (means, `Low`, `ControlHigh`, `Unanswered`, the hash) to the run's `scorecard.json`, every
 other field kept. `--as <name>` writes `story-judged-<name>.jsonl`, `story-judge-<name>.json` and
