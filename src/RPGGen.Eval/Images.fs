@@ -17,12 +17,16 @@ open RPGGen.Engine
 
 /// What `images draw` made: images-run.json in the run folder.
 type RunManifest =
-    { Set: string
-      Label: string
-      Reseed: string option
-      GitCommit: string
-      Created: string
-      Stories: {| Scenario: string; Story: string |} list }
+    {
+        Set: string
+        Label: string
+        Reseed: string option
+        /// The art style preset drawn in (`--style`, a key of `Illustrate.styles`); None: each story's bible style.
+        Style: string option
+        GitCommit: string
+        Created: string
+        Stories: {| Scenario: string; Story: string |} list
+    }
 
 let manifestFile = "images-run.json"
 
@@ -49,7 +53,15 @@ let storyId (scenario: string) (reseed: string option) =
     | None -> scenario
 
 /// Write a scenario's pages as a story the illustrator can draw (story.json and pages.jsonl), and load it back.
-let export (root: Store.StoriesRoot) (scenario: string) (seed: int) (reseed: string option) (pages: Page list) =
+/// `style` is the header's art style preset (#10); None keeps the bible's own style.
+let export
+    (root: Store.StoriesRoot)
+    (scenario: string)
+    (seed: int)
+    (reseed: string option)
+    (style: string option)
+    (pages: Page list)
+    =
     result {
         let id = storyId scenario reseed
 
@@ -60,7 +72,7 @@ let export (root: Store.StoriesRoot) (scenario: string) (seed: int) (reseed: str
               Seed = uint64 seed
               Created = DateTimeOffset.UnixEpoch
               Parent = None
-              Style = None }
+              Style = style }
 
         do! Store.create root header
         do! pages |> List.traverseResultM (Store.append root id) |> Result.ignore
@@ -217,6 +229,7 @@ let draw
     (from: DrawFrom)
     (label: string)
     (reseed: string option)
+    (style: string option)
     (scenarios: string option)
     (pagesSpec: string option)
     =
@@ -232,6 +245,13 @@ let draw
                     reseed
                     |> Option.forall Store.isStoryId
                     |> Result.requireTrue "--reseed takes lower-case letters, digits and hyphens"
+
+                do!
+                    style
+                    |> Option.forall (Illustrate.tryStyle >> Option.isSome)
+                    |> Result.requireTrue (
+                        "--style takes one of: " + (Illustrate.styles |> List.map _.Key |> String.concat ", ")
+                    )
 
                 let! stories = storiesOf repoRoot from
                 let! pages = pagesSpec |> Option.map Illustrations.parsePages |> Option.sequenceResult
@@ -255,6 +275,7 @@ let draw
                 { Set = set
                   Label = label
                   Reseed = reseed
+                  Style = style
                   GitCommit = Runner.git "rev-parse --short HEAD"
                   Created = DateTime.Now.ToString("s")
                   Stories =
@@ -270,14 +291,14 @@ let draw
 
             use http = new HttpClient()
             let client = Comfy.client http Comfy.defaults
-            printfn "images draw %s: set %s, %d stories, reseed %A" runId set stories.Length reseed
+            printfn "images draw %s: set %s, %d stories, reseed %A, style %A" runId set stories.Length reseed style
 
             let! fine =
                 stories
                 |> TaskSeq.ofList
                 |> TaskSeq.mapAsync (fun (scenario, seed, pages) ->
                     task {
-                        match export root scenario seed reseed pages with
+                        match export root scenario seed reseed style pages with
                         | Error error ->
                             printfn "%s: cannot write the story: %s" scenario error
                             return [ false ]

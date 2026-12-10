@@ -45,11 +45,11 @@ let tests =
                   let root = Store.StoriesRoot folder
                   let scenario, seed, pages = devSet () |> List.head
 
-                  let story = Images.export root scenario seed None pages |> Result.defaultWith failwith
+                  let story = Images.export root scenario seed None None pages |> Result.defaultWith failwith
                   Expect.equal story.Header.Id scenario "named after the scenario"
                   Expect.equal story.Pages pages "the pages as frozen"
 
-                  let again = Images.export root scenario seed (Some "b") pages |> Result.defaultWith failwith
+                  let again = Images.export root scenario seed (Some "b") None pages |> Result.defaultWith failwith
                   Expect.equal again.Header.Id $"{scenario}-b" "tagged"
 
                   Expect.notEqual
@@ -57,7 +57,21 @@ let tests =
                       (Illustrate.pageSeed again.Header.Id 3)
                       "other seeds for the same page"
 
-                  Expect.isError (Images.export root scenario seed None pages) "an existing story is never overwritten"
+                  Expect.isError
+                      (Images.export root scenario seed None None pages)
+                      "an existing story is never overwritten"
+
+                  let styled =
+                      Images.export root scenario seed (Some "w") (Some "watercolour") pages
+                      |> Result.defaultWith failwith
+
+                  Expect.equal styled.Header.Style (Some "watercolour") "the preset is on the header"
+                  Expect.equal story.Header.Style None "no preset: the bible's own style"
+
+                  Expect.stringContains
+                      (Illustrate.styleFor styled.Header.Style (RPGGen.Core.Evolve.ofPages pages).Bible)
+                      "watercolour"
+                      "drawn in the preset"
               finally
                   Directory.Delete(folder, true)
           }
@@ -69,7 +83,7 @@ let tests =
                   let scenario, seed, pages = devSet () |> List.find (fun (name, _, _) -> name = "compass-shore")
                   let root = Store.StoriesRoot(Path.Combine(folder, "stories"))
                   Directory.CreateDirectory(Path.Combine(folder, "stories")) |> ignore
-                  Images.export root scenario seed None pages |> Result.defaultWith failwith |> ignore
+                  Images.export root scenario seed None None pages |> Result.defaultWith failwith |> ignore
                   let storyFolder = Store.folder root scenario
 
                   for relative in [ "pages/1.png"; "pages/2.png"; "portraits/mira.png"; "portraits/bram.png" ] do
@@ -86,6 +100,7 @@ let tests =
                       { Set = "dev"
                         Label = "test"
                         Reseed = None
+                        Style = None
                         GitCommit = "abc"
                         Created = "2026-12-09T00:00:00"
                         Stories =
