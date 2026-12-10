@@ -829,6 +829,54 @@ let tidyMove (move: string) =
         | space when space > 0 -> cut.Substring(0, space).TrimEnd(',', ';', ':') + "…"
         | _ -> cut + "…"
 
+// ---------- Player-bot (evals only; docs/PLAN.md "Scenarios", #122) ----------
+
+/// How the player-bot plays. Passive (#122): it never pushes the story, so a DM with no plan of its own shows up as a
+/// stalled scene (docs/evals.md "Stalled scenes").
+type Persona = | Passive
+
+/// A persona from a scenario file's "persona" value.
+let persona (name: string) =
+    match name.Trim().ToLowerInvariant() with
+    | "passive" -> Ok Passive
+    | other -> Error $"unknown persona \"{other}\" (known: passive)"
+
+/// The player-bot's instructions. Like the suggester it sees only the players' view, and it quotes no example moves
+/// (docs/holly-lessons.md: quoted phrasings become stock phrases).
+let playerBot (persona: Persona) =
+    let common =
+        """You play the party in a D&D storybook game: you write what the party does next, as a reader would type it.
+You see only what the players know. Write one or two short sentences in plain words, naming who acts when it
+matters. Say only what the party tries; never say how it turns out and never describe the world."""
+
+    let style =
+        match persona with
+        | Passive ->
+            """Play a passive party. React to what is in front of you and never push the story on yourselves: look
+around, listen, wait, talk with the people already here, answer what you are asked, follow when someone leads.
+Do not choose a goal, set off for a new place, start a fight or open a new line of inquiry unless the latest page
+puts it directly in front of the party."""
+
+    $"{common}\n{style}"
+
+/// The page summaries the player-bot sees: the latest few, oldest first.
+let playerBotJournal = 6
+
+/// The player-bot's user turn, from players-safe parts only: the party's names, the people with the party, the
+/// pages' one-line summaries (the reader's journal) and the latest page's words. Never the state slice.
+let playerBotUser (party: string list) (people: string list) (journal: string list) (latestPage: string) =
+    let recent = journal |> List.skip (max 0 (journal.Length - playerBotJournal))
+
+    let section (title: string) (lines: string list) = if lines.IsEmpty then [] else [ ""; title; yield! lines ]
+
+    [ $"""THE PARTY: {String.Join(", ", party)}"""
+      yield! section "PEOPLE WITH THE PARTY:" (people |> List.map (fun name -> $"- {name}"))
+      yield! section "STORY SO FAR (one line per page):" (recent |> List.map (fun line -> $"- {line.Trim()}"))
+      yield! section "THE LATEST PAGE:" (if String.IsNullOrWhiteSpace latestPage then [] else [ latestPage.Trim() ])
+      ""
+      "What does the party do now?" ]
+    |> String.concat "\n"
+
 // ---------- Roll a world (#42) ----------
 
 /// One class as the world roller sees it, from Core: its key, how many skills it chooses and from which (the

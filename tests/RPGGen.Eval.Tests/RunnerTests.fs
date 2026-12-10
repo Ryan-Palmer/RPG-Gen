@@ -22,7 +22,7 @@ let private scenario: Runner.Scenario =
     { Name = "unreachable"
       Opening = "compass"
       Setup = []
-      Script = [ "Mira looks around."; "Bram waits." ] }
+      Player = Runner.Scripted [ "Mira looks around."; "Bram waits." ] }
 
 [<Tests>]
 let tests =
@@ -165,7 +165,7 @@ let tests =
                           world.Locations[world.PartyLocation].Exits
                           $"{scenario.Name}: a way to fall back"
 
-                      Expect.equal scenario.Script.Length 10 $"{scenario.Name}: ten lines"
+                      Expect.equal scenario.Player.Turns 10 $"{scenario.Name}: ten lines"
           }
 
           test "the dev and heldout scenarios have no setup" {

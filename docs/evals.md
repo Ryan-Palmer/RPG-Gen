@@ -134,6 +134,22 @@ push the story every turn, so few stalls is expected there; a passive player-bot
 to show a DM with no plan. Noise is not measured: two runs of the passive set at one commit come first, then the
 threshold and run length may be revisited (a metric-definition change, in its own commit).
 
+### The player-bot (#122; 10 Dec)
+
+A scenario file has either `"script"` (a list of inputs) or `"persona"` and `"turns"`: then the player-bot writes
+each turn's input (`Runner.Player`). It is an Eval-only agent (`playerbot`, temperature 0.9, thinking off, JSON
+schema `Schema.playerMove`), not part of `Pipeline.Engine`, so scripted runs send exactly the requests they did
+before. It sees only what the players know (`Runner.botPrompt`): the party's names, the non-players with the
+party, the last 6 page summaries (the reader's journal) and the latest page's words; never the state slice, facts,
+lore, the notebook or the Resolver's beat. It quotes no example moves (docs/holly-lessons.md). A bot call that
+fails (after `runJson`'s one resample) costs that turn and counts as a turn failure. Its sampling is not seeded:
+the story seed fixes the dice only, so two runs differ in the bot's inputs as well as the DM's prose.
+
+Personas (`Prompts.Persona`):
+- `passive`: reacts to what is in front of the party and never pushes the story (no new goal, no new place, no
+  fight, no new line of inquiry unless the latest page puts it in front of the party). A DM with no plan then shows
+  up as stalled scenes. PLAN's cooperative, chaotic and adversarial personas are not written yet.
+
 ### Proposed: `Recreations` (same-name re-creation; 8 Dec, descriptive only, no pass mark)
 
 The Resolver sometimes creates a character who already exists in the story under the same name, which breaks
