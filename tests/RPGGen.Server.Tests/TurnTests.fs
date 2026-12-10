@@ -71,7 +71,8 @@ let private withStory (id: string) (test: Program.Services -> ConcurrentQueue<st
                 test
                     { Stories = stories
                       Backend = recording inputs
-                      Pictures = Pictures.none () }
+                      Pictures = Pictures.none ()
+                      Voice = Voice.silent () }
                     inputs
         finally
             if Directory.Exists root then

@@ -1,0 +1,268 @@
+/// The narration read aloud (Phase 4, #14): the narration cut into sentences as it streams (a port of Holly's
+/// SentenceChunker), the voice sidecar's client behind one `Speaker` record, and WAV files for the saved audio.
+module RPGGen.Engine.Speech
+
+open System
+open System.IO
+open System.Net.Http
+open System.Net.Http.Json
+open System.Text
+open System.Text.RegularExpressions
+open System.Threading
+open System.Threading.Tasks
+open FSharp.Control
+
+// ---------- Sentences ----------
+
+/// A sentence end: stops and marks, with any closing quotes or brackets. It only counts once the next character has
+/// arrived (whitespace), since "3." might be "3.5".
+let private sentenceEnd = Regex(@"[.!?]+[""')”’]*(?=\s|$)", RegexOptions.Compiled)
+
+/// A clause break, where the first chunk may be cut so the voice starts sooner.
+let private clauseBreak = Regex(@"[,;:—–](?=\s)", RegexOptions.Compiled)
+
+/// A full stop that ends no sentence: after a common abbreviation, or initials ("S.S.", "J. Smith"; "I." and "A."
+/// can end one).
+let private notAnEnd =
+    Regex(@"(?:\b(?i:mr|mrs|ms|dr|st|vs|etc|e\.g|i\.e)|\b(?:[A-Z]\.)+[A-Z]|\b(?![AI]\b)[A-Z])\.$", RegexOptions.Compiled)
+
+/// Characters outside the Basic Multilingual Plane (emoji and pictographs, as surrogate pairs), dingbats, variation
+/// selectors and joiners: a voice cannot say them.
+let private emoji = Regex(@"[\uD800-\uDFFF☀-➿️‍]", RegexOptions.Compiled)
+
+let private url = Regex(@"https?://\S+", RegexOptions.Compiled)
+let private heading = Regex(@"^\s*#+\s*", RegexOptions.Compiled ||| RegexOptions.Multiline)
+
+let private listLine =
+    Regex(@"^[ \t]*[-*+•][ \t]+|(?<=\n)[ \t]*\d+[.)][ \t]+", RegexOptions.Compiled ||| RegexOptions.Multiline)
+
+/// Markdown's marks. Unlike Holly, words between asterisks are kept (the narrator's *emphasis* is prose, not a stage
+/// direction): only the marks go.
+let private markdown = Regex(@"[*_`#|>~]", RegexOptions.Compiled)
+let private spaces = Regex(@"\s+", RegexOptions.Compiled)
+
+/// The text as a voice should be given it: no emoji, links, headings, list marks or markdown, one space between words.
+let clean (text: string) =
+    let text = emoji.Replace(text, "")
+    let text = url.Replace(text, "")
+    let text = heading.Replace(text, "")
+    let text = listLine.Replace(text, "")
+    let text = markdown.Replace(text, "")
+    spaces.Replace(text, " ").Trim()
+
+let private words (text: string) =
+    spaces.Split(text.Trim()) |> Array.filter (fun word -> word <> "") |> Array.length
+
+/// What the chunker holds between deltas: the text not yet cut, and how many cuts it has made.
+type Chunker =
+    {
+        Buffer: string
+        Cuts: int
+        /// The first chunk may end at a clause break once it has this many words (the voice starts sooner).
+        FirstClauseWords: int
+        /// A sentence shorter than this goes with the next (VoxCPM mumbles a word said alone).
+        MinWords: int
+    }
+
+let chunker =
+    { Buffer = ""
+      Cuts = 0
+      FirstClauseWords = 6
+      MinWords = 2 }
+
+/// Where the buffer can be cut next, if anywhere: the first sentence end that is sure (text after it has arrived), is
+/// no abbreviation and has enough words; failing that, before the first cut only, a clause break after enough words.
+let private nextCut (state: Chunker) =
+    let buffer = state.Buffer
+
+    let sentence =
+        sentenceEnd.Matches buffer
+        |> Seq.takeWhile (fun found -> found.Index + found.Length < buffer.Length)
+        |> Seq.tryFind (fun found ->
+            not (notAnEnd.IsMatch(buffer.Substring(0, found.Index + 1)))
+            && words (buffer.Substring(0, found.Index + found.Length)) >= state.MinWords)
+        |> Option.map (fun found -> found.Index + found.Length)
+
+    match sentence with
+    | Some cut -> Some cut
+    | None when state.Cuts = 0 ->
+        clauseBreak.Matches buffer
+        |> Seq.tryFind (fun found -> words (buffer.Substring(0, found.Index)) >= state.FirstClauseWords)
+        |> Option.map (fun found -> found.Index + found.Length)
+    | None -> None
+
+[<TailCall>]
+let rec private cutAll (state: Chunker) (cut: string list) =
+    match nextCut state with
+    | Some at ->
+        cutAll
+            { state with
+                Buffer = state.Buffer.Substring at
+                Cuts = state.Cuts + 1 }
+            (state.Buffer.Substring(0, at) :: cut)
+    | None -> state, List.rev cut
+
+/// Feed one streamed delta: the chunker after it, and the chunks now sure, cleaned for speech (empty ones dropped).
+let feed (state: Chunker) (delta: string) : Chunker * string list =
+    let state, cut = cutAll { state with Buffer = state.Buffer + delta } []
+    state, cut |> List.map clean |> List.filter (fun chunk -> chunk <> "")
+
+/// The text left once the stream has ended, cleaned (none if it is empty).
+let flush (state: Chunker) : string list =
+    match clean state.Buffer with
+    | "" -> []
+    | rest -> [ rest ]
+
+/// A whole text cut into sentences (no early clause cut).
+let sentences (text: string) =
+    let state, chunks =
+        feed
+            { chunker with
+                FirstClauseWords = Int32.MaxValue }
+            text
+
+    chunks @ flush state
+
+// ---------- Sound ----------
+
+/// The sidecar speaks 16-bit little-endian mono PCM.
+let bytesPerSample = 2
+
+/// Seconds of 16-bit mono PCM at `rate`.
+let seconds (rate: int) (bytes: int64) =
+    float bytes / float (rate * bytesPerSample)
+
+/// A 44-byte WAV header for `dataBytes` of 16-bit mono PCM at `rate`.
+let wavHeader (rate: int) (dataBytes: int) =
+    use memory = new MemoryStream(44)
+    use writer = new BinaryWriter(memory, Encoding.ASCII)
+    writer.Write(Encoding.ASCII.GetBytes "RIFF")
+    writer.Write(36 + dataBytes)
+    writer.Write(Encoding.ASCII.GetBytes "WAVE")
+    writer.Write(Encoding.ASCII.GetBytes "fmt ")
+    writer.Write 16 // the fmt chunk's size
+    writer.Write 1s // PCM
+    writer.Write 1s // mono
+    writer.Write rate
+    writer.Write(rate * bytesPerSample) // bytes per second
+    writer.Write(int16 bytesPerSample) // block align
+    writer.Write 16s // bits per sample
+    writer.Write(Encoding.ASCII.GetBytes "data")
+    writer.Write dataBytes
+    writer.Flush()
+    memory.ToArray()
+
+/// PCM chunks with whole samples only: an odd byte left at the end of one chunk (an HTTP read can split a sample) is
+/// carried to the front of the next. The answer: the whole-sample part, and the byte carried (empty or one).
+let wholeSamples (carried: byte array) (chunk: byte array) : byte array * byte array =
+    let joined = Array.append carried chunk
+    let whole = joined.Length - joined.Length % bytesPerSample
+    joined[.. whole - 1], joined[whole..]
+
+// ---------- The speaker ----------
+
+/// Spoken text: the sample rate and the 16-bit mono PCM as it is made, in whole samples.
+type Speech = { Rate: int; Pcm: TaskSeq<byte array> }
+
+/// What reads the narration aloud. The engine talks to this record only, so the voice can change later (PLAN, Voice).
+type Speaker =
+    {
+        /// Speak one sentence; `first`: the page's first, whose leading silence is trimmed (Holly's trim_lead).
+        Speak: string -> bool -> CancellationToken -> Task<Result<Speech, string>>
+        /// Move the voice model out of GPU memory (before a picture is drawn: PLAN, VRAM).
+        Park: CancellationToken -> Task<Result<unit, string>>
+        /// Bring it back (Speak also brings it back on demand).
+        Unpark: CancellationToken -> Task<Result<unit, string>>
+    }
+
+/// The sidecar's address (voice/server.py).
+let defaultAddress = Uri "http://127.0.0.1:8766"
+
+/// VoxCPM2's rate, if the sidecar's answer does not say.
+let defaultRate = 48_000
+
+/// The stream's bytes in whole samples, as they arrive.
+let rec private readWhole (stream: Stream) (carried: byte array) (ct: CancellationToken) : TaskSeq<byte array> =
+    taskSeq {
+        let buffer = Array.zeroCreate<byte> 16_384
+        let! read = stream.ReadAsync(buffer.AsMemory(), ct)
+
+        if read > 0 then
+            let whole, carry = wholeSamples carried buffer[.. read - 1]
+
+            if whole.Length > 0 then
+                yield whole
+
+            yield! readWhole stream carry ct
+    }
+
+/// The answer's error text, short.
+let private failure (response: HttpResponseMessage) (ct: CancellationToken) =
+    task {
+        let! body = response.Content.ReadAsStringAsync ct
+        let body = if body.Length > 200 then body.Substring(0, 200) else body
+        return $"the voice answered {int response.StatusCode}: {body}"
+    }
+
+/// A POST with no body that answers JSON; only its status is read.
+let private command (http: HttpClient) (address: Uri) (path: string) (ct: CancellationToken) =
+    task {
+        try
+            use! response = http.PostAsync(Uri(address, path), null, ct)
+
+            if response.IsSuccessStatusCode then
+                return Ok()
+            else
+                let! error = failure response ct
+                return Error error
+        with error ->
+            return Error $"the voice at {address} did not answer {path}: {error.Message}"
+    }
+
+/// The voice sidecar at `address` (voice/server.py: /speak streams L16 PCM, /park and /unpark). `http` should have no
+/// timeout of its own: the caller's token bounds each sentence.
+let sidecar (http: HttpClient) (address: Uri) : Speaker =
+    let speak (text: string) (first: bool) (ct: CancellationToken) =
+        task {
+            try
+                let request =
+                    new HttpRequestMessage(
+                        HttpMethod.Post,
+                        Uri(address, "/speak"),
+                        Content = JsonContent.Create {| text = text; trim_lead = first |}
+                    )
+
+                let! response = http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct)
+
+                if not response.IsSuccessStatusCode then
+                    let! error = failure response ct
+                    response.Dispose()
+                    return Error error
+                else
+                    let rate =
+                        match response.Headers.TryGetValues "X-Sample-Rate" with
+                        | true, NonNull values ->
+                            values
+                            |> Seq.tryHead
+                            |> Option.bind (fun value ->
+                                match Int32.TryParse value with
+                                | true, rate when rate > 0 -> Some rate
+                                | _ -> None)
+                            |> Option.defaultValue defaultRate
+                        | _ -> defaultRate
+
+                    let pcm =
+                        taskSeq {
+                            use response = response
+                            use! stream = response.Content.ReadAsStreamAsync ct
+                            yield! readWhole stream [||] ct
+                        }
+
+                    return Ok { Rate = rate; Pcm = pcm }
+            with error ->
+                return Error $"the voice at {address} did not answer: {error.Message}"
+        }
+
+    { Speak = speak
+      Park = command http address "/park"
+      Unpark = command http address "/unpark" }
