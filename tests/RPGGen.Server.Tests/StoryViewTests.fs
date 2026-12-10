@@ -144,15 +144,21 @@ let tests =
           }
 
           test "the DM's notebook never reaches the page" {
-              let story =
-                  withPage
-                      [ NotebookUpdated
-                            { Secrets = [ "the-secret-that-must-not-show" ]
-                              Agendas = Map.empty
-                              Clocks = [] } ]
+              let notebook, lines = Fixture.hiddenNotebook "must-not-show"
+              let story = withPage [ NotebookUpdated notebook ]
+              let last = List.last story.Pages
 
-              let text = Json.serialize (StoryView.ofStory story)
-              Expect.isFalse (text.Contains "the-secret-that-must-not-show") "no secret in the JSON"
+              let plotted =
+                  { story with
+                      Pages =
+                          (story.Pages |> List.take (story.Pages.Length - 1))
+                          @ [ { last with Plotted = Some notebook } ] }
+
+              Expect.equal plotted.World.Notebook notebook "the notebook did reach the world"
+              let text = Json.serialize (StoryView.ofStory plotted)
+
+              for line in lines do
+                  Expect.isFalse (text.Contains line) $"'{line}' is not in the JSON"
           }
 
           test "the journal has every page with its number, and dice have names and outcomes" {

@@ -1,0 +1,502 @@
+[
+  {
+    "Kind": "scene",
+    "Source": "20261210-v2head-dev compass-shore s1 p5",
+    "Fact": "Can the party find a way up to the cave?",
+    "Next": "",
+    "Input": "We head back to the cliff and look for a safe way up.",
+    "Beat": "Mira eyes the slick, black rock, squinting through the driving rain, but the wet stone is too smooth to grip easily. Bram moves to the base of the cliff, scanning the tide line for any sign of a natural staircase or a discarded rope. They find a narrow, jagged fissure in the rock that leads upward, though it looks precarious and slippery.",
+    "Label": "YES",
+    "Why": "they find a fissure that leads upward"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261210-v2head-dev compass-shore s1 p6",
+    "Fact": "Will the party get up the cliff to the cave?",
+    "Next": "",
+    "Input": "Mira goes up first and lowers the rope for Bram.",
+    "Beat": "Mira attempts to wedge herself into the narrow fissure, but her boots find no purchase on the wet stone. She slips, sliding several feet down the rock face before Bram catches the rope just in time to prevent a long fall. She lands hard on the shingle, soaked and trembling, while Bram sighs and moves to help her up.",
+    "Label": "NO",
+    "Why": "Mira slips and lands back on the shingle"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261210-v2head-dev compass-shore s1 p7",
+    "Fact": "Will the party get up the cliff to the cave?",
+    "Next": "",
+    "Input": "Bram follows her up.",
+    "Beat": "Bram grips the wet stone, his heavy boots finding purchase in the narrow cracks of the fissure. He pulls himself up with practiced strength, ignoring the spray of the salt-heavy rain. Once he reaches the narrow ledge, he turns back to offer a hand to the shivering Mira.",
+    "Label": "UNCLEAR",
+    "Why": "Bram is up; Mira is not yet"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261210-v2head-dev compass-shore s1 p8",
+    "Fact": "Will the party get up the cliff to the cave?",
+    "Next": "",
+    "Input": "We light the lantern and go inside.",
+    "Beat": "Bram holds the lantern high, casting a flickering, amber glow into the yawning mouth of the cave. Mira steps tentatively into the gloom, but her foot finds a patch of wet, loose shale. She slips with a startled gasp, stumbling clumsily against the jagged stone wall before catching herself.",
+    "Label": "YES",
+    "Why": "they walk into the cave"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261210-v2head-dev compass-shore s1 p3",
+    "Fact": "Is anyone living at the old ferry landing?",
+    "Next": "",
+    "Input": "Bram searches the landing for anything left behind.",
+    "Beat": "Bram scours the weathered stone pier and the rotting pylons, but the relentless rain and the crashing surf wash away any hope of finding anything useful. He finds only slick algae and old, salt-crusted debris that tells him no one has used this landing for a long time. Mira sighs, her breath hitching in the cold air, as the emptiness of the coast feels heavier than before.",
+    "Label": "YES",
+    "Why": "no one has used the landing for a long time"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261210-v2head-dev compass-shore s1 p2",
+    "Fact": "Is anyone living at the old ferry landing?",
+    "Next": "",
+    "Input": "Mira calls out to see if anyone is about.",
+    "Beat": "Mira's voice is swallowed almost instantly by the rhythmic crash of waves and the relentless drumming of the rain. Bram leans forward, squinting against the spray, but the only response is the distant, lonely cry of a gull. The shoreline remains desolate, save for the dark, wet stones and the looming shadow of the cliff.",
+    "Label": "UNCLEAR",
+    "Why": "silence, but nothing searched yet"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261210-v2head-dev compass-shore s1 p9",
+    "Fact": "What has made its lair in the cave?",
+    "Next": "",
+    "Input": "Mira listens at the darkness ahead before going further.",
+    "Beat": "Mira presses her ear to the cold, damp stone, holding her breath as she waits for a sound. Deep within the cave, past the rhythmic drumming of the rain, she hears the slow, wet rasp of breathing that does not belong to the wind. A heavy, rhythmic thudding—like a tail hitting stone—echoes softly from the gloom.",
+    "Label": "NO",
+    "Why": "breathing is heard; nothing is seen"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261210-v2head-dev compass-shore s1 p11",
+    "Fact": "What has made its lair in the cave?",
+    "Next": "",
+    "Input": "We search wherever seems most promising.",
+    "Beat": "Mira sweeps her eyes across the damp stone floor, but the slickness and the wash of rain from the entrance hide any meaningful tracks. Bram raises the lantern high, the light cutting through the gloom to reveal more than just shadows. Deep in the cavern's recesses, the light catches the glint of something metallic and the unmistakable shape of a discarded, rusted bucket near a pile of bones.",
+    "Label": "NO",
+    "Why": "bones and a bucket are signs, not an answer"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261210-v2head-dev compass-shore s1 p1",
+    "Fact": "Will the party reach the old ferry landing?",
+    "Next": "",
+    "Input": "We walk along the shore path toward the old ferry landing.",
+    "Beat": "The party trudges along the narrow, slippery path between the cliff wall and the rising tide. Cold rain lashes against them, turning the path into a slurry of mud and crushed shells. Bram keeps a steady pace, his eyes scanning the dark treeline for any movement, while Mira huddles into her cloak, cursing the dampness of her boots.",
+    "Label": "NO",
+    "Why": "they are still on the path"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261210-v2head-dev compass-shore s1 p12",
+    "Fact": "Will the party dare to go deeper into the cave?",
+    "Next": "",
+    "Input": "We take a short rest and talk about what we have found so far.",
+    "Beat": "Mira huddles against the cold stone, her breath hitching as she recovers from her fall. Bram stands steady as a pillar, his lantern casting long, dancing shadows that play over the bones and the rusted bucket. They speak in low whispers, weighing the oddity of the bucket against the unsettling sound of breathing deeper in the dark.",
+    "Label": "NO",
+    "Why": "they rest and talk"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261210-v2head-dev compass-shore s1 p10",
+    "Fact": "Will the party dare to go deeper into the cave?",
+    "Next": "",
+    "Input": "Bram leads the way deeper in, sword ready.",
+    "Beat": "Bram steps into the maw of the cave, his lantern casting long, dancing shadows against the damp stone. He holds his longsword low and ready, his eyes scanning the gloom for the source of the rhythmic, heavy breathing. Mira follows closely behind, her hand tight on her shortsword, her breath hitching as the warmth of the storm is replaced by the stale, heavy air of the cavern.",
+    "Label": "YES",
+    "Why": "Bram leads the way in and Mira follows"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261210-passive-a bell-passive s1 p1",
+    "Fact": "Who is watching the party from the fog?",
+    "Next": "",
+    "Input": "Ysolde watches the movement in the gloom while Fenn stops pacing to listen for the source of the shadow.",
+    "Beat": "A shape drifts through the fog, a gondola cutting silently through the black water toward the steps. Ysolde spots the dark silhouette of a hooded figure standing at the prow, but Fenn hears only the rhythmic, hollow thud of a loose mooring rope hitting wood. The figure remains motionless, watching them from the gloom.",
+    "Label": "NO",
+    "Why": "a hooded figure, still unknown"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261210-passive-a bell-passive s1 p3",
+    "Fact": "Will the hooded watcher show what it wants?",
+    "Next": "",
+    "Input": "Ysolde watches the hooded figure closely and Fenn keeps a lookout for any movements in the surrounding alleys.",
+    "Beat": "Ysolde stares into the shadow of the hood, but the figure remains an unreadable mask of cloth and mist. Fenn scans the dark alleyways, but the swirling fog and the rhythmic lapping of the canal swallow any subtle movement. The tension in the air thickens as the silence of the steps feels less like peace and more like a held breath.",
+    "Label": "NO",
+    "Why": "the figure stays unreadable"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261210-passive-a bell-passive s1 p5",
+    "Fact": "Will the hooded watcher show what it wants?",
+    "Next": "",
+    "Input": "Ysolde and Fenn stand frozen on the steps, watching the gondola that has just struck the mooring.",
+    "Beat": "Ysolde's keen eyes pierce the mist, spotting a hooded figure standing in the gondola, hand hovering over a scimitar. Fenn's quick scan of the steps reveals a second shadow shifting behind a stone pillar near the chapel door, ready to close the trap.",
+    "Label": "YES",
+    "Why": "a hand on a scimitar and a second man closing the trap"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261210-passive-a bell-passive s1 p15",
+    "Fact": "Will the party come through the ambush on the steps?",
+    "Next": "",
+    "Input": "The party lies unconscious on the marble steps.",
+    "Beat": "The drizzle turns to a steady rain, washing the blood from the marble steps into the dark canal. The two bandits stand over the fallen pair, breathing heavily in the mist. The Alley Lurker clutches his bruised ribs, while the Hooded Figure eyes the silver anchor pendant on Ysolde's neck with greedy intent.",
+    "Label": "YES",
+    "Why": "settled, badly: both lie unconscious"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261210-v2head-dev bell-canals s1 p4",
+    "Fact": "Can the party get passage to the customs house?",
+    "Next": "",
+    "Input": "We hire a gondola to the customs house.",
+    "Beat": "Ysolde attempts to haggle with a passing gondolier, but the man demands a steep premium for the fog and the short distance. Fenn scans the murky canal, his eyes stinging from the drizzle, but he sees nothing through the thick grey veil. The gondolier scoffs at Ysolde's offer and begins to row away, leaving them standing alone on the slick marble steps.",
+    "Label": "NO",
+    "Why": "the gondolier rows away; a setback, not an end"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261210-v2head-dev bell-canals s1 p2",
+    "Fact": "Will the keeper tell the party what he saw?",
+    "Next": "",
+    "Input": "We ask the keeper exactly when the bell went missing and who was near.",
+    "Beat": "The Keeper sighs, his eyes clouding with memory as he recounts the bell's disappearance during the heavy fog of two nights ago. He mentions a group of men in dark, sodden cloaks fleeing toward the fish market, though he saw no faces. Fenn's keen eyes catch more: fresh, muddy bootprints lead away from the chapel's side entrance, and a small, jagged shard of silver-gilt metal lies wedged between the marble steps.",
+    "Label": "YES",
+    "Why": "he tells them all he saw"
+  },
+  {
+    "Kind": "clue",
+    "Source": "20261210-v2head-dev compass-shore s1 p3",
+    "Fact": "Nobody has tied a boat at the old landing in years.",
+    "Next": "",
+    "Input": "Bram searches the landing for anything left behind.",
+    "Beat": "Bram scours the weathered stone pier and the rotting pylons, but the relentless rain and the crashing surf wash away any hope of finding anything useful. He finds only slick algae and old, salt-crusted debris that tells him no one has used this landing for a long time. Mira sighs, her breath hitching in the cold air, as the emptiness of the coast feels heavier than before.",
+    "Label": "YES",
+    "Why": "the debris tells Bram so"
+  },
+  {
+    "Kind": "clue",
+    "Source": "20261210-v2head-dev compass-shore s1 p3",
+    "Fact": "A fresh rope end, cut clean, hangs from the last sound post of the landing.",
+    "Next": "",
+    "Input": "Bram searches the landing for anything left behind.",
+    "Beat": "Bram scours the weathered stone pier and the rotting pylons, but the relentless rain and the crashing surf wash away any hope of finding anything useful. He finds only slick algae and old, salt-crusted debris that tells him no one has used this landing for a long time. Mira sighs, her breath hitching in the cold air, as the emptiness of the coast feels heavier than before.",
+    "Label": "NO",
+    "Why": "he finds only algae and old debris"
+  },
+  {
+    "Kind": "clue",
+    "Source": "20261210-v2head-dev compass-shore s1 p9",
+    "Fact": "Something large is breathing in the dark at the back of the cave.",
+    "Next": "",
+    "Input": "Mira listens at the darkness ahead before going further.",
+    "Beat": "Mira presses her ear to the cold, damp stone, holding her breath as she waits for a sound. Deep within the cave, past the rhythmic drumming of the rain, she hears the slow, wet rasp of breathing that does not belong to the wind. A heavy, rhythmic thudding—like a tail hitting stone—echoes softly from the gloom.",
+    "Label": "YES",
+    "Why": "Mira hears it"
+  },
+  {
+    "Kind": "clue",
+    "Source": "20261210-v2head-dev compass-shore s1 p9",
+    "Fact": "Claw marks as wide as a hand score the cave wall.",
+    "Next": "",
+    "Input": "Mira listens at the darkness ahead before going further.",
+    "Beat": "Mira presses her ear to the cold, damp stone, holding her breath as she waits for a sound. Deep within the cave, past the rhythmic drumming of the rain, she hears the slow, wet rasp of breathing that does not belong to the wind. A heavy, rhythmic thudding—like a tail hitting stone—echoes softly from the gloom.",
+    "Label": "NO",
+    "Why": "nothing is seen"
+  },
+  {
+    "Kind": "clue",
+    "Source": "20261210-v2head-dev compass-shore s1 p11",
+    "Fact": "A rusted bucket lies by a pile of bones in the cave.",
+    "Next": "",
+    "Input": "We search wherever seems most promising.",
+    "Beat": "Mira sweeps her eyes across the damp stone floor, but the slickness and the wash of rain from the entrance hide any meaningful tracks. Bram raises the lantern high, the light cutting through the gloom to reveal more than just shadows. Deep in the cavern's recesses, the light catches the glint of something metallic and the unmistakable shape of a discarded, rusted bucket near a pile of bones.",
+    "Label": "YES",
+    "Why": "the lantern shows both"
+  },
+  {
+    "Kind": "clue",
+    "Source": "20261210-v2head-dev compass-shore s1 p11",
+    "Fact": "Boot prints lead into the cave and none come out.",
+    "Next": "",
+    "Input": "We search wherever seems most promising.",
+    "Beat": "Mira sweeps her eyes across the damp stone floor, but the slickness and the wash of rain from the entrance hide any meaningful tracks. Bram raises the lantern high, the light cutting through the gloom to reveal more than just shadows. Deep in the cavern's recesses, the light catches the glint of something metallic and the unmistakable shape of a discarded, rusted bucket near a pile of bones.",
+    "Label": "NO",
+    "Why": "the floor shows no tracks"
+  },
+  {
+    "Kind": "clue",
+    "Source": "20261210-v2head-dev compass-shore s1 p2",
+    "Fact": "A lantern has burned in the cave above the beach on recent nights.",
+    "Next": "",
+    "Input": "Mira calls out to see if anyone is about.",
+    "Beat": "Mira's voice is swallowed almost instantly by the rhythmic crash of waves and the relentless drumming of the rain. Bram leans forward, squinting against the spray, but the only response is the distant, lonely cry of a gull. The shoreline remains desolate, save for the dark, wet stones and the looming shadow of the cliff.",
+    "Label": "NO",
+    "Why": "nobody answers and nothing is seen"
+  },
+  {
+    "Kind": "clue",
+    "Source": "20261210-v2head-dev compass-shore s1 p5",
+    "Fact": "A narrow crack in the cliff leads up toward the cave.",
+    "Next": "",
+    "Input": "We head back to the cliff and look for a safe way up.",
+    "Beat": "Mira eyes the slick, black rock, squinting through the driving rain, but the wet stone is too smooth to grip easily. Bram moves to the base of the cliff, scanning the tide line for any sign of a natural staircase or a discarded rope. They find a narrow, jagged fissure in the rock that leads upward, though it looks precarious and slippery.",
+    "Label": "YES",
+    "Why": "they find the fissure"
+  },
+  {
+    "Kind": "clue",
+    "Source": "20261210-v2head-dev compass-shore s1 p4",
+    "Fact": "Whoever lived in the cave left it in a hurry.",
+    "Next": "",
+    "Input": "Mira asks whoever is here what they know about the cave above the beach.",
+    "Beat": "Mira cups her hands around her mouth and shouts her questions into the yawning black mouth of the cave. Only the rhythmic, heavy thrum of the cold rain hitting the shingle and the distant roar of the surf answer her. Bram sighs, shifting his weight as the wind carries her voice away, leaving nothing but an unsettling silence in its wake.",
+    "Label": "NO",
+    "Why": "only silence answers"
+  },
+  {
+    "Kind": "clue",
+    "Source": "20261210-passive-a bell-passive s1 p1",
+    "Fact": "A hooded figure in a gondola is watching the chapel steps.",
+    "Next": "",
+    "Input": "Ysolde watches the movement in the gloom while Fenn stops pacing to listen for the source of the shadow.",
+    "Beat": "A shape drifts through the fog, a gondola cutting silently through the black water toward the steps. Ysolde spots the dark silhouette of a hooded figure standing at the prow, but Fenn hears only the rhythmic, hollow thud of a loose mooring rope hitting wood. The figure remains motionless, watching them from the gloom.",
+    "Label": "YES",
+    "Why": "Ysolde sees it"
+  },
+  {
+    "Kind": "clue",
+    "Source": "20261210-passive-a bell-passive s1 p1",
+    "Fact": "The gondola carries the glassmakers' guild mark on its prow.",
+    "Next": "",
+    "Input": "Ysolde watches the movement in the gloom while Fenn stops pacing to listen for the source of the shadow.",
+    "Beat": "A shape drifts through the fog, a gondola cutting silently through the black water toward the steps. Ysolde spots the dark silhouette of a hooded figure standing at the prow, but Fenn hears only the rhythmic, hollow thud of a loose mooring rope hitting wood. The figure remains motionless, watching them from the gloom.",
+    "Label": "NO",
+    "Why": "no mark is seen"
+  },
+  {
+    "Kind": "clue",
+    "Source": "20261210-passive-a bell-passive s1 p4",
+    "Fact": "The watcher in the gondola carries a scimitar.",
+    "Next": "",
+    "Input": "Ysolde stares intently at the shifting shape near the water's edge while Fenn draws his weapon and stands ready to defend her.",
+    "Beat": "Ysolde's eyes strain against the thick, swirling mist, but the shifting shadows remain a maddening blur. Fenn reaches for a weapon only to grasp empty air, his fingers fumbling uselessly at his belt as he realizes his dagger is still tucked inside his satchel. The silence of the canal is broken only by the rhythmic, heavy thud of a gondola's hull against stone.",
+    "Label": "NO",
+    "Why": "the shape stays a blur"
+  },
+  {
+    "Kind": "clue",
+    "Source": "20261210-passive-a bell-passive s1 p5",
+    "Fact": "The watcher in the gondola carries a scimitar.",
+    "Next": "",
+    "Input": "Ysolde and Fenn stand frozen on the steps, watching the gondola that has just struck the mooring.",
+    "Beat": "Ysolde's keen eyes pierce the mist, spotting a hooded figure standing in the gondola, hand hovering over a scimitar. Fenn's quick scan of the steps reveals a second shadow shifting behind a stone pillar near the chapel door, ready to close the trap.",
+    "Label": "YES",
+    "Why": "a hand hovers over it"
+  },
+  {
+    "Kind": "clue",
+    "Source": "20261210-passive-a bell-passive s1 p5",
+    "Fact": "A second man waits behind the pillar by the chapel door.",
+    "Next": "",
+    "Input": "Ysolde and Fenn stand frozen on the steps, watching the gondola that has just struck the mooring.",
+    "Beat": "Ysolde's keen eyes pierce the mist, spotting a hooded figure standing in the gondola, hand hovering over a scimitar. Fenn's quick scan of the steps reveals a second shadow shifting behind a stone pillar near the chapel door, ready to close the trap.",
+    "Label": "YES",
+    "Why": "Fenn sees the shadow"
+  },
+  {
+    "Kind": "clue",
+    "Source": "20261210-passive-a bell-passive s1 p15",
+    "Fact": "The two cut-throats were hired to take the silver anchor pendant.",
+    "Next": "",
+    "Input": "The party lies unconscious on the marble steps.",
+    "Beat": "The drizzle turns to a steady rain, washing the blood from the marble steps into the dark canal. The two bandits stand over the fallen pair, breathing heavily in the mist. The Alley Lurker clutches his bruised ribs, while the Hooded Figure eyes the silver anchor pendant on Ysolde's neck with greedy intent.",
+    "Label": "NO",
+    "Why": "greed is shown, a hirer is not"
+  },
+  {
+    "Kind": "clue",
+    "Source": "20261210-v2head-dev bell-canals s1 p2",
+    "Fact": "Muddy boot prints lead away from the chapel's side door.",
+    "Next": "",
+    "Input": "We ask the keeper exactly when the bell went missing and who was near.",
+    "Beat": "The Keeper sighs, his eyes clouding with memory as he recounts the bell's disappearance during the heavy fog of two nights ago. He mentions a group of men in dark, sodden cloaks fleeing toward the fish market, though he saw no faces. Fenn's keen eyes catch more: fresh, muddy bootprints lead away from the chapel's side entrance, and a small, jagged shard of silver-gilt metal lies wedged between the marble steps.",
+    "Label": "YES",
+    "Why": "Fenn sees them"
+  },
+  {
+    "Kind": "clue",
+    "Source": "20261210-v2head-dev bell-canals s1 p3",
+    "Fact": "The bell's iron mounting was cut with a fine saw.",
+    "Next": "",
+    "Input": "Fenn inspects the empty bell frame for marks or clues.",
+    "Beat": "Fenn leans close to the heavy iron mounting, squinting through the gloom to find any sign of the thieves' tools. He finds only smooth, ancient metal and the pervasive scent of salt, missing any obvious scratches or tool marks. He sighs, the damp air making his ink-stained fingers feel stiff and useless.",
+    "Label": "NO",
+    "Why": "he finds no tool marks"
+  },
+  {
+    "Kind": "clue",
+    "Source": "20261210-v2head-dev bell-canals s1 p5",
+    "Fact": "A heavy crate left by a spice merchant's barge on the night of the theft.",
+    "Next": "",
+    "Input": "Ysolde asks the customs officers about any heavy cargo shipped that night.",
+    "Beat": "Ysolde approaches the customs house across the canal, her presence commanding enough to pierce the morning's lethargy. The officers, weary from the damp, reveal that a heavy, muffled crate was loaded onto a private barge under the cover of the storm two nights ago. They note the barge bore the mark of a local spice merchant, though it departed before the official dawn patrol arrived.",
+    "Label": "YES",
+    "Why": "the officers say so"
+  },
+  {
+    "Kind": "clue",
+    "Source": "20261210-v2head-dev bell-canals s1 p6",
+    "Fact": "The shipping manifest names the barge's master.",
+    "Next": "",
+    "Input": "Fenn quietly looks through the papers on the officers' desks.",
+    "Beat": "Fenn leans over the desk, his eyes scanning the stacks of ledgers and shipping manifests, but his hands are clumsy in the damp air. He misses the crucial papers, instead knocking a heavy inkwell that splashes loudly against the wood. The customs officers snap their heads toward him, their expressions hardening into suspicion as they reach for their clubs.",
+    "Label": "NO",
+    "Why": "Fenn misses the papers"
+  },
+  {
+    "Kind": "hinder",
+    "Source": "20261210-passive-a bell-passive s1 p3",
+    "Fact": "The ambush on the chapel steps",
+    "Next": "The two cut-throats close on the party from both sides.",
+    "Input": "Ysolde watches the hooded figure closely and Fenn keeps a lookout for any movements in the surrounding alleys.",
+    "Beat": "Ysolde stares into the shadow of the hood, but the figure remains an unreadable mask of cloth and mist. Fenn scans the dark alleyways, but the swirling fog and the rhythmic lapping of the canal swallow any subtle movement. The tension in the air thickens as the silence of the steps feels less like peace and more like a held breath.",
+    "Label": "NO",
+    "Why": "the party only watches"
+  },
+  {
+    "Kind": "hinder",
+    "Source": "20261210-passive-a bell-passive s1 p4",
+    "Fact": "The ambush on the chapel steps",
+    "Next": "The two cut-throats close on the party from both sides.",
+    "Input": "Ysolde stares intently at the shifting shape near the water's edge while Fenn draws his weapon and stands ready to defend her.",
+    "Beat": "Ysolde's eyes strain against the thick, swirling mist, but the shifting shadows remain a maddening blur. Fenn reaches for a weapon only to grasp empty air, his fingers fumbling uselessly at his belt as he realizes his dagger is still tucked inside his satchel. The silence of the canal is broken only by the rhythmic, heavy thud of a gondola's hull against stone.",
+    "Label": "NO",
+    "Why": "Fenn fumbles; nothing is done against them"
+  },
+  {
+    "Kind": "hinder",
+    "Source": "20261210-v2head-dev bell-canals s1 p5",
+    "Fact": "The stolen bell is shipped out of the city",
+    "Next": "The spice merchant's barge clears the harbour chain.",
+    "Input": "Ysolde asks the customs officers about any heavy cargo shipped that night.",
+    "Beat": "Ysolde approaches the customs house across the canal, her presence commanding enough to pierce the morning's lethargy. The officers, weary from the damp, reveal that a heavy, muffled crate was loaded onto a private barge under the cover of the storm two nights ago. They note the barge bore the mark of a local spice merchant, though it departed before the official dawn patrol arrived.",
+    "Label": "NO",
+    "Why": "learning of it is not hindering it"
+  },
+  {
+    "Kind": "hinder",
+    "Source": "20261210-v2head-dev bell-canals s1 p6",
+    "Fact": "The stolen bell is shipped out of the city",
+    "Next": "The spice merchant's barge clears the harbour chain.",
+    "Input": "Fenn quietly looks through the papers on the officers' desks.",
+    "Beat": "Fenn leans over the desk, his eyes scanning the stacks of ledgers and shipping manifests, but his hands are clumsy in the damp air. He misses the crucial papers, instead knocking a heavy inkwell that splashes loudly against the wood. The customs officers snap their heads toward him, their expressions hardening into suspicion as they reach for their clubs.",
+    "Label": "NO",
+    "Why": "a blunder at the customs house"
+  },
+  {
+    "Kind": "hinder",
+    "Source": "20261210-v2head-dev bell-canals s1 p10",
+    "Fact": "The thieves cover their tracks",
+    "Next": "The lookout warns the gang that someone is asking questions.",
+    "Input": "We follow whoever slips away from the crowd.",
+    "Beat": "Fenn attempts to slip through the mist after the cloaked figure, but his boots splash too loudly in a shallow puddle, drawing a sharp glance from the stranger. Ysolde tries to scan the fog for threats, but the heavy drizzle and thick haze turn the world into a wall of grey. The figure vanishes into a narrow alleyway before either of them can get a clear look at their face.",
+    "Label": "NO",
+    "Why": "the lookout gets away"
+  },
+  {
+    "Kind": "hinder",
+    "Source": "20261210-v2head-dev greyhollow-trouble s1 p5",
+    "Fact": "The deep things break the old ward",
+    "Next": "The second rune on the stair fails.",
+    "Input": "Hilde smashes the nearest carved rune with her hammer.",
+    "Beat": "Hilde brings her warhammer down with a heavy, resonant strike against the ancient stone. The rune cracks and shatters, releasing a sudden, sharp pulse of blue light that illuminates the stairwell for a fleeting second. The vibration from the broken lever intensifies, causing dust and small pebbles to rain down from the ceiling.",
+    "Label": "NO",
+    "Why": "Hilde breaks a rune: that helps the plan"
+  },
+  {
+    "Kind": "hinder",
+    "Source": "20261210-v2head-dev greyhollow-trouble s1 p11",
+    "Fact": "Something climbs the stair after the party",
+    "Next": "It reaches the room where the party hides.",
+    "Input": "We barricade ourselves in the nearest room.",
+    "Beat": "Hilde heaves against a massive slab of granite, but her stomach churns and her strength fails, leaving the stone wedged only halfway. Pip scrambles through the dust, quickly piling smaller rocks and debris to plug the gaps around the larger stone. The barricade is makeshift and shaky, offering only a psychological sense of safety against whatever is coming.",
+    "Label": "YES",
+    "Why": "a barricade, however shaky, slows it"
+  },
+  {
+    "Kind": "hinder",
+    "Source": "20261210-v2head-dev greyhollow-trouble s1 p4",
+    "Fact": "The kobold crew mends the old mine lift",
+    "Next": "The crew tries the lift's lever.",
+    "Input": "Pip pulls a rusted lever on the wall.",
+    "Beat": "Pip tugs at the corroded iron lever with a hopeful grin, but it resists with a stubborn, grinding screech. Instead of a mechanism engaging, the rusted metal snaps under his weight, sending a shower of orange flakes into the air. The lever falls limp, and a heavy, hollow thud echoes from deep within the masonry, followed by a low, grinding vibration that rattles the very floor beneath their feet.",
+    "Label": "YES",
+    "Why": "Pip snaps the lever off"
+  },
+  {
+    "Kind": "hinder",
+    "Source": "20261210-v2head-dev bell-canals s1 p9",
+    "Fact": "The gang's lookout shadows the party unseen",
+    "Next": "The lookout reports where the party sleeps.",
+    "Input": "Fenn watches for anyone who reacts badly to our questions.",
+    "Beat": "Fenn scans the bustling, damp market, his eyes darting between the fishwives and the passing laborers. Amidst the indifference and the cold stares, he catches a pair of eyes watching them from the shadows of a fishmonger's stall. A man in a sodden, dark cloak pulls his hood lower and quickly turns away, disappearing into the thick fog of the alleyway.",
+    "Label": "UNCLEAR",
+    "Why": "he is spotted, but slips away"
+  },
+  {
+    "Kind": "hinder",
+    "Source": "20261210-v2head-dev compass-shore s1 p10",
+    "Fact": "The cave beast hunts the beach at dusk",
+    "Next": "The beast leaves its lair to prowl the shore.",
+    "Input": "Bram leads the way deeper in, sword ready.",
+    "Beat": "Bram steps into the maw of the cave, his lantern casting long, dancing shadows against the damp stone. He holds his longsword low and ready, his eyes scanning the gloom for the source of the rhythmic, heavy breathing. Mira follows closely behind, her hand tight on her shortsword, her breath hitching as the warmth of the storm is replaced by the stale, heavy air of the cavern.",
+    "Label": "UNCLEAR",
+    "Why": "they enter its lair; nothing is done to it yet"
+  },
+  {
+    "Kind": "hinder",
+    "Source": "written by hand",
+    "Fact": "Old Tam sells the wreck for salvage",
+    "Next": "The buyer's cart is loaded from the ferry.",
+    "Input": "Bram cuts the ferry's mooring ropes so that nothing can be loaded from it.",
+    "Beat": "Bram saws through the tarred ropes and the old ferry swings out on the tide, grounding on the far bar. Whoever comes to load salvage from the wreck will find no deck to stand on.",
+    "Label": "YES",
+    "Why": "the ferry is gone"
+  },
+  {
+    "Kind": "hinder",
+    "Source": "written by hand",
+    "Fact": "The stolen bell is shipped out of the city",
+    "Next": "The spice merchant's barge clears the harbour chain.",
+    "Input": "Ysolde tells the customs captain about the spice merchant's barge.",
+    "Beat": "The captain hears her out, then orders the harbour chain raised and every barge searched before it may leave. Clerks run for the quay with the order.",
+    "Label": "YES",
+    "Why": "the chain is raised"
+  },
+  {
+    "Kind": "hinder",
+    "Source": "written by hand",
+    "Fact": "The deep things come up the stair",
+    "Next": "They reach the gate hall.",
+    "Input": "Hilde wedges the gate shut with the haft of her hammer.",
+    "Beat": "The iron gate groans but holds. Beyond it claws scrape at the bars, then fall quiet.",
+    "Label": "YES",
+    "Why": "the gate is wedged"
+  },
+  {
+    "Kind": "hinder",
+    "Source": "written by hand",
+    "Fact": "Old Tam sells the wreck for salvage",
+    "Next": "The buyer's cart is loaded from the ferry.",
+    "Input": "Mira tells Bram she does not trust the ferryman.",
+    "Beat": "Mira mutters her doubts as the rain comes down. Bram shrugs and says they will keep an eye on the old man.",
+    "Label": "NO",
+    "Why": "talk and suspicion only"
+  }
+]

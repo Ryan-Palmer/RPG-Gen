@@ -241,6 +241,37 @@ let tests =
                   Directory.Delete(root, true)
           }
 
+          testTask "a scribe that does not answer is a 503, as for a turn, not a 409 (#153)" {
+              let root, stories, id = stored ()
+              let calls = ref 0
+              let scribe = Scribe.forStory id
+              let held = new ManualResetEventSlim(false)
+              let started = new ManualResetEventSlim(false)
+
+              try
+                  // A tear-out whose work does not end keeps the scribe from answering anything else.
+                  let tearOut =
+                      Scribe.tearOutWithin (TimeSpan.FromMinutes 1.0) scribe (fun () ->
+                          started.Set()
+                          held.Wait()
+                          Ok())
+
+                  Expect.isTrue (started.Wait(TimeSpan.FromSeconds 5.0)) "the scribe is busy with the tear-out"
+
+                  try
+                      let! status, text = post stories (asking calls) id "how far is the tower?"
+                      Expect.equal status 503 "the story is not answering"
+                      Expect.stringContains text "not answering" "with the reason"
+                      Expect.equal calls.Value 0 "no model call"
+                  finally
+                      held.Set()
+
+                  let! _ = tearOut
+                  ()
+              finally
+                  Directory.Delete(root, true)
+          }
+
           testTask "an empty or long question is a 400 with no model call" {
               let root, stories, id = stored ()
               let calls = ref 0

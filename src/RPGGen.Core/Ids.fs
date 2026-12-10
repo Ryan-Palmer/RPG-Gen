@@ -26,6 +26,12 @@ type Place = Place of string
 [<Struct>]
 type Destination = Destination of string
 
+/// Whose plan a notebook clock is, as the plotter writes it (#30): "nobody" (a danger no one owns) or the id of a living
+/// non-player. One string with its own enum, like Place: an optional id would leave a clock with no valid shape in a
+/// world with no non-players yet (Engine `Schema.fs`: an empty enum drops whatever holds it).
+[<Struct>]
+type OwnerId = OwnerId of string
+
 // ---------- Role ids (docs/combat-rounds.md §5, §6) ----------
 // A schema gives every field of one id type the same enum, so a fight's model-facing types use one wrapper per role,
 // each with its own list (Engine `Schema.Ids.forFight`). Code maps them back to CharacterId / LocationId.
@@ -49,6 +55,16 @@ type ExitId = ExitId of string
 /// The name of one of this fight's foes' stat-block attack lines ("Bite", "Scimitar").
 [<Struct>]
 type AttackName = AttackName of string
+
+/// Anyone in the fight's order who is here and not dead, on either side: whom a spell may be aimed at (a foe, an ally
+/// to heal, the caster).
+[<Struct>]
+type FighterId = FighterId of string
+
+/// An SRD spell key ("fire-bolt") that a party member who can act knows (#119). One list per call, not per caster: a
+/// schema gives every field of one id type the same enum; `Decide.cast` refuses a spell the actor does not know.
+[<Struct>]
+type SpellId = SpellId of string
 
 /// A union case the model never writes: stored and played by code, left out of every generated model schema
 /// (Engine `Schema.fs`). Keeps the exploration schemas byte-identical when combat cases join a stored union.
@@ -86,9 +102,14 @@ module Slug =
     let private cut (length: int) (slug: string) =
         if slug.Length <= length then slug else slug.Substring(0, length).TrimEnd '-'
 
+    /// Ids that are never minted: "here" is the party's place in ops (a place, a destination), so an entity named
+    /// "Here" gets "here-2" (#157).
+    let private reserved = set [ "here" ]
+
     /// The first of slug, slug-2, slug-3 ... not in `taken`, each cut to fit `maxLength` with its suffix
     /// (a stat-block NPC's gear is named "<gear> <owner>", which can run long: 8 Dec, 42 characters).
-    let unique (taken: string -> bool) (slug: string) =
+    let unique (isTaken: string -> bool) (slug: string) =
+        let taken candidate = reserved.Contains candidate || isTaken candidate
         let first = cut maxLength slug
 
         if not (taken first) then
@@ -109,6 +130,8 @@ module Id =
     let ofTarget (TargetId id) = CharacterId id
     let ofExit (ExitId id) = LocationId id
     let attackName (AttackName name) = name
+    let ofFighter (FighterId id) = CharacterId id
+    let spell (SpellId key) = key
 
     let entity =
         function

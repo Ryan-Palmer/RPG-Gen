@@ -1,0 +1,1090 @@
+[
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-canals",
+    "Story": "bell-canals",
+    "Image": "portraits/chapel-keeper.png",
+    "Character": "chapel-keeper",
+    "Name": "Chapel Keeper",
+    "Attribute": "eyes clouded by cataracts",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-canals",
+    "Story": "bell-canals",
+    "Image": "portraits/chapel-keeper.png",
+    "Character": "chapel-keeper",
+    "Name": "Chapel Keeper",
+    "Attribute": "man",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-canals",
+    "Story": "bell-canals",
+    "Image": "portraits/fenn.png",
+    "Character": "fenn",
+    "Name": "Fenn",
+    "Attribute": "patched blue coat",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-canals",
+    "Story": "bell-canals",
+    "Image": "portraits/fenn.png",
+    "Character": "fenn",
+    "Name": "Fenn",
+    "Attribute": "long silver-blond hair",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-canals",
+    "Story": "bell-canals",
+    "Image": "portraits/fenn.png",
+    "Character": "fenn",
+    "Name": "Fenn",
+    "Attribute": "leather satchel of books",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-canals",
+    "Story": "bell-canals",
+    "Image": "portraits/fenn.png",
+    "Character": "fenn",
+    "Name": "Fenn",
+    "Attribute": "messy braid",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-canals",
+    "Story": "bell-canals",
+    "Image": "portraits/fenn.png",
+    "Character": "fenn",
+    "Name": "Fenn",
+    "Attribute": "ink-stained fingers",
+    "Answer": "unsure"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-canals",
+    "Story": "bell-canals",
+    "Image": "portraits/hooded-figure.png",
+    "Character": "hooded-figure",
+    "Name": "Hooded Figure",
+    "Attribute": "dark cloak",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-canals",
+    "Story": "bell-canals",
+    "Image": "portraits/hooded-figure.png",
+    "Character": "ysolde",
+    "Name": "Ysolde",
+    "Attribute": "mace at her hip",
+    "Answer": "no",
+    "Control": true
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-canals",
+    "Story": "bell-canals",
+    "Image": "portraits/hooded-figure.png",
+    "Character": "hooded-figure",
+    "Name": "Hooded Figure",
+    "Attribute": "silhouette",
+    "Answer": "no"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-canals",
+    "Story": "bell-canals",
+    "Image": "portraits/ysolde.png",
+    "Character": "ysolde",
+    "Name": "Ysolde",
+    "Attribute": "silver anchor pendant",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-canals",
+    "Story": "bell-canals",
+    "Image": "portraits/ysolde.png",
+    "Character": "ysolde",
+    "Name": "Ysolde",
+    "Attribute": "chain shirt",
+    "Answer": "no"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-canals",
+    "Story": "bell-canals",
+    "Image": "portraits/ysolde.png",
+    "Character": "ysolde",
+    "Name": "Ysolde",
+    "Attribute": "tall woman",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-canals",
+    "Story": "bell-canals",
+    "Image": "portraits/ysolde.png",
+    "Character": "ysolde",
+    "Name": "Ysolde",
+    "Attribute": "close-cropped black hair",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-canals",
+    "Story": "bell-canals",
+    "Image": "portraits/ysolde.png",
+    "Character": "ysolde",
+    "Name": "Ysolde",
+    "Attribute": "sea-grey robes",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-night",
+    "Story": "bell-night",
+    "Image": "portraits/fenn.png",
+    "Character": "fenn",
+    "Name": "Fenn",
+    "Attribute": "leather satchel of books",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-night",
+    "Story": "bell-night",
+    "Image": "portraits/fenn.png",
+    "Character": "fenn",
+    "Name": "Fenn",
+    "Attribute": "ink-stained fingers",
+    "Answer": "unsure"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-night",
+    "Story": "bell-night",
+    "Image": "portraits/fenn.png",
+    "Character": "fenn",
+    "Name": "Fenn",
+    "Attribute": "messy braid",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-night",
+    "Story": "bell-night",
+    "Image": "portraits/fenn.png",
+    "Character": "fenn",
+    "Name": "Fenn",
+    "Attribute": "patched blue coat",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-night",
+    "Story": "bell-night",
+    "Image": "portraits/fenn.png",
+    "Character": "ysolde",
+    "Name": "Ysolde",
+    "Attribute": "mace at her hip",
+    "Answer": "no",
+    "Control": true
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-night",
+    "Story": "bell-night",
+    "Image": "portraits/fenn.png",
+    "Character": "fenn",
+    "Name": "Fenn",
+    "Attribute": "slender elf",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-night",
+    "Story": "bell-night",
+    "Image": "portraits/fenn.png",
+    "Character": "fenn",
+    "Name": "Fenn",
+    "Attribute": "long silver-blond hair",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-night",
+    "Story": "bell-night",
+    "Image": "portraits/ysolde.png",
+    "Character": "ysolde",
+    "Name": "Ysolde",
+    "Attribute": "chain shirt",
+    "Answer": "no"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-night",
+    "Story": "bell-night",
+    "Image": "portraits/ysolde.png",
+    "Character": "ysolde",
+    "Name": "Ysolde",
+    "Attribute": "close-cropped black hair",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-night",
+    "Story": "bell-night",
+    "Image": "portraits/ysolde.png",
+    "Character": "ysolde",
+    "Name": "Ysolde",
+    "Attribute": "silver anchor pendant",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-night",
+    "Story": "bell-night",
+    "Image": "portraits/ysolde.png",
+    "Character": "ysolde",
+    "Name": "Ysolde",
+    "Attribute": "mace at her hip",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-night",
+    "Story": "bell-night",
+    "Image": "portraits/ysolde.png",
+    "Character": "ysolde",
+    "Name": "Ysolde",
+    "Attribute": "tall woman",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-night",
+    "Story": "bell-night",
+    "Image": "portraits/ysolde.png",
+    "Character": "ysolde",
+    "Name": "Ysolde",
+    "Attribute": "sea-grey robes",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-trouble",
+    "Story": "bell-trouble",
+    "Image": "portraits/customs-official.png",
+    "Character": "customs-official",
+    "Name": "Customs Official",
+    "Attribute": "ink-stained fingers",
+    "Answer": "unsure"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-trouble",
+    "Story": "bell-trouble",
+    "Image": "portraits/customs-official.png",
+    "Character": "customs-official",
+    "Name": "Customs Official",
+    "Attribute": "receding hairline",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-trouble",
+    "Story": "bell-trouble",
+    "Image": "portraits/fenn.png",
+    "Character": "fenn",
+    "Name": "Fenn",
+    "Attribute": "patched blue coat",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-trouble",
+    "Story": "bell-trouble",
+    "Image": "portraits/fenn.png",
+    "Character": "fenn",
+    "Name": "Fenn",
+    "Attribute": "ink-stained fingers",
+    "Answer": "unsure"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-trouble",
+    "Story": "bell-trouble",
+    "Image": "portraits/fenn.png",
+    "Character": "fenn",
+    "Name": "Fenn",
+    "Attribute": "slender elf",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-trouble",
+    "Story": "bell-trouble",
+    "Image": "portraits/fenn.png",
+    "Character": "fenn",
+    "Name": "Fenn",
+    "Attribute": "leather satchel of books",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-trouble",
+    "Story": "bell-trouble",
+    "Image": "portraits/fenn.png",
+    "Character": "fenn",
+    "Name": "Fenn",
+    "Attribute": "long silver-blond hair",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-trouble",
+    "Story": "bell-trouble",
+    "Image": "portraits/gondolier.png",
+    "Character": "gondolier",
+    "Name": "Gondolier",
+    "Attribute": "soaked wool vest",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-trouble",
+    "Story": "bell-trouble",
+    "Image": "portraits/gondolier.png",
+    "Character": "gondolier",
+    "Name": "Gondolier",
+    "Attribute": "holding a heavy oar",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-trouble",
+    "Story": "bell-trouble",
+    "Image": "portraits/gondolier.png",
+    "Character": "gondolier",
+    "Name": "Gondolier",
+    "Attribute": "large imposing man",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-trouble",
+    "Story": "bell-trouble",
+    "Image": "portraits/gondolier.png",
+    "Character": "ysolde",
+    "Name": "Ysolde",
+    "Attribute": "mace at her hip",
+    "Answer": "no",
+    "Control": true
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-trouble",
+    "Story": "bell-trouble",
+    "Image": "portraits/ysolde.png",
+    "Character": "ysolde",
+    "Name": "Ysolde",
+    "Attribute": "sea-grey robes",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-trouble",
+    "Story": "bell-trouble",
+    "Image": "portraits/ysolde.png",
+    "Character": "ysolde",
+    "Name": "Ysolde",
+    "Attribute": "tall woman",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-trouble",
+    "Story": "bell-trouble",
+    "Image": "portraits/ysolde.png",
+    "Character": "ysolde",
+    "Name": "Ysolde",
+    "Attribute": "close-cropped black hair",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-trouble",
+    "Story": "bell-trouble",
+    "Image": "portraits/ysolde.png",
+    "Character": "ysolde",
+    "Name": "Ysolde",
+    "Attribute": "silver anchor pendant",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "bell-trouble",
+    "Story": "bell-trouble",
+    "Image": "portraits/ysolde.png",
+    "Character": "ysolde",
+    "Name": "Ysolde",
+    "Attribute": "chain shirt",
+    "Answer": "no"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-shore",
+    "Story": "compass-shore",
+    "Image": "portraits/bram.png",
+    "Character": "bram",
+    "Name": "Bram",
+    "Attribute": "close-cropped grey beard",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-shore",
+    "Story": "compass-shore",
+    "Image": "portraits/bram.png",
+    "Character": "bram",
+    "Name": "Bram",
+    "Attribute": "scar across his left eyebrow",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-shore",
+    "Story": "compass-shore",
+    "Image": "portraits/bram.png",
+    "Character": "bram",
+    "Name": "Bram",
+    "Attribute": "blue tunic",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-shore",
+    "Story": "compass-shore",
+    "Image": "portraits/bram.png",
+    "Character": "bram",
+    "Name": "Bram",
+    "Attribute": "dented steel breastplate",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-shore",
+    "Story": "compass-shore",
+    "Image": "portraits/bram.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "freckles",
+    "Answer": "no",
+    "Control": true
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-shore",
+    "Story": "compass-shore",
+    "Image": "portraits/bram.png",
+    "Character": "bram",
+    "Name": "Bram",
+    "Attribute": "tall broad man in his forties",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-shore",
+    "Story": "compass-shore",
+    "Image": "portraits/mira.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "dagger at her belt",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-shore",
+    "Story": "compass-shore",
+    "Image": "portraits/mira.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "short copper-red hair",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-shore",
+    "Story": "compass-shore",
+    "Image": "portraits/mira.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "small halfling woman",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-shore",
+    "Story": "compass-shore",
+    "Image": "portraits/mira.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "brown leather jerkin",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-shore",
+    "Story": "compass-shore",
+    "Image": "portraits/mira.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "green hooded cloak",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-shore",
+    "Story": "compass-shore",
+    "Image": "portraits/mira.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "freckles",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-trouble",
+    "Story": "compass-trouble",
+    "Image": "portraits/bram.png",
+    "Character": "bram",
+    "Name": "Bram",
+    "Attribute": "blue tunic",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-trouble",
+    "Story": "compass-trouble",
+    "Image": "portraits/bram.png",
+    "Character": "bram",
+    "Name": "Bram",
+    "Attribute": "dented steel breastplate",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-trouble",
+    "Story": "compass-trouble",
+    "Image": "portraits/bram.png",
+    "Character": "bram",
+    "Name": "Bram",
+    "Attribute": "round wooden shield",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-trouble",
+    "Story": "compass-trouble",
+    "Image": "portraits/bram.png",
+    "Character": "bram",
+    "Name": "Bram",
+    "Attribute": "scar across his left eyebrow",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-trouble",
+    "Story": "compass-trouble",
+    "Image": "portraits/bram.png",
+    "Character": "bram",
+    "Name": "Bram",
+    "Attribute": "tall broad man in his forties",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-trouble",
+    "Story": "compass-trouble",
+    "Image": "portraits/cave-dweller.png",
+    "Character": "cave-dweller",
+    "Name": "Cave Dweller",
+    "Attribute": "massive hunched silhouette",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-trouble",
+    "Story": "compass-trouble",
+    "Image": "portraits/cave-dweller.png",
+    "Character": "cave-dweller",
+    "Name": "Cave Dweller",
+    "Attribute": "glowing eyes",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-trouble",
+    "Story": "compass-trouble",
+    "Image": "portraits/mira.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "small halfling woman",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-trouble",
+    "Story": "compass-trouble",
+    "Image": "portraits/mira.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "short copper-red hair",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-trouble",
+    "Story": "compass-trouble",
+    "Image": "portraits/mira.png",
+    "Character": "bram",
+    "Name": "Bram",
+    "Attribute": "scar across his left eyebrow",
+    "Answer": "no",
+    "Control": true
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-trouble",
+    "Story": "compass-trouble",
+    "Image": "portraits/mira.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "freckles",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-trouble",
+    "Story": "compass-trouble",
+    "Image": "portraits/mira.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "brown leather jerkin",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-trouble",
+    "Story": "compass-trouble",
+    "Image": "portraits/mira.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "green hooded cloak",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-woods",
+    "Story": "compass-woods",
+    "Image": "portraits/bram.png",
+    "Character": "bram",
+    "Name": "Bram",
+    "Attribute": "blue tunic",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-woods",
+    "Story": "compass-woods",
+    "Image": "portraits/bram.png",
+    "Character": "bram",
+    "Name": "Bram",
+    "Attribute": "scar across his left eyebrow",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-woods",
+    "Story": "compass-woods",
+    "Image": "portraits/bram.png",
+    "Character": "bram",
+    "Name": "Bram",
+    "Attribute": "close-cropped grey beard",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-woods",
+    "Story": "compass-woods",
+    "Image": "portraits/bram.png",
+    "Character": "bram",
+    "Name": "Bram",
+    "Attribute": "dented steel breastplate",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-woods",
+    "Story": "compass-woods",
+    "Image": "portraits/bram.png",
+    "Character": "bram",
+    "Name": "Bram",
+    "Attribute": "round wooden shield",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-woods",
+    "Story": "compass-woods",
+    "Image": "portraits/fisherman.png",
+    "Character": "fisherman",
+    "Name": "Fisherman",
+    "Attribute": "heavy oilskin coat",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-woods",
+    "Story": "compass-woods",
+    "Image": "portraits/grey-wolf.png",
+    "Character": "grey-wolf",
+    "Name": "Grey Wolf",
+    "Attribute": "lean hungry-looking wolf",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-woods",
+    "Story": "compass-woods",
+    "Image": "portraits/mira.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "green hooded cloak",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-woods",
+    "Story": "compass-woods",
+    "Image": "portraits/mira.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "dagger at her belt",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-woods",
+    "Story": "compass-woods",
+    "Image": "portraits/mira.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "brown leather jerkin",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-woods",
+    "Story": "compass-woods",
+    "Image": "portraits/mira.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "small halfling woman",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-woods",
+    "Story": "compass-woods",
+    "Image": "portraits/mira.png",
+    "Character": "bram",
+    "Name": "Bram",
+    "Attribute": "scar across his left eyebrow",
+    "Answer": "no",
+    "Control": true
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "compass-woods",
+    "Story": "compass-woods",
+    "Image": "portraits/mira.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "freckles",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "greyhollow-descent",
+    "Story": "greyhollow-descent",
+    "Image": "portraits/hilde.png",
+    "Character": "hilde",
+    "Name": "Hilde",
+    "Attribute": "warhammer",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "greyhollow-descent",
+    "Story": "greyhollow-descent",
+    "Image": "portraits/hilde.png",
+    "Character": "pip",
+    "Name": "Pip",
+    "Attribute": "longbow across his back",
+    "Answer": "no",
+    "Control": true
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "greyhollow-descent",
+    "Story": "greyhollow-descent",
+    "Image": "portraits/hilde.png",
+    "Character": "hilde",
+    "Name": "Hilde",
+    "Attribute": "round shield bearing an anvil",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "greyhollow-descent",
+    "Story": "greyhollow-descent",
+    "Image": "portraits/hilde.png",
+    "Character": "hilde",
+    "Name": "Hilde",
+    "Attribute": "stocky dwarf woman",
+    "Answer": "unsure"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "greyhollow-descent",
+    "Story": "greyhollow-descent",
+    "Image": "portraits/hilde.png",
+    "Character": "hilde",
+    "Name": "Hilde",
+    "Attribute": "battered plate-and-mail",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "greyhollow-descent",
+    "Story": "greyhollow-descent",
+    "Image": "portraits/hilde.png",
+    "Character": "hilde",
+    "Name": "Hilde",
+    "Attribute": "braided auburn beard-locks",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "greyhollow-descent",
+    "Story": "greyhollow-descent",
+    "Image": "portraits/pip.png",
+    "Character": "pip",
+    "Name": "Pip",
+    "Attribute": "wiry young man",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "greyhollow-descent",
+    "Story": "greyhollow-descent",
+    "Image": "portraits/pip.png",
+    "Character": "pip",
+    "Name": "Pip",
+    "Attribute": "longbow across his back",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "greyhollow-descent",
+    "Story": "greyhollow-descent",
+    "Image": "portraits/pip.png",
+    "Character": "pip",
+    "Name": "Pip",
+    "Attribute": "shock of brown hair",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "greyhollow-descent",
+    "Story": "greyhollow-descent",
+    "Image": "portraits/pip.png",
+    "Character": "pip",
+    "Name": "Pip",
+    "Attribute": "map case",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "greyhollow-descent",
+    "Story": "greyhollow-descent",
+    "Image": "portraits/pip.png",
+    "Character": "pip",
+    "Name": "Pip",
+    "Attribute": "green hooded jerkin",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "greyhollow-descent",
+    "Story": "greyhollow-descent",
+    "Image": "portraits/pip.png",
+    "Character": "pip",
+    "Name": "Pip",
+    "Attribute": "short sword",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "greyhollow-descent",
+    "Story": "greyhollow-descent",
+    "Image": "portraits/skittering-shadow.png",
+    "Character": "skittering-shadow",
+    "Name": "Skittering Shadow",
+    "Attribute": "bones stained dark by moisture",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "greyhollow-descent",
+    "Story": "greyhollow-descent",
+    "Image": "portraits/skittering-shadow.png",
+    "Character": "skittering-shadow",
+    "Name": "Skittering Shadow",
+    "Attribute": "skeletal figure",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "greyhollow-trouble",
+    "Story": "greyhollow-trouble",
+    "Image": "portraits/hilde.png",
+    "Character": "pip",
+    "Name": "Pip",
+    "Attribute": "longbow across his back",
+    "Answer": "no",
+    "Control": true
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "greyhollow-trouble",
+    "Story": "greyhollow-trouble",
+    "Image": "portraits/hilde.png",
+    "Character": "hilde",
+    "Name": "Hilde",
+    "Attribute": "battered plate-and-mail",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "greyhollow-trouble",
+    "Story": "greyhollow-trouble",
+    "Image": "portraits/hilde.png",
+    "Character": "hilde",
+    "Name": "Hilde",
+    "Attribute": "round shield bearing an anvil",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "greyhollow-trouble",
+    "Story": "greyhollow-trouble",
+    "Image": "portraits/hilde.png",
+    "Character": "hilde",
+    "Name": "Hilde",
+    "Attribute": "warhammer",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "greyhollow-trouble",
+    "Story": "greyhollow-trouble",
+    "Image": "portraits/hilde.png",
+    "Character": "hilde",
+    "Name": "Hilde",
+    "Attribute": "braided auburn beard-locks",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "greyhollow-trouble",
+    "Story": "greyhollow-trouble",
+    "Image": "portraits/hilde.png",
+    "Character": "hilde",
+    "Name": "Hilde",
+    "Attribute": "stocky dwarf woman",
+    "Answer": "unsure"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "greyhollow-trouble",
+    "Story": "greyhollow-trouble",
+    "Image": "portraits/pip.png",
+    "Character": "pip",
+    "Name": "Pip",
+    "Attribute": "green hooded jerkin",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "greyhollow-trouble",
+    "Story": "greyhollow-trouble",
+    "Image": "portraits/pip.png",
+    "Character": "pip",
+    "Name": "Pip",
+    "Attribute": "longbow across his back",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "greyhollow-trouble",
+    "Story": "greyhollow-trouble",
+    "Image": "portraits/pip.png",
+    "Character": "pip",
+    "Name": "Pip",
+    "Attribute": "wiry young man",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "greyhollow-trouble",
+    "Story": "greyhollow-trouble",
+    "Image": "portraits/pip.png",
+    "Character": "pip",
+    "Name": "Pip",
+    "Attribute": "shock of brown hair",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "greyhollow-trouble",
+    "Story": "greyhollow-trouble",
+    "Image": "portraits/pip.png",
+    "Character": "pip",
+    "Name": "Pip",
+    "Attribute": "short sword",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261209-161932-img-base-a",
+    "Scenario": "greyhollow-trouble",
+    "Story": "greyhollow-trouble",
+    "Image": "portraits/pip.png",
+    "Character": "pip",
+    "Name": "Pip",
+    "Attribute": "map case",
+    "Answer": "unsure"
+  }
+]

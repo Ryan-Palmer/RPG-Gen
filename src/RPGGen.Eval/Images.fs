@@ -399,6 +399,24 @@ let ranges (byRepeat: Vision.ImageMetrics list) =
 
 let calibrationFile (repoRoot: string) = Path.Combine(repoRoot, "evals", "images", "calibration.json")
 
+/// Ryan's portrait labels (`images label`, #114): a second sample in the calibration file's shape.
+let portraitLabelsFile (repoRoot: string) = Path.Combine(repoRoot, "evals", "images", "calibration-portraits.json")
+
+let readCalibrationFile (path: string) =
+    if File.Exists path then
+        Json.deserialize<Vision.CalibrationItem list>(File.ReadAllText path)
+        |> Result.mapError (sprintf "%s: %s" path)
+    else
+        Ok []
+
+/// Every calibration answer of Ryan's: the frozen sample and the portrait labels, merged (`Vision.mergeCalibration`).
+let readCalibration (repoRoot: string) =
+    result {
+        let! frozen = readCalibrationFile (calibrationFile repoRoot)
+        let! labels = readCalibrationFile (portraitLabelsFile repoRoot)
+        return Vision.mergeCalibration frozen labels
+    }
+
 /// images.json: the metrics of a judged run (majority, per repeat, per scenario), the judge's noise, per character,
 /// the most missed attributes, timings, and agreement with Ryan when the calibration file is about this run.
 let report
@@ -423,15 +441,10 @@ let report
     let noise = Vision.judgeNoise judged
 
     let calibration =
-        let path = calibrationFile repoRoot
-
-        if File.Exists path then
-            match Json.deserialize<Vision.CalibrationItem list>(File.ReadAllText path) with
-            | Ok items when items |> List.exists (fun item -> item.Run = source.RunId) ->
-                Some(Vision.agreement (items |> List.filter (fun item -> item.Run = source.RunId)) answers)
-            | _ -> None
-        else
-            None
+        match readCalibration repoRoot with
+        | Ok items when items |> List.exists (fun item -> item.Run = source.RunId) ->
+            Some(Vision.agreement (items |> List.filter (fun item -> item.Run = source.RunId)) answers)
+        | _ -> None
 
     let seconds (key: string -> bool) =
         let values =
@@ -733,17 +746,21 @@ let calibrate (repoRoot: string) (run: string) (judgedName: string option) =
 let calibrationReport (repoRoot: string) (run: string) (judgedName: string option) (threshold: float option) =
     let report =
         result {
-            let path = calibrationFile repoRoot
-            do! File.Exists path |> Result.requireTrue $"{path} does not exist; run `images calibrate <run>` first"
             let! source = source (runFolder repoRoot run)
             let! judged = readJudged source.Folder judgedName
             do! (not judged.IsEmpty) |> Result.requireTrue "the run has not been judged"
-            let! all = Json.deserialize<Vision.CalibrationItem list>(File.ReadAllText path)
+            let! all = readCalibration repoRoot
+
+            do!
+                (not all.IsEmpty)
+                |> Result.requireTrue
+                    $"no answers in {calibrationFile repoRoot} or {portraitLabelsFile repoRoot}; run `images calibrate <run>` or `images label <run>` first"
+
             let items = all |> List.filter (fun item -> item.Run = source.RunId)
 
             do!
                 (not items.IsEmpty)
-                |> Result.requireTrue $"calibration.json is for another draw than {source.RunId}"
+                |> Result.requireTrue $"the calibration answers are for another draw than {source.RunId}"
 
             return items, Vision.majorities judged
         }
@@ -798,6 +815,14 @@ let calibrationReport (repoRoot: string) (run: string) (judgedName: string optio
                 item.Attribute
                 (if item.Answer = "" then "-" else item.Answer)
                 said
+
+        let controls = Vision.labellerFalseYes items
+
+        if controls.Of > 0 then
+            printfn
+                "Ryan on the %d control questions answered yes or no (right answer NO; not scored against the judge): yes on %s."
+                controls.Of
+                (percent controls)
 
         printfn "Scored below: the questions still asked on the same picture (Ryan's yes and no answers only)."
         let always = Vision.alwaysYes items answers

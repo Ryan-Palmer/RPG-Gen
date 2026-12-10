@@ -60,6 +60,7 @@ let pageOf number events shot : Page =
       Asides = None
       ChapterTitle = None
       Chronicle = None
+      Plotted = None
       FirstOps = None
       FirstRejected = None
       Events = events
@@ -422,6 +423,27 @@ let tests =
               Expect.equal (crowd |> List.take 2 |> List.map _.Name) [ "Mira"; "Bram" ] "party first among the named"
           }
 
+          test "cast: a common word of a name does not name the person (#153)" {
+              let guard = npc "guard" "Customs Guard" "a guard"
+              let world = opened |> withCharacters [ tam; guard ]
+              let castOf shot = cast world shot |> List.map _.Name
+
+              Expect.equal
+                  (castOf "Mira and Bram row past an old jetty")
+                  [ "Mira"; "Bram" ]
+                  "an old jetty is not Old Tam"
+
+              Expect.equal (castOf "Old Tam waves from the jetty") [ "Old Tam"; "Mira"; "Bram" ] "his name"
+              Expect.equal (castOf "Tam waves from the jetty") [ "Old Tam"; "Mira"; "Bram" ] "his last name word"
+
+              Expect.equal
+                  (castOf "The guards shout from the quay")
+                  [ "Customs Guard"; "Mira"; "Bram" ]
+                  "a plural of the noun"
+
+              Expect.equal (castOf "A customs man waves") [ "Mira"; "Bram" ] "a lower-case modifier is not the person"
+          }
+
           test "cast: a fallen party member is drawn only when the shot names them" {
               let world = opened |> withCharacters [ { bram with Life = Down } ]
 
@@ -554,6 +576,29 @@ let tests =
                       (portraitPrompt style (Portraits.drawn look character))
                       (portraitPrompt style character)
                       $"{character.Name}'s prompt"
+          }
+
+          test "an aside that updates a description changes the look too (#153)" {
+              let aside =
+                  { Question = "What does she look like now?"
+                    Answer = "A fresh scar."
+                    Requested = []
+                    Rejected = []
+                    Events = [ DescriptionUpdated(EntityRef.Character mira.Id, "a fresh scar across her cheek") ] }
+
+              let pages =
+                  [ pageOf 0 openingEvents None
+                    { pageOf 1 [] None with
+                        Asides = Some [ aside ] } ]
+
+              let looks = Portraits.looksOf pages
+
+              Expect.equal
+                  looks[mira.Id]
+                  [ { Page = 0; Text = mira.Visual.Trim() }
+                    { Page = 1
+                      Text = $"{Portraits.sentence mira.Visual} Now: a fresh scar across her cheek." } ]
+                  "the aside's update is a second look"
           }
 
           test "a torn-out change of look leaves its portrait stale, and only that one (#44)" {

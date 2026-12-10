@@ -96,8 +96,8 @@ Code checks for the end after the round's mechanics and again after the Resolver
 | End | How it happens | Code's test |
 |---|---|---|
 | **Won** | Foes are down, dead, fled or yielded | No combatant on the foe side is present, alive (not Down or Dead) and Hostile |
-| **Foe flees** | The Tactician gives a foe `Flee`, or the Resolver asks `MoveCharacter` for a combatant | The foe leaves the fight (`CombatantLeft Fled`); the fight goes on if other foes remain |
-| **Foe yields** | The Tactician gives `Yield`, or the Resolver asks `SetAttitude` away from Hostile | Allowed only with a cause this round (below); `CombatantLeft Yielded` |
+| **Foe flees** | Its morale breaks (#100, §6), or the Resolver asks `MoveCharacter` for a combatant | The foe leaves the fight (`CombatantLeft Fled`); the fight goes on if other foes remain |
+| **Foe yields** | Its morale breaks (#100, §6), or the Resolver asks `SetAttitude` away from Hostile | Allowed only with a cause this round (below); it turns non-Hostile and stays in the order (XP, #101) |
 | **Parley (truce)** | A party member talks (a Persuasion, Deception or Intimidation check, or a talk order); the Tactician may answer with `Yield` for each foe | Ends as Won/Truce when the last Hostile foe yields |
 | **Party flees** | Every party member who can act has a `Flee` order through the same exit | At the end of the round, after every foe's turn: `PartyMoved` (the fallen are carried, as today). End: Fled |
 | **Party yields** | Every party member who can act has a `Yield` order | End: Surrendered. The Resolver writes what the foes do with captives (Restrained, items taken) on that page |
@@ -260,6 +260,29 @@ combat schema from round 2 on.
 
 ## 6. Foe turns
 
+**Built instead (#100, 10 Dec; Ryan in #130): foe AI in code, no Tactician.** The Tactician below is not built; a
+model call may be trialled later. Code (`Core/Tactics.fs`, `Combat.foeOrders`, `Combat.morale`) does this:
+
+- **Temperament** is stat-block data (`Srd.StatBlock.Temperament`; none or unknown: Disciplined):
+  | Temperament | Blocks | Target weights | Morale |
+  |---|---|---|---|
+  | Mindless | skeleton, zombie | whoever struck it 3, others 1 | never checks |
+  | Pack | wolf, giant rat, brown bear | weakest 3, others 1; the pack shares one pick | checks; fails: runs, or fights on with no way out |
+  | Cowardly | commoner, bandit, goblin, noble | struck it 1, weakest 4, others 2 | checks; fails: in reach yields 2 in 3, else runs; no way out: yields |
+  | Disciplined | guard, priest acolyte, scout | code's spread pick (#118) 3, others 1 | checks only when its leader falls; fails: yields |
+  | Cruel | bandit captain, cultist, ogre | weakest 3, others 1, a downed member 1 (#107) | checks; fails: runs, or fights on |
+- **The pick** is weighted and seeded: one draw from the foe's own stream for the page, before its turn, and only when
+  there is a real choice. Same seed and page: the same fight. Another page: maybe another choice.
+- **Morale** (the DMG's optional rule, not in SRD 5.2.1): at the round's end, a DC 10 Wisdom save from the foe's
+  stream when it dropped to half its HP or fewer this round, or its leader fell this round. Each trigger happens once,
+  so no state is stored. The leader is the foe with strictly the most stat-block XP (a captain among bandits).
+- **Running:** `CombatantLeft Fled`, then `CharacterMoved` through the first unlocked way out (hidden ones too). No
+  opportunity attack on a fleeing foe (a cut). **Yielding:** `AttitudeChanged Indifferent`; it stays in the order and
+  counts for XP, as #101. When every foe has fled the fight ends Routed (no XP); some fled and the rest down: Won,
+  XP for those still in the order.
+
+The design as first written:
+
 **The Tactician** is a new model call, once per round, before the mechanics. It sees:
 - the round block: order of battle; each combatant's side, zone, conditions and HP in words (unhurt, hurt,
   badly hurt, down);
@@ -376,7 +399,7 @@ a rejection):
 - `Damage` to any combatant: "in a fight, harm comes from the dice" (`harmdropped`). `Fall` stays, for a
   shove off a ledge.
 - `AwardXp` on the page where a fight ends (`xpdropped`): code awards fight XP. The sum is the stat-block
-  XP of every foe defeated (Dead, Down, Yielded or Fled), shared among the party members who are not Dead,
+  XP of every foe defeated (Dead, Down, Yielded or Fled; since #100 code gives none for a foe that Fled, Ryan's call), shared among the party members who are not Dead,
   rounded down. This uses the existing `XpGained` and `LevelGained` paths. The Resolver set's `xp` label
   must then also count `XpGained` events. That is a scorer change, in its own commit (ticket 11b), before
   ticket 5a.
@@ -400,6 +423,8 @@ a rejection):
 
 - `OrderKind` gains `Cast of spell: SpellName * target: CharacterId option` (an enum of the actor's known
   spells, so the model cannot cast a spell the sheet lacks). #24 owns the spell data.
+  **As built (#119, DECISIONS 10 Dec):** `Cast of spell: SpellId * targets: FighterId list`. The enum is the
+  spells of every member who can act (one list per call); code refuses a spell the actor does not know.
 - On the turn: code checks the slot (`Resource`). A spell attack uses `Checks.attack` with the spell attack
   bonus. A save spell rolls the foe's save from its sheet. Damage goes through `Decide.damage`.
 - **Range** maps to zones: Touch/Self = Close; up to 60 ft = Near; beyond = Far.

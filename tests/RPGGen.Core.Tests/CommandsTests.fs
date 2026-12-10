@@ -235,6 +235,13 @@ let tests =
               Expect.equal (only "/use rope on shortsword").Intent "Mira uses Rope on Shortsword" "on an item"
           }
 
+          test "/use an item on oneself, by name or by a self word (#149)" {
+              Expect.equal (only "/use rope on mira").Intent "Mira uses Rope on Mira" "her own name"
+              Expect.equal (only "/use rope on herself").Intent "Mira uses Rope on Mira" "herself"
+              Expect.equal (only "/use rope on me").Intent "Mira uses Rope on Mira" "me"
+              Expect.equal (only "/use rope on bram").Intent "Mira uses Rope on Bram" "a companion"
+          }
+
           test "/use refuses what is not to hand and targets not here" {
               refused "/use lantern" "Mira has no lantern to hand"
               refused "/use rope on goblin" "there is no goblin here"
@@ -463,4 +470,82 @@ let tests =
                   (Commands.parse ropeGone mira "/give rope to bram")
                   (Error "Mira does not hold a rope")
                   "and not accepted"
+          } ]
+
+// ---------- #156: what the players cannot see, the dead, and a comma ----------
+
+let private withHidden =
+    let tagged =
+        world
+        |> withCharacter
+            (fun tam ->
+                { tam with
+                    Tags = tam.Tags.Add "hidden" })
+            (CharacterId "old-tam")
+
+    let key =
+        { Id = ItemId "brass-key"
+          Name = "Brass Key"
+          Kind = Gear
+          Description = "a small brass key"
+          Holder = InLocation world.PartyLocation
+          Quantity = 1
+          Tags = Set.singleton "hidden" }
+
+    { tagged with
+        Items = tagged.Items.Add(key.Id, key) }
+
+let private choiceValues (current: World) verb argument =
+    let miras = (Commands.completions current).Actors.Head
+    let found = miras.Verbs |> List.find (fun choices -> choices.Verb = verb)
+    found.Arguments |> List.item argument |> _.Choices |> List.map _.Value
+
+[<Tests>]
+let sightTests =
+    testList
+        "commands: only what the party can see (#156)"
+        [ test "a hidden person is not offered by any verb" {
+              for verb, argument in [ "attack", 0; "use", 1; "give", 1; "say", 0 ] do
+                  Expect.isFalse (choiceValues withHidden verb argument |> List.contains "Old Tam") $"{verb} hides Tam"
+
+              Expect.isTrue (choiceValues world "attack" 0 |> List.contains "Old Tam") "a visible Tam is offered"
+          }
+
+          test "a hidden item lying here is not offered" {
+              Expect.isFalse (choiceValues withHidden "use" 0 |> List.contains "Brass Key") "item"
+              Expect.isFalse (choiceValues withHidden "use" 1 |> List.contains "Brass Key") "target"
+          }
+
+          test "a hidden person is refused like an absent one" {
+              let attackHidden = Commands.parse withHidden mira "/attack old tam"
+              Expect.equal attackHidden (Error "there is no old tam here") "attack"
+              Expect.equal (Commands.parse withHidden mira "/use rope on tam") (Error "there is no tam here") "use on"
+              Expect.equal (Commands.parse withHidden mira "/give rope to tam") (Error "there is no tam here") "give"
+              Expect.equal (Commands.parse withHidden mira "/say tam \"hi\"") (Error "there is no tam here") "say"
+          }
+
+          test "a hidden item lying here is refused like an absent one" {
+              Expect.equal (Commands.parse withHidden mira "/use key") (Error "Mira has no key to hand") "use"
+
+              Expect.equal
+                  (Commands.parse withHidden mira "/use rope on brass key")
+                  (Error "there is no brass key here")
+                  "use on"
+          }
+
+          test "/give to the dead or the downed is refused, and they are not offered" {
+              let dead = world |> withCharacter (fun tam -> { tam with Life = Dead }) (CharacterId "old-tam")
+              let down = world |> withCharacter (fun tam -> { tam with Life = Down }) (CharacterId "old-tam")
+              Expect.equal (Commands.parse dead mira "/give rope to tam") (Error "Old Tam is dead") "dead"
+              Expect.equal (Commands.parse down mira "/give rope to tam") (Error "Old Tam is down") "down"
+              Expect.isFalse (choiceValues dead "give" 1 |> List.contains "Old Tam") "dead not offered"
+              Expect.isFalse (choiceValues down "give" 1 |> List.contains "Old Tam") "down not offered"
+              Expect.equal (only "/give rope to tam").Intent "Mira gives Rope to Old Tam" "a living one still gets it"
+          }
+
+          test "/say accepts a name followed by a comma or a colon" {
+              Expect.equal (only "/say bram, \"wait\"").Intent "Mira says to Bram: \"wait\"" "comma"
+              Expect.equal (only "/say bram: \"wait\"").Intent "Mira says to Bram: \"wait\"" "colon"
+              Expect.equal (only "/say old tam , “wait”").Intent "Mira says to Old Tam: \"wait\"" "spaced comma"
+              refused "/say , \"wait\"" "say who to: /say <character> \"...\""
           } ]

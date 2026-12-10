@@ -22,8 +22,6 @@ let private secrets =
     [ "secret-vault-name"
       "secret-vault-description"
       "a-hidden-way-label"
-      "notebook-secret-entry"
-      "notebook-agenda"
       "fact-key-hidden"
       "fact-value-hidden"
       "lore-hidden-entry"
@@ -35,11 +33,13 @@ let private secrets =
 
 let private vault = LocationId "secret-vault"
 
+/// A notebook whose every line is marked, and its lines.
+let private notebook, notebookLines = Fixture.hiddenNotebook "notebook-hidden"
+
 /// The fixture with one more page whose events add a hidden room behind a hidden exit, notebook entries, a fact and
 /// lore, and whose Resolver answer carries ops, rejections and a beat.
 let private story: Store.Story =
     let last = List.last Fixture.story.Pages
-    let mira = Fixture.story.World.Party.Head
     let destroy reason = DestroyItem(ItemId "rope", reason)
 
     let page =
@@ -55,6 +55,7 @@ let private story: Store.Story =
                     [ { Op = destroy "first-op-reason"
                         Errors = [] } ]
             Beat = "the-beat-the-reader-has-not-seen"
+            Plotted = Some notebook
             Events =
                 [ LocationCreated
                       { Id = vault
@@ -69,10 +70,7 @@ let private story: Store.Story =
                         Label = "a-hidden-way-label"
                         Tags = set [ "hidden" ] }
                   )
-                  NotebookUpdated
-                      { Secrets = [ "notebook-secret-entry" ]
-                        Agendas = Map [ mira, "notebook-agenda" ]
-                        Clocks = [] }
+                  NotebookUpdated notebook
                   FactSet("fact-key-hidden", "fact-value-hidden")
                   LoreAdded "lore-hidden-entry" ] }
 
@@ -82,7 +80,8 @@ let private story: Store.Story =
       Pages = Fixture.story.Pages @ [ page ] }
 
 let private leaks (text: string) =
-    (secrets |> List.filter text.Contains) @ (if text.Contains "\"Seed\"" then [ "Seed" ] else [])
+    ((secrets @ notebookLines) |> List.filter text.Contains)
+    @ (if text.Contains "\"Seed\"" then [ "Seed" ] else [])
 
 let private body (context: HttpContext) = Encoding.UTF8.GetString((context.Response.Body :?> MemoryStream).ToArray())
 

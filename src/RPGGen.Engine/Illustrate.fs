@@ -341,6 +341,23 @@ let coverPrompt (style: string) (title: string) (place: Location option) (cast: 
 
 let private idText (CharacterId id) = id
 
+/// Does the shot name this person? Their id, their name's last word (the noun: "Tam", "the guards") or any other name
+/// word written as the name writes it ("Old" in "Old Tam"). A common word of a name in lower case ("an old jetty") names
+/// nobody (#153); Cues.namesSomeone is looser, for rules that read a player's words.
+let private namedInShot (shot: string) (character: Character) =
+    let nameWords = Regex.Matches(character.Name, "[A-Za-z0-9]+") |> Seq.map _.Value |> List.ofSeq
+
+    let writtenAsNamed (word: string) =
+        Regex.IsMatch(shot, @"(?<![A-Za-z0-9])" + Regex.Escape word + @"(?![A-Za-z0-9])")
+
+    let distinctive =
+        nameWords
+        |> List.indexed
+        |> List.filter (fun (index, word) -> index = nameWords.Length - 1 || writtenAsNamed word)
+        |> List.map snd
+
+    Cues.namesSomeone (String.concat " " distinctive) (idText character.Id) shot
+
 /// The page image's cast, in reference order: the people present whom the shot names, then party members present
 /// and able (unnamed), at most `maxCast`. Nobody else: an unnamed bystander or a fallen member is not drawn.
 let cast (world: World) (shot: string) =
@@ -350,9 +367,7 @@ let cast (world: World) (shot: string) =
 
     let here = World.present world |> List.sortBy sheetOrder
 
-    let named, unnamed =
-        here
-        |> List.partition (fun character -> Cues.namesSomeone character.Name (idText character.Id) shot)
+    let named, unnamed = here |> List.partition (namedInShot shot)
 
     let standingParty =
         unnamed

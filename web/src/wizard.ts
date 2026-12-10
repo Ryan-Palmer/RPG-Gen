@@ -33,6 +33,9 @@ const line = (name: string, max: number, placeholder: string, value = "") =>
 const lines = (name: string, max: number, placeholder: string, value = "") =>
   Object.assign(el("textarea", { name, maxlength: max, rows: 2, placeholder }), { value });
 
+/** Input types Enter moves through (#153): the typed fields, not checkboxes or buttons. */
+const textTypes = new Set(["text", "search", "number", "email", "url", "tel"]);
+
 const bonus = (score: number) => {
   const value = Math.floor((score - 10) / 2);
   return value >= 0 ? `+${value}` : `${value}`;
@@ -427,6 +430,21 @@ export function createWizard(offer: CreationView, actions: WizardActions): HTMLE
     errors,
     el("div", { class: "wizard-actions" }, back, submit),
   );
+
+  // Enter begins the tale only from the last text field (Ryan, 10 Dec, #153); elsewhere it moves to the next one.
+  form.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.isComposing) return;
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement) || target === surpriseLine) return;
+    const texts = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea")).filter(
+      (field) =>
+        !field.disabled && field !== surpriseLine && (field instanceof HTMLTextAreaElement || textTypes.has(field.type)),
+    );
+    const index = texts.indexOf(target);
+    if (index < 0 || index === texts.length - 1) return;
+    event.preventDefault();
+    texts[index + 1].focus();
+  });
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();

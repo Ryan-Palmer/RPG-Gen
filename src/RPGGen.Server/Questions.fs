@@ -141,8 +141,8 @@ let ofAside (page: int) (answer: Schema.TableAnswer) (aside: Aside) =
 
 /// POST /api/stories/{id}/ask: the DM's answer. 200 with the answer; 400 for an empty, long or unreadable question;
 /// 404 for no story; 409 while a turn is being written or torn out, for a question the model must answer (a rules
-/// question is answered at once: it reads only the stored sheets, and is not stored); 502 when the model gave no
-/// answer. A model's answer holds the story's pen from before the story is read until its aside is stored, so no page
+/// question is answered at once: it reads only the stored sheets, and is not stored); 503 when the story's scribe does
+/// not answer, as for a turn; 502 when the model gave no answer. A model's answer holds the story's pen from before the story is read until its aside is stored, so no page
 /// is written or torn out meanwhile. As with suggestions, a picture being drawn is waited for first, and a reader who
 /// leaves cancels the request and its model call (nothing is stored then).
 let ask
@@ -187,8 +187,9 @@ let ask
                                 let scribe = Scribe.forStory id
 
                                 match! Scribe.claim scribe with
-                                | Error _ ->
+                                | Error Scribe.Busy ->
                                     return! problem 409 "a turn is being written; ask when the page is done" next ctx
+                                | Error refusal -> return! refused refusal next ctx
                                 | Ok claim ->
                                     try
                                         // Read again under the pen: a turn may have ended while the picture was drawn.

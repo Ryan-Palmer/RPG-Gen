@@ -526,6 +526,15 @@ test.describe("the new-story wizard", () => {
   const wizard = (page: BrowserPage) => page.locator("form.wizard");
   const card = (page: BrowserPage, index: number) => page.locator(".character-card").nth(index);
 
+  test("Enter moves to the next field and begins the tale only from the last one (#153)", async ({ page }) => {
+    await openWizard(page);
+    await wizard(page).locator("[name=title]").fill("The Lantern Road");
+    await wizard(page).locator("[name=title]").press("Enter");
+    await expect(wizard(page)).toBeVisible();
+    await expect(page.locator(".wizard-errors li")).toHaveCount(0);
+    await expect(wizard(page).locator("[name=genre]")).toBeFocused();
+  });
+
   test("offers Core's classes, keeps the array a permutation, and lists every reason it is refused", async ({ page }) => {
     await openWizard(page);
     await expect(card(page, 0).locator("select[name=class] option")).toHaveCount(12);
@@ -777,4 +786,25 @@ test.describe("on a narrow screen", () => {
     await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     await settledOn(page, last);
   });
+});
+
+test("the open Gallery shows a picture as soon as it arrives (#153)", async ({ page, request }) => {
+  const begun = await request.post("/api/stories", { data: { Tale: "canned" } });
+  expect(begun.ok()).toBeTruthy();
+  await begun.body(); // the opening, its picture and its cover
+  const id = begun.headers()["x-story-id"]!;
+  await page.goto(`/#/${id}`);
+  await settledOn(page, 0);
+
+  await page.locator("#input").fill("We walk along the shore");
+  await page.locator("#input").press("Enter");
+  await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+  await settledOn(page, 1);
+  // The page is shown; its plate follows (the fake engraver's pause): open the Gallery meanwhile.
+  await page.getByRole("button", { name: "Gallery" }).click();
+  const plate = page.locator('#panel .gallery-plate[data-number="1"]');
+  await expect(plate).toHaveCount(1);
+  await expect(plate).not.toHaveClass(/drawn/);
+  await expect(plate).toHaveClass(/drawn/, { timeout: 20_000 });
+  await expect(plate.locator("img")).toHaveAttribute("src", new RegExp(`^/story-files/${id}/pages/1\\.png`));
 });

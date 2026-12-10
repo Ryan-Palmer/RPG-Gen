@@ -141,3 +141,103 @@ test.describe("ask the DM", () => {
     await expect.poll(async () => (await stored(request)).pages).toBe(before.pages);
   });
 });
+
+// While the DM answers (#151, #153): the words sent meanwhile wait for the answer and are sent after it, a command too;
+// the answer does not take the focus back from a panel the reader opened.
+test.describe("while the DM answers", () => {
+  /** The shared story, opened on its latest page with the quill focused (a new story would change the library's
+   *  count for book.spec.ts). Its id. */
+  async function fresh(page: BrowserPage, request: APIRequestContext): Promise<string> {
+    await open(page, request);
+    return story;
+  }
+
+  /** Hold the story's /ask answer until `release` is called. */
+  async function holdAnswer(page: BrowserPage, id: string): Promise<() => void> {
+    let release: () => void = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(`**/api/stories/${id}/ask`, async (route) => {
+      await held;
+      await route.fulfill({ json: { Page: 0, Question: "how far is the tower?", Answer: "Half a day north.", Source: "dm" } });
+    });
+    return release;
+  }
+
+  /** Every turn the page posts, with its answer's status. */
+  function turnsPosted(page: BrowserPage): number[] {
+    const statuses: number[] = [];
+    page.on("response", (response) => {
+      if (response.request().method() === "POST" && /\/turns$/.test(new URL(response.url()).pathname))
+        statuses.push(response.status());
+    });
+    return statuses;
+  }
+
+  for (const words of ["We walk along the shore", "/check perception"]) {
+    test(`"${words}" sent while the DM answers waits, then turns the page`, async ({ page, request }) => {
+      const before = await stored(request);
+      const id = await fresh(page, request);
+      const release = await holdAnswer(page, id);
+      const turns = turnsPosted(page);
+
+      await ask(page, "how far is the tower?");
+      await expect(card(page).locator(".pending")).toBeVisible();
+      await quill(page).fill(words);
+      await quill(page).press("Escape"); // the completion popup, if open, is put away: Enter sends
+      await quill(page).press("Enter");
+      await expect(page.locator("#quill-note")).toHaveText("The DM is answering; your words will be sent after.");
+      await page.waitForTimeout(500);
+      expect(turns).toEqual([]); // nothing sent while the DM answers
+      await expect(quill(page)).toHaveValue(words);
+
+      release();
+      await expect(answers(page).first()).toContainText("Half a day north.");
+      await expect(page.locator("#book")).toHaveAttribute("data-page", String(before.pages), { timeout: 20_000 });
+      await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+      expect(turns).toEqual([200]);
+      const view = (await (await request.get(`/api/stories/${id}`)).json()) as { Pages: { Input: string }[] };
+      expect(view.Pages.length).toBe(before.pages + 1);
+      expect(view.Pages.at(-1)!.Input).toBe(words);
+
+      // Tear the page out again, so later specs open the story as it was (once its plate is drawn).
+      await expect(page.locator("#undo")).toBeVisible({ timeout: 20_000 });
+      page.once("dialog", (dialog) => void dialog.accept());
+      await page.locator("#undo").click();
+      await expect.poll(async () => (await stored(request)).pages).toBe(before.pages);
+    });
+  }
+
+  test("words changed after they were sent are not sent for the reader", async ({ page, request }) => {
+    const id = await fresh(page, request);
+    const release = await holdAnswer(page, id);
+    const turns = turnsPosted(page);
+
+    await ask(page, "how far is the tower?");
+    await quill(page).fill("We walk along the shore");
+    await quill(page).press("Enter");
+    await quill(page).fill("We climb the cliff instead");
+
+    release();
+    await expect(answers(page).first()).toContainText("Half a day north.");
+    await page.waitForTimeout(500);
+    expect(turns).toEqual([]);
+    await expect(quill(page)).toHaveValue("We climb the cliff instead");
+  });
+
+  test("the answer leaves the focus in a panel the reader opened meanwhile (#153)", async ({ page, request }) => {
+    const id = await fresh(page, request);
+    const release = await holdAnswer(page, id);
+
+    await ask(page, "how far is the tower?");
+    await page.locator(".ribbon-journal").click();
+    await expect(page.locator("#panel")).toBeFocused();
+
+    const answered = page.waitForResponse(`**/api/stories/${id}/ask`);
+    release();
+    await answered;
+    await expect(answers(page).first()).toContainText("Half a day north.");
+    await page.waitForTimeout(200);
+    await expect(quill(page)).not.toBeFocused();
+    await expect(page.locator("#panel")).toBeFocused();
+  });
+});

@@ -314,3 +314,160 @@ let refuseUnknown (world: World) (input: string) (actions: PlannedAction list) =
         match refusals.TryFind action.Actor with
         | Some reason when not action.Kind.IsImpossible -> { action with Kind = Impossible reason }
         | _ -> action)
+
+/// Words just after "cast" that name no spell: "casts a healing spell", "casts her magic", "casts at the bandit".
+let private genericWords =
+    set
+        [ "spell"
+          "spells"
+          "magic"
+          "cantrip"
+          "cantrips"
+          "prayer"
+          "ritual"
+          "incantation"
+          "charm"
+          "healing"
+          "heal" ]
+
+let private openingWords =
+    set
+        [ "his"
+          "her"
+          "their"
+          "its"
+          "my"
+          "our"
+          "your"
+          "at"
+          "on"
+          "upon"
+          "toward"
+          "towards"
+          "against"
+          "over"
+          "into"
+          "again"
+          "it"
+          "them"
+          "something"
+          "whatever" ]
+
+/// Lower-case words, apostrophes dropped, one space apart and one at each end: " hunters mark ".
+let private wordsOf (text: string) =
+    " " + Regex.Replace(text.ToLowerInvariant().Replace("'", ""), "[^a-z]+", " ").Trim() + " "
+
+/// The text names the spell as whole words, or as one run-together word ("firebolt"): "lightning bolt" does not name
+/// Light.
+let private names (text: string) (name: string) =
+    let words = wordsOf text
+    let named = wordsOf name
+    words.Contains named || words.Contains(" " + named.Replace(" ", "") + " ")
+
+/// Words that ask for magic without naming a spell: "cast", "a spell", "a cantrip".
+let private magicWords =
+    Regex(@"\b(?:cast(?:s|ing)?|spells?|cantrips?)\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+
+/// Whose spells the Interpreter is offered this turn (#119): the casting option and its spell note are there only when
+/// the player's words ask for magic, so every other turn keeps the schema and prompt it had before casts. Of `casters`
+/// (the party, or in a fight the members who can act), the casters the words name, or all of them when the words name
+/// none of `casters`; a named non-caster ("Bram casts fireball") narrows to nobody. Then offered when the words say
+/// cast, spell or cantrip, or name a spell one of those casters knows ("Fenn flicks a firebolt"); otherwise nobody.
+/// Quoted lines are a character speaking, not the player's orders.
+let offeredCasters (world: World) (input: string) (casters: CharacterId list) =
+    let voice = Cues.outsideQuotes input
+    let people = casters |> List.choose world.Characters.TryFind
+    let named = people |> List.filter (fun character -> (namedAt character voice).IsSome)
+
+    let knowers =
+        (if named.IsEmpty then people else named)
+        |> List.filter (fun character -> character.Spells |> Option.exists (not << Set.isEmpty))
+
+    let namesAKnownSpell =
+        knowers
+        |> List.exists (fun character ->
+            character.Spells
+            |> Option.defaultValue Set.empty
+            |> Set.exists (fun key -> Spells.tryFind key |> Option.exists (fun spell -> names voice spell.Name)))
+
+    if magicWords.IsMatch voice || namesAKnownSpell then knowers |> List.map _.Id else []
+
+/// What the words after one "cast" ask for.
+type private Asked =
+    /// An SRD spell, by its full name.
+    | Named of Spells.SpellData
+    /// Some other words that may name a spell: up to the first four, lower case ("cone of cold", "mage armour").
+    | Unnamed of string list
+
+/// What the player's words ask to cast, for each "cast" outside quotes; left out when the words name no spell at all
+/// ("casts a spell", "casts her magic", "casts at the bandit").
+let private askedFor (input: string) =
+    let voice = Cues.outsideQuotes input
+
+    castCue.Matches voice
+    |> Seq.toList
+    |> List.choose (fun cue ->
+        let after = voice.Substring(cue.Index + cue.Length)
+
+        match spellAtStart after with
+        | Some spell -> Some(Named spell)
+        | None ->
+            let words =
+                Regex.Matches(after.ToLowerInvariant(), "[a-z']+")
+                |> Seq.map _.Value
+                |> Seq.truncate 4
+                |> Seq.toList
+
+            match words with
+            | [] -> None
+            | first :: _ when openingWords.Contains first -> None
+            | _ when words |> List.exists genericWords.Contains -> None
+            | _ -> Some(Unnamed words))
+
+/// Loose words for the spell: one of them shares its first four letters or more with a word of the name ("mage armour"
+/// for Mage Armor, "a blessing" for Bless, "fire at the guard" for Fire Bolt). "Cone of cold" shares none with Fire Bolt.
+let private loosely (words: string list) (name: string) =
+    let nameWords = (wordsOf name).Trim().Split(' ') |> Array.filter (fun word -> word.Length >= 4)
+
+    let shared (word: string) (other: string) =
+        Seq.zip word other |> Seq.takeWhile (fun (left, right) -> left = right) |> Seq.length
+
+    words
+    |> List.exists (fun word -> nameWords |> Array.exists (fun other -> shared (word.Replace("'", "")) other >= 4))
+
+/// The spell check's other half (#119): the cast kind's spell is an enum of the party's known spells, so a cast the
+/// words ask for by a name nobody here knows ("Fenn casts cone of cold") can only come back as some other spell. A
+/// cast becomes Impossible when the words name a spell after "cast" and name the chosen one nowhere: not by its whole
+/// name, and not loosely after a "cast" whose words are not an SRD name. A cast the words leave open ("Ysolde casts a
+/// healing spell on Fenn") is kept.
+let refuseMismatch (input: string) (actions: PlannedAction list) =
+    let asked = askedFor input
+
+    actions
+    |> List.map (fun action ->
+        match action.Kind with
+        | Cast(chosen, _) when not asked.IsEmpty ->
+            let name =
+                Spells.tryFind (Id.spell chosen) |> Option.map _.Name |> Option.defaultValue (Id.spell chosen)
+
+            let looseMatch =
+                asked
+                |> List.exists (function
+                    | Unnamed words -> loosely words name
+                    | Named _ -> false)
+
+            if names input name || looseMatch then
+                action
+            else
+                let reason =
+                    match
+                        asked
+                        |> List.tryPick (function
+                            | Named spell -> Some spell
+                            | Unnamed _ -> None)
+                    with
+                    | Some spell -> $"the words ask for {spell.Name}, not {name}"
+                    | None -> $"the words ask for a spell other than {name}"
+
+                { action with Kind = Impossible reason }
+        | _ -> action)

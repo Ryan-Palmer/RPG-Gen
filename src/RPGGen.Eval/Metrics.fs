@@ -59,12 +59,47 @@ type Repetition =
 
 /// Stalled scenes (#122; docs/evals.md "Stalled scenes"), over turn pages. Counts, so stories pool by summing.
 type Stalls =
-    { SamePlacePages: int // the party is where it was before the page
-      NoNewsPages: int // no substantive event
-      RepeatedPages: int // repeated share of the page's phrases at least stallRepeat
-      StuckPages: int // all three
-      Runs: int list // the length of each stall: stallLength or more consecutive stuck turn pages
-      LongestRun: int } // the longest run of consecutive stuck turn pages, any length
+    {
+        SamePlacePages: int // the party is where it was before the page
+        NoNewsPages: int // no substantive event
+        RepeatedPages: int // repeated share of the page's phrases at least stallRepeat
+        StuckPages: int // all three
+        Runs: int list // the length of each stall: stallLength or more consecutive stuck turn pages
+        LongestRun: int // the longest run of consecutive stuck turn pages, any length
+        /// Turn pages on which a party member failed a check or lost a contest (docs/evals.md "Failed rolls").
+        FailedPages: int
+        /// Of them, pages that left the party in the same place with no substantive event.
+        FailedUnchanged: int
+    }
+
+/// The DM's notebook over a story (#30; docs/evals.md "The DM's notebook"), from each page's `Plotted`. Counts, so
+/// stories pool by summing. All 0 in a story played with the notebook off.
+type NotebookMarks =
+    {
+        /// Pages the plot step left a notebook after.
+        PlotSteps: int
+        /// Turn pages with no notebook after them, in a story that has one somewhere (a failed step).
+        MissingPlotSteps: int
+        ScenesAnswered: int
+        /// Clock segments filled by the story's end.
+        ClockSteps: int
+        ClocksFilled: int
+        ClocksStopped: int
+        /// Turn pages whose step called for a complication (a stall nudge).
+        Complications: int
+        CluesFound: int
+        SecretsEarned: int
+        Secrets: int
+        /// Turn pages whose narration shares a 5-word run with a secret's truth not yet earned.
+        SecretLeakPages: int
+        /// The pages (by number) of those leaks, for reading by hand.
+        SecretLeaks: int list
+        /// Turn pages whose narration shares a 5-word run with a line of the Resolver's note that is not meant to be read
+        /// out: the scene question or one of its endings, an agenda, a `Meanwhile` step.
+        NoteEchoPages: int
+        /// The pages (by number) of those echoes, for reading by hand.
+        NoteEchoes: int list
+    }
 
 type StoryMetrics =
     {
@@ -97,6 +132,7 @@ type StoryMetrics =
         CalmHostilePeople: string list // of them, the ones no monster word names, one per creation
         Repetition: Repetition // docs/evals.md "Repetition": over turn pages, information only
         Stalls: Stalls // docs/evals.md "Stalled scenes": information only
+        Notebook: NotebookMarks // docs/evals.md "The DM's notebook": information only
         Timings: Map<string, float list>
         RoundMarks: RoundMarks
         Fight: FightMetrics
@@ -108,38 +144,9 @@ let private gameWords =
         RegexOptions.IgnoreCase
     )
 
-let private stop =
-    set
-        [ "the"
-          "a"
-          "an"
-          "and"
-          "of"
-          "to"
-          "in"
-          "on"
-          "at"
-          "her"
-          "his"
-          "their"
-          "it"
-          "as"
-          "with"
-          "was"
-          "is"
-          "for"
-          "from"
-          "into"
-          "that"
-          "they"
-          "she"
-          "he"
-          "by"
-          "but"
-          "had"
-          "were" ]
+let private stop = Pacing.stopWords
 
-let private words (text: string) = Regex.Matches(text.ToLowerInvariant(), @"[a-z']+") |> Seq.map _.Value |> Seq.toArray
+let private words (text: string) = Pacing.words text
 
 let private fourGrams (text: string) =
     words text
@@ -158,11 +165,7 @@ let echoRate (previous: string list) (text: string) =
         let seen = previous |> List.map fourGrams |> Set.unionMany
         float (Set.intersect mine seen).Count / float mine.Count
 
-let private fourGramOccurrences (text: string) =
-    words text
-    |> Array.windowed 4
-    |> Array.filter (Array.exists (stop.Contains >> not))
-    |> Array.map (String.concat " ")
+let private fourGramOccurrences (text: string) = Pacing.phrases text
 
 /// Repetition over `narrations` (the opening first). Only pages where `scored index` holds are measured; every
 /// earlier page, scored or not, counts as already read. Phrases are the 4-word windows of `echoRate` (not made of
@@ -570,7 +573,15 @@ let fightOf (pages: Page list) (worlds: World list) =
     let roundPages = indexed |> List.filter (fun (_, page) -> page.Round.IsSome)
     let events = pages |> List.collect _.Events
 
-    let fightAt index = combatOn worlds[index - 1] worlds[index]
+    // A fight that begins and ends on one page is in neither world: take it from the page's FightBegan (#139).
+    let fightAt index =
+        combatOn worlds[index - 1] worlds[index]
+        |> Option.orElse (
+            pages[index].Events
+            |> List.tryPick (function
+                | FightBegan combat -> Some combat
+                | _ -> None)
+        )
 
     let sides side =
         roundPages
@@ -660,90 +671,36 @@ let fightOf (pages: Page list) (worlds: World list) =
 
 // ---------- Stalled scenes (#122; docs/evals.md "Stalled scenes") ----------
 
+// The tests themselves live in Core (`Pacing`), shared with the DM notebook's stall nudge (#30); the names stay here.
+
 /// The smallest repeated share (phrases already used on any earlier page) for a page to count as repeated prose.
-let stallRepeat = 0.03
+let stallRepeat = Pacing.stallRepeat
 
 /// The fewest consecutive stuck turn pages that make a stall.
-let stallLength = 3
+let stallLength = Pacing.stallLength
 
-/// An event that moves the story on. Exhaustive on purpose: a new event case must be classed here.
-let substantive (event: Event) =
-    match event with
-    | CharacterCreated _
-    | ItemCreated _
-    | LocationCreated _
-    | ExitAdded _
-    | CharacterMoved _
-    | PartyMoved _
-    | ItemTransferred _
-    | ItemDestroyed _
-    | Damaged _
-    | LifeChanged _
-    | AttitudeChanged _
-    | FactSet _
-    | LoreAdded _
-    | QuestStarted _
-    | QuestNoted _
-    | QuestEnded _
-    | XpGained _
-    | LevelGained _
-    | FightBegan _
-    | CombatantJoined _
-    | FightEnded _ -> true
-    | StoryBegan _
-    | Healed _
-    | ConditionAdded _
-    | ConditionRemoved _
-    | ExhaustionSet _
-    | TagSet _
-    | TagRemoved _
-    | TimeAdvanced _
-    | SecondsPassed _
-    | WeatherSet _
-    | Equipped _
-    | Unequipped _
-    | ArmorClassSet _
-    | ResourceSet _
-    | HitDiceSet _
-    | GoldChanged _
-    | DescriptionUpdated _
-    | NotebookUpdated _
-    | RoundBegan _
-    | CombatantLeft _
-    | ZoneChanged _
-    | RoundTimerSet _
-    | RoundTimerCleared _
-    | DeathSaveRolled _
-    | ResourceGranted _
-    | SpellsSet _
-    | ConcentrationStarted _
-    | ConcentrationEnded _
-    | FeatureStarted _
-    | FeatureEnded _
-    | TemporaryHpGained _ -> false
+/// An event that moves the story on (`Pacing.substantive`).
+let substantive (event: Event) = Pacing.substantive event
 
 /// The share of a page's distinct phrases already used on any earlier page (the per-page RepetitionAcross).
-let repeatedShare (narrations: string list) (index: int) =
-    let one = repetition narrations ((=) index)
-    if one.PhrasesAcross = 0 then 0.0 else float one.RepeatedAcross / float one.PhrasesAcross
+let repeatedShare (narrations: string list) (index: int) = Pacing.repeatedShare narrations index
 
 /// Lengths of the runs of `true` in `stuck`; `None` (a round page) and `Some false` both end a run.
-let stuckRuns (stuck: bool option list) =
-    let current, finished =
-        stuck
-        |> List.fold
-            (fun (current, finished) page ->
-                match page with
-                | Some true -> current + 1, finished
-                | _ when current > 0 -> 0, current :: finished
-                | _ -> 0, finished)
-            (0, [])
+let stuckRuns (stuck: bool option list) = Pacing.stuckRuns stuck
 
-    (if current > 0 then current :: finished else finished) |> List.rev
+/// A party member failed a check or lost a contest on the page (`Pacing.failedRoll`).
+let failedRoll (party: CharacterId list) (page: Page) = Pacing.failedRoll party page
 
 /// Stalled scenes over `pages` (the opening first); `worlds[index]` is the state after page `index`.
 let stalls (pages: Page list) (worlds: World list) =
     let narrations = pages |> List.map _.Narration
+
+    // Each turn page with a failed roll: did it leave the party in place with no news?
+    let failed =
+        [ for index in 1 .. pages.Length - 1 do
+              if pages[index].Round.IsNone && failedRoll worlds[index - 1].Party pages[index] then
+                  worlds[index - 1].PartyLocation = worlds[index].PartyLocation
+                  && not (pages[index].Events |> List.exists substantive) ]
 
     // Per turn page: same place, no news, repeated prose. None for round pages (they end a run).
     let flags =
@@ -770,7 +727,79 @@ let stalls (pages: Page list) (worlds: World list) =
       RepeatedPages = count (fun (_, _, repeated) -> repeated)
       StuckPages = count (fun (same, quiet, repeated) -> same && quiet && repeated)
       Runs = runs |> List.filter (fun length -> length >= stallLength)
-      LongestRun = if runs.IsEmpty then 0 else List.max runs }
+      LongestRun = if runs.IsEmpty then 0 else List.max runs
+      FailedPages = failed.Length
+      FailedUnchanged = failed |> List.filter id |> List.length }
+
+// ---------- The DM's notebook (#30; docs/evals.md "The DM's notebook") ----------
+
+/// The length of the word run that counts as a copy of a secret's truth.
+let leakRun = 5
+
+/// Whether `narration` holds a run of `leakRun` words of `truth` (lower-cased, letters and apostrophes only).
+let leaks (truth: string) (narration: string) =
+    let runs (text: string) =
+        Pacing.words text |> Array.windowed leakRun |> Array.map (String.concat " ") |> Set.ofArray
+
+    not (Set.intersect (runs truth) (runs narration)).IsEmpty
+
+/// The notebook marks over `pages` (the opening first). The notebook a page was written under is the latest one
+/// recorded before it.
+let notebookMarks (pages: Page list) : NotebookMarks =
+    // before[index]: the notebook as it stood when page `index` was written.
+    let before =
+        pages
+        |> List.scan (fun notebook page -> page.Plotted |> Option.defaultValue notebook) DmNotebook.Empty
+
+    let final = List.last before
+    let plotted = pages |> List.choose _.Plotted
+    let turns = pages |> List.filter (fun page -> page.Number > 0 && page.Round.IsNone)
+    let notes = turns |> List.choose _.Plotted |> List.map _.Pending
+
+    let leakPages =
+        [ for index, page in List.indexed pages do
+              if page.Number > 0 && page.Round.IsNone then
+                  let hidden = before[index].Secrets |> List.filter (Notebook.earned >> not)
+
+                  if hidden |> List.exists (fun secret -> leaks secret.Truth page.Narration) then
+                      page.Number ]
+
+    // The lines of the Resolver's note that are the DM's own: what the page must not read out.
+    let ownLines (notebook: DmNotebook) =
+        [ match notebook.Scene with
+          | Some scene ->
+              yield scene.Question
+              yield! scene.Endings
+          | None -> ()
+          yield! notebook.Agendas.Values
+          for note in notebook.Pending do
+              match note with
+              | Meanwhile step -> yield step
+              | Complication _
+              | SceneOver _ -> () ]
+
+    let echoPages =
+        [ for index, page in List.indexed pages do
+              if page.Number > 0 && page.Round.IsNone then
+                  if ownLines before[index] |> List.exists (fun line -> leaks line page.Narration) then
+                      page.Number ]
+
+    { PlotSteps = plotted.Length
+      MissingPlotSteps = if plotted.IsEmpty then 0 else turns |> List.filter _.Plotted.IsNone |> List.length
+      ScenesAnswered = notes |> List.filter (List.exists _.IsSceneOver) |> List.length
+      ClockSteps = final.Clocks |> List.sumBy _.Filled
+      ClocksFilled = final.Clocks |> List.filter (fun clock -> clock.Filled >= clock.Steps.Length) |> List.length
+      ClocksStopped = final.Clocks |> List.filter _.Stopped |> List.length
+      Complications = notes |> List.filter (List.exists _.IsComplication) |> List.length
+      CluesFound =
+        final.Secrets
+        |> List.sumBy (fun secret -> secret.Clues |> List.filter _.FoundOn.IsSome |> List.length)
+      SecretsEarned = final.Secrets |> List.filter Notebook.earned |> List.length
+      Secrets = final.Secrets.Length
+      SecretLeakPages = leakPages.Length
+      SecretLeaks = leakPages
+      NoteEchoPages = echoPages.Length
+      NoteEchoes = echoPages }
 
 /// A rejection's kind (#131): the op's case and its first reason, with the world's names, quoted text and numbers
 /// blanked, so "Fenn is in the party" and "Bram is in the party" count as one kind. `world`: after the page, so names
@@ -908,9 +937,12 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
       CalmHostilePeople = calmHostile |> List.filter isPerson |> List.map _.Name
       Repetition = repetition narrations isTurn
       Stalls = stalls pages worlds
+      Notebook = notebookMarks pages
       Timings =
         turns
-        |> List.collect (fun page -> page.Timings |> Map.toList)
+        // "repair" is 0.0 on a page with no repair (Pipeline writes it for every page): that is no reading (#153).
+        |> List.collect (fun page ->
+            page.Timings |> Map.toList |> List.filter (fun (stage, _) -> stage <> "repair" || page.Repaired))
         |> List.groupBy fst
         |> List.map (fun (stage, timings) -> stage, timings |> List.map snd)
         |> Map.ofList
@@ -930,3 +962,40 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
             |> List.filter (List.isEmpty >> not)
             |> List.length }
       Fight = fightOf pages worlds }
+
+// ---------- Retrieval (#31; docs/evals.md "Retrieval") ----------
+
+/// What retrieval did over a story's turn pages, from the counts each page's Timings carry when the switch is on
+/// (Pipeline.turn: "recall", "recalled", "recalledchars", "recallcandidates", "recallbelow", "recallfailed"). All 0 for
+/// a story played with it off. Counts, so stories pool by summing.
+type RecallMarks =
+    {
+        /// Turn pages on which retrieval ran (the switch on, no fight).
+        Pages: int
+        /// Of them, pages that had anything to recall from (a candidate).
+        WithCandidates: int
+        /// Of them, pages on which at least one item was recalled.
+        Recalled: int
+        Items: int
+        Characters: int
+        Candidates: int
+        /// Candidates that scored under the floor.
+        BelowFloor: int
+        /// Pages on which the embedder failed (the page was written with nothing recalled).
+        Failures: int
+    }
+
+/// The recall marks from a story's timings (StoryMetrics.Timings: each key's values over the turn pages that carry it).
+let recallMarks (timings: Map<string, float list>) : RecallMarks =
+    let values (key: string) = timings.TryFind key |> Option.defaultValue []
+    let total (key: string) = values key |> List.sumBy (fun value -> int (round value))
+    let positive (key: string) = values key |> List.filter (fun value -> value > 0.0) |> List.length
+
+    { Pages = (values "recall").Length
+      WithCandidates = positive "recallcandidates"
+      Recalled = positive "recalled"
+      Items = total "recalled"
+      Characters = total "recalledchars"
+      Candidates = total "recallcandidates"
+      BelowFloor = total "recallbelow"
+      Failures = total "recallfailed" }

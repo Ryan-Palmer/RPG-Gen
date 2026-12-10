@@ -3,7 +3,7 @@ import * as api from "./api.js";
 import type { Page, StoryHeader, StoryView, Tale, TurnEvent } from "./api.js";
 import { Book } from "./book.js";
 import type { Direction, Spread } from "./book.js";
-import { byId } from "./dom.js";
+import { byId, focusUnlessMoved } from "./dom.js";
 import { LivePage, leftPage, redrawPlate, rightPage, sketch, stageText } from "./pages.js";
 import type { PageContext } from "./pages.js";
 import { panelContent } from "./panels.js";
@@ -115,15 +115,16 @@ function updateControls(): void {
   next.disabled = state.writing || state.index >= latest();
   previous.setAttribute("aria-disabled", String(turning));
   next.setAttribute("aria-disabled", String(turning));
-  input.disabled = state.writing || !onLatest || !state.view;
+  // The whole party is dead (#126): on the last page the quill gives way to tear-out and fork; the server refuses turns.
+  const ended = state.view?.Ended === true && onLatest && !state.writing;
+  // Disabled as well as hidden once the tale has ended, so nothing is asked of it (suggested moves, #153).
+  input.disabled = state.writing || !onLatest || !state.view || ended;
   go.disabled = input.disabled;
   latestButton.hidden = onLatest || state.pages.length === 0;
   latestButton.disabled = state.writing;
   // Not while the page's picture is drawn (the server would hold the tear-out until it is), nor while a leaf turns.
   const engravingHere = state.engraving !== undefined && state.engraving.storyId === state.view?.Header.Id;
   tearOutButton.hidden = !onLatest || state.index === 0 || state.writing || engravingHere || turning;
-  // The whole party is dead (#126): on the last page the quill gives way to tear-out and fork; the server refuses turns.
-  const ended = state.view?.Ended === true && onLatest && !state.writing;
   taleEnd.hidden = !ended;
   quillRow.hidden = ended;
   endUndo.hidden = tearOutButton.hidden;
@@ -213,10 +214,7 @@ async function goTo(index: number): Promise<void> {
 }
 
 /** Put the focus back on the quill, unless the reader has moved it somewhere else meanwhile. */
-function focusQuill(): void {
-  const focused = document.activeElement;
-  if (!focused || focused === document.body || focused === input) input.focus();
-}
+const focusQuill = () => focusUnlessMoved(input);
 
 previous.addEventListener("click", () => void goTo(state.index - 1));
 next.addEventListener("click", () => void goTo(state.index + 1));
@@ -370,6 +368,8 @@ function onPicture(storyId: string, number: number, event: TurnEvent): void {
     if (state.view?.Header.Id === storyId) {
       state.view = { ...state.view, Pages: state.view.Pages.map(withPicture) };
       state.pages = state.pages.map(withPicture);
+      // The open Gallery shows the plate now, not when the panel is next drawn (#153).
+      if (state.panel === "gallery") renderPanel();
     }
     pictureDone(storyId, number);
     if (Object.keys(event.picture.Timings ?? {}).some((stage) => stage.startsWith("portrait-"))) void refreshPortraits(storyId);

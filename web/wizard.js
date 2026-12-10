@@ -5,6 +5,8 @@ function field(label, control, hint) {
 }
 const line = (name, max, placeholder, value = "") => Object.assign(el("input", { type: "text", name, maxlength: max, placeholder, autocomplete: "off" }), { value });
 const lines = (name, max, placeholder, value = "") => Object.assign(el("textarea", { name, maxlength: max, rows: 2, placeholder }), { value });
+/** Input types Enter moves through (#153): the typed fields, not checkboxes or buttons. */
+const textTypes = new Set(["text", "search", "number", "email", "url", "tel"]);
 const bonus = (score) => {
     const value = Math.floor((score - 10) / 2);
     return value >= 0 ? `+${value}` : `${value}`;
@@ -305,6 +307,20 @@ export function createWizard(offer, actions) {
         class: "wizard-intro",
         text: "Set the scene and make the party. The rules are the SRD's: the Standard Array, a background's +2 and +1, your class's skills and starting kit.",
     }), el("fieldset", { class: "wizard-section surprise-section" }, el("legend", { text: "Surprise me" }), field("One line", surpriseLine, "A world and party from a line; leave it empty for anything. You can change it all after."), surpriseButton, surpriseStatus), el("fieldset", { class: "wizard-section" }, el("legend", { text: "The world" }), field("Title", world.Title), field("Genre", world.Genre), field("Tone", world.Tone), field("Magic", world.Magic, "How it works and what it costs."), field("Limits", world.Limits, "What never happens in this world."), field("Art style", style, "Every picture of the tale is drawn in this style: portraits, pages and cover."), field("Difficulty", difficulty, "How strong the foes the tale brings on may be.")), el("fieldset", { class: "wizard-section" }, el("legend", { text: "Where it begins" }), field("Place", world.Place), field("Description", world.PlaceDescription, "What the party finds there."), field("Looks", world.PlaceLooks, "For the pictures."), field("Weather", world.Weather), field("Hour", hour)), el("fieldset", { class: "wizard-section" }, el("legend", { text: "The party" }), party, add), errors, el("div", { class: "wizard-actions" }, back, submit));
+    // Enter begins the tale only from the last text field (Ryan, 10 Dec, #153); elsewhere it moves to the next one.
+    form.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" || event.isComposing)
+            return;
+        const target = event.target;
+        if (!(target instanceof HTMLInputElement) || target === surpriseLine)
+            return;
+        const texts = Array.from(form.querySelectorAll("input, textarea")).filter((field) => !field.disabled && field !== surpriseLine && (field instanceof HTMLTextAreaElement || textTypes.has(field.type)));
+        const index = texts.indexOf(target);
+        if (index < 0 || index === texts.length - 1)
+            return;
+        event.preventDefault();
+        texts[index + 1].focus();
+    });
     form.addEventListener("submit", (event) => {
         event.preventDefault();
         submit.disabled = true;
