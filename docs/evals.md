@@ -157,6 +157,22 @@ Metrics:
   the page or the player's input. A cheap proxy for invented people and places.
 - Latency p50 / p95 per stage and per page. `Repair` is the seconds of the repair call on the pages that ran one; a page with no repair has no reading, not 0 (#153: before, every page counted and the p50 was 0 unless over half were repaired).
 
+### Latency (#34; a report, never a gate)
+
+Book quality comes first; a couple of minutes a turn is fine (Ryan). `RPGGen.Eval latency <run>[,<run>...]
+[--budgets <file>]` (no model) reads saved runs' turn pages (or a story folder, whose `pictures.jsonl` and
+`voice.jsonl` add the picture's and the voice's timings) and prints p50 / p95 per stage as a Markdown table:
+Interpret, Resolve, Side questions (the side questions' seconds summed per page), Repair (repaired pages only),
+Narrate, First text (`total - narrate + narrate_first`: the turn's start to the first narrated token), Whole page
+(`total`), Chronicle, Notebook (`plot`), Picture, Page then picture (`total + picture`), Voice and First audio
+(`voice-first`, from the voice's start). Count keys (`resampled`, `restadded`, ...) are not stages.
+
+Budgets: one p95 ceiling per stage in `evals/latency-budgets.json`, set 10 Dec from the dev runs
+`20261209-124450-falls-story` and `20261209-114132-merged-dev` (576 turn pages) as p95 x 1.5, rounded up to
+0.5 s. A stage whose p95 is above its budget is marked "over budget". Picture, voice, chronicle and notebook have no
+budget until saved runs carry them (one illustrated story has a single picture reading, 13.6 s; the eval Runner does
+not time the chronicle).
+
 ### Repetition (#33; descriptive, no pass mark)
 
 Offline measure of how much a story's narration repeats itself (`Metrics.repetition`; the model-judged half of #33 is

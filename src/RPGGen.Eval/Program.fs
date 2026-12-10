@@ -289,6 +289,13 @@ let main argv =
     | "compare" :: baseRuns :: newRuns :: rest ->
         // Per-item comparison of labelled runs (Interpreter or Resolver); comma-joined runs are pooled per side.
         Compare.run (Path.Combine(repoRoot, "evals", "runs")) baseRuns newRuns (rest |> List.contains "--all")
+    | "latency" :: runs :: rest ->
+        // p50/p95 per stage over saved runs' turn pages against evals/latency-budgets.json (#34; no model).
+        Latency.run
+            (Path.Combine(repoRoot, "evals", "runs"))
+            (flag "--budgets" rest
+             |> Option.defaultValue (Path.Combine(repoRoot, "evals", "latency-budgets.json")))
+            runs
     | "rescore" :: run :: rest ->
         // Story metrics recomputed from a saved run's pages (no model calls); a folder name or a path.
         let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
@@ -559,6 +566,6 @@ let main argv =
         0
     | _ ->
         eprintfn
-            "usage: RPGGen.Eval probe | play [--record <folder> | --script <file> | --skirmish [--record <folder>]] | labelled [--set confirm|owner|fight-orders|fight-orders-blind] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | ask-labelled [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] [--no-chronicle] [--notebook] [--fail-forward] [--recall] | rescore <run> [--out <file>] | quiz <run> [--label L] [--every N] [--without-chronicle] [--recall] | recall <run> [--lexical] [--floors] [--label L] | judge-story <run> [--repeats N] [--as NAME] [--scenarios a,b] [--seeds 1,2] | voice <story folder> [--out <file>] [--voice <url>] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--style KEY] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] [--sweep | --threshold P] | images label <run> [--all] [--out <file>] [--port N] [--no-open] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
+            "usage: RPGGen.Eval probe | play [--record <folder> | --script <file> | --skirmish [--record <folder>]] | labelled [--set confirm|owner|fight-orders|fight-orders-blind] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | ask-labelled [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] [--no-chronicle] [--notebook] [--fail-forward] [--recall] | rescore <run> [--out <file>] | latency <run>[,<run>...] [--budgets <file>] | quiz <run> [--label L] [--every N] [--without-chronicle] [--recall] | recall <run> [--lexical] [--floors] [--label L] | judge-story <run> [--repeats N] [--as NAME] [--scenarios a,b] [--seeds 1,2] | voice <story folder> [--out <file>] [--voice <url>] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--style KEY] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] [--sweep | --threshold P] | images label <run> [--all] [--out <file>] [--port N] [--no-open] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
 
         2
