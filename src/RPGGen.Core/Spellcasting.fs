@@ -364,6 +364,34 @@ let private names (text: string) (name: string) =
     let named = wordsOf name
     words.Contains named || words.Contains(" " + named.Replace(" ", "") + " ")
 
+/// Words that ask for magic without naming a spell: "cast", "a spell", "a cantrip".
+let private magicWords =
+    Regex(@"\b(?:cast(?:s|ing)?|spells?|cantrips?)\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+
+/// Whose spells the Interpreter is offered this turn (#119): the casting option and its spell note are there only when
+/// the player's words ask for magic, so every other turn keeps the schema and prompt it had before casts. Of `casters`
+/// (the party, or in a fight the members who can act), the casters the words name, or all of them when the words name
+/// none of `casters`; a named non-caster ("Bram casts fireball") narrows to nobody. Then offered when the words say
+/// cast, spell or cantrip, or name a spell one of those casters knows ("Fenn flicks a firebolt"); otherwise nobody.
+/// Quoted lines are a character speaking, not the player's orders.
+let offeredCasters (world: World) (input: string) (casters: CharacterId list) =
+    let voice = Cues.outsideQuotes input
+    let people = casters |> List.choose world.Characters.TryFind
+    let named = people |> List.filter (fun character -> (namedAt character voice).IsSome)
+
+    let knowers =
+        (if named.IsEmpty then people else named)
+        |> List.filter (fun character -> character.Spells |> Option.exists (not << Set.isEmpty))
+
+    let namesAKnownSpell =
+        knowers
+        |> List.exists (fun character ->
+            character.Spells
+            |> Option.defaultValue Set.empty
+            |> Set.exists (fun key -> Spells.tryFind key |> Option.exists (fun spell -> names voice spell.Name)))
+
+    if magicWords.IsMatch voice || namesAKnownSpell then knowers |> List.map _.Id else []
+
 /// What the words after one "cast" ask for.
 type private Asked =
     /// An SRD spell, by its full name.

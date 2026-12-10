@@ -77,12 +77,13 @@ let tests =
               Expect.equal (Prompts.spellNote compass compass.Party) "" "no note"
           }
 
-          test "the spell enum is the party's known spells, each once, sorted" {
-              let ids = Schema.Ids.ofWorld bell
+          test "the spell enum is the offered casters' known spells, each once, sorted" {
+              let ids = (Schema.Ids.ofWorld bell).offering bell bell.Party
 
               Expect.equal ids.Spells (known bell ysolde @ known bell fenn |> List.distinct |> List.sort) "union"
               Expect.isNonEmpty (known bell ysolde) "Ysolde knows spells"
               Expect.isNonEmpty (known bell fenn) "Fenn knows spells"
+              Expect.isEmpty (Schema.Ids.ofWorld bell).Spells "none unless offered"
 
               Expect.equal
                   (Schema.casesWithIds<ActionKind> ids)
@@ -91,7 +92,9 @@ let tests =
           }
 
           test "the caster party's Interpreter schema (snapshot)" {
-              snapshot "bell-interpretation.schema.json" (Schema.forType<Interpretation>(Schema.Ids.ofWorld bell))
+              snapshot
+                  "bell-interpretation.schema.json"
+                  (Schema.forType<Interpretation>((Schema.Ids.ofWorld bell).offering bell bell.Party))
           }
 
           test "in a fight, spells are those of the members who can act; anyone here may be a target" {
@@ -99,14 +102,45 @@ let tests =
                   { bellFight with
                       Characters = bellFight.Characters.Change(fenn, Option.map (fun fenn -> { fenn with Life = Down })) }
 
-              let ids = Schema.Ids.forFight PartySide fenceless (combat fenceless)
+              let ids, _, prompt =
+                  Pipeline.ordersRequest fenceless (combat fenceless) "" "Ysolde casts a spell on Fenn."
+
               Expect.equal ids.Spells (known bell ysolde |> List.sort) "Fenn is down"
               Expect.equal ids.Fighters [ "fenn"; "bandit"; "ysolde" ] "the downed may be healed"
+              Expect.isFalse (prompt.Contains "- Fenn:") "no note for Fenn"
           }
 
           test "the caster party's round orders schema (snapshot)" {
-              let ids = Schema.Ids.forFight PartySide bellFight (combat bellFight)
+              let ids =
+                  (Schema.Ids.forFight PartySide bellFight (combat bellFight)).offering bellFight bellFight.Party
+
               snapshot "bell-round-orders.schema.json" (Schema.forType<Orders.RoundOrders> ids)
+          }
+
+          test "words that ask for no magic get the request as before casts" {
+              let input = "Ysolde bows to the harbourmaster and asks about the missing bell."
+              let schema, prompt = Pipeline.interpretRequest bell "SLICE" input
+              Expect.equal schema (Schema.forType<Interpretation>(Schema.Ids.ofWorld bell)) "no Cast"
+              Expect.isFalse (schema.Contains "\"Cast\"") "no Cast case"
+              Expect.equal prompt (Prompts.interpretUser "SLICE" input) "no spell note"
+
+              let ids, orders, ordersPrompt = Pipeline.ordersRequest bellFight (combat bellFight) "SLICE" input
+              Expect.isEmpty ids.Spells "no spells in a fight"
+              Expect.isFalse (orders.Contains "\"Cast\"") "no Cast order"
+              Expect.isFalse (ordersPrompt.Contains "SPELLS:") "no spell note in a fight"
+          }
+
+          test "words that ask for a caster's spell offer that caster's spells only" {
+              let schema, prompt = Pipeline.interpretRequest bell "SLICE" "Fenn flicks a firebolt at the bandit."
+              Expect.stringContains schema "\"Cast\"" "Cast offered"
+              Expect.stringContains prompt "- Fenn:" "Fenn's note"
+              Expect.isFalse (prompt.Contains "- Ysolde:") "not Ysolde's"
+
+              let onlyYsolde =
+                  known bell ysolde |> List.filter (fun spell -> not (List.contains spell (known bell fenn)))
+
+              for spell in onlyYsolde do
+                  Expect.isFalse (schema.Contains $"\"{spell}\"") $"{spell} is Ysolde's alone"
           }
 
           test "the spell note lists each caster's own spells" {

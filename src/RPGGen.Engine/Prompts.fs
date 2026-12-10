@@ -423,8 +423,8 @@ let spellNote (world: World) (casters: CharacterId list) =
     if known.IsEmpty then
         ""
     else
-        "\n\nSPELLS: Cast is for a spell the actor knows, by its id, with the targets it is aimed at (none for a spell"
-        + " on the caster alone). A spell the actor does not know is Impossible.\n"
+        "\n\nSPELLS: Cast is for a spell the actor knows, by its id, with the creatures it is aimed at (none for a spell"
+        + " on the caster alone or aimed at a thing or a place). A spell the actor does not know is Impossible.\n"
         + String.Join("\n", known)
 
 // ---------- round pages (#99, docs/combat-rounds.md §5, §7): only ever in a prompt while a fight runs ----------

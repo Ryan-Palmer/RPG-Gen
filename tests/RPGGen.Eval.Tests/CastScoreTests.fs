@@ -41,7 +41,8 @@ let tests =
                   exploreItems
                   |> List.collect (fun item ->
                       let world = Fixtures.world item.Fixture
-                      let spells = (Schema.Ids.ofWorld world).Spells
+                      // Every spell the party knows: a superset of what any turn offers (`offeredCasters`).
+                      let spells = ((Schema.Ids.ofWorld world).offering world world.Party).Spells
 
                       world.Party
                       |> List.collect (allowedCasts world spells)
@@ -70,7 +71,7 @@ let tests =
                   |> List.collect (fun item ->
                       let world = Fixtures.world item.Fixture
                       let fight = world.Combat |> Option.defaultWith (fun () -> failtest "a fight")
-                      let ids = Schema.Ids.forFight PartySide world fight
+                      let ids = (Schema.Ids.forFight PartySide world fight).offering world world.Party
 
                       item.Labels
                       |> List.choose (fun label ->

@@ -311,19 +311,35 @@ let private partyOnly (world: World) (action: PlannedAction) =
     else
         action
 
+/// The Interpreter's request for these words (#119): its schema and its user prompt. The cast kind and the spell note
+/// are there only for the casters `Spellcasting.offeredCasters` picks; on any other turn both are as before casts.
+let interpretRequest (world: World) (slice: string) (input: string) =
+    let offered = Spellcasting.offeredCasters world input world.Party
+
+    Schema.forType<Interpretation>((Schema.Ids.ofWorld world).offering world offered),
+    Prompts.interpretUser slice input + Prompts.spellNote world offered
+
+/// The combat Interpreter's request for these words (#119): its ids, schema and user prompt, as `interpretRequest`
+/// with the members who can act as the casters.
+let ordersRequest (world: World) (fight: Combat) (slice: string) (input: string) =
+    let fightIds = Schema.Ids.forFight PartySide world fight
+    let offered = Spellcasting.offeredCasters world input (fightIds.Members |> List.map CharacterId)
+    let ids = fightIds.offering world offered
+
+    // At most one order per member who can act: the grammar ends a repetition loop there. Without it, a line for
+    // a downed member (not in the member list) looped the other member's order to the 16-item cap (skirmish
+    // recording, 9 Dec). Code still refuses a second order for one member.
+    ids,
+    Schema.forType<Orders.RoundOrders> ids |> Schema.capTopList "Orders" ids.Members.Length,
+    Prompts.ordersUser slice (Prompts.roundBlock world fight) input + Prompts.spellNote world offered
+
 let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct =
     task {
         use span = Telemetry.span "interpret"
         span.Tag("rpggen.input", input)
-        let schema = Schema.forType<Interpretation>(Schema.Ids.ofWorld world)
+        let schema, prompt = interpretRequest world slice input
 
-        let! result, _, call =
-            Llm.runJson<Interpretation>
-                engine.Interpreter
-                "Interpretation"
-                schema
-                (Prompts.interpretUser slice input + Prompts.spellNote world world.Party)
-                ct
+        let! result, _, call = Llm.runJson<Interpretation> engine.Interpreter "Interpretation" schema prompt ct
 
         engine.Calls.Enqueue call
 
@@ -422,19 +438,13 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: stri
     task {
         use span = Telemetry.span "orders"
         span.Tag("rpggen.input", input)
-        let ids = Schema.Ids.forFight PartySide world fight
+        let members = (Schema.Ids.forFight PartySide world fight).Members
 
-        if ids.Members.IsEmpty then
+        if members.IsEmpty then
             return Ok [], None, []
         else
-            // At most one order per member who can act: the grammar ends a repetition loop there. Without it, a line for
-            // a downed member (not in the member list) looped the other member's order to the 16-item cap (skirmish
-            // recording, 9 Dec). Code still refuses a second order for one member.
-            let schema = Schema.forType<Orders.RoundOrders> ids |> Schema.capTopList "Orders" ids.Members.Length
+            let _, schema, prompt = ordersRequest world fight slice input
 
-            let prompt =
-                Prompts.ordersUser slice (Prompts.roundBlock world fight) input
-                + Prompts.spellNote world (ids.Members |> List.map CharacterId)
 
             let! result, _, call = Llm.runJson<Orders.RoundOrders> engine.Orders "RoundOrders" schema prompt ct
             engine.Calls.Enqueue call

@@ -68,9 +68,11 @@ let strike
 
 /// A cast (#119), shared by the party's turn and a round page's turns. A spell aimed against its targets
 /// (`harmfulCast`) has an attack's guards: never on a companion (`ally`), and someone not hostile must be named, since
-/// the id enum forces some target even when the words name nobody here. Then `Decide.cast` checks the spell, the slot
-/// and the targets, and rolls. The rolls (an `Unrolled` for a cast that rolls none: darts, healing, a narrated spell)
-/// and events; Error is the refusal reason.
+/// the id enum forces some target even when the words name nobody here. A harmful spell with no target is aimed at a
+/// thing or a place ("burning hands at the crate"): `Decide.castAtThing` spends the slot and rolls nothing. Otherwise
+/// `Decide.cast` checks the spell, the slot and the targets, and rolls. The rolls (an `Unrolled` for a cast that rolls
+/// none: darts, healing, a narrated spell) and events; Error is the refusal reason, which says the spell is not cast
+/// (a refusal about a target alone read as the spell going off elsewhere, dev story 10 Dec).
 let castSpell
     (rng: Rng)
     (world: World)
@@ -81,11 +83,12 @@ let castSpell
     (targets: CharacterId list)
     =
     let found = targets |> List.choose world.Characters.TryFind
+    let harmful = (harmfulCast (Cast(spell, targets))).IsSome
 
     let guarded =
-        match harmfulCast (Cast(spell, targets)) with
-        | None -> Ok()
-        | Some _ ->
+        if not harmful then
+            Ok()
+        else
             match found |> List.tryFind ally with
             | Some companion -> Error $"{actor.Name} will not turn a spell on {companion.Name}, a companion"
             | None ->
@@ -97,18 +100,22 @@ let castSpell
                 | Some target -> Error $"there is no such foe here ({target.Name} is not hostile)"
                 | None -> Ok()
 
+    let request: Decide.Cast =
+        { Caster = actor.Id
+          Spell = Id.spell spell
+          SlotLevel = None
+          Targets = targets }
+
+    let spellName =
+        Spells.tryFind (Id.spell spell) |> Option.map _.Name |> Option.defaultValue (Id.spell spell)
+
     guarded
     |> Result.bind (fun () ->
-        Decide.cast
-            rng
-            world
-            { Caster = actor.Id
-              Spell = Id.spell spell
-              SlotLevel = None
-              Targets = targets }
+        (if harmful && targets.IsEmpty then Decide.castAtThing else Decide.cast) rng world request
         |> Result.mapError (String.concat "; ")
         |> Result.map (fun outcome ->
             (if outcome.Rolls.IsEmpty then [ Unrolled actor.Id ] else outcome.Rolls), outcome.Events))
+    |> Result.mapError (fun reason -> $"no {spellName} is cast: {reason}")
 
 /// A Prone character who can act stands up as part of their next action (#87, Ryan 9 Dec: as in the rules): the
 /// event to emit before the action, so its roll is made standing. Not for a rest (the rest stands them up), an

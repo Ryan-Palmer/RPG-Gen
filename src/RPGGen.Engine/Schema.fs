@@ -32,8 +32,8 @@ type Ids =
         Attacks: string list
         /// `FighterId`: anyone in the fight here and not dead, on either side (a spell's targets).
         Fighters: string list
-        /// `SpellId`: the spells the party knows (#119; in a fight, the members who can act), each once, sorted. Empty
-        /// for a party with no caster, which drops the cast kind and leaves the schema as it was.
+        /// `SpellId`: the spells offered this turn (#119; `offering`, from `Spellcasting.offeredCasters`), each once,
+        /// sorted. Empty unless offered, which drops the cast kind and leaves the schema as it was before casts.
         Spells: string list
     }
 
@@ -65,8 +65,12 @@ type Ids =
             Characters = world.Characters.Keys |> Seq.map Id.character |> Seq.toList
             Items = world.Items.Values |> Seq.filter live |> Seq.map (fun item -> Id.item item.Id) |> Seq.toList
             Locations = world.Locations.Keys |> Seq.map Id.location |> Seq.toList
-            Quests = world.Quests.Keys |> Seq.map Id.quest |> Seq.toList
-            Spells = Ids.spellsOf world world.Party }
+            Quests = world.Quests.Keys |> Seq.map Id.quest |> Seq.toList }
+
+    /// These ids with the spells of `casters` offered (#119; the casters from `Spellcasting.offeredCasters`).
+    member ids.offering (world: World) (casters: CharacterId list) =
+        { ids with
+            Spells = Ids.spellsOf world casters }
 
     /// The ids for one call in a fight: the world's, plus the role lists. `side` is whoever gives the orders
     /// (PartySide for the combat Interpreter, FoeSide for the Tactician); their targets are the other side's.
@@ -79,8 +83,7 @@ type Ids =
             Targets = Combat.targets world combat side |> characters
             Exits = Commands.exits world |> List.map (fun exit -> Id.location exit.To) |> List.distinct
             Attacks = Combat.attackNames world combat
-            Fighters = Combat.fighters world combat |> characters
-            Spells = Ids.spellsOf world (Combat.actors world combat PartySide) }
+            Fighters = Combat.fighters world combat |> characters }
 
 /// A JSON object with its properties in this order (the order is part of the schema text, and so of the cassette).
 let private node (props: (string * JsonNode) list) = JsonObject(props |> List.map KeyValuePair) :> JsonNode
