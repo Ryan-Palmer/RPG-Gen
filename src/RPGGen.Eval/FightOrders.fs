@@ -71,7 +71,8 @@ let setName (set: string option) =
     match set with
     | None -> Ok "fight-orders"
     | Some "blind" -> Ok "fight-orders-blind"
-    | Some other -> Error $"unknown set '{other}' (use blind, or no --set for the dev items)"
+    | Some "adversarial" -> Ok "fight-orders-adversarial"
+    | Some other -> Error $"unknown set '{other}' (use blind or adversarial, or no --set for the dev items)"
 
 let load (path: string) =
     use doc = JsonDocument.Parse(File.ReadAllText path)

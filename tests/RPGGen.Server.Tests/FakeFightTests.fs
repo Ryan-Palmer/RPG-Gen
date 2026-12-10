@@ -72,6 +72,35 @@ let tests =
               Expect.equal world.Characters[bram].Life Down "Bram is still down"
           }
 
+          test "a second fight gets its own wolf ids and plays through" {
+              let finished = Evolve.ofPages fight.Pages
+              let opening = fight.Pages.Length
+
+              let again =
+                  inputs
+                  |> List.fold
+                      (fun (pages: Page list) input ->
+                          match FakeFight.next (Evolve.ofPages pages) pages.Length input with
+                          | Some(Ok page) -> pages @ [ page ]
+                          | Some(Error reason) -> failwith reason
+                          | None -> failwith $"no fight page for {input}")
+                      fight.Pages
+
+              let world = Evolve.ofPages again
+              let wolves = world.Characters.Values |> Seq.filter (fun character -> character.Name.EndsWith "Wolf")
+              Expect.equal (Seq.length wolves) 4 "four wolves in all"
+              Expect.equal (wolves |> Seq.map _.Id |> Seq.distinct |> Seq.length) 4 "no id used twice"
+              Expect.isNone world.Combat "the second fight is won too"
+
+              Expect.isEmpty (Invariants.check finished world) "the whole story stays sound"
+
+              again
+              |> List.skip opening
+              |> List.iteri (fun index next ->
+                  let before = Evolve.ofPages (again |> List.take (opening + index))
+                  Expect.isEmpty (Invariants.checkPage before next) $"page {next.Number}")
+          }
+
           test "round 1: initiative, a foe closing in, a defaulted member" {
               let round = page 1
               Expect.equal round.Defaulted (Some [ bram ]) "Bram had no order"

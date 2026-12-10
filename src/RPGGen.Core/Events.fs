@@ -28,6 +28,8 @@ type Event =
     | QuestNoted of quest: QuestId * note: string
     | QuestEnded of quest: QuestId * status: QuestStatus
     | TimeAdvanced of minutes: int
+    /// Under a minute of game time (#1): added to `World.Seconds`, carrying whole minutes into the clock.
+    | SecondsPassed of seconds: int
     | WeatherSet of weather: string
     | XpGained of who: CharacterId * amount: int
     | LevelGained of who: CharacterId * level: int * hp: Hp // hp after (a downed character gains only maximum)

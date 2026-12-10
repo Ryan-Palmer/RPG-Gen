@@ -468,6 +468,19 @@ let casting =
               Expect.equal (who "bandit" split).Hp.Current ((who "bandit" casters).Hp.Current - 4) "darts 2 and 4"
           }
 
+          test "a spell that kills an NPC does not turn it Hostile, nor put a condition on it" {
+              let nearDeath = hurtBy ((who "wolf" casters).Hp.Current - 1) "wolf" casters
+              Expect.equal (who "wolf" nearDeath).Attitude Indifferent "calm until hit"
+
+              let _, missiled = castOk [ 4 ] nearDeath "wren" "magic-missile" None [ "wolf" ]
+              Expect.equal (who "wolf" missiled).Life Dead "Magic Missile killed it"
+              Expect.equal (who "wolf" missiled).Attitude Indifferent "a dead wolf is not angered"
+
+              let _, bolted = castOk [ 15; 7 ] nearDeath "wren" "fire-bolt" None [ "wolf" ]
+              Expect.equal (who "wolf" bolted).Life Dead "Fire Bolt killed it"
+              Expect.equal (who "wolf" bolted).Attitude Indifferent "nor by a spell attack"
+          }
+
           test "a buff with no mechanics is narrated: the slot is spent and Concentration held" {
               let outcome, after = castOk [ 1 ] casters "cora" "bless" None [ "wren"; "bram" ]
               Expect.equal outcome.Rolls [ Unrolled(CharacterId "cora") ] "no roll"
@@ -616,6 +629,50 @@ let concentration =
                   (Spellcasting.concentrationSave (Rng.fixedRolls []) casters wren.Id 5)
                   (None, [])
                   "no roll without Concentration"
+          }
+
+          test "the Concentration DC is half the damage taken, after a Rage's resistance" {
+              let _, slept = asleep ()
+
+              let raging =
+                  Evolve.fold
+                      slept
+                      [ FeatureStarted(
+                            CharacterId "wren",
+                            { Feature = Raging
+                              Ends = None
+                              EndsAfterRound = None }
+                        ) ]
+
+              // Hit points enough to stand the blows.
+              let sturdy =
+                  { raging with
+                      Characters =
+                          raging.Characters.Change(
+                              CharacterId "wren",
+                              Option.map (fun wren ->
+                                  { wren with
+                                      Hp =
+                                          { wren.Hp with
+                                              Max = 200
+                                              Current = 200 } })
+                          ) }
+
+              let wren = who "wren" sturdy
+              // 30 piercing is 15 after the Rage: DC 10 (1 + Con 1 fails it); unresisted, 30 would be DC 15.
+              let resisted = Decide.damageRolled (Rng.fixedRolls [ 1 ]) sturdy false wren 30 Piercing "an arrow"
+
+              Expect.contains
+                  resisted
+                  (ConcentrationEnded(CharacterId "wren", "sleep", "failed a DC 10 Constitution save (2)"))
+                  "DC from the 15 taken"
+
+              let burned = Decide.damageRolled (Rng.fixedRolls [ 1 ]) sturdy false wren 30 Fire "a torch"
+
+              Expect.contains
+                  burned
+                  (ConcentrationEnded(CharacterId "wren", "sleep", "failed a DC 15 Constitution save (2)"))
+                  "fire is not resisted"
           }
 
           test "Concentration ends when the caster falls, dies or is incapacitated" {

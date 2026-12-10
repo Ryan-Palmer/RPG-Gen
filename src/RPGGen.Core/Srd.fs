@@ -393,6 +393,32 @@ let healDice =
     | Greater -> Some(Dice.d 4 4 |> Dice.plus 4)
     | Full -> None
 
+// ---------- travel (#1) ----------
+
+/// Minutes per mile at a travel pace (SRD 5.2.1 Travel Pace: Slow 2, Normal 3, Fast 4 miles an hour); difficult
+/// terrain halves the speed, so doubles this.
+let minutesPerMile (pace: Pace) (terrain: Terrain) =
+    let open' =
+        match pace with
+        | Pace.Slow -> 30
+        | Pace.Normal -> 20
+        | Pace.Fast -> 15
+
+    match terrain with
+    | Terrain.Open -> open'
+    | Terrain.Rough -> open' * 2
+
+/// Hours of marching in a day (SRD 5.2.1: the pace's miles per day assume 8 hours of travel).
+let marchingHoursPerDay = 8
+
+/// Minutes a journey of `miles` takes: the marching time, plus the rest of the day (16 hours) after each full day of
+/// marching that the journey goes on past. Nothing else happens in those nights: a rest is its own page.
+let travelMinutes (miles: int) (pace: Pace) (terrain: Terrain) =
+    let marching = max 0 miles * minutesPerMile pace terrain
+    let day = marchingHoursPerDay * 60
+    let nights = if marching = 0 then 0 else (marching - 1) / day
+    marching + nights * (24 * 60 - day)
+
 // ---------- NPC stat blocks ----------
 
 /// A stat block's Multiattack action (SRD 5.2.1), as data.

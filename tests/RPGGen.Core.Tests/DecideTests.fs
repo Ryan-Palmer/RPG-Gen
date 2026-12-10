@@ -594,7 +594,9 @@ let tests =
           }
 
           test "new things get ids from their names, uniquely" {
-              let withSecond, _ = apply world [ npc "Old Tam" None ]
+              // The first Old Tam is dead, so a second may be made (a living one is refused, #55).
+              let buried = Evolve.fold world [ LifeChanged(CharacterId "old-tam", Dead) ]
+              let withSecond, _ = apply buried [ npc "Old Tam" None ]
               Expect.isTrue (withSecond.Characters.ContainsKey(CharacterId "old-tam-2")) "second Old Tam"
           }
 
@@ -709,6 +711,40 @@ let tests =
               Expect.equal (bram' rested).HitDice.Current 1 "two dice spent"
           }
 
+          test "a named person already present is not created again, and the error names their id (#55)" {
+              let refusal op =
+                  match decide [ 1 ] world op with
+                  | Error errors -> String.concat " | " errors
+                  | Ok events -> failtestf "expected a refusal, got %A" events
+
+              Expect.stringContains (refusal (npc "Old Tam" None)) "'old-tam'" "the same name"
+              Expect.stringContains (refusal (npc "old tam" None)) "'old-tam'" "case does not matter"
+              Expect.stringContains (refusal (npc "The Old Tam 2" None)) "'old-tam'" "nor numbers, fillers or order"
+
+              // A party member counts too, and anyone not dead.
+              Expect.stringContains (refusal (npc "Bram" None)) "'bram'" "a player character"
+              Expect.isOk (decide [ 1 ] world (npc "Tamsin" None)) "a different name is fine"
+          }
+
+          test "the guard lets through kinds and crowds, the dead, and people elsewhere (#55)" {
+              // "Wolf" is a kind, not a name: another wolf may come.
+              Expect.isOk (decide [ 1 ] world (npc "Wolf" (Some "wolf"))) "a second wolf"
+              Expect.isOk (decide [ 1 ] world (npc "Hooded Figure" None)) "a role"
+
+              let tam = world.Characters[CharacterId "old-tam"]
+              let dead = Evolve.fold world [ LifeChanged(tam.Id, Dead) ]
+              Expect.isOk (decide [ 1 ] dead (npc "Old Tam" None)) "the dead are not present"
+
+              let away =
+                  Evolve.fold
+                      world
+                      [ CharacterMoved(
+                            tam.Id,
+                            world.Locations.Keys |> Seq.find (fun place -> place <> world.PartyLocation)
+                        ) ]
+
+              Expect.isOk (decide [ 1 ] away (npc "Old Tam" None)) "someone elsewhere is a different matter"
+          }
           test "a new character's kit gets distinct ids for things with the same name" {
               let pip: Op =
                   CreateCharacter

@@ -41,6 +41,8 @@ type Engine =
         WorldRoller: Llm.Agent
         /// The DM answering a player's question between pages (#120); never part of a turn.
         Asker: Llm.Agent
+        /// A title for a chapter that has just begun (#113); never part of a turn's own calls.
+        ChapterTitler: Llm.Agent
         /// For direct calls that need what the Agent Framework does not surface (logprobs: the roll check).
         Http: HttpClient
         Settings: Llm.Settings
@@ -60,6 +62,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       Suggester = Llm.agent client "suggester" Prompts.suggester 0.9f
       WorldRoller = Llm.agent client "worldroller" Prompts.worldRoller 0.9f
       Asker = Llm.agent client "asker" Prompts.asker 0.4f
+      ChapterTitler = Llm.agent client "chaptertitler" Prompts.chapterTitler 0.6f
       Http = http
       Settings = settings
       Calls = Collections.Concurrent.ConcurrentQueue()
@@ -147,6 +150,7 @@ let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit)
               Rejected = []
               Repaired = false
               Asides = None
+              ChapterTitle = None
               FirstOps = None
               FirstRejected = None
               Events = events
@@ -585,15 +589,18 @@ type Attempt =
 
 /// Apply one answer: drop its AdvanceTime ops if the party rested (Mechanics.restTime) and any bludgeoning Damage to
 /// someone who falls on the page (Mechanics.fallDamage); both are code's own decisions, not rule rejections, so the
-/// dropped ops are neither rejected nor requested. Then apply the rest.
+/// dropped ops are neither rejected nor requested. The page's time passes first (`Decide.pageTime`, #1: nothing on a
+/// rest page or in a fight), so conditions already running can end and one the page adds starts at its end. Then
+/// apply the rest.
 let attempt (context: Decide.Ctx) (world: World) (rested: bool) (raw: Resolution) =
     let afterRest, restDropped = Mechanics.restTime rested raw.Ops
     let ops, fallDropped = Mechanics.fallDamage afterRest
-    let after, events, rejected = Decide.applyOps context world ops
+    let time = Decide.pageTime world rested raw.Time
+    let after, events, rejected = Decide.applyOps context (Evolve.fold world time) ops
 
     { Resolution = { raw with Ops = ops }
       World = after
-      Events = events
+      Events = time @ events
       Rejected = rejected
       RestDropped = restDropped |> List.map _.Op
       FallDropped = fallDropped |> List.map _.Op }
@@ -615,7 +622,7 @@ type Resolved =
     {
         Resolution: Resolution
         World: World // after mechanics and the accepted ops
-        Events: Event list // from the accepted ops only (mechanics events are in the Mechanics.Outcome)
+        Events: Event list // the page's time and the accepted ops (mechanics events are in the Mechanics.Outcome)
         Rejected: Rejection list
         RestDropped: Op list // of the kept answer (Attempt.RestDropped)
         FallDropped: Op list // of the kept answer (Attempt.FallDropped)
@@ -967,6 +974,7 @@ let turn
               Rejected = rejected
               Repaired = repaired
               Asides = None
+              ChapterTitle = None
               FirstOps = if repaired then Some first else None
               FirstRejected = if repaired then Some rejected1 else None
               Events = allEvents
@@ -998,6 +1006,20 @@ let suggest (engine: Engine) (prompt: string) (ct: CancellationToken) =
                     Careful = Prompts.tidyMove moves.Careful
                     Strange = Prompts.tidyMove moves.Strange })
             // The first line is for the reader; the page shows no chips on any failure anyway.
+            |> Result.mapError (fun error -> error.Split('\n')[0])
+    }
+
+/// A title for a chapter that has just begun (#113). `prompt` is Prompts.chapterTitleUser over the players' view only.
+/// Returns the model's words as written (the caller tidies and checks them: Prompts.tidyChapterTitle); never part of a
+/// turn, and the call is not queued in `engine.Calls`.
+let titleChapter (engine: Engine) (prompt: string) (ct: CancellationToken) =
+    task {
+        let! result, _, _ =
+            Llm.runJson<Schema.ChapterTitle> engine.ChapterTitler "chaptertitle" Schema.chapterTitle prompt ct
+
+        return
+            result
+            |> Result.map (fun (reply: Schema.ChapterTitle) -> reply.Title)
             |> Result.mapError (fun error -> error.Split('\n')[0])
     }
 

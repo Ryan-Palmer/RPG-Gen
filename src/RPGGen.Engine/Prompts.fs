@@ -325,7 +325,10 @@ attack damage and rests. Decide what happens because of the action and the resul
 state changes as ops. Respect the dice: a failure fails (perhaps with a cost), a success succeeds.
 
 Write the Beat first: two to four plain sentences saying what happens, including how people react. Then the
-ops that make the beat true. Every change that matters later must be an op; the narrator may not invent any.
+Time the page takes, as a DM would judge it: Moments (Seconds, under a minute) for a quick act or exchange;
+Minutes for searching, a talk, a climb or a short walk; Hours for long work or waiting; Travel for a journey,
+with its Miles, Pace (Slow, Normal or Fast) and Terrain (Rough for forest, swamp, snow, rubble or mountains),
+and code works out how long it takes. Then the ops that make the beat true. Every change that matters later must be an op; the narrator may not invent any.
 Anything new the beat brings into the story that the party could use, open, take, talk to or go to later (a
 container, an object, a person, a way onward) must be created now, or it does not exist.
 
@@ -357,7 +360,6 @@ Op rules:
   their descriptions: mark lasting changes to a place with SetTag.
 - AwardXp only for a real achievement: Low (a clever solution), Moderate (a hard-won success), High (a quest
   completed or a dangerous foe overcome).
-- AdvanceTime when real time passes (searching a room 10, a long walk 60 or more).
 - ChangeGold in copper (1 gp = 100 cp); negative to pay.
 - StartQuest when the party takes on a task or swears to a goal that lasts beyond this page (Title: a few
   words; Goal: what counts as done). UpdateQuest, CompleteQuest or FailQuest for a quest already in the state.
@@ -828,6 +830,123 @@ let tidyMove (move: string) =
         match cut.LastIndexOf ' ' with
         | space when space > 0 -> cut.Substring(0, space).TrimEnd(',', ';', ':') + "…"
         | _ -> cut + "…"
+
+// ---------- Chapter titles (#113) ----------
+
+/// The chapter titler: one short title for a chapter that has just begun. It sees only what the players know (the
+/// players' view: journal summaries and the page's own words, never the state slice), so a title cannot give a secret
+/// away. No example titles (docs/holly-lessons.md: quoted phrasings become stock phrases), and nothing in the prompt
+/// is quoted, so the model has no quotation marks to copy.
+let chapterTitler =
+    """You title the chapters of a D&D storybook. A new chapter has just begun, and you write its title.
+You see only what the players know. Write one title of two to six words, in title case, with no numbering and no final
+full stop. Name what the chapter turns on: a place, a person, a thing or a danger that appears below. Use only names
+that appear below. Never hint at anything the players have not seen. Do not repeat the title of an earlier chapter,
+nor reuse its main word. The plain name given below says only where or why the chapter begins: you may improve on it."""
+
+/// The chapter titler's user turn, from players-safe parts only: the story's title, the chapter's plain name (made by
+/// code from places and quests the players know), the earlier chapters' lines ("Chapter II: ..."), the summaries of the
+/// pages just before it, and the page that begins it (its summary and words).
+let chapterTitleUser
+    (story: string)
+    (plainName: string)
+    (earlier: string list)
+    (recent: string list)
+    (summary: string)
+    (narration: string)
+    =
+    let section (title: string) (lines: string list) = if lines.IsEmpty then [] else [ ""; title; yield! lines ]
+
+    [ $"STORY: {story.Trim()}"
+      $"PLAIN NAME FOR THIS CHAPTER: {plainName.Trim()}"
+      yield! section "EARLIER CHAPTERS:" earlier
+      yield!
+          section "THE PAGES JUST BEFORE IT (one line per page):" (recent |> List.map (fun line -> $"- {line.Trim()}"))
+      ""
+      "THE PAGE THAT BEGINS THE CHAPTER:"
+      if not (String.IsNullOrWhiteSpace summary) then
+          summary.Trim()
+      if not (String.IsNullOrWhiteSpace narration) then
+          narration.Trim()
+      ""
+      "The title of the chapter that begins on this page:" ]
+    |> String.concat "\n"
+
+/// The longest title the book shows, in words and in characters.
+let maxTitleWords = 8
+let maxTitleLength = 60
+
+/// A title as the book shows it, or None when the model's words are not a usable title: one line, spaces collapsed,
+/// surrounding quotation marks, a "Chapter II:" prefix and a final full stop removed; empty, over `maxTitleWords` words
+/// or `maxTitleLength` characters is None (the chapter keeps its code-made name).
+let tidyChapterTitle (title: string) : string option =
+    let single =
+        String.Join(" ", title.Split([| ' '; '\t'; '\r'; '\n' |], StringSplitOptions.RemoveEmptyEntries))
+
+    let unprefixed =
+        System.Text.RegularExpressions.Regex.Replace(
+            single,
+            @"^chapter\s+([0-9]+|[ivxlcdm]+|[a-z]+)\s*[:.\-–—]\s*",
+            "",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase
+        )
+
+    let cleaned = unprefixed.Trim().Trim('"', '\'', '“', '”', '‘', '’', '«', '»').TrimEnd('.', ' ').Trim()
+
+    let words = cleaned.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length
+
+    if cleaned = "" || words > maxTitleWords || cleaned.Length > maxTitleLength then
+        None
+    else
+        Some cleaned
+
+// ---------- Player-bot (evals only; docs/PLAN.md "Scenarios", #122) ----------
+
+/// How the player-bot plays. Passive (#122): it never pushes the story, so a DM with no plan of its own shows up as a
+/// stalled scene (docs/evals.md "Stalled scenes").
+type Persona = | Passive
+
+/// A persona from a scenario file's "persona" value.
+let persona (name: string) =
+    match name.Trim().ToLowerInvariant() with
+    | "passive" -> Ok Passive
+    | other -> Error $"unknown persona \"{other}\" (known: passive)"
+
+/// The player-bot's instructions. Like the suggester it sees only the players' view, and it quotes no example moves
+/// (docs/holly-lessons.md: quoted phrasings become stock phrases).
+let playerBot (persona: Persona) =
+    let common =
+        """You play the party in a D&D storybook game: you write what the party does next, as a reader would type it.
+You see only what the players know. Write one or two short sentences in plain words, naming who acts when it
+matters. Say only what the party tries; never say how it turns out and never describe the world."""
+
+    let style =
+        match persona with
+        | Passive ->
+            """Play a passive party. React to what is in front of you and never push the story on yourselves: look
+around, listen, wait, talk with the people already here, answer what you are asked, follow when someone leads.
+Do not choose a goal, set off for a new place, start a fight or open a new line of inquiry unless the latest page
+puts it directly in front of the party."""
+
+    $"{common}\n{style}"
+
+/// The page summaries the player-bot sees: the latest few, oldest first.
+let playerBotJournal = 6
+
+/// The player-bot's user turn, from players-safe parts only: the party's names, the people with the party, the
+/// pages' one-line summaries (the reader's journal) and the latest page's words. Never the state slice.
+let playerBotUser (party: string list) (people: string list) (journal: string list) (latestPage: string) =
+    let recent = journal |> List.skip (max 0 (journal.Length - playerBotJournal))
+
+    let section (title: string) (lines: string list) = if lines.IsEmpty then [] else [ ""; title; yield! lines ]
+
+    [ $"""THE PARTY: {String.Join(", ", party)}"""
+      yield! section "PEOPLE WITH THE PARTY:" (people |> List.map (fun name -> $"- {name}"))
+      yield! section "STORY SO FAR (one line per page):" (recent |> List.map (fun line -> $"- {line.Trim()}"))
+      yield! section "THE LATEST PAGE:" (if String.IsNullOrWhiteSpace latestPage then [] else [ latestPage.Trim() ])
+      ""
+      "What does the party do now?" ]
+    |> String.concat "\n"
 
 // ---------- Roll a world (#42) ----------
 

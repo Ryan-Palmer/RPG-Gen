@@ -808,6 +808,26 @@ let hooks =
 
               Expect.isTrue (ClassFeatures.sneakAttackApplies alone mira wolf swordData Advantage) "Advantage does"
 
+              // Poisoned (Disadvantage) against a Stunned wolf (Advantage): the d20 shows Normal, but the SRD wants no
+              // Disadvantage at all, so neither the ally nor the cancelled Advantage will do.
+              let cancelled =
+                  world |> set [ ConditionAdded(mira.Id, Poisoned, None); ConditionAdded(wolf.Id, Stunned, None) ]
+
+              Expect.isFalse
+                  (ClassFeatures.sneakAttackApplies
+                      cancelled
+                      (who "mira" cancelled)
+                      (who "wolf" cancelled)
+                      swordData
+                      Normal)
+                  "Advantage and Disadvantage cancelled"
+
+              let stunned = world |> set [ ConditionAdded(wolf.Id, Stunned, None) ]
+
+              Expect.isTrue
+                  (ClassFeatures.sneakAttackApplies alone (who "mira" stunned) (who "wolf" stunned) swordData Advantage)
+                  "Advantage with no Disadvantage anywhere"
+
               let extra, events = Decide.sneakAttack (Rng.fixedRolls [ 3 ]) world mira (Some sword) (hit Normal false)
               Expect.equal extra 3 "1d6"
 
@@ -842,7 +862,7 @@ let hooks =
               | other -> failtestf "%A" other
 
               match Decide.tacticalMind (Rng.fixedRolls [ 1 ]) level2 failed with
-              | Some(Checked(_, _, _, _, false), []) -> ()
+              | Some(unchanged, []) -> Expect.equal unchanged failed "the original roll, not the boosted total"
               | other -> failtestf "still failing, kept: %A" other
 
               Expect.isNone (Decide.tacticalMind (Rng.fixedRolls []) party failed) "level 1 has none"

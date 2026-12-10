@@ -50,6 +50,7 @@ let pageOf number events shot : Page =
       Rejected = []
       Repaired = false
       Asides = None
+      ChapterTitle = None
       FirstOps = None
       FirstRejected = None
       Events = events

@@ -52,6 +52,15 @@ type Repetition =
       RepeatedWithin: int // of them, occurrences beyond the first on the same page
       Top: PhraseCount list } // phrases on two or more scored pages, most pages first
 
+/// Stalled scenes (#122; docs/evals.md "Stalled scenes"), over turn pages. Counts, so stories pool by summing.
+type Stalls =
+    { SamePlacePages: int // the party is where it was before the page
+      NoNewsPages: int // no substantive event
+      RepeatedPages: int // repeated share of the page's phrases at least stallRepeat
+      StuckPages: int // all three
+      Runs: int list // the length of each stall: stallLength or more consecutive stuck turn pages
+      LongestRun: int } // the longest run of consecutive stuck turn pages, any length
+
 type StoryMetrics =
     { Pages: int // turns played (excluding the opening); round pages are counted apart, in RoundMarks
       TurnFailures: int
@@ -79,6 +88,7 @@ type StoryMetrics =
       CalmHostileCreated: int // Hostile NonPlayers created on calm pages
       CalmHostilePeople: string list // of them, the ones no monster word names, one per creation
       Repetition: Repetition // docs/evals.md "Repetition": over turn pages, information only
+      Stalls: Stalls // docs/evals.md "Stalled scenes": information only
       Timings: Map<string, float list>
       RoundMarks: RoundMarks
       Fight: FightMetrics }
@@ -204,134 +214,8 @@ let unknownNames (sliceText: string) (text: string) =
     |> Seq.distinct
     |> Seq.toList
 
-let private fillers = set [ "the"; "a"; "an" ]
-
-/// A name's words ignoring case, numbers, "the"/"a"/"an" and order: "The Chapel Keeper 2" -> "chapel keeper".
-let nameKey (name: string) =
-    Regex.Matches(name.ToLowerInvariant(), "[a-z']+")
-    |> Seq.map _.Value
-    |> Seq.filter (fillers.Contains >> not)
-    |> Seq.sort
-    |> String.concat " "
-
-/// Words that describe a kind, a role or a look, not a person (docs/evals.md, Recreations, 9 Dec, #58): the SRD
-/// stat block keys and names, plus the creature, role and descriptor words the saved dev runs use in names.
-let private genericWords =
-    let statBlockWords =
-        Srd.statBlocks
-        |> List.collect (fun block -> [ block.Key; block.Name ])
-        |> List.collect (fun text -> Regex.Matches(text.ToLowerInvariant(), "[a-z]+") |> Seq.map _.Value |> Seq.toList)
-
-    let listed =
-        [ // kinds
-          "goblin"
-          "wolf"
-          "skeleton"
-          "zombie"
-          "rat"
-          "spider"
-          "bandit"
-          "thug"
-          "cultist"
-          "ghoul"
-          "beast"
-          "bear"
-          "boar"
-          "orc"
-          "kobold"
-          "bat"
-          "crab"
-          "snake"
-          "scout"
-          "ogre"
-          "dwarf"
-          "guard"
-          "monster"
-          "creature"
-          "predator"
-          "horror"
-          "sentry"
-          "warrior"
-          "captain"
-          "noble"
-          "priest"
-          "knight"
-          "commoner"
-          // roles and kinds of person
-          "man"
-          "woman"
-          "person"
-          "stranger"
-          "figure"
-          "silhouette"
-          "thief"
-          "intruder"
-          "scavenger"
-          "gondolier"
-          "fisherman"
-          "officer"
-          "customs"
-          "keeper"
-          "watcher"
-          "whistler"
-          "dweller"
-          "lurker"
-          "stalker"
-          "skulker"
-          "skitterer"
-          "crawler"
-          "shadow"
-          "cloak"
-          "hermit"
-          "local"
-          "villager"
-          "merchant"
-          "sailor"
-          "dockworker"
-          // looks and places
-          "old"
-          "young"
-          "dread"
-          "dreadful"
-          "shadowy"
-          "shadowed"
-          "shadows"
-          "wet"
-          "pale"
-          "grey"
-          "gray"
-          "black"
-          "hooded"
-          "veiled"
-          "black-veiled"
-          "watchful"
-          "scraping"
-          "scavenging"
-          "drowned"
-          "cave"
-          "woods"
-          "salt"
-          "silent"
-          "weary"
-          "grizzled"
-          "large"
-          "small"
-          "lean"
-          "hungry"
-          "quiet"
-          "weathered"
-          "lone"
-          "lost" ]
-
-    set (statBlockWords @ listed)
-
-/// A named person: a name with at least one word that is not generic. "Goblin", "Goblin 2", "Cave Dweller",
-/// "Hooded Figure", "The Watcher" and "Gondolier" are kinds, roles or epithets; "Barnaby" and "Old Man Kaelen" are
-/// names. (The stat block is no test: every NPC has one, a commoner when none is chosen.)
-let isNamedPerson (name: string) =
-    Regex.Matches(name.ToLowerInvariant(), "[a-z]+")
-    |> Seq.map _.Value
-    |> Seq.exists (fun word -> not (fillers.Contains word) && not (genericWords.Contains word))
+let nameKey = Names.nameKey
+let isNamedPerson = Names.isNamedPerson
 
 /// The named non-player characters this page creates under the name of someone who, in the state before the page
 /// (what the Resolver saw), is not dead (Down counts) and is at the party's location or where the new one is made.
@@ -545,6 +429,120 @@ let fightOf (pages: Page list) (worlds: World list) =
         |> List.choose (fun (index, page) ->
             fightAt index |> Option.bind (fun combat -> roundOrderNarration worlds[index] combat page.Narration)) }
 
+// ---------- Stalled scenes (#122; docs/evals.md "Stalled scenes") ----------
+
+/// The smallest repeated share (phrases already used on any earlier page) for a page to count as repeated prose.
+let stallRepeat = 0.03
+
+/// The fewest consecutive stuck turn pages that make a stall.
+let stallLength = 3
+
+/// An event that moves the story on. Exhaustive on purpose: a new event case must be classed here.
+let substantive (event: Event) =
+    match event with
+    | CharacterCreated _
+    | ItemCreated _
+    | LocationCreated _
+    | ExitAdded _
+    | CharacterMoved _
+    | PartyMoved _
+    | ItemTransferred _
+    | ItemDestroyed _
+    | Damaged _
+    | LifeChanged _
+    | AttitudeChanged _
+    | FactSet _
+    | LoreAdded _
+    | QuestStarted _
+    | QuestNoted _
+    | QuestEnded _
+    | XpGained _
+    | LevelGained _
+    | FightBegan _
+    | CombatantJoined _
+    | FightEnded _ -> true
+    | StoryBegan _
+    | Healed _
+    | ConditionAdded _
+    | ConditionRemoved _
+    | ExhaustionSet _
+    | TagSet _
+    | TagRemoved _
+    | TimeAdvanced _
+    | SecondsPassed _
+    | WeatherSet _
+    | Equipped _
+    | Unequipped _
+    | ArmorClassSet _
+    | ResourceSet _
+    | HitDiceSet _
+    | GoldChanged _
+    | DescriptionUpdated _
+    | NotebookUpdated _
+    | RoundBegan _
+    | CombatantLeft _
+    | ZoneChanged _
+    | RoundTimerSet _
+    | RoundTimerCleared _
+    | DeathSaveRolled _
+    | ResourceGranted _
+    | SpellsSet _
+    | ConcentrationStarted _
+    | ConcentrationEnded _
+    | FeatureStarted _
+    | FeatureEnded _
+    | TemporaryHpGained _ -> false
+
+/// The share of a page's distinct phrases already used on any earlier page (the per-page RepetitionAcross).
+let repeatedShare (narrations: string list) (index: int) =
+    let one = repetition narrations ((=) index)
+    if one.PhrasesAcross = 0 then 0.0 else float one.RepeatedAcross / float one.PhrasesAcross
+
+/// Lengths of the runs of `true` in `stuck`; `None` (a round page) and `Some false` both end a run.
+let stuckRuns (stuck: bool option list) =
+    let current, finished =
+        stuck
+        |> List.fold
+            (fun (current, finished) page ->
+                match page with
+                | Some true -> current + 1, finished
+                | _ when current > 0 -> 0, current :: finished
+                | _ -> 0, finished)
+            (0, [])
+
+    (if current > 0 then current :: finished else finished) |> List.rev
+
+/// Stalled scenes over `pages` (the opening first); `worlds[index]` is the state after page `index`.
+let stalls (pages: Page list) (worlds: World list) =
+    let narrations = pages |> List.map _.Narration
+
+    // Per turn page: same place, no news, repeated prose. None for round pages (they end a run).
+    let flags =
+        [ for index in 1 .. pages.Length - 1 ->
+              if pages[index].Round.IsSome then
+                  None
+              else
+                  Some(
+                      worlds[index - 1].PartyLocation = worlds[index].PartyLocation,
+                      not (pages[index].Events |> List.exists substantive),
+                      repeatedShare narrations index >= stallRepeat
+                  ) ]
+
+    let turns = flags |> List.choose id
+    let count test = turns |> List.filter test |> List.length
+
+    let runs =
+        flags
+        |> List.map (Option.map (fun (same, quiet, repeated) -> same && quiet && repeated))
+        |> stuckRuns
+
+    { SamePlacePages = count (fun (same, _, _) -> same)
+      NoNewsPages = count (fun (_, quiet, _) -> quiet)
+      RepeatedPages = count (fun (_, _, repeated) -> repeated)
+      StuckPages = count (fun (same, quiet, repeated) -> same && quiet && repeated)
+      Runs = runs |> List.filter (fun length -> length >= stallLength)
+      LongestRun = if runs.IsEmpty then 0 else List.max runs }
+
 let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
     // Round pages are reported apart (RoundMarks), so every Phase 1 mark below is over the other pages only.
     let isTurn index = index > 0 && pages[index].Round.IsNone
@@ -642,6 +640,7 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
       CalmHostileCreated = calmHostile.Length
       CalmHostilePeople = calmHostile |> List.filter isPerson |> List.map _.Name
       Repetition = repetition narrations isTurn
+      Stalls = stalls pages worlds
       Timings =
         turns
         |> List.collect (fun page -> page.Timings |> Map.toList)

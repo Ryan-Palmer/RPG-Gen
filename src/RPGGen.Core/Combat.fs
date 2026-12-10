@@ -364,6 +364,8 @@ module Combat =
             /// Who is dodging now: from its own turn (an order, or a foe left with nobody to fight) to the start of its
             /// next, so a Dodge from last round lasts until the dodger's turn this round.
             Dodgers: Set<CharacterId>
+            /// Who stood up from Prone at the start of their turn this round (#87): half their movement is spent.
+            Stood: Set<CharacterId>
         }
 
     let private add (state: State) roll events =
@@ -443,6 +445,9 @@ module Combat =
 
         match line.Ranged, zone with
         | false, Far when inOrder -> add state (Closed(attacker.Id, targetId, Near)) [ ZoneChanged(foe, Near) ]
+        // Standing up spent half the movement (#87), so moving in from Near takes the rest of the turn: no strike.
+        | false, Near when inOrder && state.Stood.Contains attacker.Id ->
+            add state (Closed(attacker.Id, targetId, Close)) [ ZoneChanged(foe, Close) ]
         | false, Near when inOrder -> strike state [ ZoneChanged(foe, Close) ] sources
         | _ -> strike state [] sources
 
@@ -506,7 +511,7 @@ module Combat =
                     refuse $"there is no such foe here ({target.Name} is not hostile)"
                 | Some _ -> attackTarget rng start state attacker targetId weapon
 
-    let private turn
+    let private takeTurn
         (streamOf: CharacterId -> Rng)
         (start: Combat)
         (standingAtStart: Set<CharacterId>)
@@ -639,6 +644,37 @@ module Combat =
                         World = Evolve.fold world events
                         Events = attacked.Outcome.Events @ events } }
 
+    /// A Prone combatant who can act stands up first, as part of the turn (#87, `Mechanics.standUp`); standing costs
+    /// half its movement (`attackTarget`). A refused turn leaves it lying where it was.
+    let private turn
+        (streamOf: CharacterId -> Rng)
+        (start: Combat)
+        (standingAtStart: Set<CharacterId>)
+        (leaving: Result<LocationId, string>)
+        (surrender: Result<unit, string>)
+        (state: State)
+        (attacker: Combatant)
+        (order: PlannedAction)
+        =
+        let world = state.Outcome.World
+
+        match Mechanics.standUp world.Characters[attacker.Id] order.Kind with
+        | [] -> takeTurn streamOf start standingAtStart leaving surrender state attacker order
+        | standing ->
+            let stood =
+                { state with
+                    Outcome =
+                        { state.Outcome with
+                            World = Evolve.fold world standing
+                            Events = state.Outcome.Events @ standing }
+                    Stood = state.Stood.Add attacker.Id }
+
+            let taken = takeTurn streamOf start standingAtStart leaving surrender stood attacker order
+
+            match List.tryLast taken.Outcome.Rolls with
+            | Some(Refused(who, _) as refused) when who = attacker.Id -> add state refused []
+            | _ -> taken
+
     /// Play one round: every combatant in the order at the round's start takes its turn in initiative order, against
     /// the world the turns before it left. A downed party member's turn is a death save (`Decide.deathSave`, from its
     /// own stream; Skipped "stable" once stable), even if they fell earlier this round. Anyone else Down, Dead or
@@ -655,7 +691,8 @@ module Combat =
                   Rolls = []
                   Events = []
                   Fallbacks = [] }
-              Dodgers = Set.empty }
+              Dodgers = Set.empty
+              Stood = Set.empty }
 
         match world.Combat with
         | None ->

@@ -261,6 +261,19 @@ type Suggestions =
 /// The suggester's schema: the three moves, by name.
 let suggestions = forType<Suggestions> Ids.Empty
 
+/// A title for a chapter that has just begun (#113). One named field, so the grammar asks for exactly one string; the
+/// words are checked in code (Prompts.tidyChapterTitle), not by the grammar.
+type ChapterTitle = { Title: string }
+
+/// The chapter titler's schema.
+let chapterTitle = forType<ChapterTitle> Ids.Empty
+
+/// What the player-bot writes for the party's next turn (evals only, #122): one input, as a reader would type it.
+type PlayerMove = { Input: string }
+
+/// The player-bot's schema.
+let playerMove = forType<PlayerMove> Ids.Empty
+
 /// The classes a rolled party may take: the SRD classes the wizard offers (a suggested array and a kit in Core).
 let worldClasses =
     Srd.classes

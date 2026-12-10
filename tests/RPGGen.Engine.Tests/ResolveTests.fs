@@ -15,6 +15,7 @@ let private call agent resampled : Llm.CallRecord =
 
 let private resolution: Resolution =
     { Beat = "beat"
+      Time = Moments 6
       Ops = []
       Illustration = { Shot = "shot"; Mood = "mood" }
       Summary = "summary" }
@@ -134,6 +135,35 @@ let tests =
 
               let unrested = Pipeline.attempt (context ()) world false (answer [ AdvanceTime 480 ])
               Expect.equal (unrested.Resolution.Ops, unrested.RestDropped) ([ AdvanceTime 480 ], []) "no rest: kept"
+          }
+
+          test
+              "the page's time passes before its ops: a running condition ends, a new one starts at the page's end (#1)" {
+              let mira = CharacterId "mira"
+
+              let stunned =
+                  Evolve.fold world [ ConditionAdded(mira, Stunned, Some(GameTime(World.minutes world.Clock + 1))) ]
+
+              let page =
+                  Pipeline.attempt
+                      (context ())
+                      stunned
+                      false
+                      { answer [ AddCondition(mira, Poisoned, Some 1) ] with
+                          Time = Minutes 1 }
+
+              Expect.equal
+                  page.Events
+                  [ TimeAdvanced 1
+                    ConditionRemoved(mira, Stunned)
+                    ConditionAdded(mira, Poisoned, Some(GameTime(World.minutes world.Clock + 2))) ]
+                  "time, the stun ends, then the poison for a minute from now"
+
+              let moments = Pipeline.attempt (context ()) world false (answer [])
+              Expect.equal moments.Events [ SecondsPassed 6 ] "the shortest page still moves the clock"
+
+              let rested = Pipeline.attempt (context ()) world true { answer [] with Time = Hours 8 }
+              Expect.isEmpty rested.Events "a rest page keeps the rest's time"
           }
 
           test "a kept repair brings its own dropped list" {

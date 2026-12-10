@@ -118,6 +118,30 @@ type DamageType =
     | Slashing
     | Thunder
 
+/// SRD 5.2.1 travel pace: Slow 2, Normal 3, Fast 4 miles an hour (18, 24 or 30 miles in a day of 8 hours).
+[<RequireQualifiedAccess>]
+type Pace =
+    | Slow
+    | Normal
+    | Fast
+
+/// Difficult terrain (forest, swamp, rubble, steep slopes, snow) halves travel speed (SRD 5.2.1).
+[<RequireQualifiedAccess>]
+type Terrain =
+    | Open
+    | Rough
+
+/// How long a page takes, picked like a tabletop DM keeps time (#1, Ryan 9 Dec): moments, minutes or hours, or a
+/// journey whose time code works out from distance, pace and terrain. Every case carries fields (a bare string
+/// among object cases is always chosen by Gemma). Code clamps each to its range, so every page moves at least a
+/// few seconds and none is refused (`Decide.seconds`).
+type TimePassed =
+    /// A quick exchange: a few seconds to under a minute.
+    | Moments of seconds: int
+    | Minutes of minutes: int
+    | Hours of hours: int
+    | Travel of miles: int * pace: Pace * terrain: Terrain
+
 module Rules =
     let modifier (score: int) = int (floor (float (score - 10) / 2.0))
 

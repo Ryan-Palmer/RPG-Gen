@@ -706,6 +706,7 @@ let private roundPage (rolls: RollResult list) : Page =
       Rejected = []
       Repaired = false
       Asides = None
+      ChapterTitle = None
       FirstOps = None
       FirstRejected = None
       Events = []
@@ -906,6 +907,7 @@ let private timerTests =
                     Rejected = []
                     Repaired = false
                     Asides = None
+                    ChapterTitle = None
                     FirstOps = None
                     FirstRejected = None
                     Events = events
@@ -985,6 +987,48 @@ let private invariantTests =
               Expect.isEmpty (Invariants.checkPage current (roundPage [ miss; swing ])) "a miss downs nobody"
           }
 
+          test "the replay of a hit uses its line's damage type: a Rage halves a bite, not a blast of fire" {
+              let roll =
+                  { Faces = [ 15 ]
+                    Kept = 15
+                    Modifier = 4
+                    Total = 19
+                    Advantage = Normal }
+
+              let fireBreath =
+                  { Name = "Fire Breath"
+                    ToHit = 4
+                    Damage = Dice.d 2 6
+                    DamageType = Fire
+                    Ranged = true }
+
+              // Bram, raging at 5 HP, with the wolf given a line of fire: a Bite (Piercing) of 8 is halved to 4 and
+              // leaves him up, while the same 8 of Fire is not resisted and downs him.
+              let raging =
+                  arena
+                  |> withHp bramId 5
+                  |> update wolfId (fun wolf ->
+                      { wolf with
+                          Attacks = fireBreath :: wolf.Attacks })
+                  |> update bramId (fun bram ->
+                      { bram with
+                          Active =
+                              Some
+                                  [ { Feature = Raging
+                                      Ends = None
+                                      EndsAfterRound = None } ] })
+                  |> fighting [ foe wolfId 20 Close; party bramId 10 ]
+
+              let hit line = Attacked(wolfId, bramId, line, roll, 18, true, false, 8)
+              let swing = Attacked(bramId, wolfId, "Longsword", roll, 12, true, false, 6)
+
+              Expect.isEmpty (Invariants.checkPage raging (roundPage [ hit "Bite"; swing ])) "resisted: still standing"
+
+              Expect.equal
+                  (Invariants.checkPage raging (roundPage [ hit "Fire Breath"; swing ]))
+                  [ "page 4: Bram takes a turn while Down" ]
+                  "not resisted: downed by the fire"
+          }
           test "the order of battle must stay highest first" {
               let sorted = arena |> fighting [ party miraId 20; foe wolfId 12 Near ]
               Expect.isEmpty (Invariants.check arena sorted) "sorted"

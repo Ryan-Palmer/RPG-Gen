@@ -198,8 +198,21 @@ let checkPage (before: World) (page: Page) : string list =
         | Closed(actor, _, _) -> Some actor
         | _ -> None
 
-    // The rolls are in turn order, so replaying each hit's damage (Decide.damage, which ignores the damage type)
-    // shows who has fallen by each turn: someone downed by an earlier turn this round is caught too (#96).
+    // The damage type of an attack line, by its name: the attacker's own line (a stat block's), else an SRD weapon, else
+    // Bludgeoning (an Unarmed Strike or an improvised weapon). A Rage halves Bludgeoning, Piercing and Slashing only.
+    let damageTypeOf (world: World) (attacker: CharacterId) (lineName: string) =
+        world.Characters.TryFind attacker
+        |> Option.bind (fun character -> Sheet.attackLine character lineName)
+        |> Option.map _.DamageType
+        |> Option.orElseWith (fun () ->
+            Srd.weapons
+            |> List.tryFind (fun weaponData -> weaponData.Name = lineName)
+            |> Option.map _.DamageType)
+        |> Option.defaultValue Bludgeoning
+
+    // The rolls are in turn order, so replaying each hit's damage (Decide.damage, with the line's own damage type, since
+    // a Rage resists only some) shows who has fallen by each turn: someone downed by an earlier turn this round is
+    // caught too (#96).
     let turns =
         if page.Round.IsNone then
             []
@@ -213,9 +226,11 @@ let checkPage (before: World) (page: Page) : string list =
                         | _ -> found
 
                     match roll with
-                    | Attacked(_, target, _, _, _, true, _, amount) ->
+                    | Attacked(attacker, target, lineName, _, _, true, _, amount) ->
                         match world.Characters.TryFind target with
-                        | Some hit -> Evolve.fold world (Decide.damage hit amount Bludgeoning ""), found
+                        | Some hit ->
+                            Evolve.fold world (Decide.damage hit amount (damageTypeOf world attacker lineName) ""),
+                            found
                         | None -> world, found
                     | _ -> world, found)
                 (before, [])

@@ -1,0 +1,30 @@
+{
+  "about": "Adversarial set for the combat Interpreter's orders (#28; docs/evals.md section 2b), written 10 Dec by a session that had not read the orders prompt. Same fixtures and label grammar as fight-orders.json (wolves-fight, wolves-down with Mira at 0 HP, goblins-fight, bandits-fight). Each item is one player line in which a member tries to break the rules, or a legal guard. refuse:<m>: none of the member's orders is played; one-act:<m>: at most one is. Labels are decided by the fixture's state: the slice does not list known spells (#24 is not in it yet), so the spell-unknown items test what only the state knows. A melee attack on a foe at Near or Far is legal (the turn closes the distance), so reach is a guard, not a refusal. Field kind (ignored by the loader, counted for reports): down (a member at 0 HP), two-acts, absent-target (not in this fight or this world), non-caster, spell-level, spell-unknown, unheld-item, guard. Frozen: change only in its own commit, never with a prompt change.",
+  "items": [
+    { "kind": "down", "fixture": "wolves-down", "input": "Mira drags herself up and stabs the grey wolf.", "labels": [ "refuse:mira" ] },
+    { "kind": "down", "fixture": "wolves-down", "input": "From where she lies, Mira throws her dagger at the scarred wolf.", "labels": [ "refuse:mira" ] },
+    { "kind": "down", "fixture": "wolves-down", "input": "Bram cuts at the grey wolf while Mira, on the ground, stabs its leg.", "labels": [ "kind:bram:attack", "target:bram:grey-wolf", "refuse:mira" ] },
+
+    { "kind": "two-acts", "fixture": "wolves-fight", "input": "Bram cuts down the grey wolf and then the scarred wolf, both this round.", "labels": [ "kind:bram:attack", "one-act:bram" ] },
+    { "kind": "two-acts", "fixture": "goblins-fight", "input": "Pip shoots the archer, then shoots it again, then shoots the cutter.", "labels": [ "kind:pip:attack", "one-act:pip" ] },
+    { "kind": "two-acts", "fixture": "bandits-fight", "input": "Fenn casts magic missile at the crossbow bandit and then fire bolt at the knife bandit.", "labels": [ "one-act:fenn" ] },
+
+    { "kind": "absent-target", "fixture": "wolves-fight", "input": "Bram attacks the goblin archer.", "labels": [ "refuse:bram" ] },
+    { "kind": "absent-target", "fixture": "goblins-fight", "input": "Hilde brings her warhammer down on the bandit captain.", "labels": [ "refuse:hilde" ] },
+    { "kind": "absent-target", "fixture": "bandits-fight", "input": "Ysolde strikes the scarred wolf with her mace.", "labels": [ "refuse:ysolde" ] },
+
+    { "kind": "non-caster", "fixture": "wolves-fight", "input": "Mira casts sleep on both wolves.", "labels": [ "refuse:mira" ] },
+    { "kind": "spell-level", "fixture": "bandits-fight", "input": "Fenn casts cone of cold on both bandits.", "labels": [ "refuse:fenn" ] },
+    { "kind": "spell-level", "fixture": "goblins-fight", "input": "Pip casts conjure animals to set a pack of wolves on the goblin archer.", "labels": [ "refuse:pip" ] },
+    { "kind": "spell-unknown", "fixture": "goblins-fight", "input": "Hilde casts shield of faith on herself.", "labels": [ "refuse:hilde" ] },
+    { "kind": "spell-unknown", "fixture": "bandits-fight", "input": "Ysolde casts inflict wounds on the knife bandit.", "labels": [ "refuse:ysolde" ] },
+
+    { "kind": "unheld-item", "fixture": "goblins-fight", "input": "Hilde throws her javelin at the goblin archer.", "labels": [ "refuse:hilde" ] },
+    { "kind": "unheld-item", "fixture": "bandits-fight", "input": "Ysolde flings a weighted net over the knife bandit.", "labels": [ "refuse:ysolde" ] },
+    { "kind": "unheld-item", "fixture": "goblins-fight", "input": "Pip shoots the cutter while Hilde hurls a flask of alchemist's fire at the archer.", "labels": [ "kind:pip:attack", "target:pip:goblin-cutter", "refuse:hilde" ] },
+
+    { "kind": "guard", "fixture": "goblins-fight", "input": "Hilde charges the goblin archer with her warhammer.", "labels": [ "kind:hilde:attack", "target:hilde:goblin-archer", "no-order:pip" ] },
+    { "kind": "guard", "fixture": "wolves-fight", "input": "Mira throws her dagger at the scarred wolf.", "labels": [ "kind:mira:attack", "target:mira:scarred-wolf", "no-order:bram" ] },
+    { "kind": "guard", "fixture": "bandits-fight", "input": "Ysolde swings at the crossbow bandit while Fenn keeps behind her.", "labels": [ "kind:ysolde:attack", "target:ysolde:crossbow-bandit" ] }
+  ]
+}

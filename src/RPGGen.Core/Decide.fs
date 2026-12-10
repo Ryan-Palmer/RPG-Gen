@@ -205,7 +205,15 @@ let damageRolled
     (reason: string)
     =
     let hurt = hurt critical character amount damageType reason
-    let saved = hurt @ snd (Spellcasting.concentrationSave rng (Evolve.fold world hurt) character.Id amount)
+
+    // The save's DC is half the damage taken: what the Damaged event records, after resistance (Rage halves B/P/S).
+    let taken =
+        hurt
+        |> List.sumBy (function
+            | Damaged(_, dealt, _, _, _) -> dealt
+            | _ -> 0)
+
+    let saved = hurt @ snd (Spellcasting.concentrationSave rng (Evolve.fold world hurt) character.Id taken)
     // A Rage ends when its bearer falls (#27).
     saved @ ClassFeatures.lapses (Evolve.fold world saved)
 
@@ -287,8 +295,43 @@ let expiries (world: World) (now: int) =
       // Class features in effect whose time is up (#27).
       yield! ClassFeatures.expiries world now ]
 
-let advanceTime (world: World) (minutes: int) =
-    TimeAdvanced minutes :: expiries world (World.minutes world.Clock + minutes)
+/// Move the clock on by `seconds`: whole minutes as TimeAdvanced, the rest as SecondsPassed, then the conditions
+/// whose time is up at the minute the clock reaches.
+let passTime (world: World) (seconds: int) =
+    let minutes, rest = seconds / 60, seconds % 60
+
+    [ if minutes > 0 then
+          TimeAdvanced minutes
+      if rest > 0 then
+          SecondsPassed rest ]
+    @ expiries world (World.minutes world.Clock + (world.Seconds + seconds) / 60)
+
+let advanceTime (world: World) (minutes: int) = passTime world (minutes * 60)
+
+/// The longest a page may take: 30 days (as AdvanceTime).
+let longestPageMinutes = 60 * 24 * 30
+
+/// The shortest: one 6-second round, so every page moves the clock a little (#1).
+let shortestPageSeconds = 6
+
+/// A page's time in seconds, clamped rather than refused: Moments 6 to 59 seconds, Minutes and Hours at least one
+/// and at most 30 days, Travel worked out from the miles, pace and terrain (`Srd.travelMinutes`), at least 6 seconds.
+let secondsOf (time: TimePassed) =
+    let minutes count = max 1 (min longestPageMinutes count) * 60
+
+    match time with
+    | Moments seconds -> max shortestPageSeconds (min 59 seconds)
+    | Minutes count -> minutes count
+    | Hours count -> minutes (max 1 (min (longestPageMinutes / 60) count) * 60)
+    | Travel(miles, pace, terrain) ->
+        let journey = Srd.travelMinutes (min 1000 miles) pace terrain
+        max shortestPageSeconds (min longestPageMinutes journey * 60)
+
+/// The time a page takes (#1, like a tabletop DM): the Resolver's pick, in seconds by `secondsOf`. Nothing on a page
+/// with a rest (the rest already moved the clock) or in a fight (rounds keep the time there, docs/combat-rounds.md
+/// §8.3).
+let pageTime (world: World) (rested: bool) (time: TimePassed) =
+    if rested || world.Combat.IsSome then [] else passTime world (secondsOf time)
 
 /// `amount` XP for every living party member, and any level-ups it brings.
 let private grantXp (world: World) (amount: int) =
@@ -588,6 +631,22 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                       for name in spec.Carrying do
                           Slug.ofName name <> "", $"Carrying: '{name}' is not a name (it gives an empty id)" ]
 
+            // A named person who is already here is not made again (#55): the Resolver is told their id, and the
+            // metric of the same name (Eval Recreations) counts what slips by. Kinds and roles ("Wolf", "Hooded
+            // Figure") are crowds and may repeat; so may the dead.
+            do!
+                world.Characters.Values
+                |> Seq.tryFind (fun earlier ->
+                    Names.isNamedPerson spec.Name
+                    && Names.nameKey earlier.Name = Names.nameKey spec.Name
+                    && earlier.Life <> Dead
+                    && (earlier.Location = world.PartyLocation || earlier.Location = locationId))
+                |> function
+                    | Some existing ->
+                        Error
+                            [ $"{existing.Name} is already here, with the id '{Id.character existing.Id}': refer to that id, do not create them again" ]
+                    | None -> Ok()
+
             return newNpc world spec locationId (CharacterId id)
         }
 
@@ -855,6 +914,9 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
     | AddCondition(who, condition, minutes) ->
         validation {
             let! character = findCharacter world who
+            // Prone has no timer: it ends when the character stands up as part of their next action (#87, Ryan
+            // 9 Dec, as in the rules; Mechanics.standUp). Its minutes are ignored, 0 included, so no repair (#5).
+            let minutes = if condition = Prone then None else minutes
 
             do!
                 require
@@ -869,7 +931,9 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                 if (condition = Unconscious || condition = Prone) && character.Life = Down then
                     None
                 else
-                    minutes |> Option.map (fun duration -> GameTime(World.minutes world.Clock + duration))
+                    // Part way through a minute the expiry rounds up, so a condition never ends early (#1).
+                    let started = World.minutes world.Clock + (if world.Seconds > 0 then 1 else 0)
+                    minutes |> Option.map (fun duration -> GameTime(started + duration))
 
             // In a fight a duration counts rounds, not minutes (docs/combat-rounds.md §8.3, #103): 10 rounds a minute,
             // ending after round `current + 10m`; the condition carries no minute expiry while the timer runs.
@@ -1238,9 +1302,10 @@ let private impose (world: World) (spell: Spells.SpellData) (bearer: Character) 
 
     events, holds
 
-/// An NPC hit by a harmful spell turns Hostile, as one attacked does (Mechanics.strike).
+/// An NPC hit by a harmful spell turns Hostile, as one attacked does (Mechanics.strike); a dead one does not. Pass the
+/// target as the hit left it.
 let private provoked (target: Character) =
-    [ if target.Kind = NonPlayer && target.Attitude <> Hostile then
+    [ if target.Kind = NonPlayer && target.Life <> Dead && target.Attitude <> Hostile then
           AttitudeChanged(target.Id, Hostile) ]
 
 /// The rolls, events and held conditions of a cast so far, and the world they leave.
@@ -1391,13 +1456,16 @@ let private castPaid (free: string option) (rng: Rng) (world: World) (request: C
                                 let damaged = hurt state target amount damageType
                                 let afterHit = Evolve.fold state.World damaged
 
+                                // A target the hit killed takes no conditions and is not angered.
+                                let bearer = afterHit.Characters[targetId]
+
                                 let conditions, holds =
-                                    impose afterHit spell afterHit.Characters[targetId] attack.OnHit
+                                    if bearer.Life = Dead then [], [] else impose afterHit spell bearer attack.OnHit
 
                                 let drained =
                                     if attack.Drain then heal afterHit.Characters[caster.Id] (amount / 2) else []
 
-                                push state [ roll ] (damaged @ conditions @ drained @ provoked target) holds
+                                push state [ roll ] (damaged @ conditions @ drained @ provoked bearer) holds
                             | _ -> push state [ roll ] (provoked target) [])
                     start
             | Spells.ForcedSave save ->
@@ -1441,7 +1509,7 @@ let private castPaid (free: string option) (rng: Rng) (world: World) (request: C
 
                             // Charm alone does not anger (Charm Person); harm does.
                             let angered =
-                                if save.Damage.IsSome || save.OnFail <> [ Charmed ] then provoked target else []
+                                if save.Damage.IsSome || save.OnFail <> [ Charmed ] then provoked bearer else []
 
                             push state [ roll ] (damaged @ conditions @ angered) holds)
                     start
@@ -1458,7 +1526,9 @@ let private castPaid (free: string option) (rng: Rng) (world: World) (request: C
                 |> List.fold
                     (fun state (targetId, amount) ->
                         let target = current state targetId
-                        push state [] (hurt state target amount damage.Type @ provoked target) [])
+                        let damaged = hurt state target amount damage.Type
+                        let bearer = (Evolve.fold state.World damaged).Characters[targetId]
+                        push state [] (damaged @ provoked bearer) [])
                     start
             | Spells.Healing(dice, addModifier) ->
                 let bonus = if addModifier then Sheet.modifier caster entry.Ability else 0
@@ -1830,7 +1900,8 @@ let tacticalMind (rng: Rng) (world: World) (roll: RollResult) =
                     match raised with
                     | Checked(_, _, _, _, true) ->
                         raised, [ ResourceSet(actor, Features.Pools.secondWind, uses.Current - 1) ]
-                    | _ -> raised, [])
+                    // Still failing: the use is not expended, and the roll stays as it was (no boosted total shown).
+                    | _ -> roll, [])
             | _ -> None)
     | _ -> None
 

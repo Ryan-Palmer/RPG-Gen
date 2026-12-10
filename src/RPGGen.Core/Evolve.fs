@@ -21,6 +21,7 @@ let empty: World =
       Facts = Map.empty
       Lore = []
       Clock = GameTime 0
+      Seconds = 0
       Weather = ""
       Notebook =
         { Secrets = []
@@ -170,6 +171,12 @@ let evolve (world: World) (event: Event) : World =
     | TimeAdvanced minutes ->
         { world with
             Clock = GameTime(World.minutes world.Clock + minutes) }
+    | SecondsPassed seconds ->
+        let total = world.Seconds + seconds
+
+        { world with
+            Clock = GameTime(World.minutes world.Clock + total / 60)
+            Seconds = total % 60 }
     | WeatherSet weather -> { world with Weather = weather }
     | XpGained(who, amount) ->
         world

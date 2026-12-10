@@ -4,6 +4,7 @@ import { Book } from "./book.js";
 import { byId } from "./dom.js";
 import { LivePage, leftPage, redrawPlate, rightPage, sketch, stageText } from "./pages.js";
 import { panelContent } from "./panels.js";
+import { Previously } from "./previously.js";
 import { bookAddress } from "./bind.js";
 import { Quill } from "./quill.js";
 import { createWizard } from "./wizard.js";
@@ -19,6 +20,8 @@ const previous = byId("previous");
 const next = byId("next");
 const panel = byId("panel");
 const panelBody = byId("panel-body");
+// "Previously..." (#49): the recap card, shown when a story is reopened at its latest page.
+const previously = new Previously(byId("previously"));
 // The quill's slash commands (#89): completions, book commands done here, a command checked before its page.
 const quill = new Quill(form, input, {
     storyId: () => state.view?.Header.Id,
@@ -141,6 +144,7 @@ async function goTo(index) {
         return;
     const direction = target > state.index ? "forward" : "backward";
     const focused = document.activeElement;
+    previously.hide();
     state.index = target;
     const turned = book.turn(direction, spreadAt(target));
     updateControls();
@@ -171,6 +175,10 @@ document.addEventListener("keydown", (event) => {
         closePanel();
         return;
     }
+    if (event.key === "Escape" && previously.visible) {
+        previously.hide();
+        return;
+    }
     // The page keys rest while a panel is open (it has the focus, and its own lists and fields), and in any field.
     const target = event.target;
     if (state.panel)
@@ -192,8 +200,9 @@ document.addEventListener("keydown", (event) => {
     void goTo(move());
 });
 // ---------- Stories ----------
-/** Open a story. False if its answer came too late to be shown (another story was asked for, or a turn began). */
-async function openStory(id, page) {
+/** Open a story. False if its answer came too late to be shown (another story was asked for, or a turn began).
+ *  `recap`: a story being reopened, so the "Previously..." card is laid over it if it opens on its latest page. */
+async function openStory(id, page, recap = false) {
     const ask = ++asked;
     const view = await api.getStory(id);
     if (ask !== asked || state.writing)
@@ -212,6 +221,9 @@ async function openStory(id, page) {
     document.title = `${view.Header.Title} — RPGGen`;
     book.show(spreadAt(state.index));
     byId("book").classList.remove("closed");
+    previously.hide();
+    if (recap && view.Recap && state.index === latest())
+        previously.show(view.Recap);
     if (state.panel === "library")
         closePanel();
     else
@@ -328,12 +340,13 @@ async function refreshPortraits(storyId) {
     state.view = { ...state.view, Party: view.Party, People: view.People };
     renderPanel();
 }
-/** The DM answered at the table (#120): the Journal now holds the aside. Only the Journal changes (no time passes). */
+/** The DM answered at the table (#120): the Journal now holds the aside, and the answer may have changed the party or
+ *  the people met. No page is written and no time passes, so the pages stay as they are. */
 async function refreshJournal(storyId) {
     const view = await api.getStory(storyId).catch(() => undefined);
     if (!view || state.view?.Header.Id !== storyId)
         return;
-    state.view = { ...state.view, Journal: view.Journal };
+    state.view = { ...state.view, Journal: view.Journal, Party: view.Party, People: view.People };
     renderPanel();
 }
 /** The engraver is done with page `number` (its picture arrived, or the stream ended without one). */
@@ -366,6 +379,7 @@ async function play(typed) {
     if (!view || state.writing)
         return;
     asked++; // a story asked for before this turn began is not opened over it
+    previously.hide();
     const page = draft(state.pages.length, typed);
     const live = new LivePage(page, context(page));
     state.live = live;
@@ -440,6 +454,7 @@ async function beginStory(beginning) {
     if (state.writing)
         return false;
     asked++; // a story asked for before this one began is not opened over it
+    previously.hide();
     closePanel();
     const previousId = state.view?.Header.Id;
     const page = draft(0, "");
@@ -621,7 +636,7 @@ function renderPanel() {
             // A turn in progress would land its refresh on top of the other story.
             if (state.writing)
                 return say("Wait for the page being written to finish.", true);
-            void openStory(id).catch((error) => say(error.message, true));
+            void openStory(id, undefined, true).catch((error) => say(error.message, true));
         },
         newStory: (tale) => void beginStory({ Tale: tale }),
         writeOwn: () => void writeOwn(),
@@ -681,7 +696,7 @@ async function start() {
     const chosen = state.stories.find((story) => story.Id === id) ?? state.stories[0];
     if (chosen) {
         try {
-            await openStory(chosen.Id, chosen.Id === id ? page : undefined);
+            await openStory(chosen.Id, chosen.Id === id ? page : undefined, true);
             return;
         }
         catch (error) {

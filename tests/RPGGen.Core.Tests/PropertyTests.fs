@@ -217,6 +217,7 @@ let tests =
                         Rejected = []
                         Repaired = false
                         Asides = None
+                        ChapterTitle = None
                         FirstOps = None
                         FirstRejected = None
                         Events = setupEvents

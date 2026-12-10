@@ -168,10 +168,15 @@ type Shot =
 
 /// Field order is the reasoning order: decide what happened, then the state changes that follow from it.
 type Resolution =
-    { Beat: string // what happened, plainly, for the narrator
-      Ops: Op list
-      Illustration: Shot
-      Summary: string } // one sentence for the page margin and the chronicle
+    {
+        Beat: string // what happened, plainly, for the narrator
+        /// How long the page takes, picked every page like a tabletop DM (#1); code works out the clock
+        /// (`Decide.pageTime`), and ignores it on a rest page or in a fight.
+        Time: TimePassed
+        Ops: Op list
+        Illustration: Shot
+        Summary: string
+    } // one sentence for the page margin and the chronicle
 
 // ---------- The log ----------
 
@@ -218,6 +223,10 @@ type Page =
         /// Questions asked at the table while this was the latest page (#120), oldest first; their events fold after the
         /// page's. Never written in pages.jsonl (Store merges asides.jsonl on load). Missing = None.
         Asides: Aside list option
+        /// A model-written title for the chapter this page begins (#113), set by the Server when the page is written, if
+        /// it begins one and the model answered; None otherwise (and in older logs): the chapter keeps its code-made name.
+        /// Kept on the log so a title never changes. Missing = None.
+        ChapterTitle: string option
     }
 
 /// Where a forked story came from: the parent story and the page the fork was taken at (its pages 0..Page are the parent's).

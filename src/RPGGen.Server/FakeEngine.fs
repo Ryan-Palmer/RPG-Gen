@@ -52,6 +52,7 @@ let nextPage (canned: Page list) (pages: Page list) (input: string) : Page =
                 Rejected = []
                 Repaired = false
                 Asides = None
+                ChapterTitle = None
                 FirstOps = None
                 FirstRejected = None
                 Events = [] }
@@ -166,9 +167,8 @@ let rollWorld (line: string) : Creation.WorldChoice =
     else
         rolledWorld
 
-/// A fake backend over canned pages (at least the opening and one turn). `pace` scales every pause:
-/// 1.0 is realistic, 0.0 is instant (unit tests).
-let create (title: string) (canned: Page list) (pace: float) : Backend =
+/// A fake backend over canned pages, before chapter titles (see `create`).
+let private plain (title: string) (canned: Page list) (pace: float) : Backend =
     let pause (milliseconds: int) (cancel: CancellationToken) =
         if pace <= 0.0 then
             Task.CompletedTask
@@ -266,6 +266,32 @@ let create (title: string) (canned: Page list) (pace: float) : Backend =
                 do! pause pauses.Resolve cancel
                 return Ok(rollWorld prompt)
             } }
+
+/// The fake chapter titler's titles (#113), taken in order by how many chapters came before: the same every time, so
+/// Playwright can find them. A real titler's words are never these.
+let chapterTitles =
+    [ "The Gathering Dusk"; "A Shadow on the Shore"; "What the Tide Left"; "Embers and Salt" ]
+
+/// The fake chapter titler: the title for the chapter's place in the story (the prompt lists the chapters before it as
+/// lines that begin "Chapter").
+let chapterTitler: ChapterTitles.Titler =
+    fun prompt _ ->
+        let before =
+            System.Text.RegularExpressions.Regex
+                .Matches(prompt, "^Chapter ", System.Text.RegularExpressions.RegexOptions.Multiline)
+                .Count
+
+        Task.FromResult(Ok chapterTitles[before % chapterTitles.Length])
+
+/// A fake backend over canned pages (at least the opening and one turn). `pace` scales every pause:
+/// 1.0 is realistic, 0.0 is instant (unit tests). Each page that begins a chapter is titled by the fake titler, as
+/// the real backend titles it with the model.
+let create (title: string) (canned: Page list) (pace: float) : Backend =
+    let backend = plain title canned pace
+
+    { backend with
+        Opening = ChapterTitles.opening chapterTitler backend.Opening
+        Turn = ChapterTitles.turn chapterTitler backend.Turn }
 
 /// The canned story in `folder` (story.json + pages.jsonl), checked to hold an opening and at least one turn.
 let load (folder: string) : Result<Store.Story, string> =
