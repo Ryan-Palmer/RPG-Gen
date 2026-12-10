@@ -21,6 +21,18 @@ let reportOptions =
         NumberHandling = Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals
     )
 
+/// Who plays a scenario's turns: a fixed list of inputs, or the player-bot with a persona for a number of turns
+/// (docs/PLAN.md "Scenarios"; #122).
+type Player =
+    | Scripted of string list
+    | Bot of persona: Prompts.Persona * turns: int
+
+    /// How many turns the scenario plays after its opening.
+    member player.Turns =
+        match player with
+        | Scripted inputs -> inputs.Length
+        | Bot(_, turns) -> turns
+
 type Scenario =
     {
         Name: string
@@ -28,7 +40,8 @@ type Scenario =
         /// Ops applied after the opening, onto page 0's events (#105: fight scenarios open with foes present).
         /// Missing = none, so the dev and heldout scenarios are unchanged.
         Setup: Op list
-        Script: string list
+        /// "script" (a list of inputs), or "persona" and "turns" for the player-bot.
+        Player: Player
     }
 
 let loadScenarios (folder: string) =
@@ -46,10 +59,20 @@ let loadScenarios (folder: string) =
                 | Error error -> failwith $"{file}: setup: {error}"
             | _ -> []
 
+        let player =
+            match root with
+            | Prop "script" lines -> Scripted [ for line in lines.EnumerateArray() -> line.GetString() |> string ]
+            | Prop "persona" name ->
+                match Prompts.persona (name.GetString() |> string), root with
+                | Ok persona, Prop "turns" turns when turns.GetInt32() > 0 -> Bot(persona, turns.GetInt32())
+                | Ok _, _ -> failwith $"{file}: a persona needs \"turns\" (more than 0)"
+                | Error error, _ -> failwith $"{file}: {error}"
+            | _ -> failwith $"{file}: needs \"script\" or \"persona\""
+
         { Name = Path.GetFileNameWithoutExtension file
           Opening = root.GetProperty("opening").GetString() |> string
           Setup = setup
-          Script = [ for line in root.GetProperty("script").EnumerateArray() -> line.GetString() |> string ] })
+          Player = player })
     |> Array.toList
 
 /// The opening page with a scenario's setup ops decided onto its events (fixed dice, like the fixtures). Every op
@@ -126,8 +149,25 @@ let withRetry (work: unit -> Threading.Tasks.Task<Result<Page, string>>) =
         | first -> return first, false
     }
 
+/// The player-bot's user turn on the pages so far (the opening first), from what the players know: the party's
+/// names, the non-players with them, the pages' one-line summaries and the latest page's words. Never the state
+/// slice (hidden exits, facts, lore, the notebook).
+let botPrompt (pages: Page list) =
+    let world = pages |> List.fold (fun world page -> Evolve.fold world page.Events) Evolve.empty
+    let named ids = ids |> List.choose (fun id -> World.tryCharacter id world) |> List.map _.Name
+
+    let people =
+        World.present world
+        |> List.filter (fun character -> character.Kind = NonPlayer && character.Life <> Dead)
+        |> List.map _.Name
+
+    let summaries = pages |> List.map _.Summary |> List.filter (String.IsNullOrWhiteSpace >> not)
+    let latest = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
+    Prompts.playerBotUser (named world.Party) people summaries latest
+
 /// Play one scenario with one seed: its pages, failed turns and transport retries. A story whose opening fails
-/// (after the retry) has no pages, and counts the opening and every scripted turn as failed turns; the run goes on.
+/// (after the retry) has no pages, and counts the opening and every turn as failed turns; the run goes on. A
+/// player-bot that gives no input (after runJson's one resample) costs that turn, counted as a failed turn.
 let playOne (engine: Pipeline.Engine) (scenario: Scenario) (seed: int) (log: string -> unit) =
     task {
         let opening = Samples.openings[scenario.Opening]
@@ -152,40 +192,77 @@ let playOne (engine: Pipeline.Engine) (scenario: Scenario) (seed: int) (log: str
                 return page |> Result.bind (withSetup scenario.Setup)
             }
 
+        // The input for turn `index`: the script's line, or the player-bot's move on the pages so far. Only a bot
+        // scenario makes the extra call, so scripted runs send the same requests as before.
+        let inputFor =
+            match scenario.Player with
+            | Scripted inputs -> fun (_: Page list) (index: int) -> Threading.Tasks.Task.FromResult(Ok inputs[index])
+            | Bot(persona, _) ->
+                let bot =
+                    Llm.agent (Llm.chatClient engine.Http engine.Settings) "playerbot" (Prompts.playerBot persona) 0.9f
+
+                fun pages _ ->
+                    task {
+                        try
+                            let! result, _, _ =
+                                Llm.runJson<Schema.PlayerMove>
+                                    bot
+                                    "playermove"
+                                    Schema.playerMove
+                                    (botPrompt pages)
+                                    CancellationToken.None
+
+                            return
+                                result
+                                |> Result.map (fun move -> move.Input.Trim())
+                                |> Result.bind (fun input ->
+                                    if input = "" then Error "the player-bot wrote nothing" else Ok input)
+                        with error ->
+                            return Error $"transport: {error.Message}"
+                    }
+
         match! withRetry opened with
         | Error error, retried ->
             log $"  {scenario.Name} s{seed} OPENING FAILED: {error}"
-            return [], 1 + scenario.Script.Length, (if retried then 1 else 0)
+            return [], 1 + scenario.Player.Turns, (if retried then 1 else 0)
         | Ok first, openingRetried ->
             // One input at a time, in order: each turn sees the pages before it.
             let! story =
-                TaskSeq.ofList scenario.Script
+                TaskSeq.ofList [ 0 .. scenario.Player.Turns - 1 ]
                 |> TaskSeq.foldAsync
-                    (fun (progress: Progress) input ->
+                    (fun (progress: Progress) index ->
                         task {
-                            let! outcome, retried = turn progress.Pages input
-
-                            let progress =
-                                if retried then
-                                    { progress with
-                                        Retries = progress.Retries + 1 }
-                                else
-                                    progress
-
-                            match outcome with
-                            | Ok page ->
-                                let total = page.Timings.TryFind "total" |> Option.defaultValue 0.0
-                                log $"  {scenario.Name} s{seed} p{page.Number} {total:F1}s"
-
-                                return
-                                    { progress with
-                                        Pages = progress.Pages @ [ page ] }
+                            match! inputFor progress.Pages index with
                             | Error error ->
-                                log $"  {scenario.Name} s{seed} TURN FAILED: {error}"
+                                log $"  {scenario.Name} s{seed} PLAYER-BOT FAILED: {error.Split('\n')[0]}"
 
                                 return
                                     { progress with
                                         Failures = progress.Failures + 1 }
+                            | Ok input ->
+                                let! outcome, retried = turn progress.Pages input
+
+                                let progress =
+                                    if retried then
+                                        { progress with
+                                            Retries = progress.Retries + 1 }
+                                    else
+                                        progress
+
+                                match outcome with
+                                | Ok page ->
+                                    let total = page.Timings.TryFind "total" |> Option.defaultValue 0.0
+                                    log $"  {scenario.Name} s{seed} p{page.Number} {total:F1}s"
+
+                                    return
+                                        { progress with
+                                            Pages = progress.Pages @ [ page ] }
+                                | Error error ->
+                                    log $"  {scenario.Name} s{seed} TURN FAILED: {error}"
+
+                                    return
+                                        { progress with
+                                            Failures = progress.Failures + 1 }
                         })
                     { Pages = [ first ]
                       Failures = 0
@@ -241,6 +318,15 @@ let overall (runs: StoryRun list) =
                Stories = counts.Length |})
         |> List.sortBy (fun top -> -top.PagesUsed, top.Phrase)
         |> List.truncate 10
+       // Stalled scenes (#122; docs/evals.md): information only until its noise is measured.
+       StallSamePlace = ratio (total _.Stalls.SamePlacePages) (total _.Pages)
+       StallNoNews = ratio (total _.Stalls.NoNewsPages) (total _.Pages)
+       StallRepeated = ratio (total _.Stalls.RepeatedPages) (total _.Pages)
+       StuckPages = ratio (total _.Stalls.StuckPages) (total _.Pages)
+       Stalls = total _.Stalls.Runs.Length
+       StalledPages = ratio (total (fun story -> List.sum story.Stalls.Runs)) (total _.Pages)
+       LongestStuckRun = metrics |> List.map _.Stalls.LongestRun |> List.fold max 0
+       StallStories = metrics |> List.filter (fun story -> not story.Stalls.Runs.IsEmpty) |> List.length
        UnknownNames = ratio (total _.UnknownNamePages) (total _.Pages)
        UnknownNameSamples =
         metrics
@@ -393,7 +479,7 @@ let rescore (folder: string) (output: string) =
         let recreations = rescored.Overall.Recreations
 
         printfn
-            "%s: %d stories, %d pages; Recreations %d/%d pages (%.1f%%), stories with one %d; calm pages %d, hostile created on them %d, of them people %d; repetition across %.1f%% within %.1f%%; written %s"
+            "%s: %d stories, %d pages; Recreations %d/%d pages (%.1f%%), stories with one %d; calm pages %d, hostile created on them %d, of them people %d; repetition across %.1f%% within %.1f%%; stalls %d (%d pages, %d stories), stuck pages %d, longest stuck run %d; written %s"
             rescored.RunId
             rescored.Overall.Stories
             rescored.Overall.Pages
@@ -406,6 +492,11 @@ let rescore (folder: string) (output: string) =
             rescored.Overall.CalmHostilePeople
             (100.0 * rescored.Overall.RepetitionAcross.Rate)
             (100.0 * rescored.Overall.RepetitionWithin.Rate)
+            rescored.Overall.Stalls
+            rescored.Overall.StalledPages.Hits
+            rescored.Overall.StallStories
+            rescored.Overall.StuckPages.Hits
+            rescored.Overall.LongestStuckRun
             output
 
         0

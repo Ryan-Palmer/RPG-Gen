@@ -75,6 +75,7 @@ Metrics:
 - `LengthOk`: pages of 90–160 words; `WordsMedian`.
 - `EchoMean`: mean share of a page's 4-word phrases already used in the previous 8 pages.
 - `RepetitionAcross`, `RepetitionWithin`, `RepetitionTop` (#33): see "Repetition" below. Information only.
+- `Stalls`, `StalledPages`, `StuckPages` and friends (#122): see "Stalled scenes" below. Information only.
 - `UnknownNames`: pages with capitalised words (not sentence-initial) found nowhere in the state slice after
   the page or the player's input. A cheap proxy for invented people and places.
 - Latency p50 / p95 per stage and per page.
@@ -97,6 +98,63 @@ counts as already read.
 Stories never share text, so a phrase high in `RepetitionTop` across stories is a model habit, not a plot echo.
 `rescore` computes it for saved runs (it prints the two shares). Noise is not measured yet: read the first values
 as a first reading, not a baseline.
+
+### Stalled scenes (#122; written 10 Dec, before #30; descriptive, no pass mark)
+
+In the v1 POC the DM sometimes got stuck in a scene: page after page in the same place, nothing new happening, the
+same prose again. #30 adds pacing (scene questions, fail forward, stall nudges); this metric comes first so those
+changes can be judged. Computed by code from the saved pages (`Metrics.stalls`):
+
+- **Scored pages:** turn pages, as for the other page marks. The opening is not scored, but it is the first "before"
+  state and counts as already-read prose. A round page is not scored and **ends a run** (a fight is not a stall).
+- **Same place:** the party's location after the page equals its location before it (`World.PartyLocation`).
+- **No news:** none of the page's events (what was accepted, not what was requested) is substantive. Substantive
+  (`Metrics.substantive`, an exhaustive match, so a new event case must be classed): `CharacterCreated`,
+  `ItemCreated`, `LocationCreated`, `ExitAdded`, `CharacterMoved`, `PartyMoved`, `ItemTransferred`,
+  `ItemDestroyed`, `Damaged`, `LifeChanged`, `AttitudeChanged`, `FactSet`, `LoreAdded`, `QuestStarted`,
+  `QuestNoted`, `QuestEnded`, `XpGained`, `LevelGained`, `FightBegan`, `CombatantJoined`, `FightEnded`.
+  Bookkeeping is not: time, weather, conditions, tags, descriptions, equipment, gold, healing, resources, spells,
+  features, the notebook and round mechanics.
+- **Repeated prose:** the page's share of distinct 4-word phrases already used on any earlier page (the per-page
+  `RepetitionAcross`, same phrases and code) is at least **3%** (`Metrics.stallRepeat`).
+- **Stuck page:** all three. **Stall:** a run of at least **3** consecutive stuck turn pages
+  (`Metrics.stallLength`); any page that is not stuck ends it.
+- **Reported** (counts per story, pooled by summing): `StallSamePlace`, `StallNoNews`, `StallRepeated` (pages
+  meeting each condition alone, so a reader can see which one gates), `StuckPages`, `Stalls` (runs), `StalledPages`
+  (pages inside stalls), `LongestStuckRun` (the longest run of stuck pages, any length) and `StallStories`. Rates
+  are over turn pages.
+
+Why these numbers (provisional, from `-114132-merged-dev`, `-124450-falls-story` and `-104655-hostile-story`,
+864 turn pages of the scripted dev set, 10 Dec): the per-page repeated share has median 1.4%, p75 2.8%, p90 4.4%,
+p95 5.8%. 87% of pages are in the same place (the Resolver often leaves the party where it was), 43% are same place
+with no news, so prose decides. At 3%, 104 pages are stuck, in 61 runs of 1, 17 of 2 and one each of 4 and 5:
+two stalls in 72 stories (`rescore`, 10 Dec: `-merged-dev` 0 stalls, 28 stuck pages, longest run 2;
+`-falls-story` 1 stall of 4 pages, 37 stuck; `-hostile-story` 1 stall of 5 pages, 39 stuck). At 0% (place and news alone) there would be 43 runs of 3 or more. The scripted players
+push the story every turn, so few stalls is expected there; a passive player-bot (#122, its own commit) is the scenario meant
+to show a DM with no plan. Noise is not measured: two runs of the passive set at one commit come first, then the
+threshold and run length may be revisited (a metric-definition change, in its own commit).
+
+### The player-bot (#122; 10 Dec)
+
+A scenario file has either `"script"` (a list of inputs) or `"persona"` and `"turns"`: then the player-bot writes
+each turn's input (`Runner.Player`). It is an Eval-only agent (`playerbot`, temperature 0.9, thinking off, JSON
+schema `Schema.playerMove`), not part of `Pipeline.Engine`, so scripted runs send exactly the requests they did
+before. It sees only what the players know (`Runner.botPrompt`): the party's names, the non-players with the
+party, the last 6 page summaries (the reader's journal) and the latest page's words; never the state slice, facts,
+lore, the notebook or the Resolver's beat. It quotes no example moves (docs/holly-lessons.md). A bot call that
+fails (after `runJson`'s one resample) costs that turn and counts as a turn failure. Its sampling is not seeded:
+the story seed fixes the dice only, so two runs differ in the bot's inputs as well as the DM's prose.
+
+Personas (`Prompts.Persona`):
+- `passive`: reacts to what is in front of the party and never pushes the story (no new goal, no new place, no
+  fight, no new line of inquiry unless the latest page puts it in front of the party). A DM with no plan then shows
+  up as stalled scenes. PLAN's cooperative, chaotic and adversarial personas are not written yet.
+
+The passive set (`evals/scenarios/passive/`, frozen 10 Dec): `bell-passive`, `compass-passive`,
+`greyhollow-passive`, one per opening, 15 turns each, no setup. Run with
+`RPGGen.Eval run passive --seeds 3 --label <name>` (9 stories, 135 turns plus about 135 short bot calls). Not run
+yet. Before #30's pacing changes: two runs at one commit for the noise of `Stalls`, `StalledPages` and
+`StuckPages`, then the pacing change is judged against that spread.
 
 ### Proposed: `Recreations` (same-name re-creation; 8 Dec, descriptive only, no pass mark)
 
