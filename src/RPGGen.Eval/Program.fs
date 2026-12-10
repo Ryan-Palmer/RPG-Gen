@@ -407,6 +407,15 @@ let main argv =
                 http
                 (ModelGuard.aloneGuard StoryJudge.judgeModel StoryJudge.judgeContext ModelGuard.readLoaded)
         )
+    // The voice eval (docs/evals.md "Voice"): a saved story's audio, transcribed by the sidecar (POST /transcribe).
+    | "voice" :: storyFolder :: rest ->
+        wait (
+            VoiceEval.run
+                repoRoot
+                storyFolder
+                (flag "--voice" rest |> Option.map Uri |> Option.defaultValue Speech.defaultAddress)
+                (flag "--out" rest)
+        )
     | "images" :: "sheets" :: run :: rest ->
         let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
         Images.sheets folder (flag "--as" rest)
@@ -486,6 +495,6 @@ let main argv =
         0
     | _ ->
         eprintfn
-            "usage: RPGGen.Eval probe | play [--record <folder> | --script <file> | --skirmish [--record <folder>]] | labelled [--set confirm|owner|fight-orders|fight-orders-blind] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | ask-labelled [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | rescore <run> [--out <file>] | judge-story <run> [--repeats N] [--as NAME] [--scenarios a,b] [--seeds 1,2] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--style KEY] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] [--sweep | --threshold P] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
+            "usage: RPGGen.Eval probe | play [--record <folder> | --script <file> | --skirmish [--record <folder>]] | labelled [--set confirm|owner|fight-orders|fight-orders-blind] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | ask-labelled [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | rescore <run> [--out <file>] | judge-story <run> [--repeats N] [--as NAME] [--scenarios a,b] [--seeds 1,2] | voice <story folder> [--out <file>] [--voice <url>] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--style KEY] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] [--sweep | --threshold P] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
 
         2

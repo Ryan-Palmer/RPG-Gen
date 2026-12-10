@@ -23,6 +23,7 @@
     <Compile Include="ImageSheets.fs" />
     <Compile Include="Images.fs" />
     <Compile Include="StoryJudge.fs" />
+    <Compile Include="VoiceEval.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 
