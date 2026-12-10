@@ -365,6 +365,16 @@ let overall (runs: StoryRun list) =
        StalledPages = ratio (total (fun story -> List.sum story.Stalls.Runs)) (total _.Pages)
        LongestStuckRun = metrics |> List.map _.Stalls.LongestRun |> List.fold max 0
        StallStories = metrics |> List.filter (fun story -> not story.Stalls.Runs.IsEmpty) |> List.length
+       // XP (#133; docs/evals.md "XP"): information only.
+       Xp =
+        let perMember (story: Metrics.StoryMetrics) =
+            if story.Xp.Members = 0 then 0.0 else float story.Xp.Gained / float story.Xp.Members
+
+        {| Gained = total _.Xp.Gained
+           FromRounds = total _.Xp.FromRounds
+           PerMemberPerStory = Stats.mean (metrics |> List.map perMember)
+           LevelUps = total _.Xp.LevelUps
+           StoriesWithXp = metrics |> List.filter (fun story -> story.Xp.Gained > 0) |> List.length |}
        UnknownNames = ratio (total _.UnknownNamePages) (total _.Pages)
        UnknownNameSamples =
         metrics
@@ -541,6 +551,16 @@ let rescore (folder: string) (output: string) =
             rescored.Overall.StuckPages.Hits
             rescored.Overall.LongestStuckRun
             output
+
+        let xp = rescored.Overall.Xp
+
+        printfn
+            "  XP %d (round pages %d), %.0f per member per story, stories with XP %d, level-ups %d"
+            xp.Gained
+            xp.FromRounds
+            xp.PerMemberPerStory
+            xp.StoriesWithXp
+            xp.LevelUps
 
         let first = rescored.Overall.OpRejectionFirst
         let repairs = rescored.Overall.RepairRate

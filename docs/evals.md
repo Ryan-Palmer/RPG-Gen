@@ -514,7 +514,18 @@ the party as an enemy on page 1). Counted by code from the saved pages (`Metrics
 On 9 Dec (`rescore`): `-220503-cap` 88 calm pages, 13 Hostile created, 6 people; `-225742-attitude-order`
 91, 13, 9; `-210821-questnote` 88, 17, 10. The Chapel Keeper is created Hostile 2 to 4 times per run.
 
-## 2b. Fights (#105; design in `docs/combat-rounds.md` §10; written 9 Dec, before ticket 5a)
+### Information only: XP (#133; written 10 Dec, before the XP rules it will describe)
+
+How much XP a story pays and how many levels it brings (`Metrics.xpOf`, `Runner.overall` -> `Xp`), over every page,
+round pages included:
+
+- **Gained:** the amounts of all `XpGained` events, summed over the party members. **FromRounds:** of it, on round
+  pages (a won fight's XP).
+- **PerMemberPerStory:** each story's Gained over its party size at the end, averaged over the stories.
+- **LevelUps:** `LevelGained` events. **StoriesWithXp:** stories with any XP.
+- **Reported** in the scorecard and in the `rescore` line. No pass mark: XP is a design choice, not a quality.
+
+ `docs/combat-rounds.md` §10; written 9 Dec, before ticket 5a)
 
 Nothing here has been run yet. The noise runs below come first; until then every fight number is descriptive.
 
