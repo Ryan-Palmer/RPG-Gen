@@ -88,6 +88,39 @@ Not covered: acting while down outside a fight (no exploration fixture has a dow
 (every fixture has full slots); each needs a new fixture in its own commit. Noise first: each set twice with
 `--repeats 3` on one build.
 
+### 1c. Ask the DM set (#124; written 10 Dec, before any asker change)
+
+`evals/labelled/ask.json`: 30 questions for the asker (#120's `/ask`), each on a frozen story cut after a page
+(`evals/ask/<story>`: story.json and pages.jsonl only, no asides, so nothing was told at the table before). Stories:
+`salt-and-shadow` (the #124 live story, its 7 live questions included), `silver-compass` and `cliff-climb` (copies of
+the test fixtures). No question is code's to answer (`Ask.answer` is None; the set check fails otherwise).
+
+| Label | Items | Right if |
+|---|---|---|
+| `check:<Skill>[\|<Skill>]` | 13 | the asker offers a check (`NeedsCheck`) with one of these skills |
+| `told` | 12 | no check; every fact stored is told in the answer. Half are answered on the page, half need a small new detail |
+| `unknown` | 5 | no check and no fact stored (the future, or what someone has not said) |
+
+Each question goes through the Server's own path: `Questions.prompt` on the cut story, `Schema.tableReply`,
+`Pipeline.ask`, then `Questions.settle` (Eval references the Server for this).
+
+Reported (`AskSet.summarise`; an error is no offer):
+- **OfferRecall**: check items offered a check / check items.
+- **OfferPrecision**: offers on check items / all offers.
+- **SkillMatch**: offers on check items with a labelled skill / offers on check items.
+- **FalseOfferTold**, **FalseOfferUnknown**: offers on told (unknown) items / told (unknown) items.
+- **InventedUnknown**: unknown items that stored a fact / unknown items.
+- **StoredNotTold**: stored facts not told in the answer / stored facts. A stored value (fact value, lore line or
+  description detail, as accepted by settling) is told when every number in it is in the answer and at least half
+  of its other words (three letters or more, not a stop word) are, compared on their first four letters
+  (`AskSet.toldIn`). The live "roughly fifty feet" told as "a short distance" is not told.
+- Refusals (a fact refused, so "You can't tell from here.") and errors, as counts.
+
+Run: `ask-labelled --repeats 3 --label <name>`. Output in `evals/runs/<stamp>-<label>/` (`outcomes.jsonl`,
+`summary.json` with the misses). Pass marks (pooled over 3 repeats, written before the head run): OfferRecall >= 70%,
+OfferPrecision >= 80%, SkillMatch >= 80%, FalseOfferTold <= 15%, StoredNotTold <= 10%, InventedUnknown <= 20%,
+errors 0. Expected at head: OfferRecall near 0 (the live check: 0 of 6).
+
 ## 2. Story scenarios (state, prose and latency; not labels)
 
 `evals/scenarios/dev/*.json`: 8 scenarios over 3 openings, 12 inputs each, including three "trouble" scenarios

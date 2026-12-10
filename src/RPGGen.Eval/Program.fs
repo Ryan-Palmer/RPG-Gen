@@ -163,6 +163,41 @@ let fightOrders (set: string) (args: string list) =
             return 0
     }
 
+/// The Ask the DM set (#124, docs/evals.md § 1c): each question through the asker (`Pipeline.ask`) on the Server's own
+/// prompt and schema for its frozen story, settled as the Server does, then scored (AskSet).
+let askLabelled (args: string list) =
+    task {
+        let repeats = flag "--repeats" args |> Option.map int |> Option.defaultValue 3
+        let label = flag "--label" args |> Option.defaultValue "ask"
+        let items = AskSet.load (Path.Combine(repoRoot, "evals", "labelled", "ask.json"))
+        let stories = AskSet.stories repoRoot
+
+        match items |> List.collect (AskSet.problems stories) with
+        | _ :: _ as problems ->
+            problems |> List.iter (eprintfn "%s")
+            return 2
+        | [] ->
+            use http = Cassette.httpClient Cassette.Live
+            let engine = Pipeline.create http Llm.defaults
+            let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
+            let folder = Path.Combine(repoRoot, "evals", "runs", runId)
+            do! ModelGuard.ensure ModelGuard.live "before the run"
+            let! model = Runner.loadedModel http
+            printfn "ask run %s: %d items x %d repeats; model %A" runId items.Length repeats model
+
+            let ask schema prompt =
+                task {
+                    do! ModelGuard.ensure ModelGuard.live "before a question"
+                    return! Pipeline.ask engine schema prompt Threading.CancellationToken.None
+                }
+
+            let! outcomes = AskSet.run ask stories items repeats
+            let readable = AskSet.write folder runId repeats model outcomes
+            printfn "\n%s" (JsonSerializer.Serialize(readable, Runner.reportOptions))
+            printfn "written: %s" folder
+            return 0
+    }
+
 /// `set`: the set file's name (ResolverSet.setName).
 let resolverLabelled (set: string) (args: string list) =
     task {
@@ -317,6 +352,7 @@ let main argv =
         | Error error ->
             eprintfn "%s" error
             2
+    | "ask-labelled" :: rest -> wait (askLabelled rest)
     | "resolver-labelled" :: rest ->
         match ResolverSet.setName (flag "--set" rest) with
         | Ok set -> wait (resolverLabelled set rest)
@@ -363,6 +399,6 @@ let main argv =
         0
     | _ ->
         eprintfn
-            "usage: RPGGen.Eval probe | play [--record <folder> | --script <file> | --skirmish [--record <folder>]] | labelled [--set confirm|owner|fight-orders|fight-orders-blind] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | rescore <run> [--out <file>] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--style KEY] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
+            "usage: RPGGen.Eval probe | play [--record <folder> | --script <file> | --skirmish [--record <folder>]] | labelled [--set confirm|owner|fight-orders|fight-orders-blind] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | ask-labelled [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | rescore <run> [--out <file>] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--style KEY] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
 
         2
