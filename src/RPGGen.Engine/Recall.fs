@@ -196,7 +196,7 @@ let private cut (limit: int) (text: string) =
         | _ ->
             match head.LastIndexOf ' ' with
             | space when space > 0 -> head.Substring(0, space).TrimEnd(',', ';', ':') + "…"
-            | _ -> head + "…"
+            | _ -> single.Substring(0, limit - 1) + "…"
 
 /// A memory as the Resolver reads it: what it is, then its text, cut to the item limit.
 let line (settings: Settings) (memory: Memory) =
@@ -217,16 +217,21 @@ let private rankOfSource (source: Source) =
     | OfFact _ -> 2
     | OfLore -> 3
 
+/// The section's heading. It states what the lines are, and tells the model nothing to do (holly-lessons:
+/// instructions placed in data get read out).
+let heading = "EARLIER IN THE STORY (older pages closest to this action):"
+
 /// The ranked memories that are recalled: at or above the floor, the closest first, while the limits on items,
 /// chronicle entries and characters hold (one that does not fit is passed over, and a shorter one after it may still
-/// fit). Returned in page order.
+/// fit). The characters are the whole section's (`section`): the blank line, the heading and each line with its line
+/// end. Returned in page order.
 let pick (settings: Settings) (ranked: Scored list) : Scored list =
     ranked
     |> List.filter (fun scored -> scored.Score >= settings.Floor)
     |> List.fold
         (fun (kept: Scored list, entries: int, characters: int) scored ->
             let isEntry = scored.Memory.Source.IsOfEntry
-            let length = (line settings scored.Memory).Length
+            let length = (line settings scored.Memory).Length + Environment.NewLine.Length
 
             if
                 kept.Length >= settings.Items
@@ -236,14 +241,10 @@ let pick (settings: Settings) (ranked: Scored list) : Scored list =
                 kept, entries, characters
             else
                 scored :: kept, entries + (if isEntry then 1 else 0), characters + length)
-        ([], 0, 0)
+        ([], 0, 2 * Environment.NewLine.Length + heading.Length)
     |> fun (kept, _, _) ->
         kept
         |> List.sortBy (fun scored -> scored.Memory.Page, rankOfSource scored.Memory.Source, scored.Memory.Text)
-
-/// The section's heading. It states what the lines are, and tells the model nothing to do (holly-lessons:
-/// instructions placed in data get read out).
-let heading = "EARLIER IN THE STORY (older pages closest to this action):"
 
 /// The section's lines: a blank line, the heading and one line per picked memory; none when nothing is picked.
 let lines (settings: Settings) (picked: Scored list) : string list =
@@ -417,10 +418,12 @@ type Recaller =
         Settings: Settings
     }
 
-/// Embed every memory of `pages` that has no vector yet: page by page in page order, each page's memories in one
-/// request in their fixed order (`batch`). Ok: how many vectors were learned. Error at the first failure; what was
+/// Embed every memory of `pages` that has no vector yet, or (given `dimensions`) only a vector of another length (one
+/// left by another embedder under the same name): page by page in page order, each page's memories in one request in
+/// their fixed order (`batch`). Ok: how many vectors were learned, each key once. Error at the first failure; what was
 /// learned before it is kept.
-let remember
+let private rememberSized
+    (dimensions: int option)
     (recaller: Recaller)
     (story: string)
     (pages: Page list)
@@ -431,34 +434,48 @@ let remember
             let known = recaller.Shelf.Known story
             let memoKey (memory: Memory) = key recaller.Model (document memory)
 
-            let due =
-                pages
-                |> List.map batch
-                |> List.filter (List.exists (fun memory -> not (known.ContainsKey(memoKey memory))))
+            let isKnown (textKey: string) =
+                match known.TryFind textKey, dimensions with
+                | None, _ -> false
+                | Some _, None -> true
+                | Some vector, Some size -> vector.Length = size
 
-            return!
+            let due =
+                pages |> List.map batch |> List.filter (List.exists (fun memory -> not (isKnown (memoKey memory))))
+
+            let! learned =
                 TaskSeq.ofList due
                 |> TaskSeq.foldAsync
-                    (fun (learned: Result<int, string>) memories ->
+                    (fun (learned: Result<Set<string>, string>) memories ->
                         task {
                             match learned with
                             | Error _ -> return learned
-                            | Ok count ->
+                            | Ok keys ->
                                 match! embed recaller.Embedder (memories |> List.map document) ct with
                                 | Error error -> return Error error
                                 | Ok vectors ->
                                     let fresh =
                                         List.zip (memories |> List.map memoKey) vectors
-                                        |> List.filter (fun (textKey, _) -> not (known.ContainsKey textKey))
+                                        |> List.distinctBy fst
+                                        |> List.filter (fun (textKey, _) ->
+                                            not (isKnown textKey) && not (keys.Contains textKey))
 
                                     recaller.Shelf.Learn story fresh
-                                    return Ok(count + fresh.Length)
+
+                                    return
+                                        Ok(fresh |> List.fold (fun known (textKey, _) -> Set.add textKey known) keys)
                         })
-                    (Ok 0)
+                    (Ok Set.empty)
+
+            return learned |> Result.map _.Count
         with
         | :? OperationCanceledException as cancelled when ct.IsCancellationRequested -> return raise cancelled
         | error -> return Error error.Message
     }
+
+/// Embed every memory of `pages` that has no vector yet (`rememberSized`, any length).
+let remember (recaller: Recaller) (story: string) (pages: Page list) (ct: CancellationToken) =
+    rememberSized None recaller story pages ct
 
 /// What one question recalled.
 type Outcome =
@@ -517,6 +534,9 @@ let recall
                             taskResult {
                                 let! _ = remember recaller story pages limit.Token
                                 let! vectors = embed recaller.Embedder [ queryPrefix + query.Trim() ] limit.Token
+                                // A vector of another length is another embedder's: embed its page again (no request
+                                // when every vector has the query's length).
+                                let! _ = rememberSized (Some vectors.Head.Length) recaller story pages limit.Token
                                 let known = recaller.Shelf.Known story
 
                                 return

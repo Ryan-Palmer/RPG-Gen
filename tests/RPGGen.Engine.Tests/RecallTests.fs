@@ -348,7 +348,11 @@ let tests =
               let lines = picked |> List.map (fun one -> Recall.line Recall.defaults one.Memory)
 
               Expect.equal picked.Length 3 "three items of about 420 characters fit in 1,400"
-              Expect.isLessThanOrEqual (lines |> List.sumBy _.Length) Recall.defaults.Characters "the section's budget"
+
+              Expect.isLessThanOrEqual
+                  (Recall.section Recall.defaults picked).Length
+                  Recall.defaults.Characters
+                  "the whole section, heading and line ends included, within its budget (#165)"
 
               for text in lines do
                   Expect.isLessThanOrEqual
@@ -357,6 +361,37 @@ let tests =
                       "the item's limit (and its label)"
 
                   Expect.isTrue (text.EndsWith ".") "cut at a sentence's end"
+          }
+
+          test "the budget holds for any items: the section never passes its characters, an item never its limit (#165)" {
+              let word = String.replicate 500 "x"
+
+              let texts =
+                  [ String.replicate 20 "The mill wheel turned. "
+                    word
+                    String.replicate 60 "wheel "
+                    "Short."
+                    String.replicate 30 "A long sentence without a stop and on and on " ]
+
+              for items in 1..6 do
+                  let ranked =
+                      [ for number in 1..items ->
+                            scored (memoryOf Recall.OfPage number texts.[number % texts.Length]) 0.9 ]
+
+                  let settings =
+                      { Recall.defaults with
+                          Items = items
+                          Characters = 900 }
+
+                  let picked = Recall.pick settings ranked
+                  Expect.isLessThanOrEqual (Recall.section settings picked).Length settings.Characters $"{items} items"
+
+              let cut = Recall.line Recall.defaults (memoryOf Recall.OfPage 1 word)
+
+              Expect.isLessThanOrEqual
+                  cut.Length
+                  ("- Page 1: ".Length + Recall.defaults.ItemCharacters)
+                  "a word cut short"
           }
 
           test "the section: nothing picked is nothing at all; otherwise a blank line, the heading and the lines" {
@@ -424,6 +459,63 @@ let tests =
               let! again = Recall.remember recaller "story" story none
               Expect.equal again (Ok 0) "all known"
               Expect.equal requests.Count 11 "no new request"
+          }
+
+          testTask "remember: two pages with the same memory learn its key once (#165)" {
+              let embedder, _ = listening ()
+
+              let learnedKeys = ResizeArray<string>() // a test fake's sink
+              let shelf = Recall.inMemory ()
+
+              let recaller =
+                  { recallerOver embedder with
+                      Shelf =
+                          { shelf with
+                              Learn =
+                                  fun id learned ->
+                                      learnedKeys.AddRange(learned |> List.map fst)
+                                      shelf.Learn id learned } }
+
+              let twice =
+                  [ story.[0]
+                    page 1 "They rested." "The party slept in the loft."
+                    page 2 "They rested." "The party slept in the loft." ]
+
+              let! learned = Recall.remember recaller "story" twice none
+              Expect.equal learned (Ok learnedKeys.Count) "the count is of keys learned"
+              Expect.equal (List.ofSeq learnedKeys) (List.distinct (List.ofSeq learnedKeys)) "each key once"
+          }
+
+          testTask "recall: a vector of another length (another embedder under the same name) is embedded again (#165)" {
+              let embedder, requests = listening ()
+              let recaller = recallerOver embedder
+
+              let stale =
+                  story
+                  |> List.collect Recall.batch
+                  |> List.map (fun memory -> Recall.key recaller.Model (Recall.document memory), [| 1.0f; 0.0f; 0.0f |])
+
+              recaller.Shelf.Learn "story" stale
+
+              let! (outcome: Recall.Outcome) =
+                  Recall.recall
+                      recaller
+                      "story"
+                      (sliceOf story)
+                      (worldOf story)
+                      story
+                      "Mira looks again at the iron padlock on the cellar door"
+                      none
+
+              Expect.equal requests.Count 12 "the query, then the eleven pages again"
+              Expect.equal requests.[0].Length 1 "the query first: the old vectors looked known"
+              Expect.contains (outcome.Picked |> List.map _.Memory.Page) 4 "the padlock's page is recalled"
+
+              let known = recaller.Shelf.Known "story"
+
+              Expect.isTrue
+                  (stale |> List.forall (fun (textKey, _) -> known.[textKey].Length = Recall.lexicalVector("x").Length))
+                  "every old vector replaced"
           }
 
           testTask "recall: with nothing to recall, nothing is sent" {
