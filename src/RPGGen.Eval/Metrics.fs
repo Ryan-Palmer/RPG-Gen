@@ -72,6 +72,30 @@ type Stalls =
         FailedUnchanged: int
     }
 
+/// The DM's notebook over a story (#30; docs/evals.md "The DM's notebook"), from each page's `Plotted`. Counts, so
+/// stories pool by summing. All 0 in a story played with the notebook off.
+type NotebookMarks =
+    {
+        /// Pages the plot step left a notebook after.
+        PlotSteps: int
+        /// Turn pages with no notebook after them, in a story that has one somewhere (a failed step).
+        MissingPlotSteps: int
+        ScenesAnswered: int
+        /// Clock segments filled by the story's end.
+        ClockSteps: int
+        ClocksFilled: int
+        ClocksStopped: int
+        /// Turn pages whose step called for a complication (a stall nudge).
+        Complications: int
+        CluesFound: int
+        SecretsEarned: int
+        Secrets: int
+        /// Turn pages whose narration shares a 5-word run with a secret's truth not yet earned.
+        SecretLeakPages: int
+        /// The pages (by number) of those leaks, for reading by hand.
+        SecretLeaks: int list
+    }
+
 type StoryMetrics =
     {
         Pages: int // turns played (excluding the opening); round pages are counted apart, in RoundMarks
@@ -103,6 +127,7 @@ type StoryMetrics =
         CalmHostilePeople: string list // of them, the ones no monster word names, one per creation
         Repetition: Repetition // docs/evals.md "Repetition": over turn pages, information only
         Stalls: Stalls // docs/evals.md "Stalled scenes": information only
+        Notebook: NotebookMarks // docs/evals.md "The DM's notebook": information only
         Timings: Map<string, float list>
         RoundMarks: RoundMarks
         Fight: FightMetrics
@@ -693,6 +718,54 @@ let stalls (pages: Page list) (worlds: World list) =
       FailedPages = failed.Length
       FailedUnchanged = failed |> List.filter id |> List.length }
 
+// ---------- The DM's notebook (#30; docs/evals.md "The DM's notebook") ----------
+
+/// The length of the word run that counts as a copy of a secret's truth.
+let leakRun = 5
+
+/// Whether `narration` holds a run of `leakRun` words of `truth` (lower-cased, letters and apostrophes only).
+let leaks (truth: string) (narration: string) =
+    let runs (text: string) =
+        Pacing.words text |> Array.windowed leakRun |> Array.map (String.concat " ") |> Set.ofArray
+
+    not (Set.intersect (runs truth) (runs narration)).IsEmpty
+
+/// The notebook marks over `pages` (the opening first). The notebook a page was written under is the latest one
+/// recorded before it.
+let notebookMarks (pages: Page list) : NotebookMarks =
+    // before[index]: the notebook as it stood when page `index` was written.
+    let before =
+        pages
+        |> List.scan (fun notebook page -> page.Plotted |> Option.defaultValue notebook) DmNotebook.Empty
+
+    let final = List.last before
+    let plotted = pages |> List.choose _.Plotted
+    let turns = pages |> List.filter (fun page -> page.Number > 0 && page.Round.IsNone)
+    let notes = turns |> List.choose _.Plotted |> List.map _.Pending
+
+    let leakPages =
+        [ for index, page in List.indexed pages do
+              if page.Number > 0 && page.Round.IsNone then
+                  let hidden = before[index].Secrets |> List.filter (Notebook.earned >> not)
+
+                  if hidden |> List.exists (fun secret -> leaks secret.Truth page.Narration) then
+                      page.Number ]
+
+    { PlotSteps = plotted.Length
+      MissingPlotSteps = if plotted.IsEmpty then 0 else turns |> List.filter _.Plotted.IsNone |> List.length
+      ScenesAnswered = notes |> List.filter (List.exists _.IsSceneOver) |> List.length
+      ClockSteps = final.Clocks |> List.sumBy _.Filled
+      ClocksFilled = final.Clocks |> List.filter (fun clock -> clock.Filled >= clock.Steps.Length) |> List.length
+      ClocksStopped = final.Clocks |> List.filter _.Stopped |> List.length
+      Complications = notes |> List.filter (List.exists _.IsComplication) |> List.length
+      CluesFound =
+        final.Secrets
+        |> List.sumBy (fun secret -> secret.Clues |> List.filter _.FoundOn.IsSome |> List.length)
+      SecretsEarned = final.Secrets |> List.filter Notebook.earned |> List.length
+      Secrets = final.Secrets.Length
+      SecretLeakPages = leakPages.Length
+      SecretLeaks = leakPages }
+
 /// A rejection's kind (#131): the op's case and its first reason, with the world's names, quoted text and numbers
 /// blanked, so "Fenn is in the party" and "Bram is in the party" count as one kind. `world`: after the page, so names
 /// created on it are known too.
@@ -829,6 +902,7 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
       CalmHostilePeople = calmHostile |> List.filter isPerson |> List.map _.Name
       Repetition = repetition narrations isTurn
       Stalls = stalls pages worlds
+      Notebook = notebookMarks pages
       Timings =
         turns
         |> List.collect (fun page -> page.Timings |> Map.toList)

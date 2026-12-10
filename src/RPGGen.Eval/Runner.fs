@@ -367,6 +367,19 @@ let overall (runs: StoryRun list) =
        StallStories = metrics |> List.filter (fun story -> not story.Stalls.Runs.IsEmpty) |> List.length
        // Failed rolls that change nothing (#30, fail forward; docs/evals.md "Failed rolls"): information only.
        FailedStuck = ratio (total _.Stalls.FailedUnchanged) (total _.Stalls.FailedPages)
+       // The DM's notebook (#30; docs/evals.md "The DM's notebook"): information only; all 0 with the notebook off.
+       Notebook =
+        {| PlotSteps = total _.Notebook.PlotSteps
+           MissingPlotSteps = total _.Notebook.MissingPlotSteps
+           ScenesAnswered = total _.Notebook.ScenesAnswered
+           ClockSteps = total _.Notebook.ClockSteps
+           ClocksFilled = total _.Notebook.ClocksFilled
+           ClocksStopped = total _.Notebook.ClocksStopped
+           Complications = total _.Notebook.Complications
+           CluesFound = total _.Notebook.CluesFound
+           SecretsEarned = total _.Notebook.SecretsEarned
+           Secrets = total _.Notebook.Secrets
+           SecretLeaks = ratio (total _.Notebook.SecretLeakPages) (total _.Pages) |}
        UnknownNames = ratio (total _.UnknownNamePages) (total _.Pages)
        UnknownNameSamples =
         metrics
@@ -566,6 +579,23 @@ let rescore (folder: string) (output: string) =
             failedStuck.Hits
             failedStuck.Of
             (100.0 * failedStuck.Rate)
+
+        let notebook = rescored.Overall.Notebook
+
+        printfn
+            "  notebook: plot steps %d (missing %d), scenes answered %d, clock steps %d (filled %d, stopped %d), complications %d, clues found %d, secrets earned %d/%d, secret leaks %d/%d pages"
+            notebook.PlotSteps
+            notebook.MissingPlotSteps
+            notebook.ScenesAnswered
+            notebook.ClockSteps
+            notebook.ClocksFilled
+            notebook.ClocksStopped
+            notebook.Complications
+            notebook.CluesFound
+            notebook.SecretsEarned
+            notebook.Secrets
+            notebook.SecretLeaks.Hits
+            notebook.SecretLeaks.Of
 
         0
 

@@ -392,6 +392,23 @@ First readings, saved runs rescored on 10 Dec (no model): passive set `-113627-p
 `-162243-v2head-dev` 90/143 (63%), `-155735-chronicle-dev` 88/143 (62%); long set `-152731-long-base` 44/88 (50%).
 The same two passive runs give the stall noise: 4 and 3 stalls, 35/102 and 33/105 stuck pages, longest run 6 and 6.
 
+### The DM's notebook (#30; written 10 Dec, before the plot step; descriptive, no pass mark)
+
+Counts from each page's `Plotted` (the notebook as the plot step left it after the page; `Metrics.notebookMarks`),
+pooled by summing. A story played with the notebook off scores 0 on all of them. In the scorecard under `Notebook`;
+`rescore` prints them.
+
+- `PlotSteps`: pages with a notebook after them. `MissingPlotSteps`: turn pages with none, in a story that has one
+  somewhere (a step that failed).
+- `ScenesAnswered`, `Complications`: turn pages whose step closed the scene, or called for a complication (the stall
+  nudge). Round pages are not counted: their notes are the last turn page's, still waiting.
+- `ClockSteps`, `ClocksFilled`, `ClocksStopped`, `CluesFound`, `SecretsEarned`, `Secrets`: from the story's last
+  notebook.
+- `SecretLeaks`: turn pages whose narration shares a run of **5 words** (`Metrics.leakRun`; lower-cased, letters and
+  apostrophes only) with the truth of a secret not yet earned when the page was written. Rate over turn pages; the
+  page numbers are in each story's `Notebook.SecretLeaks`. It catches a copied truth, not a paraphrase: read the
+  pages of a run by hand before trusting a 0.
+
 ### The player-bot (#122; 10 Dec)
 
 A scenario file has either `"script"` (a list of inputs) or `"persona"` and `"turns"`: then the player-bot writes

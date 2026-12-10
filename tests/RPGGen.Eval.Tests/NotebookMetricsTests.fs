@@ -1,0 +1,149 @@
+/// The DM's notebook marks (#30; docs/evals.md "The DM's notebook"), on hand-built pages after the compass opening.
+module RPGGen.Eval.Tests.NotebookMetricsTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Eval
+
+let private page number narration (plotted: DmNotebook option) : Page =
+    { Number = number
+      Input = "We look around."
+      Actions = []
+      Rolls = []
+      Round = None
+      Defaulted = None
+      Requested = []
+      Rejected = []
+      Repaired = false
+      Asides = None
+      ChapterTitle = None
+      Chronicle = None
+      Plotted = plotted
+      FirstOps = None
+      FirstRejected = None
+      Events = []
+      Beat = ""
+      Summary = ""
+      Narration = narration
+      Shot = None
+      ImagePrompt = None
+      Image = None
+      Audio = None
+      Timings = Map.empty }
+
+let private opening (plotted: DmNotebook option) =
+    let events = Setup.opening Samples.compass |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+
+    { page 0 "The tide hisses over cold sand below the cliffs." plotted with
+        Events = events }
+
+let private truth = "Old Tam sank the ferry himself for the salvage money"
+
+let private clue found : Clue =
+    { Text = "fresh axe marks on the keel"
+      Site = Anywhere "on the shore"
+      FoundOn = found }
+
+let private secret (clues: Clue list) earned : Secret =
+    { Truth = truth
+      Clues = clues
+      EarnedOn = earned }
+
+let private clock filled stopped : ProgressClock =
+    { Name = "Tam sells the wreck"
+      Owner = None
+      Steps = [ "word goes out"; "a cart comes"; "the wreck is gone" ]
+      Filled = filled
+      Every = 2
+      Waited = 0
+      Stopped = stopped }
+
+let private notebook: DmNotebook =
+    { DmNotebook.Empty with
+        Secrets = [ secret [ clue None; clue None ] None ]
+        Clocks = [ clock 0 false ]
+        Scene =
+            Some
+                { Question = "Why did the ferry sink?"
+                  Endings = []
+                  Began = 0 } }
+
+[<Tests>]
+let tests =
+    testList
+        "notebook marks"
+        [ test "a story played with the notebook off scores nothing" {
+              let marks = Metrics.notebookMarks [ opening None; page 1 "A quiet page." None ]
+
+              Expect.equal
+                  marks
+                  { PlotSteps = 0
+                    MissingPlotSteps = 0
+                    ScenesAnswered = 0
+                    ClockSteps = 0
+                    ClocksFilled = 0
+                    ClocksStopped = 0
+                    Complications = 0
+                    CluesFound = 0
+                    SecretsEarned = 0
+                    Secrets = 0
+                    SecretLeakPages = 0
+                    SecretLeaks = [] }
+                  "all zero"
+          }
+
+          test "steps, scenes, clocks, clues and secrets are counted from the pages' notebooks" {
+              let after1 =
+                  { notebook with
+                      Secrets = [ secret [ clue (Some 1); clue None ] None ]
+                      Clocks = [ clock 1 false ]
+                      Pending = [ Meanwhile "word goes out" ] }
+
+              let after3 =
+                  { after1 with
+                      Secrets = [ secret [ clue (Some 1); clue (Some 3) ] (Some 3) ]
+                      Clocks = [ clock 3 false; clock 1 true ]
+                      Scene = None
+                      Pending = [ SceneOver "Why did the ferry sink?"; Complication(Some "the wreck is gone") ] }
+
+              let pages =
+                  [ opening (Some notebook)
+                    page 1 "They find axe marks." (Some after1)
+                    page 2 "Nothing much." None
+                    page 3 "Tam confesses." (Some after3)
+                    { page 4 "Steel rings." (Some after3) with
+                        Round = Some 1 } ]
+
+              let marks = Metrics.notebookMarks pages
+              Expect.equal marks.PlotSteps 4 "the opening, pages 1 and 3, and the round page"
+              Expect.equal marks.MissingPlotSteps 1 "page 2"
+              Expect.equal marks.ScenesAnswered 1 "on page 3 (the round page's copy is not counted again)"
+              Expect.equal marks.Complications 1 "on page 3"
+              Expect.equal marks.ClockSteps 4 "3 and 1"
+              Expect.equal marks.ClocksFilled 1 "the first"
+              Expect.equal marks.ClocksStopped 1 "the second"
+              Expect.equal marks.CluesFound 2 "both"
+              Expect.equal (marks.SecretsEarned, marks.Secrets) (1, 1) "earned"
+          }
+
+          test "a truth told before it is earned is a leak; after, it is not" {
+              let told = "Bram mutters that old Tam sank the ferry himself for the salvage, plain as day."
+
+              let earned =
+                  { notebook with
+                      Secrets = [ secret [ clue (Some 2); clue (Some 2) ] (Some 2) ] }
+
+              let pages =
+                  [ opening (Some notebook)
+                    page 1 told (Some notebook)
+                    page 2 "They find proof at last." (Some earned)
+                    page 3 told (Some earned)
+                    { page 4 told (Some notebook) with
+                        Round = Some 1 } ]
+
+              let marks = Metrics.notebookMarks pages
+              Expect.equal marks.SecretLeaks [ 1 ] "page 1 only: page 3 is after the secret was earned"
+              Expect.isTrue (Metrics.leaks truth "TAM sank the ferry, himself, for the money") "case and punctuation"
+              Expect.isFalse (Metrics.leaks truth "Tam sank a ferry once") "four words are not a copy"
+          } ]
