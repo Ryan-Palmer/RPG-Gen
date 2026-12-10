@@ -940,7 +940,9 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
       Notebook = notebookMarks pages
       Timings =
         turns
-        |> List.collect (fun page -> page.Timings |> Map.toList)
+        // "repair" is 0.0 on a page with no repair (Pipeline writes it for every page): that is no reading (#153).
+        |> List.collect (fun page ->
+            page.Timings |> Map.toList |> List.filter (fun (stage, _) -> stage <> "repair" || page.Repaired))
         |> List.groupBy fst
         |> List.map (fun (stage, timings) -> stage, timings |> List.map snd)
         |> Map.ofList

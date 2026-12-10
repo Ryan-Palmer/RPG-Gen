@@ -52,7 +52,6 @@ type Engine =
         /// For direct calls that need what the Agent Framework does not surface (logprobs: the roll check).
         Http: HttpClient
         Settings: Llm.Settings
-        Calls: Collections.Concurrent.ConcurrentQueue<Llm.CallRecord>
         /// Holly's worn-phrase note for the narrator (switchable for eval arms).
         WornNote: bool
         /// The DM's notebook (#30): the Resolver's turn-page request carries the notebook's note (Prompts.notebookNote).
@@ -78,7 +77,6 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       Plotter = Llm.agent client "plotter" Prompts.plotter 0.8f
       Http = http
       Settings = settings
-      Calls = Collections.Concurrent.ConcurrentQueue()
       WornNote = true
       Notebook = false
       FailForward = false }
@@ -117,7 +115,6 @@ let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) 
                 ([], None, false, None)
 
         let record = total |> Option.map (Llm.streamRecord engine.Narrator.Name firstAt)
-        record |> Option.iter engine.Calls.Enqueue
         let narration = String.Concat(List.rev parts).Trim()
         span.Tag("rpggen.narration", narration)
         firstAt |> Option.iter (fun first -> span.Tag("rpggen.first_text_seconds", first))
@@ -193,14 +190,13 @@ let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit)
 let private inOrder (step: 'a -> Threading.Tasks.Task<'b>) (items: 'a list) =
     TaskSeq.ofList items |> TaskSeq.mapAsync step |> TaskSeq.toListAsync
 
-/// A side question read from odds (Llm.firstWordOdds), recorded with the engine's calls.
+/// A side question read from odds (Llm.firstWordOdds).
 let private askOdds (engine: Engine) agent rule question answers (ct: CancellationToken) =
     task {
         // A direct HTTP call (not through the chat client), so its span is ours: the question and the odds.
         use span = Telemetry.span agent
         span.Tag("rpggen.question", question)
         let! answerOdds, oddsCall = Llm.firstWordOdds engine.Http engine.Settings agent rule question answers ct
-        engine.Calls.Enqueue oddsCall
 
         match answerOdds with
         | Some found ->
@@ -241,8 +237,6 @@ let private checkObjects
                             schema
                             (Prompts.objectsUser world input open')
                             ct
-
-                    engine.Calls.Enqueue copyCall
 
                     // A failed copy never refuses anything.
                     let words =
@@ -336,8 +330,6 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                 (Prompts.interpretUser slice input)
                 ct
 
-        engine.Calls.Enqueue call
-
         match
             result
             |> Result.map (fun interpretation ->
@@ -345,7 +337,7 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                 |> Mechanics.dropUnasked world input
                 |> Spellcasting.refuseUnknown world input
                 |> Targets.refuseAbsent world slice input
-                |> List.map (partyOnly world >> Mechanics.settleTrivial))
+                |> List.map (partyOnly world >> Mechanics.settleTrivial world))
         with
         | Error error ->
             span.Fail error
@@ -361,7 +353,7 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                 checkedActions
                 |> inOrder (fun action ->
                     task {
-                        if Mechanics.rollCheckCandidate action then
+                        if Mechanics.rollCheckCandidate world action then
                             let text = if checkedActions.Length = 1 then input else action.Intent
 
                             let! answers =
@@ -444,7 +436,6 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: stri
 
             let prompt = Prompts.ordersUser slice (Prompts.roundBlock world fight) input
             let! result, _, call = Llm.runJson<Orders.RoundOrders> engine.Orders "RoundOrders" schema prompt ct
-            engine.Calls.Enqueue call
 
             match
                 result
@@ -454,7 +445,7 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: stri
                     |> Mechanics.dropUnasked world input
                     |> Mechanics.dropForTheFallen world input
                     |> Targets.refuseAbsent world slice input
-                    |> List.map (partyOnly world >> Mechanics.settleTrivial))
+                    |> List.map (partyOnly world >> Mechanics.settleTrivial world))
             with
             | Error error ->
                 span.Fail error
@@ -469,7 +460,6 @@ let private resolve (engine: Engine) (world: World) (prompt: string) ct =
     task {
         let schema = Schema.forType<Resolution>(Schema.Ids.ofWorld world)
         let! result, raw, call = Llm.runJson<Resolution> engine.Resolver "Resolution" schema prompt ct
-        engine.Calls.Enqueue call
         return result, raw, call
     }
 

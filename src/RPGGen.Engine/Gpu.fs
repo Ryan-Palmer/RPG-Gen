@@ -98,9 +98,11 @@ let waitUntilAtMost
                     | _ -> ()
             }
 
-        // Stop at the first reading at or below the limit (or an error); the last one read decides.
+        // A read cut short by the deadline says nothing about the card (#153): it is dropped, so the last reading that
+        // did complete decides. Stop at the first reading at or below the limit (or an error).
         let! last =
             readings
+            |> TaskSeq.filter (fun reading -> reading <> Error "cancelled")
             |> TaskSeq.takeWhileInclusive (fun reading ->
                 match reading with
                 | Ok megabytes -> megabytes > limit
@@ -113,7 +115,6 @@ let waitUntilAtMost
             | Some(Ok megabytes) when megabytes > limit ->
                 Error
                     $"GPU memory still {megabytes} MiB after {timeout.TotalSeconds} s (waiting for {limit} MiB or less)"
-            | Some(Error "cancelled")
             | None -> Error $"no GPU memory reading within {timeout.TotalSeconds} s"
             | Some reading -> reading
     }
