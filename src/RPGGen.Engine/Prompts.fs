@@ -396,8 +396,9 @@ intent, then the kind.
 Kinds:
 - Attack: striking a foe in the fight. Give the target and the weapon item the actor holds (null for unarmed).
 - Check: something that could fail and is not an attack. The reason, then the skill (SkillCheck), a raw ability
-  (AbilityCheck) or a saving throw (SavingThrow), then the difficulty: Easy 10, Medium 15, Hard 20. Advantage or
-  Disadvantage only when circumstances clearly help or hinder. Tending a fallen friend is Medicine.
+  (AbilityCheck) or a saving throw (SavingThrow), then the difficulty: Easy 10, Medium 15, Hard 20. Tending a
+  fallen friend is Medicine. Standing up is never an order or a check: the code stands a prone member up as part
+  of their turn.
 - Contest: acting against a foe who resists: a shove or grapple is Athletics against Athletics or Acrobatics; a
   feint or trick is Deception against Insight.
 - Dodge: the member only defends this round.
@@ -406,7 +407,8 @@ Kinds:
 - Talk: words to the foes with no roll. A threat or plea meant to change their minds is a Check (Intimidation,
   Persuasion or Deception).
 - Impossible: the rules or the sheet forbid it (an item nobody holds, a foe who is not here, magic the
-  character does not have, a second action in the same round). Say why.
+  character does not have, a second action in the same round). Say why. A foe the player names who is not in
+  THE FIGHT list is Impossible: never put another foe in their place.
 Use only the ids in the lists you are given. One order per member."""
 
 /// How someone looks in a fight, never their numbers.
