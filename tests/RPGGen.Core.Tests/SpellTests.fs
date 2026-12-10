@@ -931,6 +931,37 @@ let spellCheck =
               Expect.equal (check "Bram's lantern casts light across the cave." [ "bram" ]) [ "bram", None ] "light"
           }
 
+          test "a plain-word spell name as a figure of speech is not a cast (#144)" {
+              Expect.equal
+                  (check "Bram lifts the lantern and casts light across the cave." [ "bram" ])
+                  [ "bram", None ]
+                  "light across"
+
+              Expect.equal (check "Bram roars and casts fear into the wolf." [ "bram" ]) [ "bram", None ] "fear into"
+
+              Expect.equal
+                  (check "Bram raises his torch and casts light on the wall." [ "bram" ])
+                  [ "bram", None ]
+                  "a light source"
+          }
+
+          test "a real cast of a plain-word spell is still caught (#144)" {
+              Expect.equal
+                  (check "Bram casts Light on his staff." [ "bram" ])
+                  [ "bram", Some "Bram casts no spells" ]
+                  "light on"
+
+              Expect.equal
+                  (check "Bram casts Sleep on the goblins." [ "bram" ])
+                  [ "bram", Some "Bram casts no spells" ]
+                  "sleep on"
+
+              Expect.equal
+                  (check "Bram casts fireball into the room." [ "bram" ])
+                  [ "bram", Some "Bram casts no spells" ]
+                  "not a plain word"
+          }
+
           test "a caster with no spell list (a log before #24) is not checked" {
               let old =
                   { who "cora" casters with
