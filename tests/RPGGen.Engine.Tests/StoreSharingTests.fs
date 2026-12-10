@@ -1,0 +1,199 @@
+/// Store's readers and writers on Windows (#141): a read at the wrong moment never loses a page, fails a tear-out
+/// half-way, or makes a story unreadable. On Linux nothing blocks, so these pass there without proving much.
+module RPGGen.Engine.Tests.StoreSharingTests
+
+open System
+open System.IO
+open System.Threading
+open System.Threading.Tasks
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+
+let private header (id: string) : StoryHeader =
+    { LogVersion = Store.currentLogVersion
+      Id = id
+      Title = id
+      Seed = 1UL
+      Created = DateTimeOffset(2026, 12, 10, 0, 0, 0, TimeSpan.Zero)
+      Parent = None
+      Style = None }
+
+let private page (number: int) : Page =
+    { Number = number
+      Input = (if number = 0 then "" else $"input {number}")
+      Actions = []
+      Rolls = []
+      Round = None
+      Defaulted = None
+      Requested = []
+      Rejected = []
+      Repaired = false
+      Asides = None
+      ChapterTitle = None
+      Chronicle = None
+      FirstOps = None
+      FirstRejected = None
+      Events = []
+      Beat = $"beat {number}"
+      Summary = $"summary {number}"
+      Narration = $"narration of page {number}"
+      Shot = None
+      ImagePrompt = None
+      Image = None
+      Audio = None
+      Timings = Map.empty }
+
+let private aside (number: int) : Aside =
+    { Question = $"question on page {number}"
+      Answer = $"answer on page {number}"
+      Requested = []
+      Rejected = []
+      Events = [] }
+
+let private entry (through: int) : Chronicle =
+    { From = 0
+      ThesePages = $"pages 0 to {through} told"
+      WholeStory = $"the story to page {through}" }
+
+let private storyId = "shared"
+
+/// A story of `count` pages in a fresh stories folder, each page with an aside and the last with a chronicle entry,
+/// handed to `test` with the story folder; removed afterwards.
+let private withStory (count: int) (test: Store.StoriesRoot -> string -> unit) =
+    let root = Path.Combine(Path.GetTempPath(), "rpggen-store-sharing-" + Guid.NewGuid().ToString("N"))
+    let stories = Store.StoriesRoot root
+
+    try
+        Expect.wantOk (Store.create stories (header storyId)) "created"
+
+        for number in 0 .. count - 1 do
+            Expect.wantOk (Store.append stories storyId (page number)) $"page {number} stored"
+            Expect.wantOk (Store.appendAside stories storyId number (aside number)) $"aside {number} recorded"
+
+        Expect.wantOk (Store.appendChronicle stories storyId (count - 1) (entry (count - 1))) "chronicle recorded"
+        test stories (Store.folder stories storyId)
+    finally
+        if Directory.Exists root then
+            Directory.Delete(root, true)
+
+/// Open `path` as File.ReadAllText does (reading, shared only for reading: an editor, a virus scanner, or Store's
+/// readers before #141) on another thread, and close it after `milliseconds`. Returns once it is open, with the task
+/// that ends when it is closed.
+let private holdForAMoment (milliseconds: int) (path: string) =
+    use opened = new ManualResetEventSlim()
+
+    let closed =
+        Task.Run(fun () ->
+            use stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read)
+            opened.Set()
+            Thread.Sleep milliseconds)
+
+    Expect.isTrue (opened.Wait(TimeSpan.FromSeconds 5.0)) $"{Path.GetFileName path} held open"
+    closed
+
+/// Open `path` as Store's appendLine does (reading and writing, shared only for reading), held until disposed.
+let private openAsAppending (path: string) =
+    new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read)
+
+let private loaded stories = Expect.wantOk (Store.load stories storyId) "the story loads"
+
+[<Tests>]
+let tests =
+    testList
+        "store sharing (#141)"
+        [ test "a page is stored while another reader holds pages.jsonl for a moment" {
+              withStory 3 (fun stories folder ->
+                  let closed = holdForAMoment 150 (Path.Combine(folder, "pages.jsonl"))
+                  Expect.wantOk (Store.append stories storyId (page 3)) "the page is stored, not lost"
+                  closed.Wait()
+                  Expect.equal (loaded stories).Pages.Length 4 "four pages")
+          }
+
+          test "a story loads, with its pictures and asides, while each of its files is being appended to" {
+              withStory 3 (fun stories folder ->
+                  let picture: Store.Picture =
+                      { Number = 2
+                        Image = "pages/2.png"
+                        ImagePrompt = "a prompt"
+                        Timings = Map.empty }
+
+                  Expect.wantOk (Store.appendPicture stories storyId picture) "picture recorded"
+
+                  let held =
+                      [ "pages.jsonl"; "pictures.jsonl"; "asides.jsonl"; "chronicle.jsonl" ]
+                      |> List.map (fun name -> openAsAppending (Path.Combine(folder, name)))
+
+                  try
+                      let story = loaded stories
+                      Expect.equal story.Pages.Length 3 "every page"
+                      Expect.equal story.Pages[2].Image (Some "pages/2.png") "the picture is read, not empty"
+                      Expect.isSome story.Pages[1].Asides "the asides are read, not empty"
+                      Expect.isSome story.Pages[2].Chronicle "the chronicle is read, not empty"
+                      Expect.equal (Store.list stories |> List.map _.Id) [ storyId ] "the library lists it"
+                  finally
+                      held |> List.iter _.Dispose())
+          }
+
+          test "a tear-out goes through while another reader holds each of its files for a moment" {
+              withStory 4 (fun stories folder ->
+                  let closed =
+                      [ "pages.jsonl"; "asides.jsonl"; "chronicle.jsonl" ]
+                      |> List.map (fun name -> holdForAMoment 150 (Path.Combine(folder, name)))
+
+                  Expect.wantOk (Store.tearOut stories storyId) "torn out"
+                  closed |> List.iter _.Wait()
+                  let story = loaded stories
+                  Expect.equal story.Pages.Length 3 "the last page is gone"
+                  Expect.isSome story.Pages[2].Asides "the kept pages keep their asides"
+
+                  Expect.isFalse
+                      (File.ReadAllText(Path.Combine(folder, "asides.jsonl")).Contains "page 3")
+                      "the torn page's aside is gone")
+          }
+
+          test "a tear-out that fails part-way leaves every file as it was" {
+              withStory 4 (fun stories folder ->
+                  let files = [ "pages.jsonl"; "asides.jsonl"; "chronicle.jsonl" ]
+                  let before = files |> List.map (fun name -> File.ReadAllText(Path.Combine(folder, name)))
+                  // The pages' temp file cannot be written: the side files are rewritten first, then pages.jsonl fails.
+                  Directory.CreateDirectory(Path.Combine(folder, "pages.jsonl.tmp")) |> ignore
+                  Expect.isError (Store.tearOut stories storyId) "the tear-out fails"
+                  let after = files |> List.map (fun name -> File.ReadAllText(Path.Combine(folder, name)))
+                  Expect.equal after before "pages, answers and chronicle are as they were"
+                  let story = loaded stories
+                  Expect.equal story.Pages.Length 4 "the page is kept"
+                  Expect.isSome story.Pages[3].Asides "with its answers"
+                  Expect.isSome story.Pages[3].Chronicle "and its chronicle entry")
+          }
+
+          test "turns and tear-outs on one thread while another loads the story and lists the library" {
+              withStory 2 (fun stories _ ->
+                  use stop = new CancellationTokenSource()
+
+                  let reads =
+                      Task.Run(fun () ->
+                          Seq.initInfinite id
+                          |> Seq.takeWhile (fun _ -> not stop.IsCancellationRequested)
+                          |> Seq.map (fun _ ->
+                              Store.list stories |> ignore
+                              Store.load stories storyId |> Result.map ignore)
+                          |> Seq.toList)
+
+                  let written =
+                      [ 0..79 ]
+                      |> List.map (fun step ->
+                          let pages = (loaded stories).Pages.Length
+
+                          if step % 4 = 3 then
+                              Store.tearOut stories storyId
+                          else
+                              Store.append stories storyId (page pages)
+                              |> Result.bind (fun () -> Store.appendAside stories storyId pages (aside pages)))
+
+                  stop.Cancel()
+                  let loads = reads.Result
+                  Expect.isNonEmpty loads "some loads ran"
+                  Expect.equal (written |> List.filter _.IsError) [] "every append and tear-out went through"
+                  Expect.equal (loads |> List.filter _.IsError) [] "every load read the story")
+          } ]
