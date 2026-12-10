@@ -14,11 +14,15 @@ type AbilityScores =
 
 type Hp = { Current: int; Max: int; Temp: int }
 
-/// Alive and well, down at 0 HP (unconscious; death saves arrive in Phase 5), or dead. Characters are never removed.
+/// Alive and well, down at 0 HP (unconscious, making death saves until stable), or dead. Characters are never removed.
 type Life =
     | Alive
     | Down
     | Dead
+
+/// A downed party member's death saves so far, each 0..3 (§8.1, #26). Three successes is Stable: no more saves (the
+/// SRD resets both counts then, so a stable tally is 3/0).
+type DeathSaves = { Successes: int; Failures: int }
 
 type CharacterKind =
     | PlayerCharacter
@@ -71,6 +75,9 @@ type Character =
         /// Class features in effect (#27): a Rage, Innate Sorcery, a Bardic Inspiration die held. None or empty: none
         /// (logs written before #27 read as None).
         Active: ActiveFeature list option
+        /// A downed party member's death saves (#26). None while up, and for one down with no save yet (0/0; logs
+        /// written before #26 read as None). Kept across fights: the downed roll outside fights too (#110).
+        DeathSaves: DeathSaves option
     }
 
 /// A class feature in effect on a character (#27, SRD 5.2.1). Its numbers are derived from the sheet when used.
@@ -197,15 +204,11 @@ type RoundTimer =
       Condition: Condition
       EndsAfterRound: int }
 
-/// A downed party member's death saves so far, each 0..3 (§8.1).
-type DeathSaves = { Successes: int; Failures: int }
-
 /// A fight in progress.
 type Combat =
     { Round: int // the round the next page plays
       Order: Combatant list // initiative order, highest first
       Timers: RoundTimer list
-      DeathSaves: Map<CharacterId, DeathSaves> // Down party members only
       StartedOnPage: int }
 
 /// How a combatant leaves a fight that goes on without them.
@@ -292,3 +295,48 @@ module Active =
         all character |> List.tryFind (fun held -> sameKind held.Feature effect)
 
     let has (effect: FeatureEffect) (character: Character) = (tryFind effect character).IsSome
+
+/// Death saving throws (SRD 5.2.1, #26): the tally rules, shared by the round runner, damage and the page's save.
+[<RequireQualifiedAccess; CompilationRepresentation(CompilationRepresentationFlags.ModuleSuffix)>]
+module DeathSaves =
+    let none = { Successes = 0; Failures = 0 }
+
+    /// Stable: three successes, the failures reset (SRD: both counts reset when a creature becomes Stable).
+    let stable = { Successes = 3; Failures = 0 }
+
+    let isStable (tally: DeathSaves) = tally.Successes >= 3
+
+    let isDead (tally: DeathSaves) = tally.Failures >= 3
+
+    /// The character's tally; none rolled yet reads 0/0.
+    let ofCharacter (character: Character) = character.DeathSaves |> Option.defaultValue none
+
+    /// Whether the character makes death saves: a downed party member who is not stable.
+    let rolling (character: Character) =
+        character.Kind = PlayerCharacter && character.Life = Down && not (isStable (ofCharacter character))
+
+    /// The tally after a save whose natural die is `natural`: 10 or more is a success, under 10 a failure, a 1 two
+    /// failures. Three successes is `stable`; failures stop at 3 (dead). None on a 20: the character wakes with 1 HP.
+    let afterRoll (natural: int) (tally: DeathSaves) =
+        if natural >= 20 then
+            None
+        elif natural >= 10 then
+            Some(
+                if tally.Successes + 1 >= 3 then
+                    stable
+                else
+                    { tally with
+                        Successes = tally.Successes + 1 }
+            )
+        else
+            Some
+                { tally with
+                    Failures = min 3 (tally.Failures + (if natural <= 1 then 2 else 1)) }
+
+    /// The tally after damage while down: one failure, two from a Critical Hit. A stable character stops being
+    /// stable and starts again from 0/0 (SRD 5.2.1).
+    let afterDamage (critical: bool) (tally: DeathSaves) =
+        let from = if isStable tally then none else tally
+
+        { from with
+            Failures = min 3 (from.Failures + (if critical then 2 else 1)) }

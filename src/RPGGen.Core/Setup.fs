@@ -118,7 +118,8 @@ let newPc (world: World) (spec: PcSpec) (location: LocationId) : Validation<Even
               Tags = Set.empty
               Spells = Spellcasting.prepared classData.Key 1
               Concentration = None
-              Active = None }
+              Active = None
+              DeathSaves = None }
 
         let withCharacter = Evolve.evolve world (CharacterCreated character)
 

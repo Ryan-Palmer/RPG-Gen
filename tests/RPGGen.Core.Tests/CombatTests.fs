@@ -23,7 +23,6 @@ let private fight =
     { Round = 1
       Order = [ combatant miraId PartySide 18 None; combatant wolfId FoeSide 12 (Some Near) ]
       Timers = []
-      DeathSaves = Map.empty
       StartedOnPage = 3 }
 
 let private combatOf (world: World) = world.Combat |> Option.defaultWith (fun () -> failtest "a fight is in progress")
@@ -100,7 +99,6 @@ let private genCombat =
             { Round = round
               Order = order
               Timers = timers
-              DeathSaves = Map.empty
               StartedOnPage = started }
     }
 
@@ -197,17 +195,17 @@ let tests =
 
               let tally = { Successes = 1; Failures = 2 }
               let saving = Evolve.fold began [ DeathSaveRolled(bramId, tally) ]
-              Expect.equal (combatOf saving).DeathSaves (Map [ bramId, tally ]) "the tally after the roll"
+              Expect.equal saving.Characters[bramId].DeathSaves (Some tally) "the tally after the roll, on the sheet"
 
               Expect.equal
-                  (combatOf (Evolve.fold saving [ LifeChanged(bramId, Down) ])).DeathSaves
-                  (Map [ bramId, tally ])
-                  "still down: kept"
+                  (Evolve.fold saving [ FightEnded FightEnd.Won ]).Characters[bramId].DeathSaves
+                  (Some tally)
+                  "the tally outlives the fight (#110)"
 
-              for life in [ Alive; Dead ] do
-                  Expect.isEmpty
-                      (combatOf (Evolve.fold saving [ LifeChanged(bramId, life) ])).DeathSaves
-                      $"{life}: the tally ends"
+              for life in [ Alive; Down; Dead ] do
+                  Expect.isNone
+                      (Evolve.fold saving [ LifeChanged(bramId, life) ]).Characters[bramId].DeathSaves
+                      $"{life}: the tally ends (a new fall starts at 0/0)"
           }
 
           test "outside a fight, combat events change nothing" {
@@ -221,7 +219,6 @@ let tests =
                           Condition = Prone
                           EndsAfterRound = 2 }
                     RoundTimerCleared(wolfId, Prone)
-                    DeathSaveRolled(bramId, { Successes = 1; Failures = 0 })
                     FightEnded FightEnd.Fled ] do
                   Expect.equal (Evolve.evolve world event) world $"{event}"
           }
@@ -308,9 +305,17 @@ let tests =
                   (deathSaves (Evolve.fold began [ DeathSaveRolled(bramId, { Successes = 3; Failures = 2 }) ]))
                   "Bram is down"
 
+              Expect.isEmpty
+                  (deathSaves (
+                      Evolve.fold
+                          began
+                          [ FightEnded FightEnd.Won; DeathSaveRolled(bramId, { Successes = 1; Failures = 0 }) ]
+                  ))
+                  "outside a fight too"
+
               Expect.isNonEmpty
-                  (deathSaves (Evolve.fold began [ DeathSaveRolled(bramId, { Successes = 0; Failures = 4 }) ]))
-                  "four failures"
+                  (deathSaves (Evolve.fold began [ DeathSaveRolled(bramId, { Successes = 0; Failures = 3 }) ]))
+                  "three failures is death, not a tally"
 
               Expect.isNonEmpty
                   (deathSaves (Evolve.fold began [ DeathSaveRolled(miraId, { Successes = 1; Failures = 0 }) ]))

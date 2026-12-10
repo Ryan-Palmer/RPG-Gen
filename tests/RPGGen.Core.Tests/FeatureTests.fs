@@ -457,7 +457,10 @@ let usesTests =
               Expect.isFalse (Sheet.raging (who "una" donned)) "no longer raging"
 
               let una = who "una" raging
-              let downed = Decide.damageRolled (Rng.fixedRolls []) raging una una.Hp.Current Fire "a fall into fire"
+
+              let downed =
+                  Decide.damageRolled (Rng.fixedRolls []) raging false una una.Hp.Current Fire "a fall into fire"
+
               Expect.contains downed (FeatureEnded(id "una", Raging, "fell")) "down"
 
               let later = set (Decide.advanceTime raging 10) raging
@@ -955,7 +958,7 @@ let private play (steps: Step list, level: int) =
                 | Hurt target ->
                     match current.Characters.TryFind target with
                     | Some character when character.Life <> Dead ->
-                        Decide.damageRolled rng current character 4 Slashing "a test"
+                        Decide.damageRolled rng current false character 4 Slashing "a test"
                     | _ -> []
                 | Rested kind -> Decide.rest rng current kind
 
@@ -1020,7 +1023,8 @@ let properties =
                   for id in before.Party do
                       let was = before.Characters[id]
 
-                      if was.Life <> Dead then
+                      // The dying gain nothing from a rest (#26).
+                      if was.Life <> Dead && not (DeathSaves.rolling was) then
                           for KeyValue(name, pool) in was.Resources do
                               if pool.Recharge = OneOnShortRest then
                                   Expect.equal

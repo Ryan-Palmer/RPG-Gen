@@ -592,7 +592,7 @@ let concentration =
               let wren = who "wren" slept
 
               // 1 + Con 1 fails DC 10: the sleepers wake.
-              let failed = Decide.damageRolled (Rng.fixedRolls [ 1 ]) slept wren 4 Piercing "an arrow"
+              let failed = Decide.damageRolled (Rng.fixedRolls [ 1 ]) slept false wren 4 Piercing "an arrow"
 
               Expect.contains
                   failed
@@ -602,7 +602,7 @@ let concentration =
               Expect.contains failed (ConditionRemoved(CharacterId "wolf", Incapacitated)) "the wolf wakes"
 
               // 9 + 1 = 10 meets DC 10.
-              let kept = Decide.damageRolled (Rng.fixedRolls [ 9 ]) slept wren 4 Piercing "an arrow"
+              let kept = Decide.damageRolled (Rng.fixedRolls [ 9 ]) slept false wren 4 Piercing "an arrow"
               Expect.isFalse (kept |> List.exists _.IsConcentrationEnded) "kept"
 
               let save amount =
@@ -625,6 +625,7 @@ let concentration =
                   Decide.damageRolled
                       (Rng.fixedRolls [])
                       slept
+                      false
                       (who "wren" slept)
                       (who "wren" slept).Hp.Current
                       Piercing

@@ -174,7 +174,6 @@ let private roundOne (world: World) (number: int) (input: string) =
                       { Round = 1
                         Order = order
                         Timers = []
-                        DeathSaves = Map.empty
                         StartedOnPage = number } ]
             |> roll (Initiative([ leader.Id ], leaderRoll, leaderRoll.Total))
             |> roll (Initiative([ greyWolf; scarredWolf ], wolvesRoll, wolvesRoll.Total))
@@ -235,12 +234,10 @@ let private roundTwo (world: World) (combat: Combat) (number: int) (input: strin
                 let amount = if bitten.Id = leader.Id then 1 else script.World.Characters[bitten.Id].Hp.Current
                 script |> strike scarredWolf bitten.Id 17 amount
             |> fun script ->
-                let tally = { Successes = 1; Failures = 0 }
-
+                // The bitten member's turn comes after the wolves': a death save by Core's rules (#26), a 13.
                 if bitten.Id <> leader.Id && script.World.Characters[bitten.Id].Life = Down then
-                    script
-                    |> roll (DeathSave(bitten.Id, d20 13 0, tally))
-                    |> apply [ DeathSaveRolled(bitten.Id, tally) ]
+                    let save, events = Decide.deathSave (Rng.fixedRolls [ 13 ]) script.World.Characters[bitten.Id]
+                    script |> roll save |> apply events
                 else
                     script
             |> apply [ RoundBegan 3 ]

@@ -53,7 +53,6 @@ let private fight =
                 Initiative = 8
                 Zone = None } ]
           Timers = []
-          DeathSaves = Map.empty
           StartedOnPage = 1 }
 
     { world with Combat = Some combat }

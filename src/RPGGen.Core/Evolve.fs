@@ -121,17 +121,14 @@ let evolve (world: World) (event: Event) : World =
                 Tags = item.Tags.Add "destroyed" })
     | Damaged(who, _, _, _, hp)
     | Healed(who, _, hp) -> world |> updateCharacter who (fun character -> { character with Hp = hp })
+    // A death-save tally belongs to one fall: going down starts it at 0/0; waking (healed, a natural 20) or dying
+    // ends it.
     | LifeChanged(who, life) ->
-        let changed = world |> updateCharacter who (fun character -> { character with Life = life })
-
-        // A death-save tally belongs to the downed: waking (healed, a natural 20) or dying ends it.
-        if life = Down then
-            changed
-        else
-            changed
-            |> updateCombat (fun combat ->
-                { combat with
-                    DeathSaves = combat.DeathSaves.Remove who })
+        world
+        |> updateCharacter who (fun character ->
+            { character with
+                Life = life
+                DeathSaves = None })
     // A change to a condition supersedes its round timer (#103); a timed condition in a fight is ConditionAdded
     // followed by RoundTimerSet.
     | ConditionAdded(who, condition, until) ->
@@ -267,9 +264,9 @@ let evolve (world: World) (event: Event) : World =
                 Timers = combat.Timers |> List.filter (not << sameTimer who condition) })
     | DeathSaveRolled(who, tally) ->
         world
-        |> updateCombat (fun combat ->
-            { combat with
-                DeathSaves = combat.DeathSaves.Add(who, tally) })
+        |> updateCharacter who (fun character ->
+            { character with
+                DeathSaves = Some tally })
     | FightEnded _ -> { world with Combat = None }
     | ResourceGranted(who, name, pool) ->
         world
