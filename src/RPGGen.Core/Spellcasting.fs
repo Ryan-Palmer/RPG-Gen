@@ -2,6 +2,9 @@
 /// prepares, and Concentration. Casting itself is `Decide.cast`.
 module RPGGen.Core.Spellcasting
 
+open System
+open System.Text.RegularExpressions
+
 /// The Resource holding a caster's slots of one spell level.
 let slotPool (level: int) = $"spell-slots-{level}"
 
@@ -173,3 +176,109 @@ let concentrationSave (rng: Rng) (world: World) (who: CharacterId) (amount: int)
         else
             None, []
     | _ -> None, []
+
+/// A spell a character can cast without preparing it: a class feature's free cast (Favored Enemy's Hunter's Mark,
+/// Paladin's Smite's Divine Smite; `Decide.useFeature`).
+let private featureSpell (character: Character) (key: string) =
+    match key with
+    | "hunters-mark" -> Sheet.hasFeature character Features.FavoredEnemy
+    | "divine-smite" -> Sheet.hasFeature character Features.PaladinsSmite
+    | _ -> false
+
+/// Why the character cannot cast this spell at all, or None if they know it (`Decide.cast` checks slots, armour
+/// and targets later).
+let unknownReason (character: Character) (spell: Spells.SpellData) =
+    let known = character.Spells |> Option.exists _.Contains(spell.Key)
+
+    if known || featureSpell character spell.Key then
+        None
+    else
+        match Sheet.casting character with
+        | None -> Some $"{character.Name} casts no spells"
+        | Some entry when spell.Level > highestSlot entry.Class character.Level ->
+            Some $"{character.Name} cannot cast {spell.Name} yet (a level {spell.Level} spell)"
+        | Some _ -> Some $"{character.Name} does not know {spell.Name}"
+
+/// SRD spell names, longest first, so "Shield of Faith" wins over "Shield".
+let private spellsByName = Spells.spells |> List.sortByDescending _.Name.Length
+
+/// "cast" (or casts, casting) and an optional article or possessive just before a spell name.
+let private castCue =
+    Regex(
+        @"\bcast(?:s|ing)?\s+(?:(?:a|an|the|his|her|their|my|its)\s+)?",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// The SRD spell whose name starts the text, as whole words.
+let private spellAtStart (text: string) =
+    spellsByName
+    |> List.tryFind (fun spell ->
+        text.StartsWith(spell.Name, StringComparison.OrdinalIgnoreCase)
+        && (text.Length = spell.Name.Length || not (Char.IsLetter text[spell.Name.Length])))
+
+/// Where the text first names the character (the id, or a name word of 3+ letters, as a whole word); None if not.
+let private namedAt (character: Character) (text: string) =
+    let lower = text.ToLowerInvariant()
+
+    (Id.character character.Id)
+    :: (character.Name.ToLowerInvariant().Split(' ')
+        |> Array.filter (fun word -> word.Length >= 3)
+        |> List.ofArray)
+    |> List.choose (fun word ->
+        let found = Regex.Match(lower, @"(?<![a-z0-9-])" + Regex.Escape word + @"(?![a-z0-9-])")
+
+        if found.Success then Some found.Index else None)
+    |> function
+        | [] -> None
+        | places -> Some(List.min places)
+
+/// Each spell the player's words cast by name ("Ysolde casts sanctuary on Fenn"), with its caster: the party member
+/// named first in that sentence before "casts", or, if the sentence names none there, the only party member with an
+/// action. Quoted lines are a character speaking, not the player's orders.
+let castsNamed (world: World) (input: string) (actors: CharacterId list) =
+    let party = world.Party |> List.choose world.Characters.TryFind
+
+    let soleActor =
+        match actors |> List.filter (fun actor -> List.contains actor world.Party) |> List.distinct with
+        | [ actor ] -> world.Characters.TryFind actor
+        | _ -> None
+
+    (Cues.outsideQuotes input).Split([| '.'; '!'; '?'; ';' |])
+    |> List.ofArray
+    |> List.collect (fun sentence ->
+        castCue.Matches sentence
+        |> Seq.toList
+        |> List.choose (fun cue ->
+            spellAtStart (sentence.Substring(cue.Index + cue.Length))
+            |> Option.bind (fun spell ->
+                let before = sentence.Substring(0, cue.Index)
+
+                let caster =
+                    party
+                    |> List.choose (fun character ->
+                        namedAt character before |> Option.map (fun at -> at, character))
+                    |> List.sortBy fst
+                    |> List.tryHead
+                    |> Option.map snd
+                    |> Option.orElse soleActor
+
+                caster |> Option.map (fun caster -> caster, spell))))
+
+/// The spell check (#125): a party member the player's words make cast an SRD spell they do not know (a non-caster,
+/// a spell above their slots, or one not prepared) has their actions refused, before the Interpreter's guess at a
+/// roll counts. The Interpreter has no cast kind and turned such casts into Religion or Arcana checks (49% of the
+/// adversarial set accepted, 10 Dec). Only "cast" followed by a spell's full name counts; anything else is left to
+/// the Interpreter, and `Decide.cast` still checks slots and targets.
+let refuseUnknown (world: World) (input: string) (actions: PlannedAction list) =
+    let refusals =
+        castsNamed world input (actions |> List.map _.Actor)
+        |> List.choose (fun (caster, spell) ->
+            unknownReason caster spell |> Option.map (fun reason -> caster.Id, reason))
+        |> List.rev
+        |> Map.ofList // the first reason for a caster wins
+
+    actions
+    |> List.map (fun action ->
+        match refusals.TryFind action.Actor with
+        | Some reason when not action.Kind.IsImpossible -> { action with Kind = Impossible reason }
+        | _ -> action)
