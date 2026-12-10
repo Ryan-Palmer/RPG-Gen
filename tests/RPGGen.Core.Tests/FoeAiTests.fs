@@ -380,6 +380,24 @@ let private moraleTests =
               Expect.equal ran [ CombatantLeft(banditId, LeftHow.Fled); CharacterMoved(banditId, cave) ] "a 3: runs"
           }
 
+          test "no morale once the party has fallen (#159): the fight ends PartyFell and the dying are stabilised" {
+              // One bandit (11 HP) Close against Mira alone: this round it drops from 7 to 4 HP and downs her.
+              let before = arena |> fighting [ party miraId 20; foe banditId 10 Close ] |> hurt banditId 7
+              let after = before |> hurt banditId 4 |> downed miraId
+
+              let rolls, events = Combat.morale (fun _ -> noDraw) before after
+              Expect.isEmpty rolls "no save"
+              Expect.isEmpty events "the bandit neither yields nor flees"
+
+              match Combat.close after with
+              | [ DeathSaveRolled(who, _); FightEnded FightEnd.PartyFell ] ->
+                  Expect.equal who miraId "Mira is stabilised"
+              | other -> failtestf "PartyFell with Mira stabilised, got %A" other
+
+              let rolls, _ = Combat.morale (dice [ banditId, [ 2; 1 ] ]) before (before |> hurt banditId 4)
+              Expect.equal rolls.Length 1 "with Mira standing, the same blow still asks for a save"
+          }
+
           test "a passed save changes nothing; a foe bloodied before the round is not asked again" {
               let before = bandits Near
               let after = before |> hurt banditId 5

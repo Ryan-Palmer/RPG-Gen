@@ -521,10 +521,11 @@ module Combat =
     /// a fleeing foe leaves the fight and the place (`CombatantLeft Fled`, then `CharacterMoved` through the first
     /// unlocked way out, hidden ones included: the foes know their ground); a yielding one turns Indifferent (out of
     /// the fight but in the order, so it counts for the fight's XP, as #101). Returns the saves and the events, in
-    /// initiative order. Nothing once the fight has ended this round (the party fled or yielded).
+    /// initiative order. Nothing once the fight has ended this round (the party fled or yielded), and nothing when no
+    /// party member stands (#159: the foes have won; `close` ends it PartyFell and stabilises the dying).
     let morale (streamOf: CharacterId -> Rng) (before: World) (after: World) =
         match before.Combat, after.Combat with
-        | Some fight, Some _ ->
+        | Some fight, Some current when not (standingOn after current PartySide).IsEmpty ->
             let boss = leader before fight
 
             let leaderFell =
