@@ -1,5 +1,6 @@
 /// Stories on disk: stories/<id>/story.json (header) + pages.jsonl (one page per line, append-only) + pictures.jsonl
-/// (one line per drawn page picture, since a page is stored before its picture is drawn).
+/// (one line per drawn page picture, since a page is stored before its picture is drawn) + voice.jsonl (one line per
+/// page read aloud, #14, for the same reason).
 /// The world is never stored; it is the fold of the pages' events.
 module RPGGen.Engine.Store
 
@@ -37,6 +38,28 @@ let withPicture (picture: Picture) (page: Page) =
             picture.Timings
             |> Map.fold (fun timings stage seconds -> Map.add stage seconds timings) page.Timings }
 
+/// A page's narration read aloud (#14), recorded beside the page log in voice.jsonl, as pictures are: the page is
+/// stored first and spoken after. `load` puts each on its page (Page.Audio). The path is relative to the story folder.
+type Voice =
+    {
+        Number: int
+        Audio: string
+        /// The sentences spoken, and the audio's length in seconds.
+        Sentences: int
+        Seconds: float
+        /// The voice's timings under the page's stage names (voice, voice-first), in seconds.
+        Timings: Map<string, float>
+    }
+
+/// Where page `number`'s audio is kept, relative to the story folder.
+let voicePath (number: int) = $"voice/{number}.wav"
+
+/// The page with its audio, and the voice's timings beside the page's own.
+let withVoice (voice: Voice) (page: Page) =
+    { page with
+        Audio = Some voice.Audio
+        Timings = voice.Timings |> Map.fold (fun timings stage seconds -> Map.add stage seconds timings) page.Timings }
+
 /// The folder that holds one sub-folder per story.
 type StoriesRoot = StoriesRoot of string
 
@@ -62,6 +85,7 @@ let private headerPath root id = Path.Combine(folder root id, "story.json")
 let private pagesPath root id = Path.Combine(folder root id, "pages.jsonl")
 let private picturesPath root id = Path.Combine(folder root id, "pictures.jsonl")
 let private asidesPath root id = Path.Combine(folder root id, "asides.jsonl")
+let private voicesPath root id = Path.Combine(folder root id, "voice.jsonl")
 
 /// A question asked at the table (#120), recorded in asides.jsonl against the page it was asked on (the latest then).
 type AsideLine = { Number: int; Aside: Aside }
@@ -228,6 +252,38 @@ let private withPictures (pictures: Picture list) (pages: Page list) =
         | Some picture -> withPicture picture page
         | None -> page)
 
+/// A last voice.jsonl line with no newline after it is kept if it is whole (or blank); otherwise it is torn.
+let private wholeVoice (line: string) = line.Trim() = "" || (Json.deserialize<Voice> line).IsOk
+
+/// Record a stored page's audio (its WAV already written whole): a line in voice.jsonl, one write flushed to disk
+/// (appendLine). The error names no path.
+let appendVoice root (id: string) (voice: Voice) =
+    result {
+        do! requireStory root id
+
+        return!
+            tryRead (appendLine wholeVoice (Json.serialize voice)) (voicesPath root id)
+            |> Result.requireSome "the page's audio could not be recorded"
+    }
+
+/// The voice.jsonl lines that read as voices; a torn line is skipped. No file: none.
+let private recordedVoices root (id: string) =
+    tryRead File.ReadAllLines (voicesPath root id)
+    |> Option.defaultValue [||]
+    |> Array.filter (fun line -> line.Trim() <> "")
+    |> Array.choose (fun line -> Json.deserialize<Voice> line |> Result.toOption)
+    |> Array.toList
+
+/// Each page with its latest recorded audio; audio with no page is ignored.
+let private withVoices (voices: Voice list) (pages: Page list) =
+    let latest = voices |> List.fold (fun byNumber voice -> Map.add voice.Number voice byNumber) Map.empty
+
+    pages
+    |> List.map (fun page ->
+        match latest.TryFind page.Number with
+        | Some voice -> withVoice voice page
+        | None -> page)
+
 /// A last asides.jsonl line with no newline after it is kept if it is a whole aside (or blank); otherwise it is torn.
 let private wholeAside (line: string) = line.Trim() = "" || (Json.deserialize<AsideLine> line).IsOk
 
@@ -291,7 +347,11 @@ let loadWith (report: string -> unit) root (id: string) : Result<Story, string> 
 
         return
             { Header = header
-              Pages = pages |> withPictures (recordedPictures root id) |> withAsides (recordedAsides root id) }
+              Pages =
+                pages
+                |> withPictures (recordedPictures root id)
+                |> withVoices (recordedVoices root id)
+                |> withAsides (recordedAsides root id) }
     }
 
 /// The story (loadWith), a torn last line reported on stderr.
@@ -386,6 +446,23 @@ let keepPicturesUpTo root (id: string) (lastPage: int) =
                 |> Result.requireSome "the torn-out page's picture could not be forgotten"
     }
 
+/// After a tear-out: keep only the recorded audio of pages up to `lastPage` (keepPicturesUpTo's twin), so a page
+/// written again under a torn-out number is never read in the torn page's words. Errors name no path.
+let keepVoicesUpTo root (id: string) (lastPage: int) =
+    result {
+        do! requireStory root id
+
+        if File.Exists(voicesPath root id) then
+            let kept =
+                recordedVoices root id
+                |> List.filter (fun voice -> voice.Number <= lastPage)
+                |> List.map Json.serialize
+
+            return!
+                tryRead (replaceLines kept) (voicesPath root id)
+                |> Result.requireSome "the torn-out page's audio could not be forgotten"
+    }
+
 let newStoryId (title: string) (now: DateTimeOffset) =
     // Cut so the id stays well inside maxIdLength (isStoryId).
     let slug = (Slug.ofName title |> fun full -> full.Substring(0, min 60 full.Length)).TrimEnd '-'
@@ -412,8 +489,8 @@ let private copyFile (fromFolder: string) (toFolder: string) (relative: string) 
         File.Copy(source, target, true)
 
 /// Fork a story at `page`: a new story (new id, `seed`, the parent's title and ", another telling", a header that
-/// links to the parent and the page) holding the parent's pages 0..page, the pictures.jsonl and asides.jsonl lines of those pages, and
-/// the pictures and portraits they use. The parent is only read. The new story's pages.jsonl is written last, in one
+/// links to the parent and the page) holding the parent's pages 0..page, the pictures.jsonl, voice.jsonl and asides.jsonl
+/// lines of those pages, and the pictures, portraits and audio they use. The parent is only read. The new story's pages.jsonl is written last, in one
 /// move, so a fork that fails halfway has no pages (and is discarded). Errors name no path.
 let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset) : Result<StoryHeader, string> =
     result {
@@ -424,6 +501,7 @@ let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset
 
         let kept = parent.Pages |> List.filter (fun storyPage -> storyPage.Number <= page)
         let pictures = recordedPictures root parentId |> List.filter (fun picture -> picture.Number <= page)
+        let voices = recordedVoices root parentId |> List.filter (fun voice -> voice.Number <= page)
         // The answers given at the table up to the page (#120): their facts are part of the world forked.
         let asides = recordedAsides root parentId |> List.filter (fun line -> line.Number <= page)
 
@@ -434,6 +512,7 @@ let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset
             // The cover (#38, Illustrate.coverPath) shows the opening, which a fork keeps; it carries no lettering.
             (kept |> List.choose _.Image)
             @ (pictures |> List.map _.Image)
+            @ (voices |> List.map _.Audio)
             @ List.ofSeq characters
             @ [ "cover.png" ]
             |> List.distinct
@@ -456,6 +535,7 @@ let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset
                 (fun _ ->
                     files |> List.iter (copyFile (folder root parentId) (folder root header.Id))
                     replaceLines (pictures |> List.map Json.serialize) (picturesPath root header.Id)
+                    replaceLines (voices |> List.map Json.serialize) (voicesPath root header.Id)
                     replaceLines (asides |> List.map Json.serialize) (asidesPath root header.Id)
                     replaceLines (List.take (page + 1) lines) (pagesPath root header.Id))
                 ""

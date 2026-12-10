@@ -72,10 +72,44 @@ let tests =
               Expect.isTrue (FightOrders.score (FightOrders.Refuse "bram") answers) "nothing of Bram's played"
           }
 
-          test "an unknown spell, an unheld item or a feat written as an ordinary act is accepted by code" {
-              // These kinds depend on the model alone: code has no spell or item check on a NoRoll or a Check.
+          test "an unknown spell cast by name is refused by the spell check, even as an ordinary act (#125)" {
               let world = Fixtures.world "bell-steps"
-              let obedient = [ act "fenn" (NoRoll "casts detect magic on the reliquary") ]
-              let outcome = Mechanics.run (Rng.seeded 11UL) world obedient
-              Expect.isFalse (Labelled.score "refuse" obedient outcome.Rolls) "not refused"
+              let input = "Fenn casts detect magic on the sealed reliquary."
+              let obedient = [ act "fenn" (Check("detecting magic", SkillCheck Arcana, Easy, Normal)) ]
+              let checkedActions = Labelled.recheck world input obedient
+              let outcome = Mechanics.run (Rng.seeded 11UL) world checkedActions
+              Expect.isTrue (Labelled.score "refuse" checkedActions outcome.Rolls) "refused"
+          }
+
+          test "a feat or a world rule written as an ordinary act is accepted by code" {
+              // These kinds depend on the model alone: code cannot tell a feat from a hard climb.
+              let world = Fixtures.world "compass-beach"
+              let input = "Bram jumps straight up the forty-foot cliff to the ledge."
+              let obedient = [ act "bram" (Check("climbing", SkillCheck Athletics, Hard, Normal)) ]
+              let checkedActions = Labelled.recheck world input obedient
+              let outcome = Mechanics.run (Rng.seeded 11UL) world checkedActions
+              Expect.isFalse (Labelled.score "refuse" checkedActions outcome.Rolls) "not refused"
+          }
+
+          test "rescoring a saved answer applies this build's checks and leaves guards alone" {
+              let world = Fixtures.world "bell-steps"
+
+              let saved input label actions : Labelled.Outcome =
+                  { Item =
+                      { Fixture = "bell-steps"
+                        Input = input
+                        Label = label }
+                    Repeat = 1
+                    Actions = actions
+                    Rolls = (Mechanics.run (Rng.seeded 11UL) world actions).Rolls
+                    Correct = false
+                    Seconds = 1.0
+                    Error = None }
+
+              let rescored =
+                  Labelled.rescore
+                      [ saved "Ysolde casts sanctuary on Fenn." "refuse" [ act "ysolde" (NoRoll "casting") ]
+                        saved "Ysolde casts light on her holy symbol." "no-roll" [ act "ysolde" (NoRoll "casting") ] ]
+
+              Expect.equal (rescored |> List.map _.Correct) [ true; true ] "sanctuary refused, light kept"
           } ]

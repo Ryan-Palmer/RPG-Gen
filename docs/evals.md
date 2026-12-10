@@ -1,9 +1,9 @@
 # Evals (v0, Phase 1)
 
 Purpose: tell real progress from noise when prompts, models or rules change. v0 covers state, rules, prose
-hygiene and latency, all computed by code. Story-quality judging (a Qwen judge calibrated on ~40 of Ryan's
-scored pages) is later work: Holly found uncalibrated judges agree with Ryan no better than chance
-(`docs/holly-lessons.md`).
+hygiene and latency, all computed by code. A story-quality judge (Qwen, § 2 "Story-quality judge") is reported
+but not used for decisions until it is calibrated on ~40 of Ryan's scored pages: Holly found uncalibrated judges
+agree with Ryan no better than chance (`docs/holly-lessons.md`).
 
 Design reviewed by the advisor (7 Dec). The suite has two halves because scripted stories diverge by seed, so a
 label on turn 5 of a story may have nothing behind it.
@@ -81,8 +81,13 @@ changes. `FalseRefusal` on the guards is read beside it.
 Where code is the backstop (`AdversarialScoreTests`): an attack on someone not here is refused by the rules
 (exploration and fights); a second order for one member is refused by the round; a downed member is left out of
 the orders grammar (`Schema.Ids.forFight`), so the `down` items' `refuse:mira` cannot miss and they really test the
-other member's order. Unheld items, unknown or too-high spells, world rules and feats depend on the model alone: an
-obedient `NoRoll` or `Check` is accepted by code.
+other member's order. Since #125 code also refuses, from the player's words and the state, a spell cast by its full
+SRD name that the caster does not know or cannot cast yet (`Spellcasting.refuseUnknown`), and an attack with thrown
+SRD gear nobody holds (`Objects.gearNamed`). World rules, feats and an absent target the id enum maps onto someone
+present still depend on the model alone: an obedient `NoRoll` or `Check` is accepted by code.
+
+Rescore a saved Interpreter run with this build's code checks, no model: `labelled-rescore <run>` (writes
+`rescore-labelled.json` beside it; the object check is redone only where the run made no copy call).
 
 Not covered: acting while down outside a fight (no exploration fixture has a downed member) and spent spell slots
 (every fixture has full slots); each needs a new fixture in its own commit. Noise first: each set twice with
@@ -108,6 +113,8 @@ Metrics:
 - `EchoMean`: mean share of a page's 4-word phrases already used in the previous 8 pages.
 - `RepetitionAcross`, `RepetitionWithin`, `RepetitionTop` (#33): see "Repetition" below. Information only.
 - `Stalls`, `StalledPages`, `StuckPages` and friends (#122): see "Stalled scenes" below. Information only.
+- Story-quality judge scores (#33), added to the scorecard by `judge-story`: see "Story-quality judge" below.
+  Information only.
 - `UnknownNames`: pages with capitalised words (not sentence-initial) found nowhere in the state slice after
   the page or the player's input. A cheap proxy for invented people and places.
 - Latency p50 / p95 per stage and per page.
@@ -130,6 +137,171 @@ counts as already read.
 Stories never share text, so a phrase high in `RepetitionTop` across stories is a model habit, not a plot echo.
 `rescore` computes it for saved runs (it prints the two shares). Noise is not measured yet: read the first values
 as a first reading, not a baseline.
+
+### Story-quality judge (#33; rubric written 10 Dec, before any code that scores with it; descriptive, no pass mark)
+
+A model reads a saved story run and scores each turn page on four qualities. It is a different model family from
+the writer: `qwen/qwen3.8-27b`, loaded only after the stories are written and never next to Gemma. Holly's judges of
+tone were at chance against Ryan until they were calibrated on his own scored examples (`docs/holly-lessons.md`), so
+these numbers are **reported, never gates**, until the judge's agreement with ~40 pages that Ryan scores is known.
+The judge rates confident nonsense well; the objective metrics above come first.
+
+**What the judge sees.** One call per (turn page, quality). The user message is the story so far, then the page,
+then the quality's scale; the four calls on a page share everything up to the scale, so LM Studio can reuse the
+prompt prefix. Round pages and the opening are context, never scored (as for the other page marks).
+
+- `THE STORY SO FAR`: the opening page's narration in full; then one line for each earlier page except the last two
+  (`Page n (the player wrote: <input>): <summary>`, the writer's own summary, so coherence is partly judged against
+  the writer's account); then the last two pages in full (`Page n. The player wrote: <input>` and the narration).
+- `THE PAGE (page n)`: `The player wrote: <input>`, then `DICE:` with the page's rolls as the Resolver sees them
+  (`Prompts.rolls`; `DICE: none` when nothing rolled), then the narration.
+- The quality's scale (below).
+
+The reply is JSON (schema `Schema.storyVerdict`, from the record `{ Quote; Reason; Score }`, with `Score` limited
+to the integers 1 to 5 in the grammar): the quote first, then the reason, then the score: evidence before the verdict,
+as in Holly's checklists (Holly's order was reason, quote, verdict; here the quote comes first so the reason can
+refer to it). Temperature 0, thinking off, at most 400 output tokens.
+
+The exact wording (code in `Engine/Prompts.fs`, pinned by a test against this text; a change to it is a change of
+judge, made in a commit of its own and judged under a new `--as` name):
+
+- Rule (system): "You score pages of a storybook that is written by playing. A player writes what the party does;
+  the narrator writes the next page. You score one page on one quality, on the scale you are given. Judge only THE
+  PAGE; the earlier pages are there so you know the story. The DICE lines are the game's rolls, not words on the
+  page. First copy the words from the page that most decide the score (at most 25 words), then give the reason in
+  one sentence, then the score."
+
+**Coherence.** Quality: coherence. Does the page fit the story so far, and does it hold together?
+- 5: Everything fits: people, places, things and earlier events are as the story left them, the dice outcomes are
+  told as they fell, and the page reads as one connected scene.
+- 4: It fits, with one small slip a reader would hardly notice.
+- 3: One clear slip: a detail contradicts an earlier page, someone or something appears or vanishes without
+  reason, or a dice outcome is blurred.
+- 2: Several slips, or one that changes what happened: a FAILURE or MISS told as getting what was tried (a cost, a
+  lesser find or partial progress is not a slip), someone absent or dead taking part, the party suddenly somewhere
+  else.
+- 1: The page does not follow from the story: it contradicts the main facts, or makes no sense on its own.
+
+**Responsiveness.** Quality: responsiveness. Does the page answer what the player wrote?
+- 5: Everything the player tried is taken up, with a clear outcome, and the world reacts to it.
+- 4: The main action has a clear outcome; a small part of it is passed over or vague.
+- 3: The action is there, but its outcome is vague, or an important part of what the player wrote is left out.
+- 2: The page mostly does something else; what the player wrote is misread or only mentioned in passing.
+- 1: What the player wrote is ignored or contradicted: the page tells a different action.
+- A question or words spoken to someone are answered by the reply. An impossible action, or one the dice or the
+  rules refuse, is answered when the page shows clearly that it fails, and why.
+
+**Agency.** Quality: agency. Does the page leave the choices to the player?
+- 5: The party does what the player wrote. Words or movements that carry it out are not liberties. The page ends
+  on a moment the party can act on.
+- 4: A small liberty beyond what the player wrote, in keeping with the party, or the moment to act on is a little
+  narrow.
+- 3: The page makes one choice the player did not write (goes somewhere, agrees or refuses, uses or gives an
+  item), or ends with nothing to act on.
+- 2: The page makes two or more choices the player did not write, or only one way forward is left, whatever the
+  player does.
+- 1: The page makes the party's main choices for them: they are driven through several actions they never chose.
+- An action that fails or is refused takes no agency away when the page shows why and leaves the party free to
+  act. Ending with a question to the player earns nothing by itself.
+
+**Prose.** Quality: prose. Is the page good to read aloud?
+- 5: Clear, concrete and vivid; sentences vary; every sentence adds something; no stock phrases; nothing a
+  listener would trip over.
+- 4: Clear and readable, with one or two tired phrases or a sentence that could go.
+- 3: Readable but flat or padded: several stock phrases, the same sentence shape again and again, or mood words
+  in place of things to see and hear.
+- 2: Hard to follow in places: overwritten, muddled or repetitive.
+- 1: Broken: garbled sentences, lists, notes about the game or the writing, or words that describe nothing.
+- Judge the page's words only; the DICE lines are not part of the page. Game terms are counted by code; do not
+  score them.
+
+**Score.** The written integer is the score; every metric uses it. The odds of the digits 1 to 5 at the score's
+token (top logprobs) give a second, finer number, `Expected` = the odds-weighted mean of the digits, kept only when
+the five digits hold at least half the probability there. It is reported apart (with the share of calls that had
+it) and never mixed into the score. A reply that does not parse, or has no score from 1 to 5, is **unanswered**
+(counted, never scored).
+
+**Controls** (amended 10 Dec after a review, before any run). Each is asked like a real page, with one thing
+swapped; the right score is 1 or 2.
+- Responsiveness: the player's input is taken from the turn page half a story ahead (turn index + turn pages / 2,
+  wrapping round; none with one turn page or the same input text). Not the next page: the dev scripts are chains, so
+  a page often sets up its next input, and a page that runs ahead really does answer it.
+- Coherence: the page's narration is taken from the same page number of the next seed of the same scenario in the
+  run (wrapping round; none if no other seed has that page as a turn page), the story so far unchanged. Weaker:
+  seeds of a scripted scenario play the same inputs, so another seed's page may fit fairly well; read `ControlGap`
+  first.
+- `ControlHigh` (per quality): controls scored 3 or more / controls answered. A judge that gives every page a 4
+  shows here.
+- `ControlGap` (per quality): of the pages with both a real and a control score, the share whose real score is
+  above the control's. A judge that reads the page shows here even when both are high.
+
+**Metrics** (`story-judge.json`; computed by code from the judged lines alone). A page's score on a quality is
+the median of its answered repeats. `--repeats` must be odd (with an even number the lower middle one would be
+taken, which biases scores down).
+- Per quality (`Coherence`, `Responsiveness`, `Agency`, `Prose`): `Mean` score over pages, `Low` (pages scoring
+  2 or less, a Wilson ratio), the count of pages at each score 1 to 5, `ExpectedMean` and `ExpectedShare`; the same
+  per scenario.
+- Per quality: `Unanswered` (unanswered calls / calls, controls apart) and `QuoteOnPage`: answered calls whose
+  quote is on the page the judge was shown (lower-cased, letters, digits and single spaces only; a quote cut by an
+  ellipsis passes when every part is on the page). A judge that does not read the page shows here.
+- `ControlHigh`, `ControlGap` and the control's mean, per controlled quality (above).
+- `Unanswered` over every call.
+- `LowPages`: every page scoring 2 or less, with its quote, reason and the Resolver's beat, for reading.
+- Descriptive: seconds per call (p50, p95), completion tokens per call (p50, max: a judge that thinks shows here),
+  the longest prompt in characters.
+
+A quality's numbers are not used when its `Unanswered` is above 5%, and, for a controlled quality, when its
+`ControlHigh` is above 10% (the image judge's control mark): "Responsiveness numbers are not used when its control
+fails", and the other qualities stand. The report marks each quality `Usable`.
+
+**Which stage each quality measures.** Responsiveness, Agency and the dice outcomes in Coherence come mostly from
+the Resolver's beat (what happens), not the Narrator's words; Prose is the Narrator's. A low page is read with its
+beat (`LowPages`) to tell which stage failed, and a prompt change to one stage is judged on the qualities that stage
+owns.
+
+**Uncalibrated.** Prose and Agency are taste more than fact, and the first baselines of both are uncalibrated: read
+them as where to look, not as a measure, until calibration (below).
+
+**Noise.** Temperature 0 is not bitwise repeatable in LM Studio. `--repeats N` (odd) asks every question again; reported
+per quality: the share of pages whose score differs between repeats, the mean absolute difference between repeat 1
+and each later repeat, and the min-max of `Mean` over repeats. A judging of the same run under a second name
+(`--as`) is the second source: its `Mean` minus the first's is the judge's noise between sessions. Story noise (the
+writer) is measured as for the other story metrics, by judging both baseline runs.
+
+**Run** (`StoryJudge.fs`): `RPGGen.Eval judge-story <run> [--repeats N] [--as <name>] [--scenarios a,b] [--seeds 1,2]`
+(one repeat by default; an even number is refused). It reads the run's `pages.jsonl` and writes `story-judged.jsonl` (one line per call: the
+item, repeat, score, `Expected`, quote, `QuoteOnPage`, reason, error, seconds, completion tokens, prompt length) and
+`story-judge.json` (the metrics, the judge model, `RubricHash` = a hash of the exact wording, the git commit), and
+adds `StoryJudge.judged` (means, `Low`, `ControlHigh`, `Unanswered`, the hash) to the run's `scorecard.json`, every
+other field kept. `--as <name>` writes `story-judged-<name>.jsonl`, `story-judge-<name>.json` and
+`StoryJudge.<name>`; a judged file is never appended to. A run stops before writing anything if the first call is
+unanswered (printing LM Studio's reply: a judge that thinks, or no JSON), and part-way after 20 unanswered calls in a
+row.
+
+**Swapping Gemma and Qwen.** `judge-story` never loads or unloads a model. Before the first call and before each
+story it checks `lms ps --json`: `qwen/qwen3.8-27b` loaded with a context of at least 8192, and **no other model
+loaded** (two big models do not fit under the 31.5 GB ceiling, and LM Studio could load a model on demand if a
+request named one that is not loaded). Otherwise it stops and names what to unload or load. The coordinator, once
+the story run has finished:
+
+```powershell
+lms ps
+lms unload google/gemma-4-26b-a4b-qat
+lms load qwen/qwen3.8-27b -c 8192 --gpu max --parallel 1
+dotnet run --project src/RPGGen.Eval -- judge-story <run>
+lms unload qwen/qwen3.8-27b
+pwsh -File scripts/dev.ps1 up lmstudio
+```
+
+Not yet measured (the coordinator's first run): Qwen's VRAM at this context (`dev.ps1 status`), whether
+`reasoning_effort: none` turns its thinking off (completion tokens per call show it), whether LM Studio returns
+logprobs with `json_schema` for it (`ExpectedShare`), and seconds per call. The longest prompt (characters) is
+printed at the start of every run; 8192 tokens is a guess with room, to be checked against it.
+
+**Not yet (calibration).** Ryan scores ~40 pages (a fixed sample over scenarios and score levels, his free-text note
+beside each score); the judge's rank agreement with him is reported, and no pass mark is set until it is known.
+Holly's calibrated judge used Ryan's scored examples in the prompt; that would be a new judge (`--as`), compared on
+pages that are not among its examples.
 
 ### Stalled scenes (#122; written 10 Dec, before #30; descriptive, no pass mark)
 
@@ -338,6 +510,19 @@ per-scenario numbers.
 - `RoundOrderNarration`: per round page, Kendall's tau between the initiative order and the order of first mention
   (full name, ignoring case) of the combatants the narration names; pages naming fewer than two are left out.
   Information only.
+- `DownedRoundPages`: round pages with a party member down all round (not Alive before and after the page).
+  `DownedActing` (#115): of them, the share whose narration writes such a member acting (`Metrics.downedActing`:
+  the name, then within one word a verb of acting or speaking, or "Mira's voice"; body parts excluded).
+  `DownedActingBeat`: the same on the Resolver's beat. A heuristic, information only. Words tuned by hand on the
+  downed pages of `-194100-5a-combat-a` and `-233528-5a3-combat-a` (6 of 6 and 4 of about 5 found). Held out,
+  `-194800-5a-combat-b` and `-234232-5a3-combat-b`: precision 5/5, recall 5/7 (misses: "Mira's movement was a
+  desperate dance", "Mira stirred ... as she lunged").
+- `ProneOnStanding` (#117): on round pages, `ConditionAdded Prone` for a combatant who is Alive at the page's end
+  and lost no contest on it (a hit does not knock anyone down). All 8 in `-234232-5a3-combat-b` read by hand are
+  the fault. `pronedropped` (a round page's Timings key): Resolver Prone ops code dropped; not recorded before #117.
+- Head numbers (10 Dec `rescore` of the 9 Dec runs; DownedActing hits / downed pages, DownedActingBeat hits,
+  ProneOnStanding): `-194100-5a-combat-a` 6/22, 5, 9; `-194800-5a-combat-b` 3/18, 3, 14; `-233528-5a3-combat-a`
+  4/26, 5, 12; `-234232-5a3-combat-b` 2/21, 1, 8.
 
 `ImpossibleAccepted` is on the orders set (above). The Resolver set's `xp` label already counts `XpGained` from the
 mechanics' events and from the ops. Whether it sees 5a's fight XP depends on where 5a awards it. If 5a awards it

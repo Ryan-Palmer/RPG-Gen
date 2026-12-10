@@ -17,6 +17,16 @@
       <p id="almanac" class="almanac"></p>
     </div>
     <div class="masthead-right">
+      <div id="voice" class="voice" role="group" aria-label="The storyteller's voice">
+        <button id="voice-mute" class="masthead-button" type="button" aria-pressed="false" title="Mute the storyteller">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12h5l7-6v20l-7-6H5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="voice-waves" d="M21 11c2 2.5 2 7.5 0 10M24.5 8c4 4.5 4 11.5 0 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="voice-cross" d="M21 12l7 8M28 12l-7 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span>Mute</span>
+        </button>
+        <button id="voice-replay" class="masthead-button" type="button" disabled title="Read this page aloud again">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 16a8 8 0 1 0 3-6.2M8 6v5h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Read again</span>
+        </button>
+      </div>
       <button id="settings-button" class="masthead-button" type="button" aria-controls="settings" aria-expanded="false">
         <svg viewBox="0 0 32 32" aria-hidden="true"><text x="2" y="24" font-size="22" font-family="serif" fill="currentColor">A</text><text x="19" y="24" font-size="13" font-family="serif" fill="currentColor">A</text></svg>
         <span>Settings</span>
@@ -63,7 +73,14 @@
   <footer class="quill-line">
     <form id="turn" class="quill-form">
       <p id="where" class="where"></p>
-      <div class="quill-row">
+      <div id="tale-end" class="tale-end" hidden>
+        <p class="tale-end-note">Every one of the party is dead, and the tale is closed. Go back to tell it another way.</p>
+        <div class="tale-end-buttons">
+          <button id="end-fork" class="plain-button" type="button">Tell it another way from the page before</button>
+          <button id="end-undo" class="plain-button" type="button">Tear out the last page</button>
+        </div>
+      </div>
+      <div id="quill-row" class="quill-row">
         <label for="input" class="visually-hidden">What does the party do?</label>
         <textarea id="input" rows="2" placeholder="What does the party do?"></textarea>
         <div class="quill-buttons">

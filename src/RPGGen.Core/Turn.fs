@@ -74,7 +74,9 @@ module Orders =
     [<RequireQualifiedAccess>]
     type OrderKind =
         | Attack of target: TargetId * weapon: ItemId option
-        | Check of reason: string * check: CheckKind * difficulty: Difficulty * advantage: Advantage
+        /// No advantage field (#116): the orders call set Disadvantage on all 37 round-page checks of the 9 Dec combat
+        /// runs; code rolls them Normal, and conditions add their own (Checks).
+        | Check of reason: string * check: CheckKind * difficulty: Difficulty
         | Contest of check: CheckKind * opponent: TargetId * opposing: CheckKind
         | Dodge of reason: string
         | Flee of toward: ExitId
@@ -113,7 +115,7 @@ module Orders =
         let kind =
             match order.Kind with
             | OrderKind.Attack(target, weapon) -> Attack(Id.ofTarget target, weapon)
-            | OrderKind.Check(reason, check, difficulty, advantage) -> Check(reason, check, difficulty, advantage)
+            | OrderKind.Check(reason, check, difficulty) -> Check(reason, check, difficulty, Normal)
             | OrderKind.Contest(check, opponent, opposing) -> Contest(check, Id.ofTarget opponent, opposing)
             | OrderKind.Dodge reason -> Dodge reason
             | OrderKind.Flee toward -> Flee(Id.ofExit toward)

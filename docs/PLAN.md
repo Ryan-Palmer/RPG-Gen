@@ -98,7 +98,7 @@ Each stage is an Agent Framework agent. State changes come back as structured ou
 4. **In sequence after commit** (Phase 0, S4: running these in parallel slowed each 3–6× and overfilled VRAM):
    - **Narrate** (streamed prose to the page). Input is the beat plus the applied ops rendered as facts. Policy: the narrator adds sensory colour only. It may not introduce named characters, items, exits or state changes; anything that matters must already be an op. This closes v1's "two writers" problem, and the unbacked-claim metric (below) checks it.
    - **Illustrate** (voice parked). Code builds the prompt; the LLM only supplies the one-line `shot`. Then evict FLUX.3.
-   - **Voice** (unpark, speak the whole narration sentence by sentence, park). The order of illustrate and voice is a tunable.
+   - **Voice** (unpark, speak the whole narration sentence by sentence, park). The order of illustrate and voice is a tunable. As built (#14, 10 Dec): `--voice-order`, default `speak-first` (read as the narration streams, the voice parked before the picture), `draw-first` as above; pending Ryan's feel check.
 5. **Page committed** to the story log with action, check, roll, ops applied and rejected, narration, summary, asset paths and per-stage timings.
 
 ### World model and ops (`RPGGen.Core`)

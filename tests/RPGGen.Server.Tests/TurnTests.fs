@@ -54,8 +54,12 @@ let private post (body: string) =
 
 let private finish: HttpFunc = fun ctx -> Task.FromResult(Some ctx)
 
-/// Run `test` with a stories folder holding the canned story under `id`, removed afterwards.
-let private withStory (id: string) (test: Program.Services -> ConcurrentQueue<string> -> Task<unit>) =
+/// Run `test` with a stories folder holding `pages` under `id`, removed afterwards.
+let private withPages
+    (id: string)
+    (pages: Page list)
+    (test: Program.Services -> ConcurrentQueue<string> -> Task<unit>)
+    =
     task {
         let root = Path.Combine(Path.GetTempPath(), $"rpggen-turns-{Guid.NewGuid():N}")
         let stories = Store.StoriesRoot root
@@ -64,19 +68,31 @@ let private withStory (id: string) (test: Program.Services -> ConcurrentQueue<st
         try
             Expect.isOk (Store.create stories { Fixture.story.Header with Id = id }) "created"
 
-            for page in Fixture.story.Pages do
+            for page in pages do
                 Expect.isOk (Store.append stories id page) $"page {page.Number}"
 
             do!
                 test
                     { Stories = stories
                       Backend = recording inputs
-                      Pictures = Pictures.none () }
+                      Pictures = Pictures.none ()
+                      Voice = Voice.silent () }
                     inputs
         finally
             if Directory.Exists root then
                 Directory.Delete(root, true)
     }
+
+/// Run `test` with a stories folder holding the canned story under `id`, removed afterwards.
+let private withStory (id: string) = withPages id Fixture.story.Pages
+
+/// The canned story with an avalanche page after it: every party member is dead (#126).
+let private buried: Page list =
+    let pages = Fixture.story.Pages
+
+    match FakeFight.next (Evolve.ofPages pages) pages.Length "The avalanche comes down" with
+    | Some(Ok page) -> pages @ [ page ]
+    | other -> failwith $"no avalanche page: {other}"
 
 [<Tests>]
 let tests =
@@ -114,6 +130,42 @@ let tests =
                           Expect.equal (List.ofSeq inputs) [ "Mira looks around" ] "the turn got the trimmed words"
                           let story = Expect.wantOk (Store.load services.Stories "good-body") "loads"
                           Expect.equal story.Pages.Length (Fixture.story.Pages.Length + 1) "one page added"
+                      })
+          }
+
+          testTask "a turn is refused once the whole party is dead; tear-out and fork still work (#126)" {
+              do!
+                  withPages "ended" buried (fun services inputs ->
+                      task {
+                          Expect.isTrue (World.partyDead (Evolve.ofPages buried)) "the whole party is dead"
+
+                          let ended = StoryView.ofStory { Fixture.story with Pages = buried }
+                          Expect.isTrue ended.Ended "the book says so"
+                          Expect.isFalse (StoryView.ofStory Fixture.story).Ended "a living party's book goes on"
+
+                          let turn = post """{"Input":"Mira looks around"}"""
+                          let! _ = Program.takeTurn services "ended" finish turn
+                          Expect.equal turn.Response.StatusCode 409 "refused"
+                          turn.Response.Body.Position <- 0L
+                          let reply = (new StreamReader(turn.Response.Body)).ReadToEnd()
+                          Expect.stringContains reply "the tale has ended" "with a clear message"
+                          Expect.isEmpty inputs "no turn was written, no model call"
+                          let stored = Expect.wantOk (Store.load services.Stories "ended") "loads"
+                          Expect.equal stored.Pages.Length buried.Length "no page added"
+
+                          let fork = post $"""{{"Page":{buried.Length - 2}}}"""
+                          let! _ = Program.fork services "ended" finish fork
+                          Expect.equal fork.Response.StatusCode 201 "fork"
+
+                          let tearOut = post ""
+                          let! _ = Program.undo services "ended" finish tearOut
+                          Expect.equal tearOut.Response.StatusCode 200 "tear-out"
+                          let torn = Expect.wantOk (Store.load services.Stories "ended") "loads"
+                          Expect.isFalse (World.partyDead torn.World) "the party lives again"
+
+                          let again = post """{"Input":"Mira looks around"}"""
+                          let! _ = Program.takeTurn services "ended" finish again
+                          Expect.equal again.Response.StatusCode 200 "play goes on"
                       })
           }
 

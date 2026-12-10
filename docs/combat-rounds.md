@@ -200,7 +200,7 @@ fight XP and multiattack.
 ```fsharp
 type OrderKind =
     | Attack of target: TargetId * weapon: ItemId option
-    | Check of reason: string * check: CheckKind * difficulty: Difficulty * advantage: Advantage
+    | Check of reason: string * check: CheckKind * difficulty: Difficulty   // rolled Normal by code (#116)
     | Contest of check: CheckKind * opponent: TargetId * opposing: CheckKind
     | Dodge of reason: string
     | Flee of toward: ExitId              // an exit from here

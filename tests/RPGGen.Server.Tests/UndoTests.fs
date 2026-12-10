@@ -59,7 +59,8 @@ let tests =
                   let services: Program.Services =
                       { Stories = stories
                         Backend = unused
-                        Pictures = Pictures.none () }
+                        Pictures = Pictures.none ()
+                        Voice = Voice.silent () }
 
                   let! _ = Program.undo services header.Id finish context
                   Expect.equal context.Response.StatusCode 200 "torn out"

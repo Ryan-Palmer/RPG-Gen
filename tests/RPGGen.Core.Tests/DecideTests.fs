@@ -282,6 +282,34 @@ let tests =
                   Expect.equal (ids (Mechanics.dropUnasked world input actions)) [ miraId ] input
           }
 
+          test "in a fight, words for a member who is down give the others nothing (#116)" {
+              let watch =
+                  [ { Actor = bramId
+                      Intent = "Bram watches the treeline"
+                      Kind = Check("watching", SkillCheck Perception, Easy, Normal) } ]
+
+              let miraDown =
+                  { world with
+                      Characters = world.Characters.Change(miraId, Option.map (fun mira -> { mira with Life = Down })) }
+
+              let ids (actions: PlannedAction list) = actions |> List.map _.Actor
+              let fallen input = ids (Mechanics.dropForTheFallen miraDown input watch)
+              Expect.equal (fallen "Mira stabs at the wolf.") [] "only Mira named, and she is down"
+              Expect.equal (fallen "Mira stabs and Bram swings.") [ bramId ] "Bram is named too"
+              Expect.equal (fallen "We keep fighting.") [ bramId ] "group words"
+              Expect.equal (fallen "I pull Mira back.") [ bramId ] "first person: the speaker can act"
+              Expect.equal (fallen "Keep fighting.") [ bramId ] "nobody named"
+              Expect.equal (fallen "Tend to Mira.") [ bramId ] "Mira is the one tended: Bram was asked"
+              Expect.equal (fallen "Drag Mira clear of the wolves.") [ bramId ] "the same"
+              Expect.equal (fallen "Mira's wound needs binding.") [ bramId ] "her wound, not her act"
+              Expect.equal (fallen "Mira, hold on!") [ bramId ] "an address"
+
+              Expect.equal
+                  (ids (Mechanics.dropForTheFallen world "Mira stabs at the wolf." watch))
+                  [ bramId ]
+                  "Mira standing: left to dropUnasked"
+          }
+
           test "a sheet with a skill or an expertise chosen twice is refused (issue #67)" {
               let twice =
                   { Fixture.mira with

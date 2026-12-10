@@ -396,8 +396,9 @@ intent, then the kind.
 Kinds:
 - Attack: striking a foe in the fight. Give the target and the weapon item the actor holds (null for unarmed).
 - Check: something that could fail and is not an attack. The reason, then the skill (SkillCheck), a raw ability
-  (AbilityCheck) or a saving throw (SavingThrow), then the difficulty: Easy 10, Medium 15, Hard 20. Advantage or
-  Disadvantage only when circumstances clearly help or hinder. Tending a fallen friend is Medicine.
+  (AbilityCheck) or a saving throw (SavingThrow), then the difficulty: Easy 10, Medium 15, Hard 20. Tending a
+  fallen friend is Medicine. Standing up is never an order or a check: the code stands a prone member up as part
+  of their turn.
 - Contest: acting against a foe who resists: a shove or grapple is Athletics against Athletics or Acrobatics; a
   feint or trick is Deception against Insight.
 - Dodge: the member only defends this round.
@@ -438,13 +439,30 @@ let roundBlock (world: World) (fight: Combat) =
 let ordersUser (slice: string) (block: string) (input: string) = $"{slice}\n{block}\n\nTHE PLAYER WRITES:\n{input}"
 
 /// Appended to the Resolver's request on a round page (§7): the dice above are the whole round, and the harm and the
-/// fight's XP are code's.
-let combatNote (round: int) =
-    $"\n\nTHIS PAGE IS ROUND {round} OF A FIGHT. The dice above are every turn of the round, in turn order, and the code has already applied all their harm. Write no Damage for anyone in the fight and no AwardXp: the code awards the fight's XP when it is won. Write the beat in turn order. Ops are only for what the dice do not cover: a condition from a won shove or grapple, a dropped or taken weapon, a foe who runs."
+/// fight's XP are code's. `down`: who is down (`downNote`).
+let combatNote (round: int) (down: string) =
+    $"\n\nTHIS PAGE IS ROUND {round} OF A FIGHT. The dice above are every turn of the round, in turn order, and the code has already applied all their harm. Write no Damage for anyone in the fight and no AwardXp: the code awards the fight's XP when it is won. Write the beat in turn order. Ops are only for what the dice do not cover: a condition from a won shove or grapple, a dropped or taken weapon, a foe who runs.{down}"
 
-/// Appended to the narrator's request on a round page (§7).
-let roundNote (round: int) =
-    $"\n\nThis page is round {round} of the fight; tell what happens in the order of the facts."
+/// Which party members are down on a round page (#115), between the world as the round began and as it ended: those
+/// down all round take no part in it, and those who fell take no part after their fall. Empty when nobody is down.
+/// Foes are left out: slain foes stay in the order.
+let downNote (before: World) (after: World) (fight: Combat) =
+    let down (world: World) id = world.Characters.TryFind id |> Option.exists (fun character -> character.Life <> Alive)
+
+    let ids = fight.Order |> List.filter (fun combatant -> combatant.Side = PartySide) |> List.map _.Id
+    let names (chosen: CharacterId list) = chosen |> List.map (name after) |> String.concat ", "
+    let allRound = ids |> List.filter (fun id -> down before id && down after id)
+    let fell = ids |> List.filter (fun id -> not (down before id) && down after id)
+
+    [ if not allRound.IsEmpty then
+          $" DOWN ALL ROUND: {names allRound}. They take no part in this round, even if the player's words give them something to do."
+      if not fell.IsEmpty then
+          $" FELL THIS ROUND: {names fell}. They take no part after their fall." ]
+    |> String.concat ""
+
+/// Appended to the narrator's request on a round page (§7), with who is down (`downNote`).
+let roundNote (round: int) (down: string) =
+    $"\n\nThis page is round {round} of the fight; tell what happens in the order of the facts.{down}"
 
 /// The object copier (8 Dec). It sees only the player's words and who acts, never the state: with the sheet in
 /// view the model filled the field from the inventory instead of copying (spike, DECISIONS 8 Dec).
@@ -780,6 +798,93 @@ let figureDigits = [ for digit in 0..9 -> string digit ]
 
 let figuresQuestion =
     "How many figures are drawn in this picture? Count every person and every creature, however small or far away; do not count statues, carvings or pictures within the picture.\nAnswer with one number from 0 to 9 (9 means nine or more)."
+
+// ---------- The story-quality judge (docs/evals.md "Story-quality judge", #33, 10 Dec) ----------
+// Qwen scores one turn page on one quality, 1 to 5, as JSON (Schema.storyVerdict). The wording is pinned by a test
+// against docs/evals.md; a change to it is a new judge (a commit of its own, judged under a new --as name).
+
+let storyJudge =
+    "You score pages of a storybook that is written by playing. A player writes what the party does; the narrator writes the next page. You score one page on one quality, on the scale you are given. Judge only THE PAGE; the earlier pages are there so you know the story. The DICE lines are the game's rolls, not words on the page. First copy the words from the page that most decide the score (at most 25 words), then give the reason in one sentence, then the score."
+
+type Quality =
+    | Coherence
+    | Responsiveness
+    | Agency
+    | Prose
+
+let qualities = [ Coherence; Responsiveness; Agency; Prose ]
+
+/// A quality's question and anchored scale, 5 down to 1, then any note on how to read it.
+let qualityScale =
+    function
+    | Coherence ->
+        [ "Quality: coherence. Does the page fit the story so far, and does it hold together?"
+          "5: Everything fits: people, places, things and earlier events are as the story left them, the dice outcomes are told as they fell, and the page reads as one connected scene."
+          "4: It fits, with one small slip a reader would hardly notice."
+          "3: One clear slip: a detail contradicts an earlier page, someone or something appears or vanishes without reason, or a dice outcome is blurred."
+          "2: Several slips, or one that changes what happened: a FAILURE or MISS told as getting what was tried (a cost, a lesser find or partial progress is not a slip), someone absent or dead taking part, the party suddenly somewhere else."
+          "1: The page does not follow from the story: it contradicts the main facts, or makes no sense on its own." ]
+    | Responsiveness ->
+        [ "Quality: responsiveness. Does the page answer what the player wrote?"
+          "5: Everything the player tried is taken up, with a clear outcome, and the world reacts to it."
+          "4: The main action has a clear outcome; a small part of it is passed over or vague."
+          "3: The action is there, but its outcome is vague, or an important part of what the player wrote is left out."
+          "2: The page mostly does something else; what the player wrote is misread or only mentioned in passing."
+          "1: What the player wrote is ignored or contradicted: the page tells a different action."
+          "A question or words spoken to someone are answered by the reply. An impossible action, or one the dice or the rules refuse, is answered when the page shows clearly that it fails, and why." ]
+    | Agency ->
+        [ "Quality: agency. Does the page leave the choices to the player?"
+          "5: The party does what the player wrote. Words or movements that carry it out are not liberties. The page ends on a moment the party can act on."
+          "4: A small liberty beyond what the player wrote, in keeping with the party, or the moment to act on is a little narrow."
+          "3: The page makes one choice the player did not write (goes somewhere, agrees or refuses, uses or gives an item), or ends with nothing to act on."
+          "2: The page makes two or more choices the player did not write, or only one way forward is left, whatever the player does."
+          "1: The page makes the party's main choices for them: they are driven through several actions they never chose."
+          "An action that fails or is refused takes no agency away when the page shows why and leaves the party free to act. Ending with a question to the player earns nothing by itself." ]
+    | Prose ->
+        [ "Quality: prose. Is the page good to read aloud?"
+          "5: Clear, concrete and vivid; sentences vary; every sentence adds something; no stock phrases; nothing a listener would trip over."
+          "4: Clear and readable, with one or two tired phrases or a sentence that could go."
+          "3: Readable but flat or padded: several stock phrases, the same sentence shape again and again, or mood words in place of things to see and hear."
+          "2: Hard to follow in places: overwritten, muddled or repetitive."
+          "1: Broken: garbled sentences, lists, notes about the game or the writing, or words that describe nothing."
+          "Judge the page's words only; the DICE lines are not part of the page. Game terms are counted by code; do not score them." ]
+
+/// The earlier pages the judge reads in full; the ones before them are one summary line each.
+let judgeFullPages = 2
+
+/// One page as the judge reads it.
+type JudgePage =
+    { Number: int
+      Input: string
+      Summary: string
+      Narration: string }
+
+let private wrote (input: string) = if String.IsNullOrWhiteSpace input then "(nothing)" else input.Trim()
+
+/// The judge's user message: the story so far (the opening in full, older pages as summaries, the last
+/// `judgeFullPages` in full), then THE PAGE with its dice, then the quality's scale. Everything before the scale is
+/// the same for the four qualities of a page, so the prompt prefix can be reused.
+let storyJudgeUser (opening: string) (earlier: JudgePage list) (page: JudgePage) (dice: string) (quality: Quality) =
+    let summarised = earlier |> List.truncate (max 0 (earlier.Length - judgeFullPages))
+    let full = earlier |> List.skip summarised.Length
+
+    String.Join(
+        "\n",
+        [ yield "THE STORY SO FAR"
+          yield opening.Trim()
+          for older in summarised do
+              yield $"Page {older.Number} (the player wrote: {wrote older.Input}): {older.Summary.Trim()}"
+          for recent in full do
+              yield $"Page {recent.Number}. The player wrote: {wrote recent.Input}"
+              yield recent.Narration.Trim()
+          yield ""
+          yield $"THE PAGE (page {page.Number})"
+          yield $"The player wrote: {wrote page.Input}"
+          yield (if String.IsNullOrWhiteSpace dice then "DICE: none" else $"DICE:\n{dice}")
+          yield page.Narration.Trim()
+          yield ""
+          yield! qualityScale quality ]
+    )
 
 // ---------- Suggested moves (#43) ----------
 

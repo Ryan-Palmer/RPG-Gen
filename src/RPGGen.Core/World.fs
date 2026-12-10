@@ -266,6 +266,14 @@ module World =
 
         party @ others
 
+    /// Whether every player character is dead: the story is over (#126). Down is not dead (a stable one wakes, and
+    /// healing reaches the dying). A world with no party is not over.
+    let partyDead (world: World) =
+        not world.Party.IsEmpty
+        && world.Party
+           |> List.forall (fun id ->
+               world.Characters.TryFind id |> Option.exists (fun character -> character.Life = Dead))
+
     let itemsHeldBy id (world: World) =
         world.Items |> Map.values |> Seq.filter (fun item -> item.Holder = HeldBy id) |> Seq.toList
 

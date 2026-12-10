@@ -309,12 +309,59 @@ let private roundThree (world: World) (combat: Combat) (number: int) (input: str
         )
     | _ -> Error "nobody in the party can fight the wolves"
 
+/// The words that bring the canned avalanche down (#126).
+let buries (input: string) = input.Contains("avalanche", StringComparison.OrdinalIgnoreCase)
+
+/// The canned end of the tale (#126): an avalanche kills every party member still alive, outright (damage of twice
+/// their HP through `Decide.damage`, so Core's rules do the killing). Not a fight page: no round, no dice.
+let private avalanche (world: World) (number: int) (input: string) : Result<Page, string> =
+    let living =
+        world.Party
+        |> List.choose world.Characters.TryFind
+        |> List.filter (fun character -> character.Life <> Dead)
+
+    if living.IsEmpty then
+        Error "the party is already dead"
+    else
+        let script =
+            living
+            |> List.fold
+                (fun script character ->
+                    script
+                    |> apply (
+                        Decide.damage character (character.Hp.Current + character.Hp.Max) Bludgeoning "an avalanche"
+                    ))
+                { World = world
+                  Events = []
+                  Rolls = []
+                  Actions = [] }
+
+        let names = living |> List.map _.Name |> String.concat " and "
+
+        let buried =
+            page
+                number
+                input
+                0
+                []
+                script
+                "An avalanche buries the whole party."
+                $"The mountain let go. A white wall came down the pass with a sound like the sky tearing, and {names} had no time even to turn. Then there was only the quiet, and the snow settling over the place where they had been."
+                "snow burying the pass where the party stood"
+
+        Ok
+            { buried with
+                Round = None
+                Defaulted = None }
+
 /// The canned fight's next page after `world` (the story so far), if this turn belongs to it: the next round while
-/// a fight runs, or round 1 when the words mention wolves. None: not a fight turn.
+/// a fight runs, or round 1 when the words mention wolves; or, outside a fight, the avalanche that ends the tale when
+/// the words mention one. None: not a canned turn.
 let next (world: World) (number: int) (input: string) : Result<Page, string> option =
     match world.Combat with
     | Some combat when combat.Round = 2 -> Some(roundTwo world combat number input)
     | Some combat when combat.Round >= 3 -> Some(roundThree world combat number input)
     | Some _ -> Some(Error "the canned fight only knows rounds 1 to 3")
     | None when starts input -> Some(roundOne world number input)
+    | None when buries input -> Some(avalanche world number input)
     | None -> None
