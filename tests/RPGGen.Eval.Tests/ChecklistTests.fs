@@ -94,6 +94,62 @@ let tests =
                   Expect.equal (Checklist.attributes texts.Head) expected name
           }
 
+          test "portrait-only attributes of the frozen set (docs/evals.md rules 1-3)" {
+              // Every attribute of the 20 texts that the rule tags, pinned by name; all others are page attributes.
+              let tagged =
+                  [ "Bram", [ "close-cropped grey beard"; "scar across his left eyebrow" ]
+                    "Cave Dweller", [ "glowing eyes" ]
+                    "Chapel Keeper", [ "eyes clouded by cataracts" ]
+                    "Customs Official", [ "receding hairline"; "ink-stained fingers" ]
+                    "Fenn", [ "long silver-blond hair"; "messy braid"; "ink-stained fingers" ]
+                    "Hilde", [ "braided auburn beard-locks" ]
+                    "Mira", [ "short copper-red hair"; "freckles"; "dagger at her belt" ]
+                    "Pip", [ "shock of brown hair"; "longbow across his back" ]
+                    "Ysolde", [ "close-cropped black hair"; "silver anchor pendant"; "mace at her hip" ] ]
+                  |> Map.ofList
+
+              for name, attributes in frozen do
+                  let expected = tagged |> Map.tryFind name |> Option.defaultValue []
+                  let found = attributes |> List.filter Checklist.portraitOnly
+                  Expect.equal found expected $"{name}: the portrait-only attributes"
+                  // A page still asks something about every character (Recognisable counts page attributes).
+                  Expect.isGreaterThan (attributes.Length - found.Length) 0 $"{name}: a page attribute is left"
+          }
+
+          test "portrait-only: whole words, body and clothing stay on pages" {
+              for attribute in
+                  [ "tall woman"
+                    "stocky dwarf woman"
+                    "hunched back"
+                    "string of beads"
+                    "ring of keys is not it: ring"
+                    "blue tunic"
+                    "chain shirt"
+                    "warhammer"
+                    "short sword"
+                    "map case"
+                    "round shield bearing an anvil"
+                    "matted grey fur"
+                    "trembling hands" ] do
+                  Expect.equal
+                      (Checklist.portraitOnly attribute)
+                      (attribute = "ring of keys is not it: ring")
+                      $"'{attribute}'"
+
+              for attribute in
+                  [ "gold earring"
+                    "silver ring"
+                    "FRECKLES"
+                    "mace at the hip"
+                    "bow slung over one shoulder"
+                    "knife sheathed in a boot"
+                    "pouch on her belt"
+                    "quiver on his back"
+                    "grey moustache"
+                    "dark eyes" ] do
+                  Expect.isTrue (Checklist.portraitOnly attribute) $"'{attribute}'"
+          }
+
           test "a smell is cut at its relative clause, adjectives joined across a comma" {
               Expect.equal
                   (Checklist.attributes "a figure in a heavy, dark cloak that smells of salt and rot")

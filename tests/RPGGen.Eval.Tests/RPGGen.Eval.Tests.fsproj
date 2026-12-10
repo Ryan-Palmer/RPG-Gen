@@ -15,6 +15,7 @@
     <Compile Include="ImagesTests.fs" />
     <Compile Include="JudgeRunTests.fs" />
     <Compile Include="StoryJudgeTests.fs" />
+    <Compile Include="VoiceEvalTests.fs" />
     <Compile Include="FightMetricsTests.fs" />
     <Compile Include="RepetitionTests.fs" />
     <Compile Include="StallTests.fs" />

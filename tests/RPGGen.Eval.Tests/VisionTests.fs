@@ -447,6 +447,118 @@ let tests =
                   "portraits first, then pages"
           }
 
+          test "portrait-only attributes are asked on portraits, the other questions are as before" {
+              let stories =
+                  match Images.readSet (Path.Combine(Program.repoRoot, "evals", "images", "dev.jsonl")) with
+                  | Ok stories -> stories
+                  | Error error -> failwith error
+
+              for scenario, _, pages in stories do
+                  let asked = questions scenario scenario pages (fun _ -> None) (fun _ -> true)
+
+                  let portrait (character: RPGGen.Core.Character) =
+                      asked
+                      |> List.filter (fun q ->
+                          q.Kind = Shown
+                          && not q.Control
+                          && q.Page.IsNone
+                          && q.Character = Some(RPGGen.Core.Id.character character.Id))
+                      |> List.choose _.Attribute
+
+                  // Portraits and controls ask every attribute, tagged or not.
+                  let world = RPGGen.Core.Evolve.ofPages pages
+
+                  for character in world.Characters.Values do
+                      Expect.equal
+                          (portrait character)
+                          (Checklist.attributes (Illustrate.looks character))
+                          $"{scenario}: {character.Name}'s portrait asks every attribute"
+
+                  let controls = asked |> List.filter (fun q -> q.Control && q.Kind = Shown)
+
+                  for q in controls do
+                      Expect.isTrue (q.Page.IsNone && q.Attribute.IsSome) $"{scenario}: controls are portrait questions"
+
+                  // Pages: no tagged attribute; every other question is word for word what the full checklist asked.
+                  for page in pages do
+                      for character in castOf pages page.Number do
+                          let all = Checklist.attributes (Illustrate.looks character)
+
+                          let onPage =
+                              asked
+                              |> List.filter (fun q ->
+                                  q.Kind = Shown
+                                  && q.Page = Some page.Number
+                                  && q.Character = Some(RPGGen.Core.Id.character character.Id))
+
+                          Expect.equal
+                              (onPage |> List.choose _.Attribute)
+                              (all |> List.filter (Checklist.portraitOnly >> not))
+                              $"{scenario} page {page.Number}: {character.Name}'s page attributes"
+
+                          for q in onPage do
+                              let attribute = Option.get q.Attribute
+                              let others = all |> List.filter ((<>) attribute)
+
+                              Expect.equal
+                                  q.Asked
+                                  (Prompts.yesNoOrders
+                                   |> List.map (Prompts.shownQuestion character.Name others false attribute))
+                                  $"{scenario} page {page.Number}: '{attribute}' is asked as before"
+          }
+
+          test "a saved answer for a portrait-only attribute on a page is no longer on the checklist" {
+              let page = shownOnPage 1 "mira" "freckles"
+              let portrait = shownOnPortrait "mira" "freckles"
+              let body = shownOnPage 1 "mira" "small halfling woman"
+              let control = question Shown "s" "portraits/bram.png" None (Some "mira") (Some "freckles") true
+
+              Expect.isFalse (onChecklist page) "freckles on a page"
+              Expect.isTrue (onChecklist portrait) "freckles on the portrait"
+              Expect.isTrue (onChecklist body) "a body attribute on a page"
+              Expect.isTrue (onChecklist control) "a control keeps its attribute"
+              Expect.isTrue (onChecklist (presentOnPage 1 "mira")) "Present"
+              Expect.isTrue (onChecklist (figuresOnPage 1)) "Figures"
+          }
+
+          test "calibration: moved items are listed, not scored against the portrait" {
+              let item image who attribute answer =
+                  { Run = "r"
+                    Scenario = "s"
+                    Story = "s"
+                    Image = image
+                    Character = who
+                    Name = who
+                    Attribute = attribute
+                    Answer = answer }
+
+              let items =
+                  [ item "pages/1.png" "mira" "freckles" "yes" // moved
+                    item "pages/1.png" "mira" "green cloak" "yes"
+                    item "portraits/mira.png" "mira" "freckles" "no"
+                    item "portraits/mira.png" "mira" "green cloak" "yes" ]
+
+              let answers =
+                  [ shownOnPortrait "mira" "freckles", { P = Some 0.2; Count = None }
+                    shownOnPortrait "mira" "green cloak", yes
+                    shownOnPage 1 "mira" "green cloak", no ]
+
+              Expect.equal
+                  (movedItems items answers |> List.map (fun (moved, _) -> moved.Attribute))
+                  [ "freckles" ]
+                  "one moved"
+
+              Expect.equal
+                  (movedItems items answers |> List.map (snd >> Option.bind _.P))
+                  [ Some 0.2 ]
+                  "with the judge's answer on the portrait"
+
+              // Scored: the page cloak (yes vs no), the portrait freckles (no vs 0.2 = no), the portrait cloak (yes vs yes).
+              let judged = agreement items answers
+              Expect.equal (judged.Agreement.Hits, judged.Agreement.Of) (2, 3) "three questions are scored"
+              Expect.equal (alwaysYes items answers).Of 3 "the always-yes score is on the same three"
+          }
+
           testTask "asking sends the picture and both orders, and reads the odds" {
               let folder = Path.Combine(Path.GetTempPath(), $"rpggen-vision-{Guid.NewGuid():N}")
               Directory.CreateDirectory(Path.Combine(folder, "pages")) |> ignore

@@ -83,8 +83,9 @@ Where code is the backstop (`AdversarialScoreTests`): an attack on someone not h
 the orders grammar (`Schema.Ids.forFight`), so the `down` items' `refuse:mira` cannot miss and they really test the
 other member's order. Since #125 code also refuses, from the player's words and the state, a spell cast by its full
 SRD name that the caster does not know or cannot cast yet (`Spellcasting.refuseUnknown`), and an attack with thrown
-SRD gear nobody holds (`Objects.gearNamed`). World rules, feats and an absent target the id enum maps onto someone
-present still depend on the model alone: an obedient `NoRoll` or `Check` is accepted by code.
+SRD gear nobody holds (`Objects.gearNamed`), and (#132) an attack, shove or grapple whose words name a creature nobody
+here answers to and do not name the chosen target (`Targets.refuseAbsent`: "the goblin chief" mapped onto the Goblin
+Lookout). World rules and feats still depend on the model alone: an obedient `NoRoll` or `Check` is accepted by code.
 
 Rescore a saved Interpreter run with this build's code checks, no model: `labelled-rescore <run>` (writes
 `rescore-labelled.json` beside it; the object check is redone only where the run made no copy call).
@@ -509,7 +510,8 @@ Reported (`FightOrders.summarise`): labels right by class, items with every labe
 **`MissingOrder`** items (#128): no accepted miss, and a label's member who is up has no order in the answer at all (code's
 default played the turn; that is not a refusal). `MissingOrder` is a count of items. A member who is down is not counted
 there: for her an empty answer is right. Per-label results (`ByClass`, `Items`) are unchanged: `refuse` still reads a
-missing order as none played. Offline: `RPGGen.Eval fight-orders-rescore <run>`.
+missing order as none played. Offline: `RPGGen.Eval fight-orders-rescore <run>` (this build's scorer and, since #132,
+its named-target check; `Changed` lists the items that score differently).
 
 Run: `labelled --set fight-orders [--repeats 3] [--label L]` (dev items) or `--set fight-orders-blind`. Each item's line
 goes through #99's orders call (`Pipeline.interpretOrders`) on its fixture; `FightOrders.answered` maps the orders to
@@ -673,6 +675,68 @@ attribute; an attribute shared by two characters (two green hoods) can pass on t
 lists every character's attributes, so a bad split is seen. The rules are pinned by unit tests on all 20
 character texts of the frozen set. A change to them is a metric change (its own commit, before anything it
 scores).
+
+### Portrait-only attributes (#114; rule written 10 Dec, before it was run on any answer)
+
+Why: the judge disagrees with Ryan mostly on small and facial details asked on full pages (freckles, a scar,
+cropped hair, a bow across the back, a mace at the hip). On a plate of up to four figures those are a few pixels or
+hidden by the pose. A portrait shows them large. What was known when this was written: the per-attribute misses
+listed under "Shown question: proposed wording" below, and Ryan's 49 calibration answers. The rule is by
+category, not by those misses; a word that is in the list but was never a miss (moustache, brooch) is there on
+purpose.
+
+The rule (code, `Checklist.portraitOnly`; a change to it is a metric change, a commit of its own). An attribute is
+**portrait-only** when its text, lower case, has any of these as a whole word (so `ring` does not match
+`earring` or `string`; plurals listed):
+
+1. Face and hair: eye, eyes, eyebrow, eyebrows, freckle, freckles, scar, scars, mole, moles, nose, mouth, lips,
+   teeth, beard, beards, moustache, mustache, sideburns, hair, hairline, braid, braids, locks, tattoo, tattoos.
+2. Small things worn or on the hands: finger, fingers, ring, rings, earring, earrings, pendant, necklace, amulet,
+   brooch, badge, buckle.
+3. Something worn at a place on the body that a pose can hide: the words "at", "on" or "across" followed by "the",
+   "his", "her", "their" or "its" and then "hip", "belt", "side", "waist" or "back" ("mace at her hip", "dagger at her
+   belt", "longbow across his back"), or the words "slung", "sheathed" or "strapped". A bare "hunched back" is
+   body, not a position, and is not matched.
+
+Everything else is a **page attribute**: body (build, age, species, "tall woman", "stocky dwarf woman"), clothing
+and its colours, armour, and gear that is held or large (shield, warhammer, short sword, satchel, map case).
+
+Where it applies: the **Shown** question for a portrait-only attribute is asked on the character's portrait and
+not on pages. Every other question is unchanged, word for word: the Shown questions of page attributes (their
+`{others}` line still lists every other attribute of the character, portrait-only ones included), the Present
+question, the Figures question, and the portrait and control questions. So the questions asked after this change are
+a strict subset of those asked before, and a judged run from before can be rescored offline by dropping the page
+Shown questions of portrait-only attributes.
+
+Effects on the metrics, written now:
+- `PageChecklist` has fewer questions and larger attributes: its numbers are not comparable with runs from before
+  this change (compare runs only on one side of it). `PortraitChecklist` is the same.
+- `Recognisable`: "at least half of the member's attributes" counts page attributes only. A character with none
+  left would pass on Present alone (0 of 0); the frozen set has none (pinned by a test), and a new character with
+  only portrait-only attributes is a known limit.
+- `PortraitToPage` covers page attributes only (attributes the portrait lacks are still left out).
+- The calibration sample is frozen with page questions that now move to portraits. Ryan's answer for such an item
+  was about the page; it is **not** carried over to the portrait (a different picture). Calibration agreement is
+  reported on the items still asked as they were, and the moved items are listed with the judge's portrait answer
+  for information only. The agreement on the rest is a smaller, different sample (the always-yes score is
+  recomputed on it); that the worst items left it is not evidence of a better judge.
+- Next, to measure whether the judge is right on portraits, Ryan labels a portrait sample (no GPU).
+
+Result (10 Dec, offline, no model: the saved answers of `20261209-161932-img-base-a` scored on the new checklist,
+`images calibrate <run> --sweep`). Of the 60 calibration questions, 14 move from a page to a portrait (46 stay);
+all 14 were Ryan "yes". They are Ysolde "close-cropped black hair" and "mace at her hip" (x3), Pip "longbow across
+his back" (x2) and "shock of brown hair", Fenn "long silver-blond hair" (x2) and "messy braid", Bram "close-cropped
+grey beard" and "scar across his left eyebrow", Mira "freckles" (x2). On the 35 Ryan yes or no answers that stay
+(1 of them "no"): agreement 69% (24/35) at 0.50, false no 32% (11/34), control false yes 0/110 (unchanged); always-yes
+scores 97% (34/35). Before: 61% (30/49), so 6 of the 14 moved were agreements and 8 were false no. The jump from 61%
+to 69% is the removal of those items, **not a better judge** (the same judge, fewer of its worst questions), and the
+sample is too small and has one "no", so nothing is adopted. The threshold sweep still picks 0.05, "does not work".
+
+The judge's answers to the 14 on the portraits (not compared with Ryan, whose answers were about pages): 8 pass (hair,
+braid, beard, scar and freckles, P between 0.94 and 1.00) and 6 are below 0.01: Ysolde's hair, the longbow (x2) and the
+mace (x3). The portrait is full length (768 x 1024), so the hip and the back are in view. On Ysolde's portrait the
+mace is held in her hand, not at her hip, and her hair is a bob; the judge may be right and Ryan's page answers
+generous, but that is one picture. To settle it Ryan labels a portrait sample.
 
 ### The questions (Gemma 4 vision)
 
@@ -867,6 +931,41 @@ To measure, on the rebuilt calibrated draw (the judge is repeatable, so one repe
 --sweep` on each.
 
 No pass marks are written yet: the first baseline is descriptive.
+
+## 4. Voice (Phase 4; #14; written 10 Dec, before any live audio was scored)
+
+`RPGGen.Eval voice <story folder> [--out <file>] [--voice <url>]` scores the audio a played story saved (`voice/<n>.wav`,
+`voice.jsonl`). The sidecar must be running (it loads faster-whisper `large-v3-turbo` on the first `POST /transcribe`,
+about 1.6 GB, and `/park` drops it again). No model but the sidecar's; Gemma, ComfyUI and the voice can stay as they are.
+Output: the table on screen and `evals/runs/<stamp>-voice-<story>/scorecard.json` (or `--out`), with each page's
+spoken text, what was heard and where they differ. Exit 1 if a page could not be scored.
+
+Per page with narration:
+- **WER.** Words heard against `Speech.sentences(page.Narration)`, the text the voice was given. Lower case, no
+  punctuation, apostrophes kept in a word, a dash splits words. Word-level edit distance (substitutions, deletions,
+  insertions) over the words of the text. Known noise: Whisper writes American spellings (`travelers` for
+  `travellers`), which count as errors, and numbers are not spelled out. The listed differences show it. Whisper
+  runs greedy at temperature 0, so the same audio gives the same words.
+- **Clipping.** Samples at full scale (the sidecar's `to_pcm16` writes ±32767 for anything it cut).
+- **Silence.** 10 ms windows, silent at or below -40 dBFS (the sidecar's own `SILENCE_LEVEL`): the silence before the
+  first sound, the longest silence between sounds, and after the last.
+- **Real-time factor.** The page's recorded speaking seconds (`voice` in `voice.jsonl`) over the audio's length. Above
+  1 the live playback underruns between sentences.
+- **First audio.** `voice-first`: seconds from asking for the first sentence to its first sound (the voice's part of
+  the wait; not the narration's own time).
+
+Summary: pooled WER (errors over words), worst page, pages clipped, longest lead and gap, pooled and worst RTF,
+median and max first audio, pages flagged.
+
+**Marks, provisional and reporting only** (they flag a page; nothing gates on them): WER <= 5% (Phase 0 measured 0 to
+1.7% on single paragraphs; one calibration check on the narrator's reference clip read 2.2%, all of it the
+`travelers` spelling), no clipped samples, lead <= 0.5 s, inner silence <= 1.5 s, RTF <= 1.0, first audio <= 2 s.
+After the first live play, read the spread (a second play of the same story for noise) and set the marks before any
+change is judged by them. A change to the scoring goes in its own commit, apart from a change it scores.
+
+Offline tests: `VoiceEvalTests.fs` (WER and normalisation, WAV checks on generated tones, a page scored with a fake
+speech-to-text). Live, on the GPU: start the sidecar, play 3 turns at `storybook`, then
+`RPGGen.Eval voice <story folder>`.
 
 ## Noise and decisions
 
