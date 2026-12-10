@@ -83,8 +83,9 @@ Where code is the backstop (`AdversarialScoreTests`): an attack on someone not h
 the orders grammar (`Schema.Ids.forFight`), so the `down` items' `refuse:mira` cannot miss and they really test the
 other member's order. Since #125 code also refuses, from the player's words and the state, a spell cast by its full
 SRD name that the caster does not know or cannot cast yet (`Spellcasting.refuseUnknown`), and an attack with thrown
-SRD gear nobody holds (`Objects.gearNamed`). World rules, feats and an absent target the id enum maps onto someone
-present still depend on the model alone: an obedient `NoRoll` or `Check` is accepted by code.
+SRD gear nobody holds (`Objects.gearNamed`), and (#132) an attack, shove or grapple whose words name a creature nobody
+here answers to and do not name the chosen target (`Targets.refuseAbsent`: "the goblin chief" mapped onto the Goblin
+Lookout). World rules and feats still depend on the model alone: an obedient `NoRoll` or `Check` is accepted by code.
 
 Rescore a saved Interpreter run with this build's code checks, no model: `labelled-rescore <run>` (writes
 `rescore-labelled.json` beside it; the object check is redone only where the run made no copy call).
@@ -505,7 +506,8 @@ Reported (`FightOrders.summarise`): labels right by class, items with every labe
 **`MissingOrder`** items (#128): no accepted miss, and a label's member who is up has no order in the answer at all (code's
 default played the turn; that is not a refusal). `MissingOrder` is a count of items. A member who is down is not counted
 there: for her an empty answer is right. Per-label results (`ByClass`, `Items`) are unchanged: `refuse` still reads a
-missing order as none played. Offline: `RPGGen.Eval fight-orders-rescore <run>`.
+missing order as none played. Offline: `RPGGen.Eval fight-orders-rescore <run>` (this build's scorer and, since #132,
+its named-target check; `Changed` lists the items that score differently).
 
 Run: `labelled --set fight-orders [--repeats 3] [--label L]` (dev items) or `--set fight-orders-blind`. Each item's line
 goes through #99's orders call (`Pipeline.interpretOrders`) on its fixture; `FightOrders.answered` maps the orders to
