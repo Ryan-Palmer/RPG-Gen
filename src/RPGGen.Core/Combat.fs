@@ -650,6 +650,7 @@ module Combat =
         (start: Combat)
         (standingAtStart: Set<CharacterId>)
         (leaving: Result<LocationId, string>)
+        (surrender: Result<unit, string>)
         (state: State)
         (attacker: Combatant)
         (order: PlannedAction)
@@ -657,7 +658,7 @@ module Combat =
         let world = state.Outcome.World
 
         match Mechanics.standUp world.Characters[attacker.Id] order.Kind with
-        | [] -> takeTurn streamOf start standingAtStart leaving state attacker order
+        | [] -> takeTurn streamOf start standingAtStart leaving surrender state attacker order
         | standing ->
             let stood =
                 { state with
@@ -667,7 +668,7 @@ module Combat =
                             Events = state.Outcome.Events @ standing }
                     Stood = state.Stood.Add attacker.Id }
 
-            let taken = takeTurn streamOf start standingAtStart leaving stood attacker order
+            let taken = takeTurn streamOf start standingAtStart leaving surrender stood attacker order
 
             match List.tryLast taken.Outcome.Rolls with
             | Some(Refused(who, _) as refused) when who = attacker.Id -> add state refused []
