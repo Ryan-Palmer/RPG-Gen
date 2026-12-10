@@ -90,6 +90,11 @@ Lookout). World rules and feats still depend on the model alone: an obedient `No
 Rescore a saved Interpreter run with this build's code checks, no model: `labelled-rescore <run>` (writes
 `rescore-labelled.json` beside it; the object check is redone only where the run made no copy call).
 
+Rescore a saved Resolver run the same way (#133): `resolver-rescore <run>` rolls each item's dice again and applies the
+saved kept answer through this build's `Pipeline.attempt` (its drops and code results), then prints the saved and
+rescored scores by label kind and every label that flips. The page time is not saved (taken as a few moments); the
+side questions' changes are already in the saved ops. Writes nothing.
+
 Not covered: acting while down outside a fight (no exploration fixture has a downed member) and spent spell slots
 (every fixture has full slots); each needs a new fixture in its own commit. Noise first: each set twice with
 `--repeats 3` on one build.
