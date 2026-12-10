@@ -804,6 +804,16 @@ Effects, written now:
   one side of it). An attribute that is only a bare noun (`woman`, `man`) is a weak question; known limit, as for
   the bare "man" already in the set.
 - Judged answers of an old run are not valid for the new question text; a rescore matches by text only.
+Result (10 Dec, offline, no model; `Checklist` rule 9 at e08b76c; the saved answers of `20261209-161932-img-base-a` with
+Ryan's page and portrait labels, checked against the new attribute lists of the 20 frozen characters). 15 of the 128
+labelled yes/no questions no longer match a question: Ysolde "tall woman" (4 on pages, 3 on the portrait), Bram "tall
+broad man in his forties" (1 and 3), Mira "small halfling woman" (3, portrait) and Cave Dweller "massive hunched
+silhouette" (1, portrait). On the other 113: agreement at 0.50 89% (101/113) against 85% (109/128) before, false no 11%
+(12/108) against 15% (19/123), false yes 0/5, control false yes 0/110; always-yes scores 96% (108/113). At 0.05:
+92% (104/113) against 91% (117/128). The rise is the removal of those items, **not a better judge**. `images calibrate
+<run> --sweep` on the saved run still prints the old numbers: it scores the questions the run asked, with the text they
+had. The new questions ("woman", "halfling woman", "broad man in his forties") have no labels until the set is redrawn
+and Ryan labels them.
 
 ### Portrait-only attributes (#114; rule written 10 Dec, before it was run on any answer)
 
