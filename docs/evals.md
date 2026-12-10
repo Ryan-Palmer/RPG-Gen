@@ -665,7 +665,8 @@ texts; only the picture code under test differs. Heldout stories are drawn only 
   (the calibration file's shape; `--out` elsewhere); reopening resumes; Finish (or Ctrl+C) stops it. It asks every
   portrait-only Shown question on the run's portraits (`--all`: every Shown question on them), except those already
   answered yes or no in `calibration.json`, plus 8 controls (another character's portrait-only attribute on a
-  portrait, `"Control": true`, not marked on the page). On `20261209-161932-img-base-a`: 45 questions on 21
+  portrait, never hair, beard or eyes, which a figure may share; `"Control": true`, not marked on the page; the page
+  aims for 15 "no" answers plus the controls, and the exit line prints the real count). On `20261209-161932-img-base-a`: 45 questions on 21
   portraits (37 + 8 controls), or 108 on 24 with `--all`. The judge says no on 8 of the 37 and on 23 of all 113
   portrait questions, so 15 "no" answers likely need `--all`. `images calibrate <run> --sweep` reads the answers
   (Calibration, below).

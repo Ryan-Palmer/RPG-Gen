@@ -34,8 +34,9 @@ let private questions =
       { shown "portraits/mira.png" None "bram" "" true with
           Kind = Present
           Attribute = None }
-      shown "portraits/mira.png" None "bram" "grey beard" true
+      shown "portraits/mira.png" None "bram" "silver pendant" true
       shown "portraits/mira.png" None "bram" "shield" true
+      shown "portraits/mira.png" None "bram" "short red hair" true
       shown "pages/1.png" (Some 1) "mira" "green cloak" false ]
 
 let private item (attribute: string) (answer: string) =
@@ -65,10 +66,10 @@ let tests =
 
               Expect.equal
                   (asked |> List.map (fun question -> question.Item.Attribute) |> List.sort)
-                  [ "grey beard"; "scar across her chin" ]
-                  "freckles answered yes; the cloak is a page attribute; the shield is not portrait-only"
+                  [ "scar across her chin"; "silver pendant" ]
+                  "freckles answered yes; the cloak is a page attribute; the shield is not portrait-only; hair is no control"
 
-              let control = asked |> List.find (fun question -> question.Item.Attribute = "grey beard")
+              let control = asked |> List.find (fun question -> question.Item.Attribute = "silver pendant")
               Expect.equal control.Item.Control (Some true) "the control is marked"
               Expect.equal control.Item.Character "bram" "it is Bram's attribute, as the judge's control question"
               Expect.equal control.Owner "Mira" "but asked about the portrait's own figure"
@@ -77,12 +78,14 @@ let tests =
               Expect.equal own.Item.Control None "own questions are not controls"
               Expect.isTrue (asked |> List.forall (fun question -> question.Item.Answer = "")) "unanswered"
               Expect.equal (labelQuestions "run-1" false questions frozen) asked "a fixed order"
+              Expect.isFalse (fairControl "braided auburn beard-locks") "beards, hair and eyes are never controls"
+              Expect.isTrue (fairControl "mace at her hip") "things and marks are"
 
               Expect.equal
                   (labelQuestions "run-1" true questions frozen
                    |> List.map (fun question -> question.Item.Attribute)
                    |> List.sort)
-                  [ "green cloak"; "grey beard"; "scar across her chin" ]
+                  [ "green cloak"; "scar across her chin"; "silver pendant" ]
                   "--all: every attribute on the portrait, never a page"
 
               Expect.equal
@@ -108,7 +111,7 @@ let tests =
               Expect.isFalse (html.Contains "\"Control\"") "nor which questions are controls"
               Expect.stringContains html "/image/0" "pictures from the server"
               Expect.isFalse (html.Contains "</script><b>") "an attribute cannot end the script"
-              Expect.stringContains html "(15 needed)" "the running no count"
+              Expect.stringContains html "aim for" "the running no count"
           }
 
           test "saving: answers in order, checked, resumed, other runs kept" {
@@ -132,9 +135,42 @@ let tests =
                   let other = { item "hat" "no" with Run = "run-0" }
 
                   Expect.equal
-                      (fileItems "run-1" [ other; item "freckles" "no" ] items)
+                      (fileItems [ other; item "freckles" "no" ] items)
                       (other :: items)
-                      "other runs kept"
+                      "other runs kept; the page's own question replaced"
+
+              // Labelled with --all, then the shorter page saved: the --all answers it does not ask stay.
+              let every = labelQuestions "run-1" true questions []
+              let cloak = every |> List.map _.Item |> List.find (fun item -> item.Attribute = "green cloak")
+              let earlier = [ { cloak with Answer = "no" } ]
+
+              match applyAnswers asked (asked |> List.map (fun _ -> "")) with
+              | Error error -> failwith error
+              | Ok blank ->
+                  let written = fileItems earlier blank
+
+                  Expect.equal
+                      (written |> List.filter (fun item -> item.Attribute = "green cloak") |> List.map _.Answer)
+                      [ "no" ]
+                      "an answer the page does not ask is kept"
+
+                  Expect.equal written.Length (asked.Length + 1) "once each"
+          }
+
+          test "the no count: the page aims for 15 plus its controls; the exit line counts real ones" {
+              let asked = labelQuestions "run-1" false questions []
+              Expect.equal (pageNoTarget asked) 16 "15 and the one control"
+
+              let html = page "t" "f" asked (fun index -> $"/image/{index}")
+              Expect.stringContains html "\"NoTarget\":16" "on the page, without saying which is the control"
+
+              match applyAnswers asked (asked |> List.map (fun _ -> "no")) with
+              | Error error -> failwith error
+              | Ok items ->
+                  Expect.equal (noCount items) 2 "the control's no does not count"
+                  let line = exitSummary items
+                  Expect.stringContains line "\"no\" answers that count: 2 (15 needed)" "the exit line"
+                  Expect.stringContains line "controls: yes on 0 of 1" "and the labeller on the controls"
           }
 
           testTask "the server: page, picture, save on every answer, finish; calibrate reads the file" {

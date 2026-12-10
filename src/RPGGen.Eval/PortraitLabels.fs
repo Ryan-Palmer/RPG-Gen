@@ -43,9 +43,32 @@ let private shownOnPortrait (question: Question) = question.Kind = Shown && ques
 let private portraitOnly (question: Question) =
     shownOnPortrait question && question.Attribute |> Option.exists Checklist.portraitOnly
 
+/// Hair, beards and eyes: every figure has some, so another character's ("short copper-red hair") may honestly be
+/// yes on this portrait. A control is a mark or a thing (a scar, a pendant, a mace at the hip), clearly absent.
+let private everyoneHas =
+    set
+        [ "hair"
+          "hairline"
+          "beard"
+          "beards"
+          "moustache"
+          "mustache"
+          "sideburns"
+          "braid"
+          "braids"
+          "locks"
+          "eye"
+          "eyes" ]
+
+/// A portrait-only attribute fit to be a control: no word for hair, beard or eyes.
+let fairControl (attribute: string) =
+    Checklist.portraitOnly attribute
+    && attribute.ToLowerInvariant().Split([| ' '; '-'; ',' |], StringSplitOptions.RemoveEmptyEntries)
+       |> Array.forall (everyoneHas.Contains >> not)
+
 /// The questions for Ryan from a run's questions (`Vision.questions`): every portrait-only Shown question on each
 /// portrait (with `everyAttribute`, every Shown question on each portrait), except those already answered yes or no
-/// in `answered`, and `controlCount` controls (one portrait-only attribute of the portrait's control character, on
+/// in `answered`, and `controlCount` controls (one `fairControl` attribute of the portrait's control character, on
 /// at most one per portrait, chosen by a fixed hash). Grouped by portrait in the run's order, the questions of one
 /// portrait in a fixed shuffled order (so a control is not last).
 let labelQuestions (run: string) (everyAttribute: bool) (questions: Question list) (answered: CalibrationItem list) =
@@ -82,7 +105,8 @@ let labelQuestions (run: string) (everyAttribute: bool) (questions: Question lis
 
     let controls =
         questions
-        |> List.filter (fun question -> portraitOnly question && question.Control)
+        |> List.filter (fun question ->
+            shownOnPortrait question && question.Control && question.Attribute |> Option.exists fairControl)
         |> List.groupBy (fun question -> question.Story, question.Image)
         |> List.map (fun ((story, image), group) ->
             group
@@ -137,9 +161,21 @@ let applyAnswers (questions: LabelQuestion list) (posted: string list) =
         return List.map2 (fun question answer -> { question.Item with Answer = answer }) questions answers
     }
 
-/// The file's new content: this run's items, and any other run's items already in the file, kept as they were.
-let fileItems (run: string) (saved: CalibrationItem list) (items: CalibrationItem list) =
-    (saved |> List.filter (fun item -> item.Run <> run)) @ items
+let private labelKey (item: CalibrationItem) = item.Run, calibrationKey item, isControl item
+
+/// The file's new content: the page's items, and every item already in the file that the page does not ask (another
+/// run's, or this run's from a page with other questions, such as `--all`), kept as it was.
+let fileItems (saved: CalibrationItem list) (items: CalibrationItem list) =
+    let onPage = items |> List.map labelKey |> Set.ofList
+    (saved |> List.filter (labelKey >> onPage.Contains >> not)) @ items
+
+/// "No" answers that count towards the 15 of docs/evals.md (controls left out).
+let noCount (items: CalibrationItem list) =
+    items |> List.filter (fun item -> not (isControl item) && item.Answer = "no") |> List.length
+
+/// The "no" count the page asks for: 15 real ones, plus the controls (the page counts every "no" and must not say
+/// which questions are controls).
+let pageNoTarget (questions: LabelQuestion list) = 15 + (questions |> List.filter (_.Item >> isControl) |> List.length)
 
 /// The images on the page, in order: (story, image) pairs; a question's picture is its index here.
 let imagesOf (questions: LabelQuestion list) =
@@ -157,6 +193,7 @@ let page (title: string) (target: string) (questions: LabelQuestion list) (image
     let data =
         {| Title = title
            Target = target
+           NoTarget = pageNoTarget questions
            Images = images |> List.mapi (fun index _ -> imageUrl index)
            Questions =
             questions
@@ -268,7 +305,7 @@ function render() {
   const answered = answers.filter(a => a !== "").length;
   $("answered").textContent = `${answered} / ${answers.length}`;
   const noes = answers.filter(a => a === "no").length;
-  $("noes").textContent = `${noes} (15 needed)`;
+  $("noes").textContent = `${noes} (aim for ${data.NoTarget})`;
   $("unsure").textContent = answers.filter(a => a === "unsure").length;
   $("bar").style.width = `${answers.length ? 100 * answered / answers.length : 0}%`;
   const next = data.Questions[current + 1];
@@ -394,6 +431,13 @@ let private summary (items: CalibrationItem list) =
     let yes, no, unsure, unanswered = count "yes", count "no", count "unsure", count ""
     $"Saved {items.Length - unanswered} of {items.Length}: {yes} yes, {no} no, {unsure} can't tell"
 
+/// The line printed when the command stops (not on the page, which must not say which questions are controls): the
+/// "no" answers that count and the labeller on the controls.
+let exitSummary (items: CalibrationItem list) =
+    let controls = labellerFalseYes items
+
+    $"{summary items}; \"no\" answers that count: {noCount items} (15 needed); controls: yes on {controls.Hits} of {controls.Of} answered"
+
 /// Serve the page until Finish (POST /done) or Ctrl+C. GET / is the page (with the answers saved so far), GET
 /// /image/<n> the n-th portrait, POST /answers (JSON, one answer per question) writes the file.
 let serve
@@ -439,7 +483,7 @@ let serve
                             let! posted = Json.deserialize<string list> body
                             let! items = applyAnswers questions posted
                             let! earlier = readItems file
-                            let all = fileItems run earlier items
+                            let all = fileItems earlier items
                             writeItems file all
                             return items
                         }
@@ -476,7 +520,7 @@ let serve
 
         match readItems file with
         | Ok saved ->
-            printfn "%s; written to %s" (summary (saved |> List.filter (fun item -> item.Run = run))) file
+            printfn "%s; written to %s" (exitSummary (saved |> List.filter (fun item -> item.Run = run))) file
             return 0
         | Error error ->
             eprintfn "%s" error
