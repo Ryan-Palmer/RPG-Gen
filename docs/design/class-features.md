@@ -154,7 +154,9 @@ picks `UseFeature`.
 - Code picks the Lay on Hands amount and Divine Spark's heal or harm.
 - Bardic Inspiration is spent on a failed ability check or a saving throw the page asks for, not on attack rolls
   or a spell's saves.
-- Flurry of Blows needs its foe Close after the member's action; from Far it is refused and no point is spent.
+- Flurry of Blows is played after the member's action. Its first strike moves in from Near, as an attack does;
+  a foe Far off (or Near for a member who stood up this turn) is refused and no point is spent. A monk who moved
+  in on one foe with the action and flurries at another Near foe moves twice: not checked.
 - Patient Defense and Step of the Wind mean nothing outside a fight and are refused there.
 
 ## 7. Not done here

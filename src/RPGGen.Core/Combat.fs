@@ -527,9 +527,10 @@ module Combat =
 
     /// Flurry of Blows in a fight (#27; SRD 5.2.1: 1 Focus Point, two Unarmed Strikes as a Bonus Action). The foe is
     /// the one named if it still stands; one that fell this round, or none named, gives another (Close ones first).
-    /// The foe must be Close (the round plays this after the member's action, which may have moved in): otherwise
-    /// it is refused and no point is spent. Then the point is spent and the strikes go through the round's attack
-    /// rules (a dodging foe); the second is not thrown at a foe the first felled.
+    /// The foe must be within a move (the round plays this after the member's action, which may have moved in): a
+    /// foe Far off, or Near for a member who spent the move standing up, is refused and no point is spent. Then the
+    /// point is spent and the strikes go through the round's attack rules (moving in from Near, a dodging foe); the
+    /// second is not thrown at a foe the first felled.
     let private flurry
         (rng: Rng)
         (start: Combat)
@@ -559,7 +560,9 @@ module Combat =
             |> Result.bind (fun foe ->
                 Mechanics.featureReady actor entry
                 |> Result.bind (fun () ->
-                    if zoneBetween combat attacker foe <> Close then
+                    let zone = zoneBetween combat attacker foe
+
+                    if zone = Far || (zone = Near && state.Stood.Contains attacker.Id) then
                         Error $"{world.Characters[foe].Name} is not within reach"
                     else
                         Decide.useFeature

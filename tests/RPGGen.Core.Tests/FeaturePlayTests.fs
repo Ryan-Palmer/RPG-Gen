@@ -557,6 +557,21 @@ let rounds =
                   "too far"
 
               Expect.equal (uses kai Features.Pools.focusPoints refused.World) 2 "no point spent"
+
+              // On its own at a foe a move away: the first strike moves in, as an attack does.
+              let alone =
+                  Combat.round
+                      (dice [ kai, [ 15; 1 ]; wolfId, [ 2; 2 ] ])
+                      Set.empty
+                      arena
+                      [ act kai "Kai lashes out in a flurry" (feature "flurry-of-blows" (Some wolfId)) ]
+
+              Expect.equal
+                  (attacks alone.Rolls |> List.filter (fun (attacker, _, _, _) -> attacker = kai))
+                  [ kai, wolfId, true, 4; kai, wolfId, true, 4 ]
+                  "two strikes after moving in"
+
+              Expect.isTrue (alone.Events |> List.contains (ZoneChanged(wolfId, Close))) "the wolf is Close now"
           }
 
           test "Patient Defense is a Dodge until the monk's next turn, across the page" {
