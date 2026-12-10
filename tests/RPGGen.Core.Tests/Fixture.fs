@@ -80,7 +80,8 @@ let openingEvents = Expect.wantOk (Setup.opening opening) "the fixture opening i
 
 let ctx rolls : Decide.Ctx =
     { Rng = Rng.fixedRolls rolls
-      AttackedThisPage = Set.empty }
+      AttackedThisPage = Set.empty
+      MayStopFighting = Set.empty }
 
 let apply (before: World) ops =
     let after, events, rejected = Decide.applyOps (ctx [ 4 ]) before ops

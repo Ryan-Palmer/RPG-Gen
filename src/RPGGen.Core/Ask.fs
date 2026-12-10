@@ -456,7 +456,8 @@ let settle (world: World) (question: string) (answer: string) (facts: TableFact 
             let _, events, rejected =
                 Decide.applyOps
                     { Rng = noDice
-                      AttackedThisPage = Set.empty }
+                      AttackedThisPage = Set.empty
+                      MayStopFighting = Set.empty }
                     world
                     requested
 

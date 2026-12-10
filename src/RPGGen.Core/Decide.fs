@@ -7,8 +7,12 @@ open FsToolkit.ErrorHandling
 /// Per-page context: the page's dice, and who was attacked by the mechanics step (their damage is already
 /// applied, so a Resolver Damage op on them would apply it twice).
 type Ctx =
-    { Rng: Rng
-      AttackedThisPage: Set<CharacterId> }
+    {
+        Rng: Rng
+        AttackedThisPage: Set<CharacterId>
+        /// Foes with a cause to stop fighting this round (§3.2, `Combat.stopCauses`); empty off round pages.
+        MayStopFighting: Set<CharacterId>
+    }
 
 type V<'a> = Validation<'a, string>
 
@@ -43,6 +47,12 @@ let private inFight (world: World) id =
 let private notBlank field (text: string) = not (System.String.IsNullOrWhiteSpace text), $"{field} must not be empty"
 
 let private alive (character: Character) = character.Life <> Dead, $"{character.Name} is dead"
+
+/// Whether a character is a foe in the fight now running.
+let private foeInFight (world: World) id =
+    world.Combat
+    |> Option.exists (fun fight ->
+        fight.Order |> List.exists (fun combatant -> combatant.Id = id && combatant.Side = FoeSide))
 
 let private entityExists (world: World) =
     function
@@ -861,7 +871,14 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
             do!
                 require
                     [ character.Kind = NonPlayer, "attitude is for NPCs"
-                      character.Attitude <> attitude, $"{character.Name} is already {attitude}" ]
+                      character.Attitude <> attitude, $"{character.Name} is already {attitude}"
+                      // A foe stops fighting only with a cause this round (§3.2), not because the fight is dull.
+                      not (
+                          foeInFight world character.Id
+                          && character.Attitude = Hostile
+                          && not (ctx.MayStopFighting.Contains character.Id)
+                      ),
+                      $"{character.Name} has no cause to stop fighting" ]
 
             return [ AttitudeChanged(character.Id, attitude) ]
         }
@@ -1034,6 +1051,26 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                       "a place keeps its description; mark lasting changes with SetTag (e.g. 'flooded', 'burned') or SetFact" ]
 
             return [ DescriptionUpdated(target, text) ]
+        }
+
+    // No events here: initiative is rolled at commit (`Combat.ambush`), against the page's final world.
+    | StartFight(foes, _, _) ->
+        validation {
+            let! characters = foes |> List.distinct |> List.traverseValidationA (findCharacter world)
+
+            do!
+                require
+                    [ world.Combat.IsNone, "a fight is already on"
+                      not foes.IsEmpty, "name the foes"
+                      yield!
+                          characters
+                          |> List.collect (fun foe ->
+                              [ foe.Kind = NonPlayer, $"{foe.Name} is in the party"
+                                foe.Location = world.PartyLocation, $"{foe.Name} is not here"
+                                foe.Life = Alive, $"{foe.Name} cannot fight"
+                                foe.Attitude = Hostile, $"{foe.Name} is not hostile" ]) ]
+
+            return []
         }
 
 /// Apply ops in order, each against the world left by the ones before. Rejected ops change nothing.
