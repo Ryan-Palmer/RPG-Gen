@@ -438,13 +438,29 @@ let roundBlock (world: World) (fight: Combat) =
 let ordersUser (slice: string) (block: string) (input: string) = $"{slice}\n{block}\n\nTHE PLAYER WRITES:\n{input}"
 
 /// Appended to the Resolver's request on a round page (§7): the dice above are the whole round, and the harm and the
-/// fight's XP are code's.
-let combatNote (round: int) =
-    $"\n\nTHIS PAGE IS ROUND {round} OF A FIGHT. The dice above are every turn of the round, in turn order, and the code has already applied all their harm. Write no Damage for anyone in the fight and no AwardXp: the code awards the fight's XP when it is won. Write the beat in turn order. Ops are only for what the dice do not cover: a condition from a won shove or grapple, a dropped or taken weapon, a foe who runs."
+/// fight's XP are code's. `down`: who is down (`downNote`).
+let combatNote (round: int) (down: string) =
+    $"\n\nTHIS PAGE IS ROUND {round} OF A FIGHT. The dice above are every turn of the round, in turn order, and the code has already applied all their harm. Write no Damage for anyone in the fight and no AwardXp: the code awards the fight's XP when it is won. Write the beat in turn order. Ops are only for what the dice do not cover: a condition from a won shove or grapple, a dropped or taken weapon, a foe who runs.{down}"
 
-/// Appended to the narrator's request on a round page (§7).
-let roundNote (round: int) =
-    $"\n\nThis page is round {round} of the fight; tell what happens in the order of the facts."
+/// Who in the fight is down on a round page (#115), between the world as the round began and as it ended: those down
+/// all round take no part in it, and those who fell take no part after their fall. Empty when nobody is down.
+let downNote (before: World) (after: World) (fight: Combat) =
+    let down (world: World) id = world.Characters.TryFind id |> Option.exists (fun character -> character.Life <> Alive)
+
+    let ids = fight.Order |> List.map _.Id
+    let names (chosen: CharacterId list) = chosen |> List.map (name after) |> String.concat ", "
+    let allRound = ids |> List.filter (fun id -> down before id && down after id)
+    let fell = ids |> List.filter (fun id -> not (down before id) && down after id)
+
+    [ if not allRound.IsEmpty then
+          $" DOWN ALL ROUND: {names allRound}. They take no part in this round, even if the player's words give them something to do."
+      if not fell.IsEmpty then
+          $" FELL THIS ROUND: {names fell}. They take no part after their fall." ]
+    |> String.concat ""
+
+/// Appended to the narrator's request on a round page (§7), with who is down (`downNote`).
+let roundNote (round: int) (down: string) =
+    $"\n\nThis page is round {round} of the fight; tell what happens in the order of the facts.{down}"
 
 /// The object copier (8 Dec). It sees only the player's words and who acts, never the state: with the sheet in
 /// view the model filled the field from the inventory instead of copying (spike, DECISIONS 8 Dec).

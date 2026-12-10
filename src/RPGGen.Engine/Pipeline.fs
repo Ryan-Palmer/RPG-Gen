@@ -663,7 +663,11 @@ let private resolveWith
         let slice1 = Prompts.stateSlice mechanics.World summaries
         let rollText = Prompts.rolls mechanics.World mechanics.Rolls
         let mechanicsFacts = Prompts.facts world0 mechanics.World mechanics.Events
-        let note = fight |> Option.map (fun fight -> Prompts.combatNote fight.Round) |> Option.defaultValue ""
+
+        let note =
+            fight
+            |> Option.map (fun fight -> Prompts.combatNote fight.Round (Prompts.downNote world0 mechanics.World fight))
+            |> Option.defaultValue ""
 
         let prompt =
             Prompts.resolveUser slice1 input actions rollText mechanicsFacts
@@ -936,7 +940,11 @@ let turn
         let facts = Prompts.facts world0 world3 (allEvents |> List.filter (fun event -> not event.IsRoundBegan))
         let slice2 = Prompts.stateSlice world3 summaries
         let worn = if engine.WornNote then Prompts.wornPhrases (pages |> List.map _.Narration) else []
-        let roundNote = play |> Option.map (fun play -> Prompts.roundNote play.Round) |> Option.defaultValue ""
+
+        let roundNote =
+            play
+            |> Option.map (fun play -> Prompts.roundNote play.Round (Prompts.downNote world0 world3 play.Fight))
+            |> Option.defaultValue ""
 
         let! narration, narrateCall =
             narrate engine (Prompts.narrateUser slice2 said resolution.Beat facts worn + roundNote) emit ct
