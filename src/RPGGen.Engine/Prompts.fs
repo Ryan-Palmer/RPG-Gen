@@ -1023,7 +1023,8 @@ result. Never answer such a question by saying the party notices nothing or cann
 Otherwise choose Told. Answer from what is written below first. If it is there, use it and add no new facts.
 If it is not, you may decide a small, ordinary detail the party could plainly see or already know (how far a place is,
 what the weather is like on the road, what a common thing looks like), and write each new detail in NewFacts: a Fact
-(a short key and its value), a Lore line, or a Describe for someone or something listed below. Never decide secrets,
+(a short key and its value), a Lore line, or a Describe for someone or something listed below, then say each one in
+your answer in the same words, numbers included: the players must hear every detail you set. Never decide secrets,
 hidden things or how anything will turn out: for the future, or what someone has not said and no roll could find out,
 say the party does not know yet, and add no new facts.
 Speak as the DM to the players: warm, plain and short, at most three sentences, in the second person ("you")."""

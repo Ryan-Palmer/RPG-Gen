@@ -297,12 +297,13 @@ let worldChoice (artStyle: string) =
     (properties (nonNull party["items"]))["Class"] <- enumOf worldClasses
     schema.ToJsonString()
 
-/// The DM's answer to a player's question at the table (#120), told from what the players know, then any new facts
-/// the answer sets (none when it only repeats what is known). Code checks each fact (Ask.settle) and stores the aside;
-/// a refused fact turns the answer into "you can't tell from here".
+/// The DM's answer to a player's question at the table (#120): any new facts it sets (none when it only repeats what
+/// is known), then the answer that tells them. The facts come first so the answer is written from them (#124: with the
+/// answer first, "a short distance" was told and "roughly fifty feet" stored). Code checks each fact (Ask.settle) and
+/// stores the aside; a refused fact turns the answer into "you can't tell from here".
 type Told =
-    { Answer: string
-      NewFacts: Ask.TableFact list }
+    { NewFacts: Ask.TableFact list
+      Answer: string }
 
 /// A question only a roll can settle ("is he lying?", "are there traps?"): the skill that would settle it, then a
 /// short line saying so. Code offers the roll as a `/check` command (Ask.checkOffer) that turns a page as usual.

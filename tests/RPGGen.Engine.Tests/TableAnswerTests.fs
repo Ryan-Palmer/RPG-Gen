@@ -63,6 +63,13 @@ let tests =
                     "\"Skill\"" ] do
                   Expect.stringContains schema name name
 
+              let told = schema.Substring(schema.IndexOf "\"Told\"")
+
+              Expect.isLessThan
+                  (told.IndexOf "\"NewFacts\"")
+                  (told.IndexOf "\"Answer\"")
+                  "facts before the answer (#124)"
+
               Expect.stringContains schema $"\"{Id.character world.Party.Head}\"" "a party member"
               Expect.isFalse (schema.Contains "\"Location\"") "never a place"
               Expect.isFalse (schema.Contains(Id.location world.PartyLocation)) "no place id"
