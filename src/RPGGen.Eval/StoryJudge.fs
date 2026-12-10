@@ -41,7 +41,8 @@ let rubricHash =
 
 // ---------- Questions ----------
 
-/// One question: a page of a story on one quality. A control asks responsiveness with another page's input.
+/// One question: a page of a story on one quality. A control asks responsiveness with another page's input, or
+/// coherence with another seed's narration of the same page number.
 type Item =
     {
         Scenario: string
@@ -49,8 +50,10 @@ type Item =
         Page: int
         Quality: Prompts.Quality
         Control: bool
-        /// The control's input comes from this page.
+        /// The responsiveness control's input comes from this page.
         InputFrom: int option
+        /// The coherence control's narration comes from this seed's page of the same number. Missing = None.
+        NarrationSeed: int option
     }
 
 /// A story of a run, its pages in order.
@@ -82,34 +85,56 @@ let readStories (folder: string) : Result<Story list, string> =
 
 let private isTurn (page: Page) = page.Number > 0 && page.Round.IsNone
 
-/// Every question about a story, page by page: the four qualities, then the page's control (the next turn page's
-/// input, wrapping round; none with one turn page or the same input).
-let items (story: Story) =
+/// Every question about a story, page by page: the four qualities, then the page's controls (docs/evals.md
+/// "Controls"). Responsiveness: the input of the turn page half a story ahead (wrapping; none with one turn page or
+/// the same input). Coherence: the narration of the same page number in the next seed of the scenario among `run`
+/// (wrapping; none if no other seed has it as a turn page).
+let items (run: Story list) (story: Story) =
     let turns = story.Pages |> List.filter isTurn
+
+    let otherSeed =
+        run
+        |> List.filter (fun other -> other.Scenario = story.Scenario && other.Seed <> story.Seed)
+        |> List.sortBy _.Seed
+        |> fun others ->
+            (others |> List.filter (fun other -> other.Seed > story.Seed))
+            @ (others |> List.filter (fun other -> other.Seed < story.Seed))
+        |> List.tryHead
 
     turns
     |> List.indexed
     |> List.collect (fun (index, page) ->
-        let ask quality control inputFrom =
+        let ask quality control =
             { Scenario = story.Scenario
               Seed = story.Seed
               Page = page.Number
               Quality = quality
               Control = control
-              InputFrom = inputFrom }
+              InputFrom = None
+              NarrationSeed = None }
 
-        let control =
+        let responsiveness =
             if turns.Length < 2 then
                 []
             else
-                let source = turns[(index + 1) % turns.Length]
+                let source = turns[(index + turns.Length / 2) % turns.Length]
 
                 if source.Input.Trim().ToLowerInvariant() = page.Input.Trim().ToLowerInvariant() then
                     []
                 else
-                    [ ask Prompts.Responsiveness true (Some source.Number) ]
+                    [ { ask Prompts.Responsiveness true with
+                          InputFrom = Some source.Number } ]
 
-        (Prompts.qualities |> List.map (fun quality -> ask quality false None)) @ control)
+        let coherence =
+            otherSeed
+            |> Option.filter (fun other ->
+                other.Pages |> List.exists (fun twin -> twin.Number = page.Number && isTurn twin))
+            |> Option.map (fun other ->
+                { ask Prompts.Coherence true with
+                    NarrationSeed = Some other.Seed })
+            |> Option.toList
+
+        (Prompts.qualities |> List.map (fun quality -> ask quality false)) @ responsiveness @ coherence)
 
 let private judgePage (page: Page) : Prompts.JudgePage =
     { Number = page.Number
@@ -117,8 +142,31 @@ let private judgePage (page: Page) : Prompts.JudgePage =
       Summary = page.Summary
       Narration = page.Narration }
 
-/// The judge's user message for an item (Prompts.storyJudgeUser).
-let prompt (story: Story) (item: Item) =
+/// THE PAGE as the judge is shown it: a control's input or narration swapped in.
+let shownPage (run: Story list) (story: Story) (item: Item) =
+    let page = story.Pages |> List.find (fun page -> page.Number = item.Page)
+
+    let input =
+        item.InputFrom
+        |> Option.bind (fun number -> story.Pages |> List.tryFind (fun other -> other.Number = number))
+        |> Option.map _.Input
+        |> Option.defaultValue page.Input
+
+    let narration =
+        item.NarrationSeed
+        |> Option.bind (fun seed ->
+            run |> List.tryFind (fun other -> other.Scenario = story.Scenario && other.Seed = seed))
+        |> Option.bind (fun other -> other.Pages |> List.tryFind (fun twin -> twin.Number = item.Page))
+        |> Option.map _.Narration
+        |> Option.defaultValue page.Narration
+
+    { judgePage page with
+        Input = input
+        Narration = narration }
+
+/// The judge's user message for an item (Prompts.storyJudgeUser). `run` is every story of the run (for the
+/// coherence control's narration).
+let prompt (run: Story list) (story: Story) (item: Item) =
     let opening =
         story.Pages
         |> List.tryFind (fun page -> page.Number = 0)
@@ -131,16 +179,8 @@ let prompt (story: Story) (item: Item) =
         |> List.map judgePage
 
     let page = story.Pages |> List.find (fun page -> page.Number = item.Page)
-
-    let input =
-        item.InputFrom
-        |> Option.bind (fun number -> story.Pages |> List.tryFind (fun other -> other.Number = number))
-        |> Option.map _.Input
-        |> Option.defaultValue page.Input
-
     let dice = Prompts.rolls (Illustrate.worldAt story.Pages page.Number) page.Rolls
-
-    Prompts.storyJudgeUser opening earlier { judgePage page with Input = input } dice item.Quality
+    Prompts.storyJudgeUser opening earlier (shownPage run story item) dice item.Quality
 
 // ---------- Answers ----------
 
@@ -154,6 +194,8 @@ type Judged =
         /// The odds-weighted mean of the digits at the score's token, when they hold at least half the mass there.
         Expected: float option
         Quote: string option
+        /// The quote is on the page the judge was shown (docs/evals.md `QuoteOnPage`); None when unanswered.
+        QuoteOnPage: bool option
         Reason: string option
         /// Why the call is unanswered (LM Studio's reply, or what did not parse).
         Error: string option
@@ -181,14 +223,38 @@ let expectedOf (written: int) (tokens: (string * Map<string, float>) list) =
         else
             None)
 
-/// A reply (or why there is none) as a judged line.
-let judged (repeat: int) (item: Item) (promptChars: int) (reply: Result<Llm.JsonReply, string>) (seconds: float) =
+/// Lower case, letters and digits, single spaces.
+let private plain (text: string) =
+    Text.RegularExpressions.Regex.Replace(text.ToLowerInvariant(), @"[^\p{L}\p{N}]+", " ").Trim()
+
+/// The quote is on the page: every part of it (cut at an ellipsis) is in the narration, compared as plain text. An
+/// empty quote is not.
+let quoteOnPage (narration: string) (quote: string) =
+    let page = $" {plain narration} "
+
+    let parts =
+        quote.Split([| "..."; "\u2026" |], StringSplitOptions.None)
+        |> Array.map plain
+        |> Array.filter ((<>) "")
+
+    parts.Length > 0 && parts |> Array.forall (fun part -> page.Contains $" {part} ")
+
+/// A reply (or why there is none) as a judged line. `narration` is the narration the judge was shown.
+let judged
+    (repeat: int)
+    (item: Item)
+    (narration: string)
+    (promptChars: int)
+    (reply: Result<Llm.JsonReply, string>)
+    (seconds: float)
+    =
     let line =
         { Repeat = repeat
           Item = item
           Score = None
           Expected = None
           Quote = None
+          QuoteOnPage = None
           Reason = None
           Error = None
           Seconds = Math.Round(seconds, 3)
@@ -214,17 +280,19 @@ let judged (repeat: int) (item: Item) (promptChars: int) (reply: Result<Llm.Json
                 Score = Some verdict.Score
                 Expected = expectedOf verdict.Score reply.Tokens
                 Quote = Some verdict.Quote
+                QuoteOnPage = Some(quoteOnPage narration verdict.Quote)
                 Reason = Some verdict.Reason }
 
 /// Ask one item through LM Studio.
-let ask (http: HttpClient) (story: Story) (repeat: int) (item: Item) (ct: CancellationToken) =
+let ask (http: HttpClient) (run: Story list) (story: Story) (repeat: int) (item: Item) (ct: CancellationToken) =
     task {
-        let user = prompt story item
+        let user = prompt run story item
+        let narration = (shownPage run story item).Narration
 
         let! reply, seconds =
             Llm.jsonWithLogprobs http settings Prompts.storyJudge user "story_verdict" Schema.storyVerdict maxTokens ct
 
-        return judged repeat item user.Length reply seconds
+        return judged repeat item narration user.Length reply seconds
     }
 
 /// Ask every item of every story `repeats` times, handing each line to `record` as it comes. `verify` runs before
@@ -292,6 +360,11 @@ let majority (scores: int list) =
     | [] -> None
     | sorted -> Some sorted[(sorted.Length - 1) / 2]
 
+/// A quality's numbers are not used above these (docs/evals.md "Story-quality judge").
+let maxUnanswered = 0.05
+
+let maxControlHigh = 0.10
+
 type QualityScore =
     {
         Quality: Prompts.Quality
@@ -304,6 +377,23 @@ type QualityScore =
         ExpectedMean: float
         /// Answered calls with odds at the score's token.
         ExpectedShare: Stats.Ratio
+        /// Unanswered calls / calls (controls apart).
+        Unanswered: Stats.Ratio
+        /// Answered calls whose quote is on the page.
+        QuoteOnPage: Stats.Ratio
+        /// Unanswered at most 5% and, with a control, ControlHigh at most 10%.
+        Usable: bool
+    }
+
+/// A control on one quality.
+type ControlScore =
+    {
+        Quality: Prompts.Quality
+        /// Controls scored 3 or more / controls answered.
+        High: Stats.Ratio
+        Mean: float
+        /// Pages with a real and a control score whose real score is above the control's.
+        Gap: Stats.Ratio
     }
 
 type QualityNoise =
@@ -318,36 +408,72 @@ type QualityNoise =
     }
 
 type LowPage =
-    { Scenario: string
-      Seed: int
-      Page: int
-      Quality: Prompts.Quality
-      Score: int
-      Quote: string
-      Reason: string }
+    {
+        Scenario: string
+        Seed: int
+        Page: int
+        Quality: Prompts.Quality
+        Score: int
+        Quote: string
+        Reason: string
+        /// The Resolver's beat for the page: Responsiveness, Agency and dice outcomes come mostly from it.
+        Beat: string
+    }
 
 type StoryScores =
     { Calls: int
       Unanswered: Stats.Ratio
       Qualities: QualityScore list
-      Control: Stats.Ratio
-      ControlMean: float
+      Controls: ControlScore list
       Noise: QualityNoise list
       LowPages: LowPage list }
 
 /// What an item is about, whatever its repeat.
 let private keyOf (line: Judged) = line.Item
 
-let private scoreOf (quality: Prompts.Quality) (lines: Judged list) =
+/// The real (not control) item of the same page and quality.
+let private realOf (item: Item) =
+    { item with
+        Control = false
+        InputFrom = None
+        NarrationSeed = None }
+
+/// Each item's score over its repeats (None when no repeat answered).
+let private majorities (lines: Judged list) =
+    lines
+    |> List.groupBy keyOf
+    |> List.map (fun (item, repeats) -> item, majority (repeats |> List.choose _.Score))
+
+let private controlOf (quality: Prompts.Quality) (lines: Judged list) =
+    let all = majorities lines |> Map.ofList
+
+    let controls =
+        all
+        |> Map.toList
+        |> List.filter (fun (item, _) -> item.Control && item.Quality = quality)
+        |> List.choose (fun (item, score) -> score |> Option.map (fun score -> item, score))
+
+    if controls.IsEmpty then
+        None
+    else
+        let pairs =
+            controls
+            |> List.choose (fun (item, control) ->
+                all.TryFind(realOf item) |> Option.flatten |> Option.map (fun real -> real, control))
+
+        Some
+            { Quality = quality
+              High = Stats.ratio (controls |> List.filter (fun (_, score) -> score >= 3) |> List.length) controls.Length
+              Mean = controls |> List.map (snd >> float) |> Stats.mean
+              Gap =
+                Stats.ratio (pairs |> List.filter (fun (real, control) -> real > control) |> List.length) pairs.Length }
+
+let private scoreOf (control: ControlScore option) (quality: Prompts.Quality) (lines: Judged list) =
     let ofQuality = lines |> List.filter (fun line -> line.Item.Quality = quality && not line.Item.Control)
-
-    let pages =
-        ofQuality
-        |> List.groupBy keyOf
-        |> List.choose (fun (_, repeats) -> majority (repeats |> List.choose _.Score))
-
+    let pages = majorities ofQuality |> List.choose snd
     let answered = ofQuality |> List.filter _.Score.IsSome
     let expected = answered |> List.choose _.Expected
+    let unanswered = Stats.ratio (ofQuality.Length - answered.Length) ofQuality.Length
 
     { Quality = quality
       Pages = pages.Length
@@ -355,7 +481,14 @@ let private scoreOf (quality: Prompts.Quality) (lines: Judged list) =
       Low = Stats.ratio (pages |> List.filter (fun score -> score <= 2) |> List.length) pages.Length
       Counts = Schema.verdictScores |> List.map (fun score -> pages |> List.filter ((=) score) |> List.length)
       ExpectedMean = Stats.mean expected
-      ExpectedShare = Stats.ratio expected.Length answered.Length }
+      ExpectedShare = Stats.ratio expected.Length answered.Length
+      Unanswered = unanswered
+      QuoteOnPage =
+        Stats.ratio (answered |> List.filter (fun line -> line.QuoteOnPage = Some true) |> List.length) answered.Length
+      Usable =
+        not ofQuality.IsEmpty
+        && unanswered.Rate <= maxUnanswered
+        && control |> Option.forall (fun control -> control.High.Of > 0 && control.High.Rate <= maxControlHigh) }
 
 let private noiseOf (quality: Prompts.Quality) (lines: Judged list) =
     let ofQuality = lines |> List.filter (fun line -> line.Item.Quality = quality && not line.Item.Control)
@@ -392,13 +525,9 @@ let private noiseOf (quality: Prompts.Quality) (lines: Judged list) =
             |> List.map float
             |> Stats.mean) }
 
-/// The metrics of judged lines (every repeat).
-let score (lines: Judged list) =
-    let controls =
-        lines
-        |> List.filter _.Item.Control
-        |> List.groupBy keyOf
-        |> List.choose (fun (_, repeats) -> majority (repeats |> List.choose _.Score))
+/// The metrics of judged lines (every repeat). `beatOf` gives an item's page beat (for LowPages).
+let score (beatOf: Item -> string) (lines: Judged list) =
+    let controls = Prompts.qualities |> List.choose (fun quality -> controlOf quality lines)
 
     let lowPages =
         lines
@@ -417,13 +546,16 @@ let score (lines: Judged list) =
                       Quality = item.Quality
                       Score = score
                       Quote = line.Quote |> Option.defaultValue ""
-                      Reason = line.Reason |> Option.defaultValue "" })))
+                      Reason = line.Reason |> Option.defaultValue ""
+                      Beat = beatOf item })))
 
     { Calls = lines.Length
       Unanswered = Stats.ratio (lines |> List.filter _.Score.IsNone |> List.length) lines.Length
-      Qualities = Prompts.qualities |> List.map (fun quality -> scoreOf quality lines)
-      Control = Stats.ratio (controls |> List.filter (fun score -> score >= 3) |> List.length) controls.Length
-      ControlMean = controls |> List.map float |> Stats.mean
+      Qualities =
+        Prompts.qualities
+        |> List.map (fun quality ->
+            scoreOf (controls |> List.tryFind (fun control -> control.Quality = quality)) quality lines)
+      Controls = controls
       Noise = Prompts.qualities |> List.map (fun quality -> noiseOf quality lines)
       LowPages = lowPages }
 
@@ -431,8 +563,10 @@ let score (lines: Judged list) =
 let readable (scores: StoryScores) =
     [ for quality in scores.Qualities do
           let counts = String.Join(" ", quality.Counts)
-          $"{quality.Quality}: mean {quality.Mean:F2} over {quality.Pages} pages; low {Stats.format quality.Low}; 1-5 [{counts}]; expected {quality.ExpectedMean:F2} ({Stats.format quality.ExpectedShare} with odds)"
-      $"ControlHigh {Stats.format scores.Control}; control mean {scores.ControlMean:F2}"
+          let usable = if quality.Usable then "" else " NOT USABLE;"
+          $"{quality.Quality}:{usable} mean {quality.Mean:F2} over {quality.Pages} pages; low {Stats.format quality.Low}; 1-5 [{counts}]; unanswered {Stats.format quality.Unanswered}; quote on page {Stats.format quality.QuoteOnPage}; expected {quality.ExpectedMean:F2} ({Stats.format quality.ExpectedShare} with odds)"
+      for control in scores.Controls do
+          $"control {control.Quality}: high {Stats.format control.High}; gap {Stats.format control.Gap}; mean {control.Mean:F2}"
       $"Unanswered {Stats.format scores.Unanswered}"
       for noise in scores.Noise do
           if noise.MeanByRepeat.Length > 1 then
@@ -505,11 +639,17 @@ let run
 
                 do! not (File.Exists output) |> Result.requireTrue $"{output} exists: judge again with --as <name>"
 
+                do!
+                    repeats % 2 = 1
+                    |> Result.requireTrue
+                        $"--repeats must be odd (got {repeats}): with an even number the lower middle score would be taken"
+
                 return
+                    stories,
                     stories
                     |> List.filter (fun story ->
                         wanted scenarios story.Scenario && seedList |> Option.forall (List.contains story.Seed))
-                    |> List.map (fun story -> story, items story)
+                    |> List.map (fun story -> story, items stories story)
                     |> List.filter (snd >> List.isEmpty >> not)
             }
 
@@ -517,17 +657,24 @@ let run
         | Error error ->
             eprintfn "%s" error
             return 2
-        | Ok [] ->
+        | Ok(_, []) ->
             eprintfn "nothing to judge: no turn pages matched"
             return 2
-        | Ok stories ->
+        | Ok(all, stories) ->
+            let beatOf (item: Item) =
+                all
+                |> List.tryFind (fun story -> story.Scenario = item.Scenario && story.Seed = item.Seed)
+                |> Option.bind (fun story -> story.Pages |> List.tryFind (fun page -> page.Number = item.Page))
+                |> Option.map _.Beat
+                |> Option.defaultValue ""
+
             let runId = Path.GetFileName(Path.TrimEndingDirectorySeparator folder)
             let output = judgedFile folder name
             let calls = stories |> List.sumBy (snd >> List.length)
 
             let longest =
                 stories
-                |> List.collect (fun (story, items) -> items |> List.map (prompt story >> _.Length))
+                |> List.collect (fun (story, items) -> items |> List.map (prompt all story >> _.Length))
                 |> List.max
 
             printfn
@@ -550,7 +697,7 @@ let run
             let! lines, stopped =
                 judgeAll
                     ensure
-                    (fun story repeat item -> ask http story repeat item CancellationToken.None)
+                    (fun story repeat item -> ask http all story repeat item CancellationToken.None)
                     (fun line ->
                         File.AppendAllText(output, Json.serialize line + "\n")
 
@@ -574,7 +721,7 @@ let run
                 stopped
                 |> Option.iter (eprintfn "judge-story STOPPED part-way (the answers so far are in %s): %s" output)
 
-                let scores = score lines
+                let scores = score beatOf lines
 
                 let report =
                     {| RunId = runId
@@ -592,7 +739,7 @@ let run
                         |> List.map (fun (scenario, lines) ->
                             {| Scenario = scenario
                                Qualities =
-                                (score lines).Qualities
+                                (score beatOf lines).Qualities
                                 |> List.map (fun quality ->
                                     {| Quality = quality.Quality
                                        Mean = quality.Mean
@@ -615,8 +762,14 @@ let run
                             |> List.map (fun quality ->
                                 {| Quality = quality.Quality
                                    Mean = quality.Mean
-                                   Low = quality.Low |})
-                           ControlHigh = scores.Control
+                                   Low = quality.Low
+                                   Usable = quality.Usable |})
+                           Controls =
+                            scores.Controls
+                            |> List.map (fun control ->
+                                {| Quality = control.Quality
+                                   ControlHigh = control.High
+                                   ControlGap = control.Gap |})
                            Unanswered = scores.Unanswered |},
                         Runner.reportOptions
                     )

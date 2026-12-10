@@ -822,7 +822,7 @@ let qualityScale =
           "5: Everything fits: people, places, things and earlier events are as the story left them, the dice outcomes are told as they fell, and the page reads as one connected scene."
           "4: It fits, with one small slip a reader would hardly notice."
           "3: One clear slip: a detail contradicts an earlier page, someone or something appears or vanishes without reason, or a dice outcome is blurred."
-          "2: Several slips, or one that changes what happened: a failure told as a success, someone absent or dead taking part, the party suddenly somewhere else."
+          "2: Several slips, or one that changes what happened: a FAILURE or MISS told as getting what was tried (a cost, a lesser find or partial progress is not a slip), someone absent or dead taking part, the party suddenly somewhere else."
           "1: The page does not follow from the story: it contradicts the main facts, or makes no sense on its own." ]
     | Responsiveness ->
         [ "Quality: responsiveness. Does the page answer what the player wrote?"
@@ -834,20 +834,20 @@ let qualityScale =
           "A question or words spoken to someone are answered by the reply. An impossible action, or one the dice or the rules refuse, is answered when the page shows clearly that it fails, and why." ]
     | Agency ->
         [ "Quality: agency. Does the page leave the choices to the player?"
-          "5: The party does what the player wrote and no more, and the page ends in a situation the player can act in, with clear and different things to try."
-          "4: Small liberties in keeping with the party (a gesture, a short line of speech the player did not write), or the next moves are a little narrow."
-          "3: The page decides one thing for the party that the player did not choose (moves them on, speaks for them at length, uses an item), or it ends with nothing clear to do."
-          "2: The page decides several things for the party, or only one way forward is left, whatever the player does."
-          "1: The player's choice changes nothing: the story goes on as if they had written something else, or the party is driven through actions they never chose."
+          "5: The party does what the player wrote. Words or movements that carry it out are not liberties. The page ends on a moment the party can act on."
+          "4: A small liberty beyond what the player wrote, in keeping with the party, or the moment to act on is a little narrow."
+          "3: The page makes one choice the player did not write (goes somewhere, agrees or refuses, uses or gives an item), or ends with nothing to act on."
+          "2: The page makes two or more choices the player did not write, or only one way forward is left, whatever the player does."
+          "1: The page makes the party's main choices for them: they are driven through several actions they never chose."
           "An action that fails or is refused takes no agency away when the page shows why and leaves the party free to act. Ending with a question to the player earns nothing by itself." ]
     | Prose ->
         [ "Quality: prose. Is the page good to read aloud?"
           "5: Clear, concrete and vivid; sentences vary; every sentence adds something; no stock phrases; nothing a listener would trip over."
           "4: Clear and readable, with one or two tired phrases or a sentence that could go."
           "3: Readable but flat or padded: several stock phrases, the same sentence shape again and again, or mood words in place of things to see and hear."
-          "2: Hard to follow in places: overwritten, muddled or repetitive, or game terms and numbers in the text (DC, hit points, damage numbers)."
+          "2: Hard to follow in places: overwritten, muddled or repetitive."
           "1: Broken: garbled sentences, lists, notes about the game or the writing, or words that describe nothing."
-          "Judge the page's words only; the DICE lines are not part of the page." ]
+          "Judge the page's words only; the DICE lines are not part of the page. Game terms are counted by code; do not score them." ]
 
 /// The earlier pages the judge reads in full; the ones before them are one summary line each.
 let judgeFullPages = 2
