@@ -407,8 +407,7 @@ Kinds:
 - Talk: words to the foes with no roll. A threat or plea meant to change their minds is a Check (Intimidation,
   Persuasion or Deception).
 - Impossible: the rules or the sheet forbid it (an item nobody holds, a foe who is not here, magic the
-  character does not have, a second action in the same round). Say why. A foe the player names who is not in
-  THE FIGHT list is Impossible: never put another foe in their place.
+  character does not have, a second action in the same round). Say why.
 Use only the ids in the lists you are given. One order per member."""
 
 /// How someone looks in a fight, never their numbers.
