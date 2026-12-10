@@ -297,6 +297,30 @@ let worldChoice (artStyle: string) =
     (properties (nonNull party["items"]))["Class"] <- enumOf worldClasses
     schema.ToJsonString()
 
+/// The story-quality judge's verdict on one page and one quality (docs/evals.md "Story-quality judge", #33): the
+/// evidence first, then the reason, then the score (Holly's order).
+type StoryVerdict =
+    { Quote: string
+      Reason: string
+      Score: int }
+
+/// The judge's scores, 1 to 5.
+let verdictScores = [ 1..5 ]
+
+/// The judge's schema: `StoryVerdict`, with `Score` limited to 1 to 5 in the grammar (an `int` alone is any integer).
+let storyVerdict =
+    let schema =
+        schemaOf { Ids = Ids.Empty; Hidden = [] } typeof<StoryVerdict>
+        |> Option.defaultWith (fun () -> failwith "Schema: StoryVerdict has no shape")
+
+    (nonNull schema["properties"])["Score"] <-
+        node
+            [ "type", text "integer"
+              "enum",
+              JsonArray(verdictScores |> List.map (fun score -> JsonValue.Create score :> JsonNode) |> List.toArray) ]
+
+    schema.ToJsonString()
+
 /// The DM's answer to a player's question at the table (#120), told from what the players know, then any new facts
 /// the answer sets (none when it only repeats what is known). Code checks each fact (Ask.settle) and stores the aside;
 /// a refused fact turns the answer into "you can't tell from here".

@@ -220,7 +220,7 @@ the same text), everything else unchanged. The narration does not answer that in
 `ControlHigh` = controls scored 3 or more / controls asked. A judge that gives every page a 4 shows here.
 
 **Metrics** (`story-judge.json`; computed by code from the judged lines alone). A page's score on a quality is
-the median of its answered repeats.
+the median of its answered repeats (the lower of the middle two for an even number).
 - Per quality (`Coherence`, `Responsiveness`, `Agency`, `Prose`): `Mean` score over pages, `Low` (pages scoring
   2 or less, a Wilson ratio), the count of pages at each score 1 to 5, `ExpectedMean` and `ExpectedShare`; the same
   per scenario.
@@ -237,6 +237,36 @@ per quality: the share of pages whose score differs between repeats, the mean ab
 and each later repeat, and the min-max of `Mean` over repeats. A judging of the same run under a second name
 (`--as`) is the second source: its `Mean` minus the first's is the judge's noise between sessions. Story noise (the
 writer) is measured as for the other story metrics, by judging both baseline runs.
+
+**Run** (`StoryJudge.fs`): `RPGGen.Eval judge-story <run> [--repeats N] [--as <name>] [--scenarios a,b] [--seeds 1,2]`
+(one repeat by default). It reads the run's `pages.jsonl` and writes `story-judged.jsonl` (one line per call: the
+item, repeat, score, `Expected`, quote, reason, error, seconds, completion tokens, prompt length) and
+`story-judge.json` (the metrics, the judge model, `RubricHash` = a hash of the exact wording, the git commit), and
+adds `StoryJudge.judged` (means, `Low`, `ControlHigh`, `Unanswered`, the hash) to the run's `scorecard.json`, every
+other field kept. `--as <name>` writes `story-judged-<name>.jsonl`, `story-judge-<name>.json` and
+`StoryJudge.<name>`; a judged file is never appended to. A run stops before writing anything if the first call is
+unanswered (printing LM Studio's reply: a judge that thinks, or no JSON), and part-way after 20 unanswered calls in a
+row.
+
+**Swapping Gemma and Qwen.** `judge-story` never loads or unloads a model. Before the first call and before each
+story it checks `lms ps --json`: `qwen/qwen3.8-27b` loaded with a context of at least 8192, and **no other model
+loaded** (two big models do not fit under the 31.5 GB ceiling, and LM Studio could load a model on demand if a
+request named one that is not loaded). Otherwise it stops and names what to unload or load. The coordinator, once
+the story run has finished:
+
+```powershell
+lms ps
+lms unload google/gemma-4-26b-a4b-qat
+lms load qwen/qwen3.8-27b -c 8192 --gpu max --parallel 1
+dotnet run --project src/RPGGen.Eval -- judge-story <run>
+lms unload qwen/qwen3.8-27b
+pwsh -File scripts/dev.ps1 up lmstudio
+```
+
+Not yet measured (the coordinator's first run): Qwen's VRAM at this context (`dev.ps1 status`), whether
+`reasoning_effort: none` turns its thinking off (completion tokens per call show it), whether LM Studio returns
+logprobs with `json_schema` for it (`ExpectedShare`), and seconds per call. The longest prompt (characters) is
+printed at the start of every run; 8192 tokens is a guess with room, to be checked against it.
 
 **Not yet (calibration).** Ryan scores ~40 pages (a fixed sample over scenarios and score levels, his free-text note
 beside each score); the judge's rank agreement with him is reported, and no pass mark is set until it is known.
