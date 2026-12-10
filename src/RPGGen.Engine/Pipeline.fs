@@ -328,7 +328,7 @@ let interpretRequest (world: World) (slice: string) (input: string) =
     let features = ClassFeatures.offered world input world.Party
 
     Schema.forType<Interpretation>((Schema.Ids.ofWorld world).withFeatures(ClassFeatures.offeredKeys features)),
-    Prompts.interpretUser slice input
+    Prompts.interpretUser slice input + Prompts.featureNote false features
 
 /// The combat Interpreter's request for these words: its ids, schema and user prompt, as `interpretRequest` with the
 /// members who can act.
@@ -342,7 +342,7 @@ let ordersRequest (world: World) (fight: Combat) (slice: string) (input: string)
     // recording, 9 Dec). Code still refuses a second order for one member.
     ids,
     Schema.forType<Orders.RoundOrders> ids |> Schema.capTopList "Orders" ids.Members.Length,
-    Prompts.ordersUser slice (Prompts.roundBlock world fight) input
+    Prompts.ordersUser slice (Prompts.roundBlock world fight) input + Prompts.featureNote true features
 
 let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct =
     task {

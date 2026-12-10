@@ -136,6 +136,60 @@ let tests =
                   "two stored actions"
           }
 
+          test "the feature note follows the player's words, only when a feature is offered" {
+              let _, prompt = Pipeline.interpretRequest world (slice world) windy
+
+              Expect.equal
+                  prompt
+                  (Prompts.interpretUser (slice world) windy
+                   + "\n\nFEATURES: UseFeature is for a class feature the actor has, by its id. The code checks its uses and rolls it."
+                   + " Its target is the creature it is used on, or null for the actor's own."
+                   + " A member who uses a feature and also does something else gets two actions, the feature first."
+                   + " Use it only when the player means the feature itself.\n"
+                   + "- Bram: second-wind (regains some hit points; no action)")
+                  "the Interpreter's note"
+
+              let _, _, orders = Pipeline.ordersRequest fightWorld fight (slice fightWorld) windy
+
+              Expect.stringEnds
+                  orders
+                  ("\n\nFEATURES: UseFeature is for a class feature the actor has, by its id. The code checks its uses and rolls it."
+                   + " Its target is the creature it is used on, or null for the actor's own."
+                   + " A feature that takes no action leaves the member their action: in attack and weapon give the foe they also strike this round, or null."
+                   + " Use it only when the player means the feature itself.\n"
+                   + "- Bram: second-wind (regains some hit points; no action)")
+                  "the orders call's note"
+
+              Expect.equal (Prompts.featureNote false []) "" "nothing offered: no note"
+          }
+
+          test "every usable feature has its own words in the note" {
+              let bram = world.Characters[bramId]
+              let note = Prompts.featureNote true [ bram, Features.usable ]
+
+              for entry in Features.usable do
+                  Expect.isFalse (note.Contains $"{entry.Key} ({entry.Name};") $"{entry.Key} is described"
+          }
+
+          test "the Resolver and Narrator are told of a Rage, a Bardic die and their ends" {
+              let lasting effect = ClassFeatures.lasting world effect 10
+
+              let events =
+                  [ FeatureStarted(bramId, lasting Raging)
+                    FeatureStarted(miraId, lasting (Inspired(6, bramId)))
+                    FeatureEnded(miraId, Inspired(6, bramId), "spent on a failed roll")
+                    FeatureEnded(bramId, Raging, "fell")
+                    FeatureEnded(miraId, Dodging, "their next turn began") ]
+
+              Expect.equal
+                  (Prompts.facts world world events)
+                  [ "Bram is in a battle rage"
+                    "Mira is inspired by Bram"
+                    "Mira draws on the inspiration and it is spent"
+                    "Bram's rage ends (fell)" ]
+                  "plain facts; a Dodge's end is not news"
+          }
+
           test "an Interpreter feature action parses and round-trips" {
               let reply =
                   """{"Actions":[{"Actor":"bram","Intent":"Bram draws on his second wind","Kind":{"UseFeature":{"feature":"second-wind","target":null}}}]}"""
