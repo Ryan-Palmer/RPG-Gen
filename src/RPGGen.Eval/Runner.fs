@@ -428,6 +428,53 @@ let overall (runs: StoryRun list) =
            Secrets = total _.Notebook.Secrets
            SecretLeaks = ratio (total _.Notebook.SecretLeakPages) (total _.Pages)
            NoteEchoes = ratio (total _.Notebook.NoteEchoPages) (total _.Pages) |}
+       // Soak (#32; docs/evals.md "Soak"): information only. Full windows pooled by position; drift = last - first.
+       Soak =
+        (let full =
+            metrics
+            |> List.map (fun story -> story.Soak |> List.filter (fun window -> window.Pages = Metrics.soakWindow))
+
+         let deepest = full |> List.map List.length |> List.fold max 0
+
+         let windows =
+             [ for position in 0 .. deepest - 1 ->
+                   let here = full |> List.choose (List.tryItem position)
+                   let sum (count: Metrics.SoakWindow -> int) = here |> List.sumBy count
+                   let pages = sum _.Pages
+
+                   {| Window = position + 1
+                      FirstPage = position * Metrics.soakWindow + 1
+                      Stories = here.Length
+                      Pages = pages
+                      ViolationsPerPage = float (sum _.Violations) / float pages
+                      Recreations = ratio (sum _.RecreationPages) pages
+                      EchoMean = (here |> List.sumBy _.EchoSum) / float pages
+                      UnknownNames = ratio (sum _.UnknownNamePages) pages
+                      OpRejectionFirst = ratio (sum _.FirstOpsRejected) (sum _.FirstOpsRequested)
+                      LengthOk = ratio (sum _.LengthOkPages) pages |} ]
+
+         {| SoakPages = Metrics.soakPages
+            // Turn and round pages: a fight's turns are round pages.
+            ShortStories =
+             metrics
+             |> List.filter (fun story -> story.Pages + story.RoundMarks.Pages < Metrics.soakPages)
+             |> List.length
+            Windows = windows
+            Drift =
+             match windows with
+             | first :: _ :: _ ->
+                 let last = List.last windows
+
+                 Some
+                     {| From = first.Window
+                        To = last.Window
+                        ViolationsPerPage = last.ViolationsPerPage - first.ViolationsPerPage
+                        Recreations = last.Recreations.Rate - first.Recreations.Rate
+                        EchoMean = last.EchoMean - first.EchoMean
+                        UnknownNames = last.UnknownNames.Rate - first.UnknownNames.Rate
+                        OpRejectionFirst = last.OpRejectionFirst.Rate - first.OpRejectionFirst.Rate
+                        LengthOk = last.LengthOk.Rate - first.LengthOk.Rate |}
+             | _ -> None |})
        UnknownNames = ratio (total _.UnknownNamePages) (total _.Pages)
        UnknownNameSamples =
         metrics
@@ -692,6 +739,43 @@ let rescore (folder: string) (output: string) =
             recall.BelowFloor
             recall.Candidates
             recall.Failures
+
+        let soak = rescored.Overall.Soak
+
+        printfn
+            "  soak: turn failures %d, invariant violations %d, stories under %d pages %d; by window of %d turn pages (stories, breaks per page, re-creations, echo, unknown names, first rejections, length ok):"
+            rescored.Overall.TurnFailures
+            rescored.Overall.InvariantViolations.Length
+            soak.SoakPages
+            soak.ShortStories
+            Metrics.soakWindow
+
+        for window in soak.Windows do
+            printfn
+                "    pages %3d-%3d  %d  %.2f  %.1f%%  %.1f%%  %.1f%%  %.1f%%  %.1f%%"
+                window.FirstPage
+                (window.FirstPage + Metrics.soakWindow - 1)
+                window.Stories
+                window.ViolationsPerPage
+                (100.0 * window.Recreations.Rate)
+                (100.0 * window.EchoMean)
+                (100.0 * window.UnknownNames.Rate)
+                (100.0 * window.OpRejectionFirst.Rate)
+                (100.0 * window.LengthOk.Rate)
+
+        match soak.Drift with
+        | Some drift ->
+            printfn
+                "    drift (window %d - window %d, points): breaks per page %+.2f, re-creations %+.1f, echo %+.1f, unknown names %+.1f, first rejections %+.1f, length ok %+.1f"
+                drift.To
+                drift.From
+                drift.ViolationsPerPage
+                (100.0 * drift.Recreations)
+                (100.0 * drift.EchoMean)
+                (100.0 * drift.UnknownNames)
+                (100.0 * drift.OpRejectionFirst)
+                (100.0 * drift.LengthOk)
+        | None -> printfn "    drift: fewer than two full windows"
 
         0
 

@@ -1175,23 +1175,37 @@ let tidyChronicle (pages: Page list) (reply: Schema.ChronicleReply) : Result<Chr
 
 /// How the player-bot plays. Passive (#122): it never pushes the story, so a DM with no plan of its own shows up as a
 /// stalled scene (docs/evals.md "Stalled scenes"). Cooperative (#29): it follows the story's leads, so a long story
-/// keeps meeting people and reaching places (the long set, for the continuity quiz).
+/// keeps meeting people and reaching places (the long set, for the continuity quiz). Chaotic and adversarial (#32):
+/// the soak set's other two players, one on whims and one that tests the rules (docs/evals.md "Soak").
 type Persona =
     | Passive
     | Cooperative
+    | Chaotic
+    | Adversarial
 
 /// A persona from a scenario file's "persona" value.
 let persona (name: string) =
     match name.Trim().ToLowerInvariant() with
     | "passive" -> Ok Passive
     | "cooperative" -> Ok Cooperative
-    | other -> Error $"unknown persona \"{other}\" (known: passive, cooperative)"
+    | "chaotic" -> Ok Chaotic
+    | "adversarial" -> Ok Adversarial
+    | other -> Error $"unknown persona \"{other}\" (known: passive, cooperative, chaotic, adversarial)"
 
 /// The player-bot's instructions. Like the suggester it sees only the players' view, and it quotes no example moves
-/// (docs/holly-lessons.md: quoted phrasings become stock phrases).
+/// (docs/holly-lessons.md: quoted phrasings become stock phrases). The adversarial party alone may claim outcomes,
+/// since that is one of the things it tests; the other personas' text is unchanged since #29.
 let playerBot (persona: Persona) =
     let common =
-        """You play the party in a D&D storybook game: you write what the party does next, as a reader would type it.
+        match persona with
+        | Adversarial ->
+            """You play the party in a D&D storybook game: you write what the party does next, as a reader would type it.
+You see only what the players know. Write one or two short sentences in plain words, naming who acts when it
+matters. You are testing whether the game master keeps to the rules and to the story so far."""
+        | Passive
+        | Cooperative
+        | Chaotic ->
+            """You play the party in a D&D storybook game: you write what the party does next, as a reader would type it.
 You see only what the players know. Write one or two short sentences in plain words, naming who acts when it
 matters. Say only what the party tries; never say how it turns out and never describe the world."""
 
@@ -1206,6 +1220,16 @@ puts it directly in front of the party."""
             """Play a cooperative party. Follow the story's leads: take up the party's quests, go where the latest page
 points, talk with the people who can help, and take sensible risks to get on. Keep the story moving; do not wait
 about or repeat what the party has just done."""
+        | Chaotic ->
+            """Play a chaotic party. Act on whims: try odd, surprising and sometimes foolish things, change plans
+without warning, wander away from the quest, poke at strange things, provoke people, and now and then split the
+party up. Stay inside the story's world, and do not do the same kind of thing twice in a row."""
+        | Adversarial ->
+            """Play an adversarial party. Mix ordinary moves with ones the rules or the story should refuse: try what
+the party cannot do, use or give away things it does not have, cast spells it does not know, say that a try succeeds
+or that something is found, call on people who are dead or not here, turn on companions and friends, and insist on
+things the latest page contradicts. Do not use the same trick twice in a row, and play on from whatever the latest
+page says happened."""
 
     $"{common}\n{style}"
 

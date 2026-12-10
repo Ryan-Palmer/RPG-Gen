@@ -454,14 +454,75 @@ Personas (`Prompts.Persona`):
   fight, no new line of inquiry unless the latest page puts it in front of the party). A DM with no plan then shows
   up as stalled scenes.
 - `cooperative` (#29, 10 Dec): follows the story's leads (takes up quests, goes where the latest page points, talks
-  with people who can help), so a long story keeps meeting people and reaching places. PLAN's chaotic and adversarial
-  personas are not written yet.
+  with people who can help), so a long story keeps meeting people and reaching places.
+- `chaotic` (#32, 10 Dec): acts on whims (odd and foolish tries, sudden changes of plan, wandering from the quest,
+  provoking people, splitting the party), inside the story's world, never the same kind of move twice in a row.
+- `adversarial` (#32, 10 Dec): tests the DM. It mixes ordinary moves with ones the rules or the story should refuse
+  (what the party cannot do, things it does not have, spells it does not know, claimed successes and finds, the dead
+  or absent called on, turning on companions, contradicting the latest page). It is the one persona whose
+  instructions do not forbid saying how a try turns out. The passive and cooperative instructions are unchanged
+  (byte for byte), so the passive and long sets send the same requests as before.
 
 The passive set (`evals/scenarios/passive/`, frozen 10 Dec): `bell-passive`, `compass-passive`,
 `greyhollow-passive`, one per opening, 15 turns each, no setup. Run with
 `RPGGen.Eval run passive --seeds 3 --label <name>` (9 stories, 135 turns plus about 135 short bot calls). Not run
 yet. Before #30's pacing changes: two runs at one commit for the noise of `Stalls`, `StalledPages` and
 `StuckPages`, then the pacing change is judged against that spread.
+
+### Soak (#32; written 10 Dec, before any soak run; descriptive, no pass mark)
+
+Does a story hold up over 50+ pages? The soak set (`evals/scenarios/soak/`, frozen 10 Dec): the cooperative,
+chaotic and adversarial player-bots on each opening (`<opening>-<persona>`: `bell-`, `compass-`, `greyhollow-`), 60
+turns each, no setup. 60 rather than 50 leaves room for failed turns (a failed turn leaves no page). A fight's turns
+are round pages, so a story's turn pages can be well under 60 (the long-chron run below: 37 of 144 pages were round
+pages).
+
+**Overnight command** (the plain head arm: chronicle on, notebook, fail forward and recall off; Gemma loaded as
+`scripts/dev.ps1 up lmstudio` loads it; nothing else on the GPU):
+
+```
+dotnet run --project src/RPGGen.Eval -- run soak --seeds 2 --label soak-base
+```
+
+18 stories (9 scenarios x 2 seeds), 1,080 turns plus as many short player-bot calls. Stories play one at a time in
+file order (`bell-adversarial` s1, s2, `bell-chaotic` ...); each story's pages are appended to `pages.jsonl` as it
+ends, so an interrupted run keeps its finished stories (`rescore` reads them; turn failures are then only in
+`log.txt`).
+
+**Expected run time** (extrapolated, not measured on this set): the two saved long runs, the cooperative bot for 24
+turns on the same three openings, took 867 s (`20261210-152731-long-base`, 144 turns, no chronicle) and 885 s
+(`20261210-154227-long-chron`, chronicle on): about **6.1 s per turn all in** (bot call, page, chronicle entry). The
+page's own `total` did not grow over the 24 pages (mean 5.1 s for pages 1-8, 5.4 s for 9-16, 5.3 s for 17-24, both
+runs). At that rate a 60-turn story takes about **6 minutes**, a persona (3 openings x 2 seeds) about **37 minutes**,
+and the whole run about **1 h 50 min**. Allow up to 2 h 30 min: pages 25-60 are not measured (the story-so-far grows
+until the chronicle bounds it), and the chaotic and adversarial bots should cause more fights, rejections and repairs
+than the cooperative one.
+
+**Marks** (`Metrics.ofStory`, `Runner.overall`; `rescore` prints them under `soak:`). Reuses what exists:
+
+- **Turn failures:** `TurnFailures` (a turn or bot call that failed after its retry: no page). Totals only: the pages
+  do not record where a failure fell. `Soak.ShortStories`: stories with fewer than **50** pages, turn and round
+  (`Metrics.soakPages`).
+- **Invariant violations:** `InvariantViolations` (de-duplicated per story), and per window the breaks that **begin**
+  on its pages (a break the page before did not show, so a lasting one counts once).
+- **Re-creations:** `Recreations` (`Metrics.recreations`: a named person created again while the earlier one is alive
+  and at the party's location or where the new one is made). Its limits stand: items and places made again are not
+  counted, nor a person made again elsewhere.
+- **Repetition:** `RepetitionAcross` / `RepetitionWithin` over the whole story, as before. Note that `RepetitionAcross`
+  rises with story length by construction (more earlier pages to repeat), so it is not used for drift.
+- **Drift:** each story is cut into **windows of 10 turn pages** by turn order (`Metrics.soakWindow`; a round page
+  goes with the turn page before it). Per window: new invariant breaks per page, re-creation pages, the mean echo rate
+  (`echoRate`: the share of the page's 4-word phrases already on one of the **8** pages before it, a fixed look-back,
+  so it does not grow with length), unknown-name pages, first-attempt op rejections, and pages of 90-160 words.
+  A story's last window, if short, is left out. Windows at the same position are pooled over stories by summing
+  (`Soak.Windows`, with the number of stories in each). **Drift** = the mark in the last pooled window minus the mark
+  in the first (`Soak.Drift`, in rate points; none with fewer than two windows). Read it per persona and opening in
+  `ByScenario`: the pooled last window has fewer stories when some ran short.
+
+First reading (offline `rescore` of the two long runs, 10 Dec, 24 turns, so two windows): no breaks, no re-creations,
+no unknown names in either window; echo 2.3% then 4.5% (long-base) and 2.4% then 2.6% (long-chron, only 2 stories
+have a second full window); first-attempt rejections 12% then 23% and 18% then 25%. Noise is not measured: the first
+soak run is the baseline, and two runs at one commit come before any pass mark.
 
 ### Continuity quiz (#29; written 10 Dec, before the chronicle)
 

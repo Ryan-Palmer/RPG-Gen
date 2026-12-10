@@ -20,6 +20,7 @@
     <Compile Include="FightMetricsTests.fs" />
     <Compile Include="RepetitionTests.fs" />
     <Compile Include="StallTests.fs" />
+    <Compile Include="SoakTests.fs" />
     <Compile Include="NotebookMetricsTests.fs" />
     <Compile Include="TimingMarksTests.fs" />
     <Compile Include="PlayerBotTests.fs" />
