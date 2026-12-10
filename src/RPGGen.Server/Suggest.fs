@@ -28,8 +28,8 @@ type Reply =
       Careful: string
       Strange: string }
 
-/// GET /api/stories/{id}/suggestions: three moves for the latest page. 409 while a turn is being written (no model call
-/// goes out then), 502 when the model gave none (the page shows no chips). A picture being drawn is waited for first,
+/// GET /api/stories/{id}/suggestions: three moves for the latest page. 409 while a turn is being written or once the
+/// whole party is dead (no model call goes out then), 502 when the model gave none (the page shows no chips). A picture being drawn is waited for first,
 /// as a turn would; a reader who leaves or begins a turn meanwhile cancels the request, and with it the model call.
 let suggestions
     (stories: Store.StoriesRoot)
@@ -56,6 +56,9 @@ let suggestions
                         | Error error -> return! problem 404 error next ctx
                         | Ok story when story.Pages.IsEmpty ->
                             return! problem 404 $"story '{id}' has no opening page (its opening failed)" next ctx
+                        // The tale has ended (#126): no move is left to suggest, so no model call.
+                        | Ok story when RPGGen.Core.World.partyDead story.World ->
+                            return! problem 409 tellEnded next ctx
                         | Ok story ->
                             match! backend.Suggest (prompt (StoryView.ofStory story)) ctx.RequestAborted with
                             | Ok moves ->

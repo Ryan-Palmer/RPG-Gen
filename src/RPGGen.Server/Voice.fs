@@ -491,8 +491,12 @@ let socket (voice: Voice) : HttpHandler =
                                 ct
                             )
 
+                        // Sending ends when this listener is let go (its queue closed) or, once the browser has
+                        // closed, when `stop` is cancelled; a send already begun is finished first.
+                        use stop = CancellationTokenSource.CreateLinkedTokenSource ct
+
                         let sending =
-                            messages.ReadAllAsync(ct)
+                            messages.ReadAllAsync(stop.Token)
                             |> TaskSeq.iterAsync (fun message ->
                                 task {
                                     match message with
@@ -508,10 +512,23 @@ let socket (voice: Voice) : HttpHandler =
                                         do! socket.SendAsync(ArraySegment bytes, WebSocketMessageType.Binary, true, ct)
                                 })
 
-                        let! _ = Task.WhenAny(sending, drain socket (Array.zeroCreate 1024) ct)
+                        let receiving = drain socket (Array.zeroCreate 1024) ct
+                        let! _ = Task.WhenAny(sending, receiving)
+                        // A WebSocket takes one send at a time, and the close is a send: the sending loop ends first.
+                        stop.Cancel()
 
-                        if socket.State = WebSocketState.Open then
-                            do! socket.CloseAsync(WebSocketCloseStatus.NormalClosure, "", CancellationToken.None)
+                        try
+                            do! sending
+                        with _ ->
+                            ()
+
+                        // Answer the browser's close (the state is CloseReceived then), or close first and give the
+                        // browser a moment to answer.
+                        if socket.State = WebSocketState.Open || socket.State = WebSocketState.CloseReceived then
+                            do! socket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "", CancellationToken.None)
+
+                        let! _ = Task.WhenAny(receiving, Task.Delay(TimeSpan.FromSeconds 5.0, ct))
+                        ()
                     with _ ->
                         () // the browser went away
                 finally
