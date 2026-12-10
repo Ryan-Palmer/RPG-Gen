@@ -2,9 +2,16 @@
 // A saved check has no field for the thing it is against, so this uses two stand-ins:
 //   place key: the same story, place and check kind (skill or ability; saves are left out);
 //   named key: the same story and check kind, and the words of both checks name the same person, thing or exit
-//              that is there (the id, or a whole name word of 3+ letters: Cues.namesSomeone). The words are the
+//              that is there, as the built gate reads them (Obstacles.here, Cues.namesSomeone). The words are the
 //              action's intent, with the player's line when the page has one check. Checks that share any named
 //              thing are one group, so a pair is counted once however many things it names.
+//   gate key:  the named key as the built gate (Obstacles.offered) would let the Interpreter say it: a group starts
+//              at its first check whose page's player's line names a thing of the group (the first DC that could be
+//              set), and every later check of the group counts (a thing that holds a DC is offered from then on). The
+//              frozen dev lines were written before the stories they play, so they seldom name what the story made;
+//              a reader's own lines would do so more.
+// It also counts the turn pages whose player's line names something there: the turns whose Interpreter request
+// carries the `against` field.
 // For each key with two or more rolled checks it prints the pages, DCs and intents (to be read by hand), counts the
 // keys whose DCs differ, and for the named key counts the events that touch a shared thing between two checks of a
 // group (what an expiry rule would see). Very easy checks never roll (Mechanics.settleTrivial), so they are not here.
@@ -27,7 +34,9 @@ type Seen =
       Dc: int
       Success: bool
       Intent: string
-      Named: Set<string> }
+      Named: Set<string>
+      /// The named things the page's player's line names too.
+      Offered: Set<string> }
 
 let checkName (check: CheckKind) =
     match check with
@@ -35,31 +44,17 @@ let checkName (check: CheckKind) =
     | AbilityCheck ability -> $"{ability} check"
     | SavingThrow ability -> $"{ability} save"
 
-/// The ids of the non-party people, the things lying there and the exits at the party's place that the words name
-/// (an exit by its label or the name of the place it leads to; its id here is "way:" and that place's id).
+/// The ids of the people, things and exits at the party's place that the words name (Obstacles.offered: what the
+/// Interpreter is offered); an exit's id is "way:" and the id of the place it leads to.
 let named (world: World) (words: string) =
-    let people =
-        World.present world
-        |> List.filter (fun character -> character.Kind = NonPlayer && character.Life <> Dead)
-        |> List.filter (fun character -> Cues.namesSomeone character.Name (Id.character character.Id) words)
-        |> List.map (fun character -> Id.character character.Id)
-
-    let things =
-        World.itemsAt world.PartyLocation world
-        |> List.filter (fun item -> not (item.Tags.Contains "destroyed"))
-        |> List.filter (fun item -> Cues.namesSomeone item.Name (Id.item item.Id) words)
-        |> List.map (fun item -> Id.item item.Id)
-
-    let exits =
-        Commands.exits world
-        |> List.filter (fun exit ->
-            let destination =
-                world.Locations.TryFind exit.To |> Option.map _.Name |> Option.defaultValue ""
-
-            Cues.namesSomeone (exit.Label + " " + destination) (Id.location exit.To) words)
-        |> List.map (fun exit -> "way:" + Id.location exit.To)
-
-    Set.ofList (people @ things @ exits)
+    Obstacles.here world
+    |> List.filter (fun found -> Obstacles.offered world words |> List.contains found.Id)
+    |> List.map (fun found ->
+        match found.Obstacle with
+        | Way _ -> "way:" + Id.obstacle found.Id
+        | Person _
+        | Thing _ -> Id.obstacle found.Id)
+    |> Set.ofList
 
 /// Does the event change this person, thing or exit ("way:" and the place it leads to)? The event's case name if so.
 let touches (thing: string) (event: Event) =
@@ -85,7 +80,8 @@ let touches (thing: string) (event: Event) =
     | DescriptionUpdated(target, _) when entity target -> Some "DescriptionUpdated"
     | _ -> None
 
-/// A story's turn pages (no round pages) with the world before each, and its rolled skill and ability checks.
+/// A story's pages, its rolled skill and ability checks on turn pages (no round pages, the world before each), and
+/// its turn pages counted: all, and those whose player's line names something there.
 let storiesOf (folder: string) =
     File.ReadAllLines(Path.Combine(folder, "pages.jsonl"))
     |> Array.toList
@@ -122,10 +118,16 @@ let storiesOf (folder: string) =
                               Dc = dc
                               Success = success
                               Intent = intent
-                              Named = named world words }
+                              Named = named world words
+                              Offered = Set.intersect (named world words) (named world page.Input) }
                     | _ -> None))
 
-        pages, seen)
+        let turns =
+            List.zip pages (List.truncate pages.Length worlds)
+            |> List.filter (fun (page, _) -> page.Number > 0 && page.Round.IsNone)
+
+        let offering = turns |> List.filter (fun (page, world) -> not (Obstacles.offered world page.Input).IsEmpty)
+        pages, seen, (turns.Length, offering.Length))
 
 /// The place keys with two or more checks, the checks in page order.
 let byPlace (seen: Seen list) =
@@ -185,9 +187,16 @@ let touchedBetween (pages: Page list) (checks: Seen list) =
 
 let report (quiet: bool) (folder: string) =
     let stories = storiesOf folder
-    let seen = stories |> List.collect snd
+    let seen = stories |> List.collect (fun (_, checks, _) -> checks)
+    let turns = stories |> List.sumBy (fun (_, _, (all, _)) -> all)
+    let offering = stories |> List.sumBy (fun (_, _, (_, some)) -> some)
     let places = byPlace seen
     let names = byName seen
+    let gated =
+        names
+        |> List.map (fun (key, checks) ->
+            key, checks |> List.skipWhile (fun check -> check.Offered.IsEmpty))
+        |> List.filter (fun (_, checks) -> checks.Length >= 2)
 
     let line (label: string) (groups: (_ * Seen list) list) =
         printfn
@@ -200,7 +209,7 @@ let report (quiet: bool) (folder: string) =
 
     let pagesOf =
         stories
-        |> List.collect (fun (pages, checks) ->
+        |> List.collect (fun (pages, checks, _) ->
             checks |> List.map _.Story |> List.distinct |> List.map (fun story -> story, pages))
         |> Map.ofList
 
@@ -209,9 +218,11 @@ let report (quiet: bool) (folder: string) =
         |> List.collect (fun ((story, _, _), checks) -> touchedBetween pagesOf[story] checks)
 
     printfn "%s: %d rolled skill and ability checks on turn pages" (Path.GetFileName folder) seen.Length
+    printfn "  %d of %d turn pages have a player's line that names something there" offering turns
     printfn "  %d checks name a person, thing or exit that is there" (seen |> List.filter (fun check -> not check.Named.IsEmpty) |> List.length)
     line "place key" places
     line "named key" names
+    line "gate key" gated
 
     printfn
         "  named key: %d neighbouring pairs, %d with an event on a shared thing between them (%s)"
@@ -241,6 +252,7 @@ let report (quiet: bool) (folder: string) =
 
         show "place key" places
         show "named key" names
+        show "gate key" gated
 
 let arguments = fsi.CommandLineArgs |> Array.toList |> List.tail
 let quiet = arguments |> List.contains "--quiet"
