@@ -308,6 +308,36 @@ let passTime (world: World) (seconds: int) =
 
 let advanceTime (world: World) (minutes: int) = passTime world (minutes * 60)
 
+/// The events that end a fight (#142, docs/design/conditions.md §3). The rounds played reach the clock, 6 seconds
+/// each (minute expiries that are due end); a round timer due at this round's end ends its condition; every other
+/// timer becomes a minute expiry, counted from the minute the clock has reached (rounded up, so never early) with
+/// the rounds left rounded up to minutes (`ConditionTimed`: the condition is not new). A downed character's
+/// Unconscious and Prone stay as they are (healing ends them, as in `expiries`). Then `FightEnded`.
+let endFight (world: World) (ending: FightEnd) =
+    match world.Combat with
+    | None -> [ FightEnded ending ]
+    | Some combat ->
+        let time = passTime world (World.secondsPerRound * combat.Round)
+        let after = Evolve.fold world time
+        let reached = World.minutes after.Clock + (if after.Seconds > 0 then 1 else 0)
+
+        let carried =
+            [ for timer in combat.Timers do
+                  let held =
+                      after.Characters.TryFind timer.Who
+                      |> Option.exists (fun character ->
+                          character.Conditions.ContainsKey timer.Condition
+                          && not ((timer.Condition = Unconscious || timer.Condition = Prone) && character.Life = Down))
+
+                  let left = timer.EndsAfterRound - combat.Round
+
+                  if held && left <= 0 then
+                      ConditionRemoved(timer.Who, timer.Condition)
+                  elif held then
+                      ConditionTimed(timer.Who, timer.Condition, GameTime(reached + (left + 9) / 10)) ]
+
+        time @ carried @ [ FightEnded ending ]
+
 /// The longest a page may take: 30 days (as AdvanceTime).
 let longestPageMinutes = 60 * 24 * 30
 
@@ -934,8 +964,7 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                     None
                 else
                     // Part way through a minute the expiry rounds up, so a condition never ends early (#1).
-                    let started = World.minutes world.Clock + (if world.Seconds > 0 then 1 else 0)
-                    minutes |> Option.map (fun duration -> GameTime(started + duration))
+                    minutes |> Option.map (fun duration -> GameTime(World.startMinute world + duration))
 
             // In a fight a duration counts rounds, not minutes (docs/combat-rounds.md §8.3, #103): 10 rounds a minute,
             // ending after round `current + 10m`; the condition carries no minute expiry while the timer runs.
@@ -1290,7 +1319,7 @@ let private impose (world: World) (spell: Spells.SpellData) (bearer: Character) 
                   ConditionAdded(
                       bearer.Id,
                       condition,
-                      Some(GameTime(World.minutes world.Clock + Spellcasting.minutesOf span))
+                      Some(GameTime(World.startMinute world + Spellcasting.minutesOf span))
                   ) ]
 
     let holds =

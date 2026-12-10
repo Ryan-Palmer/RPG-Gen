@@ -320,6 +320,20 @@ type World =
 module World =
     let minutes (GameTime elapsed) = elapsed
 
+    /// A round of a fight in seconds (SRD 5.2.1: "A round represents about 6 seconds in the game world").
+    let secondsPerRound = 6
+
+    /// The minute a duration that starts now counts from. Part way through a minute it rounds up, so nothing ends
+    /// early (#1). In a fight the rounds already played count too: they reach the clock only when the fight ends
+    /// (#142, docs/design/conditions.md §3).
+    let startMinute (world: World) =
+        let played =
+            world.Combat
+            |> Option.map (fun combat -> secondsPerRound * (combat.Round - 1))
+            |> Option.defaultValue 0
+
+        minutes world.Clock + (world.Seconds + played + 59) / 60
+
     let tryCharacter id (world: World) = world.Characters |> Map.tryFind id
     let tryItem id (world: World) = world.Items |> Map.tryFind id
     let tryLocation id (world: World) = world.Locations |> Map.tryFind id

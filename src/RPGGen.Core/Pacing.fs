@@ -82,6 +82,7 @@ let substantive (event: Event) =
     | Healed _
     | ConditionAdded _
     | ConditionRemoved _
+    | ConditionTimed _
     | ExhaustionSet _
     | TagSet _
     | TagRemoved _

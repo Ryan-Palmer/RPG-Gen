@@ -255,7 +255,7 @@ let endTests =
               let play = roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get
               let beaten = play.Outcome.World |> kill wolfId |> kill greyId
               let closing = Combat.close beaten
-              Expect.equal closing.Head (FightEnded FightEnd.Won) "won"
+              Expect.contains closing (FightEnded FightEnd.Won) "won"
 
               let xp =
                   closing
@@ -275,6 +275,7 @@ let endTests =
                   (Combat.close fallen)
                   [ DeathSaveRolled(miraId, DeathSaves.stable)
                     DeathSaveRolled(bramId, DeathSaves.stable)
+                    SecondsPassed 6
                     FightEnded FightEnd.PartyFell ]
                   "party fell"
           }
@@ -287,7 +288,7 @@ let endTests =
                       (play.Outcome.World |> fresh miraId |> kill wolfId)
                       [ AttitudeChanged(greyId, Indifferent) ]
 
-              Expect.equal (Combat.close calm).Head (FightEnded FightEnd.Won) "won"
+              Expect.contains (Combat.close calm) (FightEnded FightEnd.Won) "won"
           }
 
           test "a foe alive and hostile somewhere else: the fight ends Routed, with no XP" {
@@ -296,14 +297,14 @@ let endTests =
 
               let gone = Evolve.fold elsewhere [ CharacterMoved(greyId, LocationId "ledge-cave") ]
 
-              Expect.equal (Combat.close gone) [ FightEnded FightEnd.Routed ] "routed, no XP"
+              Expect.equal (Combat.close gone) [ SecondsPassed 6; FightEnded FightEnd.Routed ] "routed, no XP"
           }
 
           test "a party that moves off is not a won fight" {
               let play = roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get
               let standing = play.Outcome.World |> fresh wolfId |> fresh greyId |> fresh miraId |> fresh bramId
               let moved = Evolve.fold standing [ PartyMoved(LocationId "ledge-cave", standing.Party) ]
-              Expect.equal (Combat.close moved) [ FightEnded FightEnd.Routed ] "never Won, never XP"
+              Expect.equal (Combat.close moved) [ SecondsPassed 6; FightEnded FightEnd.Routed ] "never Won, never XP"
           }
 
           test "otherwise the next round begins" {
@@ -372,8 +373,8 @@ let fleeTests =
 
                   if standing then
                       Expect.equal
-                          (play.Outcome.Events |> List.rev |> List.take 2 |> List.rev)
-                          [ PartyMoved(cave, world.Party); FightEnded FightEnd.Fled ]
+                          (play.Outcome.Events |> List.rev |> List.take 3 |> List.rev)
+                          [ PartyMoved(cave, world.Party); SecondsPassed 12; FightEnded FightEnd.Fled ]
                           "the party leaves; Fled"
 
                       Expect.equal world.PartyLocation cave "the party is at the cave"
@@ -472,7 +473,7 @@ let endingTests =
 
               let won = two.Outcome.World |> fresh miraId |> kill wolfId
               let closing = Combat.close won
-              Expect.equal closing.Head (FightEnded FightEnd.Won) "won by a kill and a yield"
+              Expect.contains closing (FightEnded FightEnd.Won) "won by a kill and a yield"
               Expect.contains closing (XpGained(miraId, 50)) "both wolves count (100 XP shared by two)"
           }
 

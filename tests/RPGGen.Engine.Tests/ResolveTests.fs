@@ -189,6 +189,19 @@ let tests =
               Expect.isEmpty rested.Events "a rest page keeps the rest's time"
           }
 
+          test "a round timer carried to the clock at a fight's end is no page fact (#142)" {
+              let mira = CharacterId "mira"
+              let poisoned = Evolve.fold world [ ConditionAdded(mira, Poisoned, None) ]
+
+              let carried =
+                  [ SecondsPassed 12; ConditionTimed(mira, Poisoned, GameTime 1062); FightEnded FightEnd.Won ]
+
+              Expect.equal
+                  (Prompts.facts poisoned (Evolve.fold poisoned carried) carried)
+                  [ "the fight is won" ]
+                  "Mira is not Poisoned again"
+          }
+
           test "a kept repair brings its own dropped list" {
               // The first answer drops one AdvanceTime and has one op the rules reject; the repair drops two and has
               // none rejected.
