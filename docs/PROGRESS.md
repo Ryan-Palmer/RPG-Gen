@@ -29,6 +29,7 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 ## Last done
 
 #126 the tale ends when the whole party is dead (branch `claude/party-dead-ba9abb`, not merged; DECISIONS 10 Dec): `World.partyDead`, `StoryView.Ended`, a new turn is refused (409) with no model call, tear-out and fork still work; the page closes with "Here the tale ends." and offers tear-out and fork in place of the quill. The fake engine's "avalanche" kills the party. No prompt change.
+#125 impossible actions, code part (branch `claude/impossible-actions-231739`, not merged; DECISIONS 10 Dec): code refuses a spell cast by its full SRD name that the caster does not know or cannot cast yet, and an attack with thrown SRD gear nobody holds. Offline `labelled-rescore` of the two #28 adversarial runs: ImpossibleAccepted 35/72 → 15/72 each, no guard or main-set item flips. **Left:** the live A/B (GPU), and the five model-only items (world rules, feats, the goblin chief), which need a prompt change and its eval.
 
 #26 death saves (branch `claude/death-saves-eac8cb`, not merged; DECISIONS 10 Dec): SRD saves in fights (a downed member's turn) and one per page outside them (#110); tally on the sheet; damage while down is a failure (crit two); a 20 wakes; a rest wakes only the stable; PartyFell stabilises; Medicine stabilises. Cassettes replay (no re-record). Follow-up: nothing ends a story when the whole party is dead.
 

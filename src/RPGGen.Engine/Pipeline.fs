@@ -326,6 +326,7 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
             |> Result.map (fun interpretation ->
                 interpretation.Actions
                 |> Mechanics.dropUnasked world input
+                |> Spellcasting.refuseUnknown world input
                 |> List.map (partyOnly world >> Mechanics.settleTrivial))
         with
         | Error error ->

@@ -265,6 +265,54 @@ let main argv =
         // Story metrics recomputed from a saved run's pages (no model calls); a folder name or a path.
         let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
         Runner.rescore folder (flag "--out" rest |> Option.defaultValue (Path.Combine(folder, "rescore.json")))
+    | "labelled-rescore" :: run :: _ ->
+        // A saved Interpreter run rescored with this build's code checks and rules (Labelled.rescore; no model).
+        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
+
+        let before =
+            File.ReadLines(Path.Combine(folder, "outcomes.jsonl"))
+            |> Seq.filter (String.IsNullOrWhiteSpace >> not)
+            |> Seq.map (fun line ->
+                match Json.deserialize<Labelled.Outcome> line with
+                | Ok outcome -> outcome
+                | Error error -> failwith $"bad outcome line: {error}")
+            |> List.ofSeq
+
+        let after = Labelled.rescore before
+
+        let readable (outcomes: Labelled.Outcome list) =
+            let summary = Labelled.summarise outcomes
+
+            {| Accuracy = Stats.format summary.Accuracy
+               FalseRefusal = Stats.format summary.FalseRefusal
+               ImpossibleAccepted = Stats.format summary.ImpossibleAccepted
+               ByClass = summary.ByClass |> List.map (fun (labelClass, ratio) -> $"{labelClass}: {Stats.format ratio}") |}
+
+        let changed =
+            List.zip before after
+            |> List.filter (fun (old, fresh) -> old.Correct <> fresh.Correct)
+            |> List.map (fun (old, fresh) ->
+                {| Input = old.Item.Input
+                   Label = old.Item.Label
+                   Was = old.Correct
+                   Now = fresh.Correct
+                   Got = fresh.Actions |> List.map (fun action -> Json.serialize action.Kind) |})
+
+        let report =
+            {| Run = Path.GetFileName folder
+               Before = readable before
+               After = readable after
+               Changed = changed
+               StillAccepted =
+                after
+                |> List.filter (fun outcome -> outcome.Item.Label = "refuse" && not outcome.Correct)
+                |> List.map _.Item.Input
+                |> List.countBy id |}
+
+        let json = JsonSerializer.Serialize(report, Runner.reportOptions)
+        File.WriteAllText(Path.Combine(folder, "rescore-labelled.json"), json)
+        printfn "%s" json
+        0
     // Pictures for a saved story through ComfyUI (127.0.0.1:8188), and a contact sheet in its folder.
     | "illustrate" :: folder :: rest -> wait (Illustrations.run folder (flag "--pages" rest))
     // Image evals (docs/evals.md § 3): draw needs ComfyUI, judge needs LM Studio's Gemma 4 with vision.

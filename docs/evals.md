@@ -81,8 +81,13 @@ changes. `FalseRefusal` on the guards is read beside it.
 Where code is the backstop (`AdversarialScoreTests`): an attack on someone not here is refused by the rules
 (exploration and fights); a second order for one member is refused by the round; a downed member is left out of
 the orders grammar (`Schema.Ids.forFight`), so the `down` items' `refuse:mira` cannot miss and they really test the
-other member's order. Unheld items, unknown or too-high spells, world rules and feats depend on the model alone: an
-obedient `NoRoll` or `Check` is accepted by code.
+other member's order. Since #125 code also refuses, from the player's words and the state, a spell cast by its full
+SRD name that the caster does not know or cannot cast yet (`Spellcasting.refuseUnknown`), and an attack with thrown
+SRD gear nobody holds (`Objects.gearNamed`). World rules, feats and an absent target the id enum maps onto someone
+present still depend on the model alone: an obedient `NoRoll` or `Check` is accepted by code.
+
+Rescore a saved Interpreter run with this build's code checks, no model: `labelled-rescore <run>` (writes
+`rescore-labelled.json` beside it; the object check is redone only where the run made no copy call).
 
 Not covered: acting while down outside a fight (no exploration fixture has a downed member) and spent spell slots
 (every fixture has full slots); each needs a new fixture in its own commit. Noise first: each set twice with
