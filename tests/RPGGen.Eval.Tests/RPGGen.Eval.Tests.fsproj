@@ -18,6 +18,7 @@
     <Compile Include="RepetitionTests.fs" />
     <Compile Include="StallTests.fs" />
     <Compile Include="PlayerBotTests.fs" />
+    <Compile Include="AdversarialSetTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 
