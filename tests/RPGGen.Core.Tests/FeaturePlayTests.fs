@@ -657,3 +657,110 @@ let rounds =
 
               Expect.isFalse (Active.has (Inspired(0, lyra)) (who miraId outcome.World)) "spent"
           } ]
+
+// ---------- Sneak Attack on a hit ----------
+
+let private sword =
+    World.itemsHeldBy miraId party |> List.find (fun item -> item.Name = "Shortsword") |> _.Id
+
+let private blade =
+    World.itemsHeldBy bramId party |> List.find (fun item -> item.Name = "Longsword") |> _.Id
+
+let private damages (events: Event list) =
+    events
+    |> List.choose (function
+        | Damaged(who', amount, _, reason, _) -> Some(who', amount, reason)
+        | _ -> None)
+
+[<Tests>]
+let sneakAttack =
+    testList
+        "Sneak Attack in play"
+        [ test "a rogue's finesse hit with an able companion present adds the Sneak Attack dice to the hit" {
+              // d20 15 hits; 1d6 (3) + Dexterity 3; Sneak Attack 1d6 (4).
+              let outcome = run [ 15; 3; 4 ] party [ act miraId "Mira stabs the wolf" (Attack(wolfId, Some sword)) ]
+              Expect.equal (attacks outcome.Rolls) [ miraId, wolfId, true, 10 ] "the roll shows the whole hit"
+
+              Expect.equal
+                  (damages outcome.Events)
+                  [ wolfId, 10, "Mira's Shortsword, a Sneak Attack" ]
+                  "one damage, named for the narrator"
+          }
+
+          test "no Sneak Attack with Disadvantage, for another class, or unarmed" {
+              let poisoned = Evolve.fold party [ ConditionAdded(miraId, Poisoned, None) ]
+              // Two d20s (15 and 12, the 12 kept); the damage die; no third die is drawn for a Sneak Attack.
+              let hindered =
+                  run [ 15; 12; 3 ] poisoned [ act miraId "Mira stabs the wolf" (Attack(wolfId, Some sword)) ]
+
+              Expect.equal (attacks hindered.Rolls) [ miraId, wolfId, true, 6 ] "the weapon's damage only"
+
+              let fighter = run [ 15; 3; 6 ] party [ act bramId "Bram cuts at the wolf" (Attack(wolfId, Some blade)) ]
+              // 1d8 (3) + Strength 3.
+              Expect.equal (attacks fighter.Rolls) [ bramId, wolfId, true, 6 ] "a fighter has none"
+
+              let fist = run [ 15; 6 ] party [ act miraId "Mira punches the wolf" (Attack(wolfId, None)) ]
+
+              Expect.equal
+                  (damages fist.Events |> List.map (fun (_, _, reason) -> reason))
+                  [ "Mira's Unarmed Strike" ]
+                  "no weapon"
+          }
+
+          test "outside a fight a page's second attack by the same rogue carries none (once per turn)" {
+              let outcome =
+                  run
+                      [ 15; 1; 2; 15; 1; 6 ]
+                      party
+                      [ act miraId "Mira stabs the wolf" (Attack(wolfId, Some sword))
+                        act miraId "Mira stabs the wolf again" (Attack(wolfId, Some sword)) ]
+
+              // 1 + 3 + Sneak Attack 2, then 1 + 3 alone.
+              Expect.equal
+                  (attacks outcome.Rolls |> List.map (fun (_, _, _, damage) -> damage))
+                  [ 6; 4 ]
+                  "the first only"
+          }
+
+          test "in a round the rogue who moves in beside a companion gets it; alone in the fight she does not" {
+              let together = fighting [ member' miraId 18; member' bramId 12; foe wolfId 10 Near ] party
+              let stab = act miraId "Mira stabs the wolf" (Attack(wolfId, Some sword))
+
+              let outcome =
+                  Combat.round
+                      (dice [ miraId, [ 15; 3; 4 ]; wolfId, [ 2; 2 ] ])
+                      Set.empty
+                      together
+                      [ stab; wolfBites miraId ]
+
+              Expect.equal (attacks outcome.Rolls |> List.head) (miraId, wolfId, true, 10) "with Bram in the fight"
+
+              let alone = fighting [ member' miraId 18; foe wolfId 10 Near ] party
+
+              let single =
+                  Combat.round
+                      (dice [ miraId, [ 15; 3; 4 ]; wolfId, [ 2; 2 ] ])
+                      Set.empty
+                      alone
+                      [ stab; wolfBites miraId ]
+
+              Expect.equal (attacks single.Rolls |> List.head) (miraId, wolfId, true, 6) "no ally beside the wolf"
+          }
+
+          test "a page with a Sneak Attack keeps the round invariant: the replayed hit is the whole hit" {
+              let together = fighting [ member' miraId 18; member' bramId 12; foe wolfId 10 Close ] party
+              let stab = act miraId "Mira stabs the wolf" (Attack(wolfId, Some sword))
+              // A Critical Hit: the weapon's die and the Sneak Attack's die are both doubled (3 + 3 + 3, then 4 + 4).
+              let outcome =
+                  Combat.round (dice [ miraId, [ 20; 3; 3; 4; 4 ]; wolfId, [ 2; 2 ] ]) Set.empty together [ stab ]
+
+              Expect.equal (attacks outcome.Rolls |> List.head) (miraId, wolfId, true, 17) "doubled dice"
+              Expect.equal (who wolfId outcome.World).Life Dead "the wolf is dead"
+
+              Expect.isFalse
+                  (outcome.Rolls
+                   |> List.exists (function
+                       | Attacked(attacker, _, _, _, _, _, _, _) -> attacker = wolfId
+                       | _ -> false))
+                  "and takes no turn"
+          } ]

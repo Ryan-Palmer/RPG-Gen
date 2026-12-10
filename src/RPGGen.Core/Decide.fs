@@ -1845,6 +1845,7 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : V<FeatureOutcom
 /// roll's own Advantage), the extra d6s (doubled on a Critical Hit) of the weapon's damage type, through
 /// `damageRolled`. `world` is the world after the hit's own damage. Returns the extra damage and its events; (0, [])
 /// and no dice drawn when it does not apply. Once per turn: the caller calls it for one attack a turn.
+/// Not what play uses: `Mechanics.strike` adds the same dice to the hit's own damage (one damage, one Resistance).
 let sneakAttack (rng: Rng) (world: World) (attacker: Character) (weapon: ItemId option) (roll: RollResult) =
     let weaponData =
         weapon

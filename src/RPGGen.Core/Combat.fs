@@ -441,7 +441,8 @@ module Combat =
         let dodging = state.Dodgers.Contains targetId && Sheet.canAct target
 
         let strike (state: State) moved sources =
-            let world = state.Outcome.World
+            // The world once the attacker has moved in: Sneak Attack's "ally beside the target" reads the zone (#27).
+            let world = Evolve.fold state.Outcome.World moved
 
             match
                 Mechanics.strike rng world world.Characters[attacker.Id] world.Characters[targetId] weapon sources

@@ -25,10 +25,17 @@ let private commit (outcome: Outcome) roll events =
 let private names (character: Character) (text: string) =
     Cues.namesSomeone character.Name (Id.character character.Id) text
 
+/// How a hit that carried Sneak Attack is named in its damage's reason (the Resolver and Narrator read it).
+let private sneakMark = ", a Sneak Attack"
+
 /// An attack whose target has passed its guards: the weapon (if any) must be held and not destroyed; then the roll,
 /// the damage on a hit, and an NPC target turns Hostile. Shared by the party's turn and a round page's turns, with
 /// `sources` for advantage from outside both sheets (a Dodge, a zone). Error is the refusal reason.
-let strike
+/// `sneak`: whether this attack may carry Sneak Attack (#27, SRD 5.2.1: once per turn). On a hit that qualifies
+/// (`ClassFeatures.sneakAttackApplies`, with the roll's own Advantage) the Rogue's extra d6s, doubled on a Critical
+/// Hit, are rolled and added to the hit: one damage of the weapon's type, and the roll shows the total.
+let strikeWith
+    (sneak: bool)
     (rng: Rng)
     (world: World)
     (actor: Character)
@@ -52,19 +59,38 @@ let strike
     |> Result.map (fun () ->
         let roll, damageType = Checks.attackWithSources rng world actor target weapon sources
 
-        let events =
-            match roll with
-            | Attacked(_, _, name, _, _, true, critical, amount) ->
-                [ yield! Decide.damageRolled rng world critical target amount damageType $"{actor.Name}'s {name}"
-                  if target.Kind = NonPlayer && target.Attitude <> Hostile then
-                      AttitudeChanged(target.Id, Hostile) ]
-            | _ ->
-                if target.Kind = NonPlayer && target.Attitude <> Hostile then
-                    [ AttitudeChanged(target.Id, Hostile) ]
-                else
-                    []
+        let angered =
+            if target.Kind = NonPlayer && target.Attitude <> Hostile then
+                [ AttitudeChanged(target.Id, Hostile) ]
+            else
+                []
 
-        roll, events)
+        match roll with
+        | Attacked(attacker, struck, name, d20, armorClass, true, critical, amount) ->
+            let weaponData =
+                weapon
+                |> Option.bind world.Items.TryFind
+                |> Option.bind (fun item ->
+                    match item.Kind with
+                    | Weapon key -> Srd.tryWeapon key
+                    | _ -> None)
+
+            let extra =
+                if sneak && ClassFeatures.sneakAttackApplies world actor target weaponData d20.Advantage then
+                    snd (Rng.roll rng (ClassFeatures.sneakAttackDice actor critical))
+                else
+                    0
+
+            let reason = $"{actor.Name}'s {name}" + (if extra > 0 then sneakMark else "")
+
+            Attacked(attacker, struck, name, d20, armorClass, true, critical, amount + extra),
+            Decide.damageRolled rng world critical target (amount + extra) damageType reason @ angered
+        | _ -> roll, angered)
+
+/// `strikeWith` for a turn's one attack: Sneak Attack applies if it qualifies (a round's turn has one attack roll with
+/// a weapon; Flurry of Blows' Unarmed Strikes never qualify).
+let strike (rng: Rng) (world: World) (actor: Character) (target: Character) (weapon: ItemId option) sources =
+    strikeWith true rng world actor target weapon sources
 
 /// A check, with a held Bardic Inspiration die (#27): the holder's failed check or saving throw rolls the die and adds
 /// it (`Decide.inspire`; code spends it on the first failure, docs/rules-cuts.md). The roll as it stands after the
@@ -278,7 +304,14 @@ let private act (rng: Rng) (outcome: Outcome) (actor: Character) (action: Planne
         | Some target when target.Attitude <> Hostile && not (names target action.Intent) ->
             refuse outcome actor.Id $"there is no such foe here ({target.Name} is not hostile)"
         | Some target ->
-            match strike rng world actor target weapon [] with
+            // Outside a fight a page may hold two attacks by one member: Sneak Attack is for the first that earns it.
+            let sneaked =
+                outcome.Events
+                |> List.exists (function
+                    | Damaged(_, _, _, reason, _) -> reason.StartsWith $"{actor.Name}'s " && reason.EndsWith sneakMark
+                    | _ -> false)
+
+            match strikeWith (not sneaked) rng world actor target weapon [] with
             | Error reason -> refuse outcome actor.Id reason
             | Ok(roll, events) ->
                 { commit outcome roll events with
