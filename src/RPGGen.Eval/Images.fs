@@ -139,7 +139,11 @@ let reportFile (folder: string) (name: string option) =
 
 let readDrawn (folder: string) = readLines<ImageSheets.Drawn>(drawnFile folder)
 
-let readJudged (folder: string) (name: string option) = readLines<Vision.Judged>(judgedFile folder name)
+/// The saved answers that are still part of the checklist (`Vision.onChecklist`): a run judged before portrait-only
+/// attributes left the pages is scored as if those page questions had never been asked. The file is not changed.
+let readJudged (folder: string) (name: string option) =
+    readLines<Vision.Judged>(judgedFile folder name)
+    |> Result.map (List.filter (_.Question >> Vision.onChecklist))
 
 let private appendLine (path: string) (value: 'T) = File.AppendAllText(path, Json.serialize value + "\n")
 
@@ -773,6 +777,28 @@ let calibrationReport (repoRoot: string) (run: string) (judgedName: string optio
                     (percent row.Agreement)
                     (percent row.FalseNo))
 
+        let moved = Vision.movedItems items answers
+
+        printfn
+            "%d of %d calibration questions moved from a page to the portrait (portrait-only attributes); %d stay."
+            moved.Length
+            items.Length
+            (items.Length - moved.Length)
+
+        for item, portrait in moved do
+            let said =
+                match portrait |> Option.bind _.P with
+                | Some p -> sprintf "judge on the portrait P(yes) %.3f" p
+                | None -> "judge on the portrait: not asked or unanswered"
+
+            printfn
+                "  moved: %-14s %-34s Ryan on the page: %-7s %s"
+                item.Name
+                item.Attribute
+                (if item.Answer = "" then "-" else item.Answer)
+                said
+
+        printfn "Scored below: the questions still asked on the same picture (Ryan's yes and no answers only)."
         let always = Vision.alwaysYes items answers
         printfn "Always saying yes would score %s on Ryan's yes and no answers." (percent always)
 

@@ -166,6 +166,62 @@ let private tidy (piece: string) = String.Join(" ", stripLeading (wordsOf piece)
 /// Rule 6: a piece that starts with an -ing word is kept only when that word holds or wears something.
 let private drawable (piece: string) = not (startsWithIng piece) || holdingWords.Contains(firstWord piece)
 
+/// Face and hair, and small things worn or on the hands (docs/evals.md "Portrait-only attributes", rules 1 and 2).
+let private detailWords =
+    set
+        [ "eye"
+          "eyes"
+          "eyebrow"
+          "eyebrows"
+          "freckle"
+          "freckles"
+          "scar"
+          "scars"
+          "mole"
+          "moles"
+          "nose"
+          "mouth"
+          "lips"
+          "teeth"
+          "beard"
+          "beards"
+          "moustache"
+          "mustache"
+          "sideburns"
+          "hair"
+          "hairline"
+          "braid"
+          "braids"
+          "locks"
+          "tattoo"
+          "tattoos"
+          "finger"
+          "fingers"
+          "ring"
+          "rings"
+          "earring"
+          "earrings"
+          "pendant"
+          "necklace"
+          "amulet"
+          "brooch"
+          "badge"
+          "buckle" ]
+
+/// Rule 3: worn at a place on the body that a pose can hide ("at her hip", "across his back"), or slung, sheathed
+/// or strapped.
+let private position =
+    Regex(
+        @"\b(?:(?:at|on|across)\s+(?:the|his|her|their|its)\s+(?:hip|belt|side|waist|back)|slung|sheathed|strapped)\b",
+        RegexOptions.IgnoreCase
+    )
+
+/// A small or facial attribute, asked on the character's portrait only and not on pages (docs/evals.md
+/// "Portrait-only attributes"). A whole-word match, so "ring" is not in "earring" or "string".
+let portraitOnly (attribute: string) =
+    let words = Regex.Split(attribute.ToLowerInvariant(), @"[^a-z]+")
+    words |> Array.exists detailWords.Contains || position.IsMatch attribute
+
 /// The attributes of a character's text, in text order (docs/evals.md § 3, rules 1-8).
 let attributes (text: string) : string list =
     Regex.Split(text, @"[.;!?]")

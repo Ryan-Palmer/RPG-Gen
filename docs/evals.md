@@ -687,8 +687,8 @@ The rule (code, `Checklist.portraitOnly`; a change to it is a metric change, a c
    teeth, beard, beards, moustache, mustache, sideburns, hair, hairline, braid, braids, locks, tattoo, tattoos.
 2. Small things worn or on the hands: finger, fingers, ring, rings, earring, earrings, pendant, necklace, amulet,
    brooch, badge, buckle.
-3. Something worn at a place on the body that a pose can hide: the words "at", "on" or "across" followed by "his",
-   "her", "their" or "its" and then "hip", "belt", "side", "waist" or "back" ("mace at her hip", "dagger at her
+3. Something worn at a place on the body that a pose can hide: the words "at", "on" or "across" followed by "the",
+   "his", "her", "their" or "its" and then "hip", "belt", "side", "waist" or "back" ("mace at her hip", "dagger at her
    belt", "longbow across his back"), or the words "slung", "sheathed" or "strapped". A bare "hunched back" is
    body, not a position, and is not matched.
 
