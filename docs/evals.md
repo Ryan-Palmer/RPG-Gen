@@ -650,16 +650,10 @@ attribute asked about, joined with ", ".
   / Is {Name} drawn in this picture? / YES: some figure in the picture fits this description / NO: no figure in
   the picture fits it / Answer with one word: YES, NO." (options in this order, then reversed)
 - **Shown** (each attribute of each cast member on each page image, and of each character on their own
-  portrait; changed 10 Dec, #114): "{Name} is drawn as: {others} / Is this shown on {Name}: {attribute}? / YES: it
-  can be seen on {Name}, even if it is small or partly hidden / NO: it cannot be seen on {Name}, or something
-  different is drawn instead, or it is only on someone else / Answer with one word: YES, NO." With no other
-  attributes the first line is "Look at {Name}, the main figure." (only on portraits; on a page such a character
-  is described by the attribute itself, which is the price of a one-attribute text). When the attribute has one of
-  the body words man, woman, boy, girl, child, human, elf, dwarf, halfling, gnome or orc (whole words, split at
-  spaces, hyphens, commas and full stops), the second line is instead "Does {Name} look like this: {attribute}?
-  Judge by the body and face, not the clothes." and the rest is as above. The first wording ("it is clearly
-  drawn on {Name}" / "it is missing or different, or it is only on someone else", no body variant) is kept in
-  `judged.jsonl` of `20261209-161932-img-base-a`.
+  portrait): "{Name} is drawn as: {others} / Is this shown on {Name}: {attribute}? / YES: it is clearly drawn on
+  {Name} / NO: it is missing or different, or it is only on someone else / Answer with one word: YES, NO." With
+  no other attributes the first line is "Look at {Name}, the main figure." (only on portraits; on a page such a
+  character is described by the attribute itself, which is the price of a one-attribute text).
 - **Figures** (each page image, once): "How many figures are drawn in this picture? Count every person and every
   creature, however small or far away; do not count statues, carvings or pictures within the picture. / Answer
   with one number from 0 to 9 (9 means nine or more)." The count is the digit with the highest odds; when the
@@ -782,29 +776,53 @@ after the rule was fixed (not part of it): `t = 0.02` gives 86%, `0.01` gives 90
 easy controls start to pass, the one "no" answer (chain shirt, 0.00002) is not a real test of false yes, and a
 single threshold that low is a different judge from the one the checklist was written for. Not adopted.
 
-### Shown question: wording change (#114; in force from 10 Dec, first run pending)
+### Shown question: proposed wording (#114; tried once, reverted)
 
-The wording above is the second one. The first ("it is clearly drawn on {Name}" / "it is missing or different, or it
-is only on someone else") is kept in `judged.jsonl` of `20261209-161932-img-base-a`; the second goes to
-`judged-wording2.jsonl` (`--as wording2`) on the same pictures, so the two compare question by question, and
-against Ryan's answers with `images calibrate <run> [--as wording2] --sweep`. It is a hypothesis until that run.
+Tried 10 Dec (commit 8a8be64, reverted): the proposed YES and NO lines and the body variant below, judged as
+`judged-wording2.jsonl` on the same pictures. Against the first wording, on Ryan's 49 yes and no answers at 0.50:
+agreement 65% (32/49) against 61% (30/49), false no 35% against 40%, false yes 0 of 1 in both; the two gained
+are Ysolde "tall woman" (0.37 to 0.52) and the Customs Official "man" (0.20 to 0.97), both body variants. The
+checks: Shown controls 1/110 pass against 0/110 (Bram's portrait is judged to look like the fisherman's "weathered
+man": a body word is shared by many people, so a look question cannot tell them apart), over all Shown questions
+34 flipped, 11 to yes and 23 to no, PageChecklist 78% to 76%. The rule kept the wording only if the controls stayed
+at 0/110; they did not, so it was reverted. Of the 34 flips, 18 are body-variant questions (6 to yes, 12 to no) and 16 the rest (5 to yes, 11 to no), so
+neither part made the judge more willing to say yes; the gain is two questions, inside what 49 answers can show. The text below is the untried proposal.
 
-Where agreement was worst (first wording, at 0.50, Ryan's yes and no answers only, small counts): Ysolde "tall
-woman" 0 of 4, Mira freckles 0 of 2, Pip "longbow across his back" 0 of 2, Bram's scar 0 of 1, Ysolde "mace at
-her hip" 1 of 5, chain shirt 1 of 2. Four causes are guessed: small details (a 1024 x 768 plate with up to four
-figures), details hard to see at all (ink-stained fingers, map case, glowing eyes: 6 of Ryan's 11 "unsure"),
-body descriptions with several claims ("stocky dwarf woman", 5 of the 11), and position claims ("across his
-back") a figure seen from the front may hide. The wording change answers the first, third and fourth: "clearly
-drawn" asked for more than the picture holds, and a body description is judged as a look.
+Not in force. The wording above stays until a run says otherwise; a change is its own commit with a run id (and
+the pinning test). No judge answer per question has been read yet (see the DECISIONS entry of 10 Dec), so the
+list is a **hypothesis**: it comes from Ryan's answers in `calibration.json` and from the most-missed attributes
+of the first baseline. `images calibrate <run> --sweep` prints the measured list per attribute.
 
-Not changed here, each its own commit: dropping attributes that cannot be judged, splitting body attributes
-(dwarf, woman, stocky), and judging facial and other small details on portraits only. The judge's false yes is not
-at risk: the controls pass 0/110 at 0.50 and never exceed 0.008.
+Where agreement is likely worst:
+1. **Small details**: mace at her hip, chain shirt, freckles, scar, pendant. The judge has to find them in a
+   1024 x 768 plate with up to four figures. Ryan said yes to most of them; the baseline fails them most often.
+2. **Hard to see at all**: ink-stained fingers, map case, glowing eyes. Ryan answered "unsure" to 6 of these.
+   These may never be judgeable; if the sweep confirms it, drop them from the checklist (a metric change).
+3. **Body descriptions**: stocky dwarf woman, tall broad man in his forties, slender elf, tall woman. Several
+   claims in one attribute; "stocky dwarf woman" is five of Ryan's 11 "unsure" (Hilde is drawn as a man, #112).
 
-To measure (the judge is repeatable, so one repeat is enough):
-`RPGGen.Eval images judge 20261209-161932-img-base-a --as wording2`, then `images calibrate
-20261209-161932-img-base-a --as wording2 --sweep`. The wording stays if agreement at 0.50 rises and the controls
-stay at 0 passes of 110; otherwise it is reverted in a commit of its own.
+Measured on the rebuilt draw (`images calibrate <run> --sweep`, per attribute at 0.50, Ryan's yes and no answers
+only, small counts): the judge agreed with Ryan on 0 of 4 Ysolde "tall woman", 0 of 2 Mira "freckles", 0 of 2 Pip "longbow across
+his back", 0 of 1 Bram scar, 0 of 1 Ysolde "close-cropped black hair", 1 of 5 Ysolde "mace at her hip", 1 of 2
+chain shirt and 1 of 2 sea-grey robes. This fits the three groups above, plus a fourth: **position claims**
+("across his back", "at her hip") that a figure seen from the front may hide.
+
+Proposed lines, replacing the two option lines of **Shown** (the rest of the question is unchanged):
+- YES: "it can be seen on {Name}, even if it is small or partly hidden"
+- NO: "it cannot be seen on {Name}, or something different is drawn instead, or it is only on someone else"
+
+For the body descriptions, a variant of the question line: "Does {Name} look like this: {attribute}? Judge by
+the body and face, not the clothes." The YES line stays. Splitting such attributes (dwarf, woman, stocky) is a
+checklist rule change and a separate commit.
+
+Why: "clearly drawn" asks for more than the picture holds at plate size, and the judge's errors are mostly false
+no (40%). If the new lines move agreement and not the controls, they stay. The judge's false yes is not at risk
+here; the controls (0/110 passes at 0.50) show how far it is from yes.
+
+To measure, on the rebuilt calibrated draw (the judge is repeatable, so one repeat is enough):
+`RPGGen.Eval images judge 20261209-161932-img-base-a` with the current wording, then the same command with
+`--as wording2` after the wording commit, then `images calibrate 20261209-161932-img-base-a [--as wording2]
+--sweep` on each.
 
 No pass marks are written yet: the first baseline is descriptive.
 
