@@ -111,3 +111,17 @@ let pacingTests =
                   (fun () -> Program.settings [||] (configuration [ "pacing", "maybe" ]) |> ignore)
                   "anything else is refused"
           } ]
+
+[<Tests>]
+let recallTests =
+    testList
+        "settings: recall"
+        [ test "recall is off unless asked for, and only on or off is accepted" {
+              Expect.isFalse (Program.settings [||] (configuration [])).Recall "off by default"
+              Expect.isTrue (Program.settings [||] (configuration [ "recall", "on" ])).Recall "on"
+              Expect.isFalse (Program.settings [||] (configuration [ "recall", "OFF" ])).Recall "off, in any case"
+
+              Expect.throws
+                  (fun () -> Program.settings [||] (configuration [ "recall", "maybe" ]) |> ignore)
+                  "anything else is refused"
+          } ]

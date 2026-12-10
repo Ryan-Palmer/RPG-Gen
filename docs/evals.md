@@ -478,6 +478,38 @@ Arms for the chronicle (#29, added with it): `run` writes chronicle entries duri
 (`--no-chronicle` for a run without); `quiz <run> --without-chronicle` asks from every page's line on the same stories
 (the paired arm). Neither changes the questions or the scoring.
 
+### Retrieval (#31; written 10 Dec, before any run)
+
+Design and marks: `docs/design/retrieval.md` (section 10). Retrieval adds the few older records closest to the action
+to the Resolver's request. Three instruments, none of which changes a question or a score:
+
+- **`quiz <run> --recall`.** Each question is asked from the story-so-far lines plus the section retrieval would add
+  for it (`Quiz.storyFor`: the code a turn uses, the question as the query, the two names of a choice in alphabetical
+  order). `StoryLength` counts both; `quiz.jsonl` gains `Recalled` (items for the question) and `quiz.json` a `Recall`
+  block (questions with something recalled, items, failures). A quiz question names its subject, so it is a better
+  query than a player's action: the arm is an upper bound on what a turn recalls. Needs Gemma and the embedder loaded.
+- **Scorecard `Recall`** (`run`, `rescore`): from each turn page's `Timings` (`Metrics.recallMarks`): pages retrieval
+  ran on, pages with a candidate, pages with something recalled, items, characters, candidates, candidates under the
+  floor, failures, and `recall` seconds (p50, p95). All 0 with the switch off. Information only: an arm that is on
+  but recalls nothing must not be read as "no effect".
+- **`recall <run> [--lexical] [--floors] [--label <name>]`.** Retrieval alone over a saved run, no Gemma. Writes
+  `recall.txt` (each turn page's query and recalled lines with their scores, for reading by hand), `recall.jsonl` and
+  `recall.json`. `EvidenceRecalled`: of the quiz's questions (every checkpoint) whose evidence page has left the slice
+  (it is at or before the latest chronicle entry), the share where retrieval recalls the evidence: the page itself, or a
+  chronicle entry whose pages include it. Evidence (`RecallEval.evidence`): where each named non-player came in;
+  where the party first reached each named place (or, for a place never reached, where it was made); where the
+  quest began and ended. `All`: every lost evidence page of the question is recalled; `Any`: at least one.
+  `--lexical`: the word-hash stand-in embedder (`Recall.lexical`; no LM Studio), the offline baseline. `--floors`: the
+  same counts at each floor from 0.30 to 0.80, to pick `Recall.defaults.Floor`. The evidence table counts items and
+  entries against their limits, not characters, so it can be one item above what a turn would show.
+
+Pass marks are in the design (written before any run): the quiz from page 8 with `--recall` right within 5 points of
+the plain quiz on the same stories, `Visited` NO reported apart; the story marks inside head's band; failures 0.
+
+First offline reading (10 Dec, `--lexical`, `20261210-154227-long-chron`, six stories of 25 pages; word-hash scores
+are not nomic's, so its floors say nothing about nomic's): 107 turn pages, 67 with a candidate; `EvidenceRecalled` at
+floor 0.5 27/50 (54%), at 0.3 32/50 (64%); `Visited` 27/42, `AppearedFirst` 0/4, `ReachedFirst` 0/4.
+
 ### Proposed: `Recreations` (same-name re-creation; 8 Dec, descriptive only, no pass mark)
 
 The Resolver sometimes creates a character who already exists in the story under the same name, which breaks

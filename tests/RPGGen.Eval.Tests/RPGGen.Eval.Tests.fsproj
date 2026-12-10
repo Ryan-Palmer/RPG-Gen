@@ -27,6 +27,7 @@
     <Compile Include="AdversarialScoreTests.fs" />
     <Compile Include="QuizTests.fs" />
     <Compile Include="AskSetTests.fs" />
+    <Compile Include="RecallEvalTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

@@ -136,7 +136,7 @@ Follow real D&D so it is familiar and consistent. Source: the D&D System Referen
   3. Passing LM Studio-specific options (thinking off, sampling) through the framework.
   4. Any added time to first token compared with a raw HTTP call.
 
-**State slice (about 3–4k tokens):** world bible; party sheets; current location, exits, who and what is present; active quests; facts and lore matching names in the action; the last 3 pages verbatim; a rolling chronicle re-summarised every ~8 pages in the background. Embedding retrieval (nomic is already installed) comes in Phase 5.
+**State slice (about 3–4k tokens):** world bible; party sheets; current location, exits, who and what is present; active quests; facts and lore matching names in the action; the last 3 pages verbatim; a rolling chronicle re-summarised every ~8 pages in the background. Embedding retrieval (nomic is already installed) comes in Phase 5. **As built (10 Dec):** the slice prints every fact and lore line (nothing is matched by name; a saved 25-page story holds 0 to 8 facts and no lore), the chronicle is #29, and retrieval is #31 (`docs/design/retrieval.md`): behind `--recall`, off by default, the Resolver alone reads the few older pages closest to the action.
 
 ### Illustration
 

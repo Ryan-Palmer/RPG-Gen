@@ -333,7 +333,22 @@ let main argv =
         let every = flag "--every" rest |> Option.map int |> Option.defaultValue Quiz.defaultEvery
         // `--without-chronicle` (#29): every page's line, as if no entry had been written (the paired arm).
         let withChronicle = not (rest |> List.contains "--without-chronicle")
-        wait (Quiz.run repoRoot folder (flag "--label" rest |> Option.defaultValue "quiz") every withChronicle)
+        // `--recall` (#31): each question is asked with the section retrieval would add for it (needs the embedder).
+        let recall = rest |> List.contains "--recall"
+
+        wait (Quiz.run repoRoot folder (flag "--label" rest |> Option.defaultValue "quiz") every withChronicle recall)
+    | "recall" :: run :: rest ->
+        // Retrieval alone over a saved run (#31, docs/evals.md "Retrieval"): the embedder only, or none (`--lexical`).
+        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
+
+        wait (
+            RecallEval.run
+                repoRoot
+                folder
+                (flag "--label" rest |> Option.defaultValue "recall")
+                (rest |> List.contains "--lexical")
+                (rest |> List.contains "--floors")
+        )
     | "labelled-rescore" :: run :: _ ->
         // A saved Interpreter run rescored with this build's code checks and rules (Labelled.rescore; no model).
         let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
@@ -504,7 +519,9 @@ let main argv =
             { WornNote = worn
               Chronicle = chronicle
               Notebook = rest |> List.contains "--notebook"
-              FailForward = rest |> List.contains "--fail-forward" }
+              FailForward = rest |> List.contains "--fail-forward"
+              // Retrieval (#31): off unless asked for.
+              Recall = rest |> List.contains "--recall" }
 
         wait (Runner.run repoRoot set seeds label arm)
     | [ "dump"; folder ] ->
@@ -542,6 +559,6 @@ let main argv =
         0
     | _ ->
         eprintfn
-            "usage: RPGGen.Eval probe | play [--record <folder> | --script <file> | --skirmish [--record <folder>]] | labelled [--set confirm|owner|fight-orders|fight-orders-blind] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | ask-labelled [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | rescore <run> [--out <file>] | judge-story <run> [--repeats N] [--as NAME] [--scenarios a,b] [--seeds 1,2] | voice <story folder> [--out <file>] [--voice <url>] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--style KEY] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] [--sweep | --threshold P] | images label <run> [--all] [--out <file>] [--port N] [--no-open] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
+            "usage: RPGGen.Eval probe | play [--record <folder> | --script <file> | --skirmish [--record <folder>]] | labelled [--set confirm|owner|fight-orders|fight-orders-blind] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | ask-labelled [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] [--no-chronicle] [--notebook] [--fail-forward] [--recall] | rescore <run> [--out <file>] | quiz <run> [--label L] [--every N] [--without-chronicle] [--recall] | recall <run> [--lexical] [--floors] [--label L] | judge-story <run> [--repeats N] [--as NAME] [--scenarios a,b] [--seeds 1,2] | voice <story folder> [--out <file>] [--voice <url>] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--style KEY] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] [--sweep | --threshold P] | images label <run> [--all] [--out <file>] [--port N] [--no-open] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
 
         2
