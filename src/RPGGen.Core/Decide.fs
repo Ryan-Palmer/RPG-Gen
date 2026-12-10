@@ -229,13 +229,15 @@ let heal (character: Character) (amount: int) =
           LifeChanged(character.Id, Alive)
           ConditionRemoved(character.Id, Unconscious) ]
 
-/// One death saving throw (SRD 5.2.1, #26): a d20 with no modifier. 10 or more is a success, under 10 a failure, a 1
-/// two failures; three successes make the character stable, three failures kill; a 20 wakes them with 1 HP. The roll
-/// carries the tally after it (0/0 on a 20). No tally event on death or waking: those end it (Evolve).
+/// One death saving throw (SRD 5.2.1, #26): a d20 with no ability modifier. It is a D20 Test, so the Exhaustion
+/// penalty applies ("the roll is reduced by 2 times your Exhaustion level", #150). A total of 10 or more is a
+/// success, under 10 a failure, a 1 on the die two failures; three successes make the character stable, three
+/// failures kill; a 20 on the die wakes them with 1 HP. The roll carries the tally after it (0/0 on a 20). No tally
+/// event on death or waking: those end it (Evolve).
 let deathSave (rng: Rng) (character: Character) =
-    let die = Checks.rollD20 rng Normal 0
+    let die = Checks.rollD20 rng Normal (Checks.exhaustionPenalty character)
 
-    match DeathSaves.afterRoll die.Kept (DeathSaves.ofCharacter character) with
+    match DeathSaves.afterRoll die.Kept die.Total (DeathSaves.ofCharacter character) with
     | None -> DeathSave(character.Id, die, DeathSaves.none), heal character 1
     | Some tally when DeathSaves.isDead tally ->
         DeathSave(character.Id, die, tally), [ LifeChanged(character.Id, Dead) ]

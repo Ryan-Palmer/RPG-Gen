@@ -4,7 +4,7 @@ module RPGGen.Core.Checks
 let private has (character: Character) condition = character.Conditions.ContainsKey condition
 
 /// Exhaustion: each level subtracts 2 from every d20 test (SRD 5.2.1).
-let private exhaustionPenalty (character: Character) = -2 * character.Exhaustion
+let exhaustionPenalty (character: Character) = -2 * character.Exhaustion
 
 let rollD20 (rng: Rng) (advantage: Advantage) (modifier: int) : D20 =
     let first = rng.Next 20

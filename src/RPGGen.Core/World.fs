@@ -412,12 +412,18 @@ module DeathSaves =
     let rolling (character: Character) =
         character.Kind = PlayerCharacter && character.Life = Down && not (isStable (ofCharacter character))
 
-    /// The tally after a save whose natural die is `natural`: 10 or more is a success, under 10 a failure, a 1 two
-    /// failures. Three successes is `stable`; failures stop at 3 (dead). None on a 20: the character wakes with 1 HP.
-    let afterRoll (natural: int) (tally: DeathSaves) =
+    /// Whether a save succeeds: its total (the die less any Exhaustion penalty, #150) is 10 or more, or the die is a
+    /// 20 (which wakes the character whatever the total).
+    let succeeds (natural: int) (total: int) = natural >= 20 || (natural > 1 && total >= 10)
+
+    /// The tally after a save whose die shows `natural` and whose total is `total` (a death save is a D20 Test, so
+    /// the Exhaustion penalty is in the total, #150): a total of 10 or more is a success, under 10 a failure, a 1 on
+    /// the die two failures. Three successes is `stable`; failures stop at 3 (dead). None on a 20 on the die: the
+    /// character wakes with 1 HP.
+    let afterRoll (natural: int) (total: int) (tally: DeathSaves) =
         if natural >= 20 then
             None
-        elif natural >= 10 then
+        elif succeeds natural total then
             Some(
                 if tally.Successes + 1 >= 3 then
                     stable
