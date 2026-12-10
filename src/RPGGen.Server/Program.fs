@@ -588,6 +588,11 @@ let main args =
             Pictures.engraver (Pictures.fake stories pause) (eprintfn "Pictures: %s")
             |> Pictures.withCovers (Pictures.fakeCover stories pause)
 
+    // The rolling chronicle (#29): after each stored page (behind its picture), an entry when one is due.
+    let pictures =
+        pictures
+        |> Pictures.withChronicler (Chronicles.recorder written.Chronicle stories (eprintfn "Chronicle: %s"))
+
     let voice =
         match settings.Voice with
         | NoVoice -> Voice.silent ()

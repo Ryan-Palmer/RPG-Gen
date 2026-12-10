@@ -93,8 +93,36 @@ let private npcLine (world: World) (character: Character) =
 
     $"- {character.Name} [{Id.character character.Id}]: {character.Concept}; {character.Attitude}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {conditions character}{tags character.Tags}{carrying}. {character.Description}"
 
-/// The state slice: everything the models may rely on, with ids in [brackets].
-let stateSlice (world: World) (summaries: string list) =
+/// The latest page with a chronicle entry (#29), and the entry.
+let latestChronicle (pages: Page list) : (Page * Chronicle) option =
+    pages
+    |> List.choose (fun page -> page.Chronicle |> Option.map (fun chronicle -> page, chronicle))
+    |> List.tryLast
+
+/// The slice's account of the story so far, from the pages before the one being written: its lines, or none before
+/// the first page. With no chronicle entry: a blank line, the heading and one line per page with the page's number.
+/// With one (#29): the latest entry's whole story, then one line per page since. The continuity quiz (Eval/Quiz.fs)
+/// asks from these same lines, so it measures what a turn would see.
+let storySoFar (pages: Page list) : string list =
+    let lines (pages: Page list) = [ for page in pages -> $"{page.Number}. {page.Summary}" ]
+
+    match pages, latestChronicle pages with
+    | [], _ -> []
+    | _, None -> [ ""; "STORY SO FAR (one line per page):"; yield! lines pages ]
+    | _, Some(chronicled, chronicle) ->
+        let since = pages |> List.filter (fun page -> page.Number > chronicled.Number)
+
+        [ ""
+          $"STORY SO FAR (pages 0 to {chronicled.Number}, in short):"
+          chronicle.WholeStory
+          if not since.IsEmpty then
+              ""
+              "SINCE THEN (one line per page):"
+              yield! lines since ]
+
+/// The state slice: everything the models may rely on, with ids in [brackets], ending with the story so far
+/// (storySoFar) over `pages`, the pages before the one being written.
+let stateSlice (world: World) (pages: Page list) =
     let bible = world.Bible
     let here = world.Locations[world.PartyLocation]
     let others = World.present world |> List.filter (fun character -> character.Kind = NonPlayer)
@@ -154,10 +182,7 @@ let stateSlice (world: World) (summaries: string list) =
       yield! section "QUESTS:" [ for quest in world.Quests.Values -> questLine quest ]
       yield! section "FACTS:" [ for KeyValue(key, value) in world.Facts -> $"- {key} = {value}" ]
       yield! section "LORE:" [ for lore in world.Lore -> $"- {lore}" ]
-      yield!
-          section
-              "STORY SO FAR (one line per page):"
-              [ for index, summary in List.indexed summaries -> $"{index}. {summary}" ] ]
+      yield! storySoFar pages ]
     // AppendLine's ending after every line, the last included: the prompts (and cassette keys) stay byte-identical.
     |> List.map (fun line -> line + Environment.NewLine)
     |> String.concat ""
@@ -1024,17 +1049,135 @@ let tidyChapterTitle (title: string) : string option =
     else
         Some cleaned
 
+// ---------- The rolling chronicle (#29) ----------
+
+/// How often the chronicler writes: once this many pages have been written since its last entry.
+let chronicleEvery = 8
+
+/// The newest pages the chronicler reads in full (summary and words); older pages since its last entry, as after a
+/// failed entry or in a story begun before the chronicle, are read as their one-line summaries only, so an old story
+/// of N pages costs about N summary lines (as its slice did before the chronicle), not N pages of words.
+let chronicleFullPages = 8
+
+/// The longest account the book keeps, in characters: of the new pages, and of the whole story.
+let maxThesePages = 700
+let maxWholeStory = 1600
+
+/// Whether an entry is due after the last of `pages`: at least `chronicleEvery` pages since the latest entry (or since
+/// before the opening). A failed entry is simply due again after the next page.
+let chronicleDue (pages: Page list) =
+    match List.tryLast pages with
+    | None -> false
+    | Some last ->
+        let since = latestChronicle pages |> Option.map (fun (page, _) -> page.Number) |> Option.defaultValue -1
+
+        last.Number - since >= chronicleEvery
+
+/// The chronicler: it re-tells the story so far from what the players have read (summaries and the pages' words; never
+/// the state slice, the beat, facts or lore), because the Journal shows its words. It writes for the storyteller, so
+/// plain facts and names, not prose. No example phrasings (docs/holly-lessons.md). Temperature 0 (holly-lessons:
+/// folds and summaries).
+let chronicler =
+    """You keep the chronicle of a D&D storybook: a short record of the story so far, which the storyteller reads before
+writing each new page. You see what the players have read: the chronicle so far, if there is one, and the pages written
+since. Write two things. ThesePages: what happened on the new pages, in two to four plain sentences, in order.
+WholeStory: the whole story so far in at most 200 words, in order: the chronicle so far with the new pages folded in,
+the oldest events told most briefly. Keep what later pages may need: the people the party met and where, the places it
+reached and in what order, what it found, carries or owes, the quests and promises it took up or finished, and who was
+hurt, killed or turned against it. Use names exactly as the pages write them. Write plain facts in the past tense, not
+storytelling. Never add anything the pages do not say."""
+
+/// The chronicler's user turn, for an entry after the last of `pages` (chronicleDue): the story's title, the party's
+/// names, the latest entry's whole story (if any), and every page since it, the newest `chronicleFullPages` in full.
+let chronicleUser (story: string) (party: string list) (pages: Page list) =
+    let previous = latestChronicle pages
+
+    let since =
+        match previous with
+        | Some(chronicled, _) -> pages |> List.filter (fun page -> page.Number > chronicled.Number)
+        | None -> pages
+
+    let full = since |> List.skip (max 0 (since.Length - chronicleFullPages))
+    let fullFrom = full |> List.tryHead |> Option.map _.Number |> Option.defaultValue Int32.MaxValue
+
+    let pageLines (page: Page) =
+        let name = if page.Number = 0 then "The opening" else $"Page {page.Number}"
+        let summary = page.Summary.Trim()
+
+        [ if page.Number >= fullFrom then
+              ""
+              $"{name}: {summary}"
+
+              if not (String.IsNullOrWhiteSpace page.Narration) then
+                  page.Narration.Trim()
+          else
+              $"{name}: {summary}" ]
+
+    [ $"STORY: {story.Trim()}"
+      $"""THE PARTY: {String.Join(", ", party)}"""
+      match previous with
+      | Some(chronicled, chronicle) ->
+          ""
+          $"THE CHRONICLE SO FAR (the opening to page {chronicled.Number}):"
+          chronicle.WholeStory.Trim()
+      | None -> ()
+      ""
+      "THE PAGES SINCE:"
+      yield! since |> List.collect pageLines
+      ""
+      "Write the chronicle with these pages folded in." ]
+    |> String.concat "\n"
+
+/// `text` on one line, spaces collapsed, cut to `limit` characters at the last sentence's end inside it (or at a word,
+/// with an ellipsis, when no sentence ends there).
+let private tidyAccount (limit: int) (text: string) =
+    let single =
+        String.Join(" ", text.Split([| ' '; '\t'; '\r'; '\n' |], StringSplitOptions.RemoveEmptyEntries))
+
+    if single.Length <= limit then
+        single
+    else
+        let cut = single.Substring(0, limit)
+
+        match cut.LastIndexOfAny [| '.'; '!'; '?' |] with
+        | stop when stop > limit / 2 -> cut.Substring(0, stop + 1)
+        | _ ->
+            match cut.LastIndexOf ' ' with
+            | space when space > 0 -> cut.Substring(0, space).TrimEnd(',', ';', ':') + "…"
+            | _ -> cut + "…"
+
+/// The entry after the last of `pages` from the chronicler's answer, or Error when either account is empty (the entry
+/// is then due again after the next page).
+let tidyChronicle (pages: Page list) (reply: Schema.ChronicleReply) : Result<Chronicle, string> =
+    let from =
+        latestChronicle pages |> Option.map (fun (page, _) -> page.Number + 1) |> Option.defaultValue 0
+
+    let these = tidyAccount maxThesePages reply.ThesePages
+    let whole = tidyAccount maxWholeStory reply.WholeStory
+
+    if these = "" || whole = "" then
+        Error "the chronicler wrote an empty account"
+    else
+        Ok
+            { From = from
+              ThesePages = these
+              WholeStory = whole }
+
 // ---------- Player-bot (evals only; docs/PLAN.md "Scenarios", #122) ----------
 
 /// How the player-bot plays. Passive (#122): it never pushes the story, so a DM with no plan of its own shows up as a
-/// stalled scene (docs/evals.md "Stalled scenes").
-type Persona = | Passive
+/// stalled scene (docs/evals.md "Stalled scenes"). Cooperative (#29): it follows the story's leads, so a long story
+/// keeps meeting people and reaching places (the long set, for the continuity quiz).
+type Persona =
+    | Passive
+    | Cooperative
 
 /// A persona from a scenario file's "persona" value.
 let persona (name: string) =
     match name.Trim().ToLowerInvariant() with
     | "passive" -> Ok Passive
-    | other -> Error $"unknown persona \"{other}\" (known: passive)"
+    | "cooperative" -> Ok Cooperative
+    | other -> Error $"unknown persona \"{other}\" (known: passive, cooperative)"
 
 /// The player-bot's instructions. Like the suggester it sees only the players' view, and it quotes no example moves
 /// (docs/holly-lessons.md: quoted phrasings become stock phrases).
@@ -1051,6 +1194,10 @@ matters. Say only what the party tries; never say how it turns out and never des
 around, listen, wait, talk with the people already here, answer what you are asked, follow when someone leads.
 Do not choose a goal, set off for a new place, start a fight or open a new line of inquiry unless the latest page
 puts it directly in front of the party."""
+        | Cooperative ->
+            """Play a cooperative party. Follow the story's leads: take up the party's quests, go where the latest page
+points, talk with the people who can help, and take sensible risks to get on. Keep the story moving; do not wait
+about or repeat what the party has just done."""
 
     $"{common}\n{style}"
 
@@ -1071,6 +1218,21 @@ let playerBotUser (party: string list) (people: string list) (journal: string li
       ""
       "What does the party do now?" ]
     |> String.concat "\n"
+
+// ---------- Continuity quiz (evals only, #29; docs/evals.md "Continuity quiz") ----------
+
+/// The quiz's instructions: answer from the story's record alone. No "cannot tell" option (docs/holly-lessons.md: Gemma
+/// takes it whenever it is offered as an equal choice).
+let quizRule =
+    "You check what a D&D story's record says. Answer from the record below only, as well as it lets you."
+
+/// A quiz question with two named choices, asked as letters: `first` is A and `second` is B.
+let quizPick (story: string) (question: string) (first: string) (second: string) =
+    $"{story.Trim()}\n\nQUESTION: {question}\nA: {first}\nB: {second}\nAnswer with one letter: A or B."
+
+/// A quiz question answered YES or NO, the two words in `order`.
+let quizYesNo (story: string) (question: string) (order: string list) =
+    $"""{story.Trim()}{"\n\n"}QUESTION: {question}{"\n"}Answer with one word: {String.Join(" or ", order)}."""
 
 // ---------- Roll a world (#42) ----------
 

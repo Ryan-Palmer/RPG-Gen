@@ -20,6 +20,8 @@ type TurnEvent =
     | PageReady of Page
     /// The stored page's picture, drawn after its PageReady (the server's engraver; never from the pipeline itself).
     | PictureReady of Store.Picture
+    /// A chronicle entry written after the stored page (#29; the server's background step, never the pipeline itself).
+    | ChronicleReady of Store.ChronicleLine
     | Failed of error: string
 
 /// The object copier's reply: for each actor, the object words copied from the player's text ("" for none).
@@ -43,6 +45,8 @@ type Engine =
         Asker: Llm.Agent
         /// A title for a chapter that has just begun (#113); never part of a turn's own calls.
         ChapterTitler: Llm.Agent
+        /// The rolling chronicle (#29): the story so far re-told every few pages; never part of a turn's own calls.
+        Chronicler: Llm.Agent
         /// For direct calls that need what the Agent Framework does not surface (logprobs: the roll check).
         Http: HttpClient
         Settings: Llm.Settings
@@ -63,6 +67,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       WorldRoller = Llm.agent client "worldroller" Prompts.worldRoller 0.9f
       Asker = Llm.agent client "asker" Prompts.asker 0.4f
       ChapterTitler = Llm.agent client "chaptertitler" Prompts.chapterTitler 0.6f
+      Chronicler = Llm.agent client "chronicler" Prompts.chronicler 0.0f
       Http = http
       Settings = settings
       Calls = Collections.Concurrent.ConcurrentQueue()
@@ -151,6 +156,7 @@ let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit)
               Repaired = false
               Asides = None
               ChapterTitle = None
+              Chronicle = None
               FirstOps = None
               FirstRejected = None
               Events = events
@@ -666,7 +672,7 @@ let private resolveWith
     (engine: Engine)
     (world0: World)
     (mechanics: Mechanics.Outcome)
-    (summaries: string list)
+    (pages: Page list)
     (input: string)
     (actions: PlannedAction list)
     (rng: Rng)
@@ -676,7 +682,7 @@ let private resolveWith
     taskResult {
         emit (Stage "resolving")
         use span = Telemetry.span "resolve"
-        let slice1 = Prompts.stateSlice mechanics.World summaries
+        let slice1 = Prompts.stateSlice mechanics.World pages
         let rollText = Prompts.rolls mechanics.World mechanics.Rolls
         let mechanicsFacts = Prompts.facts world0 mechanics.World mechanics.Events
 
@@ -775,8 +781,8 @@ let private resolveWith
 
 /// Resolve the rolled actions of a page outside a fight. Public so the Resolver's labelled set can call it on frozen
 /// worlds with forced dice.
-let resolveStep engine world0 mechanics summaries input actions rng emit ct =
-    resolveWith None engine world0 mechanics summaries input actions rng emit ct
+let resolveStep engine world0 mechanics pages input actions rng emit ct =
+    resolveWith None engine world0 mechanics pages input actions rng emit ct
 
 /// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
 /// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "restdropped": the kept answer's AdvanceTime ops dropped after a rest, and "falldropped": its Damage ops dropped because a Fall does that damage, which are in neither Requested
@@ -844,8 +850,7 @@ let turn
         span.Tag("rpggen.input", input)
         let rng = Rng.forPage header.Seed number
         let world0 = Evolve.ofPages pages
-        let summaries = pages |> List.map _.Summary
-        let slice0 = Prompts.stateSlice world0 summaries
+        let slice0 = Prompts.stateSlice world0 pages
 
         // 1. Interpret; a slash command (Core/Commands.fs, #89) is parsed by code instead, with no model call, and a
         // command that does not fit the world fails the turn with its reason. The Resolver and Narrator read a
@@ -930,7 +935,7 @@ let turn
 
         // 3. Resolve, with one repair pass
         let! resolved =
-            resolveWith (play |> Option.map _.Fight) engine world0 mechanics summaries said played rng emit ct
+            resolveWith (play |> Option.map _.Fight) engine world0 mechanics pages said played rng emit ct
 
         let resolution, world2, events2, rejected, repaired =
             resolved.Resolution, resolved.World, resolved.Events, resolved.Rejected, resolved.Repaired
@@ -966,7 +971,7 @@ let turn
         let allEvents = mechanics.Events @ events2 @ closing
         // The next round's start is the next page's business, not a fact of this one.
         let facts = Prompts.facts world0 world3 (allEvents |> List.filter (fun event -> not event.IsRoundBegan))
-        let slice2 = Prompts.stateSlice world3 summaries
+        let slice2 = Prompts.stateSlice world3 pages
         let worn = if engine.WornNote then Prompts.wornPhrases (pages |> List.map _.Narration) else []
 
         let roundNote =
@@ -1002,6 +1007,7 @@ let turn
               Repaired = repaired
               Asides = None
               ChapterTitle = None
+              Chronicle = None
               FirstOps = if repaired then Some first else None
               FirstRejected = if repaired then Some rejected1 else None
               Events = allEvents
@@ -1048,6 +1054,40 @@ let titleChapter (engine: Engine) (prompt: string) (ct: CancellationToken) =
             result
             |> Result.map (fun (reply: Schema.ChapterTitle) -> reply.Title)
             |> Result.mapError (fun error -> error.Split('\n')[0])
+    }
+
+/// The chronicler's answer to `prompt` (Prompts.chronicleUser, #29), as written; the caller tidies it
+/// (Prompts.tidyChronicle). Never part of a turn, and the call is not queued in `engine.Calls`.
+let chronicle (engine: Engine) (prompt: string) (ct: CancellationToken) =
+    task {
+        use span = Telemetry.span "chronicle"
+
+        let! result, _, _ =
+            Llm.runJson<Schema.ChronicleReply> engine.Chronicler "chronicle" Schema.chronicle prompt ct
+
+        match result with
+        | Error error -> span.Fail error
+        | Ok _ -> ()
+
+        return result |> Result.mapError (fun error -> error.Split('\n')[0])
+    }
+
+/// The chronicle entry for the story told on `pages` (#29), written by `write` (`chronicle` or a fake): None when none
+/// is due (Prompts.chronicleDue), else the entry or why there is none (then it is due again after the next page).
+let chronicleEntry
+    (write: string -> CancellationToken -> Threading.Tasks.Task<Result<Schema.ChronicleReply, string>>)
+    (title: string)
+    (pages: Page list)
+    (ct: CancellationToken)
+    =
+    task {
+        if not (Prompts.chronicleDue pages) then
+            return None
+        else
+            let world = Evolve.ofPages pages
+            let party = world.Party |> List.choose (fun id -> World.tryCharacter id world) |> List.map _.Name
+            let! reply = write (Prompts.chronicleUser title party pages) ct
+            return Some(reply |> Result.bind (Prompts.tidyChronicle pages))
     }
 
 /// A new world and party from one line the reader wrote (#42): `prompt` is Prompts.rollWorldUser. The answer only
