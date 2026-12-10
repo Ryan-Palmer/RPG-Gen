@@ -1213,7 +1213,8 @@ let private castRound =
                       Initiative = 5
                       Zone = Some Near } ]
                 Timers = []
-                StartedOnPage = 2 } ]
+                StartedOnPage = 2
+                Fled = None } ]
 
 let private roundWith (rolls: (CharacterId * int list) list) orders =
     let streams = rolls |> Map.ofList |> Map.map (fun _ values -> Rng.fixedRolls values)
