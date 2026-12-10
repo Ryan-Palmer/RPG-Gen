@@ -1128,6 +1128,46 @@ let castKind =
               Expect.isGreaterThan outcome.World.Characters[CharacterId "bram"].Hp.Current 7 "healed"
           }
 
+          test "a cast whose own slots are spent uses the lowest higher slot left (#160)" {
+              let coraId = CharacterId "cora"
+
+              let upOnly =
+                  Evolve.fold
+                      (hurtBy 20 "bram" casters)
+                      [ ResourceSet(coraId, Spellcasting.slotPool 1, 0)
+                        ResourceGranted(
+                            coraId,
+                            Spellcasting.slotPool 2,
+                            { Current = 2
+                              Max = 2
+                              Recharge = OnLongRest }
+                        )
+                        ResourceGranted(
+                            coraId,
+                            Spellcasting.slotPool 3,
+                            { Current = 1
+                              Max = 1
+                              Recharge = OnLongRest }
+                        ) ]
+
+              let bramBefore = (who "bram" upOnly).Hp.Current
+
+              let outcome =
+                  Mechanics.run (Rng.fixedRolls [ 1 ]) upOnly [ cast "cora" "Cora heals Bram" "cure-wounds" [ "bram" ] ]
+
+              Expect.isNone (refusal outcome) "cast, not refused"
+              Expect.equal (slots "cora" (Spellcasting.slotPool 2) outcome.World) 1 "a level 2 slot spent"
+              Expect.equal (slots "cora" (Spellcasting.slotPool 3) outcome.World) 1 "the level 3 slot kept"
+              Expect.equal (who "bram" outcome.World).Hp.Current (bramBefore + 6) "upcast: 4d8 at 1 each + Wis 2"
+
+              let noneLeft = Evolve.fold upOnly [ ResourceSet(coraId, Spellcasting.slotPool 2, 0) ]
+              let _, after = castOk [ 1 ] noneLeft "cora" "cure-wounds" None [ "bram" ]
+              Expect.equal (slots "cora" (Spellcasting.slotPool 3) after) 0 "then level 3"
+
+              let allSpent = Evolve.fold noneLeft [ ResourceSet(coraId, Spellcasting.slotPool 3, 0) ]
+              refused [ 1 ] allSpent "cora" "cure-wounds" None [ "bram" ] "no level 1 spell slot left"
+          }
+
           test "a harmful cast names its first target for the named-target check; a heal names none" {
               Expect.equal
                   (Targets.aimedAt (ActionKind.Cast(SpellId "burning-hands", [ wolfId; CharacterId "bandit" ])))
