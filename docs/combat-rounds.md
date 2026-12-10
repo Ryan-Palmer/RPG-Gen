@@ -423,9 +423,11 @@ Advantage. Code keeps no state: it reads last round's Dodge from the previous ro
 the earlier "whole round" cut is gone).
 
 At each round's end, `Decide` emits `ConditionRemoved` and `RoundTimerCleared` for timers that are up.
-When the fight ends:
-- the clock advances by ceil(rounds / 10) minutes, at least 1;
-- each remaining timer becomes a minute expiry (`ConditionAdded` with `until = now + ceil(left / 10)`).
+When the fight ends (#142; the rule and its reasons are in docs/design/conditions.md §3):
+- the clock advances 6 seconds for each round played (the clock has had seconds since #1; the first draft's
+  "ceil(rounds / 10) minutes, at least 1" would end every 1-minute spell at the end of a two-round fight);
+- each remaining timer becomes a minute expiry (`ConditionTimed` with `until` = the minute reached, rounded up,
+  plus ceil(left / 10)).
 
 This holds whichever way Ryan decides #1. If he chooses "each page advances a minute or two", round pages
 are exempt: a round is 6 seconds, and the fight-end advance covers their time. #1 should still be decided
