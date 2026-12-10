@@ -25,7 +25,8 @@ let tests =
           }
 
           test "stored ops in shapes the schema no longer offers still read and write the same (#131)" {
-              // Verbatim from `20261210-103242-t1-dev-new` pages.jsonl (refused first attempts).
+              // Refused first attempts as stored: the place, MoveCharacter and MoveParty lines are from `20261210-103242-t1-dev-new`
+              // pages.jsonl; the quest line is made up (no run holds one).
               for line in
                   [ """{"UpdateDescription":{"target":{"Location":{"id":"cliff-foot"}},"text":"The ledge is narrow."}}"""
                     """{"UpdateDescription":{"target":{"Quest":{"id":"find-the-bell"}},"text":"Find it."}}"""
