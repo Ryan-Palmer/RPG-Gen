@@ -11,6 +11,7 @@
     <Compile Include="Pictures.fs" />
     <Compile Include="Bestiary.fs" />
     <Compile Include="Chapters.fs" />
+    <Compile Include="Recap.fs" />
     <Compile Include="StoryView.fs" />
     <Compile Include="Bound.fs" />
     <EmbeddedResource Include="Bound.css" LogicalName="RPGGen.Server.Bound.css" />

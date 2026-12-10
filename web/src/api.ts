@@ -125,6 +125,18 @@ export interface ChapterView {
   Last: number;
 }
 
+/** One page's line of the "Previously..." recap (#49). */
+export interface RecapPage {
+  Number: number;
+  Summary: string;
+}
+
+/** The recap for a reopened story: the chapter it is in and the last few pages before the latest (#49). */
+export interface Recap {
+  Chapter: ChapterView;
+  Pages: RecapPage[];
+}
+
 /** A question asked at the table and the DM's answer (#120). */
 export interface AsideView {
   Question: string;
@@ -196,6 +208,7 @@ export interface StoryView {
   Places: PlaceView[];
   Journal: JournalEntry[];
   Chapters: ChapterView[];
+  Recap?: Recap;
   Dice: PageDice[];
   Names: Record<string, string>;
   Clock: string;
