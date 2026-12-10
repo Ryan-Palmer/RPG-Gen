@@ -716,6 +716,22 @@ Effects on the metrics, written now:
   recomputed on it); that the worst items left it is not evidence of a better judge.
 - Next, to measure whether the judge is right on portraits, Ryan labels a portrait sample (no GPU).
 
+Result (10 Dec, offline, no model: the saved answers of `20261209-161932-img-base-a` scored on the new checklist,
+`images calibrate <run> --sweep`). Of the 60 calibration questions, 14 move from a page to a portrait (46 stay);
+all 14 were Ryan "yes". They are Ysolde "close-cropped black hair" and "mace at her hip" (x3), Pip "longbow across
+his back" (x2) and "shock of brown hair", Fenn "long silver-blond hair" (x2) and "messy braid", Bram "close-cropped
+grey beard" and "scar across his left eyebrow", Mira "freckles" (x2). On the 35 Ryan yes or no answers that stay
+(1 of them "no"): agreement 69% (24/35) at 0.50, false no 32% (11/34), control false yes 0/110 (unchanged); always-yes
+scores 97% (34/35). Before: 61% (30/49), so 6 of the 14 moved were agreements and 8 were false no. The jump from 61%
+to 69% is the removal of those items, **not a better judge** (the same judge, fewer of its worst questions), and the
+sample is too small and has one "no", so nothing is adopted. The threshold sweep still picks 0.05, "does not work".
+
+The judge's answers to the 14 on the portraits (not compared with Ryan, whose answers were about pages): 8 pass (hair,
+braid, beard, scar and freckles, P between 0.94 and 1.00) and 6 are below 0.01: Ysolde's hair, the longbow (x2) and the
+mace (x3). The portrait is full length (768 x 1024), so the hip and the back are in view. On Ysolde's portrait the
+mace is held in her hand, not at her hip, and her hair is a bob; the judge may be right and Ryan's page answers
+generous, but that is one picture. To settle it Ryan labels a portrait sample.
+
 ### The questions (Gemma 4 vision)
 
 Asked like the other side questions (`Llm.firstWordOdds`, `docs/holly-lessons.md`): temperature 0, thinking off,
