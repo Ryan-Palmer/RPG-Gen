@@ -1120,6 +1120,18 @@ let mismatch =
                   (chosen "Wren casts lightning bolt at the door." "light")
                   (Some "the words ask for Lightning Bolt, not Light")
                   "a known name inside another's is not named"
+
+              Expect.equal
+                  (chosen "Wren casts frost at the wolf." "fire-bolt")
+                  (Some "the words ask for a spell other than Fire Bolt")
+                  "loose words for another spell"
+          }
+
+          test "loose words for the chosen spell are kept" {
+              Expect.isNone (chosen "Wren casts mage armour on herself." "mage-armor") "British spelling"
+              Expect.isNone (chosen "Cora casts a blessing on Bram." "bless") "a blessing"
+              Expect.isNone (chosen "Wren casts fire at the wolf." "fire-bolt") "fire"
+              Expect.isNone (chosen "Cora casts healing on Bram." "cure-wounds") "healing names no spell"
           }
 
           test "the named spell, words that name none, or no cast at all are kept" {
@@ -1207,4 +1219,28 @@ let castInARound =
                           Kind = Dodge "waits" } ]
 
               Expect.contains outcome.Rolls (Refused(wrenId, "Wren will not turn a spell on Cora, a companion")) ""
+          }
+
+          test "a harmful spell at a foe who fell earlier in the round finds no other: the turn is skipped" {
+              let weak =
+                  { castRound with
+                      Characters =
+                          castRound.Characters.Change(
+                              wolfId,
+                              Option.map (fun wolf ->
+                                  { wolf with
+                                      Hp = { wolf.Hp with Current = 1 } })
+                          ) }
+
+              let streams = Map.ofList [ wrenId, Rng.fixedRolls [ 15; 7 ]; CharacterId "cora", Rng.fixedRolls [ 1 ] ]
+
+              let outcome =
+                  Combat.round
+                      (fun id -> streams[id])
+                      Set.empty
+                      weak
+                      [ cast "wren" "Wren hurls fire at the wolf" "fire-bolt" [ "wolf" ]
+                        cast "cora" "Cora calls flame on the wolf" "sacred-flame" [ "wolf" ] ]
+
+              Expect.contains outcome.Rolls (Skipped(CharacterId "cora", "no foe left standing")) "not refused"
           } ]

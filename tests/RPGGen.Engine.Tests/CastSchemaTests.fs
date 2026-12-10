@@ -125,4 +125,24 @@ let tests =
                     Kind = Orders.OrderKind.Cast(SpellId "healing-word", [ FighterId "fenn" ]) }
 
               Expect.equal (Orders.toAction order).Kind (Cast(SpellId "healing-word", [ fenn ])) ""
+          }
+
+          test "a model-shaped cast reads back through Json" {
+              let interpretation =
+                  Json.deserialize<Interpretation>
+                      """{"Actions":[{"Actor":"fenn","Intent":"Fenn casts fire bolt","Kind":{"Cast":{"spell":"fire-bolt","targets":["bandit"]}}}]}"""
+
+              Expect.equal
+                  (interpretation |> Result.map (fun answer -> answer.Actions |> List.map _.Kind))
+                  (Ok [ Cast(SpellId "fire-bolt", [ banditId ]) ])
+                  "exploration"
+
+              let orders =
+                  Json.deserialize<Orders.RoundOrders>
+                      """{"Orders":[{"Actor":"ysolde","Intent":"Ysolde heals Fenn","Kind":{"Cast":{"spell":"healing-word","targets":["fenn"]}}}]}"""
+
+              Expect.equal
+                  (orders |> Result.map (fun answer -> answer.Orders |> List.map _.Kind))
+                  (Ok [ Orders.OrderKind.Cast(SpellId "healing-word", [ FighterId "fenn" ]) ])
+                  "a round's orders"
           } ]
