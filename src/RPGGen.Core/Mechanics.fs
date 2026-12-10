@@ -401,11 +401,14 @@ let shapeMoves (world: World) (ops: Op list) =
     // at commit, so no MoveParty in this answer can name it, and a move back is a real move).
     let step (here: LocationId option) (op: Op) =
         let toward (target: LocationId) =
-            if Some target = here then here, dropped op else Some target, Ok(MoveParty target)
+            if Some target = here then
+                here, dropped op
+            else
+                Some target, Ok(MoveParty(ElsewhereId(Id.location target)))
 
         match op with
-        | MoveParty target -> toward target
-        | MoveCharacter(who, Place text) when isMember who ->
+        | MoveParty target -> toward (Id.ofElsewhere target)
+        | MoveCharacter(who, Place text) when isMember (Id.ofNpc who) ->
             if text.Trim().ToLowerInvariant() = "here" then here, dropped op else toward (LocationId text)
         | CreateLocation location when location.PartyEntersNow -> None, Ok op
         | other -> here, Ok other

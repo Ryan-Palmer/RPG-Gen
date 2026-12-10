@@ -24,6 +24,18 @@ let tests =
               Expect.equal json """{"AddCondition":{"who":"mira","condition":"Prone"}}""" ""
           }
 
+          test "stored ops in shapes the schema no longer offers still read and write the same (#131)" {
+              // Verbatim from `20261210-103242-t1-dev-new` pages.jsonl (refused first attempts).
+              for line in
+                  [ """{"UpdateDescription":{"target":{"Location":{"id":"cliff-foot"}},"text":"The ledge is narrow."}}"""
+                    """{"UpdateDescription":{"target":{"Quest":{"id":"find-the-bell"}},"text":"Find it."}}"""
+                    """{"MoveCharacter":{"who":"fenn","toward":"here"}}"""
+                    """{"MoveParty":{"toward":"saint-orla-s-steps"}}""" ] do
+                  match Json.deserialize<Op> line with
+                  | Ok op -> Expect.equal (Json.serialize op) line "the same JSON"
+                  | Error error -> failtestf "%s: %s" line error
+          }
+
           test "a case holding one record is unwrapped" {
               let json =
                   Json.serialize (

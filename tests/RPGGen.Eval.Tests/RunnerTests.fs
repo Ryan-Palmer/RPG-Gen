@@ -112,7 +112,7 @@ let tests =
                   Expect.equal page.Narration opening.Narration "only the events change"
               | Error error -> failtest error
 
-              let nobody = RPGGen.Core.MoveCharacter(RPGGen.Core.CharacterId "nobody", RPGGen.Core.Place "here")
+              let nobody = RPGGen.Core.MoveCharacter(RPGGen.Core.NpcId "nobody", RPGGen.Core.Place "here")
               Expect.isError (Runner.withSetup [ wolf; nobody ] opening) "a refused setup op is an error"
           }
 

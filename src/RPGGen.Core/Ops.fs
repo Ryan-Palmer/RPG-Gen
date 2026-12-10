@@ -58,9 +58,10 @@ type Op =
     | CreateItem of NewItem
     | CreateLocation of NewLocation
     | AddExit of from: LocationId * toward: LocationId * label: string
-    /// NPCs only: the party never splits (see docs/rules-cuts.md).
-    | MoveCharacter of who: CharacterId * toward: Place
-    | MoveParty of toward: LocationId
+    /// NPCs only: the party never splits (see docs/rules-cuts.md). The schema offers only NPCs (#131).
+    | MoveCharacter of who: NpcId * toward: Place
+    /// The schema offers only places other than the party's (#131).
+    | MoveParty of toward: ElsewhereId
     | TransferItem of item: ItemId * toward: Destination
     | DestroyItem of item: ItemId * reason: string
     /// Hazards other than falls (traps, fire, poison, freezing water), never attacks. Code rolls by severity and level.
@@ -89,7 +90,8 @@ type Op =
     | Unequip of who: CharacterId * item: ItemId
     | SpendResource of who: CharacterId * resource: string * amount: int
     | ChangeGold of who: CharacterId * cp: int // negative spends
-    | UpdateDescription of target: EntityRef * text: string
+    /// A person or a thing (#131): a place keeps its description.
+    | UpdateDescription of target: Described * text: string
     /// Foes who strike first, or an ambush (#101, docs/combat-rounds.md §3.1): present, alive, Hostile NPCs. Code
     /// rolls initiative at commit (the surprised party at Disadvantage); round 1 is the next page. Hidden from the
     /// model until its measured prompt change.

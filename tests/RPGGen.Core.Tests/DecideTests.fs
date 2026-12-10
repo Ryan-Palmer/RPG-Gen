@@ -155,35 +155,34 @@ let tests =
               let tam = CharacterId "old-tam"
               let beach = world.PartyLocation
               let cave = LocationId "ledge-cave"
+              let party (place: LocationId) = MoveParty(ElsewhereId(Id.location place))
+              let move (who: CharacterId) place = MoveCharacter(NpcId(Id.character who), Place place)
               let shape ops = Mechanics.shapeMoves world ops |> fun (keep, dropped) -> keep, dropped |> List.map _.Op
 
-              Expect.equal (shape [ MoveParty beach ]) ([], [ MoveParty beach ]) "MoveParty to where the party is"
-              Expect.equal (shape [ MoveParty cave ]) ([ MoveParty cave ], []) "a real move is kept"
+              Expect.equal (shape [ party beach ]) ([], [ party beach ]) "MoveParty to where the party is"
+              Expect.equal (shape [ party cave ]) ([ party cave ], []) "a real move is kept"
 
               Expect.equal
-                  (shape [ MoveCharacter(miraId, Place "cave") ] |> fst)
-                  [ MoveParty(LocationId "cave") ]
+                  (shape [ move miraId "cave" ] |> fst)
+                  [ party (LocationId "cave") ]
                   "a member's move becomes MoveParty; Decide judges the place"
 
               Expect.equal
-                  (shape [ MoveCharacter(miraId, Place "here"); MoveCharacter(bram, Place(Id.location beach)) ])
-                  ([], [ MoveCharacter(miraId, Place "here"); MoveCharacter(bram, Place(Id.location beach)) ])
+                  (shape [ move miraId "here"; move bram (Id.location beach) ])
+                  ([], [ move miraId "here"; move bram (Id.location beach) ])
                   "a member moved here, or to where the party is: dropped"
 
               Expect.equal
-                  (shape [ MoveCharacter(miraId, Place "ledge-cave"); MoveCharacter(bram, Place "ledge-cave") ])
-                  ([ MoveParty cave ], [ MoveCharacter(bram, Place "ledge-cave") ])
+                  (shape [ move miraId "ledge-cave"; move bram "ledge-cave" ])
+                  ([ party cave ], [ move bram "ledge-cave" ])
                   "each member to the same place: the party moves once"
 
               Expect.equal
-                  (shape [ MoveParty cave; MoveParty beach ])
-                  ([ MoveParty cave; MoveParty beach ], [])
+                  (shape [ party cave; party beach ])
+                  ([ party cave; party beach ], [])
                   "a move back after a move is a real move"
 
-              Expect.equal
-                  (shape [ MoveCharacter(tam, Place "here") ])
-                  ([ MoveCharacter(tam, Place "here") ], [])
-                  "an NPC's move is untouched"
+              Expect.equal (shape [ move tam "here" ]) ([ move tam "here" ], []) "an NPC's move is untouched"
 
               let entered =
                   CreateLocation
@@ -196,12 +195,12 @@ let tests =
                         PartyEntersNow = true }
 
               Expect.equal
-                  (shape [ entered; MoveParty beach ])
-                  ([ entered; MoveParty beach ], [])
+                  (shape [ entered; party beach ])
+                  ([ entered; party beach ], [])
                   "after entering a new place, a move back is kept"
 
               // Applied: the converted move takes the party up to the cave, with nothing rejected.
-              let after, _ = apply world (shape [ MoveCharacter(miraId, Place "ledge-cave") ] |> fst)
+              let after, _ = apply world (shape [ move miraId "ledge-cave" ] |> fst)
               Expect.equal after.PartyLocation cave "the party moved"
           }
 
@@ -639,11 +638,11 @@ let tests =
           }
 
           test "the party never splits" {
-              decide [ 1 ] world (MoveCharacter(miraId, Place "ledge-cave")) |> rejectedWith 1
+              decide [ 1 ] world (MoveCharacter(NpcId "mira", Place "ledge-cave")) |> rejectedWith 1
           }
 
           test "the party moves together along exits" {
-              let moved, events = apply world [ MoveParty(LocationId "ledge-cave") ]
+              let moved, events = apply world [ MoveParty(ElsewhereId "ledge-cave") ]
               Expect.equal moved.PartyLocation (LocationId "ledge-cave") ""
               Expect.equal (mira' moved).Location moved.PartyLocation ""
               Expect.equal (bram' moved).Location moved.PartyLocation ""
@@ -663,7 +662,7 @@ let tests =
                               WayBack = ""
                               PartyEntersNow = false } ]
 
-              decide [ 1 ] withIsle (MoveParty(LocationId "far-isle")) |> rejectedWith 1
+              decide [ 1 ] withIsle (MoveParty(ElsewhereId "far-isle")) |> rejectedWith 1
           }
 
           test "the party enters a new place only by a route from where it is (#83)" {
@@ -729,7 +728,7 @@ let tests =
               decide [ 1 ] stocked (TransferItem(ItemId "bone", Destination "mira")) |> rejectedWith 1
               decide [ 1 ] stocked (TransferItem(ItemId "mira-rope", Destination "ledge-cave")) |> rejectedWith 1
 
-              let apart, _ = apply stocked [ MoveCharacter(tamId, Place "ledge-cave") ]
+              let apart, _ = apply stocked [ MoveCharacter(NpcId "old-tam", Place "ledge-cave") ]
               decide [ 1 ] apart (TransferItem(ItemId "lamp", Destination "mira")) |> rejectedWith 1
               decide [ 1 ] apart (TransferItem(ItemId "coin", Destination "mira")) |> rejectedWith 1
               decide [ 1 ] apart (TransferItem(ItemId "mira-rope", Destination "old-tam")) |> rejectedWith 1

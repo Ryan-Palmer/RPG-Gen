@@ -377,13 +377,13 @@ let opOf (world: World) (fact: TableFact) : Op =
     match fact with
     | Fact(key, value) -> SetFact(key, value)
     | Lore text -> AddLore text
-    | Describe(Character id as target, text) ->
+    | Describe(Character id, text) ->
         let known = world.Characters.TryFind id |> Option.map _.Description |> Option.defaultValue ""
-        UpdateDescription(target, addDetail known text)
-    | Describe(Item id as target, text) ->
+        UpdateDescription(Described.Character id, addDetail known text)
+    | Describe(Item id, text) ->
         let known = world.Items.TryFind id |> Option.map _.Description |> Option.defaultValue ""
-        UpdateDescription(target, addDetail known text)
-    | Describe(target, text) -> UpdateDescription(target, text)
+        UpdateDescription(Described.Item id, addDetail known text)
+    | Describe(target, text) -> UpdateDescription(Described.ofEntity target, text)
 
 /// The answer given when a fact the DM wanted to tell is refused: nothing is invented.
 let cannotTell = "You can't tell from here."
@@ -417,11 +417,12 @@ let private told (world: World) (op: Op) : string list =
     | SetFact(key, _) when world.Facts.ContainsKey(Slug.ofName key) -> [ "that is already settled" ]
     | SetFact _
     | AddLore _ -> []
-    | UpdateDescription(Character id, _) when not (List.contains id characters) -> [ "the party cannot see them" ]
-    | UpdateDescription(Item id, _) when not (List.contains id items) -> [ "the party cannot see it" ]
-    | UpdateDescription(Quest id, _) when not (List.contains id quests) -> [ "the party knows no such quest" ]
+    | UpdateDescription(Described.Character id, _) when not (List.contains id characters) ->
+        [ "the party cannot see them" ]
+    | UpdateDescription(Described.Item id, _) when not (List.contains id items) -> [ "the party cannot see it" ]
+    | UpdateDescription(Described.Quest id, _) when not (List.contains id quests) -> [ "the party knows no such quest" ]
     // A quest's description is its goal: the story sets it, never a table answer.
-    | UpdateDescription(Quest _, _) -> [ "a quest's goal is the story's to change" ]
+    | UpdateDescription(Described.Quest _, _) -> [ "a quest's goal is the story's to change" ]
     | UpdateDescription _ -> []
     | _ -> [ "a table answer may only set facts, lore or a description" ]
 
@@ -433,9 +434,10 @@ let private restates (world: World) (op: Op) =
     match op with
     | SetFact(key, value) -> world.Facts.TryFind(Slug.ofName key) = Some value
     | AddLore text -> world.Lore |> List.contains text
-    | UpdateDescription(Character id, text) ->
+    | UpdateDescription(Described.Character id, text) ->
         world.Characters.TryFind id |> Option.exists (fun character -> character.Description = text)
-    | UpdateDescription(Item id, text) -> world.Items.TryFind id |> Option.exists (fun item -> item.Description = text)
+    | UpdateDescription(Described.Item id, text) ->
+        world.Items.TryFind id |> Option.exists (fun item -> item.Description = text)
     | _ -> false
 
 /// A description that is only its target's name ("Mira" for Mira, "Shortsword" for her shortsword): it tells nothing

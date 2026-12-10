@@ -83,8 +83,8 @@ let genOp (current: World) : Gen<Op> =
               (Gen.oneof [ Gen.constant None; anyPlace |> Gen.map Some ])
               (pick [ true; false ])
           Gen.map2 (fun from towards -> AddExit(from, towards, "a path")) anyLocation anyLocation
-          Gen.map2 (fun character place -> MoveCharacter(character, place)) anyCharacter anyPlace
-          anyLocation |> Gen.map MoveParty
+          Gen.map2 (fun character place -> MoveCharacter(NpcId(Id.character character), place)) anyCharacter anyPlace
+          anyLocation |> Gen.map (fun place -> MoveParty(ElsewhereId(Id.location place)))
           Gen.map2 (fun item destination -> TransferItem(item, destination)) anyItem anyDestination
           anyItem |> Gen.map (fun item -> DestroyItem(item, "smashed"))
           Gen.map3
@@ -120,7 +120,10 @@ let genOp (current: World) : Gen<Op> =
           Gen.map2 (fun character item -> Equip(character, item)) anyCharacter anyItem
           Gen.map2 (fun character item -> Unequip(character, item)) anyCharacter anyItem
           Gen.map2 (fun character copper -> ChangeGold(character, copper)) anyCharacter (Gen.choose (-2000, 2000))
-          Gen.map2 (fun target text -> UpdateDescription(target, text)) anyTarget (pick [ "changed"; "" ])
+          Gen.map2
+              (fun target text -> UpdateDescription(Described.ofEntity target, text))
+              anyTarget
+              (pick [ "changed"; "" ])
           Gen.map2 (fun character amount -> SpendResource(character, "focus", amount)) anyCharacter small ]
 
 /// A sequence of ops generated step by step, so item ids include ones created along the way.

@@ -761,7 +761,7 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
 
     | MoveCharacter(who, toward) ->
         validation {
-            let! character = findCharacter world who
+            let! character = findCharacter world (Id.ofNpc who)
             and! destination = place world toward
 
             do!
@@ -776,7 +776,7 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
 
     | MoveParty toward ->
         validation {
-            let! destination = findLocation world toward
+            let! destination = findLocation world (Id.ofElsewhere toward)
 
             do!
                 require
@@ -1163,17 +1163,17 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
 
     | UpdateDescription(target, text) ->
         validation {
-            let! () = entityExists world target
+            let! () = entityExists world target.Entity
 
             and! () =
                 require
                     [ notBlank "text" text
                       (match target with
-                       | Location _ -> false
+                       | Described.Location _ -> false
                        | _ -> true),
                       "a place keeps its description; mark lasting changes with SetTag (e.g. 'flooded', 'burned') or SetFact" ]
 
-            return [ DescriptionUpdated(target, text) ]
+            return [ DescriptionUpdated(target.Entity, text) ]
         }
 
     // No events here: initiative is rolled at commit (`Combat.ambush`), against the page's final world.
