@@ -457,7 +457,7 @@ function galleryPlate(page: Page, view: StoryView, actions: PanelActions): HTMLE
         "span",
         { class: "gallery-empty" },
         el("span", { class: "gallery-shot", text: page.Shot?.Shot ?? (opening ? view.Header.Title : "No shot was set down for this plate.") }),
-        el("span", { class: "gallery-note", text: "Plate to be engraved" }),
+        el("span", { class: "gallery-note", text: "Plate to be drawn" }),
       );
   const open = el(
     "button",

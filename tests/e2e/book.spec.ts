@@ -178,8 +178,8 @@ test.describe("the book", () => {
     await settledOn(page, number);
     const plate = page.locator("#left-page .plate-placeholder.engraving");
     await expect(plate).toBeVisible();
-    await expect(plate.locator(".plate-note")).toHaveText("The engraver is at work");
-    await expect(page.locator("#status")).toHaveText("The engraver cuts the plate…");
+    await expect(plate.locator(".plate-note")).toHaveText("The illustrator is at work");
+    await expect(page.locator("#status")).toHaveText("The illustrator draws the plate…");
     await expect(page.locator("#input")).toBeEnabled();
     await expect(page.locator("#undo")).toBeHidden();
     await shot(page, "plate-engraving");

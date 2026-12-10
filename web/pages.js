@@ -8,7 +8,7 @@ export function leftPage(page, context) {
         ? el("img", { class: "plate-image", src: storyFile(context.storyId, page.Image, page.ImagePrompt), alt: page.Shot?.Shot ?? (isOpening(page) ? `Frontispiece: ${context.title}` : "") })
         : el("div", { class: context.engraving ? "plate-placeholder engraving" : "plate-placeholder" }, el("div", { class: "plate-hatch" }), el("div", { class: "plate-vignette" }, page.Shot
             ? el("p", { class: "plate-shot", text: page.Shot.Shot })
-            : el("p", { class: "plate-shot", text: isOpening(page) ? context.title : "The engraver has not yet cut this plate." }), page.Shot?.Mood ? el("p", { class: "plate-mood", text: page.Shot.Mood }) : null, el("p", { class: "plate-note", text: context.engraving ? "The engraver is at work" : "Plate to be engraved" })));
+            : el("p", { class: "plate-shot", text: isOpening(page) ? context.title : "The illustrator has not yet drawn this plate." }), page.Shot?.Mood ? el("p", { class: "plate-mood", text: page.Shot.Mood }) : null, el("p", { class: "plate-note", text: context.engraving ? "The illustrator is at work" : "Plate to be drawn" })));
     const corners = ["top-left", "top-right", "bottom-left", "bottom-right"].map((position) => svg(corner, `plate-corner ${position}`));
     const caption = isOpening(page)
         ? el("p", { class: "plate-caption" }, el("span", { class: "plate-number", text: "Frontispiece." }), " ", context.title)
@@ -153,7 +153,7 @@ const stageWords = {
     repairing: "The rules are consulted…",
     narrating: "The tale is set down…",
     // After the page is shown, while its picture is drawn (the status line; the quill is free).
-    illustrating: "The engraver cuts the plate…",
+    illustrating: "The illustrator draws the plate…",
     // A turn sent while the last page's picture is still drawn: the server waits for it.
     waiting: "The engraver finishes the last plate…",
 };
