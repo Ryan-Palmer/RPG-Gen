@@ -360,7 +360,8 @@ module Combat =
     type private State =
         {
             Outcome: RoundOutcome
-            /// Who declared a Dodge this round (an order, or a foe left with nobody to fight).
+            /// Who is dodging now: from its own turn (an order, or a foe left with nobody to fight) to the start of its
+            /// next, so a Dodge from last round lasts until the dodger's turn this round.
             Dodgers: Set<CharacterId>
         }
 
@@ -543,7 +544,10 @@ module Combat =
                      | Ok() -> "")
                 ))
                 []
-        | Dodge _
+        // A Dodge starts on the dodger's turn and lasts until the start of its next (SRD 5.2.1).
+        | Dodge _ ->
+            { add state (Unrolled actor.Id) [] with
+                Dodgers = state.Dodgers.Add actor.Id }
         | NoRoll _ -> add state (Unrolled actor.Id) []
         | Impossible reason -> add state (Refused(actor.Id, reason)) []
         | TakeRest _ -> add state (Refused(actor.Id, "there is no resting in a fight")) []
@@ -638,8 +642,9 @@ module Combat =
     /// first order is its action; a second is Refused ("one action per round") after its turn; orders from anyone
     /// outside the order are Refused at the end. A foe that yielded, or anyone not here, is Skipped. When the whole
     /// party yields, the foes accept: their turns are Skipped and the round ends the fight Surrendered (no XP). Every die on a turn comes from the turn-taker's stream (`streamOf`;
-    /// `streams` in play, fixed rolls per id in tests). Round end is `endRound`.
-    let round (streamOf: CharacterId -> Rng) (world: World) (orders: PlannedAction list) =
+    /// `streams` in play, fixed rolls per id in tests). `dodging`: who dodged last round (`lastDodgers`), still
+    /// protected until their own turn. Round end is `endRound`.
+    let round (streamOf: CharacterId -> Rng) (dodging: Set<CharacterId>) (world: World) (orders: PlannedAction list) =
         let empty =
             { Outcome =
                 { World = world
@@ -658,8 +663,6 @@ module Combat =
 
             let first = orders |> List.filter (fun order -> inOrder order.Actor) |> List.distinctBy _.Actor
 
-            let dodgers = first |> List.filter _.Kind.IsDodge |> List.map _.Actor |> Set.ofList
-
             let standingAtStart = start.Order |> List.map _.Id |> List.filter (standing world) |> Set.ofList
 
             let leaving = fleeing world start first
@@ -669,6 +672,11 @@ module Combat =
                 start.Order
                 |> List.fold
                     (fun (state: State) combatant ->
+                        // The start of a turn ends the combatant's last Dodge, whether or not it can act now.
+                        let state =
+                            { state with
+                                Dodgers = state.Dodgers.Remove combatant.Id }
+
                         let afterTurn =
                             match state.Outcome.World.Characters.TryFind combatant.Id with
                             | None -> add state (Skipped(combatant.Id, "gone")) []
@@ -694,7 +702,8 @@ module Combat =
                         |> List.fold
                             (fun state order -> add state (Refused(order.Actor, "one action per round")) [])
                             afterTurn)
-                    { empty with Dodgers = dodgers }
+                    { empty with
+                        Dodgers = dodging |> Set.filter inOrder }
 
             let played =
                 match leaving, surrender with
@@ -796,6 +805,10 @@ module Combat =
         else
             (attacked |> List.map (fun id -> id, Close)) @ others |> List.truncate room
 
+    /// Who dodged last round (its orders), still protected until their own turn this round.
+    let lastDodgers (lastRound: PlannedAction list) =
+        lastRound |> List.filter _.Kind.IsDodge |> List.map _.Actor |> Set.ofList
+
     /// Play a round page: on round 1 (`world` has no fight and `foes` is not empty) the fight starts first, with
     /// initiative; then every combatant without an order gets code's default (`withDefaults`; `lastRound` is the
     /// previous round page's Actions) and the round runs. None if there is no fight to play.
@@ -829,7 +842,7 @@ module Combat =
             begun.Combat
             |> Option.map (fun fight ->
                 let all, defaulted = withDefaults begun fight lastRound orders
-                let outcome = round (streams storySeed page fight) begun all
+                let outcome = round (streams storySeed page fight) (lastDodgers lastRound) begun all
 
                 let position id =
                     fight.Order

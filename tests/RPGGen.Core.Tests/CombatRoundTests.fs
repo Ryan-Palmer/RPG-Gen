@@ -75,6 +75,9 @@ let private order actor kind : PlannedAction =
       Intent = "fights"
       Kind = kind }
 
+/// A round with no Dodge carried over from the last one.
+let private freshRound streamOf (current: World) orders = Combat.round streamOf Set.empty current orders
+
 let private attack actor target weapon = order actor (Attack(target, weapon))
 let private dodge actor = order actor (Dodge "on guard")
 
@@ -419,7 +422,7 @@ let private roundTests =
               let current = arena |> withHp bramId 3 |> fighting [ foe wolfId 20 Close; party bramId 10 ]
               // Bite +4: 15 hits AC 18, and at least 3 damage downs Bram at 3 HP.
               let outcome =
-                  Combat.round
+                  freshRound
                       (dice [ wolfId, [ 15; 1; 1 ]; bramId, [] ])
                       current
                       [ attack wolfId bramId None; attack bramId wolfId (weaponOf bramId current) ]
@@ -442,7 +445,7 @@ let private roundTests =
                   |> fighting [ party miraId 20; foe wolfId 15 Close; party bramId 10; foe greyId 5 Close ]
 
               let outcome =
-                  Combat.round
+                  freshRound
                       (dice [ miraId, [ 15; 3 ]; wolfId, []; bramId, [ 15; 5 ]; greyId, [ 2 ] ])
                       current
                       [ attack miraId wolfId (weaponOf miraId current)
@@ -463,34 +466,48 @@ let private roundTests =
               Expect.equal outcome.Fallbacks [ bramId ] "Bram's target was changed"
           }
 
-          test "a Dodge covers the whole round, even against a foe who acts first" {
-              let current = arena |> fighting [ foe wolfId 20 Close; party bramId 10 ]
+          test "a Dodge starts on the dodger's turn and lasts until the start of its next (SRD 5.2.1, #123)" {
+              let current = arena |> fighting [ foe wolfId 20 Close; party bramId 10; foe greyId 5 Close ]
+              let orders = [ attack wolfId bramId None; dodge bramId; attack greyId bramId None ]
+              let rolls = dice [ wolfId, [ 15; 3 ]; greyId, [ 15; 3 ]; bramId, [] ]
 
-              let outcome =
-                  Combat.round
-                      (dice [ wolfId, [ 15; 3 ]; bramId, [] ])
-                      current
-                      [ attack wolfId bramId None; dodge bramId ]
-
-              match outcome.Rolls with
-              | [ Attacked(_, _, _, roll, _, false, _, _); Unrolled dodger ] ->
-                  Expect.equal
-                      (roll.Faces, roll.Kept, roll.Advantage)
-                      ([ 15; 3 ], 3, Disadvantage)
-                      "Disadvantage: 3 kept"
-
-                  Expect.equal dodger bramId "the Dodge is Bram's turn"
-              | other -> failtestf "%A" other
-
-              let downed = Evolve.fold current [ ConditionAdded(bramId, Stunned, None) ]
-
-              let stunned =
-                  Combat.round (dice [ wolfId, [ 15; 3 ] ]) downed [ attack wolfId bramId None; dodge bramId ]
+              let advantages (outcome: RoundOutcome) =
+                  outcome.Rolls
+                  |> List.choose (function
+                      | Attacked(attacker, _, _, roll, _, _, _, _) -> Some(attacker, roll.Advantage)
+                      | _ -> None)
 
               Expect.equal
-                  (d20Of stunned.Rolls.Head).Advantage
-                  Advantage
+                  (advantages (Combat.round rolls Set.empty current orders))
+                  [ wolfId, Normal; greyId, Disadvantage ]
+                  "a new Dodge: the wolf strikes before it, the grey wolf after"
+
+              Expect.equal
+                  (advantages (Combat.round rolls (set [ bramId ]) current orders))
+                  [ wolfId, Disadvantage; greyId, Disadvantage ]
+                  "last round's Dodge still covers Bram until his turn, and the new one after it"
+
+              let noNewDodge = [ attack wolfId bramId None; order bramId (NoRoll "looks"); attack greyId bramId None ]
+
+              Expect.equal
+                  (advantages (Combat.round rolls (set [ bramId ]) current noNewDodge))
+                  [ wolfId, Disadvantage; greyId, Normal ]
+                  "last round's Dodge ends at the start of Bram's turn"
+
+              let stunned = Evolve.fold current [ ConditionAdded(bramId, Stunned, None) ]
+
+              Expect.equal
+                  (advantages (
+                      Combat.round (dice [ wolfId, [ 15; 3 ]; greyId, [ 15; 3 ] ]) (set [ bramId ]) stunned orders
+                   )
+                   |> List.head)
+                  (wolfId, Advantage)
                   "a Stunned dodger has no Dodge (and is easier to hit)"
+
+              Expect.equal
+                  (Combat.lastDodgers [ dodge bramId; attack wolfId bramId None ])
+                  (set [ bramId ])
+                  "last round's dodgers come from its orders"
           }
 
           test "melee moves in from Near; from Far the turn is spent closing" {
@@ -498,7 +515,7 @@ let private roundTests =
               let near = arena |> fighting [ party miraId 20; foe wolfId 10 Near ]
 
               let closing =
-                  Combat.round
+                  freshRound
                       (dice [ miraId, [ 15; 3 ]; wolfId, [ 2 ] ])
                       near
                       [ attack miraId wolfId shortsword; attack wolfId miraId None ]
@@ -509,7 +526,7 @@ let private roundTests =
               let far = arena |> fighting [ party miraId 20; foe wolfId 10 Far ]
               // The wolf, now Near, closes and bites in its own turn.
               let spent =
-                  Combat.round
+                  freshRound
                       (dice [ miraId, []; wolfId, [ 2 ] ])
                       far
                       [ attack miraId wolfId shortsword; attack wolfId miraId None ]
@@ -527,7 +544,7 @@ let private roundTests =
                   let current = arena |> fighting [ foe scoutId 20 zone; party miraId 10 ]
 
                   let outcome =
-                      Combat.round
+                      freshRound
                           (dice [ scoutId, [ 15; 3; 4 ]; miraId, [] ])
                           current
                           [ attack scoutId miraId (Some longbow); order miraId (NoRoll "waits") ]
@@ -546,7 +563,7 @@ let private roundTests =
                   |> fighting [ foe wolfId 20 Close; party miraId 15; party bramId 10; foe greyId 5 Close ]
 
               let outcome =
-                  Combat.round
+                  freshRound
                       (dice [ wolfId, [ 2 ]; miraId, []; bramId, []; greyId, [ 2 ] ])
                       current
                       [ attack wolfId greyId None; attack miraId bramId None; dodge bramId; attack greyId tamId None ]
@@ -567,7 +584,7 @@ let private roundTests =
               let current = arena |> fighting [ party miraId 20; foe wolfId 10 Close ]
 
               let outcome =
-                  Combat.round
+                  freshRound
                       (dice [ miraId, []; wolfId, [ 2 ] ])
                       current
                       [ order miraId (TakeRest ShortRest)
@@ -590,7 +607,7 @@ let private roundTests =
               let cave = LocationId "ledge-cave"
 
               let outcome =
-                  Combat.round
+                  freshRound
                       (dice [ miraId, []; bramId, [] ])
                       current
                       [ order miraId (Flee cave); order bramId (Yield "enough") ]
@@ -655,7 +672,7 @@ let private roundTests =
               let play advantage =
                   let streams = Combat.streams seed 4 (combatOf current)
 
-                  Combat.round
+                  freshRound
                       streams
                       current
                       [ order miraId (Check("listens", SkillCheck Perception, Medium, advantage))
@@ -729,7 +746,7 @@ let private playFight ((seed, _, _) as fight) =
                 Kind = Attack(wolfId, weaponOf attacker current) } ]
 
     let orders, _ = Combat.withDefaults current combat lastRound []
-    Combat.round (Combat.streams seed 4 combat) current orders
+    freshRound (Combat.streams seed 4 combat) current orders
 
 // ---------- round timers (#103) ----------
 
