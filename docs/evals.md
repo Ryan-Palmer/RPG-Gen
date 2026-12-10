@@ -824,7 +824,7 @@ silhouette" (1, portrait). On the other 113: agreement at 0.50 89% (101/113) aga
 (12/108) against 15% (19/123), false yes 0/5, control false yes 0/110; always-yes scores 96% (108/113). At 0.05:
 92% (104/113) against 91% (117/128). The rise is the removal of those items, **not a better judge**. `images calibrate
 <run> --sweep` on the saved run still prints the old numbers: it scores the questions the run asked, with the text they
-had. The new questions ("woman", "halfling woman", "broad man in his forties") have no labels until the set is redrawn
+had. Reproduce: `dotnet fsi spikes/phase3/size_labels.fsx <run>`. The new questions ("woman", "halfling woman", "broad man in his forties") have no labels until the set is redrawn
 and Ryan labels them.
 
 ### Portrait-only attributes (#114; rule written 10 Dec, before it was run on any answer)
