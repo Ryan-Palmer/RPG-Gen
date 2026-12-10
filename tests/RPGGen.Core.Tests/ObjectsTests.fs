@@ -42,6 +42,24 @@ let objects =
               allowed "bram" "Bram pays with his silver." "silver"
           }
 
+          test "British spelling and more of the body pass (#148)" {
+              allowed "mira" "Mira tightens her armour." "her armour" // she wears Leather Armor
+              allowed "mira" "Mira tightens the straps of her armour." "armour straps"
+              allowed "mira" "Mira ties back her hair." "her hair"
+              allowed "bram" "Bram strokes his beard." "his beard"
+              allowed "mira" "Mira wipes her face." "her face"
+              // Near misses: still refused, and the refusal shows the thing without the possessive.
+              Expect.equal
+                  (check "mira" "Mira raises her lantern." (Some "her lantern"))
+                  (Some "Mira has no lantern")
+                  "no her"
+
+              Expect.equal
+                  (check "mira" "Mira draws her colourful banner." (Some "her colourful banner"))
+                  (Some "Mira has no colourful banner")
+                  ""
+          }
+
           test "no money when the purse is empty" {
               let broke =
                   { world.Characters[CharacterId "bram"] with

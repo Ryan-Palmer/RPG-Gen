@@ -61,7 +61,19 @@ let private body =
           "elbow"
           "palm"
           "mouth"
-          "breath" ]
+          "breath"
+          "hair"
+          "beard"
+          "face"
+          "nose"
+          "neck"
+          "chin"
+          "cheek"
+          "brow"
+          "lip"
+          "wrist"
+          "throat"
+          "thumb" ]
 
 let private stop =
     set
@@ -99,13 +111,23 @@ let private stop =
           "old"
           "null" ]
 
-/// Lower-case content words, each also in a naive singular ("arrows" -> "arrow").
+/// A word in British spelling also in American, and the other way round: "armour" and "armor" (#148).
+let private spellings (word: string) =
+    if word.Length > 4 && word.EndsWith "our" then
+        [ word; word[.. word.Length - 3] + "r" ]
+    elif word.Length > 4 && word.EndsWith "or" && not (word.EndsWith "oor") then
+        [ word; word[.. word.Length - 2] + "ur" ]
+    else
+        [ word ]
+
+/// Lower-case content words, each also in a naive singular ("arrows" -> "arrow") and in its other spelling.
 let words (text: string) =
     Regex.Matches(text.ToLowerInvariant(), "[a-z]+")
     |> Seq.map _.Value
     |> Seq.filter (fun word -> word.Length >= 2 && not (stop.Contains word))
     |> Seq.collect (fun word ->
         if word.EndsWith 's' && word.Length > 3 then [ word; word[.. word.Length - 2] ] else [ word ])
+    |> Seq.collect spellings
     |> Set.ofSeq
 
 let private live (item: Item) = not (item.Tags.Contains "destroyed")
@@ -260,10 +282,8 @@ let private checkCued
             match head with
             | Assumed -> None
             | Money -> if actor.Gold > 0 then None else Some $"{actor.Name} has no money"
-            | Ammunition -> if ranged () then None else Some $"{actor.Name} has no weapon that shoots {given}"
-            | Gear ->
-                let shown = Regex.Replace(given, @"^(the|a|an)\s+", "", RegexOptions.IgnoreCase)
-                Some $"{actor.Name} has no {shown}"
+            | Ammunition -> if ranged () then None else Some $"{actor.Name} has no weapon that shoots {bare given}"
+            | Gear -> Some $"{actor.Name} has no {bare given}"
 
 /// Some reason when the action should be refused because the actor lacks the object the player gave them.
 let check (world: World) (actor: Character) (input: string) (objectWords: string option) =
