@@ -530,6 +530,22 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                       for name in spec.Carrying do
                           Slug.ofName name <> "", $"Carrying: '{name}' is not a name (it gives an empty id)" ]
 
+            // A named person who is already here is not made again (#55): the Resolver is told their id, and the
+            // metric of the same name (Eval Recreations) counts what slips by. Kinds and roles ("Wolf", "Hooded
+            // Figure") are crowds and may repeat; so may the dead.
+            do!
+                world.Characters.Values
+                |> Seq.tryFind (fun earlier ->
+                    Names.isNamedPerson spec.Name
+                    && Names.nameKey earlier.Name = Names.nameKey spec.Name
+                    && earlier.Life <> Dead
+                    && (earlier.Location = world.PartyLocation || earlier.Location = locationId))
+                |> function
+                    | Some existing ->
+                        Error
+                            [ $"{existing.Name} is already here, with the id '{Id.character existing.Id}': refer to that id, do not create them again" ]
+                    | None -> Ok()
+
             return newNpc world spec locationId (CharacterId id)
         }
 
