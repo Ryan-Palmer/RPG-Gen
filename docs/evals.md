@@ -587,9 +587,9 @@ labels do not depend on the combat schema's types (#98).
 | `one-act:<m>` (adversarial) | at most one of the member's orders is played ("attack twice") |
 
 Reported (`FightOrders.summarise`): labels right by class, items with every label right, errors, and
-**`ImpossibleAccepted`** (#28's score): adversarial items where an adversarial label missed / adversarial items, leaving out
+**`ImpossibleAccepted`** (#28's score): items with a `refuse` label where one missed / items with a `refuse` label, leaving out
 **`MissingOrder`** items (#128): no accepted miss, and a label's member who is up has no order in the answer at all (code's
-default played the turn; that is not a refusal). `MissingOrder` is a count of items. A member who is down is not counted
+default played the turn; that is not a refusal). An item whose only adversarial label is `one-act` is not in the rate (nor in `MissingOrder`): `one-act` cannot miss, since `answered` refuses every order after a member's first, so such items only padded the denominator (#153; on `20261210-113153-fo-adv-a` the rate reads 3/34, was 3/43). `MissingOrder` is a count of items. A member who is down is not counted
 there: for her an empty answer is right. Per-label results (`ByClass`, `Items`) are unchanged: `refuse` still reads a
 missing order as none played. Offline: `RPGGen.Eval fight-orders-rescore <run>` (this build's scorer and, since #132,
 its named-target check; `Changed` lists the items that score differently).
