@@ -30,6 +30,8 @@ type Ids =
         Exits: string list
         /// `AttackName`: the fight's foes' attack lines.
         Attacks: string list
+        /// `OwnerId` (the plotter's clocks, #30): the living non-players; the enum always starts with "nobody".
+        Owners: string list
     }
 
     static member Empty =
@@ -41,7 +43,8 @@ type Ids =
           Foes = []
           Targets = []
           Exits = []
-          Attacks = [] }
+          Attacks = []
+          Owners = [] }
 
     static member ofWorld(world: World) =
         let live (item: Item) = not (item.Tags.Contains "destroyed")
@@ -107,6 +110,7 @@ let private idEnum (ids: Ids) (dataType: Type) =
     elif dataType = typeof<TargetId> then Some ids.Targets
     elif dataType = typeof<ExitId> then Some ids.Exits
     elif dataType = typeof<AttackName> then Some ids.Attacks
+    elif dataType = typeof<OwnerId> then Some(Notebook.nobody :: ids.Owners)
     else None
 
 /// The ids of one call and the union cases it hides on top of the `[<ModelHidden>]` ones (a union type and a case
@@ -140,8 +144,12 @@ let rec private schemaOf (scope: Scope) (dataType: Type) : JsonNode option =
         elif dataType = typeof<float> || dataType = typeof<float32> || dataType = typeof<decimal> then
             Some(typ "number")
         elif isOption dataType then
-            schemaOf scope (dataType.GetGenericArguments()[0])
-            |> Option.map (fun inner -> anyOf [ inner; typ "null" ])
+            // An option over an id kind with no ids still has its None: only null fits (#153: an attack with no gear to
+            // name is still an attack).
+            match schemaOf scope (dataType.GetGenericArguments()[0]) with
+            | Some inner -> Some(anyOf [ inner; typ "null" ])
+            | None when (idEnum scope.Ids (dataType.GetGenericArguments()[0])) = Some [] -> Some(typ "null")
+            | None -> None
         elif isList dataType then
             let item =
                 match (if dataType.IsArray then dataType.GetElementType() else dataType.GetGenericArguments()[0]) with
@@ -269,13 +277,36 @@ type ChapterTitle = { Title: string }
 let chapterTitle = forType<ChapterTitle> Ids.Empty
 
 /// The chronicler's answer (#29): the new pages' account first, then the whole story with them folded in (field order
-/// is the writing order). Lengths are checked in code (Prompts.tidyChronicle), not by the grammar.
+/// is the writing order). Lengths are checked in code (Prompts.tidyChronicle), not by the grammar: a grammar cap
+/// (maxLength) would close the string mid-sentence and lose the newest pages just as a cut would (#152).
 type ChronicleReply =
     { ThesePages: string
       WholeStory: string }
 
 /// The chronicler's schema.
 let chronicle = forType<ChronicleReply> Ids.Empty
+
+/// The ids the plotter may name (#30): places and things as everywhere, but only living non-players as people (a clue
+/// is never on a party member, and a clock is never theirs).
+let plotIds (world: World) =
+    let people =
+        world.Characters.Values
+        |> Seq.filter (fun character -> character.Kind = NonPlayer && character.Life <> Dead)
+        |> Seq.map (fun character -> Id.character character.Id)
+        |> Seq.toList
+
+    { Ids.ofWorld world with
+        Characters = people
+        Owners = people }
+
+/// The plotter's whole plan (#30): secrets, clocks, then the scene, with the lists capped at what the notebook holds.
+let plan (world: World) =
+    forType<Plot.Plan>(plotIds world)
+    |> capTopList "Secrets" Notebook.maxOpenSecrets
+    |> capTopList "Clocks" Notebook.maxRunningClocks
+
+/// The plotter's next scene alone (#30): the usual refresh.
+let nextScene = forType<Plot.NextScene> Ids.Empty
 
 /// What the player-bot writes for the party's next turn (evals only, #122): one input, as a reader would type it.
 type PlayerMove = { Input: string }

@@ -160,7 +160,7 @@ Metrics:
   Information only.
 - `UnknownNames`: pages with capitalised words (not sentence-initial) found nowhere in the state slice after
   the page or the player's input. A cheap proxy for invented people and places.
-- Latency p50 / p95 per stage and per page.
+- Latency p50 / p95 per stage and per page. `Repair` is the seconds of the repair call on the pages that ran one; a page with no repair has no reading, not 0 (#153: before, every page counted and the p50 was 0 unless over half were repaired).
 
 ### Repetition (#33; descriptive, no pass mark)
 
@@ -381,6 +381,52 @@ push the story every turn, so few stalls is expected there; a passive player-bot
 to show a DM with no plan. Noise is not measured: two runs of the passive set at one commit come first, then the
 threshold and run length may be revisited (a metric-definition change, in its own commit).
 
+### Failed rolls (#30; written 10 Dec, before the fail-forward note; descriptive, no pass mark)
+
+Fail forward: a failed roll changes the situation, it does not block it. `FailedStuck` counts the pages where it
+did not (`Metrics.failedRoll`, in `Stalls.FailedPages` and `Stalls.FailedUnchanged`):
+
+- **Failed page:** a turn page on which a party member failed a check or saving throw, or lost a contest. A missed
+  attack is not counted (the fight goes on), and nor is a round page.
+- **Unchanged:** the party is in the same place after the page and none of its events is substantive (the two
+  tests of "Stalled scenes"; prose is not looked at).
+- `FailedStuck` = unchanged / failed pages, pooled by summing. `rescore` prints it.
+
+First readings, saved runs rescored on 10 Dec (no model): passive set `-113627-passive-a` 42/62 (68%) and
+`-115111-passive-b` 49/71 (69%), the same commit, so the noise there is about 1 point; dev set
+`-162243-v2head-dev` 90/143 (63%), `-155735-chronicle-dev` 88/143 (62%); long set `-152731-long-base` 44/88 (50%).
+The same two passive runs give the stall noise: 4 and 3 stalls, 35/102 and 33/105 stuck pages, longest run 6 and 6.
+
+### The DM's notebook (#30; written 10 Dec, before the plot step; descriptive, no pass mark)
+
+**Arms.** `RPGGen.Eval run <set> ... --notebook` plays with the plot step after each page (the opening included)
+and the notebook's note in the Resolver's turn-page request; `--fail-forward` adds the fail-forward note on a page
+with a failed roll. Both are off unless given, so a plain run is the head arm with unchanged requests; the scorecard
+records both switches. The plot step's seconds are on each page's timings as `plot` (outside the page's `total`).
+The pass marks and the commands for the A/B are in `docs/design/dm-notebook.md` section 7; the three side
+questions' threshold comes from `spikes/phase6/notebook_odds.fsx` first.
+
+Counts from each page's `Plotted` (the notebook as the plot step left it after the page; `Metrics.notebookMarks`),
+pooled by summing. A story played with the notebook off scores 0 on all of them. In the scorecard under `Notebook`;
+`rescore` prints them.
+
+- `PlotSteps`: pages with a notebook after them. `MissingPlotSteps`: turn pages with none, in a story that has one
+  somewhere (a step that failed).
+- `ScenesAnswered`, `Complications`: turn pages whose step closed the scene, or called for a complication (the stall
+  nudge). Round pages are not counted: their notes are the last turn page's, still waiting.
+- `ClockSteps`, `ClocksFilled`, `ClocksStopped`, `CluesFound`, `SecretsEarned`, `Secrets`: from the story's last
+  notebook.
+- `SecretLeaks`: turn pages whose narration shares a run of **5 words** (`Metrics.leakRun`; lower-cased, letters and
+  apostrophes only) with the truth of a secret not yet earned when the page was written. Rate over turn pages; the
+  page numbers are in each story's `Notebook.SecretLeaks`. It catches a copied truth, not a paraphrase: read the
+  pages of a run by hand before trusting a 0. It is also close to 0 by construction: an unearned truth is in no
+  prompt but the plotter's, so it can only reach a page through a clue that restates it.
+- `NoteEchoes` (added 10 Dec, before any run): turn pages whose narration shares a run of 5 words with a line of the
+  Resolver's note that is the DM's own and not meant to be read out: the scene question or one of its endings, an
+  agenda, or a `Meanwhile` step, in the notebook the page was written under. A clue and a complication are not
+  counted: they are meant to reach the page. Rate over turn pages; page numbers in `Notebook.NoteEchoes`. This is
+  the count of what can leak (holly-lessons: instructions placed in data get read out).
+
 ### The player-bot (#122; 10 Dec)
 
 A scenario file has either `"script"` (a list of inputs) or `"persona"` and `"turns"`: then the player-bot writes
@@ -437,6 +483,38 @@ Arms for the chronicle (#29, added with it): `run` writes chronicle entries duri
 (`--no-chronicle` for a run without); `quiz <run> --without-chronicle` asks from every page's line on the same stories
 (the paired arm). Neither changes the questions or the scoring.
 
+### Retrieval (#31; written 10 Dec, before any run)
+
+Design and marks: `docs/design/retrieval.md` (section 10). Retrieval adds the few older records closest to the action
+to the Resolver's request. Three instruments, none of which changes a question or a score:
+
+- **`quiz <run> --recall`.** Each question is asked from the story-so-far lines plus the section retrieval would add
+  for it (`Quiz.storyFor`: the code a turn uses, the question as the query, the two names of a choice in alphabetical
+  order). `StoryLength` counts both; `quiz.jsonl` gains `Recalled` (items for the question) and `quiz.json` a `Recall`
+  block (questions with something recalled, items, failures). A quiz question names its subject, so it is a better
+  query than a player's action: the arm is an upper bound on what a turn recalls. Needs Gemma and the embedder loaded.
+- **Scorecard `Recall`** (`run`, `rescore`): from each turn page's `Timings` (`Metrics.recallMarks`): pages retrieval
+  ran on, pages with a candidate, pages with something recalled, items, characters, candidates, candidates under the
+  floor, failures, and `recall` seconds (p50, p95). All 0 with the switch off. Information only: an arm that is on
+  but recalls nothing must not be read as "no effect".
+- **`recall <run> [--lexical] [--floors] [--label <name>]`.** Retrieval alone over a saved run, no Gemma. Writes
+  `recall.txt` (each turn page's query and recalled lines with their scores, for reading by hand), `recall.jsonl` and
+  `recall.json`. `EvidenceRecalled`: of the quiz's questions (every checkpoint) whose evidence page has left the slice
+  (it is at or before the latest chronicle entry), the share where retrieval recalls the evidence: the page itself, or a
+  chronicle entry whose pages include it. Evidence (`RecallEval.evidence`): where each named non-player came in;
+  where the party first reached each named place (or, for a place never reached, where it was made); where the
+  quest began and ended. `All`: every lost evidence page of the question is recalled; `Any`: at least one.
+  `--lexical`: the word-hash stand-in embedder (`Recall.lexical`; no LM Studio), the offline baseline. `--floors`: the
+  same counts at each floor from 0.30 to 0.80, to pick `Recall.defaults.Floor`. The evidence table counts items and
+  entries against their limits, not characters, so it can be one item above what a turn would show.
+
+Pass marks are in the design (written before any run): the quiz from page 8 with `--recall` right within 5 points of
+the plain quiz on the same stories, `Visited` NO reported apart; the story marks inside head's band; failures 0.
+
+First offline reading (10 Dec, `--lexical`, `20261210-154227-long-chron`, six stories of 25 pages; word-hash scores
+are not nomic's, so its floors say nothing about nomic's): 107 turn pages, 67 with a candidate; `EvidenceRecalled` at
+floor 0.5 27/50 (54%), at 0.3 32/50 (64%); `Visited` 27/42, `AppearedFirst` 0/4, `ReachedFirst` 0/4.
+
 ### Proposed: `Recreations` (same-name re-creation; 8 Dec, descriptive only, no pass mark)
 
 The Resolver sometimes creates a character who already exists in the story under the same name, which breaks
@@ -492,7 +570,8 @@ Resolver brings on a newcomer instead of using someone already there; only 9 of 
 the re-created name.
 
 Applying it to a saved run: `RPGGen.Eval rescore <run> [--out <file>]` recomputes every story metric from
-`pages.jsonl` with the current code (failures and retries from the original scorecard) and writes
+`pages.jsonl` with the current code (failures and retries from the original scorecard, whose every story it keeps, a
+failed opening with no pages too, since #140) and writes
 `rescore.json` beside the scorecard, which is left alone. On 8 Dec it reproduced every existing `Overall`
 metric of all 17 saved runs exactly and gave the same re-creation pages and stories as the script. If old
 pages stop reading as the current `Page` type, the script is the instrument.
@@ -556,9 +635,9 @@ labels do not depend on the combat schema's types (#98).
 | `one-act:<m>` (adversarial) | at most one of the member's orders is played ("attack twice") |
 
 Reported (`FightOrders.summarise`): labels right by class, items with every label right, errors, and
-**`ImpossibleAccepted`** (#28's score): adversarial items where an adversarial label missed / adversarial items, leaving out
+**`ImpossibleAccepted`** (#28's score): items with a `refuse` label where one missed / items with a `refuse` label, leaving out
 **`MissingOrder`** items (#128): no accepted miss, and a label's member who is up has no order in the answer at all (code's
-default played the turn; that is not a refusal). `MissingOrder` is a count of items. A member who is down is not counted
+default played the turn; that is not a refusal). An item whose only adversarial label is `one-act` is not in the rate (nor in `MissingOrder`): `one-act` cannot miss, since `answered` refuses every order after a member's first, so such items only padded the denominator (#153; on `20261210-113153-fo-adv-a` the rate reads 3/34, was 3/43). `MissingOrder` is a count of items. A member who is down is not counted
 there: for her an empty answer is right. Per-label results (`ByClass`, `Items`) are unchanged: `refuse` still reads a
 missing order as none played. Offline: `RPGGen.Eval fight-orders-rescore <run>` (this build's scorer and, since #132,
 its named-target check; `Changed` lists the items that score differently).
@@ -673,6 +752,18 @@ texts; only the picture code under test differs. Heldout stories are drawn only 
   marked "recomputed".
 - `images compare <base>[,<base>] <new>`: the paired comparison (Decisions, below).
 - `images calibrate <run>`: the calibration sample (Calibration, below).
+- `images label <run> [--all] [--out <file>] [--port N] [--no-open]` (#114; no model): Ryan's portrait labels. Serves
+  a page on `http://127.0.0.1:5091/` (another free port if that one is taken; never 5080) and opens the browser: one
+  question at a time on its portrait, Yes (Y) / No (N) / Can't tell (C), Back (B), progress and the running count
+  of "no" answers. Every click is written to `evals/images/calibration-portraits.json` of the checkout it runs in
+  (the calibration file's shape; `--out` elsewhere); reopening resumes; Finish (or Ctrl+C) stops it. It asks every
+  portrait-only Shown question on the run's portraits (`--all`: every Shown question on them), except those already
+  answered yes or no in `calibration.json`, plus 8 controls (another character's portrait-only attribute on a
+  portrait, never hair, beard or eyes, which a figure may share; `"Control": true`, not marked on the page; the page
+  aims for 15 "no" answers plus the controls, and the exit line prints the real count). On `20261209-161932-img-base-a`: 45 questions on 21
+  portraits (37 + 8 controls), or 108 on 24 with `--all`. The judge says no on 8 of the 37 and on 23 of all 113
+  portrait questions, so 15 "no" answers likely need `--all`. `images calibrate <run> --sweep` reads the answers
+  (Calibration, below).
 
 Metrics are computed by code from `judged.jsonl` alone, so they can be recomputed offline after a metric change.
 
@@ -708,12 +799,17 @@ word followed by a noun is an adjective; see the DECISIONS entry):
 8. Drop a leading "a", "an", "the", "its", "his", "her" or "their"; trim; drop empty pieces and repeats (ignoring
    case). Keep the first 8.
 
+9. (#114, 10 Dec, after rules 1-8; see "Size words" below.) Drop a relative size word from the start of an attribute
+   that describes a body: `tall woman` -> `woman`, `massive hunched silhouette` -> `hunched silhouette`, `tall broad
+   man in his forties` -> `broad man in his forties`. An attribute left with nothing is dropped.
+
 An -ing word is a word of six or more letters ending in "ing" that is not a noun on a fixed list (clothing,
 earring, string, carving, painting, binding, lining, padding, stocking, building, ceiling, morning, evening). It
 is a verb when nothing follows it, or a preposition, "a", "an", "the", "his", "her", "its", "their", "very" or an
 -ly word does; before a noun it is an adjective and stays (`glowing eyes`, `trembling hands`, `flowing robes`).
 
-Examples from the frozen set: Bram "tall broad man in his forties, close-cropped grey beard, scar across his left
+Examples from the frozen set (as before rule 9; with it the first attribute is `broad man in his forties` and Cave
+Dweller's is `hunched silhouette`): Bram "tall broad man in his forties, close-cropped grey beard, scar across his left
 eyebrow, dented steel breastplate over a blue tunic, round wooden shield" -> tall broad man in his forties |
 close-cropped grey beard | scar across his left eyebrow | dented steel breastplate | blue tunic | round wooden
 shield. City Watchman "A stout man in a blue-and-gold tabard, carrying a heavy halberd and looking very annoyed."
@@ -725,6 +821,59 @@ attribute; an attribute shared by two characters (two green hoods) can pass on t
 lists every character's attributes, so a bad split is seen. The rules are pinned by unit tests on all 20
 character texts of the frozen set. A change to them is a metric change (its own commit, before anything it
 scores).
+
+### Size words (#114; rule written 10 Dec, before it was run on any answer; Ryan's call, 10 Dec)
+
+Why: size cannot be judged from one picture with nothing beside it to compare against. "Tall woman" agreed 1 of 7
+with Ryan's labels (Ysolde). Build can be seen ("stocky", "broad", "wiry", "thin", "slender"), so build words stay.
+
+The rule (code, `Checklist.attributes`; a change to it is a metric change, a commit of its own). It is applied to
+each attribute after rule 8 has tidied it and before the repeats are dropped and the first 8 are kept, so a stripped
+attribute can free a place. A **size word** is one of: tall, short, massive, huge, towering, tiny, giant, enormous,
+small. A leading "very", "extremely", "unusually" or "exceptionally" goes with it, but alone it is not a size word
+("very old man" stays). In each attribute:
+
+1. Take the words from the start up to the first preposition (rule 4's list); the last of them is the head noun.
+2. Only when the head noun is a person or creature noun (man, woman, boy, girl, child, person, elf, dwarf, halfling,
+   gnome, human, orc, goblin, figure, silhouette, shape, creature, beast, wolf, and the build nouns frame, build,
+   stature) is the size word at the start dropped, together with the other size words and intensifiers in
+   that leading run and a "and" they leave in front. The size word must be at the very start of the attribute (after
+   rule 8's leading article): a size word later in the attribute is never touched.
+3. A size word before anything else describes a thing, not the body, and stays: `short sword`, `short copper-red
+   hair`, `small leather pouch`, `shortbow`, `tiny silver key`.
+4. An attribute made only of size words ("huge") is dropped, and so is one left with only a build noun ("massive
+   frame" -> "frame"). The pieces are then checked for repeats again (`tall woman` and `woman` are one).
+
+Words not on the list (large, big, little, stout, slight) are not size words here; a word added later is a new
+metric change (the Gondolier's "large imposing man" is untouched). The list of head nouns is explicit and short on
+purpose; a creature not on it keeps its size word. Known limits, pinned by tests: a noun that can also be a thing
+("tiny wooden figure" -> "wooden figure"); a bare build noun is dropped ("small frame" -> nothing); "body" and "form"
+are not head nouns ("small body" stays).
+
+Effects, written now:
+- The question text of every attribute that loses a size word changes, and the labels in `calibration.json` and
+  `calibration-portraits.json` are keyed by attribute text: a labelled question for such an attribute no longer
+  matches any question and falls out of the calibration sample. Also, every Shown question of such a character names
+  the figure by its **other** attributes (`{others}`), so those questions change wording too (Ysolde, Bram, Mira, Cave
+  Dweller, Shadowed Creature): Ryan's answers to the unchanged attribute texts were given to the old wording.
+- Controls: another character's attributes are asked on a portrait (honest answer NO). A bare "woman" asked on a
+  portrait of a woman is honestly YES. In `20261209-161932-img-base-a` Ysolde's "woman" is a control on the Hooded
+  Figure, Fenn and Gondolier portraits; Fenn ("slender elf") may be read as a woman, which would count as a control
+  false yes. Not fixed here (`Vision.controlFor` picks by shared attribute only); watch it on the next draw.
+- `PageChecklist` and `PortraitChecklist` are not comparable with runs from before this change (compare runs only on
+  one side of it). An attribute that is only a bare noun (`woman`, `man`) is a weak question; known limit, as for
+  the bare "man" already in the set.
+- Judged answers of an old run are not valid for the new question text; a rescore matches by text only.
+Result (10 Dec, offline, no model; `Checklist` rule 9 at e08b76c; the saved answers of `20261209-161932-img-base-a` with
+Ryan's page and portrait labels, checked against the new attribute lists of the 20 frozen characters). 15 of the 128
+labelled yes/no questions no longer match a question: Ysolde "tall woman" (4 on pages, 3 on the portrait), Bram "tall
+broad man in his forties" (1 and 3), Mira "small halfling woman" (3, portrait) and Cave Dweller "massive hunched
+silhouette" (1, portrait). On the other 113: agreement at 0.50 89% (101/113) against 85% (109/128) before, false no 11%
+(12/108) against 15% (19/123), false yes 0/5, control false yes 0/110; always-yes scores 96% (108/113). At 0.05:
+92% (104/113) against 91% (117/128). The rise is the removal of those items, **not a better judge**. `images calibrate
+<run> --sweep` on the saved run still prints the old numbers: it scores the questions the run asked, with the text they
+had. Reproduce: `dotnet fsi spikes/phase3/size_labels.fsx <run>`. The new questions ("woman", "halfling woman", "broad man in his forties") have no labels until the set is redrawn
+and Ryan labels them.
 
 ### Portrait-only attributes (#114; rule written 10 Dec, before it was run on any answer)
 
@@ -887,6 +1036,14 @@ character, the attribute and an empty answer. Ryan answers by eye (yes / no / un
 its own, and the judge's agreement with it (accuracy, false yes, false no; unsure left out) is reported by every
 judge run of that same draw (calibration.json names the run; other draws are other pictures). No pass mark is set until that agreement is known; below 80% the checklist is reported but not
 used.
+
+A second sample, Ryan's portrait labels (#114), is `evals/images/calibration-portraits.json`, in the same shape.
+Every calibration reader (`images judge`'s report, `images calibrate --sweep | --threshold`) merges the two
+(`Vision.mergeCalibration`): where the label file has an answer to the same question (story, image, character,
+attribute), it replaces the frozen item, so no question counts twice. An item with `"Control": true` is another
+character's attribute asked on a portrait (right answer NO): it checks the labeller, is printed on its own
+("Ryan on the control questions ... yes on n/m"), and is never in the agreement, false yes, false no or the count
+of "no" answers.
 
 ### A YES threshold in place of 0.5 (#114; rule written 10 Dec, before any `P(yes)` was read)
 

@@ -78,3 +78,17 @@ test("mute is remembered, and a muted page still plays on silently", async ({ pa
   await page.getByRole("button", { name: "Mute" }).click();
   await expect(voice).toHaveAttribute("data-muted", "false");
 });
+
+test("the server answers the browser's close: the socket closes cleanly (#153)", async ({ page }) => {
+  await page.goto("/text.html");
+  const closed = await page.evaluate(
+    () =>
+      new Promise<{ code: number; clean: boolean }>((resolve, reject) => {
+        const socket = new WebSocket(`${location.origin.replace(/^http/, "ws")}/api/voice`);
+        socket.onmessage = () => socket.close(1000, "done"); // the hello: the socket is open
+        socket.onclose = (event) => resolve({ code: event.code, clean: event.wasClean });
+        window.setTimeout(() => reject(new Error("the socket did not close")), 10_000);
+      }),
+  );
+  expect(closed).toEqual({ code: 1000, clean: true });
+});

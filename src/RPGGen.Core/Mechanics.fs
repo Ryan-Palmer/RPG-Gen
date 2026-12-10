@@ -127,11 +127,14 @@ let private act (rng: Rng) (outcome: Outcome) (actor: Character) (action: Planne
                 { commit outcome roll events with
                     Attacked = outcome.Attacked.Add target.Id }
     | TakeRest kind ->
-        // One rest per page covers the whole party, however many members asked for it.
-        let events = if outcome.Rested then [] else Decide.rest rng world kind
+        match (if outcome.Rested then None else Decide.restRefusal world kind) with
+        | Some reason -> refuse outcome actor.Id reason
+        | None ->
+            // One rest per page covers the whole party, however many members asked for it.
+            let events = if outcome.Rested then [] else Decide.rest rng world kind
 
-        { commit outcome (Unrolled actor.Id) events with
-            Rested = true }
+            { commit outcome (Unrolled actor.Id) events with
+                Rested = true }
 
 let private step (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
     match outcome.World.Characters.TryFind action.Actor with
@@ -156,12 +159,26 @@ let private step (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
             | Some(Refused(_, reason)) -> refuse outcome actor.Id reason
             | _ -> acted
 
+/// A Medicine check by someone with a dying party member here (`Decide.dyingNear`): a check to stabilise (#143).
+let stabilising (world: World) (action: PlannedAction) =
+    match action.Kind with
+    | Check(_, SkillCheck Medicine, _, _) ->
+        world.Characters.TryFind action.Actor
+        |> Option.exists (fun actor -> not (Decide.dyingNear world actor).IsEmpty)
+    | _ -> false
+
 /// A very easy task (DC 5) succeeds without a roll (docs/rules-cuts.md, 8 Dec). The Interpreter chooses VeryEasy
 /// only for acts that need no roll: in six main-set runs, the confirmation runs and five story runs every one was
 /// lighting a torch or lantern, the straps of one's own armour, and the like. Saving throws keep their roll: a save
 /// resists something that happens to the character, which is not a trivial act.
-let settleTrivial (action: PlannedAction) =
+///
+/// A Medicine check while a party member here is dying is an attempt to stabilise them (#143): code sets the SRD's
+/// DC 10 (Easy) whatever the model chose, and keeps the roll (`Decide.stabilise` needs a rolled success).
+let settleTrivial (world: World) (action: PlannedAction) =
     match action.Kind with
+    | Check(reason, SkillCheck Medicine, _, advantage) when stabilising world action ->
+        { action with
+            Kind = Check(reason, SkillCheck Medicine, Easy, advantage) }
     | AbilityOrSkillCheck(reason, _, VeryEasy) ->
         { action with
             Kind = NoRoll $"very easy, no roll needed ({reason})" }
@@ -258,8 +275,10 @@ let dropForTheFallen (world: World) (input: string) (actions: PlannedAction list
 /// drops the roll only when the model is sure in both option orders. These are the checks it may ask about:
 /// Easy skill or ability checks. Not saves (something happening to the character), not Stealth (whether anyone is
 /// watching depends on the scene, which the call does not see), not Medium or harder (the model judged it hard).
-let rollCheckCandidate (action: PlannedAction) =
+/// Never a check to stabilise the dying (#143).
+let rollCheckCandidate (world: World) (action: PlannedAction) =
     match action.Kind with
+    | _ when stabilising world action -> false
     | AbilityOrSkillCheck(_, SkillCheck Stealth, _) -> false
     | AbilityOrSkillCheck(_, _, Easy) -> true
     | _ -> false

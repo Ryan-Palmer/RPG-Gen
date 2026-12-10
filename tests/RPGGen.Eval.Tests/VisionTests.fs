@@ -305,7 +305,8 @@ let tests =
                             Character = $"p{index}"
                             Name = "Pip"
                             Attribute = attribute
-                            Answer = ryan })
+                            Answer = ryan
+                            Control = None })
 
                   let answers =
                       [ for index, (_, attribute, p) in List.indexed cases do
@@ -530,7 +531,8 @@ let tests =
                     Character = who
                     Name = who
                     Attribute = attribute
-                    Answer = answer }
+                    Answer = answer
+                    Control = None }
 
               let items =
                   [ item "pages/1.png" "mira" "freckles" "yes" // moved
@@ -557,6 +559,61 @@ let tests =
               let judged = agreement items answers
               Expect.equal (judged.Agreement.Hits, judged.Agreement.Of) (2, 3) "three questions are scored"
               Expect.equal (alwaysYes items answers).Of 3 "the always-yes score is on the same three"
+          }
+
+          test "calibration: portrait labels merge with the frozen sample; controls check the labeller only" {
+              let item who attribute answer control =
+                  { Run = "r"
+                    Scenario = "s"
+                    Story = "s"
+                    Image = "portraits/mira.png"
+                    Character = who
+                    Name = who
+                    Attribute = attribute
+                    Answer = answer
+                    Control = control }
+
+              let frozen = [ item "mira" "freckles" "unsure" None; item "mira" "green cloak" "yes" None ]
+
+              let labels =
+                  [ item "mira" "freckles" "no" None // replaces the frozen "unsure"
+                    item "mira" "scar" "" None // unanswered: left out
+                    item "bram" "grey beard" "no" (Some true)
+                    item "bram" "eye patch" "yes" (Some true) ]
+
+              let merged = mergeCalibration frozen labels
+
+              Expect.equal
+                  (merged |> List.map (fun item -> item.Attribute, item.Answer))
+                  [ "green cloak", "yes"; "freckles", "no"; "grey beard", "no"; "eye patch", "yes" ]
+                  "the later answer wins; one item per question"
+
+              Expect.equal (mergeCalibration frozen []) frozen "no label file: the frozen sample alone"
+
+              let answers =
+                  [ shownOnPortrait "mira" "freckles", { P = Some 0.2; Count = None }
+                    shownOnPortrait "mira" "green cloak", yes
+                    question Shown "s" "portraits/mira.png" None (Some "bram") (Some "grey beard") true, no
+                    question Shown "s" "portraits/mira.png" None (Some "bram") (Some "eye patch") true, yes ]
+
+              let judged = agreement merged answers
+
+              Expect.equal
+                  (judged.Agreement.Hits, judged.Agreement.Of)
+                  (2, 2)
+                  "controls are not scored against the judge"
+
+              Expect.equal (noAnswers merged answers) 1 "a control's no is not one of the 15"
+              let labeller = labellerFalseYes merged
+              Expect.equal (labeller.Hits, labeller.Of) (1, 2) "the labeller said yes on one control of two"
+
+              let json = JsonSerializer.Serialize(frozen, Json.options)
+              Expect.isFalse (json.Contains "Control") "None is omitted, so the frozen file keeps its shape"
+
+              Expect.equal
+                  (Json.deserialize<CalibrationItem list> json |> Result.map (List.map _.Control))
+                  (Ok [ None; None ])
+                  "a file without the field reads"
           }
 
           testTask "asking sends the picture and both orders, and reads the odds" {

@@ -42,6 +42,7 @@ let private pageOf (number: int) (play: RoundPlay) : Page =
       Asides = None
       ChapterTitle = None
       Chronicle = None
+      Plotted = None
       FirstOps = None
       FirstRejected = None
       Events = play.Outcome.Events
@@ -377,8 +378,10 @@ let fleeTests =
 
                       Expect.equal world.PartyLocation cave "the party is at the cave"
                       Expect.isNone world.Combat "the fight is over"
-                      // The wolf was Close: its own attack, then one as the party leaves its reach.
-                      Expect.equal (attacksBy wolfId) 2 "turn plus opportunity attack"
+                      // The wolf was Close: its own attack, then one as the party leaves its reach. A wolf whose
+                      // morale broke in round 1 (#100: Pack, bloodied) has fled and makes none.
+                      let wolfStayed = play.Fight.Order |> List.exists (fun combatant -> combatant.Id = wolfId)
+                      Expect.equal (attacksBy wolfId) (if wolfStayed then 2 else 0) "turn plus opportunity attack"
                   else
                       Expect.isSome world.Combat "nobody stands to leave: close decides (PartyFell)")
 

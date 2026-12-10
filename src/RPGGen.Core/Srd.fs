@@ -602,6 +602,19 @@ type Multiattack =
     /// "two attacks, using Scimitar and Pistol in any combination": `count` attacks, each with any of `lines`.
     | AnyOf of count: int * lines: string list
 
+/// How a foe fights and when it breaks (#100, foe AI in code; docs/combat-rounds.md §6). Our data, not the SRD's.
+type Temperament =
+    /// Fights on whatever happens (undead): no morale check; strikes whoever struck it, else anyone.
+    | Mindless
+    /// A hunting beast (wolves, rats, bears): the pack picks one target, the weakest more often; breaks and runs.
+    | Pack
+    /// Fights while it is winning (bandits, goblins): goes for the weakest; breaks, yields in reach or runs.
+    | Cowardly
+    /// Holds its line (guards, captains' soldiers): spreads its attacks; breaks only when its leader falls, and yields.
+    | Disciplined
+    /// Enjoys it (cultists, ogres): goes for the weakest and may strike a downed member (#107); breaks and runs.
+    | Cruel
+
 type StatBlock =
     { Key: string
       Name: string
@@ -614,7 +627,8 @@ type StatBlock =
       Attacks: AttackProfile list
       Gear: string list // SRD weapon/armour keys
       Multiattack: Multiattack option // None: one attack per turn
-      Xp: int }
+      Xp: int
+      Temperament: Temperament }
 
 let private statBlock
     key
@@ -628,6 +642,7 @@ let private statBlock
     attacks
     gear
     xp
+    temperament
     =
     { Key = key
       Name = name
@@ -646,7 +661,8 @@ let private statBlock
       Attacks = attacks
       Gear = gear
       Multiattack = None
-      Xp = xp }
+      Xp = xp
+      Temperament = temperament }
 
 let private attack name toHit dice damageType ranged =
     { Name = name
@@ -672,6 +688,7 @@ let statBlocks: StatBlock list =
           [ attack "Club" 2 (Dice.d 1 4) Bludgeoning false ]
           [ "club" ]
           10
+          Cowardly
       statBlock
           "bandit"
           "Bandit"
@@ -685,6 +702,7 @@ let statBlocks: StatBlock list =
             attack "Light Crossbow" 3 (Dice.d 1 8 |> Dice.plus 1) Piercing true ]
           [ "leather-armor"; "light-crossbow"; "scimitar" ]
           25
+          Cowardly
       statBlock
           "bandit-captain"
           "Bandit Captain"
@@ -698,6 +716,7 @@ let statBlocks: StatBlock list =
             attack "Pistol" 5 (Dice.d 1 10 |> Dice.plus 3) Piercing true ]
           [ "pistol"; "scimitar"; "studded-leather-armor" ]
           450
+          Cruel
       |> withMultiattack (AnyOf(2, [ "Scimitar"; "Pistol" ])) // "two attacks, using Scimitar and Pistol in any combination"
       statBlock
           "cultist"
@@ -711,6 +730,7 @@ let statBlocks: StatBlock list =
           [ attack "Ritual Sickle" 3 (Dice.d 1 4 |> Dice.plus 1) Slashing false ]
           [ "leather-armor"; "sickle" ]
           25
+          Cruel
       statBlock
           "goblin-warrior"
           "Goblin Warrior"
@@ -724,6 +744,7 @@ let statBlocks: StatBlock list =
             attack "Shortbow" 4 (Dice.d 1 6 |> Dice.plus 2) Piercing true ]
           [ "leather-armor"; "scimitar"; "shield"; "shortbow" ]
           50
+          Cowardly
       statBlock
           "guard"
           "Guard"
@@ -736,6 +757,7 @@ let statBlocks: StatBlock list =
           [ attack "Spear" 3 (Dice.d 1 6 |> Dice.plus 1) Piercing false ]
           [ "chain-shirt"; "shield"; "spear" ]
           25
+          Disciplined
       statBlock
           "noble"
           "Noble"
@@ -748,6 +770,7 @@ let statBlocks: StatBlock list =
           [ attack "Rapier" 3 (Dice.d 1 8 |> Dice.plus 1) Piercing false ]
           [ "breastplate"; "rapier" ]
           25
+          Cowardly
       statBlock
           "priest-acolyte"
           "Priest Acolyte"
@@ -761,6 +784,7 @@ let statBlocks: StatBlock list =
             attack "Radiant Flame" 4 (Dice.d 2 6) Radiant true ]
           [ "chain-shirt"; "mace" ]
           50
+          Disciplined
       statBlock
           "scout"
           "Scout"
@@ -774,6 +798,7 @@ let statBlocks: StatBlock list =
             attack "Longbow" 4 (Dice.d 1 8 |> Dice.plus 2) Piercing true ]
           [ "leather-armor"; "longbow"; "shortsword" ]
           100
+          Disciplined
       |> withMultiattack (AnyOf(2, [ "Shortsword"; "Longbow" ])) // "two attacks, using Shortsword and Longbow in any combination"
       statBlock
           "skeleton"
@@ -788,6 +813,7 @@ let statBlocks: StatBlock list =
             attack "Shortbow" 5 (Dice.d 1 6 |> Dice.plus 3) Piercing true ]
           [ "shortbow"; "shortsword" ]
           50
+          Mindless
       statBlock
           "zombie"
           "Zombie"
@@ -800,6 +826,7 @@ let statBlocks: StatBlock list =
           [ attack "Slam" 3 (Dice.d 1 8 |> Dice.plus 1) Bludgeoning false ]
           []
           50
+          Mindless
       statBlock
           "ogre"
           "Ogre"
@@ -813,6 +840,7 @@ let statBlocks: StatBlock list =
             attack "Javelin" 6 (Dice.d 2 6 |> Dice.plus 4) Piercing true ]
           [ "greatclub"; "javelin" ]
           450
+          Cruel
       statBlock
           "brown-bear"
           "Brown Bear"
@@ -826,6 +854,7 @@ let statBlocks: StatBlock list =
             attack "Claw" 5 (Dice.d 1 4 |> Dice.plus 3) Slashing false ]
           []
           200
+          Pack
       |> withMultiattack (Sequence [ "Bite"; "Claw" ]) // "one Bite attack and one Claw attack"
       statBlock
           "giant-rat"
@@ -839,6 +868,7 @@ let statBlocks: StatBlock list =
           [ attack "Bite" 5 (Dice.d 1 4 |> Dice.plus 3) Piercing false ]
           []
           25
+          Pack
       statBlock
           "wolf"
           "Wolf"
@@ -850,9 +880,15 @@ let statBlocks: StatBlock list =
           []
           [ attack "Bite" 4 (Dice.d 1 6 |> Dice.plus 2) Piercing false ]
           []
-          50 ]
+          50
+          Pack ]
 
 let tryStatBlock key = statBlocks |> List.tryFind (fun block -> block.Key = key)
+
+/// How a character with this stat block fights (#100). None, or a key no block has (an old NPC, a PC): Disciplined,
+/// which is code's plain spread of attacks (#118).
+let temperament (key: string option) =
+    key |> Option.bind tryStatBlock |> Option.map _.Temperament |> Option.defaultValue Disciplined
 
 /// The default for a person with no stat block of their own.
 let commoner = statBlocks |> List.find (fun block -> block.Key = "commoner")

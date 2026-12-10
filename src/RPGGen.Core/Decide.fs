@@ -243,14 +243,17 @@ let deathSave (rng: Rng) (character: Character) =
 
 /// A successful Medicine check stabilises a dying party member here (SRD 5.2.1: DC 10 Wisdom (Medicine)): the one the
 /// check's words name, else the only one dying. A check has no target in its schema, so code picks (#26).
+/// The party members the actor could stabilise: dying, here, and not the actor.
+let dyingNear (world: World) (actor: Character) =
+    world.Party
+    |> List.choose world.Characters.TryFind
+    |> List.filter (fun character ->
+        character.Id <> actor.Id && character.Location = actor.Location && DeathSaves.rolling character)
+
 let stabilise (world: World) (actor: Character) (words: string) (roll: RollResult) =
     match roll with
     | Checked(_, SkillCheck Medicine, _, _, true) ->
-        let dying =
-            world.Party
-            |> List.choose world.Characters.TryFind
-            |> List.filter (fun character ->
-                character.Id <> actor.Id && character.Location = actor.Location && DeathSaves.rolling character)
+        let dying = dyingNear world actor
 
         let named =
             dying
@@ -500,6 +503,34 @@ let rest (rng: Rng) (world: World) (kind: RestKind) =
               if character.Exhaustion > 0 then
                   ExhaustionSet(character.Id, character.Exhaustion - 1) ]
         |> thenTime 480
+        |> fun events -> events @ [ LongRestEnded (Evolve.fold world events).Clock ]
+
+/// Minutes that must pass after a long rest ends before another may start (SRD 5.2.1: 16 hours).
+let longRestGap = 16 * 60
+
+/// "11 hours", "1 hour 30 minutes", "1 minute".
+let private duration (minutes: int) =
+    let part count unit = if count = 1 then $"1 {unit}" else $"{count} {unit}s"
+
+    [ if minutes / 60 > 0 then
+          part (minutes / 60) "hour"
+      if minutes % 60 > 0 then
+          part (minutes % 60) "minute" ]
+    |> String.concat " "
+
+/// Why a rest of this kind cannot start now: a long rest less than 16 hours after the last one ended (#158, SRD).
+/// A short rest is always allowed.
+let restRefusal (world: World) (kind: RestKind) =
+    match kind, world.LastLongRest with
+    | LongRest, Some(GameTime ended) ->
+        let left = ended + longRestGap - World.minutes world.Clock
+
+        if left > 0 then
+            Some
+                $"the party cannot take another long rest yet: 16 hours must pass after the last one ended ({duration left} left)"
+        else
+            None
+    | _ -> None
 
 /// Breadth-first search over exits: `seen` holds every place queued so far, `frontier` the queue.
 [<TailCall>]

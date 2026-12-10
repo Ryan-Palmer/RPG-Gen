@@ -169,6 +169,10 @@ type Engraver =
             Covers: CoverArtist option
             /// Writes the chronicle entry after a page, when one is due (#29), behind its picture.
             Chronicler: Chronicles.Chronicler option
+            /// Moves the DM's notebook on after a page (#30), behind its picture and chronicle entry.
+            Plotter: Plots.Plotter option
+            /// Embeds a page's memories for retrieval (#31), behind its chronicle entry and before the plot step.
+            Rememberer: Memories.Rememberer option
             Log: string -> unit
             /// The narration read aloud (#14): spoken around the picture, never while it is drawn.
             Voice: Voice.Voice
@@ -182,6 +186,8 @@ let engraver (illustrator: Illustrator) (log: string -> unit) =
     { Illustrator = Some illustrator
       Covers = None
       Chronicler = None
+      Plotter = None
+      Rememberer = None
       Log = log
       Voice = Voice.silent ()
       Drawing = ConcurrentDictionary() }
@@ -199,6 +205,8 @@ let none () =
     { Illustrator = None
       Covers = None
       Chronicler = None
+      Plotter = None
+      Rememberer = None
       Log = ignore
       Voice = Voice.silent ()
       Drawing = ConcurrentDictionary() }
@@ -212,6 +220,14 @@ let settled (engraver: Engraver) : Task = Task.WhenAll engraver.Drawing.Values
 let withChronicler (chronicler: Chronicles.Chronicler) (engraver: Engraver) =
     { engraver with
         Chronicler = Some chronicler }
+
+/// The engraver, also moving each story's notebook on after every page (#30), last of all.
+let withPlotter (plotter: Plots.Plotter) (engraver: Engraver) = { engraver with Plotter = Some plotter }
+
+/// The engraver, also embedding each page's memories for retrieval (#31), after its chronicle entry.
+let withRememberer (rememberer: Memories.Rememberer) (engraver: Engraver) =
+    { engraver with
+        Rememberer = Some rememberer }
 
 /// Write a page, store it and show it, then draw its picture and write the chronicle entry when one is due (#29).
 /// `write` is the backend's opening or turn; its own PageReady is held until the page is stored, so PageReady always
@@ -293,7 +309,12 @@ let pageThenPicture
             return Error error
         | Ok page ->
             match engraver.Illustrator with
-            | None when not (Voice.isOn engraver.Voice) && engraver.Chronicler.IsNone ->
+            | None when
+                not (Voice.isOn engraver.Voice)
+                && engraver.Chronicler.IsNone
+                && engraver.Plotter.IsNone
+                && engraver.Rememberer.IsNone
+                ->
                 let stored = store page
                 stored |> Result.iter (Pipeline.PageReady >> emit)
                 return stored
@@ -338,11 +359,33 @@ let pageThenPicture
 
                         // The chronicle entry, when one is due (#29): after the picture and the reading, so the
                         // chronicler never runs beside FLUX.3 or the voice.
-                        match engraver.Chronicler with
-                        | Some chronicler ->
-                            match! chronicler header story.Pages with
-                            | Some line -> emit (Pipeline.ChronicleReady line)
-                            | None -> ()
+                        let! entry =
+                            match engraver.Chronicler with
+                            | Some chronicler -> chronicler header story.Pages
+                            | None -> Task.FromResult None
+
+                        entry |> Option.iter (Pipeline.ChronicleReady >> emit)
+
+                        // The page's memories (#31), after the chronicle entry so that a new entry is embedded with
+                        // its page. Nothing is sent to the page.
+                        match engraver.Rememberer with
+                        | Some rememberer ->
+                            let chronicled =
+                                story.Pages
+                                |> List.map (fun written ->
+                                    match entry with
+                                    | Some line when line.Number = written.Number ->
+                                        { written with
+                                            Chronicle = Some line.Chronicle }
+                                    | _ -> written)
+
+                            do! rememberer header chronicled
+                        | None -> ()
+
+                        // The DM's notebook (#30), last: the plot step reads the page just stored. Nothing is sent to
+                        // the page.
+                        match engraver.Plotter with
+                        | Some plotter -> do! plotter header story.Pages
                         | None -> ()
                     finally
                         letGo ()

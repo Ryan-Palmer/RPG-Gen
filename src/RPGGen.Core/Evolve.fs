@@ -22,11 +22,9 @@ let empty: World =
       Lore = []
       Clock = GameTime 0
       Seconds = 0
+      LastLongRest = None
       Weather = ""
-      Notebook =
-        { Secrets = []
-          Agendas = Map.empty
-          Clocks = [] }
+      Notebook = DmNotebook.Empty
       Combat = None }
 
 let private updateCharacter id update (world: World) =
@@ -177,6 +175,7 @@ let evolve (world: World) (event: Event) : World =
         { world with
             Clock = GameTime(World.minutes world.Clock + total / 60)
             Seconds = total % 60 }
+    | LongRestEnded at -> { world with LastLongRest = Some at }
     | WeatherSet weather -> { world with Weather = weather }
     | XpGained(who, amount) ->
         world
@@ -305,8 +304,11 @@ let evolve (world: World) (event: Event) : World =
 let fold (world: World) (events: Event seq) = Seq.fold evolve world events
 
 /// Everything a page committed to the log, in order: its own events, then its asides' (#120: facts told at the table
-/// while it was the latest page).
-let pageEvents (page: Page) = page.Events @ (page.Asides |> Option.defaultValue [] |> List.collect _.Events)
+/// while it was the latest page), then the DM's notebook as the plot step left it (#30).
+let pageEvents (page: Page) =
+    page.Events
+    @ (page.Asides |> Option.defaultValue [] |> List.collect _.Events)
+    @ (page.Plotted |> Option.map NotebookUpdated |> Option.toList)
 
 /// The world after a list of pages (the whole story, or up to the page being viewed).
 let ofPages (pages: Page seq) = pages |> Seq.collect pageEvents |> fold empty

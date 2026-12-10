@@ -44,7 +44,7 @@ let looksOf (pages: Page seq) : Map<CharacterId, Look list> =
         let world = Evolve.fold folded.World (Evolve.pageEvents page)
 
         let updated =
-            page.Events
+            Evolve.pageEvents page
             |> List.fold
                 (fun updated event ->
                     match event with

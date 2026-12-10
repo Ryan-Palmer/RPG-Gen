@@ -365,6 +365,36 @@ let tests =
               Expect.stringStarts (Expect.wantError settled "high") "GPU memory still 25000 MiB" "reason"
           }
 
+          testTask "wait for GPU memory: a read cut short by the deadline keeps the last reading (#153)" {
+              let readings = ConcurrentQueue [ 25000 ]
+
+              // The second read is still running when the deadline lands.
+              let read (ct: CancellationToken) =
+                  task {
+                      match readings.TryDequeue() with
+                      | true, megabytes -> return Ok megabytes
+                      | _ ->
+                          try
+                              do! Task.Delay(Timeout.Infinite, ct)
+                              return Error "unreachable"
+                          with :? OperationCanceledException ->
+                              return Error "cancelled"
+                  }
+
+              let! settled =
+                  Gpu.waitUntilAtMost
+                      read
+                      19500
+                      (TimeSpan.FromMilliseconds 5.0)
+                      (TimeSpan.FromMilliseconds 100.0)
+                      CancellationToken.None
+
+              Expect.stringStarts
+                  (Expect.wantError settled "high")
+                  "GPU memory still 25000 MiB"
+                  "the reading it had, not none"
+          }
+
           testTask "wait for GPU memory: a failed reading is an Error" {
               let broken _ = Task.FromResult(Error "nvidia-smi failed: not found")
 

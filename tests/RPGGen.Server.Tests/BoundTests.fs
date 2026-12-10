@@ -242,6 +242,7 @@ let tests =
 
           test "the DM's notebook, hidden exits, beats, ops and picture prompts are never printed" {
               let last = List.last fixture.Pages
+              let notebook, notebookLines = Fixture.hiddenNotebook "secret-in-the-notebook"
 
               let story =
                   { fixture with
@@ -249,11 +250,9 @@ let tests =
                           fixture.Pages
                           @ [ { last with
                                   Number = last.Number + 1
+                                  Plotted = Some notebook
                                   Events =
-                                      [ NotebookUpdated
-                                            { Secrets = [ "secret-in-the-notebook" ]
-                                              Agendas = Map.empty
-                                              Clocks = [] }
+                                      [ NotebookUpdated notebook
                                         ExitAdded(
                                             LocationId "cliff-foot",
                                             { To = LocationId "old-ferry-landing"
@@ -271,13 +270,13 @@ let tests =
               Expect.stringContains html "id=\"page-9\"" "the page itself is bound"
 
               for secret in
-                  [ "secret-in-the-notebook"
-                    "secret-hidden-stair"
-                    "secret-fact"
-                    "secret-first-lore"
-                    "secret-beat"
-                    "secret-image-prompt"
-                    "secret-stage" ] do
+                  notebookLines
+                  @ [ "secret-hidden-stair"
+                      "secret-fact"
+                      "secret-first-lore"
+                      "secret-beat"
+                      "secret-image-prompt"
+                      "secret-stage" ] do
                   Expect.isFalse (html.Contains secret) $"'{secret}' is not in the book"
           }
 

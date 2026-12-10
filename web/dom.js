@@ -67,6 +67,12 @@ export function coin(copper) {
 }
 /** The OS setting, or the reader's own switch (settings.ts sets data-motion on <html>). */
 export const reducedMotion = () => document.documentElement.dataset.motion === "reduce" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** Give `field` the focus back, unless the reader has moved it somewhere else meanwhile (a panel, a button). */
+export function focusUnlessMoved(field) {
+    const focused = document.activeElement;
+    if (!focused || focused === document.body || focused === field)
+        field.focus();
+}
 /** Paragraphs from narration text (blank lines separate them). */
 export const paragraphs = (text) => text
     .split(/\n\s*\n/)
