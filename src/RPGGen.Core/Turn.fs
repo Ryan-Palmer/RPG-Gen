@@ -168,10 +168,15 @@ type Shot =
 
 /// Field order is the reasoning order: decide what happened, then the state changes that follow from it.
 type Resolution =
-    { Beat: string // what happened, plainly, for the narrator
-      Ops: Op list
-      Illustration: Shot
-      Summary: string } // one sentence for the page margin and the chronicle
+    {
+        Beat: string // what happened, plainly, for the narrator
+        /// How long the page takes, picked every page like a tabletop DM (#1); code works out the clock
+        /// (`Decide.pageTime`), and ignores it on a rest page or in a fight.
+        Time: TimePassed
+        Ops: Op list
+        Illustration: Shot
+        Summary: string
+    } // one sentence for the page margin and the chronicle
 
 // ---------- The log ----------
 

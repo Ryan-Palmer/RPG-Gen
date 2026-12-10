@@ -589,15 +589,18 @@ type Attempt =
 
 /// Apply one answer: drop its AdvanceTime ops if the party rested (Mechanics.restTime) and any bludgeoning Damage to
 /// someone who falls on the page (Mechanics.fallDamage); both are code's own decisions, not rule rejections, so the
-/// dropped ops are neither rejected nor requested. Then apply the rest.
+/// dropped ops are neither rejected nor requested. The page's time passes first (`Decide.pageTime`, #1: nothing on a
+/// rest page or in a fight), so conditions already running can end and one the page adds starts at its end. Then
+/// apply the rest.
 let attempt (context: Decide.Ctx) (world: World) (rested: bool) (raw: Resolution) =
     let afterRest, restDropped = Mechanics.restTime rested raw.Ops
     let ops, fallDropped = Mechanics.fallDamage afterRest
-    let after, events, rejected = Decide.applyOps context world ops
+    let time = Decide.pageTime world rested raw.Time
+    let after, events, rejected = Decide.applyOps context (Evolve.fold world time) ops
 
     { Resolution = { raw with Ops = ops }
       World = after
-      Events = events
+      Events = time @ events
       Rejected = rejected
       RestDropped = restDropped |> List.map _.Op
       FallDropped = fallDropped |> List.map _.Op }
@@ -619,7 +622,7 @@ type Resolved =
     {
         Resolution: Resolution
         World: World // after mechanics and the accepted ops
-        Events: Event list // from the accepted ops only (mechanics events are in the Mechanics.Outcome)
+        Events: Event list // the page's time and the accepted ops (mechanics events are in the Mechanics.Outcome)
         Rejected: Rejection list
         RestDropped: Op list // of the kept answer (Attempt.RestDropped)
         FallDropped: Op list // of the kept answer (Attempt.FallDropped)

@@ -9,6 +9,8 @@
     <Compile Include="RulesTests.fs" />
     <Compile Include="DecideTests.fs" />
     <Compile Include="PropertyTests.fs" />
+    <Compile Include="TimeTests.fs" />
+    <Compile Include="ProneTests.fs" />
     <Compile Include="ObjectsTests.fs" />
     <Compile Include="HostilityTests.fs" />
     <Compile Include="CompletionTests.fs" />

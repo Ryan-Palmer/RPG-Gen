@@ -325,7 +325,10 @@ attack damage and rests. Decide what happens because of the action and the resul
 state changes as ops. Respect the dice: a failure fails (perhaps with a cost), a success succeeds.
 
 Write the Beat first: two to four plain sentences saying what happens, including how people react. Then the
-ops that make the beat true. Every change that matters later must be an op; the narrator may not invent any.
+Time the page takes, as a DM would judge it: Moments (Seconds, under a minute) for a quick act or exchange;
+Minutes for searching, a talk, a climb or a short walk; Hours for long work or waiting; Travel for a journey,
+with its Miles, Pace (Slow, Normal or Fast) and Terrain (Rough for forest, swamp, snow, rubble or mountains),
+and code works out how long it takes. Then the ops that make the beat true. Every change that matters later must be an op; the narrator may not invent any.
 Anything new the beat brings into the story that the party could use, open, take, talk to or go to later (a
 container, an object, a person, a way onward) must be created now, or it does not exist.
 
@@ -357,7 +360,6 @@ Op rules:
   their descriptions: mark lasting changes to a place with SetTag.
 - AwardXp only for a real achievement: Low (a clever solution), Moderate (a hard-won success), High (a quest
   completed or a dangerous foe overcome).
-- AdvanceTime when real time passes (searching a room 10, a long walk 60 or more).
 - ChangeGold in copper (1 gp = 100 cp); negative to pay.
 - StartQuest when the party takes on a task or swears to a goal that lasts beyond this page (Title: a few
   words; Goal: what counts as done). UpdateQuest, CompleteQuest or FailQuest for a quest already in the state.

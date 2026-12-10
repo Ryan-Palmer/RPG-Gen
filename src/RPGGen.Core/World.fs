@@ -225,19 +225,23 @@ type FightEnd =
     | Routed
 
 type World =
-    { Bible: WorldBible
-      Characters: Map<CharacterId, Character>
-      Items: Map<ItemId, Item>
-      Locations: Map<LocationId, Location>
-      Quests: Map<QuestId, Quest>
-      Party: CharacterId list // the player characters, in sheet order
-      PartyLocation: LocationId
-      Facts: Map<string, string> // generic escape hatch: "bridge-state" -> "burned"
-      Lore: string list // canon notes, newest last
-      Clock: GameTime
-      Weather: string
-      Notebook: DmNotebook
-      Combat: Combat option }
+    {
+        Bible: WorldBible
+        Characters: Map<CharacterId, Character>
+        Items: Map<ItemId, Item>
+        Locations: Map<LocationId, Location>
+        Quests: Map<QuestId, Quest>
+        Party: CharacterId list // the player characters, in sheet order
+        PartyLocation: LocationId
+        Facts: Map<string, string> // generic escape hatch: "bridge-state" -> "burned"
+        Lore: string list // canon notes, newest last
+        Clock: GameTime
+        /// Seconds past the clock's minute (0-59): pages shorter than a minute add up here (#1).
+        Seconds: int
+        Weather: string
+        Notebook: DmNotebook
+        Combat: Combat option
+    }
 
 module World =
     let minutes (GameTime elapsed) = elapsed
