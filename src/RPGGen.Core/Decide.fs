@@ -1174,7 +1174,10 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
             do!
                 require
                     [ amount > 0, "amount must be positive"
-                      resource.Current >= amount, $"{character.Name} has only {resource.Current} {name}" ]
+                      resource.Current >= amount, $"{character.Name} has only {resource.Current} {name}"
+                      // A slot is spent by the cast itself (#119), never by an op.
+                      not (name = Spellcasting.pactPool || name.StartsWith "spell-slots-"),
+                      "spell slots are spent by casting, not by an op" ]
 
             return [ ResourceSet(character.Id, name, resource.Current - amount) ]
         }
@@ -1361,8 +1364,9 @@ let private push (state: Resolving) (rolls: RollResult list) (events: Event list
 /// (`Checks.attackWithLine`), saves against the spell save DC (one damage roll for every target), healing, Magic
 /// Missile's darts. A `Narrated` spell rolls nothing. Targets who take damage roll for their own Concentration.
 /// `free`: a class feature's pool that pays for the cast instead of a slot, for a spell the feature always has
+/// `atThing`: aimed at no creature (`castAtThing`), so no target is needed and nothing is rolled.
 /// prepared (Favored Enemy's Hunter's Mark, Paladin's Smite's Divine Smite; #27), cast at its own level.
-let private castPaid (free: string option) (rng: Rng) (world: World) (request: Cast) : V<CastOutcome> =
+let private castPaid (atThing: bool) (free: string option) (rng: Rng) (world: World) (request: Cast) : V<CastOutcome> =
     validation {
         let! caster = findCharacter world request.Caster
 
@@ -1415,7 +1419,7 @@ let private castPaid (free: string option) (rng: Rng) (world: World) (request: C
                   spell.Targets <> Spells.SelfOnly || request.Targets |> List.forall ((=) caster.Id),
                   $"{spell.Name} affects only its caster"
                   request.Targets.Length <= allowed, $"{spell.Name} can affect at most {allowed} here"
-                  not resolved || spell.Targets = Spells.SelfOnly || not request.Targets.IsEmpty,
+                  atThing || not resolved || spell.Targets = Spells.SelfOnly || not request.Targets.IsEmpty,
                   $"{spell.Name} needs a target" ]
 
         do!
@@ -1459,6 +1463,7 @@ let private castPaid (free: string option) (rng: Rng) (world: World) (request: C
 
         let resolvedState =
             match spell.Effect with
+            | _ when atThing && request.Targets.IsEmpty -> push start [ Unrolled caster.Id ] [] []
             | Spells.Narrated -> push start [ Unrolled caster.Id ] [] []
             | Spells.SpellAttack attack ->
                 let line =
@@ -1595,7 +1600,11 @@ let private castPaid (free: string option) (rng: Rng) (world: World) (request: C
     }
 
 /// Cast a spell, paying with a slot (see `castPaid`).
-let cast (rng: Rng) (world: World) (request: Cast) : V<CastOutcome> = castPaid None rng world request
+let cast (rng: Rng) (world: World) (request: Cast) : V<CastOutcome> = castPaid false None rng world request
+
+/// Cast a harmful spell at a thing or a place, with no creature for a target (#119: "Fenn casts burning hands at the
+/// crate"): every check of `cast` but the target, and the slot is spent; nothing is rolled, the story tells the rest.
+let castAtThing (rng: Rng) (world: World) (request: Cast) : V<CastOutcome> = castPaid true None rng world request
 
 // ---------- class features (#27, SRD 5.2.1) ----------
 
@@ -1766,6 +1775,7 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : V<FeatureOutcom
 
         let freeCast spell targets =
             castPaid
+                false
                 (Some pool)
                 rng
                 world
