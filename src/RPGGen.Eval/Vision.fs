@@ -120,7 +120,19 @@ let private characterId (character: Character) = Id.character character.Id
 
 let private yesNo (texts: string list -> string) = Prompts.yesNoOrders |> List.map texts
 
-/// Every Shown question of a character on one image, each describing the figure by the other attributes.
+/// Is a Shown question about this attribute asked on this kind of image? Portrait-only attributes (small and facial
+/// details, docs/evals.md "Portrait-only attributes") are not asked on pages.
+let askedOn (onPage: bool) (attribute: string) = not (onPage && Checklist.portraitOnly attribute)
+
+/// Is this question part of today's checklist? The same rule as `askedOn`, for answers saved before it: a judged
+/// run from before can be scored as if the dropped page questions had never been asked (nothing is rewritten).
+let onChecklist (question: Question) =
+    question.Kind <> Shown
+    || question.Control
+    || question.Attribute |> Option.forall (askedOn question.Page.IsSome)
+
+/// Every Shown question of a character on one image, each describing the figure by the other attributes (the
+/// attributes asked about on a page leave out the portrait-only ones; the others still list all of them).
 let private shownOf
     (scenario: string)
     (story: string)
@@ -132,6 +144,7 @@ let private shownOf
     let attributes = Checklist.attributes (Illustrate.looks character)
 
     attributes
+    |> List.filter (askedOn page.IsSome)
     |> List.map (fun attribute ->
         let others = attributes |> List.filter ((<>) attribute)
 
@@ -722,9 +735,30 @@ let calibrationSample (run: string) (answers: (Question * Answer) list) =
 /// what every metric uses.
 let passesAt (threshold: float) (answer: Answer) = answer.P |> Option.exists (fun p -> p >= threshold)
 
+/// A calibration item on a page about a portrait-only attribute: that question is now asked on the portrait, a
+/// different picture, so Ryan's page answer does not apply (docs/evals.md "Portrait-only attributes").
+let isMoved (item: CalibrationItem) = item.Image.StartsWith "pages/" && not (askedOn true item.Attribute)
+
+/// The calibration items that moved from a page to a portrait, each with Ryan's page answer and the judge's answer
+/// to the same attribute on the character's portrait (for information; the two are not compared).
+let movedItems (items: CalibrationItem list) (answers: (Question * Answer) list) =
+    let onPortrait =
+        answers
+        |> List.filter (fun (question, _) -> question.Kind = Shown && question.Page.IsNone && not question.Control)
+        |> List.map (fun (question, answer) ->
+            (question.Story, question.Character |> Option.defaultValue "", question.Attribute |> Option.defaultValue ""),
+            answer)
+        |> Map.ofList
+
+    items
+    |> List.filter isMoved
+    |> List.map (fun item -> item, onPortrait.TryFind(item.Story, item.Character, item.Attribute))
+
 /// Ryan's yes or no on each calibration item with the judge's answer to the same question (unsure and
-/// unanswered left out).
+/// unanswered left out; items whose question moved to the portrait left out).
 let private compare (items: CalibrationItem list) (answers: (Question * Answer) list) =
+    let items = items |> List.filter (isMoved >> not)
+
     let judge =
         answers
         |> List.filter (fun (question, _) -> question.Kind = Shown && not question.Control)

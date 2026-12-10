@@ -670,6 +670,68 @@ lists every character's attributes, so a bad split is seen. The rules are pinned
 character texts of the frozen set. A change to them is a metric change (its own commit, before anything it
 scores).
 
+### Portrait-only attributes (#114; rule written 10 Dec, before it was run on any answer)
+
+Why: the judge disagrees with Ryan mostly on small and facial details asked on full pages (freckles, a scar,
+cropped hair, a bow across the back, a mace at the hip). On a plate of up to four figures those are a few pixels or
+hidden by the pose. A portrait shows them large. What was known when this was written: the per-attribute misses
+listed under "Shown question: proposed wording" below, and Ryan's 49 calibration answers. The rule is by
+category, not by those misses; a word that is in the list but was never a miss (moustache, brooch) is there on
+purpose.
+
+The rule (code, `Checklist.portraitOnly`; a change to it is a metric change, a commit of its own). An attribute is
+**portrait-only** when its text, lower case, has any of these as a whole word (so `ring` does not match
+`earring` or `string`; plurals listed):
+
+1. Face and hair: eye, eyes, eyebrow, eyebrows, freckle, freckles, scar, scars, mole, moles, nose, mouth, lips,
+   teeth, beard, beards, moustache, mustache, sideburns, hair, hairline, braid, braids, locks, tattoo, tattoos.
+2. Small things worn or on the hands: finger, fingers, ring, rings, earring, earrings, pendant, necklace, amulet,
+   brooch, badge, buckle.
+3. Something worn at a place on the body that a pose can hide: the words "at", "on" or "across" followed by "the",
+   "his", "her", "their" or "its" and then "hip", "belt", "side", "waist" or "back" ("mace at her hip", "dagger at her
+   belt", "longbow across his back"), or the words "slung", "sheathed" or "strapped". A bare "hunched back" is
+   body, not a position, and is not matched.
+
+Everything else is a **page attribute**: body (build, age, species, "tall woman", "stocky dwarf woman"), clothing
+and its colours, armour, and gear that is held or large (shield, warhammer, short sword, satchel, map case).
+
+Where it applies: the **Shown** question for a portrait-only attribute is asked on the character's portrait and
+not on pages. Every other question is unchanged, word for word: the Shown questions of page attributes (their
+`{others}` line still lists every other attribute of the character, portrait-only ones included), the Present
+question, the Figures question, and the portrait and control questions. So the questions asked after this change are
+a strict subset of those asked before, and a judged run from before can be rescored offline by dropping the page
+Shown questions of portrait-only attributes.
+
+Effects on the metrics, written now:
+- `PageChecklist` has fewer questions and larger attributes: its numbers are not comparable with runs from before
+  this change (compare runs only on one side of it). `PortraitChecklist` is the same.
+- `Recognisable`: "at least half of the member's attributes" counts page attributes only. A character with none
+  left would pass on Present alone (0 of 0); the frozen set has none (pinned by a test), and a new character with
+  only portrait-only attributes is a known limit.
+- `PortraitToPage` covers page attributes only (attributes the portrait lacks are still left out).
+- The calibration sample is frozen with page questions that now move to portraits. Ryan's answer for such an item
+  was about the page; it is **not** carried over to the portrait (a different picture). Calibration agreement is
+  reported on the items still asked as they were, and the moved items are listed with the judge's portrait answer
+  for information only. The agreement on the rest is a smaller, different sample (the always-yes score is
+  recomputed on it); that the worst items left it is not evidence of a better judge.
+- Next, to measure whether the judge is right on portraits, Ryan labels a portrait sample (no GPU).
+
+Result (10 Dec, offline, no model: the saved answers of `20261209-161932-img-base-a` scored on the new checklist,
+`images calibrate <run> --sweep`). Of the 60 calibration questions, 14 move from a page to a portrait (46 stay);
+all 14 were Ryan "yes". They are Ysolde "close-cropped black hair" and "mace at her hip" (x3), Pip "longbow across
+his back" (x2) and "shock of brown hair", Fenn "long silver-blond hair" (x2) and "messy braid", Bram "close-cropped
+grey beard" and "scar across his left eyebrow", Mira "freckles" (x2). On the 35 Ryan yes or no answers that stay
+(1 of them "no"): agreement 69% (24/35) at 0.50, false no 32% (11/34), control false yes 0/110 (unchanged); always-yes
+scores 97% (34/35). Before: 61% (30/49), so 6 of the 14 moved were agreements and 8 were false no. The jump from 61%
+to 69% is the removal of those items, **not a better judge** (the same judge, fewer of its worst questions), and the
+sample is too small and has one "no", so nothing is adopted. The threshold sweep still picks 0.05, "does not work".
+
+The judge's answers to the 14 on the portraits (not compared with Ryan, whose answers were about pages): 8 pass (hair,
+braid, beard, scar and freckles, P between 0.94 and 1.00) and 6 are below 0.01: Ysolde's hair, the longbow (x2) and the
+mace (x3). The portrait is full length (768 x 1024), so the hip and the back are in view. On Ysolde's portrait the
+mace is held in her hand, not at her hip, and her hair is a bob; the judge may be right and Ryan's page answers
+generous, but that is one picture. To settle it Ryan labels a portrait sample.
+
 ### The questions (Gemma 4 vision)
 
 Asked like the other side questions (`Llm.firstWordOdds`, `docs/holly-lessons.md`): temperature 0, thinking off,
