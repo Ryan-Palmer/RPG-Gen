@@ -139,6 +139,23 @@ let private metricTests =
               Expect.isNone (Metrics.roundOrderNarration world combat "Nobody is named.") "fewer than two named"
           }
 
+          test "a fight that begins and ends on one round page is a one-round fight (#139)" {
+              let pages = story.Value
+              let round1 = pages[2]
+
+              // The fight's begin and end on page 2: no fight in the world before the page or after it.
+              let oneRound =
+                  { round1 with
+                      Events = round1.Events @ [ FightEnded FightEnd.Won ] }
+
+              let fight = (Metrics.ofStory [ pages[0]; pages[1]; oneRound ] 0 0).Fight
+              Expect.equal fight.RoundPages 1 "one round page"
+              Expect.equal fight.RoundsPerFight [ 1 ] "one round, not zero"
+              Expect.equal fight.PartyTurns 2 "two members, one round"
+              Expect.equal fight.FoeTurns 1 "one wolf, one round"
+              Expect.equal fight.RoundOrderNarration.Length 1 "the round's narration is scored"
+          }
+
           test "round pages are kept out of the Phase 1 marks and counted apart" {
               let metrics = Metrics.ofStory story.Value 0 0
               Expect.equal metrics.Pages 1 "the calm page only"

@@ -514,12 +514,12 @@ let rescore (folder: string) (output: string) =
             Json.deserialize<SavedPage> line |> Result.mapError (sprintf "line %d: %s" (index + 1)))
         |> List.sequenceResultM
 
-    // (scenario, seed) -> (turn failures, transport retries), from the original scorecard.
+    // ((scenario, seed), (turn failures, transport retries)) in the original scorecard's order.
     let counted =
         let path = Path.Combine(folder, "scorecard.json")
 
         if not (File.Exists path) then
-            Map.empty
+            []
         else
             use doc = JsonDocument.Parse(File.ReadAllText path)
 
@@ -531,8 +531,7 @@ let rescore (folder: string) (output: string) =
                       (story.GetProperty("Scenario").GetString() |> string, story.GetProperty("Seed").GetInt32()),
                       (metrics.GetProperty("TurnFailures").GetInt32(),
                        metrics.GetProperty("TransportRetries").GetInt32()) ]
-                |> Map.ofList
-            | _ -> Map.empty
+            | _ -> []
 
     match saved with
     | Error error ->
@@ -543,15 +542,28 @@ let rescore (folder: string) (output: string) =
 
         2
     | Ok saved ->
-        let runs =
+        let pages =
             saved
             |> List.groupBy (fun line -> line.Scenario, line.Seed)
-            |> List.map (fun ((scenario, seed), lines) ->
-                let failures, retries = counted.TryFind(scenario, seed) |> Option.defaultValue (0, 0)
+            |> List.map (fun (key, lines) -> key, lines |> List.map _.Page)
+
+        let counts = Map.ofList counted
+        let pagesOf = Map.ofList pages
+
+        // Every story of the original scorecard, a failed opening too (no pages, #140), then any story with pages
+        // the scorecard does not list.
+        let keys = (counted |> List.map fst) @ (pages |> List.map fst) |> List.distinct
+
+        let runs =
+            keys
+            |> List.map (fun (scenario, seed) ->
+                let failures, retries = counts.TryFind(scenario, seed) |> Option.defaultValue (0, 0)
+
+                let story = pagesOf.TryFind(scenario, seed) |> Option.defaultValue []
 
                 ({ Scenario = scenario
                    Seed = seed
-                   Metrics = Metrics.ofStory (lines |> List.map _.Page) failures retries }
+                   Metrics = Metrics.ofStory story failures retries }
                 : StoryRun))
 
         let rescored =
