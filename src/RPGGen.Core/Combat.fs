@@ -161,7 +161,8 @@ module Combat =
             { Round = 1
               Order = order
               Timers = []
-              StartedOnPage = page },
+              StartedOnPage = page
+              Fled = None },
         rolls
 
     /// A newcomer joins a running fight with its own roll (Evolve places it after everyone with the same or a higher
@@ -1188,7 +1189,7 @@ module Combat =
 
     /// How the fight has ended, if it has (§3.2). While a foe in the order is alive, Hostile and here, the fight goes
     /// on unless no party member is alive and here (PartyFell: D3, Ryan's call). Every foe gone from the order (they
-    /// fled, #100): Routed, no XP. With none here: Routed (no XP) if a
+    /// fled, #100): Routed. With none here: Routed if a
     /// foe is still alive and Hostile somewhere else, else Won (every foe Down, Dead or yielded: a truce counts). A
     /// party that flees or yields ends the fight in the round itself (`round`: Fled, Surrendered).
     let ending (world: World) (fight: Combat) =
@@ -1199,7 +1200,7 @@ module Combat =
             |> List.filter (fun foe -> foe.Life = Alive && foe.Attitude = Hostile)
 
         if fight.Order |> List.forall (fun combatant -> combatant.Side = PartySide) then
-            // Every foe left the fight alive (#100: they fled): Routed, no XP.
+            // Every foe left the fight alive (#100: they fled): Routed (XP for those that fled, #136).
             Some FightEnd.Routed
         elif fighting |> List.exists (fun foe -> foe.Location = world.PartyLocation) then
             if standingOn world fight PartySide |> List.isEmpty then Some FightEnd.PartyFell else None
@@ -1208,17 +1209,21 @@ module Combat =
         else
             Some FightEnd.Routed
 
-    /// The events that close a round page, after the Resolver's ops: the fight's end, with code's fight XP for a won
-    /// fight (every foe in the order counts as defeated: `Decide.awardFightXp`), or the next round.
+    /// The events that close a round page, after the Resolver's ops: the fight's end, with code's fight XP
+    /// (`Decide.awardFightXp`), or the next round. A won fight pays for every foe in the order (defeated) and every
+    /// foe that fled; a routed one for the foes that fled (#136, §9).
     let close (world: World) =
         match world.Combat with
         | None -> []
         | Some fight ->
+            let fled = fight.Fled |> Option.defaultValue []
+
             match ending world fight with
             | Some FightEnd.Won ->
                 let defeated = fight.Order |> List.filter (fun combatant -> combatant.Side = FoeSide) |> List.map _.Id
 
-                FightEnded FightEnd.Won :: Decide.awardFightXp world defeated
+                FightEnded FightEnd.Won :: Decide.awardFightXp world (defeated @ fled)
+            | Some FightEnd.Routed -> FightEnded FightEnd.Routed :: Decide.awardFightXp world fled
             // D3: a beaten party is captured or left for dead, not finished off, so the dying become stable.
             | Some FightEnd.PartyFell ->
                 [ for character in world.Party |> List.choose world.Characters.TryFind do

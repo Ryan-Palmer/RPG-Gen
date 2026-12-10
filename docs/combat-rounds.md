@@ -278,8 +278,8 @@ model call may be trialled later. Code (`Core/Tactics.fs`, `Combat.foeOrders`, `
   so no state is stored. The leader is the foe with strictly the most stat-block XP (a captain among bandits).
 - **Running:** `CombatantLeft Fled`, then `CharacterMoved` through the first unlocked way out (hidden ones too). No
   opportunity attack on a fleeing foe (a cut). **Yielding:** `AttitudeChanged Indifferent`; it stays in the order and
-  counts for XP, as #101. When every foe has fled the fight ends Routed (no XP); some fled and the rest down: Won,
-  XP for those still in the order.
+  counts for XP, as #101. A foe that fled is kept in `Combat.Fled` and counts for XP (#136, §7). When every foe
+  has fled the fight ends Routed, with XP for the foes that fled; some fled and the rest down: Won, XP for both.
 
 The design as first written:
 
@@ -399,7 +399,7 @@ a rejection):
 - `Damage` to any combatant: "in a fight, harm comes from the dice" (`harmdropped`). `Fall` stays, for a
   shove off a ledge.
 - `AwardXp` on the page where a fight ends (`xpdropped`): code awards fight XP. The sum is the stat-block
-  XP of every foe defeated (Dead, Down, Yielded or Fled; since #100 code gives none for a foe that Fled, Ryan's call), shared among the party members who are not Dead,
+  XP of every foe defeated (Dead, Down, Yielded or Fled; Fled from `Combat.Fled`, #136), shared among the party members who are not Dead,
   rounded down. This uses the existing `XpGained` and `LevelGained` paths. The Resolver set's `xp` label
   must then also count `XpGained` events. That is a scorer change, in its own commit (ticket 11b), before
   ticket 5a.

@@ -120,7 +120,8 @@ let tests =
                               { Round = 1
                                 Order = []
                                 Timers = []
-                                StartedOnPage = 1 } }
+                                StartedOnPage = 1
+                                Fled = None } }
 
               Expect.equal (Prompts.notebookNote fighting (pages 2)) "" "no note in a fight"
           }

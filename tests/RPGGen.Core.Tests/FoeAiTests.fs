@@ -70,7 +70,8 @@ let private fighting (order: Combatant list) (current: World) =
               { Round = 1
                 Order = order
                 Timers = []
-                StartedOnPage = 3 } ]
+                StartedOnPage = 3
+                Fled = None } ]
 
 let private combatOf (current: World) =
     current.Combat |> Option.defaultWith (fun () -> failtest "a fight is in progress")
@@ -434,8 +435,27 @@ let private moraleTests =
               Expect.isEmpty events "and stays"
           }
 
-          test "every foe fled: the fight ends Routed, with no XP; some fled and the rest down: Won" {
+          test "fight XP (#136): won pays every foe in the order; a rout pays the foes that fled; mixed pays both" {
               let before = bandits Near
+
+              let gained (events: Event list) =
+                  events
+                  |> List.choose (function
+                      | XpGained(_, amount) -> Some amount
+                      | _ -> None)
+
+              let each (foes: CharacterId list) = Decide.fightXpEach before foes
+
+              let bothDown =
+                  Evolve.fold
+                      before
+                      (Decide.damage before.Characters[banditId] 200 Slashing "a blade"
+                       @ Decide.damage before.Characters[captainId] 200 Slashing "a blade")
+
+              match Combat.close bothDown with
+              | FightEnded FightEnd.Won :: xp ->
+                  Expect.equal (gained xp |> List.distinct) [ each [ banditId; captainId ] ] "won: both foes"
+              | other -> failtestf "Won, got %A" other
 
               let allFled =
                   Evolve.fold
@@ -445,7 +465,25 @@ let private moraleTests =
                         CombatantLeft(captainId, LeftHow.Fled)
                         CharacterMoved(captainId, cave) ]
 
-              Expect.equal (Combat.close allFled) [ FightEnded FightEnd.Routed ] "routed"
+              Expect.equal (combatOf allFled).Fled (Some [ banditId; captainId ]) "the record keeps who fled"
+
+              match Combat.close allFled with
+              | FightEnded FightEnd.Routed :: xp ->
+                  Expect.equal (gained xp |> List.distinct) [ each [ banditId; captainId ] ] "routed: the fled foes"
+              | other -> failtestf "Routed, got %A" other
+
+              // A foe that only moved elsewhere (not fled) still pays nothing on a rout.
+              let fledAndMoved =
+                  Evolve.fold
+                      before
+                      [ CombatantLeft(banditId, LeftHow.Fled)
+                        CharacterMoved(banditId, cave)
+                        CharacterMoved(captainId, cave) ]
+
+              match Combat.close fledAndMoved with
+              | FightEnded FightEnd.Routed :: xp ->
+                  Expect.equal (gained xp |> List.distinct) [ each [ banditId ] ] "routed: only the foe that fled"
+              | other -> failtestf "Routed, got %A" other
 
               let oneFled =
                   Evolve.fold
@@ -454,7 +492,9 @@ let private moraleTests =
                        @ Decide.damage before.Characters[captainId] 200 Slashing "a blade")
 
               match Combat.close oneFled with
-              | FightEnded FightEnd.Won :: xp -> Expect.isNonEmpty xp "XP for the captain"
+              | FightEnded FightEnd.Won :: xp ->
+                  Expect.isGreaterThan (each [ banditId; captainId ]) (each [ captainId ]) "the bandit is worth XP"
+                  Expect.equal (gained xp |> List.distinct) [ each [ banditId; captainId ] ] "mixed: killed and fled"
               | other -> failtestf "Won, got %A" other
           } ]
 
@@ -596,7 +636,9 @@ let private wholeFightTests =
                   | Some FightEnd.Routed ->
                       Expect.equal (List.sort fled) (List.sort [ banditId; twoId; captainId ]) "routed: all fled"
 
-                      Expect.isFalse (fought.Events |> List.exists _.IsXpGained) "no XP for a rout"
+                      Expect.isTrue
+                          (fought.Events |> List.exists _.IsXpGained)
+                          "a rout pays for the foes that fled (#136)"
                   | _ -> ()
           } ]
 

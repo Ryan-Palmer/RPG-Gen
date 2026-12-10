@@ -245,11 +245,21 @@ let evolve (world: World) (event: Event) : World =
 
                 { combat with
                     Order = ahead @ [ joiner ] @ behind })
-    | CombatantLeft(who, _) ->
+    | CombatantLeft(who, how) ->
         world
         |> updateCombat (fun combat ->
+            // A foe that runs is kept on the fight's record for its XP (#136).
+            let ran =
+                how = LeftHow.Fled
+                && combat.Order |> List.exists (fun combatant -> combatant.Id = who && combatant.Side = FoeSide)
+
             { combat with
-                Order = combat.Order |> List.filter (fun combatant -> combatant.Id <> who) })
+                Order = combat.Order |> List.filter (fun combatant -> combatant.Id <> who)
+                Fled =
+                    if ran then
+                        Some((combat.Fled |> Option.defaultValue [] |> List.filter ((<>) who)) @ [ who ])
+                    else
+                        combat.Fled })
     | ZoneChanged(who, zone) ->
         world
         |> updateCombat (fun combat ->
