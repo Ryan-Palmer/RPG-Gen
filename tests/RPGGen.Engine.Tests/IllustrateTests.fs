@@ -12,6 +12,7 @@ open RPGGen.Engine
 open RPGGen.Engine.Comfy
 open RPGGen.Engine.Illustrate
 open RPGGen.Engine.Tests.ComfyTests
+open RPGGen.Engine.Tests.Snapshot
 
 let openingEvents =
     match Setup.opening Samples.compass with
@@ -27,6 +28,7 @@ let npc (id: string) (name: string) (visual: string) =
         Id = CharacterId id
         Name = name
         Kind = NonPlayer
+        Concept = ""
         Visual = visual
         Class = None }
 
@@ -38,6 +40,12 @@ let withCharacters (characters: Character list) (world: World) =
         Characters =
             characters
             |> List.fold (fun all character -> all |> Map.add character.Id character) world.Characters }
+
+/// The opening world of a sample story.
+let openedFrom (spec: Setup.OpeningSpec) =
+    match Setup.opening spec with
+    | Ok events -> Evolve.fold Evolve.empty events
+    | Error errors -> failwithf "%A" errors
 
 let pageOf number events shot : Page =
     { Number = number
@@ -192,10 +200,10 @@ let tests =
 
               Expect.stringStarts
                   prompt
-                  "Full-length character portrait, standing, plain parchment background, facing the viewer. Mira, "
-                  "framing"
+                  "Full-length character portrait, standing, plain parchment background, facing the viewer. Mira, a woman, a halfling. "
+                  "framing, then who she is (#112)"
 
-              Expect.stringContains prompt mira.Visual "visual verbatim"
+              Expect.stringContains prompt (mira.Visual.Substring 1) "visual verbatim, after its capital"
               Expect.stringContains prompt $"Style: {engraving}." "style"
               Expect.stringEnds prompt "No text, no lettering, no signature." "no text"
           }
@@ -217,8 +225,9 @@ let tests =
                   "Mira is the person in <ref_image_0>; Old Tam is the person in <ref_image_1>; Bram is the person in <ref_image_2>; keep their faces, hair, clothes and equipment."
                   "references cited in cast order"
 
-              for character in [ mira; tam; bram ] do
-                  Expect.stringContains prompt $"{character.Name}: {character.Visual}" "visual pasted verbatim"
+              for character, lead in [ mira, "a woman, a halfling"; tam, "a man"; bram, "a man" ] do
+                  Expect.stringContains prompt $"{character.Name}: {lead}. " "who they are first (#112)"
+                  Expect.stringContains prompt (character.Visual.Substring 1) "visual pasted verbatim"
 
               Expect.stringEnds prompt $"Style: {engraving}. No text, no lettering, no signature." "style, no text"
               Expect.isFalse (prompt.Contains "ref_image_3") "no fourth reference"
@@ -248,6 +257,93 @@ let tests =
 
               Expect.stringEnds prompt $"Style: {engraving}. No text, no lettering, no signature." "style, no text"
               Expect.isFalse ((coverPrompt engraving "Empty" None []).Contains "<ref_image") "no party, no references"
+          }
+
+          test "lead: sex, then people, from the visual, else the concept; none leaves the prompt as it was (#112)" {
+              let leadOf visual concept =
+                  lead
+                      { tam with
+                          Visual = visual
+                          Concept = concept }
+
+              Expect.equal
+                  (leadOf "stocky dwarf woman with braided auburn beard-locks" "a dwarf paladin")
+                  (Some "a woman, a dwarf")
+                  "Hilde"
+
+              Expect.equal
+                  (leadOf "wiry young man, a longbow" "a cheerful human ranger")
+                  (Some "a man")
+                  "human is left out"
+
+              Expect.equal (leadOf "slender elf with long hair" "an elf wizard") (Some "an elf") "no sex word"
+
+              Expect.equal
+                  (leadOf "tall figure in grey" "a half-elf bard, a girl of twelve")
+                  (Some "a girl, a half-elf")
+                  "from the concept"
+
+              Expect.equal (leadOf "a human woman, dwarven mail" "") (Some "a woman, a dwarf") "the first people word"
+              Expect.equal (leadOf "A lean wolf with matted grey fur." "wolf") None "a beast"
+
+              Expect.equal
+                  (leadOf "a hooded shape with a dead woman's ring" "")
+                  (Some "a woman")
+                  "a known limit: any sex word counts"
+
+              Expect.equal (leadOf "a human shape, a manticore tail" "") None "whole words only"
+              Expect.equal (leadOf "a female dwarf with a braided beard" "") (Some "a woman, a dwarf") "female"
+              Expect.equal (leadOf "an elderly lady in black" "") (Some "a woman") "lady"
+
+              let updated =
+                  Portraits.drawn
+                      { Page = 3
+                        Text = "stocky dwarf woman with braided beard-locks. Now: a scar across her cheek." }
+                      tam
+
+              Expect.stringContains
+                  (portraitPrompt engraving updated)
+                  "Old Tam, a woman, a dwarf. Stocky dwarf woman with braided beard-locks. Now: a scar across her cheek."
+                  "an updated look keeps its lead"
+
+              let shadow =
+                  { tam with
+                      Visual = "a hunched silhouette"
+                      Concept = "a hulking shape" }
+
+              Expect.equal
+                  (portraitPrompt engraving shadow)
+                  $"Full-length character portrait, standing, plain parchment background, facing the viewer. Old Tam, a hunched silhouette. Style: {engraving}. {noText}"
+                  "no lead: the prompt is as before"
+          }
+
+          test "prompt text is pinned: every sample's party, three NPCs, a page and a cover (#112)" {
+              let greyhollow = openedFrom Samples.greyhollow
+              let bell = openedFrom Samples.drownedBell
+              let party (world: World) = world.Party |> List.map (fun id -> world.Characters[id])
+
+              let wolf =
+                  npc "grey-wolf" "Grey Wolf" "A lean, hungry-looking wolf with matted grey fur."
+                  |> fun wolf -> { wolf with Concept = "wolf" }
+
+              let shadow =
+                  npc
+                      "cave-dweller"
+                      "Cave Dweller"
+                      "A massive, hunched silhouette with glowing eyes peering from the cave mouth"
+
+              for character in party opened @ party greyhollow @ party bell @ [ tam; wolf; shadow ] do
+                  let (CharacterId id) = character.Id
+                  snapshot $"prompt-portrait-{id}.txt" (portraitPrompt engraving character)
+
+              let shot =
+                  { Shot =
+                      "Hilde kneels in the dim torchlight, examining a rusted helmet among white bones, while Pip watches."
+                    Mood = "Somber" }
+
+              let place = World.tryLocation greyhollow.PartyLocation greyhollow
+              snapshot "prompt-page-greyhollow.txt" (pagePrompt engraving shot place (party greyhollow))
+              snapshot "prompt-cover-greyhollow.txt" (coverPrompt engraving "Under Greyhollow" place (party greyhollow))
           }
 
           test "cover cast: the standing party in sheet order, at most four (#38)" {

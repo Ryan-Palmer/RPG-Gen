@@ -7,6 +7,7 @@ open System.IO
 open Expecto
 open RPGGen.Core
 open RPGGen.Engine
+open RPGGen.Engine.Tests.Snapshot
 
 let private miraId = CharacterId "mira"
 let private bramId = CharacterId "bram"
@@ -77,18 +78,6 @@ let private combat (world: World) = world.Combat |> Option.defaultWith (fun () -
 let private down id (world: World) =
     { world with
         Characters = world.Characters.Change(id, Option.map (fun character -> { character with Life = Down })) }
-
-let private snapshotFolder = Path.Combine(AppContext.BaseDirectory, "snapshots")
-
-/// The text must equal the committed snapshot. On a difference the new text is written beside the test run, so a
-/// deliberate change can be inspected and copied over.
-let private snapshot (name: string) (actual: string) =
-    let path = Path.Combine(snapshotFolder, name)
-
-    if not (File.Exists path) || File.ReadAllText path <> actual then
-        let received = Path.Combine(Path.GetTempPath(), "rpggen-snapshot-" + name)
-        File.WriteAllText(received, actual)
-        failtestf "%s differs from its snapshot; the new text is in %s" name received
 
 [<Tests>]
 let tests =
