@@ -246,6 +246,10 @@ type Page =
         /// The chronicle entry written after this page (#29), if one was. Never written in pages.jsonl (Store merges
         /// chronicle.jsonl on load). Missing = None.
         Chronicle: Chronicle option
+        /// The DM's notebook as the plot step left it after this page (#30), if the step ran; it is folded after the
+        /// page's events and asides (Evolve.pageEvents). Never written in pages.jsonl (Store merges notebook.jsonl on
+        /// load), and never shown to the players. Missing = None.
+        Plotted: DmNotebook option
     }
 
 /// Where a forked story came from: the parent story and the page the fork was taken at (its pages 0..Page are the parent's).

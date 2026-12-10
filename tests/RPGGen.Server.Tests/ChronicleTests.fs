@@ -29,7 +29,8 @@ let private page (number: int) : Page =
         Summary = $"summary {number}"
         Narration = $"the words of page {number}"
         Asides = None
-        Chronicle = None }
+        Chronicle = None
+        Plotted = None }
 
 let private entry (from: int) (through: int) : Chronicle =
     { From = from
