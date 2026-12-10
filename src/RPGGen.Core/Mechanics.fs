@@ -378,6 +378,49 @@ let restTime (rested: bool) (ops: Op list) =
             { Op = op
               Errors = [ "the rest already advanced the clock" ] })
 
+/// Moves the Resolver writes in a shape the rules refuse, for an intent they allow (#131, move 1 of the #130 audit):
+/// in `20261210-103242-t1-dev-new`, 12 first-attempt rejections were a MoveParty to where the party stood and 9 a
+/// MoveCharacter for a party member. Code fixes the shape instead of asking for a repair. Going through the ops in
+/// order, with the party's place as the earlier ops leave it:
+/// - a MoveParty to where the party is is dropped;
+/// - a party member's MoveCharacter becomes a MoveParty to that place (the party moves together), and is dropped
+///   when that place is "here" or where the party is.
+/// A converted MoveParty still goes through Decide, so "no route" stays a real rejection with its repair hint.
+/// Returns the ops to apply and the ones dropped, each with the reason. Like restTime, dropping is code's own
+/// decision, counted in the page's timings ("shapedropped"), not in Rejected.
+let shapeMoves (world: World) (ops: Op list) =
+    let isMember (who: CharacterId) =
+        world.Characters.TryFind who |> Option.exists (fun character -> character.Kind <> NonPlayer)
+
+    let dropped op =
+        Error
+            { Op = op
+              Errors = [ "the party is already there" ] }
+
+    // `here`: the party's place after the earlier ops; None once a new place may have been entered (its id is made
+    // at commit, so no MoveParty in this answer can name it, and a move back is a real move).
+    let step (here: LocationId option) (op: Op) =
+        let toward (target: LocationId) =
+            if Some target = here then here, dropped op else Some target, Ok(MoveParty target)
+
+        match op with
+        | MoveParty target -> toward target
+        | MoveCharacter(who, Place text) when isMember who ->
+            if text.Trim().ToLowerInvariant() = "here" then here, dropped op else toward (LocationId text)
+        | CreateLocation location when location.PartyEntersNow -> None, Ok op
+        | other -> here, Ok other
+
+    let shaped =
+        ops
+        |> List.mapFold (fun here op -> step here op |> fun (after, result) -> result, after) (Some world.PartyLocation)
+        |> fst
+
+    shaped |> List.choose Result.toOption,
+    shaped
+    |> List.choose (function
+        | Error drop -> Some drop
+        | Ok _ -> None)
+
 /// A fall is its own damage (Srd.fallDamage, rolled by Decide), but the Resolver sometimes adds a bludgeoning Damage
 /// op for the same fall, so the character would be hurt twice (4 of 30 real falls in the blind falls set, run
 /// `20261209-133023-falls-blind`, three of them Deadly). Splits the ops into those to apply and the bludgeoning

@@ -916,7 +916,10 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
             let! character = findCharacter world who
             // Prone has no timer: it ends when the character stands up as part of their next action (#87, Ryan
             // 9 Dec, as in the rules; Mechanics.standUp). Its minutes are ignored, 0 included, so no repair (#5).
-            let minutes = if condition = Prone then None else minutes
+            // For any other condition 0 minutes means until removed, as null does (#131: 7 of 77 first-attempt
+            // rejections in `20261210-103242-t1-dev-new`, 67 of 107 on its head run).
+            let minutes =
+                if condition = Prone then None else minutes |> Option.filter (fun duration -> duration <> 0)
 
             do!
                 require

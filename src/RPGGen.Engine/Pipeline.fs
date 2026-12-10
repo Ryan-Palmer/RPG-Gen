@@ -587,16 +587,19 @@ type Attempt =
       Events: Event list
       Rejected: Rejection list // by the rules (Decide); never the rest-dropped ops
       RestDropped: Op list // AdvanceTime ops dropped because the rest already advanced the clock
-      FallDropped: Op list } // bludgeoning Damage ops dropped because the same character's Fall does that damage
+      FallDropped: Op list // bludgeoning Damage ops dropped because the same character's Fall does that damage
+      ShapeDropped: Op list } // moves to where the party already is (Mechanics.shapeMoves, #131)
 
 /// Apply one answer: drop its AdvanceTime ops if the party rested (Mechanics.restTime) and any bludgeoning Damage to
-/// someone who falls on the page (Mechanics.fallDamage); both are code's own decisions, not rule rejections, so the
-/// dropped ops are neither rejected nor requested. The page's time passes first (`Decide.pageTime`, #1: nothing on a
+/// someone who falls on the page (Mechanics.fallDamage), and fix the shape of its moves (Mechanics.shapeMoves: a party
+/// member's MoveCharacter becomes MoveParty, a move to where the party is goes, #131); all are code's own decisions,
+/// not rule rejections, so the dropped ops are neither rejected nor requested. The page's time passes first (`Decide.pageTime`, #1: nothing on a
 /// rest page or in a fight), so conditions already running can end and one the page adds starts at its end. Then
 /// apply the rest.
 let attempt (context: Decide.Ctx) (world: World) (rested: bool) (raw: Resolution) =
     let afterRest, restDropped = Mechanics.restTime rested raw.Ops
-    let ops, fallDropped = Mechanics.fallDamage afterRest
+    let afterFall, fallDropped = Mechanics.fallDamage afterRest
+    let ops, shapeDropped = Mechanics.shapeMoves world afterFall
     let time = Decide.pageTime world rested raw.Time
     let after, events, rejected = Decide.applyOps context (Evolve.fold world time) ops
 
@@ -605,7 +608,8 @@ let attempt (context: Decide.Ctx) (world: World) (rested: bool) (raw: Resolution
       Events = time @ events
       Rejected = rejected
       RestDropped = restDropped |> List.map _.Op
-      FallDropped = fallDropped |> List.map _.Op }
+      FallDropped = fallDropped |> List.map _.Op
+      ShapeDropped = shapeDropped |> List.map _.Op }
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
 /// valid answer); on a tie in accepted ops, fewer rejections wins.
@@ -628,6 +632,7 @@ type Resolved =
         Rejected: Rejection list
         RestDropped: Op list // of the kept answer (Attempt.RestDropped)
         FallDropped: Op list // of the kept answer (Attempt.FallDropped)
+        ShapeDropped: Op list // of the kept answer (Attempt.ShapeDropped)
         SlipDropped: Op list // bludgeoning Damage the slip check dropped, from the first answer and the repair
         /// On a round page (#99), the kept answer's Damage to combatants, dropped before anything else (the dice did
         /// the harm); empty on other pages.
@@ -705,6 +710,7 @@ let private resolveWith
         span.Tag("rpggen.rejected", Json.serialize first.Rejected)
         span.Tag("rpggen.restdropped", Json.serialize first.RestDropped)
         span.Tag("rpggen.falldropped", Json.serialize first.FallDropped)
+        span.Tag("rpggen.shapedropped", Json.serialize first.ShapeDropped)
         span.Tag("rpggen.slipdropped", Json.serialize slipDropped1)
 
         let resolved
@@ -720,6 +726,7 @@ let private resolveWith
               Rejected = kept.Rejected
               RestDropped = kept.RestDropped
               FallDropped = kept.FallDropped
+              ShapeDropped = kept.ShapeDropped
               SlipDropped = slipDropped
               HarmDropped = harm
               XpDropped = xp
@@ -769,7 +776,7 @@ let resolveStep engine world0 mechanics summaries input actions rng emit ct =
     resolveWith None engine world0 mechanics summaries input actions rng emit ct
 
 /// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
-/// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "restdropped": the kept answer's AdvanceTime ops dropped after a rest, and "falldropped": its Damage ops dropped because a Fall does that damage, which are in neither Requested
+/// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "restdropped": the kept answer's AdvanceTime ops dropped after a rest, "falldropped": its Damage ops dropped because a Fall does that damage, and "shapedropped": its moves to where the party already is (#131), which are in neither Requested
 /// nor Rejected; "slipdropped": Damage ops the slip check dropped, first answer and repair; "resampled": model calls whose first reply did not parse, the repair call included).
 let pageTimings
     (interpretCall: Llm.CallRecord)
@@ -791,6 +798,7 @@ let pageTimings
           "restadded", float (byAgent "restadded").Length
           "restdropped", float resolved.RestDropped.Length
           "falldropped", float resolved.FallDropped.Length
+          "shapedropped", float resolved.ShapeDropped.Length
           "resolve", resolved.ResolveCall.Seconds
           "hostilecheck",
           resolved.SettleCalls

@@ -124,8 +124,11 @@ let tests =
                       (Ok [ ConditionAdded(miraId, Prone, None) ])
                       $"minutes {minutes}"
 
-              // Other conditions still need positive minutes.
-              Expect.isError (decide (AddCondition(miraId, Poisoned, Some 0))) "Poisoned for 0 minutes"
+              // Other conditions take 0 as until removed (#131).
+              Expect.equal
+                  (decide (AddCondition(miraId, Poisoned, Some 0)))
+                  (Ok [ ConditionAdded(miraId, Poisoned, None) ])
+                  "Poisoned for 0 minutes"
 
               let inFight = fighting Near world
               let after, _ = apply inFight [ AddCondition(wolfId, Prone, Some 1) ]
