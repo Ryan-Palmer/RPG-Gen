@@ -40,7 +40,8 @@ let private post (stories: Store.StoriesRoot) (id: string) (body: string) =
         let services: Program.Services =
             { Stories = stories
               Backend = unused
-              Pictures = Pictures.none () }
+              Pictures = Pictures.none ()
+              Voice = Voice.silent () }
 
         let! _ = Program.fork services id finish context
         context.Response.Body.Position <- 0L

@@ -33,6 +33,7 @@
     <Compile Include="RollTests.fs" />
     <Compile Include="QuestionsTests.fs" />
     <Compile Include="AsideStoreTests.fs" />
+    <Compile Include="VoiceTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

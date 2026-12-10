@@ -168,6 +168,8 @@ type Engraver =
             /// Draws a story's cover once, after a page picture, when it has none (#38).
             Covers: CoverArtist option
             Log: string -> unit
+            /// The narration read aloud (#14): spoken around the picture, never while it is drawn.
+            Voice: Voice.Voice
             /// The pictures being drawn: done when the drawing is over and its turn has let go of the story. A shared
             /// concurrent sink (the CLAUDE.md exception to "no mutable state"), like the scribes.
             Drawing: ConcurrentDictionary<Guid, Task>
@@ -178,17 +180,23 @@ let engraver (illustrator: Illustrator) (log: string -> unit) =
     { Illustrator = Some illustrator
       Covers = None
       Log = log
+      Voice = Voice.silent ()
       Drawing = ConcurrentDictionary() }
 
 /// The engraver, also drawing each story's cover with `artist` (#38): queued behind a page's picture, once that
 /// picture is made, when the story has no cover.png. Share one lock between the two (`comfy` does).
 let withCovers (artist: CoverArtist) (engraver: Engraver) = { engraver with Covers = Some artist }
 
+/// The engraver, with each new page also read aloud by `voice` (#14): as its narration streams, or after its picture,
+/// as the voice's Order says. Turns wait for the reading as they wait for pictures (settled).
+let withVoice (voice: Voice.Voice) (engraver: Engraver) = { engraver with Voice = voice }
+
 /// No pictures (`--comfy off`): pages are stored and shown, and nothing is drawn.
 let none () =
     { Illustrator = None
       Covers = None
       Log = ignore
+      Voice = Voice.silent ()
       Drawing = ConcurrentDictionary() }
 
 /// Done when every picture being drawn now, in any story, is done (at once when none is). A turn, an opening or a
@@ -212,86 +220,114 @@ let pageThenPicture
     (ct: CancellationToken)
     : Task<Result<Page, string>> =
     task {
+        let pageVoice = Voice.forPage engraver.Voice header.Id before.Length
+
         let held (event: Pipeline.TurnEvent) =
             match event with
             | Pipeline.PageReady _ -> ()
+            | Pipeline.NarrationDelta text ->
+                pageVoice.Hear text
+                emit event
             | other -> emit other
 
         let store (page: Page) = Store.append root header.Id page |> Result.map (fun () -> page)
 
-        match! write held ct with
-        | Error error -> return Error error
+        // Off the GPU while drawing (Voice.quietWhile); a throw is the picture's Error.
+        let drawn (work: CancellationToken -> Task<Result<'result, string>>) =
+            task {
+                try
+                    return! Voice.quietWhile engraver.Voice engraver.Log (fun () -> work CancellationToken.None)
+                with error ->
+                    return Error error.Message
+            }
+
+        let draw (illustrator: Illustrator) (story: Store.Story) (page: Page) =
+            task {
+                match! drawn (illustrator story page.Number) with
+                | Ok illustration ->
+                    match illustration.Freed with
+                    | Ok _ -> ()
+                    | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: picture made, but {error}"
+
+                    let recorded = picture page.Number illustration
+
+                    match Store.appendPicture root header.Id recorded with
+                    | Ok() -> emit (Pipeline.PictureReady recorded)
+                    | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: picture made, but {error}"
+
+                    // The cover, behind the page's picture and only after one was made (a ComfyUI that cannot
+                    // draw pages costs no second wait). Still under this drawing, so turns wait for it too.
+                    match engraver.Covers with
+                    | Some artist when not (hasCover root header.Id) ->
+                        match! drawn (artist story) with
+                        | Ok { Freed = Error error } -> engraver.Log $"story {header.Id}: cover made, but {error}"
+                        | Ok _ -> ()
+                        | Error error -> engraver.Log $"story {header.Id}: no cover ({error})"
+                    | _ -> ()
+                | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: no picture ({error})"
+            }
+
+        // A write that throws drops the page's voice too; the throw goes on to the caller.
+        let writing = write held ct
+        let! _ = Task.WhenAny writing
+
+        if not writing.IsCompletedSuccessfully then
+            do! pageVoice.Drop()
+
+        let! written = writing
+
+        match written with
+        | Error error ->
+            do! pageVoice.Drop()
+            return Error error
         | Ok page ->
             match engraver.Illustrator with
-            | None ->
+            | None when not (Voice.isOn engraver.Voice) ->
                 let stored = store page
                 stored |> Result.iter (Pipeline.PageReady >> emit)
                 return stored
-            | Some illustrator ->
-                // Registered before the page is stored: whoever finds the page finds its picture to wait for.
-                let drawn = TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
+            | illustrator ->
+                // Registered before the page is stored: whoever finds the page finds its picture (and its reading)
+                // to wait for.
+                let finished = TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
                 let key = Guid.NewGuid()
-                engraver.Drawing[key] <- drawn.Task
+                engraver.Drawing[key] <- finished.Task
 
                 match store page with
                 | Error error ->
+                    do! pageVoice.Drop()
                     engraver.Drawing.TryRemove key |> ignore
-                    drawn.SetResult()
+                    finished.SetResult()
                     return Error error
                 | Ok page ->
                     try
                         emit (Pipeline.PageReady page)
-                        emit (Pipeline.Stage "illustrating")
 
                         let story: Store.Story =
                             { Header = header
                               Pages = before @ [ page ] }
 
-                        let! drawing =
-                            task {
-                                try
-                                    return! illustrator story page.Number CancellationToken.None
-                                with error ->
-                                    return Error error.Message
-                            }
+                        // The picture is drawn on the server's own time (a reader who leaves does not cancel it).
+                        let picture () =
+                            match illustrator with
+                            | Some illustrator -> draw illustrator story page
+                            | None -> Task.FromResult()
 
-                        match drawing with
-                        | Ok illustration ->
-                            match illustration.Freed with
-                            | Ok _ -> ()
-                            | Error error ->
-                                engraver.Log $"story {header.Id}, page {page.Number}: picture made, but {error}"
+                        match illustrator with
+                        | Some _ -> emit (Pipeline.Stage "illustrating")
+                        | None -> ()
 
-                            let recorded = picture page.Number illustration
-
-                            match Store.appendPicture root header.Id recorded with
-                            | Ok() -> emit (Pipeline.PictureReady recorded)
-                            | Error error ->
-                                engraver.Log $"story {header.Id}, page {page.Number}: picture made, but {error}"
-
-                            // The cover, behind the page's picture and only after one was made (a ComfyUI that cannot
-                            // draw pages costs no second wait). Still under this drawing, so turns wait for it too.
-                            match engraver.Covers with
-                            | Some artist when not (hasCover root header.Id) ->
-                                let! covered =
-                                    task {
-                                        try
-                                            return! artist story CancellationToken.None
-                                        with error ->
-                                            return Error error.Message
-                                    }
-
-                                match covered with
-                                | Ok { Freed = Error error } ->
-                                    engraver.Log $"story {header.Id}: cover made, but {error}"
-                                | Ok _ -> ()
-                                | Error error -> engraver.Log $"story {header.Id}: no cover ({error})"
-                            | _ -> ()
-                        | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: no picture ({error})"
+                        match Voice.order engraver.Voice with
+                        | Voice.SpeakFirst ->
+                            do! pageVoice.Speak()
+                            do! picture ()
+                        | Voice.DrawFirst ->
+                            do! picture ()
+                            do! pageVoice.Speak()
                     finally
                         letGo ()
                         engraver.Drawing.TryRemove key |> ignore
-                        drawn.SetResult()
+                        finished.SetResult()
 
                     return Ok page
     }

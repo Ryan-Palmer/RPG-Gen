@@ -12,6 +12,7 @@
     <Compile Include="Store.fs" />
     <Compile Include="Gpu.fs" />
     <Compile Include="Comfy.fs" />
+    <Compile Include="Speech.fs" />
     <Compile Include="Illustrate.fs" />
     <Compile Include="Pipeline.fs" />
     <Compile Include="Samples.fs" />

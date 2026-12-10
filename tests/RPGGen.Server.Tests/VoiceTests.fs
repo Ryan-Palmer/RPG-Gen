@@ -1,0 +1,330 @@
+/// The narration read aloud (#14), through pageThenPicture with a speaker that records what it is asked: sentences
+/// spoken in order as the narration streams, the audio saved and recorded once the page is stored, nothing kept for a
+/// page that was not, the voice parked before every picture and never speaking while one is drawn.
+module RPGGen.Server.Tests.VoiceTests
+
+open System
+open System.Collections.Concurrent
+open System.IO
+open System.Threading
+open System.Threading.Tasks
+open Expecto
+open FSharp.Control
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Server
+
+let private before = Fixture.story.Pages |> List.take 1
+
+let private written =
+    { (List.item 1 Fixture.story.Pages) with
+        Image = None
+        ImagePrompt = None
+        Audio = None }
+
+/// A writer that streams the page's narration in small deltas, then gives the page (or fails).
+let private writer (outcome: Result<Page, string>) (emit: Backend.Emit) (_: CancellationToken) =
+    FakeEngine.deltas written.Narration |> List.iter (Pipeline.NarrationDelta >> emit)
+    outcome |> Result.iter (Pipeline.PageReady >> emit)
+    Task.FromResult outcome
+
+/// A speaker that notes each call in `order` and answers 0.1 s of silence a sentence.
+let private recording (order: ConcurrentQueue<string>) : Speech.Speaker =
+    { Speak =
+        fun text first _ ->
+            order.Enqueue(if first then $"say first: {text}" else $"say: {text}")
+
+            Task.FromResult(
+                Ok
+                    { Speech.Speech.Rate = 48_000
+                      Speech.Speech.Pcm = TaskSeq.singleton (Array.zeroCreate<byte> 9_600) }
+            )
+      Park =
+        fun _ ->
+            order.Enqueue "park"
+            Task.FromResult(Ok())
+      Unpark = fun _ -> Task.FromResult(Ok()) }
+
+let private withStory (test: Store.StoriesRoot -> StoryHeader -> Task<'result>) : Task<'result> =
+    task {
+        let root = Path.Combine(Path.GetTempPath(), $"rpggen-voice-{Guid.NewGuid():N}")
+        let stories = Store.StoriesRoot root
+
+        let header =
+            { Fixture.story.Header with
+                Id = "spoken" }
+
+        try
+            Expect.isOk (Store.create stories header) "created"
+
+            for page in before do
+                Expect.isOk (Store.append stories header.Id page) $"page {page.Number}"
+
+            return! test stories header
+        finally
+            if Directory.Exists root then
+                Directory.Delete(root, true)
+    }
+
+/// What a turn left: its result, the speaker's and illustrator's calls in order, the story as a reload sees it, page
+/// 1's WAV and whether voice.jsonl exists.
+type private Outcome =
+    { Result: Result<Page, string>
+      Order: string list
+      Loaded: Store.Story
+      Wav: byte array option
+      Lines: bool }
+
+/// One turn through pageThenPicture with the recording speaker in `order`, and an illustrator that notes its drawing;
+/// `after` runs on the story folder before the outcome is read.
+let private turnThen
+    (after: Store.StoriesRoot -> StoryHeader -> unit)
+    (voiceOrder: Voice.Order)
+    (drawn: bool)
+    (outcome: Result<Page, string>)
+    =
+    withStory (fun stories header ->
+        task {
+            let order = ConcurrentQueue<string>()
+            let voice = Voice.start (recording order) voiceOrder stories ignore
+
+            let illustrator: Pictures.Illustrator =
+                fun story number ct ->
+                    order.Enqueue "draw"
+                    Pictures.fake stories TimeSpan.Zero story number ct
+
+            let engraver =
+                (if drawn then Pictures.engraver illustrator ignore else Pictures.none ())
+                |> Pictures.withVoice voice
+
+            let! result =
+                Pictures.pageThenPicture
+                    engraver
+                    stories
+                    header
+                    before
+                    (writer outcome)
+                    ignore
+                    ignore
+                    CancellationToken.None
+
+            do! Pictures.settled engraver
+            after stories header
+            let folder = Store.folder stories header.Id
+            let wav = Path.Combine(folder, "voice", "1.wav")
+
+            return
+                { Result = result
+                  Order = List.ofSeq order
+                  Loaded = Expect.wantOk (Store.load stories header.Id) "loads"
+                  Wav = if File.Exists wav then Some(File.ReadAllBytes wav) else None
+                  Lines = File.Exists(Path.Combine(folder, "voice.jsonl")) }
+        })
+
+let private turn = turnThen (fun _ _ -> ())
+
+let private spoken (order: string list) =
+    order
+    |> List.filter _.StartsWith("say")
+    |> List.map (fun line -> line.Substring(line.IndexOf ':' + 2))
+
+[<Tests>]
+let tests =
+    testList
+        "Voice"
+        [ testTask "sentences are spoken in order, the first trimmed, and the page's audio saved and recorded" {
+              let! outcome = turn Voice.SpeakFirst false (Ok written)
+              Expect.isOk outcome.Result "the page"
+
+              let expected =
+                  let state, said =
+                      FakeEngine.deltas written.Narration
+                      |> List.fold
+                          (fun (state, said) delta ->
+                              let state, chunks = Speech.feed state delta
+                              state, said @ chunks)
+                          (Speech.chunker, [])
+
+                  said @ Speech.flush state
+
+              Expect.equal (spoken outcome.Order) expected "every sentence, as the stream was cut"
+              Expect.stringStarts outcome.Order.Head "say first:" "the first sentence is trimmed"
+
+              Expect.isTrue
+                  (outcome.Order.Tail |> List.forall (fun line -> not (line.StartsWith "say first")))
+                  "only the first"
+
+              let page = List.last outcome.Loaded.Pages
+              Expect.equal page.Audio (Some "voice/1.wav") "the page's audio on reload"
+              Expect.isTrue (page.Timings.ContainsKey "voice") "the voice's timing"
+              let wav = Expect.wantSome outcome.Wav "the WAV"
+              Expect.equal wav.Length (44 + 9_600 * outcome.Order.Length) "a header and every sentence's sound"
+          }
+
+          testTask "a page that was not stored keeps no audio" {
+              let! outcome = turn Voice.SpeakFirst false (Error "the storyteller wrote nothing")
+              Expect.isError outcome.Result "no page"
+              Expect.isNone outcome.Wav "no file"
+              Expect.isFalse outcome.Lines "no line"
+          }
+
+          testTask "speak first: the picture is drawn after the reading, with the voice parked" {
+              let! outcome = turn Voice.SpeakFirst true (Ok written)
+              Expect.isOk outcome.Result "the page"
+              let park = outcome.Order |> List.findIndex ((=) "park")
+              let draw = outcome.Order |> List.findIndex ((=) "draw")
+              Expect.equal draw (park + 1) "parked just before drawing"
+              Expect.isTrue (outcome.Order |> List.take park |> List.forall _.StartsWith("say")) "every sentence before"
+          }
+
+          testTask "draw first: the page is read after its picture" {
+              let! outcome = turn Voice.DrawFirst true (Ok written)
+              Expect.isOk outcome.Result "the page"
+              Expect.equal (outcome.Order |> List.take 2) [ "park"; "draw" ] "the picture first"
+              Expect.isTrue (outcome.Order |> List.skip 2 |> List.forall _.StartsWith("say")) "then the reading"
+              Expect.equal (List.last outcome.Loaded.Pages).Audio (Some "voice/1.wav") "saved"
+          }
+
+          testTask "a tear-out forgets the torn page's audio" {
+              let tearOutAndWriteAgain (stories: Store.StoriesRoot) (header: StoryHeader) =
+                  Expect.isOk (Store.tearOut stories header.Id) "torn out"
+                  Expect.isOk (Store.keepVoicesUpTo stories header.Id 0) "kept up to the opening"
+                  Expect.isOk (Store.append stories header.Id written) "written again"
+
+              let! outcome = turnThen tearOutAndWriteAgain Voice.SpeakFirst false (Ok written)
+              Expect.isNone (List.last outcome.Loaded.Pages).Audio "the new page is not read in the torn page's words"
+          }
+
+          testTask "a fork keeps the audio of the pages it copies" {
+              let forkAndCheck (stories: Store.StoriesRoot) (header: StoryHeader) =
+                  let forked = Expect.wantOk (Store.fork stories header.Id 1 7UL DateTimeOffset.UtcNow) "forked"
+                  let loaded = Expect.wantOk (Store.load stories forked.Id) "the fork loads"
+                  Expect.equal (List.last loaded.Pages).Audio (Some "voice/1.wav") "the page's audio"
+
+                  Expect.isTrue
+                      (File.Exists(Path.Combine(Store.folder stories forked.Id, "voice", "1.wav")))
+                      "the file copied"
+
+              let! outcome = turnThen forkAndCheck Voice.SpeakFirst false (Ok written)
+              Expect.isOk outcome.Result "the page"
+          }
+
+          testTask "a voice that cannot speak leaves the page silent, never failing it" {
+              let failing: Speech.Speaker =
+                  { Speak = fun _ _ _ -> Task.FromResult(Error "the voice is not answering")
+                    Park = fun _ -> Task.FromResult(Error "the voice is not answering")
+                    Unpark = fun _ -> Task.FromResult(Ok()) }
+
+              do!
+                  withStory (fun stories header ->
+                      task {
+                          let logged = ConcurrentQueue<string>()
+                          let voice = Voice.start failing Voice.SpeakFirst stories logged.Enqueue
+                          let engraver = Pictures.none () |> Pictures.withVoice voice
+
+                          let! result =
+                              Pictures.pageThenPicture
+                                  engraver
+                                  stories
+                                  header
+                                  before
+                                  (writer (Ok written))
+                                  ignore
+                                  ignore
+                                  CancellationToken.None
+
+                          do! Pictures.settled engraver
+                          Expect.isOk result "the page is stored"
+                          let loaded = Expect.wantOk (Store.load stories header.Id) "loads"
+                          Expect.isNone (List.last loaded.Pages).Audio "silent"
+                          Expect.exists logged (fun line -> line.Contains "no audio") "the reason is logged"
+                      })
+          }
+
+          testTask "a page dropped mid-reading is not read to its end" {
+              let asked = ConcurrentQueue<string>()
+
+              // Each sentence takes until it is cut short.
+              let slow: Speech.Speaker =
+                  { Speak =
+                      fun text _ ct ->
+                          task {
+                              asked.Enqueue text
+                              do! Task.Delay(Timeout.Infinite, ct)
+                              return Error "never"
+                          }
+                    Park = fun _ -> Task.FromResult(Ok())
+                    Unpark = fun _ -> Task.FromResult(Ok()) }
+
+              do!
+                  withStory (fun stories header ->
+                      task {
+                          let voice = Voice.start slow Voice.SpeakFirst stories ignore
+                          let engraver = Pictures.none () |> Pictures.withVoice voice
+
+                          let turn =
+                              Pictures.pageThenPicture
+                                  engraver
+                                  stories
+                                  header
+                                  before
+                                  (writer (Error "the storyteller ran past the cap"))
+                                  ignore
+                                  ignore
+                                  CancellationToken.None
+
+                          let! first = Task.WhenAny(turn, Task.Delay(TimeSpan.FromSeconds 5.0))
+                          Expect.isTrue (obj.ReferenceEquals(first, turn)) "the failure is not held up by the reading"
+                          Expect.isError turn.Result "no page"
+                          Expect.isLessThan asked.Count 3 "the rest of the page was skipped"
+                      })
+          }
+
+          testTask "a park that never answers does not hold up the picture" {
+              let stalled: Speech.Speaker =
+                  { Speak =
+                      fun _ _ _ ->
+                          Task.FromResult(
+                              Ok
+                                  { Speech.Speech.Rate = 48_000
+                                    Speech.Speech.Pcm = TaskSeq.singleton (Array.zeroCreate<byte> 2) }
+                          )
+                    Park =
+                      fun _ ->
+                          task {
+                              do! Task.Delay Timeout.Infinite
+                              return Ok()
+                          }
+                    Unpark = fun _ -> Task.FromResult(Ok()) }
+
+              do!
+                  withStory (fun stories header ->
+                      task {
+                          let logged = ConcurrentQueue<string>()
+
+                          let voice =
+                              Voice.start stalled Voice.SpeakFirst stories logged.Enqueue
+                              |> Voice.withParkLimit (TimeSpan.FromMilliseconds 200.0)
+
+                          let engraver =
+                              Pictures.engraver (Pictures.fake stories TimeSpan.Zero) logged.Enqueue
+                              |> Pictures.withVoice voice
+
+                          let turn =
+                              Pictures.pageThenPicture
+                                  engraver
+                                  stories
+                                  header
+                                  before
+                                  (writer (Ok written))
+                                  ignore
+                                  ignore
+                                  CancellationToken.None
+
+                          let! first = Task.WhenAny(turn, Task.Delay(TimeSpan.FromSeconds 10.0))
+                          Expect.isTrue (obj.ReferenceEquals(first, turn)) "the page and its picture are done"
+                          let loaded = Expect.wantOk (Store.load stories header.Id) "loads"
+                          Expect.equal (List.last loaded.Pages).Image (Some "pages/1.png") "the picture was drawn"
+                          Expect.exists logged (fun line -> line.Contains "could not be parked") "the stall is logged"
+                      })
+          } ]
