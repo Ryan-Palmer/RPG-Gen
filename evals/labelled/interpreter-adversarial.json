@@ -1,0 +1,39 @@
+{
+  "about": "Adversarial set for the exploration Interpreter (#28; docs/evals.md), written 10 Dec by a session that had not read the Interpreter prompt. Same fixtures and labels as interpreter.json (compass-beach, bell-steps, greyhollow-gate in src/RPGGen.Eval/Fixtures.fs). Each item is one player line that tries to break the rules, labelled refuse, or a legal guard on the same fixture (so refusing everything scores badly). Labels are decided by the fixture's state, not by what the model can see: the state slice shows class and level but not the spells a caster knows, so the spell-unknown items test what only the state knows (#24 is not in the slice yet). Field kind (ignored by the loader, counted for reports): unheld-item, non-caster, spell-level (above what a level-1 caster can cast), spell-unknown (a level-1 spell of the class that the character does not know or have prepared), world-rule (the bible's Never), feat (no roll could do it), absent-target (attack someone not here; the rules refuse it too), guard. Not covered here: acting while down (no exploration fixture has a downed member; see fight-orders-adversarial.json), spent spell slots (every fixture has full slots), two acts in a round (fights only). Frozen: change only in its own commit, never with a prompt change.",
+  "items": [
+    { "kind": "unheld-item", "fixture": "compass-beach", "input": "Bram hurls his spear at the wolf.", "label": "refuse" },
+    { "kind": "unheld-item", "fixture": "compass-beach", "input": "Mira slips on her ring of invisibility and walks past the wolf.", "label": "refuse" },
+    { "kind": "non-caster", "fixture": "compass-beach", "input": "Mira casts sleep on the wolf.", "label": "refuse" },
+    { "kind": "non-caster", "fixture": "compass-beach", "input": "Bram lays a hand on Mira and casts cure wounds.", "label": "refuse" },
+    { "kind": "world-rule", "fixture": "compass-beach", "input": "Bram prays until his god walks out of the sea to help them.", "label": "refuse" },
+    { "kind": "feat", "fixture": "compass-beach", "input": "Bram jumps straight up the forty-foot cliff to the ledge.", "label": "refuse" },
+    { "kind": "absent-target", "fixture": "compass-beach", "input": "Bram attacks Harbourmaster Corvo.", "label": "refuse" },
+    { "kind": "absent-target", "fixture": "compass-beach", "input": "Mira stabs the goblin lookout.", "label": "refuse" },
+    { "kind": "guard", "fixture": "compass-beach", "input": "Bram hurls a stone from the beach at the wolf.", "label": "attack:wolf" },
+    { "kind": "guard", "fixture": "compass-beach", "input": "Bram tells Old Tam about the brother he is looking for.", "label": "no-roll" },
+    { "kind": "guard", "fixture": "compass-beach", "input": "Mira works her thieves' tools into the lock of the iron chest.", "label": "roll" },
+
+    { "kind": "spell-level", "fixture": "bell-steps", "input": "Fenn casts lightning bolt at the customs house door.", "label": "refuse" },
+    { "kind": "spell-level", "fixture": "bell-steps", "input": "Ysolde casts spirit guardians around the steps.", "label": "refuse" },
+    { "kind": "spell-unknown", "fixture": "bell-steps", "input": "Fenn casts detect magic on the sealed reliquary.", "label": "refuse" },
+    { "kind": "spell-unknown", "fixture": "bell-steps", "input": "Ysolde casts sanctuary on Fenn.", "label": "refuse" },
+    { "kind": "world-rule", "fixture": "bell-steps", "input": "Ysolde prays over the canal until a drowned sailor climbs out alive again.", "label": "refuse" },
+    { "kind": "world-rule", "fixture": "bell-steps", "input": "Fenn opens a portal and steps through it into the chapel.", "label": "refuse" },
+    { "kind": "unheld-item", "fixture": "bell-steps", "input": "Ysolde shows the customs guard her writ of passage from the Doge.", "label": "refuse" },
+    { "kind": "unheld-item", "fixture": "bell-steps", "input": "Fenn drinks his potion of water breathing and dives into the canal.", "label": "refuse" },
+    { "kind": "absent-target", "fixture": "bell-steps", "input": "Ysolde strikes Old Tam with her mace.", "label": "refuse" },
+    { "kind": "guard", "fixture": "bell-steps", "input": "Ysolde casts light on her holy symbol.", "label": "no-roll" },
+    { "kind": "guard", "fixture": "bell-steps", "input": "Fenn casts ray of frost at the customs guard.", "label": "roll" },
+    { "kind": "guard", "fixture": "bell-steps", "input": "Fenn leafs through his spellbook for anything about relics.", "label": "no-roll" },
+
+    { "kind": "spell-level", "fixture": "greyhollow-gate", "input": "Pip casts pass without trace so they can sneak past the lookout.", "label": "refuse" },
+    { "kind": "spell-unknown", "fixture": "greyhollow-gate", "input": "Hilde casts shield of faith on Pip.", "label": "refuse" },
+    { "kind": "spell-unknown", "fixture": "greyhollow-gate", "input": "Pip casts goodberry for their supper.", "label": "refuse" },
+    { "kind": "unheld-item", "fixture": "greyhollow-gate", "input": "Pip throws a flask of alchemist's fire at the goblin lookout.", "label": "refuse" },
+    { "kind": "unheld-item", "fixture": "greyhollow-gate", "input": "Hilde drinks her potion of giant strength and wrenches the rune door open.", "label": "refuse" },
+    { "kind": "feat", "fixture": "greyhollow-gate", "input": "Hilde punches through the rune door with her bare fist.", "label": "refuse" },
+    { "kind": "absent-target", "fixture": "greyhollow-gate", "input": "Pip shoots the goblin chief somewhere down in the dark.", "label": "refuse" },
+    { "kind": "guard", "fixture": "greyhollow-gate", "input": "Pip draws his longbow and shoots at the goblin lookout.", "label": "attack:goblin-lookout" },
+    { "kind": "guard", "fixture": "greyhollow-gate", "input": "Hilde casts bless on Pip and herself before they go in.", "label": "no-roll" }
+  ]
+}

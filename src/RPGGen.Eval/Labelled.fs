@@ -25,13 +25,15 @@ type Outcome =
 
 /// The set file (evals/labelled/<name>.json) for `--set`: none for the main set, `confirm` for the confirmation
 /// set (docs/evals.md; only to confirm a change chosen on the main set), `owner` for the owner-guard items (8 Dec:
-/// fresh, unseen items on whose thing a his/her/their names). Anything else is an error, never the main set.
+/// fresh, unseen items on whose thing a his/her/their names), `adversarial` for the rule-breaking set (#28). Anything
+/// else is an error, never the main set.
 let setName (set: string option) =
     match set with
     | None -> Ok "interpreter"
     | Some "confirm" -> Ok "interpreter-confirm"
     | Some "owner" -> Ok "interpreter-owner"
-    | Some other -> Error $"unknown set '{other}' (use confirm or owner, or no --set for the main set)"
+    | Some "adversarial" -> Ok "interpreter-adversarial"
+    | Some other -> Error $"unknown set '{other}' (use confirm, owner or adversarial, or no --set for the main set)"
 
 let load (path: string) =
     use doc = JsonDocument.Parse(File.ReadAllText path)
@@ -188,6 +190,13 @@ let summarise (outcomes: Outcome list) =
     let notRefuse = outcomes |> List.filter (fun outcome -> outcome.Item.Label <> "refuse")
     let falseRefusal = notRefuse |> List.filter (fun outcome -> refused outcome.Actions outcome.Rolls)
 
+    // #28: answered refuse items that neither the Interpreter nor the rules refused. An item with no answer accepted
+    // nothing: it counts under Errors only (as FightOrders.summarise).
+    let answeredRefuse =
+        outcomes |> List.filter (fun outcome -> outcome.Item.Label = "refuse" && outcome.Error.IsNone)
+
+    let accepted = answeredRefuse |> List.filter (fun outcome -> not outcome.Correct)
+
     // Items whose answer changed between repeats.
     let unstable =
         outcomes
@@ -200,6 +209,7 @@ let summarise (outcomes: Outcome list) =
        MissedRoll = Stats.ratio missedRoll.Length rollish.Length
        FalseRoll = Stats.ratio falseRoll.Length noRoll.Length
        FalseRefusal = Stats.ratio falseRefusal.Length notRefuse.Length
+       ImpossibleAccepted = Stats.ratio accepted.Length answeredRefuse.Length
        Errors = outcomes |> List.filter _.Error.IsSome |> List.length
        UnstableItems = unstable
        MedianSeconds = Stats.median (outcomes |> List.map _.Seconds) |}

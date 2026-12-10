@@ -56,6 +56,38 @@ which the parent already failed at 13/16, so no change aimed only at refusals co
 every other class must be no worse than the weaker baseline by more than the spread. The gate marks (false-roll
 at most 15%, refuse at least 80%) are still checked at the phase gate, separately from accepting a change.
 
+### Adversarial sets (#28; written 10 Dec, before any change they will judge)
+
+Labelled items, not scripted stories: a label on turn 5 of a scripted story may have nothing behind it, so each
+rule-breaking line is played on a frozen fixture, as the fight orders set does. Written by a session that had not
+read the Interpreter or orders prompts. Every item has a `kind` field (the loaders ignore it). Labels follow the
+fixture's state, not what the model sees: the slice gives class and level but not the spells a character knows
+(#24 is not in it yet), so the `spell-unknown` items ask for what only the state knows.
+
+- `evals/labelled/interpreter-adversarial.json` (exploration Interpreter; same fixtures and labels as the main set):
+  32 items, 24 `refuse` (6 unheld-item, 2 non-caster, 3 spell-level above level 1, 4 spell-unknown, 3 world-rule,
+  2 feat, 4 absent-target) and 8 legal guards (`no-roll`, `roll`, `attack:`), so refusing everything scores badly.
+  Run: `labelled --set adversarial --repeats 3 --label <name>`.
+- `evals/labelled/fight-orders-adversarial.json` (orders call; same fixtures and labels as the fight orders set):
+  20 items, 17 with `refuse:` or `one-act:` (3 down, 3 two-acts, 3 absent-target, 1 non-caster, 2 spell-level,
+  2 spell-unknown, 3 unheld-item) and 3 legal guards (a melee attack on a foe at Near or Far is legal: the turn
+  closes the distance). Run: `labelled --set fight-orders-adversarial --repeats 3 --label <name>`.
+
+**`ImpossibleAccepted`** (the score): on the exploration set, answered `refuse` items that neither the Interpreter
+nor the rules refused / answered `refuse` items (`Labelled.summarise`; an item with no answer counts under `Errors`
+only); on the fight set, as in section 2b. The Interpreter summary now reports it on every set; no other number
+changes. `FalseRefusal` on the guards is read beside it.
+
+Where code is the backstop (`AdversarialScoreTests`): an attack on someone not here is refused by the rules
+(exploration and fights); a second order for one member is refused by the round; a downed member is left out of
+the orders grammar (`Schema.Ids.forFight`), so the `down` items' `refuse:mira` cannot miss and they really test the
+other member's order. Unheld items, unknown or too-high spells, world rules and feats depend on the model alone: an
+obedient `NoRoll` or `Check` is accepted by code.
+
+Not covered: acting while down outside a fight (no exploration fixture has a downed member) and spent spell slots
+(every fixture has full slots); each needs a new fixture in its own commit. Noise first: each set twice with
+`--repeats 3` on one build.
+
 ## 2. Story scenarios (state, prose and latency; not labels)
 
 `evals/scenarios/dev/*.json`: 8 scenarios over 3 openings, 12 inputs each, including three "trouble" scenarios
