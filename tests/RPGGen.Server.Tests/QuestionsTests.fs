@@ -270,7 +270,12 @@ let tests =
               Expect.stringContains schema "\"NeedsCheck\"" "needs a check"
               Expect.stringContains schema "\"Insight\"" "a skill"
               Expect.isFalse (schema.Contains "\"null\"") "no null choice"
-              Expect.isLessThan (schema.IndexOf "\"Told\"") (schema.IndexOf "\"NeedsCheck\"") "told first"
+
+              Expect.isLessThan
+                  (schema.IndexOf "\"NeedsCheck\"")
+                  (schema.IndexOf "\"Told\"")
+                  "the roll decision first (#124)"
+
               Expect.stringContains schema "\"mira\"" "a party member may be described"
               Expect.isFalse (schema.Contains "\"Location\"") "never a place"
           }

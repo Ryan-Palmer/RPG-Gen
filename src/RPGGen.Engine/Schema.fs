@@ -309,11 +309,12 @@ type Told =
 type CheckNeeded = { Skill: Skill; Answer: string }
 
 /// The kind of answer comes first, so the model decides whether a roll is needed before it writes. Every case is an
-/// object (a bare-string or null choice was the model's lazy pick, DECISIONS 7 Dec); Told is listed first, since most
-/// questions are answered. Stored as an aside on the latest page (Store.appendAside).
+/// object (a bare-string or null choice was the model's lazy pick, DECISIONS 7 Dec). NeedsCheck is listed first, as the
+/// prompt asks that decision first: with Told first Gemma never offered a check (#124). Stored as an aside on the
+/// latest page (Store.appendAside).
 type TableAnswer =
-    | Told of Told
     | NeedsCheck of CheckNeeded
+    | Told of Told
 
 /// The asker's whole reply.
 type TableReply = { Reply: TableAnswer }
