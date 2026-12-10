@@ -570,7 +570,15 @@ let fightOf (pages: Page list) (worlds: World list) =
     let roundPages = indexed |> List.filter (fun (_, page) -> page.Round.IsSome)
     let events = pages |> List.collect _.Events
 
-    let fightAt index = combatOn worlds[index - 1] worlds[index]
+    // A fight that begins and ends on one page is in neither world: take it from the page's FightBegan (#139).
+    let fightAt index =
+        combatOn worlds[index - 1] worlds[index]
+        |> Option.orElse (
+            pages[index].Events
+            |> List.tryPick (function
+                | FightBegan combat -> Some combat
+                | _ -> None)
+        )
 
     let sides side =
         roundPages
