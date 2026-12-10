@@ -173,4 +173,18 @@ let tests =
                   for scenario in
                       Runner.loadScenarios (System.IO.Path.Combine(Program.repoRoot, "evals", "scenarios", set)) do
                       Expect.isEmpty scenario.Setup scenario.Name
+          }
+
+          test "the passive set: one scenario per opening, played by the passive bot for 15 turns, no setup" {
+              let scenarios =
+                  Runner.loadScenarios (System.IO.Path.Combine(Program.repoRoot, "evals", "scenarios", "passive"))
+
+              Expect.equal
+                  (scenarios |> List.map _.Opening |> List.sort)
+                  (Samples.openings |> Map.keys |> Seq.sort |> Seq.toList)
+                  "every opening"
+
+              for scenario in scenarios do
+                  Expect.equal scenario.Player (Runner.Bot(Prompts.Passive, 15)) scenario.Name
+                  Expect.isEmpty scenario.Setup scenario.Name
           } ]

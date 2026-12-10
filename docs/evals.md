@@ -150,6 +150,12 @@ Personas (`Prompts.Persona`):
   fight, no new line of inquiry unless the latest page puts it in front of the party). A DM with no plan then shows
   up as stalled scenes. PLAN's cooperative, chaotic and adversarial personas are not written yet.
 
+The passive set (`evals/scenarios/passive/`, frozen 10 Dec): `bell-passive`, `compass-passive`,
+`greyhollow-passive`, one per opening, 15 turns each, no setup. Run with
+`RPGGen.Eval run passive --seeds 3 --label <name>` (9 stories, 135 turns plus about 135 short bot calls). Not run
+yet. Before #30's pacing changes: two runs at one commit for the noise of `Stalls`, `StalledPages` and
+`StuckPages`, then the pacing change is judged against that spread.
+
 ### Proposed: `Recreations` (same-name re-creation; 8 Dec, descriptive only, no pass mark)
 
 The Resolver sometimes creates a character who already exists in the story under the same name, which breaks
