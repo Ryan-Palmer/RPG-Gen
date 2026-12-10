@@ -394,6 +394,13 @@ The same two passive runs give the stall noise: 4 and 3 stalls, 35/102 and 33/10
 
 ### The DM's notebook (#30; written 10 Dec, before the plot step; descriptive, no pass mark)
 
+**Arms.** `RPGGen.Eval run <set> ... --notebook` plays with the plot step after each page (the opening included)
+and the notebook's note in the Resolver's turn-page request; `--fail-forward` adds the fail-forward note on a page
+with a failed roll. Both are off unless given, so a plain run is the head arm with unchanged requests; the scorecard
+records both switches. The plot step's seconds are on each page's timings as `plot` (outside the page's `total`).
+The pass marks and the commands for the A/B are in `docs/design/dm-notebook.md` section 7; the three side
+questions' threshold comes from `spikes/phase6/notebook_odds.fsx` first.
+
 Counts from each page's `Plotted` (the notebook as the plot step left it after the page; `Metrics.notebookMarks`),
 pooled by summing. A story played with the notebook off scores 0 on all of them. In the scorecard under `Notebook`;
 `rescore` prints them.

@@ -24,7 +24,7 @@ suggester, chronicler, titler, player-bot, quiz) never see the notebook.
 
 ## 2. Types (Core `World.fs`)
 
-`DmNotebook` keeps its three names and gains two fields. No stored log, fixture, cassette or snapshot holds a
+`DmNotebook` keeps its three names and gains two fields (`Scene`, `Pending`). No stored log, fixture, cassette or snapshot holds a
 `NotebookUpdated` event (checked 10 Dec), so the shape can change without a migration. No new event case:
 `NotebookUpdated` carries the whole notebook, and `Metrics.substantive` already classes it as bookkeeping.
 
@@ -51,7 +51,7 @@ type Scene = { Question: string; Endings: string list; Began: int }
 
 type DmNote =                          // for the next page's Resolver only
     | Meanwhile of step: string        // a clock ticked off-page
-    | Complication of step: string     // a stall: bring this in front of the party
+    | Complication of step: string option  // a stall: bring this in front of the party (None: no clock runs)
     | SceneOver of question: string
 
 type DmNotebook =
@@ -59,8 +59,12 @@ type DmNotebook =
       Agendas: Map<CharacterId, string>   // what an NPC wants (unchanged)
       Clocks: ProgressClock list
       Scene: Scene option
-      Notes: DmNote list }
+      Pending: DmNote list }
 ```
+
+The plotter's drafts are their own types (`Plot.Plan`, `Plot.NextScene` in `Core/Notebook.fs`), so the model never
+writes a tick count or a found mark. A drafted clock names its owner with `OwnerId`: "nobody" or a living
+non-player. The enum is never empty, so a plan has a valid schema in a world with no non-players yet.
 
 ## 3. When each part runs
 
@@ -79,7 +83,7 @@ missing); a fight is not judged.
    - each running clock waits one more page; at `Every` it ticks and its step becomes a `Meanwhile` note. A
      long rest on the page ticks every running clock. A hindered clock starts its wait again. A clock whose
      owner is dead stops. A full clock is done;
-   - a stall (2 stuck turn pages in a row, the #122 test) ticks the fullest running clock and its step becomes a
+   - a stall (2 stuck turn pages in a row, the #122 test; `Notebook.nudgeAfter`, one short of the metric's 3) ticks the fullest running clock and its step becomes a
      `Complication` note. With no clock, the note asks for a complication from the scene;
    - an answered scene is closed with a `SceneOver` note.
 3. **Plotter**, only when something is missing: no scene, no unearned secret, or no running clock. Code keeps
@@ -145,17 +149,21 @@ failed roll, every request is byte-identical to today's: the compass and skirmis
   Agency and Coherence (#33, information only until calibrated); `OpRejectionFirst`, `RepairRate`,
   `TurnFailures`, `InvariantViolations`, `GameWords`, `LengthOk`; page latency.
 
-**Side-question thresholds first.** The three questions are new and unmeasured. Before the A/B, a spike
-(`spikes/phase6/notebook_odds.fsx`, F#, the real `Prompts` functions) asks them over hand-labelled pages from a
-saved run and picks each threshold. Until then they use 0.8, the quest check's.
+**Side-question thresholds first.** The three questions are new and unmeasured. Before the A/B, the spike
+`spikes/phase6/notebook_odds.fsx` (F#, the real `Prompts` functions) asks them over 50 hand-labelled pages from two
+saved runs and prints, per threshold, how many YES and NO cases are accepted. Until it is run they use 0.8, the
+quest check's (`Notebook.threshold`). A change of threshold or wording after the spike is its own commit.
 
 **GPU commands** (one session, arms interleaved, one build: the arms differ only by flags):
 
 ```
+dotnet build RPGGen.slnx
+dotnet fsi spikes/phase6/notebook_odds.fsx          # thresholds; about 100 one-word calls
+
 dotnet build src/RPGGen.Eval -o .run/eval-notebook
 E = dotnet .run/eval-notebook/RPGGen.Eval.dll
 
-# noise: two head runs of the passive set
+# noise: two head runs of the passive set (10 Dec's passive-a and passive-b already are such a pair, at an older commit)
 E run passive --seeds 3 --label nb-head-a
 E run passive --seeds 3 --label nb-head-b
 # arms
@@ -183,10 +191,32 @@ E judge-story <nb-long-new>
 - Information: the notebook counts, judge Agency, and a hand read of every `Complication` page and every
   earned secret in `nb-new`.
 
-## 8. Open questions (not blocking)
+No cassette needs a new recording: with the switches off every request is unchanged, and compass and skirmish replay.
+
+**First readings, offline (10 Dec, saved runs rescored, no model).** `FailedStuck`: passive 42/62 (68%) and 49/71
+(69%); dev 90/143 (63%) and 88/143 (62%); long 44/88 (50%). Passive stalls 4 and 3, stuck pages 35/102 and 33/105,
+longest stuck run 6 and 6 (`-113627-passive-a`, `-115111-passive-b`, one commit: the head noise).
+
+## 8. As built (10 Dec)
+
+| Part | Where |
+|---|---|
+| Types | `Core/World.fs` (notebook), `Core/Ids.fs` (`OwnerId`), `Core/Turn.fs` (`Page.Plotted`) |
+| Rules | `Core/Notebook.fs` (`advance`, `needs`, `merge`, `cluesOnOffer`, `yes`), `Core/Pacing.fs` (the stuck test) |
+| Storage | `Engine/Store.fs` (`appendNotebook`, `notebook.jsonl`), `Core/Evolve.fs` (`pageEvents`) |
+| Prompts | `Engine/Prompts.fs` (`plotter`, `plotUser`, the three questions, `notebookNote`, `failNote`) |
+| The step | `Engine/Pipeline.fs` (`plotStep`, `plotter`, `Engine.Notebook`, `Engine.FailForward`), `Engine/Schema.fs` (`plan`) |
+| Server | `Server/Plots.fs`, `Pictures.withPlotter`, `--pacing on`; the fake engine's `FakeEngine.plotter` |
+| Eval | `run ... --notebook --fail-forward`; `Metrics.notebookMarks`, `FailedStuck`; `spikes/phase6/notebook_odds.fsx` |
+| Leak tests | `PlayersViewTests`, `StoryViewTests`, `BoundTests`, `NotebookStoreTests` (the stream), `NotebookPromptTests` (the note) |
+
+## 9. Open questions (not blocking)
 
 1. **Off-page acts change only the notebook.** They reach the world through the Resolver's ops on a later
    page. The other choice (the plot step writes world ops itself) is stronger but adds a second writer of state.
 2. **Clocks tick by turn pages, not game time.** Pages are the reader's pace; game time per page varies from
    seconds to days. A deadline in game time ("at midnight") is a later addition.
-3. **Default off** until the A/B passes; then `--pacing on` becomes the default (Ryan's call).
+. **A scene's cut.** When a scene ends the Resolver is told to move on "if the player's action allows". The player
+   still decides where the party goes; code never moves it.
+5. **Not built:** a deadline in game time for a clock; a clock the party can stop without killing its owner (the
+   hinder check only delays it); the plot step writing to the world; a chaotic or adversarial player-bot.
