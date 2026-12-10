@@ -578,6 +578,39 @@ threshold alone does not work", not a win.
 Cautions: the sample is half passing and half failing by the judge at 0.50, so its agreement is not a rate over
 all questions; the threshold is picked and scored on the same 49 questions; the controls are easy negatives
 (another character's portrait, no shared attribute) and are asked on portraits only.
+
+### Shown question: proposed wording (#114; not applied)
+
+Not in force. The wording above stays until a run says otherwise; a change is its own commit with a run id (and
+the pinning test). No judge answer per question has been read yet (see the DECISIONS entry of 10 Dec), so the
+list is a **hypothesis**: it comes from Ryan's answers in `calibration.json` and from the most-missed attributes
+of the first baseline. `images calibrate <run> --sweep` prints the measured list per attribute.
+
+Where agreement is likely worst:
+1. **Small details**: mace at her hip, chain shirt, freckles, scar, pendant. The judge has to find them in a
+   1024 x 768 plate with up to four figures. Ryan said yes to most of them; the baseline fails them most often.
+2. **Hard to see at all**: ink-stained fingers, map case, glowing eyes. Ryan answered "unsure" to 6 of these.
+   These may never be judgeable; if the sweep confirms it, drop them from the checklist (a metric change).
+3. **Body descriptions**: stocky dwarf woman, tall broad man in his forties, slender elf, tall woman. Several
+   claims in one attribute; "stocky dwarf woman" is five of Ryan's 11 "unsure" (Hilde is drawn as a man, #112).
+
+Proposed lines, replacing the two option lines of **Shown** (the rest of the question is unchanged):
+- YES: "it can be seen on {Name}, even if it is small or partly hidden"
+- NO: "it cannot be seen on {Name}, or something different is drawn instead, or it is only on someone else"
+
+For the body descriptions, a variant of the question line: "Does {Name} look like this: {attribute}? Judge by
+the body and face, not the clothes." The YES line stays. Splitting such attributes (dwarf, woman, stocky) is a
+checklist rule change and a separate commit.
+
+Why: "clearly drawn" asks for more than the picture holds at plate size, and the judge's errors are mostly false
+no (40%). If the new lines move agreement and not the controls, they stay. The judge's false yes is not at risk
+here; the controls (0/110 passes at 0.50) show how far it is from yes.
+
+To measure, on the rebuilt calibrated draw (the judge is repeatable, so one repeat is enough):
+`RPGGen.Eval images judge 20261209-161932-img-base-a` with the current wording, then the same command with
+`--as wording2` after the wording commit, then `images calibrate 20261209-161932-img-base-a [--as wording2]
+--sweep` on each.
+
 No pass marks are written yet: the first baseline is descriptive.
 
 ## Noise and decisions
