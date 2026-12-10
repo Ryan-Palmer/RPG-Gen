@@ -308,8 +308,8 @@ let main argv =
 
         let report =
             {| Run = Path.GetFileName folder
-               Before = FightOrders.readable before
-               After = FightOrders.readable (before |> List.map FightOrders.rescore) |}
+               // The run's own summary.json holds the numbers as scored when it ran.
+               Rescored = FightOrders.readable (before |> List.map FightOrders.rescore) |}
 
         let json = JsonSerializer.Serialize(report, Runner.reportOptions)
 

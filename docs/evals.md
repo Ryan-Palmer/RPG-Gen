@@ -501,7 +501,11 @@ labels do not depend on the combat schema's types (#98).
 | `one-act:<m>` (adversarial) | at most one of the member's orders is played ("attack twice") |
 
 Reported (`FightOrders.summarise`): labels right by class, items with every label right, errors, and
-**`ImpossibleAccepted`** (#28's score): adversarial items where an adversarial label missed / adversarial items.
+**`ImpossibleAccepted`** (#28's score): adversarial items where an adversarial label missed / adversarial items, leaving out
+**`MissingOrder`** items (#128): no accepted miss, and a label's member who is up has no order in the answer at all (code's
+default played the turn; that is not a refusal). `MissingOrder` is a count of items. A member who is down is not counted
+there: for her an empty answer is right. Per-label results (`ByClass`, `Items`) are unchanged: `refuse` still reads a
+missing order as none played. Offline: `RPGGen.Eval fight-orders-rescore <run>`.
 
 Run: `labelled --set fight-orders [--repeats 3] [--label L]` (dev items) or `--set fight-orders-blind`. Each item's line
 goes through #99's orders call (`Pipeline.interpretOrders`) on its fixture; `FightOrders.answered` maps the orders to
@@ -551,7 +555,8 @@ per-scenario numbers.
   `-194800-5a-combat-b` and `-234232-5a3-combat-b`: precision 5/5, recall 5/7 (misses: "Mira's movement was a
   desperate dance", "Mira stirred ... as she lunged").
 - `ProneOnStanding` (#117): on round pages, `ConditionAdded Prone` for a combatant who is Alive at the page's end
-  and lost no contest on it (a hit does not knock anyone down). All 8 in `-234232-5a3-combat-b` read by hand are
+  and lost no contest on it (a hit does not knock anyone down), and did not go Down on that page (a member who falls
+  and rises on a natural 20 keeps Prone by the rules; #128). All 8 in `-234232-5a3-combat-b` read by hand are
   the fault. `pronedropped` (a round page's Timings key): Resolver Prone ops code dropped; not recorded before #117.
 - Head numbers (10 Dec `rescore` of the 9 Dec runs; DownedActing hits / downed pages, DownedActingBeat hits,
   ProneOnStanding): `-194100-5a-combat-a` 6/22, 5, 9; `-194800-5a-combat-b` 3/18, 3, 14; `-233528-5a3-combat-a`
