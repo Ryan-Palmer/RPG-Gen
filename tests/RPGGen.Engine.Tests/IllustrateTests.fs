@@ -292,6 +292,19 @@ let tests =
                   "a known limit: any sex word counts"
 
               Expect.equal (leadOf "a human shape, a manticore tail" "") None "whole words only"
+              Expect.equal (leadOf "a female dwarf with a braided beard" "") (Some "a woman, a dwarf") "female"
+              Expect.equal (leadOf "an elderly lady in black" "") (Some "a woman") "lady"
+
+              let updated =
+                  Portraits.drawn
+                      { Page = 3
+                        Text = "stocky dwarf woman with braided beard-locks. Now: a scar across her cheek." }
+                      tam
+
+              Expect.stringContains
+                  (portraitPrompt engraving updated)
+                  "Old Tam, a woman, a dwarf. Stocky dwarf woman with braided beard-locks. Now: a scar across her cheek."
+                  "an updated look keeps its lead"
 
               let shadow =
                   { tam with
