@@ -268,6 +268,15 @@ type ChapterTitle = { Title: string }
 /// The chapter titler's schema.
 let chapterTitle = forType<ChapterTitle> Ids.Empty
 
+/// The chronicler's answer (#29): the new pages' account first, then the whole story with them folded in (field order
+/// is the writing order). Lengths are checked in code (Prompts.tidyChronicle), not by the grammar.
+type ChronicleReply =
+    { ThesePages: string
+      WholeStory: string }
+
+/// The chronicler's schema.
+let chronicle = forType<ChronicleReply> Ids.Empty
+
 /// What the player-bot writes for the party's next turn (evals only, #122): one input, as a reader would type it.
 type PlayerMove = { Input: string }
 

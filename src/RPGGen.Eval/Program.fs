@@ -306,16 +306,34 @@ let main argv =
                 | Error error -> failwith $"bad outcome line: {error}")
             |> List.ofSeq
 
+        let after = before |> List.map FightOrders.rescore
+
         let report =
             {| Run = Path.GetFileName folder
                // The run's own summary.json holds the numbers as scored when it ran.
-               Rescored = FightOrders.readable (before |> List.map FightOrders.rescore) |}
+               Rescored = FightOrders.readable after
+               // Items whose labels scored differently once rescored (code checks and scorer of this build).
+               Changed =
+                List.zip before after
+                |> List.filter (fun (old, fresh) -> old.Results <> fresh.Results)
+                |> List.map (fun (old, fresh) ->
+                    {| Input = old.Item.Input
+                       Repeat = old.Repeat
+                       Was = old.Results |> List.filter (snd >> not) |> List.map fst
+                       Now = fresh.Results |> List.filter (snd >> not) |> List.map fst |}) |}
 
         let json = JsonSerializer.Serialize(report, Runner.reportOptions)
 
         flag "--out" rest |> Option.iter (fun out -> File.WriteAllText(out, json))
         printfn "%s" json
         0
+    | "quiz" :: run :: rest ->
+        // The continuity quiz (#29, docs/evals.md) over a saved run's stories; needs LM Studio.
+        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
+        let every = flag "--every" rest |> Option.map int |> Option.defaultValue Quiz.defaultEvery
+        // `--without-chronicle` (#29): every page's line, as if no entry had been written (the paired arm).
+        let withChronicle = not (rest |> List.contains "--without-chronicle")
+        wait (Quiz.run repoRoot folder (flag "--label" rest |> Option.defaultValue "quiz") every withChronicle)
     | "labelled-rescore" :: run :: _ ->
         // A saved Interpreter run rescored with this build's code checks and rules (Labelled.rescore; no model).
         let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
@@ -407,6 +425,15 @@ let main argv =
                 http
                 (ModelGuard.aloneGuard StoryJudge.judgeModel StoryJudge.judgeContext ModelGuard.readLoaded)
         )
+    // The voice eval (docs/evals.md "Voice"): a saved story's audio, transcribed by the sidecar (POST /transcribe).
+    | "voice" :: storyFolder :: rest ->
+        wait (
+            VoiceEval.run
+                repoRoot
+                storyFolder
+                (flag "--voice" rest |> Option.map Uri |> Option.defaultValue Speech.defaultAddress)
+                (flag "--out" rest)
+        )
     | "images" :: "sheets" :: run :: rest ->
         let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
         Images.sheets folder (flag "--as" rest)
@@ -450,7 +477,9 @@ let main argv =
         let seeds = flag "--seeds" rest |> Option.map int |> Option.defaultValue 3
         let label = flag "--label" rest |> Option.defaultValue set
         let worn = not (rest |> List.contains "--no-worn-note")
-        wait (Runner.run repoRoot set seeds label worn)
+        // The rolling chronicle (#29) during play, as the server writes it; `--no-chronicle` for the arm without.
+        let chronicle = not (rest |> List.contains "--no-chronicle")
+        wait (Runner.run repoRoot set seeds label worn chronicle)
     | [ "dump"; folder ] ->
         // The sample world after its opening, its state slice, and the model schemas (for prompt experiments).
         let events =
@@ -486,6 +515,6 @@ let main argv =
         0
     | _ ->
         eprintfn
-            "usage: RPGGen.Eval probe | play [--record <folder> | --script <file> | --skirmish [--record <folder>]] | labelled [--set confirm|owner|fight-orders|fight-orders-blind] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | ask-labelled [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | rescore <run> [--out <file>] | judge-story <run> [--repeats N] [--as NAME] [--scenarios a,b] [--seeds 1,2] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--style KEY] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] [--sweep | --threshold P] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
+            "usage: RPGGen.Eval probe | play [--record <folder> | --script <file> | --skirmish [--record <folder>]] | labelled [--set confirm|owner|fight-orders|fight-orders-blind] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | ask-labelled [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | rescore <run> [--out <file>] | judge-story <run> [--repeats N] [--as NAME] [--scenarios a,b] [--seeds 1,2] | voice <story folder> [--out <file>] [--voice <url>] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--style KEY] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] [--sweep | --threshold P] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
 
         2

@@ -143,12 +143,21 @@ export interface AsideView {
   Answer: string;
 }
 
+/** A chronicle entry (#29): what happened on pages From to Through, in short. */
+export interface ChronicleView {
+  From: number;
+  Through: number;
+  Text: string;
+}
+
 export interface JournalEntry {
   Number: number;
   Input: string;
   Summary: string;
   /** Questions asked at the table while this was the latest page (#120), oldest first. */
   Asides?: AsideView[];
+  /** The chronicle entry written after this page (#29), if one was. */
+  Chronicle?: ChronicleView;
 }
 
 export type RollOutcome =
@@ -260,6 +269,7 @@ export type TurnEvent =
   | { kind: "NarrationDelta"; text: string }
   | { kind: "PageReady"; page: Page }
   | { kind: "PictureReady"; picture: Picture }
+  | { kind: "ChronicleReady"; number: number }
   | { kind: "Failed"; error: string };
 
 async function failure(response: Response): Promise<Error> {
@@ -327,6 +337,8 @@ function parseEvent(block: string): TurnEvent | undefined {
       return { kind: "PageReady", page: payload as unknown as Page };
     case "PictureReady":
       return { kind: "PictureReady", picture: payload as unknown as Picture };
+    case "ChronicleReady":
+      return { kind: "ChronicleReady", number: Number(payload["Number"]) };
     case "Failed":
       return { kind: "Failed", error: String(payload["error"]) };
     default:

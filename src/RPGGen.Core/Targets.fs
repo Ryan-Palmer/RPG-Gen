@@ -1,0 +1,319 @@
+/// The named-target check (#132; docs/design/code-vs-model.md, move 2). The Interpreter and the orders call pick a
+/// target from an id enum, so words that name a creature who is not here ("the goblin chief") are mapped onto someone
+/// who is. Code refuses that attack: when the player's words name a creature nobody here answers to, and do not name
+/// the chosen target, the act is Impossible. Pronouns, "the nearest one" and group words ("the wolves", "them") name
+/// nobody, so they pass. The matching is conservative: it refuses only when the words clearly name someone absent.
+module RPGGen.Core.Targets
+
+open System.Text.RegularExpressions
+
+/// Creature words (singular only: "the wolves" is a group word). The SRD stat-block names, less the words that also
+/// describe ("Brown Bear", "Giant Rat"), are titles ("Bandit Captain") or are loose words for people: "the guard" was
+/// a Hooded Watchman in a 9 Dec story run (`-114132-merged-dev`), so guard, noble, priest and commoner name nobody.
+/// Plus common monsters with no stat block yet.
+let kinds =
+    let fromBlocks =
+        Srd.statBlocks |> List.collect (fun block -> Cues.words block.Name |> Set.toList) |> Set.ofList
+
+    let loose =
+        set
+            [ "brown"
+              "giant"
+              "captain"
+              "warrior"
+              "scout"
+              "acolyte"
+              "guard"
+              "noble"
+              "priest"
+              "commoner" ]
+
+    Set.difference fromBlocks loose
+    |> Set.union (
+        set
+            [ "goblin"
+              "hobgoblin"
+              "bugbear"
+              "kobold"
+              "orc"
+              "troll"
+              "gnoll"
+              "dragon"
+              "spider"
+              "snake"
+              "boar"
+              "ghoul"
+              "ghost"
+              "wraith"
+              "vampire"
+              "werewolf"
+              "harpy" ]
+    )
+
+/// Title words. Beside a creature word ("the goblin chief") or in a capitalised name ("Harbourmaster Corvo") they
+/// name someone; alone ("the leader") they may be what an earlier page called someone here, so they name nobody.
+let titles =
+    set
+        [ "captain"
+          "chief"
+          "chieftain"
+          "boss"
+          "leader"
+          "lookout"
+          "guard"
+          "archer"
+          "warrior"
+          "scout"
+          "acolyte"
+          "sergeant"
+          "harbourmaster"
+          "harbormaster"
+          "mayor"
+          "sheriff"
+          "lord"
+          "lady"
+          "king"
+          "queen"
+          "shaman" ]
+
+/// Words that lead a creature word: "the goblin", "that wolf".
+let private determiners = set [ "the"; "a"; "an"; "that"; "this" ]
+
+/// Words that end a noun phrase before its creature word: "the rope and the wolf" is not one phrase.
+let private breaks =
+    set
+        [ "and"
+          "or"
+          "but"
+          "of"
+          "with"
+          "to"
+          "at"
+          "in"
+          "on"
+          "by"
+          "from"
+          "for"
+          "while"
+          "then"
+          "as"
+          "it"
+          "him"
+          "her"
+          "them" ]
+
+/// Verbs (and "at") after which a capitalised name is what the act is aimed at: "strikes Old Tam", "fires at Corvo".
+let private aimed =
+    Cues.wholeWords
+        [ @"attack\w*"
+          @"strikes?"
+          @"stabs?"
+          @"shoots?"
+          @"hits?"
+          @"slash\w*"
+          @"punch\w*"
+          @"kicks?"
+          @"charges?"
+          @"shoves?"
+          @"grapples?"
+          @"tackles?"
+          @"smites?"
+          @"cuts?"
+          "at" ]
+
+type private Token =
+    {
+        Lower: string
+        Capital: bool
+        /// First word of a sentence: its capital says nothing.
+        Initial: bool
+        Start: int
+        Length: int
+    }
+
+/// A creature the words name: its words that must all be found in a character's words, in the text's order.
+type Mention =
+    { Phrase: string
+      Keys: Set<string>
+      Start: int
+      Length: int }
+
+let private tokens (text: string) =
+    Regex.Matches(text, @"[A-Za-z][A-Za-z0-9]*(?:['’][A-Za-z]+)?")
+    |> Seq.map (fun found ->
+        // "chief's" is "chief"; "o'clock" stays as it is.
+        let word = Regex.Replace(found.Value, @"['’][sS]$", "")
+        let before = text.Substring(0, found.Index).TrimEnd()
+
+        { Lower = word.ToLowerInvariant()
+          Capital = System.Char.IsUpper word[0]
+          Initial = before.Length = 0 || ".!?:;\"“".Contains before[before.Length - 1]
+          Start = found.Index
+          Length = word.Length })
+    |> Array.ofSeq
+
+/// Every word a character answers to: name, id, concept, looks, description, stat block and class.
+let wordsOf (character: Character) =
+    [ character.Name
+      Id.character character.Id
+      character.Concept
+      character.Visual
+      character.Description
+      character.StatBlock |> Option.defaultValue ""
+      character.Class |> Option.defaultValue "" ]
+    |> String.concat " "
+    |> Cues.words
+
+let private answers (character: Character) (mention: Mention) = Set.isSubset mention.Keys (wordsOf character)
+
+let private mentionOf (found: Token array) =
+    { Phrase = found |> Array.map _.Lower |> String.concat " "
+      Keys = found |> Array.map _.Lower |> Set.ofArray
+      Start = found[0].Start
+      Length = (Array.last found).Start + (Array.last found).Length - found[0].Start }
+
+/// "the scarred wolf", "the goblin chief", "a bandit captain": a determiner, at most two words, a creature word and
+/// an optional title after it. The word before the creature word counts only when it is a title, or when it tells
+/// apart a character the world knows ("scarred" for the Scarred Wolf); "the snarling wolf" and "the nearest goblin"
+/// are just "wolf" and "goblin".
+let private creatureMentions (world: World) (words: Token array) =
+    let known = world.Characters.Values |> List.ofSeq
+
+    let tellsApart (modifier: string) (kind: string) =
+        titles.Contains modifier
+        || known
+           |> List.exists (fun character ->
+               (Cues.words character.Name).Contains modifier && (wordsOf character).Contains kind)
+
+    words
+    |> Array.mapi (fun index token -> index, token)
+    |> Array.filter (fun (_, token) -> determiners.Contains token.Lower)
+    |> Array.choose (fun (index, _) ->
+        [ index + 1 .. min (index + 3) (words.Length - 1) ]
+        |> List.takeWhile (fun position ->
+            not (breaks.Contains words[position].Lower || determiners.Contains words[position].Lower))
+        |> List.tryFind (fun position -> kinds.Contains words[position].Lower)
+        |> Option.map (fun position ->
+            let kind = words[position].Lower
+
+            let before =
+                if position - 1 > index && tellsApart words[position - 1].Lower kind then
+                    [ words[position - 1] ]
+                else
+                    []
+
+            let after =
+                if position + 1 < words.Length && titles.Contains words[position + 1].Lower then
+                    [ words[position + 1] ]
+                else
+                    []
+
+            mentionOf (Array.ofList (before @ [ words[position] ] @ after))))
+    |> List.ofArray
+
+/// A capitalised name of up to three words, not at a sentence start, that holds a title or creature word
+/// ("Harbourmaster Corvo") or follows an attack word ("strikes Old Tam"). A known place or thing is not a creature.
+let private properMentions (world: World) (text: string) (words: Token array) =
+    let placesAndThings =
+        [ for location in world.Locations.Values -> location.Name
+          for item in world.Items.Values -> item.Name ]
+        |> List.map Cues.words
+
+    let isName (token: Token) = token.Capital && not token.Initial && token.Lower <> "i"
+
+    words
+    |> Array.mapi (fun index token -> index, token)
+    |> Array.filter (fun (index, token) -> isName token && (index = 0 || not (isName words[index - 1])))
+    |> Array.choose (fun (index, _) ->
+        let run = words[index .. min (index + 2) (words.Length - 1)] |> Array.takeWhile isName
+
+        let keyWords = run |> Array.filter (fun token -> token.Lower <> "the" && token.Lower <> "of")
+        let lowers = keyWords |> Array.map _.Lower |> Set.ofArray
+        let before = text.Substring(0, run[0].Start)
+
+        let titled = lowers |> Set.exists (fun word -> titles.Contains word || kinds.Contains word)
+        let afterAttack = aimed.IsMatch(Regex.Match(before, @"(\S+)\s*$").Value)
+        let placeOrThing = placesAndThings |> List.exists (Set.isSubset lowers)
+
+        if keyWords.Length > 0 && (titled || afterAttack) && not placeOrThing then
+            Some(mentionOf keyWords)
+        else
+            None)
+    |> List.ofArray
+
+/// The creatures the player's own words (not a quoted line) name.
+let mentions (world: World) (input: string) =
+    let voice = Cues.outsideQuotes input
+    let words = tokens voice
+    creatureMentions world words @ properMentions world voice words
+
+/// Who counts as here: in a fight the party and the combatants, otherwise everyone at the party's place. Not the dead.
+let private here (world: World) =
+    let ids =
+        match world.Combat with
+        | Some fight -> fight.Order |> List.map _.Id |> List.append world.Party |> Set.ofList
+        | None -> World.present world |> List.map _.Id |> Set.ofList
+
+    world.Characters.Values
+    |> Seq.filter (fun character -> ids.Contains character.Id && character.Life <> Dead)
+    |> List.ofSeq
+
+/// Space-separated lower-case words, padded, for phrase search.
+let private flat (text: string) = " " + Regex.Replace(text.ToLowerInvariant(), "[^a-z0-9]+", " ").Trim() + " "
+
+/// The mentions that name nobody here. One that no known character answers to and that the story text (`story`,
+/// the state slice the call saw) already uses is a title from an earlier page, not clearly absent.
+let absent (world: World) (story: string) (input: string) =
+    let present = here world
+    let known = world.Characters.Values |> List.ofSeq
+    let told = flat story
+
+    mentions world input
+    |> List.filter (fun mention ->
+        not (present |> List.exists (fun character -> answers character mention))
+        && (known |> List.exists (fun character -> answers character mention)
+            || not (told.Contains(" " + mention.Phrase + " "))))
+
+/// Why an attack or contest on `target` is Impossible, if it is: the words name a creature who is not here and do
+/// not name the target (outside that creature's words: "the goblin chief" does not name the Goblin Lookout).
+let refusal (world: World) (story: string) (input: string) (target: CharacterId) =
+    match absent world story input, world.Characters.TryFind target with
+    | [], _
+    | _, None -> None
+    | missing, Some chosen ->
+        let voice = Cues.outsideQuotes input
+
+        let blanked =
+            missing
+            |> List.fold
+                (fun (text: string) mention ->
+                    text.Substring(0, mention.Start)
+                    + System.String(' ', mention.Length)
+                    + text.Substring(mention.Start + mention.Length))
+                voice
+
+        let named =
+            mentions world input |> List.exists (answers chosen)
+            || Cues.namesSomeone chosen.Name (Id.character chosen.Id) blanked
+
+        if named then None else Some $"there is no {missing.Head.Phrase} here to attack"
+
+/// The acts the check reads: an attack, or a shove or grapple (an Athletics contest). Not a talking contest: "bribe
+/// the guard" (Deception against a Hooded Watchman) loosely names the one it is aimed at.
+let aimedAt (kind: ActionKind) =
+    match kind with
+    | Attack(target, _)
+    | Contest(SkillCheck Athletics, target, _) -> Some target
+    | _ -> None
+
+/// The named-target check on a list of actions: an attack, shove or grapple on someone the words do not name, when
+/// they name someone absent, becomes Impossible. Other acts, and acts already Impossible, are kept.
+let refuseAbsent (world: World) (story: string) (input: string) (actions: PlannedAction list) =
+    actions
+    |> List.map (fun action ->
+        match aimedAt action.Kind with
+        | Some target ->
+            match refusal world story input target with
+            | Some reason -> { action with Kind = Impossible reason }
+            | None -> action
+        | _ -> action)

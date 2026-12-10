@@ -28,6 +28,7 @@ let print (event: Pipeline.TurnEvent) =
         let timings = page.Timings |> Seq.map (fun (KeyValue(stage, seconds)) -> $"{stage} {seconds:F1}s")
         printfn "  timings: %s" (String.Join(", ", timings))
     | Pipeline.PictureReady picture -> printfn "  picture: %s" picture.Image
+    | Pipeline.ChronicleReady line -> printfn "  chronicle after page %d: %s" line.Number line.Chronicle.ThesePages
     | Pipeline.Failed error -> printfn "  FAILED: %s" error
 
 /// `script`: the inputs to play (Samples.smokeScript, or a file given with --script). `setup`: ops decided onto the

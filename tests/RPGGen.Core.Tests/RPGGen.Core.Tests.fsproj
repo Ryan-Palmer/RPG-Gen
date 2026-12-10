@@ -12,6 +12,7 @@
     <Compile Include="TimeTests.fs" />
     <Compile Include="ProneTests.fs" />
     <Compile Include="ObjectsTests.fs" />
+    <Compile Include="TargetsTests.fs" />
     <Compile Include="HostilityTests.fs" />
     <Compile Include="CompletionTests.fs" />
     <Compile Include="SlipsTests.fs" />

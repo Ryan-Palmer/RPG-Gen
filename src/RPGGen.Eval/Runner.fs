@@ -167,8 +167,10 @@ let botPrompt (pages: Page list) =
 
 /// Play one scenario with one seed: its pages, failed turns and transport retries. A story whose opening fails
 /// (after the retry) has no pages, and counts the opening and every turn as failed turns; the run goes on. A
-/// player-bot that gives no input (after runJson's one resample) costs that turn, counted as a failed turn.
-let playOne (engine: Pipeline.Engine) (scenario: Scenario) (seed: int) (log: string -> unit) =
+/// player-bot that gives no input (after runJson's one resample) costs that turn, counted as a failed turn. With
+/// `chronicle` (#29), after each page that makes an entry due the chronicler writes it onto that page, as the server
+/// does (Chronicles.recorder); a failed entry is logged and is due again after the next page.
+let playOne (engine: Pipeline.Engine) (chronicle: bool) (scenario: Scenario) (seed: int) (log: string -> unit) =
     task {
         let opening = Samples.openings[scenario.Opening]
 
@@ -185,6 +187,35 @@ let playOne (engine: Pipeline.Engine) (scenario: Scenario) (seed: int) (log: str
 
         let turn pages input =
             withRetry (fun () -> Pipeline.turn engine header pages input ignoreEvent CancellationToken.None)
+
+        // The pages with the chronicle entry written after the last of them, when one is due (#29).
+        let chronicled (pages: Page list) =
+            task {
+                if not chronicle then
+                    return pages
+                else
+                    let! entry =
+                        task {
+                            try
+                                return!
+                                    Pipeline.chronicleEntry
+                                        (Pipeline.chronicle engine)
+                                        header.Title
+                                        pages
+                                        CancellationToken.None
+                            with error ->
+                                return Some(Error $"transport: {error.Message}")
+                        }
+
+                    match entry, List.rev pages with
+                    | Some(Ok written), last :: earlier ->
+                        return List.rev ({ last with Chronicle = Some written } :: earlier)
+                    | Some(Error error), last :: _ ->
+                        let first = error.Split('\n')[0]
+                        log $"  {scenario.Name} s{seed} p{last.Number} NO CHRONICLE: {first}"
+                        return pages
+                    | _ -> return pages
+            }
 
         let opened () =
             task {
@@ -253,10 +284,8 @@ let playOne (engine: Pipeline.Engine) (scenario: Scenario) (seed: int) (log: str
                                 | Ok page ->
                                     let total = page.Timings.TryFind "total" |> Option.defaultValue 0.0
                                     log $"  {scenario.Name} s{seed} p{page.Number} {total:F1}s"
-
-                                    return
-                                        { progress with
-                                            Pages = progress.Pages @ [ page ] }
+                                    let! pages = chronicled (progress.Pages @ [ page ])
+                                    return { progress with Pages = pages }
                                 | Error error ->
                                     log $"  {scenario.Name} s{seed} TURN FAILED: {error}"
 
@@ -292,6 +321,15 @@ let overall (runs: StoryRun list) =
        OpRejectionFirst = ratio (total _.FirstOpsRejected) (total _.FirstOpsRequested)
        OpsAcceptedPerPage = float (total _.OpsRequested - total _.OpsRejected) / float (max 1 (total _.Pages))
        RepairRate = ratio (total _.RepairPages) (total _.Pages)
+       // Information only (#131; docs/evals.md "Rejections by kind"): first-attempt rejections on turn pages.
+       FirstRejectedByKind =
+        metrics
+        |> List.collect _.FirstRejectedKinds
+        |> List.groupBy fst
+        |> List.map (fun (kind, counts) ->
+            {| Kind = kind
+               Count = counts |> List.sumBy snd |})
+        |> List.sortBy (fun kind -> -kind.Count, kind.Kind)
        RollRate = ratio (total _.RollingActions) (total _.Actions)
        CheckSuccess = ratio (total _.ChecksPassed) (total _.Checks)
        DcHistogram = metrics |> List.collect _.Dcs |> List.countBy id |> List.sort
@@ -504,6 +542,21 @@ let rescore (folder: string) (output: string) =
             rescored.Overall.LongestStuckRun
             output
 
+        let first = rescored.Overall.OpRejectionFirst
+        let repairs = rescored.Overall.RepairRate
+
+        printfn
+            "  first-attempt rejections %d/%d (%.1f%%), repair pages %d/%d (%.1f%%); by kind:"
+            first.Hits
+            first.Of
+            (100.0 * first.Rate)
+            repairs.Hits
+            repairs.Of
+            (100.0 * repairs.Rate)
+
+        for kind in rescored.Overall.FirstRejectedByKind do
+            printfn "    %3d  %s" kind.Count kind.Kind
+
         0
 
 let private html (title: string) (scorecardJson: string) (samples: (string * Page list) list) =
@@ -526,7 +579,7 @@ let private html (title: string) (scorecardJson: string) (samples: (string * Pag
               $"<p class=p>{encode page.Narration}</p>" ]
     |> String.concat ""
 
-let run (root: string) (set: string) (seeds: int) (label: string) (wornNote: bool) =
+let run (root: string) (set: string) (seeds: int) (label: string) (wornNote: bool) (chronicle: bool) =
     task {
         let scenarios = loadScenarios (Path.Combine(root, "evals", "scenarios", set))
         use http = Cassette.httpClient Cassette.Live
@@ -548,7 +601,9 @@ let run (root: string) (set: string) (seeds: int) (label: string) (wornNote: boo
 
         do! ModelGuard.ensure ModelGuard.live "before the run"
         let! model = loadedModel http
-        log $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; worn note {wornNote}"
+
+        log
+            $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; worn note {wornNote}; chronicle {chronicle}"
 
         match model with
         | Some(_, context) when context > 0 && context < 12288 ->
@@ -564,7 +619,7 @@ let run (root: string) (set: string) (seeds: int) (label: string) (wornNote: boo
             |> TaskSeq.mapAsync (fun (scenario, seed) ->
                 task {
                     do! ModelGuard.ensure ModelGuard.live $"before {scenario.Name} seed {seed}"
-                    let! pages, failures, retries = playOne engine scenario seed log
+                    let! pages, failures, retries = playOne engine chronicle scenario seed log
 
                     for page in pages do
                         File.AppendAllText(
@@ -601,6 +656,7 @@ let run (root: string) (set: string) (seeds: int) (label: string) (wornNote: boo
                Model = Llm.defaults.Model
                Loaded = model |> Option.map (fun (state, context) -> {| State = state; Context = context |})
                WornNote = wornNote
+               Chronicle = chronicle
                Overall = overall runs
                ByScenario =
                 runs

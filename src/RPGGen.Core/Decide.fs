@@ -916,6 +916,8 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
             let! character = findCharacter world who
             // Prone has no timer: it ends when the character stands up as part of their next action (#87, Ryan
             // 9 Dec, as in the rules; Mechanics.standUp). Its minutes are ignored, 0 included, so no repair (#5).
+            // Any other condition still refuses 0 minutes (#131): read as until removed, it left PCs Restrained or
+            // Poisoned to the end of the story (`20261210-174533-131-dev-a`); the repair drops or times them instead.
             let minutes = if condition = Prone then None else minutes
 
             do!

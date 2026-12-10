@@ -29,6 +29,7 @@ let private shape (event: Pipeline.TurnEvent) =
     | Pipeline.NarrationDelta _ -> "NarrationDelta"
     | Pipeline.PageReady _ -> "PageReady"
     | Pipeline.PictureReady _ -> "PictureReady"
+    | Pipeline.ChronicleReady _ -> "ChronicleReady"
     | Pipeline.Failed _ -> "Failed"
 
 let private narration (events: Pipeline.TurnEvent list) =

@@ -26,7 +26,8 @@ let private applied: Pipeline.Attempt =
       Events = []
       Rejected = []
       RestDropped = []
-      FallDropped = [] }
+      FallDropped = []
+      ShapeDropped = [] }
 
 let private resolved (repairCall: Llm.CallRecord option) : Pipeline.Resolved =
     { Resolution = resolution
@@ -35,6 +36,7 @@ let private resolved (repairCall: Llm.CallRecord option) : Pipeline.Resolved =
       Rejected = []
       RestDropped = []
       FallDropped = []
+      ShapeDropped = []
       SlipDropped = []
       HarmDropped = []
       XpDropped = []
@@ -113,6 +115,26 @@ let tests =
                       1.0
 
               Expect.equal timings["falldropped"] 1.0 "the count marker"
+          }
+
+          test "a MoveParty to where the party is is dropped: neither requested nor rejected, counted as shapedropped" {
+              let here = MoveParty world.PartyLocation
+              let first = Pipeline.attempt (context ()) world false (answer [ here; SetFact("tide", "out") ])
+
+              Expect.equal first.Resolution.Ops [ SetFact("tide", "out") ] "requested: the op that was applied"
+              Expect.isEmpty first.Rejected "no rule rejected anything"
+              Expect.equal first.ShapeDropped [ here ] "dropped by code"
+
+              let timings =
+                  Pipeline.pageTimings
+                      (call "interpret" false)
+                      []
+                      { resolved None with
+                          ShapeDropped = first.ShapeDropped }
+                      None
+                      1.0
+
+              Expect.equal timings["shapedropped"] 1.0 "the count marker"
           }
 
           test "after a rest, AdvanceTime is dropped: neither requested nor rejected, counted as restdropped" {

@@ -15,6 +15,7 @@
     <Compile Include="FightOrders.fs" />
     <Compile Include="Metrics.fs" />
     <Compile Include="Runner.fs" />
+    <Compile Include="Quiz.fs" />
     <Compile Include="Compare.fs" />
     <Compile Include="AskSet.fs" />
     <Compile Include="Illustrations.fs" />
@@ -23,6 +24,7 @@
     <Compile Include="ImageSheets.fs" />
     <Compile Include="Images.fs" />
     <Compile Include="StoryJudge.fs" />
+    <Compile Include="VoiceEval.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 

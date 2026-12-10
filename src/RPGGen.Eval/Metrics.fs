@@ -67,36 +67,40 @@ type Stalls =
       LongestRun: int } // the longest run of consecutive stuck turn pages, any length
 
 type StoryMetrics =
-    { Pages: int // turns played (excluding the opening); round pages are counted apart, in RoundMarks
-      TurnFailures: int
-      TransportRetries: int
-      InvariantViolations: string list
-      OpsRequested: int
-      OpsRejected: int
-      FirstOpsRequested: int // first attempts, including the ones a repair replaced
-      FirstOpsRejected: int
-      RepairPages: int
-      Actions: int
-      RollingActions: int
-      Checks: int
-      ChecksPassed: int
-      Dcs: int list
-      GameWordPages: int
-      LengthOkPages: int
-      Words: int list
-      EchoRates: float list
-      UnknownNamePages: int
-      UnknownNames: string list
-      RecreationPages: int // proposed (docs/evals.md): pages re-creating someone still present
-      Recreations: string list // the names re-created, one per creation
-      CalmPages: int // information only (docs/evals.md): pages of talk or no-roll acts
-      CalmHostileCreated: int // Hostile NonPlayers created on calm pages
-      CalmHostilePeople: string list // of them, the ones no monster word names, one per creation
-      Repetition: Repetition // docs/evals.md "Repetition": over turn pages, information only
-      Stalls: Stalls // docs/evals.md "Stalled scenes": information only
-      Timings: Map<string, float list>
-      RoundMarks: RoundMarks
-      Fight: FightMetrics }
+    {
+        Pages: int // turns played (excluding the opening); round pages are counted apart, in RoundMarks
+        TurnFailures: int
+        TransportRetries: int
+        InvariantViolations: string list
+        OpsRequested: int
+        OpsRejected: int
+        FirstOpsRequested: int // first attempts, including the ones a repair replaced
+        FirstOpsRejected: int
+        /// First-attempt rejections on turn pages by kind (`rejectionKind`), most first: information only (#131).
+        FirstRejectedKinds: (string * int) list
+        RepairPages: int
+        Actions: int
+        RollingActions: int
+        Checks: int
+        ChecksPassed: int
+        Dcs: int list
+        GameWordPages: int
+        LengthOkPages: int
+        Words: int list
+        EchoRates: float list
+        UnknownNamePages: int
+        UnknownNames: string list
+        RecreationPages: int // proposed (docs/evals.md): pages re-creating someone still present
+        Recreations: string list // the names re-created, one per creation
+        CalmPages: int // information only (docs/evals.md): pages of talk or no-roll acts
+        CalmHostileCreated: int // Hostile NonPlayers created on calm pages
+        CalmHostilePeople: string list // of them, the ones no monster word names, one per creation
+        Repetition: Repetition // docs/evals.md "Repetition": over turn pages, information only
+        Stalls: Stalls // docs/evals.md "Stalled scenes": information only
+        Timings: Map<string, float list>
+        RoundMarks: RoundMarks
+        Fight: FightMetrics
+    }
 
 let private gameWords =
     Regex(
@@ -768,6 +772,32 @@ let stalls (pages: Page list) (worlds: World list) =
       Runs = runs |> List.filter (fun length -> length >= stallLength)
       LongestRun = if runs.IsEmpty then 0 else List.max runs }
 
+/// A rejection's kind (#131): the op's case and its first reason, with the world's names, quoted text and numbers
+/// blanked, so "Fenn is in the party" and "Bram is in the party" count as one kind. `world`: after the page, so names
+/// created on it are known too.
+let rejectionKind (world: World) (rejection: Rejection) =
+    let case =
+        Microsoft.FSharp.Reflection.FSharpValue.GetUnionFields(rejection.Op, typeof<Op>) |> fst |> _.Name
+
+    let names =
+        [ yield! world.Characters.Values |> Seq.map _.Name
+          yield! world.Items.Values |> Seq.map _.Name
+          yield! world.Locations.Values |> Seq.map _.Name
+          yield! world.Quests.Values |> Seq.map _.Title ]
+        |> List.filter (String.IsNullOrWhiteSpace >> not)
+        |> List.distinct
+        |> List.sortByDescending _.Length
+
+    let reason =
+        match rejection.Errors with
+        | [] -> ""
+        | first :: _ ->
+            let unnamed = names |> List.fold (fun (text: string) name -> text.Replace(name, "_")) first
+
+            Regex.Replace(Regex.Replace(unnamed, "'[^']*'", "'_'"), @"\d+", "N")
+
+    $"{case}: {reason}"
+
 let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
     // Round pages are reported apart (RoundMarks), so every Phase 1 mark below is over the other pages only.
     let isTurn index = index > 0 && pages[index].Round.IsNone
@@ -831,6 +861,17 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
     let firstRejected (page: Page) =
         page.FirstRejected |> Option.map List.length |> Option.defaultValue page.Rejected.Length
 
+    // Each turn page's first-attempt rejections, against the world after it (worlds[index]).
+    let firstKinds =
+        [ for index in 1 .. pages.Length - 1 do
+              if isTurn index then
+                  let page = pages[index]
+
+                  yield!
+                      page.FirstRejected |> Option.defaultValue page.Rejected |> List.map (rejectionKind worlds[index]) ]
+        |> List.countBy id
+        |> List.sortBy (fun (kind, count) -> -count, kind)
+
     let rolling (page: Page) =
         page.Actions
         |> List.filter (fun action ->
@@ -847,6 +888,7 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
       OpsRejected = turns |> List.sumBy _.Rejected.Length
       FirstOpsRequested = turns |> List.sumBy firstRequested
       FirstOpsRejected = turns |> List.sumBy firstRejected
+      FirstRejectedKinds = firstKinds
       RepairPages = turns |> List.filter _.Repaired |> List.length
       Actions = turns |> List.sumBy _.Actions.Length
       RollingActions = turns |> List.sumBy rolling

@@ -150,7 +150,7 @@ Follow real D&D so it is familiar and consistent. Source: the D&D System Referen
 ### Voice
 
 - **Python sidecar (Phase 0 decision; native VoxCPM2 rejected in S3).** The engine talks to one F# `Speaker` interface, so this can change later.
-- **Sidecar** (`voice/`, port 8766; Holly's monitor uses 8765): `GET /health` (includes `parked`), `POST /speak` (streamed 48 kHz mono L16 PCM), `POST /reference`, `POST /park` and `POST /unpark` (move the model to system RAM and back, ~0.5 s each, frees ~5.3 GB). Pinned `voxcpm==2.0.3`, torch 2.11.0+cu128. Started with `HF_HOME=I:\.cache\huggingface HF_HUB_OFFLINE=1`.
+- **Sidecar** (`voice/`, port 8766; Holly's monitor uses 8765): `GET /health` (includes `parked`), `POST /speak` (streamed 48 kHz mono L16 PCM), `POST /reference`, `POST /transcribe` (WAV bytes in, text out: faster-whisper `large-v3-turbo`, loaded on first use, for the voice evals only), `POST /park` and `POST /unpark` (move the voice model to system RAM and back, ~0.5 s each, frees ~5.3 GB; `/park` also drops the speech-to-text model if loaded). Pinned `voxcpm==2.0.3`, torch 2.11.0+cu128. Started with `HF_HOME=I:\.cache\huggingface HF_HUB_OFFLINE=1`.
 - Narrator: **bard-1** (Ryan's pick), frozen as `voice/data/narrator/reference.wav` + `.txt` and cloned on every page. Cloned output: STT round-trip WER 0–1.7%, ~1× real time at 10 timesteps.
 - Start with `compile = false` (torch.compile needs triton-windows and minutes of first-run compile); turn on only if measurement says it is worth it.
 - The F# server relays audio to the browser over a WebSocket (played with Web Audio) and saves it per page so paging back can replay it.

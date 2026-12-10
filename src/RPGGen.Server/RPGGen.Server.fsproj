@@ -10,6 +10,7 @@
     <Compile Include="Backend.fs" />
     <Compile Include="FakeFight.fs" />
     <Compile Include="FakeEngine.fs" />
+    <Compile Include="Chronicles.fs" />
     <Compile Include="Voice.fs" />
     <Compile Include="Pictures.fs" />
     <Compile Include="Bestiary.fs" />

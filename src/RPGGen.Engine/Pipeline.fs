@@ -20,6 +20,8 @@ type TurnEvent =
     | PageReady of Page
     /// The stored page's picture, drawn after its PageReady (the server's engraver; never from the pipeline itself).
     | PictureReady of Store.Picture
+    /// A chronicle entry written after the stored page (#29; the server's background step, never the pipeline itself).
+    | ChronicleReady of Store.ChronicleLine
     | Failed of error: string
 
 /// The object copier's reply: for each actor, the object words copied from the player's text ("" for none).
@@ -43,6 +45,8 @@ type Engine =
         Asker: Llm.Agent
         /// A title for a chapter that has just begun (#113); never part of a turn's own calls.
         ChapterTitler: Llm.Agent
+        /// The rolling chronicle (#29): the story so far re-told every few pages; never part of a turn's own calls.
+        Chronicler: Llm.Agent
         /// For direct calls that need what the Agent Framework does not surface (logprobs: the roll check).
         Http: HttpClient
         Settings: Llm.Settings
@@ -63,6 +67,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       WorldRoller = Llm.agent client "worldroller" Prompts.worldRoller 0.9f
       Asker = Llm.agent client "asker" Prompts.asker 0.4f
       ChapterTitler = Llm.agent client "chaptertitler" Prompts.chapterTitler 0.6f
+      Chronicler = Llm.agent client "chronicler" Prompts.chronicler 0.0f
       Http = http
       Settings = settings
       Calls = Collections.Concurrent.ConcurrentQueue()
@@ -151,6 +156,7 @@ let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit)
               Repaired = false
               Asides = None
               ChapterTitle = None
+              Chronicle = None
               FirstOps = None
               FirstRejected = None
               Events = events
@@ -327,6 +333,7 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                 interpretation.Actions
                 |> Mechanics.dropUnasked world input
                 |> Spellcasting.refuseUnknown world input
+                |> Targets.refuseAbsent world slice input
                 |> List.map (partyOnly world >> Mechanics.settleTrivial))
         with
         | Error error ->
@@ -408,7 +415,7 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
 
 /// The combat Interpreter (#99, docs/combat-rounds.md §5): the player's words as one order per party member for this
 /// round, with the combat-only schema (`Orders.RoundOrders`, role ids from `Schema.Ids.forFight`). Then, as outside a
-/// fight: `dropUnasked` (and `dropForTheFallen`, #116), the party only, `settleTrivial` and the object check. No roll or rest check: a round has no
+/// fight: `dropUnasked` (and `dropForTheFallen`, #116), the named-target check (#132), the party only, `settleTrivial` and the object check. No roll or rest check: a round has no
 /// rests, and every act in a fight is worth its roll. Nobody able to act: no call and no orders.
 let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: string) (input: string) ct =
     task {
@@ -435,6 +442,7 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: stri
                     |> List.map Orders.toAction
                     |> Mechanics.dropUnasked world input
                     |> Mechanics.dropForTheFallen world input
+                    |> Targets.refuseAbsent world slice input
                     |> List.map (partyOnly world >> Mechanics.settleTrivial))
             with
             | Error error ->
@@ -587,16 +595,19 @@ type Attempt =
       Events: Event list
       Rejected: Rejection list // by the rules (Decide); never the rest-dropped ops
       RestDropped: Op list // AdvanceTime ops dropped because the rest already advanced the clock
-      FallDropped: Op list } // bludgeoning Damage ops dropped because the same character's Fall does that damage
+      FallDropped: Op list // bludgeoning Damage ops dropped because the same character's Fall does that damage
+      ShapeDropped: Op list } // moves to where the party already is (Mechanics.shapeMoves, #131)
 
 /// Apply one answer: drop its AdvanceTime ops if the party rested (Mechanics.restTime) and any bludgeoning Damage to
-/// someone who falls on the page (Mechanics.fallDamage); both are code's own decisions, not rule rejections, so the
-/// dropped ops are neither rejected nor requested. The page's time passes first (`Decide.pageTime`, #1: nothing on a
+/// someone who falls on the page (Mechanics.fallDamage), and fix the shape of its moves (Mechanics.shapeMoves: a party
+/// member's MoveCharacter becomes MoveParty, a move to where the party is goes, #131); all are code's own decisions,
+/// not rule rejections, so the dropped ops are neither rejected nor requested. The page's time passes first (`Decide.pageTime`, #1: nothing on a
 /// rest page or in a fight), so conditions already running can end and one the page adds starts at its end. Then
 /// apply the rest.
 let attempt (context: Decide.Ctx) (world: World) (rested: bool) (raw: Resolution) =
     let afterRest, restDropped = Mechanics.restTime rested raw.Ops
-    let ops, fallDropped = Mechanics.fallDamage afterRest
+    let afterFall, fallDropped = Mechanics.fallDamage afterRest
+    let ops, shapeDropped = Mechanics.shapeMoves world afterFall
     let time = Decide.pageTime world rested raw.Time
     let after, events, rejected = Decide.applyOps context (Evolve.fold world time) ops
 
@@ -605,7 +616,8 @@ let attempt (context: Decide.Ctx) (world: World) (rested: bool) (raw: Resolution
       Events = time @ events
       Rejected = rejected
       RestDropped = restDropped |> List.map _.Op
-      FallDropped = fallDropped |> List.map _.Op }
+      FallDropped = fallDropped |> List.map _.Op
+      ShapeDropped = shapeDropped |> List.map _.Op }
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
 /// valid answer); on a tie in accepted ops, fewer rejections wins.
@@ -628,6 +640,7 @@ type Resolved =
         Rejected: Rejection list
         RestDropped: Op list // of the kept answer (Attempt.RestDropped)
         FallDropped: Op list // of the kept answer (Attempt.FallDropped)
+        ShapeDropped: Op list // of the kept answer (Attempt.ShapeDropped)
         SlipDropped: Op list // bludgeoning Damage the slip check dropped, from the first answer and the repair
         /// On a round page (#99), the kept answer's Damage to combatants, dropped before anything else (the dice did
         /// the harm); empty on other pages.
@@ -656,7 +669,7 @@ let private resolveWith
     (engine: Engine)
     (world0: World)
     (mechanics: Mechanics.Outcome)
-    (summaries: string list)
+    (pages: Page list)
     (input: string)
     (actions: PlannedAction list)
     (rng: Rng)
@@ -666,7 +679,7 @@ let private resolveWith
     taskResult {
         emit (Stage "resolving")
         use span = Telemetry.span "resolve"
-        let slice1 = Prompts.stateSlice mechanics.World summaries
+        let slice1 = Prompts.stateSlice mechanics.World pages
         let rollText = Prompts.rolls mechanics.World mechanics.Rolls
         let mechanicsFacts = Prompts.facts world0 mechanics.World mechanics.Events
 
@@ -705,6 +718,7 @@ let private resolveWith
         span.Tag("rpggen.rejected", Json.serialize first.Rejected)
         span.Tag("rpggen.restdropped", Json.serialize first.RestDropped)
         span.Tag("rpggen.falldropped", Json.serialize first.FallDropped)
+        span.Tag("rpggen.shapedropped", Json.serialize first.ShapeDropped)
         span.Tag("rpggen.slipdropped", Json.serialize slipDropped1)
 
         let resolved
@@ -720,6 +734,7 @@ let private resolveWith
               Rejected = kept.Rejected
               RestDropped = kept.RestDropped
               FallDropped = kept.FallDropped
+              ShapeDropped = kept.ShapeDropped
               SlipDropped = slipDropped
               HarmDropped = harm
               XpDropped = xp
@@ -765,11 +780,11 @@ let private resolveWith
 
 /// Resolve the rolled actions of a page outside a fight. Public so the Resolver's labelled set can call it on frozen
 /// worlds with forced dice.
-let resolveStep engine world0 mechanics summaries input actions rng emit ct =
-    resolveWith None engine world0 mechanics summaries input actions rng emit ct
+let resolveStep engine world0 mechanics pages input actions rng emit ct =
+    resolveWith None engine world0 mechanics pages input actions rng emit ct
 
 /// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
-/// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "restdropped": the kept answer's AdvanceTime ops dropped after a rest, and "falldropped": its Damage ops dropped because a Fall does that damage, which are in neither Requested
+/// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "restdropped": the kept answer's AdvanceTime ops dropped after a rest, "falldropped": its Damage ops dropped because a Fall does that damage, and "shapedropped": its moves to where the party already is (#131), which are in neither Requested
 /// nor Rejected; "slipdropped": Damage ops the slip check dropped, first answer and repair; "resampled": model calls whose first reply did not parse, the repair call included).
 let pageTimings
     (interpretCall: Llm.CallRecord)
@@ -791,6 +806,7 @@ let pageTimings
           "restadded", float (byAgent "restadded").Length
           "restdropped", float resolved.RestDropped.Length
           "falldropped", float resolved.FallDropped.Length
+          "shapedropped", float resolved.ShapeDropped.Length
           "resolve", resolved.ResolveCall.Seconds
           "hostilecheck",
           resolved.SettleCalls
@@ -834,8 +850,7 @@ let turn
         span.Tag("rpggen.input", input)
         let rng = Rng.forPage header.Seed number
         let world0 = Evolve.ofPages pages
-        let summaries = pages |> List.map _.Summary
-        let slice0 = Prompts.stateSlice world0 summaries
+        let slice0 = Prompts.stateSlice world0 pages
 
         // 1. Interpret; a slash command (Core/Commands.fs, #89) is parsed by code instead, with no model call, and a
         // command that does not fit the world fails the turn with its reason. The Resolver and Narrator read a
@@ -920,7 +935,7 @@ let turn
 
         // 3. Resolve, with one repair pass
         let! resolved =
-            resolveWith (play |> Option.map _.Fight) engine world0 mechanics summaries said played rng emit ct
+            resolveWith (play |> Option.map _.Fight) engine world0 mechanics pages said played rng emit ct
 
         let resolution, world2, events2, rejected, repaired =
             resolved.Resolution, resolved.World, resolved.Events, resolved.Rejected, resolved.Repaired
@@ -956,7 +971,7 @@ let turn
         let allEvents = mechanics.Events @ events2 @ closing
         // The next round's start is the next page's business, not a fact of this one.
         let facts = Prompts.facts world0 world3 (allEvents |> List.filter (fun event -> not event.IsRoundBegan))
-        let slice2 = Prompts.stateSlice world3 summaries
+        let slice2 = Prompts.stateSlice world3 pages
         let worn = if engine.WornNote then Prompts.wornPhrases (pages |> List.map _.Narration) else []
 
         let roundNote =
@@ -992,6 +1007,7 @@ let turn
               Repaired = repaired
               Asides = None
               ChapterTitle = None
+              Chronicle = None
               FirstOps = if repaired then Some first else None
               FirstRejected = if repaired then Some rejected1 else None
               Events = allEvents
@@ -1038,6 +1054,40 @@ let titleChapter (engine: Engine) (prompt: string) (ct: CancellationToken) =
             result
             |> Result.map (fun (reply: Schema.ChapterTitle) -> reply.Title)
             |> Result.mapError (fun error -> error.Split('\n')[0])
+    }
+
+/// The chronicler's answer to `prompt` (Prompts.chronicleUser, #29), as written; the caller tidies it
+/// (Prompts.tidyChronicle). Never part of a turn, and the call is not queued in `engine.Calls`.
+let chronicle (engine: Engine) (prompt: string) (ct: CancellationToken) =
+    task {
+        use span = Telemetry.span "chronicle"
+
+        let! result, _, _ =
+            Llm.runJson<Schema.ChronicleReply> engine.Chronicler "chronicle" Schema.chronicle prompt ct
+
+        match result with
+        | Error error -> span.Fail error
+        | Ok _ -> ()
+
+        return result |> Result.mapError (fun error -> error.Split('\n')[0])
+    }
+
+/// The chronicle entry for the story told on `pages` (#29), written by `write` (`chronicle` or a fake): None when none
+/// is due (Prompts.chronicleDue), else the entry or why there is none (then it is due again after the next page).
+let chronicleEntry
+    (write: string -> CancellationToken -> Threading.Tasks.Task<Result<Schema.ChronicleReply, string>>)
+    (title: string)
+    (pages: Page list)
+    (ct: CancellationToken)
+    =
+    task {
+        if not (Prompts.chronicleDue pages) then
+            return None
+        else
+            let world = Evolve.ofPages pages
+            let party = world.Party |> List.choose (fun id -> World.tryCharacter id world) |> List.map _.Name
+            let! reply = write (Prompts.chronicleUser title party pages) ct
+            return Some(reply |> Result.bind (Prompts.tidyChronicle pages))
     }
 
 /// A new world and party from one line the reader wrote (#42): `prompt` is Prompts.rollWorldUser. The answer only

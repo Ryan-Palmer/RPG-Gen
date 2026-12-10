@@ -14,6 +14,7 @@
     <Compile Include="Turn.fs" />
     <Compile Include="Cues.fs" />
     <Compile Include="Objects.fs" />
+    <Compile Include="Targets.fs" />
     <Compile Include="Evolve.fs" />
     <Compile Include="Sheet.fs" />
     <Compile Include="Checks.fs" />
