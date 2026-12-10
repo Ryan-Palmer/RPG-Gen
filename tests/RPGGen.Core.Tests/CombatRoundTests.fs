@@ -275,7 +275,8 @@ let private initiativeTests =
 let private defaultTests =
     testList
         "default orders"
-        [ test "a member repeats last round's attack on a standing foe, else dodges; a foe goes for the weakest" {
+        [ test
+              "a member repeats last round's attack on a standing foe, else dodges; the foes spread their attacks (#118)" {
               let current =
                   arena
                   |> withHp miraId 4
@@ -293,8 +294,8 @@ let private defaultTests =
 
               Expect.equal
                   (orders |> List.map _.Kind)
-                  [ Attack(wolfId, shortsword); Dodge "no order given"; Attack(miraId, None); Attack(miraId, None) ]
-                  "Mira again, Bram dodges, the wolves go for Mira (4 HP)"
+                  [ Attack(wolfId, shortsword); Dodge "no order given"; Attack(miraId, None); Attack(bramId, None) ]
+                  "Mira again, Bram dodges; the wolf goes for Mira, who hit it; the grey wolf for Bram"
           }
 
           test "a given order stands; the fallen, the dead target and the downed get no repeat" {
@@ -320,6 +321,81 @@ let private defaultTests =
                       Kind = Dodge "no order given" } ]
                   "the wolf is dead: dodge"
           }
+
+          test "spread attacks (#118): no member draws a second foe while another has none; given orders count" {
+              let current =
+                  arena
+                  |> withHp miraId 4
+                  |> fighting
+                      [ party miraId 20; party bramId 15; foe wolfId 10 Close; foe greyId 8 Close; foe scoutId 5 Far ]
+
+              let targetsOf (orders: PlannedAction list) =
+                  orders
+                  |> List.filter (fun order -> order.Actor <> miraId && order.Actor <> bramId)
+                  |> List.choose (fun order ->
+                      match order.Kind with
+                      | Attack(target, _) -> Some target
+                      | _ -> None)
+                  |> List.countBy id
+                  |> Map.ofList
+
+              let orders, _ = Combat.withDefaults current (combatOf current) [] []
+              let counts = targetsOf orders
+              Expect.equal (counts.Values |> Seq.sort |> List.ofSeq) [ 1; 2 ] "three foes on two members: 2 and 1"
+              Expect.equal counts[miraId] 2 "the weaker takes the extra foe"
+
+              let given, _ =
+                  Combat.withDefaults
+                      current
+                      (combatOf current)
+                      []
+                      [ attack wolfId miraId None; attack greyId miraId None ]
+
+              let givenCounts = targetsOf given
+              Expect.equal givenCounts[bramId] 1 "the scout goes for Bram, whom nobody attacks"
+          }
+
+          test "a foe goes for the member who attacked it last round (the nearest threat)" {
+              let current =
+                  arena |> withHp miraId 4 |> fighting [ party miraId 20; party bramId 15; foe wolfId 10 Close ]
+
+              let orders, _ =
+                  Combat.withDefaults current (combatOf current) [ attack bramId wolfId None ] [ dodge miraId ]
+
+              Expect.contains
+                  orders
+                  { attack wolfId bramId None with
+                      Intent = "Wolf attacks Bram" }
+                  "Bram hit it"
+          }
+
+          property
+              "the foes' default targets never differ by more than one between standing members"
+              (Gen.choose (0, 5))
+              (fun hp ->
+                  let current =
+                      arena
+                      |> withHp miraId (hp + 1)
+                      |> fighting
+                          [ party miraId 20
+                            party bramId 15
+                            foe wolfId 10 Close
+                            foe greyId 8 Close
+                            foe scoutId 5 Far ]
+
+                  let orders, _ = Combat.withDefaults current (combatOf current) [] [ dodge miraId; dodge bramId ]
+
+                  let counts =
+                      orders
+                      |> List.choose (fun order ->
+                          match order.Kind with
+                          | Attack(target, _) -> Some target
+                          | _ -> None)
+                      |> List.countBy id
+                      |> List.map snd
+
+                  Expect.equal counts.Length 2 "both members are attacked"
+                  Expect.isLessThanOrEqual (List.max counts - List.min counts) 1 "spread")
 
           test "ties on HP go to the earlier in the order; nobody standing: none" {
               let current =
