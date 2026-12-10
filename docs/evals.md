@@ -760,7 +760,8 @@ earring, string, carving, painting, binding, lining, padding, stocking, building
 is a verb when nothing follows it, or a preposition, "a", "an", "the", "his", "her", "its", "their", "very" or an
 -ly word does; before a noun it is an adjective and stays (`glowing eyes`, `trembling hands`, `flowing robes`).
 
-Examples from the frozen set: Bram "tall broad man in his forties, close-cropped grey beard, scar across his left
+Examples from the frozen set (as before rule 9; with it the first attribute is `broad man in his forties` and Cave
+Dweller's is `hunched silhouette`): Bram "tall broad man in his forties, close-cropped grey beard, scar across his left
 eyebrow, dented steel breastplate over a blue tunic, round wooden shield" -> tall broad man in his forties |
 close-cropped grey beard | scar across his left eyebrow | dented steel breastplate | blue tunic | round wooden
 shield. City Watchman "A stout man in a blue-and-gold tabard, carrying a heavy halberd and looking very annoyed."
@@ -778,14 +779,16 @@ scores).
 Why: size cannot be judged from one picture with nothing beside it to compare against. "Tall woman" agreed 1 of 7
 with Ryan's labels (Ysolde). Build can be seen ("stocky", "broad", "wiry", "thin", "slender"), so build words stay.
 
-The rule (code, `Checklist.attributes`, applied after rule 8; a change to it is a metric change, a commit of its own).
-A **size word** is one of: tall, short, massive, huge, towering, tiny, giant, enormous, small. A leading "very",
-"extremely", "unusually" or "exceptionally" goes with it. In each attribute:
+The rule (code, `Checklist.attributes`; a change to it is a metric change, a commit of its own). It is applied to
+each attribute after rule 8 has tidied it and before the repeats are dropped and the first 8 are kept, so a stripped
+attribute can free a place. A **size word** is one of: tall, short, massive, huge, towering, tiny, giant, enormous,
+small. A leading "very", "extremely", "unusually" or "exceptionally" goes with it, but alone it is not a size word
+("very old man" stays). In each attribute:
 
 1. Take the words from the start up to the first preposition (rule 4's list); the last of them is the head noun.
 2. Only when the head noun is a person or creature noun (man, woman, boy, girl, child, person, elf, dwarf, halfling,
    gnome, human, orc, goblin, figure, silhouette, shape, creature, beast, wolf, and the build nouns frame, build,
-   stature, body, form) is the size word at the start dropped, together with the other size words and intensifiers in
+   stature) is the size word at the start dropped, together with the other size words and intensifiers in
    that leading run and a "and" they leave in front. The size word must be at the very start of the attribute (after
    rule 8's leading article): a size word later in the attribute is never touched.
 3. A size word before anything else describes a thing, not the body, and stays: `short sword`, `short copper-red
@@ -794,12 +797,21 @@ A **size word** is one of: tall, short, massive, huge, towering, tiny, giant, en
    frame" -> "frame"). The pieces are then checked for repeats again (`tall woman` and `woman` are one).
 
 Words not on the list (large, big, little, stout, slight) are not size words here; a word added later is a new
-metric change. The list of head nouns is explicit and short on purpose; a creature not on it keeps its size word.
+metric change (the Gondolier's "large imposing man" is untouched). The list of head nouns is explicit and short on
+purpose; a creature not on it keeps its size word. Known limits, pinned by tests: a noun that can also be a thing
+("tiny wooden figure" -> "wooden figure"); a bare build noun is dropped ("small frame" -> nothing); "body" and "form"
+are not head nouns ("small body" stays).
 
 Effects, written now:
 - The question text of every attribute that loses a size word changes, and the labels in `calibration.json` and
   `calibration-portraits.json` are keyed by attribute text: a labelled question for such an attribute no longer
-  matches any question and falls out of the calibration sample. `images calibrate` reports how many.
+  matches any question and falls out of the calibration sample. Also, every Shown question of such a character names
+  the figure by its **other** attributes (`{others}`), so those questions change wording too (Ysolde, Bram, Mira, Cave
+  Dweller, Shadowed Creature): Ryan's answers to the unchanged attribute texts were given to the old wording.
+- Controls: another character's attributes are asked on a portrait (honest answer NO). A bare "woman" asked on a
+  portrait of a woman is honestly YES. In `20261209-161932-img-base-a` Ysolde's "woman" is a control on the Hooded
+  Figure, Fenn and Gondolier portraits; Fenn ("slender elf") may be read as a woman, which would count as a control
+  false yes. Not fixed here (`Vision.controlFor` picks by shared attribute only); watch it on the next draw.
 - `PageChecklist` and `PortraitChecklist` are not comparable with runs from before this change (compare runs only on
   one side of it). An attribute that is only a bare noun (`woman`, `man`) is a weak question; known limit, as for
   the bare "man" already in the set.
