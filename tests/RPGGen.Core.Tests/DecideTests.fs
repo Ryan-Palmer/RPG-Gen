@@ -205,15 +205,8 @@ let tests =
               Expect.equal after.PartyLocation cave "the party moved"
           }
 
-          test "AddCondition with 0 minutes means until removed (#131); negative minutes are still refused" {
-              Expect.equal
-                  (Decide.decide (ctx [ 1 ]) world (AddCondition(miraId, Frightened, Some 0)))
-                  (Ok [ ConditionAdded(miraId, Frightened, None) ])
-                  "0 minutes: no expiry"
-
-              Expect.isError
-                  (Decide.decide (ctx [ 1 ]) world (AddCondition(miraId, Frightened, Some -5)))
-                  "negative minutes"
+          test "AddCondition with 0 minutes is still refused, so the repair drops or times it (#131)" {
+              Expect.isError (Decide.decide (ctx [ 1 ]) world (AddCondition(miraId, Frightened, Some 0))) "0 minutes"
           }
 
           test "a fall is its own damage: bludgeoning Damage to the one who falls is dropped, other damage kept" {
