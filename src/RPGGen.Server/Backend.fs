@@ -61,17 +61,19 @@ let private samples =
 /// The real pipeline against LM Studio.
 let live () =
     let engine = Pipeline.create (Cassette.httpClient Cassette.Live) Llm.defaults
+    // Each page that begins a chapter is titled by the model (#113); any failure leaves the code-made name.
+    let titler = Pipeline.titleChapter engine
 
     { Tales = samples |> List.map (fun (key, spec) -> tale key spec)
       Opening =
-        fun beginning _ emit ct ->
+        ChapterTitles.opening titler (fun beginning _ emit ct ->
             match beginning with
             | Written(spec, _) -> Pipeline.opening engine spec emit ct
             | FromTale key ->
                 match samples |> List.tryFind (fun (candidate, _) -> candidate = key) with
                 | Some(_, spec) -> Pipeline.opening engine spec emit ct
-                | None -> Task.FromResult(Error $"no tale '{key}'")
-      Turn = Pipeline.turn engine
+                | None -> Task.FromResult(Error $"no tale '{key}'"))
+      Turn = ChapterTitles.turn titler (Pipeline.turn engine)
       Suggest = Pipeline.suggest engine
       Ask = Pipeline.ask engine
       RollWorld = Pipeline.rollWorld engine }

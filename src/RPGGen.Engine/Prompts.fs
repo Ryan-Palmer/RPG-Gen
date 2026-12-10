@@ -829,6 +829,75 @@ let tidyMove (move: string) =
         | space when space > 0 -> cut.Substring(0, space).TrimEnd(',', ';', ':') + "…"
         | _ -> cut + "…"
 
+// ---------- Chapter titles (#113) ----------
+
+/// The chapter titler: one short title for a chapter that has just begun. It sees only what the players know (the
+/// players' view: journal summaries and the page's own words, never the state slice), so a title cannot give a secret
+/// away. No example titles (docs/holly-lessons.md: quoted phrasings become stock phrases), and nothing in the prompt
+/// is quoted, so the model has no quotation marks to copy.
+let chapterTitler =
+    """You title the chapters of a D&D storybook. A new chapter has just begun, and you write its title.
+You see only what the players know. Write one title of two to six words, in title case, with no numbering and no final
+full stop. Name what the chapter turns on: a place, a person, a thing or a danger that appears below. Use only names
+that appear below. Never hint at anything the players have not seen. Do not repeat the title of an earlier chapter,
+nor reuse its main word. The plain name given below says only where or why the chapter begins: you may improve on it."""
+
+/// The chapter titler's user turn, from players-safe parts only: the story's title, the chapter's plain name (made by
+/// code from places and quests the players know), the earlier chapters' lines ("Chapter II: ..."), the summaries of the
+/// pages just before it, and the page that begins it (its summary and words).
+let chapterTitleUser
+    (story: string)
+    (plainName: string)
+    (earlier: string list)
+    (recent: string list)
+    (summary: string)
+    (narration: string)
+    =
+    let section (title: string) (lines: string list) = if lines.IsEmpty then [] else [ ""; title; yield! lines ]
+
+    [ $"STORY: {story.Trim()}"
+      $"PLAIN NAME FOR THIS CHAPTER: {plainName.Trim()}"
+      yield! section "EARLIER CHAPTERS:" earlier
+      yield!
+          section "THE PAGES JUST BEFORE IT (one line per page):" (recent |> List.map (fun line -> $"- {line.Trim()}"))
+      ""
+      "THE PAGE THAT BEGINS THE CHAPTER:"
+      if not (String.IsNullOrWhiteSpace summary) then
+          summary.Trim()
+      if not (String.IsNullOrWhiteSpace narration) then
+          narration.Trim()
+      ""
+      "The title of the chapter that begins on this page:" ]
+    |> String.concat "\n"
+
+/// The longest title the book shows, in words and in characters.
+let maxTitleWords = 8
+let maxTitleLength = 60
+
+/// A title as the book shows it, or None when the model's words are not a usable title: one line, spaces collapsed,
+/// surrounding quotation marks, a "Chapter II:" prefix and a final full stop removed; empty, over `maxTitleWords` words
+/// or `maxTitleLength` characters is None (the chapter keeps its code-made name).
+let tidyChapterTitle (title: string) : string option =
+    let single =
+        String.Join(" ", title.Split([| ' '; '\t'; '\r'; '\n' |], StringSplitOptions.RemoveEmptyEntries))
+
+    let unprefixed =
+        System.Text.RegularExpressions.Regex.Replace(
+            single,
+            @"^chapter\s+([0-9]+|[ivxlcdm]+|[a-z]+)\s*[:.\-–—]\s*",
+            "",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase
+        )
+
+    let cleaned = unprefixed.Trim().Trim('"', '\'', '“', '”', '‘', '’', '«', '»').TrimEnd('.', ' ').Trim()
+
+    let words = cleaned.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length
+
+    if cleaned = "" || words > maxTitleWords || cleaned.Length > maxTitleLength then
+        None
+    else
+        Some cleaned
+
 // ---------- Player-bot (evals only; docs/PLAN.md "Scenarios", #122) ----------
 
 /// How the player-bot plays. Passive (#122): it never pushes the story, so a DM with no plan of its own shows up as a

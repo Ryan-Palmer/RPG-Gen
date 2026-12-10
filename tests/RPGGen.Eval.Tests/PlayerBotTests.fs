@@ -18,6 +18,7 @@ let private page number events summary narration : Page =
       Rejected = []
       Repaired = false
       Asides = None
+      ChapterTitle = None
       FirstOps = None
       FirstRejected = None
       Events = events
