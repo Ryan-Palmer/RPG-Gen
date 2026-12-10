@@ -175,6 +175,9 @@ type StoryView =
         Chapters: Chapters.ChapterView list
         /// The "Previously..." recap for a reopened story (#49; Recap.ofPages); None when there is nothing to recall.
         Recap: Recap.RecapView option
+        /// Every player character is dead (#126): the tale ends here. The page closes the book under the last page and
+        /// offers tear-out and fork in place of the quill; the server refuses new turns.
+        Ended: bool
         Dice: PageDice list
         Names: Map<string, string> // character id -> name, for the party and the people met (#91)
         Clock: string // "Day 1, evening"
@@ -689,6 +692,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
                       Answer = aside.Answer }) })
       Chapters = chapters
       Recap = Recap.ofPages story.Pages chapters
+      Ended = World.partyDead world
       Dice =
         // Each page's dice from the world before it (a round page's order of battle is that page's fight).
         story.Pages

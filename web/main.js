@@ -14,6 +14,11 @@ const input = byId("input");
 const go = byId("go");
 const latestButton = byId("latest");
 const tearOutButton = byId("undo");
+// The tale's end (#126): in place of the quill once every player character is dead.
+const taleEnd = byId("tale-end");
+const quillRow = byId("quill-row");
+const endFork = byId("end-fork");
+const endUndo = byId("end-undo");
 const statusLine = byId("status");
 const where = byId("where");
 const previous = byId("previous");
@@ -62,6 +67,8 @@ function context(page) {
         order: dice?.Order,
         engraving: state.engraving?.storyId === storyId && state.engraving.number === page.Number,
         chapter: state.view?.Chapters?.find((chapter) => chapter.First === page.Number),
+        // The tale's last page, once the whole party is dead (#126); not a page being written.
+        ended: state.view?.Ended === true && !state.writing && page.Number === latest(),
     };
 }
 function spreadAt(index) {
@@ -89,16 +96,23 @@ function updateControls() {
     // Not while the page's picture is drawn (the server would hold the tear-out until it is), nor while a leaf turns.
     const engravingHere = state.engraving !== undefined && state.engraving.storyId === state.view?.Header.Id;
     tearOutButton.hidden = !onLatest || state.index === 0 || state.writing || engravingHere || turning;
+    // The whole party is dead (#126): on the last page the quill gives way to tear-out and fork; the server refuses turns.
+    const ended = state.view?.Ended === true && onLatest && !state.writing;
+    taleEnd.hidden = !ended;
+    quillRow.hidden = ended;
+    endUndo.hidden = tearOutButton.hidden;
     byId("book").dataset.page = String(state.index);
     byId("book").dataset.latest = String(onLatest);
     where.textContent = state.pages.length
-        ? onLatest
-            ? state.writing
-                ? "Writing the next page…"
-                : state.index === 0
-                    ? "The opening page"
-                    : `Page ${state.index} — the latest`
-            : `Reading page ${state.index} of ${latest()}. The quill rests on the latest page.`
+        ? ended
+            ? "The tale has ended"
+            : onLatest
+                ? state.writing
+                    ? "Writing the next page…"
+                    : state.index === 0
+                        ? "The opening page"
+                        : `Page ${state.index} — the latest`
+                : `Reading page ${state.index} of ${latest()}. The quill rests on the latest page.`
         : "";
     input.placeholder = !state.pages.length
         ? "Begin a story from the library."
@@ -579,6 +593,9 @@ tearOutButton.addEventListener("click", async () => {
         say(error.message, true);
     }
 });
+// The tale's end offers the same tear-out, and a fork from the page before the last (the last page may be the fall).
+endUndo.addEventListener("click", () => tearOutButton.click());
+endFork.addEventListener("click", () => void forkHere(Math.max(0, latest() - 1)));
 // New story opens the library at its tales.
 byId("new-story").addEventListener("click", () => openPanel("library"));
 // ---------- Ribbons and panels ----------

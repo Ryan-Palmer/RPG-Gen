@@ -16,6 +16,8 @@ export interface PageContext {
   engraving?: boolean;
   /** The chapter this page begins, if it begins one (#39). */
   chapter?: ChapterView;
+  /** The tale ends on this page: every player character is dead (#126). A closing line goes under the narration. */
+  ended?: boolean;
 }
 
 const isOpening = (page: Page) => page.Number === 0;
@@ -276,6 +278,7 @@ export function rightPage(page: Page, context: PageContext): HTMLElement {
       // A chapter's first page: a vine down the margin beside its illuminated initial (book.css).
       chapter ? svg(vine, "vine") : null,
       narration,
+      context.ended ? el("p", { class: "tale-end-line", text: "Here the tale ends." }) : null,
     ),
     el("footer", { class: "folio folio-right", text: page.Number === 0 ? "" : String(page.Number) }),
   );
