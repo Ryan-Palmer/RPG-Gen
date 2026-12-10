@@ -312,6 +312,9 @@ type World =
         Clock: GameTime
         /// Seconds past the clock's minute (0-59): pages shorter than a minute add up here (#1).
         Seconds: int
+        /// The clock when the party's last long rest ended (#158: the SRD asks 16 hours between long rests). None:
+        /// none yet, and logs written before #158.
+        LastLongRest: GameTime option
         Weather: string
         Notebook: DmNotebook
         Combat: Combat option

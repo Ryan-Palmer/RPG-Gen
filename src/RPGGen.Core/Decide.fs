@@ -499,6 +499,34 @@ let rest (rng: Rng) (world: World) (kind: RestKind) =
               if character.Exhaustion > 0 then
                   ExhaustionSet(character.Id, character.Exhaustion - 1) ]
         |> thenTime 480
+        |> fun events -> events @ [ LongRestEnded (Evolve.fold world events).Clock ]
+
+/// Minutes that must pass after a long rest ends before another may start (SRD 5.2.1: 16 hours).
+let longRestGap = 16 * 60
+
+/// "11 hours", "1 hour 30 minutes", "1 minute".
+let private duration (minutes: int) =
+    let part count unit = if count = 1 then $"1 {unit}" else $"{count} {unit}s"
+
+    [ if minutes / 60 > 0 then
+          part (minutes / 60) "hour"
+      if minutes % 60 > 0 then
+          part (minutes % 60) "minute" ]
+    |> String.concat " "
+
+/// Why a rest of this kind cannot start now: a long rest less than 16 hours after the last one ended (#158, SRD).
+/// A short rest is always allowed.
+let restRefusal (world: World) (kind: RestKind) =
+    match kind, world.LastLongRest with
+    | LongRest, Some(GameTime ended) ->
+        let left = ended + longRestGap - World.minutes world.Clock
+
+        if left > 0 then
+            Some
+                $"the party cannot take another long rest yet: 16 hours must pass after the last one ended ({duration left} left)"
+        else
+            None
+    | _ -> None
 
 /// Breadth-first search over exits: `seen` holds every place queued so far, `frontier` the queue.
 [<TailCall>]

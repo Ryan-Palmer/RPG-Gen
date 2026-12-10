@@ -104,7 +104,8 @@ let private required (missing: string) (phrase: string) (found: Match<'a>) =
 
 // ---------- What the players can see ----------
 
-let private live (item: Item) = not (item.Tags.Contains "destroyed")
+/// What the players can see: nothing destroyed and nothing hidden (the party has not found it).
+let private live (item: Item) = not (item.Tags.Contains "destroyed" || item.Tags.Contains "hidden")
 
 let private name (world: World) (id: CharacterId) =
     world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
@@ -166,9 +167,10 @@ let private exitCandidate (world: World) (exit: Exit) =
       Shown = exit.Label
       Names = [ Id.location exit.To; exit.Label ] @ Option.toList destination }
 
-/// Everyone at the party's location but the actor.
+/// Everyone at the party's location but the actor, except anyone hidden (#156).
 let private others (world: World) (actor: CharacterId) =
-    World.present world |> List.filter (fun character -> character.Id <> actor)
+    World.present world
+    |> List.filter (fun character -> character.Id <> actor && not (character.Tags.Contains "hidden"))
 
 /// What the actor holds (live items only), weapons first.
 let private held (world: World) (actor: CharacterId) =
@@ -274,7 +276,10 @@ let private rest (world: World) (argument: string) =
     |> Result.bind (fun kind ->
         // Who rests is code's choice, as when the rest check adds one (Mechanics.settleRest): the downed rest too.
         match Mechanics.settleRest world (Some kind) [] with
-        | rest, true -> Ok rest
+        | rest, true ->
+            match Decide.restRefusal world kind with
+            | Some reason -> Error reason
+            | None -> Ok rest
         | _ -> Error "nobody in the party can rest")
 
 let private go (world: World) (actor: Character) (phrase: string) =
@@ -402,6 +407,13 @@ let private useItem (world: World) (actor: Character) (phrase: string) =
     | None -> alone ()
 
 let private give (world: World) (actor: Character) (phrase: string) =
+    // Only the living take things: not the dead, not the downed (#156).
+    let receiver (id: CharacterId) =
+        match world.Characters[id].Life with
+        | Alive -> Ok id
+        | Down -> Error $"{name world id} is down"
+        | Dead -> Error $"{name world id} is dead"
+
     let item (said: string) =
         find said (held world actor.Id |> List.map itemCandidate)
         |> required $"{actor.Name} does not hold {withArticle said}" said
@@ -415,7 +427,7 @@ let private give (world: World) (actor: Character) (phrase: string) =
                     $"{actor.Name} gives {given.Name} to {name world receiver}"
                     (NoRoll "handing something over"))
             (item itemSaid)
-            (present world actor.Id whoSaid))
+            (present world actor.Id whoSaid |> Result.bind receiver))
     |> Option.defaultValue (Error "say who gets it: /give <item> to <character>")
 
 let private skillCandidates =
@@ -480,7 +492,8 @@ let private say (world: World) (actor: Character) (phrase: string) =
     match phrase.IndexOfAny quotes with
     | -1 -> Error "put the words in quotes: /say <character> \"...\""
     | start ->
-        let listener = phrase.Substring(0, start)
+        // "bram, "wait"" and "bram: "wait"" name Bram.
+        let listener = phrase.Substring(0, start).Trim().TrimEnd(',', ':')
         let spoken = phrase.Substring(start).Trim(quotes).Trim()
 
         if listener.Trim() = "" then
@@ -745,7 +758,11 @@ let private forActor (world: World) (actor: Character) =
               argument "target" (Some "on") true (characters present @ items (holding @ lyingHere world)) ]
         | "give" ->
             [ argument "item" None false (items holding)
-              argument "character" (Some "to") false (characters present) ]
+              argument
+                  "character"
+                  (Some "to")
+                  false
+                  (characters (present |> List.filter (fun character -> character.Life = Alive))) ]
         | "check" -> [ argument "skill" None false skills; argument "character" (Some "for") true (characters party) ]
         | _ -> [ argument "character" None false (characters present) ]
 

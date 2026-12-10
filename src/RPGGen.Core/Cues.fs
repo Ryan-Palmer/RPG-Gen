@@ -86,16 +86,52 @@ let words (text: string) = Regex.Matches(text.ToLowerInvariant(), "[a-z0-9]+") |
 /// Words of a name that never name anyone on their own ("The Chapel Keeper" is not named by every "the").
 let private notNaming = set [ "the"; "and"; "of" ]
 
-/// Does the text name someone with this name and id: the id, or any name word of 3+ letters as a whole word,
-/// or its plural ("the guards" names a Customs Guard)? Whole words, so "old" in "told" or "rat" in "crate"
-/// names nobody (8 Dec: Old Tam, attacked by a forced target).
+/// Words of a name that describe, not identify: an age, a size, a colour, a look ("Old" Tam, "Young" Pell). Many
+/// things share them ("the old tree"), so they name someone only when nothing else in the name can (#157).
+let private modifiers =
+    set
+        [ "old"
+          "young"
+          "elder"
+          "new"
+          "big"
+          "little"
+          "small"
+          "large"
+          "tall"
+          "short"
+          "great"
+          "grand"
+          "dark"
+          "pale"
+          "grey"
+          "gray"
+          "black"
+          "white"
+          "red"
+          "green"
+          "blue"
+          "brown"
+          "golden"
+          "lone"
+          "lost"
+          "wise"
+          "poor"
+          "good"
+          "mad" ]
+
+/// Does the text name someone with this name and id: the id, or a name word of 3+ letters as a whole word, or
+/// its plural ("the guards" names a Customs Guard)? Whole words, so "old" in "told" or "rat" in "crate" names
+/// nobody (8 Dec: Old Tam, attacked by a forced target). A describing word ("old") does not name someone while
+/// the name has another word: "the old tree" is not Old Tam, "Tam" and "Old Tam" are (#157).
 let namesSomeone (name: string) (id: string) (text: string) =
     let found = words text
+    // The words that can name anyone, then those that identify rather than describe.
+    let nameWords = words name |> Set.filter (fun word -> word.Length >= 3 && not (notNaming.Contains word))
+
+    let distinctive = nameWords |> Set.filter (modifiers.Contains >> not)
 
     // The id as a whole token ("old-tam", not "pip" in "pipe").
     Regex.IsMatch(text.ToLowerInvariant(), @"(?<![a-z0-9-])" + Regex.Escape id + @"(?![a-z0-9-])")
-    || words name
-       |> Set.exists (fun word ->
-           word.Length >= 3
-           && not (notNaming.Contains word)
-           && (found.Contains word || found.Contains(word + "s") || found.Contains(word + "es")))
+    || (if distinctive.IsEmpty then nameWords else distinctive)
+       |> Set.exists (fun word -> found.Contains word || found.Contains(word + "s") || found.Contains(word + "es"))
