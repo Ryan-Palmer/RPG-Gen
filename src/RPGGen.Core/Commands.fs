@@ -276,7 +276,10 @@ let private rest (world: World) (argument: string) =
     |> Result.bind (fun kind ->
         // Who rests is code's choice, as when the rest check adds one (Mechanics.settleRest): the downed rest too.
         match Mechanics.settleRest world (Some kind) [] with
-        | rest, true -> Ok rest
+        | rest, true ->
+            match Decide.restRefusal world kind with
+            | Some reason -> Error reason
+            | None -> Ok rest
         | _ -> Error "nobody in the party can rest")
 
 let private go (world: World) (actor: Character) (phrase: string) =

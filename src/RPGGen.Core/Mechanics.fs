@@ -124,11 +124,14 @@ let private act (rng: Rng) (outcome: Outcome) (actor: Character) (action: Planne
                 { commit outcome roll events with
                     Attacked = outcome.Attacked.Add target.Id }
     | TakeRest kind ->
-        // One rest per page covers the whole party, however many members asked for it.
-        let events = if outcome.Rested then [] else Decide.rest rng world kind
+        match (if outcome.Rested then None else Decide.restRefusal world kind) with
+        | Some reason -> refuse outcome actor.Id reason
+        | None ->
+            // One rest per page covers the whole party, however many members asked for it.
+            let events = if outcome.Rested then [] else Decide.rest rng world kind
 
-        { commit outcome (Unrolled actor.Id) events with
-            Rested = true }
+            { commit outcome (Unrolled actor.Id) events with
+                Rested = true }
 
 let private step (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
     match outcome.World.Characters.TryFind action.Actor with

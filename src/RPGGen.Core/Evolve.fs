@@ -22,6 +22,7 @@ let empty: World =
       Lore = []
       Clock = GameTime 0
       Seconds = 0
+      LastLongRest = None
       Weather = ""
       Notebook = DmNotebook.Empty
       Combat = None }
@@ -174,6 +175,7 @@ let evolve (world: World) (event: Event) : World =
         { world with
             Clock = GameTime(World.minutes world.Clock + total / 60)
             Seconds = total % 60 }
+    | LongRestEnded at -> { world with LastLongRest = Some at }
     | WeatherSet weather -> { world with Weather = weather }
     | XpGained(who, amount) ->
         world
