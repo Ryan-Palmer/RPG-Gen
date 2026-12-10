@@ -97,6 +97,14 @@ type XpAward =
     | Moderate
     | High
 
+/// A story's difficulty (#154), chosen in the new-story wizard: it picks the encounter budget's tier
+/// (`Encounter.tierFor`: Gentle = Low, Normal = Moderate, Hard = High). Qualified: `Difficulty.Hard` is a DC.
+[<RequireQualifiedAccess>]
+type StoryDifficulty =
+    | Gentle
+    | Normal
+    | Hard
+
 /// Healing the model may grant outside rests; code rolls the dice (SRD potions: 2d4+2, 4d4+4).
 type HealSize =
     | Light

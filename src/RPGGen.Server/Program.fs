@@ -32,6 +32,9 @@ type NewStoryRequest =
         /// With a written world: the art style preset (#10, an `Illustrate.styles` key). Its prompt replaces the world's
         /// ArtStyle text. Missing: the world's ArtStyle text as written.
         Style: string option
+        /// The story's difficulty (#154): "Gentle", "Normal" or "Hard", stored in its header. Missing: none stored, which
+        /// reads as Hard (the rule before #154); the wizard always sends one.
+        Difficulty: StoryDifficulty option
     }
 
 /// Where stories live, what writes their pages, what draws their pictures and what reads them aloud (the engraver
@@ -119,14 +122,15 @@ let creation: HttpHandler = fun next ctx -> json StoryView.creation next ctx
 
 /// What a new-story request body asks to begin from, and its title. An empty body: the first tale. A written world is
 /// built and checked by Creation.opening here, before any story folder exists; unreadable JSON is an error, never
-/// quietly the first tale. Every reason it is refused, one per line.
-let beginningOf (tales: Tale list) (body: string) : Result<string * Beginning, string list> =
+/// quietly the first tale. Every reason it is refused, one per line. With it, the difficulty asked for (#154).
+let newStoryOf (tales: Tale list) (body: string) : Result<string * Beginning * StoryDifficulty option, string list> =
     let request =
         if String.IsNullOrWhiteSpace body then
             Ok
                 { Tale = None
                   World = None
-                  Style = None }
+                  Style = None
+                  Difficulty = None }
         else
             // The parser's own message goes to the log, not the reader (#78).
             Json.deserialize<NewStoryRequest> body
@@ -140,42 +144,49 @@ let beginningOf (tales: Tale list) (body: string) : Result<string * Beginning, s
 
     request
     |> Result.bind (fun request ->
-        match request.World, request.Tale with
-        | Some world, _ ->
-            let preset =
-                match request.Style with
-                | None -> Ok None
-                | Some key ->
-                    let known = Illustrate.styles |> List.map _.Key |> String.concat ", "
+        let begun =
+            match request.World, request.Tale with
+            | Some world, _ ->
+                let preset =
+                    match request.Style with
+                    | None -> Ok None
+                    | Some key ->
+                        let known = Illustrate.styles |> List.map _.Key |> String.concat ", "
 
-                    Illustrate.tryStyle key
-                    |> Option.map Some
-                    |> Result.requireSome [ $"the art style '{key}' is not one of {known}" ]
+                        Illustrate.tryStyle key
+                        |> Option.map Some
+                        |> Result.requireSome [ $"the art style '{key}' is not one of {known}" ]
 
-            // The preset's prompt stands in for the written ArtStyle, so the bible keeps the style it is drawn in.
-            let written =
-                match preset with
-                | Ok(Some preset) -> { world with ArtStyle = preset.Prompt }
-                | _ -> world
+                // The preset's prompt stands in for the written ArtStyle, so the bible keeps the style it is drawn in.
+                let written =
+                    match preset with
+                    | Ok(Some preset) -> { world with ArtStyle = preset.Prompt }
+                    | _ -> world
 
-            match Creation.opening written, preset with
-            | Ok spec, Ok preset -> Ok(spec.Bible.Title, Written(spec, preset |> Option.map _.Key))
-            | Error reasons, Ok _
-            | Ok _, Error reasons -> Error reasons
-            | Error first, Error second -> Error(first @ second)
-        | None, Some key ->
-            tales
-            |> List.tryFind (fun tale -> tale.Key = key)
-            |> Option.map fromTale
-            |> Result.requireSome [ $"no tale '{key}'" ]
-        | None, None ->
-            tales |> List.tryHead |> Option.map fromTale |> Result.requireSome [ "there are no tales to begin" ])
+                match Creation.opening written, preset with
+                | Ok spec, Ok preset -> Ok(spec.Bible.Title, Written(spec, preset |> Option.map _.Key))
+                | Error reasons, Ok _
+                | Ok _, Error reasons -> Error reasons
+                | Error first, Error second -> Error(first @ second)
+            | None, Some key ->
+                tales
+                |> List.tryFind (fun tale -> tale.Key = key)
+                |> Option.map fromTale
+                |> Result.requireSome [ $"no tale '{key}'" ]
+            | None, None ->
+                tales |> List.tryHead |> Option.map fromTale |> Result.requireSome [ "there are no tales to begin" ]
+
+        begun |> Result.map (fun (title, beginning) -> title, beginning, request.Difficulty))
+
+/// What a new-story request body asks to begin from, and its title (`newStoryOf` without the difficulty).
+let beginningOf (tales: Tale list) (body: string) =
+    newStoryOf tales body |> Result.map (fun (title, beginning, _) -> title, beginning)
 
 let private requestedBeginning (services: Services) (ctx: HttpContext) =
     task {
         use reader = new StreamReader(ctx.Request.Body)
         let! body = reader.ReadToEndAsync()
-        return beginningOf services.Backend.Tales body
+        return newStoryOf services.Backend.Tales body
     }
 
 /// Check a new-story request without beginning it: the wizard shows the reasons beside its form, and only a request
@@ -184,7 +195,7 @@ let checkBeginning (services: Services) : HttpHandler =
     fun next ctx ->
         task {
             match! requestedBeginning services ctx with
-            | Ok(title, _) -> return! json {| title = title |} next ctx
+            | Ok(title, _, _) -> return! json {| title = title |} next ctx
             | Error reasons ->
                 return!
                     (setStatusCode 400
@@ -200,7 +211,7 @@ let createStory (services: Services) : HttpHandler =
         task {
             match! requestedBeginning services ctx with
             | Error reasons -> return! problem 400 (String.concat "; " reasons) next ctx
-            | Ok(title, beginning) ->
+            | Ok(title, beginning, difficulty) ->
                 // Wait for any picture still being drawn before the model calls (DECISIONS, 9 Dec), and before the
                 // header exists, so no page-less story sits in the library meanwhile.
                 do! Pictures.settled services.Pictures
@@ -214,7 +225,8 @@ let createStory (services: Services) : HttpHandler =
                       Seed = seed
                       Created = now
                       Parent = None
-                      Style = Backend.styleOf beginning }
+                      Style = Backend.styleOf beginning
+                      Difficulty = difficulty }
 
                 // Two stories begun in the same second get distinct ids; an existing story is never overwritten.
                 match Store.createUnique services.Stories header (Store.newStoryId title now) with

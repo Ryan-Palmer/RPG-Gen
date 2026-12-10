@@ -666,6 +666,7 @@ type Resolved =
 /// before the side questions; None on every other page, where nothing differs.
 let private resolveWith
     (fight: Combat option)
+    (tier: XpAward)
     (engine: Engine)
     (world0: World)
     (mechanics: Mechanics.Outcome)
@@ -699,10 +700,8 @@ let private resolveWith
               // On a round page, the foes with a cause to stop fighting (§3.2); off one, nobody is a foe.
               MayStopFighting = Combat.stopCauses mechanics.World actions mechanics.Rolls
               // One Hostile foe over the encounter budget a chapter (#134), counted over the pages already written.
-              // The tier is High until #154 makes it a story's setting.
+              // The tier is the story's difficulty's (#154).
               Budget =
-                let tier = Encounter.defaultTier
-
                 if Encounter.allowanceUsed tier pages then Decide.Budget.Strict tier else Decide.Budget.OneOver tier }
 
         let dropFight (resolution: Resolution) =
@@ -787,7 +786,7 @@ let private resolveWith
 /// Resolve the rolled actions of a page outside a fight. Public so the Resolver's labelled set can call it on frozen
 /// worlds with forced dice.
 let resolveStep engine world0 mechanics pages input actions rng emit ct =
-    resolveWith None engine world0 mechanics pages input actions rng emit ct
+    resolveWith None Encounter.defaultTier engine world0 mechanics pages input actions rng emit ct
 
 /// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
 /// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "restdropped": the kept answer's AdvanceTime ops dropped after a rest, "falldropped": its Damage ops dropped because a Fall does that damage, and "shapedropped": its moves to where the party already is (#131), which are in neither Requested
@@ -941,7 +940,18 @@ let turn
 
         // 3. Resolve, with one repair pass
         let! resolved =
-            resolveWith (play |> Option.map _.Fight) engine world0 mechanics pages said played rng emit ct
+            resolveWith
+                (play |> Option.map _.Fight)
+                (Encounter.tierFor header.Difficulty)
+                engine
+                world0
+                mechanics
+                pages
+                said
+                played
+                rng
+                emit
+                ct
 
         let resolution, world2, events2, rejected, repaired =
             resolved.Resolution, resolved.World, resolved.Events, resolved.Rejected, resolved.Repaired

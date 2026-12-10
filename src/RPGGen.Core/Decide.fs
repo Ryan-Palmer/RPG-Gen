@@ -14,7 +14,7 @@ type Budget =
     /// Checked, and one foe over it may still come (the chapter has had none), if the foes already there fit it and
     /// with that foe they fit 1.5 times it (`Encounter.ceiling`; Ryan, 10 Dec).
     /// `applyOps` spends it: a later op on the same page is Strict. The tier is the SRD difficulty the budget uses
-    /// (`Encounter.defaultTier`, High; #154 will make it a setting).
+    /// (`Encounter.tierFor` the story's difficulty, #154).
     | OneOver of tier: XpAward
     /// Checked at a tier; no foe over it may come.
     | Strict of tier: XpAward
