@@ -101,6 +101,25 @@ type NotebookMarks =
         NoteEchoes: int list
     }
 
+/// One window of a long story (#32; docs/evals.md "Soak"): `soakWindow` turn pages in a row, with the round pages that
+/// follow them. Counts, so windows at the same place in different stories pool by summing.
+type SoakWindow =
+    {
+        /// Turn pages in the window (soakWindow, except a story's last window, which may be short).
+        Pages: int
+        /// Invariant breaks that begin on the window's pages, round pages included: a break the page before did not
+        /// show (a lasting one counts once, on the page it began).
+        Violations: int
+        /// Turn pages re-creating a named person still present (`recreations`).
+        RecreationPages: int
+        /// The turn pages' echo rates (`echoRate`, against the 8 pages before), summed: mean = EchoSum / Pages.
+        EchoSum: float
+        UnknownNamePages: int
+        FirstOpsRequested: int
+        FirstOpsRejected: int
+        LengthOkPages: int
+    }
+
 type StoryMetrics =
     {
         Pages: int // turns played (excluding the opening); round pages are counted apart, in RoundMarks
@@ -133,6 +152,8 @@ type StoryMetrics =
         Repetition: Repetition // docs/evals.md "Repetition": over turn pages, information only
         Stalls: Stalls // docs/evals.md "Stalled scenes": information only
         Notebook: NotebookMarks // docs/evals.md "The DM's notebook": information only
+        /// docs/evals.md "Soak" (#32): the story in windows of soakWindow turn pages, oldest first. Information only.
+        Soak: SoakWindow list
         Timings: Map<string, float list>
         RoundMarks: RoundMarks
         Fight: FightMetrics
@@ -827,6 +848,12 @@ let rejectionKind (world: World) (rejection: Rejection) =
 
     $"{case}: {reason}"
 
+/// Turn pages per soak window (#32; docs/evals.md "Soak").
+let soakWindow = 10
+
+/// A soak story's length goal (#32): stories with fewer turn pages are reported as short.
+let soakPages = 50
+
 let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
     // Round pages are reported apart (RoundMarks), so every Phase 1 mark below is over the other pages only.
     let isTurn index = index > 0 && pages[index].Round.IsNone
@@ -909,6 +936,50 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
             | _ -> false)
         |> List.length
 
+    // Soak windows (#32): turn pages in runs of soakWindow by turn order; a round page rides with the turn page before.
+    let turnIndices =
+        [ for index in 1 .. pages.Length - 1 do
+              if isTurn index then
+                  index ]
+
+    let windowOf index =
+        max 0 ((turnIndices |> List.filter (fun turn -> turn <= index) |> List.length) - 1) / soakWindow
+
+    // The breaks a page shows that the page before it did not: a lasting one counts once, where it began.
+    let breaksAfter index =
+        if index < 1 then
+            Set.empty
+        else
+            Invariants.check worlds[index - 1] worlds[index]
+            @ Invariants.checkPage worlds[index - 1] pages[index]
+            |> Set.ofList
+
+    let pageBreaks index = Set.difference (breaksAfter index) (breaksAfter (index - 1)) |> Set.count
+
+    let soakWindows =
+        let windows = if turnIndices.IsEmpty then 0 else windowOf (List.last turnIndices) + 1
+
+        [ for window in 0 .. windows - 1 ->
+              // (ordinal among turn pages, page index): echo, unknown and recreated are lists over turn pages in order.
+              let rows =
+                  turnIndices |> List.indexed |> List.filter (fun (ordinal, _) -> ordinal / soakWindow = window)
+
+              let windowPages = rows |> List.map (fun (_, index) -> pages[index])
+              let count (marks: string list list) = rows |> List.filter (fun (ordinal, _) -> not marks[ordinal].IsEmpty)
+
+              { Pages = rows.Length
+                Violations =
+                  [ for index in 1 .. pages.Length - 1 do
+                        if windowOf index = window then
+                            pageBreaks index ]
+                  |> List.sum
+                RecreationPages = (count recreated).Length
+                EchoSum = rows |> List.sumBy (fun (ordinal, _) -> echo[ordinal])
+                UnknownNamePages = (count unknown).Length
+                FirstOpsRequested = windowPages |> List.sumBy firstRequested
+                FirstOpsRejected = windowPages |> List.sumBy firstRejected
+                LengthOkPages = windowPages |> List.filter (wordCount >> lengthOk) |> List.length } ]
+
     { Pages = turns.Length
       TurnFailures = turnFailures
       TransportRetries = retries
@@ -938,6 +1009,7 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
       Repetition = repetition narrations isTurn
       Stalls = stalls pages worlds
       Notebook = notebookMarks pages
+      Soak = soakWindows
       Timings =
         turns
         // "repair" is 0.0 on a page with no repair (Pipeline writes it for every page): that is no reading (#153).
