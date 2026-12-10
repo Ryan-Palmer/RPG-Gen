@@ -1,8 +1,9 @@
 // #152: does the slice (Prompts.storySoFar) cover every page of a saved story run once an over-long WholeStory is
 // refused instead of cut? Offline, no model. The saved entries are already tidied (the raw replies were not kept), so
-// the entries that were cut are found by a proxy: a WholeStory over `suspectWords` words or within `suspectChars` of
-// the cap (an over-long reply cut by the old code ends at a sentence between half the cap and the cap). Those entries
-// are dropped, as the new tidyChronicle would refuse them; the real engine would ask again after the next page.
+// the entries that were cut are found by a proxy: a WholeStory over `suspectWords` words (an over-long reply cut by the
+// old code ends at a sentence between half the cap and the cap). The script prints each suspect's last sentence beside
+// its ThesePages to check by reading. Those entries are dropped, as the new tidyChronicle would refuse them; the real
+// engine would ask again after the next page.
 //
 // Build first (`dotnet build RPGGen.slnx`), then: dotnet fsi spikes/phase6/chronicle_slice.fsx <run folder>
 #load "../refs.fsx"
@@ -15,13 +16,12 @@ open RPGGen.Eval
 
 let folder = fsi.CommandLineArgs |> Array.tryItem 1 |> Option.defaultWith (fun () -> failwith "usage: <run folder>")
 let suspectWords = 250
-let suspectChars = 1400
 
 let words (text: string) =
     text.Split([| ' ' |], StringSplitOptions.RemoveEmptyEntries).Length
 
 let suspect (chronicle: Chronicle) =
-    words chronicle.WholeStory > suspectWords || chronicle.WholeStory.Length >= suspectChars
+    words chronicle.WholeStory > suspectWords
 
 let stories =
     File.ReadAllLines(Path.Combine(folder, "pages.jsonl"))
@@ -76,7 +76,7 @@ for scenario, seed, number, chronicle in entries do
         (if suspect chronicle then "  <- suspect (fits a cut)" else "")
 
 let suspects = entries |> List.filter (fun (_, _, _, chronicle) -> suspect chronicle)
-printfn "suspect entries: %d of %d (over %d words or >= %d chars)" suspects.Length entries.Length suspectWords suspectChars
+printfn "suspect entries: %d of %d (over %d words)" suspects.Length entries.Length suspectWords
 
 let check (label: string) (prepare: Page list -> Page list) (cut: Chronicle -> bool) =
     let results =
@@ -98,3 +98,29 @@ let check (label: string) (prepare: Page list -> Page list) (cut: Chronicle -> b
 
 check "stored entries (old: suspect entries were cut)" id suspect
 check "suspect entries refused (new)" refuse (fun _ -> false)
+
+// The suspects' last sentences beside their own account of the new pages (is the tail missing?).
+for scenario, seed, number, chronicle in suspects do
+    let tail = chronicle.WholeStory.Substring(max 0 (chronicle.WholeStory.Length - 160))
+    printfn "\n%s seed %d page %d\n  WholeStory ends: ...%s\n  ThesePages: %s" scenario seed number tail chronicle.ThesePages
+
+// #29's length mark: story so far at the last quiz checkpoint (page 24), all stories, against every page's line.
+let atCheckpoint (prepare: Page list -> Page list) =
+    stories
+    |> List.sumBy (fun (_, pages) ->
+        prepare pages
+        |> List.filter (fun page -> page.Number < 24)
+        |> Prompts.storySoFar
+        |> String.concat "\n"
+        |> _.Length)
+
+let stored, refused, everyPage =
+    atCheckpoint id, atCheckpoint refuse, atCheckpoint (List.map (fun page -> { page with Chronicle = None }))
+
+printfn
+    "\nstory so far at page 24: stored %d (%.0f%%), suspects refused %d (%.0f%%), every page %d"
+    stored
+    (100.0 * float stored / float everyPage)
+    refused
+    (100.0 * float refused / float everyPage)
+    everyPage
