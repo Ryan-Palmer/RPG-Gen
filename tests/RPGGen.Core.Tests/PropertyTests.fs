@@ -120,7 +120,10 @@ let genOp (current: World) : Gen<Op> =
           Gen.map2 (fun character item -> Equip(character, item)) anyCharacter anyItem
           Gen.map2 (fun character item -> Unequip(character, item)) anyCharacter anyItem
           Gen.map2 (fun character copper -> ChangeGold(character, copper)) anyCharacter (Gen.choose (-2000, 2000))
-          Gen.map2 (fun target text -> UpdateDescription(target, text)) anyTarget (pick [ "changed"; "" ])
+          Gen.map2
+              (fun target text -> UpdateDescription(Described.ofEntity target, text))
+              anyTarget
+              (pick [ "changed"; "" ])
           Gen.map2 (fun character amount -> SpendResource(character, "focus", amount)) anyCharacter small ]
 
 /// A sequence of ops generated step by step, so item ids include ones created along the way.

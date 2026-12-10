@@ -1162,17 +1162,17 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
 
     | UpdateDescription(target, text) ->
         validation {
-            let! () = entityExists world target
+            let! () = entityExists world target.Entity
 
             and! () =
                 require
                     [ notBlank "text" text
                       (match target with
-                       | Location _ -> false
+                       | Described.Location _ -> false
                        | _ -> true),
                       "a place keeps its description; mark lasting changes with SetTag (e.g. 'flooded', 'burned') or SetFact" ]
 
-            return [ DescriptionUpdated(target, text) ]
+            return [ DescriptionUpdated(target.Entity, text) ]
         }
 
     // No events here: initiative is rolled at commit (`Combat.ambush`), against the page's final world.

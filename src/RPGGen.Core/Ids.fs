@@ -69,6 +69,30 @@ type EntityRef =
     | Location of id: LocationId
     | Quest of id: QuestId
 
+/// What UpdateDescription may change (#131, #137): a person or a thing. Its JSON is EntityRef's. A place keeps its
+/// description and a quest's goal is the story's, so those two cases are model-hidden: they remain so that stored logs
+/// holding a refused op still read, and Decide refuses a place as before.
+[<RequireQualifiedAccess>]
+type Described =
+    | Character of id: CharacterId
+    | Item of id: ItemId
+    | [<ModelHidden>] Location of id: LocationId
+    | [<ModelHidden>] Quest of id: QuestId
+
+    member this.Entity =
+        match this with
+        | Character id -> EntityRef.Character id
+        | Item id -> EntityRef.Item id
+        | Location id -> EntityRef.Location id
+        | Quest id -> EntityRef.Quest id
+
+    static member ofEntity(entity: EntityRef) =
+        match entity with
+        | EntityRef.Character id -> Character id
+        | EntityRef.Item id -> Item id
+        | EntityRef.Location id -> Location id
+        | EntityRef.Quest id -> Quest id
+
 module Slug =
     let private ok (symbol: char) = (symbol >= 'a' && symbol <= 'z') || (symbol >= '0' && symbol <= '9')
 

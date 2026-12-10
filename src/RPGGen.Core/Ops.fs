@@ -89,7 +89,8 @@ type Op =
     | Unequip of who: CharacterId * item: ItemId
     | SpendResource of who: CharacterId * resource: string * amount: int
     | ChangeGold of who: CharacterId * cp: int // negative spends
-    | UpdateDescription of target: EntityRef * text: string
+    /// A person or a thing (#131, #137): a place keeps its description.
+    | UpdateDescription of target: Described * text: string
     /// Foes who strike first, or an ambush (#101, docs/combat-rounds.md §3.1): present, alive, Hostile NPCs. Code
     /// rolls initiative at commit (the surprised party at Disadvantage); round 1 is the next page. Hidden from the
     /// model until its measured prompt change.
