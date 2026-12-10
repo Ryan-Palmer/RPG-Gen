@@ -240,10 +240,34 @@ let private namedAt (character: Character) (text: string) =
 let private beforeCast =
     set [ "i"; "he"; "she"; "they"; "we"; "you"; "and"; "then"; "to"; "also"; "now" ]
 
+/// SRD spells whose names are plain words: "casts light", "casts fear" can be a figure of speech (#144).
+let private plainWordSpells = set [ "light"; "fear"; "darkness"; "silence"; "sleep"; "daylight" ]
+
+/// Prepositions of place that turn a plain-word spell into a figure of speech: "casts light across the cave",
+/// "casts fear into the wolf". Not "on", "at" or "upon": "casts Sleep on the goblins" is the spell.
+let private placeWords = set [ "across"; "into"; "over"; "around"; "through"; "throughout"; "along" ]
+
+/// Things that cast light without a spell.
+let private lightSources =
+    Regex(@"\b(?:lanterns?|torch(?:es)?|lamps?|candles?)\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+
+/// A plain-word spell name used as a figure of speech (#144): followed by a preposition of place, or Light in a
+/// sentence that names a light source.
+let private figureOfSpeech (spell: Spells.SpellData) (sentence: string) (after: string) =
+    let name = spell.Name.ToLowerInvariant()
+
+    let nextWord =
+        Regex.Match(after.Substring(spell.Name.Length).ToLowerInvariant(), "^\s*([a-z]+)")
+        |> fun found -> if found.Success then Some found.Groups[1].Value else None
+
+    plainWordSpells.Contains name
+    && (nextWord |> Option.exists placeWords.Contains || (name = "light" && lightSources.IsMatch sentence))
+
 /// Each spell the player's words make a party member cast by its full name ("Ysolde casts sanctuary on Fenn"), with
 /// its caster: the party member named first in that sentence before "cast", or, if it names none there, the only
 /// party member with an action. Left out (the Interpreter decides): a cast after a word that is not a person's
-/// ("the lantern casts light"), any where a party member named before "cast" knows the spell ("Bram holds the door
+/// ("the lantern casts light"), a plain-word spell used as a figure of speech ("casts fear into the wolf", #144),
+/// any where a party member named before "cast" knows the spell ("Bram holds the door
 /// while Ysolde casts bless"), and any where someone else here is named before it ("Mira asks Old Tam to cast cure
 /// wounds"). Quoted lines are a character speaking, not the player's orders.
 let castsNamed (world: World) (input: string) (actors: CharacterId list) =
@@ -278,7 +302,10 @@ let castsNamed (world: World) (input: string) (actors: CharacterId list) =
             if not byPerson then
                 None
             else
-                spellAtStart (sentence.Substring(cue.Index + cue.Length))
+                let after = sentence.Substring(cue.Index + cue.Length)
+
+                spellAtStart after
+                |> Option.filter (fun spell -> not (figureOfSpeech spell sentence after))
                 |> Option.bind (fun spell ->
                     let named =
                         party
