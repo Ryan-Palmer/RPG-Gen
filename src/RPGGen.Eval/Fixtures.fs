@@ -183,8 +183,150 @@ let private banditsFight =
                foeAt "crossbow-bandit" 12 Near
                partyAt "ysolde" 8 ])
 
+// ---------- A level 3 party for the class feature sets (#27; docs/design/class-features.md section 5) ----------
+// The sample parties are level 1 and have no barbarian, bard or monk, so their sets cannot ask for most features.
+
+let private member' name concept classKey (str, dex, con, int, wis, cha) skills gear : Setup.PcSpec =
+    { Name = name
+      Concept = concept
+      Visual = concept
+      Description = "road-worn"
+      Class = classKey
+      Abilities =
+        { Str = str
+          Dex = dex
+          Con = con
+          Int = int
+          Wis = wis
+          Cha = cha }
+      Skills = skills
+      Expertise = []
+      Gear =
+        gear
+        |> List.map (fun (name, kind, equip) ->
+            { Name = name
+              Kind = kind
+              Equip = equip })
+      GoldGp = 10 }
+
+let private lanternOpening: Setup.OpeningSpec =
+    { Bible =
+        { Title = "The Lantern Road"
+          Genre = "a pilgrim road through wolf country"
+          Tone = "weary, kind, watchful"
+          Magic = "the gods answer prayer; old songs have power"
+          Limits = "no flying; the dead stay dead"
+          ArtStyle = "engraving" }
+      StartName = "The Toll Bridge"
+      StartDescription = "A stone bridge over a cold river, with a toll hut at its near end and dark pines beyond."
+      StartVisual = "an old stone bridge, a toll hut, dark pines"
+      Party =
+        [ member'
+              "Korga"
+              "a blunt hill barbarian"
+              "barbarian"
+              (16, 13, 15, 8, 12, 10)
+              [ Athletics; Survival ]
+              [ "Greataxe", Weapon "greataxe", true; "Handaxe", Weapon "handaxe", false ]
+          member'
+              "Lysa"
+              "a travelling bard with a quick tongue"
+              "bard"
+              (8, 14, 12, 13, 10, 16)
+              [ Performance; Persuasion; Insight ]
+              [ "Rapier", Weapon "rapier", true
+                "Leather Armor", Armor "leather-armor", true
+                "Lute", Gear, false ]
+          member'
+              "Odo"
+              "a stout road-priest"
+              "cleric"
+              (13, 10, 14, 8, 16, 12)
+              [ Insight; Medicine ]
+              [ "Mace", Weapon "mace", true
+                "Chain Shirt", Armor "chain-shirt", true
+                "Shield", Armor "shield", true
+                "Holy Symbol", Gear, false ]
+          member'
+              "Shen"
+              "a quiet monk of the river shrine"
+              "monk"
+              (10, 16, 13, 8, 15, 12)
+              [ Acrobatics; Stealth ]
+              [ "Quarterstaff", Weapon "quarterstaff", true ]
+          member'
+              "Tamsin"
+              "a sworn paladin of the road"
+              "paladin"
+              (16, 10, 13, 8, 12, 15)
+              [ Athletics; Persuasion ]
+              [ "Longsword", Weapon "longsword", true
+                "Chain Mail", Armor "chain-mail", true
+                "Kite Shield", Armor "shield", true ]
+          member'
+              "Garrick"
+              "a hired sword, a steady fighter"
+              "fighter"
+              (16, 12, 15, 10, 13, 8)
+              [ Athletics; Perception ]
+              [ "Battleaxe", Weapon "battleaxe", true; "Scale Mail", Armor "scale-mail", true ] ]
+      Weather = "a grey, still morning"
+      StartMinutes = 9 * 60 }
+
+/// XP awards until every party member has reached `level` (the level-ups bring the feature pools and spell slots).
+[<TailCall>]
+let rec private raised (level: int) (world: World) =
+    if world.Party |> List.forall (fun id -> world.Characters[id].Level >= level) then
+        world
+    else
+        raised level (Evolve.fold world (Decide.awardXp world High))
+
+let private wounded (who: string) (amount: int) (world: World) =
+    Evolve.fold world (Decide.damage world.Characters[CharacterId who] amount Slashing "an earlier fight")
+
+/// The Lantern Road party at level 3 (Korga the barbarian, Lysa the bard, Odo the cleric, Shen the monk, Tamsin the
+/// paladin, Garrick the fighter) at a toll bridge, with a Hostile wolf and a toll keeper. Korga, Shen and Garrick are
+/// hurt, so the healing features have something to mend.
+let private lanternRoad =
+    lazy
+        (build
+            lanternOpening
+            [ npc "Toll Keeper" (Some "commoner") Indifferent
+              hostile "Grey Wolf" "a lean, hungry wolf" "wolf"
+              exitTo "The Mill Road" ]
+         |> raised 3
+         |> wounded "korga" 9
+         |> wounded "shen" 6
+         |> wounded "garrick" 8)
+
+/// The same road with Korga's Rages spent: the feature is still asked for, and code refuses it.
+let private lanternSpent =
+    lazy (Evolve.fold lanternRoad.Value [ ResourceSet(CharacterId "korga", Features.Pools.rage, 0) ])
+
+/// The Lantern Road party mid-fight with two wolves (one Close, one Near).
+let private lanternFight =
+    lazy
+        (build
+            lanternOpening
+            [ hostile "Grey Wolf" "a lean, hungry wolf" "wolf"
+              hostile "Scarred Wolf" "a wolf with a torn ear" "wolf"
+              exitTo "The Mill Road" ]
+         |> raised 3
+         |> wounded "korga" 9
+         |> wounded "shen" 6
+         |> wounded "garrick" 8
+         |> fighting
+             [ partyAt "shen" 19
+               partyAt "lysa" 16
+               foeAt "grey-wolf" 14 Close
+               foeAt "scarred-wolf" 14 Near
+               partyAt "korga" 12
+               partyAt "tamsin" 10
+               partyAt "garrick" 8
+               partyAt "odo" 5 ])
+
 /// The fight fixtures' names (for the set checks).
-let fights = [ "wolves-fight"; "wolves-down"; "goblins-fight"; "bandits-fight" ]
+let fights = [ "wolves-fight"; "wolves-down"; "goblins-fight"; "bandits-fight"; "lantern-fight" ]
 
 let world =
     function
@@ -196,4 +338,7 @@ let world =
     | "wolves-down" -> wolvesDown.Value
     | "goblins-fight" -> goblinsFight.Value
     | "bandits-fight" -> banditsFight.Value
+    | "lantern-road" -> lanternRoad.Value
+    | "lantern-spent" -> lanternSpent.Value
+    | "lantern-fight" -> lanternFight.Value
     | other -> failwith $"no fixture '{other}'"
