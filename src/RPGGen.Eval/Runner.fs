@@ -292,6 +292,15 @@ let overall (runs: StoryRun list) =
        OpRejectionFirst = ratio (total _.FirstOpsRejected) (total _.FirstOpsRequested)
        OpsAcceptedPerPage = float (total _.OpsRequested - total _.OpsRejected) / float (max 1 (total _.Pages))
        RepairRate = ratio (total _.RepairPages) (total _.Pages)
+       // Information only (#131; docs/evals.md "Rejections by kind"): first-attempt rejections on turn pages.
+       FirstRejectedByKind =
+        metrics
+        |> List.collect _.FirstRejectedKinds
+        |> List.groupBy fst
+        |> List.map (fun (kind, counts) ->
+            {| Kind = kind
+               Count = counts |> List.sumBy snd |})
+        |> List.sortBy (fun kind -> -kind.Count, kind.Kind)
        RollRate = ratio (total _.RollingActions) (total _.Actions)
        CheckSuccess = ratio (total _.ChecksPassed) (total _.Checks)
        DcHistogram = metrics |> List.collect _.Dcs |> List.countBy id |> List.sort
@@ -503,6 +512,21 @@ let rescore (folder: string) (output: string) =
             rescored.Overall.StuckPages.Hits
             rescored.Overall.LongestStuckRun
             output
+
+        let first = rescored.Overall.OpRejectionFirst
+        let repairs = rescored.Overall.RepairRate
+
+        printfn
+            "  first-attempt rejections %d/%d (%.1f%%), repair pages %d/%d (%.1f%%); by kind:"
+            first.Hits
+            first.Of
+            (100.0 * first.Rate)
+            repairs.Hits
+            repairs.Of
+            (100.0 * repairs.Rate)
+
+        for kind in rescored.Overall.FirstRejectedByKind do
+            printfn "    %3d  %s" kind.Count kind.Kind
 
         0
 

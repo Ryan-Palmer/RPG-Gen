@@ -139,6 +139,10 @@ Metrics:
 - `InvariantViolations` after every page (Core `Invariants.check`). **Must be empty.**
 - `OpRejectionFirst` (first attempts, including the ones a repair replaced) and `OpRejectionFinal`;
   `OpsAcceptedPerPage` (so emitting fewer ops cannot look like improvement); `RepairRate`.
+- `FirstRejectedByKind` (#131): first-attempt rejections on turn pages, counted by op case and first reason, with
+  names, quoted text and numbers blanked. Information only. `rescore` prints it. Head numbers: `-100901-t1-dev-head`
+  AddCondition 0 minutes 67, place description 20, party member's MoveCharacter 12, MoveParty to here 5 (107);
+  `-103242-t1-dev-new` place description 42, MoveParty to here 12, MoveCharacter 9, AddCondition 7 (77).
 - `RollRate`, `CheckSuccess`, `DcHistogram` (descriptive).
 - `GameWords`: pages whose narration has game terms by pattern (`DC 15`, `HP`, hit points, saving throw, d20,
   a number plus "damage", armour class, "level 3", natural 1/20). Ordinary words like "roll" don't count.
