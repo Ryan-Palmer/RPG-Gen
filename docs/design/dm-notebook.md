@@ -144,7 +144,10 @@ failed roll, every request is byte-identical to today's: the compass and skirmis
   substantive event. Scores fail forward. Works on saved runs today (`rescore`).
 - Notebook counts per story (all 0 with the switch off): scenes answered, pages per scene, clock steps, clocks
   filled, clues found, secrets earned, complications, plot steps failed.
-- `SecretLeaks`: pages whose narration shares a 5-word window with a truth not yet earned.
+- `SecretLeaks`: pages whose narration shares a 5-word window with a truth not yet earned. The truth is in no
+  Resolver or Narrator prompt, so this is close to 0 by construction: it fires only if a clue restates its truth.
+- `NoteEchoes`: pages whose narration shares a 5-word window with a line of the Resolver's note that is not
+  meant to be read out (the scene question and its endings, an agenda, a `Meanwhile` step). This is what can leak.
 - Existing: `StuckPages`, `Stalls`, `LongestStuckRun` (#122); the continuity quiz (#29); the story judge's
   Agency and Coherence (#33, information only until calibrated); `OpRejectionFirst`, `RepairRate`,
   `TurnFailures`, `InvariantViolations`, `GameWords`, `LengthOk`; page latency.
@@ -184,7 +187,10 @@ E judge-story <nb-long-new>
 
 - Passive set: `StuckPages` on new below both head runs by more than the head-a to head-b gap; `SecretLeaks` 0
   (each hit read by hand); `TurnFailures` 0; no invariant violations.
-- `FailedStuck`: `nb-ff` below both head runs by more than their gap.
+- `FailedStuck`: `nb-ff` below both head runs by more than their gap. A page can pass on a throwaway fact, so 20
+  failed-roll pages of `nb-ff` (the first 20 by scenario, seed and page) are also read by hand: does the failure
+  change the situation in the story, or only in the log?
+- `NoteEchoes` on `nb-new`: every hit read by hand; a hidden line read out to the players is a fault.
 - Long set: quiz from page 8 no worse than 5 points below head (the chronicle's mark).
 - Dev set: the Phase 1 marks inside head's band (`OpRejectionFirst` within noise, `GameWords`, `LengthOk`).
 - Latency: turn p50 unchanged (the plot step is outside the turn); plot step p50 and p95 reported.
@@ -218,5 +224,11 @@ longest stuck run 6 and 6 (`-113627-passive-a`, `-115111-passive-b`, one commit:
    seconds to days. A deadline in game time ("at midnight") is a later addition.
 . **A scene's cut.** When a scene ends the Resolver is told to move on "if the player's action allows". The player
    still decides where the party goes; code never moves it.
-5. **Not built:** a deadline in game time for a clock; a clock the party can stop without killing its owner (the
+5. **The nudge comes after 2 stuck pages**, one short of the 3 that the stall metric counts, so that it acts before
+   a stall forms. Ryan's words were "when the stall metric fires": `Notebook.nudgeAfter` is the one constant to change.
+6. **The first plan is written into a small world.** The sample openings have one place and no non-players, and the
+   passive set has no setup. So the first secret's clues are mostly reachable at once, the first clock has no owner
+   and there are no agendas until the story has made people and places. The passive A/B will exercise clocks, the
+   scene question and the nudge more than site gating and agendas; the long and dev sets show those.
+7. **Not built:** a deadline in game time for a clock; a clock the party can stop without killing its owner (the
    hinder check only delays it); the plot step writing to the world; a chaotic or adversarial player-bot.
