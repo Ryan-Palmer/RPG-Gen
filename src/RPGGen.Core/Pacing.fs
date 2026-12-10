@@ -108,6 +108,8 @@ let substantive (event: Event) =
     | ConcentrationEnded _
     | FeatureStarted _
     | FeatureEnded _
+    | DcSet _
+    | DcsForgotten _
     | TemporaryHpGained _ -> false
 
 /// The share of a page's distinct phrases already used on any earlier page (the per-page RepetitionAcross).

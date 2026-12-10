@@ -44,7 +44,7 @@ let private dice (rolls: (CharacterId * int list) list) =
 let private medicine actor : PlannedAction =
     { Actor = actor
       Intent = "Bram presses a cloth to the wound"
-      Kind = Check("to stop the bleeding", SkillCheck Medicine, Easy, Normal) }
+      Kind = Check("to stop the bleeding", SkillCheck Medicine, Easy, Normal, None) }
 
 [<Tests>]
 let tests =

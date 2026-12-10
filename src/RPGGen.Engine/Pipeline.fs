@@ -326,7 +326,13 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
     task {
         use span = Telemetry.span "interpret"
         span.Tag("rpggen.input", input)
-        let schema = Schema.forType<Interpretation>(Schema.Ids.ofWorld world)
+        // Sticky DCs (#135): a check may say what it is against, among the things here that the player's words name
+        // or that already hold a DC. On a turn with none the schema is unchanged.
+        let ids =
+            { Schema.Ids.ofWorld world with
+                Obstacles = Obstacles.offered world input |> List.map Id.obstacle }
+
+        let schema = Schema.forType<Interpretation> ids
 
         let! result, _, call =
             Llm.runJson<Interpretation>
@@ -341,17 +347,23 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
         match
             result
             |> Result.map (fun interpretation ->
-                interpretation.Actions
-                |> Mechanics.dropUnasked world input
-                |> Spellcasting.refuseUnknown world input
-                |> Targets.refuseAbsent world slice input
-                |> List.map (partyOnly world >> Mechanics.settleTrivial))
+                // Stored DCs first (Obstacles.settle), so the roll decisions below see the difficulty that stands.
+                let settled, kept, changed =
+                    interpretation.Actions
+                    |> Mechanics.dropUnasked world input
+                    |> Spellcasting.refuseUnknown world input
+                    |> Targets.refuseAbsent world slice input
+                    |> Obstacles.settle world input
+
+                settled |> List.map (partyOnly world >> Mechanics.settleTrivial), kept, changed)
         with
         | Error error ->
             span.Fail error
             return Error error, call, []
-        | Ok actions ->
+        | Ok(actions, dcKept, dcChanged) ->
             span.Tag("rpggen.actions.interpreted", Json.serialize actions)
+            span.Tag("rpggen.dckept", dcKept)
+            span.Tag("rpggen.dcchanged", dcChanged)
             let! checkedActions, objectCalls = checkObjects engine world input actions ct
             let odds agent rule question answers = askOdds engine agent rule question answers ct
 
@@ -420,8 +432,19 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                         return actions, (answers |> List.map snd) @ (if added then [ marker ] else [])
                     }
 
+            // Recorded in the page timings as "dckept" and "dcchanged" (markers, like "restadded").
+            let marker (agent: string) : Llm.CallRecord =
+                { Agent = agent
+                  Seconds = 0.0
+                  FirstTokenSeconds = None
+                  InputTokens = None
+                  OutputTokens = None
+                  Resampled = false }
+
+            let dcCalls = List.replicate dcKept (marker "dckept") @ List.replicate dcChanged (marker "dcchanged")
+
             span.Tag("rpggen.actions", Json.serialize final)
-            return Ok final, call, (objectCalls @ rollCalls @ restCalls)
+            return Ok final, call, (objectCalls @ rollCalls @ restCalls @ dcCalls)
     }
 
 /// The combat Interpreter (#99, docs/combat-rounds.md §5): the player's words as one order per party member for this
@@ -825,6 +848,8 @@ let pageTimings
           "rollcheck", secondsOf "rollcheck"
           "restcheck", secondsOf "restcheck"
           "restadded", float (byAgent "restadded").Length
+          "dckept", float (byAgent "dckept").Length
+          "dcchanged", float (byAgent "dcchanged").Length
           "restdropped", float resolved.RestDropped.Length
           "falldropped", float resolved.FallDropped.Length
           "shapedropped", float resolved.ShapeDropped.Length
@@ -984,6 +1009,12 @@ let turn
                 let saveRolls, saves = Decide.pageDeathSaves header.Seed number world0 (Evolve.fold world2 closing)
 
                 closing @ saves, ambushRolls @ saveRolls
+
+        // Sticky DCs (#135): whatever the page changed forgets the DCs set on it (the guard is alerted, the door is
+        // barred). Nothing on a page that changes nothing with a DC.
+        let closing =
+            let events = mechanics.Events @ events2 @ closing
+            closing @ Obstacles.forgotten (Evolve.fold world2 closing) events
 
         let world3 = Evolve.fold world2 closing
 

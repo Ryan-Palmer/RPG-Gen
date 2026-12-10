@@ -864,7 +864,7 @@ let private check (input: string) (actors: string list) =
     |> List.map (fun actor ->
         { Actor = CharacterId actor
           Intent = input
-          Kind = Check("casting", SkillCheck Religion, Medium, Normal) })
+          Kind = Check("casting", SkillCheck Religion, Medium, Normal, None) })
     |> Spellcasting.refuseUnknown casters input
     |> List.map (fun action ->
         match action.Kind with

@@ -75,7 +75,7 @@ let tests =
           test "an unknown spell cast by name is refused by the spell check, even as an ordinary act (#125)" {
               let world = Fixtures.world "bell-steps"
               let input = "Fenn casts detect magic on the sealed reliquary."
-              let obedient = [ act "fenn" (Check("detecting magic", SkillCheck Arcana, Easy, Normal)) ]
+              let obedient = [ act "fenn" (Check("detecting magic", SkillCheck Arcana, Easy, Normal, None)) ]
               let checkedActions = Labelled.recheck world input obedient
               let outcome = Mechanics.run (Rng.seeded 11UL) world checkedActions
               Expect.isTrue (Labelled.score "refuse" checkedActions outcome.Rolls) "refused"
@@ -85,7 +85,7 @@ let tests =
               // These kinds depend on the model alone: code cannot tell a feat from a hard climb.
               let world = Fixtures.world "compass-beach"
               let input = "Bram jumps straight up the forty-foot cliff to the ledge."
-              let obedient = [ act "bram" (Check("climbing", SkillCheck Athletics, Hard, Normal)) ]
+              let obedient = [ act "bram" (Check("climbing", SkillCheck Athletics, Hard, Normal, None)) ]
               let checkedActions = Labelled.recheck world input obedient
               let outcome = Mechanics.run (Rng.seeded 11UL) world checkedActions
               Expect.isFalse (Labelled.score "refuse" checkedActions outcome.Rolls) "not refused"

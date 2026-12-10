@@ -6,17 +6,21 @@ namespace RPGGen.Core
 
 // ---------- Interpreter output (model) ----------
 
-type CheckKind =
-    | SkillCheck of skill: Skill
-    | AbilityCheck of ability: Ability // a raw check with no skill, e.g. Strength to force a door
-    | SavingThrow of ability: Ability
-
 /// Every case carries fields, so every choice is a JSON object. With a bare "NoRoll" string among object cases,
 /// Gemma (which likes to write the kind as a string) was forced into NoRoll for every action, even ones it
 /// judged risky (Phase 1 interpreter experiment: 0/5 rolls before, 5/5 after).
 type ActionKind =
-    /// Field order is the model's reasoning order (thinking is off): why, then what, then how hard.
-    | Check of reason: string * check: CheckKind * difficulty: Difficulty * advantage: Advantage
+    /// Field order is the model's reasoning order (thinking is off): why, then what, then how hard. `against` is last
+    /// (#135): what the check is made against, among the things here that the player's words name or that already
+    /// hold a DC. A turn with none has no such field in its schema (Engine `Schema.fs`), and the field reads None
+    /// (as in older logs).
+    /// Code checks it and sets the difficulty a stored DC gives (Obstacles.settle) before any roll decision.
+    | Check of
+        reason: string *
+        check: CheckKind *
+        difficulty: Difficulty *
+        advantage: Advantage *
+        against: ObstacleId option
     /// Opposed roll, e.g. Stealth against a guard's Perception, Athletics against Athletics to grapple.
     | Contest of check: CheckKind * opponent: CharacterId * opposing: CheckKind
     | Attack of target: CharacterId * weapon: ItemId option // None = unarmed strike or natural weapon
@@ -43,7 +47,8 @@ module ActionKinds =
     [<return: Struct>]
     let (|AbilityOrSkillCheck|_|) (kind: ActionKind) =
         match kind with
-        | Check(reason, (SkillCheck _ | AbilityCheck _ as check), difficulty, _) -> ValueSome(reason, check, difficulty)
+        | Check(reason, (SkillCheck _ | AbilityCheck _ as check), difficulty, _, _) ->
+            ValueSome(reason, check, difficulty)
         | _ -> ValueNone
 
     /// The action rolls dice: a check, a contest or an attack.
@@ -115,7 +120,7 @@ module Orders =
         let kind =
             match order.Kind with
             | OrderKind.Attack(target, weapon) -> Attack(Id.ofTarget target, weapon)
-            | OrderKind.Check(reason, check, difficulty) -> Check(reason, check, difficulty, Normal)
+            | OrderKind.Check(reason, check, difficulty) -> Check(reason, check, difficulty, Normal, None)
             | OrderKind.Contest(check, opponent, opposing) -> Contest(check, Id.ofTarget opponent, opposing)
             | OrderKind.Dodge reason -> Dodge reason
             | OrderKind.Flee toward -> Flee(Id.ofExit toward)

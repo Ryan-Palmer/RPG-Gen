@@ -60,7 +60,7 @@ let private dice (rolls: (CharacterId * int list) list) =
 let private genKind (current: World) =
     Gen.elements
         [ NoRoll "looks about"
-          Check("climbs", SkillCheck Athletics, Medium, Normal)
+          Check("climbs", SkillCheck Athletics, Medium, Normal, None)
           Contest(SkillCheck Athletics, wolfId, SkillCheck Athletics)
           Attack(wolfId, Some(shortsword current))
           Attack(CharacterId "nobody", None)

@@ -95,10 +95,12 @@ let private act (rng: Rng) (outcome: Outcome) (actor: Character) (action: Planne
     | Dodge _
     | Flee _
     | Yield _ -> refuse outcome actor.Id "there is no fight"
-    | Check(reason, kind, difficulty, advantage) ->
+    | Check(reason, kind, asked, advantage, against) ->
+        // Sticky DCs (#135): a DC already set on what the check is against stands; otherwise this roll sets it.
+        let difficulty, setting = Obstacles.rolling world kind asked against
         let roll = Checks.check rng world actor kind difficulty advantage
         // A Medicine check can stabilise a dying companion (#26).
-        commit outcome roll (Decide.stabilise world actor (action.Intent + " " + reason) roll)
+        commit outcome roll (setting @ Decide.stabilise world actor (action.Intent + " " + reason) roll)
     | Contest(kind, opponentId, opposing) ->
         match world.Characters.TryFind opponentId with
         | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->
@@ -281,7 +283,7 @@ let settleByOdds (action: PlannedAction) (odds: (float * float) option list) =
 
     // Every order must have odds; Some only then.
     match action.Kind, List.sequenceOptionM noRollByOrder with
-    | Check(reason, _, _, _), Some(_ :: _ as noRoll) when
+    | Check(reason, _, _, _, _), Some(_ :: _ as noRoll) when
         noRoll |> List.forall (fun probability -> probability >= rollCheckThreshold)
         ->
         Some

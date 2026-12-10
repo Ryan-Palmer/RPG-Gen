@@ -557,7 +557,7 @@ module Combat =
         | NoRoll _ -> add state (Unrolled actor.Id) []
         | Impossible reason -> add state (Refused(actor.Id, reason)) []
         | TakeRest _ -> add state (Refused(actor.Id, "there is no resting in a fight")) []
-        | Check(reason, check, difficulty, advantage) ->
+        | Check(reason, check, difficulty, advantage, _) ->
             let roll = Checks.check rng world actor check difficulty advantage
             // A Medicine check can stabilise a dying companion (#26).
             add state roll (Decide.stabilise world actor (order.Intent + " " + reason) roll)

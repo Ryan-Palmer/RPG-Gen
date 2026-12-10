@@ -49,14 +49,14 @@ let tests =
               let act difficulty =
                   { Actor = miraId
                     Intent = "Mira lights her torch"
-                    Kind = Check("lighting a torch", AbilityCheck Dexterity, difficulty, Normal) }
+                    Kind = Check("lighting a torch", AbilityCheck Dexterity, difficulty, Normal, None) }
 
               Expect.isTrue (Mechanics.settleTrivial (act VeryEasy)).Kind.IsNoRoll "VeryEasy"
               Expect.equal (Mechanics.settleTrivial (act Easy)) (act Easy) "Easy"
 
               let save =
                   { act VeryEasy with
-                      Kind = Check("dodging", SavingThrow Dexterity, VeryEasy, Normal) }
+                      Kind = Check("dodging", SavingThrow Dexterity, VeryEasy, Normal, None) }
 
               Expect.equal (Mechanics.settleTrivial save) save "a save keeps its roll"
           }
@@ -84,7 +84,7 @@ let tests =
               let search =
                   { Actor = miraId
                     Intent = "Mira looks for a campsite"
-                    Kind = Check("searching", SkillCheck Survival, Easy, Normal) }
+                    Kind = Check("searching", SkillCheck Survival, Easy, Normal, None) }
 
               let added, wasAdded = Mechanics.settleRest world (Some LongRest) [ search ]
               Expect.isTrue wasAdded "added"
@@ -231,7 +231,7 @@ let tests =
               let act check difficulty =
                   { Actor = miraId
                     Intent = "x"
-                    Kind = Check("x", check, difficulty, Normal) }
+                    Kind = Check("x", check, difficulty, Normal, None) }
 
               Expect.isTrue (Mechanics.rollCheckCandidate (act (SkillCheck Arcana) Easy)) "Easy Arcana"
               Expect.isTrue (Mechanics.rollCheckCandidate (act (AbilityCheck Strength) Easy)) "Easy Strength"
@@ -244,7 +244,7 @@ let tests =
               let reading =
                   { Actor = miraId
                     Intent = "Mira reads"
-                    Kind = Check("recall", SkillCheck Arcana, Easy, Normal) }
+                    Kind = Check("recall", SkillCheck Arcana, Easy, Normal, None) }
 
               let settled odds = Mechanics.settleByOdds reading odds |> Option.map _.Kind.IsNoRoll
               Expect.equal (settled [ Some(0.02, 0.98); Some(0.1, 0.9) ]) (Some true) "both sure"
@@ -345,7 +345,7 @@ let tests =
               let watch =
                   [ { Actor = bramId
                       Intent = "Bram watches the treeline"
-                      Kind = Check("watching", SkillCheck Perception, Easy, Normal) } ]
+                      Kind = Check("watching", SkillCheck Perception, Easy, Normal, None) } ]
 
               let miraDown =
                   { world with

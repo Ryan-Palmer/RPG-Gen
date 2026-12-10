@@ -24,7 +24,8 @@ let empty: World =
       Seconds = 0
       Weather = ""
       Notebook = DmNotebook.Empty
-      Combat = None }
+      Combat = None
+      Dcs = [] }
 
 let private updateCharacter id update (world: World) =
     match world.Characters.TryFind id with
@@ -298,6 +299,14 @@ let evolve (world: World) (event: Event) : World =
         |> updateCharacter who (fun character ->
             { character with
                 Active = Some(Active.without effect character) })
+    | DcSet set ->
+        let others =
+            world.Dcs |> List.filter (fun held -> not (held.Against = set.Against && held.Check = set.Check))
+
+        { world with Dcs = others @ [ set ] }
+    | DcsForgotten against ->
+        { world with
+            Dcs = world.Dcs |> List.filter (fun held -> held.Against <> against) }
 
 let fold (world: World) (events: Event seq) = Seq.fold evolve world events
 

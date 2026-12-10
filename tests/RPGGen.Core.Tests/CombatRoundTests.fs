@@ -683,7 +683,7 @@ let private roundTests =
                   freshRound
                       streams
                       current
-                      [ order miraId (Check("listens", SkillCheck Perception, Medium, advantage))
+                      [ order miraId (Check("listens", SkillCheck Perception, Medium, advantage, None))
                         attack wolfId bramId None
                         attack bramId wolfId (weaponOf bramId current)
                         attack greyId bramId None ]

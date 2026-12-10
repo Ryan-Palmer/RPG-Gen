@@ -298,6 +298,22 @@ type FightEnd =
     | PartyFell
     | Routed
 
+// ---------- Sticky DCs (#135, docs/design/sticky-dcs.md) ----------
+
+/// What a check is made against: something with an id that is where the party is.
+type Obstacle =
+    | Person of who: CharacterId
+    | Thing of item: ItemId
+    /// An exit, by the two places it joins in id order: the same door from both sides.
+    | Way of one: LocationId * other: LocationId
+
+/// The difficulty a kind of check against an obstacle was first rolled at. Later checks of that kind against it reuse
+/// it until the obstacle changes (Obstacles.forgotten).
+type SetDc =
+    { Against: Obstacle
+      Check: CheckKind
+      Difficulty: Difficulty }
+
 type World =
     {
         Bible: WorldBible
@@ -315,6 +331,8 @@ type World =
         Weather: string
         Notebook: DmNotebook
         Combat: Combat option
+        /// The DCs set so far (#135): at most one for an obstacle and a kind of check.
+        Dcs: SetDc list
     }
 
 module World =

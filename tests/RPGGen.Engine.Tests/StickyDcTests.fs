@@ -1,0 +1,125 @@
+/// Sticky DCs (#135): the `against` field of a Check in the Interpreter's schema and in stored pages.
+module RPGGen.Engine.Tests.StickyDcTests
+
+open System.Text.Json.Nodes
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+
+let private ids = SchemaTests.ids
+
+let private offering =
+    { ids with
+        Obstacles = [ "iron-chest"; "old-tam" ] }
+
+/// The node at a path of property names.
+let private at (path: string list) (node: JsonNode) =
+    path
+    |> List.fold
+        (fun (current: JsonNode) name ->
+            match current[name] with
+            | null -> failtestf "no %s in the schema" name
+            | child -> child)
+        node
+
+/// The body of the Check case under an Interpretation schema's root.
+let private checkBody (root: JsonNode) =
+    (root |> at [ "properties"; "Actions"; "items"; "properties"; "Kind"; "anyOf" ]).AsArray()
+    |> Seq.choose (fun kind ->
+        match kind with
+        | null -> None
+        | kind ->
+            match (kind |> at [ "properties" ])["Check"] with
+            | null -> None
+            | body -> Some body)
+    |> Seq.exactlyOne
+
+let private fieldNames (body: JsonNode) = (body |> at [ "properties" ]).AsObject() |> Seq.map _.Key |> Seq.toList
+
+/// A stored action as pages written before #135 hold it.
+let private oldAction =
+    """{"Actor":"mira","Intent":"Mira climbs","Kind":{"Check":{"reason":"slick","check":{"SkillCheck":{"skill":"Athletics"}},"difficulty":"Medium","advantage":"Normal"}}}"""
+
+let private climbs against : PlannedAction =
+    { Actor = CharacterId "mira"
+      Intent = "Mira climbs"
+      Kind = Check("slick", SkillCheck Athletics, Medium, Normal, against) }
+
+[<Tests>]
+let tests =
+    testList
+        "sticky DCs (#135)"
+        [ test "with nothing offered the Interpreter's schema has no against field" {
+              let schema = Schema.forType<Interpretation> ids
+              Expect.isFalse (schema.Contains "against") "no field"
+
+              let fields = fieldNames (checkBody (SchemaTests.parse schema))
+              Expect.equal fields [ "reason"; "check"; "difficulty"; "advantage" ] "the Check it was"
+              Expect.contains (Schema.casesWithIds<ActionKind> ids) "Check" "and Check is still a case"
+          }
+
+          test "with things offered against is the last field of Check: one of them, or null" {
+              let body = checkBody (SchemaTests.parse (Schema.forType<Interpretation> offering))
+              let fields = fieldNames body
+              Expect.equal fields [ "reason"; "check"; "difficulty"; "advantage"; "against" ] "last"
+
+              Expect.equal
+                  ((body |> at [ "properties"; "against" ]).ToJsonString())
+                  """{"anyOf":[{"type":"string","enum":["iron-chest","old-tam"]},{"type":"null"}]}"""
+                  "the offered ids, or null"
+
+              Expect.equal
+                  ((body |> at [ "required" ]).AsArray() |> Seq.map string |> Seq.toList)
+                  fields
+                  "required, like every field"
+          }
+
+          test "the field is the only difference: without it the schema is the one with nothing offered" {
+              let root = SchemaTests.parse (Schema.forType<Interpretation> offering)
+
+              let body = checkBody root
+              (body |> at [ "properties" ]).AsObject().Remove "against" |> ignore
+              let required = (body |> at [ "required" ]).AsArray()
+              required.RemoveAt(required.Count - 1)
+              Expect.equal (root.ToJsonString()) (Schema.forType<Interpretation> ids) "byte-identical"
+          }
+
+          test "no other schema takes the field: a fight's orders and the Resolver's answer are unchanged" {
+              Expect.equal (Schema.forType<Resolution> offering) (Schema.forType<Resolution> ids) "Resolution"
+
+              let fight =
+                  { offering with
+                      Members = [ "mira" ]
+                      Targets = [ "wolf" ]
+                      Exits = [ "cave" ] }
+
+              Expect.isFalse ((Schema.forType<Orders.RoundOrders> fight).Contains "against") "round orders"
+          }
+
+          test "a stored Check with no against reads as None and is written as it was" {
+              let read = Expect.wantOk (Json.deserialize<PlannedAction> oldAction) "an old page's action"
+              Expect.equal read (climbs None) "against is None"
+              Expect.equal (Json.serialize (climbs None)) oldAction "and None is not written"
+
+              let explicitNull =
+                  oldAction.Replace("\"advantage\":\"Normal\"", "\"advantage\":\"Normal\",\"against\":null")
+
+              Expect.equal (Json.deserialize<PlannedAction> explicitNull) (Ok(climbs None)) "the model's null"
+          }
+
+          test "a Check with against round-trips, and so do the DC events" {
+              let action = climbs (Some(ObstacleId "ledge-cave"))
+              let json = Json.serialize action
+              Expect.stringContains json "\"against\":\"ledge-cave\"" "a plain id"
+              Expect.equal (Json.deserialize<PlannedAction> json) (Ok action) "round trip"
+
+              let events =
+                  [ DcSet
+                        { Against = Way(LocationId "cliff-foot", LocationId "ledge-cave")
+                          Check = SkillCheck Athletics
+                          Difficulty = Hard }
+                    DcsForgotten(Person(CharacterId "old-tam"))
+                    DcsForgotten(Thing(ItemId "iron-chest")) ]
+
+              Expect.equal (Json.deserialize<Event list>(Json.serialize events)) (Ok events) "events"
+          } ]

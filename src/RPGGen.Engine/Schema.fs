@@ -32,6 +32,9 @@ type Ids =
         Attacks: string list
         /// `OwnerId` (the plotter's clocks, #30): the living non-players; the enum always starts with "nobody".
         Owners: string list
+        /// `ObstacleId` (#135): the things here that the player's words name or that hold a DC (`Obstacles.offered`).
+        /// Empty on most turns, and then a field of this type is left out of its object.
+        Obstacles: string list
     }
 
     static member Empty =
@@ -44,7 +47,8 @@ type Ids =
           Targets = []
           Exits = []
           Attacks = []
-          Owners = [] }
+          Owners = []
+          Obstacles = [] }
 
     static member ofWorld(world: World) =
         let live (item: Item) = not (item.Tags.Contains "destroyed")
@@ -111,7 +115,13 @@ let private idEnum (ids: Ids) (dataType: Type) =
     elif dataType = typeof<ExitId> then Some ids.Exits
     elif dataType = typeof<AttackName> then Some ids.Attacks
     elif dataType = typeof<OwnerId> then Some(Notebook.nobody :: ids.Owners)
+    elif dataType = typeof<ObstacleId> then Some ids.Obstacles
     else None
+
+/// A field left out of its object when its id kind has no ids this turn, where any other field would take the whole
+/// case with it: an optional `ObstacleId` (#135). The object is then the one it was before the field existed, so the
+/// schema text is unchanged, and the missing field reads as None (Json.options).
+let private leftOutWhenEmpty (ids: Ids) (dataType: Type) = dataType = typeof<ObstacleId option> && ids.Obstacles.IsEmpty
 
 /// The ids of one call and the union cases it hides on top of the `[<ModelHidden>]` ones (a union type and a case
 /// name: StartFight on a round page, docs/combat-rounds.md §3.1).
@@ -205,6 +215,7 @@ and private unionSchema scope unionType =
 and private fieldsObj scope (fields: Reflection.PropertyInfo array) =
     fields
     |> Array.toList
+    |> List.filter (fun field -> not (leftOutWhenEmpty scope.Ids field.PropertyType))
     |> List.traverseOptionM (fun field ->
         schemaOf scope field.PropertyType |> Option.map (fun schema -> field.Name, schema))
     |> Option.map obj
@@ -248,7 +259,9 @@ let casesHiding<'T> (hidden: (Type * string) list) (ids: Ids) =
     FSharpType.GetUnionCases(typeof<'T>, true)
     |> Array.filter (visible scope)
     |> Array.filter (fun unionCase ->
-        unionCase.GetFields() |> Array.forall (fun field -> (schemaOf scope field.PropertyType).IsSome))
+        unionCase.GetFields()
+        |> Array.forall (fun field ->
+            leftOutWhenEmpty ids field.PropertyType || (schemaOf scope field.PropertyType).IsSome))
     |> Array.map _.Name
     |> Array.toList
 
