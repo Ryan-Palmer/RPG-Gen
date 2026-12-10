@@ -704,6 +704,18 @@ texts; only the picture code under test differs. Heldout stories are drawn only 
   marked "recomputed".
 - `images compare <base>[,<base>] <new>`: the paired comparison (Decisions, below).
 - `images calibrate <run>`: the calibration sample (Calibration, below).
+- `images label <run> [--all] [--out <file>] [--port N] [--no-open]` (#114; no model): Ryan's portrait labels. Serves
+  a page on `http://127.0.0.1:5091/` (another free port if that one is taken; never 5080) and opens the browser: one
+  question at a time on its portrait, Yes (Y) / No (N) / Can't tell (C), Back (B), progress and the running count
+  of "no" answers. Every click is written to `evals/images/calibration-portraits.json` of the checkout it runs in
+  (the calibration file's shape; `--out` elsewhere); reopening resumes; Finish (or Ctrl+C) stops it. It asks every
+  portrait-only Shown question on the run's portraits (`--all`: every Shown question on them), except those already
+  answered yes or no in `calibration.json`, plus 8 controls (another character's portrait-only attribute on a
+  portrait, never hair, beard or eyes, which a figure may share; `"Control": true`, not marked on the page; the page
+  aims for 15 "no" answers plus the controls, and the exit line prints the real count). On `20261209-161932-img-base-a`: 45 questions on 21
+  portraits (37 + 8 controls), or 108 on 24 with `--all`. The judge says no on 8 of the 37 and on 23 of all 113
+  portrait questions, so 15 "no" answers likely need `--all`. `images calibrate <run> --sweep` reads the answers
+  (Calibration, below).
 
 Metrics are computed by code from `judged.jsonl` alone, so they can be recomputed offline after a metric change.
 
@@ -918,6 +930,14 @@ character, the attribute and an empty answer. Ryan answers by eye (yes / no / un
 its own, and the judge's agreement with it (accuracy, false yes, false no; unsure left out) is reported by every
 judge run of that same draw (calibration.json names the run; other draws are other pictures). No pass mark is set until that agreement is known; below 80% the checklist is reported but not
 used.
+
+A second sample, Ryan's portrait labels (#114), is `evals/images/calibration-portraits.json`, in the same shape.
+Every calibration reader (`images judge`'s report, `images calibrate --sweep | --threshold`) merges the two
+(`Vision.mergeCalibration`): where the label file has an answer to the same question (story, image, character,
+attribute), it replaces the frozen item, so no question counts twice. An item with `"Control": true` is another
+character's attribute asked on a portrait (right answer NO): it checks the labeller, is printed on its own
+("Ryan on the control questions ... yes on n/m"), and is never in the agreement, false yes, false no or the count
+of "no" answers.
 
 ### A YES threshold in place of 0.5 (#114; rule written 10 Dec, before any `P(yes)` was read)
 

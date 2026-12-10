@@ -216,19 +216,25 @@ longest stuck run 6 and 6 (`-113627-passive-a`, `-115111-passive-b`, one commit:
 | Eval | `run ... --notebook --fail-forward`; `Metrics.notebookMarks`, `FailedStuck`; `spikes/phase6/notebook_odds.fsx` |
 | Leak tests | `PlayersViewTests`, `StoryViewTests`, `BoundTests`, `NotebookStoreTests` (the stream), `NotebookPromptTests` (the note) |
 
-## 9. Open questions (not blocking)
+## 9. Decided, and what is left
 
-1. **Off-page acts change only the notebook.** They reach the world through the Resolver's ops on a later
-   page. The other choice (the plot step writes world ops itself) is stronger but adds a second writer of state.
-2. **Clocks tick by turn pages, not game time.** Pages are the reader's pace; game time per page varies from
-   seconds to days. A deadline in game time ("at midnight") is a later addition.
-. **A scene's cut.** When a scene ends the Resolver is told to move on "if the player's action allows". The player
+**Ryan's calls (10 Dec, as built):**
+
+1. **Off-page acts change only the notebook.** They reach the world only through the Resolver's ops on a later
+   page. The plot step never writes world ops itself (that would add a second writer of state).
+2. **Clocks tick by turn pages only, for now.** Pages are the reader's pace; game time per page varies from seconds
+   to days. A deadline in game time ("at midnight") is not built.
+3. **Pacing stays off by default** until the A/B passes; only then does `--pacing on` become the default.
+4. **The nudge comes after 2 stuck pages** (`Notebook.nudgeAfter`), one short of the 3 that the stall metric counts,
+   so that it acts before a stall forms.
+
+**Notes:**
+
+5. **A scene's cut.** When a scene ends the Resolver is told to move on "if the player's action allows". The player
    still decides where the party goes; code never moves it.
-5. **The nudge comes after 2 stuck pages**, one short of the 3 that the stall metric counts, so that it acts before
-   a stall forms. Ryan's words were "when the stall metric fires": `Notebook.nudgeAfter` is the one constant to change.
 6. **The first plan is written into a small world.** The sample openings have one place and no non-players, and the
    passive set has no setup. So the first secret's clues are mostly reachable at once, the first clock has no owner
    and there are no agendas until the story has made people and places. The passive A/B will exercise clocks, the
    scene question and the nudge more than site gating and agendas; the long and dev sets show those.
 7. **Not built:** a deadline in game time for a clock; a clock the party can stop without killing its owner (the
-   hinder check only delays it); the plot step writing to the world; a chaotic or adversarial player-bot.
+   hinder check only delays it); a chaotic or adversarial player-bot.
