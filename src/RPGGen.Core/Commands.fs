@@ -350,20 +350,39 @@ let private useItem (world: World) (actor: Character) (phrase: string) =
         |> required $"{actor.Name} has no {said.Trim()} to hand" said
         |> Result.map (fun id -> world.Items[id])
 
+    // People first, the actor among them (by name or a self word; #149): the actor's item ids start with the
+    // actor's name ("mira-rope"), so "on mira" would otherwise match their items.
     let target (said: string) =
-        let things =
-            (others world actor.Id
-             |> List.map (fun character ->
-                 { Value = character.Name
-                   Shown = character.Name
-                   Names = [ Id.character character.Id; character.Name ] }))
-            @ (reachable
-               |> List.map (fun item ->
-                   { Value = item.Name
-                     Shown = item.Name
-                     Names = [ Id.item item.Id; item.Name ] }))
+        let people =
+            { Value = actor.Name
+              Shown = actor.Name
+              Names =
+                [ Id.character actor.Id
+                  actor.Name
+                  "me"
+                  "myself"
+                  "herself"
+                  "himself"
+                  "themself"
+                  "themselves"
+                  "self" ] }
+            :: (others world actor.Id
+                |> List.map (fun character ->
+                    { Value = character.Name
+                      Shown = character.Name
+                      Names = [ Id.character character.Id; character.Name ] }))
 
-        find said things |> required $"there is no {said.Trim()} here" said
+        let things =
+            reachable
+            |> List.map (fun item ->
+                { Value = item.Name
+                  Shown = item.Name
+                  Names = [ Id.item item.Id; item.Name ] })
+
+        match find said people with
+        | NotFound -> find said things
+        | found -> found
+        |> required $"there is no {said.Trim()} here" said
 
     let onTarget =
         firstSplit "on" phrase (fun (itemSaid, targetSaid) ->

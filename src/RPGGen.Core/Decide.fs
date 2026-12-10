@@ -243,14 +243,17 @@ let deathSave (rng: Rng) (character: Character) =
 
 /// A successful Medicine check stabilises a dying party member here (SRD 5.2.1: DC 10 Wisdom (Medicine)): the one the
 /// check's words name, else the only one dying. A check has no target in its schema, so code picks (#26).
+/// The party members the actor could stabilise: dying, here, and not the actor.
+let dyingNear (world: World) (actor: Character) =
+    world.Party
+    |> List.choose world.Characters.TryFind
+    |> List.filter (fun character ->
+        character.Id <> actor.Id && character.Location = actor.Location && DeathSaves.rolling character)
+
 let stabilise (world: World) (actor: Character) (words: string) (roll: RollResult) =
     match roll with
     | Checked(_, SkillCheck Medicine, _, _, true) ->
-        let dying =
-            world.Party
-            |> List.choose world.Characters.TryFind
-            |> List.filter (fun character ->
-                character.Id <> actor.Id && character.Location = actor.Location && DeathSaves.rolling character)
+        let dying = dyingNear world actor
 
         let named =
             dying
