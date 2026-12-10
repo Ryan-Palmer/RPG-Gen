@@ -411,7 +411,8 @@ let overall (runs: StoryRun list) =
            CluesFound = total _.Notebook.CluesFound
            SecretsEarned = total _.Notebook.SecretsEarned
            Secrets = total _.Notebook.Secrets
-           SecretLeaks = ratio (total _.Notebook.SecretLeakPages) (total _.Pages) |}
+           SecretLeaks = ratio (total _.Notebook.SecretLeakPages) (total _.Pages)
+           NoteEchoes = ratio (total _.Notebook.NoteEchoPages) (total _.Pages) |}
        UnknownNames = ratio (total _.UnknownNamePages) (total _.Pages)
        UnknownNameSamples =
         metrics
@@ -615,7 +616,7 @@ let rescore (folder: string) (output: string) =
         let notebook = rescored.Overall.Notebook
 
         printfn
-            "  notebook: plot steps %d (missing %d), scenes answered %d, clock steps %d (filled %d, stopped %d), complications %d, clues found %d, secrets earned %d/%d, secret leaks %d/%d pages"
+            "  notebook: plot steps %d (missing %d), scenes answered %d, clock steps %d (filled %d, stopped %d), complications %d, clues found %d, secrets earned %d/%d, secret leaks %d/%d pages, note echoes %d"
             notebook.PlotSteps
             notebook.MissingPlotSteps
             notebook.ScenesAnswered
@@ -628,6 +629,7 @@ let rescore (folder: string) (output: string) =
             notebook.Secrets
             notebook.SecretLeaks.Hits
             notebook.SecretLeaks.Of
+            notebook.NoteEchoes.Hits
 
         0
 

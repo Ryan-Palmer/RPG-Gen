@@ -414,7 +414,13 @@ pooled by summing. A story played with the notebook off scores 0 on all of them.
 - `SecretLeaks`: turn pages whose narration shares a run of **5 words** (`Metrics.leakRun`; lower-cased, letters and
   apostrophes only) with the truth of a secret not yet earned when the page was written. Rate over turn pages; the
   page numbers are in each story's `Notebook.SecretLeaks`. It catches a copied truth, not a paraphrase: read the
-  pages of a run by hand before trusting a 0.
+  pages of a run by hand before trusting a 0. It is also close to 0 by construction: an unearned truth is in no
+  prompt but the plotter's, so it can only reach a page through a clue that restates it.
+- `NoteEchoes` (added 10 Dec, before any run): turn pages whose narration shares a run of 5 words with a line of the
+  Resolver's note that is the DM's own and not meant to be read out: the scene question or one of its endings, an
+  agenda, or a `Meanwhile` step, in the notebook the page was written under. A clue and a complication are not
+  counted: they are meant to reach the page. Rate over turn pages; page numbers in `Notebook.NoteEchoes`. This is
+  the count of what can leak (holly-lessons: instructions placed in data get read out).
 
 ### The player-bot (#122; 10 Dec)
 

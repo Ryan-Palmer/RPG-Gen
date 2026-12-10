@@ -94,6 +94,11 @@ type NotebookMarks =
         SecretLeakPages: int
         /// The pages (by number) of those leaks, for reading by hand.
         SecretLeaks: int list
+        /// Turn pages whose narration shares a 5-word run with a line of the Resolver's note that is not meant to be read
+        /// out: the scene question or one of its endings, an agenda, a `Meanwhile` step.
+        NoteEchoPages: int
+        /// The pages (by number) of those echoes, for reading by hand.
+        NoteEchoes: int list
     }
 
 type StoryMetrics =
@@ -751,6 +756,26 @@ let notebookMarks (pages: Page list) : NotebookMarks =
                   if hidden |> List.exists (fun secret -> leaks secret.Truth page.Narration) then
                       page.Number ]
 
+    // The lines of the Resolver's note that are the DM's own: what the page must not read out.
+    let ownLines (notebook: DmNotebook) =
+        [ match notebook.Scene with
+          | Some scene ->
+              yield scene.Question
+              yield! scene.Endings
+          | None -> ()
+          yield! notebook.Agendas.Values
+          for note in notebook.Pending do
+              match note with
+              | Meanwhile step -> yield step
+              | Complication _
+              | SceneOver _ -> () ]
+
+    let echoPages =
+        [ for index, page in List.indexed pages do
+              if page.Number > 0 && page.Round.IsNone then
+                  if ownLines before[index] |> List.exists (fun line -> leaks line page.Narration) then
+                      page.Number ]
+
     { PlotSteps = plotted.Length
       MissingPlotSteps = if plotted.IsEmpty then 0 else turns |> List.filter _.Plotted.IsNone |> List.length
       ScenesAnswered = notes |> List.filter (List.exists _.IsSceneOver) |> List.length
@@ -764,7 +789,9 @@ let notebookMarks (pages: Page list) : NotebookMarks =
       SecretsEarned = final.Secrets |> List.filter Notebook.earned |> List.length
       Secrets = final.Secrets.Length
       SecretLeakPages = leakPages.Length
-      SecretLeaks = leakPages }
+      SecretLeaks = leakPages
+      NoteEchoPages = echoPages.Length
+      NoteEchoes = echoPages }
 
 /// A rejection's kind (#131): the op's case and its first reason, with the world's names, quoted text and numbers
 /// blanked, so "Fenn is in the party" and "Bram is in the party" count as one kind. `world`: after the page, so names

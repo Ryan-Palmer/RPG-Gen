@@ -89,7 +89,9 @@ let tests =
                     SecretsEarned = 0
                     Secrets = 0
                     SecretLeakPages = 0
-                    SecretLeaks = [] }
+                    SecretLeaks = []
+                    NoteEchoPages = 0
+                    NoteEchoes = [] }
                   "all zero"
           }
 
@@ -146,4 +148,32 @@ let tests =
               Expect.equal marks.SecretLeaks [ 1 ] "page 1 only: page 3 is after the secret was earned"
               Expect.isTrue (Metrics.leaks truth "TAM sank the ferry, himself, for the money") "case and punctuation"
               Expect.isFalse (Metrics.leaks truth "Tam sank a ferry once") "four words are not a copy"
+          }
+
+          test "the DM's own lines read out on a page are echoes; a complication and a clue are not" {
+              let noted =
+                  { notebook with
+                      Agendas = Map [ CharacterId "old-tam", "to sell the wreck before anyone asks questions" ]
+                      Pending =
+                          [ Meanwhile "A buyer's cart rolls down to the old ferry at night."
+                            Complication(Some "Tam bars the boathouse door from the inside.") ] }
+
+              let pages =
+                  [ opening (Some noted)
+                    page 1 "Why did the ferry sink? Bram wonders aloud." (Some noted)
+                    page 2 "He means to sell the wreck before anyone asks questions, Mira says." (Some noted)
+                    page 3 "Far off, a buyer's cart rolls down to the old ferry at night." (Some noted)
+                    page 4 "Tam bars the boathouse door from the inside." (Some noted)
+                    page 5 "They find fresh axe marks on the keel." (Some noted)
+                    { page 6 "Why did the ferry sink? Steel rings." (Some noted) with
+                        Round = Some 1 } ]
+
+              let marks = Metrics.notebookMarks pages
+
+              Expect.equal
+                  marks.NoteEchoes
+                  [ 1; 2; 3 ]
+                  "the scene question, the agenda and the meanwhile step; not the complication, the clue or a round page"
+
+              Expect.equal marks.NoteEchoPages 3 "three pages"
           } ]
