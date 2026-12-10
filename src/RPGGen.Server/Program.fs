@@ -477,8 +477,8 @@ type Settings =
         /// Who reads new pages aloud: the sidecar for the real engine (127.0.0.1:8766), the fake tone for the fake
         /// one, unless an address is given; `off` turns it off.
         Voice: VoiceSource
-        /// When a page is read: `speak-first` (as its narration streams, the default) or `draw-first` (after its
-        /// picture).
+        /// When a page is read: `draw-first` (after its picture, the default; Ryan, 10 Dec) or `speak-first` (as its
+        /// narration streams).
         VoiceOrder: Voice.Order
     }
 
@@ -539,8 +539,8 @@ let settings (args: string array) (configuration: IConfiguration) =
         | None -> if fake then FakeVoice else SidecarAt Speech.defaultAddress
       VoiceOrder =
         match setting "voice-order" "RPGGEN_VOICE_ORDER" |> Option.map _.Trim().ToLowerInvariant() with
-        | None
         | Some "speak-first" -> Voice.SpeakFirst
+        | None
         | Some "draw-first" -> Voice.DrawFirst
         | Some other -> failwith $"voice-order: '{other}' is not speak-first or draw-first" }
 
