@@ -26,6 +26,7 @@
     <Compile Include="NotebookPromptTests.fs" />
     <Compile Include="NotebookStepTests.fs" />
     <Compile Include="StoreSharingTests.fs" />
+    <Compile Include="RecallTests.fs" />
     <None Include="cassettes\**\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="snapshots\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="snapshots\*.txt" CopyToOutputDirectory="PreserveNewest" />
