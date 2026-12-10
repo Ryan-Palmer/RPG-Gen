@@ -122,6 +122,14 @@ let tests =
               let talk = Mechanics.run (Rng.fixedRolls [ 3 ]) hurt [ act miraId "Mira talks" (NoRoll "safe") ]
               Expect.isEmpty talk.Events "no drinking, nothing drunk"
 
+              let helps =
+                  Mechanics.run
+                      (Rng.fixedRolls [ 3; 4 ])
+                      hurt
+                      [ act miraId "Mira helps Bram drink her potion" (NoRoll "safe") ]
+
+              Expect.isEmpty helps.Events "Bram drinks it: left to the Resolver"
+
               let ops =
                   [ Heal(miraId, "the potion", Light); DestroyItem(potion, "drunk"); SetFact("taste", "bitter") ]
 

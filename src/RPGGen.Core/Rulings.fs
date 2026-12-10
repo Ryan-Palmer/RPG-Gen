@@ -92,11 +92,20 @@ let potionHealing (item: Item) =
 /// A drunk healing potion (#133): when the act's words drink a potion and the actor holds an SRD healing potion (one
 /// item, not a stack: there is no event for a smaller stack), code heals the actor by its dice and uses it up. A
 /// Greater potion is chosen when the words say "greater", else a plain one first. A drinker at full HP rolls nothing.
+/// Not when the words name someone else here (a potion given to another to drink).
 let drink (rng: Rng) (world: World) (actor: Character) (intent: string) =
     let wantsGreater = intent.ToLowerInvariant().Contains "greater"
 
+    // "Mira helps Bram drink her potion": someone else drinks it; left to the Resolver.
+    let forSomeoneElse =
+        world.Characters.Values
+        |> Seq.exists (fun other ->
+            other.Id <> actor.Id
+            && other.Location = actor.Location
+            && Cues.namesSomeone other.Name (Id.character other.Id) intent)
+
     let potion =
-        if drinkWords.IsMatch intent && intent.ToLowerInvariant().Contains "potion" then
+        if drinkWords.IsMatch intent && intent.ToLowerInvariant().Contains "potion" && not forSomeoneElse then
             world.Items.Values
             |> Seq.filter (fun item ->
                 item.Holder = HeldBy actor.Id && not (item.Tags.Contains "destroyed") && item.Quantity = 1)
