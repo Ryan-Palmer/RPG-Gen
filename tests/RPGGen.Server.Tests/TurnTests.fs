@@ -33,6 +33,7 @@ let private recording (inputs: ConcurrentQueue<string>) : Backend.Backend =
             )
       Suggest = fun _ _ -> Task.FromResult(Error "not used")
       RollWorld = fun _ _ -> Task.FromResult(Error "not used")
+      Chronicle = fun _ _ -> Task.FromResult(Error "not used")
       Ask = fun _ _ _ -> Task.FromResult(Error "not used") }
 
 /// The JSON serializer the server registers, so BindJsonAsync works as it does in the app.

@@ -46,6 +46,9 @@ type Backend =
         /// A new world and party for the wizard's form from the world roller's prompt (#42: Prompts.rollWorldUser over the
         /// reader's line). Never stored; Core checks it like any written world.
         RollWorld: string -> CancellationToken -> Task<Result<Creation.WorldChoice, string>>
+        /// The chronicler's answer (#29) to its prompt (Prompts.chronicleUser: what the players have read). The server
+        /// asks after a stored page when an entry is due (Chronicles.record) and stores it (Store.appendChronicle).
+        Chronicle: string -> CancellationToken -> Task<Result<Schema.ChronicleReply, string>>
     }
 
 let tale (key: string) (spec: Setup.OpeningSpec) =
@@ -76,4 +79,5 @@ let live () =
       Turn = ChapterTitles.turn titler (Pipeline.turn engine)
       Suggest = Pipeline.suggest engine
       Ask = Pipeline.ask engine
-      RollWorld = Pipeline.rollWorld engine }
+      RollWorld = Pipeline.rollWorld engine
+      Chronicle = Pipeline.chronicle engine }

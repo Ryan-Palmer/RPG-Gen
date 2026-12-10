@@ -363,6 +363,10 @@ function onPicture(storyId, number, event) {
         if (Object.keys(event.picture.Timings ?? {}).some((stage) => stage.startsWith("portrait-")))
             void refreshPortraits(storyId);
     }
+    else if (event.kind === "ChronicleReady") {
+        // A chronicle entry was written after the page (#29): the Journal shows it.
+        void refreshJournal(storyId);
+    }
 }
 /** A picture drew portraits (a first look or a changed one, #44): fetch the party and the people again, so the cameos
  *  show them now rather than after the next page. */
@@ -373,8 +377,8 @@ async function refreshPortraits(storyId) {
     state.view = { ...state.view, Party: view.Party, People: view.People };
     renderPanel();
 }
-/** The DM answered at the table (#120): the Journal now holds the aside, and the answer may have changed the party or
- *  the people met. No page is written and no time passes, so the pages stay as they are. */
+/** The DM answered at the table (#120), or a chronicle entry was written (#29): the Journal now holds it, and an answer
+ *  may have changed the party or the people met. No page is written and no time passes, so the pages stay as they are. */
 async function refreshJournal(storyId) {
     const view = await api.getStory(storyId).catch(() => undefined);
     if (!view || state.view?.Header.Id !== storyId)
