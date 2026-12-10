@@ -33,7 +33,9 @@ type Message =
 
 /// The browsers listening, each with its own bounded queue: a slow or gone browser never holds up the voice (its queue
 /// fills and it is let go). A shared concurrent sink (the CLAUDE.md exception to "no mutable state").
-type Relay = private { Listeners: ConcurrentDictionary<Guid, Channel<Message>> }
+type Relay =
+    private
+        { Listeners: ConcurrentDictionary<Guid, Channel<Message>> }
 
 let relay () = { Listeners = ConcurrentDictionary() }
 
@@ -73,13 +75,15 @@ type private Job =
 
 /// A page being spoken: its PCM so far (newest chunk first), and its timings.
 type private Recording =
-    { Rate: int
-      Pcm: byte array list
-      Sentences: int
-      Failed: string option
-      /// Seconds spent speaking, and from the first sentence asked for to its first sound.
-      Speaking: float
-      FirstSound: float option }
+    {
+        Rate: int
+        Pcm: byte array list
+        Sentences: int
+        Failed: string option
+        /// Seconds spent speaking, and from the first sentence asked for to its first sound.
+        Speaking: float
+        FirstSound: float option
+    }
 
 let private fresh =
     { Rate = Speech.defaultRate
@@ -91,21 +95,22 @@ let private fresh =
 
 type Voice =
     private
-        { Speaker: Speech.Speaker option
-          Jobs: Channel<Job>
-          Relay: Relay
-          /// One GPU lane for the voice and the pictures: a sentence is spoken, or a picture drawn, never both at once
-          /// (PLAN, VRAM: the voice unparked while FLUX.3 draws is over the ceiling).
-          Lane: SemaphoreSlim
-          Order: Order }
+        {
+            Speaker: Speech.Speaker option
+            Jobs: Channel<Job>
+            Relay: Relay
+            /// One GPU lane for the voice and the pictures: a sentence is spoken, or a picture drawn, never both at once
+            /// (PLAN, VRAM: the voice unparked while FLUX.3 draws is over the ceiling).
+            Lane: SemaphoreSlim
+            Order: Order
+        }
 
 /// Sentences the queue holds before the narration waits for the speaker (FullMode Wait).
 let private queueRoom = 64
 
 /// The most one sentence may take to speak: half a minute, and a quarter second a character (VoxCPM2 speaks at about
 /// real time, some 15 characters a second). Past it the page is left silent.
-let sentenceDeadline (text: string) =
-    TimeSpan.FromSeconds(30.0 + 0.25 * float text.Length)
+let sentenceDeadline (text: string) = TimeSpan.FromSeconds(30.0 + 0.25 * float text.Length)
 
 let private newVoice (speaker: Speech.Speaker option) (order: Order) (relay: Relay) =
     { Speaker = speaker
@@ -168,7 +173,9 @@ let private save (root: Store.StoriesRoot) story page (recording: Recording) =
         let relative = Store.voicePath page
         let path = Path.Combine(Store.folder root story, relative.Replace('/', Path.DirectorySeparatorChar))
 
-        Directory.CreateDirectory(Path.GetDirectoryName path |> Option.ofObj |> Option.defaultValue (Store.folder root story))
+        Directory.CreateDirectory(
+            Path.GetDirectoryName path |> Option.ofObj |> Option.defaultValue (Store.folder root story)
+        )
         |> ignore
 
         let partial = path + ".part"
@@ -213,7 +220,9 @@ let private work (voice: Voice) (speaker: Speech.Speaker) (root: Store.StoriesRo
                                     try
                                         return! say voice speaker story page index text recording
                                     with error ->
-                                        return { recording with Failed = Some error.Message }
+                                        return
+                                            { recording with
+                                                Failed = Some error.Message }
                                 }
 
                             return recordings.Add((story, page), spoken)
@@ -222,7 +231,13 @@ let private work (voice: Voice) (speaker: Speech.Speaker) (root: Store.StoriesRo
                         | None -> finished.TrySetResult() |> ignore
                         | Some { Failed = Some error } ->
                             log $"story {story}, page {page}: no audio ({error})"
-                            said voice.Relay {| kind = "silent"; story = story; page = page |}
+
+                            said
+                                voice.Relay
+                                {| kind = "silent"
+                                   story = story
+                                   page = page |}
+
                             finished.TrySetResult() |> ignore
                         | Some recording ->
                             match save root story page recording with
@@ -235,14 +250,23 @@ let private work (voice: Voice) (speaker: Speech.Speaker) (root: Store.StoriesRo
                                        audio = audio |}
                             | Error error ->
                                 log $"story {story}, page {page}: audio spoken, but not saved ({error})"
-                                said voice.Relay {| kind = "silent"; story = story; page = page |}
+
+                                said
+                                    voice.Relay
+                                    {| kind = "silent"
+                                       story = story
+                                       page = page |}
 
                             finished.TrySetResult() |> ignore
 
                         return recordings.Remove((story, page))
                     | Forget(story, page, finished) ->
                         if recordings.ContainsKey((story, page)) then
-                            said voice.Relay {| kind = "dropped"; story = story; page = page |}
+                            said
+                                voice.Relay
+                                {| kind = "dropped"
+                                   story = story
+                                   page = page |}
 
                         finished.TrySetResult() |> ignore
                         return recordings.Remove((story, page))
@@ -346,7 +370,9 @@ let forPage (voice: Voice) (story: string) (page: int) : PageVoice =
                 (Speech.chunker, 0, [])
 
         // A listening that fails (never expected) still lets the page go.
-        listening.ContinueWith(fun (listened: Task<_>) -> if listened.IsFaulted then finished.TrySetResult() |> ignore)
+        listening.ContinueWith(fun (listened: Task<_>) ->
+            if listened.IsFaulted then
+                finished.TrySetResult() |> ignore)
         |> ignore
 
         let finish (message: Heard) =
@@ -386,7 +412,11 @@ let fake (pace: float) : Speech.Speaker =
                     yield tone chunk
             }
 
-        Task.FromResult(Ok { Speech.Speech.Rate = rate; Speech.Speech.Pcm = pcm })
+        Task.FromResult(
+            Ok
+                { Speech.Speech.Rate = rate
+                  Speech.Speech.Pcm = pcm }
+        )
 
     { Speak = speak
       Park = fun _ -> Task.FromResult(Ok())

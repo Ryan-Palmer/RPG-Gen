@@ -24,7 +24,10 @@ let private clauseBreak = Regex(@"[,;:—–](?=\s)", RegexOptions.Compiled)
 /// A full stop that ends no sentence: after a common abbreviation, or initials ("S.S.", "J. Smith"; "I." and "A."
 /// can end one).
 let private notAnEnd =
-    Regex(@"(?:\b(?i:mr|mrs|ms|dr|st|vs|etc|e\.g|i\.e)|\b(?:[A-Z]\.)+[A-Z]|\b(?![AI]\b)[A-Z])\.$", RegexOptions.Compiled)
+    Regex(
+        @"(?:\b(?i:mr|mrs|ms|dr|st|vs|etc|e\.g|i\.e)|\b(?:[A-Z]\.)+[A-Z]|\b(?![AI]\b)[A-Z])\.$",
+        RegexOptions.Compiled
+    )
 
 /// Characters outside the Basic Multilingual Plane (emoji and pictographs, as surrogate pairs), dingbats, variation
 /// selectors and joiners: a voice cannot say them.
@@ -50,8 +53,7 @@ let clean (text: string) =
     let text = markdown.Replace(text, "")
     spaces.Replace(text, " ").Trim()
 
-let private words (text: string) =
-    spaces.Split(text.Trim()) |> Array.filter (fun word -> word <> "") |> Array.length
+let private words (text: string) = spaces.Split(text.Trim()) |> Array.filter (fun word -> word <> "") |> Array.length
 
 /// What the chunker holds between deltas: the text not yet cut, and how many cuts it has made.
 type Chunker =
@@ -104,7 +106,12 @@ let rec private cutAll (state: Chunker) (cut: string list) =
 
 /// Feed one streamed delta: the chunker after it, and the chunks now sure, cleaned for speech (empty ones dropped).
 let feed (state: Chunker) (delta: string) : Chunker * string list =
-    let state, cut = cutAll { state with Buffer = state.Buffer + delta } []
+    let state, cut =
+        cutAll
+            { state with
+                Buffer = state.Buffer + delta }
+            []
+
     state, cut |> List.map clean |> List.filter (fun chunk -> chunk <> "")
 
 /// The text left once the stream has ended, cleaned (none if it is empty).
@@ -129,8 +136,7 @@ let sentences (text: string) =
 let bytesPerSample = 2
 
 /// Seconds of 16-bit mono PCM at `rate`.
-let seconds (rate: int) (bytes: int64) =
-    float bytes / float (rate * bytesPerSample)
+let seconds (rate: int) (bytes: int64) = float bytes / float (rate * bytesPerSample)
 
 /// A 44-byte WAV header for `dataBytes` of 16-bit mono PCM at `rate`.
 let wavHeader (rate: int) (dataBytes: int) =
