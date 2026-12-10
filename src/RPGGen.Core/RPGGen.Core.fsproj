@@ -16,6 +16,7 @@
     <Compile Include="Objects.fs" />
     <Compile Include="Targets.fs" />
     <Compile Include="Evolve.fs" />
+    <Compile Include="Pacing.fs" />
     <Compile Include="Sheet.fs" />
     <Compile Include="Checks.fs" />
     <Compile Include="Spellcasting.fs" />

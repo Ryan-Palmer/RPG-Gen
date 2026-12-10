@@ -114,38 +114,9 @@ let private gameWords =
         RegexOptions.IgnoreCase
     )
 
-let private stop =
-    set
-        [ "the"
-          "a"
-          "an"
-          "and"
-          "of"
-          "to"
-          "in"
-          "on"
-          "at"
-          "her"
-          "his"
-          "their"
-          "it"
-          "as"
-          "with"
-          "was"
-          "is"
-          "for"
-          "from"
-          "into"
-          "that"
-          "they"
-          "she"
-          "he"
-          "by"
-          "but"
-          "had"
-          "were" ]
+let private stop = Pacing.stopWords
 
-let private words (text: string) = Regex.Matches(text.ToLowerInvariant(), @"[a-z']+") |> Seq.map _.Value |> Seq.toArray
+let private words (text: string) = Pacing.words text
 
 let private fourGrams (text: string) =
     words text
@@ -164,11 +135,7 @@ let echoRate (previous: string list) (text: string) =
         let seen = previous |> List.map fourGrams |> Set.unionMany
         float (Set.intersect mine seen).Count / float mine.Count
 
-let private fourGramOccurrences (text: string) =
-    words text
-    |> Array.windowed 4
-    |> Array.filter (Array.exists (stop.Contains >> not))
-    |> Array.map (String.concat " ")
+let private fourGramOccurrences (text: string) = Pacing.phrases text
 
 /// Repetition over `narrations` (the opening first). Only pages where `scored index` holds are measured; every
 /// earlier page, scored or not, counts as already read. Phrases are the 4-word windows of `echoRate` (not made of
@@ -666,95 +633,25 @@ let fightOf (pages: Page list) (worlds: World list) =
 
 // ---------- Stalled scenes (#122; docs/evals.md "Stalled scenes") ----------
 
+// The tests themselves live in Core (`Pacing`), shared with the DM notebook's stall nudge (#30); the names stay here.
+
 /// The smallest repeated share (phrases already used on any earlier page) for a page to count as repeated prose.
-let stallRepeat = 0.03
+let stallRepeat = Pacing.stallRepeat
 
 /// The fewest consecutive stuck turn pages that make a stall.
-let stallLength = 3
+let stallLength = Pacing.stallLength
 
-/// An event that moves the story on. Exhaustive on purpose: a new event case must be classed here.
-let substantive (event: Event) =
-    match event with
-    | CharacterCreated _
-    | ItemCreated _
-    | LocationCreated _
-    | ExitAdded _
-    | CharacterMoved _
-    | PartyMoved _
-    | ItemTransferred _
-    | ItemDestroyed _
-    | Damaged _
-    | LifeChanged _
-    | AttitudeChanged _
-    | FactSet _
-    | LoreAdded _
-    | QuestStarted _
-    | QuestNoted _
-    | QuestEnded _
-    | XpGained _
-    | LevelGained _
-    | FightBegan _
-    | CombatantJoined _
-    | FightEnded _ -> true
-    | StoryBegan _
-    | Healed _
-    | ConditionAdded _
-    | ConditionRemoved _
-    | ExhaustionSet _
-    | TagSet _
-    | TagRemoved _
-    | TimeAdvanced _
-    | SecondsPassed _
-    | WeatherSet _
-    | Equipped _
-    | Unequipped _
-    | ArmorClassSet _
-    | ResourceSet _
-    | HitDiceSet _
-    | GoldChanged _
-    | DescriptionUpdated _
-    | NotebookUpdated _
-    | RoundBegan _
-    | CombatantLeft _
-    | ZoneChanged _
-    | RoundTimerSet _
-    | RoundTimerCleared _
-    | DeathSaveRolled _
-    | ResourceGranted _
-    | SpellsSet _
-    | ConcentrationStarted _
-    | ConcentrationEnded _
-    | FeatureStarted _
-    | FeatureEnded _
-    | TemporaryHpGained _ -> false
+/// An event that moves the story on (`Pacing.substantive`).
+let substantive (event: Event) = Pacing.substantive event
 
 /// The share of a page's distinct phrases already used on any earlier page (the per-page RepetitionAcross).
-let repeatedShare (narrations: string list) (index: int) =
-    let one = repetition narrations ((=) index)
-    if one.PhrasesAcross = 0 then 0.0 else float one.RepeatedAcross / float one.PhrasesAcross
+let repeatedShare (narrations: string list) (index: int) = Pacing.repeatedShare narrations index
 
 /// Lengths of the runs of `true` in `stuck`; `None` (a round page) and `Some false` both end a run.
-let stuckRuns (stuck: bool option list) =
-    let current, finished =
-        stuck
-        |> List.fold
-            (fun (current, finished) page ->
-                match page with
-                | Some true -> current + 1, finished
-                | _ when current > 0 -> 0, current :: finished
-                | _ -> 0, finished)
-            (0, [])
+let stuckRuns (stuck: bool option list) = Pacing.stuckRuns stuck
 
-    (if current > 0 then current :: finished else finished) |> List.rev
-
-/// A party member failed a check or lost a contest on the page. A missed attack is not counted: the fight goes on.
-let failedRoll (party: CharacterId list) (page: Page) =
-    page.Rolls
-    |> List.exists (fun roll ->
-        match roll with
-        | Checked(actor, _, _, _, false)
-        | Contested(actor, _, _, _, false) -> List.contains actor party
-        | _ -> false)
+/// A party member failed a check or lost a contest on the page (`Pacing.failedRoll`).
+let failedRoll (party: CharacterId list) (page: Page) = Pacing.failedRoll party page
 
 /// Stalled scenes over `pages` (the opening first); `worlds[index]` is the state after page `index`.
 let stalls (pages: Page list) (worlds: World list) =
