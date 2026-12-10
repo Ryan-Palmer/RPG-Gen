@@ -26,8 +26,13 @@ type ForkRequest = { Page: int option }
 
 /// A new story: a world written in the wizard, or a tale (Backend.Tales key); neither: the first tale.
 type NewStoryRequest =
-    { Tale: string option
-      World: Creation.WorldChoice option }
+    {
+        Tale: string option
+        World: Creation.WorldChoice option
+        /// With a written world: the art style preset (#10, an `Illustrate.styles` key). Its prompt replaces the world's
+        /// ArtStyle text. Missing: the world's ArtStyle text as written.
+        Style: string option
+    }
 
 /// Where stories live, what writes their pages and what draws their pictures.
 type Services =
@@ -38,7 +43,8 @@ type Services =
 /// The nearest folder at or above `directory` holding RPGGen.slnx (else the current directory).
 [<TailCall>]
 let rec private findRoot (directory: DirectoryInfo) =
-    if File.Exists(Path.Combine(directory.FullName, "RPGGen.slnx")) then directory.FullName
+    if File.Exists(Path.Combine(directory.FullName, "RPGGen.slnx")) then
+        directory.FullName
     else
         match directory.Parent with
         | null -> Directory.GetCurrentDirectory()
@@ -105,8 +111,7 @@ let bookFolder (services: Services) (id: string) : HttpHandler =
 /// Events as players see them (StoryView.eventForPlayers: no committed events, raw ops or beat).
 let private forPlayers (emit: Pipeline.TurnEvent -> unit) = StoryView.eventForPlayers >> emit
 
-let listTales (services: Services) : HttpHandler =
-    fun next ctx -> json services.Backend.Tales next ctx
+let listTales (services: Services) : HttpHandler = fun next ctx -> json services.Backend.Tales next ctx
 
 let creation: HttpHandler = fun next ctx -> json StoryView.creation next ctx
 
@@ -116,13 +121,18 @@ let creation: HttpHandler = fun next ctx -> json StoryView.creation next ctx
 let beginningOf (tales: Tale list) (body: string) : Result<string * Beginning, string list> =
     let request =
         if String.IsNullOrWhiteSpace body then
-            Ok { Tale = None; World = None }
+            Ok
+                { Tale = None
+                  World = None
+                  Style = None }
         else
             // The parser's own message goes to the log, not the reader (#78).
             Json.deserialize<NewStoryRequest> body
             |> Result.mapError (fun error ->
-                [ Failures.ofError "a new-story request was unreadable" $"the request could not be read (unreadable JSON)
-{error}" ])
+                [ Failures.ofError
+                      "a new-story request was unreadable"
+                      $"the request could not be read (unreadable JSON)
+{error}" ]  )
 
     let fromTale (tale: Tale) = tale.Title, FromTale tale.Key
 
@@ -130,10 +140,34 @@ let beginningOf (tales: Tale list) (body: string) : Result<string * Beginning, s
     |> Result.bind (fun request ->
         match request.World, request.Tale with
         | Some world, _ ->
-            Creation.opening world
-            |> Result.map (fun spec -> spec.Bible.Title, Written spec)
-        | None, Some key -> tales |> List.tryFind (fun tale -> tale.Key = key) |> Option.map fromTale |> Result.requireSome [ $"no tale '{key}'" ]
-        | None, None -> tales |> List.tryHead |> Option.map fromTale |> Result.requireSome [ "there are no tales to begin" ])
+            let preset =
+                match request.Style with
+                | None -> Ok None
+                | Some key ->
+                    let known = Illustrate.styles |> List.map _.Key |> String.concat ", "
+
+                    Illustrate.tryStyle key
+                    |> Option.map Some
+                    |> Result.requireSome [ $"the art style '{key}' is not one of {known}" ]
+
+            // The preset's prompt stands in for the written ArtStyle, so the bible keeps the style it is drawn in.
+            let written =
+                match preset with
+                | Ok(Some preset) -> { world with ArtStyle = preset.Prompt }
+                | _ -> world
+
+            match Creation.opening written, preset with
+            | Ok spec, Ok preset -> Ok(spec.Bible.Title, Written(spec, preset |> Option.map _.Key))
+            | Error reasons, Ok _
+            | Ok _, Error reasons -> Error reasons
+            | Error first, Error second -> Error(first @ second)
+        | None, Some key ->
+            tales
+            |> List.tryFind (fun tale -> tale.Key = key)
+            |> Option.map fromTale
+            |> Result.requireSome [ $"no tale '{key}'" ]
+        | None, None ->
+            tales |> List.tryHead |> Option.map fromTale |> Result.requireSome [ "there are no tales to begin" ])
 
 let private requestedBeginning (services: Services) (ctx: HttpContext) =
     task {
@@ -150,7 +184,13 @@ let checkBeginning (services: Services) : HttpHandler =
             match! requestedBeginning services ctx with
             | Ok(title, _) -> return! json {| title = title |} next ctx
             | Error reasons ->
-                return! (setStatusCode 400 >=> json {| error = String.concat "; " reasons; reasons = reasons |}) next ctx
+                return!
+                    (setStatusCode 400
+                     >=> json
+                             {| error = String.concat "; " reasons
+                                reasons = reasons |})
+                        next
+                        ctx
         }
 
 let createStory (services: Services) : HttpHandler =
@@ -170,7 +210,9 @@ let createStory (services: Services) : HttpHandler =
                       Id = id
                       Title = title
                       Seed = seed
-                      Created = now; Parent = None }
+                      Created = now
+                      Parent = None
+                      Style = Backend.styleOf beginning }
 
                 // Two stories begun in the same second get distinct ids; an existing story is never overwritten.
                 match Store.createUnique services.Stories header (Store.newStoryId title now) with
@@ -279,8 +321,7 @@ let private pruneAfterTearOut (services: Services) (id: string) =
 let undo (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
         task {
-            let tearOut () =
-                Store.tearOut services.Stories id |> Result.map (fun () -> pruneAfterTearOut services id)
+            let tearOut () = Store.tearOut services.Stories id |> Result.map (fun () -> pruneAfterTearOut services id)
 
             // A scribe only for a story on disk.
             if not (Store.exists services.Stories id) then
@@ -327,7 +368,8 @@ let fork (services: Services) (id: string) : HttpHandler =
 
                         match Store.fork services.Stories id page seed DateTimeOffset.UtcNow with
                         | Ok header -> return! (setStatusCode 201 >=> json (shelved services header)) next ctx
-                        | Error error -> return! problem 400 (Failures.ofError "the story could not be forked" error) next ctx
+                        | Error error ->
+                            return! problem 400 (Failures.ofError "the story could not be forked" error) next ctx
                     finally
                         Scribe.release scribe claim
         }
@@ -339,7 +381,9 @@ let endpoints (services: Services) =
             route "/api/creation" creation
             route "/api/stories" (listStories services)
             routef "/api/stories/%s/commands" (Replies.storyId (Quill.commands services.Stories))
-            routef "/api/stories/%s/suggestions" (Replies.storyId (Suggest.suggestions services.Stories services.Backend services.Pictures))
+            routef
+                "/api/stories/%s/suggestions"
+                (Replies.storyId (Suggest.suggestions services.Stories services.Backend services.Pictures))
             routef "/api/stories/%s" (Replies.storyId (getStory services))
             routef "/api/stories/%s/book" (Replies.storyId (bindBook services))
             routef "/api/stories/%s/book.zip" (Replies.storyId (bookFolder services)) ]
@@ -348,6 +392,9 @@ let endpoints (services: Services) =
             route "/api/stories/check" (checkBeginning services)
             route "/api/creation/roll" (Roll.roll services.Backend services.Pictures)
             routef "/api/stories/%s/commands/check" (Replies.storyId (Quill.check services.Stories))
+            routef
+                "/api/stories/%s/ask"
+                (Replies.storyId (Questions.ask services.Stories services.Backend services.Pictures))
             routef "/api/stories/%s/turns" (Replies.storyId (takeTurn services))
             routef "/api/stories/%s/undo" (Replies.storyId (undo services))
             routef "/api/stories/%s/fork" (Replies.storyId (fork services)) ] ]
@@ -381,17 +428,21 @@ type PictureSource =
 /// Settings from the command line (`--urls http://127.0.0.1:5081`, `--fake`, `--comfy off`) or the environment
 /// (RPGGEN_URLS, RPGGEN_STORIES, RPGGEN_FAKE_ENGINE=1, RPGGEN_FAKE_STORY, RPGGEN_FAKE_PACE, RPGGEN_COMFY).
 type Settings =
-    { Urls: string
-      StoriesFolder: string
-      /// The canned story folder, when the fake engine writes the pages.
-      Fake: string option
-      FakePace: float
-      /// Where new pages' pictures come from: ComfyUI for the real engine (127.0.0.1:8188), the fake plate for the
-      /// fake one, unless an address is given; `off` turns them off.
-      Pictures: PictureSource }
+    {
+        Urls: string
+        StoriesFolder: string
+        /// The canned story folder, when the fake engine writes the pages.
+        Fake: string option
+        FakePace: float
+        /// Where new pages' pictures come from: ComfyUI for the real engine (127.0.0.1:8188), the fake plate for the
+        /// fake one, unless an address is given; `off` turns them off.
+        Pictures: PictureSource
+    }
 
 let private environment (name: string) =
-    Environment.GetEnvironmentVariable name |> Option.ofObj |> Option.filter (String.IsNullOrWhiteSpace >> not)
+    Environment.GetEnvironmentVariable name
+    |> Option.ofObj
+    |> Option.filter (String.IsNullOrWhiteSpace >> not)
 
 let settings (args: string array) (configuration: IConfiguration) =
     let setting (key: string) (variable: string) =
@@ -399,7 +450,8 @@ let settings (args: string array) (configuration: IConfiguration) =
 
     let fake =
         args |> Array.contains "--fake"
-        || environment "RPGGEN_FAKE_ENGINE" |> Option.exists (fun value -> value = "1" || value.ToLowerInvariant() = "true")
+        || environment "RPGGEN_FAKE_ENGINE"
+           |> Option.exists (fun value -> value = "1" || value.ToLowerInvariant() = "true")
 
     { Urls = setting "urls" "RPGGEN_URLS" |> Option.defaultValue "http://127.0.0.1:5080"
       // Fake pages never land in the real library unless asked for: the fake engine's default is .run/fake-stories.
@@ -411,7 +463,10 @@ let settings (args: string array) (configuration: IConfiguration) =
         |> Path.GetFullPath
       Fake =
         if fake then
-            Some(setting "fake-story" "RPGGEN_FAKE_STORY" |> Option.defaultValue (Path.Combine(repoRoot, "tests", "fixtures", "silver-compass")))
+            Some(
+                setting "fake-story" "RPGGEN_FAKE_STORY"
+                |> Option.defaultValue (Path.Combine(repoRoot, "tests", "fixtures", "silver-compass"))
+            )
         else
             None
       FakePace =
@@ -426,7 +481,8 @@ let settings (args: string array) (configuration: IConfiguration) =
         | Some text when text.Trim().ToLowerInvariant() = "off" -> NoPictures
         | Some text ->
             match Uri.TryCreate(text.Trim(), UriKind.Absolute) with
-            | true, NonNull address when address.Scheme = Uri.UriSchemeHttp || address.Scheme = Uri.UriSchemeHttps -> ComfyAt address
+            | true, NonNull address when address.Scheme = Uri.UriSchemeHttp || address.Scheme = Uri.UriSchemeHttps ->
+                ComfyAt address
             | _ -> failwith $"comfy: '{text}' is not an http address (give one like http://127.0.0.1:8188, or off)"
         | None -> if fake then FakePlates else ComfyAt Comfy.defaults.Address }
 
@@ -435,7 +491,9 @@ let main args =
     // Traces and model-call metrics to the Aspire Dashboard (scripts/dev.ps1; OTLP on 127.0.0.1:4317 unless
     // OTEL_EXPORTER_OTLP_ENDPOINT says otherwise). With no dashboard running they are dropped.
     use _tracing =
-        Telemetry.export "rpggen-server" (Telemetry.endpointFromEnvironment () |> Option.defaultValue (Uri "http://127.0.0.1:4317"))
+        Telemetry.export
+            "rpggen-server"
+            (Telemetry.endpointFromEnvironment () |> Option.defaultValue (Uri "http://127.0.0.1:4317"))
 
     // `--fake` is a bare switch; the configuration's command-line reader wants `--key value` pairs.
     let builder = WebApplication.CreateBuilder(args |> Array.filter (fun arg -> arg <> "--fake"))
@@ -458,11 +516,15 @@ let main args =
         match settings.Pictures with
         | NoPictures -> Pictures.none ()
         | ComfyAt address ->
-            printfn $"Pictures: ComfyUI at {address} (each page is shown first; its picture follows, or is logged as missing)."
+            printfn
+                $"Pictures: ComfyUI at {address} (each page is shown first; its picture follows, or is logged as missing)."
+
             let pages, covers = Pictures.comfy stories address
             Pictures.engraver pages (eprintfn "Pictures: %s") |> Pictures.withCovers covers
         | FakePlates ->
-            printfn "Pictures: the fake plate, a few seconds after each page, and a fake cover after a story's first (no GPU)."
+            printfn
+                "Pictures: the fake plate, a few seconds after each page, and a fake cover after a story's first (no GPU)."
+
             let pause = TimeSpan.FromSeconds(8.0 * settings.FakePace)
 
             Pictures.engraver (Pictures.fake stories pause) (eprintfn "Pictures: %s")
@@ -474,7 +536,10 @@ let main args =
           Pictures = pictures }
 
     builder.Services.AddGiraffe() |> ignore
-    builder.Services.AddSingleton<Giraffe.Json.ISerializer>(Giraffe.Json.Serializer(Json.options)) |> ignore
+
+    builder.Services.AddSingleton<Giraffe.Json.ISerializer>(Giraffe.Json.Serializer(Json.options))
+    |> ignore
+
     let app = builder.Build()
     let web = Path.Combine(repoRoot, "web")
     let files = new PhysicalFileProvider(web)
@@ -499,6 +564,7 @@ let main args =
         )
     )
     |> ignore
+
     app.UseRouting().UseGiraffe(endpoints services) |> ignore
     app.Run(settings.Urls)
     0

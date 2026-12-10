@@ -10,11 +10,13 @@
     <Compile Include="FakeEngine.fs" />
     <Compile Include="Pictures.fs" />
     <Compile Include="Bestiary.fs" />
+    <Compile Include="Chapters.fs" />
     <Compile Include="StoryView.fs" />
     <Compile Include="Bound.fs" />
     <EmbeddedResource Include="Bound.css" LogicalName="RPGGen.Server.Bound.css" />
     <Compile Include="Quill.fs" />
     <Compile Include="Suggest.fs" />
+    <Compile Include="Questions.fs" />
     <Compile Include="Roll.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>

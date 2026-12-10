@@ -40,9 +40,20 @@ type Kit =
     { Gear: Setup.GearSpec list
       GoldGp: int }
 
-let private weapon name key equip : Setup.GearSpec = { Name = name; Kind = Weapon key; Equip = equip }
-let private armor name key : Setup.GearSpec = { Name = name; Kind = Armor key; Equip = true }
-let private gear name : Setup.GearSpec = { Name = name; Kind = Gear; Equip = false }
+let private weapon name key equip : Setup.GearSpec =
+    { Name = name
+      Kind = Weapon key
+      Equip = equip }
+
+let private armor name key : Setup.GearSpec =
+    { Name = name
+      Kind = Armor key
+      Equip = true }
+
+let private gear name : Setup.GearSpec =
+    { Name = name
+      Kind = Gear
+      Equip = false }
 
 /// The class's starting equipment (option A in the SRD's class tables). The first weapon, the armour and the shield
 /// are equipped; a set (4 Handaxes, 20 Arrows) is one item; "of your choice" items are a sensible pick.
@@ -90,7 +101,11 @@ let kit (classKey: string) : Kit option =
               GoldGp = 4 }
     | "monk" ->
         Some
-            { Gear = [ weapon "Spear" "spear" true; weapon "Daggers" "dagger" false; gear "Flute"; gear "Explorer's Pack" ]
+            { Gear =
+                [ weapon "Spear" "spear" true
+                  weapon "Daggers" "dagger" false
+                  gear "Flute"
+                  gear "Explorer's Pack" ]
               GoldGp = 11 }
     | "paladin" ->
         Some
@@ -128,7 +143,11 @@ let kit (classKey: string) : Kit option =
               GoldGp = 8 }
     | "sorcerer" ->
         Some
-            { Gear = [ weapon "Spear" "spear" true; weapon "Daggers" "dagger" false; gear "Crystal"; gear "Dungeoneer's Pack" ]
+            { Gear =
+                [ weapon "Spear" "spear" true
+                  weapon "Daggers" "dagger" false
+                  gear "Crystal"
+                  gear "Dungeoneer's Pack" ]
               GoldGp = 28 }
     | "warlock" ->
         Some
@@ -156,16 +175,18 @@ let expertiseCount (classKey: string) = if classKey = "rogue" then 2 else 0
 
 /// One character as the wizard's page sends it.
 type PcChoice =
-    { Name: string
-      Concept: string
-      Looks: string // the frozen visual description (pictures)
-      Class: string // SRD class key
-      /// The Standard Array placed on the six abilities, before the background increase.
-      Array: AbilityScores
-      Plus2: Ability
-      Plus1: Ability
-      Skills: Skill list
-      Expertise: Skill list }
+    {
+        Name: string
+        Concept: string
+        Looks: string // the frozen visual description (pictures)
+        Class: string // SRD class key
+        /// The Standard Array placed on the six abilities, before the background increase.
+        Array: AbilityScores
+        Plus2: Ability
+        Plus1: Ability
+        Skills: Skill list
+        Expertise: Skill list
+    }
 
 /// The new story as the wizard's page sends it.
 type WorldChoice =
@@ -194,12 +215,24 @@ let private values (abilities: AbilityScores) =
 /// The scores with `amount` added to one ability.
 let increase (ability: Ability) (amount: int) (abilities: AbilityScores) =
     match ability with
-    | Strength -> { abilities with Str = abilities.Str + amount }
-    | Dexterity -> { abilities with Dex = abilities.Dex + amount }
-    | Constitution -> { abilities with Con = abilities.Con + amount }
-    | Intelligence -> { abilities with Int = abilities.Int + amount }
-    | Wisdom -> { abilities with Wis = abilities.Wis + amount }
-    | Charisma -> { abilities with Cha = abilities.Cha + amount }
+    | Strength ->
+        { abilities with
+            Str = abilities.Str + amount }
+    | Dexterity ->
+        { abilities with
+            Dex = abilities.Dex + amount }
+    | Constitution ->
+        { abilities with
+            Con = abilities.Con + amount }
+    | Intelligence ->
+        { abilities with
+            Int = abilities.Int + amount }
+    | Wisdom ->
+        { abilities with
+            Wis = abilities.Wis + amount }
+    | Charisma ->
+        { abilities with
+            Cha = abilities.Cha + amount }
 
 let private require (rules: (bool * string) list) : Validation<unit, string> =
     match rules |> List.filter (fst >> not) |> List.map snd with
@@ -207,7 +240,8 @@ let private require (rules: (bool * string) list) : Validation<unit, string> =
     | errors -> Error errors
 
 let private text (label: string) (limit: int) (value: string) =
-    [ value.Trim() <> "", $"{label} is empty"; value.Length <= limit, $"{label} is longer than {limit} characters" ]
+    [ value.Trim() <> "", $"{label} is empty"
+      value.Length <= limit, $"{label} is longer than {limit} characters" ]
 
 let private optionalText (label: string) (limit: int) (value: string) =
     [ value.Length <= limit, $"{label} is longer than {limit} characters" ]
@@ -228,7 +262,11 @@ let pc (choice: PcChoice) : Validation<Setup.PcSpec, string> =
 
         let! classKit =
             kit choice.Class
-            |> Result.requireSome [ $"""{label}: unknown class '{choice.Class}'; use one of {Srd.classes |> List.filter (fun data -> (kit data.Key).IsSome) |> List.map _.Key |> String.concat ", "}""" ]
+            |> Result.requireSome
+                [ $"""{label}: unknown class '{choice.Class}'; use one of {Srd.classes
+                                                                           |> List.filter (fun data -> (kit data.Key).IsSome)
+                                                                           |> List.map _.Key
+                                                                           |> String.concat ", "}""" ]
 
         do!
             require (
@@ -275,9 +313,11 @@ let opening (choice: WorldChoice) : Validation<Setup.OpeningSpec, string> =
                 @ text "the starting place's looks" maxLine choice.PlaceLooks
                 @ optionalText "the weather" maxLine choice.Weather
                 @ [ choice.StartHour >= 0 && choice.StartHour <= 23, "the starting hour is 0 to 23"
-                    not choice.Party.IsEmpty && choice.Party.Length <= maxParty, $"the party is 1 to {maxParty} characters"
+                    not choice.Party.IsEmpty && choice.Party.Length <= maxParty,
+                    $"the party is 1 to {maxParty} characters"
                     // Distinct as ids: "Wren" and "Wren." would both answer to "Wren" in the text.
-                    (choice.Party |> List.map (fun pc -> Slug.ofName pc.Name) |> List.distinct |> List.length) = choice.Party.Length,
+                    (choice.Party |> List.map (fun pc -> Slug.ofName pc.Name) |> List.distinct |> List.length) =
+                        choice.Party.Length,
                     "two characters share a name" ]
             )
 

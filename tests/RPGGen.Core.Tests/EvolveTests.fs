@@ -21,13 +21,19 @@ let private place id =
 let tests =
     testList
         "evolve"
-        [ test "visited holds the start and every place the party moved to, not places only created or reached by others" {
+        [ test
+              "visited holds the start and every place the party moved to, not places only created or reached by others" {
               let events =
                   [ StoryBegan(bible, shore)
                     LocationCreated(place shore)
                     LocationCreated(place cave)
                     LocationCreated(place tower)
-                    ExitAdded(shore, { To = tower; Label = "a path"; Tags = Set.empty })
+                    ExitAdded(
+                        shore,
+                        { To = tower
+                          Label = "a path"
+                          Tags = Set.empty }
+                    )
                     PartyMoved(cave, [ mira ])
                     CharacterMoved(mira, tower) ]
 

@@ -10,7 +10,10 @@ open FSharp.Control
 
 /// MiB in use on the first GPU, from `nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits`.
 let readUsed (output: string) : Result<int, string> =
-    match output.Split('\n', StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries) |> Array.tryHead with
+    match
+        output.Split('\n', StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
+        |> Array.tryHead
+    with
     | Some line ->
         match Int32.TryParse line with
         | true, megabytes -> Ok megabytes
@@ -62,7 +65,10 @@ let readingLimit = TimeSpan.FromSeconds 10.0
 let used (ct: CancellationToken) =
     task {
         let! output =
-            outputWithin readingLimit (ProcessStartInfo("nvidia-smi", "--query-gpu=memory.used --format=csv,noheader,nounits")) ct
+            outputWithin
+                readingLimit
+                (ProcessStartInfo("nvidia-smi", "--query-gpu=memory.used --format=csv,noheader,nounits"))
+                ct
 
         return output |> Result.bind readUsed
     }
@@ -105,7 +111,8 @@ let waitUntilAtMost
             match last with
             | _ when ct.IsCancellationRequested -> Error "cancelled"
             | Some(Ok megabytes) when megabytes > limit ->
-                Error $"GPU memory still {megabytes} MiB after {timeout.TotalSeconds} s (waiting for {limit} MiB or less)"
+                Error
+                    $"GPU memory still {megabytes} MiB after {timeout.TotalSeconds} s (waiting for {limit} MiB or less)"
             | Some(Error "cancelled")
             | None -> Error $"no GPU memory reading within {timeout.TotalSeconds} s"
             | Some reading -> reading

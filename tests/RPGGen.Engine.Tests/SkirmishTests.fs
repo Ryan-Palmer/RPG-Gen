@@ -1,0 +1,119 @@
+/// The `skirmish` cassette (#99): two wolves on the compass beach and a fight played to its end, replayed with no GPU.
+/// Round pages change with any prompt or schema change of a fight's calls; re-record with
+///   dotnet run --project src/RPGGen.Eval -- play --skirmish --record tests/RPGGen.Engine.Tests/cassettes/skirmish
+/// (delete the old folder first).
+module RPGGen.Engine.Tests.SkirmishTests
+
+open System
+open System.IO
+open System.Threading
+open Expecto
+open FSharp.Control
+open RPGGen.Core
+open RPGGen.Engine
+
+let private cassette = Path.Combine(AppContext.BaseDirectory, "cassettes", "skirmish")
+
+/// The header `play` records with.
+let private header: StoryHeader =
+    { LogVersion = Store.currentLogVersion
+      Id = "skirmish"
+      Title = "replay"
+      Seed = 42UL
+      Created = DateTimeOffset.UnixEpoch
+      Parent = None
+      Style = None }
+
+let private playAll () : Threading.Tasks.Task<Page list> =
+    task {
+        use http = Cassette.httpClient (Cassette.Replay cassette)
+        let engine = Pipeline.create http Llm.defaults
+        let ct = CancellationToken.None
+        let! opening = Pipeline.opening engine Samples.compass ignore ct
+
+        let first =
+            Expect.wantOk (opening |> Result.bind (Samples.withSetup Samples.skirmishSetup)) "the opening replays"
+
+        return!
+            TaskSeq.ofList Samples.skirmishScript
+            |> TaskSeq.foldAsync
+                (fun (pages: Page list) input ->
+                    task {
+                        let! turn = Pipeline.turn engine header pages input ignore ct
+                        return pages @ [ Expect.wantOk turn $"the turn '{input}' replays" ]
+                    })
+                [ first ]
+    }
+
+let private roundKeys = [ "foefallbacks"; "harmdropped"; "xpdropped" ]
+
+[<Tests>]
+let tests =
+    testList
+        "skirmish (cassette)"
+        [ testTask "a party attack starts a fight that plays to its end" {
+              let! pages = playAll ()
+              let events = pages |> List.collect _.Events
+              let rounds = pages |> List.filter _.Round.IsSome
+              Expect.equal (events |> List.filter _.IsFightBegan |> List.length) 1 "one fight began"
+              Expect.equal (events |> List.filter _.IsFightEnded |> List.length) 1 "and ended"
+              Expect.isGreaterThanOrEqual rounds.Length 2 "at least two round pages"
+              Expect.equal pages[1].Round (Some 1) "the attack's page is round 1"
+              Expect.equal (rounds |> List.choose _.Round) [ 1 .. rounds.Length ] "rounds in order"
+              Expect.isNone (Evolve.ofPages pages).Combat "no fight runs at the end"
+              Expect.isNone (List.last pages).Round "the last page is after the fight"
+          }
+
+          testTask "round pages keep every invariant, carry their counts, and take no harm or XP from the Resolver" {
+              let! pages = playAll ()
+              let worlds = pages |> List.scan (fun before page -> Evolve.fold before page.Events) Evolve.empty
+
+              for (before, after), page in List.zip (List.pairwise worlds) pages do
+                  Expect.equal (Invariants.check before after) [] $"page {page.Number}"
+                  Expect.equal (Invariants.checkPage before page) [] $"page {page.Number} turns"
+
+                  match before.Combat, page.Round with
+                  | _, Some _ ->
+                      for key in roundKeys do
+                          Expect.isTrue (page.Timings.ContainsKey key) $"page {page.Number} records {key}"
+
+                      let fight =
+                          (Evolve.fold before (page.Events |> List.takeWhile _.IsFightBegan |> List.truncate 1)).Combat
+                          |> Option.orElse before.Combat
+                          |> Option.get
+
+                      let inFight id = fight.Order |> List.exists (fun combatant -> combatant.Id = id)
+
+                      for op in page.Requested do
+                          match op with
+                          | Damage(who, _, _, _) ->
+                              Expect.isFalse (inFight who) $"page {page.Number}: no Resolver harm to {who}"
+                          | AwardXp _ -> failtestf "page %d: the Resolver's AwardXp was kept" page.Number
+                          | _ -> ()
+                  | _, None ->
+                      for key in roundKeys do
+                          Expect.isFalse (page.Timings.ContainsKey key) $"page {page.Number} has no {key}"
+          }
+
+          testTask "fight XP comes from code, once, when the fight is won" {
+              let! pages = playAll ()
+
+              let ending =
+                  pages
+                  |> List.collect _.Events
+                  |> List.pick (function
+                      | FightEnded how -> Some how
+                      | _ -> None)
+
+              let fightXp = pages |> List.filter _.Round.IsSome |> List.collect _.Events |> List.filter _.IsXpGained
+
+              if ending = FightEnd.Won then
+                  Expect.isNonEmpty fightXp "XP for the won fight"
+                  // Two wolves at 50 XP each, shared between Mira and Bram (if both live).
+                  Expect.isTrue
+                      (fightXp
+                       |> List.forall (function
+                           | XpGained(_, amount) -> amount >= 50
+                           | _ -> false))
+                      "the stat-block XP"
+          } ]

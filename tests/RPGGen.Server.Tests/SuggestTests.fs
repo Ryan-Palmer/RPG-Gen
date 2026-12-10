@@ -23,7 +23,8 @@ let private suggesting (calls: int ref) (answer: Result<Schema.Suggestions, stri
         fun _ _ ->
             Interlocked.Increment &calls.contents |> ignore
             Task.FromResult answer
-      RollWorld = fun _ _ -> Task.FromResult(Error "not used") }
+      RollWorld = fun _ _ -> Task.FromResult(Error "not used")
+      Ask = fun _ _ _ -> Task.FromResult(Error "not used") }
 
 /// The fixture stored under a story id of its own (scribes are per id and live as long as the process).
 let private stored () =
@@ -126,7 +127,12 @@ let tests =
               let root, stories, id = stored ()
 
               try
-                  let! status, text = get stories (suggesting (ref 0) (Error "the suggester's answer could not be read\n{raw reply}")) id
+                  let! status, text =
+                      get
+                          stories
+                          (suggesting (ref 0) (Error "the suggester's answer could not be read\n{raw reply}"))
+                          id
+
                   Expect.equal status 502 "bad gateway"
                   Expect.isFalse ((text: string).Contains "raw reply") "only the reader's line"
               finally

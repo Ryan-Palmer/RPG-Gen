@@ -10,6 +10,7 @@ export interface StoryHeader {
   Parent?: { Story: string; Page: number };
   /** The cover drawn for the library (#38), relative to the story folder; missing until drawn. */
   Cover?: string;
+  Style?: string; // the art style preset its pictures are drawn in (#10); none: the world's own
 }
 
 export interface Shot {
@@ -116,10 +117,26 @@ export interface PlaceView {
   Exits: ExitView[];
 }
 
+/** A chapter (#39): code decides where it begins (Server/Chapters.fs). First and Last are page numbers. */
+export interface ChapterView {
+  Number: number;
+  Title: string;
+  First: number;
+  Last: number;
+}
+
+/** A question asked at the table and the DM's answer (#120). */
+export interface AsideView {
+  Question: string;
+  Answer: string;
+}
+
 export interface JournalEntry {
   Number: number;
   Input: string;
   Summary: string;
+  /** Questions asked at the table while this was the latest page (#120), oldest first. */
+  Asides?: AsideView[];
 }
 
 export type RollOutcome =
@@ -178,6 +195,7 @@ export interface StoryView {
   Quests: QuestView[];
   Places: PlaceView[];
   Journal: JournalEntry[];
+  Chapters: ChapterView[];
   Dice: PageDice[];
   Names: Record<string, string>;
   Clock: string;
@@ -372,11 +390,17 @@ export interface AbilityChoice {
   Field: string; // its field in Suggested and PcChoice.Array
 }
 
+/** An art style preset (#10): every picture of a story is drawn in the one chosen in the wizard. */
+export interface StyleView {
+  Key: string;
+  Name: string;
+}
+
 export interface CreationView {
   Classes: ClassView[];
   Abilities: AbilityChoice[];
   StandardArray: number[];
-  ArtStyle: string;
+  Styles: StyleView[]; // the default first
   MaxParty: number;
   MaxTitle: number;
   MaxName: number;
@@ -410,8 +434,11 @@ export interface WorldChoice {
   Party: PcChoice[];
 }
 
+/** A world written in the wizard, with its art style preset (#10; a `StyleView` key, whose prompt replaces ArtStyle). */
+export type Written = { World: WorldChoice; Style: string };
+
 /** What a new story begins from: one of the tales, or a world written in the wizard. */
-export type Beginning = { Tale: string } | { World: WorldChoice };
+export type Beginning = { Tale: string } | Written;
 
 export const getCreation = () => getJson<CreationView>("/api/creation");
 
@@ -486,6 +513,27 @@ export interface Suggestions {
 /** Ask for suggested moves; 409 while a turn is being written. `signal` aborts the request (and the model call). */
 export const getSuggestions = (id: string, signal: AbortSignal) =>
   getJson<Suggestions>(`/api/stories/${encodeURIComponent(id)}/suggestions`, { signal });
+
+/** The DM's answer to a question between pages (#120). Never a page; no time passes; not stored. */
+export interface TableAnswer {
+  Page: number;
+  Question: string;
+  Answer: string;
+  /** rules: code read the party's sheets; dm: the asker (the model, on the players' view). */
+  Source: "rules" | "dm";
+  /** The `/check` command a roll would need, offered as a button that fills the quill. */
+  Check?: string;
+  /** The check's skill, as the page names it. */
+  Skill?: string;
+}
+
+/** Ask the DM; 409 while a turn is being written (for a question the model answers). */
+export const ask = (id: string, question: string) =>
+  getJson<TableAnswer>(`/api/stories/${encodeURIComponent(id)}/ask`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ Question: question }),
+  });
 
 /** Would this command be refused now? Its reason, or undefined when it fits (free text always fits). */
 export async function checkCommand(id: string, input: string): Promise<string | undefined> {

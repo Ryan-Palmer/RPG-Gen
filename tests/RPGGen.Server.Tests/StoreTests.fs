@@ -13,7 +13,9 @@ let private header (id: string) (created: DateTimeOffset) : StoryHeader =
       Id = id
       Title = $"title of {id}"
       Seed = 7UL
-      Created = created; Parent = None }
+      Created = created
+      Parent = None
+      Style = None }
 
 /// The least a page needs: a number and some narration to tell pages apart.
 let private page (number: int) : Page =
@@ -26,6 +28,7 @@ let private page (number: int) : Page =
       Requested = []
       Rejected = []
       Repaired = false
+      Asides = None
       FirstOps = None
       FirstRejected = None
       Events = []
@@ -58,8 +61,7 @@ let private withStories (test: Store.StoriesRoot -> unit) =
 let private day (number: int) = DateTimeOffset(2026, 12, number, 0, 0, 0, TimeSpan.Zero)
 
 /// Create a story that must not exist yet.
-let private create stories (story: StoryHeader) =
-    Expect.wantOk (Store.create stories story) $"created {story.Id}"
+let private create stories (story: StoryHeader) = Expect.wantOk (Store.create stories story) $"created {story.Id}"
 
 /// Add a page that must be stored.
 let private append stories (id: string) (page: Page) =
@@ -69,7 +71,24 @@ let private append stories (id: string) (page: Page) =
 let tests =
     testList
         "store"
-        [ test "create, append and load round-trip the header and pages" {
+        [ test
+              "a header's art style preset: omitted when None, and a story.json from before presets reads as None (#10)" {
+              let plain = header "plain" (day 1)
+              Expect.isFalse ((Json.serialize plain).Contains "Style") "None is omitted"
+
+              let styled =
+                  { plain with
+                      Style = Some "watercolour" }
+
+              Expect.equal (Json.deserialize<StoryHeader>(Json.serialize styled)) (Ok styled) "round-trips"
+
+              let old =
+                  """{"LogVersion":1,"Id":"old","Title":"An old tale","Seed":7,"Created":"2026-12-08T10:00:00+00:00"}"""
+
+              Expect.equal (Json.deserialize<StoryHeader> old |> Result.map _.Style) (Ok None) "no field: None"
+          }
+
+          test "create, append and load round-trip the header and pages" {
               withStories (fun stories ->
                   let story = header "round-trip" (day 1)
                   let pages = [ page 0; page 1; page 2 ]
@@ -95,6 +114,7 @@ let tests =
                   let middle = header "a-middle" (day 2)
                   let newest = header "b-newest" (day 3)
                   let oldest = header "c-oldest" (day 1)
+
                   for story in [ newest; oldest; middle ] do
                       create stories story
                       append stories story.Id (page 0)
@@ -120,10 +140,18 @@ let tests =
                   // Interrupted while the opening was being written: only half a page.
                   let torn = header "torn-opening" (day 3)
                   create stories torn
-                  File.WriteAllText(Path.Combine(Store.folder stories torn.Id, "pages.jsonl"), (Json.serialize (page 0)).Substring(0, 30))
+
+                  File.WriteAllText(
+                      Path.Combine(Store.folder stories torn.Id, "pages.jsonl"),
+                      (Json.serialize (page 0)).Substring(0, 30)
+                  )
 
                   Expect.equal (Store.list stories) [ opened ] "only the story with a page"
-                  Expect.isTrue (Directory.Exists(Store.folder stories interrupted.Id)) "the interrupted story's folder stays"
+
+                  Expect.isTrue
+                      (Directory.Exists(Store.folder stories interrupted.Id))
+                      "the interrupted story's folder stays"
+
                   Expect.isTrue (Directory.Exists(Store.folder stories torn.Id)) "so does the torn one's"
 
                   // Its opening stored after all (another server still writing it): it is listed.
@@ -185,8 +213,9 @@ let tests =
 
                   // The temp file held by someone else: the tear-out cannot write it.
                   let failed =
-                      using (new FileStream(pagesFile + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None)) (fun _ ->
-                          Store.tearOut stories story.Id)
+                      using
+                          (new FileStream(pagesFile + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+                          (fun _ -> Store.tearOut stories story.Id)
 
                   match failed with
                   | Ok() -> failtest "torn out without writing"
@@ -296,9 +325,13 @@ let tests =
           test "only ids of the shape Store gives are story ids" {
               let made = Store.newStoryId "The Silver Compass!" (day 9)
               Expect.isTrue (Store.isStoryId made) made
-              Expect.isTrue (Store.isStoryId (Store.newStoryId (String.replicate 30 "a long title ") (day 9))) "a long title is cut"
 
-              for bad in [ ""; ".."; "../x"; "a/b"; @"a\b"; "Upper"; "a--b"; "-a"; "a b"; "c:"; String.replicate 121 "a" ] do
+              Expect.isTrue
+                  (Store.isStoryId (Store.newStoryId (String.replicate 30 "a long title ") (day 9)))
+                  "a long title is cut"
+
+              for bad in
+                  [ ""; ".."; "../x"; "a/b"; @"a\b"; "Upper"; "a--b"; "-a"; "a b"; "c:"; String.replicate 121 "a" ] do
                   Expect.isFalse (Store.isStoryId bad) bad
           }
 
@@ -311,10 +344,14 @@ let tests =
 
                   let root = Path.GetTempPath()
 
-                  for outcome in [ Store.tearOut stories "not-a-story"; Store.tearOut stories "missing"; Store.tearOut stories "../x" ] do
+                  for outcome in
+                      [ Store.tearOut stories "not-a-story"
+                        Store.tearOut stories "missing"
+                        Store.tearOut stories "../x" ] do
                       match outcome with
                       | Ok() -> failtest "torn out"
-                      | Error error -> Expect.isFalse (error.Contains root || error.Contains "\\" || error.Contains "/") error
+                      | Error error ->
+                          Expect.isFalse (error.Contains root || error.Contains "\\" || error.Contains "/") error
 
                   Expect.equal (File.ReadAllLines(Path.Combine(notStory, "pages.jsonl"))).Length 2 "nothing torn out"
 
@@ -346,7 +383,11 @@ let tests =
                   let now = DateTimeOffset(2026, 12, 9, 10, 15, 0, TimeSpan.FromHours 5.0)
                   let baseId = Store.newStoryId "The Silver Compass" now
                   Expect.equal baseId "20261209-051500-the-silver-compass" "the stamp is UTC"
-                  let make id = { header id now with Title = "The Silver Compass" }
+
+                  let make id =
+                      { header id now with
+                          Title = "The Silver Compass" }
+
                   let first = Expect.wantOk (Store.createUnique stories make baseId) "the first"
                   append stories first.Id (page 0)
                   let second = Expect.wantOk (Store.createUnique stories make baseId) "the second"
@@ -416,7 +457,12 @@ let tests =
                   Expect.wantOk (Store.appendPicture stories "redrawn" (drawn 1 "pages/1.png" "first")) "first"
                   Expect.wantOk (Store.appendPicture stories "redrawn" (drawn 1 "pages/1.png" "second")) "second"
                   Expect.wantOk (Store.appendPicture stories "redrawn" (drawn 7 "pages/7.png" "no such page")) "orphan"
-                  File.AppendAllText(Path.Combine(Store.folder stories "redrawn", "pictures.jsonl"), "{\"Number\":0,\"Ima")
+
+                  File.AppendAllText(
+                      Path.Combine(Store.folder stories "redrawn", "pictures.jsonl"),
+                      "{\"Number\":0,\"Ima"
+                  )
+
                   let loaded = Expect.wantOk (Store.load stories "redrawn") "a cut-off line never costs the story"
                   Expect.equal loaded.Pages[1].ImagePrompt (Some "second") "the latest drawing"
                   Expect.equal loaded.Pages[0] (page 0) "the cut-off line is skipped"
@@ -427,7 +473,14 @@ let tests =
               withStories (fun stories ->
                   create stories (header "older" (day 1))
                   append stories "older" (page 0)
-                  append stories "older" { page 1 with Image = Some "pages/1.png"; ImagePrompt = Some "old" }
+
+                  append
+                      stories
+                      "older"
+                      { page 1 with
+                          Image = Some "pages/1.png"
+                          ImagePrompt = Some "old" }
+
                   let loaded = Expect.wantOk (Store.load stories "older") "loads with no pictures.jsonl"
                   Expect.equal loaded.Pages[1].Image (Some "pages/1.png") "its own picture")
           }
@@ -438,17 +491,32 @@ let tests =
                   [ 0..2 ] |> List.iter (page >> append stories "torn")
 
                   for number in [ 0..2 ] do
-                      Expect.wantOk (Store.appendPicture stories "torn" (drawn number $"pages/{number}.png" $"shot {number}")) "recorded"
+                      Expect.wantOk
+                          (Store.appendPicture stories "torn" (drawn number $"pages/{number}.png" $"shot {number}"))
+                          "recorded"
 
                   Expect.wantOk (Store.tearOut stories "torn") "torn out"
                   Expect.wantOk (Store.keepPicturesUpTo stories "torn" 1) "trimmed"
                   // Page 2 written again: until its own picture is drawn it has none, never the torn page's.
-                  append stories "torn" { page 2 with Narration = "another page 2" }
+                  append
+                      stories
+                      "torn"
+                      { page 2 with
+                          Narration = "another page 2" }
+
                   let loaded = Expect.wantOk (Store.load stories "torn") "loads"
-                  Expect.equal (loaded.Pages |> List.map _.Image) [ Some "pages/0.png"; Some "pages/1.png"; None ] "only kept pictures"
+
+                  Expect.equal
+                      (loaded.Pages |> List.map _.Image)
+                      [ Some "pages/0.png"; Some "pages/1.png"; None ]
+                      "only kept pictures"
+
                   create stories (header "plain" (day 2))
                   Expect.wantOk (Store.keepPicturesUpTo stories "plain" 0) "nothing to trim is fine"
-                  Expect.isFalse (File.Exists(Path.Combine(Store.folder stories "plain", "pictures.jsonl"))) "and makes no file")
+
+                  Expect.isFalse
+                      (File.Exists(Path.Combine(Store.folder stories "plain", "pictures.jsonl")))
+                      "and makes no file")
           }
 
           test "a torn last picture line is left out on load and cut off by the next picture, as pages are" {
@@ -459,19 +527,31 @@ let tests =
                   Expect.wantOk (Store.appendPicture stories "torn-picture" (drawn 1 "pages/1.png" "one")) "recorded"
                   File.AppendAllText(file, "{\"Number\":2,\"Ima") // a write cut short
                   let loaded = Expect.wantOk (Store.load stories "torn-picture") "the story loads"
-                  Expect.equal (loaded.Pages |> List.map _.Image) [ None; Some "pages/1.png"; None ] "the torn line is left out"
+
+                  Expect.equal
+                      (loaded.Pages |> List.map _.Image)
+                      [ None; Some "pages/1.png"; None ]
+                      "the torn line is left out"
+
                   Expect.wantOk (Store.appendPicture stories "torn-picture" (drawn 2 "pages/2.png" "two")) "recorded"
 
                   Expect.equal
                       (File.ReadAllText file)
-                      (String.concat "" [ for picture in [ drawn 1 "pages/1.png" "one"; drawn 2 "pages/2.png" "two" ] -> Json.serialize picture + "\n" ])
+                      (String.concat
+                          ""
+                          [ for picture in [ drawn 1 "pages/1.png" "one"; drawn 2 "pages/2.png" "two" ] ->
+                                Json.serialize picture + "\n" ])
                       "exactly the whole lines: the torn one cut off, the new one after"
 
                   // An unended last line that is a whole picture is kept and gets its newline.
                   File.WriteAllText(file, Json.serialize (drawn 0 "pages/0.png" "zero"))
                   Expect.wantOk (Store.appendPicture stories "torn-picture" (drawn 1 "pages/1.png" "one")) "recorded"
                   let reloaded = Expect.wantOk (Store.load stories "torn-picture") "loads"
-                  Expect.equal (reloaded.Pages |> List.map _.Image) [ Some "pages/0.png"; Some "pages/1.png"; None ] "both kept")
+
+                  Expect.equal
+                      (reloaded.Pages |> List.map _.Image)
+                      [ Some "pages/0.png"; Some "pages/1.png"; None ]
+                      "both kept")
           }
 
           test "a fork copies pages 0..n, their picture lines and the pictures they use, and links to its parent" {
@@ -481,7 +561,10 @@ let tests =
                   let parentFolder = Store.folder stories "parent"
 
                   for number in [ 0..3 ] do
-                      Expect.wantOk (Store.appendPicture stories "parent" (drawn number $"pages/{number}.png" $"shot {number}")) "recorded"
+                      Expect.wantOk
+                          (Store.appendPicture stories "parent" (drawn number $"pages/{number}.png" $"shot {number}"))
+                          "recorded"
+
                       Directory.CreateDirectory(Path.Combine(parentFolder, "pages")) |> ignore
                       File.WriteAllText(Path.Combine(parentFolder, "pages", $"{number}.png"), $"picture {number}")
 
@@ -495,20 +578,43 @@ let tests =
                   let child = Expect.wantOk (Store.load stories forked.Id) "the fork loads"
                   Expect.equal child.Header.Parent forked.Parent "the link is stored"
                   Expect.equal (child.Pages |> List.map _.Number) [ 0; 1 ] "pages 0..1"
-                  Expect.equal (child.Pages |> List.map _.Narration) [ "narration of page 0"; "narration of page 1" ] "the parent's text"
-                  Expect.equal (child.Pages |> List.map _.Image) [ Some "pages/0.png"; Some "pages/1.png" ] "their pictures"
+
+                  Expect.equal
+                      (child.Pages |> List.map _.Narration)
+                      [ "narration of page 0"; "narration of page 1" ]
+                      "the parent's text"
+
+                  Expect.equal
+                      (child.Pages |> List.map _.Image)
+                      [ Some "pages/0.png"; Some "pages/1.png" ]
+                      "their pictures"
 
                   let childFolder = Store.folder stories forked.Id
                   Expect.isTrue (File.Exists(Path.Combine(childFolder, "pages", "1.png"))) "page 1's picture copied"
-                  Expect.isFalse (File.Exists(Path.Combine(childFolder, "pages", "2.png"))) "later pictures left behind"
-                  Expect.equal (File.ReadAllLines(Path.Combine(childFolder, "pictures.jsonl")).Length) 2 "two picture lines"
 
-                  Expect.equal (File.ReadAllText(Path.Combine(parentFolder, "pages.jsonl"))) before "the parent is untouched"
+                  Expect.isFalse
+                      (File.Exists(Path.Combine(childFolder, "pages", "2.png")))
+                      "later pictures left behind"
+
+                  Expect.equal
+                      (File.ReadAllLines(Path.Combine(childFolder, "pictures.jsonl")).Length)
+                      2
+                      "two picture lines"
+
+                  Expect.equal
+                      (File.ReadAllText(Path.Combine(parentFolder, "pages.jsonl")))
+                      before
+                      "the parent is untouched"
+
                   Expect.equal (Store.list stories |> List.length) 2 "both in the library"
 
                   // The fork is its own story: a page appended to it never reaches the parent.
                   append stories forked.Id (page 2)
-                  Expect.equal (Expect.wantOk (Store.load stories "parent") "parent loads").Pages.Length 4 "parent still has four")
+
+                  Expect.equal
+                      (Expect.wantOk (Store.load stories "parent") "parent loads").Pages.Length
+                      4
+                      "parent still has four")
           }
 
           test "a fork of a page that does not exist, or of no story, is an Error and writes nothing" {
@@ -518,7 +624,17 @@ let tests =
                   Expect.isError (Store.fork stories "short" 1 1UL (day 2)) "past the last page"
                   Expect.isError (Store.fork stories "short" -1 1UL (day 2)) "before the first"
                   Expect.isError (Store.fork stories "nobody" 0 1UL (day 2)) "no such story"
-                  Expect.equal (Directory.GetDirectories(string (match stories with Store.StoriesRoot root -> root)) |> Array.length) 1 "only the parent's folder")
+
+                  Expect.equal
+                      (Directory.GetDirectories(
+                          string (
+                              match stories with
+                              | Store.StoriesRoot root -> root
+                          )
+                       )
+                       |> Array.length)
+                      1
+                      "only the parent's folder")
           }
 
           test "the tear-out rewrite of pictures.jsonl goes through a temp file and leaves none behind" {
@@ -528,7 +644,12 @@ let tests =
                   let folder = Store.folder stories "rewritten"
 
                   for number in [ 0..2 ] do
-                      Expect.wantOk (Store.appendPicture stories "rewritten" (drawn number $"pages/{number}.png" $"shot {number}")) "recorded"
+                      Expect.wantOk
+                          (Store.appendPicture
+                              stories
+                              "rewritten"
+                              (drawn number $"pages/{number}.png" $"shot {number}"))
+                          "recorded"
 
                   // A stale temp file from a crash is overwritten, not read.
                   File.WriteAllText(Path.Combine(folder, "pictures.jsonl.tmp"), "junk")
@@ -537,7 +658,10 @@ let tests =
 
                   Expect.equal
                       (File.ReadAllText(Path.Combine(folder, "pictures.jsonl")))
-                      (String.concat "" [ for number in [ 0..1 ] -> Json.serialize (drawn number $"pages/{number}.png" $"shot {number}") + "\n" ])
+                      (String.concat
+                          ""
+                          [ for number in [ 0..1 ] ->
+                                Json.serialize (drawn number $"pages/{number}.png" $"shot {number}") + "\n" ])
                       "the kept lines, each ended")
           }
 
@@ -548,20 +672,39 @@ let tests =
                   let fight =
                       { Round = 1
                         Order =
-                          [ { Id = mira; Side = PartySide; Initiative = 15; Zone = None }
-                            { Id = wolf; Side = FoeSide; Initiative = 11; Zone = Some Far } ]
+                          [ { Id = mira
+                              Side = PartySide
+                              Initiative = 15
+                              Zone = None }
+                            { Id = wolf
+                              Side = FoeSide
+                              Initiative = 11
+                              Zone = Some Far } ]
                         Timers = []
                         DeathSaves = Map.empty
                         StartedOnPage = 1 }
 
-                  let round number events = { page number with Round = Some number; Events = events }
+                  let round number events =
+                      { page number with
+                          Round = Some number
+                          Events = events }
 
                   let pages =
-                      [ { page 0 with Events = [ StoryBegan(Evolve.emptyBible, LocationId "shore") ] }
-                        { round 1 [ FightBegan fight ] with Defaulted = Some [ mira ] }
-                        round 2 [ RoundBegan 2; ZoneChanged(wolf, Close); RoundTimerSet { Who = wolf; Condition = Prone; EndsAfterRound = 3 } ]
+                      [ { page 0 with
+                            Events = [ StoryBegan(Evolve.emptyBible, LocationId "shore") ] }
+                        { round 1 [ FightBegan fight ] with
+                            Defaulted = Some [ mira ] }
+                        round
+                            2
+                            [ RoundBegan 2
+                              ZoneChanged(wolf, Close)
+                              RoundTimerSet
+                                  { Who = wolf
+                                    Condition = Prone
+                                    EndsAfterRound = 3 } ]
                         round 3 [ RoundBegan 3; DeathSaveRolled(mira, { Successes = 1; Failures = 1 }) ]
-                        { page 4 with Events = [ FightEnded FightEnd.Won ] } ]
+                        { page 4 with
+                            Events = [ FightEnded FightEnd.Won ] } ]
 
                   create stories (header "brawl" (day 1))
                   pages |> List.iter (append stories "brawl")
@@ -583,7 +726,10 @@ let tests =
                   Expect.wantOk (Store.tearOut stories "brawl") "round 3 torn out"
                   let back = Evolve.ofPages (Expect.wantOk (Store.load stories "brawl") "loads").Pages
                   Expect.equal back (worldAt 3) "back to round 2"
-                  Expect.isEmpty (back.Combat |> Option.map _.DeathSaves |> Option.defaultValue Map.empty) "no tally before round 3")
+
+                  Expect.isEmpty
+                      (back.Combat |> Option.map _.DeathSaves |> Option.defaultValue Map.empty)
+                      "no tally before round 3")
           }
 
           // A frozen log written before the combat events (#95): a real smoke run of 8 Dec, copied verbatim (only
@@ -594,15 +740,21 @@ let tests =
               Expect.equal story.Pages.Length 9 "every page"
               let world = Evolve.ofPages story.Pages
               Expect.isNone world.Combat "no fight"
-              Expect.isNonEmpty (world.Characters.Values |> Seq.filter (fun character -> character.Kind = NonPlayer)) "it has NPCs"
 
-              let worlds = story.Pages |> List.scan (fun world page -> Evolve.fold world page.Events) Evolve.empty |> List.tail
+              Expect.isNonEmpty
+                  (world.Characters.Values |> Seq.filter (fun character -> character.Kind = NonPlayer))
+                  "it has NPCs"
+
+              let worlds =
+                  story.Pages |> List.scan (fun world page -> Evolve.fold world page.Events) Evolve.empty |> List.tail
 
               for before, after in List.pairwise worlds do
                   Expect.isEmpty (Invariants.check before after) "no broken invariants"
 
               for index in 1 .. story.Pages.Length - 1 do
-                  Expect.isEmpty (Invariants.checkPage worlds[index - 1] story.Pages[index]) $"no broken page invariants on page {index}"
+                  Expect.isEmpty
+                      (Invariants.checkPage worlds[index - 1] story.Pages[index])
+                      $"no broken page invariants on page {index}"
 
               for page in story.Pages do
                   let line = Json.serialize page
@@ -614,6 +766,8 @@ let tests =
                   for event in page.Events do
                       match event with
                       | CharacterCreated character ->
-                          Expect.isFalse ((Json.serialize character).Contains "\"StatBlock\":") $"{character.Name} writes back without a stat block"
+                          Expect.isFalse
+                              ((Json.serialize character).Contains "\"StatBlock\":")
+                              $"{character.Name} writes back without a stat block"
                       | _ -> ()
           } ]

@@ -17,8 +17,19 @@ let private leading = set [ "a"; "an"; "the"; "its"; "his"; "her"; "their" ]
 /// Nouns that end in "ing" (an -ing word is otherwise a verb: a pose, a motion, a look).
 let private ingNouns =
     set
-        [ "clothing"; "earring"; "string"; "carving"; "painting"; "binding"; "lining"; "padding"; "stocking"
-          "building"; "ceiling"; "morning"; "evening" ]
+        [ "clothing"
+          "earring"
+          "string"
+          "carving"
+          "painting"
+          "binding"
+          "lining"
+          "padding"
+          "stocking"
+          "building"
+          "ceiling"
+          "morning"
+          "evening" ]
 
 /// -ing words that hold or wear something: what follows can be drawn.
 let private holdingWords =
@@ -26,8 +37,29 @@ let private holdingWords =
 
 let private prepositions =
     set
-        [ "from"; "through"; "behind"; "at"; "with"; "into"; "out"; "over"; "across"; "in"; "on"; "under"; "along"
-          "toward"; "towards"; "around"; "by"; "of"; "past"; "up"; "down"; "beside"; "near" ]
+        [ "from"
+          "through"
+          "behind"
+          "at"
+          "with"
+          "into"
+          "out"
+          "over"
+          "across"
+          "in"
+          "on"
+          "under"
+          "along"
+          "toward"
+          "towards"
+          "around"
+          "by"
+          "of"
+          "past"
+          "up"
+          "down"
+          "beside"
+          "near" ]
 
 /// Words before which a piece is cut, the rest dropped: the figure is said to be hard to see.
 let private hidingWords = set [ "partially"; "obscured"; "hidden"; "half-hidden" ]
@@ -36,8 +68,7 @@ let private hidingWords = set [ "partially"; "obscured"; "hidden"; "half-hidden"
 let private sensory =
     Regex(@"\b(smell|scent|stench|reek|odour|odor|sound|noise|voice)(s|es|ed|ing)?\b", RegexOptions.IgnoreCase)
 
-let private wordsOf (text: string) =
-    text.Split(' ', StringSplitOptions.RemoveEmptyEntries) |> List.ofArray
+let private wordsOf (text: string) = text.Split(' ', StringSplitOptions.RemoveEmptyEntries) |> List.ofArray
 
 let private bare (word: string) = word.Trim(''', '"', '(', ')').ToLowerInvariant()
 
@@ -46,8 +77,7 @@ let isIngWord (word: string) =
     let lower = bare word
     lower.Length >= 6 && lower.EndsWith "ing" && not (ingNouns.Contains lower)
 
-let private firstWord (text: string) =
-    wordsOf text |> List.tryHead |> Option.map bare |> Option.defaultValue ""
+let private firstWord (text: string) = wordsOf text |> List.tryHead |> Option.map bare |> Option.defaultValue ""
 
 /// After an -ing word, these make it a verb ("rowing silently", "carrying a lantern", "smelling of brine");
 /// before a noun it is an adjective ("glowing eyes", "trembling hands").
@@ -59,14 +89,14 @@ let private startsWithIng (text: string) =
     match wordsOf text |> List.map bare with
     | [ first ] -> isIngWord first
     | first :: next :: _ ->
-        isIngWord first
-        && (prepositions.Contains next || verbFollowers.Contains next || next.EndsWith "ly")
+        isIngWord first && (prepositions.Contains next || verbFollowers.Contains next || next.EndsWith "ly")
     | [] -> false
 
 /// Rule 2: the comma clauses of a sentence, and the trailing phrase that starts at the first clause opening with an
 /// -ing word (it runs to the end of the sentence, commas included).
 let private clauses (sentence: string) =
-    let parts = sentence.Split(',') |> Array.map _.Trim() |> Array.filter (fun part -> part <> "") |> List.ofArray
+    let parts =
+        sentence.Split(',') |> Array.map _.Trim() |> Array.filter (fun part -> part <> "") |> List.ofArray
 
     match parts |> List.tryFindIndex startsWithIng with
     | Some index -> List.take index parts, Some(String.Join(", ", List.skip index parts))
@@ -112,7 +142,8 @@ let private splitAnd (piece: string) =
     |> List.fold
         (fun (pieces: string list) part ->
             match pieces with
-            | last :: earlier when (wordsOf last).Length < 2 || (wordsOf part).Length < 2 -> $"{last} and {part}" :: earlier
+            | last :: earlier when (wordsOf last).Length < 2 || (wordsOf part).Length < 2 ->
+                $"{last} and {part}" :: earlier
             | _ -> part :: pieces)
         []
     |> List.rev
@@ -130,12 +161,10 @@ let rec private stripLeading (words: string list) =
     | first :: rest when leading.Contains(bare first) -> stripLeading rest
     | _ -> words
 
-let private tidy (piece: string) =
-    String.Join(" ", stripLeading (wordsOf piece)).Trim(' ', ',', ':', '"')
+let private tidy (piece: string) = String.Join(" ", stripLeading (wordsOf piece)).Trim(' ', ',', ':', '"')
 
 /// Rule 6: a piece that starts with an -ing word is kept only when that word holds or wears something.
-let private drawable (piece: string) =
-    not (startsWithIng piece) || holdingWords.Contains(firstWord piece)
+let private drawable (piece: string) = not (startsWithIng piece) || holdingWords.Contains(firstWord piece)
 
 /// The attributes of a character's text, in text order (docs/evals.md § 3, rules 1-8).
 let attributes (text: string) : string list =

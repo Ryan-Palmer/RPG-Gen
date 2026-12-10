@@ -22,9 +22,19 @@ let tests =
         "hostility"
         [ test "a calm page is talk or ordinary acts, and has at least one action" {
               Expect.isTrue (Hostility.calm [ act (NoRoll "talking") ]) "no roll"
-              Expect.isTrue (Hostility.calm [ act (Check("asks", SkillCheck Persuasion, Medium, Normal)) ]) "social check"
-              Expect.isFalse (Hostility.calm [ act (Check("climbs", SkillCheck Athletics, Medium, Normal)) ]) "risky check"
-              Expect.isFalse (Hostility.calm [ act (NoRoll "talking"); act (Attack(CharacterId "wolf", None)) ]) "an attack"
+
+              Expect.isTrue
+                  (Hostility.calm [ act (Check("asks", SkillCheck Persuasion, Medium, Normal)) ])
+                  "social check"
+
+              Expect.isFalse
+                  (Hostility.calm [ act (Check("climbs", SkillCheck Athletics, Medium, Normal)) ])
+                  "risky check"
+
+              Expect.isFalse
+                  (Hostility.calm [ act (NoRoll "talking"); act (Attack(CharacterId "wolf", None)) ])
+                  "an attack"
+
               Expect.isFalse (Hostility.calm []) "no actions"
           }
 

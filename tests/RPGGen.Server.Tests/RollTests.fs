@@ -15,7 +15,10 @@ open RPGGen.Engine
 open RPGGen.Server
 
 /// A backend whose RollWorld answers `answer` and keeps the prompts it was asked with.
-let private rolling (prompts: ConcurrentQueue<string>) (answer: Result<Creation.WorldChoice, string>) : Backend.Backend =
+let private rolling
+    (prompts: ConcurrentQueue<string>)
+    (answer: Result<Creation.WorldChoice, string>)
+    : Backend.Backend =
     { Tales = []
       Opening = fun _ _ _ _ -> Task.FromResult(Error "not used")
       Turn = fun _ _ _ _ _ -> Task.FromResult(Error "not used")
@@ -23,7 +26,8 @@ let private rolling (prompts: ConcurrentQueue<string>) (answer: Result<Creation.
       RollWorld =
         fun prompt _ ->
             prompts.Enqueue prompt
-            Task.FromResult answer }
+            Task.FromResult answer
+      Ask = fun _ _ _ -> Task.FromResult(Error "not used") }
 
 /// POST the route with `body`: the status and the reply's text.
 let private post (backend: Backend.Backend) (body: string) : Task<int * string> =
@@ -66,9 +70,17 @@ let tests =
 
           testTask "one call with the reader's line; the world comes back with no reasons" {
               let prompts = ConcurrentQueue()
-              let! status, text = post (rolling prompts (Ok FakeEngine.rolledWorld)) """{"Line":"  a heist in a city of canals "}"""
+
+              let! status, text =
+                  post (rolling prompts (Ok FakeEngine.rolledWorld)) """{"Line":"  a heist in a city of canals "}"""
+
               Expect.equal status 200 "answered"
-              Expect.equal (List.ofSeq prompts) [ Prompts.rollWorldUser "a heist in a city of canals" ] "one call, the trimmed line"
+
+              Expect.equal
+                  (List.ofSeq prompts)
+                  [ Prompts.rollWorldUser "a heist in a city of canals" ]
+                  "one call, the trimmed line"
+
               let reply = replyOf text
               Expect.equal reply.World FakeEngine.rolledWorld "the world as the roller gave it"
               Expect.equal reply.Reasons [] "no reasons"
@@ -80,14 +92,20 @@ let tests =
                       Title = ""
                       Party =
                           FakeEngine.rolledWorld.Party
-                          |> List.map (fun pc -> { pc with Array = { pc.Array with Str = 15; Dex = 15 } }) }
+                          |> List.map (fun pc ->
+                              { pc with
+                                  Array = { pc.Array with Str = 15; Dex = 15 } }) }
 
               let! status, text = post (rolling (ConcurrentQueue()) (Ok broken)) """{"Line":"anything"}"""
               Expect.equal status 200 "answered: the reader edits the form"
               let reply = replyOf text
               Expect.equal reply.World broken "the world as given, unrepaired"
               Expect.contains reply.Reasons "the title is empty" "the world's reason"
-              Expect.isTrue (reply.Reasons |> List.exists (fun reason -> reason.Contains "Standard Array")) "each character's reason"
+
+              Expect.isTrue
+                  (reply.Reasons |> List.exists (fun reason -> reason.Contains "Standard Array"))
+                  "each character's reason"
+
               Expect.equal reply.Reasons (Roll.reply broken).Reasons "Core's reasons"
           }
 
@@ -97,7 +115,11 @@ let tests =
               Expect.equal status 200 "an empty body"
               let! status, _ = post (rolling prompts (Ok FakeEngine.rolledWorld)) """{"Line":null}"""
               Expect.equal status 200 "a null line"
-              Expect.equal (List.ofSeq prompts) [ Prompts.rollWorldUser ""; Prompts.rollWorldUser "" ] "the empty-line prompt"
+
+              Expect.equal
+                  (List.ofSeq prompts)
+                  [ Prompts.rollWorldUser ""; Prompts.rollWorldUser "" ]
+                  "the empty-line prompt"
           }
 
           testTask "a long line or unreadable JSON is refused before any model call" {
@@ -112,7 +134,9 @@ let tests =
           }
 
           testTask "no readable world from the model is a 502 with a short reason" {
-              let! status, text = post (rolling (ConcurrentQueue()) (Error "the worldroller's answer could not be read")) "{}"
+              let! status, text =
+                  post (rolling (ConcurrentQueue()) (Error "the worldroller's answer could not be read")) "{}"
+
               Expect.equal status 502 "no world"
               Expect.stringContains text "could not be read" "the reader's part"
           } ]

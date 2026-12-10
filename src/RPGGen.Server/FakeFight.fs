@@ -9,8 +9,7 @@ open System
 open RPGGen.Core
 
 /// The words that start the canned fight.
-let starts (input: string) =
-    input.Contains("wolves", StringComparison.OrdinalIgnoreCase)
+let starts (input: string) = input.Contains("wolves", StringComparison.OrdinalIgnoreCase)
 
 let private greyWolf = CharacterId "grey-wolf"
 let private scarredWolf = CharacterId "scarred-wolf"
@@ -45,23 +44,33 @@ let private standing (world: World) =
 /// A member's attack with their first equipped weapon (the unarmed strike if none).
 let private attackWith (world: World) (attacker: Character) =
     let weapon =
-        attacker.Equipped
-        |> Seq.tryFind (fun id -> world.Items.TryFind id |> Option.exists _.Kind.IsWeapon)
+        attacker.Equipped |> Seq.tryFind (fun id -> world.Items.TryFind id |> Option.exists _.Kind.IsWeapon)
 
     weapon, Sheet.attackWith world attacker weapon
 
 /// One page's worth of state changes, applied in order: each step sees the world the earlier ones left.
-type private Script = { World: World; Events: Event list; Rolls: RollResult list; Actions: PlannedAction list }
+type private Script =
+    { World: World
+      Events: Event list
+      Rolls: RollResult list
+      Actions: PlannedAction list }
 
 let private apply (events: Event list) (script: Script) =
     { script with
         World = Evolve.fold script.World events
         Events = script.Events @ events }
 
-let private roll (result: RollResult) (script: Script) = { script with Rolls = script.Rolls @ [ result ] }
+let private roll (result: RollResult) (script: Script) =
+    { script with
+        Rolls = script.Rolls @ [ result ] }
 
 let private act (actor: CharacterId) (intent: string) (kind: ActionKind) (script: Script) =
-    { script with Actions = script.Actions @ [ { Actor = actor; Intent = intent; Kind = kind } ] }
+    { script with
+        Actions =
+            script.Actions
+            @ [ { Actor = actor
+                  Intent = intent
+                  Kind = kind } ] }
 
 /// `attacker` hits or misses `target` with a fixed die; a hit deals `amount` through `Decide.damage`.
 let private strike (attacker: CharacterId) (target: CharacterId) (kept: int) (amount: int) (script: Script) =
@@ -79,7 +88,16 @@ let private strike (attacker: CharacterId) (target: CharacterId) (kept: int) (am
     |> roll (Attacked(attacker, target, profile.Name, die, targetSheet.ArmorClass, hit, critical, amount))
     |> apply (if hit then Decide.damage targetSheet amount profile.DamageType "" else [])
 
-let private page (number: int) (input: string) (round: int) (defaulted: CharacterId list) (script: Script) (summary: string) (narration: string) (shot: string) : Page =
+let private page
+    (number: int)
+    (input: string)
+    (round: int)
+    (defaulted: CharacterId list)
+    (script: Script)
+    (summary: string)
+    (narration: string)
+    (shot: string)
+    : Page =
     { Number = number
       Input = input
       Actions = script.Actions
@@ -89,13 +107,17 @@ let private page (number: int) (input: string) (round: int) (defaulted: Characte
       Requested = []
       Rejected = []
       Repaired = false
+      Asides = None
       FirstOps = None
       FirstRejected = None
       Events = script.Events
       Beat = ""
       Summary = summary
       Narration = narration
-      Shot = Some { Shot = shot; Mood = "grey dusk, teeth and steel" }
+      Shot =
+        Some
+            { Shot = shot
+              Mood = "grey dusk, teeth and steel" }
       ImagePrompt = None
       Image = None
       Audio = None
@@ -109,7 +131,10 @@ let private roundOne (world: World) (number: int) (input: string) =
         let guard = rest |> List.tryHead
         let bitten = guard |> Option.defaultValue leader
         let dex (character: Character) = Sheet.modifier character Dexterity
-        let wolves = wolf world greyWolf "Grey Wolf" "grey" @ wolf world scarredWolf "Scarred Wolf" "scarred, one-eared"
+
+        let wolves =
+            wolf world greyWolf "Grey Wolf" "grey" @ wolf world scarredWolf "Scarred Wolf" "scarred, one-eared"
+
         let withWolves = Evolve.fold world wolves
         let wolfDex = Sheet.modifier withWolves.Characters[greyWolf] Dexterity
         let leaderRoll = d20 15 (dex leader)
@@ -117,16 +142,32 @@ let private roundOne (world: World) (number: int) (input: string) =
         let guardRoll = guard |> Option.map (fun character -> character, d20 3 (dex character))
 
         let order =
-            [ { Id = leader.Id; Side = PartySide; Initiative = leaderRoll.Total; Zone = None }
-              { Id = greyWolf; Side = FoeSide; Initiative = wolvesRoll.Total; Zone = Some Close }
-              { Id = scarredWolf; Side = FoeSide; Initiative = wolvesRoll.Total; Zone = Some Near }
+            [ { Id = leader.Id
+                Side = PartySide
+                Initiative = leaderRoll.Total
+                Zone = None }
+              { Id = greyWolf
+                Side = FoeSide
+                Initiative = wolvesRoll.Total
+                Zone = Some Close }
+              { Id = scarredWolf
+                Side = FoeSide
+                Initiative = wolvesRoll.Total
+                Zone = Some Near }
               match guardRoll with
-              | Some(character, die) -> { Id = character.Id; Side = PartySide; Initiative = die.Total; Zone = None }
+              | Some(character, die) ->
+                  { Id = character.Id
+                    Side = PartySide
+                    Initiative = die.Total
+                    Zone = None }
               | None -> () ]
             |> Combat.sortOrder withWolves
 
         let script =
-            { World = world; Events = []; Rolls = []; Actions = [] }
+            { World = world
+              Events = []
+              Rolls = []
+              Actions = [] }
             |> apply wolves
             |> apply
                 [ FightBegan
@@ -175,8 +216,7 @@ let private roundOne (world: World) (number: int) (input: string) =
 /// Round 2: the leader slays the grey wolf (whose turn is lost); the scarred wolf drops the bitten member, who makes
 /// a death save on their turn.
 let private roundTwo (world: World) (combat: Combat) (number: int) (input: string) =
-    let inOrder side =
-        combat.Order |> List.filter (fun combatant -> combatant.Side = side) |> List.map _.Id
+    let inOrder side = combat.Order |> List.filter (fun combatant -> combatant.Side = side) |> List.map _.Id
 
     match inOrder PartySide |> List.choose world.Characters.TryFind with
     | leader :: rest ->
@@ -184,7 +224,10 @@ let private roundTwo (world: World) (combat: Combat) (number: int) (input: strin
         let grey = world.Characters[greyWolf]
 
         let script =
-            { World = world; Events = []; Rolls = []; Actions = [] }
+            { World = world
+              Events = []
+              Rolls = []
+              Actions = [] }
             |> strike leader.Id greyWolf 16 (grey.Hp.Current + 2)
             |> roll (Skipped(greyWolf, "dead"))
             |> fun script ->
@@ -217,12 +260,19 @@ let private roundTwo (world: World) (combat: Combat) (number: int) (input: strin
 
 /// Round 3: the leader slays the scarred wolf with a critical hit and the fight is won; fight XP by Core.
 let private roundThree (world: World) (combat: Combat) (number: int) (input: string) =
-    match combat.Order |> List.filter (fun combatant -> combatant.Side = PartySide) |> List.choose (fun combatant -> world.Characters.TryFind combatant.Id) with
+    match
+        combat.Order
+        |> List.filter (fun combatant -> combatant.Side = PartySide)
+        |> List.choose (fun combatant -> world.Characters.TryFind combatant.Id)
+    with
     | leader :: _ ->
         let scarred = world.Characters[scarredWolf]
 
         let script =
-            { World = world; Events = []; Rolls = []; Actions = [] }
+            { World = world
+              Events = []
+              Rolls = []
+              Actions = [] }
             |> strike leader.Id scarredWolf 20 (scarred.Hp.Current + 3)
             |> fun script ->
                 script

@@ -1,6 +1,6 @@
 import { storyFile } from "./api.js";
 import { el, paragraphs, roman, signed, svg } from "./dom.js";
-import { corner, d20, fleuron } from "./icons.js";
+import { corner, d20, fleuron, vine } from "./icons.js";
 const isOpening = (page) => page.Number === 0;
 /** The left page: an engraved frame holding the page's picture, or (until Phase 3) the shot it will show. */
 export function leftPage(page, context) {
@@ -96,6 +96,10 @@ function heading(page, title) {
         ? el("h2", { class: "action opening" }, el("span", { class: "chapter", text: "Here begins" }), el("span", { text: title }))
         : el("h2", { class: "action", text: page.Input });
 }
+/** A chapter's number and title, over its first page (#39). */
+function chapterHead(chapter) {
+    return el("p", { class: "chapter-head", role: "heading", "aria-level": "2", "data-chapter": chapter.Number }, el("span", { class: "chapter-number", text: `Chapter ${roman(chapter.Number)}` }), el("span", { class: "chapter-name", text: chapter.Title }));
+}
 /** Once the page's shot is known (before its picture): the empty plate describes the picture to come. */
 export function sketch(container, number, shot) {
     const plate = container.querySelector(`.plate-page[data-number="${number}"] .plate-placeholder`);
@@ -131,12 +135,16 @@ export function rightPage(page, context) {
     fillNarration(narration, page.Narration);
     const dice = context.dice ?? [];
     const round = context.round;
+    const chapter = context.chapter;
+    const classes = ["page-content", "text-page", round !== undefined ? "round-page" : "", chapter ? "chapter-start" : ""];
     const diceRow = !dice.length
         ? null
         : round !== undefined
             ? roundDice(dice)
             : el("div", { class: "dice-row" }, ...dice.map(diceBadge));
-    return el("div", { class: round !== undefined ? "page-content text-page round-page" : "page-content text-page", "data-number": page.Number }, el("header", { class: "running-head", text: context.title }), round !== undefined && context.order?.length ? orderOfBattle(round, context.order) : null, el("div", { class: "text-scroll" }, heading(page, context.title), diceRow, svg(fleuron, "rule"), narration), el("footer", { class: "folio folio-right", text: page.Number === 0 ? "" : String(page.Number) }));
+    return el("div", { class: classes.filter(Boolean).join(" "), "data-number": page.Number }, el("header", { class: "running-head", text: context.title }), round !== undefined && context.order?.length ? orderOfBattle(round, context.order) : null, el("div", { class: "text-scroll" }, chapter && !isOpening(page) ? chapterHead(chapter) : null, heading(page, context.title), chapter && isOpening(page) ? chapterHead(chapter) : null, diceRow, svg(fleuron, "rule"), 
+    // A chapter's first page: a vine down the margin beside its illuminated initial (book.css).
+    chapter ? svg(vine, "vine") : null, narration), el("footer", { class: "folio folio-right", text: page.Number === 0 ? "" : String(page.Number) }));
 }
 const stageWords = {
     interpreting: "The scribe reads your words…",

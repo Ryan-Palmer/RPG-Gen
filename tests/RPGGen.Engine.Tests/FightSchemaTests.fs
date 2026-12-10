@@ -72,11 +72,11 @@ let private fightWorld =
                 DeathSaves = Map.empty
                 StartedOnPage = 1 } ]
 
-let private combat (world: World) =
-    world.Combat |> Option.defaultWith (fun () -> failtest "a fight is in progress")
+let private combat (world: World) = world.Combat |> Option.defaultWith (fun () -> failtest "a fight is in progress")
 
 let private down id (world: World) =
-    { world with Characters = world.Characters.Change(id, Option.map (fun character -> { character with Life = Down })) }
+    { world with
+        Characters = world.Characters.Change(id, Option.map (fun character -> { character with Life = Down })) }
 
 let private snapshotFolder = Path.Combine(AppContext.BaseDirectory, "snapshots")
 
@@ -108,7 +108,7 @@ let tests =
                       Expect.isFalse (schema.Contains $"\"{name}\"") $"{name} is hidden"
 
               Expect.equal
-                  (Schema.casesWithIds<ActionKind> (Schema.Ids.ofWorld fightWorld))
+                  (Schema.casesWithIds<ActionKind>(Schema.Ids.ofWorld fightWorld))
                   [ "Check"; "Contest"; "Attack"; "TakeRest"; "NoRoll"; "Impossible" ]
                   "the exploration cases only"
           }
@@ -118,7 +118,10 @@ let tests =
               Expect.stringContains (Schema.forType<Resolution> ids) """{"Fall":""" "shown by default"
               let hidden = Schema.forTypeHiding<Resolution> [ typeof<Op>, "Fall" ] ids
               Expect.isFalse (hidden.Contains """{"Fall":""") "hidden for this call"
-              Expect.isFalse (Schema.casesHiding<Op> [ typeof<Op>, "Fall" ] ids |> List.contains "Fall") "and from the case list"
+
+              Expect.isFalse
+                  (Schema.casesHiding<Op> [ typeof<Op>, "Fall" ] ids |> List.contains "Fall")
+                  "and from the case list"
           }
 
           test "forFight lists each role from the fight, in initiative order" {
@@ -139,7 +142,11 @@ let tests =
               let party = Schema.Ids.forFight PartySide world (combat world)
               Expect.equal party.Members [ "mira" ] "Bram is down"
               Expect.equal party.Targets [ "scout" ] "the wolf is down"
-              Expect.equal (Schema.Ids.forFight FoeSide world (combat world)).Targets [ "mira" ] "D2: not while Mira stands"
+
+              Expect.equal
+                  (Schema.Ids.forFight FoeSide world (combat world)).Targets
+                  [ "mira" ]
+                  "D2: not while Mira stands"
           }
 
           test "the round orders schema (snapshot)" {
@@ -157,13 +164,17 @@ let tests =
 
               let walled =
                   { fightWorld with
-                      Locations = fightWorld.Locations.Change(here, Option.map (fun location -> { location with Exits = [] })) }
+                      Locations =
+                          fightWorld.Locations.Change(here, Option.map (fun location -> { location with Exits = [] })) }
 
-              let schema = Schema.forType<Orders.RoundOrders> (Schema.Ids.forFight PartySide walled (combat walled))
+              let schema = Schema.forType<Orders.RoundOrders>(Schema.Ids.forFight PartySide walled (combat walled))
               Expect.isFalse (schema.Contains "\"Flee\"") "no exits, no Flee"
               Expect.stringContains schema "\"Dodge\"" "the rest stay"
               let beaten = fightWorld |> down miraId |> down bramId
-              Expect.isNone (Schema.tryForType<Orders.RoundOrders> (Schema.Ids.forFight PartySide beaten (combat beaten))) "no members"
+
+              Expect.isNone
+                  (Schema.tryForType<Orders.RoundOrders>(Schema.Ids.forFight PartySide beaten (combat beaten)))
+                  "no members"
           }
 
           test "a reply in the round orders shape parses and maps to stored actions" {
@@ -177,7 +188,7 @@ let tests =
                        {"Actor":"bram","Intent":"Bram gives up","Kind":{"Yield":{"words":"Enough"}}}]}"""
 
               let orders = Expect.wantOk (Json.deserialize<Orders.RoundOrders> reply) "parses with Json.options"
-              Expect.equal (Json.deserialize<Orders.RoundOrders> (Json.serialize orders)) (Ok orders) "round-trips"
+              Expect.equal (Json.deserialize<Orders.RoundOrders>(Json.serialize orders)) (Ok orders) "round-trips"
 
               Expect.equal
                   (orders.Orders |> List.map Orders.toAction |> List.map (fun action -> action.Actor, action.Kind))
@@ -190,6 +201,24 @@ let tests =
                   "role ids back to world ids; a talk is an act with no roll"
           }
 
+
+          test "the round's orders are capped at one per member who can act (#99)" {
+              let ids = Schema.Ids.forFight PartySide fightWorld (combat fightWorld)
+              let capped = Schema.forType<Orders.RoundOrders> ids |> Schema.capTopList "Orders" ids.Members.Length
+              let root = Text.Json.Nodes.JsonNode.Parse capped |> nonNull
+
+              Expect.equal
+                  (root["properties"]
+                   |> nonNull
+                   |> fun properties ->
+                       properties["Orders"]
+                       |> nonNull
+                       |> fun orders -> orders["maxItems"] |> nonNull |> _.GetValue<int>())
+                  ids.Members.Length
+                  "capped"
+
+              Expect.equal (Schema.capTopList "Nothing" 1 capped) capped "no such field: unchanged"
+          }
           test "a reply in the foe orders shape parses" {
               let reply =
                   """{"Orders":[{"Foe":"wolf","Intent":"The wolf lunges at Mira","Kind":{"Strike":{"target":"mira","attack":"Bite"}}},

@@ -1,0 +1,799 @@
+/// Spellcasting (#24): the SRD 5.2.1 spell data and class tables pinned against the text, slots and prepared spells
+/// at creation and level-up, casting (attack, save, heal, buff), Concentration, and rests.
+module RPGGen.Core.Tests.SpellTests
+
+open Expecto
+open FsCheck
+open FsCheck.FSharp
+open RPGGen.Core
+open RPGGen.Core.Tests.Fixture
+
+// ---------- a party of casters ----------
+
+let private caster name concept classKey abilities skills : Setup.PcSpec =
+    { Name = name
+      Concept = concept
+      Visual = concept
+      Description = concept
+      Class = classKey
+      Abilities = abilities
+      Skills = skills
+      Expertise = []
+      Gear = []
+      GoldGp = 5 }
+
+/// Wren the wizard (Int 15), Cora the cleric (Wis 15), Vale the warlock (Cha 15), Bram the fighter; a wolf and a bandit.
+let private casters, private castersEvents =
+    let party =
+        [ caster
+              "Wren"
+              "wizard"
+              "wizard"
+              { Str = 8
+                Dex = 14
+                Con = 13
+                Int = 15
+                Wis = 12
+                Cha = 10 }
+              [ Arcana; History ]
+          caster
+              "Cora"
+              "cleric"
+              "cleric"
+              { Str = 13
+                Dex = 10
+                Con = 14
+                Int = 8
+                Wis = 15
+                Cha = 12 }
+              [ Insight; Medicine ]
+          caster
+              "Vale"
+              "warlock"
+              "warlock"
+              { Str = 8
+                Dex = 14
+                Con = 13
+                Int = 10
+                Wis = 12
+                Cha = 15 }
+              [ Arcana; Deception ]
+          bram ]
+
+    let events = Expect.wantOk (Setup.opening { opening with Party = party }) "a valid party of casters"
+    let opened = Evolve.fold Evolve.empty events
+    let built, more = apply opened [ npc "Wolf" (Some "wolf"); npc "Bandit" (Some "bandit") ]
+    built, events @ more
+
+let private who name (current: World) = current.Characters[CharacterId name]
+
+let private castWith rolls (current: World) name spell slot targets =
+    Decide.cast
+        (Rng.fixedRolls rolls)
+        current
+        { Caster = CharacterId name
+          Spell = spell
+          SlotLevel = slot
+          Targets = targets |> List.map CharacterId }
+
+let private castOk rolls current name spell slot targets =
+    let outcome = Expect.wantOk (castWith rolls current name spell slot targets) $"{name} casts {spell}"
+    outcome, Evolve.fold current outcome.Events
+
+let private refused rolls current name spell slot targets (fragment: string) =
+    match castWith rolls current name spell slot targets with
+    | Ok outcome -> failtestf "expected a refusal, got %A" outcome.Events
+    | Error errors -> Expect.isTrue (errors |> List.exists _.Contains(fragment)) $"%A{errors} mentions '{fragment}'"
+
+let private hurtBy amount name (current: World) =
+    Evolve.fold current (Decide.damage (who name current) amount Bludgeoning "a test")
+
+let private slots name pool (current: World) = (who name current).Resources[pool].Current
+
+let private spell key = Spells.tryFind key |> Option.get
+
+// ---------- the data, against the SRD text ----------
+
+[<Tests>]
+let data =
+    testList
+        "spell data"
+        [ test "183 spells of levels 0 to 3, as in the SRD class lists and descriptions" {
+              Expect.equal Spells.spells.Length 183 "every spell of levels 0-3"
+              Expect.equal (Spells.spells |> List.countBy _.Level) [ 0, 27; 1, 57; 2, 57; 3, 42 ] "by level"
+              Expect.equal (Spells.spells |> List.distinctBy _.Key).Length 183 "unique keys"
+
+              // Per class, cantrips and levels 1-3, counted from the SRD 5.2.1 text: the class spell lists, plus the classes
+              // a description names that its list omits (False Life, Phantasmal Force; Mind Spike for the Sorcerer).
+              let counts classKey =
+                  [ 0..3 ]
+                  |> List.map (fun level ->
+                      Spells.spells
+                      |> List.filter (fun spell -> spell.Level = level && spell.Classes |> List.contains classKey)
+                      |> List.length)
+
+              Expect.equal (counts "bard") [ 10; 23; 23; 17 ] "bard"
+              Expect.equal (counts "cleric") [ 7; 15; 17; 19 ] "cleric"
+              Expect.equal (counts "druid") [ 11; 18; 21; 13 ] "druid"
+              Expect.equal (counts "paladin") [ 0; 13; 11; 6 ] "paladin"
+              Expect.equal (counts "ranger") [ 0; 13; 15; 12 ] "ranger"
+              Expect.equal (counts "sorcerer") [ 16; 21; 27; 21 ] "sorcerer"
+              Expect.equal (counts "warlock") [ 7; 12; 10; 11 ] "warlock"
+              Expect.equal (counts "wizard") [ 15; 30; 36; 29 ] "wizard"
+          }
+
+          test "sampled figures match the descriptions" {
+              let fireBolt = spell "fire-bolt"
+
+              Expect.equal
+                  (fireBolt.Level, fireBolt.Range, fireBolt.Duration)
+                  (0, Spells.Feet 120, Spells.Instantaneous)
+                  "Fire Bolt"
+
+              match fireBolt.Effect with
+              | Spells.SpellAttack attack ->
+                  Expect.equal (attack.Damage.Dice, attack.Damage.Type, attack.Melee) (Dice.d 1 10, Fire, false) ""
+              | other -> failtestf "Fire Bolt is %A" other
+
+              match (spell "fireball").Effect with
+              | Spells.ForcedSave save ->
+                  Expect.equal
+                      (save.Ability, save.Damage |> Option.map _.Dice, save.Half)
+                      (Dexterity, Some(Dice.d 8 6), true)
+                      "Fireball"
+              | other -> failtestf "Fireball is %A" other
+
+              Expect.equal (spell "fireball").Range (Spells.Feet 150) "Fireball range"
+              Expect.equal (spell "cure-wounds").Effect (Spells.Healing(Dice.d 2 8, true)) "Cure Wounds"
+              Expect.equal (spell "cure-wounds").Scaling (Spells.ExtraDice(Dice.d 2 8)) "Cure Wounds upcast"
+              Expect.equal (spell "healing-word").CastingTime Spells.BonusAction "Healing Word"
+
+              match (spell "magic-missile").Effect with
+              | Spells.AutoHit(damage, darts) ->
+                  Expect.equal (damage.Dice, damage.Type, darts) (Dice.d 1 4 |> Dice.plus 1, Force, 3) ""
+              | other -> failtestf "Magic Missile is %A" other
+
+              let hold = spell "hold-person"
+              Expect.equal (hold.Concentration, hold.Duration) (true, Spells.For(Spells.Minutes 1)) "Hold Person"
+
+              Expect.equal
+                  hold.Effect
+                  (Spells.ForcedSave
+                      { Ability = Wisdom
+                        Damage = None
+                        Half = false
+                        OnFail = [ Paralyzed ] })
+                  ""
+
+              let mark = spell "hunters-mark"
+
+              Expect.equal
+                  (mark.Concentration, mark.CastingTime, mark.Duration)
+                  (true, Spells.BonusAction, Spells.For(Spells.Hours 1))
+                  "Hunter's Mark"
+
+              Expect.isTrue (spell "detect-magic").Ritual "Detect Magic is a ritual"
+
+              Expect.equal
+                  (spell "prayer-of-healing").CastingTime
+                  (Spells.Longer(Spells.Minutes 10))
+                  "Prayer of Healing"
+          }
+
+          test "the effects, scaling and picks are consistent" {
+              Expect.equal Spells.resolvedKeys.Length 47 "spells code resolves"
+
+              for key in Spells.resolvedKeys do
+                  Expect.isSome (Spells.tryFind key) $"{key} is a spell"
+
+              for spell in Spells.spells do
+                  // A Concentration spell has a duration to hold it for.
+                  if spell.Concentration then
+                      Expect.isTrue spell.Duration.IsFor $"{spell.Key} lasts a while"
+
+                  // Extra dice are the spell's own kind of die.
+                  let dice =
+                      match spell.Effect with
+                      | Spells.SpellAttack attack -> Some attack.Damage.Dice
+                      | Spells.ForcedSave { Damage = Some damage } -> Some damage.Dice
+                      | Spells.AutoHit(damage, _) -> Some damage.Dice
+                      | Spells.Healing(dice, _) -> Some dice
+                      | _ -> None
+
+                  match spell.Scaling, dice with
+                  | Spells.ExtraDice extra, Some dice ->
+                      Expect.equal extra.Sides dice.Sides $"{spell.Key} scales by its own die"
+                  | Spells.ExtraDice _, None -> failtestf "%s scales dice it has none of" spell.Key
+                  | _ -> ()
+
+              for KeyValue(classKey, (cantrips, levelled)) in Spells.picks do
+                  for key in cantrips @ levelled do
+                      let found = Spells.tryFind key
+                      Expect.isSome found $"{classKey} pick {key}"
+                      Expect.contains found.Value.Classes classKey $"{key} is on the {classKey} list"
+
+                  Expect.isTrue (cantrips |> List.forall (fun key -> (spell key).Level = 0)) $"{classKey} cantrips"
+                  Expect.isTrue (levelled |> List.forall (fun key -> (spell key).Level > 0)) $"{classKey} spells"
+          }
+
+          test "slot tables, cantrips and prepared spells match the class tables" {
+              let levels (pools: Map<string, Resource>) =
+                  [ 1..9 ]
+                  |> List.choose (fun level -> pools.TryFind(Spellcasting.slotPool level) |> Option.map _.Max)
+
+              Expect.equal (levels (Spellcasting.pools "wizard" 1)) [ 2 ] "wizard 1"
+              Expect.equal (levels (Spellcasting.pools "wizard" 5)) [ 4; 3; 2 ] "wizard 5"
+              Expect.equal (levels (Spellcasting.pools "bard" 20)) [ 4; 3; 3; 3; 3; 2; 2; 1; 1 ] "bard 20"
+              Expect.equal (levels (Spellcasting.pools "paladin" 1)) [ 2 ] "paladin 1"
+              Expect.equal (levels (Spellcasting.pools "ranger" 5)) [ 4; 2 ] "ranger 5"
+              Expect.equal (levels (Spellcasting.pools "paladin" 17)) [ 4; 3; 3; 3; 1 ] "paladin 17"
+              Expect.isEmpty (Spellcasting.pools "fighter" 5) "fighters have no slots"
+
+              Expect.equal
+                  (Spellcasting.pools "warlock" 1).[Spellcasting.pactPool]
+                  { Current = 1
+                    Max = 1
+                    Recharge = OnShortRest }
+                  "warlock 1"
+
+              Expect.equal (Spellcasting.pools "warlock" 11).[Spellcasting.pactPool].Max 3 "warlock 11"
+
+              Expect.equal
+                  ([ 1; 2; 3; 5; 9 ] |> List.map Spellcasting.pactSlotLevel)
+                  [ 1; 1; 2; 3; 5 ]
+                  "pact slot level"
+
+              Expect.equal ((Spells.tryCasting "wizard").Value.Cantrips |> List.distinct) [ 3; 4; 5 ] "wizard cantrips"
+              Expect.equal (Spells.tryCasting "sorcerer").Value.Cantrips[9] 6 "sorcerer 10"
+              Expect.equal (Spells.tryCasting "cleric").Value.Prepared[4] 9 "cleric 5"
+              Expect.equal (Spells.tryCasting "wizard").Value.Prepared[19] 25 "wizard 20"
+          } ]
+
+// ---------- sheets ----------
+
+[<Tests>]
+let sheets =
+    testList
+        "spell sheets"
+        [ test "a caster starts with the class's slots and the spells code prepares; a fighter with none" {
+              let wren = who "wren" casters
+
+              Expect.equal
+                  wren.Resources[Spellcasting.slotPool 1]
+                  { Current = 2
+                    Max = 2
+                    Recharge = OnLongRest }
+                  "two level 1 slots"
+
+              Expect.equal
+                  wren.Spells
+                  (Some(
+                      set
+                          [ "fire-bolt"
+                            "ray-of-frost"
+                            "mage-hand"
+                            "magic-missile"
+                            "sleep"
+                            "burning-hands"
+                            "mage-armor" ]
+                  ))
+                  "3 cantrips and 4 level 1 spells"
+
+              Expect.equal (who "cora" casters).Spells.Value.Count 7 "cleric: 3 cantrips and 4 spells"
+              Expect.equal (who "vale" casters).Resources[Spellcasting.pactPool].Recharge OnShortRest "pact magic"
+              Expect.isNone (who "bram" casters).Spells "fighters cast no spells"
+
+              Expect.equal
+                  (List.ofSeq (who "bram" casters).Resources.Keys)
+                  [ Features.Pools.secondWind ]
+                  "and have no slots (only Second Wind, #27)"
+
+              Expect.isNone (who "wolf" casters).Spells "nor does a wolf"
+          }
+
+          test "spell attack bonus and save DC are ability modifier + proficiency (+8)" {
+              let wren = who "wren" casters
+              Expect.equal (Sheet.spellAttackBonus wren, Sheet.spellSaveDc wren) (Some 4, Some 12) "Int 15 at level 1"
+              let cora = who "cora" casters
+              Expect.equal (Sheet.spellSaveDc cora) (Some 12) "Wis 15"
+              Expect.equal (Sheet.spellSaveDc (who "bram" casters)) None "a fighter"
+          }
+
+          test "a level-up brings new slots unspent and new spells" {
+              let spent = Evolve.fold casters [ ResourceSet(CharacterId "wren", Spellcasting.slotPool 1, 0) ]
+              let events = Spellcasting.levelUp (who "wren" spent) 3
+
+              Expect.contains
+                  events
+                  (ResourceGranted(
+                      CharacterId "wren",
+                      Spellcasting.slotPool 1,
+                      { Current = 2
+                        Max = 4
+                        Recharge = OnLongRest }
+                  ))
+                  "two new level 1 slots"
+
+              Expect.contains
+                  events
+                  (ResourceGranted(
+                      CharacterId "wren",
+                      Spellcasting.slotPool 2,
+                      { Current = 2
+                        Max = 2
+                        Recharge = OnLongRest }
+                  ))
+                  "level 2 slots"
+
+              let known = Evolve.fold spent events |> who "wren" |> _.Spells |> Option.get
+              Expect.isTrue (known.Contains "scorching-ray" && known.Contains "hold-person") "level 2 spells prepared"
+              Expect.isTrue (known.Contains "magic-missile") "nothing forgotten"
+          }
+
+          test "XP that raises a level raises the slots too" {
+              let after, _ = apply casters (List.replicate 6 (AwardXp("deeds", High)))
+              let wren = who "wren" after
+              Expect.isGreaterThan wren.Level 1 "levelled"
+
+              Expect.equal
+                  (wren.Resources
+                   |> Map.filter (fun name _ -> name.StartsWith "spell-slots")
+                   |> Map.map (fun _ pool -> pool.Max))
+                  (Spellcasting.pools "wizard" wren.Level |> Map.map (fun _ pool -> pool.Max))
+                  "slots for the new level"
+
+              Expect.equal
+                  (who "vale" after).Resources[Spellcasting.pactPool].Max
+                  (fst Spells.pactSlots[(who "vale" after).Level - 1])
+                  "pact slots"
+          } ]
+
+// ---------- casting ----------
+
+[<Tests>]
+let casting =
+    testList
+        "casting"
+        [ test "a spell attack cantrip hits with the spell attack bonus and spends no slot" {
+              let wolf = who "wolf" casters
+              // d20 15 + 4 hits AC 12; 1d10 = 7.
+              let outcome, after = castOk [ 15; 7 ] casters "wren" "fire-bolt" None [ "wolf" ]
+
+              match outcome.Rolls with
+              | [ Attacked(_, _, "Fire Bolt", roll, 12, true, false, 7) ] ->
+                  Expect.equal roll.Modifier 4 "spell attack bonus"
+              | other -> failtestf "%A" other
+
+              Expect.equal (who "wolf" after).Hp.Current (wolf.Hp.Current - 7) "fire damage"
+              Expect.equal (slots "wren" (Spellcasting.slotPool 1) after) 2 "cantrips spend no slot"
+              Expect.equal (who "wolf" after).Attitude Hostile "the wolf is angered"
+          }
+
+          test "cantrips grow at level 5: Fire Bolt rolls 2d10, Eldritch Blast makes two attacks" {
+              let raised =
+                  Evolve.fold
+                      casters
+                      [ LevelGained(CharacterId "wren", 5, (who "wren" casters).Hp)
+                        LevelGained(CharacterId "vale", 5, (who "vale" casters).Hp) ]
+
+              let outcome, _ = castOk [ 15; 3; 4 ] raised "wren" "fire-bolt" None [ "wolf" ]
+
+              match outcome.Rolls with
+              | [ Attacked(_, _, _, _, _, true, _, 7) ] -> ()
+              | other -> failtestf "2d10 = 3 + 4: %A" other
+
+              let blast, _ = castOk [ 15; 2 ] raised "vale" "eldritch-blast" None [ "wolf"; "bandit" ]
+              Expect.equal blast.Rolls.Length 2 "two beams"
+              refused [ 1 ] casters "vale" "eldritch-blast" None [ "wolf"; "bandit" ] "at most 1"
+          }
+
+          test "a save spell rolls damage once; a success halves it; the slot is spent" {
+              // 3d6 = 4 + 5 + 6 = 15; the wolf's Dex save: 20 succeeds (half, 7); the bandit's: 4 + 1 fails (15).
+              let outcome, after = castOk [ 4; 5; 6; 20; 4 ] casters "wren" "burning-hands" None [ "wolf"; "bandit" ]
+
+              match outcome.Rolls with
+              | [ Checked(_, SavingThrow Dexterity, 12, _, true); Checked(_, SavingThrow Dexterity, 12, _, false) ] ->
+                  ()
+              | other -> failtestf "%A" other
+
+              Expect.contains
+                  outcome.Events
+                  (Damaged(CharacterId "wolf", 7, Fire, "Wren's Burning Hands", (who "wolf" after).Hp))
+                  "half on a success"
+
+              Expect.contains
+                  outcome.Events
+                  (Damaged(CharacterId "bandit", 15, Fire, "Wren's Burning Hands", (who "bandit" after).Hp))
+                  "full on a failure"
+
+              Expect.equal (slots "wren" (Spellcasting.slotPool 1) after) 1 "a level 1 slot spent"
+          }
+
+          test "healing adds the spellcasting modifier and grows with the slot" {
+              let hurt = hurtBy 10 "bram" casters
+              let _, healed = castOk [ 3; 4 ] hurt "cora" "cure-wounds" None [ "bram" ]
+              Expect.equal (who "bram" healed).Hp.Current ((who "bram" hurt).Hp.Current + 9) "2d8 (3 + 4) + Wis 2"
+
+              let downed = hurtBy (who "wren" casters).Hp.Current "wren" casters
+              let _, woken = castOk [ 1 ] downed "cora" "healing-word" None [ "wren" ]
+              Expect.equal (who "wren" woken).Life Alive "healing wakes the downed"
+              Expect.isFalse ((who "wren" woken).Conditions.ContainsKey Unconscious) "no longer unconscious"
+
+              let withSlot =
+                  Evolve.fold
+                      hurt
+                      [ ResourceGranted(
+                            CharacterId "cora",
+                            Spellcasting.slotPool 2,
+                            { Current = 1
+                              Max = 1
+                              Recharge = OnLongRest }
+                        ) ]
+
+              let higher, _ = castOk [ 1 ] withSlot "cora" "cure-wounds" (Some 2) [ "bram" ]
+
+              Expect.contains
+                  higher.Events
+                  (ResourceSet(CharacterId "cora", Spellcasting.slotPool 2, 0))
+                  "a level 2 slot"
+
+              match
+                  higher.Events
+                  |> List.tryPick (function
+                      | Healed(_, amount, _) -> Some amount
+                      | _ -> None)
+              with
+              | Some amount -> Expect.equal amount 6 "4d8 at 1 each + 2"
+              | None -> failtest "no healing"
+          }
+
+          test "Magic Missile's darts always hit, and a higher slot adds a dart" {
+              let outcome, after = castOk [ 1 ] casters "wren" "magic-missile" None [ "wolf" ]
+              Expect.isEmpty outcome.Rolls "no attack roll"
+              Expect.equal (who "wolf" after).Hp.Current ((who "wolf" casters).Hp.Current - 6) "3 darts of 1d4+1 at 1"
+
+              let withSlot =
+                  Evolve.fold
+                      casters
+                      [ ResourceGranted(
+                            CharacterId "wren",
+                            Spellcasting.slotPool 2,
+                            { Current = 1
+                              Max = 1
+                              Recharge = OnLongRest }
+                        ) ]
+
+              let _, split = castOk [ 1 ] withSlot "wren" "magic-missile" (Some 2) [ "wolf"; "bandit" ]
+              Expect.equal (who "wolf" split).Hp.Current ((who "wolf" casters).Hp.Current - 4) "darts 1 and 3"
+              Expect.equal (who "bandit" split).Hp.Current ((who "bandit" casters).Hp.Current - 4) "darts 2 and 4"
+          }
+
+          test "a buff with no mechanics is narrated: the slot is spent and Concentration held" {
+              let outcome, after = castOk [ 1 ] casters "cora" "bless" None [ "wren"; "bram" ]
+              Expect.equal outcome.Rolls [ Unrolled(CharacterId "cora") ] "no roll"
+              Expect.equal (slots "cora" (Spellcasting.slotPool 1) after) 1 "slot spent"
+
+              Expect.equal
+                  (who "cora" after).Concentration
+                  (Some
+                      { Spell = "bless"
+                        Until = Some(GameTime(World.minutes casters.Clock + 1))
+                        EndsAfterRound = None
+                        Holds = [] })
+                  "one minute of Concentration"
+          }
+
+          test "refusals: unknown, not known, no slot, wrong slot, targets, armour, unable to act" {
+              refused [ 1 ] casters "wren" "wish" None [] "not an SRD spell"
+              refused [ 1 ] casters "bram" "fire-bolt" None [ "wolf" ] "casts no spells"
+              refused [ 1 ] casters "wren" "cure-wounds" None [ "bram" ] "does not know"
+              refused [ 1 ] casters "wren" "fire-bolt" (Some 1) [ "wolf" ] "cantrip"
+              refused [ 1 ] casters "wren" "magic-missile" (Some 2) [ "wolf" ] "no level 2 spell slot"
+              refused [ 1 ] casters "vale" "hex" (Some 2) [ "wolf" ] "pact slots are level 1"
+              refused [ 1 ] casters "wren" "fire-bolt" None [ "wolf"; "bandit" ] "at most 1"
+              refused [ 1 ] casters "wren" "fire-bolt" None [] "needs a target"
+              refused [ 1 ] casters "wren" "fire-bolt" None [ "ghost" ] "no character"
+              refused [ 1 ] casters "wren" "fire-bolt" None [ "wolf"; "wolf" ] "named twice"
+              refused [ 1 ] casters "wren" "mage-armor" None [ "nobody" ] "no character"
+
+              let spent = Evolve.fold casters [ ResourceSet(CharacterId "wren", Spellcasting.slotPool 1, 0) ]
+              refused [ 1 ] spent "wren" "magic-missile" None [ "wolf" ] "no level 1 spell slot left"
+
+              let dead = Evolve.fold casters [ LifeChanged(CharacterId "wolf", Dead) ]
+              refused [ 1 ] dead "wren" "fire-bolt" None [ "wolf" ] "is dead"
+
+              let away = Evolve.fold casters [ CharacterMoved(CharacterId "wolf", LocationId "nowhere") ]
+              refused [ 1 ] away "wren" "fire-bolt" None [ "wolf" ] "is not here"
+
+              let stunned = Evolve.fold casters [ ConditionAdded(CharacterId "wren", Stunned, None) ]
+              refused [ 1 ] stunned "wren" "fire-bolt" None [ "wolf" ] "cannot act"
+
+              // SRD 5.2.1 Armor Training: a wizard in leather armour cannot cast.
+              let armoured, made =
+                  apply
+                      casters
+                      [ CreateItem
+                            { Name = "Leather Armor"
+                              Description = ""
+                              Category = ItemCategory.Armor
+                              SrdKey = Some "leather-armor"
+                              ValueCp = None
+                              Destination = Destination "wren"
+                              Quantity = 1 } ]
+
+              let armour =
+                  made
+                  |> List.pick (function
+                      | ItemCreated item -> Some item.Id
+                      | _ -> None)
+
+              let worn, _ = apply armoured [ Equip(CharacterId "wren", armour) ]
+              refused [ 1 ] worn "wren" "fire-bolt" None [ "wolf" ] "not trained"
+          }
+
+          test "a long rest restores spell slots; a short rest only pact slots" {
+              let spent =
+                  Evolve.fold
+                      casters
+                      [ ResourceSet(CharacterId "wren", Spellcasting.slotPool 1, 0)
+                        // Arcane Recovery already used (#27), or it would bring a slot back on the short rest.
+                        ResourceSet(CharacterId "wren", Features.Pools.arcaneRecovery, 0)
+                        ResourceSet(CharacterId "vale", Spellcasting.pactPool, 0) ]
+
+              let short = Evolve.fold spent (Decide.rest (Rng.fixedRolls [ 3 ]) spent ShortRest)
+              Expect.equal (slots "wren" (Spellcasting.slotPool 1) short) 0 "a short rest keeps spell slots spent"
+              Expect.equal (slots "vale" Spellcasting.pactPool short) 1 "pact slots come back"
+              let long = Evolve.fold spent (Decide.rest (Rng.fixedRolls [ 3 ]) spent LongRest)
+              Expect.equal (slots "wren" (Spellcasting.slotPool 1) long) 2 "a long rest restores them"
+          } ]
+
+// ---------- Concentration ----------
+
+/// Wren puts the wolf and the bandit to sleep (both fail: 1 + their Wis).
+let private asleep () = castOk [ 1 ] casters "wren" "sleep" None [ "wolf"; "bandit" ]
+
+[<Tests>]
+let concentration =
+    testList
+        "concentration"
+        [ test "a Concentration spell holds its conditions" {
+              let _, after = asleep ()
+              Expect.isTrue ((who "wolf" after).Conditions.ContainsKey Incapacitated) "the wolf sleeps"
+
+              Expect.equal
+                  (who "wren" after).Concentration.Value.Holds
+                  [ { Bearer = CharacterId "wolf"
+                      Effect = Incapacitated }
+                    { Bearer = CharacterId "bandit"
+                      Effect = Incapacitated } ]
+                  "held"
+          }
+
+          test "a second Concentration spell ends the first, and what it held" {
+              let _, slept = asleep ()
+              let outcome, after = castOk [ 20 ] slept "wren" "sleep" None [ "bandit" ]
+
+              Expect.equal
+                  outcome.Events[1]
+                  (ConcentrationEnded(CharacterId "wren", "sleep", "cast Sleep"))
+                  "the old one ends first"
+
+              Expect.isFalse ((who "wolf" after).Conditions.ContainsKey Incapacitated) "the wolf wakes"
+
+              Expect.isFalse
+                  ((who "bandit" after).Conditions.ContainsKey Incapacitated)
+                  "the bandit saved this time (20)"
+
+              Expect.equal (who "wren" after).Concentration.Value.Holds [] "holding no one"
+          }
+
+          test "damage calls for a Constitution save: DC 10 or half the damage, up to 30" {
+              let _, slept = asleep ()
+              let wren = who "wren" slept
+
+              // 1 + Con 1 fails DC 10: the sleepers wake.
+              let failed = Decide.damageRolled (Rng.fixedRolls [ 1 ]) slept wren 4 Piercing "an arrow"
+
+              Expect.contains
+                  failed
+                  (ConcentrationEnded(CharacterId "wren", "sleep", "failed a DC 10 Constitution save (2)"))
+                  "lost"
+
+              Expect.contains failed (ConditionRemoved(CharacterId "wolf", Incapacitated)) "the wolf wakes"
+
+              // 9 + 1 = 10 meets DC 10.
+              let kept = Decide.damageRolled (Rng.fixedRolls [ 9 ]) slept wren 4 Piercing "an arrow"
+              Expect.isFalse (kept |> List.exists _.IsConcentrationEnded) "kept"
+
+              let save amount =
+                  match Spellcasting.concentrationSave (Rng.fixedRolls [ 1 ]) slept wren.Id amount with
+                  | Some(Checked(_, SavingThrow Constitution, dc, _, _)), _ -> dc
+                  | other -> failtestf "%A" other
+
+              Expect.equal ([ 1; 21; 22; 45; 80 ] |> List.map save) [ 10; 10; 11; 22; 30 ] "the DC"
+
+              Expect.equal
+                  (Spellcasting.concentrationSave (Rng.fixedRolls []) casters wren.Id 5)
+                  (None, [])
+                  "no roll without Concentration"
+          }
+
+          test "Concentration ends when the caster falls, dies or is incapacitated" {
+              let _, slept = asleep ()
+
+              let fell =
+                  Decide.damageRolled
+                      (Rng.fixedRolls [])
+                      slept
+                      (who "wren" slept)
+                      (who "wren" slept).Hp.Current
+                      Piercing
+                      "a boulder"
+
+              Expect.contains fell (ConcentrationEnded(CharacterId "wren", "sleep", "fell")) "down at 0 HP"
+
+              let stunned, _ = apply slept [ AddCondition(CharacterId "wren", Stunned, Some 1) ]
+              Expect.isNone (who "wren" stunned).Concentration "incapacitated"
+              Expect.isFalse ((who "wolf" stunned).Conditions.ContainsKey Incapacitated) "the wolf wakes"
+          }
+
+          test "a spell that incapacitates a concentrating creature ends its Concentration" {
+              let _, blessed = castOk [ 1 ] casters "cora" "bless" None [ "bram" ]
+              // Cora fails her Wisdom save (1 + 2) against Wren's Sleep.
+              let outcome, after = castOk [ 1 ] blessed "wren" "sleep" None [ "cora" ]
+
+              Expect.contains
+                  outcome.Events
+                  (ConcentrationEnded(CharacterId "cora", "bless", "was incapacitated"))
+                  "Bless ends"
+
+              Expect.isNone (who "cora" after).Concentration "Cora holds nothing"
+              Expect.equal (who "wren" after).Concentration.Value.Spell "sleep" "Wren holds Sleep"
+          }
+
+          test "a Concentration spell ends when its duration runs out" {
+              let _, slept = asleep ()
+              let later, _ = apply slept [ AdvanceTime 1 ]
+              Expect.isNone (who "wren" later).Concentration "one minute is up"
+              Expect.isFalse ((who "bandit" later).Conditions.ContainsKey Incapacitated) "the bandit wakes"
+          }
+
+          test "a hit in a fight or a hazard rolls for the target's Concentration" {
+              let _, slept = asleep ()
+              // Bram's longsword hits Wren (15 + 5), 1d8+3 = 4 + 3; Wren's save: 1 + 1 fails DC 10.
+              match
+                  Mechanics.strike
+                      (Rng.fixedRolls [ 15; 4; 1 ])
+                      slept
+                      (who "bram" slept)
+                      (who "wren" slept)
+                      (Some(ItemId "bram-longsword"))
+                      []
+              with
+              | Ok(_, events) -> Expect.isTrue (events |> List.exists _.IsConcentrationEnded) "lost to a hit"
+              | Error reason -> failtest reason
+
+              let after, _, _ =
+                  Decide.applyOps (ctx [ 1 ]) slept [ Damage(CharacterId "wren", "a dart trap", Nuisance, Piercing) ]
+
+              Expect.isNone (who "wren" after).Concentration "lost to a hazard"
+          } ]
+
+// ---------- property ----------
+
+type private Step =
+    | Cast of Decide.Cast
+    | Ops of Op list
+    | Rested of RestKind
+
+let private ids = [ "wren"; "cora"; "vale"; "bram"; "wolf"; "bandit"; "ghost" ] |> List.map CharacterId
+
+let private genStep: Gen<Step> =
+    let spellKeys = (Spells.spells |> List.map _.Key) @ [ "wish" ]
+    let anyone = Gen.elements ids
+
+    Gen.frequency
+        [ 6,
+          gen {
+              let! caster =
+                  Gen.frequency [ 6, Gen.elements (ids |> List.take 3); 1, Gen.constant (CharacterId "bram") ]
+              // Mostly spells the caster knows, to exercise the effects; sometimes anything.
+              let known = (who (Id.character caster) casters).Spells |> Option.defaultValue Set.empty |> Set.toList
+
+              let! spell =
+                  Gen.frequency
+                      [ 3, Gen.elements (if known.IsEmpty then spellKeys else known); 1, Gen.elements spellKeys ]
+
+              let! slot = Gen.elements [ None; None; Some 0; Some 1; Some 2; Some 3 ]
+              let! count = Gen.frequency [ 1, Gen.constant 0; 6, Gen.constant 1; 3, Gen.constant 2; 1, Gen.constant 3 ]
+              // Mostly distinct creatures that exist; sometimes a repeat or a stranger.
+              let! shuffled = Gen.shuffle (ids |> List.take 6)
+
+              let! odd =
+                  Gen.frequency
+                      [ 8, Gen.constant []
+                        1, Gen.constant [ CharacterId "ghost" ]
+                        1, Gen.constant [ CharacterId "wolf" ] ]
+
+              let targets = (List.truncate count (Array.toList shuffled)) @ odd
+
+              return
+                  Cast
+                      { Caster = caster
+                        Spell = spell
+                        SlotLevel = slot
+                        Targets = targets }
+          }
+          2,
+          gen {
+              let! target = anyone
+
+              let! op =
+                  Gen.elements
+                      [ Damage(target, "a trap", Deadly, Fire)
+                        AddCondition(target, Stunned, Some 1)
+                        AdvanceTime 1
+                        AwardXp("deeds", High) ]
+
+              return Ops [ op ]
+          }
+          1, Gen.elements [ Rested ShortRest; Rested LongRest ] ]
+
+type private StepsArb =
+    static member Steps() = Arb.fromGen (Gen.zip (Gen.listOf genStep) (Gen.choose (0, 1_000_000)))
+
+let private play (steps: Step list, seed: int) =
+    let rng = Rng.seeded (uint64 seed)
+
+    steps
+    |> List.fold
+        (fun (current: World, events, casts) step ->
+            let produced =
+                match step with
+                | Cast request ->
+                    match Decide.cast rng current request with
+                    | Ok outcome -> outcome.Events
+                    | Error _ -> []
+                | Ops ops ->
+                    let _, made, _ =
+                        Decide.applyOps
+                            { Rng = rng
+                              AttackedThisPage = Set.empty }
+                            current
+                            ops
+
+                    made
+                | Rested kind -> Decide.rest rng current kind
+
+            let cast = if step.IsCast && not produced.IsEmpty then 1 else 0
+            Evolve.fold current produced, events @ produced, casts + cast)
+        (casters, [], 0)
+
+[<Tests>]
+let properties =
+    let config =
+        { FsCheckConfig.defaultConfig with
+            arbitrary = [ typeof<StepsArb> ]
+            maxTest = 300 }
+
+    testList
+        "spell properties"
+        [ testPropertyWithConfig
+              config
+              "invariants hold after any casts, damage, conditions and rests"
+              (fun (steps: Step list, seed: int) ->
+                  let after, _, _ = play (steps, seed)
+
+                  match Invariants.check casters after with
+                  | [] -> ()
+                  | broken -> failtestf "%A\nsteps: %A" broken steps)
+
+          testPropertyWithConfig config "the world is the fold of its events" (fun (steps: Step list, seed: int) ->
+              let after, events, _ = play (steps, seed)
+              Expect.equal (Evolve.fold casters events) after "")
+
+          test "the generator casts often enough to matter" {
+              let samples = Gen.sample 100 (Gen.zip (Gen.listOfLength 20 genStep) (Gen.choose (0, 1000)))
+              let casts = samples |> Array.sumBy (fun sample -> let _, _, casts = play sample in casts)
+              Expect.isGreaterThan casts 100 $"{casts} accepted casts in 2000 steps"
+          } ]

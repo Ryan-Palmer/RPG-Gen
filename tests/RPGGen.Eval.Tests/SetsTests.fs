@@ -17,7 +17,13 @@ let tests =
 
           test "a round page's lost or spent turn is not a refusal (#95)" {
               let mira = RPGGen.Core.CharacterId "mira"
-              Expect.isFalse (Labelled.refused [] [ RPGGen.Core.Skipped(mira, "down"); RPGGen.Core.Closed(mira, mira, RPGGen.Core.Close) ]) "skipped, closed"
+
+              Expect.isFalse
+                  (Labelled.refused
+                      []
+                      [ RPGGen.Core.Skipped(mira, "down"); RPGGen.Core.Closed(mira, mira, RPGGen.Core.Close) ])
+                  "skipped, closed"
+
               Expect.isTrue (Labelled.refused [] [ RPGGen.Core.Refused(mira, "no") ]) "a refusal still counts"
           }
 
@@ -51,10 +57,15 @@ let tests =
               Expect.hasLength (FightOrders.problems bad) 5 "each bad label is reported"
 
               for set in [ "fight-orders"; "fight-orders-blind" ] do
-                  let items = FightOrders.load (System.IO.Path.Combine(Program.repoRoot, "evals", "labelled", set + ".json"))
+                  let items =
+                      FightOrders.load (System.IO.Path.Combine(Program.repoRoot, "evals", "labelled", set + ".json"))
+
                   Expect.isGreaterThanOrEqual items.Length 20 $"{set}: items"
                   Expect.isEmpty (items |> List.collect FightOrders.problems) set
-                  Expect.isEmpty (items |> List.countBy _.Input |> List.filter (snd >> (<) 1)) $"{set}: no repeated input"
+
+                  Expect.isEmpty
+                      (items |> List.countBy _.Input |> List.filter (snd >> (<) 1))
+                      $"{set}: no repeated input"
           }
 
           test "the Resolver's sets" {

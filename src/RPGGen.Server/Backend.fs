@@ -16,24 +16,37 @@ type Tale =
       Genre: string
       Party: string list }
 
-/// What a new story begins from: one of the backend's tales, or a world written in the new-story wizard.
+/// What a new story begins from: one of the backend's tales, or a world written in the new-story wizard, with the art
+/// style preset chosen there (#10; an `Illustrate.styles` key, already checked; None: the bible's own ArtStyle).
 type Beginning =
     | FromTale of key: string
-    | Written of Setup.OpeningSpec
+    | Written of Setup.OpeningSpec * style: string option
+
+/// The art style preset a new story's header keeps (#10): the wizard's pick; a tale draws in its bible's style.
+let styleOf (beginning: Beginning) =
+    match beginning with
+    | Written(_, style) -> style
+    | FromTale _ -> None
 
 type Backend =
-    { /// The tales a new story can begin from; the first is the default.
-      Tales: Tale list
-      /// Write the opening page (page 0) of a new story, given the story's header.
-      Opening: Beginning -> StoryHeader -> Emit -> CancellationToken -> Task<Result<Page, string>>
-      /// Write the next page from the player's input, given the story so far.
-      Turn: StoryHeader -> Page list -> string -> Emit -> CancellationToken -> Task<Result<Page, string>>
-      /// Three moves for a hesitating reader (#43), from the suggester's prompt (Suggest.prompt: the players' view
-      /// only). Never stored.
-      Suggest: string -> CancellationToken -> Task<Result<Schema.Suggestions, string>>
-      /// A new world and party for the wizard's form from the world roller's prompt (#42: Prompts.rollWorldUser over the
-      /// reader's line). Never stored; Core checks it like any written world.
-      RollWorld: string -> CancellationToken -> Task<Result<Creation.WorldChoice, string>> }
+    {
+        /// The tales a new story can begin from; the first is the default.
+        Tales: Tale list
+        /// Write the opening page (page 0) of a new story, given the story's header.
+        Opening: Beginning -> StoryHeader -> Emit -> CancellationToken -> Task<Result<Page, string>>
+        /// Write the next page from the player's input, given the story so far.
+        Turn: StoryHeader -> Page list -> string -> Emit -> CancellationToken -> Task<Result<Page, string>>
+        /// Three moves for a hesitating reader (#43), from the suggester's prompt (Suggest.prompt: the players' view
+        /// only). Never stored.
+        Suggest: string -> CancellationToken -> Task<Result<Schema.Suggestions, string>>
+        /// The DM's answer to a player's question between pages (#120), given the asker's schema (Schema.tableReply) and
+        /// prompt (Questions.prompt: the players' view only). The route settles and stores it (Ask.settle,
+        /// Store.appendAside); no time passes.
+        Ask: string -> string -> CancellationToken -> Task<Result<Schema.TableAnswer, string>>
+        /// A new world and party for the wizard's form from the world roller's prompt (#42: Prompts.rollWorldUser over the
+        /// reader's line). Never stored; Core checks it like any written world.
+        RollWorld: string -> CancellationToken -> Task<Result<Creation.WorldChoice, string>>
+    }
 
 let tale (key: string) (spec: Setup.OpeningSpec) =
     { Key = key
@@ -53,11 +66,12 @@ let live () =
       Opening =
         fun beginning _ emit ct ->
             match beginning with
-            | Written spec -> Pipeline.opening engine spec emit ct
+            | Written(spec, _) -> Pipeline.opening engine spec emit ct
             | FromTale key ->
                 match samples |> List.tryFind (fun (candidate, _) -> candidate = key) with
                 | Some(_, spec) -> Pipeline.opening engine spec emit ct
                 | None -> Task.FromResult(Error $"no tale '{key}'")
       Turn = Pipeline.turn engine
       Suggest = Pipeline.suggest engine
+      Ask = Pipeline.ask engine
       RollWorld = Pipeline.rollWorld engine }

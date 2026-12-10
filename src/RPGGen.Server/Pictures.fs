@@ -33,7 +33,11 @@ let private holding (turn: SemaphoreSlim) (work: CancellationToken -> Task<'resu
     }
 
 /// `work` with a deadline of the server's own, given up (an Error) past it.
-let private bounded (deadline: TimeSpan) (work: CancellationToken -> Task<Result<'result, string>>) (ct: CancellationToken) =
+let private bounded
+    (deadline: TimeSpan)
+    (work: CancellationToken -> Task<Result<'result, string>>)
+    (ct: CancellationToken)
+    =
     task {
         use limit = CancellationTokenSource.CreateLinkedTokenSource ct
         limit.CancelAfter deadline
@@ -61,7 +65,10 @@ let withDeadline (deadline: TimeSpan) (illustrator: Illustrator) : Illustrator =
 /// drawing given at most `Illustrate.longestDrawing`.
 let comfy (root: Store.StoriesRoot) (address: Uri) : Illustrator * CoverArtist =
     // One client for the server's life. Each HTTP exchange is short; Comfy.wait bounds the whole image.
-    let settings = { Comfy.defaults with Address = address }
+    let settings =
+        { Comfy.defaults with
+            Address = address }
+
     let client = Comfy.client (new HttpClient()) settings
     let turn = new SemaphoreSlim(1, 1)
     let deadline = Illustrate.longestDrawing settings
@@ -156,13 +163,15 @@ let picture (number: int) (illustration: Illustrate.Illustration) : Store.Pictur
 /// calls only once no picture is being drawn (DECISIONS, 9 Dec: turns wait for pictures).
 type Engraver =
     private
-        { Illustrator: Illustrator option
-          /// Draws a story's cover once, after a page picture, when it has none (#38).
-          Covers: CoverArtist option
-          Log: string -> unit
-          /// The pictures being drawn: done when the drawing is over and its turn has let go of the story. A shared
-          /// concurrent sink (the CLAUDE.md exception to "no mutable state"), like the scribes.
-          Drawing: ConcurrentDictionary<Guid, Task> }
+        {
+            Illustrator: Illustrator option
+            /// Draws a story's cover once, after a page picture, when it has none (#38).
+            Covers: CoverArtist option
+            Log: string -> unit
+            /// The pictures being drawn: done when the drawing is over and its turn has let go of the story. A shared
+            /// concurrent sink (the CLAUDE.md exception to "no mutable state"), like the scribes.
+            Drawing: ConcurrentDictionary<Guid, Task>
+        }
 
 /// An engraver drawing with `illustrator`. `log` hears why a picture is missing, or why ComfyUI kept its memory.
 let engraver (illustrator: Illustrator) (log: string -> unit) =
@@ -208,8 +217,7 @@ let pageThenPicture
             | Pipeline.PageReady _ -> ()
             | other -> emit other
 
-        let store (page: Page) =
-            Store.append root header.Id page |> Result.map (fun () -> page)
+        let store (page: Page) = Store.append root header.Id page |> Result.map (fun () -> page)
 
         match! write held ct with
         | Error error -> return Error error
@@ -251,13 +259,15 @@ let pageThenPicture
                         | Ok illustration ->
                             match illustration.Freed with
                             | Ok _ -> ()
-                            | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: picture made, but {error}"
+                            | Error error ->
+                                engraver.Log $"story {header.Id}, page {page.Number}: picture made, but {error}"
 
                             let recorded = picture page.Number illustration
 
                             match Store.appendPicture root header.Id recorded with
                             | Ok() -> emit (Pipeline.PictureReady recorded)
-                            | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: picture made, but {error}"
+                            | Error error ->
+                                engraver.Log $"story {header.Id}, page {page.Number}: picture made, but {error}"
 
                             // The cover, behind the page's picture and only after one was made (a ComfyUI that cannot
                             // draw pages costs no second wait). Still under this drawing, so turns wait for it too.
@@ -272,7 +282,8 @@ let pageThenPicture
                                     }
 
                                 match covered with
-                                | Ok { Freed = Error error } -> engraver.Log $"story {header.Id}: cover made, but {error}"
+                                | Ok { Freed = Error error } ->
+                                    engraver.Log $"story {header.Id}: cover made, but {error}"
                                 | Ok _ -> ()
                                 | Error error -> engraver.Log $"story {header.Id}: no cover ({error})"
                             | _ -> ()

@@ -182,13 +182,41 @@ function placesPanel(places) {
     };
     return [el("div", { class: "atlas-wrap" }, atlas(places, pick)), list];
 }
+/** "the opening", "page 7", "the opening to page 6", "pages 7 to 12" (as the bound book's contents). */
+function chapterPages(chapter) {
+    if (chapter.First === chapter.Last)
+        return chapter.First === 0 ? "the opening" : `page ${chapter.First}`;
+    return chapter.First === 0 ? `the opening to page ${chapter.Last}` : `pages ${chapter.First} to ${chapter.Last}`;
+}
+/** The Journal's contents page (#39): each chapter, its title and pages; a click opens its first page. */
+function contents(chapters, current) {
+    if (!chapters.length)
+        return null;
+    return el("nav", { class: "contents", "aria-label": "Contents" }, el("h3", { class: "contents-title", text: "Contents" }), el("ol", { class: "contents-list" }, ...chapters.map((chapter) => el("li", { class: current >= chapter.First && current <= chapter.Last ? "contents-chapter current" : "contents-chapter" }, el("button", { type: "button", class: "contents-button", "data-page": chapter.First, "data-chapter": chapter.Number }, el("span", { class: "contents-number", text: `Chapter ${roman(chapter.Number)}` }), el("span", { class: "contents-name", text: chapter.Title }), el("span", { class: "contents-pages", text: chapterPages(chapter) }))))));
+}
 function journal(view, actions, current) {
+    const chapters = view.Chapters ?? [];
+    const beginning = (number) => chapters.find((chapter) => chapter.First === number);
     return [
         title("The Journal", icons.book),
         bindLink(view.Header.Id),
-        el("ol", { class: "journal" }, ...view.Journal.map((entry) => el("li", { class: entry.Number === current ? "entry current" : "entry" }, el("button", { type: "button", class: "entry-button", "data-page": entry.Number }, el("span", { class: "entry-number", text: entry.Number === 0 ? "Opening" : `Page ${entry.Number}` }), entry.Input ? el("span", { class: "entry-input", text: entry.Input }) : null, el("span", { class: "entry-summary", text: entry.Summary || (entry.Number === 0 ? "The tale begins." : "") })), el("button", { type: "button", class: "entry-fork", "data-fork": entry.Number, text: "Tell it another way from here" })))),
-    ].map((node) => {
-        node.querySelectorAll(".entry-button").forEach((button) => button.addEventListener("click", () => actions.goToPage(Number(button.dataset.page))));
+        contents(chapters, current),
+        el("ol", { class: "journal" }, ...view.Journal.flatMap((entry) => {
+            const chapter = beginning(entry.Number);
+            const head = chapter
+                ? el("li", { class: "journal-chapter", "data-chapter": chapter.Number }, el("span", { class: "journal-chapter-number", text: `Chapter ${roman(chapter.Number)}` }), el("span", { class: "journal-chapter-name", text: chapter.Title }))
+                : null;
+            const line = el("li", { class: entry.Number === current ? "entry current" : "entry" }, el("button", { type: "button", class: "entry-button", "data-page": entry.Number }, el("span", { class: "entry-number", text: entry.Number === 0 ? "Opening" : `Page ${entry.Number}` }), entry.Input ? el("span", { class: "entry-input", text: entry.Input }) : null, el("span", { class: "entry-summary", text: entry.Summary || (entry.Number === 0 ? "The tale begins." : "") })), el("button", { type: "button", class: "entry-fork", "data-fork": entry.Number, text: "Tell it another way from here" }), 
+            // Asked at the table on this page (#120): kept with it, torn out with it.
+            entry.Asides?.length
+                ? el("ul", { class: "entry-asides", "aria-label": "Asked at the table" }, ...entry.Asides.map((aside) => el("li", { class: "entry-aside" }, el("span", { class: "entry-aside-question", text: aside.Question }), el("span", { class: "entry-aside-answer", text: aside.Answer }))))
+                : null);
+            return head ? [head, line] : [line];
+        })),
+    ]
+        .filter((node) => node !== null)
+        .map((node) => {
+        node.querySelectorAll(".entry-button, .contents-button").forEach((button) => button.addEventListener("click", () => actions.goToPage(Number(button.dataset.page))));
         node.querySelectorAll(".entry-fork").forEach((button) => button.addEventListener("click", () => actions.fork(Number(button.dataset.fork))));
         return node;
     });

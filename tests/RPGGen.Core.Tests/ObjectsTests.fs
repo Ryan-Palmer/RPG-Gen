@@ -4,14 +4,11 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Core.Tests.Fixture
 
-let private check who input words =
-    Objects.check world (world.Characters[CharacterId who]) input words
+let private check who input words = Objects.check world (world.Characters[CharacterId who]) input words
 
-let private refused who input words =
-    Expect.isSome (check who input (Some words)) $"should refuse: {input} [{words}]"
+let private refused who input words = Expect.isSome (check who input (Some words)) $"should refuse: {input} [{words}]"
 
-let private allowed who input words =
-    Expect.isNone (check who input (Some words)) $"should allow: {input} [{words}]"
+let private allowed who input words = Expect.isNone (check who input (Some words)) $"should allow: {input} [{words}]"
 
 [<Tests>]
 let objects =
@@ -46,13 +43,14 @@ let objects =
           }
 
           test "no money when the purse is empty" {
-              let broke = { world.Characters[CharacterId "bram"] with Gold = 0 }
+              let broke =
+                  { world.Characters[CharacterId "bram"] with
+                      Gold = 0 }
+
               Expect.isSome (Objects.check world broke "Bram pays with his silver." (Some "silver")) ""
           }
 
-          test "ammunition needs a weapon that shoots it" {
-              refused "bram" "Bram nocks one of his arrows." "arrows"
-          }
+          test "ammunition needs a weapon that shoots it" { refused "bram" "Bram nocks one of his arrows." "arrows" }
 
           test "an object without the actor's mark is what they act on, never refused" {
               allowed "mira" "Mira grabs a floating crate." "a floating crate"
@@ -91,12 +89,20 @@ let objects =
           }
 
           test "another person's thing needs that person named before the his, her or their" {
-              let other who input words =
-                  Objects.otherOwnerNamed world (CharacterId who) input words
+              let other who input words = Objects.otherOwnerNamed world (CharacterId who) input words
 
-              Expect.isTrue (other "mira" "Mira asks Old Tam if she can borrow his oilskin coat." "oilskin coat") "Old Tam's coat"
-              Expect.isTrue (other "mira" "Mira asks Tam to lend her his boat hook." "his boat hook") "last word of the name"
-              Expect.isTrue (other "bram" "Bram asks Mira about her grandmother's old ring." "old ring") "a party member's"
+              Expect.isTrue
+                  (other "mira" "Mira asks Old Tam if she can borrow his oilskin coat." "oilskin coat")
+                  "Old Tam's coat"
+
+              Expect.isTrue
+                  (other "mira" "Mira asks Tam to lend her his boat hook." "his boat hook")
+                  "last word of the name"
+
+              Expect.isTrue
+                  (other "bram" "Bram asks Mira about her grandmother's old ring." "old ring")
+                  "a party member's"
+
               Expect.isFalse (other "mira" "Mira unlocks the chest with its key." "key") "its: nobody named"
               Expect.isFalse (other "mira" "Mira drinks from her flask." "flask") "nobody else named"
               Expect.isFalse (other "bram" "Bram fires his crossbow at the wolf." "crossbow") "the wolf comes after"

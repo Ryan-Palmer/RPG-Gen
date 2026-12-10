@@ -58,8 +58,7 @@ let sendAll (handler: HttpMessageHandler) (body: string) (times: int) =
                 (Task.FromResult [])
     }
 
-let tempFolder () =
-    Path.Combine(Path.GetTempPath(), "rpggen-cassette-" + Guid.NewGuid().ToString("N"))
+let tempFolder () = Path.Combine(Path.GetTempPath(), "rpggen-cassette-" + Guid.NewGuid().ToString("N"))
 
 [<Tests>]
 let tests =
@@ -76,7 +75,7 @@ let tests =
               Expect.isNonEmpty files "the cassette is copied to the output"
 
               for path in files do
-                  let entry = Expect.wantOk (Json.deserialize<Cassette.Entry> (File.ReadAllText path)) path
+                  let entry = Expect.wantOk (Json.deserialize<Cassette.Entry>(File.ReadAllText path)) path
                   let name = Path.GetFileName path
                   Expect.equal name (Cassette.fileName (Cassette.key entry.Request) (Cassette.indexOf name)) path
           }

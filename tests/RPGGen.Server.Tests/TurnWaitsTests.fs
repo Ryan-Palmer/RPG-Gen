@@ -33,14 +33,15 @@ let private request (body: string) =
     context.Response.Body <- new MemoryStream()
     context
 
-let private answer (context: HttpContext) =
-    Encoding.UTF8.GetString((context.Response.Body :?> MemoryStream).ToArray())
+let private answer (context: HttpContext) = Encoding.UTF8.GetString((context.Response.Body :?> MemoryStream).ToArray())
 
 /// Whether the answer so far holds `text`, waiting up to 5 s for the stream's writer to catch up.
 let rec private eventuallyHolds (context: HttpContext) (text: string) (tries: int) =
     task {
-        if (answer context).Contains text then return true
-        elif tries <= 0 then return false
+        if (answer context).Contains text then
+            return true
+        elif tries <= 0 then
+            return false
         else
             do! Task.Delay 25
             return! eventuallyHolds context text (tries - 1)
@@ -48,12 +49,14 @@ let rec private eventuallyHolds (context: HttpContext) (text: string) (tries: in
 
 /// What happened, in order: turns beginning (by the pages they build on) and pictures beginning and ending.
 type private Scene =
-    { Services: Program.Services
-      Order: ConcurrentQueue<string>
-      /// Set when the first picture starts to be drawn.
-      Drawing: Task
-      /// Lets every picture finish.
-      Release: unit -> unit }
+    {
+        Services: Program.Services
+        Order: ConcurrentQueue<string>
+        /// Set when the first picture starts to be drawn.
+        Drawing: Task
+        /// Lets every picture finish.
+        Release: unit -> unit
+    }
 
 /// The fake engine at pace 0, with pictures that wait until released and then write the fake plate.
 let private scene (stories: Store.StoriesRoot) (fails: bool) =
@@ -100,7 +103,9 @@ let private withOpening (test: Store.StoriesRoot -> string -> Task<unit>) =
         let root = Path.Combine(Path.GetTempPath(), $"rpggen-waits-{Guid.NewGuid():N}")
         let stories = Store.StoriesRoot root
         // Its own id: scribes are server-wide by story id, and the tests run side by side.
-        let header = { Fixture.story.Header with Id = $"waits-{Guid.NewGuid():N}" }
+        let header =
+            { Fixture.story.Header with
+                Id = $"waits-{Guid.NewGuid():N}" }
 
         try
             Expect.isOk (Store.create stories header) "created"
@@ -149,7 +154,11 @@ let tests =
                           let secondTurn = Program.takeTurn scene.Services id finish second
                           let! waiting = stillWaiting secondTurn
                           Expect.isTrue waiting "the second turn waits"
-                          Expect.equal (List.ofSeq scene.Order) [ "turn 1 begins"; "picture 1 begins" ] "no model calls beside the picture"
+
+                          Expect.equal
+                              (List.ofSeq scene.Order)
+                              [ "turn 1 begins"; "picture 1 begins" ]
+                              "no model calls beside the picture"
 
                           scene.Release()
                           do! within "the first turn" firstTurn
@@ -167,18 +176,31 @@ let tests =
                               "each turn after the picture before it"
 
                           let text = answer first
-                          Expect.isLessThan (text.IndexOf "event: PageReady") (text.IndexOf "event: PictureReady") "page, then picture"
+
+                          Expect.isLessThan
+                              (text.IndexOf "event: PageReady")
+                              (text.IndexOf "event: PictureReady")
+                              "page, then picture"
+
                           let loaded = Expect.wantOk (Store.load stories id) "loads"
-                          Expect.equal (loaded.Pages |> List.map _.Image) [ None; Some "pages/1.png"; Some "pages/2.png" ] "each page's picture on reload"
+
+                          Expect.equal
+                              (loaded.Pages |> List.map _.Image)
+                              [ None; Some "pages/1.png"; Some "pages/2.png" ]
+                              "each page's picture on reload"
                       })
           }
 
-          testTask "a tear-out sent while the page's picture is drawn waits, then takes the page, its picture and its line" {
+          testTask
+              "a tear-out sent while the page's picture is drawn waits, then takes the page, its picture and its line" {
               do!
                   withOpening (fun stories id ->
                       task {
                           let scene = scene stories false
-                          let turning = Program.takeTurn scene.Services id finish (request """{"Input":"look around"}""")
+
+                          let turning =
+                              Program.takeTurn scene.Services id finish (request """{"Input":"look around"}""")
+
                           do! within "the first picture to start" scene.Drawing
                           let tearing = request ""
                           let tearOut = Program.undo scene.Services id finish tearing
@@ -192,8 +214,15 @@ let tests =
                           let loaded = Expect.wantOk (Store.load stories id) "loads"
                           Expect.equal loaded.Pages.Length 1 "back to the opening"
                           let folder = Store.folder stories id
-                          Expect.isFalse (File.Exists(Path.Combine(folder, "pages", "1.png"))) "the torn page's picture is gone"
-                          Expect.equal (File.ReadAllText(Path.Combine(folder, "pictures.jsonl"))) "" "and so is its line"
+
+                          Expect.isFalse
+                              (File.Exists(Path.Combine(folder, "pages", "1.png")))
+                              "the torn page's picture is gone"
+
+                          Expect.equal
+                              (File.ReadAllText(Path.Combine(folder, "pictures.jsonl")))
+                              ""
+                              "and so is its line"
                       })
           }
 
@@ -216,7 +245,12 @@ let tests =
                   do! within "the opening" opened
                   do! within "the turn" turn
                   Expect.isFalse ((answer opening).Contains "event: Failed") "a missing picture is no failure"
-                  Expect.equal (List.ofSeq scene.Order |> List.take 3) [ "opening begins"; "picture 0 begins"; "picture 0 ends" ] "the opening's picture first"
+
+                  Expect.equal
+                      (List.ofSeq scene.Order |> List.take 3)
+                      [ "opening begins"; "picture 0 begins"; "picture 0 ends" ]
+                      "the opening's picture first"
+
                   Expect.equal turning.Response.StatusCode 200 "the turn is written"
                   let loaded = Expect.wantOk (Store.load stories id) "the story stays"
                   Expect.equal (loaded.Pages |> List.map _.Image) [ None; None ] "two pages, no pictures"

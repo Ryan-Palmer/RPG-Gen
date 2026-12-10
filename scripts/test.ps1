@@ -6,19 +6,18 @@
     1. dotnet build RPGGen.slnx (warnings are errors).
     2. dotnet run --no-build --project tests/<each>.Tests (Expecto; Engine.Tests replays the compass cassette, no GPU).
     3. dotnet fantomas --check src tests (local tool from dotnet-tools.json).
-       The codebase has not been formatted with Fantomas yet, so "needs formatting" is a warning unless -StrictFormat.
+       The codebase is formatted (#56, 10 Dec), so "needs formatting" fails the run; fix with `dotnet fantomas src tests`.
        A Fantomas error (exit code other than 0 or 99, e.g. a parse failure) is always a failure.
 
     Exits non-zero if any step fails, after printing a summary.
 
 .EXAMPLE
     pwsh -File scripts/test.ps1
-    pwsh -File scripts/test.ps1 -StrictFormat
     pwsh -File scripts/test.ps1 -E2E
 #>
 [CmdletBinding()]
 param(
-    # Treat "files need formatting" as a failure instead of a warning.
+    # Kept so older commands still run: the check is always strict now (#56).
     [switch] $StrictFormat,
 
     # Skip the Fantomas check.
@@ -90,8 +89,7 @@ try {
                 switch ($code) {
                     0 { 'pass', 'all files formatted' }
                     99 {
-                        if ($StrictFormat) { 'FAIL', "$($needing.Count) files need formatting" }
-                        else { 'warn', "$($needing.Count) files need formatting (warning only; -StrictFormat to fail)" }
+                        'FAIL', "$($needing.Count) files need formatting (run: dotnet fantomas src tests)"
                     }
                     default { 'FAIL', "fantomas error, exit $code" }
                 }

@@ -76,9 +76,15 @@ type Recharge =
     | OnShortRest
     | OnLongRest
     | Never
+    /// One use back on a Short Rest, all of them on a Long Rest (SRD 5.2.1: Rage, Second Wind, Channel Divinity,
+    /// Wild Shape; #27).
+    | OneOnShortRest
 
 /// Spell slots and class pools (Rage, Ki/Focus, Bardic Inspiration...) are all Resources.
-type Resource = { Current: int; Max: int; Recharge: Recharge }
+type Resource =
+    { Current: int
+      Max: int
+      Recharge: Recharge }
 
 /// How bad a hazard is, as the SRD grades traps. Code scales the dice by level band (Srd.hazardDamage).
 type Severity =

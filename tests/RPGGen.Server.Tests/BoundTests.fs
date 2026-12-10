@@ -15,13 +15,16 @@ open RPGGen.Server
 
 let private fixture = Fixture.story
 
-let private noPictures: Bound.Binding = { Pictures = (fun _ -> None); Download = None }
+let private noPictures: Bound.Binding =
+    { Pictures = (fun _ -> None)
+      Download = None }
 
 let private bind (story: Store.Story) = Bound.document noPictures (StoryView.ofStory story)
 
 /// The fixture with page `number` changed by `change`.
 let private withPageChanged (number: int) (change: Page -> Page) : Store.Story =
-    { fixture with Pages = fixture.Pages |> List.map (fun page -> if page.Number = number then change page else page) }
+    { fixture with
+        Pages = fixture.Pages |> List.map (fun page -> if page.Number = number then change page else page) }
 
 /// Run `test` in a fresh story folder in the temp directory holding `files` (relative paths), removed afterwards.
 let private inFolder (files: string list) (test: string -> unit) =
@@ -35,7 +38,8 @@ let private inFolder (files: string list) (test: string -> unit) =
 
         test folder
     finally
-        if Directory.Exists folder then Directory.Delete(folder, true)
+        if Directory.Exists folder then
+            Directory.Delete(folder, true)
 
 /// The HTML between `id="from"` and the next section, for checks on one part of the book.
 let private section (id: string) (html: string) =
@@ -58,7 +62,9 @@ let tests =
                             Narration = "Tom & <b>Jerry</b>'s \"fight\"\n\nA second <i>paragraph</i>."
                             Summary = "<img src=x onerror=alert(1)>"
                             Rolls = [ Refused(CharacterId "mira", "<iframe src=evil>") ] }) with
-                      Header = { fixture.Header with Title = "The <Silver> \"Compass\"" } }
+                      Header =
+                          { fixture.Header with
+                              Title = "The <Silver> \"Compass\"" } }
 
               let html = bind story
               Expect.isFalse (html.Contains "<script>alert") "no injected script"
@@ -67,7 +73,12 @@ let tests =
               Expect.isFalse (html.Contains "<iframe") "no injected frame from a dice reason"
               Expect.isFalse (html.Contains "<Silver>") "no markup from the title"
               Expect.stringContains html "&lt;script&gt;alert(&quot;input&quot;)&lt;/script&gt;" "the action, escaped"
-              Expect.stringContains html "Tom &amp; &lt;b&gt;Jerry&lt;/b&gt;&#39;s &quot;fight&quot;" "the narration, escaped"
+
+              Expect.stringContains
+                  html
+                  "Tom &amp; &lt;b&gt;Jerry&lt;/b&gt;&#39;s &quot;fight&quot;"
+                  "the narration, escaped"
+
               Expect.stringContains html "<title>The &lt;Silver&gt; &quot;Compass&quot;</title>" "the title, escaped"
               Expect.stringContains html "&lt;iframe src=evil&gt;" "the dice reason, escaped"
               Expect.equal (count "<script>" html) 1 "only the book's own script"
@@ -88,10 +99,13 @@ let tests =
 
               let contents = section "contents" html
 
-              let links =
-                  Regex.Matches(contents, "href=\"#(page-\\d+)\"") |> Seq.map _.Groups[1].Value |> Seq.toList
+              let links = Regex.Matches(contents, "href=\"#(page-\\d+)\"") |> Seq.map _.Groups[1].Value |> Seq.toList
 
-              Expect.equal links (fixture.Pages |> List.map (fun page -> $"page-{page.Number}")) "the contents list every page in order"
+              Expect.equal
+                  links
+                  (fixture.Pages |> List.map (fun page -> $"page-{page.Number}"))
+                  "the contents list every page in order"
+
               Expect.stringContains contents (fixture.Pages[3].Input |> Bound.escape) "an entry is titled by the action"
               Expect.stringContains (section "page-3" html) "Plate III." "plates are numbered in roman"
           }
@@ -127,10 +141,17 @@ let tests =
                     Advantage = Normal }
 
               let story =
-                  withPageChanged 2 (fun page -> { page with Rolls = [ Contested(CharacterId "mira", roll 16, CharacterId "bram", roll 12, true) ] })
+                  withPageChanged 2 (fun page ->
+                      { page with
+                          Rolls = [ Contested(CharacterId "mira", roll 16, CharacterId "bram", roll 12, true) ] })
 
               let page = section "page-2" (bind story)
-              Expect.stringContains page "Mira</span>, against Bram: 14 +2 = 16 vs 12. <span class=\"verdict\">Wins.</span>" "the contest note"
+
+              Expect.stringContains
+                  page
+                  "Mira</span>, against Bram: 14 +2 = 16 vs 12. <span class=\"verdict\">Wins.</span>"
+                  "the contest note"
+
               Expect.isFalse (page.Contains "against vs") "no doubled word"
           }
 
@@ -143,45 +164,79 @@ let tests =
                               match page.Number with
                               | 0 -> { page with Image = Some "pages/0.png" }
                               | 3 -> { page with Image = Some "pages/3.png" }
-                              | 4 -> { page with Image = Some "../outside.png" }
+                              | 4 ->
+                                  { page with
+                                      Image = Some "../outside.png" }
                               | 5 -> { page with Image = Some "pages/5.png" } // not on disk
-                              | 6 -> { page with Image = Some "C:/pages/6.png" }
+                              | 6 ->
+                                  { page with
+                                      Image = Some "C:/pages/6.png" }
                               | _ -> page) }
 
               // "../outside.png" exists, beside the story folder.
-              inFolder [ "story/pages/0.png"; "story/pages/3.png"; "outside.png"; "story/portraits/mira.png" ] (fun root ->
-                  let folder = Path.Combine(root, "story")
-                  let portraitOf (CharacterId id) = Some $"portraits/{id}.png" // Bram's is not drawn
+              inFolder
+                  [ "story/pages/0.png"; "story/pages/3.png"; "outside.png"; "story/portraits/mira.png" ]
+                  (fun root ->
+                      let folder = Path.Combine(root, "story")
+                      let portraitOf (CharacterId id) = Some $"portraits/{id}.png" // Bram's is not drawn
 
-                  let html =
-                      Bound.document
-                          { Pictures = Bound.onDisk folder (Bound.servedSource "silver-compass")
-                            Download = None }
-                          (StoryView.ofStoryWith portraitOf story)
+                      let html =
+                          Bound.document
+                              { Pictures = Bound.onDisk folder (Bound.servedSource "silver-compass")
+                                Download = None }
+                              (StoryView.ofStoryWith portraitOf story)
 
-                  Expect.stringContains (section "title" html) "src=\"/story-files/silver-compass/pages/0.png\"" "the frontispiece"
-                  Expect.stringContains (section "page-3" html) "src=\"/story-files/silver-compass/pages/3.png\"" "a drawn plate"
+                      Expect.stringContains
+                          (section "title" html)
+                          "src=\"/story-files/silver-compass/pages/0.png\""
+                          "the frontispiece"
 
-                  for number in [ 4; 5; 6 ] do
-                      let page = section $"page-{number}" html
-                      Expect.isFalse (page.Contains "<img") $"page {number} shows no picture"
+                      Expect.stringContains
+                          (section "page-3" html)
+                          "src=\"/story-files/silver-compass/pages/3.png\""
+                          "a drawn plate"
 
-                  Expect.isFalse (html.Contains "outside.png") "a path out of the folder is never used"
-                  Expect.isFalse ((section "page-0" html).Contains "<img") "the opening page's plate is the frontispiece, not repeated"
-                  Expect.stringContains (section "page-5" html) "Plate not engraved" "an undrawn plate says so"
+                      for number in [ 4; 5; 6 ] do
+                          let page = section $"page-{number}" html
+                          Expect.isFalse (page.Contains "<img") $"page {number} shows no picture"
 
-                  let company = section "company" html
-                  Expect.stringContains company "Saving throws: </span>Dexterity, Intelligence" "Mira's saves named"
-                  Expect.stringContains company "src=\"/story-files/silver-compass/portraits/mira.png\"" "Mira's portrait"
-                  Expect.equal (count "<img" company) 1 "Bram, undrawn, has a cameo instead"
-                  Expect.equal (count "<img" html) 3 "frontispiece, one plate, one portrait")
+                      Expect.isFalse (html.Contains "outside.png") "a path out of the folder is never used"
+
+                      Expect.isFalse
+                          ((section "page-0" html).Contains "<img")
+                          "the opening page's plate is the frontispiece, not repeated"
+
+                      Expect.stringContains (section "page-5" html) "Plate not engraved" "an undrawn plate says so"
+
+                      let company = section "company" html
+
+                      Expect.stringContains
+                          company
+                          "Saving throws: </span>Dexterity, Intelligence"
+                          "Mira's saves named"
+
+                      Expect.stringContains
+                          company
+                          "src=\"/story-files/silver-compass/portraits/mira.png\""
+                          "Mira's portrait"
+
+                      Expect.equal (count "<img" company) 1 "Bram, undrawn, has a cameo instead"
+                      Expect.equal (count "<img" html) 3 "frontispiece, one plate, one portrait")
           }
 
           test "plain picture paths only" {
               Expect.equal (Bound.plainPath "pages/3.png") (Some "pages/3.png") "a page plate"
               Expect.equal (Bound.plainPath "portraits/old-tam.png") (Some "portraits/old-tam.png") "a portrait"
 
-              for path in [ "../x.png"; "/pages/3.png"; "C:/x.png"; "pages\\3.png"; "pages//3.png"; "pages/3.jsonl"; "https://x/y.png"; "" ] do
+              for path in
+                  [ "../x.png"
+                    "/pages/3.png"
+                    "C:/x.png"
+                    "pages\\3.png"
+                    "pages//3.png"
+                    "pages/3.jsonl"
+                    "https://x/y.png"
+                    "" ] do
                   Expect.isNone (Bound.plainPath path) $"'{path}' refused"
           }
 
@@ -215,7 +270,14 @@ let tests =
               let html = bind story
               Expect.stringContains html "id=\"page-9\"" "the page itself is bound"
 
-              for secret in [ "secret-in-the-notebook"; "secret-hidden-stair"; "secret-fact"; "secret-first-lore"; "secret-beat"; "secret-image-prompt"; "secret-stage" ] do
+              for secret in
+                  [ "secret-in-the-notebook"
+                    "secret-hidden-stair"
+                    "secret-fact"
+                    "secret-first-lore"
+                    "secret-beat"
+                    "secret-image-prompt"
+                    "secret-stage" ] do
                   Expect.isFalse (html.Contains secret) $"'{secret}' is not in the book"
           }
 
@@ -230,21 +292,25 @@ let tests =
           test "the folder export holds the book and the pictures it shows, never the log" {
               let story = withPageChanged 3 (fun page -> { page with Image = Some "pages/3.png" })
 
-              inFolder [ "pages/3.png"; "pages/7.png"; "portraits/mira.png"; "pages.jsonl"; "story.json" ] (fun folder ->
-                  let portraitOf (CharacterId id) = if id = "mira" then Some $"portraits/{id}.png" else None
-                  let bytes = Bound.zip folder (StoryView.ofStoryWith portraitOf story)
-                  use archive = new ZipArchive(new MemoryStream(bytes), ZipArchiveMode.Read)
-                  let entries = archive.Entries |> Seq.map _.FullName |> Seq.sort |> Seq.toList
+              inFolder
+                  [ "pages/3.png"; "pages/7.png"; "portraits/mira.png"; "pages.jsonl"; "story.json" ]
+                  (fun folder ->
+                      let portraitOf (CharacterId id) = if id = "mira" then Some $"portraits/{id}.png" else None
+                      let bytes = Bound.zip folder (StoryView.ofStoryWith portraitOf story)
+                      use archive = new ZipArchive(new MemoryStream(bytes), ZipArchiveMode.Read)
+                      let entries = archive.Entries |> Seq.map _.FullName |> Seq.sort |> Seq.toList
 
-                  Expect.equal
-                      entries
-                      [ "silver-compass/book.html"; "silver-compass/pages/3.png"; "silver-compass/portraits/mira.png" ]
-                      "the book and the two pictures it shows; not the unshown plate, not the log"
+                      Expect.equal
+                          entries
+                          [ "silver-compass/book.html"
+                            "silver-compass/pages/3.png"
+                            "silver-compass/portraits/mira.png" ]
+                          "the book and the two pictures it shows; not the unshown plate, not the log"
 
-                  let entry = archive.GetEntry "silver-compass/book.html" |> Option.ofObj |> Option.get
-                  use reader = new StreamReader(entry.Open())
-                  let html = reader.ReadToEnd()
-                  Expect.stringContains html "src=\"pages/3.png\"" "pictures by their path beside the book"
-                  Expect.isFalse (html.Contains "/story-files/") "no server addresses in the saved book"
-                  Expect.isFalse (html.Contains "book.zip") "no download link inside the download")
+                      let entry = archive.GetEntry "silver-compass/book.html" |> Option.ofObj |> Option.get
+                      use reader = new StreamReader(entry.Open())
+                      let html = reader.ReadToEnd()
+                      Expect.stringContains html "src=\"pages/3.png\"" "pictures by their path beside the book"
+                      Expect.isFalse (html.Contains "/story-files/") "no server addresses in the saved book"
+                      Expect.isFalse (html.Contains "book.zip") "no download link inside the download")
           } ]

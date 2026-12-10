@@ -16,10 +16,19 @@ let modifier (character: Character) ability = Rules.modifier (score character.Ab
 
 let proficiency (character: Character) = Rules.proficiencyBonus character.Level
 
+/// Whether the character's class gives them a feature at their level (#27; Features.gained).
+let hasFeature (character: Character) (feature: Features.Feature) = Features.has character.Class character.Level feature
+
+/// Barbarian Rage in effect (#27).
+let raging (character: Character) = Active.has Raging character
+
 let skillBonus (character: Character) skill =
     let proficiencyPart =
         if character.Expertise.Contains skill then 2 * proficiency character
         elif character.SkillProficiencies.Contains skill then proficiency character
+        // SRD 5.2.1 Jack of All Trades (Bard 2): "half your Proficiency Bonus (round down) to any ability check you
+        // make that uses a skill proficiency you lack" (#27).
+        elif hasFeature character Features.JackOfAllTrades then proficiency character / 2
         else 0
 
     modifier character (Rules.skillAbility skill) + proficiencyPart
@@ -31,6 +40,23 @@ let checkBonus (character: Character) =
     | SavingThrow ability ->
         modifier character ability
         + (if character.SaveProficiencies.Contains ability then proficiency character else 0)
+
+/// The class's spellcasting (ability, slot table), if the character's class casts spells (SRD class tables).
+let casting (character: Character) = character.Class |> Option.bind Spells.tryCasting
+
+/// SRD 5.2.1 Spellcasting: "Spell attack bonus = spellcasting ability modifier + Proficiency Bonus". None for a
+/// character whose class casts no spells.
+let spellAttackBonus (character: Character) =
+    casting character
+    |> Option.map (fun entry -> modifier character entry.Ability + proficiency character)
+
+/// SRD 5.2.1 Spellcasting: "Spell save DC = 8 + spellcasting ability modifier + Proficiency Bonus".
+/// Innate Sorcery (Sorcerer 1, #27): "The spell save DC of your Sorcerer spells increases by 1."
+let spellSaveDc (character: Character) =
+    let innate = if Active.has InnateSorcery character then 1 else 0
+
+    casting character
+    |> Option.map (fun entry -> 8 + modifier character entry.Ability + proficiency character + innate)
 
 /// Fixed hit points per level after the first (SRD: half the die plus one, plus Con), at least 1.
 let hpPerLevel (character: Character) = max 1 (character.HitDie / 2 + 1 + modifier character Constitution)
@@ -66,7 +92,8 @@ let armorTrained (character: Character) (armor: Srd.ArmorData) =
     | Some classData ->
         match classData.Armor, armor.Category with
         | Srd.AllArmorAndShields, _ -> true
-        | Srd.LightMediumAndShields, (Srd.ArmorCategory.Light | Srd.ArmorCategory.Medium | Srd.ArmorCategory.Shield) -> true
+        | Srd.LightMediumAndShields, (Srd.ArmorCategory.Light | Srd.ArmorCategory.Medium | Srd.ArmorCategory.Shield) ->
+            true
         | Srd.LightAndShields, (Srd.ArmorCategory.Light | Srd.ArmorCategory.Shield) -> true
         | Srd.LightArmor, Srd.ArmorCategory.Light -> true
         | _ -> false
@@ -80,10 +107,25 @@ let wearsUntrainedArmor (world: World) (character: Character) =
 let armorHampersStealth (world: World) (character: Character) =
     bodyArmor world character |> Option.exists _.StealthDisadvantage
 
-/// Armour Class from equipped armour and shield: unarmoured 10 + Dex.
+/// Armour Class from equipped armour and shield: unarmoured 10 + Dex, plus Con for a Barbarian (a shield allowed) or
+/// Wis for a Monk (no shield) with Unarmored Defense (#27).
 let armorClass (world: World) (character: Character) =
     let equipped = equippedItems world character
     let dexterity = modifier character Dexterity
+
+    let hasShield =
+        equipped
+        |> List.exists (function
+            | ShieldItem _ -> true
+            | _ -> false)
+
+    // SRD 5.2.1 Unarmored Defense: "your base Armor Class equals 10 plus your Dexterity and Constitution modifiers"
+    // (Barbarian; "You can use a Shield and still gain this benefit"), "... Dexterity and Wisdom modifiers" (Monk,
+    // "While you aren't wearing armor or wielding a Shield"). Never below the plain 10 + Dex.
+    let unarmoredBonus =
+        if not (hasFeature character Features.UnarmoredDefense) then 0
+        elif character.Class = Some "monk" then (if hasShield then 0 else max 0 (modifier character Wisdom))
+        else max 0 (modifier character Constitution)
 
     let body =
         bodyArmor world character
@@ -94,11 +136,16 @@ let armorClass (world: World) (character: Character) =
             | Srd.ArmorCategory.Heavy, _ -> armor.BaseAc
             | _, Some cap -> armor.BaseAc + min dexterity cap
             | _, None -> armor.BaseAc + dexterity)
-        |> Option.defaultValue (10 + dexterity)
+        |> Option.defaultValue (10 + dexterity + unarmoredBonus)
 
     // SRD 5.2.1 "Armor Training": without training a Shield gives no AC benefit (#93).
     let shield =
-        if equipped |> List.exists (function ShieldItem armor -> armorTrained character armor | _ -> false) then
+        if
+            equipped
+            |> List.exists (function
+                | ShieldItem armor -> armorTrained character armor
+                | _ -> false)
+        then
             2
         else
             0
@@ -118,14 +165,45 @@ let private trained (character: Character) (weapon: Srd.WeaponData) =
             | Srd.SimpleAndMartialWith properties ->
                 properties |> List.exists (fun property -> weapon.Properties |> List.contains property)
 
-/// The attack line a character uses with a weapon item (or unarmed / their stat block when None).
+/// SRD 5.2.1 Martial Arts (Monk 1): "Simple Melee weapons" and "Martial Melee weapons that have the Light property".
+let monkWeapon (weapon: Srd.WeaponData) =
+    not weapon.Ranged && (not weapon.Martial || weapon.Properties |> List.contains "light")
+
+/// Martial Arts applies (#27): a Monk "unarmed or wielding only Monk weapons" and not "wearing armor or wielding a
+/// Shield".
+let martialArts (world: World) (character: Character) =
+    hasFeature character Features.MartialArts
+    && (bodyArmor world character).IsNone
+    && not (
+        equippedItems world character
+        |> List.exists (function
+            | ShieldItem _ -> true
+            | _ -> false)
+    )
+
+/// Rage Damage (#27): "When you make an attack using Strength ... and deal damage", the bonus from the Barbarian
+/// table, while the Rage lasts.
+let rageDamage (character: Character) (ability: Ability) =
+    if ability = Strength && raging character then Features.rageDamageAt character.Level else 0
+
+/// The attack line a character uses with a weapon item (or unarmed / their stat block when None). A Monk's Martial
+/// Arts and a raging Barbarian's Rage Damage are in the numbers (#27).
 let attackWith (world: World) (character: Character) (weapon: ItemId option) : AttackProfile =
     let strength = modifier character Strength
+    let monk = martialArts world character
+    let martialDie = Dice.d 1 (Features.martialArtsDie character.Level)
+    // Martial Arts, Dexterous Attacks: Dexterity in place of Strength for Unarmed Strikes and Monk weapons.
+    let best = if modifier character Dexterity > strength then Dexterity else Strength
 
     let unarmed =
+        let ability = if monk then best else Strength
+        let abilityModifier = modifier character ability
+
         { Name = "Unarmed Strike"
-          ToHit = strength + proficiency character
-          Damage = Srd.unarmedDamage |> Dice.plus strength
+          ToHit = abilityModifier + proficiency character
+          Damage =
+            (if monk then martialDie else Srd.unarmedDamage)
+            |> Dice.plus (abilityModifier + rageDamage character ability)
           DamageType = Bludgeoning
           Ranged = false }
 
@@ -148,7 +226,7 @@ let attackWith (world: World) (character: Character) (weapon: ItemId option) : A
         |> Option.map (fun item ->
             { Name = item.Name
               ToHit = strength
-              Damage = Dice.d 1 4 |> Dice.plus strength
+              Damage = Dice.d 1 4 |> Dice.plus (strength + rageDamage character Strength)
               DamageType = Bludgeoning
               Ranged = false })
 
@@ -160,17 +238,25 @@ let attackWith (world: World) (character: Character) (weapon: ItemId option) : A
         match profiles |> List.tryFind (fun profile -> profile.Name = weaponData.Name) with
         | Some profile -> profile
         | None ->
+            let withMartialArts = monk && monkWeapon weaponData
+
             let ability =
                 if weaponData.Ranged then Dexterity
-                elif weaponData.Properties |> List.contains "finesse" then
-                    (if modifier character Dexterity > strength then Dexterity else Strength)
+                elif weaponData.Properties |> List.contains "finesse" || withMartialArts then best
                 else Strength
 
             let abilityModifier = modifier character ability
 
+            // Martial Arts Die: "roll 1d6 in place of the normal damage" of a Monk weapon, when that is better.
+            let dice =
+                if withMartialArts && Srd.average martialDie > Srd.average weaponData.Damage then
+                    martialDie
+                else
+                    weaponData.Damage
+
             { Name = weaponData.Name
               ToHit = abilityModifier + (if trained character weaponData then proficiency character else 0)
-              Damage = weaponData.Damage |> Dice.plus abilityModifier
+              Damage = dice |> Dice.plus (abilityModifier + rageDamage character ability)
               DamageType = weaponData.DamageType
               Ranged = weaponData.Ranged }
     | None, None, first :: _ -> first
@@ -215,13 +301,11 @@ let strike (character: Character) (zone: Zone) (name: string) : Strike =
         | Some line -> Some line, false
         | None -> character.Attacks |> List.tryFind (usableAt zone), true
 
-    let multiattack =
-        character.StatBlock
-        |> Option.bind Srd.tryStatBlock
-        |> Option.bind _.Multiattack
+    let multiattack = character.StatBlock |> Option.bind Srd.tryStatBlock |> Option.bind _.Multiattack
 
     let inMultiattack (line: AttackProfile) lines =
-        lines |> List.exists (fun lineName -> String.Equals(lineName, line.Name, StringComparison.OrdinalIgnoreCase))
+        lines
+        |> List.exists (fun lineName -> String.Equals(lineName, line.Name, StringComparison.OrdinalIgnoreCase))
 
     match chosen, multiattack with
     | None, _ -> { Lines = []; Fallback = fallback }
@@ -231,4 +315,6 @@ let strike (character: Character) (zone: Zone) (name: string) : Strike =
     | Some line, Some(Srd.AnyOf(count, lines)) when inMultiattack line lines ->
         { Lines = List.replicate count line
           Fallback = fallback }
-    | Some line, _ -> { Lines = [ line ]; Fallback = fallback }
+    | Some line, _ ->
+        { Lines = [ line ]
+          Fallback = fallback }

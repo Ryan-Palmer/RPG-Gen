@@ -61,7 +61,9 @@ let tests =
           }
 
           testTask "a turn streams the pipeline's events in the pipeline's order" {
-              let! outcome, events = record (instant.Turn Fixture.story.Header [ canned.Head ] "We walk to the landing.")
+              let! outcome, events =
+                  record (instant.Turn Fixture.story.Header [ canned.Head ] "We walk to the landing.")
+
               let page: Page = Expect.wantOk outcome "the fake turn succeeds"
               let shapes = events |> List.map shape |> List.filter (fun name -> name <> "NarrationDelta")
 
@@ -77,7 +79,11 @@ let tests =
                     "PageReady" ]
                   "same order as Pipeline.turn"
 
-              Expect.isGreaterThan (events |> List.filter (shape >> (=) "NarrationDelta") |> List.length) 5 "narration in small deltas"
+              Expect.isGreaterThan
+                  (events |> List.filter (shape >> (=) "NarrationDelta") |> List.length)
+                  5
+                  "narration in small deltas"
+
               Expect.equal (narration events) page.Narration "the deltas add up to the page's narration"
               Expect.equal page.Number 1 "numbered after the story so far"
               Expect.equal page.Input "We walk to the landing." "carries what the player typed"
@@ -105,7 +111,10 @@ let tests =
           }
 
           test "a story that does not follow the canned log gets pages with no events" {
-              let stranger = { canned.Head with Events = [ TimeAdvanced 5 ] }
+              let stranger =
+                  { canned.Head with
+                      Events = [ TimeAdvanced 5 ] }
+
               let page = FakeEngine.nextPage canned [ stranger ] "Look around."
               Expect.isEmpty page.Events "nothing applied to a world the canned events were not written for"
               Expect.equal page.Number 1 "numbered after the story so far"

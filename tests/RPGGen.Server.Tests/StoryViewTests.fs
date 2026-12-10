@@ -50,7 +50,12 @@ let tests =
               Expect.isFalse (views |> List.exists (fun view -> view.Outcome = "refused")) "nothing reads as refused"
 
               let lines = Prompts.rolls world rolls
-              Expect.stringContains lines "- Mira, Bram: initiative rolled 12 + 3 = 15: 15" "initiative for the Resolver"
+
+              Expect.stringContains
+                  lines
+                  "- Mira, Bram: initiative rolled 12 + 3 = 15: 15"
+                  "initiative for the Resolver"
+
               Expect.stringContains lines "- Bram: loses the turn (down)" "a skipped turn"
           }
 
@@ -63,9 +68,18 @@ let tests =
               Expect.equal mira.ArmorClass 14 "AC"
               Expect.equal mira.Gold 800 "coin in copper pieces"
               Expect.equal mira.Life "alive" "life as a word"
-              Expect.equal (mira.Abilities |> List.map _.Key) [ "STR"; "DEX"; "CON"; "INT"; "WIS"; "CHA" ] "all six abilities"
+
+              Expect.equal
+                  (mira.Abilities |> List.map _.Key)
+                  [ "STR"; "DEX"; "CON"; "INT"; "WIS"; "CHA" ]
+                  "all six abilities"
+
               let dexterity = mira.Abilities |> List.find (fun ability -> ability.Key = "DEX")
-              Expect.equal (dexterity.Score, dexterity.Modifier, dexterity.Save) (16, 3, true) "Dex 16 is +3, save proficient"
+
+              Expect.equal
+                  (dexterity.Score, dexterity.Modifier, dexterity.Save)
+                  (16, 3, true)
+                  "Dex 16 is +3, save proficient"
 
               Expect.contains
                   (mira.Skills |> List.map (fun skill -> skill.Name, skill.Expertise))
@@ -76,13 +90,19 @@ let tests =
           test "items carry their category and whether they are equipped, equipped first" {
               let mira = memberNamed "Mira" view
               let bram = memberNamed "Bram" view
-              let item (name: string) (character: StoryView.MemberView) = character.Items |> List.find (fun item -> item.Name = name)
+
+              let item (name: string) (character: StoryView.MemberView) =
+                  character.Items |> List.find (fun item -> item.Name = name)
+
               Expect.isTrue (item "Shortsword" mira).Equipped "the shortsword is in hand"
               Expect.isFalse (item "Dagger" mira).Equipped "the dagger is carried, not equipped"
               Expect.equal (item "Leather Armor" mira).Category "armor" "body armour"
               Expect.equal (item "Shield" bram).Category "shield" "a shield is its own category"
               Expect.equal (item "Rope" mira).Category "gear" "gear"
-              Expect.isTrue (mira.Items |> List.takeWhile _.Equipped |> List.length = 2) "both equipped items come first"
+
+              Expect.isTrue
+                  (mira.Items |> List.takeWhile _.Equipped |> List.length = 2)
+                  "both equipped items come first"
           }
 
           test "a destroyed item leaves the pack" {
@@ -161,7 +181,10 @@ let tests =
           }
 
           test "a changed look: the cameo is the newest portrait drawn, the earlier ones are kept for the sheet (#44)" {
-              let story = withPage [ DescriptionUpdated(EntityRef.Character(CharacterId "mira"), "a fresh scar across her cheek") ]
+              let story =
+                  withPage
+                      [ DescriptionUpdated(EntityRef.Character(CharacterId "mira"), "a fresh scar across her cheek") ]
+
               let miraLooks = Portraits.paths story.Pages |> Map.find (CharacterId "mira")
               Expect.equal miraLooks.Length 2 "two looks"
               let scarred = List.item 1 miraLooks
@@ -169,9 +192,22 @@ let tests =
               let drawnOnly (drawn: string list) = StoryView.ofStoryDrawn (fun path -> List.contains path drawn) story
               let mira (drawn: string list) = memberNamed "Mira" (drawnOnly drawn)
 
-              Expect.equal ((mira [ "portraits/mira.png" ]).Portrait, (mira [ "portraits/mira.png" ]).EarlierPortraits) (Some "portraits/mira.png", []) "the new look not drawn yet: the old cameo"
+              Expect.equal
+                  ((mira [ "portraits/mira.png" ]).Portrait, (mira [ "portraits/mira.png" ]).EarlierPortraits)
+                  (Some "portraits/mira.png", [])
+                  "the new look not drawn yet: the old cameo"
+
               let both = mira [ "portraits/mira.png"; scarred ]
-              Expect.equal (both.Portrait, both.EarlierPortraits) (Some scarred, [ "portraits/mira.png" ]) "the new cameo, the old one in history"
+
+              Expect.equal
+                  (both.Portrait, both.EarlierPortraits)
+                  (Some scarred, [ "portraits/mira.png" ])
+                  "the new cameo, the old one in history"
+
               Expect.equal ((mira []).Portrait, (mira []).EarlierPortraits) (None, []) "nothing drawn"
-              Expect.equal (memberNamed "Bram" (drawnOnly [ "portraits/bram.png"; scarred ])).Portrait (Some "portraits/bram.png") "Bram's own"
+
+              Expect.equal
+                  (memberNamed "Bram" (drawnOnly [ "portraits/bram.png"; scarred ])).Portrait
+                  (Some "portraits/bram.png")
+                  "Bram's own"
           } ]

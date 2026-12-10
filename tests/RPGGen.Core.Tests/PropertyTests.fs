@@ -13,8 +13,7 @@ let locationIds = [ "cliff-foot"; "ledge-cave"; "attic"; "nowhere" ] |> List.map
 let questIds = [ "the-compass"; "nothing" ] |> List.map QuestId
 let names = [ "Rope"; "Box"; "Sack"; "Attic"; "Rat"; "The Compass" ]
 
-let items (current: World) =
-    (current.Items.Keys |> Seq.toList) @ [ ItemId "box"; ItemId "sack"; ItemId "ghost" ]
+let items (current: World) = (current.Items.Keys |> Seq.toList) @ [ ItemId "box"; ItemId "sack"; ItemId "ghost" ]
 
 let genOp (current: World) : Gen<Op> =
     let anyCharacter = Gen.elements characterIds
@@ -26,7 +25,9 @@ let genOp (current: World) : Gen<Op> =
     let minutes = Gen.choose (-10, 600)
 
     let anyPlace =
-        Gen.oneof [ Gen.constant (Place "here"); anyLocation |> Gen.map (fun (LocationId location) -> Place location) ]
+        Gen.oneof
+            [ Gen.constant (Place "here")
+              anyLocation |> Gen.map (fun (LocationId location) -> Place location) ]
 
     let anyDestination =
         Gen.oneof
@@ -45,7 +46,11 @@ let genOp (current: World) : Gen<Op> =
         [ Gen.map4
               (fun name place statBlock carrying ->
                   match npc name statBlock with
-                  | CreateCharacter character -> CreateCharacter { character with Place = place; Carrying = carrying }
+                  | CreateCharacter character ->
+                      CreateCharacter
+                          { character with
+                              Place = place
+                              Carrying = carrying }
                   | other -> other)
               anyName
               anyPlace
@@ -185,17 +190,51 @@ let tests =
               let after, events, _ = run (ops, seed)
               Expect.equal (Evolve.fold world events) after "")
 
-          testPropertyWithConfig config "tearing out the last page restores the page before" (fun (ops: Op list, seed: int) ->
-              let half = ops.Length / 2
-              let firstHalf, firstEvents, _ = run (List.take half ops, seed)
+          testPropertyWithConfig
+              config
+              "tearing out the last page restores the page before"
+              (fun (ops: Op list, seed: int) ->
+                  let half = ops.Length / 2
+                  let firstHalf, firstEvents, _ = run (List.take half ops, seed)
 
-              let _, secondEvents, _ =
-                  Decide.applyOps { Rng = Rng.seeded 1UL; AttackedThisPage = Set.empty } firstHalf (List.skip half ops)
+                  let _, secondEvents, _ =
+                      Decide.applyOps
+                          { Rng = Rng.seeded 1UL
+                            AttackedThisPage = Set.empty }
+                          firstHalf
+                          (List.skip half ops)
 
-              let setup = { Number = 0; Input = ""; Actions = []; Rolls = []; Round = None; Defaulted = None; Requested = []; Rejected = []; Repaired = false; FirstOps = None; FirstRejected = None
-                            Events = setupEvents; Beat = ""; Summary = ""; Narration = ""; Shot = None; ImagePrompt = None
-                            Image = None; Audio = None; Timings = Map.empty }
+                  let setup =
+                      { Number = 0
+                        Input = ""
+                        Actions = []
+                        Rolls = []
+                        Round = None
+                        Defaulted = None
+                        Requested = []
+                        Rejected = []
+                        Repaired = false
+                        Asides = None
+                        FirstOps = None
+                        FirstRejected = None
+                        Events = setupEvents
+                        Beat = ""
+                        Summary = ""
+                        Narration = ""
+                        Shot = None
+                        ImagePrompt = None
+                        Image = None
+                        Audio = None
+                        Timings = Map.empty }
 
-              let pages = [ setup; { setup with Number = 1; Events = firstEvents }; { setup with Number = 2; Events = secondEvents } ]
-              Expect.equal (Evolve.ofPages pages) (Evolve.fold firstHalf secondEvents) "all pages"
-              Expect.equal (Evolve.ofPages (List.take 2 pages)) firstHalf "") ]
+                  let pages =
+                      [ setup
+                        { setup with
+                            Number = 1
+                            Events = firstEvents }
+                        { setup with
+                            Number = 2
+                            Events = secondEvents } ]
+
+                  Expect.equal (Evolve.ofPages pages) (Evolve.fold firstHalf secondEvents) "all pages"
+                  Expect.equal (Evolve.ofPages (List.take 2 pages)) firstHalf "") ]

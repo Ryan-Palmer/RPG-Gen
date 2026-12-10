@@ -46,7 +46,8 @@ let rec render (node: Node) : string =
             $"<{tag}{attributeText}>{children |> List.map render |> String.concat String.Empty}</{tag}>"
 
 /// An element with a class.
-let private block (tag: string) (className: string) (children: Node list) = Element(tag, [ "class", className ], children)
+let private block (tag: string) (className: string) (children: Node list) =
+    Element(tag, [ "class", className ], children)
 
 let private plain (tag: string) (text: string) = Element(tag, [], [ Text text ])
 
@@ -54,8 +55,22 @@ let private plain (tag: string) (text: string) = Element(tag, [], [ Text text ])
 
 /// I, II, III ... for plate numbers.
 let roman (value: int) =
-    [ 1000, "M"; 900, "CM"; 500, "D"; 400, "CD"; 100, "C"; 90, "XC"; 50, "L"; 40, "XL"; 10, "X"; 9, "IX"; 5, "V"; 4, "IV"; 1, "I" ]
-    |> List.fold (fun (rest, text) (size, letters) -> rest % size, text + String.replicate (rest / size) letters) (max value 0, "")
+    [ 1000, "M"
+      900, "CM"
+      500, "D"
+      400, "CD"
+      100, "C"
+      90, "XC"
+      50, "L"
+      40, "XL"
+      10, "X"
+      9, "IX"
+      5, "V"
+      4, "IV"
+      1, "I" ]
+    |> List.fold
+        (fun (rest, text) (size, letters) -> rest % size, text + String.replicate (rest / size) letters)
+        (max value 0, "")
     |> snd
 
 let private signed (value: int) = if value >= 0 then $"+{value}" else $"−{-value}"
@@ -78,7 +93,10 @@ let coin (copper: int) =
 
 /// Narration as paragraphs (blank lines separate them), as the storybook page splits it.
 let paragraphs (text: string) =
-    Regex.Split(text, @"\n\s*\n") |> Array.map _.Trim() |> Array.filter (fun paragraph -> paragraph <> "") |> Array.toList
+    Regex.Split(text, @"\n\s*\n")
+    |> Array.map _.Trim()
+    |> Array.filter (fun paragraph -> paragraph <> "")
+    |> Array.toList
 
 // ---------- Pictures ----------
 
@@ -86,7 +104,8 @@ let private plainSegment (segment: string) =
     segment <> ""
     && segment <> "."
     && segment <> ".."
-    && segment |> Seq.forall (fun letter -> Char.IsAsciiLetterOrDigit letter || letter = '-' || letter = '_' || letter = '.')
+    && segment
+       |> Seq.forall (fun letter -> Char.IsAsciiLetterOrDigit letter || letter = '-' || letter = '_' || letter = '.')
 
 let private pictureExtensions = set [ ".png"; ".jpg"; ".jpeg"; ".webp" ]
 
@@ -109,8 +128,7 @@ let onDisk (folder: string) (source: string -> string) (path: string) : string o
     plainPath path |> Option.filter (onDiskPath folder >> File.Exists) |> Option.map source
 
 /// A relative path with each segment URL-encoded.
-let private encoded (relative: string) =
-    relative.Split '/' |> Array.map Uri.EscapeDataString |> String.concat "/"
+let private encoded (relative: string) = relative.Split '/' |> Array.map Uri.EscapeDataString |> String.concat "/"
 
 /// Where the running server serves a story's picture.
 let servedSource (storyId: string) (relative: string) =
@@ -123,14 +141,21 @@ let private fleuron =
     Trusted
         """<svg class="fleuron" viewBox="0 0 240 20" aria-hidden="true"><path d="M4 10h92M144 10h92" stroke="currentColor" stroke-width=".8"/><path d="M30 10h66M144 10h66" stroke="currentColor" stroke-width="2.2" stroke-dasharray="0 6" stroke-linecap="round"/><path d="M120 3c4 4 4 10 0 14-4-4-4-10 0-14Z" fill="currentColor"/></svg>"""
 
+/// The vine that runs down beside a chapter's illuminated initial (#39), as the storybook's `icons.vine`.
+let private vine =
+    Trusted
+        """<svg class="vine" viewBox="0 0 24 160" aria-hidden="true"><path d="M12 2C3 20 21 38 12 58S3 96 12 116s8 30 0 42" fill="none" stroke="currentColor" stroke-width="1.6"/><g fill="currentColor"><path d="M13 22c6-7 10-5 10-1-4 3-7 3-10 1Z"/><path d="M11 46c-6-7-10-5-10-1 4 3 7 3 10 1Z"/><path d="M13 76c6-7 10-5 10-1-4 3-7 3-10 1Z"/><path d="M11 104c-6-7-10-5-10-1 4 3 7 3 10 1Z"/><path d="M13 132c6-7 10-5 10-1-4 3-7 3-10 1Z"/></g><g fill="#9c2c1c"><circle cx="12" cy="3" r="2.4"/><circle cx="5" cy="62" r="1.8"/><circle cx="19" cy="90" r="1.8"/><circle cx="6" cy="120" r="1.8"/><circle cx="12" cy="157" r="2"/></g></svg>"""
+
 let private image (source: string) (alt: string) = Element("img", [ "src", source; "alt", alt ], [])
 
-let private date (created: DateTimeOffset) =
-    created.ToString("d MMMM yyyy", CultureInfo.InvariantCulture)
+let private date (created: DateTimeOffset) = created.ToString("d MMMM yyyy", CultureInfo.InvariantCulture)
 
 let private titlePage (pictures: string -> string option) (view: StoryView) =
     let frontispiece =
-        view.Pages |> List.tryFind (fun page -> page.Number = 0) |> Option.bind _.Image |> Option.bind pictures
+        view.Pages
+        |> List.tryFind (fun page -> page.Number = 0)
+        |> Option.bind _.Image
+        |> Option.bind pictures
 
     let party = view.Party |> List.map _.Name
 
@@ -149,10 +174,10 @@ let private titlePage (pictures: string -> string option) (view: StoryView) =
 let private pageTitle (title: string) (page: Page) = if page.Number = 0 then title else page.Input
 
 let private contents (view: StoryView) =
-    let entry (target: string) (number: string) (title: string) (summary: string) =
+    let entryIn (className: string) (target: string) (number: string) (title: string) (summary: string) =
         Element(
             "li",
-            [],
+            (if className = "" then [] else [ "class", className ]),
             [ Element(
                   "a",
                   [ "href", $"#{target}" ],
@@ -163,6 +188,16 @@ let private contents (view: StoryView) =
               ) ]
         )
 
+    let entry = entryIn ""
+
+    // "the opening", "page 7", "the opening to page 6", "pages 7 to 12" (as the Journal's contents).
+    let pagesWord (chapter: Chapters.ChapterView) =
+        match chapter.First, chapter.Last with
+        | 0, 0 -> "the opening"
+        | first, last when first = last -> $"page {first}"
+        | 0, last -> $"the opening to page {last}"
+        | first, last -> $"pages {first} to {last}"
+
     Element(
         "section",
         [ "class", "leaf contents"; "id", "contents" ],
@@ -171,6 +206,16 @@ let private contents (view: StoryView) =
               "ol"
               "contents-list"
               [ for page in view.Pages do
+                    match Chapters.beginningOn view.Chapters page.Number with
+                    | Some chapter ->
+                        entryIn
+                            "contents-chapter"
+                            $"chapter-{chapter.Number}"
+                            $"Chapter {roman chapter.Number}"
+                            chapter.Title
+                            (pagesWord chapter)
+                    | None -> ()
+
                     entry
                         $"page-{page.Number}"
                         (if page.Number = 0 then "Here begins" else string page.Number)
@@ -215,14 +260,14 @@ let private note (roll: RollView) =
     else
         let faces =
             match roll.Faces with
-            | [ _ ] | [] -> ""
+            | [ _ ]
+            | [] -> ""
             | many -> $""" (rolled {many |> List.map string |> String.concat " and "})"""
 
         let verdict = outcomeWords.TryFind roll.Outcome |> Option.defaultValue roll.Outcome
 
         // "DC 15" and "AC 13" read "against DC 15"; a contest's "vs 12" stands alone.
-        let against =
-            if roll.Against.StartsWith "vs" then roll.Against else $"against {roll.Against}"
+        let against = if roll.Against.StartsWith "vs" then roll.Against else $"against {roll.Against}"
 
         let damage =
             match roll.Damage with
@@ -246,14 +291,12 @@ let private plate (pictures: string -> string option) (page: Page) =
           block
               "figure"
               "plate unengraved"
-              [ block "p" "plate-shot" [ Text shot.Shot ]
-                block "p" "plate-note" [ Text "Plate not engraved" ] ]
+              [ block "p" "plate-shot" [ Text shot.Shot ]; block "p" "plate-note" [ Text "Plate not engraved" ] ]
       | None, None -> fleuron
       block
           "p"
           "plate-caption"
-          [ block "span" "plate-number" [ Text $"Plate {roman page.Number}." ]
-            Text $" {page.Summary}" ] ]
+          [ block "span" "plate-number" [ Text $"Plate {roman page.Number}." ]; Text $" {page.Summary}" ] ]
 
 /// A round's rolls in runs of one turn each (initiative first, as its own run), in the order rolled.
 let private turns (rolls: RollView list) =
@@ -289,7 +332,11 @@ let private roundHead (dice: PageDice) =
                   "p"
                   "order-of-battle"
                   [ Text "Order of battle: "
-                    Text(order |> List.map (fun combatant -> $"{combatant.Name} ({combatant.Health})") |> String.concat ", ") ]
+                    Text(
+                        order
+                        |> List.map (fun combatant -> $"{combatant.Name} ({combatant.Health})")
+                        |> String.concat ", "
+                    ) ]
           | _ -> () ]
 
 let private spread (pictures: string -> string option) (view: StoryView) (page: Page) =
@@ -300,23 +347,58 @@ let private spread (pictures: string -> string option) (view: StoryView) (page: 
 
     let heading =
         if opening then
-            Element("h2", [ "class", "action opening" ], [ block "span" "chapter" [ Text "Here begins" ]; Text view.Header.Title ])
+            Element(
+                "h2",
+                [ "class", "action opening" ],
+                [ block "span" "chapter" [ Text "Here begins" ]; Text view.Header.Title ]
+            )
         else
             Element("h2", [ "class", "action" ], [ Text page.Input ])
 
+    let chapter = Chapters.beginningOn view.Chapters page.Number
+
+    // A chapter's first page: its number and title, and an illuminated initial with a vine beside it (#39).
+    let chapterHead =
+        chapter
+        |> Option.map (fun chapter ->
+            Element(
+                "p",
+                [ "class", "chapter-head"; "id", $"chapter-{chapter.Number}"; "role", "heading"; "aria-level", "2" ],
+                [ block "span" "chapter-number" [ Text $"Chapter {roman chapter.Number}" ]
+                  block "span" "chapter-name" [ Text chapter.Title ] ]
+            ))
+        |> Option.toList
+
     let narration =
-        block "div" "narration" (paragraphs page.Narration |> List.map (fun paragraph -> Element("p", [], [ Text paragraph ])))
+        block
+            "div"
+            "narration"
+            [ if chapter.IsSome then
+                  vine
+              yield! paragraphs page.Narration |> List.map (fun paragraph -> Element("p", [], [ Text paragraph ])) ]
+
+    let classes =
+        [ "leaf spread"
+          if opening then
+              "opening"
+          if chapter.IsSome then
+              "chapter-start" ]
+        |> String.concat " "
 
     Element(
         "section",
-        [ "class", (if opening then "leaf spread opening" else "leaf spread"); "id", $"page-{page.Number}" ],
+        [ "class", classes; "id", $"page-{page.Number}" ],
         [ if not opening then
               block "div" "verso" (plate pictures page)
           block
               "div"
               "recto"
               [ yield! dice |> Option.map roundHead |> Option.defaultValue []
+                if not opening then
+                    yield! chapterHead
                 heading
+                if opening then
+                    yield! chapterHead
                 if rolls.IsEmpty then
                     block "div" "page-body" [ narration ]
                 else
@@ -365,8 +447,10 @@ let private sheet (pictures: string -> string option) (character: MemberView) =
         |> String.concat " · "
 
     let hitPoints =
-        if character.HpTemp > 0 then $"{character.Hp} of {character.HpMax} (+{character.HpTemp})"
-        else $"{character.Hp} of {character.HpMax}"
+        if character.HpTemp > 0 then
+            $"{character.Hp} of {character.HpMax} (+{character.HpTemp})"
+        else
+            $"{character.Hp} of {character.HpMax}"
 
     let vitals =
         [ "Hit points", hitPoints
@@ -394,7 +478,10 @@ let private sheet (pictures: string -> string option) (character: MemberView) =
                     block "p" "calling" [ Text calling ]
                 if character.Description <> "" then
                     block "p" "description" [ Text character.Description ]
-                block "dl" "vitals" (vitals |> List.collect (fun (term, value) -> [ plain "dt" term; plain "dd" value ]))
+                block
+                    "dl"
+                    "vitals"
+                    (vitals |> List.collect (fun (term, value) -> [ plain "dt" term; plain "dd" value ]))
                 block
                     "div"
                     "abilities"
@@ -409,7 +496,10 @@ let private sheet (pictures: string -> string option) (character: MemberView) =
                 let saves = character.Abilities |> List.filter _.Save |> List.map _.Name
 
                 if not saves.IsEmpty then
-                    block "p" "saves" [ block "span" "label" [ Text "Saving throws: " ]; Text(String.concat ", " saves) ]
+                    block
+                        "p"
+                        "saves"
+                        [ block "span" "label" [ Text "Saving throws: " ]; Text(String.concat ", " saves) ]
 
                 if not character.Skills.IsEmpty then
                     block
@@ -423,8 +513,13 @@ let private sheet (pictures: string -> string option) (character: MemberView) =
                                   $"{skill.Name} {signed skill.Bonus}{expertise}")
                               |> String.concat ", "
                           ) ]
+
                 if not character.Items.IsEmpty then
-                    block "div" "gear" [ block "p" "label" [ Text "Gear" ]; block "ul" "gear-list" (character.Items |> List.map gearLine) ] ] ]
+                    block
+                        "div"
+                        "gear"
+                        [ block "p" "label" [ Text "Gear" ]
+                          block "ul" "gear-list" (character.Items |> List.map gearLine) ] ] ]
     )
 
 let private company (pictures: string -> string option) (view: StoryView) =
@@ -438,7 +533,8 @@ let private link (address: string) = Element("a", [ "href", address ], [ Text ad
 
 /// The attribution the SRD 5.2.1 asks for (CC-BY-4.0), word for word from its first page.
 let attribution =
-    [ Text "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at "
+    [ Text
+          "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at "
       link "https://www.dndbeyond.com/srd"
       Text ". The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at "
       link "https://creativecommons.org/licenses/by/4.0/legalcode"
@@ -449,7 +545,10 @@ let private colophon =
         "section",
         [ "class", "leaf colophon"; "id", "colophon" ],
         [ plain "h2" "A note on the rules"
-          block "p" "colophon-text" [ Text "Written by playing, with RPGGen. The dice fell by the rules of the SRD 5.2.1." ]
+          block
+              "p"
+              "colophon-text"
+              [ Text "Written by playing, with RPGGen. The dice fell by the rules of the SRD 5.2.1." ]
           block "p" "attribution" attribution
           fleuron ]
     )
@@ -484,7 +583,8 @@ let private toolbar (download: string option) =
         [ "class", "toolbar"; "aria-label", "Binding" ],
         [ Element("button", [ "type", "button"; "id", "print-book" ], [ Text "Print, or save as PDF" ])
           match download with
-          | Some address -> Element("a", [ "class", "download"; "href", address; "download", "" ], [ Text "Save as a folder (.zip)" ])
+          | Some address ->
+              Element("a", [ "class", "download"; "href", address; "download", "" ], [ Text "Save as a folder (.zip)" ])
           | None -> ()
           block "span" "hint" [ Text "Choose A4 or Letter in the print dialog." ] ]
     )
@@ -545,11 +645,18 @@ let private writeArchive (stream: Stream) (folder: string) (view: StoryView) =
 
     do
         use writer = new StreamWriter(book.Open(), UTF8Encoding(false))
-        writer.Write(document { Pictures = onDisk folder encoded; Download = None } view)
+
+        writer.Write(
+            document
+                { Pictures = onDisk folder encoded
+                  Download = None }
+                view
+        )
 
     // Pictures are already compressed.
     for relative in pictures folder view do
-        archive.CreateEntryFromFile(onDiskPath folder relative, $"{root}/{relative}", CompressionLevel.NoCompression) |> ignore
+        archive.CreateEntryFromFile(onDiskPath folder relative, $"{root}/{relative}", CompressionLevel.NoCompression)
+        |> ignore
 
 /// The folder export: book.html with the pictures it shows, under one folder named for the story. Never the log
 /// (pages.jsonl, story.json): only what the book prints. Built in memory, since Kestrel refuses synchronous writes.

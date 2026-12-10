@@ -30,7 +30,10 @@ let deltas (narration: string) =
 /// The story so far follows the canned log page for page (so the canned page's events apply cleanly).
 let private followsCanned (canned: Page list) (pages: Page list) =
     pages.Length < canned.Length
-    && List.forall2 (fun (page: Page) (cannedPage: Page) -> page.Events = cannedPage.Events) pages (List.take pages.Length canned)
+    && List.forall2
+        (fun (page: Page) (cannedPage: Page) -> page.Events = cannedPage.Events)
+        pages
+        (List.take pages.Length canned)
 
 /// The page the fake engine writes after `pages`. While the story follows the canned log, the next canned page
 /// with its events; after that (or for any other story), a canned page's words and dice with no events, so the
@@ -48,6 +51,7 @@ let nextPage (canned: Page list) (pages: Page list) (input: string) : Page =
                 Requested = []
                 Rejected = []
                 Repaired = false
+                Asides = None
                 FirstOps = None
                 FirstRejected = None
                 Events = [] }
@@ -62,6 +66,45 @@ let suggestions: Schema.Suggestions =
     { Bold = "Climb down the cliff face to the ledge"
       Careful = "Search the clifftop for tracks before moving on"
       Strange = "Ask the wind where the compass went" }
+
+/// The fact key the fake engine's tower answer sets (#120).
+let towerFact = "tower-distance"
+
+/// A fact key the fake engine tells for "secret": the canned story (silver-compass) already holds it, hidden, so
+/// the answer is refused and becomes "you can't tell from here".
+let secretFact = "strange-tide-rumors"
+
+/// The fake engine's answers to a question at the table (#120), by the question's words in the asker's prompt (the
+/// "THE PLAYER ASKS:" line): "lying" needs an Insight check, "trap" a Perception check, "secret" tells a fact the world
+/// already holds under another value (`secretFact`, refused by Ask.settle), anything else the tower's distance, told as a
+/// new fact the first time and from what was told after (the prompt's "TOLD AT THE TABLE BEFORE" holds it).
+let answer (prompt: string) : Schema.TableAnswer =
+    let question =
+        prompt.Split('\n')
+        |> Array.tryFind _.StartsWith("THE PLAYER ASKS:")
+        |> Option.map _.ToLowerInvariant()
+        |> Option.defaultValue ""
+
+    if question.Contains "lying" then
+        Schema.NeedsCheck
+            { Skill = Insight
+              Answer = "You can't tell from here; you would have to read them closely." }
+    elif question.Contains "trap" then
+        Schema.NeedsCheck
+            { Skill = Perception
+              Answer = "Nothing jumps out at you, but you would have to look carefully to be sure." }
+    elif question.Contains "secret" then
+        Schema.Told
+            { Answer = "The tide brings in nothing but driftwood."
+              NewFacts = [ Ask.Fact(secretFact, "nothing but driftwood") ] }
+    elif prompt.Contains towerFact then
+        Schema.Told
+            { Answer = "As you were told, the tower is half a day's walk north, past the old ford."
+              NewFacts = [] }
+    else
+        Schema.Told
+            { Answer = "As far as you know, the tower is half a day's walk north, past the old ford."
+              NewFacts = [ Ask.Fact(towerFact, "half a day's walk north, past the old ford") ] }
 
 /// The fake engine's rolled world (#42): the same world and party every time, by Core's rules, so Playwright can find
 /// it in the wizard's form. The fighter's array is not the class's suggested one (it fills the form as given).
@@ -118,7 +161,8 @@ let rolledWorld: Creation.WorldChoice =
 /// display of Core's reasons can be tested.
 let rollWorld (line: string) : Creation.WorldChoice =
     if line.Contains("twins", StringComparison.OrdinalIgnoreCase) then
-        { rolledWorld with Party = rolledWorld.Party |> List.map (fun pc -> { pc with Name = "Lio" }) |> List.take 2 }
+        { rolledWorld with
+            Party = rolledWorld.Party |> List.map (fun pc -> { pc with Name = "Lio" }) |> List.take 2 }
     else
         rolledWorld
 
@@ -156,7 +200,13 @@ let create (title: string) (canned: Page list) (pace: float) : Backend =
         fun _ _ emit cancel ->
             task {
                 do! pause pauses.Interpret cancel
-                return! narrate { canned.Head with Timings = canned.Head.Timings.Add("fake", 1.0) } emit cancel
+
+                return!
+                    narrate
+                        { canned.Head with
+                            Timings = canned.Head.Timings.Add("fake", 1.0) }
+                        emit
+                        cancel
             }
       Turn =
         fun _ pages input emit cancel ->
@@ -168,38 +218,46 @@ let create (title: string) (canned: Page list) (pace: float) : Backend =
                 match Commands.ofInput world input with
                 | Some(Error reason) -> return Error reason
                 | command ->
-                // The canned fight (#102): a turn that mentions wolves starts it, and each turn while it runs plays
-                // the next round, with its own orders; any other turn is the next canned page.
-                match FakeFight.next world pages.Length input with
-                | Some(Error reason) -> return Error reason
-                | fight ->
-                    let page =
-                        match fight, command with
-                        | Some(Ok round), _ -> round
-                        | _, Some(Ok actions) -> { nextPage canned pages input with Actions = actions }
-                        | _ -> nextPage canned pages input
+                    // The canned fight (#102): a turn that mentions wolves starts it, and each turn while it runs plays
+                    // the next round, with its own orders; any other turn is the next canned page.
+                    match FakeFight.next world pages.Length input with
+                    | Some(Error reason) -> return Error reason
+                    | fight ->
+                        let page =
+                            match fight, command with
+                            | Some(Ok round), _ -> round
+                            | _, Some(Ok actions) ->
+                                { nextPage canned pages input with
+                                    Actions = actions }
+                            | _ -> nextPage canned pages input
 
-                    if command.IsNone then
-                        emit (Pipeline.Stage "interpreting")
-                        do! pause pauses.Interpret cancel
+                        if command.IsNone then
+                            emit (Pipeline.Stage "interpreting")
+                            do! pause pauses.Interpret cancel
 
-                    // The dice lines name the round's wolves, which round 1's own events bring in.
-                    let named = if page.Round.IsSome then Evolve.fold world page.Events else world
+                        // The dice lines name the round's wolves, which round 1's own events bring in.
+                        let named = if page.Round.IsSome then Evolve.fold world page.Events else world
 
-                    emit (Pipeline.Interpreted page.Actions)
-                    emit (Pipeline.Stage "rolling")
-                    do! pause pauses.Roll cancel
-                    emit (Pipeline.Rolled(Prompts.rolls named page.Rolls))
-                    emit (Pipeline.Stage "resolving")
-                    do! pause pauses.Resolve cancel
-                    emit (Pipeline.Resolved(page.Beat, page.Summary, page.Rejected.Length, page.Shot))
-                    return! narrate page emit cancel
+                        emit (Pipeline.Interpreted page.Actions)
+                        emit (Pipeline.Stage "rolling")
+                        do! pause pauses.Roll cancel
+                        emit (Pipeline.Rolled(Prompts.rolls named page.Rolls))
+                        emit (Pipeline.Stage "resolving")
+                        do! pause pauses.Resolve cancel
+                        emit (Pipeline.Resolved(page.Beat, page.Summary, page.Rejected.Length, page.Shot))
+                        return! narrate page emit cancel
             }
       Suggest =
         fun _ cancel ->
             task {
                 do! pause pauses.Interpret cancel
                 return Ok suggestions
+            }
+      Ask =
+        fun _ prompt cancel ->
+            task {
+                do! pause pauses.Interpret cancel
+                return Ok(answer prompt)
             }
       // The prompt carries the reader's line (Prompts.rollWorldUser), so the twins mark reaches the fake too.
       RollWorld =

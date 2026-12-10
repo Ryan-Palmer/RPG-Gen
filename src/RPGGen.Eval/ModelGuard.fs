@@ -68,7 +68,14 @@ let parseLmsPs (json: string) =
 let private runLmsPs () =
     task {
         try
-            let startInfo = ProcessStartInfo("lms", "ps --json", RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false)
+            let startInfo =
+                ProcessStartInfo(
+                    "lms",
+                    "ps --json",
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    UseShellExecute = false
+                )
 
             match Process.Start startInfo with
             | null -> return Unreadable "lms did not start"
@@ -96,5 +103,9 @@ let ensure (verify: unit -> Task<Result<unit, string>>) (where: string) =
     task {
         match! verify () with
         | Ok() -> ()
-        | Error message -> raise (ModelChanged $"run stopped {where}: {message}. Reload with scripts/dev.ps1 up lmstudio (context {expected.Context}, parallel {expected.Parallel}) and rerun.")
+        | Error message ->
+            raise (
+                ModelChanged
+                    $"run stopped {where}: {message}. Reload with scripts/dev.ps1 up lmstudio (context {expected.Context}, parallel {expected.Parallel}) and rerun."
+            )
     }

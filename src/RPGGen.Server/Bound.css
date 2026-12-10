@@ -130,6 +130,46 @@ figure img { display: block; width: 100%; height: auto; }
   color: var(--vermilion);
 }
 
+/* A chapter's first page (#39): its number and title, a vine down the margin and an illuminated initial in gold,
+   drawn with borders and gradients only (the book's policy loads no images but its pictures). */
+.chapter-head {
+  margin: 0 0 0.9em;
+  text-align: center;
+  break-after: avoid;
+}
+.chapter-number {
+  display: block;
+  font-variant: small-caps; letter-spacing: 0.3em;
+  font-size: 0.85em;
+  color: var(--vermilion);
+}
+.chapter-name {
+  display: block;
+  font-size: 1.5em; font-variant: small-caps; letter-spacing: 0.08em;
+  line-height: 1.2;
+}
+.chapter-name::after {
+  content: ""; display: block;
+  width: 30%; margin: 0.35em auto 0;
+  border-bottom: 3px double var(--gilt);
+}
+.chapter-start .vine { float: left; width: 0.9em; height: 9em; margin: 0 0.3em 0 -0.2em; color: var(--ochre); }
+.chapter-start .narration p:first-of-type { text-indent: 0; }
+.chapter-start .narration p:first-of-type::first-letter {
+  float: left;
+  font-size: 4.4em; line-height: 0.8;
+  padding: 0.14em 0.14em 0.06em;
+  margin: 0.04em 0.14em 0 0;
+  color: var(--vermilion);
+  border: 3px double var(--ochre);
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 246, 222, 0.55), transparent 70%),
+    repeating-linear-gradient(45deg, rgba(156, 44, 28, 0.16) 0 1px, transparent 1px 5px),
+    linear-gradient(160deg, #f4dc9a, #dcb65f 55%, #c29a45);
+  text-shadow: 1px 1px 0 rgba(255, 246, 222, 0.85), -1px -1px 0 rgba(43, 29, 20, 0.35);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+
 .marginalia {
   font-size: 0.72em; line-height: 1.35;
   font-style: italic;

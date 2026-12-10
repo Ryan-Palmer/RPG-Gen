@@ -32,7 +32,10 @@ let tests =
               for scenario, seed, pages in stories do
                   Expect.equal seed 1 scenario
                   Expect.equal (pages |> List.map _.Number) [ 0..12 ] scenario
-                  Expect.isTrue (pages |> List.forall (fun page -> page.Number = 0 || page.Shot.IsSome)) $"{scenario} shots"
+
+                  Expect.isTrue
+                      (pages |> List.forall (fun page -> page.Number = 0 || page.Shot.IsSome))
+                      $"{scenario} shots"
           }
 
           test "a scenario written as a story, with and without a reseed tag" {
@@ -71,7 +74,12 @@ let tests =
 
                   for relative in [ "pages/1.png"; "pages/2.png"; "portraits/mira.png"; "portraits/bram.png" ] do
                       let path = Path.Combine(storyFolder, relative)
-                      Directory.CreateDirectory(Path.GetDirectoryName path |> Option.ofObj |> Option.defaultValue folder) |> ignore
+
+                      Directory.CreateDirectory(
+                          Path.GetDirectoryName path |> Option.ofObj |> Option.defaultValue folder
+                      )
+                      |> ignore
+
                       File.WriteAllBytes(path, pngBytes)
 
                   let manifest: Images.RunManifest =
@@ -80,9 +88,14 @@ let tests =
                         Reseed = None
                         GitCommit = "abc"
                         Created = "2026-12-09T00:00:00"
-                        Stories = [ {| Scenario = scenario; Story = scenario |} ] }
+                        Stories =
+                          [ {| Scenario = scenario
+                               Story = scenario |} ] }
 
-                  File.WriteAllText(Path.Combine(folder, Images.manifestFile), JsonSerializer.Serialize(manifest, Runner.reportOptions))
+                  File.WriteAllText(
+                      Path.Combine(folder, Images.manifestFile),
+                      JsonSerializer.Serialize(manifest, Runner.reportOptions)
+                  )
 
                   let drawn: ImageSheets.Drawn =
                       { Scenario = scenario
@@ -91,7 +104,8 @@ let tests =
                         Image = Some "pages/1.png"
                         Prompt = "THE DRAWN PROMPT"
                         Seed = 42UL
-                        Cast = Vision.castOf pages 1 |> List.map (fun character -> RPGGen.Core.Id.character character.Id)
+                        Cast =
+                          Vision.castOf pages 1 |> List.map (fun character -> RPGGen.Core.Id.character character.Id)
                         Portraits = []
                         Timings = Map [ "page", 14.2 ]
                         GpuBefore = 20000
@@ -107,14 +121,16 @@ let tests =
                   let judged =
                       questions
                       |> List.map (fun question ->
-                          Json.serialize
-                              ({ Repeat = 1
-                                 Question = question
-                                 P = (if question.Kind = Vision.Figures then None else Some 0.8)
-                                 Count = (if question.Kind = Vision.Figures then Some 2 else None)
-                                 Odds = []
-                                 Errors = []
-                                 Seconds = 0.2 }: Vision.Judged))
+                          Json.serialize (
+                              { Repeat = 1
+                                Question = question
+                                P = (if question.Kind = Vision.Figures then None else Some 0.8)
+                                Count = (if question.Kind = Vision.Figures then Some 2 else None)
+                                Odds = []
+                                Errors = []
+                                Seconds = 0.2 }
+                              : Vision.Judged
+                          ))
 
                   File.WriteAllLines(Images.judgedFile folder None, judged)
 

@@ -13,6 +13,7 @@
     <Compile Include="BeginningTests.fs" />
     <Compile Include="StoryViewTests.fs" />
     <Compile Include="BoundTests.fs" />
+    <Compile Include="ChaptersTests.fs" />
     <Compile Include="FakeFightTests.fs" />
     <Compile Include="BestiaryTests.fs" />
     <Compile Include="SettingsTests.fs" />
@@ -28,6 +29,8 @@
     <Compile Include="CommandsTests.fs" />
     <Compile Include="SuggestTests.fs" />
     <Compile Include="RollTests.fs" />
+    <Compile Include="QuestionsTests.fs" />
+    <Compile Include="AsideStoreTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 
@@ -38,6 +41,8 @@
   <ItemGroup>
     <PackageReference Include="FSharp.Core" />
     <PackageReference Include="Expecto" />
+    <PackageReference Include="Expecto.FsCheck" />
+    <PackageReference Include="FsCheck" />
   </ItemGroup>
 
 </Project>

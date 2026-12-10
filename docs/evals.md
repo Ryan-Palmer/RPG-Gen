@@ -74,9 +74,29 @@ Metrics:
   a number plus "damage", armour class, "level 3", natural 1/20). Ordinary words like "roll" don't count.
 - `LengthOk`: pages of 90–160 words; `WordsMedian`.
 - `EchoMean`: mean share of a page's 4-word phrases already used in the previous 8 pages.
+- `RepetitionAcross`, `RepetitionWithin`, `RepetitionTop` (#33): see "Repetition" below. Information only.
 - `UnknownNames`: pages with capitalised words (not sentence-initial) found nowhere in the state slice after
   the page or the player's input. A cheap proxy for invented people and places.
 - Latency p50 / p95 per stage and per page.
+
+### Repetition (#33; descriptive, no pass mark)
+
+Offline measure of how much a story's narration repeats itself (`Metrics.repetition`; the model-judged half of #33 is
+separate). A phrase is a 4-word window of the lower-cased narration (letters and apostrophes only), skipped when all
+four words are stop words (the same windows as `EchoMean`). Scored pages are the turn pages (round pages and the
+opening are not scored, as for the other page marks); every earlier page, the opening and round pages included,
+counts as already read.
+
+- `RepetitionAcross`: of the distinct phrases on each scored page, the share already used on **any** earlier page
+  (`EchoMean` looks back 8 pages only). Pooled over stories as repeated / phrases.
+- `RepetitionWithin`: of the phrase occurrences on a scored page, the share that are a second or later use on that
+  same page.
+- `RepetitionTop`: up to 10 phrases used on the most scored pages (summed over stories, with `Stories` = how many
+  stories used it), pages-then-alphabetical. Per story, the same list is in `Metrics.Repetition.Top`.
+
+Stories never share text, so a phrase high in `RepetitionTop` across stories is a model habit, not a plot echo.
+`rescore` computes it for saved runs (it prints the two shares). Noise is not measured yet: read the first values
+as a first reading, not a baseline.
 
 ### Proposed: `Recreations` (same-name re-creation; 8 Dec, descriptive only, no pass mark)
 
@@ -93,6 +113,20 @@ new one as a first appearance. Rule, computed by code from the saved pages (`Met
 - **A re-creation:** a `CharacterCreated` of a NonPlayer on a page after the opening whose name matches someone
   who, **in the state before that page** (what the Resolver saw), is not Dead (Down counts as alive) and is at
   the party's location or at the new character's location.
+- **Named people only (Ryan, 9 Dec, #58; metric-definition change):** the created character must be a named
+  person (`Metrics.isNamedPerson`). Same-kind monsters can be real reinforcements, so a name made only of generic
+  words does not count. Generic words are the SRD stat block keys and names, other creature words (goblin, wolf,
+  skeleton, ogre, guard, ...), role words (figure, watcher, gondolier, fisherman, dweller, lurker, stalker, ...)
+  and look or place words (hooded, pale, shadowy, cave, grey, ...), plus "the"/"a"/"an" and numbers. A name with
+  at least one other word is a person: "Barnaby", "Pip", "Old Man Kaelen". Not named: "Goblin", "Goblin 2",
+  "Grey Wolf", "Cave Dweller", "Hooded Figure", "The Watcher", "Gondolier". The stat block is no test: the
+  page events carry the Resolver's request (Concept often holds the stat block key), and every NPC gets a block
+  anyway (a commoner when none is chosen), so a scout can be a named man ("Old Man Kaelen"). The word list is
+  from the saved dev runs; a new descriptor not on it makes a creature count as named (over-count), so check
+  `RecreationSamples` when the Resolver's naming changes. The paragraphs above describe the 8 Dec definition.
+  Rescored 9 Dec (23 saved story runs, `rescore`, scorecards untouched): 108 re-creation pages before, 4 after;
+  per run 0 to 10 before, 0 or 1 after (`baseline-a` 2 to 0, `baseline-b` 10 to 1, `quest-rest` 10 to 0,
+  `hostile-story` 9 to 0). **Earlier baselines need rescoring before comparison.**
 - **Legitimate, not counted:** repeats within one page (a crowd: "Thug", "Thug" on one page get `-2`, `-3` ids;
   the earlier one is not in the state before the page).
 - **Ambiguous, not counted:** repeats of someone dead or elsewhere (a second dockworker in another street may
@@ -174,8 +208,14 @@ labels do not depend on the combat schema's types (#98).
 Reported (`FightOrders.summarise`): labels right by class, items with every label right, errors, and
 **`ImpossibleAccepted`** (#28's score): adversarial items where an adversarial label missed / adversarial items.
 
-Not built yet: the run command (`labelled --set fight-orders`, mapping #98's orders to `Answered`), the tactics set
-(needs the Tactician, 5b) and the Resolver fight items (need `StartFight`, ticket 6).
+Run: `labelled --set fight-orders [--repeats 3] [--label L]` (dev items) or `--set fight-orders-blind`. Each item's line
+goes through #99's orders call (`Pipeline.interpretOrders`) on its fixture; `FightOrders.answered` maps the orders to
+`Answered` after code's checks: the call's own (`dropUnasked`, object check), then the round's (`Combat.round` on fixed
+dice, no defaults): a member's first order is played, any later one is refused, and a played order the round refuses
+(a target not in the fight) is refused too. A Talk order and a very easy check (`settleTrivial`) both read as `talk`.
+Output in `evals/runs/<stamp>-<label>/` (`outcomes.jsonl`, `summary.json` with the misses).
+
+Not built yet: the tactics set (needs the Tactician, 5b) and the Resolver fight items (need `StartFight`, ticket 6).
 
 ### Fight scenarios (stories)
 

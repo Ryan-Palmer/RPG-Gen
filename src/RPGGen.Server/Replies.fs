@@ -13,8 +13,7 @@ let json (value: 'T) : HttpHandler =
             return Some ctx
         }
 
-let problem status (message: string) : HttpHandler =
-    setStatusCode status >=> json {| error = message |}
+let problem status (message: string) : HttpHandler = setStatusCode status >=> json {| error = message |}
 
 /// Run `handler` only for an id with the shape Store gives (Store.isStoryId). Anything else is a 404 before a
 /// scribe is started or a path is built from it.

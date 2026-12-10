@@ -14,9 +14,13 @@ let private clock (GameTime minutes) =
 
 let private gold cp =
     let gp, sp, copper = cp / 100, (cp % 100) / 10, cp % 10
-    [ if gp > 0 then $"{gp} gp"
-      if sp > 0 then $"{sp} sp"
-      if copper > 0 then $"{copper} cp" ]
+
+    [ if gp > 0 then
+          $"{gp} gp"
+      if sp > 0 then
+          $"{sp} sp"
+      if copper > 0 then
+          $"{copper} cp" ]
     |> function
         | [] -> "no coin"
         | parts -> String.Join(" ", parts)
@@ -28,7 +32,8 @@ let private conditions (character: Character) =
       | Alive -> ()
       for KeyValue(condition, _) in character.Conditions do
           string condition
-      if character.Exhaustion > 0 then $"Exhaustion {character.Exhaustion}" ]
+      if character.Exhaustion > 0 then
+          $"Exhaustion {character.Exhaustion}" ]
     |> function
         | [] -> "none"
         | parts -> String.Join(", ", parts)
@@ -56,8 +61,7 @@ let private itemLine (world: World) (owner: Character option) (item: Item) =
     let tags = if item.Tags.IsEmpty then "" else $""" <{String.Join(", ", item.Tags)}>"""
     $"""{item.Name} [{Id.item item.Id}]{quantity}{kind}{(if equipped then " equipped" else "")}{tags}{contents}"""
 
-let private tags (tagSet: Set<string>) =
-    if tagSet.IsEmpty then "" else $""" <{String.Join(", ", tagSet)}>"""
+let private tags (tagSet: Set<string>) = if tagSet.IsEmpty then "" else $""" <{String.Join(", ", tagSet)}>"""
 
 let private sheet (world: World) (character: Character) =
     let classLevel =
@@ -67,7 +71,11 @@ let private sheet (world: World) (character: Character) =
         |> Option.defaultValue "NPC"
 
     let abilities = character.Abilities
-    let held = World.itemsHeldBy character.Id world |> List.filter live |> List.map (itemLine world (Some character))
+
+    let held =
+        World.itemsHeldBy character.Id world
+        |> List.filter live
+        |> List.map (itemLine world (Some character))
 
     let skills =
         character.SkillProficiencies
@@ -91,7 +99,9 @@ let stateSlice (world: World) (summaries: string list) =
     let here = world.Locations[world.PartyLocation]
     let others = World.present world |> List.filter (fun character -> character.Kind = NonPlayer)
     let loose = World.itemsAt here.Id world |> List.filter live
-    let elsewhere = world.Locations.Values |> Seq.filter (fun location -> location.Id <> here.Id) |> Seq.toList
+
+    let elsewhere =
+        world.Locations.Values |> Seq.filter (fun location -> location.Id <> here.Id) |> Seq.toList
 
     let peopleAt (location: Location) =
         world.Characters.Values
@@ -109,8 +119,7 @@ let stateSlice (world: World) (summaries: string list) =
         let notes = if quest.Notes.IsEmpty then "" else $""" Notes: {String.Join(" ", quest.Notes)}"""
         $"- {quest.Title} [{Id.quest quest.Id}], {status}: {quest.Goal}.{notes}"
 
-    let section title (lines: string list) =
-        if lines.IsEmpty then [] else "" :: title :: lines
+    let section title (lines: string list) = if lines.IsEmpty then [] else "" :: title :: lines
 
     // A written world may leave tone, magic or limits empty: those parts are left out, not sent as bare labels.
     let worldLine =
@@ -145,7 +154,10 @@ let stateSlice (world: World) (summaries: string list) =
       yield! section "QUESTS:" [ for quest in world.Quests.Values -> questLine quest ]
       yield! section "FACTS:" [ for KeyValue(key, value) in world.Facts -> $"- {key} = {value}" ]
       yield! section "LORE:" [ for lore in world.Lore -> $"- {lore}" ]
-      yield! section "STORY SO FAR (one line per page):" [ for index, summary in List.indexed summaries -> $"{index}. {summary}" ] ]
+      yield!
+          section
+              "STORY SO FAR (one line per page):"
+              [ for index, summary in List.indexed summaries -> $"{index}. {summary}" ] ]
     // AppendLine's ending after every line, the last included: the prompts (and cassette keys) stay byte-identical.
     |> List.map (fun line -> line + Environment.NewLine)
     |> String.concat ""
@@ -198,7 +210,8 @@ let rolls (world: World) (results: RollResult list) =
           | DeathSave(who, roll, tally) ->
               $"- {name world who}: death saving throw {d20 roll}: {tally.Successes} successes, {tally.Failures} failures"
           | Skipped(who, why) -> $"- {name world who}: loses the turn ({why})"
-          | Closed(who, toward, zone) -> $"- {name world who} spends the turn closing on {name world toward} (now {zoneWords zone})" ]
+          | Closed(who, toward, zone) ->
+              $"- {name world who} spends the turn closing on {name world toward} (now {zoneWords zone})" ]
     |> fun lines -> String.Join("\n", lines)
 
 /// Events rendered as plain facts (for the Resolver after mechanics, and for the Narrator).
@@ -224,7 +237,11 @@ let facts (before: World) (after: World) (events: Event list) =
           | ItemTransferred(item, toward) -> $"{itemName item}: {holder toward}"
           | ItemDestroyed(item, why) -> $"{itemName item} is destroyed ({why})"
           | Damaged(who, amount, damageType, why, hp) ->
-              let state = if hp.Current = 0 then "and falls" elif hp.Current * 2 < hp.Max then "and is badly hurt" else "and is hurt"
+              let state =
+                  if hp.Current = 0 then "and falls"
+                  elif hp.Current * 2 < hp.Max then "and is badly hurt"
+                  else "and is hurt"
+
               $"{characterName who} takes {damageType} damage from {why} {state}"
           | Healed(who, _, _) -> $"{characterName who} recovers some strength"
           | LifeChanged(who, Down) -> $"{characterName who} is down, unconscious"
@@ -262,6 +279,7 @@ let facts (before: World) (after: World) (events: Event list) =
           | FightEnded FightEnd.Fled -> "the party escapes the fight"
           | FightEnded FightEnd.Surrendered -> "the party surrenders"
           | FightEnded FightEnd.PartyFell -> "the whole party has fallen"
+          | FightEnded FightEnd.Routed -> "the foes break off and are gone; the fight is over, but they live"
           | _ -> () ]
     |> List.distinct
 
@@ -363,8 +381,70 @@ Do not describe the storyteller or the telling; begin inside the story. Do not r
 characters' looks from earlier pages unless they changed; keep each page fresh.
 End on a moment that invites the next deed, without asking a question."""
 
-let interpretUser (slice: string) (input: string) =
-    $"{slice}\nTHE PLAYER WRITES:\n{input}"
+let interpretUser (slice: string) (input: string) = $"{slice}\nTHE PLAYER WRITES:\n{input}"
+
+// ---------- round pages (#99, docs/combat-rounds.md §5, §7): only ever in a prompt while a fight runs ----------
+
+/// The combat Interpreter (§5): the exploration Interpreter's job for one round, with a combat-only schema.
+let orders =
+    """You turn what the player writes into orders for one round of a fight in a D&D 5e storybook game. The code
+rolls the dice; you only classify. Write one order for each party member the player gives one to. A member the
+player does not mention gets no order: the code gives them one. Words for the whole group ("we fight", "everyone
+attacks") give every member an order. Field order is your reasoning order: actor, a one-line present-tense
+intent, then the kind.
+
+Kinds:
+- Attack: striking a foe in the fight. Give the target and the weapon item the actor holds (null for unarmed).
+- Check: something that could fail and is not an attack. The reason, then the skill (SkillCheck), a raw ability
+  (AbilityCheck) or a saving throw (SavingThrow), then the difficulty: Easy 10, Medium 15, Hard 20. Advantage or
+  Disadvantage only when circumstances clearly help or hinder. Tending a fallen friend is Medicine.
+- Contest: acting against a foe who resists: a shove or grapple is Athletics against Athletics or Acrobatics; a
+  feint or trick is Deception against Insight.
+- Dodge: the member only defends this round.
+- Flee: the party breaks off and leaves by an exit.
+- Yield: the party gives up the fight.
+- Talk: words to the foes with no roll. A threat or plea meant to change their minds is a Check (Intimidation,
+  Persuasion or Deception).
+- Impossible: the rules or the sheet forbid it (an item nobody holds, a foe who is not here, magic the
+  character does not have, a second action in the same round). Say why.
+Use only the ids in the lists you are given. One order per member."""
+
+/// How someone looks in a fight, never their numbers.
+let private health (character: Character) =
+    match character.Life with
+    | Dead -> "dead"
+    | Down -> "down"
+    | Alive when character.Hp.Current >= character.Hp.Max -> "unhurt"
+    | Alive when character.Hp.Current * 2 <= character.Hp.Max -> "badly hurt"
+    | Alive -> "hurt"
+
+/// The fight as a round page begins: the order of battle with each combatant's side, distance and health.
+let roundBlock (world: World) (fight: Combat) =
+    let lines =
+        fight.Order
+        |> List.map (fun combatant ->
+            let side, distance =
+                match combatant.Side, combatant.Zone with
+                | PartySide, _ -> "party", ""
+                | FoeSide, Some zone -> "foe", $", {zoneWords zone}"
+                | FoeSide, None -> "foe", ""
+
+            let state = world.Characters.TryFind combatant.Id |> Option.map health |> Option.defaultValue "gone"
+            $"- {name world combatant.Id} [{Id.character combatant.Id}]: {side}{distance}, {state}")
+        |> String.concat "\n"
+
+    $"THE FIGHT, ROUND {fight.Round}, in turn order:\n{lines}"
+
+let ordersUser (slice: string) (block: string) (input: string) = $"{slice}\n{block}\n\nTHE PLAYER WRITES:\n{input}"
+
+/// Appended to the Resolver's request on a round page (§7): the dice above are the whole round, and the harm and the
+/// fight's XP are code's.
+let combatNote (round: int) =
+    $"\n\nTHIS PAGE IS ROUND {round} OF A FIGHT. The dice above are every turn of the round, in turn order, and the code has already applied all their harm. Write no Damage for anyone in the fight and no AwardXp: the code awards the fight's XP when it is won. Write the beat in turn order. Ops are only for what the dice do not cover: a condition from a won shove or grapple, a dropped or taken weapon, a foe who runs."
+
+/// Appended to the narrator's request on a round page (§7).
+let roundNote (round: int) =
+    $"\n\nThis page is round {round} of the fight; tell what happens in the order of the facts."
 
 /// The object copier (8 Dec). It sees only the player's words and who acts, never the state: with the sheet in
 /// view the model filled the field from the inventory instead of copying (spike, DECISIONS 8 Dec).
@@ -386,7 +466,12 @@ let rollQuestion (action: string) (rollFirst: bool) =
           "NO", "it is ordinary and unopposed; it simply happens" ]
 
     let order = if rollFirst then options else List.rev options
-    let lines = order |> List.map (fun (word, meaning) -> $"{word}: {meaning}") |> fun parts -> String.Join("\n", parts)
+
+    let lines =
+        order
+        |> List.map (fun (word, meaning) -> $"{word}: {meaning}")
+        |> fun parts -> String.Join("\n", parts)
+
     let words = order |> List.map fst |> fun parts -> String.Join(" or ", parts)
     $"Does this action need a dice roll?\nAction: {action}\n{lines}\nAnswer with one word: {words}."
 
@@ -404,7 +489,9 @@ let restQuestion (input: string) (order: string list) =
               "SHORT", "the party rests for about an hour (a short rest) in this action"
               "NO", "nobody rests in this action" ]
 
-    let lines = order |> List.map (fun word -> $"{word}: {options[word]}") |> fun parts -> String.Join("\n", parts)
+    let lines =
+        order |> List.map (fun word -> $"{word}: {options[word]}") |> fun parts -> String.Join("\n", parts)
+
     let words = String.Join(", ", order)
     $"Does the party rest in this action?\nAction: {input}\n{lines}\nAnswer with one word: {words}."
 
@@ -417,7 +504,10 @@ let ownerOrders = [ [ "OWN"; "OTHER" ]; [ "OTHER"; "OWN" ] ]
 
 let ownerQuestion (actor: string) (thing: string) (input: string) (order: string list) =
     let options = Map [ "OWN", $"it is {actor}'s own"; "OTHER", "it belongs to someone else" ]
-    let lines = order |> List.map (fun word -> $"{word}: {options[word]}") |> fun parts -> String.Join("\n", parts)
+
+    let lines =
+        order |> List.map (fun word -> $"{word}: {options[word]}") |> fun parts -> String.Join("\n", parts)
+
     let words = String.Join(", ", order)
     $"Sentence: {input}\nWhose is the {thing} in this sentence?\n{lines}\nAnswer with one word: {words}."
 
@@ -435,7 +525,9 @@ let hostileQuestion (name: string) (concept: string) (beat: string) (order: stri
             [ "ENEMY", $"{name} would fight or harm the party"
               "NOT", $"{name} would not fight the party, even if wary, rude or unhelpful" ]
 
-    let lines = order |> List.map (fun word -> $"{word}: {options[word]}") |> fun parts -> String.Join("\n", parts)
+    let lines =
+        order |> List.map (fun word -> $"{word}: {options[word]}") |> fun parts -> String.Join("\n", parts)
+
     let words = String.Join(", ", order)
     $"Scene: {beat}\nCharacter: {name} ({concept})\nIs {name} an enemy of the party?\n{lines}\nAnswer with one word: {words}."
 
@@ -503,12 +595,22 @@ let objectsUser (world: World) (input: string) (actions: PlannedAction list) =
 
     $"THE PLAYER WRITES:\n{input}\nACTORS:\n{actors}"
 
-let resolveUser (slice: string) (input: string) (actions: PlannedAction list) (rollText: string) (mechanicsFacts: string list) =
+let resolveUser
+    (slice: string)
+    (input: string)
+    (actions: PlannedAction list)
+    (rollText: string)
+    (mechanicsFacts: string list)
+    =
     let acts =
         actions |> List.map (fun action -> $"- {action.Intent}") |> fun lines -> String.Join("\n", lines)
 
     let applied =
-        if mechanicsFacts.IsEmpty then "" else "\nALREADY APPLIED BY THE CODE:\n" + String.Join("\n", mechanicsFacts |> List.map (fun fact -> "- " + fact))
+        if mechanicsFacts.IsEmpty then
+            ""
+        else
+            "\nALREADY APPLIED BY THE CODE:\n"
+            + String.Join("\n", mechanicsFacts |> List.map (fun fact -> "- " + fact))
 
     $"{slice}\nTHE PLAYER WROTE:\n{input}\n\nACTIONS:\n{acts}\n\nDICE:\n{rollText}{applied}"
 
@@ -537,10 +639,37 @@ let repairUser (original: string) (rejections: Rejection list) =
     $"{original}\n\nYOUR PREVIOUS ANSWER HAD OPS THE RULES REJECTED:\n{lines}\nWrite the whole answer again with those ops fixed or left out. Keep everything else that was right."
 
 let private words (text: string) =
-    Text.RegularExpressions.Regex.Matches(text.ToLowerInvariant(), @"[a-z']+") |> Seq.map _.Value |> Seq.toArray
+    Text.RegularExpressions.Regex.Matches(text.ToLowerInvariant(), @"[a-z']+")
+    |> Seq.map _.Value
+    |> Seq.toArray
 
 let private stopwords =
-    set [ "the"; "a"; "an"; "and"; "of"; "to"; "in"; "on"; "at"; "her"; "his"; "their"; "it"; "as"; "with"; "was"; "is"; "for"; "from"; "into"; "that"; "they"; "she"; "he"; "by" ]
+    set
+        [ "the"
+          "a"
+          "an"
+          "and"
+          "of"
+          "to"
+          "in"
+          "on"
+          "at"
+          "her"
+          "his"
+          "their"
+          "it"
+          "as"
+          "with"
+          "was"
+          "is"
+          "for"
+          "from"
+          "into"
+          "that"
+          "they"
+          "she"
+          "he"
+          "by" ]
 
 /// Holly's worn-phrase note (docs/holly-lessons.md): phrases the narrator has leaned on across recent pages,
 /// to be named in a note after the request. Four-word phrases found on two or more of the last pages, and
@@ -580,7 +709,8 @@ let narrateUser (slice: string) (input: string) (beat: string) (facts: string li
     let factLines = String.Join("\n", facts |> List.map (fun fact -> "- " + fact))
 
     let note =
-        if worn.IsEmpty then ""
+        if worn.IsEmpty then
+            ""
         else
             let list = String.Join("; ", worn |> List.map (fun phrase -> $"\"{phrase}\""))
             $"\n\nWorn phrases from recent pages: {list}. Don't say them again, nor the same thing in other words."
@@ -677,8 +807,7 @@ let maxMove = 120
 let suggestUser (sheet: string) (people: string list) (journal: string list) (latestPage: string) =
     let recent = journal |> List.skip (max 0 (journal.Length - suggestionJournal))
 
-    let section (title: string) (lines: string list) =
-        if lines.IsEmpty then [] else [ ""; title; yield! lines ]
+    let section (title: string) (lines: string list) = if lines.IsEmpty then [] else [ ""; title; yield! lines ]
 
     [ sheet.Trim()
       yield! section "PEOPLE WITH THE PARTY:" people
@@ -690,7 +819,8 @@ let suggestUser (sheet: string) (people: string list) (journal: string list) (la
 
 /// One move as the chip shows it: on one line, spaces collapsed, cut at `maxMove` on a word.
 let tidyMove (move: string) =
-    let single = String.Join(" ", move.Split([| ' '; '\t'; '\r'; '\n' |], StringSplitOptions.RemoveEmptyEntries))
+    let single =
+        String.Join(" ", move.Split([| ' '; '\t'; '\r'; '\n' |], StringSplitOptions.RemoveEmptyEntries))
 
     if single.Length <= maxMove then
         single
@@ -752,3 +882,74 @@ let rollWorldUser (line: string) =
     match line.Trim() with
     | "" -> "The reader left the line empty: choose any world and party you like.\n\nThe new world and party."
     | words -> $"THE READER'S LINE: {words}\n\nThe new world and party for this line."
+
+// ---------- Questions to the DM (#120) ----------
+
+/// The asker: the DM answering a player's question at the table, between pages. It sees only the players' view (never
+/// the state slice, the DM's notebook, hidden places or the dice seed), so an answer cannot give a secret away, plus
+/// what was told at the table before. An answer that sets something new says so in NewFacts; code checks each against
+/// the world (Ask.settle) and stores it, so later pages keep to it. A question a roll would settle is answered with the
+/// skill, and code offers the check. No example answers (docs/holly-lessons.md). Not yet measured (DECISIONS, 9 Dec).
+let asker =
+    """You are the Dungeon Master of a D&D storybook game, answering a player's question at the table between turns.
+No time passes and nothing happens in the story while you answer.
+You see only what the players know: the party's sheet, the people with them, the story so far, the latest page, and
+what you have told them at the table before.
+Answer from what is written below first. If it is there, use it and add no new facts.
+If it is not, you may decide a small, ordinary detail the party could plainly see or already know (how far a place is,
+what the weather is like on the road, what a common thing looks like), and write each new detail in NewFacts: a Fact
+(a short key and its value), a Lore line, or a Describe for someone or something listed below. Never decide secrets,
+hidden things, what someone is thinking, or how anything will turn out; for those, say the party does not know yet.
+If only a roll could settle the question (whether someone is lying, whether there are traps, what a strange mark
+means, whether a climb is safe), choose NeedsCheck with the one skill that would settle it, and say in one sentence
+that the party would have to try; never give the result. Otherwise choose Told.
+Speak as the DM to the players: warm, plain and short, at most three sentences, in the second person ("you")."""
+
+/// A table answer as the page shows it, at most.
+let maxAnswer = 400
+
+/// The latest answers given at the table that the asker sees.
+let tableHistory = 6
+
+/// The asker's user turn, from players-safe parts only (as `suggestUser`): the players' sheet, the people with the
+/// party as the party saw them, the journal's summaries, the latest page's words, what was told at the table before
+/// (earlier questions and answers, and the facts and lore they set), what an answer may describe (id: name), then the
+/// player's question.
+let askUser
+    (sheet: string)
+    (people: string list)
+    (journal: string list)
+    (latestPage: string)
+    (told: string list)
+    (describable: string list)
+    (question: string)
+    =
+    let recent = journal |> List.skip (max 0 (journal.Length - suggestionJournal))
+
+    let section (title: string) (lines: string list) = if lines.IsEmpty then [] else [ ""; title; yield! lines ]
+
+    [ sheet.Trim()
+      yield! section "PEOPLE WITH THE PARTY:" people
+      yield! section "STORY SO FAR (one line per page):" (recent |> List.map (fun line -> $"- {line.Trim()}"))
+      yield! section "THE LATEST PAGE:" (if String.IsNullOrWhiteSpace latestPage then [] else [ latestPage.Trim() ])
+      yield! section "TOLD AT THE TABLE BEFORE:" told
+      yield! section "YOU MAY DESCRIBE (id: name):" describable
+      ""
+      $"THE PLAYER ASKS: {question.Trim()}"
+      ""
+      "Your answer as the DM." ]
+    |> String.concat "\n"
+
+/// An answer as the page shows it: spaces collapsed, cut at `maxAnswer` on a word.
+let tidyAnswer (answer: string) =
+    let single =
+        String.Join(" ", answer.Split([| ' '; '\t'; '\r'; '\n' |], StringSplitOptions.RemoveEmptyEntries))
+
+    if single.Length <= maxAnswer then
+        single
+    else
+        let cut = single.Substring(0, maxAnswer)
+
+        match cut.LastIndexOf ' ' with
+        | space when space > 0 -> cut.Substring(0, space).TrimEnd(',', ';', ':') + "…"
+        | _ -> cut + "…"

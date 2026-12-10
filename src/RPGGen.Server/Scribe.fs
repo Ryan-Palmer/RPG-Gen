@@ -98,8 +98,7 @@ let private start (id: string) =
 let private scribes = ConcurrentDictionary<string, Lazy<Scribe>>()
 
 /// The story's scribe, started on first use. Lazy, so two racing requests cannot start two.
-let forStory (id: string) =
-    scribes.GetOrAdd(id, fun id -> lazy (start id)).Value
+let forStory (id: string) = scribes.GetOrAdd(id, fun id -> lazy (start id)).Value
 
 /// True once the story's scribe has been started (scribes live as long as the server).
 let isStarted (id: string) = scribes.ContainsKey id

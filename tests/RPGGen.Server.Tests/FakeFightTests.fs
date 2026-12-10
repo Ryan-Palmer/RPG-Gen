@@ -12,7 +12,9 @@ let private mira = CharacterId "mira"
 let private bram = CharacterId "bram"
 
 let private inputs =
-    [ "The wolves come out of the dusk: Mira draws her sword"; "Mira strikes the grey wolf again"; "Mira finishes the scarred wolf" ]
+    [ "The wolves come out of the dusk: Mira draws her sword"
+      "Mira strikes the grey wolf again"
+      "Mira finishes the scarred wolf" ]
 
 /// The fixture's opening, then the three round pages the fake fight writes after it.
 let private fight: Store.Story =
@@ -55,7 +57,9 @@ let tests =
               fight.Pages
               |> List.pairwise
               |> List.iter (fun (previous, next) ->
-                  let before = Evolve.ofPages (fight.Pages |> List.takeWhile (fun page -> page.Number <= previous.Number))
+                  let before =
+                      Evolve.ofPages (fight.Pages |> List.takeWhile (fun page -> page.Number <= previous.Number))
+
                   let after = Evolve.fold before next.Events
                   Expect.isEmpty (Invariants.check before after) $"world after page {next.Number}"
                   Expect.isEmpty (Invariants.checkPage before next) $"page {next.Number}")
@@ -73,7 +77,10 @@ let tests =
               Expect.equal round.Defaulted (Some [ bram ]) "Bram had no order"
 
               Expect.equal
-                  (round.Rolls |> List.choose (function Initiative(who, _, total) -> Some(who, total) | _ -> None))
+                  (round.Rolls
+                   |> List.choose (function
+                       | Initiative(who, _, total) -> Some(who, total)
+                       | _ -> None))
                   [ [ mira ], 18; [ CharacterId "grey-wolf"; CharacterId "scarred-wolf" ], 14; [ bram ], 4 ]
                   "one shared roll for the wolves"
 
@@ -83,22 +90,40 @@ let tests =
           test "round 2: a skipped turn and a death save" {
               let round = page 2
               Expect.contains round.Rolls (Skipped(CharacterId "grey-wolf", "dead")) "the slain wolf loses its turn"
-              Expect.isTrue (round.Rolls |> List.exists (function DeathSave(who, _, _) -> who = bram | _ -> false)) "Bram's death save"
+
+              Expect.isTrue
+                  (round.Rolls
+                   |> List.exists (function
+                       | DeathSave(who, _, _) -> who = bram
+                       | _ -> false))
+                  "Bram's death save"
           }
 
           test "round dice carry side, turn and round; other pages' do not" {
               let first = dice 1
               Expect.equal first.Round (Some 1) "the page's round"
               let initiative = first.Rolls |> List.filter (fun roll -> roll.Outcome = "initiative")
-              Expect.equal (initiative |> List.map _.Who) [ "Mira"; "Grey Wolf, Scarred Wolf"; "Bram" ] "initiative first"
+
+              Expect.equal
+                  (initiative |> List.map _.Who)
+                  [ "Mira"; "Grey Wolf, Scarred Wolf"; "Bram" ]
+                  "initiative first"
+
               Expect.isTrue (initiative |> List.forall _.Turn.IsNone) "initiative is no one's turn"
               Expect.equal (initiative |> List.map _.Side) [ Some "party"; Some "foe"; Some "party" ] "sides"
 
               let turns = first.Rolls |> List.choose _.Turn
-              Expect.equal turns [ "mira"; "grey-wolf"; "scarred-wolf" ] "turns in initiative order (Bram's dodge rolls nothing)"
+
+              Expect.equal
+                  turns
+                  [ "mira"; "grey-wolf"; "scarred-wolf" ]
+                  "turns in initiative order (Bram's dodge rolls nothing)"
+
               Expect.isTrue (first.Rolls |> List.forall (fun roll -> roll.Round = Some 1)) "every roll knows its round"
 
-              Expect.isTrue (first.Rolls |> List.exists (fun roll -> roll.Outcome = "closed" && roll.Faces.IsEmpty)) "a closed turn has no die"
+              Expect.isTrue
+                  (first.Rolls |> List.exists (fun roll -> roll.Outcome = "closed" && roll.Faces.IsEmpty))
+                  "a closed turn has no die"
 
               let opening = dice 0
               Expect.isNone opening.Round "no round off a fight"
@@ -107,13 +132,26 @@ let tests =
               let ordinary = StoryView.ofStory Fixture.story
 
               Expect.isTrue
-                  (ordinary.Dice |> List.forall (fun dice -> dice.Rolls |> List.forall (fun roll -> roll.Side.IsNone && roll.Turn.IsNone && roll.Round.IsNone)))
+                  (ordinary.Dice
+                   |> List.forall (fun dice ->
+                       dice.Rolls
+                       |> List.forall (fun roll -> roll.Side.IsNone && roll.Turn.IsNone && roll.Round.IsNone)))
                   "ordinary pages' dice are unchanged"
           }
 
           test "a saving throw forced on someone stays in the turn that forced it" {
               let save =
-                  Checked(bram, SavingThrow Constitution, 12, { Faces = [ 9 ]; Kept = 9; Modifier = 2; Total = 11; Advantage = Normal }, false)
+                  Checked(
+                      bram,
+                      SavingThrow Constitution,
+                      12,
+                      { Faces = [ 9 ]
+                        Kept = 9
+                        Modifier = 2
+                        Total = 11
+                        Advantage = Normal },
+                      false
+                  )
 
               let withSave =
                   { fight with
@@ -122,8 +160,15 @@ let tests =
                           |> List.map (fun page ->
                               if page.Number = 1 then
                                   let rolls = page.Rolls
-                                  let greyBite = rolls |> List.findIndex (function Attacked(who, _, _, _, _, _, _, _) -> who = CharacterId "grey-wolf" | _ -> false)
-                                  { page with Rolls = List.insertAt (greyBite + 1) save rolls }
+
+                                  let greyBite =
+                                      rolls
+                                      |> List.findIndex (function
+                                          | Attacked(who, _, _, _, _, _, _, _) -> who = CharacterId "grey-wolf"
+                                          | _ -> false)
+
+                                  { page with
+                                      Rolls = List.insertAt (greyBite + 1) save rolls }
                               else
                                   page) }
 
@@ -131,21 +176,41 @@ let tests =
               let saveView = rolls |> List.find (fun roll -> roll.What = "Constitution saving throw")
               Expect.equal saveView.Turn (Some "grey-wolf") "part of the wolf's turn"
               Expect.equal saveView.Side (Some "party") "but Bram's seal"
-              Expect.equal (rolls |> List.choose _.Turn |> List.distinct) [ "mira"; "grey-wolf"; "scarred-wolf" ] "no extra turn"
+
+              Expect.equal
+                  (rolls |> List.choose _.Turn |> List.distinct)
+                  [ "mira"; "grey-wolf"; "scarred-wolf" ]
+                  "no extra turn"
           }
 
           test "the order of battle: names in initiative order, health in words, the defaulted marked" {
               let words (number: int) =
-                  (dice number).Order |> Option.defaultValue [] |> List.map (fun combatant -> combatant.Name, combatant.Side, combatant.Health)
+                  (dice number).Order
+                  |> Option.defaultValue []
+                  |> List.map (fun combatant -> combatant.Name, combatant.Side, combatant.Health)
 
               Expect.equal
                   (words 1)
-                  [ "Mira", "party", "unhurt"; "Grey Wolf", "foe", "bloodied"; "Scarred Wolf", "foe", "unhurt"; "Bram", "party", "hurt" ]
+                  [ "Mira", "party", "unhurt"
+                    "Grey Wolf", "foe", "bloodied"
+                    "Scarred Wolf", "foe", "unhurt"
+                    "Bram", "party", "hurt" ]
                   "round 1"
 
-              Expect.equal ((dice 1).Order |> Option.defaultValue [] |> List.filter _.Defaulted |> List.map _.Name) [ "Bram" ] "Bram defaulted"
-              Expect.equal (words 2 |> List.map (fun (name, _, health) -> name, health)) [ "Mira", "unhurt"; "Grey Wolf", "dead"; "Scarred Wolf", "unhurt"; "Bram", "down" ] "round 2"
-              Expect.equal (words 3 |> List.map (fun (name, _, health) -> name, health)) [ "Mira", "unhurt"; "Grey Wolf", "dead"; "Scarred Wolf", "dead"; "Bram", "down" ] "a won fight still shows its order"
+              Expect.equal
+                  ((dice 1).Order |> Option.defaultValue [] |> List.filter _.Defaulted |> List.map _.Name)
+                  [ "Bram" ]
+                  "Bram defaulted"
+
+              Expect.equal
+                  (words 2 |> List.map (fun (name, _, health) -> name, health))
+                  [ "Mira", "unhurt"; "Grey Wolf", "dead"; "Scarred Wolf", "unhurt"; "Bram", "down" ]
+                  "round 2"
+
+              Expect.equal
+                  (words 3 |> List.map (fun (name, _, health) -> name, health))
+                  [ "Mira", "unhurt"; "Grey Wolf", "dead"; "Scarred Wolf", "dead"; "Bram", "down" ]
+                  "a won fight still shows its order"
           }
 
           test "no hit points, seed or hidden state reach the order of battle" {
@@ -161,7 +226,10 @@ let tests =
                           fight.Pages
                           |> List.map (fun page ->
                               if page.Number = 1 then
-                                  { page with Events = page.Events @ [ TagSet(EntityRef.Character(CharacterId "scarred-wolf"), "hidden") ] }
+                                  { page with
+                                      Events =
+                                          page.Events
+                                          @ [ TagSet(EntityRef.Character(CharacterId "scarred-wolf"), "hidden") ] }
                               else
                                   page) }
 
@@ -170,19 +238,41 @@ let tests =
           }
 
           test "the bound book: Round N, the order of battle, and notes grouped by turn" {
-              let html = Bound.document { Pictures = (fun _ -> None); Download = None } view
+              let html =
+                  Bound.document
+                      { Pictures = (fun _ -> None)
+                        Download = None }
+                      view
+
               let first = section "page-1" html
               Expect.stringContains first "<p class=\"round-head\">Round 1</p>" "the round over the action"
-              Expect.stringContains first "Order of battle: Mira (unhurt), Grey Wolf (bloodied), Scarred Wolf (unhurt), Bram (hurt)" "the order"
-              Expect.stringContains first "<div class=\"turn turn-initiative\"><p class=\"turn-head\">Initiative</p>" "initiative first, headed"
+
+              Expect.stringContains
+                  first
+                  "Order of battle: Mira (unhurt), Grey Wolf (bloodied), Scarred Wolf (unhurt), Bram (hurt)"
+                  "the order"
+
+              Expect.stringContains
+                  first
+                  "<div class=\"turn turn-initiative\"><p class=\"turn-head\">Initiative</p>"
+                  "initiative first, headed"
               // The three note branches round pages brought (#95): initiative, a closed turn, a skipped turn.
               Expect.stringContains first "Grey Wolf, Scarred Wolf</span>, initiative: 12 +2 = 14." "an initiative note"
-              Expect.stringContains first "Scarred Wolf</span> closes on Bram (the turn spent closing the distance)." "a closed note"
+
+              Expect.stringContains
+                  first
+                  "Scarred Wolf</span> closes on Bram (the turn spent closing the distance)."
+                  "a closed note"
+
               Expect.stringContains first "<div class=\"turn turn-foe\">" "a foe's turn set apart"
 
               let second = section "page-2" html
               Expect.stringContains second "Grey Wolf</span> loses the turn (dead)." "a skipped note"
-              Expect.stringContains second "Bram</span>, death saving throw: 13 +0 = 13 against DC 10." "a death save reads like a roll"
+
+              Expect.stringContains
+                  second
+                  "Bram</span>, death saving throw: 13 +0 = 13 against DC 10."
+                  "a death save reads like a roll"
 
               let initiativeAt = first.IndexOf "turn-initiative"
               let miraTurnAt = first.IndexOf "Mira</span>, attacks"

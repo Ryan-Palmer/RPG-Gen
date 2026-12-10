@@ -1,0 +1,402 @@
+/// Questions to the DM that code answers from the party's sheets (#120): no model call, the party's sheets only.
+module RPGGen.Core.Tests.AskTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Core.Tests.Fixture
+open FsCheck
+open FsCheck.FSharp
+
+let private mira = CharacterId "mira"
+
+let private ask question = Ask.answer world (Some mira) question
+
+let private answered question =
+    match ask question with
+    | Some text -> text
+    | None -> failtestf "%s: code should answer" question
+
+/// Wren the wizard and Bram, from Setup like any story.
+let private casters =
+    let wren: Setup.PcSpec =
+        { Name = "Wren"
+          Concept = "wizard"
+          Visual = "wizard"
+          Description = "wizard"
+          Class = "wizard"
+          Abilities =
+            { Str = 8
+              Dex = 14
+              Con = 13
+              Int = 15
+              Wis = 12
+              Cha = 10 }
+          Skills = [ Arcana; History ]
+          Expertise = []
+          Gear = []
+          GoldGp = 5 }
+
+    let events = Expect.wantOk (Setup.opening { opening with Party = [ wren; bram ] }) "a valid party"
+    Evolve.fold Evolve.empty events
+
+[<Tests>]
+let tests =
+    testList
+        "ask the DM (#120)"
+        [ test "hit points for the whole party" {
+              let text = answered "how many HP do we have?"
+              let mira = mira' world
+              Expect.stringContains text $"Mira has {mira.Hp.Current} of {mira.Hp.Max} hit points" "Mira"
+              Expect.stringContains text "Bram has" "Bram"
+          }
+
+          test "I means the speaker" {
+              let text = answered "how much health have I got left?"
+              Expect.stringContains text "Mira" "the speaker"
+              Expect.isFalse (text.Contains "Bram") "not the others"
+          }
+
+          test "a named party member" {
+              let text = answered "what are Bram's hit dice?"
+              Expect.stringStarts text "Bram has" "Bram's"
+              Expect.stringContains text "d10" "a fighter's hit die"
+          }
+
+          test "conditions, and none" {
+              let poisoned = Evolve.fold world [ ConditionAdded(mira, Poisoned, None) ]
+              let text = Ask.answer poisoned (Some mira) "am I still poisoned?"
+              Expect.equal text (Some "Mira is poisoned.") "poisoned"
+
+              Expect.equal
+                  (Ask.answer world (Some mira) "any conditions on Bram?")
+                  (Some "Bram has no conditions.")
+                  "none"
+          }
+
+          test "spell slots on a level-1 caster, from Setup" {
+              let text = Expect.wantSome (Ask.answer casters None "how many spell slots are left?") "answered"
+              Expect.equal text "Wren has 2 of 2 1st-level slots left." "only the caster answers"
+              let bram = Expect.wantSome (Ask.answer casters None "slots for Bram?") "answered"
+              Expect.equal bram "Bram casts no spells." "a fighter has none"
+          }
+
+          test "the spells a caster has" {
+              let text = Expect.wantSome (Ask.answer casters None "which spells do we know?") "answered"
+              Expect.stringStarts text "Wren has cantrips:" "the wizard's list"
+          }
+
+          test "what an SRD spell does" {
+              let text = Expect.wantSome (Ask.answer casters None "what does Fire Bolt do?") "answered"
+              Expect.stringContains text "Fire Bolt is an evocation cantrip" "level and school"
+              Expect.stringContains text "1d10 fire damage" "its damage"
+              Expect.stringContains text "range 120 feet" "its range"
+          }
+
+          test "a word that is also a spell name stays with the DM unless it asks about a spell" {
+              Expect.isNone (ask "is there any light in the cave?") "not a spell question"
+          }
+
+          test "anyone outside the party is the DM's, never read by code" {
+              Expect.isNone (ask "how many hit points has the wolf got?") "the wolf's sheet is not read"
+              Expect.isNone (ask "is Old Tam poisoned?") "nor Old Tam's"
+          }
+
+          test "a creature is named by any word of its name that names it, never by a title or article (review)" {
+              let renamed =
+                  world.Characters
+                  |> Map.change (CharacterId "wolf") (Option.map (fun wolf -> { wolf with Name = "Grey Wolf" }))
+                  |> Map.change (CharacterId "old-tam") (Option.map (fun tam -> { tam with Name = "The Ferryman" }))
+
+              let asked question = Ask.answer { world with Characters = renamed } (Some mira) question
+              Expect.isNone (asked "is the wolf poisoned?") "the wolf's question is the DM's"
+              Expect.isNone (asked "does the ferryman have hit points left?") "and the ferryman's"
+              Expect.isSome (asked "what are our hit points?") "\"the\" names nobody: the party's sheets answer"
+          }
+
+          test "\"what is\" asks about a spell only right before its name (review)" {
+              Expect.isNone (ask "what is the light in the tower?") "the DM's"
+              Expect.isSome (ask "what is fire bolt?") "a spell question"
+          }
+
+          test "a question code does not cover goes to the DM" {
+              Expect.isNone (ask "how far is the cave?") "the DM's"
+              Expect.isNone (ask "is he lying?") "a check, the DM's to offer"
+              Expect.isNone (ask "   ") "nothing asked"
+          }
+
+          test "every check offer is a command that parses" {
+              let skills =
+                  [ Acrobatics
+                    AnimalHandling
+                    Arcana
+                    Athletics
+                    Deception
+                    History
+                    Insight
+                    Intimidation
+                    Investigation
+                    Medicine
+                    Nature
+                    Perception
+                    Performance
+                    Persuasion
+                    Religion
+                    SleightOfHand
+                    Stealth
+                    Survival ]
+
+              for skill in skills do
+                  let offer = Ask.checkOffer skill
+
+                  match Commands.parse world mira offer with
+                  | Ok [ action ] ->
+                      match action.Kind with
+                      | Check(_, SkillCheck checkedSkill, _, _) -> Expect.equal checkedSkill skill offer
+                      | other -> failtestf "%s: %A" offer other
+                  | other -> failtestf "%s: %A" offer other
+          }
+
+          test "/ask is not a story command: a turn would refuse it" {
+              match Commands.ofInput world "/ask how far is the tower?" with
+              | Some(Error reason) -> Expect.stringContains reason "no /ask command" "refused"
+              | other -> failtestf "%A" other
+          } ]
+
+// ---------- Facts told at the table, stored as asides (#120) ----------
+
+
+let private pick (values: 'a list) = Gen.elements values
+
+/// Facts a table answer may tell, against the world `current`: keys new, existing or invalid; lore; descriptions of
+/// anyone or anything, seen or not, and of places (always refused).
+let private genFact (current: World) =
+    let entities =
+        [ yield! current.Characters.Keys |> Seq.map Character
+          yield! current.Items.Keys |> Seq.map Item
+          yield! current.Locations.Keys |> Seq.map Location
+          Character(CharacterId "ghost") ]
+
+    let keys = [ "tower-distance"; "ford-depth"; "Bad Key!!"; yield! current.Facts.Keys ]
+
+    Gen.oneof
+        [ Gen.map2 (fun key value -> Ask.Fact(key, value)) (pick keys) (pick [ "near"; "far"; "" ])
+          pick [ "the old kings sleep"; "" ] |> Gen.map Ask.Lore
+          Gen.map2 (fun target text -> Ask.Describe(target, text)) (pick entities) (pick [ "muddy"; "" ]) ]
+
+let private genFacts (current: World) =
+    gen {
+        let! count = Gen.choose (0, 3)
+        return! Gen.listOfLength count (genFact current)
+    }
+
+let private blank: Page =
+    { Number = 0
+      Input = ""
+      Actions = []
+      Rolls = []
+      Round = None
+      Defaulted = None
+      Requested = []
+      Rejected = []
+      Repaired = false
+      Asides = None
+      FirstOps = None
+      FirstRejected = None
+      Events = []
+      Beat = ""
+      Summary = ""
+      Narration = ""
+      Shot = None
+      ImagePrompt = None
+      Image = None
+      Audio = None
+      Timings = Map.empty }
+
+/// The fixture's pages (setup, then a page of random ops), with asides settled one after another on the last page.
+let private genStory =
+    gen {
+        let! ops, seed = PropertyTests.genOps
+        let after, events, _ = PropertyTests.run (ops, seed)
+
+        let pages =
+            [ { blank with Events = setupEvents }
+              { blank with
+                  Number = 1
+                  Events = events } ]
+
+        let! askings = Gen.choose (0, 4)
+
+        let ask (sofar: Gen<World * Aside list>) _ =
+            gen {
+                let! current, asides = sofar
+                let! facts = genFacts current
+                let aside = Ask.settle current "a question" "an answer" facts
+                return Evolve.fold current aside.Events, asides @ [ aside ]
+            }
+
+        let! _, asides = [ 1..askings ] |> List.fold ask (Gen.constant (after, []))
+        return pages, asides
+    }
+
+type private StoryArb =
+    static member Story() = Arb.fromGen genStory
+
+let private storyConfig =
+    { FsCheckConfig.defaultConfig with
+        arbitrary = [ typeof<StoryArb> ]
+        maxTest = 300 }
+
+[<Tests>]
+let asideTests =
+    testList
+        "table asides (#120)"
+        [ test "the generator makes both kept and refused asides" {
+              let asides = Gen.sample 200 genStory |> Array.toList |> List.collect snd
+              let kept = asides |> List.filter (fun aside -> not aside.Events.IsEmpty) |> List.length
+              let refused = asides |> List.filter (fun aside -> aside.Answer = Ask.cannotTell) |> List.length
+              Expect.isGreaterThan kept 20 $"kept {kept}"
+              Expect.isGreaterThan refused 20 $"refused {refused}"
+          }
+
+          test "a told fact is set; a fact the world already holds is refused and nothing is invented" {
+              let told = Ask.settle world "how far?" "Half a day." [ Ask.Fact("tower-distance", "half a day") ]
+              Expect.equal told.Events [ FactSet("tower-distance", "half a day") ] "set"
+              Expect.equal told.Answer "Half a day." "the answer kept"
+
+              let known = Evolve.fold world told.Events
+              let again = Ask.settle known "how far?" "A day." [ Ask.Fact("Tower Distance", "a day") ]
+              Expect.equal again.Answer Ask.cannotTell "refused"
+              Expect.isEmpty again.Events "nothing set"
+
+              Expect.isFalse
+                  (again.Rejected
+                   |> List.exists (fun rejection -> rejection.Errors |> List.exists _.Contains("half a day")))
+                  "the known value is not told"
+          }
+
+          test "a fact told again as it stands is dropped, not refused: nothing to add" {
+              let told = Ask.settle world "how far?" "Half a day." [ Ask.Fact("tower-distance", "half a day") ]
+              let known = Evolve.fold world told.Events
+
+              let again =
+                  Ask.settle known "how far?" "Half a day, as I said." [ Ask.Fact("tower-distance", "half a day") ]
+
+              Expect.equal again.Answer "Half a day, as I said." "answered"
+              Expect.isEmpty again.Events "nothing new"
+              Expect.isEmpty again.Rejected "nothing refused"
+          }
+
+          test "someone or something hidden here is not visible, so cannot be described" {
+              let hidden =
+                  Evolve.fold
+                      world
+                      [ TagSet(Character(CharacterId "old-tam"), "hidden")
+                        TagSet(Character(CharacterId "wolf"), "hidden") ]
+
+              let characters, _, _ = Ask.visible hidden
+              Expect.isFalse (List.contains (CharacterId "old-tam") characters) "hidden Old Tam"
+              Expect.contains characters (CharacterId "mira") "the party"
+              let aside = Ask.settle hidden "q" "a" [ Ask.Describe(Character(CharacterId "old-tam"), "watching") ]
+              Expect.equal aside.Answer Ask.cannotTell "refused"
+          }
+
+          test "all or nothing: one refused fact sets none" {
+              let aside =
+                  Ask.settle
+                      world
+                      "q"
+                      "a"
+                      [ Ask.Lore "the old kings sleep"; Ask.Describe(Character(CharacterId "ghost"), "pale") ]
+
+              Expect.equal aside.Answer Ask.cannotTell "refused"
+              Expect.isEmpty aside.Events "the lore is not kept either"
+          }
+
+          test "a place keeps its description; a person the party sees may be described" {
+              let place = Ask.settle world "q" "a" [ Ask.Describe(Location world.PartyLocation, "wet") ]
+              Expect.equal place.Answer Ask.cannotTell "a place"
+
+              let tam =
+                  Ask.settle
+                      world
+                      "q"
+                      "a"
+                      [ Ask.Describe(Character(CharacterId "old-tam"), "his boat is patched with tar") ]
+
+              match tam.Events with
+              | [ DescriptionUpdated(Character(CharacterId "old-tam"), text) ] ->
+                  let known = world.Characters[CharacterId "old-tam"].Description.TrimEnd()
+                  Expect.stringStarts text known "Old Tam keeps what he was"
+                  Expect.stringEnds text "his boat is patched with tar" "and the told detail is added"
+              | other -> failtest $"Old Tam: {other}"
+          }
+
+          test "a told detail already in the description adds nothing" {
+              let known = world.Characters[CharacterId "old-tam"].Description
+              let aside = Ask.settle world "q" "a" [ Ask.Describe(Character(CharacterId "old-tam"), known) ]
+              Expect.isEmpty aside.Requested "nothing to add"
+              Expect.equal aside.Answer "a" "the answer stands"
+          }
+
+          test "a table answer never changes a quest's goal" {
+              let quest = QuestId "the-bell"
+
+              let questing =
+                  Evolve.fold
+                      world
+                      [ QuestStarted
+                            { Id = quest
+                              Title = "The Bell"
+                              Goal = "ring the bell at the tower"
+                              Notes = []
+                              Status = QuestStatus.Active } ]
+
+              let aside = Ask.settle questing "q" "a" [ Ask.Describe(Quest quest, "find the lost bell") ]
+              Expect.equal aside.Answer Ask.cannotTell "refused"
+              Expect.isEmpty aside.Events "the goal stays"
+          }
+
+          testPropertyWithConfig
+              storyConfig
+              "asides fold after their page's events, and a kept aside only sets facts"
+              (fun (pages: Page list, asides: Aside list) ->
+                  let withAsides =
+                      pages
+                      |> List.mapi (fun index page -> if index = 1 then { page with Asides = Some asides } else page)
+
+                  let expected = Evolve.fold (Evolve.ofPages pages) (asides |> List.collect _.Events)
+                  Expect.equal (Evolve.ofPages withAsides) expected "the fold"
+
+                  for aside in asides do
+                      if aside.Events.IsEmpty then
+                          Expect.isTrue
+                              (aside.Answer = Ask.cannotTell || aside.Requested.IsEmpty)
+                              "refused, or nothing told"
+
+                  match Invariants.check (Evolve.ofPages pages) (Evolve.ofPages withAsides) with
+                  | [] -> ()
+                  | broken -> failtestf "%A" broken)
+
+          testPropertyWithConfig
+              storyConfig
+              "tearing out a page takes its asides with it"
+              (fun (pages: Page list, asides: Aside list) ->
+                  let next =
+                      { blank with
+                          Number = 2
+                          Asides = Some asides }
+
+                  let story = pages @ [ next ]
+                  Expect.equal (Evolve.ofPages (List.take 2 story)) (Evolve.ofPages pages) "the page before, as it was")
+
+          testPropertyWithConfig
+              storyConfig
+              "a page's world never depends on a later page's asides"
+              (fun (pages: Page list, asides: Aside list) ->
+                  let later =
+                      pages
+                      @ [ { blank with
+                              Number = 2
+                              Asides = Some asides } ]
+
+                  Expect.equal (Evolve.ofPages (List.take 1 later)) (Evolve.ofPages (List.take 1 pages)) "page 0") ]

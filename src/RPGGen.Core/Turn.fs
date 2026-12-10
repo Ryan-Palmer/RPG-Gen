@@ -168,43 +168,62 @@ type Shot =
 
 /// Field order is the reasoning order: decide what happened, then the state changes that follow from it.
 type Resolution =
-    { Beat: string // what happened, plainly, for the narrator
-      /// How long the page takes, picked every page like a tabletop DM (#1); code works out the clock
-      /// (`Decide.pageTime`), and ignores it on a rest page or in a fight.
-      Time: TimePassed
-      Ops: Op list
-      Illustration: Shot
-      Summary: string } // one sentence for the page margin and the chronicle
+    {
+        Beat: string // what happened, plainly, for the narrator
+        /// How long the page takes, picked every page like a tabletop DM (#1); code works out the clock
+        /// (`Decide.pageTime`), and ignores it on a rest page or in a fight.
+        Time: TimePassed
+        Ops: Op list
+        Illustration: Shot
+        Summary: string
+    } // one sentence for the page margin and the chronicle
 
 // ---------- The log ----------
 
 type Rejection = { Op: Op; Errors: string list }
 
-type Page =
-    { Number: int // 0 is the opening page (story setup)
-      Input: string // what the player typed ("" on the opening page)
-      Actions: PlannedAction list // party actions; on a round page, every combatant's, in initiative order
-      Rolls: RollResult list // in the order rolled (initiative order on a round page)
-      /// The fight's round on this page; None outside a fight. Missing = None (older logs).
-      Round: int option
-      /// Party members whose order this round came from code, not the player. Missing = None.
-      Defaulted: CharacterId list option
-      Requested: Op list // as finally asked for (after any repair)
+/// A question asked at the table between pages (#120) and the DM's answer, attached to the page it was asked on. An
+/// answer may set new world facts: `Requested` holds them as ops (SetFact, AddLore, UpdateDescription only), and the
+/// accepted ones' `Events` are folded after the page's own events (Evolve.ofPages), so later pages stay consistent
+/// with what the players were told. No time passes. Stored beside the page log (Store: asides.jsonl), so a torn-out
+/// page takes its asides with it and a fork keeps those up to its page.
+type Aside =
+    { Question: string
+      Answer: string
+      Requested: Op list
       Rejected: Rejection list
-      Repaired: bool
-      /// When a repair ran: the first attempt's ops and what the rules rejected of them (evals need both, or a
-      /// model that simply emits fewer ops would look better).
-      FirstOps: Op list option
-      FirstRejected: Rejection list option
-      Events: Event list // everything committed on this page, in order
-      Beat: string
-      Summary: string
-      Narration: string
-      Shot: Shot option
-      ImagePrompt: string option
-      Image: string option // path relative to the story folder
-      Audio: string option
-      Timings: Map<string, float> } // stage -> seconds
+      Events: Event list }
+
+type Page =
+    {
+        Number: int // 0 is the opening page (story setup)
+        Input: string // what the player typed ("" on the opening page)
+        Actions: PlannedAction list // party actions; on a round page, every combatant's, in initiative order
+        Rolls: RollResult list // in the order rolled (initiative order on a round page)
+        /// The fight's round on this page; None outside a fight. Missing = None (older logs).
+        Round: int option
+        /// Party members whose order this round came from code, not the player. Missing = None.
+        Defaulted: CharacterId list option
+        Requested: Op list // as finally asked for (after any repair)
+        Rejected: Rejection list
+        Repaired: bool
+        /// When a repair ran: the first attempt's ops and what the rules rejected of them (evals need both, or a
+        /// model that simply emits fewer ops would look better).
+        FirstOps: Op list option
+        FirstRejected: Rejection list option
+        Events: Event list // everything committed on this page, in order
+        Beat: string
+        Summary: string
+        Narration: string
+        Shot: Shot option
+        ImagePrompt: string option
+        Image: string option // path relative to the story folder
+        Audio: string option
+        Timings: Map<string, float> // stage -> seconds
+        /// Questions asked at the table while this was the latest page (#120), oldest first; their events fold after the
+        /// page's. Never written in pages.jsonl (Store merges asides.jsonl on load). Missing = None.
+        Asides: Aside list option
+    }
 
 /// Where a forked story came from: the parent story and the page the fork was taken at (its pages 0..Page are the parent's).
 type ParentLink = { Story: string; Page: int }
@@ -213,10 +232,15 @@ type ParentLink = { Story: string; Page: int }
 /// Log evolution: new fields are added as options (missing = None on load); anything else bumps
 /// LogVersion and gets a load-time migration with a test over a frozen sample log.
 type StoryHeader =
-    { LogVersion: int
-      Id: string
-      Title: string
-      Seed: uint64
-      Created: System.DateTimeOffset
-      /// Set only on a fork (Store.fork); missing reads as None.
-      Parent: ParentLink option }
+    {
+        LogVersion: int
+        Id: string
+        Title: string
+        Seed: uint64
+        Created: System.DateTimeOffset
+        /// Set only on a fork (Store.fork); missing reads as None.
+        Parent: ParentLink option
+        /// The art style preset every picture is drawn in (#10, `Illustrate.styles` key), chosen in the wizard; a fork
+        /// keeps its parent's. None (missing in a story begun before presets, or a tale): the world bible's ArtStyle.
+        Style: string option
+    }

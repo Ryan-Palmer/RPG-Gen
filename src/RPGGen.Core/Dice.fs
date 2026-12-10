@@ -4,7 +4,11 @@ namespace RPGGen.Core
 type Dice = { Count: int; Sides: int; Bonus: int }
 
 module Dice =
-    let d count sides = { Count = count; Sides = sides; Bonus = 0 }
+    let d count sides =
+        { Count = count
+          Sides = sides
+          Bonus = 0 }
+
     let plus bonus dice = { dice with Bonus = dice.Bonus + bonus }
 
     let format dice =
@@ -24,7 +28,11 @@ module Dice =
         else
             let count = if parsed.Groups[1].Value = "" then 1 else int parsed.Groups[1].Value
             let bonus = if parsed.Groups[3].Success then int parsed.Groups[3].Value else 0
-            Some { Count = count; Sides = int parsed.Groups[2].Value; Bonus = bonus }
+
+            Some
+                { Count = count
+                  Sides = int parsed.Groups[2].Value
+                  Bonus = bonus }
 
 /// Deterministic random numbers. A story's Rng for page n is seeded from (story seed, n),
 /// so a page re-run gives the same rolls and the log never needs re-rolling (events store results).
@@ -46,8 +54,7 @@ module Rng =
         { Next = fun sides -> int (next () % uint64 sides) + 1 }
 
     /// Seed for one page of one story.
-    let forPage (storySeed: uint64) (page: int) =
-        seeded (storySeed ^^^ (uint64 page * 0x9E3779B97F4A7C15UL))
+    let forPage (storySeed: uint64) (page: int) = seeded (storySeed ^^^ (uint64 page * 0x9E3779B97F4A7C15UL))
 
     /// SplitMix64's output mix on its own: a bijection of 64-bit values that scatters nearby inputs.
     let private mix (value: uint64) =

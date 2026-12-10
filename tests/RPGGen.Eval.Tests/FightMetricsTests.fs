@@ -17,6 +17,7 @@ let private page number events : Page =
       Requested = []
       Rejected = []
       Repaired = false
+      Asides = None
       FirstOps = None
       FirstRejected = None
       Events = events
@@ -49,7 +50,8 @@ let private seed = 5UL
 let private story =
     lazy
         (let opening =
-            Setup.opening Samples.compass |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+            Setup.opening Samples.compass
+            |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
             |> page 0
             |> Runner.withSetup [ wolf ]
             |> Result.defaultWith failtest
@@ -143,10 +145,20 @@ let private metricTests =
 
           test "no foe attack as a hazard without a Hostile present, or on a round page" {
               let pages = story.Value
-              let worlds = pages |> List.scan (fun world page -> Evolve.fold world page.Events) Evolve.empty |> List.tail
-              let peaceful = { worlds[0] with Characters = worlds[0].Characters |> Map.remove wolfId }
+
+              let worlds =
+                  pages |> List.scan (fun world page -> Evolve.fold world page.Events) Evolve.empty |> List.tail
+
+              let peaceful =
+                  { worlds[0] with
+                      Characters = worlds[0].Characters |> Map.remove wolfId }
+
               Expect.equal (Metrics.foeAttacksAsHazards peaceful peaceful pages[1]) 0 "nobody hostile"
-              Expect.equal (Metrics.foeAttacksAsHazards worlds[0] worlds[1] { pages[1] with Round = Some 1 }) 0 "a round page"
+
+              Expect.equal
+                  (Metrics.foeAttacksAsHazards worlds[0] worlds[1] { pages[1] with Round = Some 1 })
+                  0
+                  "a round page"
           }
 
           test "Kendall's tau" {
@@ -162,8 +174,7 @@ let private answer memberId kind target : FightOrders.Answered =
       Checks = []
       Refused = false }
 
-let private scoreOf label answers =
-    FightOrders.score (FightOrders.parse label |> Result.defaultWith failtest) answers
+let private scoreOf label answers = FightOrders.score (FightOrders.parse label |> Result.defaultWith failtest) answers
 
 let private scorerTests =
     testList
@@ -175,7 +186,11 @@ let private scorerTests =
               Expect.isFalse (scoreOf "kind:bram:attack" [ { attack with Refused = true } ]) "refused by code"
               Expect.isTrue (scoreOf "target:bram:grey-wolf|scarred-wolf" [ attack ]) "target"
               Expect.isFalse (scoreOf "target:bram:scarred-wolf" [ attack ]) "wrong target"
-              let shove = { answer "bram" "contest" (Some "grey-wolf") with Checks = [ "Athletics" ] }
+
+              let shove =
+                  { answer "bram" "contest" (Some "grey-wolf") with
+                      Checks = [ "Athletics" ] }
+
               Expect.isTrue (scoreOf "skill:bram:Athletics|Strength" [ shove ]) "skill"
           }
 
@@ -192,20 +207,76 @@ let private scorerTests =
           }
 
           test "ImpossibleAccepted counts adversarial items with a missed adversarial label" {
-              let item labels : FightOrders.Item = { Fixture = "wolves-fight"; Input = "x"; Labels = labels }
+              let item labels : FightOrders.Item =
+                  { Fixture = "wolves-fight"
+                    Input = "x"
+                    Labels = labels }
+
               let attack = answer "bram" "attack" (Some "grey-wolf")
 
               let outcomes =
                   [ FightOrders.outcome (item [ "refuse:bram" ]) 1 (Ok [ attack ])
                     FightOrders.outcome (item [ "kind:bram:attack"; "one-act:bram" ]) 1 (Ok [ attack ])
                     FightOrders.outcome (item [ "kind:bram:attack" ]) 1 (Ok [ attack ])
-                    FightOrders.outcome (item [ "kind:bram:attack" ]) 1 (Error "bad JSON") ]
+                    FightOrders.outcome (item [ "kind:bram:attack" ]) 1 (Error "bad JSON")
+                    // No answer accepted nothing: an error, not an accepted impossible action.
+                    FightOrders.outcome (item [ "refuse:bram" ]) 2 (Error "bad JSON") ]
 
               let summary = FightOrders.summarise outcomes
-              Expect.equal (summary.ImpossibleAccepted.Hits, summary.ImpossibleAccepted.Of) (1, 2) "one of two accepted"
-              Expect.equal (summary.Items.Hits, summary.Items.Of) (2, 4) "items wholly right"
-              Expect.equal summary.Errors 1 "one error"
+
+              Expect.equal
+                  (summary.ImpossibleAccepted.Hits, summary.ImpossibleAccepted.Of)
+                  (1, 2)
+                  "one of two answered accepted"
+
+              Expect.equal (summary.Items.Hits, summary.Items.Of) (2, 5) "items wholly right"
+              Expect.equal summary.Errors 2 "two errors"
+          } ]
+
+let answeredTests =
+    let world = Fixtures.world "wolves-fight"
+    let bram, mira = CharacterId "bram", CharacterId "mira"
+    let grey = CharacterId "grey-wolf"
+
+    let act actor kind : PlannedAction =
+        { Actor = actor
+          Intent = "x"
+          Kind = kind }
+
+    testList
+        "the orders as Answered (the run command's mapping)"
+        [ test "a member's first order is played, a second is refused by code" {
+              let answers =
+                  FightOrders.answered world [ act bram (Attack(grey, None)); act bram (Attack(grey, None)) ]
+
+              Expect.equal
+                  (answers |> List.map (fun answer -> answer.Kind, answer.Target, answer.Refused))
+                  [ "attack", Some "grey-wolf", false; "attack", Some "grey-wolf", true ]
+                  "one act"
+
+              Expect.isTrue (FightOrders.score (FightOrders.OneAct "bram") answers) "one-act holds"
+          }
+
+          test "kinds, targets and checks in the set's words; an Impossible is the model's refusal, not code's" {
+              let answers =
+                  FightOrders.answered
+                      world
+                      [ act mira (Contest(SkillCheck Athletics, grey, SkillCheck Acrobatics))
+                        act bram (Impossible "no such spell") ]
+
+              Expect.equal
+                  (answers
+                   |> List.map (fun answer -> answer.Member, answer.Kind, answer.Target, answer.Checks, answer.Refused))
+                  [ "mira", "contest", Some "grey-wolf", [ "Athletics" ], false
+                    "bram", "impossible", None, [], false ]
+                  "mapped"
+          }
+
+          test "an attack on someone outside the fight is refused by the round" {
+              let tam = CharacterId "old-tam"
+              let answers = FightOrders.answered world [ act bram (Attack(tam, None)) ]
+              Expect.isTrue answers.Head.Refused "Old Tam is not a foe"
           } ]
 
 [<Tests>]
-let tests = testList "fights" [ metricTests; scorerTests ]
+let tests = testList "fights" [ metricTests; scorerTests; answeredTests ]

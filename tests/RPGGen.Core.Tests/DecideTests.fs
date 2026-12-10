@@ -55,17 +55,31 @@ let tests =
               Expect.equal (Mechanics.settleTrivial (act Easy)) (act Easy) "Easy"
 
               let save =
-                  { act VeryEasy with Kind = Check("dodging", SavingThrow Dexterity, VeryEasy, Normal) }
+                  { act VeryEasy with
+                      Kind = Check("dodging", SavingThrow Dexterity, VeryEasy, Normal) }
 
               Expect.equal (Mechanics.settleTrivial save) save "a save keeps its roll"
           }
 
           test "the rest verdict needs every order sure and enough mass; settling sets kinds, adds one, never removes" {
               let odds long short none = Some(Map [ "LONG", long; "SHORT", short; "NO", none ])
-              Expect.equal (Mechanics.restVerdict [ odds 0.99 0.0 0.01; odds 0.9 0.05 0.05; odds 0.85 0.1 0.05 ]) (Some LongRest) "long"
-              Expect.equal (Mechanics.restVerdict [ odds 0.48 0.0 0.52; odds 1.0 0.0 0.0; odds 0.99 0.0 0.01 ]) None "one order unsure"
+
+              Expect.equal
+                  (Mechanics.restVerdict [ odds 0.99 0.0 0.01; odds 0.9 0.05 0.05; odds 0.85 0.1 0.05 ])
+                  (Some LongRest)
+                  "long"
+
+              Expect.equal
+                  (Mechanics.restVerdict [ odds 0.48 0.0 0.52; odds 1.0 0.0 0.0; odds 0.99 0.0 0.01 ])
+                  None
+                  "one order unsure"
+
               Expect.equal (Mechanics.restVerdict [ odds 0.99 0.0 0.01; None; odds 0.99 0.0 0.01 ]) None "missing odds"
-              Expect.equal (Mechanics.restVerdict [ odds 0.2 0.0 0.0; odds 0.2 0.0 0.0; odds 0.2 0.0 0.0 ]) None "thin mass"
+
+              Expect.equal
+                  (Mechanics.restVerdict [ odds 0.2 0.0 0.0; odds 0.2 0.0 0.0; odds 0.2 0.0 0.0 ])
+                  None
+                  "thin mass"
 
               let search =
                   { Actor = miraId
@@ -76,7 +90,10 @@ let tests =
               Expect.isTrue wasAdded "added"
               Expect.equal (added |> List.map _.Kind) [ search.Kind; TakeRest LongRest ] "search kept, rest added"
 
-              let short = { search with Kind = TakeRest ShortRest }
+              let short =
+                  { search with
+                      Kind = TakeRest ShortRest }
+
               let fixedKind, wasAdded2 = Mechanics.settleRest world (Some LongRest) [ short; short ]
               Expect.isFalse wasAdded2 "nothing added"
               Expect.equal (fixedKind |> List.map _.Kind) [ TakeRest LongRest; TakeRest LongRest ] "every rest set"
@@ -87,10 +104,24 @@ let tests =
           test "a rest is added for a party that is all down, and running it wakes them" {
               let down =
                   [ miraId; bramId ]
-                  |> List.fold (fun current id -> Evolve.fold current (Decide.damage current.Characters[id] current.Characters[id].Hp.Current Bludgeoning "fall")) world
+                  |> List.fold
+                      (fun current id ->
+                          Evolve.fold
+                              current
+                              (Decide.damage
+                                  current.Characters[id]
+                                  current.Characters[id].Hp.Current
+                                  Bludgeoning
+                                  "fall"))
+                      world
 
               Expect.equal [ (mira' down).Life; (bram' down).Life ] [ Down; Down ] "both down"
-              let groan = { Actor = miraId; Intent = "Mira groans"; Kind = NoRoll "x" }
+
+              let groan =
+                  { Actor = miraId
+                    Intent = "Mira groans"
+                    Kind = NoRoll "x" }
+
               let actions, added = Mechanics.settleRest down (Some LongRest) [ groan ]
               Expect.isTrue added "a rest is added"
               let outcome = Mechanics.run (Rng.fixedRolls [ 10 ]) down actions
@@ -103,7 +134,11 @@ let tests =
               Expect.equal (preferred |> List.last).Actor bramId "Bram, who can act"
 
               let dead = Evolve.fold world [ LifeChanged(miraId, Dead); LifeChanged(bramId, Dead) ]
-              Expect.equal (Mechanics.settleRest dead (Some LongRest) [ groan ]) ([ groan ], false) "the dead do not rest"
+
+              Expect.equal
+                  (Mechanics.settleRest dead (Some LongRest) [ groan ])
+                  ([ groan ], false)
+                  "the dead do not rest"
           }
 
           test "after a rest the Resolver's AdvanceTime is dropped with a reason; otherwise kept" {
@@ -125,7 +160,11 @@ let tests =
               Expect.equal (dropped |> List.map _.Op) [ doubled ] "the doubled bludgeoning"
               Expect.equal (Mechanics.fallDamage [ doubled ]) ([ doubled ], []) "no fall: untouched"
               let short = Fall(miraId, 5, "stepped off the cart")
-              Expect.equal (Mechanics.fallDamage [ short; doubled ]) ([ short; doubled ], []) "a 5-foot fall does no damage: the Damage stays"
+
+              Expect.equal
+                  (Mechanics.fallDamage [ short; doubled ])
+                  ([ short; doubled ], [])
+                  "a 5-foot fall does no damage: the Damage stays"
           }
 
           test "the roll check asks only about Easy skill and ability checks, never Stealth or saves" {
@@ -163,11 +202,24 @@ let tests =
 
               let both = [ act miraId "Mira calls out"; act bramId "Bram watches the treeline" ]
               let ids (actions: PlannedAction list) = actions |> List.map _.Actor
-              Expect.equal (ids (Mechanics.dropUnasked world "Mira calls out to see if anyone is about." both)) [ miraId ] "unasked"
+
+              Expect.equal
+                  (ids (Mechanics.dropUnasked world "Mira calls out to see if anyone is about." both))
+                  [ miraId ]
+                  "unasked"
+
               Expect.equal (ids (Mechanics.dropUnasked world "We call out." both)) [ miraId; bramId ] "we"
               // A quoted "everyone" is Mira speaking, not the player speaking for the party (issue #69).
-              Expect.equal (ids (Mechanics.dropUnasked world "Mira shouts \"Everyone, down!\"" both)) [ miraId ] "quoted group word"
-              Expect.equal (ids (Mechanics.dropUnasked world "Mira calls and Bram watches." both)) [ miraId; bramId ] "both named"
+              Expect.equal
+                  (ids (Mechanics.dropUnasked world "Mira shouts \"Everyone, down!\"" both))
+                  [ miraId ]
+                  "quoted group word"
+
+              Expect.equal
+                  (ids (Mechanics.dropUnasked world "Mira calls and Bram watches." both))
+                  [ miraId; bramId ]
+                  "both named"
+
               Expect.equal (ids (Mechanics.dropUnasked world "She calls out." both)) [ miraId; bramId ] "nobody named"
 
               // First person: the speaker is the unnamed member, and keeps their action (issue #6).
@@ -179,12 +231,14 @@ let tests =
                   "the speaker's climb is kept"
 
               Expect.equal (ids (Mechanics.dropUnasked world "Bram, help me up." climb)) [ miraId; bramId ] "me"
-              Expect.equal (ids (Mechanics.dropUnasked world "Bram holds the rope." climb)) [ bramId ] "no first person: dropped as before"
+
+              Expect.equal
+                  (ids (Mechanics.dropUnasked world "Bram holds the rope." climb))
+                  [ bramId ]
+                  "no first person: dropped as before"
 
               // A quoted line is the character's voice, not the player's (issue #19).
-              for input in
-                  [ "Bram says \"I will hold the rope.\""
-                    "Bram grins: “Leave it to me.”" ] do
+              for input in [ "Bram says \"I will hold the rope.\""; "Bram grins: “Leave it to me.”" ] do
                   Expect.equal (ids (Mechanics.dropUnasked world input climb)) [ bramId ] input
 
               // The speaker names themself: no unnamed member is speaking.
@@ -228,18 +282,43 @@ let tests =
           }
 
           test "a sheet with a skill or an expertise chosen twice is refused (issue #67)" {
-              let twice = { Fixture.mira with Skills = [ Stealth; Stealth; Acrobatics; Perception ]; Expertise = [ Stealth; Perception ] }
-              let errors = Expect.wantError (Setup.opening { Fixture.opening with Party = [ twice ] }) "refused"
+              let twice =
+                  { Fixture.mira with
+                      Skills = [ Stealth; Stealth; Acrobatics; Perception ]
+                      Expertise = [ Stealth; Perception ] }
+
+              let errors =
+                  Expect.wantError
+                      (Setup.opening
+                          { Fixture.opening with
+                              Party = [ twice ] })
+                      "refused"
+
               Expect.exists errors (fun error -> error.Contains "skill is chosen twice") "skills"
 
-              let twiceExpert = { Fixture.mira with Expertise = [ Stealth; Stealth ] }
-              let errors = Expect.wantError (Setup.opening { Fixture.opening with Party = [ twiceExpert ] }) "refused"
+              let twiceExpert =
+                  { Fixture.mira with
+                      Expertise = [ Stealth; Stealth ] }
+
+              let errors =
+                  Expect.wantError
+                      (Setup.opening
+                          { Fixture.opening with
+                              Party = [ twiceExpert ] })
+                      "refused"
+
               Expect.exists errors (fun error -> error.Contains "expertise is chosen twice") "expertise"
           }
 
           test "the start place gets a valid id: cut to the limit, a fallback when the name gives none (#86)" {
               let startOf name =
-                  let events = Expect.wantOk (Setup.opening { Fixture.opening with StartName = name }) "valid"
+                  let events =
+                      Expect.wantOk
+                          (Setup.opening
+                              { Fixture.opening with
+                                  StartName = name })
+                          "valid"
+
                   let opened = Evolve.fold Evolve.empty events
                   Expect.isEmpty (Invariants.check Evolve.empty opened) $"no broken invariants for '{name}'"
                   Id.location opened.PartyLocation
@@ -251,13 +330,38 @@ let tests =
           }
 
           test "a sheet wears one body armour and one shield at most (#86)" {
-              let withGear gear = { Fixture.bram with Gear = Fixture.bram.Gear @ gear }
-              let refusedFor spec = Expect.wantError (Setup.opening { Fixture.opening with Party = [ spec ] }) "refused"
-              let plate = { Name = "Plate"; Kind = Armor "plate-armor"; Equip = true }: Setup.GearSpec
+              let withGear gear =
+                  { Fixture.bram with
+                      Gear = Fixture.bram.Gear @ gear }
+
+              let refusedFor spec =
+                  Expect.wantError
+                      (Setup.opening
+                          { Fixture.opening with
+                              Party = [ spec ] })
+                      "refused"
+
+              let plate =
+                  { Name = "Plate"
+                    Kind = Armor "plate-armor"
+                    Equip = true }
+                  : Setup.GearSpec
+
               Expect.exists (refusedFor (withGear [ plate ])) (fun error -> error.Contains "body armour") "two suits"
-              let shield = { Name = "Buckler"; Kind = Armor "shield"; Equip = true }: Setup.GearSpec
+
+              let shield =
+                  { Name = "Buckler"
+                    Kind = Armor "shield"
+                    Equip = true }
+                  : Setup.GearSpec
+
               Expect.exists (refusedFor (withGear [ shield ])) (fun error -> error.Contains "shield") "two shields"
-              let spare = Setup.opening { Fixture.opening with Party = [ withGear [ { plate with Equip = false } ] ] }
+
+              let spare =
+                  Setup.opening
+                      { Fixture.opening with
+                          Party = [ withGear [ { plate with Equip = false } ] ] }
+
               Expect.isOk spare "a spare suit carried, not worn, is fine"
           }
 
@@ -275,15 +379,32 @@ let tests =
               let events = Decide.damage (mira' world) 9 Bludgeoning "fall"
               Expect.contains events (ConditionAdded(miraId, Prone, None)) "Prone with Unconscious"
 
-              let alreadyProne = { mira' world with Conditions = Map [ Prone, None ] }
+              let alreadyProne =
+                  { mira' world with
+                      Conditions = Map [ Prone, None ] }
+
               let events = Decide.damage alreadyProne 9 Bludgeoning "rocks"
-              Expect.isFalse (events |> List.exists (function ConditionAdded(_, Prone, _) -> true | _ -> false)) "not twice"
+
+              Expect.isFalse
+                  (events
+                   |> List.exists (function
+                       | ConditionAdded(_, Prone, _) -> true
+                       | _ -> false))
+                  "not twice"
 
               // A fall that downs her: one Prone, not two.
               match decide [ 6 ] world (Fall(miraId, 20, "off the wall")) with
               | Ok events ->
                   Expect.contains events (LifeChanged(miraId, Down)) "down"
-                  Expect.equal (events |> List.filter (function ConditionAdded(_, Prone, _) -> true | _ -> false)).Length 1 "one Prone"
+
+                  Expect.equal
+                      (events
+                       |> List.filter (function
+                           | ConditionAdded(_, Prone, _) -> true
+                           | _ -> false))
+                          .Length
+                      1
+                      "one Prone"
               | other -> failtestf "%A" other
 
               let down = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
@@ -304,6 +425,7 @@ let tests =
 
           test "Healed records what was restored, not the roll (#88)" {
               let hurt = Evolve.fold world (Decide.damage (mira' world) 2 Slashing "cut") // 7 of 9
+
               match Decide.heal (mira' hurt) 7 with
               | Healed(_, amount, hp) :: _ ->
                   Expect.equal amount 2 "only 2 were missing"
@@ -322,7 +444,12 @@ let tests =
                   { world with
                       Characters =
                           world.Characters
-                              .Add(miraId, { mira' world with Level = miraLevel; Life = miraLife })
+                              .Add(
+                                  miraId,
+                                  { mira' world with
+                                      Level = miraLevel
+                                      Life = miraLife }
+                              )
                               .Add(bramId, { bram' world with Level = bramLevel }) }
 
               Expect.equal (Decide.partyLevel (withLevels 3 4 Alive)) 3 "3.5 rounds down"
@@ -333,8 +460,14 @@ let tests =
 
           test "a spent Hit Die heals at least 1 HP (#88)" {
               // SRD 5.2.1 Short Rest: "You regain Hit Points equal to the total (minimum of 1 Hit Point)."
-              let frail = { bram' world with Abilities = { (bram' world).Abilities with Con = 6 } } // Con -2
-              let withFrail = { world with Characters = world.Characters.Add(bramId, frail) }
+              let frail =
+                  { bram' world with
+                      Abilities = { (bram' world).Abilities with Con = 6 } } // Con -2
+
+              let withFrail =
+                  { world with
+                      Characters = world.Characters.Add(bramId, frail) }
+
               let hurt = Evolve.fold withFrail (Decide.damage frail 10 Slashing "cut") // 2 of 12
               let rested = Evolve.fold hurt (Decide.rest (Rng.fixedRolls [ 1 ]) hurt ShortRest)
               Expect.equal (bram' rested).Hp.Current 3 "1 - 2 on the die still heals 1"
@@ -355,12 +488,20 @@ let tests =
 
           test "every validation error is reported at once" {
               decide [ 1 ] world (SetFact("!!!", " ")) |> rejectedWith 2
-              Expect.equal (decide [ 1 ] world (SetFact("Climb_Path", "a fissure"))) (Ok [ FactSet("climb-path", "a fissure") ]) "normalised"
+
+              Expect.equal
+                  (decide [ 1 ] world (SetFact("Climb_Path", "a fissure")))
+                  (Ok [ FactSet("climb-path", "a fissure") ])
+                  "normalised"
           }
 
           test "a character attacked this page cannot also take hazard damage" {
-              let attacked = { ctx [ 5 ] with AttackedThisPage = Set [ CharacterId "wolf" ] }
-              Decide.decide attacked world (Damage(CharacterId "wolf", "rocks", Nuisance, Bludgeoning)) |> rejectedWith 1
+              let attacked =
+                  { ctx [ 5 ] with
+                      AttackedThisPage = Set [ CharacterId "wolf" ] }
+
+              Decide.decide attacked world (Damage(CharacterId "wolf", "rocks", Nuisance, Bludgeoning))
+              |> rejectedWith 1
           }
 
           test "hazard damage rolls the SRD tier" {
@@ -371,7 +512,8 @@ let tests =
 
           test "a fall rolls the SRD's 1d6 per 10 feet and leaves the creature Prone; under 10 feet does nothing" {
               match decide [ 3; 4 ] world (Fall(miraId, 25, "slid down the scree")) with
-              | Ok [ Damaged(_, 7, Bludgeoning, _, hp); ConditionAdded(_, Prone, None) ] -> Expect.equal hp.Current 2 "9 - (3 + 4)"
+              | Ok [ Damaged(_, 7, Bludgeoning, _, hp); ConditionAdded(_, Prone, None) ] ->
+                  Expect.equal hp.Current 2 "9 - (3 + 4)"
               | other -> failtestf "25 feet: %A" other
 
               match decide [ 6 ] world (Fall(miraId, 8, "tripped off a step")) with
@@ -386,7 +528,13 @@ let tests =
               match decide [ 6 ] world (Fall(miraId, 60, "off the cliff")) with
               | Ok events ->
                   Expect.contains events (LifeChanged(miraId, Dead)) "dead"
-                  Expect.isFalse (events |> List.exists (function ConditionAdded(_, Prone, _) -> true | _ -> false)) "no Prone"
+
+                  Expect.isFalse
+                      (events
+                       |> List.exists (function
+                           | ConditionAdded(_, Prone, _) -> true
+                           | _ -> false))
+                      "no Prone"
               | other -> failtestf "%A" other
           }
 
@@ -429,7 +577,9 @@ let tests =
                         WayBack = "back"
                         PartyEntersNow = enters }
 
-              let built, _ = apply world [ place "Far Isle" None false; place "Upper Ledge" (Some "ledge-cave") false ]
+              let built, _ =
+                  apply world [ place "Far Isle" None false; place "Upper Ledge" (Some "ledge-cave") false ]
+
               decide [ 1 ] built (place "Isle Hut" (Some "far-isle") true) |> rejectedWith 1
               Expect.isOk (decide [ 1 ] built (place "Isle Hut" (Some "far-isle") false)) "made, but not entered"
               Expect.isOk (decide [ 1 ] built (place "Rock Pool" (Some "here") true)) "beside the party"
@@ -451,6 +601,7 @@ let tests =
 
           test "an item changes hands only within one place (#54)" {
               let tamId = CharacterId "old-tam"
+
               let gift name destination =
                   CreateItem
                       { Name = name
@@ -481,8 +632,14 @@ let tests =
               decide [ 1 ] apart (TransferItem(ItemId "coin", Destination "mira")) |> rejectedWith 1
               decide [ 1 ] apart (TransferItem(ItemId "mira-rope", Destination "old-tam")) |> rejectedWith 1
               decide [ 1 ] apart (TransferItem(ItemId "mira-rope", Destination "pouch")) |> rejectedWith 1
-              Expect.isOk (decide [ 1 ] apart (TransferItem(ItemId "bone", Destination "old-tam"))) "Tam picks up the bone"
-              Expect.isOk (decide [ 1 ] apart (TransferItem(ItemId "coin", Destination "ledge-cave"))) "Tam drops the coin"
+
+              Expect.isOk
+                  (decide [ 1 ] apart (TransferItem(ItemId "bone", Destination "old-tam")))
+                  "Tam picks up the bone"
+
+              Expect.isOk
+                  (decide [ 1 ] apart (TransferItem(ItemId "coin", Destination "ledge-cave")))
+                  "Tam drops the coin"
           }
 
           test "containers cannot contain themselves" {
@@ -512,7 +669,9 @@ let tests =
           }
 
           test "one award can raise two levels, HP growing each time" {
-              let nearLevel = { world with Characters = world.Characters.Add(bramId, { bram' world with Xp = 899 }) }
+              let nearLevel =
+                  { world with
+                      Characters = world.Characters.Add(bramId, { bram' world with Xp = 899 }) }
 
               let gains =
                   Decide.awardXp nearLevel Low
@@ -527,7 +686,16 @@ let tests =
               let fighter = bram' world
 
               let withDice =
-                  { world with Characters = world.Characters.Add(bramId, { fighter with HitDice = { fighter.HitDice with Current = 3; Max = 3 } }) }
+                  { world with
+                      Characters =
+                          world.Characters.Add(
+                              bramId,
+                              { fighter with
+                                  HitDice =
+                                      { fighter.HitDice with
+                                          Current = 3
+                                          Max = 3 } }
+                          ) }
 
               let hurt = Evolve.fold withDice (Decide.damage (bram' withDice) 10 Slashing "cut")
               let rested = Evolve.fold hurt (Decide.rest (Rng.fixedRolls [ 1 ]) hurt ShortRest)
@@ -548,7 +716,13 @@ let tests =
                         Carrying = [ "Rope"; "Rope" ] }
 
               let _, events = apply world [ pip ]
-              let ids = events |> List.choose (function ItemCreated item when item.Name = "Rope" -> Some item.Id | _ -> None)
+
+              let ids =
+                  events
+                  |> List.choose (function
+                      | ItemCreated item when item.Name = "Rope" -> Some item.Id
+                      | _ -> None)
+
               Expect.equal ids.Length 2 "two ropes (the stat block brings its own gear too)"
               Expect.equal (ids |> List.distinct).Length 2 "distinct"
               Expect.isFalse (ids |> List.exists world.Items.ContainsKey) "none clash with Mira's rope"
@@ -569,7 +743,13 @@ let tests =
               // "Rope" is free as an id in the fixture (Mira's is "mira-rope"): the character takes it.
               let after, events = apply world [ carrying "Rope" [ "Rope" ] ]
               Expect.isTrue (after.Characters.ContainsKey(CharacterId "rope")) "the character is 'rope'"
-              let ropes = events |> List.choose (function ItemCreated item when item.Name = "Rope" -> Some(Id.item item.Id) | _ -> None)
+
+              let ropes =
+                  events
+                  |> List.choose (function
+                      | ItemCreated item when item.Name = "Rope" -> Some(Id.item item.Id)
+                      | _ -> None)
+
               Expect.equal ropes [ "rope-2" ] "the rope takes the next id"
               Expect.isEmpty (Invariants.check world after) "no broken invariants"
 
@@ -578,7 +758,11 @@ let tests =
 
           test "the invariants catch one id used by two kinds" {
               let item = world.Items[ItemId "mira-rope"]
-              let clash = { world with Items = world.Items.Add(ItemId "mira", { item with Id = ItemId "mira" }) }
+
+              let clash =
+                  { world with
+                      Items = world.Items.Add(ItemId "mira", { item with Id = ItemId "mira" }) }
+
               Expect.isNonEmpty (Invariants.check world clash) "mira is a character and an item"
           }
 
@@ -608,7 +792,12 @@ let tests =
 
           test "a timed Unconscious on a downed PC (old state) never expires, and a rest removes it once (#82)" {
               let down = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
-              let timed = Evolve.fold down [ ConditionAdded(miraId, Unconscious, Some(GameTime(World.minutes down.Clock + 10))) ]
+
+              let timed =
+                  Evolve.fold
+                      down
+                      [ ConditionAdded(miraId, Unconscious, Some(GameTime(World.minutes down.Clock + 10))) ]
+
               Expect.isNonEmpty (Invariants.check world timed) "the invariant catches it"
 
               let advanced = Decide.advanceTime timed 20
@@ -617,7 +806,11 @@ let tests =
               for kind in [ ShortRest; LongRest ] do
                   let rested = Decide.rest (Rng.fixedRolls [ 3 ]) timed kind
                   Expect.equal (List.distinct rested) rested $"{kind}: no event twice"
-                  Expect.equal (rested |> List.filter ((=) (ConditionRemoved(miraId, Unconscious))) |> List.length) 1 $"{kind}: woken once"
+
+                  Expect.equal
+                      (rested |> List.filter ((=) (ConditionRemoved(miraId, Unconscious))) |> List.length)
+                      1
+                      $"{kind}: woken once"
           }
 
           test "a downed PC cannot stand up: RemoveCondition Prone is refused until healed (#94)" {
@@ -632,8 +825,14 @@ let tests =
               Expect.isOk (decide [ 1 ] healed (RemoveCondition(miraId, Prone))) "standing up once awake"
 
               // An awake Prone PC was never blocked.
-              let prone = { mira' world with Conditions = Map [ Prone, None ] }
-              let proneWorld = { world with Characters = world.Characters.Add(miraId, prone) }
+              let prone =
+                  { mira' world with
+                      Conditions = Map [ Prone, None ] }
+
+              let proneWorld =
+                  { world with
+                      Characters = world.Characters.Add(miraId, prone) }
+
               Expect.isOk (decide [ 1 ] proneWorld (RemoveCondition(miraId, Prone))) "awake and Prone"
           }
 
@@ -644,11 +843,41 @@ let tests =
               Expect.isNonEmpty (Invariants.check world awake) "down but not unconscious"
           }
 
+          test "a timed Prone from before the fall does not expire while down (#94, review)" {
+              let tripped =
+                  Evolve.fold world [ ConditionAdded(miraId, Prone, Some(GameTime(World.minutes world.Clock + 1))) ]
+
+              let down = Evolve.fold tripped (Decide.damage (mira' tripped) 9 Bludgeoning "fall")
+              Expect.isEmpty (Invariants.check world down) "down and Prone"
+
+              let advanced = Decide.advanceTime down 5
+              Expect.isFalse (advanced |> List.contains (ConditionRemoved(miraId, Prone))) "no expiry while down"
+              Expect.isEmpty (Invariants.check world (Evolve.fold down advanced)) "still Prone"
+          }
+
           test "the invariants: Down implies Prone (#94)" {
               let down = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
               Expect.isEmpty (Invariants.check world down) "a real down is Prone"
               let standing = Evolve.fold down [ ConditionRemoved(miraId, Prone) ]
               Expect.isNonEmpty (Invariants.check world standing) "down but not Prone"
+          }
+
+          test "going down makes a timed Prone untimed, so it cannot run out while down (#99 skirmish)" {
+              let until = GameTime(World.minutes world.Clock + 1)
+
+              let shoved =
+                  { mira' world with
+                      Conditions = Map [ Prone, Some until ] }
+
+              let shovedWorld =
+                  { world with
+                      Characters = world.Characters.Add(miraId, shoved) }
+
+              let events = Decide.damage shoved 9 Piercing "a bite"
+              Expect.contains events (ConditionAdded(miraId, Prone, None)) "Prone with no end"
+              let down = Evolve.fold shovedWorld events
+              Expect.equal (mira' down).Conditions[Prone] None "untimed"
+              Expect.isEmpty (Invariants.check shovedWorld down) "sound"
           }
 
           test "a long rest restores HP and takes eight hours" {
@@ -704,10 +933,19 @@ let tests =
                         Quantity = 1 }
 
               let packed, _ = apply world [ sack; TransferItem(ItemId "mira-rope", Destination "sack") ]
-              Expect.equal packed.Items[ItemId "mira-rope"].Holder (InContainer(ItemId "sack")) "the rope is in the sack"
+
+              Expect.equal
+                  packed.Items[ItemId "mira-rope"].Holder
+                  (InContainer(ItemId "sack"))
+                  "the rope is in the sack"
+
               let burst, _ = apply packed [ DestroyItem(ItemId "sack", "torn open") ]
               Expect.equal burst.Items[ItemId "mira-rope"].Holder (HeldBy miraId) "the rope falls to Mira"
-              Expect.isOk (decide [ 1 ] burst (TransferItem(ItemId "mira-rope", Destination "bram"))) "the rope can still be used"
+
+              Expect.isOk
+                  (decide [ 1 ] burst (TransferItem(ItemId "mira-rope", Destination "bram")))
+                  "the rope can still be used"
+
               Expect.isEmpty (Invariants.check world burst) "no broken invariants"
           }
 
@@ -718,7 +956,10 @@ let tests =
           }
 
           test "the invariants catch a PC whose AC is out of date" {
-              let stale = { world with Characters = world.Characters.Add(bramId, { bram' world with ArmorClass = 99 }) }
+              let stale =
+                  { world with
+                      Characters = world.Characters.Add(bramId, { bram' world with ArmorClass = 99 }) }
+
               Expect.isNonEmpty (Invariants.check world stale) "stale AC"
           }
 
@@ -729,12 +970,17 @@ let tests =
                     Kind = Attack(CharacterId "wolf", None) }
 
               let unarmed = Mechanics.run (Rng.fixedRolls [ 15 ]) world [ action ]
-              let shieldBash = { action with Kind = Attack(CharacterId "wolf", Some(ItemId "bram-shield")) }
+
+              let shieldBash =
+                  { action with
+                      Kind = Attack(CharacterId "wolf", Some(ItemId "bram-shield")) }
+
               let bashed = Mechanics.run (Rng.fixedRolls [ 15; 2 ]) world [ shieldBash ]
               // Improvised (SRD): Str +3, no proficiency, 1d4 + 3 bludgeoning: 2 + 3 = 5.
               match bashed.Rolls with
               | [ Attacked(_, _, "Shield", roll, _, true, false, 5) ] -> Expect.equal roll.Modifier 3 "no proficiency"
               | other -> failtestf "shield bash: %A" other
+
               Expect.equal (unarmed.World.Characters[CharacterId "wolf"]).Hp.Current 7 "unarmed: 11 - (1 + Str 3)"
               Expect.equal (unarmed.World.Characters[CharacterId "wolf"]).Attitude Hostile ""
               Expect.isTrue (unarmed.Attacked.Contains(CharacterId "wolf")) ""
@@ -762,7 +1008,9 @@ let tests =
               | [ Refused _ ] -> Expect.equal (outcome.World.Characters[CharacterId "old-tam"]).Hp.Current 4 "unhurt"
               | other -> failtestf "%A" other
 
-              let named = { action with Intent = "Bram punches Old Tam" }
+              let named =
+                  { action with
+                      Intent = "Bram punches Old Tam" }
 
               match (Mechanics.run (Rng.fixedRolls [ 15 ]) world [ named ]).Rolls with
               | [ Attacked _ ] -> ()
@@ -774,8 +1022,16 @@ let tests =
               let rope = ItemId "mira-rope"
               let broken, _ = apply world [ DestroyItem(sword, "snapped"); DestroyItem(rope, "burned") ]
               Expect.equal broken.Items[sword].Holder (HeldBy bramId) "the remains are still in hand"
-              Expect.equal (Sheet.attackWith broken (bram' broken) (Some sword)).Name "Unarmed Strike" "not the longsword"
-              Expect.equal (Sheet.attackWith broken (mira' broken) (Some rope)).Name "Unarmed Strike" "not an improvised rope"
+
+              Expect.equal
+                  (Sheet.attackWith broken (bram' broken) (Some sword)).Name
+                  "Unarmed Strike"
+                  "not the longsword"
+
+              Expect.equal
+                  (Sheet.attackWith broken (mira' broken) (Some rope)).Name
+                  "Unarmed Strike"
+                  "not an improvised rope"
 
               let swing =
                   { Actor = bramId
@@ -791,7 +1047,14 @@ let tests =
 
           test "mechanics: a downed character cannot act" {
               let down = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
-              let outcome = Mechanics.run (Rng.fixedRolls [ 10 ]) down [ { Actor = miraId; Intent = "Mira sneaks"; Kind = NoRoll "sneaking" } ]
+
+              let outcome =
+                  Mechanics.run
+                      (Rng.fixedRolls [ 10 ])
+                      down
+                      [ { Actor = miraId
+                          Intent = "Mira sneaks"
+                          Kind = NoRoll "sneaking" } ]
 
               match outcome.Rolls with
               | [ Refused _ ] -> ()
@@ -802,7 +1065,12 @@ let tests =
               // Heldout gate, 9 Dec (compass s2 p11): "We sleep in the lee of the cliff" put the LongRest on the
               // downed Mira; it was refused and the party never slept.
               let down = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
-              let sleep = { Actor = miraId; Intent = "Mira sleeps"; Kind = TakeRest LongRest }
+
+              let sleep =
+                  { Actor = miraId
+                    Intent = "Mira sleeps"
+                    Kind = TakeRest LongRest }
+
               let outcome = Mechanics.run (Rng.fixedRolls [ 10 ]) down [ sleep ]
 
               match outcome.Rolls with
@@ -816,7 +1084,14 @@ let tests =
 
           test "mechanics: the dead do not rest" {
               let dead = Evolve.fold world [ LifeChanged(miraId, Dead) ]
-              let outcome = Mechanics.run (Rng.fixedRolls [ 10 ]) dead [ { Actor = miraId; Intent = "Mira rests"; Kind = TakeRest ShortRest } ]
+
+              let outcome =
+                  Mechanics.run
+                      (Rng.fixedRolls [ 10 ])
+                      dead
+                      [ { Actor = miraId
+                          Intent = "Mira rests"
+                          Kind = TakeRest ShortRest } ]
 
               match outcome.Rolls with
               | [ Refused _ ] -> Expect.isFalse outcome.Rested ""

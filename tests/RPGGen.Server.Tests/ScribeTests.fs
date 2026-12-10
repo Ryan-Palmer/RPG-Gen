@@ -107,6 +107,7 @@ let tests =
                   outcome
                   (Error(Scribe.Failed "the server hit an unexpected error (the details are in its log)"))
                   "the exception becomes Failed"
+
               let! claim = Scribe.claim scribe
               Expect.isOk claim "the scribe still answers"
           }
@@ -152,8 +153,7 @@ let tests =
           testTask "20 racing claims on a fresh scribe grant exactly one" {
               let scribe = freshScribe ()
 
-              let race () =
-                  Task.Run<Result<Scribe.Claim, Scribe.Refusal>>(fun () -> Scribe.claim scribe)
+              let race () = Task.Run<Result<Scribe.Claim, Scribe.Refusal>>(fun () -> Scribe.claim scribe)
 
               let! outcomes = Task.WhenAll [ for _ in 1..20 -> race () ]
 

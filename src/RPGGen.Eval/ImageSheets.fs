@@ -10,34 +10,40 @@ open RPGGen.Engine
 
 /// One line of drawn.jsonl: a page picture made by `images draw`.
 type Drawn =
-    { Scenario: string
-      Story: string
-      Page: int
-      /// Relative to the story folder; None when the picture failed.
-      Image: string option
-      Prompt: string
-      Seed: uint64
-      Cast: string list
-      /// Portraits made for this page (the others were on disk).
-      Portraits: string list
-      Timings: Map<string, float>
-      GpuBefore: int
-      GpuAfter: int option
-      Error: string option }
+    {
+        Scenario: string
+        Story: string
+        Page: int
+        /// Relative to the story folder; None when the picture failed.
+        Image: string option
+        Prompt: string
+        Seed: uint64
+        Cast: string list
+        /// Portraits made for this page (the others were on disk).
+        Portraits: string list
+        Timings: Map<string, float>
+        GpuBefore: int
+        GpuAfter: int option
+        Error: string option
+    }
 
 /// What a sheet shows for one story.
 type StorySheet =
-    { Scenario: string
-      Story: string
-      /// From the sheet's folder to the story folder, with a trailing slash ("../stories/compass-shore/").
-      Prefix: string
-      Pages: Page list
-      Drawn: Map<int, Drawn>
-      /// The judge's answer per question (majority over repeats); empty when not judged.
-      Answers: (Vision.Question * Vision.Answer) list
-      /// Questions whose verdict differed between repeats.
-      Flipped: Set<Vision.Key>
-      HasImage: string -> bool }
+    {
+        Scenario: string
+        Story: string
+        /// From the sheet's folder to the story folder, with a trailing slash ("../stories/compass-shore/").
+        Prefix: string
+        Pages: Page list
+        /// The story header's art style preset (#10), for a prompt recomputed without drawn.jsonl.
+        Style: string option
+        Drawn: Map<int, Drawn>
+        /// The judge's answer per question (majority over repeats); empty when not judged.
+        Answers: (Vision.Question * Vision.Answer) list
+        /// Questions whose verdict differed between repeats.
+        Flipped: Set<Vision.Key>
+        HasImage: string -> bool
+    }
 
 let private encode (text: string) = WebUtility.HtmlEncode text
 
@@ -49,8 +55,7 @@ let private mark (flipped: Set<Vision.Key>) (question: Vision.Question, answer: 
     | Some p -> $"<span class=no>✗ {p:F2}{unstable}</span>"
     | None -> $"<span class=none>? unanswered{unstable}</span>"
 
-let private find (sheet: StorySheet) (where: Vision.Question -> bool) =
-    sheet.Answers |> List.filter (fst >> where)
+let private find (sheet: StorySheet) (where: Vision.Question -> bool) = sheet.Answers |> List.filter (fst >> where)
 
 let private attributeList (sheet: StorySheet) (character: Character) (where: Vision.Question -> bool) =
     let answers = find sheet (fun question -> where question && question.Kind = Vision.Shown)
@@ -71,7 +76,10 @@ let private portraitFigure (sheet: StorySheet) (character: Character) =
     let id = Id.character character.Id
 
     let picture =
-        if sheet.HasImage image then $"<img src='{encode (sheet.Prefix + image)}' width=192>" else "<div class=missing>no portrait</div>"
+        if sheet.HasImage image then
+            $"<img src='{encode (sheet.Prefix + image)}' width=192>"
+        else
+            "<div class=missing>no portrait</div>"
 
     let ownPortrait (question: Vision.Question) =
         question.Image = image && question.Character = Some id && not question.Control
@@ -99,22 +107,36 @@ let private pageFigure (sheet: StorySheet) (page: Page) =
         match sheet.Drawn.TryFind page.Number with
         | Some drawn ->
             let timings =
-                drawn.Timings |> Map.toList |> List.map (fun (stage, seconds) -> $"{stage} {seconds:F1} s") |> String.concat ", "
+                drawn.Timings
+                |> Map.toList
+                |> List.map (fun (stage, seconds) -> $"{stage} {seconds:F1} s")
+                |> String.concat ", "
 
             let gpu =
                 match drawn.GpuAfter with
                 | Some after -> $"; GPU MiB {drawn.GpuBefore} before, {after} after"
                 | None -> ""
 
-            let error = drawn.Error |> Option.map (fun error -> $"<div class=no>failed: {encode error}</div>") |> Option.defaultValue ""
+            let error =
+                drawn.Error
+                |> Option.map (fun error -> $"<div class=no>failed: {encode error}</div>")
+                |> Option.defaultValue ""
+
             drawn.Prompt, drawn.Seed, timings + gpu, error
         | None ->
-            let style = Illustrate.styleOf world.Bible
+            let style = Illustrate.styleFor sheet.Style world.Bible
             let place = World.tryLocation world.PartyLocation world
-            Illustrate.pagePrompt style shot place cast, Illustrate.pageSeed sheet.Story page.Number, "", "<div class=note>prompt and seed recomputed (no drawn.jsonl)</div>"
+
+            Illustrate.pagePrompt style shot place cast,
+            Illustrate.pageSeed sheet.Story page.Number,
+            "",
+            "<div class=note>prompt and seed recomputed (no drawn.jsonl)</div>"
 
     let picture =
-        if sheet.HasImage image then $"<img src='{encode (sheet.Prefix + image)}' width=512>" else "<div class=missing>not drawn</div>"
+        if sheet.HasImage image then
+            $"<img src='{encode (sheet.Prefix + image)}' width=512>"
+        else
+            "<div class=missing>not drawn</div>"
 
     let onThisPage (question: Vision.Question) = question.Image = image && question.Page = Some page.Number
 
@@ -132,7 +154,9 @@ let private pageFigure (sheet: StorySheet) (page: Page) =
         cast
         |> List.map (fun character ->
             let id = Some(Id.character character.Id)
-            let forMember (question: Vision.Question) = onThisPage question && question.Character = id && not question.Control
+
+            let forMember (question: Vision.Question) =
+                onThisPage question && question.Character = id && not question.Control
 
             let present =
                 find sheet (fun question -> forMember question && question.Kind = Vision.Present)
@@ -171,13 +195,20 @@ let private metricTable (metrics: Vision.ImageMetrics) =
         |> List.map (fun (name, ratio) -> $"<tr><td>{name}</td><td>{encode (Stats.format ratio)}</td></tr>")
         |> String.concat ""
 
-    let usable = if metrics.Usable then "" else "<p class=no>Not usable: too many unanswered, or the control says yes too often.</p>"
+    let usable =
+        if metrics.Usable then
+            ""
+        else
+            "<p class=no>Not usable: too many unanswered, or the control says yes too often.</p>"
+
     $"<table>{rows}</table>{usable}"
 
 /// The contact sheet of one scenario's story.
 let storySheet (sheet: StorySheet) =
     let world = Evolve.ofPages sheet.Pages
-    let characters = world.Characters.Values |> Seq.sortBy (fun character -> Id.character character.Id) |> List.ofSeq
+
+    let characters =
+        world.Characters.Values |> Seq.sortBy (fun character -> Id.character character.Id) |> List.ofSeq
 
     let summary =
         if sheet.Answers.IsEmpty then "<p>Not judged yet.</p>" else metricTable (Vision.score sheet.Answers)
@@ -194,7 +225,11 @@ let storySheet (sheet: StorySheet) =
           "</div>" ]
 
 /// The index: every scenario's sheet, and the run's metrics when judged.
-let index (title: string) (scenarios: (string * Vision.ImageMetrics option) list) (overall: Vision.ImageMetrics option) =
+let index
+    (title: string)
+    (scenarios: (string * Vision.ImageMetrics option) list)
+    (overall: Vision.ImageMetrics option)
+    =
     let rows =
         scenarios
         |> List.map (fun (scenario, metrics) ->

@@ -39,7 +39,8 @@ let newPc (world: World) (spec: PcSpec) (location: LocationId) : Validation<Even
     validation {
         let! classData =
             Srd.tryClass spec.Class
-            |> Result.requireSome [ $"""unknown class '{spec.Class}'; use one of {Srd.classes |> List.map _.Key |> String.concat ", "}""" ]
+            |> Result.requireSome
+                [ $"""unknown class '{spec.Class}'; use one of {Srd.classes |> List.map _.Key |> String.concat ", "}""" ]
 
         // Worn armour by slot (SRD: one suit of armour and one shield at a time; Decide's Equip replaces).
         let worn slot =
@@ -54,15 +55,22 @@ let newPc (world: World) (spec: PcSpec) (location: LocationId) : Validation<Even
         do!
             require
                 [ spec.Skills.Length = classData.SkillCount, $"{classData.Name} chooses {classData.SkillCount} skills"
-                  worn (fun category -> category <> Srd.ArmorCategory.Shield) <= 1, $"{spec.Name}: only one body armour can be worn"
-                  worn (fun category -> category = Srd.ArmorCategory.Shield) <= 1, $"{spec.Name}: only one shield can be held at a time"
+                  worn (fun category -> category <> Srd.ArmorCategory.Shield) <= 1,
+                  $"{spec.Name}: only one body armour can be worn"
+                  worn (fun category -> category = Srd.ArmorCategory.Shield) <= 1,
+                  $"{spec.Name}: only one shield can be held at a time"
                   spec.Skills |> List.forall (fun skill -> classData.SkillChoices |> List.contains skill),
                   $"{spec.Name}: a skill is not on the {classData.Name} list"
                   spec.Expertise |> List.forall (fun skill -> spec.Skills |> List.contains skill),
                   "expertise needs proficiency in the skill"
                   List.distinct spec.Skills = spec.Skills, $"{spec.Name}: a skill is chosen twice"
                   List.distinct spec.Expertise = spec.Expertise, $"{spec.Name}: an expertise is chosen twice"
-                  [ spec.Abilities.Str; spec.Abilities.Dex; spec.Abilities.Con; spec.Abilities.Int; spec.Abilities.Wis; spec.Abilities.Cha ]
+                  [ spec.Abilities.Str
+                    spec.Abilities.Dex
+                    spec.Abilities.Con
+                    spec.Abilities.Int
+                    spec.Abilities.Wis
+                    spec.Abilities.Cha ]
                   |> List.forall (fun score -> score >= 3 && score <= 20),
                   "ability scores are 3 to 20" ]
 
@@ -86,7 +94,10 @@ let newPc (world: World) (spec: PcSpec) (location: LocationId) : Validation<Even
               SaveProficiencies = Set.ofList classData.Saves
               Hp = { Current = hp; Max = hp; Temp = 0 }
               HitDie = classData.HitDie
-              HitDice = { Current = 1; Max = 1; Recharge = OnLongRest }
+              HitDice =
+                { Current = 1
+                  Max = 1
+                  Recharge = OnLongRest }
               Attacks = []
               StatBlock = None
               ArmorClass = 10 + Rules.modifier spec.Abilities.Dex
@@ -95,10 +106,19 @@ let newPc (world: World) (spec: PcSpec) (location: LocationId) : Validation<Even
               Life = Alive
               Attitude = Friendly
               Location = location
-              Resources = Map.empty
+              // Spell slots and the spells code prepares (#24), and class feature uses (#27); empty and None for a class
+              // with none.
+              Resources =
+                Map.fold
+                    (fun pools name pool -> Map.add name pool pools)
+                    (Spellcasting.pools classData.Key 1)
+                    (ClassFeatures.pools classData.Key 1 spec.Abilities)
               Equipped = Set.empty
               Gold = spec.GoldGp * 100
-              Tags = Set.empty }
+              Tags = Set.empty
+              Spells = Spellcasting.prepared classData.Key 1
+              Concentration = None
+              Active = None }
 
         let withCharacter = Evolve.evolve world (CharacterCreated character)
 
@@ -122,7 +142,9 @@ let newPc (world: World) (spec: PcSpec) (location: LocationId) : Validation<Even
             [ CharacterCreated character
               for item, equip in items do
                   ItemCreated item
-                  if equip then Equipped(id, item.Id) ]
+
+                  if equip then
+                      Equipped(id, item.Id) ]
 
         let after = Evolve.fold world events
         let ac = Sheet.armorClass after after.Characters[id]

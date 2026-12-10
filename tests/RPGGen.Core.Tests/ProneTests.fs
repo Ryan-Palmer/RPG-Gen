@@ -12,10 +12,13 @@ let private miraId = CharacterId "mira"
 let private wolfId = CharacterId "wolf"
 
 let private update id (change: Character -> Character) (current: World) =
-    { current with Characters = current.Characters.Change(id, Option.map change) }
+    { current with
+        Characters = current.Characters.Change(id, Option.map change) }
 
 let private withConditions id (conditions: Condition list) =
-    update id (fun character -> { character with Conditions = conditions |> List.map (fun condition -> condition, None) |> Map.ofList })
+    update id (fun character ->
+        { character with
+            Conditions = conditions |> List.map (fun condition -> condition, None) |> Map.ofList })
 
 /// The fixture with the wolf hostile and Mira lying Prone.
 let private fallen =
@@ -29,8 +32,7 @@ let private act kind : PlannedAction =
 let private shortsword (current: World) =
     World.itemsHeldBy miraId current |> List.find (fun item -> item.Kind.IsWeapon) |> _.Id
 
-let private prone (current: World) =
-    current.Characters[miraId].Conditions.ContainsKey Prone
+let private prone (current: World) = current.Characters[miraId].Conditions.ContainsKey Prone
 
 let private run rolls current actions = Mechanics.run (Rng.fixedRolls rolls) current actions
 
@@ -40,8 +42,14 @@ let private fighting zone (current: World) =
         [ FightBegan
               { Round = 1
                 Order =
-                  [ { Id = miraId; Side = PartySide; Initiative = 20; Zone = None }
-                    { Id = wolfId; Side = FoeSide; Initiative = 10; Zone = Some zone } ]
+                  [ { Id = miraId
+                      Side = PartySide
+                      Initiative = 20
+                      Zone = None }
+                    { Id = wolfId
+                      Side = FoeSide
+                      Initiative = 10
+                      Zone = Some zone } ]
                 Timers = []
                 DeathSaves = Map.empty
                 StartedOnPage = 3 } ]
@@ -129,18 +137,27 @@ let tests =
               let blade = Some(shortsword fallen)
               let near = fighting Near fallen
               let outcome = Combat.round (dice [ miraId, []; wolfId, [ 2 ] ]) near [ act (Attack(wolfId, blade)) ]
-              Expect.equal (outcome.Events |> List.take 2) [ ConditionRemoved(miraId, Prone); ZoneChanged(wolfId, Close) ] "up, then in"
+
+              Expect.equal
+                  (outcome.Events |> List.take 2)
+                  [ ConditionRemoved(miraId, Prone); ZoneChanged(wolfId, Close) ]
+                  "up, then in"
 
               match outcome.Rolls with
-              | Closed(who, toward, Close) :: _ -> Expect.equal (who, toward) (miraId, wolfId) "the turn is spent closing"
+              | Closed(who, toward, Close) :: _ ->
+                  Expect.equal (who, toward) (miraId, wolfId) "the turn is spent closing"
               | other -> failtestf "%A" other
 
               let close = fighting Close fallen
-              let struck = Combat.round (dice [ miraId, [ 15; 3 ]; wolfId, [ 2 ] ]) close [ act (Attack(wolfId, blade)) ]
+
+              let struck =
+                  Combat.round (dice [ miraId, [ 15; 3 ]; wolfId, [ 2 ] ]) close [ act (Attack(wolfId, blade)) ]
+
               Expect.equal struck.Events.Head (ConditionRemoved(miraId, Prone)) "up first"
 
               match struck.Rolls with
-              | Attacked(_, _, _, d20, _, _, _, _) :: _ -> Expect.equal d20.Advantage Normal "a Close foe: she stands and strikes"
+              | Attacked(_, _, _, d20, _, _, _, _) :: _ ->
+                  Expect.equal d20.Advantage Normal "a Close foe: she stands and strikes"
               | other -> failtestf "%A" other
 
               let rested = Combat.round (dice [ miraId, []; wolfId, [ 2 ] ]) close [ act (TakeRest ShortRest) ]

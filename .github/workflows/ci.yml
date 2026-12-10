@@ -1,4 +1,4 @@
-# Build and test RPGGen v2: the four Expecto projects, the Fantomas check (warning only, as in scripts/test.ps1)
+# Build and test RPGGen v2: the four Expecto projects, the Fantomas check (strict since #56, as in scripts/test.ps1)
 # and Playwright against the fake engine. No GPU, no model and no ComfyUI: the Engine tests replay the compass
 # cassette, the Server tests and the e2e run use the fake engine.
 #
@@ -76,9 +76,9 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: dotnet run --no-build --project tests/RPGGen.Server.Tests
 
-      # Exit 99 means files need formatting: a warning until the codebase is formatted. Any other non-zero exit
-      # (a parse failure) fails the step.
-      - name: Fantomas check (warning only)
+      # The codebase is formatted (#56, 10 Dec): exit 99 (files need formatting) fails the step, as any other non-zero
+      # exit does. Fix with `dotnet fantomas src tests`.
+      - name: Fantomas check
         if: ${{ !cancelled() }}
         run: |
           $output = @(dotnet fantomas --check src tests 2>&1 | ForEach-Object { "$_" })
@@ -88,11 +88,11 @@ jobs:
             0 { Write-Host 'All files formatted.' }
             99 {
               $count = @($output | Where-Object { $_ -match 'needs formatting' }).Count
-              Write-Host "::warning title=Fantomas::$count files need formatting (warning only; scripts/test.ps1 -StrictFormat to fail)"
+              Write-Host "::error title=Fantomas::$count files need formatting (run: dotnet fantomas src tests)"
+              exit 99
             }
             default { Write-Host "::error title=Fantomas::fantomas exited $code"; exit $code }
           }
-          exit 0
 
       - name: npm ci
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}

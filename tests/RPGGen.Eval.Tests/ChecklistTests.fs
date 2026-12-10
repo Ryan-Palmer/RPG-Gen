@@ -82,7 +82,11 @@ let tests =
         "checklist"
         [ test "every character text of the frozen set" {
               let characters = frozenCharacters ()
-              Expect.equal (characters |> List.map fst |> List.sort) (frozen |> List.map fst |> List.sort) "the 20 characters"
+
+              Expect.equal
+                  (characters |> List.map fst |> List.sort)
+                  (frozen |> List.map fst |> List.sort)
+                  "the 20 characters"
 
               for name, texts in characters do
                   Expect.equal texts.Length 1 $"{name} has one text"
@@ -98,7 +102,11 @@ let tests =
           }
 
           test "a smell or sound on its own is dropped" {
-              Expect.equal (Checklist.attributes "a tall man, a voice like gravel, red boots") [ "tall man"; "red boots" ] "voice"
+              Expect.equal
+                  (Checklist.attributes "a tall man, a voice like gravel, red boots")
+                  [ "tall man"; "red boots" ]
+                  "voice"
+
               Expect.equal (Checklist.attributes "an old woman. Smells of smoke.") [ "old woman" ] "smell"
           }
 
@@ -117,7 +125,10 @@ let tests =
           }
 
           test "short 'and' phrases stay whole" {
-              Expect.equal (Checklist.attributes "salt and pepper beard, eyes wide and frantic") [ "salt and pepper beard"; "eyes wide and frantic" ] "kept"
+              Expect.equal
+                  (Checklist.attributes "salt and pepper beard, eyes wide and frantic")
+                  [ "salt and pepper beard"; "eyes wide and frantic" ]
+                  "kept"
           }
 
           test "at most eight, no repeats, nothing from an empty text" {

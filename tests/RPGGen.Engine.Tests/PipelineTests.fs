@@ -18,7 +18,9 @@ let header: StoryHeader =
       Id = "replay"
       Title = "replay"
       Seed = 42UL
-      Created = DateTimeOffset.UnixEpoch; Parent = None }
+      Created = DateTimeOffset.UnixEpoch
+      Parent = None
+      Style = None }
 
 let playAll () : Threading.Tasks.Task<Page list * Pipeline.TurnEvent list> =
     task {
@@ -53,7 +55,10 @@ let tests =
               let! (pages: Page list), events = playAll ()
               Expect.equal pages.Length 6 "opening + 5 turns"
               Expect.isTrue (pages |> List.forall (fun page -> page.Narration.Length > 200)) "every page is narrated"
-              Expect.isTrue (pages |> List.skip 1 |> List.forall (fun page -> not page.Actions.IsEmpty)) "every turn has actions"
+
+              Expect.isTrue
+                  (pages |> List.skip 1 |> List.forall (fun page -> not page.Actions.IsEmpty))
+                  "every turn has actions"
 
               let rolled =
                   pages
@@ -63,7 +68,13 @@ let tests =
                       | _ -> false)
 
               Expect.isGreaterThanOrEqual rolled.Length 4 "the interpreter asks for rolls"
-              Expect.exists events (function Pipeline.NarrationDelta _ -> true | _ -> false) "narration streams"
+
+              Expect.exists
+                  events
+                  (function
+                  | Pipeline.NarrationDelta _ -> true
+                  | _ -> false)
+                  "narration streams"
           }
 
           testTask "the world after replay satisfies the invariants" {
@@ -75,7 +86,9 @@ let tests =
                   Expect.equal world.Characters[partyMember].Location world.PartyLocation "the party is together"
 
               for character in world.Characters.Values do
-                  Expect.isTrue (character.Hp.Current >= 0 && character.Hp.Current <= character.Hp.Max) $"{character.Name} HP"
+                  Expect.isTrue
+                      (character.Hp.Current >= 0 && character.Hp.Current <= character.Hp.Max)
+                      $"{character.Name} HP"
 
               // Every page against the world before it (the opening against the empty world).
               let worlds = pages |> List.scan (fun before page -> Evolve.fold before page.Events) Evolve.empty
@@ -121,7 +134,20 @@ let tests =
                   | Ok _ -> failtestf "%s: expected a refusal" input
 
               Expect.equal engine.Calls.Count callsBefore "no model call"
-              Expect.isFalse (events |> Seq.exists (function Pipeline.PageReady _ -> true | _ -> false)) "no page"
-              Expect.isFalse (events |> Seq.exists (function Pipeline.Stage "interpreting" -> true | _ -> false)) "no interpreting"
+
+              Expect.isFalse
+                  (events
+                   |> Seq.exists (function
+                       | Pipeline.PageReady _ -> true
+                       | _ -> false))
+                  "no page"
+
+              Expect.isFalse
+                  (events
+                   |> Seq.exists (function
+                       | Pipeline.Stage "interpreting" -> true
+                       | _ -> false))
+                  "no interpreting"
+
               http.Dispose()
           } ]

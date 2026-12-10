@@ -1,8 +1,8 @@
 // One page of the story as a two-page spread: the plate (illustration) on the left, the text on the right.
-import type { CombatantView, Page, RollView } from "./api.js";
+import type { ChapterView, CombatantView, Page, RollView } from "./api.js";
 import { storyFile } from "./api.js";
 import { el, paragraphs, roman, signed, svg } from "./dom.js";
-import { corner, d20, fleuron } from "./icons.js";
+import { corner, d20, fleuron, vine } from "./icons.js";
 
 export interface PageContext {
   storyId: string;
@@ -14,6 +14,8 @@ export interface PageContext {
   order?: CombatantView[];
   /** The page is shown and its picture is being drawn. */
   engraving?: boolean;
+  /** The chapter this page begins, if it begins one (#39). */
+  chapter?: ChapterView;
 }
 
 const isOpening = (page: Page) => page.Number === 0;
@@ -205,6 +207,16 @@ function heading(page: Page, title: string): HTMLElement {
     : el("h2", { class: "action", text: page.Input });
 }
 
+/** A chapter's number and title, over its first page (#39). */
+function chapterHead(chapter: ChapterView): HTMLElement {
+  return el(
+    "p",
+    { class: "chapter-head", role: "heading", "aria-level": "2", "data-chapter": chapter.Number },
+    el("span", { class: "chapter-number", text: `Chapter ${roman(chapter.Number)}` }),
+    el("span", { class: "chapter-name", text: chapter.Title }),
+  );
+}
+
 /** Once the page's shot is known (before its picture): the empty plate describes the picture to come. */
 export function sketch(container: ParentNode, number: number, shot: { Shot: string; Mood: string }): void {
   const plate = container.querySelector(`.plate-page[data-number="${number}"] .plate-placeholder`);
@@ -240,6 +252,8 @@ export function rightPage(page: Page, context: PageContext): HTMLElement {
   fillNarration(narration, page.Narration);
   const dice = context.dice ?? [];
   const round = context.round;
+  const chapter = context.chapter;
+  const classes = ["page-content", "text-page", round !== undefined ? "round-page" : "", chapter ? "chapter-start" : ""];
   const diceRow = !dice.length
     ? null
     : round !== undefined
@@ -248,15 +262,19 @@ export function rightPage(page: Page, context: PageContext): HTMLElement {
 
   return el(
     "div",
-    { class: round !== undefined ? "page-content text-page round-page" : "page-content text-page", "data-number": page.Number },
+    { class: classes.filter(Boolean).join(" "), "data-number": page.Number },
     el("header", { class: "running-head", text: context.title }),
     round !== undefined && context.order?.length ? orderOfBattle(round, context.order) : null,
     el(
       "div",
       { class: "text-scroll" },
+      chapter && !isOpening(page) ? chapterHead(chapter) : null,
       heading(page, context.title),
+      chapter && isOpening(page) ? chapterHead(chapter) : null,
       diceRow,
       svg(fleuron, "rule"),
+      // A chapter's first page: a vine down the margin beside its illuminated initial (book.css).
+      chapter ? svg(vine, "vine") : null,
       narration,
     ),
     el("footer", { class: "folio folio-right", text: page.Number === 0 ? "" : String(page.Number) }),

@@ -81,7 +81,11 @@ let strikes =
           }
 
           test "the captain makes two attacks with the line asked for" {
-              Expect.equal (names (Sheet.strike (foe built "bandit-captain") Close "Scimitar")) [ "Scimitar"; "Scimitar" ] ""
+              Expect.equal
+                  (names (Sheet.strike (foe built "bandit-captain") Close "Scimitar"))
+                  [ "Scimitar"; "Scimitar" ]
+                  ""
+
               Expect.equal (names (Sheet.strike (foe built "bandit-captain") Near "Pistol")) [ "Pistol"; "Pistol" ] ""
           }
 
@@ -112,7 +116,10 @@ let strikes =
           }
 
           test "an NPC with no recorded stat block makes a plain strike" {
-              let legacy = { foe built "wolf" with StatBlock = None }
+              let legacy =
+                  { foe built "wolf" with
+                      StatBlock = None }
+
               Expect.equal (names (Sheet.strike legacy Close "Bite")) [ "Bite" ] ""
           } ]
 
@@ -139,8 +146,10 @@ let fightXp =
 
           test "a dead party member takes no share" {
               let built = withFoes [ "wolf" ]
+
               let dead =
-                  { built with Characters = built.Characters.Add(CharacterId "bram", { bram' built with Life = Dead }) }
+                  { built with
+                      Characters = built.Characters.Add(CharacterId "bram", { bram' built with Life = Dead }) }
 
               Expect.equal (Decide.fightXpEach dead [ CharacterId "wolf" ]) 50 "Mira alone"
           }
@@ -150,7 +159,10 @@ let fightXp =
               let events = Decide.awardFightXp built [ CharacterId "ogre"; CharacterId "brown-bear" ]
 
               Expect.equal
-                  (events |> List.choose (function XpGained(who, amount) -> Some(who, amount) | _ -> None))
+                  (events
+                   |> List.choose (function
+                       | XpGained(who, amount) -> Some(who, amount)
+                       | _ -> None))
                   [ CharacterId "mira", 325; CharacterId "bram", 325 ]
                   "650 shared by two"
 

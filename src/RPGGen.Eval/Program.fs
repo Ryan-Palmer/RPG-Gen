@@ -8,7 +8,8 @@ open RPGGen.Engine
 /// The nearest folder at or above `directory` holding RPGGen.slnx (else the current directory).
 [<TailCall>]
 let rec private findRoot (directory: DirectoryInfo) =
-    if File.Exists(Path.Combine(directory.FullName, "RPGGen.slnx")) then directory.FullName
+    if File.Exists(Path.Combine(directory.FullName, "RPGGen.slnx")) then
+        directory.FullName
     else
         match directory.Parent with
         | null -> Directory.GetCurrentDirectory()
@@ -50,7 +51,8 @@ let labelled (set: string) (args: string list) =
                    MissedRoll = Stats.format summary.MissedRoll
                    FalseRoll = Stats.format summary.FalseRoll
                    FalseRefusal = Stats.format summary.FalseRefusal
-                   ByClass = summary.ByClass |> List.map (fun (labelClass, ratio) -> $"{labelClass}: {Stats.format ratio}") |}
+                   ByClass =
+                    summary.ByClass |> List.map (fun (labelClass, ratio) -> $"{labelClass}: {Stats.format ratio}") |}
                Misses =
                 outcomes
                 |> List.filter (fun outcome -> not outcome.Correct)
@@ -64,6 +66,100 @@ let labelled (set: string) (args: string list) =
         printfn "\n%s" (JsonSerializer.Serialize(report.Readable, Runner.reportOptions))
         printfn "written: %s" folder
         return 0
+    }
+
+/// The fight orders set (#105, docs/evals.md § 2b): each item's player line through the combat Interpreter
+/// (`Pipeline.interpretOrders`) on its mid-fight fixture, the orders mapped to `FightOrders.Answered`, then scored.
+/// `set`: the set file's name (FightOrders.setName).
+let fightOrders (set: string) (args: string list) =
+    task {
+        let repeats = flag "--repeats" args |> Option.map int |> Option.defaultValue 3
+        let label = flag "--label" args |> Option.defaultValue set
+        let items = FightOrders.load (Path.Combine(repoRoot, "evals", "labelled", set + ".json"))
+
+        match items |> List.collect FightOrders.problems with
+        | _ :: _ as problems ->
+            problems |> List.iter (eprintfn "%s")
+            return 2
+        | [] ->
+            use http = Cassette.httpClient Cassette.Live
+            let engine = Pipeline.create http Llm.defaults
+            let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
+            let folder = Path.Combine(repoRoot, "evals", "runs", runId)
+            Directory.CreateDirectory folder |> ignore
+            do! ModelGuard.ensure ModelGuard.live "before the run"
+            let! model = Runner.loadedModel http
+            printfn "fight orders run %s: %d items x %d repeats; model %A" runId items.Length repeats model
+
+            let! outcomes =
+                FSharp.Control.TaskSeq.ofList
+                    [ for repeat in 1..repeats do
+                          for item in items -> repeat, item ]
+                |> FSharp.Control.TaskSeq.mapAsync (fun (repeat, item) ->
+                    task {
+                        do! ModelGuard.ensure ModelGuard.live $"before item (repeat {repeat}): {item.Input}"
+                        let world = Fixtures.world item.Fixture
+
+                        let! answered =
+                            task {
+                                try
+                                    match world.Combat with
+                                    | None -> return Error $"'{item.Fixture}' has no fight"
+                                    | Some fight ->
+                                        let slice = Prompts.stateSlice world []
+
+                                        let! result, _, _ =
+                                            Pipeline.interpretOrders
+                                                engine
+                                                world
+                                                fight
+                                                slice
+                                                item.Input
+                                                Threading.CancellationToken.None
+
+                                        return result |> Result.map (FightOrders.answered world)
+                                with error ->
+                                    return Error error.Message
+                            }
+
+                        let outcome = FightOrders.outcome item repeat answered
+                        let right = outcome.Results |> List.forall snd
+                        printfn "%s r%d %s" (if right then "ok  " else "MISS") repeat item.Input
+                        return outcome
+                    })
+                |> FSharp.Control.TaskSeq.toListAsync
+
+            for outcome in outcomes do
+                File.AppendAllText(Path.Combine(folder, "outcomes.jsonl"), Json.serialize outcome + "\n")
+
+            let summary = FightOrders.summarise outcomes
+
+            let report =
+                {| RunId = runId
+                   Set = set
+                   Repeats = repeats
+                   Model = model
+                   Readable =
+                    {| Items = Stats.format summary.Items
+                       ImpossibleAccepted = Stats.format summary.ImpossibleAccepted
+                       Errors = summary.Errors
+                       ByClass =
+                        summary.ByClass |> List.map (fun (labelClass, ratio) -> $"{labelClass}: {Stats.format ratio}") |}
+                   Misses =
+                    outcomes
+                    |> List.filter (fun outcome -> outcome.Results |> List.exists (snd >> not))
+                    |> List.map (fun outcome ->
+                        {| Input = outcome.Item.Input
+                           Repeat = outcome.Repeat
+                           Missed = outcome.Results |> List.filter (snd >> not) |> List.map fst
+                           Got = outcome.Answers |> List.map Json.serialize
+                           Error = outcome.Error |}) |}
+
+            let json = JsonSerializer.Serialize(report, Runner.reportOptions)
+            File.WriteAllText(Path.Combine(folder, "summary.json"), json)
+            printfn "\n%s" (JsonSerializer.Serialize(report.Readable, Runner.reportOptions))
+            printfn "written: %s" folder
+            return 0
     }
 
 /// `set`: the set file's name (ResolverSet.setName).
@@ -118,10 +214,13 @@ let main argv =
     use _tracing =
         match Telemetry.endpointFromEnvironment () with
         | Some endpoint -> Telemetry.export "rpggen-eval" endpoint
-        | None -> { new IDisposable with member _.Dispose() = () }
+        | None ->
+            { new IDisposable with
+                member _.Dispose() = () }
 
     let stories = Path.Combine(repoRoot, "stories")
     let args = List.ofArray argv
+
     let wait (work: Threading.Tasks.Task<int>) =
         try
             work.GetAwaiter().GetResult()
@@ -131,12 +230,21 @@ let main argv =
 
     match args with
     | [ "probe" ] -> wait (Probe.run ())
-    | [ "play" ] -> wait (Play.run Cassette.Live stories Play.script)
-    | [ "play"; "--record"; folder ] -> wait (Play.run (Cassette.Record folder) stories Play.script)
+    | [ "play" ] -> wait (Play.run Cassette.Live stories [] Play.script)
+    | [ "play"; "--record"; folder ] -> wait (Play.run (Cassette.Record folder) stories [] Play.script)
+    // The `skirmish` cassette's story (#99): two wolves on the beach and a fight played to its end.
+    | [ "play"; "--skirmish" ] -> wait (Play.run Cassette.Live stories Samples.skirmishSetup Samples.skirmishScript)
+    | [ "play"; "--skirmish"; "--record"; folder ] ->
+        wait (Play.run (Cassette.Record folder) stories Samples.skirmishSetup Samples.skirmishScript)
     // A one-off script on the compass opening: one input per line (not an eval; for checking a flow by eye).
     | [ "play"; "--script"; file ] ->
-        let lines = File.ReadAllLines file |> Array.map _.Trim() |> Array.filter (fun line -> line <> "") |> List.ofArray
-        wait (Play.run Cassette.Live stories lines)
+        let lines =
+            File.ReadAllLines file
+            |> Array.map _.Trim()
+            |> Array.filter (fun line -> line <> "")
+            |> List.ofArray
+
+        wait (Play.run Cassette.Live stories [] lines)
     // Rename a cassette's entries to the current key of their recorded requests (after a change to Cassette.key).
     | [ "cassette"; "rekey"; folder ] ->
         match Cassette.rekey folder with
@@ -179,6 +287,19 @@ let main argv =
     | "images" :: "compare" :: baseRuns :: newRun :: rest -> Images.compare repoRoot baseRuns newRun (flag "--as" rest)
     | "images" :: "calibrate" :: run :: rest -> Images.calibrate repoRoot run (flag "--as" rest)
     // An unknown --set is an error, never a silent run of the main set.
+    | "labelled" :: rest when (flag "--set" rest |> Option.exists (fun set -> set.StartsWith "fight-orders")) ->
+        // `--set fight-orders` (dev items) or `--set fight-orders-blind`.
+        match
+            FightOrders.setName (
+                flag "--set" rest
+                |> Option.map (fun set -> set.Substring("fight-orders".Length).TrimStart('-'))
+                |> Option.filter ((<>) "")
+            )
+        with
+        | Ok set -> wait (fightOrders set rest)
+        | Error error ->
+            eprintfn "%s" error
+            2
     | "labelled" :: rest ->
         match Labelled.setName (flag "--set" rest) with
         | Ok set -> wait (labelled set rest)
@@ -207,7 +328,12 @@ let main argv =
         let ids = Schema.Ids.ofWorld world
         Directory.CreateDirectory folder |> ignore
         File.WriteAllText(Path.Combine(folder, "slice.txt"), Prompts.stateSlice world [])
-        File.WriteAllText(Path.Combine(folder, "interpretation.schema.json"), Schema.forType<RPGGen.Core.Interpretation> ids)
+
+        File.WriteAllText(
+            Path.Combine(folder, "interpretation.schema.json"),
+            Schema.forType<RPGGen.Core.Interpretation> ids
+        )
+
         File.WriteAllText(Path.Combine(folder, "resolution.schema.json"), Schema.forType<RPGGen.Core.Resolution> ids)
         File.WriteAllText(Path.Combine(folder, "interpreter.txt"), Prompts.interpreter)
 
@@ -220,10 +346,12 @@ let main argv =
 
             File.WriteAllText(
                 Path.Combine(fixtureFolder, "interpretation.schema.json"),
-                Schema.forType<RPGGen.Core.Interpretation> (Schema.Ids.ofWorld fixtureWorld)
+                Schema.forType<RPGGen.Core.Interpretation>(Schema.Ids.ofWorld fixtureWorld)
             )
 
         0
     | _ ->
-        eprintfn "usage: RPGGen.Eval probe | play [--record <folder> | --script <file>] | labelled [--set confirm] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | rescore <run> [--out <file>] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
+        eprintfn
+            "usage: RPGGen.Eval probe | play [--record <folder> | --script <file> | --skirmish [--record <folder>]] | labelled [--set confirm|owner|fight-orders|fight-orders-blind] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | rescore <run> [--out <file>] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
+
         2

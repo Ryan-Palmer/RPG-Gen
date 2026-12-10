@@ -35,7 +35,9 @@ let private stranger (id: string) (name: string) (location: LocationId) (tags: s
         Name = name
         Location = location
         Life = Alive
-        Hp = { tamThen.Hp with Current = tamThen.Hp.Max }
+        Hp =
+            { tamThen.Hp with
+                Current = tamThen.Hp.Max }
         Attitude = Indifferent
         Description = $"{name}, as first seen"
         Tags = Set.ofList tags }
@@ -92,7 +94,11 @@ let tests =
 
               let lurkerView = people story |> named "The Lurker"
               Expect.equal lurkerView.Met 10 "met when revealed"
-              Expect.equal (lurkerView.Notes |> List.map _.Text) [ "Met at Old Ferry Landing" ] "the hidden turn is not seen"
+
+              Expect.equal
+                  (lurkerView.Notes |> List.map _.Text)
+                  [ "Met at Old Ferry Landing" ]
+                  "the hidden turn is not seen"
           }
 
           test "what happens after the party leaves someone stays unknown" {
@@ -125,7 +131,9 @@ let tests =
                   withPages
                       [ [ CharacterCreated(stranger "gull" "Gull" landing [])
                           CharacterCreated(stranger "wren" "Wren" landing []) ]
-                        [ AttitudeChanged(gull, Hostile); CharacterMoved(gull, cliffFoot); AttitudeChanged(wren, Friendly) ] ]
+                        [ AttitudeChanged(gull, Hostile)
+                          CharacterMoved(gull, cliffFoot)
+                          AttitudeChanged(wren, Friendly) ] ]
 
               let met = people story
               let gullView = met |> named "Gull"

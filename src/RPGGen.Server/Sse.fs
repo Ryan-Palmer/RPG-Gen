@@ -30,10 +30,13 @@ let stream (ctx: HttpContext) (run: (Pipeline.TurnEvent -> unit) -> Task<Result<
                     let! outcome = run (channel.Writer.TryWrite >> ignore)
 
                     match outcome with
-                    | Error error -> channel.Writer.TryWrite(Pipeline.Failed(Failures.ofError "a page was not written" error)) |> ignore
+                    | Error error ->
+                        channel.Writer.TryWrite(Pipeline.Failed(Failures.ofError "a page was not written" error))
+                        |> ignore
                     | Ok _ -> ()
                 with error ->
-                    channel.Writer.TryWrite(Pipeline.Failed(Failures.ofException "a page was not written" error)) |> ignore
+                    channel.Writer.TryWrite(Pipeline.Failed(Failures.ofException "a page was not written" error))
+                    |> ignore
 
                 channel.Writer.Complete()
             }
@@ -45,7 +48,11 @@ let stream (ctx: HttpContext) (run: (Pipeline.TurnEvent -> unit) -> Task<Result<
                         channel.Reader.ReadAllAsync(ctx.RequestAborted)
                         |> TaskSeq.iterAsync (fun event ->
                             task {
-                                do! ctx.Response.WriteAsync($"event: {eventName event}\ndata: {Json.serialize event}\n\n")
+                                do!
+                                    ctx.Response.WriteAsync(
+                                        $"event: {eventName event}\ndata: {Json.serialize event}\n\n"
+                                    )
+
                                 do! ctx.Response.Body.FlushAsync()
                             })
 

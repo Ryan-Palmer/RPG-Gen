@@ -529,6 +529,15 @@ test.describe("the new-story wizard", () => {
   test("offers Core's classes, keeps the array a permutation, and lists every reason it is refused", async ({ page }) => {
     await openWizard(page);
     await expect(card(page, 0).locator("select[name=class] option")).toHaveCount(12);
+    // The art style presets (#10), the Phase 0 engraving first and chosen.
+    await expect(wizard(page).locator("select[name=art-style] option")).toHaveText([
+      "Woodcut engraving",
+      "Watercolour",
+      "Gouache",
+      "Ink and wash",
+      "Illuminated manuscript",
+    ]);
+    await expect(wizard(page).locator("select[name=art-style]")).toHaveValue("engraving");
 
     // The rogue's suggested array; then Strength takes the 15 and Dexterity gets Strength's 12.
     await card(page, 0).locator("select[name=class]").selectOption("rogue");
@@ -557,9 +566,10 @@ test.describe("the new-story wizard", () => {
     await expect(wizard(page).locator("[name=title]")).toHaveValue("The Lantern Road");
   });
 
-  test("a written world begins a story under its own title, and the request carries the choices", async ({ page }) => {
+  test("a written world begins a story under its own title, and the request carries the choices", async ({ page, request }) => {
     await openWizard(page);
     const form = wizard(page);
+    await form.getByLabel("Art style").selectOption({ label: "Watercolour" });
     await form.locator("[name=title]").fill("The Lantern Road");
     await form.locator("[name=genre]").fill("low fantasy on a cold coast");
     await form.locator("[name=place]").fill("Mill Ford");
@@ -585,8 +595,10 @@ test.describe("the new-story wizard", () => {
     const begun = page.waitForRequest((request) => request.method() === "POST" && new URL(request.url()).pathname === "/api/stories");
     await form.getByRole("button", { name: "Begin this tale" }).click();
     const body = (await begun).postDataJSON() as {
+      Style: string;
       World: { Title: string; StartHour: number; Party: { Name: string; Class: string; Array: Record<string, number>; Plus2: string; Plus1: string; Skills: string[] }[] };
     };
+    expect(body.Style).toBe("watercolour");
     expect(body.World.Title).toBe("The Lantern Road");
     expect(body.World.Party.map((pc) => [pc.Name, pc.Class])).toEqual([["Wren", "fighter"], ["Odo", "wizard"]]);
     for (const pc of body.World.Party) {
@@ -601,11 +613,18 @@ test.describe("the new-story wizard", () => {
     await settledOn(page, 0);
     await expect(page).toHaveURL(/#\/\d{8}-\d{6}-the-lantern-road\/0$/);
     await expect(page.locator("#panel")).toBeHidden();
+
+    // The story keeps the chosen style in its header (#10): every picture of it is drawn in watercolour.
+    const id = decodeURIComponent(new URL(page.url()).hash.split("/")[1]);
+    const begunStory = await request.get(`/api/stories/${encodeURIComponent(id)}`);
+    expect(begunStory.ok()).toBe(true);
+    expect(((await begunStory.json()) as { Header: { Style?: string } }).Header.Style).toBe("watercolour");
   });
 
   test("surprise me: one line fills the whole form, the reader edits it, and it begins with the edit (#42)", async ({ page }) => {
     await openWizard(page);
     const form = wizard(page);
+    await form.locator("select[name=art-style]").selectOption("illuminated");
     const rolled = page.waitForRequest((request) => request.method() === "POST" && new URL(request.url()).pathname === "/api/creation/roll");
     await form.locator("[name=surprise]").fill("a heist in a city of canals");
     await form.getByRole("button", { name: "Surprise me" }).click();
@@ -627,6 +646,7 @@ test.describe("the new-story wizard", () => {
     await expect(card(page, 2).locator("select[data-ability=Strength]")).toHaveValue("14");
     await expect(form.locator(".surprise-status")).toContainText("Change anything");
     await expect(page.locator(".wizard-errors")).toBeHidden(); // Core takes it as it stands
+    await expect(form.locator("select[name=art-style]")).toHaveValue("illuminated"); // the reader's style is kept (#10)
     await snap(page, "wizard-rolled");
 
     // The reader changes it before beginning, and the request carries the change.
@@ -634,7 +654,8 @@ test.describe("the new-story wizard", () => {
     await card(page, 1).locator("[name=name]").fill("Aldo Brine");
     const begun = page.waitForRequest((request) => request.method() === "POST" && new URL(request.url()).pathname === "/api/stories");
     await form.getByRole("button", { name: "Begin this tale" }).click();
-    const body = (await begun).postDataJSON() as { World: { Title: string; StartHour: number; Party: { Name: string; Class: string }[] } };
+    const body = (await begun).postDataJSON() as { Style: string; World: { Title: string; StartHour: number; Party: { Name: string; Class: string }[] } };
+    expect(body.Style).toBe("illuminated");
     expect(body.World.Title).toBe("The Gull Steps Job");
     expect(body.World.StartHour).toBe(21);
     expect(body.World.Party.map((pc) => [pc.Name, pc.Class])).toEqual([["Nell Vane", "rogue"], ["Aldo Brine", "wizard"], ["Brisa", "fighter"]]);

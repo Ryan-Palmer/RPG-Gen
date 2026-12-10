@@ -11,8 +11,7 @@ open RPGGen.Core.Tests.Fixture
 let miraId = CharacterId "mira"
 
 /// The clock in seconds since the story began.
-let totalSeconds (current: World) =
-    World.minutes current.Clock * 60 + current.Seconds
+let totalSeconds (current: World) = World.minutes current.Clock * 60 + current.Seconds
 
 let genPace = Gen.elements [ Pace.Slow; Pace.Normal; Pace.Fast ]
 let genTerrain = Gen.elements [ Terrain.Open; Terrain.Rough ]
@@ -35,8 +34,7 @@ let config =
         maxTest = 400 }
 
 /// The fixture world moved on by `seconds`, so tests can start part way through a minute.
-let after seconds =
-    Evolve.fold world (Decide.passTime world seconds)
+let after seconds = Evolve.fold world (Decide.passTime world seconds)
 
 [<Tests>]
 let tests =
@@ -84,7 +82,11 @@ let tests =
               Expect.equal (Decide.secondsOf (Hours 2)) 7200 "hours"
               Expect.equal (Decide.secondsOf (Hours 100_000)) (30 * 24 * 3600) "at most 30 days"
               Expect.equal (Decide.secondsOf (Travel(3, Pace.Normal, Terrain.Open))) 3600 "3 miles at 3 mph"
-              Expect.equal (Decide.secondsOf (Travel(0, Pace.Normal, Terrain.Open))) 6 "a journey of nothing still moves"
+
+              Expect.equal
+                  (Decide.secondsOf (Travel(0, Pace.Normal, Terrain.Open)))
+                  6
+                  "a journey of nothing still moves"
           }
 
           test "a page moves the clock, except a rest page or a fight" {
@@ -125,56 +127,72 @@ let tests =
           test "part way through a minute, a new condition's expiry rounds up, so it never ends early" {
               let mid = after 30
               let stunned, events = apply mid [ AddCondition(miraId, Stunned, Some 1) ]
-              Expect.contains events (ConditionAdded(miraId, Stunned, Some(GameTime(World.minutes mid.Clock + 2)))) "rounded up"
+
+              Expect.contains
+                  events
+                  (ConditionAdded(miraId, Stunned, Some(GameTime(World.minutes mid.Clock + 2))))
+                  "rounded up"
 
               let early = Evolve.fold stunned (Decide.passTime stunned 59)
               Expect.isTrue ((mira' early).Conditions.ContainsKey Stunned) "still stunned after 59 seconds"
           }
 
-          testPropertyWithConfig config "every page moves at least 6 seconds and at most 30 days" (fun (time: TimePassed) ->
-              let seconds = Decide.secondsOf time
-              Expect.isGreaterThanOrEqual seconds Decide.shortestPageSeconds "at least a round"
-              Expect.isLessThanOrEqual seconds (Decide.longestPageMinutes * 60) "at most 30 days"
+          testPropertyWithConfig
+              config
+              "every page moves at least 6 seconds and at most 30 days"
+              (fun (time: TimePassed) ->
+                  let seconds = Decide.secondsOf time
+                  Expect.isGreaterThanOrEqual seconds Decide.shortestPageSeconds "at least a round"
+                  Expect.isLessThanOrEqual seconds (Decide.longestPageMinutes * 60) "at most 30 days"
 
-              let moved = Evolve.fold world (Decide.pageTime world false time)
-              Expect.equal (totalSeconds moved) (totalSeconds world + seconds) "the clock moves by exactly that"
-              Expect.isLessThan moved.Seconds 60 "seconds stay under a minute")
+                  let moved = Evolve.fold world (Decide.pageTime world false time)
+                  Expect.equal (totalSeconds moved) (totalSeconds world + seconds) "the clock moves by exactly that"
+                  Expect.isLessThan moved.Seconds 60 "seconds stay under a minute")
 
-          testPropertyWithConfig config "longer journeys never take less time; rough ground and a slower pace never less" (fun (miles: int, pace: Pace, terrain: Terrain) ->
-              let miles = abs miles % 500
-              let time = Srd.travelMinutes miles pace terrain
-              Expect.isGreaterThanOrEqual (Srd.travelMinutes (miles + 1) pace terrain) time "more miles"
-              Expect.isGreaterThanOrEqual (Srd.travelMinutes miles pace Terrain.Rough) time "rough"
-              Expect.isGreaterThanOrEqual (Srd.travelMinutes miles Pace.Slow terrain) time "slow"
-              Expect.isLessThanOrEqual (Srd.travelMinutes miles Pace.Fast terrain) time "fast")
+          testPropertyWithConfig
+              config
+              "longer journeys never take less time; rough ground and a slower pace never less"
+              (fun (miles: int, pace: Pace, terrain: Terrain) ->
+                  let miles = abs miles % 500
+                  let time = Srd.travelMinutes miles pace terrain
+                  Expect.isGreaterThanOrEqual (Srd.travelMinutes (miles + 1) pace terrain) time "more miles"
+                  Expect.isGreaterThanOrEqual (Srd.travelMinutes miles pace Terrain.Rough) time "rough"
+                  Expect.isGreaterThanOrEqual (Srd.travelMinutes miles Pace.Slow terrain) time "slow"
+                  Expect.isLessThanOrEqual (Srd.travelMinutes miles Pace.Fast terrain) time "fast")
 
-          testPropertyWithConfig config "a timed condition lasts at least its minutes and ends within a minute after" (fun (offset: int, duration: int, step: TimePassed) ->
-              let start = after (abs offset % 3600)
-              let duration = abs duration % 30 + 1
-              let poisoned, _ = apply start [ AddCondition(miraId, Poisoned, Some duration) ]
-              let began = totalSeconds poisoned
-              let seconds = Decide.secondsOf step
-              let moved = Evolve.fold poisoned (Decide.pageTime poisoned false step)
-              let held = (mira' moved).Conditions.ContainsKey Poisoned
+          testPropertyWithConfig
+              config
+              "a timed condition lasts at least its minutes and ends within a minute after"
+              (fun (offset: int, duration: int, step: TimePassed) ->
+                  let start = after (abs offset % 3600)
+                  let duration = abs duration % 30 + 1
+                  let poisoned, _ = apply start [ AddCondition(miraId, Poisoned, Some duration) ]
+                  let began = totalSeconds poisoned
+                  let seconds = Decide.secondsOf step
+                  let moved = Evolve.fold poisoned (Decide.pageTime poisoned false step)
+                  let held = (mira' moved).Conditions.ContainsKey Poisoned
 
-              if seconds < duration * 60 then
-                  Expect.isTrue held $"ended early: {seconds} s of {duration} min from {began}"
-              elif seconds >= duration * 60 + 60 then
-                  Expect.isFalse held $"ended late: {seconds} s of {duration} min from {began}")
+                  if seconds < duration * 60 then
+                      Expect.isTrue held $"ended early: {seconds} s of {duration} min from {began}"
+                  elif seconds >= duration * 60 + 60 then
+                      Expect.isFalse held $"ended late: {seconds} s of {duration} min from {began}")
 
-          testPropertyWithConfig config "pages of time fold the same in one go as page by page (tear-out, fork)" (fun (times: TimePassed list) ->
-              let times = List.truncate 20 times
+          testPropertyWithConfig
+              config
+              "pages of time fold the same in one go as page by page (tear-out, fork)"
+              (fun (times: TimePassed list) ->
+                  let times = List.truncate 20 times
 
-              let pages =
-                  times
-                  |> List.scan
-                      (fun (current: World, _) time ->
-                          let events = Decide.pageTime current false time
-                          Evolve.fold current events, events)
-                      (world, [])
-                  |> List.tail
+                  let pages =
+                      times
+                      |> List.scan
+                          (fun (current: World, _) time ->
+                              let events = Decide.pageTime current false time
+                              Evolve.fold current events, events)
+                          (world, [])
+                      |> List.tail
 
-              let all = pages |> List.collect snd
-              let last = pages |> List.tryLast |> Option.map fst |> Option.defaultValue world
-              Expect.equal (Evolve.fold world all) last "one fold"
-              Expect.isEmpty (Invariants.check world last) "no broken invariants") ]
+                  let all = pages |> List.collect snd
+                  let last = pages |> List.tryLast |> Option.map fst |> Option.defaultValue world
+                  Expect.equal (Evolve.fold world all) last "one fold"
+                  Expect.isEmpty (Invariants.check world last) "no broken invariants") ]

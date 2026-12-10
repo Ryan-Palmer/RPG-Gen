@@ -15,8 +15,7 @@ type Arbs =
             | null -> false
             | _ -> true)
 
-    static member Float() =
-        ArbMap.defaults |> ArbMap.arbitrary<float> |> Arb.filter Double.IsFinite
+    static member Float() = ArbMap.defaults |> ArbMap.arbitrary<float> |> Arb.filter Double.IsFinite
 
     static member DateTimeOffset() =
         ArbMap.defaults

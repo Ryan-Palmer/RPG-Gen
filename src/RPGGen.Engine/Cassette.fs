@@ -30,8 +30,7 @@ type Entry =
 /// backslash, r, a backslash, n) and as raw characters. Prompt literals are checked out with CRLF on Windows
 /// (core.autocrlf) and the state block joins lines with Environment.NewLine, so the same request differs by platform
 /// only in its line endings.
-let normalise (body: string) =
-    body.Replace(@"\r\n", @"\n").Replace("\r\n", "\n")
+let normalise (body: string) = body.Replace(@"\r\n", @"\n").Replace("\r\n", "\n")
 
 /// The cassette key of a request body: the first 24 hex digits of the SHA-256 of the normalised body.
 let key (body: string) =
@@ -67,7 +66,7 @@ let rekey (folder: string) : Result<(string * string) list, string> =
             |> List.traverseResultM (fun path ->
                 let name = Path.GetFileName path
 
-                Json.deserialize<Entry> (File.ReadAllText path)
+                Json.deserialize<Entry>(File.ReadAllText path)
                 |> Result.map (fun entry -> name, fileName (key entry.Request) (indexOf name))
                 |> Result.mapError (fun error -> $"{path}: {error}"))
 
@@ -91,7 +90,8 @@ let rekey (folder: string) : Result<(string * string) list, string> =
 /// request's recorded replies run out, the last one answers again (as every reply did before #92).
 [<TailCall>]
 let rec private recorded (folder: string) (requestKey: string) (index: int) =
-    if index < 0 then None
+    if index < 0 then
+        None
     else
         let path = Path.Combine(folder, fileName requestKey index)
         if File.Exists path then Some path else recorded folder requestKey (index - 1)
@@ -112,8 +112,7 @@ type Handler(mode: Mode, inner: HttpMessageHandler) =
     let sendings = ConcurrentDictionary<string, int>()
 
     /// The sending index (from 0) of this request among those with the same key.
-    let nextIndex (requestKey: string) =
-        sendings.AddOrUpdate(requestKey, 0, fun _ count -> count + 1)
+    let nextIndex (requestKey: string) = sendings.AddOrUpdate(requestKey, 0, fun _ count -> count + 1)
 
     new(mode: Mode) = new Handler(mode, new HttpClientHandler())
 
@@ -158,11 +157,9 @@ type Handler(mode: Mode, inner: HttpMessageHandler) =
                 match recorded folder requestKey (nextIndex requestKey) with
                 | None -> return failwith $"cassette miss: no recording for this request in {folder}\n{body}"
                 | Some path ->
-                    match Json.deserialize<Entry> (File.ReadAllText path) with
+                    match Json.deserialize<Entry>(File.ReadAllText path) with
                     | Error error -> return failwith $"cassette {path}: {error}"
-                    | Ok entry ->
-                        return respond (enum<HttpStatusCode> entry.Status) entry.Response entry.ContentType
+                    | Ok entry -> return respond (enum<HttpStatusCode> entry.Status) entry.Response entry.ContentType
         }
 
-let httpClient (mode: Mode) =
-    new HttpClient(new Handler(mode), Timeout = TimeSpan.FromMinutes 10.0)
+let httpClient (mode: Mode) = new HttpClient(new Handler(mode), Timeout = TimeSpan.FromMinutes 10.0)

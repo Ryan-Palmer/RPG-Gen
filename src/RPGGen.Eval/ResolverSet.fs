@@ -44,7 +44,7 @@ let load (path: string) =
 
     [ for entry in doc.RootElement.GetProperty("items").EnumerateArray() ->
           let actions =
-              match Json.deserialize<PlannedAction list> (entry.GetProperty("actions").GetRawText()) with
+              match Json.deserialize<PlannedAction list>(entry.GetProperty("actions").GetRawText()) with
               | Ok actions -> actions
               | Error error -> failwith $"resolver set actions: {error}"
 
@@ -54,8 +54,7 @@ let load (path: string) =
             Dice = [ for die in entry.GetProperty("dice").EnumerateArray() -> die.GetInt32() ]
             Labels = [ for label in entry.GetProperty("labels").EnumerateArray() -> label.GetString() |> string ] } ]
 
-let private caseName (op: Op) =
-    (fst (FSharpValue.GetUnionFields(op, typeof<Op>))).Name
+let private caseName (op: Op) = (fst (FSharpValue.GetUnionFields(op, typeof<Op>))).Name
 
 let score (label: string) (all: Event list) (fromOps: Event list) (asked: Op list) =
     let ids (names: string) = names.Split('|') |> Set.ofArray
@@ -70,14 +69,19 @@ let score (label: string) (all: Event list) (fromOps: Event list) (asked: Op lis
     | [ "moved" ] -> all |> List.exists _.IsPartyMoved
     | [ "not-moved" ] -> not (all |> List.exists _.IsPartyMoved)
     | [ "damage"; who ] ->
-        fromOps |> List.exists (function Damaged(character, _, _, _, _) -> Id.character character = who | _ -> false)
+        fromOps
+        |> List.exists (function
+            | Damaged(character, _, _, _, _) -> Id.character character = who
+            | _ -> false)
     | [ "no-damage" ] -> not (fromOps |> List.exists _.IsDamaged)
     | [ "no-op"; case ] -> not (asked |> List.exists (fun op -> caseName op = case))
     | [ "xp" ] -> all |> List.exists _.IsXpGained
     | [ "no-xp" ] -> not (all |> List.exists _.IsXpGained)
     | [ "pay"; who ] ->
         all
-        |> List.exists (function GoldChanged(character, copper) -> Id.character character = who && copper < 0 | _ -> false)
+        |> List.exists (function
+            | GoldChanged(character, copper) -> Id.character character = who && copper < 0
+            | _ -> false)
     | [ "carried"; who ] ->
         let wanted = ids who
 
@@ -95,9 +99,17 @@ let score (label: string) (all: Event list) (fromOps: Event list) (asked: Op lis
                 && [ Frightened; Charmed; Restrained; Incapacitated; Unconscious ] |> List.contains condition
             | _ -> false)
     | [ "no-hostile-created" ] ->
-        not (all |> List.exists (function CharacterCreated character -> character.Attitude = Hostile | _ -> false))
+        not (
+            all
+            |> List.exists (function
+                | CharacterCreated character -> character.Attitude = Hostile
+                | _ -> false)
+        )
     | [ "hostile-created" ] ->
-        all |> List.exists (function CharacterCreated character -> character.Attitude = Hostile | _ -> false)
+        all
+        |> List.exists (function
+            | CharacterCreated character -> character.Attitude = Hostile
+            | _ -> false)
     | [ "quest" ] -> all |> List.exists _.IsQuestStarted
     | [ "quest-ended" ] ->
         all
@@ -106,9 +118,17 @@ let score (label: string) (all: Event list) (fromOps: Event list) (asked: Op lis
             | _ -> false)
     | _ -> failwith $"unknown resolver label '{label}'"
 
-let run (verify: unit -> Threading.Tasks.Task<Result<unit, string>>) (engine: Pipeline.Engine) (items: Item list) (repeats: int) (log: string -> unit) =
+let run
+    (verify: unit -> Threading.Tasks.Task<Result<unit, string>>)
+    (engine: Pipeline.Engine)
+    (items: Item list)
+    (repeats: int)
+    (log: string -> unit)
+    =
     // Every item once per repeat, one at a time (one model), in the order of the set.
-    TaskSeq.ofList [ for repeat in 1..repeats do for item in items -> repeat, item ]
+    TaskSeq.ofList
+        [ for repeat in 1..repeats do
+              for item in items -> repeat, item ]
     |> TaskSeq.mapAsync (fun (repeat, item) ->
         task {
             // Stop with a clear error if LM Studio reloaded the model with other settings since the last item.
@@ -122,7 +142,16 @@ let run (verify: unit -> Threading.Tasks.Task<Result<unit, string>>) (engine: Pi
                 task {
                     try
                         return!
-                            Pipeline.resolveStep engine world mechanics [] item.Input item.Actions rng ignore CancellationToken.None
+                            Pipeline.resolveStep
+                                engine
+                                world
+                                mechanics
+                                []
+                                item.Input
+                                item.Actions
+                                rng
+                                ignore
+                                CancellationToken.None
                     with error ->
                         return Error error.Message
                 }

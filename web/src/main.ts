@@ -28,6 +28,11 @@ const panelBody = byId("panel-body");
 // The quill's slash commands (#89): completions, book commands done here, a command checked before its page.
 const quill = new Quill(form, input, {
   storyId: () => state.view?.Header.Id,
+  tableCard: byId("table-talk"),
+  answered: () => {
+    const id = state.view?.Header.Id;
+    if (id) void refreshJournal(id);
+  },
   book: (verb) => {
     const id = state.view?.Header.Id;
     if (!id || state.writing) return "Wait for the page being written to finish.";
@@ -73,6 +78,7 @@ function context(page: Page): PageContext {
     round: dice?.Round,
     order: dice?.Order,
     engraving: state.engraving?.storyId === storyId && state.engraving.number === page.Number,
+    chapter: state.view?.Chapters?.find((chapter) => chapter.First === page.Number),
   };
 }
 
@@ -335,6 +341,14 @@ async function refreshPortraits(storyId: string): Promise<void> {
   renderPanel();
 }
 
+/** The DM answered at the table (#120): the Journal now holds the aside. Only the Journal changes (no time passes). */
+async function refreshJournal(storyId: string): Promise<void> {
+  const view = await api.getStory(storyId).catch(() => undefined);
+  if (!view || state.view?.Header.Id !== storyId) return;
+  state.view = { ...state.view, Journal: view.Journal };
+  renderPanel();
+}
+
 /** The engraver is done with page `number` (its picture arrived, or the stream ended without one). */
 function pictureDone(storyId: string, number: number): void {
   if (state.engraving?.storyId !== storyId || state.engraving.number !== number) return;
@@ -572,19 +586,19 @@ async function writeOwn(): Promise<void> {
     if (!offer) return;
     state.wizard ??= createWizard(offer, {
       back: () => openPanel("library"),
-      check: (world) => api.checkBeginning({ World: world }).catch((error: Error) => [error.message]),
+      check: (written) => api.checkBeginning(written).catch((error: Error) => [error.message]),
       roll: (line) => api.rollWorld(line),
-      begin: async (world) => {
+      begin: async (written) => {
         const busy = ["Wait for the page being written to finish."];
         if (state.writing) return busy;
-        const reasons = await api.checkBeginning({ World: world }).catch((error: Error) => [error.message]);
+        const reasons = await api.checkBeginning(written).catch((error: Error) => [error.message]);
         if (reasons.length) return reasons;
         if (state.writing) return busy;
         // Checked: begin it. The form leaves at once, so it cannot be sent twice (reopening the wizard while the
         // opening is written gives a fresh form); it comes back only if the opening fails, so nothing typed is lost.
         const form = state.wizard;
         state.wizard = undefined;
-        void beginStory({ World: world }).then((begun) => {
+        void beginStory(written).then((begun) => {
           if (!begun && !state.wizard) state.wizard = form;
         });
         return [];

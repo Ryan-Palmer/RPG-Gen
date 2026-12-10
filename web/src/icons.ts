@@ -110,6 +110,9 @@ export const fleuron = `<svg viewBox="0 0 240 20" preserveAspectRatio="xMidYMid 
 </svg>`;
 
 /** A corner flourish for the plate frame (top-left; the others are mirrored in CSS). */
+/** The vine down the margin beside a chapter's illuminated initial (#39); Bound.fs draws the same one. */
+export const vine = `<svg viewBox="0 0 24 160" class="vine"><path d="M12 2C3 20 21 38 12 58S3 96 12 116s8 30 0 42" fill="none" stroke="currentColor" stroke-width="1.6"/><g fill="currentColor"><path d="M13 22c6-7 10-5 10-1-4 3-7 3-10 1Z"/><path d="M11 46c-6-7-10-5-10-1 4 3 7 3 10 1Z"/><path d="M13 76c6-7 10-5 10-1-4 3-7 3-10 1Z"/><path d="M11 104c-6-7-10-5-10-1 4 3 7 3 10 1Z"/><path d="M13 132c6-7 10-5 10-1-4 3-7 3-10 1Z"/></g><g fill="#9c2c1c"><circle cx="12" cy="3" r="2.4"/><circle cx="5" cy="62" r="1.8"/><circle cx="19" cy="90" r="1.8"/><circle cx="6" cy="120" r="1.8"/><circle cx="12" cy="157" r="2"/></g></svg>`;
+
 export const corner = `<svg viewBox="0 0 48 48" class="corner-ornament">
   <path d="M4 44V12a8 8 0 0 1 8-8h32" fill="none" stroke="currentColor" stroke-width="1.4"/>
   <path d="M10 44V18a8 8 0 0 1 8-8h26" fill="none" stroke="currentColor" stroke-width=".8"/>

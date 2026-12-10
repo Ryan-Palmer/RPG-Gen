@@ -19,13 +19,25 @@ let mira: Setup.PcSpec =
       Visual = "small halfling woman, copper-red hair, green hooded cloak"
       Description = "quick and wary"
       Class = "rogue"
-      Abilities = { Str = 8; Dex = 16; Con = 12; Int = 13; Wis = 12; Cha = 14 }
+      Abilities =
+        { Str = 8
+          Dex = 16
+          Con = 12
+          Int = 13
+          Wis = 12
+          Cha = 14 }
       Skills = [ Acrobatics; Athletics; Stealth; Perception ]
       Expertise = [ Stealth; Perception ]
       Gear =
-        [ { Name = "Shortsword"; Kind = Weapon "shortsword"; Equip = true }
-          { Name = "Leather Armor"; Kind = Armor "leather-armor"; Equip = true }
-          { Name = "Rope"; Kind = Gear; Equip = false } ]
+        [ { Name = "Shortsword"
+            Kind = Weapon "shortsword"
+            Equip = true }
+          { Name = "Leather Armor"
+            Kind = Armor "leather-armor"
+            Equip = true }
+          { Name = "Rope"
+            Kind = Gear
+            Equip = false } ]
       GoldGp = 8 }
 
 let bram: Setup.PcSpec =
@@ -34,13 +46,25 @@ let bram: Setup.PcSpec =
       Visual = "tall grey-bearded man, steel breastplate, round shield"
       Description = "steady"
       Class = "fighter"
-      Abilities = { Str = 16; Dex = 12; Con = 14; Int = 10; Wis = 11; Cha = 10 }
+      Abilities =
+        { Str = 16
+          Dex = 12
+          Con = 14
+          Int = 10
+          Wis = 11
+          Cha = 10 }
       Skills = [ Athletics; Perception ]
       Expertise = []
       Gear =
-        [ { Name = "Longsword"; Kind = Weapon "longsword"; Equip = true }
-          { Name = "Chain Mail"; Kind = Armor "chain-mail"; Equip = true }
-          { Name = "Shield"; Kind = Armor "shield"; Equip = true } ]
+        [ { Name = "Longsword"
+            Kind = Weapon "longsword"
+            Equip = true }
+          { Name = "Chain Mail"
+            Kind = Armor "chain-mail"
+            Equip = true }
+          { Name = "Shield"
+            Kind = Armor "shield"
+            Equip = true } ]
       GoldGp = 4 }
 
 let opening: Setup.OpeningSpec =

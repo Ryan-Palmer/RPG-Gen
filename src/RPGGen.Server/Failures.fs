@@ -22,10 +22,7 @@ let private keep (what: string) (detail: string) =
 let readerPart (error: string) =
     let first = error.Split('\n') |> Array.head |> _.Trim()
 
-    if first.Length <= longest then
-        first
-    else
-        first.Substring(0, longest - 1).TrimEnd() + "…"
+    if first.Length <= longest then first else first.Substring(0, longest - 1).TrimEnd() + "…"
 
 /// An error from the engine or the store: kept whole, and its first line for the reader.
 let ofError (what: string) (error: string) =
@@ -34,13 +31,15 @@ let ofError (what: string) (error: string) =
 
 /// The inner exceptions of `error`, itself first.
 let private chain (error: exn) =
-    Some error |> List.unfold (Option.map (fun (current: exn) -> current, Option.ofObj current.InnerException))
+    Some error
+    |> List.unfold (Option.map (fun (current: exn) -> current, Option.ofObj current.InnerException))
 
 /// An exception: kept whole (message and stack), and a fixed sentence for the reader.
 let ofException (what: string) (error: exn) =
     keep what (string error)
 
     match chain error with
-    | errors when errors |> List.exists (fun inner -> inner :? HttpRequestException) -> "the model server did not answer"
+    | errors when errors |> List.exists (fun inner -> inner :? HttpRequestException) ->
+        "the model server did not answer"
     | errors when errors |> List.exists (fun inner -> inner :? OperationCanceledException) -> "it was cancelled"
     | _ -> "the server hit an unexpected error (the details are in its log)"

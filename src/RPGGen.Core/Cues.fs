@@ -10,7 +10,19 @@ let wholeWords (words: string list) =
 
 /// Words that can mark an object as someone's own, or say who holds it (the object check's copy call).
 let ownership =
-    wholeWords [ "his"; "her"; "their"; "my"; "its"; "with"; "using"; @"carr\w*"; "keeps?"; "holds?"; "has"; "had" ]
+    wholeWords
+        [ "his"
+          "her"
+          "their"
+          "my"
+          "its"
+          "with"
+          "using"
+          @"carr\w*"
+          "keeps?"
+          "holds?"
+          "has"
+          "had" ]
 
 /// Words for the speaker: the player speaking as one party member ("I climb while Bram holds the rope").
 let firstPerson = wholeWords [ "I"; "me"; "my"; "myself" ] // not "mine": a mine cart
@@ -27,22 +39,49 @@ let private introduction =
     Regex(@"\bI(?:\s*,|['’]m|\s+am)\s+([A-Za-z][\w-]*)", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
 
 /// The word after each place the speaker says who they are.
-let introductions (text: string) =
-    introduction.Matches text |> Seq.map _.Groups[1].Value |> List.ofSeq
+let introductions (text: string) = introduction.Matches text |> Seq.map _.Groups[1].Value |> List.ofSeq
 
 /// Words that speak for the whole party rather than one member.
 let group =
-    wholeWords [ "we"; "us"; "our"; "they"; "them"; "everyone"; "everybody"; "all"; "together"; "party"; "both"; "others"; "rest" ]
+    wholeWords
+        [ "we"
+          "us"
+          "our"
+          "they"
+          "them"
+          "everyone"
+          "everybody"
+          "all"
+          "together"
+          "party"
+          "both"
+          "others"
+          "rest" ]
 
 /// Words that could mean a rest (the rest check).
 let rest =
     wholeWords
-        [ "rest"; "rests"; "resting"; "sleep"; "sleeps"; "sleeping"; "slept"; "camp"; "camping"; "night"; "overnight"
-          "dawn"; "morning"; "sunrise"; "breath"; "breather"; "bed"; "beds" ]
+        [ "rest"
+          "rests"
+          "resting"
+          "sleep"
+          "sleeps"
+          "sleeping"
+          "slept"
+          "camp"
+          "camping"
+          "night"
+          "overnight"
+          "dawn"
+          "morning"
+          "sunrise"
+          "breath"
+          "breather"
+          "bed"
+          "beds" ]
 
 /// The words of a text, lower case: runs of letters and digits ("Guard's" gives "guard" and "s").
-let words (text: string) =
-    Regex.Matches(text.ToLowerInvariant(), "[a-z0-9]+") |> Seq.map _.Value |> Set.ofSeq
+let words (text: string) = Regex.Matches(text.ToLowerInvariant(), "[a-z0-9]+") |> Seq.map _.Value |> Set.ofSeq
 
 /// Words of a name that never name anyone on their own ("The Chapel Keeper" is not named by every "the").
 let private notNaming = set [ "the"; "and"; "of" ]

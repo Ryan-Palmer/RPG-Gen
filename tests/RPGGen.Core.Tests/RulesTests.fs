@@ -9,8 +9,15 @@ let srd =
     testList
         "srd"
         [ test "ability modifiers and proficiency bonus" {
-              Expect.equal ([ 1; 3; 8; 9; 10; 11; 12; 15; 20 ] |> List.map Rules.modifier) [ -5; -4; -1; -1; 0; 0; 1; 2; 5 ] ""
-              Expect.equal ([ 1; 4; 5; 8; 9; 13; 17; 20 ] |> List.map Rules.proficiencyBonus) [ 2; 2; 3; 3; 4; 5; 6; 6 ] ""
+              Expect.equal
+                  ([ 1; 3; 8; 9; 10; 11; 12; 15; 20 ] |> List.map Rules.modifier)
+                  [ -5; -4; -1; -1; 0; 0; 1; 2; 5 ]
+                  ""
+
+              Expect.equal
+                  ([ 1; 4; 5; 8; 9; 13; 17; 20 ] |> List.map Rules.proficiencyBonus)
+                  [ 2; 2; 3; 3; 4; 5; 6; 6 ]
+                  ""
           }
 
           test "character advancement" {
@@ -85,7 +92,10 @@ let sheets =
           }
 
           test "heavy armour adds no Dex; medium caps it at +2 but keeps a penalty; light is uncapped (#81)" {
-              let clumsy = { bram' world with Abilities = { (bram' world).Abilities with Dex = 8 } }
+              let clumsy =
+                  { bram' world with
+                      Abilities = { (bram' world).Abilities with Dex = 8 } }
+
               Expect.equal (Sheet.armorClass world clumsy) 18 "chain mail 16 + shield 2, Dex -1 ignored"
 
               let wearing armour dexterity =
@@ -93,7 +103,10 @@ let sheets =
                       { bram with
                           Name = "Hilde"
                           Abilities = { bram.Abilities with Dex = dexterity }
-                          Gear = [ { Name = "Armour"; Kind = Armor armour; Equip = true } ] }
+                          Gear =
+                              [ { Name = "Armour"
+                                  Kind = Armor armour
+                                  Equip = true } ] }
 
                   let created = Expect.wantOk (Setup.newPc world spec world.PartyLocation) "a valid PC"
                   let after = Evolve.fold world created
@@ -107,7 +120,11 @@ let sheets =
 
           test "a shield gives its +2 only to those trained with shields (#93)" {
               // SRD 5.2.1 Armor Training: without training a Shield gives no AC benefit.
-              let shield = { Name = "Shield"; Kind = Armor "shield"; Equip = true }: Setup.GearSpec
+              let shield =
+                  { Name = "Shield"
+                    Kind = Armor "shield"
+                    Equip = true }
+                  : Setup.GearSpec
 
               let withShield (className: string) =
                   let classData = (Srd.tryClass className).Value
@@ -127,7 +144,12 @@ let sheets =
 
               for className, expected in [ "fighter", 14; "cleric", 14; "rogue", 12; "wizard", 12 ] do
                   let after, character = withShield className
-                  Expect.equal (Sheet.armorClass after character) expected $"{className}: 10 + Dex 2, +2 only if trained"
+
+                  Expect.equal
+                      (Sheet.armorClass after character)
+                      expected
+                      $"{className}: 10 + Dex 2, +2 only if trained"
+
                   Expect.equal character.ArmorClass expected $"{className}: stored AC agrees"
                   Expect.isEmpty (Invariants.check after after) $"{className}: the PC AC invariant still holds"
 
@@ -170,7 +192,9 @@ let checks =
           }
 
           test "poisoned gives disadvantage on ability checks" {
-              let poisoned = { mira' world with Conditions = Map [ Poisoned, None ] }
+              let poisoned =
+                  { mira' world with
+                      Conditions = Map [ Poisoned, None ] }
 
               match Checks.check (Rng.fixedRolls [ 17; 3 ]) world poisoned (SkillCheck Stealth) Medium Normal with
               | Checked(_, _, _, roll, false) -> Expect.equal roll.Kept 3 ""
@@ -186,7 +210,9 @@ let checks =
           }
 
           test "a paralyzed creature fails Strength and Dexterity saves" {
-              let paralyzed = { mira' world with Conditions = Map [ Paralyzed, None ] }
+              let paralyzed =
+                  { mira' world with
+                      Conditions = Map [ Paralyzed, None ] }
 
               match Checks.check (Rng.fixedRolls [ 20 ]) world paralyzed (SavingThrow Dexterity) VeryEasy Normal with
               | Checked(_, _, _, _, success) -> Expect.isFalse success ""
@@ -229,7 +255,9 @@ let checks =
           }
 
           test "armour without training gives disadvantage on Strength and Dexterity d20 tests (#85)" {
-              let wizard = { bram' world with Class = Some "wizard" } // chain mail and no armour training
+              let wizard =
+                  { bram' world with
+                      Class = Some "wizard" } // chain mail and no armour training
 
               let advantageOn kind =
                   match Checks.check (Rng.fixedRolls [ 17; 3 ]) world wizard kind Medium Normal with
@@ -254,18 +282,26 @@ let checks =
               | other -> failtestf "%A" other
 
               // SRD: a monster has training with any armour in its stat block (no class: trained).
-              let guard = { bram' world with Class = None; Kind = NonPlayer }
+              let guard =
+                  { bram' world with
+                      Class = None
+                      Kind = NonPlayer }
+
               let guardRoll =
                   match Checks.check (Rng.fixedRolls [ 17 ]) world guard (SkillCheck Athletics) Medium Normal with
                   | Checked(_, _, _, roll, _) -> roll.Advantage
                   | other -> failtestf "%A" other
+
               Expect.equal guardRoll Normal "stat-block armour"
           }
 
           test "a hit with a damage penalty can deal 0, not less (#88)" {
               // SRD 5.2.1 Damage Rolls: "If there's a penalty to the damage, it's possible to deal 0 damage but not
               // negative damage."
-              let weakling = { bram' world with Abilities = { (bram' world).Abilities with Str = 6 } } // Str -2
+              let weakling =
+                  { bram' world with
+                      Abilities = { (bram' world).Abilities with Str = 6 } } // Str -2
+
               let longsword = weakling.Equipped |> Seq.find (fun item -> world.Items[item].Kind = Weapon "longsword")
 
               match Checks.attack (Rng.fixedRolls [ 15; 1 ]) world weakling (wolf world) (Some longsword) with
@@ -275,20 +311,48 @@ let checks =
 
           test "a paralyzed or unconscious creature fails a Strength or Dexterity save in a contest (#88)" {
               // SRD 5.2.1 Paralyzed / Unconscious: "You automatically fail Strength and Dexterity saving throws."
-              let paralyzed = { wolf world with Conditions = Map [ Paralyzed, None ] }
+              let paralyzed =
+                  { wolf world with
+                      Conditions = Map [ Paralyzed, None ] }
 
-              match Checks.contest (Rng.fixedRolls [ 2; 20 ]) world (bram' world) (SkillCheck Athletics) paralyzed (SavingThrow Strength) with
+              match
+                  Checks.contest
+                      (Rng.fixedRolls [ 2; 20 ])
+                      world
+                      (bram' world)
+                      (SkillCheck Athletics)
+                      paralyzed
+                      (SavingThrow Strength)
+              with
               | Contested(_, _, _, _, wins) -> Expect.isTrue wins "the save fails whatever the roll"
               | other -> failtestf "%A" other
 
-              let sleeping = { mira' world with Conditions = Map [ Unconscious, None ] }
+              let sleeping =
+                  { mira' world with
+                      Conditions = Map [ Unconscious, None ] }
 
-              match Checks.contest (Rng.fixedRolls [ 20; 2 ]) world sleeping (SavingThrow Dexterity) (wolf world) (SkillCheck Athletics) with
+              match
+                  Checks.contest
+                      (Rng.fixedRolls [ 20; 2 ])
+                      world
+                      sleeping
+                      (SavingThrow Dexterity)
+                      (wolf world)
+                      (SkillCheck Athletics)
+              with
               | Contested(_, _, _, _, wins) -> Expect.isFalse wins "the actor's own save fails too"
               | other -> failtestf "%A" other
 
               // Ability checks have no automatic failure in the SRD: the roll stands.
-              match Checks.contest (Rng.fixedRolls [ 2; 20 ]) world (bram' world) (SkillCheck Athletics) paralyzed (SkillCheck Athletics) with
+              match
+                  Checks.contest
+                      (Rng.fixedRolls [ 2; 20 ])
+                      world
+                      (bram' world)
+                      (SkillCheck Athletics)
+                      paralyzed
+                      (SkillCheck Athletics)
+              with
               | Contested(_, _, _, _, wins) -> Expect.isFalse wins "a check, not a save"
               | other -> failtestf "%A" other
           }
@@ -310,7 +374,8 @@ let checks =
               let archer = wolf down
 
               match Checks.attack (Rng.fixedRolls [ 15; 3 ]) down archer (mira' down) (Some(ItemId "shortbow")) with
-              | Attacked(_, _, _, roll, _, _, _, _), _ -> Expect.equal roll.Advantage Normal "Unconscious advantage cancels Prone"
+              | Attacked(_, _, _, roll, _, _, _, _), _ ->
+                  Expect.equal roll.Advantage Normal "Unconscious advantage cancels Prone"
               | other -> failtestf "%A" other
 
               match Checks.attack (Rng.fixedRolls [ 15; 3 ]) down archer (mira' down) None with
@@ -319,7 +384,15 @@ let checks =
           }
 
           test "a contest tie goes against the actor" {
-              match Checks.contest (Rng.fixedRolls [ 10; 12 ]) world (mira' world) (SkillCheck Stealth) (wolf world) (SkillCheck Perception) with
+              match
+                  Checks.contest
+                      (Rng.fixedRolls [ 10; 12 ])
+                      world
+                      (mira' world)
+                      (SkillCheck Stealth)
+                      (wolf world)
+                      (SkillCheck Perception)
+              with
               | Contested(_, stealth, _, perception, wins) ->
                   Expect.equal stealth.Total perception.Total "17 vs 17"
                   Expect.isFalse wins ""
