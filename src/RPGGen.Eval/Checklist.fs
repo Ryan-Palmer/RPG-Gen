@@ -174,7 +174,7 @@ let private sizeWords =
 let private intensifiers = set [ "very"; "extremely"; "unusually"; "exceptionally" ]
 
 /// Nouns that make the words before them a description of the body (not of a thing held or worn).
-let private buildNouns = set [ "frame"; "build"; "stature"; "body"; "form" ]
+let private buildNouns = set [ "frame"; "build"; "stature" ]
 
 let private bodyNouns =
     set
@@ -214,9 +214,13 @@ let private withoutSize (attribute: string) =
         |> List.tryLast
         |> Option.map bare
 
-    match words |> List.tryHead |> Option.filter isSizeOrIntensifier, head with
-    | Some _, _ when List.isEmpty rest -> ""
-    | Some _, Some noun when bodyNouns.Contains noun ->
+    // An intensifier alone ("very old man") is not a size word: the run in front must hold one.
+    let hasSizeWord =
+        words |> List.takeWhile isSizeOrIntensifier |> List.exists (bare >> sizeWords.Contains)
+
+    match hasSizeWord, head with
+    | true, _ when List.isEmpty rest -> ""
+    | true, Some noun when bodyNouns.Contains noun ->
         match rest with
         | [ only ] when buildNouns.Contains(bare only) -> ""
         | _ -> String.Join(" ", rest)

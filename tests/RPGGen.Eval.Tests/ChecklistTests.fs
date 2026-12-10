@@ -184,6 +184,21 @@ let tests =
                   Expect.equal (Checklist.attributes text) expected text
           }
 
+          test "an intensifier alone is not a size word" {
+              Expect.equal (Checklist.attributes "very old man") [ "very old man" ] "very"
+              Expect.equal (Checklist.attributes "extremely thin woman") [ "extremely thin woman" ] "extremely"
+              Expect.equal (Checklist.attributes "very tall, thin woman") [ "thin woman" ] "with a size word"
+          }
+
+          test "known limits: a figure or a frame that is a thing (docs/evals.md \"Size words\")" {
+              // The head noun list cannot tell a person's figure from a carved one; the strip happens.
+              Expect.equal (Checklist.attributes "tiny wooden figure") [ "wooden figure" ] "figure"
+              // A body noun after a size word, nothing else: dropped whole, as a bare "frame" asks nothing.
+              Expect.equal (Checklist.attributes "small frame") [] "frame"
+              // "body" and "form" are not on the list: "small body" stays.
+              Expect.equal (Checklist.attributes "small body") [ "small body" ] "body"
+          }
+
           test "an attribute with nothing left after a size word is dropped" {
               Expect.equal (Checklist.attributes "huge, a red cloak") [ "red cloak" ] "a lone size word"
               Expect.equal (Checklist.attributes "massive frame, red cloak") [ "red cloak" ] "only a build noun"
