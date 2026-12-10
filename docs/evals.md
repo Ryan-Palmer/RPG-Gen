@@ -751,6 +751,10 @@ word followed by a noun is an adjective; see the DECISIONS entry):
 8. Drop a leading "a", "an", "the", "its", "his", "her" or "their"; trim; drop empty pieces and repeats (ignoring
    case). Keep the first 8.
 
+9. (#114, 10 Dec, after rules 1-8; see "Size words" below.) Drop a relative size word from the start of an attribute
+   that describes a body: `tall woman` -> `woman`, `massive hunched silhouette` -> `hunched silhouette`, `tall broad
+   man in his forties` -> `broad man in his forties`. An attribute left with nothing is dropped.
+
 An -ing word is a word of six or more letters ending in "ing" that is not a noun on a fixed list (clothing,
 earring, string, carving, painting, binding, lining, padding, stocking, building, ceiling, morning, evening). It
 is a verb when nothing follows it, or a preposition, "a", "an", "the", "his", "her", "its", "their", "very" or an
@@ -768,6 +772,38 @@ attribute; an attribute shared by two characters (two green hoods) can pass on t
 lists every character's attributes, so a bad split is seen. The rules are pinned by unit tests on all 20
 character texts of the frozen set. A change to them is a metric change (its own commit, before anything it
 scores).
+
+### Size words (#114; rule written 10 Dec, before it was run on any answer; Ryan's call, 10 Dec)
+
+Why: size cannot be judged from one picture with nothing beside it to compare against. "Tall woman" agreed 1 of 7
+with Ryan's labels (Ysolde). Build can be seen ("stocky", "broad", "wiry", "thin", "slender"), so build words stay.
+
+The rule (code, `Checklist.attributes`, applied after rule 8; a change to it is a metric change, a commit of its own).
+A **size word** is one of: tall, short, massive, huge, towering, tiny, giant, enormous, small. A leading "very",
+"extremely", "unusually" or "exceptionally" goes with it. In each attribute:
+
+1. Take the words from the start up to the first preposition (rule 4's list); the last of them is the head noun.
+2. Only when the head noun is a person or creature noun (man, woman, boy, girl, child, person, elf, dwarf, halfling,
+   gnome, human, orc, goblin, figure, silhouette, shape, creature, beast, wolf, and the build nouns frame, build,
+   stature, body, form) is the size word at the start dropped, together with the other size words and intensifiers in
+   that leading run and a "and" they leave in front. The size word must be at the very start of the attribute (after
+   rule 8's leading article): a size word later in the attribute is never touched.
+3. A size word before anything else describes a thing, not the body, and stays: `short sword`, `short copper-red
+   hair`, `small leather pouch`, `shortbow`, `tiny silver key`.
+4. An attribute made only of size words ("huge") is dropped, and so is one left with only a build noun ("massive
+   frame" -> "frame"). The pieces are then checked for repeats again (`tall woman` and `woman` are one).
+
+Words not on the list (large, big, little, stout, slight) are not size words here; a word added later is a new
+metric change. The list of head nouns is explicit and short on purpose; a creature not on it keeps its size word.
+
+Effects, written now:
+- The question text of every attribute that loses a size word changes, and the labels in `calibration.json` and
+  `calibration-portraits.json` are keyed by attribute text: a labelled question for such an attribute no longer
+  matches any question and falls out of the calibration sample. `images calibrate` reports how many.
+- `PageChecklist` and `PortraitChecklist` are not comparable with runs from before this change (compare runs only on
+  one side of it). An attribute that is only a bare noun (`woman`, `man`) is a weak question; known limit, as for
+  the bare "man" already in the set.
+- Judged answers of an old run are not valid for the new question text; a rescore matches by text only.
 
 ### Portrait-only attributes (#114; rule written 10 Dec, before it was run on any answer)
 
