@@ -345,7 +345,7 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                 |> Mechanics.dropUnasked world input
                 |> Spellcasting.refuseUnknown world input
                 |> Targets.refuseAbsent world slice input
-                |> List.map (partyOnly world >> Mechanics.settleTrivial))
+                |> List.map (partyOnly world >> Mechanics.settleTrivial world))
         with
         | Error error ->
             span.Fail error
@@ -361,7 +361,7 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                 checkedActions
                 |> inOrder (fun action ->
                     task {
-                        if Mechanics.rollCheckCandidate action then
+                        if Mechanics.rollCheckCandidate world action then
                             let text = if checkedActions.Length = 1 then input else action.Intent
 
                             let! answers =
@@ -454,7 +454,7 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: stri
                     |> Mechanics.dropUnasked world input
                     |> Mechanics.dropForTheFallen world input
                     |> Targets.refuseAbsent world slice input
-                    |> List.map (partyOnly world >> Mechanics.settleTrivial))
+                    |> List.map (partyOnly world >> Mechanics.settleTrivial world))
             with
             | Error error ->
                 span.Fail error
