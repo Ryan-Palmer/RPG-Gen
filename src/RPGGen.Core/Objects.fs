@@ -132,6 +132,11 @@ let words (text: string) =
 
 let private live (item: Item) = not (item.Tags.Contains "destroyed")
 
+/// Where `thing` stands in `text` as a whole word or phrase (both lower case), or -1: "oil" is not in "soil" (#157).
+let private indexOfWord (text: string) (thing: string) =
+    let found = Regex.Match(text, @"(?<![a-z0-9])" + Regex.Escape thing + @"(?![a-z0-9])")
+    if found.Success then found.Index else -1
+
 /// Every word the check accepts at the party's location: what the party carries, what lies here (and inside
 /// it), the people here and what they carry, and the place itself with its exits.
 let known (world: World) =
@@ -210,7 +215,7 @@ let cued (input: string) (objectWords: string) =
     let text = input.ToLowerInvariant()
     let thing = (bare objectWords).ToLowerInvariant()
 
-    match text.IndexOf thing with
+    match indexOfWord text thing with
     | -1 -> false // not copied from the player's words: never refuse on it
     | _ when thing.Length = 0 -> false
     | at -> cuedAt text thing at
@@ -247,13 +252,15 @@ let private checkCued
                 | Weapon key -> Srd.tryWeapon key |> Option.exists _.Ranged
                 | _ -> false)
 
-        // A word matches a known word, or the end of one ("sword" in "Shortsword", "bow" in "Longbow"; but
-        // "crossbow" is not "Longbow").
+        // A word matches a known word, or the end of a compound ("sword" in "Shortsword", "bow" in "Longbow"; but
+        // "crossbow" is not "Longbow"). A short word is no compound end: "oil" is not in "soil" (#157); only the
+        // two three-letter weapon words are.
         let knownWords = known world
 
         let matches (word: string) =
             knownWords.Contains word
-            || (word.Length >= 3 && knownWords |> Set.exists (fun knownWord -> knownWord.EndsWith word))
+            || ((word.Length >= 4 || word = "bow" || word = "axe")
+                && knownWords |> Set.exists (fun knownWord -> knownWord.EndsWith word))
 
         // The categories go by the head noun, the last content word: "two silver" is money, a "silver dagger" is not.
         let head =
@@ -300,7 +307,7 @@ let gearNamed (input: string) =
 
     thrownGear
     |> List.filter (fun gear -> Regex.IsMatch(text, @"\b" + Regex.Escape gear + @"\b"))
-    |> List.sortBy (fun gear -> text.IndexOf gear)
+    |> List.sortBy (indexOfWord text)
     |> List.tryHead
 
 /// Weapon words from the SRD list ("crossbow" from "Light Crossbow"), plus the common generic names.
@@ -358,7 +365,7 @@ let otherOwnerNamed (world: World) (actor: CharacterId) (input: string) (objectW
 
     // The sentence before a his/her/their/its that sits just ahead of the object words (up to two words between).
     let (|TextBeforePossessive|_|) (sentence: string) =
-        match (if thing = "" then -1 else sentence.IndexOf thing) with
+        match (if thing = "" then -1 else indexOfWord sentence thing) with
         | -1 -> None
         | at ->
             let possessive = Regex.Match(sentence.Substring(0, at), @"\b(his|her|their|its)\s+([a-z'-]+\s+){0,2}$")

@@ -209,3 +209,47 @@ let thrownGear =
               Expect.isNone (attack "bram" "Bram casts acid splash at the wolf.") "a cantrip, not a vial of acid"
               Expect.isNone (Objects.gearNamed "Bram hurls a stone from the beach at the wolf.") "a stone is not gear"
           } ]
+
+[<Tests>]
+let wholeWordTests =
+    let withPlaceText (text: string) =
+        let place = world.Locations[world.PartyLocation]
+
+        { world with
+            Locations = world.Locations.Add(place.Id, { place with Description = text }) }
+
+    let thrown (current: World) =
+        Objects.checkAction
+            current
+            current.Characters[CharacterId "bram"]
+            "Bram throws a flask of oil at the wolf."
+            { Actor = CharacterId "bram"
+              Intent = "Bram throws a flask of oil"
+              Kind = Attack(CharacterId "wolf", None) }
+            None
+
+    testList
+        "whole words in the object check (#157)"
+        [ test "thrown gear is not found in 'soil'" {
+              Expect.equal
+                  (thrown (withPlaceText "damp soil underfoot"))
+                  (Some "Bram has no flask of oil")
+                  "soil is not oil"
+
+              Expect.equal (thrown (withPlaceText "a coil of wire")) (Some "Bram has no flask of oil") "coil is not oil"
+          }
+
+          test "'oil' as a word in the place text still counts" {
+              Expect.isNone (thrown (withPlaceText "an oil lamp hangs by the cliff")) "an oil lamp"
+              Expect.isNone (thrown (withPlaceText "Oil, spilled on stones")) "Oil, at the start"
+          }
+
+          test "an end-of-word match still holds for compounds: sword in Shortsword" {
+              Expect.isNone (check "mira" "Mira points her sword at the wolf." (Some "sword")) "sword"
+          }
+
+          test "the cue is read at the word, not inside 'soil'" {
+              Expect.isSome
+                  (check "mira" "Mira wipes the soil and pours her oil on the rope." (Some "oil"))
+                  "her oil is Mira's, and she has none"
+          } ]

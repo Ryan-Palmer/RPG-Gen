@@ -92,9 +92,14 @@ module Slug =
     let private cut (length: int) (slug: string) =
         if slug.Length <= length then slug else slug.Substring(0, length).TrimEnd '-'
 
+    /// Ids that are never minted: "here" is the party's place in ops (a place, a destination), so an entity named
+    /// "Here" gets "here-2" (#157).
+    let private reserved = set [ "here" ]
+
     /// The first of slug, slug-2, slug-3 ... not in `taken`, each cut to fit `maxLength` with its suffix
     /// (a stat-block NPC's gear is named "<gear> <owner>", which can run long: 8 Dec, 42 characters).
-    let unique (taken: string -> bool) (slug: string) =
+    let unique (isTaken: string -> bool) (slug: string) =
+        let taken candidate = reserved.Contains candidate || isTaken candidate
         let first = cut maxLength slug
 
         if not (taken first) then
