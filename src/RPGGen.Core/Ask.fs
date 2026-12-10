@@ -95,12 +95,18 @@ let private isSlotPool (name: string) = name = Spellcasting.pactPool || name.Sta
 /// The SRD spell the question asks about: its name stands in the question, and the question is about a spell
 /// ("what does Fire Bolt do?", "can I cast Light?"), so "is there any light?" stays with the DM.
 let private spellAsked (text: string) =
-    let aboutSpells =
-        [ "what does"; "how does"; "spell"; "cast"; "tell me about" ] |> List.exists text.Contains
+    // Whole words only: "cast" is not found inside "castle" (#145).
+    let aboutSpells = [ "spell"; "spells"; "cast"; "casts"; "casting" ] |> List.exists (mentions text)
 
-    // "What is" counts only right before the spell's name ("what is fire bolt?"), so "what is the light in the
-    // tower?" stays with the DM.
-    let askedAbout (name: string) = aboutSpells || [ $"what is {name}"; $"what's {name}" ] |> List.exists text.Contains
+    // "What is", "what does" and "tell me about" count only right before the spell's name ("what is fire bolt?",
+    // "what does fire bolt do?"), so "what is the light in the tower?" and "what does the message say?" stay with
+    // the DM.
+    let askedAbout (name: string) =
+        let escaped = Regex.Escape name
+
+        aboutSpells
+        || [ $@"\b(what is|what's|tell me about) {escaped}\b"; $@"\b(what|how) does {escaped} do\b" ]
+           |> List.exists (fun pattern -> Regex.IsMatch(text, pattern))
 
     Spells.spells
     |> List.filter (fun spell ->
@@ -110,9 +116,30 @@ let private spellAsked (text: string) =
     |> List.tryHead
     |> Option.map _.Key
 
-/// The topic of a question, from its words; None when it is not a rules question code answers.
-let private topicOf (party: Character list) (text: string) =
+/// Words that make a question about the speaker or the party's own sheets ("am I poisoned?", "are we hurt?").
+let private partyWords =
+    [ "i"
+      "me"
+      "my"
+      "mine"
+      "myself"
+      "am"
+      "we"
+      "us"
+      "our"
+      "ours"
+      "party"
+      "anyone"
+      "everyone"
+      "everybody" ]
+
+/// The topic of a question, from its words; None when it is not a rules question code answers. `aboutParty`: the
+/// question names a party member or speaks of "I" or "we". A topic word alone ("poisoned", "slot", "spells") is a
+/// sheet question only then, so "is the well water poisoned?" and "is there a slot in the door?" stay with the DM
+/// (#145). Phrases only a sheet has ("spell slots", "hit dice") need no one named.
+let private topicOf (party: Character list) (aboutParty: bool) (text: string) =
     let has (words: string list) = words |> List.exists (mentions text)
+    let hasAboutParty (words: string list) = aboutParty && has words
 
     let pool =
         party
@@ -124,15 +151,15 @@ let private topicOf (party: Character list) (text: string) =
     match spellAsked text with
     | Some key -> Some(SpellRules key)
     | None ->
-        if has [ "slot"; "slots"; "pact slots" ] then
+        if has [ "spell slot"; "spell slots"; "pact slot"; "pact slots" ] || hasAboutParty [ "slot"; "slots" ] then
             Some Slots
         elif has [ "hit dice"; "hit die" ] then
             Some HitDice
-        elif has [ "hp"; "hit points"; "hit point"; "health" ] then
+        elif hasAboutParty [ "hp"; "hit points"; "hit point"; "health" ] then
             Some HitPoints
-        elif has ("condition" :: "conditions" :: "exhaustion" :: "exhausted" :: conditionWords) then
+        elif hasAboutParty ("condition" :: "conditions" :: "exhaustion" :: "exhausted" :: conditionWords) then
             Some Conditions
-        elif has [ "spells"; "cantrips" ] then
+        elif hasAboutParty [ "spells"; "cantrips" ] then
             Some KnownSpells
         else
             pool |> Option.map Uses
@@ -315,8 +342,11 @@ let answer (world: World) (speaker: CharacterId option) (question: string) : str
     if text = "" || outsiders then
         None
     else
+        let namedMembers = party |> List.filter (named text)
+        let aboutParty = not namedMembers.IsEmpty || partyWords |> List.exists (mentions text)
+
         let speakers =
-            match party |> List.filter (named text) with
+            match namedMembers with
             | [] when [ "i"; "me"; "my"; "am" ] |> List.exists (mentions text) ->
                 speaker |> Option.bind world.Characters.TryFind |> Option.toList
             | [] -> party
@@ -327,7 +357,7 @@ let answer (world: World) (speaker: CharacterId option) (question: string) : str
             | [] -> None
             | lines -> Some(String.concat " " lines)
 
-        match topicOf party text with
+        match topicOf party aboutParty text with
         | None -> None
         | Some(SpellRules key) -> spellText party key
         | Some HitPoints -> each hpText

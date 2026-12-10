@@ -96,6 +96,57 @@ let tests =
               Expect.isNone (ask "is there any light in the cave?") "not a spell question"
           }
 
+          test "a question about the world is the DM's, not the sheet's or the spell list's (#145)" {
+              for question in
+                  [ "what does the message say?"
+                    "is there any light in the castle?"
+                    "what does Bram's shield look like?"
+                    "is the well water poisoned?"
+                    "is there a slot in the door?"
+                    "what does the light in the tower do?"
+                    "tell me about the light in the tower"
+                    "are there spells in the book on the table?"
+                    "how many hit points does the door have?" ] do
+                  Expect.isNone (Ask.answer casters (Some(CharacterId "wren")) question) question
+          }
+
+          test "questions about the party or the speaker still answer from the sheet (#145)" {
+              let wren = Some(CharacterId "wren")
+              let askCasters question = Ask.answer casters wren question
+
+              Expect.equal
+                  (askCasters "how many spell slots does Wren have?")
+                  (Some "Wren has 2 of 2 1st-level slots left.")
+                  "a named caster"
+
+              Expect.equal (askCasters "how many slots do I have?") (Some "Wren has 2 of 2 1st-level slots left.") "I"
+              Expect.isSome (askCasters "how many spell slots are left?") "slots, with no one named"
+              Expect.isSome (askCasters "are we poisoned?") "we"
+              Expect.isSome (askCasters "is anyone poisoned?") "anyone"
+              Expect.isSome (askCasters "what are our hit points?") "our"
+              Expect.isSome (askCasters "is Bram poisoned?") "a named member"
+              Expect.isSome (askCasters "which spells do we know?") "spells, with we"
+              Expect.isSome (askCasters "how many hit dice are left?") "hit dice"
+          }
+
+          test "a spell is described only when the question asks about the spell (#145)" {
+              let askCasters question = Ask.answer casters None question
+
+              for question in
+                  [ "what does Fire Bolt do?"
+                    "how does Fire Bolt do its damage?"
+                    "what does the Fire Bolt spell do?"
+                    "what is fire bolt?"
+                    "tell me about Fire Bolt"
+                    "can I cast Fire Bolt?"
+                    "how do we cast Fire Bolt?"
+                    "which spell is Fire Bolt?" ] do
+                  Expect.stringContains (Expect.wantSome (askCasters question) question) "Fire Bolt is" question
+
+              Expect.isNone (askCasters "is there any light in the castle?") "\"castle\" is not \"cast\""
+              Expect.isNone (askCasters "does the castle hold fire bolt arrows?") "nor is it a spell question"
+          }
+
           test "anyone outside the party is the DM's, never read by code" {
               Expect.isNone (ask "how many hit points has the wolf got?") "the wolf's sheet is not read"
               Expect.isNone (ask "is Old Tam poisoned?") "nor Old Tam's"
