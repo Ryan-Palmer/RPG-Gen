@@ -118,7 +118,7 @@ let tests =
           }
 
           test "a MoveParty to where the party is is dropped: neither requested nor rejected, counted as shapedropped" {
-              let here = MoveParty(ElsewhereId(Id.location world.PartyLocation))
+              let here = MoveParty world.PartyLocation
               let first = Pipeline.attempt (context ()) world false (answer [ here; SetFact("tide", "out") ])
 
               Expect.equal first.Resolution.Ops [ SetFact("tide", "out") ] "requested: the op that was applied"

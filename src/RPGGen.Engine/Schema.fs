@@ -30,10 +30,6 @@ type Ids =
         Exits: string list
         /// `AttackName`: the fight's foes' attack lines.
         Attacks: string list
-        /// `NpcId` (#131): the living characters outside the party.
-        Npcs: string list
-        /// `ElsewhereId` (#131): the places other than the party's.
-        Elsewhere: string list
     }
 
     static member Empty =
@@ -45,9 +41,7 @@ type Ids =
           Foes = []
           Targets = []
           Exits = []
-          Attacks = []
-          Npcs = []
-          Elsewhere = [] }
+          Attacks = [] }
 
     static member ofWorld(world: World) =
         let live (item: Item) = not (item.Tags.Contains "destroyed")
@@ -56,17 +50,7 @@ type Ids =
             Characters = world.Characters.Keys |> Seq.map Id.character |> Seq.toList
             Items = world.Items.Values |> Seq.filter live |> Seq.map (fun item -> Id.item item.Id) |> Seq.toList
             Locations = world.Locations.Keys |> Seq.map Id.location |> Seq.toList
-            Quests = world.Quests.Keys |> Seq.map Id.quest |> Seq.toList
-            Npcs =
-                world.Characters.Values
-                |> Seq.filter (fun character -> character.Kind = NonPlayer && character.Life <> Dead)
-                |> Seq.map (fun character -> Id.character character.Id)
-                |> Seq.toList
-            Elsewhere =
-                world.Locations.Keys
-                |> Seq.filter (fun id -> id <> world.PartyLocation)
-                |> Seq.map Id.location
-                |> Seq.toList }
+            Quests = world.Quests.Keys |> Seq.map Id.quest |> Seq.toList }
 
     /// The ids for one call in a fight: the world's, plus the role lists. `side` is whoever gives the orders
     /// (PartySide for the combat Interpreter, FoeSide for the Tactician); their targets are the other side's.
@@ -123,8 +107,6 @@ let private idEnum (ids: Ids) (dataType: Type) =
     elif dataType = typeof<TargetId> then Some ids.Targets
     elif dataType = typeof<ExitId> then Some ids.Exits
     elif dataType = typeof<AttackName> then Some ids.Attacks
-    elif dataType = typeof<NpcId> then Some ids.Npcs
-    elif dataType = typeof<ElsewhereId> then Some ids.Elsewhere
     else None
 
 /// The ids of one call and the union cases it hides on top of the `[<ModelHidden>]` ones (a union type and a case

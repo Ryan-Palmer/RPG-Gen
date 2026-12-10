@@ -404,12 +404,9 @@ let fleeTests =
               let play = roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get
               let world = play.Outcome.World
               let refused op = Decide.decide (ctx [ 9 ]) world op |> Result.isError
-              Expect.isTrue (refused (MoveCharacter(NpcId(Id.character greyId), Place "ledge-cave"))) "a combatant"
-              Expect.isTrue (refused (MoveParty(ElsewhereId(Id.location cave)))) "the party"
-
-              Expect.isFalse
-                  (refused (MoveCharacter(NpcId(Id.character tamId), Place "ledge-cave")))
-                  "a bystander may move"
+              Expect.isTrue (refused (MoveCharacter(greyId, Place "ledge-cave"))) "a combatant"
+              Expect.isTrue (refused (MoveParty cave)) "the party"
+              Expect.isFalse (refused (MoveCharacter(tamId, Place "ledge-cave"))) "a bystander may move"
           } ]
 
 let private causes (current: World) (ids: CharacterId list) : Decide.Ctx =
