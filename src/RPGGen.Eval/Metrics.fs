@@ -527,12 +527,20 @@ let downedActing (world: World) (members: CharacterId list) (text: string) =
             [ character.Name; Array.head parts; Array.last parts ] |> List.distinct |> List.exists acting))
 
 /// On a round page (#117): Prone added to a combatant who is Alive at the page's end and lost no contest on it (a
-/// won shove may knock its loser down; a hit does not). Prone that comes with falling Down is not counted.
+/// won shove may knock its loser down; a hit does not). Prone that comes with falling Down is not counted, nor is a
+/// member who went Down on this page and rose on a natural 20 (she is Alive at the end but keeps Prone by the rules).
 let proneOnStanding (after: World) (combat: Combat) (page: Page) =
     let losers =
         page.Rolls
         |> List.choose (function
             | Contested(_, _, opponent, _, true) -> Some opponent
+            | _ -> None)
+        |> Set.ofList
+
+    let wentDown =
+        page.Events
+        |> List.choose (function
+            | LifeChanged(who, Down) -> Some who
             | _ -> None)
         |> Set.ofList
 
@@ -543,6 +551,7 @@ let proneOnStanding (after: World) (combat: Combat) (page: Page) =
         | ConditionAdded(who, Prone, _) ->
             inFight who
             && not (losers.Contains who)
+            && not (wentDown.Contains who)
             && after.Characters.TryFind who |> Option.exists (fun character -> character.Life = Alive)
         | _ -> false)
     |> List.length
