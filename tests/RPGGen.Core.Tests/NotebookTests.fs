@@ -155,6 +155,136 @@ let tests =
               Expect.isTrue (Notebook.reachable burned (OnThing rope.Id)) "a destroyed thing's clue too"
           }
 
+          test "a clue on a thing in a container is on offer where the outermost holder is (#163)" {
+              let thing name holder : Item =
+                  { Id = ItemId name
+                    Name = name
+                    Kind = Gear
+                    Description = ""
+                    Holder = holder
+                    Quantity = 1
+                    Tags = Set.empty }
+
+              let desk, letter, pack, box, note =
+                  ItemId "desk", ItemId "letter", ItemId "pack", ItemId "box", ItemId "note"
+
+              let furnished =
+                  Evolve.fold
+                      world
+                      [ ItemCreated(thing "desk" (InLocation here))
+                        ItemCreated(thing "letter" (InContainer desk))
+                        ItemCreated(thing "pack" (HeldBy miraId))
+                        ItemCreated(thing "box" (InContainer pack))
+                        ItemCreated(thing "note" (InContainer box)) ]
+
+              Expect.isTrue (Notebook.reachable furnished (OnThing letter)) "the desk is here"
+              Expect.isTrue (Notebook.reachable furnished (OnThing note)) "in a box in the pack Mira carries"
+
+              let moved = Evolve.fold furnished [ ItemTransferred(desk, InLocation cave) ]
+              Expect.isFalse (Notebook.reachable moved (OnThing letter)) "the desk is in the cave"
+
+              let taken = Evolve.fold furnished [ ItemTransferred(pack, HeldBy tam); CharacterMoved(tam, cave) ]
+              Expect.isFalse (Notebook.reachable taken (OnThing note)) "Tam took the pack away"
+
+              let withSecret =
+                  Evolve.fold
+                      furnished
+                      [ NotebookUpdated
+                            { notebook with
+                                Secrets =
+                                    [ { secret with
+                                          Clues = [ clue "a letter in Tam's hand" (OnThing letter) ] } ] } ]
+
+              Expect.equal
+                  (Notebook.cluesOnOffer withSecret |> List.map (snd >> _.Text))
+                  [ "a letter in Tam's hand" ]
+                  "the clue is offered"
+
+              let lost = Evolve.fold world [ ItemCreated(thing "letter" (InContainer(ItemId "no-such-desk"))) ]
+              Expect.isTrue (Notebook.reachable lost (OnThing letter)) "a broken chain: the clue can turn up anywhere"
+
+              let looped =
+                  Evolve.fold
+                      world
+                      [ ItemCreated(thing "box" (InContainer pack)); ItemCreated(thing "pack" (InContainer box)) ]
+
+              Expect.isTrue (Notebook.reachable looped (OnThing box)) "a loop ends, and counts as lost"
+          }
+
+          test "a secret with no clue on offer for strandedAfter turn pages can be found anywhere (#163)" {
+              let far: Secret =
+                  { Truth = "The keeper's hoard lies under the cave floor"
+                    Clues =
+                      [ clue "a loose flagstone" (AtPlace cave); clue "a map scratched on the wall" (AtPlace cave) ]
+                    EarnedOn = None }
+
+              let hidden = { notebook with Secrets = [ far ] }
+              let pages = story hidden (quiet Notebook.strandedAfter)
+
+              Expect.equal (Notebook.stranded pages) [ 0 ] "six turn pages, never at the cave"
+
+              Expect.isEmpty
+                  (Notebook.stranded (List.truncate Notebook.strandedAfter pages))
+                  "one turn page fewer: not yet"
+
+              Expect.isEmpty (Notebook.stranded (story notebook (quiet Notebook.strandedAfter))) "a clue was on offer"
+
+              let after = Notebook.advance pages Notebook.noAnswers
+
+              Expect.equal
+                  (after.Secrets[0].Clues |> List.map _.Site)
+                  [ Anywhere ""; Anywhere "" ]
+                  "both clues can now turn up anywhere"
+
+              let next = Evolve.fold (Evolve.ofPages pages) [ NotebookUpdated after ]
+              Expect.equal (Notebook.cluesOnOffer next |> List.length) 2 "and both are on offer"
+
+              // A visit to the cave on page 3 puts a clue on offer for page 4.
+              let visit =
+                  pages
+                  |> List.map (fun page ->
+                      match page.Number with
+                      | 3 ->
+                          { page with
+                              Events = [ PartyMoved(cave, world.Party) ] }
+                      | 4 ->
+                          { page with
+                              Events = [ PartyMoved(here, world.Party) ] }
+                      | _ -> page)
+
+              Expect.isEmpty (Notebook.stranded visit) "the party went to the cave and came back"
+
+              // A second secret, written after page 5, has been out of reach for one page only.
+              let late =
+                  { far with
+                      Truth = "The wolf guards the keeper's grave" }
+
+              let grown =
+                  pages
+                  |> List.map (fun page ->
+                      if page.Number = 5 then
+                          { page with
+                              Plotted = Some { hidden with Secrets = [ far; late ] } }
+                      else
+                          page)
+
+              Expect.equal (Notebook.stranded grown) [ 0 ] "only the old secret"
+
+              // A found clue keeps its place: it is history.
+              let half =
+                  { hidden with
+                      Secrets =
+                          [ { far with
+                                Clues = [ { far.Clues[0] with FoundOn = Some 0 }; far.Clues[1] ] } ] }
+
+              let halfAfter = Notebook.advance (story half (quiet Notebook.strandedAfter)) Notebook.noAnswers
+
+              Expect.equal
+                  (halfAfter.Secrets[0].Clues |> List.map _.Site)
+                  [ AtPlace cave; Anywhere "" ]
+                  "the found clue stays where it was found"
+          }
+
           test "found clues and earned secrets are no longer on offer" {
               let withNotebook current = Evolve.fold world [ NotebookUpdated current ]
               let offered current = Notebook.cluesOnOffer (withNotebook current) |> List.map (fst >> _.Clue)

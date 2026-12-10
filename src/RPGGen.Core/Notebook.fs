@@ -69,6 +69,11 @@ module Notebook =
     /// Turn pages after which a scene has run long.
     let sceneLong = 6
 
+    /// Turn pages in a row with none of a secret's unfound clues on offer, after which those clues can turn up
+    /// anywhere (#163): a clue at a place the party never goes back to must not hold the secret, and every secret
+    /// after it, for the rest of the story.
+    let strandedAfter = 6
+
     /// Pages for which an earned truth stays in the Resolver's note.
     let earnedShown = 3
 
@@ -95,8 +100,20 @@ module Notebook =
     let private isNonPlayer (world: World) (id: CharacterId) =
         World.tryCharacter id world |> Option.exists (fun character -> character.Kind = NonPlayer)
 
+    /// The holder outside every container around a thing (a letter in a box in a pack: whoever carries the pack).
+    /// None when the chain is broken or loops, which the invariants forbid.
+    [<TailCall>]
+    let rec private outermost (world: World) (seen: Set<ItemId>) (holder: Holder) =
+        match holder with
+        | InContainer box ->
+            match World.tryItem box world with
+            | Some container when not (seen.Contains box) -> outermost world (seen.Add box) container.Holder
+            | _ -> None
+        | outside -> Some outside
+
     /// The party can come upon the clue now: they stand at its place, its person is with them, its thing is here or
-    /// carried. A clue whose person has died or whose thing is destroyed can turn up anywhere, so no secret is lost.
+    /// carried, in a container or not (#163). A clue whose person has died or whose thing is destroyed or lost can
+    /// turn up anywhere, so no secret is lost.
     let reachable (world: World) (site: ClueSite) =
         match site with
         | Anywhere _ -> true
@@ -110,11 +127,12 @@ module Notebook =
             | None -> true
             | Some item when item.Tags.Contains "destroyed" -> true
             | Some item ->
-                match item.Holder with
-                | InLocation place -> place = world.PartyLocation
-                | HeldBy holder ->
+                match outermost world Set.empty item.Holder with
+                | Some(InLocation place) -> place = world.PartyLocation
+                | Some(HeldBy holder) ->
                     World.tryCharacter holder world |> Option.exists (fun who -> who.Location = world.PartyLocation)
-                | InContainer _ -> false
+                | Some(InContainer _)
+                | None -> true
 
     /// A clue by its place in the notebook.
     type ClueRef = { Secret: int; Clue: int }
@@ -215,6 +233,52 @@ module Notebook =
 
         { notebook with Secrets = secrets }
 
+    /// The secrets (by their place in the notebook) that are stranded after the last of `pages`: not earned, and none
+    /// of their unfound clues was on offer on any of the last `strandedAfter` turn pages, nor is one now. A secret
+    /// written fewer turn pages ago than that is never stranded.
+    let stranded (pages: Page list) : int list =
+        let worlds = Pacing.worldsOf pages
+
+        // What the Resolver was shown on each turn page: the world after the page before it.
+        let shown =
+            pages
+            |> List.indexed
+            |> List.filter (fun (index, page) -> index > 0 && page.Round.IsNone)
+            |> List.map (fun (index, _) -> worlds[index - 1])
+
+        match List.tryLast worlds with
+        | Some now when shown.Length >= strandedAfter ->
+            let watched = now :: (shown |> List.rev |> List.truncate strandedAfter)
+
+            let outOfReach (index: int) (secret: Secret) (world: World) =
+                match List.tryItem index world.Notebook.Secrets with
+                | Some past when past.Truth = secret.Truth ->
+                    past.Clues |> List.forall (fun clue -> clue.FoundOn.IsSome || not (reachable world clue.Site))
+                | _ -> false
+
+            now.Notebook.Secrets
+            |> List.indexed
+            |> List.filter (fun (index, secret) ->
+                not (earned secret) && watched |> List.forall (outOfReach index secret))
+            |> List.map fst
+        | _ -> []
+
+    /// A stranded secret's unfound clues, moved to where the party is: anywhere.
+    let private resite (lost: int list) (notebook: DmNotebook) =
+        let secrets =
+            notebook.Secrets
+            |> List.mapi (fun index secret ->
+                if List.contains index lost then
+                    { secret with
+                        Clues =
+                            secret.Clues
+                            |> List.map (fun clue ->
+                                if clue.FoundOn.IsSome then clue else { clue with Site = Anywhere "" }) }
+                else
+                    secret)
+
+        { notebook with Secrets = secrets }
+
     /// The running clock nearest its end (the largest share filled; the first of equals).
     let private fullest (clocks: ProgressClock list) =
         clocks
@@ -232,7 +296,8 @@ module Notebook =
             Waited = 0 }
 
     /// The notebook after the last of `pages` (a turn page), given what the side questions answered about it.
-    /// - Found clues are marked; a secret with enough found clues is earned.
+    /// - Found clues are marked; a secret with enough found clues is earned. A stranded secret's unfound clues can
+    ///   turn up anywhere from now on (`stranded`).
     /// - A clock whose owner is dead stops. A hindered clock starts its wait again. Any other running clock waits one
     ///   more page, and ticks when it has waited `Every` pages or the party took a long rest.
     /// - After `nudgeAfter` stuck pages in a row, the fullest running clock ticks now, as a complication.
@@ -246,7 +311,7 @@ module Notebook =
         | None -> notebook
         | Some page when page.Round.IsSome || page.Number = 0 -> notebook
         | Some page ->
-            let marked = markFound page.Number answers.Found notebook
+            let marked = notebook |> resite (stranded pages) |> markFound page.Number answers.Found
             let rested = longRest page
 
             let stopped =

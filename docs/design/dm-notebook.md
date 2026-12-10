@@ -80,6 +80,9 @@ missing); a fight is not judged.
    A change needs YES in both option orders at the threshold. Any failure changes nothing.
 2. **Code** (`Core/Notebook.fs`, pure, no dice):
    - a found clue is marked; a secret with 2 found clues is earned;
+   - a stranded secret (not earned, and none of its unfound clues on offer for 6 turn pages in a row,
+     `Notebook.strandedAfter`) has those clues moved to `Anywhere`, so one secret out of reach cannot hold back
+     every later secret (#163);
    - each running clock waits one more page; at `Every` it ticks and its step becomes a `Meanwhile` note. A
      long rest on the page ticks every running clock. A hindered clock starts its wait again. A clock whose
      owner is dead stops. A full clock is done;
@@ -96,8 +99,8 @@ The opening page has an empty notebook, so the plotter writes the first plan aft
 appended after its request like the quest note:
 
 - the scene question and its endings; after 6 turn pages, a line to bring it to an ending;
-- the clues on offer here (site present: the party's place, a person present, a thing here or carried, or
-  anywhere), with the rule that a clue is given only when the action earns it;
+- the clues on offer here (site present: the party's place, a person present, a thing here or carried, in a
+  container or not, or anywhere), with the rule that a clue is given only when the action earns it;
 - a secret's truth, only for 3 pages after it is earned. **An unearned truth is never in any prompt but the
   plotter's.** This is how code owns reveal legality: the Resolver cannot tell what it was not shown;
 - what each person present wants (their agenda);
