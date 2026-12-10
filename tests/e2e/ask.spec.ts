@@ -145,17 +145,11 @@ test.describe("ask the DM", () => {
 // While the DM answers (#151, #153): the words sent meanwhile wait for the answer and are sent after it, a command too;
 // the answer does not take the focus back from a panel the reader opened.
 test.describe("while the DM answers", () => {
-  /** A new story from the fake engine's tale, opened in the page on its opening with the quill focused. */
+  /** The shared story, opened on its latest page with the quill focused (a new story would change the library's
+   *  count for book.spec.ts). Its id. */
   async function fresh(page: BrowserPage, request: APIRequestContext): Promise<string> {
-    const response = await request.post("/api/stories", { data: { Tale: "canned" } });
-    expect(response.ok()).toBeTruthy();
-    await response.body(); // the opening's events, streamed to the end
-    const id = response.headers()["x-story-id"]!;
-    await page.goto(`/#/${id}`);
-    await expect(page.locator("#book")).toHaveAttribute("data-page", "0");
-    await expect(quill(page)).toBeEnabled();
-    await quill(page).focus();
-    return id;
+    await open(page, request);
+    return story;
   }
 
   /** Hold the story's /ask answer until `release` is called. */
@@ -181,6 +175,7 @@ test.describe("while the DM answers", () => {
 
   for (const words of ["We walk along the shore", "/check perception"]) {
     test(`"${words}" sent while the DM answers waits, then turns the page`, async ({ page, request }) => {
+      const before = await stored(request);
       const id = await fresh(page, request);
       const release = await holdAnswer(page, id);
       const turns = turnsPosted(page);
@@ -197,11 +192,18 @@ test.describe("while the DM answers", () => {
 
       release();
       await expect(answers(page).first()).toContainText("Half a day north.");
-      await expect(page.locator("#book")).toHaveAttribute("data-page", "1", { timeout: 20_000 });
+      await expect(page.locator("#book")).toHaveAttribute("data-page", String(before.pages), { timeout: 20_000 });
       await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
       expect(turns).toEqual([200]);
       const view = (await (await request.get(`/api/stories/${id}`)).json()) as { Pages: { Input: string }[] };
-      expect(view.Pages.map((stored) => stored.Input)).toEqual(["", words]);
+      expect(view.Pages.length).toBe(before.pages + 1);
+      expect(view.Pages.at(-1)!.Input).toBe(words);
+
+      // Tear the page out again, so later specs open the story as it was (once its plate is drawn).
+      await expect(page.locator("#undo")).toBeVisible({ timeout: 20_000 });
+      page.once("dialog", (dialog) => void dialog.accept());
+      await page.locator("#undo").click();
+      await expect.poll(async () => (await stored(request)).pages).toBe(before.pages);
     });
   }
 
