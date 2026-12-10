@@ -12,6 +12,7 @@ open RPGGen.Engine
 open RPGGen.Engine.Comfy
 open RPGGen.Engine.Illustrate
 open RPGGen.Engine.Tests.ComfyTests
+open RPGGen.Engine.Tests.Snapshot
 
 let openingEvents =
     match Setup.opening Samples.compass with
@@ -38,6 +39,12 @@ let withCharacters (characters: Character list) (world: World) =
         Characters =
             characters
             |> List.fold (fun all character -> all |> Map.add character.Id character) world.Characters }
+
+/// The opening world of a sample story.
+let openedFrom (spec: Setup.OpeningSpec) =
+    match Setup.opening spec with
+    | Ok events -> Evolve.fold Evolve.empty events
+    | Error errors -> failwithf "%A" errors
 
 let pageOf number events shot : Page =
     { Number = number
@@ -248,6 +255,35 @@ let tests =
 
               Expect.stringEnds prompt $"Style: {engraving}. No text, no lettering, no signature." "style, no text"
               Expect.isFalse ((coverPrompt engraving "Empty" None []).Contains "<ref_image") "no party, no references"
+          }
+
+          test "prompt text is pinned: every sample's party, three NPCs, a page and a cover (#112)" {
+              let greyhollow = openedFrom Samples.greyhollow
+              let bell = openedFrom Samples.drownedBell
+              let party (world: World) = world.Party |> List.map (fun id -> world.Characters[id])
+
+              let wolf =
+                  npc "grey-wolf" "Grey Wolf" "A lean, hungry-looking wolf with matted grey fur."
+                  |> fun wolf -> { wolf with Concept = "wolf" }
+
+              let shadow =
+                  npc
+                      "cave-dweller"
+                      "Cave Dweller"
+                      "A massive, hunched silhouette with glowing eyes peering from the cave mouth"
+
+              for character in party opened @ party greyhollow @ party bell @ [ tam; wolf; shadow ] do
+                  let (CharacterId id) = character.Id
+                  snapshot $"prompt-portrait-{id}.txt" (portraitPrompt engraving character)
+
+              let shot =
+                  { Shot =
+                      "Hilde kneels in the dim torchlight, examining a rusted helmet among white bones, while Pip watches."
+                    Mood = "Somber" }
+
+              let place = World.tryLocation greyhollow.PartyLocation greyhollow
+              snapshot "prompt-page-greyhollow.txt" (pagePrompt engraving shot place (party greyhollow))
+              snapshot "prompt-cover-greyhollow.txt" (coverPrompt engraving "Under Greyhollow" place (party greyhollow))
           }
 
           test "cover cast: the standing party in sheet order, at most four (#38)" {
