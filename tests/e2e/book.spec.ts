@@ -526,6 +526,15 @@ test.describe("the new-story wizard", () => {
   const wizard = (page: BrowserPage) => page.locator("form.wizard");
   const card = (page: BrowserPage, index: number) => page.locator(".character-card").nth(index);
 
+  test("Enter moves to the next field and begins the tale only from the last one (#153)", async ({ page }) => {
+    await openWizard(page);
+    await wizard(page).locator("[name=title]").fill("The Lantern Road");
+    await wizard(page).locator("[name=title]").press("Enter");
+    await expect(wizard(page)).toBeVisible();
+    await expect(page.locator(".wizard-errors li")).toHaveCount(0);
+    await expect(wizard(page).locator("[name=genre]")).toBeFocused();
+  });
+
   test("offers Core's classes, keeps the array a permutation, and lists every reason it is refused", async ({ page }) => {
     await openWizard(page);
     await expect(card(page, 0).locator("select[name=class] option")).toHaveCount(12);
