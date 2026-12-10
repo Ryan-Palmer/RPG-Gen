@@ -434,6 +434,121 @@ let tests =
               Expect.isEmpty moving.Pending "fresh prose is not a stall"
           }
 
+          test "a stall is nudged once: the stuck pages after it bring no other complication (#164)" {
+              let slow = { clock with Every = 9 }
+
+              let ahead =
+                  { clock with
+                      Name = "The tide takes the wreck"
+                      Owner = None
+                      Filled = 1
+                      Every = 9 }
+
+              let both =
+                  { notebook with
+                      Clocks = [ slow; ahead ] }
+
+              for stuckPages in [ 3; 4 ] do
+                  let pages = story both [ for _ in 0..stuckPages -> [], loop ]
+                  Expect.equal (Pacing.stuckRun pages) stuckPages "the stall goes on"
+                  let after = Notebook.advance pages Notebook.noAnswers
+                  Expect.isEmpty after.Pending $"no note after {stuckPages} stuck pages"
+                  Expect.equal (after.Clocks |> List.map _.Filled) [ 0; 1 ] "no clock ticked"
+
+              let none = { notebook with Clocks = [] }
+              let bare = Notebook.advance (story none [ for _ in 0..3 -> [], loop ]) Notebook.noAnswers
+              Expect.isEmpty bare.Pending "nor a second complication from the scene"
+
+              // An unstuck page ends the stall; the next one is nudged again.
+              let second = story both [ [], loop; [], loop; [], loop; [], loop; [], fresh[0]; [], loop; [], loop ]
+              Expect.equal (Pacing.stuckRun second) 2 "a new stall, two pages long"
+
+              Expect.equal
+                  (Notebook.advance second Notebook.noAnswers).Pending
+                  [ Complication(Some "the buyer's cart arrives") ]
+                  "its own complication"
+          }
+
+          test "an agenda lasts only while its owner has a running clock (#164)" {
+              let wants = notebook.Agendas
+
+              let waiting = Notebook.advance (story notebook (quiet 1)) Notebook.noAnswers
+              Expect.equal waiting.Agendas wants "Tam's plan is running"
+
+              let nearlyDone =
+                  { notebook with
+                      Clocks = [ { clock with Filled = 2; Waited = 1 } ] }
+
+              let finished = Notebook.advance (story nearlyDone (quiet 1)) Notebook.noAnswers
+              Expect.isFalse (Notebook.running finished.Clocks[0]) "the plan is done"
+              Expect.isEmpty finished.Agendas "so what Tam wanted is over"
+
+              let world = Evolve.fold (Evolve.ofPages (story nearlyDone (quiet 1))) [ NotebookUpdated finished ]
+              Expect.isEmpty (Notebook.agendasHere world) "and the Resolver is no longer told it"
+
+              let killed =
+                  Notebook.advance (story notebook [ [ LifeChanged(tam, Dead) ], fresh[0] ]) Notebook.noAnswers
+
+              Expect.isEmpty killed.Agendas "a stopped clock's agenda goes too"
+
+              let twoPlans =
+                  { notebook with
+                      Clocks =
+                          [ { clock with Filled = 2; Waited = 1 }
+                            { clock with
+                                Name = "Tam buys the reeve's silence"
+                                Every = 9 } ] }
+
+              let oneLeft = Notebook.advance (story twoPlans (quiet 1)) Notebook.noAnswers
+              Expect.equal (oneLeft.Clocks |> List.map Notebook.running) [ false; true ] "one plan done, one running"
+              Expect.equal oneLeft.Agendas wants "Tam still has a plan"
+
+              let stray =
+                  { notebook with
+                      Agendas = wants.Add(CharacterId "wolf", "to be left alone") }
+
+              Expect.equal
+                  (Notebook.advance (story stray (quiet 1)) Notebook.noAnswers).Agendas
+                  wants
+                  "an agenda with no clock behind it is dropped"
+          }
+
+          test "the plotter is shown what is in play and the newest of what is finished (#164)" {
+              let earnedOn page : Secret =
+                  { secret with
+                      Truth = $"truth {page}"
+                      EarnedOn = Some page }
+
+              let finishedClock name : ProgressClock = { clock with Name = name; Filled = 3 }
+
+              let long =
+                  { notebook with
+                      Secrets = [ earnedOn 9; earnedOn 2; secret; earnedOn 30; earnedOn 4; earnedOn 12 ]
+                      Clocks =
+                          [ finishedClock "first"
+                            { clock with
+                                Name = "halted"
+                                Stopped = true }
+                            clock
+                            finishedClock "third"
+                            finishedClock "fourth" ] }
+
+              Expect.equal (Notebook.openSecrets long) [ secret ] "the one not yet earned"
+
+              Expect.equal
+                  (Notebook.pastSecrets long |> List.map _.Truth)
+                  [ "truth 9"; "truth 12"; "truth 30" ]
+                  "the three earned last, the newest last"
+
+              Expect.equal
+                  (Notebook.pastClocks long |> List.map _.Name)
+                  [ "halted"; "third"; "fourth" ]
+                  "the three finished last"
+
+              Expect.equal (Notebook.pastSecrets notebook) [] "none earned yet"
+              Expect.equal (Notebook.pastClocks notebook) [] "none finished yet"
+          }
+
           test "an answered scene is closed and the plotter is asked for the next" {
               let after =
                   Notebook.advance
@@ -609,4 +724,4 @@ let tests =
               && after.Secrets[0].Clues.Length = secret.Clues.Length
               && after.Clocks.Length = notebook.Clocks.Length
               && after.Clocks |> List.forall (fun moved -> moved.Filled >= 0 && moved.Filled <= moved.Steps.Length)
-              && after.Agendas = notebook.Agendas ]
+              && after.Agendas = (if Notebook.running after.Clocks[0] then notebook.Agendas else Map.empty) ]

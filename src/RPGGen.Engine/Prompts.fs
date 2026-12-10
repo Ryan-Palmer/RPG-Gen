@@ -1431,17 +1431,19 @@ let private siteWords (world: World) (site: ClueSite) =
         $"on {thingName}"
     | Anywhere how -> if String.IsNullOrWhiteSpace how then "anywhere" else $"anywhere: {how}"
 
-/// The whole notebook for the plotter, the hidden parts included: what it must build on and not repeat.
+/// The notebook for the plotter, the hidden parts included: what it must build on and not repeat. What is in play is
+/// whole (the secrets not yet earned with their clues, the running clocks with their steps); what is finished is one
+/// line each, the newest `Notebook.pastShown` only (#164), so the text does not grow with the story.
 let notebookText (world: World) =
     let notebook = world.Notebook
 
-    let secretLines (secret: Secret) =
-        let state =
-            match secret.EarnedOn with
-            | Some page -> $"known to the party since page {page}"
-            | None -> "not yet known"
+    let pastSecret (secret: Secret) =
+        match secret.EarnedOn with
+        | Some page -> $"- {secret.Truth} (known to the party since page {page})"
+        | None -> $"- {secret.Truth}"
 
-        $"- {secret.Truth} ({state})"
+    let openSecret (secret: Secret) =
+        $"- {secret.Truth} (not yet known)"
         :: [ for clue in secret.Clues ->
                  let found =
                      match clue.FoundOn with
@@ -1450,15 +1452,16 @@ let notebookText (world: World) =
 
                  $"  clue: {clue.Text} ({siteWords world clue.Site}{found})" ]
 
-    let clockLines (clock: ProgressClock) =
-        let owner = clock.Owner |> Option.map (fun owner -> $", {name world owner}'s") |> Option.defaultValue ""
+    let owner (clock: ProgressClock) =
+        clock.Owner |> Option.map (fun owner -> $", {name world owner}'s") |> Option.defaultValue ""
 
-        let state =
-            if clock.Stopped then "stopped"
-            elif clock.Filled >= clock.Steps.Length then "done"
-            else $"{clock.Filled} of {clock.Steps.Length} steps done"
+    let pastClock (clock: ProgressClock) =
+        match clock.Stopped, List.tryLast clock.Steps with
+        | false, Some outcome -> $"- {clock.Name}{owner clock} (done: {outcome})"
+        | _ -> $"- {clock.Name}{owner clock} (stopped)"
 
-        $"- {clock.Name}{owner} ({state})"
+    let runningClock (clock: ProgressClock) =
+        $"- {clock.Name}{owner clock} ({clock.Filled} of {clock.Steps.Length} steps done)"
         :: [ for index, step in List.indexed clock.Steps ->
                  let mark = if index < clock.Filled then "done" else "to come"
                  $"  {index + 1}. {step} ({mark})" ]
@@ -1466,8 +1469,16 @@ let notebookText (world: World) =
     let section title (lines: string list) = if lines.IsEmpty then [] else title :: lines
 
     let lines =
-        [ yield! section "SECRETS:" (notebook.Secrets |> List.collect secretLines)
-          yield! section "CLOCKS:" (notebook.Clocks |> List.collect clockLines)
+        [ yield!
+              section
+                  "SECRETS:"
+                  ((Notebook.pastSecrets notebook |> List.map pastSecret)
+                   @ (Notebook.openSecrets notebook |> List.collect openSecret))
+          yield!
+              section
+                  "CLOCKS:"
+                  ((Notebook.pastClocks notebook |> List.map pastClock)
+                   @ (Notebook.runningClocks notebook |> List.collect (snd >> runningClock)))
           yield!
               section
                   "WHAT PEOPLE WANT:"

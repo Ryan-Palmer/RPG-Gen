@@ -63,7 +63,8 @@ module Notebook =
     let maxRunningClocks = 2
 
     /// Stuck turn pages in a row (Pacing.stuckRun) that call for a complication: one short of a stall (#122), so the
-    /// nudge comes before the metric counts one.
+    /// nudge comes before the metric counts one. Once for each run of stuck pages (#164): the pages that stay stuck
+    /// after it get no second one.
     let nudgeAfter = Pacing.stallLength - 1
 
     /// Turn pages after which a scene has run long.
@@ -79,6 +80,11 @@ module Notebook =
 
     /// The longest line the notebook keeps.
     let maxLine = 240
+
+    /// Finished entries the plotter is still shown, the newest of each kind (#164): earned secrets, and clocks that
+    /// are done or stopped. Older ones stay in the notebook and leave the prompt, so the prompt does not grow with
+    /// the story.
+    let pastShown = 3
 
     let pagesPerStep (pace: Plot.Pace) =
         match pace with
@@ -163,6 +169,18 @@ module Notebook =
     /// Turn pages played since the scene was written.
     let sceneAge (pages: Page list) (scene: Scene) =
         pages |> List.filter (fun page -> page.Number > scene.Began && page.Round.IsNone) |> List.length
+
+    let private newest (count: int) (entries: 'entry list) = entries |> List.skip (max 0 (entries.Length - count))
+
+    /// The secrets not yet earned, in the notebook's order.
+    let openSecrets (notebook: DmNotebook) = notebook.Secrets |> List.filter (earned >> not)
+
+    /// The last `pastShown` secrets the party earned, the newest last.
+    let pastSecrets (notebook: DmNotebook) =
+        notebook.Secrets |> List.filter earned |> List.sortBy _.EarnedOn |> newest pastShown
+
+    /// The last `pastShown` clocks that are done or stopped, in the notebook's order (the order they were written).
+    let pastClocks (notebook: DmNotebook) = notebook.Clocks |> List.filter (running >> not) |> newest pastShown
 
     /// The running clocks, by their place in the notebook.
     let runningClocks (notebook: DmNotebook) = notebook.Clocks |> List.indexed |> List.filter (snd >> running)
@@ -300,7 +318,9 @@ module Notebook =
     ///   turn up anywhere from now on (`stranded`).
     /// - A clock whose owner is dead stops. A hindered clock starts its wait again. Any other running clock waits one
     ///   more page, and ticks when it has waited `Every` pages or the party took a long rest.
-    /// - After `nudgeAfter` stuck pages in a row, the fullest running clock ticks now, as a complication.
+    /// - On the page that makes `nudgeAfter` stuck pages in a row, the fullest running clock ticks now, as a
+    ///   complication. Later stuck pages of the same run bring no other (#164).
+    /// - An agenda is kept only while its owner has a running clock (#164).
     /// - An answered scene is closed.
     /// The pending notes are replaced. After a round page nothing moves: a fight is not judged, and the notes wait.
     let advance (pages: Page list) (answers: Answers) : DmNotebook =
@@ -321,7 +341,7 @@ module Notebook =
                     | Some owner when running clock && not (alive world owner) -> { clock with Stopped = true }
                     | _ -> clock)
 
-            let nudged = if Pacing.stuckRun pages >= nudgeAfter then Some(fullest stopped) else None
+            let nudged = if Pacing.stuckRun pages = nudgeAfter then Some(fullest stopped) else None
 
             let clocks, notes =
                 stopped
@@ -347,8 +367,12 @@ module Notebook =
                 | Some scene when answers.SceneAnswered -> None, [ SceneOver scene.Question ]
                 | scene -> scene, []
 
+            let planning (owner: CharacterId) =
+                clocks |> List.exists (fun clock -> running clock && clock.Owner = Some owner)
+
             { marked with
                 Clocks = clocks
+                Agendas = marked.Agendas |> Map.filter (fun owner _ -> planning owner)
                 Scene = scene
                 Pending = over @ complication @ List.choose id notes }
 

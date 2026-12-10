@@ -71,7 +71,8 @@ non-player. The enum is never empty, so a plan has a valid schema in a world wit
 **After each page (the plot step).** It runs where the chronicle runs: after the page is stored and its picture
 drawn, under the story's pen, so the next turn waits for it. A failure never costs the page: the notebook stays
 as it was and the step is due again after the next page. On a round page only the plotter runs (if something is
-missing); a fight is not judged.
+missing); a fight is not judged. On a page with a new chronicle entry the step reads the pages with that entry, on
+the server as in the eval runner (#164).
 
 1. **Side questions** about the page just written (the player's words and the beat):
    - scene answered? (one question);
@@ -87,11 +88,15 @@ missing); a fight is not judged.
      long rest on the page ticks every running clock. A hindered clock starts its wait again. A clock whose
      owner is dead stops. A full clock is done;
    - a stall (2 stuck turn pages in a row, the #122 test; `Notebook.nudgeAfter`, one short of the metric's 3) ticks the fullest running clock and its step becomes a
-     `Complication` note. With no clock, the note asks for a complication from the scene;
+     `Complication` note. With no clock, the note asks for a complication from the scene. Once for each stall:
+     only the page that makes the run 2 pages long nudges; the stuck pages after it bring no other (#164);
+   - an agenda is kept only while its owner has a running clock (#164);
    - an answered scene is closed with a `SceneOver` note.
 3. **Plotter**, only when something is missing: no scene, no unearned secret, or no running clock. Code keeps
    what it asked for and drops the rest. Code checks the drafts: 2 or 3 clues per secret, 2 to 6 steps per
-   clock, no clue sited on a party member, one line each, length limits.
+   clock, no clue sited on a party member, one line each, length limits. The plotter is shown what is in play
+   whole (unearned secrets with clues, running clocks with steps) and the newest 3 finished secrets and clocks
+   as one line each (`Notebook.pastShown`, #164), so its request does not grow with the story.
 
 The opening page has an empty notebook, so the plotter writes the first plan after it.
 
@@ -229,7 +234,8 @@ longest stuck run 6 and 6 (`-113627-passive-a`, `-115111-passive-b`, one commit:
    to days. A deadline in game time ("at midnight") is not built.
 3. **Pacing stays off by default** until the A/B passes; only then does `--pacing on` become the default.
 4. **The nudge comes after 2 stuck pages** (`Notebook.nudgeAfter`), one short of the 3 that the stall metric counts,
-   so that it acts before a stall forms.
+   so that it acts before a stall forms. One nudge for each stall (#164). If the plot step is missed on that one
+   page (its deadline, a crash), that stall gets no nudge: no state is kept for it.
 
 **Notes:**
 
