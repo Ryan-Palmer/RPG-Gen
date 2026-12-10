@@ -487,7 +487,8 @@ Resolver brings on a newcomer instead of using someone already there; only 9 of 
 the re-created name.
 
 Applying it to a saved run: `RPGGen.Eval rescore <run> [--out <file>]` recomputes every story metric from
-`pages.jsonl` with the current code (failures and retries from the original scorecard) and writes
+`pages.jsonl` with the current code (failures and retries from the original scorecard, whose every story it keeps, a
+failed opening with no pages too, since #140) and writes
 `rescore.json` beside the scorecard, which is left alone. On 8 Dec it reproduced every existing `Overall`
 metric of all 17 saved runs exactly and gave the same re-creation pages and stories as the script. If old
 pages stop reading as the current `Page` type, the script is the instrument.
