@@ -29,6 +29,7 @@
     <Compile Include="RoundPageTests.fs" />
     <Compile Include="DeathSaveTests.fs" />
     <Compile Include="NotebookTests.fs" />
+    <Compile Include="FoeAiTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 
