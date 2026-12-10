@@ -1,0 +1,230 @@
+// The narration read aloud (#14). The server reads each new page aloud and sends its sound over one WebSocket
+// (/api/voice) to every open page: a JSON line as each sentence begins, then the sentence's 16-bit mono PCM as binary
+// frames, then a line once the page's audio is saved (voice/<n>.wav in the story folder). This plays the sound of the
+// page on view with Web Audio: live while it is spoken, the saved file when the reader turns back to a page, or when
+// they ask for it again. Mute keeps playing silently, and is remembered.
+//
+// The player's state is on #voice for tests and styles: data-state (idle, live or saved), data-page (the page
+// playing), data-heard (sound chunks played since it began) and data-on (the server has a voice).
+import { storyFile } from "./api.js";
+
+type Said =
+  | { kind: "hello"; on: boolean }
+  | { kind: "sentence"; story: string; page: number; index: number; text: string; rate: number }
+  | { kind: "saved"; story: string; page: number; audio: string }
+  | { kind: "dropped" | "silent"; story: string; page: number };
+
+/** The page the reader has on view: its story, number and saved audio, if any. */
+interface OnView {
+  storyId: string;
+  number: number;
+  audio?: string;
+}
+
+type PlayState = "idle" | "live" | "saved";
+
+const storageKey = "rpggen.voice";
+
+export class Voice {
+  private context?: AudioContext;
+  private gain?: GainNode;
+  private sources: AudioBufferSourceNode[] = [];
+  /** When the next live chunk starts, on the context's clock. */
+  private nextAt = 0;
+  private view?: OnView;
+  /** The rate of the live sentence for the page on view; unset when what arrives is for another page. */
+  private liveRate?: number;
+  /** The live page is over (saved, dropped or silent): the player goes idle once its sound has played. */
+  private liveOver = false;
+  /** Bumped by every stop: a saved file that arrives after a stop is not played. */
+  private generation = 0;
+  private muted = localStorage.getItem(storageKey) === "muted";
+  private heard = 0;
+
+  /** The server saved a page's audio: the page can now be read again. */
+  onSaved?: (storyId: string, number: number, audio: string) => void;
+
+  constructor(
+    private readonly root: HTMLElement,
+    private readonly muteButton: HTMLButtonElement,
+    private readonly replayButton: HTMLButtonElement,
+  ) {
+    muteButton.addEventListener("click", () => this.setMuted(!this.muted));
+    replayButton.addEventListener("click", () => this.replay());
+    // Browsers start sound only after a gesture: every click or key lets the context run.
+    const unlock = () => void this.context?.resume();
+    document.addEventListener("pointerdown", unlock, true);
+    document.addEventListener("keydown", unlock, true);
+    this.setMuted(this.muted);
+    this.setState("idle");
+    this.connect();
+  }
+
+  /** The reader has page `number` of `storyId` on view (unset: no story). A different page stops what plays, and with
+   *  `play` its saved audio is read (a page turned to). The same page again only learns its audio. */
+  show(storyId: string | undefined, number: number, audio: string | undefined, play = false): void {
+    const view = this.view;
+    if (storyId === undefined) {
+      this.view = undefined;
+      this.stop();
+    } else if (view && view.storyId === storyId && view.number === number) {
+      if (audio) view.audio = audio;
+    } else {
+      this.stop();
+      this.view = { storyId, number, audio };
+      if (play && audio && !this.muted) void this.playSaved();
+    }
+    this.replayButton.disabled = !this.view?.audio;
+  }
+
+  /** Read the page on view again from its saved audio. */
+  replay(): void {
+    if (!this.view?.audio) return;
+    this.stop();
+    void this.playSaved();
+  }
+
+  private setMuted(muted: boolean): void {
+    this.muted = muted;
+    if (muted) localStorage.setItem(storageKey, "muted");
+    else localStorage.removeItem(storageKey);
+    if (this.gain) this.gain.gain.value = muted ? 0 : 1;
+    this.root.dataset.muted = String(muted);
+    this.muteButton.setAttribute("aria-pressed", String(muted));
+    this.muteButton.title = muted ? "The storyteller is muted" : "Mute the storyteller";
+  }
+
+  private setState(state: PlayState, page?: number): void {
+    this.root.dataset.state = state;
+    if (page === undefined) delete this.root.dataset.page;
+    else this.root.dataset.page = String(page);
+    this.root.dataset.heard = String(this.heard);
+  }
+
+  private audio(): { context: AudioContext; gain: GainNode } {
+    if (!this.context || !this.gain) {
+      this.context = new AudioContext();
+      this.gain = this.context.createGain();
+      this.gain.gain.value = this.muted ? 0 : 1;
+      this.gain.connect(this.context.destination);
+    }
+    void this.context.resume();
+    return { context: this.context, gain: this.gain };
+  }
+
+  /** Stop whatever plays. */
+  private stop(): void {
+    this.generation++;
+    for (const source of this.sources) {
+      source.onended = null;
+      try {
+        source.stop();
+      } catch {
+        // never started
+      }
+    }
+    this.sources = [];
+    this.nextAt = 0;
+    this.liveRate = undefined;
+    this.liveOver = false;
+    this.heard = 0;
+    this.setState("idle");
+  }
+
+  private play(buffer: AudioBuffer, at: number, state: PlayState): void {
+    const { context, gain } = this.audio();
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    source.connect(gain);
+    source.onended = () => {
+      this.sources = this.sources.filter((playing) => playing !== source);
+      if (!this.sources.length && (state === "saved" || this.liveOver)) this.setState("idle");
+    };
+    this.sources.push(source);
+    source.start(at);
+    this.heard++;
+    this.setState(state, this.view?.number);
+  }
+
+  private async playSaved(): Promise<void> {
+    const view = this.view;
+    if (!view?.audio) return;
+    const generation = this.generation;
+    try {
+      const response = await fetch(storyFile(view.storyId, view.audio));
+      if (!response.ok) return;
+      const bytes = await response.arrayBuffer();
+      const { context } = this.audio();
+      const buffer = await context.decodeAudioData(bytes);
+      if (generation !== this.generation) return;
+      this.play(buffer, context.currentTime, "saved");
+    } catch {
+      // A file that cannot be read leaves the page silent.
+    }
+  }
+
+  /** A chunk of the live sentence, played straight after the one before. */
+  private playLive(bytes: ArrayBuffer, rate: number): void {
+    const samples = new Int16Array(bytes, 0, Math.floor(bytes.byteLength / 2));
+    if (!samples.length) return;
+    const { context } = this.audio();
+    const buffer = context.createBuffer(1, samples.length, rate);
+    const channel = buffer.getChannelData(0);
+    samples.forEach((sample, index) => (channel[index] = sample / 32768));
+    const at = Math.max(this.nextAt, context.currentTime + 0.05);
+    this.nextAt = at + buffer.duration;
+    this.play(buffer, at, "live");
+  }
+
+  private onView(story: string, page: number): boolean {
+    return this.view?.storyId === story && this.view.number === page;
+  }
+
+  private hear(said: Said): void {
+    switch (said.kind) {
+      case "hello":
+        this.root.dataset.on = String(said.on);
+        break;
+      case "sentence":
+        // Live only for the page on view, and not over its saved audio being read.
+        if (this.onView(said.story, said.page) && this.root.dataset.state !== "saved") {
+          this.liveRate = said.rate;
+          this.liveOver = false;
+        } else this.liveRate = undefined;
+        break;
+      case "saved":
+        this.onSaved?.(said.story, said.page, said.audio);
+        if (this.onView(said.story, said.page)) {
+          this.show(said.story, said.page, said.audio);
+          this.finishLive();
+        }
+        break;
+      default:
+        if (this.onView(said.story, said.page)) this.finishLive();
+        break;
+    }
+  }
+
+  private finishLive(): void {
+    if (this.root.dataset.state !== "live") return;
+    this.liveOver = true;
+    this.liveRate = undefined;
+    if (!this.sources.length) this.setState("idle");
+  }
+
+  private connect(): void {
+    const socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/voice`);
+    socket.binaryType = "arraybuffer";
+    socket.addEventListener("message", (event: MessageEvent<string | ArrayBuffer>) => {
+      if (typeof event.data === "string") {
+        try {
+          this.hear(JSON.parse(event.data) as Said);
+        } catch {
+          // not ours
+        }
+      } else if (this.liveRate) this.playLive(event.data, this.liveRate);
+    });
+    // The server went away (or let a slow page go): try again a little later.
+    socket.addEventListener("close", () => window.setTimeout(() => this.connect(), 3000));
+  }
+}

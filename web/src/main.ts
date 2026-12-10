@@ -12,6 +12,7 @@ import type { PanelName } from "./panels.js";
 import { bookAddress } from "./bind.js";
 import { Quill } from "./quill.js";
 import { createWizard } from "./wizard.js";
+import { Voice } from "./voice.js";
 
 const book = new Book(byId("book"), byId("spread"), byId("left-page"), byId("right-page"));
 const form = byId<HTMLFormElement>("turn");
@@ -25,6 +26,8 @@ const previous = byId<HTMLButtonElement>("previous");
 const next = byId<HTMLButtonElement>("next");
 const panel = byId("panel");
 const panelBody = byId("panel-body");
+// The narration read aloud (#14): live as it is spoken, and again from its saved audio.
+const voice = new Voice(byId("voice"), byId<HTMLButtonElement>("voice-mute"), byId<HTMLButtonElement>("voice-replay"));
 // "Previously..." (#49): the recap card, shown when a story is reopened at its latest page.
 const previously = new Previously(byId("previously"));
 
@@ -129,8 +132,23 @@ function updateControls(): void {
       ? "What does the party do?"
       : "Return to the latest page to write.";
   writeHash();
+  voiceFollows();
   if (state.panel === "journal") renderPanel();
 }
+
+/** Tell the voice which page is on view; `play`: the reader turned to it, so its saved audio is read. */
+function voiceFollows(play = false): void {
+  const id = state.view?.Header.Id;
+  const page = state.pages[state.index];
+  if (id && page) voice.show(id, page.Number, page.Audio, play);
+}
+
+voice.onSaved = (storyId, number, audio) => {
+  if (state.view?.Header.Id !== storyId) return;
+  const withAudio = (page: Page): Page => (page.Number === number ? { ...page, Audio: audio } : page);
+  state.view = { ...state.view, Pages: state.view.Pages.map(withAudio) };
+  state.pages = state.pages.map(withAudio);
+};
 
 function writeHash(): void {
   const id = state.view?.Header.Id;
@@ -168,6 +186,7 @@ async function goTo(index: number): Promise<void> {
   const focused = document.activeElement;
   previously.hide();
   state.index = target;
+  voiceFollows(true);
   const turned = book.turn(direction, spreadAt(target));
   updateControls();
   await turned;
@@ -464,6 +483,7 @@ async function beginStory(beginning: api.Beginning): Promise<boolean> {
   const previousId = state.view?.Header.Id;
   const page = draft(0, "");
   state.view = undefined;
+  voice.show(undefined, 0, undefined);
   state.live?.dispose();
   const title = "World" in beginning ? beginning.World.Title.trim() || "A New Tale" : "A New Tale";
   const live = new LivePage(page, { storyId: "", title });
@@ -501,7 +521,11 @@ async function beginStory(beginning: api.Beginning): Promise<boolean> {
           feed(live, event);
         }
       },
-      (opened) => (storyId = opened.headers.get("X-Story-Id") ?? undefined),
+      (opened) => {
+        storyId = opened.headers.get("X-Story-Id") ?? undefined;
+        // The opening is read aloud as it is written: listen for it now.
+        if (storyId) voice.show(storyId, 0, undefined);
+      },
     );
     if (shown && storyId) {
       await shown;
