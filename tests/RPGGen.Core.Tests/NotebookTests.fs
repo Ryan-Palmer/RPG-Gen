@@ -112,7 +112,7 @@ let private plan: Plot.Plan =
                   Where = Anywhere "anyone who rings a bell near it sees this" } ] } ]
       Clocks =
         [ { Name = "The tide takes the wreck"
-            Owner = None
+            Owner = OwnerId Notebook.nobody
             Wants = ""
             Steps = [ "the hull shifts"; "the mast goes under"; "the wreck is gone" ]
             Pace = Plot.Steady } ]
@@ -402,14 +402,14 @@ let tests =
 
               let tooFewSteps: Plot.Clock =
                   { Name = "A storm"
-                    Owner = Some miraId
+                    Owner = OwnerId "mira"
                     Wants = "nothing"
                     Steps = [ "it breaks" ]
                     Pace = Plot.Fast }
 
               let long: Plot.Clock =
                   { Name = "Tam's debt"
-                    Owner = Some tam
+                    Owner = OwnerId "old-tam"
                     Wants = "to pay off the reeve"
                     Steps = [ for step in 1..9 -> $"step {step}" ]
                     Pace = Plot.Fast }
@@ -417,7 +417,7 @@ let tests =
               let byMira =
                   { long with
                       Name = "Mira's plan"
-                      Owner = Some miraId }
+                      Owner = OwnerId "mira" }
 
               let merged =
                   Notebook.merge

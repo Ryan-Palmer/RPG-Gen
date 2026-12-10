@@ -26,6 +26,12 @@ type Place = Place of string
 [<Struct>]
 type Destination = Destination of string
 
+/// Whose plan a notebook clock is, as the plotter writes it (#30): "nobody" (a danger no one owns) or the id of a living
+/// non-player. One string with its own enum, like Place: an optional id would leave a clock with no valid shape in a
+/// world with no non-players yet (Engine `Schema.fs`: an empty enum drops whatever holds it).
+[<Struct>]
+type OwnerId = OwnerId of string
+
 // ---------- Role ids (docs/combat-rounds.md §5, §6) ----------
 // A schema gives every field of one id type the same enum, so a fight's model-facing types use one wrapper per role,
 // each with its own list (Engine `Schema.Ids.forFight`). Code maps them back to CharacterId / LocationId.

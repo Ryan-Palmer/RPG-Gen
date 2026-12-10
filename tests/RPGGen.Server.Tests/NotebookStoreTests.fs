@@ -110,3 +110,101 @@ let tests =
               withStory 1 (fun stories ->
                   Expect.isError (Store.appendNotebook stories "no-such-story" 0 DmNotebook.Empty) "refused")
           } ]
+
+/// Write `next` after `before` through the server's page step, with `calls` as the plot step's model.
+let private written
+    (stories: Store.StoriesRoot)
+    (calls: Pipeline.Plotter)
+    (log: string -> unit)
+    (before: Page list)
+    (next: Page)
+    (emit: Pipeline.TurnEvent -> unit)
+    =
+    let engraver =
+        RPGGen.Server.Pictures.none ()
+        |> RPGGen.Server.Pictures.withPlotter (RPGGen.Server.Plots.recorder calls stories log)
+
+    let writer (send: RPGGen.Server.Backend.Emit) (_: System.Threading.CancellationToken) =
+        send (Pipeline.PageReady next)
+        System.Threading.Tasks.Task.FromResult(Ok next)
+
+    RPGGen.Server.Pictures.pageThenPicture
+        engraver
+        stories
+        header
+        before
+        writer
+        ignore
+        emit
+        System.Threading.CancellationToken.None
+
+[<Tests>]
+let stepTests =
+    testList
+        "notebook on the server"
+        [ testTask "the plot step runs after a stored page, records the notebook and tells the page nothing" {
+              let root = Path.Combine(Path.GetTempPath(), $"rpggen-plots-{Guid.NewGuid():N}")
+              let stories = Store.StoriesRoot root
+
+              try
+                  Expect.isOk (Store.create stories header) "created"
+                  let events = Collections.Concurrent.ConcurrentQueue<Pipeline.TurnEvent>()
+                  let logged = Collections.Concurrent.ConcurrentQueue<string>()
+                  let fake = RPGGen.Server.FakeEngine.plotter
+
+                  // The opening: the plotter writes the first plan.
+                  let! opened = written stories fake logged.Enqueue [] (page 0) events.Enqueue
+                  Expect.isOk opened "the opening"
+                  let afterOpening = (load stories header.Id).World.Notebook
+
+                  Expect.equal
+                      (afterOpening.Scene |> Option.map _.Question)
+                      (Some RPGGen.Server.FakeEngine.plan.Scene.Question)
+                      "the first scene is recorded after the opening"
+
+                  Expect.equal afterOpening.Clocks.Length 1 "and the clock"
+
+                  // A turn page: the clock waits one page, by code.
+                  let before = (load stories header.Id).Pages
+                  let! turned = written stories fake logged.Enqueue before (page 1) events.Enqueue
+                  Expect.isOk turned "the turn"
+                  let story = load stories header.Id
+                  Expect.equal story.World.Notebook.Clocks[0].Waited 1 "the clock waited a page"
+                  Expect.equal (story.Pages |> List.map _.Plotted.IsSome) [ true; true ] "a line for each page"
+                  Expect.isEmpty logged "nothing went wrong"
+
+                  // Nothing of the notebook is in what the players are sent.
+                  let sent =
+                      events
+                      |> Seq.map (RPGGen.Server.StoryView.eventForPlayers >> Json.serialize)
+                      |> String.concat "\n"
+
+                  Expect.isFalse (sent.Contains "fake engine's") "no notebook text in the stream"
+                  Expect.isFalse (sent.Contains "Plotted\":{") "no notebook on a page"
+              finally
+                  if Directory.Exists root then
+                      Directory.Delete(root, true)
+          }
+
+          testTask "a plot step that fails never costs the page" {
+              let root = Path.Combine(Path.GetTempPath(), $"rpggen-plots-{Guid.NewGuid():N}")
+              let stories = Store.StoriesRoot root
+
+              try
+                  Expect.isOk (Store.create stories header) "created"
+                  let logged = Collections.Concurrent.ConcurrentQueue<string>()
+
+                  let broken: Pipeline.Plotter =
+                      { Odds = fun _ _ _ _ -> failwith "the model is away"
+                        Plan = fun _ _ _ -> System.Threading.Tasks.Task.FromResult(Error "the model is away")
+                        Scene = fun _ _ -> System.Threading.Tasks.Task.FromResult(Error "the model is away") }
+
+                  let! opened = written stories broken logged.Enqueue [] (page 0) ignore
+                  Expect.isOk opened "the page is written all the same"
+                  Expect.equal (load stories header.Id).Pages.Length 1 "and stored"
+                  Expect.equal (load stories header.Id).World.Notebook DmNotebook.Empty "with no notebook yet"
+                  Expect.stringContains (Seq.exactlyOne logged) "the plotter wrote nothing (the model is away)" "logged"
+              finally
+                  if Directory.Exists root then
+                      Directory.Delete(root, true)
+          } ]

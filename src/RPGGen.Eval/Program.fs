@@ -479,7 +479,14 @@ let main argv =
         let worn = not (rest |> List.contains "--no-worn-note")
         // The rolling chronicle (#29) during play, as the server writes it; `--no-chronicle` for the arm without.
         let chronicle = not (rest |> List.contains "--no-chronicle")
-        wait (Runner.run repoRoot set seeds label worn chronicle)
+        // The DM's notebook and the fail-forward note (#30): off unless asked for, so a plain run is the head arm.
+        let arm: Runner.Arm =
+            { WornNote = worn
+              Chronicle = chronicle
+              Notebook = rest |> List.contains "--notebook"
+              FailForward = rest |> List.contains "--fail-forward" }
+
+        wait (Runner.run repoRoot set seeds label arm)
     | [ "dump"; folder ] ->
         // The sample world after its opening, its state slice, and the model schemas (for prompt experiments).
         let events =

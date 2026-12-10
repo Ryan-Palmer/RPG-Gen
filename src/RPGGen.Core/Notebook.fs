@@ -19,7 +19,7 @@ module Plot =
     /// Someone's plan (or a danger) as a countdown: what they want, then the steps in order, the outcome last.
     type Clock =
         { Name: string
-          Owner: CharacterId option
+          Owner: OwnerId
           Wants: string
           Steps: string list
           Pace: Pace }
@@ -349,6 +349,14 @@ module Notebook =
                   Clues = clues
                   EarnedOn = None }
 
+    /// The word for a clock that is nobody's plan.
+    let nobody = "nobody"
+
+    /// A drafted owner, if they are a living non-player.
+    let private ownerOf (world: World) (OwnerId owner) =
+        Some(CharacterId owner)
+        |> Option.filter (fun id -> owner <> nobody && isNonPlayer world id && alive world id)
+
     let private clockOf (world: World) (draft: Plot.Clock) : (ProgressClock * string) option =
         let steps = tidyAll draft.Steps |> List.truncate maxSteps
 
@@ -358,7 +366,7 @@ module Notebook =
         | name ->
             Some(
                 { Name = name
-                  Owner = draft.Owner |> Option.filter (fun owner -> isNonPlayer world owner && alive world owner)
+                  Owner = ownerOf world draft.Owner
                   Steps = steps
                   Filled = 0
                   Every = pagesPerStep draft.Pace

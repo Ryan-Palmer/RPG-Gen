@@ -322,3 +322,30 @@ let load (folder: string) : Result<Store.Story, string> =
                 Error $"{full}: a canned story needs an opening and at least one turn"
             else
                 Ok story)
+
+/// The fake plotter's plan (#30): the same every time. A real plotter's words are never these, and none of them is
+/// ever shown to the reader.
+let plan: Plot.Plan =
+    { Secrets =
+        [ { Truth = "The fake engine's secret: the lighthouse keeper sold the lamp oil."
+            Clues =
+              [ { Clue = "The lamp room smells of fish oil, not whale oil."
+                  Where = Anywhere "anyone who climbs to the lamp notices it" }
+                { Clue = "A chandler's receipt for forty casks, signed by the keeper."
+                  Where = Anywhere "it turns up among any papers the party searches" } ] } ]
+      Clocks =
+        [ { Name = "The fake engine's clock: the light fails"
+            Owner = OwnerId Notebook.nobody
+            Wants = ""
+            Steps = [ "The lamp gutters at dusk."; "A ship strikes the rocks."; "The harbour closes." ]
+            Pace = Plot.Steady } ]
+      Scene =
+        { Question = "The fake engine's scene: will the party reach the cave before dark?"
+          Endings = [ "they reach it"; "night catches them on the cliff" ] } }
+
+/// The fake plot step's calls (#30, `--pacing on` with `--fake`): no side question is ever answered (so nothing is
+/// found, hindered or closed), and the plotter always writes `plan`. Clocks still tick by code.
+let plotter: Pipeline.Plotter =
+    { Odds = fun _ _ _ _ -> Task.FromResult [ None; None ]
+      Plan = fun _ _ _ -> Task.FromResult(Ok plan)
+      Scene = fun _ _ -> Task.FromResult(Ok({ Scene = plan.Scene }: Plot.NextScene)) }

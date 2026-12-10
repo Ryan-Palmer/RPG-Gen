@@ -169,6 +169,8 @@ type Engraver =
             Covers: CoverArtist option
             /// Writes the chronicle entry after a page, when one is due (#29), behind its picture.
             Chronicler: Chronicles.Chronicler option
+            /// Moves the DM's notebook on after a page (#30), behind its picture and chronicle entry.
+            Plotter: Plots.Plotter option
             Log: string -> unit
             /// The narration read aloud (#14): spoken around the picture, never while it is drawn.
             Voice: Voice.Voice
@@ -182,6 +184,7 @@ let engraver (illustrator: Illustrator) (log: string -> unit) =
     { Illustrator = Some illustrator
       Covers = None
       Chronicler = None
+      Plotter = None
       Log = log
       Voice = Voice.silent ()
       Drawing = ConcurrentDictionary() }
@@ -199,6 +202,7 @@ let none () =
     { Illustrator = None
       Covers = None
       Chronicler = None
+      Plotter = None
       Log = ignore
       Voice = Voice.silent ()
       Drawing = ConcurrentDictionary() }
@@ -212,6 +216,9 @@ let settled (engraver: Engraver) : Task = Task.WhenAll engraver.Drawing.Values
 let withChronicler (chronicler: Chronicles.Chronicler) (engraver: Engraver) =
     { engraver with
         Chronicler = Some chronicler }
+
+/// The engraver, also moving each story's notebook on after every page (#30), last of all.
+let withPlotter (plotter: Plots.Plotter) (engraver: Engraver) = { engraver with Plotter = Some plotter }
 
 /// Write a page, store it and show it, then draw its picture and write the chronicle entry when one is due (#29).
 /// `write` is the backend's opening or turn; its own PageReady is held until the page is stored, so PageReady always
@@ -293,7 +300,7 @@ let pageThenPicture
             return Error error
         | Ok page ->
             match engraver.Illustrator with
-            | None when not (Voice.isOn engraver.Voice) && engraver.Chronicler.IsNone ->
+            | None when not (Voice.isOn engraver.Voice) && engraver.Chronicler.IsNone && engraver.Plotter.IsNone ->
                 let stored = store page
                 stored |> Result.iter (Pipeline.PageReady >> emit)
                 return stored
@@ -343,6 +350,12 @@ let pageThenPicture
                             match! chronicler header story.Pages with
                             | Some line -> emit (Pipeline.ChronicleReady line)
                             | None -> ()
+                        | None -> ()
+
+                        // The DM's notebook (#30), last: the plot step reads the page just stored. Nothing is sent to
+                        // the page.
+                        match engraver.Plotter with
+                        | Some plotter -> do! plotter header story.Pages
                         | None -> ()
                     finally
                         letGo ()

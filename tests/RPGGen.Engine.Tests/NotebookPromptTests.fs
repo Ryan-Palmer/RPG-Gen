@@ -7,38 +7,39 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Engine
 
-let private opening =
-    Setup.opening Samples.compass |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+let opening = Setup.opening Samples.compass |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
 
 let private base' = Evolve.fold Evolve.empty opening
-let private mira = base'.Party.Head
-let private tam = CharacterId "old-tam"
-let private mill = LocationId "old-mill"
+let mira = base'.Party.Head
+let tam = CharacterId "old-tam"
+let mill = LocationId "old-mill"
 
-/// The compass opening with Old Tam on the beach and a mill elsewhere.
-let private world =
+/// The opening page's events: the compass opening, then Old Tam on the beach and a mill elsewhere.
+let setupEvents =
     let person = base'.Characters[mira]
     let place = base'.Locations[base'.PartyLocation]
 
-    Evolve.fold
-        base'
-        [ CharacterCreated
-              { person with
-                  Id = tam
-                  Name = "Old Tam"
-                  Kind = NonPlayer }
-          LocationCreated
-              { place with
-                  Id = mill
-                  Name = "Old Mill"
-                  Exits = [] } ]
+    opening
+    @ [ CharacterCreated
+            { person with
+                Id = tam
+                Name = "Old Tam"
+                Kind = NonPlayer }
+        LocationCreated
+            { place with
+                Id = mill
+                Name = "Old Mill"
+                Exits = [] } ]
 
-let private clue text site : Clue =
+/// The world after the opening page.
+let world = Evolve.fold Evolve.empty setupEvents
+
+let clue text site : Clue =
     { Text = text
       Site = site
       FoundOn = None }
 
-let private notebook: DmNotebook =
+let notebook: DmNotebook =
     { Secrets =
         [ { Truth = "hidden-truth-of-the-ferry"
             Clues =
@@ -62,9 +63,9 @@ let private notebook: DmNotebook =
               Began = 0 }
       Pending = [] }
 
-let private withNotebook (current: DmNotebook) = Evolve.fold world [ NotebookUpdated current ]
+let withNotebook (current: DmNotebook) = Evolve.fold world [ NotebookUpdated current ]
 
-let private blank number : Page =
+let blank number : Page =
     { Number = number
       Input = ""
       Actions = []
@@ -90,9 +91,9 @@ let private blank number : Page =
       Audio = None
       Timings = Map.empty }
 
-let private pages count = [ for number in 0 .. count - 1 -> blank number ]
+let pages count = [ for number in 0 .. count - 1 -> blank number ]
 
-let private roll actor success =
+let roll actor success =
     Checked(
         actor,
         SkillCheck Athletics,

@@ -217,6 +217,34 @@ let playOne (engine: Pipeline.Engine) (chronicle: bool) (scenario: Scenario) (se
                     | _ -> return pages
             }
 
+        // The pages with the DM's notebook as the plot step leaves it after the last of them (#30), when the engine's
+        // notebook is on: as the server does (Plots.recorder), the opening included. Its seconds go on the page's
+        // timings as "plot"; a plotter that wrote nothing is logged, and is asked again after the next page.
+        let plotted (pages: Page list) =
+            task {
+                if not engine.Notebook then
+                    return pages
+                else
+                    let stopwatch = Diagnostics.Stopwatch.StartNew()
+                    let! step = Pipeline.plotStep (Pipeline.plotter engine) pages CancellationToken.None
+                    let seconds = Math.Round(stopwatch.Elapsed.TotalSeconds, 2)
+
+                    match List.rev pages with
+                    | last :: earlier ->
+                        step.Problem
+                        |> Option.iter (fun problem ->
+                            log $"  {scenario.Name} s{seed} p{last.Number} NO PLOT: {problem}")
+
+                        return
+                            List.rev (
+                                { last with
+                                    Plotted = step.Notebook |> Option.orElse last.Plotted
+                                    Timings = last.Timings.Add("plot", seconds) }
+                                :: earlier
+                            )
+                    | [] -> return pages
+            }
+
         let opened () =
             task {
                 let! page = Pipeline.opening engine opening ignoreEvent CancellationToken.None
@@ -257,6 +285,9 @@ let playOne (engine: Pipeline.Engine) (chronicle: bool) (scenario: Scenario) (se
             log $"  {scenario.Name} s{seed} OPENING FAILED: {error}"
             return [], 1 + scenario.Player.Turns, (if retried then 1 else 0)
         | Ok first, openingRetried ->
+            // The DM's first plan, written after the opening (#30).
+            let! opened = plotted [ first ]
+
             // One input at a time, in order: each turn sees the pages before it.
             let! story =
                 TaskSeq.ofList [ 0 .. scenario.Player.Turns - 1 ]
@@ -285,6 +316,7 @@ let playOne (engine: Pipeline.Engine) (chronicle: bool) (scenario: Scenario) (se
                                     let total = page.Timings.TryFind "total" |> Option.defaultValue 0.0
                                     log $"  {scenario.Name} s{seed} p{page.Number} {total:F1}s"
                                     let! pages = chronicled (progress.Pages @ [ page ])
+                                    let! pages = plotted pages
                                     return { progress with Pages = pages }
                                 | Error error ->
                                     log $"  {scenario.Name} s{seed} TURN FAILED: {error}"
@@ -293,7 +325,7 @@ let playOne (engine: Pipeline.Engine) (chronicle: bool) (scenario: Scenario) (se
                                         { progress with
                                             Failures = progress.Failures + 1 }
                         })
-                    { Pages = [ first ]
+                    { Pages = opened
                       Failures = 0
                       Retries = if openingRetried then 1 else 0 }
 
@@ -619,14 +651,30 @@ let private html (title: string) (scorecardJson: string) (samples: (string * Pag
               $"<p class=p>{encode page.Narration}</p>" ]
     |> String.concat ""
 
-let run (root: string) (set: string) (seeds: int) (label: string) (wornNote: bool) (chronicle: bool) =
+/// One arm of a story run: the switches that differ between arms.
+type Arm =
+    {
+        WornNote: bool
+        /// The rolling chronicle (#29) written during play.
+        Chronicle: bool
+        /// The DM's notebook (#30): the plot step after each page and the Resolver's note.
+        Notebook: bool
+        /// The fail-forward note (#30).
+        FailForward: bool
+    }
+
+let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
+    let wornNote, chronicle = arm.WornNote, arm.Chronicle
+
     task {
         let scenarios = loadScenarios (Path.Combine(root, "evals", "scenarios", set))
         use http = Cassette.httpClient Cassette.Live
 
         let engine =
             { Pipeline.create http Llm.defaults with
-                WornNote = wornNote }
+                WornNote = wornNote
+                Notebook = arm.Notebook
+                FailForward = arm.FailForward }
 
         let stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss")
         let runId = $"{stamp}-{label}"
@@ -643,7 +691,7 @@ let run (root: string) (set: string) (seeds: int) (label: string) (wornNote: boo
         let! model = loadedModel http
 
         log
-            $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; worn note {wornNote}; chronicle {chronicle}"
+            $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; worn note {wornNote}; chronicle {chronicle}; notebook {arm.Notebook}; fail forward {arm.FailForward}"
 
         match model with
         | Some(_, context) when context > 0 && context < 12288 ->
@@ -697,6 +745,8 @@ let run (root: string) (set: string) (seeds: int) (label: string) (wornNote: boo
                Loaded = model |> Option.map (fun (state, context) -> {| State = state; Context = context |})
                WornNote = wornNote
                Chronicle = chronicle
+               Notebook = arm.Notebook
+               FailForward = arm.FailForward
                Overall = overall runs
                ByScenario =
                 runs
