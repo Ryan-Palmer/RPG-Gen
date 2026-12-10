@@ -241,6 +241,15 @@ let overall (runs: StoryRun list) =
                Stories = counts.Length |})
         |> List.sortBy (fun top -> -top.PagesUsed, top.Phrase)
         |> List.truncate 10
+       // Stalled scenes (#122; docs/evals.md): information only until its noise is measured.
+       StallSamePlace = ratio (total _.Stalls.SamePlacePages) (total _.Pages)
+       StallNoNews = ratio (total _.Stalls.NoNewsPages) (total _.Pages)
+       StallRepeated = ratio (total _.Stalls.RepeatedPages) (total _.Pages)
+       StuckPages = ratio (total _.Stalls.StuckPages) (total _.Pages)
+       Stalls = total _.Stalls.Runs.Length
+       StalledPages = ratio (total (fun story -> List.sum story.Stalls.Runs)) (total _.Pages)
+       LongestStuckRun = metrics |> List.map _.Stalls.LongestRun |> List.fold max 0
+       StallStories = metrics |> List.filter (fun story -> not story.Stalls.Runs.IsEmpty) |> List.length
        UnknownNames = ratio (total _.UnknownNamePages) (total _.Pages)
        UnknownNameSamples =
         metrics
@@ -393,7 +402,7 @@ let rescore (folder: string) (output: string) =
         let recreations = rescored.Overall.Recreations
 
         printfn
-            "%s: %d stories, %d pages; Recreations %d/%d pages (%.1f%%), stories with one %d; calm pages %d, hostile created on them %d, of them people %d; repetition across %.1f%% within %.1f%%; written %s"
+            "%s: %d stories, %d pages; Recreations %d/%d pages (%.1f%%), stories with one %d; calm pages %d, hostile created on them %d, of them people %d; repetition across %.1f%% within %.1f%%; stalls %d (%d pages, %d stories), stuck pages %d, longest stuck run %d; written %s"
             rescored.RunId
             rescored.Overall.Stories
             rescored.Overall.Pages
@@ -406,6 +415,11 @@ let rescore (folder: string) (output: string) =
             rescored.Overall.CalmHostilePeople
             (100.0 * rescored.Overall.RepetitionAcross.Rate)
             (100.0 * rescored.Overall.RepetitionWithin.Rate)
+            rescored.Overall.Stalls
+            rescored.Overall.StalledPages.Hits
+            rescored.Overall.StallStories
+            rescored.Overall.StuckPages.Hits
+            rescored.Overall.LongestStuckRun
             output
 
         0
