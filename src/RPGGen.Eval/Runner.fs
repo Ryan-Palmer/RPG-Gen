@@ -413,6 +413,15 @@ let overall (runs: StoryRun list) =
            Secrets = total _.Notebook.Secrets
            SecretLeaks = ratio (total _.Notebook.SecretLeakPages) (total _.Pages)
            NoteEchoes = ratio (total _.Notebook.NoteEchoPages) (total _.Pages) |}
+       // Sticky DCs (#135; docs/evals.md "Sticky DCs"): information only; all 0 but OfferedPages before #135.
+       Sticky =
+        {| OfferedPages = ratio (total _.Sticky.OfferedPages) (total _.Pages)
+           AgainstChecks = total _.Sticky.AgainstChecks
+           DcsSet = total _.Sticky.DcsSet
+           DcsKept = total _.Sticky.DcsKept
+           DcsChanged = total _.Sticky.DcsChanged
+           DcsForgotten = total _.Sticky.DcsForgotten
+           Retries = total _.Sticky.Retries |}
        UnknownNames = ratio (total _.UnknownNamePages) (total _.Pages)
        UnknownNameSamples =
         metrics
@@ -642,6 +651,19 @@ let rescore (folder: string) (output: string) =
             notebook.SecretLeaks.Hits
             notebook.SecretLeaks.Of
             notebook.NoteEchoes.Hits
+
+        let sticky = rescored.Overall.Sticky
+
+        printfn
+            "  sticky DCs: against offered on %d/%d pages, %d checks against a thing, DCs set %d, kept %d (changed %d), forgotten %d, retries %d"
+            sticky.OfferedPages.Hits
+            sticky.OfferedPages.Of
+            sticky.AgainstChecks
+            sticky.DcsSet
+            sticky.DcsKept
+            sticky.DcsChanged
+            sticky.DcsForgotten
+            sticky.Retries
 
         0
 

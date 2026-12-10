@@ -101,6 +101,28 @@ type NotebookMarks =
         NoteEchoes: int list
     }
 
+/// Sticky DCs over a story (#135; docs/evals.md "Sticky DCs"), over turn pages. Counts, so stories pool by summing.
+/// All 0 but `OfferedPages` in a story played before #135.
+type StickyMarks =
+    {
+        /// Turn pages whose player's line names something there, or where something there holds a DC: the pages
+        /// whose Interpreter is offered `against` (Obstacles.offered on the world before the page).
+        OfferedPages: int
+        /// Checks that say what they are against, after code's check of it (Obstacles.settle).
+        AgainstChecks: int
+        /// DCs set by a first roll (`DcSet` events).
+        DcsSet: int
+        /// Checks that took a DC already set (page timing "dckept").
+        DcsKept: int
+        /// Of them, the checks the Interpreter had given another difficulty (page timing "dcchanged").
+        DcsChanged: int
+        /// Things whose DCs a page dropped because it changed them (`DcsForgotten` events).
+        DcsForgotten: int
+        /// Rolled checks with `against` by a member who had failed a check of that kind against that id earlier in
+        /// the story: a retry.
+        Retries: int
+    }
+
 type StoryMetrics =
     {
         Pages: int // turns played (excluding the opening); round pages are counted apart, in RoundMarks
@@ -133,6 +155,7 @@ type StoryMetrics =
         Repetition: Repetition // docs/evals.md "Repetition": over turn pages, information only
         Stalls: Stalls // docs/evals.md "Stalled scenes": information only
         Notebook: NotebookMarks // docs/evals.md "The DM's notebook": information only
+        Sticky: StickyMarks // docs/evals.md "Sticky DCs": information only
         Timings: Map<string, float list>
         RoundMarks: RoundMarks
         Fight: FightMetrics
@@ -745,6 +768,58 @@ let leaks (truth: string) (narration: string) =
 
 /// The notebook marks over `pages` (the opening first). The notebook a page was written under is the latest one
 /// recorded before it.
+/// Sticky DCs over a story's turn pages (#135); `worlds[index]` is the world after page `index`.
+let stickyMarks (pages: Page list) (worlds: World list) : StickyMarks =
+    let turns = pages |> List.indexed |> List.filter (fun (index, page) -> index > 0 && page.Round.IsNone)
+
+    let timing (name: string) =
+        turns |> List.sumBy (fun (_, page) -> page.Timings.TryFind name |> Option.defaultValue 0.0 |> int)
+
+    let events (wanted: Event -> bool) =
+        turns |> List.sumBy (fun (_, page) -> page.Events |> List.filter wanted |> List.length)
+
+    // Each turn page's checks that say what they are against, with whether the roll failed (None: not rolled).
+    let against (page: Page) =
+        page.Actions
+        |> List.choose (fun action ->
+            match action.Kind with
+            | Check(_, check, _, _, Some thing) ->
+                let failed =
+                    page.Rolls
+                    |> List.tryPick (function
+                        | Checked(actor, rolled, _, _, success) when actor = action.Actor && rolled = check ->
+                            Some(not success)
+                        | _ -> None)
+
+                Some((action.Actor, thing, check), failed)
+            | _ -> None)
+
+    let checks = turns |> List.collect (snd >> against)
+
+    // A retry: a rolled check whose key has already failed. The fold carries the keys failed so far.
+    let retries =
+        checks
+        |> List.fold
+            (fun (failedKeys: Set<_>, count) (key, failed) ->
+                match failed with
+                | None -> failedKeys, count
+                | Some failedNow ->
+                    (if failedNow then failedKeys.Add key else failedKeys),
+                    (if failedKeys.Contains key then count + 1 else count))
+            (Set.empty, 0)
+        |> snd
+
+    { OfferedPages =
+        turns
+        |> List.filter (fun (index, page) -> not (Obstacles.offered worlds[index - 1] page.Input).IsEmpty)
+        |> List.length
+      AgainstChecks = checks.Length
+      DcsSet = events _.IsDcSet
+      DcsKept = timing "dckept"
+      DcsChanged = timing "dcchanged"
+      DcsForgotten = events _.IsDcsForgotten
+      Retries = retries }
+
 let notebookMarks (pages: Page list) : NotebookMarks =
     // before[index]: the notebook as it stood when page `index` was written.
     let before =
@@ -938,6 +1013,7 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
       Repetition = repetition narrations isTurn
       Stalls = stalls pages worlds
       Notebook = notebookMarks pages
+      Sticky = stickyMarks pages worlds
       Timings =
         turns
         |> List.collect (fun page -> page.Timings |> Map.toList)
