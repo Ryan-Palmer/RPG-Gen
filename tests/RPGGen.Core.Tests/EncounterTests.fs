@@ -144,12 +144,26 @@ let tests =
               Expect.isEmpty (errorsOf Decide.Budget.Strict downed (hostile "Cutpurse" (Some "bandit"))) "a downed bear"
           }
 
-          test "one foe over the budget a page: the first is allowed, the second refused" {
+          test "the chapter's one foe over the budget may go up to 1.5 times it, not above (Ryan, 10 Dec)" {
+              Expect.equal (Encounter.ceiling 200) 300 "1.5 times 200"
+
+              // A captain alone (450 XP) is over the 300 ceiling: refused even as the chapter's first.
+              let errors = errorsOf Decide.Budget.OneOver world (hostile "Hooded Watchman" (Some "bandit-captain"))
+              Expect.stringContains errors[0] "may total 200 XP" "the budget"
+              Expect.stringContains errors[1] "fits in 300 XP" "what is left, up to the ceiling"
+              Expect.stringContains errors[1] "brown-bear (200 XP)" "the strongest that fits"
+              Expect.stringContains errors[2] "only up to 300 XP in all" "the ceiling is named"
+          }
+
+          test "one foe over the budget a page: the first is allowed up to the ceiling, the second refused" {
+              let bears, _, _ =
+                  Decide.applyOps (budgetCtx Decide.Budget.Strict) world [ hostile "Brown Bear" (Some "brown-bear") ]
+
               let _, events, rejected =
                   Decide.applyOps
                       (budgetCtx Decide.Budget.OneOver)
-                      world
-                      [ hostile "Captain Vell" (Some "bandit-captain"); hostile "Captain Rusk" (Some "bandit-captain") ]
+                      bears
+                      [ hostile "Scout Vell" (Some "scout"); hostile "Scout Rusk" (Some "scout") ]
 
               Expect.equal
                   (events
@@ -157,22 +171,42 @@ let tests =
                        match event with
                        | CharacterCreated character -> Some character.Name
                        | _ -> None))
-                  [ "Captain Vell" ]
-                  "only the first comes"
+                  [ "Scout Vell" ]
+                  "only the first comes: 200 + 100 = 300 XP, the ceiling"
 
               Expect.equal rejected.Length 1 "the second is refused"
           }
 
           test "turning Hostile is checked too, with its own advice; an attack is not" {
-              let ogre = world |> fun current -> Decide.applyOps (ctx [ 4 ]) current [ npc "Ogre" (Some "ogre") ]
-              let ogreWorld, _, _ = ogre
+              let ogreWorld, _, _ = Decide.applyOps (ctx [ 4 ]) world [ npc "Ogre" (Some "ogre") ]
 
               let ogreId = ogreWorld.Characters.Values |> Seq.find (fun character -> character.Name = "Ogre") |> _.Id
 
               let errors = errorsOf Decide.Budget.Strict ogreWorld (SetAttitude(ogreId, Hostile))
               Expect.stringContains errors[1] "leave Ogre Indifferent" "keep them as they are"
-              Expect.isEmpty (errorsOf Decide.Budget.OneOver ogreWorld (SetAttitude(ogreId, Hostile))) "the allowance"
+
+              Expect.isNonEmpty
+                  (errorsOf Decide.Budget.OneOver ogreWorld (SetAttitude(ogreId, Hostile)))
+                  "an ogre (450 XP) is over the ceiling"
+
               Expect.isEmpty (errorsOf Decide.Budget.Strict ogreWorld (SetAttitude(ogreId, Friendly))) "not Hostile"
+
+              let scoutWorld, _, _ =
+                  Decide.applyOps
+                      (ctx [ 4 ])
+                      world
+                      [ hostile "Brown Bear" (Some "brown-bear"); npc "Scout" (Some "scout") ]
+
+              let scoutId =
+                  scoutWorld.Characters.Values |> Seq.find (fun character -> character.Name = "Scout") |> _.Id
+
+              Expect.isEmpty
+                  (errorsOf Decide.Budget.OneOver scoutWorld (SetAttitude(scoutId, Hostile)))
+                  "a scout beside a bear: 300 XP, the allowance"
+
+              Expect.isNonEmpty
+                  (errorsOf Decide.Budget.Strict scoutWorld (SetAttitude(scoutId, Hostile)))
+                  "with the allowance used"
           }
 
           test "the allowance is used once a chapter, and a new chapter restores it" {
@@ -183,7 +217,7 @@ let tests =
               Expect.isTrue (Encounter.allowanceUsed withCaptain) "the captain used it"
 
               Expect.equal
-                  (Encounter.overBudgetArrivals world (List.last withCaptain) |> List.map _.Name)
+                  (Encounter.overBudgetArrivals world (List.last withCaptain) |> List.map (fst >> _.Name))
                   [ "Captain Vell" ]
                   "the arrival is found on its page"
 

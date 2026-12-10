@@ -1,5 +1,5 @@
 // #134, offline: how often saved stories brought on Hostile creatures over the SRD High encounter budget, and what
-// the soft cap (one over-budget foe a chapter) would let through. Uses this build's Encounter (the rule's own
+// the soft cap (one over-budget foe a chapter, up to 1.5 times the budget; Ryan, 10 Dec) would let through. Uses this build's Encounter (the rule's own
 // functions) over the stored events, and replays each turn page's first Resolver answer through Decide with the
 // budget on. Approximate: the replay applies the ops to the world before the page, without the page's mechanics
 // events, time or dice; later pages are as stored (a refused foe's repair would change them). Usage, after
@@ -20,6 +20,8 @@ type Arrival =
       Block: string
       Xp: int
       Budget: int
+      Spent: int
+      WithinCeiling: bool
       Turned: bool }
 
 let isBudget (rejection: Rejection) =
@@ -52,14 +54,16 @@ let measure (folder: string) =
             |> List.filter (fun (page, _) -> page.Number > 0)
             |> List.collect (fun (page, before) ->
                 Encounter.overBudgetArrivals before page
-                |> List.map (fun character ->
+                |> List.map (fun (character, broke) ->
                     { Story = story
                       Page = page.Number
                       Chapter = chapterOf page.Number
                       Name = character.Name
                       Block = defaultArg character.StatBlock "commoner"
                       Xp = Encounter.xp character
-                      Budget = Encounter.budget before
+                      Budget = broke.Budget
+                      Spent = broke.Spent
+                      WithinCeiling = broke.WithinCeiling
                       Turned = before.Characters.ContainsKey character.Id }))
 
         // First attempts replayed with the budget on: Strict everywhere (a hard cap), and the soft cap, whose
@@ -112,20 +116,23 @@ let measure (folder: string) =
     let hard = results |> List.sumBy (fun (_, (hard, _), _) -> hard)
     let soft = results |> List.sumBy (fun (_, (_, soft), _) -> soft)
 
-    // Stored arrivals under the soft cap: the first in each story's chapter is allowed, the rest refused.
+    // Stored arrivals under the soft cap: the first within the ceiling in each story's chapter is allowed; the rest,
+    // and any over the ceiling, are refused.
     let allowed =
         arrivals
+        |> List.filter _.WithinCeiling
         |> List.groupBy (fun arrival -> arrival.Story, arrival.Chapter)
         |> List.length
 
     printfn "%s: %d stories, %d pages after the opening" (Path.GetFileName(Path.TrimEndingDirectorySeparator folder)) stories.Length turnPages
 
     printfn
-        "  stored Hostile arrivals over budget: %d (created %d, turned %d) in %d stories; soft cap lets %d through, refuses %d"
+        "  stored Hostile arrivals over budget: %d (created %d, turned %d) in %d stories; %d within the 1.5x ceiling; soft cap lets %d through, refuses %d"
         arrivals.Length
         (arrivals |> List.filter (_.Turned >> not) |> List.length)
         (arrivals |> List.filter _.Turned |> List.length)
         (arrivals |> List.map _.Story |> List.distinct |> List.length)
+        (arrivals |> List.filter _.WithinCeiling |> List.length)
         allowed
         (arrivals.Length - allowed)
 
@@ -133,7 +140,7 @@ let measure (folder: string) =
 
     for arrival in arrivals do
         printfn
-            "    %-22s p%-2d ch%d %-24s %-15s %4d XP (budget %d)%s"
+            "    %-22s p%-2d ch%d %-24s %-15s %4d XP (budget %d, %d there)%s%s"
             arrival.Story
             arrival.Page
             arrival.Chapter
@@ -141,6 +148,8 @@ let measure (folder: string) =
             arrival.Block
             arrival.Xp
             arrival.Budget
+            arrival.Spent
+            (if arrival.WithinCeiling then "" else " over-ceiling")
             (if arrival.Turned then " turned" else "")
 
 for folder in fsi.CommandLineArgs |> Array.tail do

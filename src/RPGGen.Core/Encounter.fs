@@ -2,8 +2,8 @@
 /// SRD 5.2.1 "Combat Encounter Difficulty": a High encounter's XP budget is the sum, over the party, of each
 /// character's High "XP Budget per Character" (Srd.xpBudget) at their own level. A creature the Resolver brings on
 /// Hostile, or turns Hostile, must fit that budget together with the Hostile foes already at its place; one that does
-/// not fit may still come if it is not Hostile. One over-budget foe a chapter is allowed (`Decide.Budget`, set by the
-/// Engine from `allowanceUsed`). Code-made hostility (an attacked NPC, a fight's start) is never checked: that is the
+/// not fit may still come if it is not Hostile. One over-budget foe a chapter is allowed, up to 1.5 times the budget
+/// (`ceiling`; Ryan, 10 Dec) (`Decide.Budget`, set by the Engine from `allowanceUsed`). Code-made hostility (an attacked NPC, a fight's start) is never checked: that is the
 /// party's choice. Pure: Decide, the Engine and the offline measure (spikes/phase6/encounter_budget.fsx) share it.
 module RPGGen.Core.Encounter
 
@@ -27,8 +27,19 @@ let foesAt (world: World) (place: LocationId) =
         && character.Location = place)
     |> Seq.toList
 
+/// The most the chapter's one foe over the budget may take the foes at a place to: 1.5 times the budget, rounded
+/// down (Ryan, 10 Dec). Above it a Hostile arrival is refused even as the chapter's first.
+let ceiling (budget: int) = budget * 3 / 2
+
 /// How a Hostile arrival breaks the budget: the party's budget, the XP of the foes already at its place, its own XP.
-type Over = { Budget: int; Spent: int; Xp: int }
+type Over =
+    { Budget: int
+      Spent: int
+      Xp: int }
+
+    /// Whether the chapter's one allowance may let it through: the foes already there fit the budget, and with it
+    /// they fit the ceiling.
+    member this.WithinCeiling = this.Spent <= this.Budget && this.Spent + this.Xp <= ceiling this.Budget
 
 /// Whether `arrival`, Hostile at its location, takes the foes there over the party's budget. `world` is the world
 /// before it arrives or turns Hostile.
@@ -49,7 +60,7 @@ let over (world: World) (arrival: Character) : Over option =
 /// The stat blocks that fit in `left` XP, strongest first.
 let fitting (left: int) = Srd.statBlocks |> List.filter (fun block -> block.Xp <= left) |> List.sortByDescending _.Xp
 
-/// The Hostile arrivals on a page that broke the budget, in order: characters created Hostile, and those the page's
+/// The Hostile arrivals on a page that broke the budget, in order, each with how: characters created Hostile, and those the page's
 /// accepted `SetAttitude ... Hostile` ops turned (not code's own: an attack, a fight's start). `before` is the world
 /// before the page.
 let overBudgetArrivals (before: World) (page: Page) =
@@ -76,9 +87,9 @@ let overBudgetArrivals (before: World) (page: Page) =
                 | _ -> None
 
             let found =
-                match arrival with
-                | Some character when (over world character).IsSome -> character :: found
-                | _ -> found
+                arrival
+                |> Option.bind (fun character -> over world character |> Option.map (fun broke -> character, broke))
+                |> Option.fold (fun found arrival -> arrival :: found) found
 
             Evolve.evolve world event, found)
         (before, [])

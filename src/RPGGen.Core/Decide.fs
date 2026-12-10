@@ -11,7 +11,8 @@ open FsToolkit.ErrorHandling
 type Budget =
     /// Not checked: scenario setup, fixtures, table answers.
     | Unchecked
-    /// Checked, and one foe over it may still come (the chapter has had none), if the foes already there fit.
+    /// Checked, and one foe over it may still come (the chapter has had none), if the foes already there fit it and
+    /// with that foe they fit 1.5 times it (`Encounter.ceiling`; Ryan, 10 Dec).
     /// `applyOps` spends it: a later op on the same page is Strict.
     | OneOver
     /// Checked; no foe over it may come.
@@ -548,14 +549,24 @@ let private withinBudget (ctx: Ctx) (world: World) (arrival: Character) (advice:
     match ctx.Budget, Encounter.over world arrival with
     | Budget.Unchecked, _
     | _, None -> Ok()
-    // The chapter's one foe over the budget, if the foes already there fit it.
-    | Budget.OneOver, Some over when over.Spent <= over.Budget -> Ok()
+    // The chapter's one foe over the budget, if the foes already there fit it and with it they fit the ceiling.
+    | Budget.OneOver, Some over when over.WithinCeiling -> Ok()
     | budget, Some over ->
+        let ceiling = Encounter.ceiling over.Budget
+        // Under OneOver, what is left is up to the ceiling (a foe that fits it would come); otherwise up to the budget.
+        let left =
+            if budget = Budget.OneOver && over.Spent <= over.Budget then
+                ceiling - over.Spent
+            else
+                max 0 (over.Budget - over.Spent)
+
         Error
             [ $"over the encounter budget: the party's Hostile foes in one place may total {over.Budget} XP, {over.Spent} XP are there already, and this one is {over.Xp} XP"
-              advice (max 0 (over.Budget - over.Spent))
+              advice left
               if budget = Budget.Strict then
-                  "this chapter has already had its one foe over the budget" ]
+                  "this chapter has already had its one foe over the budget"
+              else
+                  $"one foe a chapter may go over the budget, but only up to {ceiling} XP in all" ]
 
 /// What to make instead of a Hostile creature over the budget: a stat block that fits, or a creature not Hostile.
 let private smallerFoe (left: int) =
