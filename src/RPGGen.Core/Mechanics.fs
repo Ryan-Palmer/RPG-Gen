@@ -214,6 +214,43 @@ let dropUnasked (world: World) (input: string) (actions: PlannedAction list) =
         |> List.filter (fun action ->
             not (inParty action) || namedParty.Contains action.Actor || Some action.Actor = speaker)
 
+/// In a fight (#116): when the player's words name party members and none of them can act ("Fenn throws his dagger"
+/// while Fenn is down), nobody else was asked for anything, so every order is dropped and code's defaults play the
+/// round. In two 9 Dec combat runs (`-233528-5a3-combat-a`, `-194800-5a-combat-b`) all 11 such pages gave the
+/// member who could act an order of the model's own making (watching, a Perception check), which `dropUnasked` keeps
+/// because no named member has an order. Only when the text opens with a downed member's name as its subject (not
+/// "Mira's", not "Mira," as an address): "Tend to Mira" asks the one who can act. Not for group words, or a text in
+/// the first person (the speaker may be the one who can act).
+let dropForTheFallen (world: World) (input: string) (actions: PlannedAction list) =
+    let voice = Cues.outsideQuotes input
+
+    let named =
+        world.Party
+        |> List.choose world.Characters.TryFind
+        |> List.filter (fun character -> names character input)
+
+    let opensWith (character: Character) =
+        let first = character.Name.Split(' ', System.StringSplitOptions.RemoveEmptyEntries) |> Array.head
+
+        [ character.Name; first ]
+        |> List.exists (fun name ->
+            System.Text.RegularExpressions.Regex.IsMatch(
+                voice.TrimStart(),
+                $@"^{System.Text.RegularExpressions.Regex.Escape name}\s",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase
+            ))
+
+    if
+        named.IsEmpty
+        || named |> List.exists Sheet.canAct
+        || not (named |> List.exists opensWith)
+        || Cues.group.IsMatch voice
+        || Cues.firstPerson.IsMatch voice
+    then
+        actions
+    else
+        []
+
 /// The roll check (8 Dec; DECISIONS): a separate call asks whether an Easy check needs a roll at all, and code
 /// drops the roll only when the model is sure in both option orders. These are the checks it may ask about:
 /// Easy skill or ability checks. Not saves (something happening to the character), not Stealth (whether anyone is

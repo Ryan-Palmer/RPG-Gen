@@ -927,6 +927,28 @@ module Combat =
         let xp, kept = rest |> List.partition _.IsAwardXp
         kept, harm, xp
 
+    /// The Resolver's Prone a round page does not take (#117), dropped and counted, never rejected: code owns Prone in
+    /// a fight. A combatant falls Prone when they go down (Decide.damage) and stands as part of their turn
+    /// (Mechanics.standUp); a hit does not knock anyone down. Kept only for one who lost a contest this round (a won
+    /// shove may knock them down). Returns the kept ops and the Prone dropped.
+    let dropResolverProne (fight: Combat) (rolls: RollResult list) (ops: Op list) =
+        let losers =
+            rolls
+            |> List.choose (function
+                | Contested(_, _, opponent, _, true) -> Some opponent
+                | _ -> None)
+            |> Set.ofList
+
+        let inFight id = fight.Order |> List.exists (fun combatant -> combatant.Id = id)
+
+        let prone, kept =
+            ops
+            |> List.partition (function
+                | AddCondition(who, Prone, _) -> inFight who && not (losers.Contains who)
+                | _ -> false)
+
+        kept, prone
+
     /// How the fight has ended, if it has (§3.2). While a foe in the order is alive, Hostile and here, the fight goes
     /// on unless no party member is alive and here (PartyFell: D3, Ryan's call). With none here: Routed (no XP) if a
     /// foe is still alive and Hostile somewhere else, else Won (every foe Down, Dead or yielded: a truce counts). A

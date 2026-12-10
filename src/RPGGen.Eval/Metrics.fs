@@ -39,7 +39,12 @@ type FightMetrics =
       PcDowns: int
       PcDeaths: int
       PartyFell: int
-      RoundOrderNarration: float list } // per round page: Kendall tau of first mentions against initiative order
+      RoundOrderNarration: float list // per round page: Kendall tau of first mentions against initiative order
+      DownedRoundPages: int // round pages with a party member down all round (#115)
+      DownedActing: int // of them, pages whose narration writes such a member acting (Metrics.downedActing)
+      DownedActingBeat: int // of them, pages whose Resolver beat does
+      ProneOnStanding: int // round pages' Prone on a combatant still standing who lost no contest (#117)
+      ProneDropped: int option } // "pronedropped": Resolver Prone ops code dropped on round pages
 
 /// A 4-word phrase and the number of scored pages it appears on.
 type PhraseCount = { Phrase: string; PagesUsed: int }
@@ -356,6 +361,192 @@ let roundOrderNarration (world: World) (combat: Combat) (narration: string) =
     else
         Some(kendall (mentioned |> List.map fst) (mentioned |> List.sortBy snd |> List.map fst))
 
+/// The party members down for the whole of a round page (#115): not Alive before it and not Alive after it.
+let downAllRound (before: World) (after: World) (combat: Combat) =
+    let down (world: World) id = world.Characters.TryFind id |> Option.exists (fun character -> character.Life <> Alive)
+
+    combat.Order
+    |> List.filter (fun combatant -> combatant.Side = PartySide)
+    |> List.map _.Id
+    |> List.filter (fun id -> down before id && down after id)
+
+/// Verbs of acting in a fight, present and past.
+let private actingVerbs =
+    [ "swings"
+      "swung"
+      "strikes"
+      "struck"
+      "slashes"
+      "slashed"
+      "stabs"
+      "stabbed"
+      "lunges"
+      "lunged"
+      "attacks"
+      "attacked"
+      "rises"
+      "rose"
+      "stands"
+      "stood"
+      "springs"
+      "sprang"
+      "leaps"
+      "leapt"
+      "charges"
+      "charged"
+      "shouts"
+      "shouted"
+      "dodges"
+      "dodged"
+      "runs"
+      "ran"
+      "raises"
+      "raised"
+      "draws"
+      "drew"
+      "thrusts"
+      "parries"
+      "parried"
+      "fires"
+      "fired"
+      "looses"
+      "loosed"
+      "hurls"
+      "hurled"
+      "throws"
+      "threw"
+      "casts"
+      "scrambles"
+      "scrambled"
+      "blocks"
+      "blocked"
+      "ducks"
+      "ducked"
+      "grabs"
+      "grabbed"
+      "drives"
+      "drove"
+      "slams"
+      "slammed"
+      "bashes"
+      "bashed"
+      "shoves"
+      "shoved"
+      "kicks"
+      "kicked"
+      "fights"
+      "fought"
+      "aims"
+      "aimed"
+      "sidesteps"
+      "sidestepped"
+      "roars"
+      "roared"
+      "yells"
+      "yelled"
+      "bellows"
+      "bellowed"
+      "lashes"
+      "lashed"
+      "hacks"
+      "hacked"
+      "rushes"
+      "rushed"
+      "darts"
+      "darted"
+      "surges"
+      "surged"
+      "cleaves"
+      "swipes"
+      "swiped"
+      "jabs"
+      "jabbed"
+      "steps"
+      "stepped"
+      "advances"
+      "advanced"
+      "retreats"
+      "retreated"
+      "pleads"
+      "pleaded"
+      "begs"
+      "begged"
+      "calls"
+      "called"
+      "reaches"
+      "reached"
+      "crawls"
+      "crawled"
+      "moves"
+      "moved"
+      "flies"
+      "flew"
+      "whistles"
+      "whistled"
+      "speaks"
+      "spoke"
+      "says"
+      "said" ]
+
+/// Parts of a downed body that move on their own ("Mira's chest rises"): never an act.
+let private bodyWords =
+    [ "chest"
+      "breath"
+      "breathing"
+      "breaths"
+      "eyes"
+      "eyelids"
+      "head"
+      "pulse"
+      "body"
+      "form"
+      "blood"
+      "lips"
+      "heart" ]
+
+/// The party members of `members` that a text writes as acting (#115): a name (in full, or its first or last word)
+/// then, at most one word apart (an adverb, "still", "then", "again", "now") or as the owner of one thing ("Mira's
+/// blade slashes", not a part of the body), a verb of acting or speaking; or "Mira's voice". Words tuned by hand on
+/// the downed pages of `20261209-194100-5a-combat-a` and `-233528-5a3-combat-a`. A heuristic: information, read by hand before it is trusted.
+let downedActing (world: World) (members: CharacterId list) (text: string) =
+    let verbs = String.Join("|", actingVerbs)
+    let body = String.Join("|", bodyWords)
+
+    let acting (name: string) =
+        Regex.IsMatch(
+            text,
+            $@"\b{Regex.Escape name}\b(?:['’]s\s+voice\b|(?:['’]s\s+(?!(?:{body})\b)[a-z]+)?\s+(?:[a-z]+ly\s+|still\s+|then\s+|again\s+|now\s+)?(?:{verbs})\b)",
+            RegexOptions.IgnoreCase
+        )
+
+    members
+    |> List.filter (fun id ->
+        world.Characters.TryFind id
+        |> Option.exists (fun character ->
+            let parts = character.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            [ character.Name; Array.head parts; Array.last parts ] |> List.distinct |> List.exists acting))
+
+/// On a round page (#117): Prone added to a combatant who is Alive at the page's end and lost no contest on it (a
+/// won shove may knock its loser down; a hit does not). Prone that comes with falling Down is not counted.
+let proneOnStanding (after: World) (combat: Combat) (page: Page) =
+    let losers =
+        page.Rolls
+        |> List.choose (function
+            | Contested(_, _, opponent, _, true) -> Some opponent
+            | _ -> None)
+        |> Set.ofList
+
+    let inFight id = combat.Order |> List.exists (fun combatant -> combatant.Id = id)
+
+    page.Events
+    |> List.filter (function
+        | ConditionAdded(who, Prone, _) ->
+            inFight who
+            && not (losers.Contains who)
+            && after.Characters.TryFind who |> Option.exists (fun character -> character.Life = Alive)
+        | _ -> false)
+    |> List.length
+
 /// A count a later ticket writes into a page's Timings (the "falldropped" pattern); None if no page has the key.
 let private recorded (key: string) (pages: Page list) =
     let counts = pages |> List.choose (fun page -> page.Timings.TryFind key)
@@ -404,6 +595,15 @@ let fightOf (pages: Page list) (worlds: World list) =
             | FightEnded ending -> Some ending
             | _ -> None)
 
+    // Round pages with a party member down all round, and who.
+    let downedPages =
+        roundPages
+        |> List.choose (fun (index, page) ->
+            fightAt index
+            |> Option.map (downAllRound worlds[index - 1] worlds[index])
+            |> Option.filter (List.isEmpty >> not)
+            |> Option.map (fun members -> index, page, members))
+
     { RoundPages = roundPages.Length
       FightsStarted = starts.Length
       FightEnds = ends
@@ -427,7 +627,23 @@ let fightOf (pages: Page list) (worlds: World list) =
       RoundOrderNarration =
         roundPages
         |> List.choose (fun (index, page) ->
-            fightAt index |> Option.bind (fun combat -> roundOrderNarration worlds[index] combat page.Narration)) }
+            fightAt index |> Option.bind (fun combat -> roundOrderNarration worlds[index] combat page.Narration))
+      DownedRoundPages = downedPages.Length
+      DownedActing =
+        downedPages
+        |> List.filter (fun (index, page, members) -> not (downedActing worlds[index] members page.Narration).IsEmpty)
+        |> List.length
+      DownedActingBeat =
+        downedPages
+        |> List.filter (fun (index, page, members) -> not (downedActing worlds[index] members page.Beat).IsEmpty)
+        |> List.length
+      ProneOnStanding =
+        roundPages
+        |> List.sumBy (fun (index, page) ->
+            fightAt index
+            |> Option.map (fun combat -> proneOnStanding worlds[index] combat page)
+            |> Option.defaultValue 0)
+      ProneDropped = recorded "pronedropped" (List.map snd roundPages) }
 
 // ---------- Stalled scenes (#122; docs/evals.md "Stalled scenes") ----------
 

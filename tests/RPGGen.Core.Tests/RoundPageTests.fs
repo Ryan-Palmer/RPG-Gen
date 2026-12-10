@@ -224,6 +224,31 @@ let endTests =
               Expect.equal dropped [ xp ] "the XP"
           }
 
+          test "the Resolver's Prone on combatants is dropped, unless they lost a contest this round (#117)" {
+              let fight = (roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get).Fight
+
+              let d20 =
+                  { Faces = [ 12 ]
+                    Kept = 12
+                    Modifier = 0
+                    Total = 12
+                    Advantage = Normal }
+
+              let wolfDown = AddCondition(wolfId, Prone, None)
+              let bramDown = AddCondition(bramId, Prone, Some 1)
+              let tamDown = AddCondition(tamId, Prone, None)
+              let poisoned = AddCondition(bramId, Poisoned, Some 1)
+              let shoved = Contested(miraId, d20, wolfId, d20, true)
+              let held = Contested(bramId, d20, greyId, d20, false)
+              let ops = [ wolfDown; bramDown; tamDown; poisoned ]
+              let kept, prone = Combat.dropResolverProne fight [ shoved; held ] ops
+              Expect.equal kept [ wolfDown; tamDown; poisoned ] "the shoved wolf, a bystander, another condition"
+              Expect.equal prone [ bramDown ] "Bram was only hit"
+              let keptNone, proneAll = Combat.dropResolverProne fight [] ops
+              Expect.equal keptNone [ tamDown; poisoned ] "no contest: no Prone in the fight"
+              Expect.equal proneAll [ wolfDown; bramDown ] "both dropped"
+          }
+
           test "every foe down: the fight is won, with code's XP once" {
               let play = roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get
               let beaten = play.Outcome.World |> kill wolfId |> kill greyId
