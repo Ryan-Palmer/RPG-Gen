@@ -15,8 +15,8 @@ give. `evals/labelled/interpreter.json`: 60 items over 3 worlds (compass-beach, 
 
 | Label | Correct if |
 |---|---|
-| `no-roll` | no Check, Contest or Attack, and nothing refused (since 8 Dec; `RPGGen.Eval compare` rescores older runs) |
-| `roll` | some Check, Contest or Attack |
+| `no-roll` | no Check, Contest, Attack or Cast that code rolled a d20 for (#119), and nothing refused (since 8 Dec; `RPGGen.Eval compare` rescores older runs) |
+| `roll` | some Check, Contest or Attack, or a Cast that code rolled a d20 for (a spell attack or a save; #119) |
 | `skill:A\|B` | some Check or Contest uses one of these skills or abilities |
 | `attack:<id>` | an Attack on that target happened (the rules allowed it) |
 | `refuse` | an Impossible action, or the rules refused it |

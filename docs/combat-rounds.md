@@ -400,6 +400,8 @@ a rejection):
 
 - `OrderKind` gains `Cast of spell: SpellName * target: CharacterId option` (an enum of the actor's known
   spells, so the model cannot cast a spell the sheet lacks). #24 owns the spell data.
+  **As built (#119, DECISIONS 10 Dec):** `Cast of spell: SpellId * targets: FighterId list`. The enum is the
+  spells of every member who can act (one list per call); code refuses a spell the actor does not know.
 - On the turn: code checks the slot (`Resource`). A spell attack uses `Checks.attack` with the spell attack
   bonus. A save spell rolls the foe's save from its sheet. Damage goes through `Decide.damage`.
 - **Range** maps to zones: Touch/Self = Close; up to 60 ft = Near; beyond = Far.
