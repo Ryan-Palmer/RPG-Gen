@@ -547,6 +547,37 @@ its own, and the judge's agreement with it (accuracy, false yes, false no; unsur
 judge run of that same draw (calibration.json names the run; other draws are other pictures). No pass mark is set until that agreement is known; below 80% the checklist is reported but not
 used.
 
+### A YES threshold in place of 0.5 (#114; rule written 10 Dec, before any `P(yes)` was read)
+
+The first calibration gave 61% agreement and a false-no rate of 40%. Ryan's file has 48 yes, 1 no and 11 unsure.
+That is known; no judge probability has been read yet. Because of it, the rule below does not trust the
+calibration's false yes: one "no" answer cannot measure a rate.
+
+Data: the calibration items Ryan answered yes or no (49), each with the judge's `P(yes)` for that question (median
+over the repeats of the calibrated draw, as `Vision.majorities`), and the Shown control questions of the same
+draw (`JudgeFalseYes`, right answer NO). A question passes at threshold `t` when `P(yes) >= t`; today's rule is
+`t = 0.50`.
+
+`images calibrate <run> --sweep` scores the grid `t = 0.05, 0.10, ... 0.95` and prints per `t`: agreement,
+false no (Ryan yes, judge no) and false yes (Ryan no, judge yes), each with its count, and `ControlFalseYes`
+(control questions passing / asked). It also prints the always-yes score (the share of Ryan's answers that are
+yes: a judge that never says no gets this), which is the number to beat before any gain counts. `--threshold p`
+prints one row.
+
+The pick, in this order:
+1. Keep each `t` whose `ControlFalseYes` is 5% or less.
+2. Among those, take the highest agreement.
+3. Ties go to the `t` nearest 0.50 (the higher one if equal).
+
+The pick is **reported, not adopted** (`Vision.passes`, the metrics and the pass marks keep 0.50) until both hold:
+Ryan has answered at least 15 "no" questions (a second calibration sample, since this one has 1), and on the
+whole sample the pick has agreement of at least 80% with false yes of 5% or less. If the pick is the lowest
+threshold in the grid or its agreement is within one question of the always-yes score, the result is "the
+threshold alone does not work", not a win.
+
+Cautions: the sample is half passing and half failing by the judge at 0.50, so its agreement is not a rate over
+all questions; the threshold is picked and scored on the same 49 questions; the controls are easy negatives
+(another character's portrait, no shared attribute) and are asked on portraits only.
 No pass marks are written yet: the first baseline is descriptive.
 
 ## Noise and decisions
