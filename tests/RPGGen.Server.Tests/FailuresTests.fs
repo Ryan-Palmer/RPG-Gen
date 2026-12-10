@@ -34,7 +34,9 @@ let tests =
     testList
         "failures"
         [ testTask "an engine error: the reader gets its first line, not the raw reply after it" {
-              let error = $"the resolver's answer could not be read\nJSON: unexpected end\n{{\"Beat\": \"{secretPath}\""
+              let error =
+                  $"the resolver's answer could not be read\nJSON: unexpected end\n{{\"Beat\": \"{secretPath}\""
+
               let! text = streamed (fun () -> Task.FromResult(Error error))
               Expect.equal (failedMessage text) "the resolver's answer could not be read" "the first line only"
               Expect.isFalse (text.Contains "someone") "no raw reply"
@@ -42,14 +44,21 @@ let tests =
 
           testTask "an exception: a fixed sentence, never its message" {
               let! text = streamed (fun () -> raise (FileNotFoundException($"Could not find file '{secretPath}'")))
-              Expect.equal (failedMessage text) "the server hit an unexpected error (the details are in its log)" "fixed"
+
+              Expect.equal
+                  (failedMessage text)
+                  "the server hit an unexpected error (the details are in its log)"
+                  "fixed"
+
               Expect.isFalse (text.Contains "someone") "no path"
           }
 
           testTask "the model server not answering says so, without the address or message" {
               let! text =
                   streamed (fun () ->
-                      raise (InvalidOperationException("wrapped", HttpRequestException $"No connection ({secretPath})")))
+                      raise (
+                          InvalidOperationException("wrapped", HttpRequestException $"No connection ({secretPath})")
+                      ))
 
               Expect.equal (failedMessage text) "the model server did not answer" "named, briefly"
               Expect.isFalse (text.Contains "someone") "no message"

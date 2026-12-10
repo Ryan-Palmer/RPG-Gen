@@ -8,7 +8,8 @@ open RPGGen.Engine
 /// The nearest folder at or above `directory` holding RPGGen.slnx (else the current directory).
 [<TailCall>]
 let rec private findRoot (directory: DirectoryInfo) =
-    if File.Exists(Path.Combine(directory.FullName, "RPGGen.slnx")) then directory.FullName
+    if File.Exists(Path.Combine(directory.FullName, "RPGGen.slnx")) then
+        directory.FullName
     else
         match directory.Parent with
         | null -> Directory.GetCurrentDirectory()
@@ -50,7 +51,8 @@ let labelled (set: string) (args: string list) =
                    MissedRoll = Stats.format summary.MissedRoll
                    FalseRoll = Stats.format summary.FalseRoll
                    FalseRefusal = Stats.format summary.FalseRefusal
-                   ByClass = summary.ByClass |> List.map (fun (labelClass, ratio) -> $"{labelClass}: {Stats.format ratio}") |}
+                   ByClass =
+                    summary.ByClass |> List.map (fun (labelClass, ratio) -> $"{labelClass}: {Stats.format ratio}") |}
                Misses =
                 outcomes
                 |> List.filter (fun outcome -> not outcome.Correct)
@@ -90,7 +92,9 @@ let fightOrders (set: string) (args: string list) =
             printfn "fight orders run %s: %d items x %d repeats; model %A" runId items.Length repeats model
 
             let! outcomes =
-                FSharp.Control.TaskSeq.ofList [ for repeat in 1..repeats do for item in items -> repeat, item ]
+                FSharp.Control.TaskSeq.ofList
+                    [ for repeat in 1..repeats do
+                          for item in items -> repeat, item ]
                 |> FSharp.Control.TaskSeq.mapAsync (fun (repeat, item) ->
                     task {
                         do! ModelGuard.ensure ModelGuard.live $"before item (repeat {repeat}): {item.Input}"
@@ -103,7 +107,16 @@ let fightOrders (set: string) (args: string list) =
                                     | None -> return Error $"'{item.Fixture}' has no fight"
                                     | Some fight ->
                                         let slice = Prompts.stateSlice world []
-                                        let! result, _, _ = Pipeline.interpretOrders engine world fight slice item.Input Threading.CancellationToken.None
+
+                                        let! result, _, _ =
+                                            Pipeline.interpretOrders
+                                                engine
+                                                world
+                                                fight
+                                                slice
+                                                item.Input
+                                                Threading.CancellationToken.None
+
                                         return result |> Result.map (FightOrders.answered world)
                                 with error ->
                                     return Error error.Message
@@ -130,7 +143,8 @@ let fightOrders (set: string) (args: string list) =
                     {| Items = Stats.format summary.Items
                        ImpossibleAccepted = Stats.format summary.ImpossibleAccepted
                        Errors = summary.Errors
-                       ByClass = summary.ByClass |> List.map (fun (labelClass, ratio) -> $"{labelClass}: {Stats.format ratio}") |}
+                       ByClass =
+                        summary.ByClass |> List.map (fun (labelClass, ratio) -> $"{labelClass}: {Stats.format ratio}") |}
                    Misses =
                     outcomes
                     |> List.filter (fun outcome -> outcome.Results |> List.exists (snd >> not))
@@ -200,10 +214,13 @@ let main argv =
     use _tracing =
         match Telemetry.endpointFromEnvironment () with
         | Some endpoint -> Telemetry.export "rpggen-eval" endpoint
-        | None -> { new IDisposable with member _.Dispose() = () }
+        | None ->
+            { new IDisposable with
+                member _.Dispose() = () }
 
     let stories = Path.Combine(repoRoot, "stories")
     let args = List.ofArray argv
+
     let wait (work: Threading.Tasks.Task<int>) =
         try
             work.GetAwaiter().GetResult()
@@ -221,7 +238,12 @@ let main argv =
         wait (Play.run (Cassette.Record folder) stories Samples.skirmishSetup Samples.skirmishScript)
     // A one-off script on the compass opening: one input per line (not an eval; for checking a flow by eye).
     | [ "play"; "--script"; file ] ->
-        let lines = File.ReadAllLines file |> Array.map _.Trim() |> Array.filter (fun line -> line <> "") |> List.ofArray
+        let lines =
+            File.ReadAllLines file
+            |> Array.map _.Trim()
+            |> Array.filter (fun line -> line <> "")
+            |> List.ofArray
+
         wait (Play.run Cassette.Live stories [] lines)
     // Rename a cassette's entries to the current key of their recorded requests (after a change to Cassette.key).
     | [ "cassette"; "rekey"; folder ] ->
@@ -267,7 +289,13 @@ let main argv =
     // An unknown --set is an error, never a silent run of the main set.
     | "labelled" :: rest when (flag "--set" rest |> Option.exists (fun set -> set.StartsWith "fight-orders")) ->
         // `--set fight-orders` (dev items) or `--set fight-orders-blind`.
-        match FightOrders.setName (flag "--set" rest |> Option.map (fun set -> set.Substring("fight-orders".Length).TrimStart('-')) |> Option.filter ((<>) "")) with
+        match
+            FightOrders.setName (
+                flag "--set" rest
+                |> Option.map (fun set -> set.Substring("fight-orders".Length).TrimStart('-'))
+                |> Option.filter ((<>) "")
+            )
+        with
         | Ok set -> wait (fightOrders set rest)
         | Error error ->
             eprintfn "%s" error
@@ -300,7 +328,12 @@ let main argv =
         let ids = Schema.Ids.ofWorld world
         Directory.CreateDirectory folder |> ignore
         File.WriteAllText(Path.Combine(folder, "slice.txt"), Prompts.stateSlice world [])
-        File.WriteAllText(Path.Combine(folder, "interpretation.schema.json"), Schema.forType<RPGGen.Core.Interpretation> ids)
+
+        File.WriteAllText(
+            Path.Combine(folder, "interpretation.schema.json"),
+            Schema.forType<RPGGen.Core.Interpretation> ids
+        )
+
         File.WriteAllText(Path.Combine(folder, "resolution.schema.json"), Schema.forType<RPGGen.Core.Resolution> ids)
         File.WriteAllText(Path.Combine(folder, "interpreter.txt"), Prompts.interpreter)
 
@@ -313,10 +346,12 @@ let main argv =
 
             File.WriteAllText(
                 Path.Combine(fixtureFolder, "interpretation.schema.json"),
-                Schema.forType<RPGGen.Core.Interpretation> (Schema.Ids.ofWorld fixtureWorld)
+                Schema.forType<RPGGen.Core.Interpretation>(Schema.Ids.ofWorld fixtureWorld)
             )
 
         0
     | _ ->
-        eprintfn "usage: RPGGen.Eval probe | play [--record <folder> | --script <file> | --skirmish [--record <folder>]] | labelled [--set confirm|owner|fight-orders|fight-orders-blind] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | rescore <run> [--out <file>] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
+        eprintfn
+            "usage: RPGGen.Eval probe | play [--record <folder> | --script <file> | --skirmish [--record <folder>]] | labelled [--set confirm|owner|fight-orders|fight-orders-blind] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | rescore <run> [--out <file>] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
+
         2

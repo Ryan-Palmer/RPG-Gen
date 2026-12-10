@@ -15,20 +15,22 @@ open RPGGen.Core
 /// The ids the model may refer to this turn. The role lists (docs/combat-rounds.md §5) are for a fight's types only;
 /// outside a fight they are empty, and no exploration type uses them.
 type Ids =
-    { Characters: string list
-      Items: string list
-      Locations: string list
-      Quests: string list
-      /// `MemberId`: party members in the fight who can act.
-      Members: string list
-      /// `FoeId`: foes in the fight who can act.
-      Foes: string list
-      /// `TargetId`: the standing combatants on the other side from whoever gives the orders.
-      Targets: string list
-      /// `ExitId`: the places the party's visible exits lead to.
-      Exits: string list
-      /// `AttackName`: the fight's foes' attack lines.
-      Attacks: string list }
+    {
+        Characters: string list
+        Items: string list
+        Locations: string list
+        Quests: string list
+        /// `MemberId`: party members in the fight who can act.
+        Members: string list
+        /// `FoeId`: foes in the fight who can act.
+        Foes: string list
+        /// `TargetId`: the standing combatants on the other side from whoever gives the orders.
+        Targets: string list
+        /// `ExitId`: the places the party's visible exits lead to.
+        Exits: string list
+        /// `AttackName`: the fight's foes' attack lines.
+        Attacks: string list
+    }
 
     static member Empty =
         { Characters = []
@@ -63,8 +65,7 @@ type Ids =
             Attacks = Combat.attackNames world combat }
 
 /// A JSON object with its properties in this order (the order is part of the schema text, and so of the cassette).
-let private node (props: (string * JsonNode) list) =
-    JsonObject(props |> List.map KeyValuePair) :> JsonNode
+let private node (props: (string * JsonNode) list) = JsonObject(props |> List.map KeyValuePair) :> JsonNode
 
 let private text (value: string) = JsonValue.Create value :> JsonNode
 
@@ -90,7 +91,8 @@ let private isOption (dataType: Type) =
 
 let private isList (dataType: Type) =
     dataType.IsGenericType
-    && (let definition = dataType.GetGenericTypeDefinition() in definition = typedefof<list<_>> || definition = typedefof<Set<_>>)
+    && (let definition = dataType.GetGenericTypeDefinition() in
+        definition = typedefof<list<_>> || definition = typedefof<Set<_>>)
     || dataType.IsArray
 
 let private idEnum (ids: Ids) (dataType: Type) =
@@ -129,12 +131,17 @@ let rec private schemaOf (scope: Scope) (dataType: Type) : JsonNode option =
     | Some [] -> None
     | Some values -> Some(enumOf values)
     | None ->
-        if dataType = typeof<string> then Some(typ "string")
-        elif dataType = typeof<int> || dataType = typeof<int64> || dataType = typeof<uint64> then Some(typ "integer")
-        elif dataType = typeof<bool> then Some(typ "boolean")
-        elif dataType = typeof<float> || dataType = typeof<float32> || dataType = typeof<decimal> then Some(typ "number")
+        if dataType = typeof<string> then
+            Some(typ "string")
+        elif dataType = typeof<int> || dataType = typeof<int64> || dataType = typeof<uint64> then
+            Some(typ "integer")
+        elif dataType = typeof<bool> then
+            Some(typ "boolean")
+        elif dataType = typeof<float> || dataType = typeof<float32> || dataType = typeof<decimal> then
+            Some(typ "number")
         elif isOption dataType then
-            schemaOf scope (dataType.GetGenericArguments()[0]) |> Option.map (fun inner -> anyOf [ inner; typ "null" ])
+            schemaOf scope (dataType.GetGenericArguments()[0])
+            |> Option.map (fun inner -> anyOf [ inner; typ "null" ])
         elif isList dataType then
             let item =
                 match (if dataType.IsArray then dataType.GetElementType() else dataType.GetGenericArguments()[0]) with
@@ -144,7 +151,8 @@ let rec private schemaOf (scope: Scope) (dataType: Type) : JsonNode option =
             // Grammar-enforced cap: Gemma can fall into repeating one op until the output is cut off
             // (DECISIONS 8 Dec). Real pages never needed more than 10.
             schemaOf scope item
-            |> Option.map (fun items -> node [ "type", text "array"; "items", items; "maxItems", JsonValue.Create maxItems ])
+            |> Option.map (fun items ->
+                node [ "type", text "array"; "items", items; "maxItems", JsonValue.Create maxItems ])
         elif FSharpType.IsRecord(dataType, true) then
             fieldsObj scope (FSharpType.GetRecordFields(dataType, true))
         elif FSharpType.IsUnion(dataType, true) then
@@ -162,7 +170,11 @@ and private unionSchema scope unionType =
     else
         let cases = cases |> Array.filter (visible scope)
 
-        let fieldless = cases |> Array.filter (fun unionCase -> unionCase.GetFields().Length = 0) |> Array.map _.Name |> Array.toList
+        let fieldless =
+            cases
+            |> Array.filter (fun unionCase -> unionCase.GetFields().Length = 0)
+            |> Array.map _.Name
+            |> Array.toList
 
         let withFields =
             cases
@@ -189,7 +201,8 @@ and private unionSchema scope unionType =
 and private fieldsObj scope (fields: Reflection.PropertyInfo array) =
     fields
     |> Array.toList
-    |> List.traverseOptionM (fun field -> schemaOf scope field.PropertyType |> Option.map (fun schema -> field.Name, schema))
+    |> List.traverseOptionM (fun field ->
+        schemaOf scope field.PropertyType |> Option.map (fun schema -> field.Name, schema))
     |> Option.map obj
 
 /// The schema for 'T with the given ids, hiding these cases (a union type and a case name) as well as the
@@ -230,7 +243,8 @@ let casesHiding<'T> (hidden: (Type * string) list) (ids: Ids) =
 
     FSharpType.GetUnionCases(typeof<'T>, true)
     |> Array.filter (visible scope)
-    |> Array.filter (fun unionCase -> unionCase.GetFields() |> Array.forall (fun field -> (schemaOf scope field.PropertyType).IsSome))
+    |> Array.filter (fun unionCase ->
+        unionCase.GetFields() |> Array.forall (fun field -> (schemaOf scope field.PropertyType).IsSome))
     |> Array.map _.Name
     |> Array.toList
 
@@ -249,7 +263,9 @@ let suggestions = forType<Suggestions> Ids.Empty
 
 /// The classes a rolled party may take: the SRD classes the wizard offers (a suggested array and a kit in Core).
 let worldClasses =
-    Srd.classes |> List.map _.Key |> List.filter (fun key -> (Creation.suggested key).IsSome && (Creation.kit key).IsSome)
+    Srd.classes
+    |> List.map _.Key
+    |> List.filter (fun key -> (Creation.suggested key).IsSome && (Creation.kit key).IsSome)
 
 /// A whole new world and party from one line (#42): `Creation.WorldChoice`, narrowed where the grammar can keep the
 /// answer inside what the wizard offers: `Class` is one of `worldClasses`, `ArtStyle` is the given style (the pictures
@@ -300,4 +316,4 @@ let tableIds (world: World) =
         Quests = quests |> List.map Id.quest }
 
 /// The asker's schema for this world.
-let tableReply (world: World) = forType<TableReply> (tableIds world)
+let tableReply (world: World) = forType<TableReply>(tableIds world)

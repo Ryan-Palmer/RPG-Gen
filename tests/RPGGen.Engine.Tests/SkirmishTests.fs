@@ -30,7 +30,9 @@ let private playAll () : Threading.Tasks.Task<Page list> =
         let engine = Pipeline.create http Llm.defaults
         let ct = CancellationToken.None
         let! opening = Pipeline.opening engine Samples.compass ignore ct
-        let first = Expect.wantOk (opening |> Result.bind (Samples.withSetup Samples.skirmishSetup)) "the opening replays"
+
+        let first =
+            Expect.wantOk (opening |> Result.bind (Samples.withSetup Samples.skirmishSetup)) "the opening replays"
 
         return!
             TaskSeq.ofList Samples.skirmishScript
@@ -80,12 +82,12 @@ let tests =
                           |> Option.orElse before.Combat
                           |> Option.get
 
-                      let inFight id =
-                          fight.Order |> List.exists (fun combatant -> combatant.Id = id)
+                      let inFight id = fight.Order |> List.exists (fun combatant -> combatant.Id = id)
 
                       for op in page.Requested do
                           match op with
-                          | Damage(who, _, _, _) -> Expect.isFalse (inFight who) $"page {page.Number}: no Resolver harm to {who}"
+                          | Damage(who, _, _, _) ->
+                              Expect.isFalse (inFight who) $"page {page.Number}: no Resolver harm to {who}"
                           | AwardXp _ -> failtestf "page %d: the Resolver's AwardXp was kept" page.Number
                           | _ -> ()
                   | _, None ->
@@ -95,16 +97,23 @@ let tests =
 
           testTask "fight XP comes from code, once, when the fight is won" {
               let! pages = playAll ()
-              let ending = pages |> List.collect _.Events |> List.pick (function FightEnded how -> Some how | _ -> None)
 
-              let fightXp =
+              let ending =
                   pages
-                  |> List.filter _.Round.IsSome
                   |> List.collect _.Events
-                  |> List.filter _.IsXpGained
+                  |> List.pick (function
+                      | FightEnded how -> Some how
+                      | _ -> None)
+
+              let fightXp = pages |> List.filter _.Round.IsSome |> List.collect _.Events |> List.filter _.IsXpGained
 
               if ending = FightEnd.Won then
                   Expect.isNonEmpty fightXp "XP for the won fight"
                   // Two wolves at 50 XP each, shared between Mira and Bram (if both live).
-                  Expect.isTrue (fightXp |> List.forall (function XpGained(_, amount) -> amount >= 50 | _ -> false)) "the stat-block XP"
+                  Expect.isTrue
+                      (fightXp
+                       |> List.forall (function
+                           | XpGained(_, amount) -> amount >= 50
+                           | _ -> false))
+                      "the stat-block XP"
           } ]

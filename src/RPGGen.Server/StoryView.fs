@@ -21,54 +21,63 @@ type SkillView =
       Expertise: bool }
 
 type ItemView =
-    { Id: string
-      Name: string
-      /// weapon | armor | shield | gear | treasure
-      Category: string
-      Quantity: int
-      Equipped: bool
-      Description: string
-      ValueCp: int option // treasure only
-      Inside: string option } // the container's name, for things packed inside another item
+    {
+        Id: string
+        Name: string
+        /// weapon | armor | shield | gear | treasure
+        Category: string
+        Quantity: int
+        Equipped: bool
+        Description: string
+        ValueCp: int option // treasure only
+        Inside: string option
+    } // the container's name, for things packed inside another item
 
 type MemberView =
-    { Id: string
-      Name: string
-      Concept: string
-      Description: string
-      Visual: string
-      ClassName: string option // "Rogue"
-      Level: int
-      Xp: int
-      Hp: int
-      HpMax: int
-      HpTemp: int
-      ArmorClass: int
-      Proficiency: int
-      Abilities: AbilityView list
-      Skills: SkillView list
-      Conditions: string list // "Poisoned"
-      Exhaustion: int
-      /// alive | down | dead
-      Life: string
-      Gold: int // copper pieces
-      Items: ItemView list
-      /// The character's portrait, relative to the story folder, once it has been drawn (Phase 3): the newest drawn
-      /// look's (#44).
-      Portrait: string option
-      /// Their earlier looks' portraits that were drawn, oldest first (#44).
-      EarlierPortraits: string list }
+    {
+        Id: string
+        Name: string
+        Concept: string
+        Description: string
+        Visual: string
+        ClassName: string option // "Rogue"
+        Level: int
+        Xp: int
+        Hp: int
+        HpMax: int
+        HpTemp: int
+        ArmorClass: int
+        Proficiency: int
+        Abilities: AbilityView list
+        Skills: SkillView list
+        Conditions: string list // "Poisoned"
+        Exhaustion: int
+        /// alive | down | dead
+        Life: string
+        Gold: int // copper pieces
+        Items: ItemView list
+        /// The character's portrait, relative to the story folder, once it has been drawn (Phase 3): the newest drawn
+        /// look's (#44).
+        Portrait: string option
+        /// Their earlier looks' portraits that were drawn, oldest first (#44).
+        EarlierPortraits: string list
+    }
 
 type QuestView =
-    { Id: string
-      Title: string
-      Goal: string
-      /// active | completed | failed
-      Status: string
-      Outcome: string option
-      Notes: string list }
+    {
+        Id: string
+        Title: string
+        Goal: string
+        /// active | completed | failed
+        Status: string
+        Outcome: string option
+        Notes: string list
+    }
 
-type ExitView = { Label: string; To: string; ToName: string }
+type ExitView =
+    { Label: string
+      To: string
+      ToName: string }
 
 type PlaceView =
     { Id: string
@@ -82,83 +91,95 @@ type PlaceView =
 type AsideView = { Question: string; Answer: string }
 
 type JournalEntry =
-    { Number: int
-      Input: string
-      Summary: string
-      /// The questions asked at the table while this was the latest page (#120), oldest first.
-      Asides: AsideView list }
+    {
+        Number: int
+        Input: string
+        Summary: string
+        /// The questions asked at the table while this was the latest page (#120), oldest first.
+        Asides: AsideView list
+    }
 
 /// One roll, ready for the dice badge.
 type RollView =
-    { Who: string
-      /// "Stealth check", "Dexterity saving throw", "attacks the wolf with Shortsword", "against Bram"
-      What: string
-      Faces: int list // one die, or two with advantage or disadvantage
-      Kept: int
-      Modifier: int
-      Total: int
-      /// "DC 15", "AC 13", "vs 12"; "" when nothing was rolled
-      Against: string
-      /// success | failure | hit | critical | miss | win | loss | refused; on round pages also initiative | skipped | closed
-      Outcome: string
-      Damage: int option
-      Reason: string option // why a refused or skipped turn could not be taken, or what a closed one was spent on
-      // Round pages only (#102); None elsewhere, so other pages' JSON is unchanged.
-      /// party | foe: the side of whoever rolled.
-      Side: string option
-      /// Whose turn the roll belongs to (a character id; their name is `Who`). None for initiative, which comes
-      /// before the turns. The page groups a round's rolls by it, in initiative order.
-      Turn: string option
-      /// The fight's round.
-      Round: int option }
+    {
+        Who: string
+        /// "Stealth check", "Dexterity saving throw", "attacks the wolf with Shortsword", "against Bram"
+        What: string
+        Faces: int list // one die, or two with advantage or disadvantage
+        Kept: int
+        Modifier: int
+        Total: int
+        /// "DC 15", "AC 13", "vs 12"; "" when nothing was rolled
+        Against: string
+        /// success | failure | hit | critical | miss | win | loss | refused; on round pages also initiative | skipped | closed
+        Outcome: string
+        Damage: int option
+        Reason: string option // why a refused or skipped turn could not be taken, or what a closed one was spent on
+        // Round pages only (#102); None elsewhere, so other pages' JSON is unchanged.
+        /// party | foe: the side of whoever rolled.
+        Side: string option
+        /// Whose turn the roll belongs to (a character id; their name is `Who`). None for initiative, which comes
+        /// before the turns. The page groups a round's rolls by it, in initiative order.
+        Turn: string option
+        /// The fight's round.
+        Round: int option
+    }
 
 /// One combatant in a round page's order of battle, as the players see them: a word for their health, never numbers.
 type CombatantView =
-    { Id: string
-      Name: string
-      /// party | foe
-      Side: string
-      /// unhurt | hurt | bloodied (half or less) | down | dead, as the page ends
-      Health: string
-      /// A party member whose order this round came from code, not the player.
-      Defaulted: bool }
+    {
+        Id: string
+        Name: string
+        /// party | foe
+        Side: string
+        /// unhurt | hurt | bloodied (half or less) | down | dead, as the page ends
+        Health: string
+        /// A party member whose order this round came from code, not the player.
+        Defaulted: bool
+    }
 
 type PageDice =
-    { Number: int
-      Rolls: RollView list
-      /// The fight's round on this page; None outside a fight.
-      Round: int option
-      /// The order of battle on a round page (initiative order, highest first); None outside a fight.
-      Order: CombatantView list option }
+    {
+        Number: int
+        Rolls: RollView list
+        /// The fight's round on this page; None outside a fight.
+        Round: int option
+        /// The order of battle on a round page (initiative order, highest first); None outside a fight.
+        Order: CombatantView list option
+    }
 
 /// A story's header as the players see it: no RNG seed (with it the dice could be foretold).
 type HeaderView =
-    { Id: string
-      Title: string
-      Created: DateTimeOffset
-      /// Set on a fork: the story it was taken from and the page.
-      Parent: ParentLink option
-      /// The cover drawn for the library (#38), relative to the story folder; None until drawn.
-      Cover: string option
-      /// The art style preset its pictures are drawn in (#10, a `CreationView.Styles` key); None: the world's own.
-      Style: string option }
+    {
+        Id: string
+        Title: string
+        Created: DateTimeOffset
+        /// Set on a fork: the story it was taken from and the page.
+        Parent: ParentLink option
+        /// The cover drawn for the library (#38), relative to the story folder; None until drawn.
+        Cover: string option
+        /// The art style preset its pictures are drawn in (#10, a `CreationView.Styles` key); None: the world's own.
+        Style: string option
+    }
 
 type StoryView =
-    { Header: HeaderView
-      Pages: Page list
-      Sheet: string // the Phase 1 text page's sheet: the players' view below, as text
-      Party: MemberView list
-      Quests: QuestView list
-      Places: PlaceView list
-      Journal: JournalEntry list
-      /// The story's chapters, decided by code from the log (#39; Chapters.ofPages).
-      Chapters: Chapters.ChapterView list
-      Dice: PageDice list
-      Names: Map<string, string> // character id -> name, for the party and the people met (#91)
-      Clock: string // "Day 1, evening"
-      Weather: string
-      /// The non-player characters met, as the party saw them (the Bestiary ribbon; Bestiary.people).
-      People: Bestiary.PersonView list }
+    {
+        Header: HeaderView
+        Pages: Page list
+        Sheet: string // the Phase 1 text page's sheet: the players' view below, as text
+        Party: MemberView list
+        Quests: QuestView list
+        Places: PlaceView list
+        Journal: JournalEntry list
+        /// The story's chapters, decided by code from the log (#39; Chapters.ofPages).
+        Chapters: Chapters.ChapterView list
+        Dice: PageDice list
+        Names: Map<string, string> // character id -> name, for the party and the people met (#91)
+        Clock: string // "Day 1, evening"
+        Weather: string
+        /// The non-player characters met, as the party saw them (the Bestiary ribbon; Bestiary.people).
+        People: Bestiary.PersonView list
+    }
 
 /// "SleightOfHand" -> "Sleight of Hand"
 let words (caseName: string) =
@@ -280,8 +301,7 @@ let questView (quest: Quest) : QuestView =
 
 /// A place as the players see it; `visited` is every place the party has stood (Evolve.visited).
 let placeView (world: World) (visited: Set<LocationId>) (location: Location) : PlaceView =
-    let nameOf id =
-        world.Locations.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.location id)
+    let nameOf id = world.Locations.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.location id)
 
     { Id = Id.location location.Id
       Name = location.Name
@@ -335,9 +355,13 @@ let private sideWord =
 
 /// A round page's rolls (`round` Some) carry the roller's side, whose turn it is and the round; `sideOf` says which
 /// side someone fights on. Elsewhere those stay None.
-let private rollViewsIn (world: World) (round: int option) (sideOf: CharacterId -> Side option) (rolls: RollResult list) : RollView list =
-    let name id =
-        world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
+let private rollViewsIn
+    (world: World)
+    (round: int option)
+    (sideOf: CharacterId -> Side option)
+    (rolls: RollResult list)
+    : RollView list =
+    let name id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
 
     let rolled (who: string) what (roll: D20) against outcome damage =
         { Who = who
@@ -356,7 +380,17 @@ let private rollViewsIn (world: World) (round: int option) (sideOf: CharacterId 
 
     // A turn with no dice: why it could not be done, or what it was spent on.
     let unrolled who what outcome reason =
-        { rolled who what { Faces = []; Kept = 0; Modifier = 0; Total = 0; Advantage = Normal } "" outcome None with
+        { rolled
+              who
+              what
+              { Faces = []
+                Kept = 0
+                Modifier = 0
+                Total = 0
+                Advantage = Normal }
+              ""
+              outcome
+              None with
             Reason = Some reason }
 
     let onRound (result: RollResult) (turn: CharacterId option) (view: RollView) =
@@ -374,21 +408,41 @@ let private rollViewsIn (world: World) (round: int option) (sideOf: CharacterId 
         | Checked(who, check, dc, roll, success) ->
             [ rolled (name who) (checkName check) roll $"DC {dc}" (if success then "success" else "failure") None ]
         | Contested(who, roll, opponent, opposing, actorWins) ->
-            [ rolled (name who) $"against {name opponent}" roll $"vs {opposing.Total}" (if actorWins then "win" else "loss") None ]
+            [ rolled
+                  (name who)
+                  $"against {name opponent}"
+                  roll
+                  $"vs {opposing.Total}"
+                  (if actorWins then "win" else "loss")
+                  None ]
         | Attacked(attacker, target, weapon, roll, targetAc, hit, critical, damage) ->
             let outcome =
                 if critical then "critical"
                 elif hit then "hit"
                 else "miss"
 
-            [ rolled (name attacker) $"attacks {name target} with {weapon}" roll $"AC {targetAc}" outcome (if hit then Some damage else None) ]
+            [ rolled
+                  (name attacker)
+                  $"attacks {name target} with {weapon}"
+                  roll
+                  $"AC {targetAc}"
+                  outcome
+                  (if hit then Some damage else None) ]
         | Refused(who, reason) -> [ unrolled (name who) "cannot" "refused" reason ]
         | Unrolled _ -> []
-        | Initiative(who, roll, _) -> [ rolled (String.Join(", ", who |> List.map name)) "initiative" roll "" "initiative" None ]
+        | Initiative(who, roll, _) ->
+            [ rolled (String.Join(", ", who |> List.map name)) "initiative" roll "" "initiative" None ]
         | DeathSave(who, roll, _) ->
-            [ rolled (name who) "death saving throw" roll "DC 10" (if roll.Kept >= 10 then "success" else "failure") None ]
+            [ rolled
+                  (name who)
+                  "death saving throw"
+                  roll
+                  "DC 10"
+                  (if roll.Kept >= 10 then "success" else "failure")
+                  None ]
         | Skipped(who, reason) -> [ unrolled (name who) "loses the turn" "skipped" reason ]
-        | Closed(who, toward, _) -> [ unrolled (name who) $"closes on {name toward}" "closed" "the turn spent closing the distance" ]
+        | Closed(who, toward, _) ->
+            [ unrolled (name who) $"closes on {name toward}" "closed" "the turn spent closing the distance" ]
         |> List.map (onRound result turn))
 
 /// One page's rolls for the dice badge, off a round page; actions that needed no roll are left out.
@@ -503,7 +557,10 @@ let eventForPlayers (event: Pipeline.TurnEvent) : Pipeline.TurnEvent =
 /// Places the players have not found: never visited (`visited` holds here too), and every way to them hidden.
 let private undiscovered (world: World) (visited: Set<LocationId>) =
     let waysTo (place: LocationId) =
-        world.Locations.Values |> Seq.collect _.Exits |> Seq.filter (fun exit -> exit.To = place) |> Seq.toList
+        world.Locations.Values
+        |> Seq.collect _.Exits
+        |> Seq.filter (fun exit -> exit.To = place)
+        |> Seq.toList
 
     world.Locations.Values
     |> Seq.filter (fun location ->
@@ -517,31 +574,54 @@ let private undiscovered (world: World) (visited: Set<LocationId>) =
 
 /// The Phase 1 text page's sheet, written from the players' view only (never from the model's state slice, which
 /// holds hidden exits, people's attitudes and hit points, facts and lore).
-let playersSheet (title: string) (clockText: string) (weather: string) (party: MemberView list) (places: PlaceView list) (quests: QuestView list) =
+let playersSheet
+    (title: string)
+    (clockText: string)
+    (weather: string)
+    (party: MemberView list)
+    (places: PlaceView list)
+    (quests: QuestView list)
+    =
     let signed value = if value >= 0 then $"+{value}" else string value
 
     let memberLines (character: MemberView) =
         let className = character.ClassName |> Option.map (fun name -> $"{name} ") |> Option.defaultValue ""
-        let abilities = character.Abilities |> List.map (fun ability -> $"{ability.Key} {ability.Score} ({signed ability.Modifier})") |> String.concat ", "
-        let skills = character.Skills |> List.map (fun skill -> $"{skill.Name} {signed skill.Bonus}") |> String.concat ", "
-        let conditions = if character.Conditions.IsEmpty then "" else $"""; {String.concat ", " character.Conditions}"""
+
+        let abilities =
+            character.Abilities
+            |> List.map (fun ability -> $"{ability.Key} {ability.Score} ({signed ability.Modifier})")
+            |> String.concat ", "
+
+        let skills =
+            character.Skills
+            |> List.map (fun skill -> $"{skill.Name} {signed skill.Bonus}")
+            |> String.concat ", "
+
+        let conditions =
+            if character.Conditions.IsEmpty then "" else $"""; {String.concat ", " character.Conditions}"""
 
         let items =
             character.Items
             |> List.map (fun item ->
                 let count = if item.Quantity > 1 then $" x{item.Quantity}" else ""
                 let worn = if item.Equipped then " (equipped)" else ""
-                let inside = item.Inside |> Option.map (fun container -> $" (in {container})") |> Option.defaultValue ""
+
+                let inside =
+                    item.Inside |> Option.map (fun container -> $" (in {container})") |> Option.defaultValue ""
+
                 $"{item.Name}{count}{worn}{inside}")
             |> String.concat ", "
 
         [ $"- {character.Name}, {className}level {character.Level} ({character.Life}{conditions}): HP {character.Hp}/{character.HpMax}, AC {character.ArmorClass}, {character.Gold} cp"
           $"  {abilities}"
-          if skills <> "" then $"  Skills: {skills}"
-          if items <> "" then $"  Carrying: {items}" ]
+          if skills <> "" then
+              $"  Skills: {skills}"
+          if items <> "" then
+              $"  Carrying: {items}" ]
 
     let placeLines (place: PlaceView) =
-        $"- {place.Name}: {place.Description}" :: [ for exit in place.Exits -> $"  Exit: {exit.Label} -> {exit.ToName}" ]
+        $"- {place.Name}: {place.Description}"
+        :: [ for exit in place.Exits -> $"  Exit: {exit.Label} -> {exit.ToName}" ]
 
     let questLine (quest: QuestView) =
         let outcome = quest.Outcome |> Option.map (fun outcome -> $" ({outcome})") |> Option.defaultValue ""
@@ -567,7 +647,11 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
     let visited = story.Pages |> Seq.collect _.Events |> Evolve.visited
     let hiddenPlaces = undiscovered world visited
     let people = Bestiary.people (portraitsOf >> List.tryLast) story.Pages
-    let party = world.Party |> List.choose (fun id -> World.tryCharacter id world) |> List.map (memberView portraitsOf world)
+
+    let party =
+        world.Party
+        |> List.choose (fun id -> World.tryCharacter id world)
+        |> List.map (memberView portraitsOf world)
 
     let quests =
         world.Quests.Values
@@ -597,12 +681,16 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
               Asides =
                 page.Asides
                 |> Option.defaultValue []
-                |> List.map (fun aside -> { Question = aside.Question; Answer = aside.Answer }) })
+                |> List.map (fun aside ->
+                    { Question = aside.Question
+                      Answer = aside.Answer }) })
       Chapters = Chapters.ofPages story.Pages
       Dice =
         // Each page's dice from the world before it (a round page's order of battle is that page's fight).
         story.Pages
-        |> List.mapFold (fun before page -> pageDice world before page, Evolve.fold before (Evolve.pageEvents page)) Evolve.empty
+        |> List.mapFold
+            (fun before page -> pageDice world before page, Evolve.fold before (Evolve.pageEvents page))
+            Evolve.empty
         |> fst
       Names =
         (party |> List.map (fun character -> character.Id, character.Name))
@@ -623,7 +711,8 @@ let ofStoryDrawn (onDisk: string -> bool) (story: Store.Story) =
     let view =
         ofStoryWithPortraits (fun id -> paths |> Map.tryFind id |> Option.defaultValue [] |> List.filter onDisk) story
 
-    { view with Header = headerDrawn onDisk story.Header }
+    { view with
+        Header = headerDrawn onDisk story.Header }
 
 /// The story with no portraits (tests, and stories never illustrated).
 let ofStory (story: Store.Story) = ofStoryWith (fun _ -> None) story
@@ -634,35 +723,42 @@ type SkillChoice = { Key: Skill; Name: string }
 
 /// What the wizard's page needs to offer a class (the rules stay in Core.Creation; the page only offers them).
 type ClassView =
-    { Key: string
-      Name: string
-      HitDie: int
-      Saves: string list
-      SkillCount: int
-      Skills: SkillChoice list
-      Expertise: int
-      /// The SRD's suggested placement of the Standard Array.
-      Suggested: AbilityScores
-      Kit: string list
-      GoldGp: int }
+    {
+        Key: string
+        Name: string
+        HitDie: int
+        Saves: string list
+        SkillCount: int
+        Skills: SkillChoice list
+        Expertise: int
+        /// The SRD's suggested placement of the Standard Array.
+        Suggested: AbilityScores
+        Kit: string list
+        GoldGp: int
+    }
 
 /// An ability as the wizard offers it: `Field` is its name in AbilityScores (the placed array).
-type AbilityChoice = { Key: Ability; Name: string; Field: string }
+type AbilityChoice =
+    { Key: Ability
+      Name: string
+      Field: string }
 
 /// An art style preset as the wizard offers it (#10): its prompt stays on the server.
 type StyleView = { Key: string; Name: string }
 
 /// Everything the wizard's page offers, from Core: the page holds no rules of its own.
 type CreationView =
-    { Classes: ClassView list
-      Abilities: AbilityChoice list
-      StandardArray: int list
-      /// The art style presets (#10), the default first; the new-story request names one by its key.
-      Styles: StyleView list
-      MaxParty: int
-      MaxTitle: int
-      MaxName: int
-      MaxLine: int }
+    {
+        Classes: ClassView list
+        Abilities: AbilityChoice list
+        StandardArray: int list
+        /// The art style presets (#10), the default first; the new-story request names one by its key.
+        Styles: StyleView list
+        MaxParty: int
+        MaxTitle: int
+        MaxName: int
+        MaxLine: int
+    }
 
 /// The twelve SRD classes the wizard offers.
 let classes: ClassView list =
@@ -676,7 +772,11 @@ let classes: ClassView list =
                   HitDie = data.HitDie
                   Saves = data.Saves |> List.map string
                   SkillCount = data.SkillCount
-                  Skills = data.SkillChoices |> List.map (fun skill -> { Key = skill; Name = words (string skill) })
+                  Skills =
+                    data.SkillChoices
+                    |> List.map (fun skill ->
+                        { Key = skill
+                          Name = words (string skill) })
                   Expertise = Creation.expertiseCount data.Key
                   Suggested = suggested
                   Kit = kit.Gear |> List.map _.Name
@@ -687,8 +787,16 @@ let classes: ClassView list =
 let creation: CreationView =
     { Classes = classes
       Abilities =
-        [ Strength, "Str"; Dexterity, "Dex"; Constitution, "Con"; Intelligence, "Int"; Wisdom, "Wis"; Charisma, "Cha" ]
-        |> List.map (fun (ability, field) -> { Key = ability; Name = string ability; Field = field })
+        [ Strength, "Str"
+          Dexterity, "Dex"
+          Constitution, "Con"
+          Intelligence, "Int"
+          Wisdom, "Wis"
+          Charisma, "Cha" ]
+        |> List.map (fun (ability, field) ->
+            { Key = ability
+              Name = string ability
+              Field = field })
       StandardArray = Creation.standardArray
       Styles = Illustrate.styles |> List.map (fun preset -> { Key = preset.Key; Name = preset.Name })
       MaxParty = Creation.maxParty

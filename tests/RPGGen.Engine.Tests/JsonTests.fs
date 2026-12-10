@@ -37,7 +37,10 @@ let tests =
                             Quantity = 1 }
                   )
 
-              Expect.stringStarts json """{"CreateItem":{"Name":"Rope","Description":"Hempen, 50 feet","Category":"Gear",""" json
+              Expect.stringStarts
+                  json
+                  """{"CreateItem":{"Name":"Rope","Description":"Hempen, 50 feet","Category":"Gear","""
+                  json
           }
 
           test "a picture line and its PictureReady event have one shape (the page reads payload[\"PictureReady\"])" {
@@ -47,10 +50,16 @@ let tests =
                     ImagePrompt = "A wide shot."
                     Timings = Map [ "picture", 15.5 ] }
 
-              let line = """{"Number":3,"Image":"pages/3.png","ImagePrompt":"A wide shot.","Timings":{"picture":15.5}}"""
+              let line =
+                  """{"Number":3,"Image":"pages/3.png","ImagePrompt":"A wide shot.","Timings":{"picture":15.5}}"""
+
               Expect.equal (Json.serialize picture) line "the pictures.jsonl line"
               Expect.equal (Json.deserialize<Store.Picture> line) (Ok picture) "reads back"
-              Expect.equal (Json.serialize (Pipeline.PictureReady picture)) $"""{{"PictureReady":{line}}}""" "the event: the line, unwrapped"
+
+              Expect.equal
+                  (Json.serialize (Pipeline.PictureReady picture))
+                  $"""{{"PictureReady":{line}}}"""
+                  "the event: the line, unwrapped"
           }
 
           test "a missing option field reads as None (new fields never break old logs)" {
@@ -78,9 +87,18 @@ let tests =
               let fight =
                   { Round = 1
                     Order =
-                      [ { Id = mira; Side = PartySide; Initiative = 18; Zone = None }
-                        { Id = wolf; Side = FoeSide; Initiative = 12; Zone = Some Near } ]
-                    Timers = [ { Who = wolf; Condition = Prone; EndsAfterRound = 2 } ]
+                      [ { Id = mira
+                          Side = PartySide
+                          Initiative = 18
+                          Zone = None }
+                        { Id = wolf
+                          Side = FoeSide
+                          Initiative = 12
+                          Zone = Some Near } ]
+                    Timers =
+                      [ { Who = wolf
+                          Condition = Prone
+                          EndsAfterRound = 2 } ]
                     DeathSaves = Map [ CharacterId "bram", { Successes = 1; Failures = 0 } ]
                     StartedOnPage = 3 }
 
@@ -89,7 +107,11 @@ let tests =
                   """{"FightBegan":{"Round":1,"Order":[{"Id":"mira","Side":"PartySide","Initiative":18},{"Id":"wolf","Side":"FoeSide","Initiative":12,"Zone":"Near"}],"Timers":[{"Who":"wolf","Condition":"Prone","EndsAfterRound":2}],"DeathSaves":{"bram":{"Successes":1,"Failures":0}},"StartedOnPage":3}}"""
 
               pinned (CombatantLeft(wolf, LeftHow.Fled)) """{"CombatantLeft":{"who":"wolf","how":"Fled"}}"""
-              pinned (DeathSaveRolled(mira, { Successes = 0; Failures = 2 })) """{"DeathSaveRolled":{"who":"mira","tally":{"Successes":0,"Failures":2}}}"""
+
+              pinned
+                  (DeathSaveRolled(mira, { Successes = 0; Failures = 2 }))
+                  """{"DeathSaveRolled":{"who":"mira","tally":{"Successes":0,"Failures":2}}}"""
+
               pinned (FightEnded FightEnd.Won) """{"FightEnded":{"ending":"Won"}}"""
 
               let roll =

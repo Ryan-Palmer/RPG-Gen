@@ -51,8 +51,7 @@ let private answered (repeat: int) (question: Question) (p: float option) (error
 type private Refusing(status: HttpStatusCode, body: string) =
     inherit HttpMessageHandler()
 
-    override _.SendAsync(_, _) =
-        Task.FromResult(new HttpResponseMessage(status, Content = new StringContent(body)))
+    override _.SendAsync(_, _) = Task.FromResult(new HttpResponseMessage(status, Content = new StringContent(body)))
 
 [<Tests>]
 let tests =
@@ -114,10 +113,18 @@ let tests =
               let questions = [ present 1; present 2 ]
 
               let! (lines: Judged list), stopped =
-                  judgeAll (fun repeat question -> Task.FromResult(answered repeat question (Some 0.2) [])) (fun _ _ -> ()) 2 questions
+                  judgeAll
+                      (fun repeat question -> Task.FromResult(answered repeat question (Some 0.2) []))
+                      (fun _ _ -> ())
+                      2
+                      questions
 
               Expect.isNone stopped "finished"
-              Expect.equal (lines |> List.map (fun line -> line.Repeat, line.Question.Page.Value)) [ 1, 1; 1, 2; 2, 1; 2, 2 ] "in order"
+
+              Expect.equal
+                  (lines |> List.map (fun line -> line.Repeat, line.Question.Page.Value))
+                  [ 1, 1; 1, 2; 2, 1; 2, 2 ]
+                  "in order"
           }
 
           testTask "LM Studio's refusal is kept with the answer" {
@@ -142,7 +149,10 @@ let tests =
                   let lines = File.ReadAllLines(Path.Combine(Program.repoRoot, "evals", "images", "dev.jsonl"))
                   let seedTwo = lines |> Array.map (fun line -> line.Replace("\"Seed\":1}", "\"Seed\":2}"))
                   File.WriteAllLines(Path.Combine(folder, "pages.jsonl"), Array.append lines seedTwo)
-                  let stories = Images.storiesOf Program.repoRoot (Images.StoryRun(folder, 2)) |> Result.defaultWith failwith
+
+                  let stories =
+                      Images.storiesOf Program.repoRoot (Images.StoryRun(folder, 2)) |> Result.defaultWith failwith
+
                   Expect.equal stories.Length 8 "one story per scenario"
                   Expect.isTrue (stories |> List.forall (fun (_, seed, _) -> seed = 2)) "seed 2"
 

@@ -28,14 +28,27 @@ let tests =
     testList
         "roll a world"
         [ test "the schema is WorldChoice's, every field required, in order" {
-              Expect.equal (strings schema["required"]) [ for field in Reflection.FSharpType.GetRecordFields typeof<Creation.WorldChoice> -> field.Name ] "the world's fields"
-              Expect.equal (strings (nonNull party["items"]).["required"]) [ for field in Reflection.FSharpType.GetRecordFields typeof<Creation.PcChoice> -> field.Name ] "a character's fields"
+              Expect.equal
+                  (strings schema["required"])
+                  [ for field in Reflection.FSharpType.GetRecordFields typeof<Creation.WorldChoice> -> field.Name ]
+                  "the world's fields"
+
+              Expect.equal
+                  (strings (nonNull party["items"]).["required"])
+                  [ for field in Reflection.FSharpType.GetRecordFields typeof<Creation.PcChoice> -> field.Name ]
+                  "a character's fields"
+
               Expect.equal (schema["additionalProperties"] |> nonNull |> _.GetValue<bool>()) false "closed"
           }
 
           test "the class is one the wizard offers, the art style is the one given, the party at most four" {
               Expect.equal (strings (nonNull pcFields["Class"]).["enum"]) Schema.worldClasses "the classes"
-              Expect.equal Schema.worldClasses (Srd.classes |> List.map _.Key) "all twelve SRD classes have a kit and a suggested array"
+
+              Expect.equal
+                  Schema.worldClasses
+                  (Srd.classes |> List.map _.Key)
+                  "all twelve SRD classes have a kit and a suggested array"
+
               Expect.equal (strings (nonNull world["ArtStyle"]).["enum"]) [ "a woodcut" ] "the art style"
               Expect.equal (party["maxItems"] |> nonNull |> _.GetValue<int>()) Creation.maxParty "the party's cap"
           }
@@ -53,8 +66,16 @@ let tests =
                   node.ToJsonString()
 
               Expect.equal (reset narrowed) (reset generated) "the same apart from the three narrowings"
-              Expect.equal ((properties generic)["Title"] |> nonNull |> _.ToJsonString()) """{"type":"string"}""" "text stays text"
-              Expect.equal (strings (nonNull pcFields["Plus2"]).["enum"]) [ "Strength"; "Dexterity"; "Constitution"; "Intelligence"; "Wisdom"; "Charisma" ] "abilities by name"
+
+              Expect.equal
+                  ((properties generic)["Title"] |> nonNull |> _.ToJsonString())
+                  """{"type":"string"}"""
+                  "text stays text"
+
+              Expect.equal
+                  (strings (nonNull pcFields["Plus2"]).["enum"])
+                  [ "Strength"; "Dexterity"; "Constitution"; "Intelligence"; "Wisdom"; "Charisma" ]
+                  "abilities by name"
           }
 
           test "a reply in the schema's shape reads back" {
@@ -64,13 +85,19 @@ let tests =
               match Json.deserialize<Creation.WorldChoice> reply with
               | Ok choice ->
                   Expect.equal choice.StartHour 21 "the hour"
-                  Expect.equal choice.Party.Head.Skills [ Stealth; SleightOfHand; Acrobatics; Perception ] "skills by name"
+
+                  Expect.equal
+                      choice.Party.Head.Skills
+                      [ Stealth; SleightOfHand; Acrobatics; Perception ]
+                      "skills by name"
+
                   Expect.equal choice.Party.Head.Plus2 Dexterity "the +2"
                   Expect.isOk (Creation.opening choice) "and Core takes it"
               | Error error -> failtest error
           }
 
-          test "the system prompt carries Core's rules: every class, its skills and count, expertise, the array, the limits" {
+          test
+              "the system prompt carries Core's rules: every class, its skills and count, expertise, the array, the limits" {
               let prompt = Prompts.worldRoller
               Expect.stringContains prompt "15, 14, 13, 12, 10, 8" "the Standard Array"
               Expect.stringContains prompt $"at most {Creation.maxTitle} characters" "the title's limit"
@@ -85,7 +112,10 @@ let tests =
                   for skill in data.SkillChoices do
                       Expect.stringContains line (string skill) $"{data.Key} offers {skill}"
 
-                  Expect.stringContains line $"Str {suggested.Str}, Dex {suggested.Dex}, Con {suggested.Con}, Int {suggested.Int}, Wis {suggested.Wis}, Cha {suggested.Cha}" $"{data.Key}'s suggested array"
+                  Expect.stringContains
+                      line
+                      $"Str {suggested.Str}, Dex {suggested.Dex}, Con {suggested.Con}, Int {suggested.Int}, Wis {suggested.Wis}, Cha {suggested.Cha}"
+                      $"{data.Key}'s suggested array"
 
                   let expertise = Creation.expertiseCount data.Key
 

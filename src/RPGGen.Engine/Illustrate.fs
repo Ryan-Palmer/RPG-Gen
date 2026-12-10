@@ -46,30 +46,38 @@ let noText = "No text, no lettering, no signature."
 
 let staging = "Show the action in mid-movement, seen from the side, not posing for the viewer."
 
-let styleOf (bible: WorldBible) =
-    if String.IsNullOrWhiteSpace bible.ArtStyle then engraving else bible.ArtStyle.Trim()
+let styleOf (bible: WorldBible) = if String.IsNullOrWhiteSpace bible.ArtStyle then engraving else bible.ArtStyle.Trim()
 
 /// A named art style the wizard offers (#10). `Prompt` is the fixed text every picture of the story is drawn with.
 /// A story stores only the key, and resolves it at each draw: a shipped preset's prompt never changes (a revised
 /// style gets a new key), or a story's later pictures would not match its earlier ones.
-type StylePreset = { Key: string; Name: string; Prompt: string }
+type StylePreset =
+    { Key: string
+      Name: string
+      Prompt: string }
 
 /// The presets, the default first. Engraving is the Phase 0 pick; watercolour and gouache are the Phase 0 samples
 /// (`spikes/s2-comfy/bakeoff.py`); ink and wash and illuminated are new. Only engraving is measured (DECISIONS 9 Dec).
 let styles: StylePreset list =
-    [ { Key = "engraving"; Name = "Woodcut engraving"; Prompt = engraving }
+    [ { Key = "engraving"
+        Name = "Woodcut engraving"
+        Prompt = engraving }
       { Key = "watercolour"
         Name = "Watercolour"
-        Prompt = "storybook illustration, loose watercolour and ink, soft washes, visible paper texture, warm muted palette" }
+        Prompt =
+          "storybook illustration, loose watercolour and ink, soft washes, visible paper texture, warm muted palette" }
       { Key = "gouache"
         Name = "Gouache"
-        Prompt = "classic children's book illustration, opaque gouache painting, rich colour, gentle lighting, painterly brushwork" }
+        Prompt =
+          "classic children's book illustration, opaque gouache painting, rich colour, gentle lighting, painterly brushwork" }
       { Key = "ink-and-wash"
         Name = "Ink and wash"
-        Prompt = "pen and ink drawing with grey ink wash, fine confident linework, soft tonal washes, sparse touches of colour, old storybook plate" }
+        Prompt =
+          "pen and ink drawing with grey ink wash, fine confident linework, soft tonal washes, sparse touches of colour, old storybook plate" }
       { Key = "illuminated"
         Name = "Illuminated manuscript"
-        Prompt = "medieval illuminated manuscript miniature, flat bright colours, gold leaf highlights, fine black outlines, patterned background" } ]
+        Prompt =
+          "medieval illuminated manuscript miniature, flat bright colours, gold leaf highlights, fine black outlines, patterned background" } ]
 
 /// The preset a new story starts with.
 let defaultStyle = styles.Head
@@ -107,12 +115,14 @@ type Reference =
       Height: int }
 
 type Picture =
-    { Prompt: string
-      Seed: uint64
-      Width: int
-      Height: int
-      /// Cited in the prompt as <ref_image_0>, <ref_image_1>, ... in this order.
-      References: Reference list }
+    {
+        Prompt: string
+        Seed: uint64
+        Width: int
+        Height: int
+        /// Cited in the prompt as <ref_image_0>, <ref_image_1>, ... in this order.
+        References: Reference list
+    }
 
 /// FLUX.3 klein (distilled, int8), from the official image_flux3_klein_distilled_image_edit template (prompt
 /// upsampler and layout boxes left out). With references: each is loaded, cropped to its top `keptFromTop` and fed
@@ -121,7 +131,10 @@ let graph (picture: Picture) : Graph =
     let loaders =
         [ node "model" "UNETLoader" [ "unet_name", Text unetModel; "weight_dtype", Text "default" ]
           // On the CPU: ~3.5 GB less at peak for ~7 s more per image (S4 follow-up).
-          node "text-encoder" "CLIPLoader" [ "clip_name", Text textEncoderModel; "type", Text "flux3"; "device", Text "cpu" ]
+          node
+              "text-encoder"
+              "CLIPLoader"
+              [ "clip_name", Text textEncoderModel; "type", Text "flux3"; "device", Text "cpu" ]
           node "vae" "VAELoader" [ "vae_name", Text vaeModel ] ]
 
     let text =
@@ -147,7 +160,8 @@ let graph (picture: Picture) : Graph =
         | [] -> [], link "prompt", link "negative"
         | _ ->
             let images =
-                picture.References |> List.mapi (fun index _ -> $"images.image{index}", link $"reference-{index}-top")
+                picture.References
+                |> List.mapi (fun index _ -> $"images.image{index}", link $"reference-{index}-top")
 
             [ node
                   "references"
@@ -165,7 +179,9 @@ let graph (picture: Picture) : Graph =
         [ node
               "latent"
               "EmptyFlux2LatentImage"
-              [ "width", Whole(int64 picture.Width); "height", Whole(int64 picture.Height); "batch_size", Whole 1L ]
+              [ "width", Whole(int64 picture.Width)
+                "height", Whole(int64 picture.Height)
+                "batch_size", Whole 1L ]
           node
               "sampler"
               "KSampler"
@@ -233,8 +249,10 @@ let coverPrompt (style: string) (title: string) (place: Location option) (cast: 
     let where =
         place
         |> Option.map (fun place ->
-            if String.IsNullOrWhiteSpace place.Visual then $"The place: {sentence place.Name}"
-            else $"The place: {place.Name}, {sentence place.Visual}")
+            if String.IsNullOrWhiteSpace place.Visual then
+                $"The place: {sentence place.Name}"
+            else
+                $"The place: {place.Name}, {sentence place.Visual}")
 
     let who =
         match cast with
@@ -274,7 +292,10 @@ let cast (world: World) (shot: string) =
         world.Party |> List.tryFindIndex ((=) character.Id) |> Option.defaultValue Int32.MaxValue
 
     let here = World.present world |> List.sortBy sheetOrder
-    let named, unnamed = here |> List.partition (fun character -> Cues.namesSomeone character.Name (idText character.Id) shot)
+
+    let named, unnamed =
+        here
+        |> List.partition (fun character -> Cues.namesSomeone character.Name (idText character.Id) shot)
 
     let standingParty =
         unnamed
@@ -287,8 +308,7 @@ let shotOf (page: Page) (world: World) =
     match page.Shot with
     | Some shot -> shot
     | None ->
-        let party =
-            world.Party |> List.choose (fun id -> World.tryCharacter id world) |> List.map _.Name
+        let party = world.Party |> List.choose (fun id -> World.tryCharacter id world) |> List.map _.Name
 
         let names =
             match List.rev party with
@@ -297,7 +317,9 @@ let shotOf (page: Page) (world: World) =
             | last :: others -> String.Join(", ", List.rev others) + " and " + last
 
         let place =
-            World.tryLocation world.PartyLocation world |> Option.map _.Name |> Option.defaultValue "a new place"
+            World.tryLocation world.PartyLocation world
+            |> Option.map _.Name
+            |> Option.defaultValue "a new place"
 
         { Shot = $"A wide shot: {names} arrive at {place}."
           Mood = "" }
@@ -342,7 +364,10 @@ let private readFile (path: string) =
 let private writeFile (path: string) (bytes: byte array) =
     task {
         try
-            Path.GetDirectoryName path |> Option.ofObj |> Option.iter (fun directory -> Directory.CreateDirectory directory |> ignore)
+            Path.GetDirectoryName path
+            |> Option.ofObj
+            |> Option.iter (fun directory -> Directory.CreateDirectory directory |> ignore)
+
             do! File.WriteAllBytesAsync(path, bytes)
             return Ok()
         with error ->
@@ -393,24 +418,34 @@ let prune (root: Store.StoriesRoot) (story: Store.Story) : Result<string list, s
 
 /// One story page's pictures: the paths are relative to the story folder.
 type Illustration =
-    { Image: string // for Page.Image
-      Prompt: string // for Page.ImagePrompt
-      Seed: uint64
-      Cast: CharacterId list
-      /// Portraits made by this call (the others were on disk already).
-      Portraits: string list
-      Timings: Map<string, float> // portrait-<id>, page, free (seconds)
-      /// MiB in use on the GPU before the pictures.
-      GpuBefore: int
-      /// MiB in use after the eviction, or why ComfyUI did not give the memory back (the pictures are made either way).
-      Freed: Result<int, string> }
+    {
+        Image: string // for Page.Image
+        Prompt: string // for Page.ImagePrompt
+        Seed: uint64
+        Cast: CharacterId list
+        /// Portraits made by this call (the others were on disk already).
+        Portraits: string list
+        Timings: Map<string, float> // portrait-<id>, page, free (seconds)
+        /// MiB in use on the GPU before the pictures.
+        GpuBefore: int
+        /// MiB in use after the eviction, or why ComfyUI did not give the memory back (the pictures are made either way).
+        Freed: Result<int, string>
+    }
 
 /// ComfyUI's input subfolder for our references.
 let private inputFolder = "rpggen"
 
 /// Make the portrait (`relative`, the character's look's: Portraits.at) of a character drawn as that look, unless it
 /// is on disk. Every look has the same seed. Some (seconds) when made.
-let private ensurePortrait client (folder: string) (storyId: string) (style: string) (relative: string) (character: Character) ct =
+let private ensurePortrait
+    client
+    (folder: string)
+    (storyId: string)
+    (style: string)
+    (relative: string)
+    (character: Character)
+    ct
+    =
     taskResult {
         let path = absolute folder relative
 
@@ -434,7 +469,9 @@ let private ensurePortrait client (folder: string) (storyId: string) (style: str
 /// The name a portrait is uploaded under: unique to the story (every story has its own "mira") and to the look
 /// (portraits/mira.png -> <story>-mira.png, portraits/mira/<hash>.png -> <story>-mira-<hash>.png).
 let uploadName (storyId: string) (relative: string) =
-    let inPortraits = if relative.StartsWith "portraits/" then relative.Substring "portraits/".Length else relative
+    let inPortraits =
+        if relative.StartsWith "portraits/" then relative.Substring "portraits/".Length else relative
+
     $"{storyId}-{inPortraits.Replace('/', '-')}"
 
 /// Upload a portrait (`relative`) for a page's references.
@@ -443,7 +480,12 @@ let private uploadReference client (folder: string) (storyId: string) (relative:
         let! bytes = readFile (absolute folder relative)
         let! width, height = pngSize bytes
         let! image = Comfy.upload client inputFolder (uploadName storyId relative) bytes ct
-        return ({ Image = image; Width = width; Height = height }: Reference)
+
+        return
+            ({ Image = image
+               Width = width
+               Height = height }
+            : Reference)
     }
 
 /// The cast of a picture drawn as they look on page `number` (#44): their missing portraits made, then uploaded as the
@@ -467,13 +509,24 @@ let private sit client (folder: string) (story: Store.Story) (style: string) (nu
                 |> TaskResult.map (Option.map (fun seconds -> (character.Id, path), seconds)))
             |> TaskResult.map (List.choose id)
 
-        let! references = sitters |> List.traverseTaskResultM (fun (path, _) -> uploadReference client folder storyId path ct)
+        let! references =
+            sitters |> List.traverseTaskResultM (fun (path, _) -> uploadReference client folder storyId path ct)
+
         return List.map snd sitters, portraitSeconds, references
     }
 
 /// Draw `picture` into `relative` (inside the story folder) and describe it, its portraits' timings beside its own
 /// under `stage`.
-let private drawInto client (folder: string) (relative: string) (stage: string) (picture: Picture) (cast: Character list) portraitSeconds ct =
+let private drawInto
+    client
+    (folder: string)
+    (relative: string)
+    (stage: string)
+    (picture: Picture)
+    (cast: Character list)
+    portraitSeconds
+    ct
+    =
     taskResult {
         let! made = Comfy.run client (graph picture) ct
         do! writeFile (absolute folder relative) made.Bytes
@@ -558,13 +611,22 @@ let freedMargin = 1536
 
 /// Evict FLUX.3 and wait until the device's memory is back to `before` + `freedMargin` MiB. On its own token, bounded
 /// by FreeTimeout: a caller who cancelled the pictures still needs the memory back.
-let private freeAndSettle (client: Client) (gpuUsed: CancellationToken -> Threading.Tasks.Task<Result<int, string>>) before =
+let private freeAndSettle
+    (client: Client)
+    (gpuUsed: CancellationToken -> Threading.Tasks.Task<Result<int, string>>)
+    before
+    =
     taskResult {
         use bounded = new CancellationTokenSource(client.Settings.FreeTimeout + TimeSpan.FromSeconds 5.0)
         do! Comfy.free client bounded.Token
 
         return!
-            Gpu.waitUntilAtMost gpuUsed (before + freedMargin) (TimeSpan.FromMilliseconds 200.0) client.Settings.FreeTimeout bounded.Token
+            Gpu.waitUntilAtMost
+                gpuUsed
+                (before + freedMargin)
+                (TimeSpan.FromMilliseconds 200.0)
+                client.Settings.FreeTimeout
+                bounded.Token
     }
 
 /// Draw with FLUX.3, then evict it (/free, then wait until `gpuUsed`, MiB in use on the device, is back near where it

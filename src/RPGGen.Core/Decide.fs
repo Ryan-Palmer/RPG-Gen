@@ -17,8 +17,7 @@ type V<'a> = Validation<'a, string>
 let private find name (tryFind: 'k -> 'v option) (show: 'k -> string) (key: 'k) : V<'v> =
     tryFind key |> Result.requireSome [ $"no {name} with id '{show key}'" ]
 
-let private findCharacter (world: World) id =
-    find "character" world.Characters.TryFind Id.character id
+let private findCharacter (world: World) id = find "character" world.Characters.TryFind Id.character id
 
 let private findItem (world: World) id =
     find
@@ -27,8 +26,7 @@ let private findItem (world: World) id =
         Id.item
         id
 
-let private findLocation (world: World) id =
-    find "location" world.Locations.TryFind Id.location id
+let private findLocation (world: World) id = find "location" world.Locations.TryFind Id.location id
 
 let private findQuest (world: World) id = find "quest" world.Quests.TryFind Id.quest id
 
@@ -120,14 +118,22 @@ let private placeName (world: World) (id: LocationId) =
 
 let private newId (world: World) (name: string) =
     let slug = Slug.ofName name
-    if slug = "" then Error [ $"'{name}' gives an empty id" ] else Ok(Slug.unique (World.idTaken world) slug)
+
+    if slug = "" then
+        Error [ $"'{name}' gives an empty id" ]
+    else
+        Ok(Slug.unique (World.idTaken world) slug)
 
 // ---------- shared consequences ----------
 
 /// The average level of the living party (the downed count, the dead do not), rounded down: the SRD has no
 /// party-level rule, and its general "Round Down" rule applies to any division (SRD 5.2.1, #88).
 let partyLevel (world: World) =
-    match world.Party |> List.choose world.Characters.TryFind |> List.filter (fun character -> character.Life <> Dead) with
+    match
+        world.Party
+        |> List.choose world.Characters.TryFind
+        |> List.filter (fun character -> character.Life <> Dead)
+    with
     | [] -> 1
     | members -> (members |> List.sumBy _.Level) / members.Length
 
@@ -146,7 +152,11 @@ let damage (character: Character) (amount: int) (damageType: DamageType) (reason
     let rest = amount - fromTemp
     let current = max 0 (character.Hp.Current - rest)
     let overflow = rest - character.Hp.Current
-    let hp = { character.Hp with Temp = character.Hp.Temp - fromTemp; Current = current }
+
+    let hp =
+        { character.Hp with
+            Temp = character.Hp.Temp - fromTemp
+            Current = current }
 
     [ Damaged(character.Id, amount, damageType, reason, hp)
       if current = 0 && character.Life = Alive then
@@ -159,13 +169,25 @@ let damage (character: Character) (amount: int) (damageType: DamageType) (reason
               // A timed Prone (a shove, a fall) becomes untimed: it must not run out while they are down.
               if character.Conditions.TryFind Prone <> Some None then
                   ConditionAdded(character.Id, Prone, None)
-      elif current = 0 && character.Life = Down && character.Kind = PlayerCharacter && overflow >= character.Hp.Max then
+      elif
+          current = 0
+          && character.Life = Down
+          && character.Kind = PlayerCharacter
+          && overflow >= character.Hp.Max
+      then
           LifeChanged(character.Id, Dead) ]
 
 /// `damage`, then Concentration (#24): a concentrating character who took damage makes the Constitution save, and one
 /// who went down or died loses it. `world` is the world before the damage. Dice are drawn only for a concentrating
 /// character, so no other roll moves.
-let damageRolled (rng: Rng) (world: World) (character: Character) (amount: int) (damageType: DamageType) (reason: string) =
+let damageRolled
+    (rng: Rng)
+    (world: World)
+    (character: Character)
+    (amount: int)
+    (damageType: DamageType)
+    (reason: string)
+    =
     let hurt = damage character amount damageType reason
     let saved = hurt @ snd (Spellcasting.concentrationSave rng (Evolve.fold world hurt) character.Id amount)
     // A Rage ends when its bearer falls (#27).
@@ -174,7 +196,9 @@ let damageRolled (rng: Rng) (world: World) (character: Character) (amount: int) 
 /// Healing up to the HP maximum; Healed records what was restored, not the roll (#88). Waking from Down ends
 /// Unconscious but leaves the character Prone (SRD 5.2.1 Unconscious: "When this condition ends, you remain Prone").
 let heal (character: Character) (amount: int) =
-    let hp = { character.Hp with Current = min character.Hp.Max (character.Hp.Current + amount) }
+    let hp =
+        { character.Hp with
+            Current = min character.Hp.Max (character.Hp.Current + amount) }
 
     [ Healed(character.Id, hp.Current - character.Hp.Current, hp)
       if character.Life = Down && hp.Current > 0 then
@@ -194,7 +218,7 @@ let expiries (world: World) (now: int) =
           match character.Concentration with
           | Some { Until = Some(GameTime endsAt) } when endsAt <= now ->
               yield! Spellcasting.endConcentration world character "its duration ended"
-          | _ -> () 
+          | _ -> ()
       // Class features in effect whose time is up (#27).
       yield! ClassFeatures.expiries world now ]
 
@@ -234,10 +258,7 @@ let foeXp (world: World) (foe: CharacterId) =
     world.Characters.TryFind foe
     |> Option.filter (fun character -> character.Kind = NonPlayer)
     |> Option.map (fun character ->
-        character.StatBlock
-        |> Option.bind Srd.tryStatBlock
-        |> Option.defaultValue Srd.commoner
-        |> _.Xp)
+        character.StatBlock |> Option.bind Srd.tryStatBlock |> Option.defaultValue Srd.commoner |> _.Xp)
     |> Option.defaultValue 0
 
 /// What each living party member earns for a fight (SRD 5.2.1): the stat-block XP of every foe defeated (Dead, Down,
@@ -249,10 +270,7 @@ let fightXpEach (world: World) (defeated: CharacterId list) =
         |> List.filter (fun character -> character.Life <> Dead)
         |> List.length
 
-    if sharers = 0 then
-        0
-    else
-        (defeated |> List.distinct |> List.sumBy (foeXp world)) / sharers
+    if sharers = 0 then 0 else (defeated |> List.distinct |> List.sumBy (foeXp world)) / sharers
 
 /// Code's XP for a fight that has ended, with any level-ups it brings (replaces the Resolver's `AwardXp` there).
 let awardFightXp (world: World) (defeated: CharacterId list) =
@@ -265,7 +283,8 @@ let awardFightXp (world: World) (defeated: CharacterId list) =
 [<TailCall>]
 let rec private spendHitDice (rng: Rng) (character: Character) hp dice =
     if dice > 0 && character.Hp.Max - hp >= character.HitDie / 2 + 1 then
-        let _, rolled = Rng.roll rng (Dice.d 1 character.HitDie |> Dice.plus (Sheet.modifier character Constitution))
+        let _, rolled =
+            Rng.roll rng (Dice.d 1 character.HitDie |> Dice.plus (Sheet.modifier character Constitution))
         // SRD 5.2.1 Short Rest: "You regain Hit Points equal to the total (minimum of 1 Hit Point)" (#88).
         spendHitDice rng character (min character.Hp.Max (hp + max 1 rolled)) (dice - 1)
     else
@@ -287,7 +306,9 @@ let arcaneRecovery (character: Character) =
                     match character.Resources.TryFind(Spellcasting.slotPool level) with
                     | Some slots when slots.Current < slots.Max && level <= budget ->
                         let taken = min (slots.Max - slots.Current) (budget / level)
-                        Some(ResourceSet(character.Id, Spellcasting.slotPool level, slots.Current + taken)), budget - taken * level
+
+                        Some(ResourceSet(character.Id, Spellcasting.slotPool level, slots.Current + taken)),
+                        budget - taken * level
                     | _ -> None, budget)
                 ((character.Level + 1) / 2)
 
@@ -303,7 +324,10 @@ let arcaneRecovery (character: Character) =
 /// rest: on a short rest with 1 HP (the SRD's "a stable creature regains 1 HP after 1d4 hours") and may then
 /// spend Hit Dice; on a long rest, fully healed. The dead stay dead.
 let rest (rng: Rng) (world: World) (kind: RestKind) =
-    let members = world.Party |> List.choose world.Characters.TryFind |> List.filter (fun character -> character.Life <> Dead)
+    let members =
+        world.Party
+        |> List.choose world.Characters.TryFind
+        |> List.filter (fun character -> character.Life <> Dead)
 
     // Short rest: pools that refill on one, and one use of those that regain one (Rage, Second Wind, Channel
     // Divinity, Wild Shape; #27). Long rest: every pool.
@@ -312,27 +336,33 @@ let rest (rng: Rng) (world: World) (kind: RestKind) =
               if resource.Current < resource.Max then
                   match kind, resource.Recharge with
                   | ShortRest, OnShortRest
-                  | LongRest, (OnShortRest | OnLongRest | OneOnShortRest) -> ResourceSet(character.Id, name, resource.Max)
+                  | LongRest, (OnShortRest | OnLongRest | OneOnShortRest) ->
+                      ResourceSet(character.Id, name, resource.Max)
                   | ShortRest, OneOnShortRest -> ResourceSet(character.Id, name, resource.Current + 1)
                   | _ -> () ]
 
     // An hour or more of rest ends lying down: a Prone member who is awake gets up (a downed one wakes first; a
     // knocked-out one stays down). The SRD leaves a woken creature Prone; standing costs only movement (#88).
     let standUp (character: Character) =
-        [ if character.Conditions.ContainsKey Prone
-             && not (character.Life = Alive && character.Conditions.ContainsKey Unconscious) then
+        [ if
+              character.Conditions.ContainsKey Prone
+              && not (character.Life = Alive && character.Conditions.ContainsKey Unconscious)
+          then
               ConditionRemoved(character.Id, Prone) ]
 
     // The clock moves after the recovery, against the world it leaves, so a condition the recovery already
     // ended (a downed PC's Unconscious) is not removed a second time by expiry (#82).
-    let thenTime minutes recovery =
-        recovery @ advanceTime (Evolve.fold world recovery) minutes
+    let thenTime minutes recovery = recovery @ advanceTime (Evolve.fold world recovery) minutes
 
     match kind with
     | ShortRest ->
         [ for character in members do
               let hp, dice =
-                  spendHitDice rng character (if character.Life = Down then 1 else character.Hp.Current) character.HitDice.Current
+                  spendHitDice
+                      rng
+                      character
+                      (if character.Life = Down then 1 else character.Hp.Current)
+                      character.HitDice.Current
 
               if dice <> character.HitDice.Current then
                   HitDiceSet(character.Id, dice)
@@ -405,10 +435,7 @@ let private gearItem (world: World) (taken: string -> bool) (owner: CharacterId)
 
 /// A new NPC from an SRD stat block (or a commoner), with the stat block's gear equipped and their own extras.
 let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: CharacterId) =
-    let statBlock =
-        spec.StatBlock
-        |> Option.bind Srd.tryStatBlock
-        |> Option.defaultValue Srd.commoner
+    let statBlock = spec.StatBlock |> Option.bind Srd.tryStatBlock |> Option.defaultValue Srd.commoner
 
     let hp = Srd.average statBlock.Hp
 
@@ -428,7 +455,10 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
           SaveProficiencies = Set.ofList statBlock.Saves
           Hp = { Current = hp; Max = hp; Temp = 0 }
           HitDie = statBlock.Hp.Sides
-          HitDice = { Current = statBlock.Hp.Count; Max = statBlock.Hp.Count; Recharge = OnLongRest }
+          HitDice =
+            { Current = statBlock.Hp.Count
+              Max = statBlock.Hp.Count
+              Recharge = OnLongRest }
           Attacks = statBlock.Attacks
           StatBlock = Some statBlock.Key // the block actually used (a commoner when none or an unknown key was asked for)
           ArmorClass = statBlock.Ac
@@ -469,7 +499,9 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
     [ CharacterCreated character
       for item, equip in kit do
           ItemCreated item
-          if equip then Equipped(id, item.Id) ]
+
+          if equip then
+              Equipped(id, item.Id) ]
 
 // ---------- decide one op ----------
 
@@ -508,12 +540,14 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                     key
                     |> Option.bind Srd.tryWeapon
                     |> Option.map (fun weapon -> Weapon weapon.Key)
-                    |> Result.requireSome [ $"""a weapon needs an SRD key; use one of: {Srd.weapons |> List.map _.Key |> String.concat ", "}""" ]
+                    |> Result.requireSome
+                        [ $"""a weapon needs an SRD key; use one of: {Srd.weapons |> List.map _.Key |> String.concat ", "}""" ]
                 | ItemCategory.Armor ->
                     key
                     |> Option.bind Srd.tryArmor
                     |> Option.map (fun armor -> Armor armor.Key)
-                    |> Result.requireSome [ $"""armour needs an SRD key; use one of: {Srd.armor |> List.map _.Key |> String.concat ", "}""" ]
+                    |> Result.requireSome
+                        [ $"""armour needs an SRD key; use one of: {Srd.armor |> List.map _.Key |> String.concat ", "}""" ]
 
             and! () = require [ notBlank "Name" spec.Name; spec.Quantity >= 1, "Quantity must be at least 1" ]
 
@@ -532,8 +566,7 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
         validation {
             let! id = newId world spec.Name
 
-            and! connect =
-                spec.ConnectTo |> Option.traverseResult (place world)
+            and! connect = spec.ConnectTo |> Option.traverseResult (place world)
 
             and! () = require [ notBlank "Name" spec.Name; notBlank "Visual" spec.Visual ]
 
@@ -547,9 +580,9 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                 require
                     [ not spec.PartyEntersNow || world.Combat.IsNone,
                       "the party is in a fight; it leaves only by a Flee order (#99)"
-                      not spec.PartyEntersNow || connect.IsSome, "the party can only enter a new place connected to a known one"
-                      not spec.PartyEntersNow
-                      || connect |> Option.forall (reachable world world.PartyLocation),
+                      not spec.PartyEntersNow || connect.IsSome,
+                      "the party can only enter a new place connected to a known one"
+                      not spec.PartyEntersNow || connect |> Option.forall (reachable world world.PartyLocation),
                       "the party can only enter a new place joined to here or to a place it can reach from here" ]
 
             return
@@ -562,8 +595,19 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                         Tags = Set.empty }
                   match connect with
                   | Some from ->
-                      ExitAdded(from, { To = here; Label = spec.WayThere; Tags = Set.empty })
-                      ExitAdded(here, { To = from; Label = spec.WayBack; Tags = Set.empty })
+                      ExitAdded(
+                          from,
+                          { To = here
+                            Label = spec.WayThere
+                            Tags = Set.empty }
+                      )
+
+                      ExitAdded(
+                          here,
+                          { To = from
+                            Label = spec.WayBack
+                            Tags = Set.empty }
+                      )
                   | None -> ()
                   if spec.PartyEntersNow then
                       PartyMoved(here, world.Party) ]
@@ -581,7 +625,13 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                       not (origin.Exits |> List.exists (fun exit -> exit.To = endpoint.Id)),
                       $"{origin.Name} already has an exit to {endpoint.Name}" ]
 
-            return [ ExitAdded(origin.Id, { To = endpoint.Id; Label = label; Tags = Set.empty }) ]
+            return
+                [ ExitAdded(
+                      origin.Id,
+                      { To = endpoint.Id
+                        Label = label
+                        Tags = Set.empty }
+                  ) ]
         }
 
     | MoveCharacter(who, toward) ->
@@ -591,10 +641,10 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
 
             do!
                 require
-                    [ character.Kind = NonPlayer, $"{character.Name} is in the party; the party moves together (MoveParty)"
+                    [ character.Kind = NonPlayer,
+                      $"{character.Name} is in the party; the party moves together (MoveParty)"
                       alive character
-                      not (inFight world character.Id),
-                      $"{character.Name} is in the fight; code moves combatants (#99)" ]
+                      not (inFight world character.Id), $"{character.Name} is in the fight; code moves combatants (#99)" ]
 
             return [ CharacterMoved(character.Id, destination) ]
         }
@@ -639,7 +689,12 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
             // The one who let go of it may have lost armour: recompute their AC.
             let previousHolder =
                 option {
-                    let! owner = unequip |> List.tryPick (function Unequipped(owner, _) -> Some owner | _ -> None)
+                    let! owner =
+                        unequip
+                        |> List.tryPick (function
+                            | Unequipped(owner, _) -> Some owner
+                            | _ -> None)
+
                     return! world.Characters.TryFind owner
                 }
 
@@ -659,14 +714,17 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
             // What was inside stays in the world: it falls to whoever or wherever held the container.
             let spilled =
                 world.Items.Values
-                |> Seq.filter (fun content -> content.Holder = InContainer item.Id && not (content.Tags.Contains "destroyed"))
+                |> Seq.filter (fun content ->
+                    content.Holder = InContainer item.Id && not (content.Tags.Contains "destroyed"))
                 |> Seq.map (fun content -> ItemTransferred(content.Id, item.Holder))
                 |> Seq.toList
 
             // Whoever wore it (a shield, armour) may have a new AC.
             return
                 wearers
-                |> List.fold (fun events wearer -> acAfter world wearer events) (unequip @ spilled @ [ ItemDestroyed(item.Id, reason) ])
+                |> List.fold
+                    (fun events wearer -> acAfter world wearer events)
+                    (unequip @ spilled @ [ ItemDestroyed(item.Id, reason) ])
         }
 
     | Damage(who, reason, severity, damageType) ->
@@ -752,7 +810,10 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
             let roundTimer =
                 match world.Combat, minutes, until with
                 | Some combat, Some duration, Some _ ->
-                    Some { Who = character.Id; Condition = condition; EndsAfterRound = combat.Round + 10 * duration }
+                    Some
+                        { Who = character.Id
+                          Condition = condition
+                          EndsAfterRound = combat.Round + 10 * duration }
                 | _ -> None
 
             return
@@ -796,6 +857,7 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
     | SetAttitude(who, attitude) ->
         validation {
             let! character = findCharacter world who
+
             do!
                 require
                     [ character.Kind = NonPlayer, "attitude is for NPCs"
@@ -815,6 +877,7 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                     [ Slug.isValid tag, "tag must be a short word or phrase like 'locked'"
                       // On an item, "destroyed" hides it from everything (ItemDestroyed); only DestroyItem sets it.
                       not (target.IsItem && tag = "destroyed"), "to destroy an item use DestroyItem" ]
+
             return [ TagSet(target, tag) ]
         }
 
@@ -935,7 +998,8 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
 
             let! resource =
                 character.Resources.TryFind name
-                |> Result.requireSome [ $"""{character.Name} has no resource '{name}' (has: {character.Resources.Keys |> String.concat ", "})""" ]
+                |> Result.requireSome
+                    [ $"""{character.Name} has no resource '{name}' (has: {character.Resources.Keys |> String.concat ", "})""" ]
 
             do!
                 require
@@ -948,8 +1012,11 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
     | ChangeGold(who, cp) ->
         validation {
             let! character = findCharacter world who
+
             do!
-                require [ cp <> 0, "cp must not be zero"; character.Gold + cp >= 0, $"{character.Name} has only {character.Gold} cp" ]
+                require
+                    [ cp <> 0, "cp must not be zero"
+                      character.Gold + cp >= 0, $"{character.Name} has only {character.Gold} cp" ]
 
             return [ GoldChanged(character.Id, cp) ]
         }
@@ -1061,11 +1128,18 @@ let private impose (world: World) (spell: Spells.SpellData) (bearer: Character) 
                         Condition = condition
                         EndsAfterRound = combat.Round + Spellcasting.roundsOf span }
               | false, None ->
-                  ConditionAdded(bearer.Id, condition, Some(GameTime(World.minutes world.Clock + Spellcasting.minutesOf span))) ]
+                  ConditionAdded(
+                      bearer.Id,
+                      condition,
+                      Some(GameTime(World.minutes world.Clock + Spellcasting.minutesOf span))
+                  ) ]
 
     let holds =
         if spell.Concentration then
-            fresh |> List.map (fun condition -> { Bearer = bearer.Id; Effect = condition })
+            fresh
+            |> List.map (fun condition ->
+                { Bearer = bearer.Id
+                  Effect = condition })
         else
             []
 
@@ -1105,9 +1179,7 @@ let private castPaid (free: string option) (rng: Rng) (world: World) (request: C
             Spells.tryFind request.Spell
             |> Result.requireSome [ $"'{request.Spell}' is not an SRD spell of levels 0 to 3" ]
 
-        let! entry =
-            Sheet.casting caster
-            |> Result.requireSome [ $"{caster.Name} casts no spells" ]
+        let! entry = Sheet.casting caster |> Result.requireSome [ $"{caster.Name} casts no spells" ]
 
         do!
             require
@@ -1125,6 +1197,7 @@ let private castPaid (free: string option) (rng: Rng) (world: World) (request: C
             | Some name when request.SlotLevel |> Option.forall ((=) spell.Level) -> Ok(spell.Level, Some name)
             | Some _ -> Error [ $"a free {spell.Name} is cast at level {spell.Level}" ]
             | None -> slotFor caster entry spell request.SlotLevel
+
         let steps = if spell.Level = 0 then cantripTier caster.Level - 1 else slotLevel - spell.Level
 
         let rays =
@@ -1181,7 +1254,11 @@ let private castPaid (free: string option) (rng: Rng) (world: World) (request: C
         let current (state: Resolving) id = state.World.Characters[id]
         let reason = $"{caster.Name}'s {spell.Name}"
         // In the self-only case the caster is the target.
-        let aimed = if request.Targets.IsEmpty && spell.Targets = Spells.SelfOnly then [ caster.Id ] else request.Targets
+        let aimed =
+            if request.Targets.IsEmpty && spell.Targets = Spells.SelfOnly then
+                [ caster.Id ]
+            else
+                request.Targets
 
         let hurt (state: Resolving) (target: Character) amount damageType =
             if amount > 0 && target.Life <> Dead then
@@ -1212,14 +1289,21 @@ let private castPaid (free: string option) (rng: Rng) (world: World) (request: C
                         else
                             // Innate Sorcery: "Advantage on the attack rolls of Sorcerer spells you cast" (#27).
                             let sorcery = if Active.has InnateSorcery caster then [ Advantage ] else []
-                            let roll, damageType = Checks.attackWithLine rng state.World (current state caster.Id) target line sorcery
+
+                            let roll, damageType =
+                                Checks.attackWithLine rng state.World (current state caster.Id) target line sorcery
 
                             match roll with
                             | Attacked(_, _, _, _, _, true, _, amount) ->
                                 let damaged = hurt state target amount damageType
                                 let afterHit = Evolve.fold state.World damaged
-                                let conditions, holds = impose afterHit spell afterHit.Characters[targetId] attack.OnHit
-                                let drained = if attack.Drain then heal afterHit.Characters[caster.Id] (amount / 2) else []
+
+                                let conditions, holds =
+                                    impose afterHit spell afterHit.Characters[targetId] attack.OnHit
+
+                                let drained =
+                                    if attack.Drain then heal afterHit.Characters[caster.Id] (amount / 2) else []
+
                                 push state [ roll ] (damaged @ conditions @ drained @ provoked target) holds
                             | _ -> push state [ roll ] (provoked target) [])
                     start
@@ -1229,7 +1313,8 @@ let private castPaid (free: string option) (rng: Rng) (world: World) (request: C
                 // SRD: a spell that damages several targets at once rolls its damage once for all of them.
                 let rolled =
                     save.Damage
-                    |> Option.map (fun damage -> snd (Rng.roll rng (scaled spell.Scaling steps damage.Dice)), damage.Type)
+                    |> Option.map (fun damage ->
+                        snd (Rng.roll rng (scaled spell.Scaling steps damage.Dice)), damage.Type)
 
                 aimed
                 |> List.fold
@@ -1256,10 +1341,15 @@ let private castPaid (free: string option) (rng: Rng) (world: World) (request: C
                             let bearer = afterDamage.Characters[targetId]
 
                             let conditions, holds =
-                                if saved || bearer.Life = Dead then [], [] else impose afterDamage spell bearer save.OnFail
+                                if saved || bearer.Life = Dead then
+                                    [], []
+                                else
+                                    impose afterDamage spell bearer save.OnFail
 
                             // Charm alone does not anger (Charm Person); harm does.
-                            let angered = if save.Damage.IsSome || save.OnFail <> [ Charmed ] then provoked target else []
+                            let angered =
+                                if save.Damage.IsSome || save.OnFail <> [ Charmed ] then provoked target else []
+
                             push state [ roll ] (damaged @ conditions @ angered) holds)
                     start
             | Spells.AutoHit(damage, _) ->
@@ -1456,7 +1546,10 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : V<FeatureOutcom
                   (match request.Use with
                    | FeatureUse.Rage ->
                        not (Sheet.raging user)
-                       && not (Sheet.bodyArmor world user |> Option.exists (fun armor -> armor.Category = Srd.ArmorCategory.Heavy))
+                       && not (
+                           Sheet.bodyArmor world user
+                           |> Option.exists (fun armor -> armor.Category = Srd.ArmorCategory.Heavy)
+                       )
                    | FeatureUse.InnateSorcery -> not (Active.has InnateSorcery user)
                    | _ -> true),
                   $"{user.Name} cannot use {request.Use} now (already in effect, or in heavy armour)"
@@ -1466,11 +1559,27 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : V<FeatureOutcom
                   $"{user.Name} has no expended pact slot" ]
 
         let spend = ResourceSet(user.Id, pool, left - cost)
-        let unrolled events = { FeatureOutcome.Rolls = [ Unrolled user.Id ]; Events = spend :: events }
-        let only events = { FeatureOutcome.Rolls = []; Events = spend :: events }
+
+        let unrolled events =
+            { FeatureOutcome.Rolls = [ Unrolled user.Id ]
+              Events = spend :: events }
+
+        let only events =
+            { FeatureOutcome.Rolls = []
+              Events = spend :: events }
+
         let freeCast spell targets =
-            castPaid (Some pool) rng world { Caster = user.Id; Spell = spell; SlotLevel = None; Targets = targets }
-            |> Result.map (fun outcome -> { FeatureOutcome.Rolls = outcome.Rolls; Events = outcome.Events })
+            castPaid
+                (Some pool)
+                rng
+                world
+                { Caster = user.Id
+                  Spell = spell
+                  SlotLevel = None
+                  Targets = targets }
+            |> Result.map (fun outcome ->
+                { FeatureOutcome.Rolls = outcome.Rolls
+                  Events = outcome.Events })
 
         let! outcome =
             match request.Use, targetCharacter with
@@ -1479,14 +1588,30 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : V<FeatureOutcom
                 Ok(only (heal user (max 0 rolled)))
             | FeatureUse.Rage, _ ->
                 // "You can't maintain Concentration": raging ends it.
-                Ok(only (Spellcasting.endConcentration world user "raged" @ [ FeatureStarted(user.Id, ClassFeatures.lasting world Raging 10) ]))
+                Ok(
+                    only (
+                        Spellcasting.endConcentration world user "raged"
+                        @ [ FeatureStarted(user.Id, ClassFeatures.lasting world Raging 10) ]
+                    )
+                )
             | FeatureUse.BardicInspiration _, Some found ->
-                Ok(only [ FeatureStarted(found.Id, ClassFeatures.lasting world (Inspired(Features.bardicDieAt user.Level, user.Id)) 60) ])
+                Ok(
+                    only
+                        [ FeatureStarted(
+                              found.Id,
+                              ClassFeatures.lasting world (Inspired(Features.bardicDieAt user.Level, user.Id)) 60
+                          ) ]
+                )
             | FeatureUse.LayOnHands _, Some found -> Ok(only (heal found cost))
             | FeatureUse.LayOnHandsCure _, Some found -> Ok(only [ ConditionRemoved(found.Id, Poisoned) ])
             | FeatureUse.DivineSpark(_, harm), Some found ->
                 // "Roll 1d8 and add your Wisdom modifier" (2d8 at Cleric 7, 3d8 at 13, 4d8 at 18).
-                let dice = 1 + (if user.Level >= 7 then 1 else 0) + (if user.Level >= 13 then 1 else 0) + (if user.Level >= 18 then 1 else 0)
+                let dice =
+                    1
+                    + (if user.Level >= 7 then 1 else 0)
+                    + (if user.Level >= 13 then 1 else 0)
+                    + (if user.Level >= 18 then 1 else 0)
+
                 let _, rolled = Rng.roll rng (Dice.d dice 8 |> Dice.plus (Sheet.modifier user Wisdom))
                 let amount = max 0 rolled
 
@@ -1499,15 +1624,23 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : V<FeatureOutcom
                         | Checked(_, _, _, _, true) -> amount / 2
                         | _ -> amount
 
-                    let hurt = if taken > 0 then damageRolled rng world found taken Radiant $"{user.Name}'s Divine Spark" else []
-                    Ok { FeatureOutcome.Rolls = [ save ]; Events = spend :: hurt @ provoked found }
+                    let hurt =
+                        if taken > 0 then
+                            damageRolled rng world found taken Radiant $"{user.Name}'s Divine Spark"
+                        else
+                            []
+
+                    Ok
+                        { FeatureOutcome.Rolls = [ save ]
+                          Events = spend :: hurt @ provoked found }
                 else
                     Ok(only (heal found amount))
             | FeatureUse.WildShape, _ ->
                 // "Temporary Hit Points equal to your Druid level"; Temporary Hit Points never stack (the higher stays).
                 let temp = max user.Hp.Temp user.Level
                 Ok(only [ TemporaryHpGained(user.Id, temp - user.Hp.Temp, { user.Hp with Temp = temp }) ])
-            | FeatureUse.InnateSorcery, _ -> Ok(only [ FeatureStarted(user.Id, ClassFeatures.lasting world InnateSorcery 1) ])
+            | FeatureUse.InnateSorcery, _ ->
+                Ok(only [ FeatureStarted(user.Id, ClassFeatures.lasting world InnateSorcery 1) ])
             | FeatureUse.MagicalCunning, _ ->
                 match pactSlots with
                 | Some slots ->
@@ -1516,8 +1649,8 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : V<FeatureOutcom
                 | None -> Error [ $"{user.Name} has no pact slots" ]
             | FeatureUse.FavoredEnemy _, Some found -> freeCast "hunters-mark" [ found.Id ]
             | FeatureUse.PaladinsSmite, _ -> freeCast "divine-smite" []
-            | (FeatureUse.ActionSurge | FeatureUse.TurnUndead | FeatureUse.DivineSense | FeatureUse.FlurryOfBlows
-              | FeatureUse.PatientDefense | FeatureUse.StepOfTheWind), _ -> Ok(unrolled [])
+            | (FeatureUse.ActionSurge | FeatureUse.TurnUndead | FeatureUse.DivineSense | FeatureUse.FlurryOfBlows | FeatureUse.PatientDefense | FeatureUse.StepOfTheWind),
+              _ -> Ok(unrolled [])
             | _, None -> Error [ $"{request.Use} needs a target" ]
 
         return outcome
@@ -1542,7 +1675,10 @@ let sneakAttack (rng: Rng) (world: World) (attacker: Character) (weapon: ItemId 
     match roll, weaponData with
     | Attacked(_, targetId, _, d20, _, true, critical, _), Some data ->
         match world.Characters.TryFind targetId with
-        | Some target when target.Life <> Dead && ClassFeatures.sneakAttackApplies world attacker target weaponData d20.Advantage ->
+        | Some target when
+            target.Life <> Dead
+            && ClassFeatures.sneakAttackApplies world attacker target weaponData d20.Advantage
+            ->
             let _, extra = Rng.roll rng (ClassFeatures.sneakAttackDice attacker critical)
             extra, damageRolled rng world target extra data.DamageType $"{attacker.Name}'s Sneak Attack"
         | _ -> 0, []
@@ -1552,11 +1688,15 @@ let sneakAttack (rng: Rng) (world: World) (attacker: Character) (weapon: ItemId 
 let private boosted (world: World) (roll: RollResult) (bonus: int) =
     match roll with
     | Checked(actor, kind, dc, d20, false) ->
-        let raised = { d20 with Modifier = d20.Modifier + bonus; Total = d20.Total + bonus }
+        let raised =
+            { d20 with
+                Modifier = d20.Modifier + bonus
+                Total = d20.Total + bonus }
 
         let success =
             raised.Total >= dc
-            && world.Characters.TryFind actor |> Option.exists (fun character -> not (Checks.autoFail character kind))
+            && world.Characters.TryFind actor
+               |> Option.exists (fun character -> not (Checks.autoFail character kind))
 
         Some(Checked(actor, kind, dc, raised, success))
     | _ -> None
@@ -1573,7 +1713,9 @@ let inspire (rng: Rng) (world: World) (roll: RollResult) =
             match held.Feature with
             | Inspired(sides, _) ->
                 let _, rolled = Rng.roll rng (Dice.d 1 sides)
-                boosted world roll rolled |> Option.map (fun raised -> raised, [ FeatureEnded(actor, held.Feature, "spent on a failed roll") ])
+
+                boosted world roll rolled
+                |> Option.map (fun raised -> raised, [ FeatureEnded(actor, held.Feature, "spent on a failed roll") ])
             | _ -> None)
     | _ -> None
 
@@ -1593,7 +1735,8 @@ let tacticalMind (rng: Rng) (world: World) (roll: RollResult) =
                 boosted world roll rolled
                 |> Option.map (fun raised ->
                     match raised with
-                    | Checked(_, _, _, _, true) -> raised, [ ResourceSet(actor, Features.Pools.secondWind, uses.Current - 1) ]
+                    | Checked(_, _, _, _, true) ->
+                        raised, [ ResourceSet(actor, Features.Pools.secondWind, uses.Current - 1) ]
                     | _ -> raised, [])
             | _ -> None)
     | _ -> None
@@ -1604,7 +1747,9 @@ let tacticalMind (rng: Rng) (world: World) (roll: RollResult) =
 let uncannyMetabolism (rng: Rng) (world: World) (who: CharacterId) =
     match world.Characters.TryFind who with
     | Some monk when Sheet.hasFeature monk Features.UncannyMetabolism && Sheet.canAct monk ->
-        match monk.Resources.TryFind Features.Pools.uncannyMetabolism, monk.Resources.TryFind Features.Pools.focusPoints with
+        match
+            monk.Resources.TryFind Features.Pools.uncannyMetabolism, monk.Resources.TryFind Features.Pools.focusPoints
+        with
         | Some uses, Some focus when uses.Current > 0 && focus.Current < focus.Max ->
             let _, rolled = Rng.roll rng (Dice.d 1 (Features.martialArtsDie monk.Level) |> Dice.plus monk.Level)
 

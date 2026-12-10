@@ -30,7 +30,10 @@ let deltas (narration: string) =
 /// The story so far follows the canned log page for page (so the canned page's events apply cleanly).
 let private followsCanned (canned: Page list) (pages: Page list) =
     pages.Length < canned.Length
-    && List.forall2 (fun (page: Page) (cannedPage: Page) -> page.Events = cannedPage.Events) pages (List.take pages.Length canned)
+    && List.forall2
+        (fun (page: Page) (cannedPage: Page) -> page.Events = cannedPage.Events)
+        pages
+        (List.take pages.Length canned)
 
 /// The page the fake engine writes after `pages`. While the story follows the canned log, the next canned page
 /// with its events; after that (or for any other story), a canned page's words and dice with no events, so the
@@ -158,7 +161,8 @@ let rolledWorld: Creation.WorldChoice =
 /// display of Core's reasons can be tested.
 let rollWorld (line: string) : Creation.WorldChoice =
     if line.Contains("twins", StringComparison.OrdinalIgnoreCase) then
-        { rolledWorld with Party = rolledWorld.Party |> List.map (fun pc -> { pc with Name = "Lio" }) |> List.take 2 }
+        { rolledWorld with
+            Party = rolledWorld.Party |> List.map (fun pc -> { pc with Name = "Lio" }) |> List.take 2 }
     else
         rolledWorld
 
@@ -196,7 +200,13 @@ let create (title: string) (canned: Page list) (pace: float) : Backend =
         fun _ _ emit cancel ->
             task {
                 do! pause pauses.Interpret cancel
-                return! narrate { canned.Head with Timings = canned.Head.Timings.Add("fake", 1.0) } emit cancel
+
+                return!
+                    narrate
+                        { canned.Head with
+                            Timings = canned.Head.Timings.Add("fake", 1.0) }
+                        emit
+                        cancel
             }
       Turn =
         fun _ pages input emit cancel ->
@@ -208,32 +218,34 @@ let create (title: string) (canned: Page list) (pace: float) : Backend =
                 match Commands.ofInput world input with
                 | Some(Error reason) -> return Error reason
                 | command ->
-                // The canned fight (#102): a turn that mentions wolves starts it, and each turn while it runs plays
-                // the next round, with its own orders; any other turn is the next canned page.
-                match FakeFight.next world pages.Length input with
-                | Some(Error reason) -> return Error reason
-                | fight ->
-                    let page =
-                        match fight, command with
-                        | Some(Ok round), _ -> round
-                        | _, Some(Ok actions) -> { nextPage canned pages input with Actions = actions }
-                        | _ -> nextPage canned pages input
+                    // The canned fight (#102): a turn that mentions wolves starts it, and each turn while it runs plays
+                    // the next round, with its own orders; any other turn is the next canned page.
+                    match FakeFight.next world pages.Length input with
+                    | Some(Error reason) -> return Error reason
+                    | fight ->
+                        let page =
+                            match fight, command with
+                            | Some(Ok round), _ -> round
+                            | _, Some(Ok actions) ->
+                                { nextPage canned pages input with
+                                    Actions = actions }
+                            | _ -> nextPage canned pages input
 
-                    if command.IsNone then
-                        emit (Pipeline.Stage "interpreting")
-                        do! pause pauses.Interpret cancel
+                        if command.IsNone then
+                            emit (Pipeline.Stage "interpreting")
+                            do! pause pauses.Interpret cancel
 
-                    // The dice lines name the round's wolves, which round 1's own events bring in.
-                    let named = if page.Round.IsSome then Evolve.fold world page.Events else world
+                        // The dice lines name the round's wolves, which round 1's own events bring in.
+                        let named = if page.Round.IsSome then Evolve.fold world page.Events else world
 
-                    emit (Pipeline.Interpreted page.Actions)
-                    emit (Pipeline.Stage "rolling")
-                    do! pause pauses.Roll cancel
-                    emit (Pipeline.Rolled(Prompts.rolls named page.Rolls))
-                    emit (Pipeline.Stage "resolving")
-                    do! pause pauses.Resolve cancel
-                    emit (Pipeline.Resolved(page.Beat, page.Summary, page.Rejected.Length, page.Shot))
-                    return! narrate page emit cancel
+                        emit (Pipeline.Interpreted page.Actions)
+                        emit (Pipeline.Stage "rolling")
+                        do! pause pauses.Roll cancel
+                        emit (Pipeline.Rolled(Prompts.rolls named page.Rolls))
+                        emit (Pipeline.Stage "resolving")
+                        do! pause pauses.Resolve cancel
+                        emit (Pipeline.Resolved(page.Beat, page.Summary, page.Rejected.Length, page.Shot))
+                        return! narrate page emit cancel
             }
       Suggest =
         fun _ cancel ->

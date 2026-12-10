@@ -22,16 +22,18 @@ type Request = { Question: string option }
 
 /// What the page gets: the answer, who gave it, and the check offered (a `/check` command), if any.
 type Reply =
-    { /// The page the answer was given on (a reply for an older page is still shown: it is about the table).
-      Page: int
-      Question: string
-      Answer: string
-      /// rules (code, from the sheets) | dm (the asker)
-      Source: string
-      /// The `/check` command a roll would need ("/check insight"); None when the question is answered.
-      Check: string option
-      /// The check's skill, as the page names it ("Insight").
-      Skill: string option }
+    {
+        /// The page the answer was given on (a reply for an older page is still shown: it is about the table).
+        Page: int
+        Question: string
+        Answer: string
+        /// rules (code, from the sheets) | dm (the asker)
+        Source: string
+        /// The `/check` command a roll would need ("/check insight"); None when the question is answered.
+        Check: string option
+        /// The check's skill, as the page names it ("Insight").
+        Skill: string option
+    }
 
 /// The people with the party now, as the party saw them (as Suggest's prompt: no concept, stats or hit points).
 let private present (view: StoryView.StoryView) =
@@ -104,11 +106,17 @@ let questionOf (body: string) : Result<string, string> =
         let trimmed = text.Trim()
 
         let question =
-            if trimmed.StartsWith("/ask", StringComparison.OrdinalIgnoreCase) then trimmed.Substring(4).Trim() else trimmed
+            if trimmed.StartsWith("/ask", StringComparison.OrdinalIgnoreCase) then
+                trimmed.Substring(4).Trim()
+            else
+                trimmed
 
-        if question = "" then Error "ask a question: /ask <question>"
-        elif question.Length > maxQuestion then Error $"the question is longer than {maxQuestion} characters"
-        else Ok question)
+        if question = "" then
+            Error "ask a question: /ask <question>"
+        elif question.Length > maxQuestion then
+            Error $"the question is longer than {maxQuestion} characters"
+        else
+            Ok question)
 
 /// The aside for the model's answer: its new facts checked and decided against the world (Ask.settle). A check offers
 /// no facts.
@@ -137,7 +145,12 @@ let ofAside (page: int) (answer: Schema.TableAnswer) (aside: Aside) =
 /// answer. A model's answer holds the story's pen from before the story is read until its aside is stored, so no page
 /// is written or torn out meanwhile. As with suggestions, a picture being drawn is waited for first, and a reader who
 /// leaves cancels the request and its model call (nothing is stored then).
-let ask (stories: Store.StoriesRoot) (backend: Backend.Backend) (pictures: Pictures.Engraver) (id: string) : HttpHandler =
+let ask
+    (stories: Store.StoriesRoot)
+    (backend: Backend.Backend)
+    (pictures: Pictures.Engraver)
+    (id: string)
+    : HttpHandler =
     fun next ctx ->
         task {
             use reader = new StreamReader(ctx.Request.Body)
@@ -174,7 +187,8 @@ let ask (stories: Store.StoriesRoot) (backend: Backend.Backend) (pictures: Pictu
                                 let scribe = Scribe.forStory id
 
                                 match! Scribe.claim scribe with
-                                | Error _ -> return! problem 409 "a turn is being written; ask when the page is done" next ctx
+                                | Error _ ->
+                                    return! problem 409 "a turn is being written; ask when the page is done" next ctx
                                 | Ok claim ->
                                     try
                                         // Read again under the pen: a turn may have ended while the picture was drawn.
@@ -185,7 +199,8 @@ let ask (stories: Store.StoriesRoot) (backend: Backend.Backend) (pictures: Pictu
                                             let schema = Schema.tableReply latest.World
 
                                             match! backend.Ask schema (prompt latest question) ctx.RequestAborted with
-                                            | Error error -> return! problem 502 (Failures.ofError "no answer" error) next ctx
+                                            | Error error ->
+                                                return! problem 502 (Failures.ofError "no answer" error) next ctx
                                             | Ok answer ->
                                                 let aside = settle latest.World question answer
 
@@ -195,6 +210,7 @@ let ask (stories: Store.StoriesRoot) (backend: Backend.Backend) (pictures: Pictu
                                     finally
                                         Scribe.release scribe claim
                             with
-                            | :? OperationCanceledException when ctx.RequestAborted.IsCancellationRequested -> return Some ctx
+                            | :? OperationCanceledException when ctx.RequestAborted.IsCancellationRequested ->
+                                return Some ctx
                             | error -> return! problem 502 (Failures.ofException "no answer" error) next ctx
         }

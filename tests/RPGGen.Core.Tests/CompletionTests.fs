@@ -17,8 +17,15 @@ let tests =
           }
 
           test "kept open, the outcome becomes a progress note" {
-              Expect.equal (Completion.keepOpen (CompleteQuest(quest, "tracks by the nets"))) (UpdateQuest(quest, "tracks by the nets")) "note"
-              Expect.equal (Completion.keepOpen (SetFact("bell", "stolen"))) (SetFact("bell", "stolen")) "other ops kept"
+              Expect.equal
+                  (Completion.keepOpen (CompleteQuest(quest, "tracks by the nets")))
+                  (UpdateQuest(quest, "tracks by the nets"))
+                  "note"
+
+              Expect.equal
+                  (Completion.keepOpen (SetFact("bell", "stolen")))
+                  (SetFact("bell", "stolen"))
+                  "other ops kept"
           }
 
           test "NO must win every order by the threshold; any missing odds let the completion stand" {

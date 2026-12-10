@@ -17,7 +17,10 @@ let sentence (text: string) =
 
 /// How a character is drawn from their sheet alone: their `Visual`, or their description when they have none.
 let looks (character: Character) =
-    if String.IsNullOrWhiteSpace character.Visual then character.Description.Trim() else character.Visual.Trim()
+    if String.IsNullOrWhiteSpace character.Visual then
+        character.Description.Trim()
+    else
+        character.Visual.Trim()
 
 /// One look of a character: the text that draws them, and the page it began on.
 type Look = { Page: int; Text: string }
@@ -68,7 +71,8 @@ let looksOf (pages: Page seq) : Map<CharacterId, Look list> =
 
     pages
     |> Seq.sortBy _.Number
-    |> Seq.fold step
+    |> Seq.fold
+        step
         { World = Evolve.empty
           Updated = Set.empty
           Looks = Map.empty }
@@ -90,8 +94,7 @@ let paths (pages: Page seq) : Map<CharacterId, string list> =
     looksOf pages |> Map.map (fun id looks -> looks |> List.mapi (path id))
 
 /// Every portrait the pages own, whether drawn or not.
-let allPaths (pages: Page seq) : Set<string> =
-    paths pages |> Map.values |> Seq.concat |> Set.ofSeq
+let allPaths (pages: Page seq) : Set<string> = paths pages |> Map.values |> Seq.concat |> Set.ofSeq
 
 /// Each character's look on page `number` (after its events), with that look's portrait.
 let at (pages: Page seq) (number: int) : Map<CharacterId, string * Look> =

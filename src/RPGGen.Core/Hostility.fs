@@ -6,8 +6,7 @@ module RPGGen.Core.Hostility
 
 open FsToolkit.ErrorHandling
 
-let private socialSkills =
-    set [ Persuasion; Deception; Insight; Intimidation; Performance ]
+let private socialSkills = set [ Persuasion; Deception; Insight; Intimidation; Performance ]
 
 /// Talk or a trivial act: no roll, or a check of a social skill.
 let private calmAction (action: PlannedAction) =
@@ -18,8 +17,7 @@ let private calmAction (action: PlannedAction) =
 
 /// The party only talks or does ordinary things: no fight, no risky act. (Eval's `Metrics.calmPage` is the same
 /// test over a stored page.)
-let calm (actions: PlannedAction list) =
-    not actions.IsEmpty && actions |> List.forall calmAction
+let calm (actions: PlannedAction list) = not actions.IsEmpty && actions |> List.forall calmAction
 
 /// The characters the check asks about: those an op creates Hostile.
 let createdHostile (op: Op) =

@@ -44,21 +44,27 @@ let private checkSources (world: World) (character: Character) (check: CheckKind
       // Armour (#85): Stealth-hampering armour, and armour worn without training on Strength and Dexterity tests.
       if check = SkillCheck Stealth && Sheet.armorHampersStealth world character then
           Disadvantage
-      if (abilityOf check = Strength || abilityOf check = Dexterity) && Sheet.wearsUntrainedArmor world character then
+      if
+          (abilityOf check = Strength || abilityOf check = Dexterity)
+          && Sheet.wearsUntrainedArmor world character
+      then
           Disadvantage
       // Class features (#27). Rage: "Advantage on Strength checks and Strength saving throws". Danger Sense (Barbarian
       // 2): "Advantage on Dexterity saving throws unless you have the Incapacitated condition".
       if abilityOf check = Strength && Sheet.raging character then
           Advantage
-      if check = SavingThrow Dexterity && Sheet.hasFeature character Features.DangerSense && Sheet.canAct character then
+      if
+          check = SavingThrow Dexterity
+          && Sheet.hasFeature character Features.DangerSense
+          && Sheet.canAct character
+      then
           Advantage ]
 
 /// Saves that fail automatically (Paralyzed, Petrified, Stunned, Unconscious: Strength and Dexterity saves).
 let autoFail (character: Character) =
     function
     | SavingThrow Strength
-    | SavingThrow Dexterity ->
-        [ Paralyzed; Petrified; Stunned; Unconscious ] |> List.exists (has character)
+    | SavingThrow Dexterity -> [ Paralyzed; Petrified; Stunned; Unconscious ] |> List.exists (has character)
     | _ -> false
 
 let test (rng: Rng) (world: World) (character: Character) (check: CheckKind) (asked: Advantage) =
@@ -73,7 +79,14 @@ let checkDc (rng: Rng) (world: World) (character: Character) (kind: CheckKind) (
     Checked(character.Id, kind, dc, roll, success)
 
 /// An ability check or save against a DC from the ladder.
-let check (rng: Rng) (world: World) (character: Character) (kind: CheckKind) (difficulty: Difficulty) (asked: Advantage) =
+let check
+    (rng: Rng)
+    (world: World)
+    (character: Character)
+    (kind: CheckKind)
+    (difficulty: Difficulty)
+    (asked: Advantage)
+    =
     checkDc rng world character kind (Rules.dc difficulty) asked
 
 /// Opposed checks: the higher total wins; a tie keeps things as they were, so the actor does not win. A Strength or
@@ -107,18 +120,28 @@ let contest (rng: Rng) (world: World) (actor: Character) (kind: CheckKind) (oppo
 /// natural 1 always misses. Melee hits on a Paralyzed or Unconscious target are critical.
 /// An attack with a given line (a weapon's, a stat block's, or a spell attack's, #24), with extra advantage sources
 /// from outside both sheets (on a round page: a Dodge, a zone).
-let attackWithLine (rng: Rng) (world: World) (attacker: Character) (target: Character) (line: AttackProfile) (extra: Advantage list) =
+let attackWithLine
+    (rng: Rng)
+    (world: World)
+    (attacker: Character)
+    (target: Character)
+    (line: AttackProfile)
+    (extra: Advantage list)
+    =
     let sources =
         [ if [ Blinded; Poisoned; Prone; Restrained; Frightened ] |> List.exists (has attacker) then
               Disadvantage
           // Weapon and unarmed attacks use Strength or Dexterity: untrained armour hampers them all (#85).
           if Sheet.wearsUntrainedArmor world attacker then
               Disadvantage
-          if has attacker Invisible then Advantage
-          if has target Invisible then Disadvantage
+          if has attacker Invisible then
+              Advantage
+          if has target Invisible then
+              Disadvantage
           if [ Blinded; Paralyzed; Restrained; Stunned; Unconscious; Petrified ] |> List.exists (has target) then
               Advantage
-          if has target Prone then (if line.Ranged then Disadvantage else Advantage)
+          if has target Prone then
+              (if line.Ranged then Disadvantage else Advantage)
           yield! extra ]
 
     let roll = rollD20 rng (Rules.combine sources) (line.ToHit + exhaustionPenalty attacker)
@@ -126,15 +149,18 @@ let attackWithLine (rng: Rng) (world: World) (attacker: Character) (target: Char
     let hit = roll.Kept <> 1 && (roll.Kept = 20 || roll.Total >= ac)
 
     let critical =
-        hit
-        && (roll.Kept = 20
-            || (not line.Ranged && (has target Paralyzed || has target Unconscious)))
+        hit && (roll.Kept = 20 || (not line.Ranged && (has target Paralyzed || has target Unconscious)))
 
     let damage =
         if not hit then
             0
         else
-            let dice = if critical then { line.Damage with Count = line.Damage.Count * 2 } else line.Damage
+            let dice =
+                if critical then
+                    { line.Damage with
+                        Count = line.Damage.Count * 2 }
+                else
+                    line.Damage
             // SRD 5.2.1 Damage Rolls: "it's possible to deal 0 damage but not negative damage" (#88).
             max 0 (snd (Rng.roll rng dice))
 
@@ -151,5 +177,5 @@ let attackWithSources
     =
     attackWithLine rng world attacker target (Sheet.attackWith world attacker weapon) extra
 
-let attack(rng: Rng) (world: World) (attacker: Character) (target: Character) (weapon: ItemId option) =
+let attack (rng: Rng) (world: World) (attacker: Character) (target: Character) (weapon: ItemId option) =
     attackWithSources rng world attacker target weapon []

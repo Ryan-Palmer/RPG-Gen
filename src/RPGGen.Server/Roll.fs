@@ -33,7 +33,10 @@ let lineOf (body: string) : Result<string, string> =
         Ok ""
     else
         Json.deserialize<Request> body
-        |> Result.mapError (fun error -> Failures.ofError "a roll request was unreadable" $"the request could not be read (unreadable JSON)\n{error}")
+        |> Result.mapError (fun error ->
+            Failures.ofError
+                "a roll request was unreadable"
+                $"the request could not be read (unreadable JSON)\n{error}")
         |> Result.bind (fun request ->
             let line = (request.Line |> Option.defaultValue "").Trim()
 

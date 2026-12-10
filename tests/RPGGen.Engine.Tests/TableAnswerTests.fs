@@ -7,7 +7,9 @@ open RPGGen.Core
 open RPGGen.Engine
 
 let private world =
-    Setup.opening Samples.compass |> Result.map (Evolve.fold Evolve.empty) |> Result.defaultWith (fun errors -> failwithf "%A" errors)
+    Setup.opening Samples.compass
+    |> Result.map (Evolve.fold Evolve.empty)
+    |> Result.defaultWith (fun errors -> failwithf "%A" errors)
 
 [<Tests>]
 let tests =
@@ -33,10 +35,14 @@ let tests =
           }
 
           test "a check reads back" {
-              let json = """{"Reply":{"NeedsCheck":{"Skill":"Insight","Answer":"You would have to watch him closely."}}}"""
+              let json =
+                  """{"Reply":{"NeedsCheck":{"Skill":"Insight","Answer":"You would have to watch him closely."}}}"""
 
               let expected: Schema.TableReply =
-                  { Reply = Schema.NeedsCheck { Skill = Insight; Answer = "You would have to watch him closely." } }
+                  { Reply =
+                      Schema.NeedsCheck
+                          { Skill = Insight
+                            Answer = "You would have to watch him closely." } }
 
               Expect.equal (Json.deserialize<Schema.TableReply> json) (Ok expected) "reads back"
           }
@@ -44,10 +50,20 @@ let tests =
           test "the schema names what a reply uses, and only the party and what they see as ids" {
               let schema = Schema.tableReply world
 
-              for name in [ "\"Reply\""; "\"Told\""; "\"NewFacts\""; "\"Fact\""; "\"key\""; "\"Lore\""; "\"Describe\""; "\"target\""; "\"NeedsCheck\""; "\"Skill\"" ] do
+              for name in
+                  [ "\"Reply\""
+                    "\"Told\""
+                    "\"NewFacts\""
+                    "\"Fact\""
+                    "\"key\""
+                    "\"Lore\""
+                    "\"Describe\""
+                    "\"target\""
+                    "\"NeedsCheck\""
+                    "\"Skill\"" ] do
                   Expect.stringContains schema name name
 
               Expect.stringContains schema $"\"{Id.character world.Party.Head}\"" "a party member"
               Expect.isFalse (schema.Contains "\"Location\"") "never a place"
-              Expect.isFalse (schema.Contains (Id.location world.PartyLocation)) "no place id"
+              Expect.isFalse (schema.Contains(Id.location world.PartyLocation)) "no place id"
           } ]

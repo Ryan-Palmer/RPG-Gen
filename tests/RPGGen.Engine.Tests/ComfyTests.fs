@@ -55,8 +55,7 @@ let quick =
 
 let clientOf (fake: FakeComfy) = client (new HttpClient(fake)) quick
 
-let count path (requests: Seen list) =
-    requests |> List.filter (fun request -> request.Path = path) |> List.length
+let count path (requests: Seen list) = requests |> List.filter (fun request -> request.Path = path) |> List.length
 
 /// The prompt id the client chose, from its /prompt body.
 let promptIdIn (requests: Seen list) =
@@ -88,7 +87,13 @@ let tests =
               let graph =
                   [ node "loader" "CLIPLoader" [ "clip_name", Text "x.safetensors"; "device", Text "cpu" ]
                     node "encode" "CLIPTextEncode" [ "clip", link "loader"; "text", Text "Mira in <ref_image_0>" ]
-                    node "sample" "KSampler" [ "positive", Link("encode", 1); "seed", Seed 9007199254740991UL; "cfg", Number 1.0; "steps", Whole 16L ] ]
+                    node
+                        "sample"
+                        "KSampler"
+                        [ "positive", Link("encode", 1)
+                          "seed", Seed 9007199254740991UL
+                          "cfg", Number 1.0
+                          "steps", Whole 16L ] ]
 
               Expect.equal
                   (toApi graph)
@@ -116,11 +121,18 @@ let tests =
 
               Expect.equal
                   (readHistory "p" (succeeded "p"))
-                  (Ok(Succeeded [ { FileName = "rpggen_00001_.png"; Subfolder = ""; Kind = "output" } ]))
+                  (Ok(
+                      Succeeded
+                          [ { FileName = "rpggen_00001_.png"
+                              Subfolder = ""
+                              Kind = "output" } ]
+                  ))
                   "done"
 
               Expect.equal
-                  (readHistory "p" """{"p":{"outputs":{},"status":{"status_str":"success","completed":true,"messages":[]}}}""")
+                  (readHistory
+                      "p"
+                      """{"p":{"outputs":{},"status":{"status_str":"success","completed":true,"messages":[]}}}""")
                   (Ok(Failed "the prompt finished without an image"))
                   "success with no image is a failure"
 
@@ -135,7 +147,11 @@ let tests =
           }
 
           test "/upload/image replies" {
-              Expect.equal (readUploaded """{"name":"s-mira.png","subfolder":"rpggen","type":"input"}""") (Ok "rpggen/s-mira.png") "subfolder"
+              Expect.equal
+                  (readUploaded """{"name":"s-mira.png","subfolder":"rpggen","type":"input"}""")
+                  (Ok "rpggen/s-mira.png")
+                  "subfolder"
+
               Expect.equal (readUploaded """{"name":"a.png","subfolder":"","type":"input"}""") (Ok "a.png") "top level"
               Expect.isError (readUploaded """{"error":"no image"}""") "no name"
           }
@@ -147,13 +163,22 @@ let tests =
               let made = Expect.wantOk made "made"
               Expect.equal (Encoding.UTF8.GetString made.Bytes) "PNG" "the viewed bytes"
               let seen = fake.Seen
-              Expect.equal (seen |> List.map _.Path |> List.distinct) [ "/prompt"; $"/history/{promptIdIn seen}"; "/view" ] "flow"
+
+              Expect.equal
+                  (seen |> List.map _.Path |> List.distinct)
+                  [ "/prompt"; $"/history/{promptIdIn seen}"; "/view" ]
+                  "flow"
+
               Expect.equal (count $"/history/{promptIdIn seen}" seen) 3 "polled until done"
               let body = seen.Head.Body
               Expect.stringContains body $"\"client_id\":\"{comfy.ClientId}\"" "client id"
               Expect.stringContains body "\"prompt\":{\"1\":{\"class_type\":\"Thing\"" "graph"
               Expect.isTrue (Guid.TryParse(promptIdIn seen) |> fst) "our own prompt id is a UUID"
-              Expect.equal (seen |> List.last |> _.Query) "?filename=rpggen_00001_.png&subfolder=&type=output" "view query"
+
+              Expect.equal
+                  (seen |> List.last |> _.Query)
+                  "?filename=rpggen_00001_.png&subfolder=&type=output"
+                  "view query"
           }
 
           testTask "a node error comes back as an Error" {
@@ -162,7 +187,10 @@ let tests =
                   | "/prompt" -> 200, utf8 """{"prompt_id":"x"}"""
                   | path when path.StartsWith "/history/" ->
                       let id = path.Substring 9
-                      200, utf8 $"""{{"{id}":{{"status":{{"status_str":"error","messages":[["execution_error",{{"node_type":"LoadImage","exception_message":"Invalid image file"}}]]}}}}}}"""
+
+                      200,
+                      utf8
+                          $"""{{"{id}":{{"status":{{"status_str":"error","messages":[["execution_error",{{"node_type":"LoadImage","exception_message":"Invalid image file"}}]]}}}}}}"""
                   | _ -> 404, [||]
 
               let fake = new FakeComfy(failing)
@@ -188,14 +216,25 @@ let tests =
 
               let fake = new FakeComfy(flaky)
               // Room for the five reads on a loaded machine; it returns as soon as the image is done.
-              let comfy = { clientOf fake with Settings = { quick with ImageTimeout = TimeSpan.FromSeconds 10.0 } }
+              let comfy =
+                  { clientOf fake with
+                      Settings =
+                          { quick with
+                              ImageTimeout = TimeSpan.FromSeconds 10.0 } }
+
               let! made = run comfy tinyGraph CancellationToken.None
               Expect.equal (Expect.wantOk made "made").Bytes (utf8 "PNG") "the image"
-              Expect.equal (count $"/history/{promptIdIn fake.Seen}" fake.Seen) 5 "three failed reads, one pending, then done"
+
+              Expect.equal
+                  (count $"/history/{promptIdIn fake.Seen}" fake.Seen)
+                  5
+                  "three failed reads, one pending, then done"
+
               Expect.equal (count "/queue" fake.Seen + count "/interrupt" fake.Seen) 0 "not abandoned"
           }
 
-          testTask "/history failing until the timeout: the prompt is dropped and interrupted, and the last error named (#79)" {
+          testTask
+              "/history failing until the timeout: the prompt is dropped and interrupted, and the last error named (#79)" {
               let broken (request: Seen) _ =
                   match request.Path with
                   | "/prompt" -> 200, utf8 """{"prompt_id":"x"}"""
@@ -208,8 +247,16 @@ let tests =
               Expect.stringStarts error "no image after 0.3 s" "the timeout"
               Expect.stringContains error "(last /history error: /history 500: boom)" "and why"
               let id = promptIdIn fake.Seen
-              Expect.equal (fake.Seen |> List.find (fun request -> request.Path = "/queue")).Body $"""{{"delete":["{id}"]}}""" "dropped"
-              Expect.equal (fake.Seen |> List.find (fun request -> request.Path = "/interrupt")).Body $"""{{"prompt_id":"{id}"}}""" "interrupted"
+
+              Expect.equal
+                  (fake.Seen |> List.find (fun request -> request.Path = "/queue")).Body
+                  $"""{{"delete":["{id}"]}}"""
+                  "dropped"
+
+              Expect.equal
+                  (fake.Seen |> List.find (fun request -> request.Path = "/interrupt")).Body
+                  $"""{{"prompt_id":"{id}"}}"""
+                  "interrupted"
               // One read per poll interval (5 ms over 300 ms), not a busy loop.
               Expect.isLessThanOrEqual (count $"/history/{id}" fake.Seen) 70 "paced by the poll interval"
           }
@@ -247,7 +294,9 @@ let tests =
 
               let comfy =
                   { clientOf (new FakeComfy(stuck)) with
-                      Settings = { quick with ImageTimeout = TimeSpan.FromSeconds 30.0 } }
+                      Settings =
+                          { quick with
+                              ImageTimeout = TimeSpan.FromSeconds 30.0 } }
 
               let cancel = new CancellationTokenSource(TimeSpan.FromMilliseconds 100.0)
               let! made = run comfy tinyGraph cancel.Token
@@ -257,7 +306,11 @@ let tests =
           testTask "ComfyUI not running is an Error, not an exception" {
               let refused _ _ : int * byte array = raise (HttpRequestException "connection refused")
               let! made = run (clientOf (new FakeComfy(refused))) tinyGraph CancellationToken.None
-              Expect.stringStarts (Expect.wantError made "unreachable") "ComfyUI not reachable at http://127.0.0.1:8188/" "reason"
+
+              Expect.stringStarts
+                  (Expect.wantError made "unreachable")
+                  "ComfyUI not reachable at http://127.0.0.1:8188/"
+                  "reason"
           }
 
           testTask "free: unload models and free memory" {
@@ -286,19 +339,42 @@ let tests =
                       | _ -> Error "no more readings"
                   )
 
-              let! settled = Gpu.waitUntilAtMost read 19500 (TimeSpan.FromMilliseconds 1.0) (TimeSpan.FromSeconds 5.0) CancellationToken.None
+              let! settled =
+                  Gpu.waitUntilAtMost
+                      read
+                      19500
+                      (TimeSpan.FromMilliseconds 1.0)
+                      (TimeSpan.FromSeconds 5.0)
+                      CancellationToken.None
+
               Expect.equal settled (Ok 19000) "the first reading under the limit"
               Expect.equal readings.Count 1 "stopped reading there"
           }
 
           testTask "wait for GPU memory: still high at the deadline is an Error" {
               let high _ = Task.FromResult(Ok 25000)
-              let! settled = Gpu.waitUntilAtMost high 19500 (TimeSpan.FromMilliseconds 5.0) (TimeSpan.FromMilliseconds 100.0) CancellationToken.None
+
+              let! settled =
+                  Gpu.waitUntilAtMost
+                      high
+                      19500
+                      (TimeSpan.FromMilliseconds 5.0)
+                      (TimeSpan.FromMilliseconds 100.0)
+                      CancellationToken.None
+
               Expect.stringStarts (Expect.wantError settled "high") "GPU memory still 25000 MiB" "reason"
           }
 
           testTask "wait for GPU memory: a failed reading is an Error" {
               let broken _ = Task.FromResult(Error "nvidia-smi failed: not found")
-              let! settled = Gpu.waitUntilAtMost broken 19500 (TimeSpan.FromMilliseconds 5.0) (TimeSpan.FromSeconds 5.0) CancellationToken.None
+
+              let! settled =
+                  Gpu.waitUntilAtMost
+                      broken
+                      19500
+                      (TimeSpan.FromMilliseconds 5.0)
+                      (TimeSpan.FromSeconds 5.0)
+                      CancellationToken.None
+
               Expect.equal settled (Error "nvidia-smi failed: not found") "reason"
           } ]

@@ -40,7 +40,8 @@ let check (stories: Store.StoriesRoot) (id: string) : HttpHandler =
 
             match Store.load stories id, input |> Option.map _.Trim() |> Option.filter (fun text -> text <> "") with
             | Error error, _ -> return! problem 404 error next ctx
-            | Ok story, _ when story.Pages.IsEmpty -> return! problem 404 $"story '{id}' has no opening page (its opening failed)" next ctx
+            | Ok story, _ when story.Pages.IsEmpty ->
+                return! problem 404 $"story '{id}' has no opening page (its opening failed)" next ctx
             | Ok _, None -> return! problem 400 "say what the party does" next ctx
             | Ok story, Some input ->
                 match Commands.ofInput story.World input with

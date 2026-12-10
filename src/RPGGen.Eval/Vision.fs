@@ -17,23 +17,25 @@ type Kind =
 
 /// One question about one picture. The texts are kept with it, so a run's judged.jsonl says exactly what was asked.
 type Question =
-    { Scenario: string
-      /// The story folder (the scenario, or the scenario and a reseed tag).
-      Story: string
-      /// Relative to the story folder: pages/<n>.png or portraits/<id>.png.
-      Image: string
-      /// None on a portrait.
-      Page: int option
-      /// The character asked about (Present and Shown).
-      Character: string option
-      Name: string option
-      Attribute: string option
-      /// Asked about someone else's portrait: the right answer is NO (JudgeFalseYes).
-      Control: bool
-      Kind: Kind
-      /// The question in each option order (one for Figures).
-      Asked: string list
-      Answers: string list }
+    {
+        Scenario: string
+        /// The story folder (the scenario, or the scenario and a reseed tag).
+        Story: string
+        /// Relative to the story folder: pages/<n>.png or portraits/<id>.png.
+        Image: string
+        /// None on a portrait.
+        Page: int option
+        /// The character asked about (Present and Shown).
+        Character: string option
+        Name: string option
+        Attribute: string option
+        /// Asked about someone else's portrait: the right answer is NO (JudgeFalseYes).
+        Control: bool
+        Kind: Kind
+        /// The question in each option order (one for Figures).
+        Asked: string list
+        Answers: string list
+    }
 
 /// What a question is about, without the story folder: the same on every draw of a frozen set.
 type Key =
@@ -57,23 +59,24 @@ type Answer = { P: float option; Count: int option }
 
 /// One line of judged.jsonl.
 type Judged =
-    { Repeat: int
-      Question: Question
-      P: float option
-      Count: int option
-      /// The odds per option order, as read (empty when none came back).
-      Odds: Map<string, float> list
-      /// Why an order got no odds (LM Studio's status and reply); empty when every order answered.
-      Errors: string list
-      Seconds: float }
+    {
+        Repeat: int
+        Question: Question
+        P: float option
+        Count: int option
+        /// The odds per option order, as read (empty when none came back).
+        Odds: Map<string, float> list
+        /// Why an order got no odds (LM Studio's status and reply); empty when every order answered.
+        Errors: string list
+        Seconds: float
+    }
 
 let answerOf (judged: Judged) = { P = judged.P; Count = judged.Count }
 
 let unanswered (answer: Answer) = answer.P.IsNone && answer.Count.IsNone
 
 /// A question passes when P(yes) >= 0.5.
-let passes (answer: Answer) =
-    answer.P |> Option.exists (fun p -> p >= 0.5)
+let passes (answer: Answer) = answer.P |> Option.exists (fun p -> p >= 0.5)
 
 // ---------- Odds to answers ----------
 
@@ -105,7 +108,9 @@ let countOf (odds: Map<string, float> option) =
 
 let answerFromOdds (kind: Kind) (orders: Map<string, float> option list) =
     match kind with
-    | Figures -> { P = None; Count = countOf (List.tryHead orders |> Option.flatten) }
+    | Figures ->
+        { P = None
+          Count = countOf (List.tryHead orders |> Option.flatten) }
     | Present
     | Shown -> { P = yesOf orders; Count = None }
 
@@ -142,7 +147,14 @@ let private shownOf
           Asked = yesNo (Prompts.shownQuestion character.Name others page.IsNone attribute)
           Answers = [ "YES"; "NO" ] })
 
-let private presentOf (scenario: string) (story: string) (image: string) (page: int option) (control: bool) (character: Character) =
+let private presentOf
+    (scenario: string)
+    (story: string)
+    (image: string)
+    (page: int option)
+    (control: bool)
+    (character: Character)
+    =
     { Scenario = scenario
       Story = story
       Image = image
@@ -222,7 +234,8 @@ let questions
 
             let control =
                 match controlFor portrayed index with
-                | Some other -> presentOf scenario story image None true other :: shownOf scenario story image None true other
+                | Some other ->
+                    presentOf scenario story image None true other :: shownOf scenario story image None true other
                 | None -> []
 
             own @ control)
@@ -250,9 +263,18 @@ let questions
 // ---------- Asking ----------
 
 /// Ask one question about a picture in the story folder: every option order, odds from the first token.
-let ask (http: HttpClient) (settings: Llm.Settings) (storyFolder: string) (repeat: int) (question: Question) (ct: CancellationToken) =
+let ask
+    (http: HttpClient)
+    (settings: Llm.Settings)
+    (storyFolder: string)
+    (repeat: int)
+    (question: Question)
+    (ct: CancellationToken)
+    =
     task {
-        let png = File.ReadAllBytes(Path.Combine(storyFolder, question.Image.Replace('/', Path.DirectorySeparatorChar)))
+        let png =
+            File.ReadAllBytes(Path.Combine(storyFolder, question.Image.Replace('/', Path.DirectorySeparatorChar)))
+
         let stopwatch = Diagnostics.Stopwatch.StartNew()
 
         let! orders =
@@ -260,7 +282,17 @@ let ask (http: HttpClient) (settings: Llm.Settings) (storyFolder: string) (repea
             |> TaskSeq.ofList
             |> TaskSeq.mapAsync (fun text ->
                 task {
-                    let! odds, _ = Llm.firstWordOddsSeeing http settings "vision" Prompts.visionRule [ png ] text question.Answers ct
+                    let! odds, _ =
+                        Llm.firstWordOddsSeeing
+                            http
+                            settings
+                            "vision"
+                            Prompts.visionRule
+                            [ png ]
+                            text
+                            question.Answers
+                            ct
+
                     return odds
                 })
             |> TaskSeq.toListAsync
@@ -306,7 +338,12 @@ let judgeAll
             let! probe = askOne 0 first
 
             if unanswered (answerOf probe) then
-                let why = if probe.Errors.IsEmpty then "the odds were not on the answer words" else String.Join(" | ", probe.Errors)
+                let why =
+                    if probe.Errors.IsEmpty then
+                        "the odds were not on the answer words"
+                    else
+                        String.Join(" | ", probe.Errors)
+
                 return [], Some $"the first question came back unanswered, so nothing was asked: {why}"
             else
                 let! lines, _, stopped =
@@ -373,20 +410,22 @@ type CharacterRow =
       Recognisable: Stats.Ratio }
 
 type ImageMetrics =
-    { Questions: int
-      PortraitChecklist: Stats.Ratio
-      PageChecklist: Stats.Ratio
-      Recognisable: Stats.Ratio
-      CastExact: Stats.Ratio
-      CastFewer: Stats.Ratio
-      CastMore: Stats.Ratio
-      CastAccurate: Stats.Ratio
-      PortraitToPage: Stats.Ratio
-      JudgeFalseYesPresent: Stats.Ratio
-      JudgeFalseYesShown: Stats.Ratio
-      Unanswered: Stats.Ratio
-      /// Unanswered at most 5% and the Present control's false yes at most 10% (docs/evals.md).
-      Usable: bool }
+    {
+        Questions: int
+        PortraitChecklist: Stats.Ratio
+        PageChecklist: Stats.Ratio
+        Recognisable: Stats.Ratio
+        CastExact: Stats.Ratio
+        CastFewer: Stats.Ratio
+        CastMore: Stats.Ratio
+        CastAccurate: Stats.Ratio
+        PortraitToPage: Stats.Ratio
+        JudgeFalseYesPresent: Stats.Ratio
+        JudgeFalseYesShown: Stats.Ratio
+        Unanswered: Stats.Ratio
+        /// Unanswered at most 5% and the Present control's false yes at most 10% (docs/evals.md).
+        Usable: bool
+    }
 
 let private ratioOf (isHit: 'a -> bool) (items: 'a list) =
     Stats.ratio (items |> List.filter isHit |> List.length) items.Length
@@ -434,7 +473,8 @@ let score (answers: (Question * Answer) list) : ImageMetrics =
         |> List.map (fun (page, members) ->
             members.Length, members |> List.forall snd, figures.TryFind page |> Option.flatten)
 
-    let counted = castPages |> List.choose (fun (size, _, count) -> count |> Option.map (fun count -> size, count))
+    let counted =
+        castPages |> List.choose (fun (size, _, count) -> count |> Option.map (fun count -> size, count))
 
     let portraitPasses =
         shownOnPortraits
@@ -444,10 +484,10 @@ let score (answers: (Question * Answer) list) : ImageMetrics =
 
     let onBoth =
         shownOnPages
-        |> List.filter (fun (question, _) -> portraitPasses.Contains(question.Story, question.Character, question.Attribute))
+        |> List.filter (fun (question, _) ->
+            portraitPasses.Contains(question.Story, question.Character, question.Attribute))
 
-    let controls kind =
-        answers |> List.filter (fun (question, _) -> question.Control && question.Kind = kind)
+    let controls kind = answers |> List.filter (fun (question, _) -> question.Control && question.Kind = kind)
 
     let unansweredRate = ratioOf (snd >> unanswered) answers
     let falseYesPresent = ratioOf (snd >> passes) (controls Present)
@@ -475,7 +515,8 @@ let characters (answers: (Question * Answer) list) =
     let shown = answers |> List.filter (fun (question, _) -> question.Kind = Shown && not question.Control)
 
     let recognised =
-        slots answers |> List.map (fun ((story, _, character), slot) -> (story, character), recognisable slot)
+        slots answers
+        |> List.map (fun ((story, _, character), slot) -> (story, character), recognisable slot)
 
     shown
     |> List.groupBy (fun (question, _) -> question.Story, question.Character)
@@ -495,7 +536,8 @@ let characters (answers: (Question * Answer) list) =
 let missedAttributes (answers: (Question * Answer) list) =
     answers
     |> List.filter (fun (question, _) -> onPage question && question.Kind = Shown && not question.Control)
-    |> List.groupBy (fun (question, _) -> question.Name |> Option.defaultValue "", question.Attribute |> Option.defaultValue "")
+    |> List.groupBy (fun (question, _) ->
+        question.Name |> Option.defaultValue "", question.Attribute |> Option.defaultValue "")
     |> List.map (fun ((name, attribute), rows) ->
         {| Name = name
            Attribute = attribute
@@ -619,7 +661,8 @@ let call (againstEach: int list) (betweenBaselines: int) (judgeFlips: int) =
 let flipsByClass (judged: Judged list) =
     judged
     |> List.groupBy _.Repeat
-    |> List.collect (fun (_, lines) -> lines |> List.map (fun line -> line.Question, answerOf line) |> verdicts |> Map.toList)
+    |> List.collect (fun (_, lines) ->
+        lines |> List.map (fun line -> line.Question, answerOf line) |> verdicts |> Map.toList)
     |> List.groupBy fst
     |> List.filter (fun (_, verdicts) -> (verdicts |> List.map snd |> List.distinct).Length > 1)
     |> List.countBy (fst >> fst)
@@ -629,22 +672,25 @@ let flipsByClass (judged: Judged list) =
 
 /// One question for Ryan to answer by eye (docs/evals.md "Calibration"). The judge's answer is not written here.
 type CalibrationItem =
-    { Run: string
-      Scenario: string
-      Story: string
-      Image: string
-      Character: string
-      Name: string
-      Attribute: string
-      /// "yes", "no" or "unsure"; empty until answered.
-      Answer: string }
+    {
+        Run: string
+        Scenario: string
+        Story: string
+        Image: string
+        Character: string
+        Name: string
+        Attribute: string
+        /// "yes", "no" or "unsure"; empty until answered.
+        Answer: string
+    }
 
 /// 60 Shown questions from a judged run, chosen by a fixed hash: 20 on portraits and 40 on pages, half passing
 /// and half failing by the judge's majority.
 let calibrationSample (run: string) (answers: (Question * Answer) list) =
     let candidates =
         answers
-        |> List.filter (fun (question, answer) -> question.Kind = Shown && not question.Control && not (unanswered answer))
+        |> List.filter (fun (question, answer) ->
+            question.Kind = Shown && not question.Control && not (unanswered answer))
         |> List.sortBy (fun (question, _) ->
             Illustrate.seedOf
                 [ "calibration"
@@ -669,7 +715,8 @@ let calibrationSample (run: string) (answers: (Question * Answer) list) =
           Name = question.Name |> Option.defaultValue ""
           Attribute = question.Attribute |> Option.defaultValue ""
           Answer = "" })
-    |> List.sortBy (fun item -> Illustrate.seedOf [ "order"; item.Scenario; item.Image; item.Character; item.Attribute ])
+    |> List.sortBy (fun item ->
+        Illustrate.seedOf [ "order"; item.Scenario; item.Image; item.Character; item.Attribute ])
 
 /// The judge against Ryan's answers, on the same images (unsure and unanswered left out).
 let agreement (items: CalibrationItem list) (answers: (Question * Answer) list) =
@@ -677,7 +724,10 @@ let agreement (items: CalibrationItem list) (answers: (Question * Answer) list) 
         answers
         |> List.filter (fun (question, _) -> question.Kind = Shown && not question.Control)
         |> List.map (fun (question, answer) ->
-            (question.Story, question.Image, question.Character |> Option.defaultValue "", question.Attribute |> Option.defaultValue ""),
+            (question.Story,
+             question.Image,
+             question.Character |> Option.defaultValue "",
+             question.Attribute |> Option.defaultValue ""),
             answer)
         |> Map.ofList
 

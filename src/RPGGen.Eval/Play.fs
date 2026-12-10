@@ -13,9 +13,11 @@ let print (event: Pipeline.TurnEvent) =
     match event with
     | Pipeline.Stage stage -> printfn "  [%s]" stage
     | Pipeline.Interpreted actions ->
-        actions |> List.iter (fun action -> printfn "  action: %s -> %s" action.Intent (Json.serialize action.Kind))
+        actions
+        |> List.iter (fun action -> printfn "  action: %s -> %s" action.Intent (Json.serialize action.Kind))
     | Pipeline.Rolled text -> printfn "%s" text
-    | Pipeline.Resolved(beat, summary, rejected, _) -> printfn "  beat: %s\n  summary: %s (rejected %d)" beat summary rejected
+    | Pipeline.Resolved(beat, summary, rejected, _) ->
+        printfn "  beat: %s\n  summary: %s (rejected %d)" beat summary rejected
     | Pipeline.NarrationDelta delta -> Console.Write delta
     | Pipeline.PageReady page ->
         printfn "\n  ops: %s" (String.Join("; ", page.Requested |> List.map Json.serialize))
@@ -44,7 +46,9 @@ let run (mode: Cassette.Mode) (storiesRoot: string) (setup: Op list) (script: st
               Id = id
               Title = Samples.compass.Bible.Title
               Seed = 42UL
-              Created = now; Parent = None; Style = None }
+              Created = now
+              Parent = None
+              Style = None }
 
         match Store.createUnique stories header (Store.newStoryId "smoke" now) with
         | Error error ->

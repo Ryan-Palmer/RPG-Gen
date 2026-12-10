@@ -66,7 +66,11 @@ let tests =
               for key in classKeys do
                   let array = (suggested key).Value
                   let values = [ array.Str; array.Dex; array.Con; array.Int; array.Wis; array.Cha ]
-                  Expect.equal (List.sort values) (List.sort standardArray) $"{key}: the suggestion is the Standard Array"
+
+                  Expect.equal
+                      (List.sort values)
+                      (List.sort standardArray)
+                      $"{key}: the suggestion is the Standard Array"
 
               Expect.equal (expertiseCount "rogue") 2 "the Rogue's level-1 Expertise"
               Expect.equal (expertiseCount "bard") 0 "the Bard's comes at level 2"
@@ -85,8 +89,18 @@ let tests =
               Expect.equal
                   gold
                   (Map
-                      [ "barbarian", 15; "bard", 19; "cleric", 7; "druid", 9; "fighter", 4; "monk", 11; "paladin", 9
-                        "ranger", 7; "rogue", 8; "sorcerer", 28; "warlock", 15; "wizard", 5 ])
+                      [ "barbarian", 15
+                        "bard", 19
+                        "cleric", 7
+                        "druid", 9
+                        "fighter", 4
+                        "monk", 11
+                        "paladin", 9
+                        "ranger", 7
+                        "rogue", 8
+                        "sorcerer", 28
+                        "warlock", 15
+                        "wizard", 5 ])
                   "the SRD's starting gold (option A)"
           }
 
@@ -105,7 +119,11 @@ let tests =
           }
 
           test "the background increase is +2 and +1 on top of the array" {
-              let choice = { choiceFor "Wren" "rogue" with Plus2 = Dexterity; Plus1 = Intelligence }
+              let choice =
+                  { choiceFor "Wren" "rogue" with
+                      Plus2 = Dexterity
+                      Plus1 = Intelligence }
+
               let spec = Expect.wantOk (pc choice) "a valid rogue"
               Expect.equal spec.Abilities.Dex (choice.Array.Dex + 2) "+2 Dexterity"
               Expect.equal spec.Abilities.Int (choice.Array.Int + 1) "+1 Intelligence"
@@ -115,16 +133,37 @@ let tests =
           test "scores that are not the Standard Array, a doubled increase and wrong expertise are refused" {
               let rogue = choiceFor "Wren" "rogue"
               let errors choice = errorsOf (pc choice) |> String.concat " | "
-              Expect.stringContains (errors { rogue with Array = { rogue.Array with Str = 18 } }) "Standard Array" "no rolled 18"
-              Expect.stringContains (errors { rogue with Plus1 = rogue.Plus2 }) "different abilities" "+2 and +1 on one ability"
+
+              Expect.stringContains
+                  (errors
+                      { rogue with
+                          Array = { rogue.Array with Str = 18 } })
+                  "Standard Array"
+                  "no rolled 18"
+
+              Expect.stringContains
+                  (errors { rogue with Plus1 = rogue.Plus2 })
+                  "different abilities"
+                  "+2 and +1 on one ability"
+
               Expect.stringContains (errors { rogue with Expertise = [] }) "Expertise" "a rogue chooses two"
               let fighter = choiceFor "Bran" "fighter"
-              Expect.stringContains (errors { fighter with Expertise = fighter.Skills |> List.truncate 1 }) "Expertise" "a fighter has none"
+
+              Expect.stringContains
+                  (errors
+                      { fighter with
+                          Expertise = fighter.Skills |> List.truncate 1 })
+                  "Expertise"
+                  "a fighter has none"
+
               Expect.stringContains (errors { rogue with Class = "necromancer" }) "unknown class" "SRD classes only"
           }
 
           test "skills off the class list are refused by the opening" {
-              let fighter = { choiceFor "Bran" "fighter" with Skills = [ Arcana; Religion ] }
+              let fighter =
+                  { choiceFor "Bran" "fighter" with
+                      Skills = [ Arcana; Religion ] }
+
               Expect.isError (opening (world [ fighter ])) "Arcana is not a Fighter skill"
           }
 
@@ -132,7 +171,14 @@ let tests =
               let party = [ choiceFor "Wren" "rogue" ]
               let errors choice = errorsOf (opening choice) |> String.concat " | "
               Expect.stringContains (errors { world party with Title = "  " }) "title is empty" "a title"
-              Expect.stringContains (errors { world party with Genre = String.replicate 301 "x" }) "longer than 300" "bounded text"
+
+              Expect.stringContains
+                  (errors
+                      { world party with
+                          Genre = String.replicate 301 "x" })
+                  "longer than 300"
+                  "bounded text"
+
               Expect.stringContains (errors (world [])) "1 to 4" "an empty party"
 
               Expect.stringContains
@@ -145,7 +191,9 @@ let tests =
                   "1 to 4"
                   "five is too many"
 
-              Expect.isOk (opening (world [ for name in [ "Ash"; "Birch"; "Cedar"; "Dale" ] -> choiceFor name "cleric" ])) "four is fine"
+              Expect.isOk
+                  (opening (world [ for name in [ "Ash"; "Birch"; "Cedar"; "Dale" ] -> choiceFor name "cleric" ]))
+                  "four is fine"
           }
 
           test "names must make ids: a plain letter or digit, not \"here\", distinct as ids (issue #66)" {
@@ -154,9 +202,24 @@ let tests =
               for name in [ "李白"; "???"; "--" ] do
                   Expect.stringContains (errors (world [ choiceFor name "rogue" ])) "plain letter or digit" name
 
-              Expect.stringContains (errors (world [ choiceFor "Here" "rogue" ])) "cannot be \"Here\"" "a character named Here"
-              Expect.stringContains (errors { world [ choiceFor "Wren" "rogue" ] with Place = "東京" }) "plain letter or digit" "a place"
-              Expect.stringContains (errors { world [ choiceFor "Wren" "rogue" ] with Place = "here" }) "cannot be" "a place named here"
+              Expect.stringContains
+                  (errors (world [ choiceFor "Here" "rogue" ]))
+                  "cannot be \"Here\""
+                  "a character named Here"
+
+              Expect.stringContains
+                  (errors
+                      { world [ choiceFor "Wren" "rogue" ] with
+                          Place = "東京" })
+                  "plain letter or digit"
+                  "a place"
+
+              Expect.stringContains
+                  (errors
+                      { world [ choiceFor "Wren" "rogue" ] with
+                          Place = "here" })
+                  "cannot be"
+                  "a place named here"
 
               Expect.stringContains
                   (errors (world [ choiceFor "Wren" "rogue"; choiceFor "Wren." "fighter" ]))
@@ -167,7 +230,12 @@ let tests =
           }
 
           test "an empty concept or weather gets a plain default, never an empty line in the prompts (issue #72)" {
-              let quiet = { world [ { choiceFor "Wren" "rogue" with Concept = " " } ] with Weather = "" }
+              let quiet =
+                  { world
+                        [ { choiceFor "Wren" "rogue" with
+                              Concept = " " } ] with
+                      Weather = "" }
+
               let spec = Expect.wantOk (opening quiet) "valid"
               Expect.equal spec.Party.Head.Concept "an adventuring rogue" "the class stands in"
               Expect.equal spec.Weather "fair weather" "fair weather"

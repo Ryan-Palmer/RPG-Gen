@@ -20,10 +20,16 @@ let check (before: World) (world: World) : string list =
       for character in world.Characters.Values do
           if not (character.Hp.Current >= 0 && character.Hp.Current <= character.Hp.Max && character.Hp.Temp >= 0) then
               $"{character.Name} HP {character.Hp}"
+
           if character.Exhaustion < 0 || character.Exhaustion > 6 then
               $"{character.Name} exhaustion {character.Exhaustion}"
-          if character.Gold < 0 then $"{character.Name} gold {character.Gold}"
-          if not (world.Locations.ContainsKey character.Location) then $"{character.Name} is nowhere"
+
+          if character.Gold < 0 then
+              $"{character.Name} gold {character.Gold}"
+
+          if not (world.Locations.ContainsKey character.Location) then
+              $"{character.Name} is nowhere"
+
           if (character.Life = Down) <> (character.Hp.Current = 0 && character.Life <> Dead) then
               $"{character.Name} down/HP mismatch {character.Life} {character.Hp}"
           // Down means unconscious until healed: no expiry, or the clock would wake them at 0 HP (#82).
@@ -32,9 +38,11 @@ let check (before: World) (world: World) : string list =
           // SRD 5.2.1 Unconscious: a downed PC is Prone too, and Decide refuses to stand them up (#94).
           if character.Life = Down && not (character.Conditions.ContainsKey Prone) then
               $"{character.Name} is down but not Prone"
+
           for itemId in character.Equipped do
               match world.Items.TryFind itemId with
-              | Some item when item.Tags.Contains "destroyed" -> $"{character.Name} equips {item.Name}, which is destroyed"
+              | Some item when item.Tags.Contains "destroyed" ->
+                  $"{character.Name} equips {item.Name}, which is destroyed"
               | Some item when item.Holder = HeldBy character.Id -> ()
               | _ -> $"{character.Name} equips {Id.item itemId} without holding it"
           // A PC's AC is derived from their equipment (NPCs keep their stat block's).
@@ -43,31 +51,44 @@ let check (before: World) (world: World) : string list =
           // Spellcasting (#24): pools stay in 0..Max; Concentration is on one known Concentration spell, by someone
           // who can act (SRD 5.2.1: it ends on Incapacitated or death).
           for KeyValue(name, pool) in character.Resources do
-              if pool.Current < 0 || pool.Current > pool.Max then $"{character.Name} {name} {pool.Current}/{pool.Max}"
+              if pool.Current < 0 || pool.Current > pool.Max then
+                  $"{character.Name} {name} {pool.Current}/{pool.Max}"
+
           match character.Concentration with
           | None -> ()
           | Some held ->
               if not (Spells.tryFind held.Spell |> Option.exists _.Concentration) then
                   $"{character.Name} concentrates on {held.Spell}, not a Concentration spell"
+
               if not (character.Spells |> Option.exists _.Contains(held.Spell)) then
                   $"{character.Name} concentrates on {held.Spell}, which they do not know"
-              if not (Sheet.canAct character) then $"{character.Name} concentrates but cannot act"
+
+              if not (Sheet.canAct character) then
+                  $"{character.Name} concentrates but cannot act"
           // Class features (#27): one of each kind in effect; a Rage only while its bearer can act and wears no Heavy
           // armour (SRD 5.2.1: it ends early on either); a Bardic die is one of the table's dice.
           let active = Active.all character
 
-          if (active |> List.distinctBy (fun held -> Active.tryFind held.Feature character)).Length <> active.Length then
+          if
+              (active |> List.distinctBy (fun held -> Active.tryFind held.Feature character)).Length
+              <> active.Length
+          then
               $"{character.Name} has two features of one kind in effect"
 
           if Sheet.raging character then
-              if not (Sheet.canAct character) then $"{character.Name} rages but cannot act"
+              if not (Sheet.canAct character) then
+                  $"{character.Name} rages but cannot act"
 
-              if Sheet.bodyArmor world character |> Option.exists (fun armor -> armor.Category = Srd.ArmorCategory.Heavy) then
+              if
+                  Sheet.bodyArmor world character
+                  |> Option.exists (fun armor -> armor.Category = Srd.ArmorCategory.Heavy)
+              then
                   $"{character.Name} rages in heavy armour"
 
           for held in active do
               match held.Feature with
-              | Inspired(sides, _) when not (List.contains sides [ 6; 8; 10; 12 ]) -> $"{character.Name} holds a d{sides} Bardic die"
+              | Inspired(sides, _) when not (List.contains sides [ 6; 8; 10; 12 ]) ->
+                  $"{character.Name} holds a d{sides} Bardic die"
               | _ -> ()
       for item in world.Items.Values do
           let holderExists =
@@ -76,9 +97,14 @@ let check (before: World) (world: World) : string list =
               | HeldBy characterId -> world.Characters.ContainsKey characterId
               | InContainer containerId -> world.Items.ContainsKey containerId
 
-          if not holderExists then $"{item.Name} has a missing holder"
-          if not (noLoop world item.Id Set.empty) then $"{item.Name} is in a container loop"
-          if item.Quantity < 1 then $"{item.Name} quantity {item.Quantity}"
+          if not holderExists then
+              $"{item.Name} has a missing holder"
+
+          if not (noLoop world item.Id Set.empty) then
+              $"{item.Name} is in a container loop"
+
+          if item.Quantity < 1 then
+              $"{item.Name} quantity {item.Quantity}"
 
           // A live item inside a destroyed container would vanish from every prompt.
           match item.Holder with
@@ -98,7 +124,8 @@ let check (before: World) (world: World) : string list =
               [ world.Characters.Keys |> Seq.map Id.character
                 world.Items.Keys |> Seq.map Id.item
                 world.Locations.Keys |> Seq.map Id.location ] do
-          if not (Slug.isValid id) then $"bad id {id}"
+          if not (Slug.isValid id) then
+              $"bad id {id}"
       // Ids are unique across kinds: one string names one thing (Destination and EntityRef rely on it).
       for shared, count in
           Seq.concat
@@ -107,8 +134,10 @@ let check (before: World) (world: World) : string list =
                 world.Locations.Keys |> Seq.map Id.location
                 world.Quests.Keys |> Seq.map Id.quest ]
           |> Seq.countBy id do
-          if count > 1 then $"id {shared} names {count} things"
-      if not (List.isEmpty before.Party) && world.Party <> before.Party then "the party changed"
+          if count > 1 then
+              $"id {shared} names {count} things"
+      if not (List.isEmpty before.Party) && world.Party <> before.Party then
+          "the party changed"
       // A fight in progress (docs/combat-rounds.md §4). A combatant who left is no longer in the order.
       match world.Combat with
       | None -> ()
@@ -116,7 +145,8 @@ let check (before: World) (world: World) : string list =
           for combatant in combat.Order do
               match world.Characters.TryFind combatant.Id with
               | None -> $"combatant {Id.character combatant.Id} is missing"
-              | Some character when character.Location <> world.PartyLocation -> $"{character.Name} fights from elsewhere"
+              | Some character when character.Location <> world.PartyLocation ->
+                  $"{character.Name} fights from elsewhere"
               | _ -> ()
 
           // Evolve's CombatantJoined places a newcomer by this rule, so the order must keep it (#96).
@@ -125,7 +155,8 @@ let check (before: World) (world: World) : string list =
                   $"the order of battle is not highest first ({Id.character ahead.Id} {ahead.Initiative} before {Id.character behind.Id} {behind.Initiative})"
 
           for shared, count in combat.Order |> List.countBy _.Id do
-              if count > 1 then $"{Id.character shared} is in the order of battle {count} times"
+              if count > 1 then
+                  $"{Id.character shared} is in the order of battle {count} times"
 
           for KeyValue(id, tally) in combat.DeathSaves do
               match world.Characters.TryFind id with
@@ -138,8 +169,7 @@ let check (before: World) (world: World) : string list =
 /// time and with a foe, and on a round page nobody Down or Dead takes a turn: not anyone fallen at its start (a death save is not a turn;
 /// a saving throw is not one either), nor anyone who fell to an earlier turn's hit.
 let checkPage (before: World) (page: Page) : string list =
-    let name id =
-        before.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
+    let name id = before.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
 
     let began =
         page.Events
@@ -147,8 +177,11 @@ let checkPage (before: World) (page: Page) : string list =
             (fun (world: World, broken) event ->
                 let found =
                     match event with
-                    | FightBegan _ when world.Combat.IsSome -> [ $"page {page.Number}: a fight began while one was running" ]
-                    | FightBegan combat when not (combat.Order |> List.exists (fun combatant -> combatant.Side = FoeSide)) ->
+                    | FightBegan _ when world.Combat.IsSome ->
+                        [ $"page {page.Number}: a fight began while one was running" ]
+                    | FightBegan combat when
+                        not (combat.Order |> List.exists (fun combatant -> combatant.Side = FoeSide))
+                        ->
                         [ $"page {page.Number}: a fight began with no foe" ]
                     | _ -> []
 

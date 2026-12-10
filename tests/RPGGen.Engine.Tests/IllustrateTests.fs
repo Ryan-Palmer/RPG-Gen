@@ -30,11 +30,14 @@ let npc (id: string) (name: string) (visual: string) =
         Visual = visual
         Class = None }
 
-let tam = npc "old-tam" "Old Tam" "a weathered man with skin like cured leather and a heavy woollen shawl"
+let tam =
+    npc "old-tam" "Old Tam" "a weathered man with skin like cured leather and a heavy woollen shawl"
 
 let withCharacters (characters: Character list) (world: World) =
     { world with
-        Characters = characters |> List.fold (fun all character -> all |> Map.add character.Id character) world.Characters }
+        Characters =
+            characters
+            |> List.fold (fun all character -> all |> Map.add character.Id character) world.Characters }
 
 let pageOf number events shot : Page =
     { Number = number
@@ -66,12 +69,14 @@ let picture references : Picture =
       Height = 768
       References = references }
 
-let reference name : Reference = { Image = name; Width = 768; Height = 1024 }
+let reference name : Reference =
+    { Image = name
+      Width = 768
+      Height = 1024 }
 
 let find name (graph: Graph) = graph |> List.find (fun node -> node.Name = name)
 
-let input name (node: Node) =
-    node.Inputs |> List.tryFind (fst >> (=) name) |> Option.map snd
+let input name (node: Node) = node.Inputs |> List.tryFind (fst >> (=) name) |> Option.map snd
 
 /// Every link points at a node earlier in the list (so the graph is complete and acyclic).
 let linksResolve (graph: Graph) =
@@ -104,7 +109,11 @@ let tests =
     testList
         "illustrate"
         [ test "portrait graph: FLUX.3 text-to-image, the exact API JSON" {
-              let graph = graph { picture [] with Width = 768; Height = 1024 }
+              let graph =
+                  graph
+                      { picture [] with
+                          Width = 768
+                          Height = 1024 }
 
               Expect.equal
                   (toApi graph)
@@ -123,12 +132,21 @@ let tests =
 
                   Expect.equal
                       crop.Inputs
-                      [ "image", link $"reference-{index}"; "width", Whole 768L; "height", Whole 512L; "x", Whole 0L; "y", Whole 0L ]
+                      [ "image", link $"reference-{index}"
+                        "width", Whole 768L
+                        "height", Whole 512L
+                        "x", Whole 0L
+                        "y", Whole 0L ]
                       "top 50% of a 768x1024 portrait"
 
               let references = find "references" graph
               Expect.equal references.Class "ReferenceMultiLatent" "multi-reference"
-              Expect.equal (input "images.image0" references) (Some(link "reference-0-top")) "slot 0 = first cast member"
+
+              Expect.equal
+                  (input "images.image0" references)
+                  (Some(link "reference-0-top"))
+                  "slot 0 = first cast member"
+
               Expect.equal (input "images.image1" references) (Some(link "reference-1-top")) "slot 1"
               Expect.equal (input "images.image2" references) None "no third slot"
               Expect.equal (input "resolution" references) (Some(Text "resize")) "resize"
@@ -156,7 +174,11 @@ let tests =
           }
 
           test "seeds are fixed per story and page (pinned), and differ between pages and portraits" {
-              Expect.equal (pageSeed "20261208-223319-smoke" 3) 4723639168345497UL "pinned: same on every run and machine"
+              Expect.equal
+                  (pageSeed "20261208-223319-smoke" 3)
+                  4723639168345497UL
+                  "pinned: same on every run and machine"
+
               Expect.equal (pageSeed "s" 1) (pageSeed "s" 1) "deterministic"
               Expect.notEqual (pageSeed "s" 1) (pageSeed "s" 2) "page"
               Expect.notEqual (pageSeed "s" 1) (pageSeed "t" 1) "story"
@@ -166,7 +188,12 @@ let tests =
 
           test "portrait prompt: the character's visual, the style, no text" {
               let prompt = portraitPrompt engraving mira
-              Expect.stringStarts prompt "Full-length character portrait, standing, plain parchment background, facing the viewer. Mira, " "framing"
+
+              Expect.stringStarts
+                  prompt
+                  "Full-length character portrait, standing, plain parchment background, facing the viewer. Mira, "
+                  "framing"
+
               Expect.stringContains prompt mira.Visual "visual verbatim"
               Expect.stringContains prompt $"Style: {engraving}." "style"
               Expect.stringEnds prompt "No text, no lettering, no signature." "no text"
@@ -205,7 +232,12 @@ let tests =
           test "cover prompt: the tale, the first place, the party cited in order, the style, never lettered (#38)" {
               let place = World.tryLocation opened.PartyLocation opened
               let prompt = coverPrompt engraving "The Silver Compass" place [ mira; bram ]
-              Expect.stringStarts prompt "The front cover illustration of an old storybook, the tale of The Silver Compass." "the tale first"
+
+              Expect.stringStarts
+                  prompt
+                  "The front cover illustration of an old storybook, the tale of The Silver Compass."
+                  "the tale first"
+
               Expect.stringContains prompt $"The place: {place.Value.Name}, {place.Value.Visual}" "the place"
 
               Expect.stringContains
@@ -226,18 +258,37 @@ let tests =
 
           test "style: the story's own wins, engraving when it has none" {
               Expect.equal (styleOf { opened.Bible with ArtStyle = "" }) engraving "default"
-              Expect.equal (styleOf { opened.Bible with ArtStyle = " watercolour " }) "watercolour" "the story's"
+
+              Expect.equal
+                  (styleOf
+                      { opened.Bible with
+                          ArtStyle = " watercolour " })
+                  "watercolour"
+                  "the story's"
           }
 
           test "style presets: fixed keys, engraving first and unchanged; the header's preset wins over the bible (#10)" {
-              Expect.equal (styles |> List.map _.Key) [ "engraving"; "watercolour"; "gouache"; "ink-and-wash"; "illuminated" ] "keys"
+              Expect.equal
+                  (styles |> List.map _.Key)
+                  [ "engraving"; "watercolour"; "gouache"; "ink-and-wash"; "illuminated" ]
+                  "keys"
+
               Expect.equal defaultStyle.Prompt engraving "the default is the Phase 0 engraving, word for word"
-              Expect.equal (styles |> List.map _.Prompt |> List.distinct |> List.length) styles.Length "distinct prompts"
+
+              Expect.equal
+                  (styles |> List.map _.Prompt |> List.distinct |> List.length)
+                  styles.Length
+                  "distinct prompts"
 
               for preset in styles do
-                  Expect.isFalse (RegularExpressions.Regex.IsMatch(preset.Prompt, @"\b(text|letter\w*|words?|script)\b")) $"{preset.Key} asks for no lettering"
+                  Expect.isFalse
+                      (RegularExpressions.Regex.IsMatch(preset.Prompt, @"\b(text|letter\w*|words?|script)\b"))
+                      $"{preset.Key} asks for no lettering"
 
-              let bible = { opened.Bible with ArtStyle = "the bible's own" }
+              let bible =
+                  { opened.Bible with
+                      ArtStyle = "the bible's own" }
+
               let watercolour = (tryStyle "watercolour").Value
               Expect.equal (styleFor (Some "watercolour") bible) watercolour.Prompt "the header's preset"
               Expect.equal (styleFor None bible) "the bible's own" "an old story: its bible"
@@ -246,16 +297,27 @@ let tests =
           }
 
           test "cast: named people present first, then the standing party, never more than four" {
-              let elsewhere = { npc "hermit" "The Hermit" "a hermit" with Location = LocationId "somewhere-else" }
+              let elsewhere =
+                  { npc "hermit" "The Hermit" "a hermit" with
+                      Location = LocationId "somewhere-else" }
+
               let guard = npc "guard" "Customs Guard" "a guard"
               let world = opened |> withCharacters [ tam; elsewhere; guard ]
               let castOf shot = cast world shot |> List.map _.Name
-              Expect.equal (castOf "Old Tam waves at Bram") [ "Bram"; "Old Tam"; "Mira" ] "named (party in sheet order first), then the unnamed party"
+
+              Expect.equal
+                  (castOf "Old Tam waves at Bram")
+                  [ "Bram"; "Old Tam"; "Mira" ]
+                  "named (party in sheet order first), then the unnamed party"
+
               Expect.equal (castOf "A wide shot of the beach") [ "Mira"; "Bram" ] "the party when nobody is named"
               Expect.equal (castOf "The Hermit shouts at Mira") [ "Mira"; "Bram" ] "someone elsewhere is not drawn"
 
               let many =
-                  opened |> withCharacters ([ 1..4 ] |> List.map (fun index -> npc $"sailor-{index}" $"Sailor{index}" "a sailor"))
+                  opened
+                  |> withCharacters (
+                      [ 1..4 ] |> List.map (fun index -> npc $"sailor-{index}" $"Sailor{index}" "a sailor")
+                  )
 
               let crowd = cast many "Sailor1, Sailor2, Sailor3 and Sailor4 haul on the rope beside Mira and Bram"
               Expect.equal crowd.Length maxCast "capped at four"
@@ -264,7 +326,12 @@ let tests =
 
           test "cast: a fallen party member is drawn only when the shot names them" {
               let world = opened |> withCharacters [ { bram with Life = Down } ]
-              Expect.equal (cast world "Mira looks out to sea" |> List.map _.Name) [ "Mira" ] "unnamed and down: left out"
+
+              Expect.equal
+                  (cast world "Mira looks out to sea" |> List.map _.Name)
+                  [ "Mira" ]
+                  "unnamed and down: left out"
+
               Expect.equal (cast world "Mira kneels over Bram" |> List.map _.Name) [ "Mira"; "Bram" ] "named: drawn"
           }
 
@@ -276,12 +343,25 @@ let tests =
           test "the world for a page is the fold of the pages up to it" {
               let pages =
                   [ pageOf 0 openingEvents None
-                    pageOf 1 [ CharacterCreated { tam with Location = opened.PartyLocation } ] None
+                    pageOf
+                        1
+                        [ CharacterCreated
+                              { tam with
+                                  Location = opened.PartyLocation } ]
+                        None
                     pageOf 2 [ LifeChanged(tam.Id, Dead) ] None ]
 
               Expect.isNone (worldAt pages 0 |> World.tryCharacter tam.Id) "not yet met"
-              Expect.equal (worldAt pages 1 |> World.tryCharacter tam.Id |> Option.map _.Life) (Some Alive) "alive on page 1"
-              Expect.equal (worldAt pages 2 |> World.tryCharacter tam.Id |> Option.map _.Life) (Some Dead) "dead on page 2"
+
+              Expect.equal
+                  (worldAt pages 1 |> World.tryCharacter tam.Id |> Option.map _.Life)
+                  (Some Alive)
+                  "alive on page 1"
+
+              Expect.equal
+                  (worldAt pages 2 |> World.tryCharacter tam.Id |> Option.map _.Life)
+                  (Some Dead)
+                  "dead on page 2"
           }
 
           test "after a tear-out, pictures past the last page and portraits of characters gone are stale (issue #21)" {
@@ -289,12 +369,22 @@ let tests =
 
               let pages =
                   [ pageOf 0 openingEvents None
-                    pageOf 1 [ CharacterCreated { tam with Location = opened.PartyLocation } ] None ]
+                    pageOf
+                        1
+                        [ CharacterCreated
+                              { tam with
+                                  Location = opened.PartyLocation } ]
+                        None ]
 
               try
                   for relative in
-                      [ "pages/0.png"; "pages/1.png"; "pages/2.png"; "pages/notes.png"
-                        "portraits/mira.png"; "portraits/old-tam.png"; "portraits/guard.png" ] do
+                      [ "pages/0.png"
+                        "pages/1.png"
+                        "pages/2.png"
+                        "pages/notes.png"
+                        "portraits/mira.png"
+                        "portraits/old-tam.png"
+                        "portraits/guard.png" ] do
                       let path = Path.Combine(folder, relative.Replace('/', Path.DirectorySeparatorChar))
                       Directory.CreateDirectory(Path.GetDirectoryName path |> string) |> ignore
                       File.WriteAllBytes(path, pngHeader 8 8)
@@ -317,7 +407,13 @@ let tests =
 
               let pages =
                   [ pageOf 0 openingEvents None
-                    pageOf 1 [ CharacterCreated { tam with Location = opened.PartyLocation; Description = "he knows every tide" } ] None
+                    pageOf
+                        1
+                        [ CharacterCreated
+                              { tam with
+                                  Location = opened.PartyLocation
+                                  Description = "he knows every tide" } ]
+                        None
                     pageOf 2 [ scar; DescriptionUpdated(EntityRef.Item(ItemId "rope"), "frayed") ] None
                     pageOf 3 [ XpGained(mira.Id, 300) ] None ]
 
@@ -328,22 +424,38 @@ let tests =
               Expect.equal
                   looks[mira.Id]
                   [ { Page = 0; Text = mira.Visual.Trim() }
-                    { Page = 2; Text = $"{Portraits.sentence mira.Visual} Now: a fresh scar across her cheek." } ]
+                    { Page = 2
+                      Text = $"{Portraits.sentence mira.Visual} Now: a fresh scar across her cheek." } ]
                   "the scar is a second look; the XP is not"
 
               let paths = Portraits.paths pages
               Expect.equal paths[mira.Id].Head "portraits/mira.png" "the first look keeps the old path"
               Expect.stringStarts (List.item 1 paths[mira.Id]) "portraits/mira/" "later looks in the character's folder"
-              Expect.equal (Portraits.at pages 1 |> Map.find mira.Id |> fst) "portraits/mira.png" "page 1: the first look"
-              Expect.equal (Portraits.at pages 3 |> Map.find mira.Id |> fst) (List.item 1 paths[mira.Id]) "page 3: the scar"
+
+              Expect.equal
+                  (Portraits.at pages 1 |> Map.find mira.Id |> fst)
+                  "portraits/mira.png"
+                  "page 1: the first look"
+
+              Expect.equal
+                  (Portraits.at pages 3 |> Map.find mira.Id |> fst)
+                  (List.item 1 paths[mira.Id])
+                  "page 3: the scar"
 
               // Unchanged characters are drawn from exactly the same prompt as before #44.
               let first = Portraits.at pages 3
               let style = styleOf opened.Bible
 
-              for character in [ bram; { tam with Description = "he knows every tide" } ] do
+              for character in
+                  [ bram
+                    { tam with
+                        Description = "he knows every tide" } ] do
                   let _, look = first[character.Id]
-                  Expect.equal (portraitPrompt style (Portraits.drawn look character)) (portraitPrompt style character) $"{character.Name}'s prompt"
+
+                  Expect.equal
+                      (portraitPrompt style (Portraits.drawn look character))
+                      (portraitPrompt style character)
+                      $"{character.Name}'s prompt"
           }
 
           test "a torn-out change of look leaves its portrait stale, and only that one (#44)" {
@@ -362,7 +474,11 @@ let tests =
                       File.WriteAllBytes(path, pngHeader 8 8)
 
                   Expect.equal (stale folder pages) [] "every look still on a page"
-                  Expect.equal (stale folder (List.take 1 pages)) [ scarred ] "page 1 torn out: its look goes, the first stays"
+
+                  Expect.equal
+                      (stale folder (List.take 1 pages))
+                      [ scarred ]
+                      "page 1 torn out: its look goes, the first stays"
               finally
                   if Directory.Exists folder then
                       Directory.Delete(folder, true)
@@ -375,9 +491,22 @@ let tests =
 
               let root = Path.Combine(Path.GetTempPath(), $"rpggen-prune-{Guid.NewGuid():N}")
               let stories = Store.StoriesRoot root
-              let header = { LogVersion = Store.currentLogVersion; Id = "pruned"; Title = "t"; Seed = 1UL; Created = DateTimeOffset.UnixEpoch; Parent = None; Style = None }
-              let story: Store.Story = { Header = header; Pages = [ pageOf 0 openingEvents None ] }
-              let file (relative: string) = Path.Combine(Store.folder stories header.Id, relative.Replace('/', Path.DirectorySeparatorChar))
+
+              let header =
+                  { LogVersion = Store.currentLogVersion
+                    Id = "pruned"
+                    Title = "t"
+                    Seed = 1UL
+                    Created = DateTimeOffset.UnixEpoch
+                    Parent = None
+                    Style = None }
+
+              let story: Store.Story =
+                  { Header = header
+                    Pages = [ pageOf 0 openingEvents None ] }
+
+              let file (relative: string) =
+                  Path.Combine(Store.folder stories header.Id, relative.Replace('/', Path.DirectorySeparatorChar))
 
               try
                   for relative in [ "pages/0.png"; "pages/1.png"; "pages/2.png"; "portraits/guard.png" ] do
@@ -404,11 +533,25 @@ let tests =
 
           testTask "a program that does not answer in time is killed and reported, never waited for (#68)" {
               if OperatingSystem.IsWindows() then
-                  let! quick = Gpu.outputWithin (TimeSpan.FromSeconds 10.0) (Diagnostics.ProcessStartInfo("cmd", "/c echo 123")) CancellationToken.None
-                  Expect.equal (quick |> Result.map (fun (output: string) -> output.Trim())) (Ok "123") "a program that answers"
+                  let! quick =
+                      Gpu.outputWithin
+                          (TimeSpan.FromSeconds 10.0)
+                          (Diagnostics.ProcessStartInfo("cmd", "/c echo 123"))
+                          CancellationToken.None
+
+                  Expect.equal
+                      (quick |> Result.map (fun (output: string) -> output.Trim()))
+                      (Ok "123")
+                      "a program that answers"
+
                   let watch = Diagnostics.Stopwatch.StartNew()
                   // ping prints for 30 s; its output never ends in time.
-                  let! hung = Gpu.outputWithin (TimeSpan.FromMilliseconds 300.0) (Diagnostics.ProcessStartInfo("ping", "-n 30 127.0.0.1")) CancellationToken.None
+                  let! hung =
+                      Gpu.outputWithin
+                          (TimeSpan.FromMilliseconds 300.0)
+                          (Diagnostics.ProcessStartInfo("ping", "-n 30 127.0.0.1"))
+                          CancellationToken.None
+
                   Expect.isLessThan watch.Elapsed.TotalSeconds 10.0 "not waited for"
                   Expect.equal hung (Error "ping did not answer within 0.3 s") "says why"
           }
@@ -417,7 +560,14 @@ let tests =
               let full = Prompts.stateSlice opened []
               Expect.stringContains full " Tone: " "a tale has a tone"
 
-              let quiet = { opened with Bible = { opened.Bible with Tone = ""; Magic = " "; Limits = "" } }
+              let quiet =
+                  { opened with
+                      Bible =
+                          { opened.Bible with
+                              Tone = ""
+                              Magic = " "
+                              Limits = "" } }
+
               let slice = Prompts.stateSlice quiet []
               let worldLine = slice.Split('\n') |> Array.find (fun line -> line.StartsWith "WORLD:") |> _.TrimEnd()
               Expect.equal worldLine $"WORLD: {opened.Bible.Title}. Genre: {opened.Bible.Genre}." "no bare labels"
@@ -439,10 +589,17 @@ let tests =
                         Id = storyId
                         Title = "test"
                         Seed = 1UL
-                        Created = DateTimeOffset.UnixEpoch; Parent = None; Style = None }
+                        Created = DateTimeOffset.UnixEpoch
+                        Parent = None
+                        Style = None }
                     Pages =
                       [ pageOf 0 openingEvents None
-                        pageOf 1 [] (Some { Shot = "Bram holds the rope while Mira climbs"; Mood = "tense" }) ] }
+                        pageOf
+                            1
+                            []
+                            (Some
+                                { Shot = "Bram holds the rope while Mira climbs"
+                                  Mood = "tense" }) ] }
 
               let comfy (request: Seen) (earlier: Seen list) =
                   match request.Path with
@@ -459,7 +616,12 @@ let tests =
                   let! first = Illustrate.page client idleGpu (Store.StoriesRoot root) story 1 CancellationToken.None
                   let first = Expect.wantOk first "illustrated"
                   Expect.equal first.Image "pages/1.png" "relative, forward slashes"
-                  Expect.equal first.Portraits [ "portraits/mira.png"; "portraits/bram.png" ] "both portraits made (cast order)"
+
+                  Expect.equal
+                      first.Portraits
+                      [ "portraits/mira.png"; "portraits/bram.png" ]
+                      "both portraits made (cast order)"
+
                   Expect.equal first.Cast [ CharacterId "mira"; CharacterId "bram" ] "cast"
                   Expect.equal first.Seed (pageSeed storyId 1) "seed"
                   Expect.containsAll first.Timings.Keys [ "portrait-bram"; "portrait-mira"; "page"; "free" ] "timings"
@@ -471,7 +633,11 @@ let tests =
                   let prompts = fake.Seen |> List.filter (fun request -> request.Path = "/prompt") |> List.map _.Body
                   Expect.equal prompts.Length 3 "two portraits and a page"
                   Expect.stringContains prompts[2] "\"class_type\":\"ReferenceMultiLatent\"" "page uses references"
-                  Expect.stringContains prompts[2] "Mira is the person in <ref_image_0>; Bram is the person in <ref_image_1>" "prompt cites the cast"
+
+                  Expect.stringContains
+                      prompts[2]
+                      "Mira is the person in <ref_image_0>; Bram is the person in <ref_image_1>"
+                      "prompt cites the cast"
 
                   let uploads = fake.Seen |> List.filter (fun request -> request.Path = "/upload/image")
                   Expect.equal uploads.Length 2 "both references uploaded"
@@ -480,21 +646,35 @@ let tests =
 
                   // Again: the portraits are on disk now, so only the page is made.
                   let again = new FakeComfy(comfy)
-                  let! second = Illustrate.page (clientOf again) idleGpu (Store.StoriesRoot root) story 1 CancellationToken.None
-                  Expect.equal (Expect.wantOk second "again").Portraits [] "no portrait remade"
-                  Expect.equal (again.Seen |> List.filter (fun request -> request.Path = "/prompt") |> List.length) 1 "only the page"
 
-                  let! missing = Illustrate.page (clientOf again) idleGpu (Store.StoriesRoot root) story 7 CancellationToken.None
+                  let! second =
+                      Illustrate.page (clientOf again) idleGpu (Store.StoriesRoot root) story 1 CancellationToken.None
+
+                  Expect.equal (Expect.wantOk second "again").Portraits [] "no portrait remade"
+
+                  Expect.equal
+                      (again.Seen |> List.filter (fun request -> request.Path = "/prompt") |> List.length)
+                      1
+                      "only the page"
+
+                  let! missing =
+                      Illustrate.page (clientOf again) idleGpu (Store.StoriesRoot root) story 7 CancellationToken.None
+
                   Expect.equal missing (Error "story test-story has no page 7") "no such page"
               finally
                   if Directory.Exists root then
                       Directory.Delete(root, true)
           }
 
-          testTask "page: a changed look redraws the portrait with the same seed, keeps the old one, and the plate uses the new (#44)" {
+          testTask
+              "page: a changed look redraws the portrait with the same seed, keeps the old one, and the plate uses the new (#44)" {
               let root = Path.Combine(Path.GetTempPath(), $"rpggen-illustrate-{Guid.NewGuid():N}")
               let storyId = "test-story"
-              let climb = Some { Shot = "Mira climbs the rope"; Mood = "" }
+
+              let climb =
+                  Some
+                      { Shot = "Mira climbs the rope"
+                        Mood = "" }
 
               let story: Store.Story =
                   { Header =
@@ -502,11 +682,16 @@ let tests =
                         Id = storyId
                         Title = "test"
                         Seed = 1UL
-                        Created = DateTimeOffset.UnixEpoch; Parent = None; Style = None }
+                        Created = DateTimeOffset.UnixEpoch
+                        Parent = None
+                        Style = None }
                     Pages =
                       [ pageOf 0 openingEvents None
                         pageOf 1 [] climb
-                        pageOf 2 [ DescriptionUpdated(EntityRef.Character mira.Id, "a fresh scar across her cheek") ] climb ] }
+                        pageOf
+                            2
+                            [ DescriptionUpdated(EntityRef.Character mira.Id, "a fresh scar across her cheek") ]
+                            climb ] }
 
               // Each picture a different height, so a reference shows which portrait it was cut from.
               let comfy (request: Seen) (earlier: Seen list) =
@@ -514,23 +699,41 @@ let tests =
                   | "/upload/image" -> 200, utf8 """{"name":"x.png","subfolder":"rpggen","type":"input"}"""
                   | "/prompt" -> 200, utf8 """{"prompt_id":"x"}"""
                   | path when path.StartsWith "/history/" -> 200, utf8 (succeeded (path.Substring 9))
-                  | "/view" -> 200, pngHeader 768 (1000 + (earlier |> List.filter (fun seen -> seen.Path = "/view") |> List.length))
+                  | "/view" ->
+                      200,
+                      pngHeader 768 (1000 + (earlier |> List.filter (fun seen -> seen.Path = "/view") |> List.length))
                   | "/free" -> 200, [||]
                   | _ -> 404, [||]
 
-              let prompts (fake: FakeComfy) = fake.Seen |> List.filter (fun request -> request.Path = "/prompt") |> List.map _.Body
-              let uploads (fake: FakeComfy) = fake.Seen |> List.filter (fun request -> request.Path = "/upload/image") |> List.map _.Body
+              let prompts (fake: FakeComfy) =
+                  fake.Seen |> List.filter (fun request -> request.Path = "/prompt") |> List.map _.Body
+
+              let uploads (fake: FakeComfy) =
+                  fake.Seen |> List.filter (fun request -> request.Path = "/upload/image") |> List.map _.Body
+
               let scarred = Portraits.paths story.Pages |> Map.find mira.Id |> List.item 1
-              let file (relative: string) = Path.Combine(root, storyId, relative.Replace('/', Path.DirectorySeparatorChar))
+
+              let file (relative: string) =
+                  Path.Combine(root, storyId, relative.Replace('/', Path.DirectorySeparatorChar))
 
               try
                   let before = new FakeComfy(comfy)
-                  let! first = Illustrate.page (clientOf before) idleGpu (Store.StoriesRoot root) story 1 CancellationToken.None
-                  Expect.equal (Expect.wantOk first "page 1").Portraits [ "portraits/mira.png"; "portraits/bram.png" ] "first looks"
+
+                  let! first =
+                      Illustrate.page (clientOf before) idleGpu (Store.StoriesRoot root) story 1 CancellationToken.None
+
+                  Expect.equal
+                      (Expect.wantOk first "page 1").Portraits
+                      [ "portraits/mira.png"; "portraits/bram.png" ]
+                      "first looks"
+
                   let firstPortrait = prompts before |> List.head
 
                   let after = new FakeComfy(comfy)
-                  let! second = Illustrate.page (clientOf after) idleGpu (Store.StoriesRoot root) story 2 CancellationToken.None
+
+                  let! second =
+                      Illustrate.page (clientOf after) idleGpu (Store.StoriesRoot root) story 2 CancellationToken.None
+
                   let second = Expect.wantOk second "page 2"
                   Expect.equal second.Portraits [ scarred ] "only Mira is drawn again"
                   Expect.isTrue (File.Exists(file "portraits/mira.png")) "the old portrait is kept"
@@ -547,15 +750,32 @@ let tests =
                   Expect.stringContains plate "Mira: " "the plate describes Mira"
                   Expect.stringContains plate "Now: a fresh scar across her cheek." "as she looks now"
                   let named = uploads after
-                  Expect.stringContains named[0] $"filename={Illustrate.uploadName storyId scarred}" "the new portrait is Mira's reference"
+
+                  Expect.stringContains
+                      named[0]
+                      $"filename={Illustrate.uploadName storyId scarred}"
+                      "the new portrait is Mira's reference"
+
                   Expect.stringContains named[1] "filename=test-story-bram.png" "Bram's is unchanged"
-                  Expect.notEqual (Illustrate.uploadName storyId scarred) "test-story-mira.png" "a look has its own upload name"
+
+                  Expect.notEqual
+                      (Illustrate.uploadName storyId scarred)
+                      "test-story-mira.png"
+                      "a look has its own upload name"
 
                   // Page 1 again: drawn as Mira looked then, from the first portrait, and nothing redrawn.
                   let again = new FakeComfy(comfy)
-                  let! back = Illustrate.page (clientOf again) idleGpu (Store.StoriesRoot root) story 1 CancellationToken.None
+
+                  let! back =
+                      Illustrate.page (clientOf again) idleGpu (Store.StoriesRoot root) story 1 CancellationToken.None
+
                   Expect.equal (Expect.wantOk back "page 1 again").Portraits [] "no portrait drawn"
-                  Expect.stringContains (uploads again |> List.head) "filename=test-story-mira.png" "the first look's portrait"
+
+                  Expect.stringContains
+                      (uploads again |> List.head)
+                      "filename=test-story-mira.png"
+                      "the first look's portrait"
+
                   Expect.isFalse ((prompts again |> List.last).Contains "fresh scar") "no fresh scar yet on page 1"
               finally
                   if Directory.Exists root then
@@ -571,7 +791,9 @@ let tests =
                         Id = "s"
                         Title = "t"
                         Seed = 1UL
-                        Created = DateTimeOffset.UnixEpoch; Parent = None; Style = None }
+                        Created = DateTimeOffset.UnixEpoch
+                        Parent = None
+                        Style = None }
                     Pages = [ pageOf 0 openingEvents None ] }
 
               // Every /history read fails twice (a 500, then a refused connection) before the prompt is done.
@@ -591,10 +813,18 @@ let tests =
               try
                   let fake = new FakeComfy(comfy)
                   // Room for the reads on a loaded machine; it returns as soon as the image is done.
-                  let client = { clientOf fake with Settings = { quick with ImageTimeout = TimeSpan.FromSeconds 10.0 } }
+                  let client =
+                      { clientOf fake with
+                          Settings =
+                              { quick with
+                                  ImageTimeout = TimeSpan.FromSeconds 10.0 } }
+
                   let! result = Illustrate.page client idleGpu (Store.StoriesRoot root) story 0 CancellationToken.None
                   Expect.equal (Expect.wantOk result "illustrated").Image "pages/0.png" "the picture"
-                  Expect.isFalse (fake.Seen |> List.exists (fun request -> request.Path = "/interrupt")) "nothing interrupted"
+
+                  Expect.isFalse
+                      (fake.Seen |> List.exists (fun request -> request.Path = "/interrupt"))
+                      "nothing interrupted"
               finally
                   if Directory.Exists root then
                       Directory.Delete(root, true)
@@ -609,7 +839,9 @@ let tests =
                         Id = "s"
                         Title = "t"
                         Seed = 1UL
-                        Created = DateTimeOffset.UnixEpoch; Parent = None; Style = None }
+                        Created = DateTimeOffset.UnixEpoch
+                        Parent = None
+                        Style = None }
                     Pages = [ pageOf 0 openingEvents None ] }
 
               let failing (request: Seen) _ =
@@ -620,7 +852,10 @@ let tests =
 
               try
                   let fake = new FakeComfy(failing)
-                  let! result = Illustrate.page (clientOf fake) idleGpu (Store.StoriesRoot root) story 0 CancellationToken.None
+
+                  let! result =
+                      Illustrate.page (clientOf fake) idleGpu (Store.StoriesRoot root) story 0 CancellationToken.None
+
                   Expect.stringContains (Expect.wantError result "failed") "Value not in list: unet_name" "reason"
                   Expect.isTrue (fake.Seen |> List.exists (fun request -> request.Path = "/free")) "freed anyway"
               finally
@@ -637,7 +872,9 @@ let tests =
                         Id = "s"
                         Title = "t"
                         Seed = 1UL
-                        Created = DateTimeOffset.UnixEpoch; Parent = None; Style = None }
+                        Created = DateTimeOffset.UnixEpoch
+                        Parent = None
+                        Style = None }
                     Pages = [ pageOf 0 openingEvents None ] }
 
               // Queued, then never finished.
@@ -651,7 +888,9 @@ let tests =
 
               let client =
                   { clientOf fake with
-                      Settings = { quick with ImageTimeout = TimeSpan.FromSeconds 30.0 } }
+                      Settings =
+                          { quick with
+                              ImageTimeout = TimeSpan.FromSeconds 30.0 } }
 
               let cancel = new CancellationTokenSource(TimeSpan.FromMilliseconds 100.0)
 
@@ -674,7 +913,9 @@ let tests =
                         Id = "s"
                         Title = "t"
                         Seed = 1UL
-                        Created = DateTimeOffset.UnixEpoch; Parent = None; Style = None }
+                        Created = DateTimeOffset.UnixEpoch
+                        Parent = None
+                        Style = None }
                     Pages = [ pageOf 0 openingEvents None ] }
 
               let comfy (request: Seen) _ =
@@ -697,7 +938,15 @@ let tests =
                   )
 
               try
-                  let! result = Illustrate.page (clientOf (new FakeComfy(comfy))) gpu (Store.StoriesRoot root) story 0 CancellationToken.None
+                  let! result =
+                      Illustrate.page
+                          (clientOf (new FakeComfy(comfy)))
+                          gpu
+                          (Store.StoriesRoot root)
+                          story
+                          0
+                          CancellationToken.None
+
                   let illustration = Expect.wantOk result "the picture is kept"
                   Expect.equal illustration.Image "pages/0.png" "made"
                   Expect.isTrue (File.Exists(Path.Combine(root, "s", "pages", "0.png"))) "on disk"
@@ -708,7 +957,8 @@ let tests =
                       Directory.Delete(root, true)
           }
 
-          testTask "a story's style preset draws its portraits, its pages and its cover; an old story keeps its bible's (#10)" {
+          testTask
+              "a story's style preset draws its portraits, its pages and its cover; an old story keeps its bible's (#10)" {
               let root = Path.Combine(Path.GetTempPath(), $"rpggen-illustrate-{Guid.NewGuid():N}")
               let watercolour = (tryStyle "watercolour").Value
 
@@ -723,7 +973,12 @@ let tests =
                         Style = style }
                     Pages =
                       [ pageOf 0 openingEvents None
-                        pageOf 1 [] (Some { Shot = "Bram holds the rope while Mira climbs"; Mood = "tense" }) ] }
+                        pageOf
+                            1
+                            []
+                            (Some
+                                { Shot = "Bram holds the rope while Mira climbs"
+                                  Mood = "tense" }) ] }
 
               let comfy (request: Seen) (_: Seen list) =
                   match request.Path with
@@ -734,16 +989,34 @@ let tests =
                   | "/free" -> 200, [||]
                   | _ -> 404, [||]
 
-              let prompts (fake: FakeComfy) = fake.Seen |> List.filter (fun request -> request.Path = "/prompt") |> List.map _.Body
+              let prompts (fake: FakeComfy) =
+                  fake.Seen |> List.filter (fun request -> request.Path = "/prompt") |> List.map _.Body
 
               try
                   // A preset story: two portraits and the page, then (portraits on disk) the cover.
                   let styled = storyOf "styled" (Some "watercolour")
                   let pageFake = new FakeComfy(comfy)
-                  let! page = Illustrate.page (clientOf pageFake) idleGpu (Store.StoriesRoot root) styled 1 CancellationToken.None
+
+                  let! page =
+                      Illustrate.page
+                          (clientOf pageFake)
+                          idleGpu
+                          (Store.StoriesRoot root)
+                          styled
+                          1
+                          CancellationToken.None
+
                   Expect.isOk page "page drawn"
                   let coverFake = new FakeComfy(comfy)
-                  let! cover = Illustrate.cover (clientOf coverFake) idleGpu (Store.StoriesRoot root) styled CancellationToken.None
+
+                  let! cover =
+                      Illustrate.cover
+                          (clientOf coverFake)
+                          idleGpu
+                          (Store.StoriesRoot root)
+                          styled
+                          CancellationToken.None
+
                   Expect.isOk cover "cover drawn"
                   let drawn = prompts pageFake @ prompts coverFake
                   Expect.equal drawn.Length 4 "two portraits, a page and a cover"
@@ -755,7 +1028,10 @@ let tests =
                   // A story begun before presets (no Style): its bible's style, as before.
                   let old = storyOf "old" None
                   let oldFake = new FakeComfy(comfy)
-                  let! oldPage = Illustrate.page (clientOf oldFake) idleGpu (Store.StoriesRoot root) old 1 CancellationToken.None
+
+                  let! oldPage =
+                      Illustrate.page (clientOf oldFake) idleGpu (Store.StoriesRoot root) old 1 CancellationToken.None
+
                   Expect.isOk oldPage "old page drawn"
                   let bibleStyle = styleOf (worldAt old.Pages 1).Bible
 

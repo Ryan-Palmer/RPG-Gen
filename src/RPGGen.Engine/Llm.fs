@@ -26,13 +26,15 @@ let defaults =
 
 /// One model call, for timings and the eval harness.
 type CallRecord =
-    { Agent: string
-      Seconds: float
-      FirstTokenSeconds: float option
-      InputTokens: int64 option
-      OutputTokens: int64 option
-      /// The first reply did not parse and was resampled (counted by the evals).
-      Resampled: bool }
+    {
+        Agent: string
+        Seconds: float
+        FirstTokenSeconds: float option
+        InputTokens: int64 option
+        OutputTokens: int64 option
+        /// The first reply did not parse and was resampled (counted by the evals).
+        Resampled: bool
+    }
 
 let chatClient (http: HttpClient) (settings: Settings) : IChatClient =
     let openAi =
@@ -47,7 +49,10 @@ let chatClient (http: HttpClient) (settings: Settings) : IChatClient =
         .GetChatClient(settings.Model)
         .AsIChatClient()
         .AsBuilder()
-        .UseOpenTelemetry(sourceName = Telemetry.chatSourceName, configure = fun telemetry -> telemetry.EnableSensitiveData <- true)
+        .UseOpenTelemetry(
+            sourceName = Telemetry.chatSourceName,
+            configure = fun telemetry -> telemetry.EnableSensitiveData <- true
+        )
         .Build()
 
 /// Thinking is always off (see the top of this file).
@@ -59,7 +64,8 @@ type Agent =
       Temperature: float32 }
 
 let agent (client: IChatClient) (name: string) (instructions: string) (temperature: float32) =
-    let chatOptions = ChatOptions(Temperature = Nullable temperature, Reasoning = noThinking (), Instructions = instructions)
+    let chatOptions =
+        ChatOptions(Temperature = Nullable temperature, Reasoning = noThinking (), Instructions = instructions)
 
     { Name = name
       Inner = client.AsAIAgent(ChatClientAgentOptions(Name = name, ChatOptions = chatOptions))
@@ -80,14 +86,14 @@ let maxJsonTokens = 3000
 /// as written; the client still fills temperature, reasoning and the token cap from ChatOptions.
 let private responseFormat (schemaName: string) (schemaJson: string) : obj =
     OpenAI.Chat.ChatCompletionOptions(
-        ResponseFormat = OpenAI.Chat.ChatResponseFormat.CreateJsonSchemaFormat(schemaName, BinaryData.FromString schemaJson)
+        ResponseFormat =
+            OpenAI.Chat.ChatResponseFormat.CreateJsonSchemaFormat(schemaName, BinaryData.FromString schemaJson)
     )
 
 /// The length of the longest list anywhere in a JSON reply. (Tree recursion: depth is the reply's nesting.)
 let rec private longestList (element: JsonElement) : int =
     match element.ValueKind with
-    | JsonValueKind.Array ->
-        element.EnumerateArray() |> Seq.map longestList |> Seq.fold max (element.GetArrayLength())
+    | JsonValueKind.Array -> element.EnumerateArray() |> Seq.map longestList |> Seq.fold max (element.GetArrayLength())
     | JsonValueKind.Object -> element.EnumerateObject() |> Seq.map (_.Value >> longestList) |> Seq.fold max 0
     | _ -> 0
 
@@ -114,17 +120,26 @@ let runJson<'T> (chatAgent: Agent) (schemaName: string) (schemaJson: string) (pr
                 RawRepresentationFactory = Func<IChatClient, obj>(fun _ -> responseFormat schemaName schemaJson),
                 MaxOutputTokens = Nullable maxJsonTokens
             )
+
         let stopwatch = Stopwatch.StartNew()
 
         let once () =
             task {
-                let! response = chatAgent.Inner.RunAsync(prompt, options = ChatClientAgentRunOptions(chatOptions), cancellationToken = ct)
+                let! response =
+                    chatAgent.Inner.RunAsync(
+                        prompt,
+                        options = ChatClientAgentRunOptions(chatOptions),
+                        cancellationToken = ct
+                    )
+
                 let text = response.Text
+
                 let parsed =
                     Json.deserialize<'T> text
                     |> Result.bind (loopCheck text)
                     // The first line is for the reader (the server shows them only that); the rest for the logs.
-                    |> Result.mapError (fun error -> $"the {chatAgent.Name}'s answer could not be read\n{error}\n{text}")
+                    |> Result.mapError (fun error ->
+                        $"the {chatAgent.Name}'s answer could not be read\n{error}\n{text}")
 
                 return parsed, text, response.Usage
             }
@@ -198,7 +213,10 @@ let private oddsOfFirstWord
                    reasoning_effort = "none"
                    logprobs = true
                    top_logprobs = 10
-                   messages = [| {| role = "system"; content = (system :> obj) |}; {| role = "user"; content = user |} |] |}
+                   messages =
+                    [| {| role = "system"
+                          content = (system :> obj) |}
+                       {| role = "user"; content = user |} |] |}
 
         let! odds =
             task {
@@ -252,8 +270,7 @@ let firstWordOdds
     }
 
 /// A data URL for a PNG, as the OpenAI image content part takes it.
-let pngDataUrl (png: byte array) =
-    "data:image/png;base64," + Convert.ToBase64String png
+let pngDataUrl (png: byte array) = "data:image/png;base64," + Convert.ToBase64String png
 
 /// firstWordOdds about pictures (the image judge, docs/evals.md § 3): the user turn is each PNG, then the question.
 /// Needs a model loaded with its vision projector (Gemma 4's mmproj in LM Studio). Error says why there are no odds.
@@ -268,7 +285,11 @@ let firstWordOddsSeeing
     (ct: CancellationToken)
     =
     let images =
-        pngs |> List.map (fun png -> {| ``type`` = "image_url"; image_url = {| url = pngDataUrl png |} |} :> obj)
+        pngs
+        |> List.map (fun png ->
+            {| ``type`` = "image_url"
+               image_url = {| url = pngDataUrl png |} |}
+            :> obj)
 
     let parts = Array.ofList (images @ [ {| ``type`` = "text"; text = user |} :> obj ])
 

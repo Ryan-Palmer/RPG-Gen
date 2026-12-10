@@ -24,7 +24,9 @@ let tests =
               Expect.equal (schema["type"] |> nonNull |> _.GetValue<string>()) "object" "an object"
               Expect.equal (schema["additionalProperties"] |> nonNull |> _.GetValue<bool>()) false "closed"
 
-              let required = (schema["required"] |> nonNull).AsArray() |> Seq.map (nonNull >> _.GetValue<string>()) |> Seq.toList
+              let required =
+                  (schema["required"] |> nonNull).AsArray() |> Seq.map (nonNull >> _.GetValue<string>()) |> Seq.toList
+
               Expect.equal required [ "Bold"; "Careful"; "Strange" ] "the three moves, in order, all required"
 
               let properties = (schema["properties"] |> nonNull).AsObject()
@@ -52,10 +54,19 @@ let tests =
               Expect.isTrue (prompt.StartsWith "The Silver Compass") "the sheet first"
               Expect.stringContains prompt "PEOPLE WITH THE PARTY:\n- Bram (friendly): a ferryman" "the people"
               Expect.stringContains prompt "THE LATEST PAGE:\nThe rain eases." "the latest page, trimmed"
-              Expect.isTrue (prompt.EndsWith "Three moves for the party now: one bold, one careful, one strange.") "the ask last"
 
-              let kept = journal |> List.filter (fun line -> prompt.Contains $"- {line}\n" || prompt.Contains $"- {line}\r")
-              Expect.equal kept [ for number in 4..9 -> $"summary {number}" ] $"the latest {Prompts.suggestionJournal}, oldest first"
+              Expect.isTrue
+                  (prompt.EndsWith "Three moves for the party now: one bold, one careful, one strange.")
+                  "the ask last"
+
+              let kept =
+                  journal |> List.filter (fun line -> prompt.Contains $"- {line}\n" || prompt.Contains $"- {line}\r")
+
+              Expect.equal
+                  kept
+                  [ for number in 4..9 -> $"summary {number}" ]
+                  $"the latest {Prompts.suggestionJournal}, oldest first"
+
               Expect.isLessThan (prompt.IndexOf "summary 4") (prompt.IndexOf "summary 9") "in order"
           }
 

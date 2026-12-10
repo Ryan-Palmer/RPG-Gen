@@ -22,12 +22,14 @@ let reportOptions =
     )
 
 type Scenario =
-    { Name: string
-      Opening: string
-      /// Ops applied after the opening, onto page 0's events (#105: fight scenarios open with foes present).
-      /// Missing = none, so the dev and heldout scenarios are unchanged.
-      Setup: Op list
-      Script: string list }
+    {
+        Name: string
+        Opening: string
+        /// Ops applied after the opening, onto page 0's events (#105: fight scenarios open with foes present).
+        /// Missing = none, so the dev and heldout scenarios are unchanged.
+        Setup: Op list
+        Script: string list
+    }
 
 let loadScenarios (folder: string) =
     Directory.GetFiles(folder, "*.json")
@@ -39,7 +41,7 @@ let loadScenarios (folder: string) =
         let setup =
             match root with
             | Prop "setup" ops ->
-                match Json.deserialize<Op list> (ops.GetRawText()) with
+                match Json.deserialize<Op list>(ops.GetRawText()) with
                 | Ok ops -> ops
                 | Error error -> failwith $"{file}: setup: {error}"
             | _ -> []
@@ -135,7 +137,9 @@ let playOne (engine: Pipeline.Engine) (scenario: Scenario) (seed: int) (log: str
               Id = $"{scenario.Name}-s{seed}"
               Title = opening.Bible.Title
               Seed = uint64 seed
-              Created = DateTimeOffset.UnixEpoch; Parent = None; Style = None }
+              Created = DateTimeOffset.UnixEpoch
+              Parent = None
+              Style = None }
 
         let ignoreEvent (_: Pipeline.TurnEvent) = ()
 
@@ -160,16 +164,28 @@ let playOne (engine: Pipeline.Engine) (scenario: Scenario) (seed: int) (log: str
                     (fun (progress: Progress) input ->
                         task {
                             let! outcome, retried = turn progress.Pages input
-                            let progress = if retried then { progress with Retries = progress.Retries + 1 } else progress
+
+                            let progress =
+                                if retried then
+                                    { progress with
+                                        Retries = progress.Retries + 1 }
+                                else
+                                    progress
 
                             match outcome with
                             | Ok page ->
                                 let total = page.Timings.TryFind "total" |> Option.defaultValue 0.0
                                 log $"  {scenario.Name} s{seed} p{page.Number} {total:F1}s"
-                                return { progress with Pages = progress.Pages @ [ page ] }
+
+                                return
+                                    { progress with
+                                        Pages = progress.Pages @ [ page ] }
                             | Error error ->
                                 log $"  {scenario.Name} s{seed} TURN FAILED: {error}"
-                                return { progress with Failures = progress.Failures + 1 }
+
+                                return
+                                    { progress with
+                                        Failures = progress.Failures + 1 }
                         })
                     { Pages = [ first ]
                       Failures = 0
@@ -186,7 +202,9 @@ let overall (runs: StoryRun list) =
 
     let timing key =
         let seconds = metrics |> List.collect (fun story -> story.Timings.TryFind key |> Option.defaultValue [])
-        {| P50 = Stats.median seconds; P95 = Stats.percentile 0.95 seconds |}
+
+        {| P50 = Stats.median seconds
+           P95 = Stats.percentile 0.95 seconds |}
 
     {| Stories = runs.Length
        Pages = total _.Pages
@@ -206,9 +224,13 @@ let overall (runs: StoryRun list) =
        EchoMean = Stats.mean (metrics |> List.collect _.EchoRates)
        // Repetition (#33; docs/evals.md): information only until its noise is measured.
        RepetitionAcross =
-        ratio (total (fun story -> story.Repetition.RepeatedAcross)) (total (fun story -> story.Repetition.PhrasesAcross))
+        ratio
+            (total (fun story -> story.Repetition.RepeatedAcross))
+            (total (fun story -> story.Repetition.PhrasesAcross))
        RepetitionWithin =
-        ratio (total (fun story -> story.Repetition.RepeatedWithin)) (total (fun story -> story.Repetition.PhrasesWithin))
+        ratio
+            (total (fun story -> story.Repetition.RepeatedWithin))
+            (total (fun story -> story.Repetition.PhrasesWithin))
        RepetitionTop =
         metrics
         |> List.collect _.Repetition.Top
@@ -221,18 +243,30 @@ let overall (runs: StoryRun list) =
         |> List.truncate 10
        UnknownNames = ratio (total _.UnknownNamePages) (total _.Pages)
        UnknownNameSamples =
-        metrics |> List.collect _.UnknownNames |> List.countBy id |> List.sortByDescending snd |> List.truncate 20
+        metrics
+        |> List.collect _.UnknownNames
+        |> List.countBy id
+        |> List.sortByDescending snd
+        |> List.truncate 20
        // Proposed (docs/evals.md, "Re-creations"): descriptive until its noise is measured.
        Recreations = ratio (total _.RecreationPages) (total _.Pages)
        RecreationStories = metrics |> List.filter (fun story -> story.RecreationPages > 0) |> List.length
        RecreationSamples =
-        metrics |> List.collect _.Recreations |> List.countBy id |> List.sortByDescending snd |> List.truncate 20
+        metrics
+        |> List.collect _.Recreations
+        |> List.countBy id
+        |> List.sortByDescending snd
+        |> List.truncate 20
        // Information only (docs/evals.md, "Hostile NPCs created on calm pages"): no pass mark.
        CalmPages = total _.CalmPages
        CalmHostileCreated = total _.CalmHostileCreated
        CalmHostilePeople = total _.CalmHostilePeople.Length
        CalmHostileSamples =
-        metrics |> List.collect _.CalmHostilePeople |> List.countBy id |> List.sortByDescending snd |> List.truncate 20
+        metrics
+        |> List.collect _.CalmHostilePeople
+        |> List.countBy id
+        |> List.sortByDescending snd
+        |> List.truncate 20
        // Round pages, apart from the marks above (#105; docs/evals.md "Fights"): descriptive until the noise runs.
        RoundPageMarks =
         let marks = metrics |> List.map _.RoundMarks
@@ -268,7 +302,8 @@ let overall (runs: StoryRun list) =
            FoeTurns = sum _.FoeTurns
            FoeFallbacks = recorded _.FoeFallbacks |> Option.map (fun hits -> ratio hits (sum _.FoeTurns))
            TacticianFailures = recorded _.TacticianFailures |> Option.map (fun hits -> ratio hits (sum _.RoundPages))
-           HarmDropped = recorded _.HarmDropped |> Option.map (fun count -> float count / float (max 1 (sum _.RoundPages)))
+           HarmDropped =
+            recorded _.HarmDropped |> Option.map (fun count -> float count / float (max 1 (sum _.RoundPages)))
            XpDropped = recorded _.XpDropped |> Option.map (fun count -> float count / float (max 1 (sum _.RoundPages)))
            FoeAttackAsHazard = sum _.FoeAttackAsHazard
            PcDowns = sum _.PcDowns
@@ -283,7 +318,10 @@ let overall (runs: StoryRun list) =
        Total = timing "total" |}
 
 /// One line of a run's pages.jsonl.
-type SavedPage = { Scenario: string; Seed: int; Page: Page }
+type SavedPage =
+    { Scenario: string
+      Seed: int
+      Page: Page }
 
 /// `rescore <run> [--out <file>]`: the story metrics recomputed from a saved run's pages with the current code
 /// (no model calls), written to `output` (by default `rescore.json` beside the original scorecard, which is left
@@ -295,7 +333,8 @@ let rescore (folder: string) (output: string) =
     let saved =
         lines
         |> Array.toList
-        |> List.mapi (fun index line -> Json.deserialize<SavedPage> line |> Result.mapError (sprintf "line %d: %s" (index + 1)))
+        |> List.mapi (fun index line ->
+            Json.deserialize<SavedPage> line |> Result.mapError (sprintf "line %d: %s" (index + 1)))
         |> List.sequenceResultM
 
     // (scenario, seed) -> (turn failures, transport retries), from the original scorecard.
@@ -313,13 +352,18 @@ let rescore (folder: string) (output: string) =
                       let metrics = story.GetProperty "Metrics"
 
                       (story.GetProperty("Scenario").GetString() |> string, story.GetProperty("Seed").GetInt32()),
-                      (metrics.GetProperty("TurnFailures").GetInt32(), metrics.GetProperty("TransportRetries").GetInt32()) ]
+                      (metrics.GetProperty("TurnFailures").GetInt32(),
+                       metrics.GetProperty("TransportRetries").GetInt32()) ]
                 |> Map.ofList
             | _ -> Map.empty
 
     match saved with
     | Error error ->
-        eprintfn "rescore: %s does not read as the current Page type (%s); use spikes/phase1/*.fsx for old runs" folder error
+        eprintfn
+            "rescore: %s does not read as the current Page type (%s); use spikes/phase1/*.fsx for old runs"
+            folder
+            error
+
         2
     | Ok saved ->
         let runs =
@@ -330,7 +374,8 @@ let rescore (folder: string) (output: string) =
 
                 ({ Scenario = scenario
                    Seed = seed
-                   Metrics = Metrics.ofStory (lines |> List.map _.Page) failures retries }: StoryRun))
+                   Metrics = Metrics.ofStory (lines |> List.map _.Page) failures retries }
+                : StoryRun))
 
         let rescored =
             {| RunId = Path.GetFileName(Path.TrimEndingDirectorySeparator folder)
@@ -340,7 +385,9 @@ let rescore (folder: string) (output: string) =
                ByScenario =
                 runs
                 |> List.groupBy _.Scenario
-                |> List.map (fun (name, stories) -> {| Scenario = name; Metrics = overall stories |}) |}
+                |> List.map (fun (name, stories) ->
+                    {| Scenario = name
+                       Metrics = overall stories |}) |}
 
         File.WriteAllText(output, JsonSerializer.Serialize(rescored, reportOptions))
         let recreations = rescored.Overall.Recreations
@@ -387,7 +434,10 @@ let run (root: string) (set: string) (seeds: int) (label: string) (wornNote: boo
     task {
         let scenarios = loadScenarios (Path.Combine(root, "evals", "scenarios", set))
         use http = Cassette.httpClient Cassette.Live
-        let engine = { Pipeline.create http Llm.defaults with WornNote = wornNote }
+
+        let engine =
+            { Pipeline.create http Llm.defaults with
+                WornNote = wornNote }
 
         let stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss")
         let runId = $"{stamp}-{label}"
@@ -405,20 +455,30 @@ let run (root: string) (set: string) (seeds: int) (label: string) (wornNote: boo
         log $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; worn note {wornNote}"
 
         match model with
-        | Some(_, context) when context > 0 && context < 12288 -> log $"WARNING: Gemma loaded at {context} context, expected 12288"
+        | Some(_, context) when context > 0 && context < 12288 ->
+            log $"WARNING: Gemma loaded at {context} context, expected 12288"
         | None -> log "WARNING: could not read LM Studio's loaded model"
         | _ -> ()
 
         // Every scenario once per seed, one story at a time (one model), pages written as each story ends.
         let! played =
-            TaskSeq.ofList [ for scenario in scenarios do for seed in 1..seeds -> scenario, seed ]
+            TaskSeq.ofList
+                [ for scenario in scenarios do
+                      for seed in 1..seeds -> scenario, seed ]
             |> TaskSeq.mapAsync (fun (scenario, seed) ->
                 task {
                     do! ModelGuard.ensure ModelGuard.live $"before {scenario.Name} seed {seed}"
                     let! pages, failures, retries = playOne engine scenario seed log
 
                     for page in pages do
-                        File.AppendAllText(pagesFile, Json.serialize {| Scenario = scenario.Name; Seed = seed; Page = page |} + "\n")
+                        File.AppendAllText(
+                            pagesFile,
+                            Json.serialize
+                                {| Scenario = scenario.Name
+                                   Seed = seed
+                                   Page = page |}
+                            + "\n"
+                        )
 
                     let story =
                         { Scenario = scenario.Name
@@ -430,7 +490,11 @@ let run (root: string) (set: string) (seeds: int) (label: string) (wornNote: boo
             |> TaskSeq.toListAsync
 
         let runs = played |> List.map fst
-        let samples = played |> List.filter (fun (story, _) -> story.Seed = 1) |> List.map (fun (story, pages) -> story.Scenario, pages)
+
+        let samples =
+            played
+            |> List.filter (fun (story, _) -> story.Seed = 1)
+            |> List.map (fun (story, pages) -> story.Scenario, pages)
 
         let scorecard =
             {| RunId = runId
@@ -445,7 +509,9 @@ let run (root: string) (set: string) (seeds: int) (label: string) (wornNote: boo
                ByScenario =
                 runs
                 |> List.groupBy _.Scenario
-                |> List.map (fun (name, stories) -> {| Scenario = name; Metrics = overall stories |})
+                |> List.map (fun (name, stories) ->
+                    {| Scenario = name
+                       Metrics = overall stories |})
                Stories = runs |}
 
         let json = JsonSerializer.Serialize(scorecard, reportOptions)

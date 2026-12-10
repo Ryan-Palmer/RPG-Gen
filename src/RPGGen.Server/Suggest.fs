@@ -31,7 +31,12 @@ type Reply =
 /// GET /api/stories/{id}/suggestions: three moves for the latest page. 409 while a turn is being written (no model call
 /// goes out then), 502 when the model gave none (the page shows no chips). A picture being drawn is waited for first,
 /// as a turn would; a reader who leaves or begins a turn meanwhile cancels the request, and with it the model call.
-let suggestions (stories: Store.StoriesRoot) (backend: Backend.Backend) (pictures: Pictures.Engraver) (id: string) : HttpHandler =
+let suggestions
+    (stories: Store.StoriesRoot)
+    (backend: Backend.Backend)
+    (pictures: Pictures.Engraver)
+    (id: string)
+    : HttpHandler =
     fun next ctx ->
         task {
             let writing () = Scribe.isWriting (Scribe.forStory id)

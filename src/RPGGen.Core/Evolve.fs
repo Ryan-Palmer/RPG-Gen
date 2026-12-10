@@ -30,60 +30,95 @@ let empty: World =
 
 let private updateCharacter id update (world: World) =
     match world.Characters.TryFind id with
-    | Some character -> { world with Characters = world.Characters.Add(id, update character) }
+    | Some character ->
+        { world with
+            Characters = world.Characters.Add(id, update character) }
     | None -> world
 
 let private updateItem id update (world: World) =
     match world.Items.TryFind id with
-    | Some item -> { world with Items = world.Items.Add(id, update item) }
+    | Some item ->
+        { world with
+            Items = world.Items.Add(id, update item) }
     | None -> world
 
 let private updateLocation id update (world: World) =
     match world.Locations.TryFind id with
-    | Some location -> { world with Locations = world.Locations.Add(id, update location) }
+    | Some location ->
+        { world with
+            Locations = world.Locations.Add(id, update location) }
     | None -> world
 
 let private updateQuest id update (world: World) =
     match world.Quests.TryFind id with
-    | Some quest -> { world with Quests = world.Quests.Add(id, update quest) }
+    | Some quest ->
+        { world with
+            Quests = world.Quests.Add(id, update quest) }
     | None -> world
 
 /// Change the fight in progress; outside a fight a combat event changes nothing.
 let private updateCombat update (world: World) =
     match world.Combat with
-    | Some combat -> { world with Combat = Some(update combat) }
+    | Some combat ->
+        { world with
+            Combat = Some(update combat) }
     | None -> world
 
 let private sameTimer who condition (timer: RoundTimer) = timer.Who = who && timer.Condition = condition
 
 let private tags target update (world: World) =
     match target with
-    | Character id -> world |> updateCharacter id (fun character -> { character with Tags = update character.Tags })
+    | Character id ->
+        world
+        |> updateCharacter id (fun character ->
+            { character with
+                Tags = update character.Tags })
     | Item id -> world |> updateItem id (fun item -> { item with Tags = update item.Tags })
-    | Location id -> world |> updateLocation id (fun location -> { location with Tags = update location.Tags })
+    | Location id ->
+        world
+        |> updateLocation id (fun location ->
+            { location with
+                Tags = update location.Tags })
     | Quest _ -> world // quests carry no tags
 
 let evolve (world: World) (event: Event) : World =
     match event with
-    | StoryBegan(bible, start) -> { world with Bible = bible; PartyLocation = start }
+    | StoryBegan(bible, start) ->
+        { world with
+            Bible = bible
+            PartyLocation = start }
     | CharacterCreated character ->
         { world with
             Characters = world.Characters.Add(character.Id, character)
             Party = if character.Kind = PlayerCharacter then world.Party @ [ character.Id ] else world.Party }
-    | ItemCreated item -> { world with Items = world.Items.Add(item.Id, item) }
-    | LocationCreated location -> { world with Locations = world.Locations.Add(location.Id, location) }
-    | ExitAdded(from, exit) -> world |> updateLocation from (fun location -> { location with Exits = location.Exits @ [ exit ] })
-    | CharacterMoved(who, toward) -> world |> updateCharacter who (fun character -> { character with Location = toward })
+    | ItemCreated item ->
+        { world with
+            Items = world.Items.Add(item.Id, item) }
+    | LocationCreated location ->
+        { world with
+            Locations = world.Locations.Add(location.Id, location) }
+    | ExitAdded(from, exit) ->
+        world
+        |> updateLocation from (fun location ->
+            { location with
+                Exits = location.Exits @ [ exit ] })
+    | CharacterMoved(who, toward) ->
+        world |> updateCharacter who (fun character -> { character with Location = toward })
     | PartyMoved(toward, members) ->
         let moved =
             members
             |> List.fold
-                (fun movedSoFar id -> movedSoFar |> updateCharacter id (fun character -> { character with Location = toward }))
+                (fun movedSoFar id ->
+                    movedSoFar |> updateCharacter id (fun character -> { character with Location = toward }))
                 world
 
         { moved with PartyLocation = toward }
     | ItemTransferred(id, holder) -> world |> updateItem id (fun item -> { item with Holder = holder })
-    | ItemDestroyed(id, _) -> world |> updateItem id (fun item -> { item with Tags = item.Tags.Add "destroyed" })
+    | ItemDestroyed(id, _) ->
+        world
+        |> updateItem id (fun item ->
+            { item with
+                Tags = item.Tags.Add "destroyed" })
     | Damaged(who, _, _, _, hp)
     | Healed(who, _, hp) -> world |> updateCharacter who (fun character -> { character with Hp = hp })
     | LifeChanged(who, life) ->
@@ -93,51 +128,98 @@ let evolve (world: World) (event: Event) : World =
         if life = Down then
             changed
         else
-            changed |> updateCombat (fun combat -> { combat with DeathSaves = combat.DeathSaves.Remove who })
+            changed
+            |> updateCombat (fun combat ->
+                { combat with
+                    DeathSaves = combat.DeathSaves.Remove who })
     // A change to a condition supersedes its round timer (#103); a timed condition in a fight is ConditionAdded
     // followed by RoundTimerSet.
     | ConditionAdded(who, condition, until) ->
         world
-        |> updateCharacter who (fun character -> { character with Conditions = character.Conditions.Add(condition, until) })
-        |> updateCombat (fun combat -> { combat with Timers = combat.Timers |> List.filter (not << sameTimer who condition) })
+        |> updateCharacter who (fun character ->
+            { character with
+                Conditions = character.Conditions.Add(condition, until) })
+        |> updateCombat (fun combat ->
+            { combat with
+                Timers = combat.Timers |> List.filter (not << sameTimer who condition) })
     | ConditionRemoved(who, condition) ->
         world
-        |> updateCharacter who (fun character -> { character with Conditions = character.Conditions.Remove condition })
-        |> updateCombat (fun combat -> { combat with Timers = combat.Timers |> List.filter (not << sameTimer who condition) })
+        |> updateCharacter who (fun character ->
+            { character with
+                Conditions = character.Conditions.Remove condition })
+        |> updateCombat (fun combat ->
+            { combat with
+                Timers = combat.Timers |> List.filter (not << sameTimer who condition) })
     | ExhaustionSet(who, level) -> world |> updateCharacter who (fun character -> { character with Exhaustion = level })
-    | AttitudeChanged(who, attitude) -> world |> updateCharacter who (fun character -> { character with Attitude = attitude })
+    | AttitudeChanged(who, attitude) ->
+        world |> updateCharacter who (fun character -> { character with Attitude = attitude })
     | TagSet(target, tag) -> world |> tags target (Set.add tag)
     | TagRemoved(target, tag) -> world |> tags target (Set.remove tag)
-    | FactSet(key, value) -> { world with Facts = world.Facts.Add(key, value) }
-    | LoreAdded text -> { world with Lore = world.Lore @ [ text ] }
-    | QuestStarted quest -> { world with Quests = world.Quests.Add(quest.Id, quest) }
-    | QuestNoted(id, note) -> world |> updateQuest id (fun quest -> { quest with Notes = quest.Notes @ [ note ] })
+    | FactSet(key, value) ->
+        { world with
+            Facts = world.Facts.Add(key, value) }
+    | LoreAdded text ->
+        { world with
+            Lore = world.Lore @ [ text ] }
+    | QuestStarted quest ->
+        { world with
+            Quests = world.Quests.Add(quest.Id, quest) }
+    | QuestNoted(id, note) ->
+        world
+        |> updateQuest id (fun quest ->
+            { quest with
+                Notes = quest.Notes @ [ note ] })
     | QuestEnded(id, status) -> world |> updateQuest id (fun quest -> { quest with Status = status })
-    | TimeAdvanced minutes -> { world with Clock = GameTime(World.minutes world.Clock + minutes) }
+    | TimeAdvanced minutes ->
+        { world with
+            Clock = GameTime(World.minutes world.Clock + minutes) }
     | WeatherSet weather -> { world with Weather = weather }
-    | XpGained(who, amount) -> world |> updateCharacter who (fun character -> { character with Xp = character.Xp + amount })
+    | XpGained(who, amount) ->
+        world
+        |> updateCharacter who (fun character ->
+            { character with
+                Xp = character.Xp + amount })
     | LevelGained(who, level, hp) ->
         world
         |> updateCharacter who (fun character ->
             { character with
                 Level = level
                 Hp = hp
-                HitDice = { character.HitDice with Max = level; Current = character.HitDice.Current + 1 } })
-    | Equipped(who, id) -> world |> updateCharacter who (fun character -> { character with Equipped = character.Equipped.Add id })
+                HitDice =
+                    { character.HitDice with
+                        Max = level
+                        Current = character.HitDice.Current + 1 } })
+    | Equipped(who, id) ->
+        world
+        |> updateCharacter who (fun character ->
+            { character with
+                Equipped = character.Equipped.Add id })
     | Unequipped(who, id) ->
-        world |> updateCharacter who (fun character -> { character with Equipped = character.Equipped.Remove id })
+        world
+        |> updateCharacter who (fun character ->
+            { character with
+                Equipped = character.Equipped.Remove id })
     | ArmorClassSet(who, ac) -> world |> updateCharacter who (fun character -> { character with ArmorClass = ac })
     | ResourceSet(who, name, current) ->
         world
         |> updateCharacter who (fun character ->
             match character.Resources.TryFind name with
             | Some resource ->
-                { character with Resources = character.Resources.Add(name, { resource with Current = current }) }
+                { character with
+                    Resources = character.Resources.Add(name, { resource with Current = current }) }
             | None -> character)
     | HitDiceSet(who, remaining) ->
         world
-        |> updateCharacter who (fun character -> { character with HitDice = { character.HitDice with Current = remaining } })
-    | GoldChanged(who, cp) -> world |> updateCharacter who (fun character -> { character with Gold = character.Gold + cp })
+        |> updateCharacter who (fun character ->
+            { character with
+                HitDice =
+                    { character.HitDice with
+                        Current = remaining } })
+    | GoldChanged(who, cp) ->
+        world
+        |> updateCharacter who (fun character ->
+            { character with
+                Gold = character.Gold + cp })
     | DescriptionUpdated(target, text) ->
         match target with
         | Character id -> world |> updateCharacter id (fun character -> { character with Description = text })
@@ -155,54 +237,75 @@ let evolve (world: World) (event: Event) : World =
             else
                 // After everyone with the same or a higher total: the order stays highest first, and a newcomer
                 // never jumps an equal (FightBegan's order carries the full tie rules).
-                let ahead, behind = combat.Order |> List.partition (fun combatant -> combatant.Initiative >= joiner.Initiative)
-                { combat with Order = ahead @ [ joiner ] @ behind })
+                let ahead, behind =
+                    combat.Order |> List.partition (fun combatant -> combatant.Initiative >= joiner.Initiative)
+
+                { combat with
+                    Order = ahead @ [ joiner ] @ behind })
     | CombatantLeft(who, _) ->
         world
-        |> updateCombat (fun combat -> { combat with Order = combat.Order |> List.filter (fun combatant -> combatant.Id <> who) })
+        |> updateCombat (fun combat ->
+            { combat with
+                Order = combat.Order |> List.filter (fun combatant -> combatant.Id <> who) })
     | ZoneChanged(who, zone) ->
         world
         |> updateCombat (fun combat ->
             { combat with
                 Order =
                     combat.Order
-                    |> List.map (fun combatant -> if combatant.Id = who then { combatant with Zone = Some zone } else combatant) })
+                    |> List.map (fun combatant ->
+                        if combatant.Id = who then { combatant with Zone = Some zone } else combatant) })
     | RoundTimerSet timer ->
         world
         |> updateCombat (fun combat ->
-            { combat with Timers = (combat.Timers |> List.filter (not << sameTimer timer.Who timer.Condition)) @ [ timer ] })
+            { combat with
+                Timers = (combat.Timers |> List.filter (not << sameTimer timer.Who timer.Condition)) @ [ timer ] })
     | RoundTimerCleared(who, condition) ->
         world
-        |> updateCombat (fun combat -> { combat with Timers = combat.Timers |> List.filter (not << sameTimer who condition) })
+        |> updateCombat (fun combat ->
+            { combat with
+                Timers = combat.Timers |> List.filter (not << sameTimer who condition) })
     | DeathSaveRolled(who, tally) ->
-        world |> updateCombat (fun combat -> { combat with DeathSaves = combat.DeathSaves.Add(who, tally) })
+        world
+        |> updateCombat (fun combat ->
+            { combat with
+                DeathSaves = combat.DeathSaves.Add(who, tally) })
     | FightEnded _ -> { world with Combat = None }
     | ResourceGranted(who, name, pool) ->
-        world |> updateCharacter who (fun character -> { character with Resources = character.Resources.Add(name, pool) })
+        world
+        |> updateCharacter who (fun character ->
+            { character with
+                Resources = character.Resources.Add(name, pool) })
     | SpellsSet(who, spells) -> world |> updateCharacter who (fun character -> { character with Spells = Some spells })
     | ConcentrationStarted(who, concentration) ->
-        world |> updateCharacter who (fun character -> { character with Concentration = Some concentration })
-    | ConcentrationEnded(who, _, _) -> world |> updateCharacter who (fun character -> { character with Concentration = None })
+        world
+        |> updateCharacter who (fun character ->
+            { character with
+                Concentration = Some concentration })
+    | ConcentrationEnded(who, _, _) ->
+        world |> updateCharacter who (fun character -> { character with Concentration = None })
     | FeatureStarted(who, feature) ->
         world
         |> updateCharacter who (fun character ->
             let others = Active.without feature.Feature character
-            { character with Active = Some(others @ [ feature ]) })
+
+            { character with
+                Active = Some(others @ [ feature ]) })
     | TemporaryHpGained(who, _, hp) -> world |> updateCharacter who (fun character -> { character with Hp = hp })
     | FeatureEnded(who, effect, _) ->
         world
-        |> updateCharacter who (fun character -> { character with Active = Some(Active.without effect character) })
+        |> updateCharacter who (fun character ->
+            { character with
+                Active = Some(Active.without effect character) })
 
 let fold (world: World) (events: Event seq) = Seq.fold evolve world events
 
 /// Everything a page committed to the log, in order: its own events, then its asides' (#120: facts told at the table
 /// while it was the latest page).
-let pageEvents (page: Page) =
-    page.Events @ (page.Asides |> Option.defaultValue [] |> List.collect _.Events)
+let pageEvents (page: Page) = page.Events @ (page.Asides |> Option.defaultValue [] |> List.collect _.Events)
 
 /// The world after a list of pages (the whole story, or up to the page being viewed).
-let ofPages (pages: Page seq) =
-    pages |> Seq.collect pageEvents |> fold empty
+let ofPages (pages: Page seq) = pages |> Seq.collect pageEvents |> fold empty
 
 /// Every place the party has stood: where the story began and everywhere it moved to (#91). These are the only
 /// events that set PartyLocation, so the set always holds the place the party is in now. Derived from the log,

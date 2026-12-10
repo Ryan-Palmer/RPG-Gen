@@ -10,19 +10,20 @@ namespace RPGGen.Core
 ///
 /// One path per mechanic: attack damage and rests are rolled by code from the Interpreter's actions, so the
 /// Resolver cannot also apply them (Decide rejects Damage to a character attacked this page).
-
 /// Model-facing unions avoid mixing bare-string cases with object cases (see Place in Ids.fs).
 
 type NewCharacter =
-    { Name: string
-      Concept: string
-      Visual: string
-      Description: string
-      /// SRD stat-block key for NPCs ("bandit", "wolf") when one fits; None = a commoner.
-      StatBlock: string option
-      Attitude: Attitude
-      Place: Place
-      Carrying: string list } // names of plain gear they hold
+    {
+        Name: string
+        Concept: string
+        Visual: string
+        Description: string
+        /// SRD stat-block key for NPCs ("bandit", "wolf") when one fits; None = a commoner.
+        StatBlock: string option
+        Attitude: Attitude
+        Place: Place
+        Carrying: string list
+    } // names of plain gear they hold
 
 [<RequireQualifiedAccess>]
 type ItemCategory =
@@ -41,14 +42,16 @@ type NewItem =
       Quantity: int }
 
 type NewLocation =
-    { Name: string
-      Description: string
-      Visual: string
-      /// Exits between it and an existing place ("here" or a location id).
-      ConnectTo: Place option
-      WayThere: string // from the connected place to the new one
-      WayBack: string // back again
-      PartyEntersNow: bool }
+    {
+        Name: string
+        Description: string
+        Visual: string
+        /// Exits between it and an existing place ("here" or a location id).
+        ConnectTo: Place option
+        WayThere: string // from the connected place to the new one
+        WayBack: string // back again
+        PartyEntersNow: bool
+    }
 
 type Op =
     | CreateCharacter of NewCharacter

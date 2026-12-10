@@ -78,10 +78,14 @@ let private sheet (storyTitle: string) (folder: string) (lines: Line list) =
             match lines |> List.tryFind (fun line -> line.Number = number) |> Option.map _.Outcome with
             | Some(Ok illustration) ->
                 let timings =
-                    illustration.Timings |> Map.toList |> List.map (fun (stage, seconds) -> $"{stage} {seconds} s") |> String.concat ", "
+                    illustration.Timings
+                    |> Map.toList
+                    |> List.map (fun (stage, seconds) -> $"{stage} {seconds} s")
+                    |> String.concat ", "
 
                 $"<figure class='page'><img src='{illustration.Image}' width='512'><figcaption><b>Page {number}</b> (seed {illustration.Seed}; {encode timings})<br>{encode illustration.Prompt}</figcaption></figure>"
-            | Some(Error error) -> $"<figure class='page'><figcaption><b>Page {number}</b> failed: {encode error}</figcaption></figure>"
+            | Some(Error error) ->
+                $"<figure class='page'><figcaption><b>Page {number}</b> failed: {encode error}</figcaption></figure>"
             | None ->
                 $"<figure class='page'><img src='pages/{number}.png' width='512'><figcaption><b>Page {number}</b> (an earlier run)</figcaption></figure>")
         |> String.concat ""
@@ -153,8 +157,7 @@ let run (storyFolder: string) (pagesSpec: string option) =
 
             printfn "contact sheet: %s" (sheet story.Header.Title folder lines)
             // A picture made without the memory coming back still fails the run: the next page would start short.
-            let fine (line: Line) =
-                line.Outcome |> Result.bind _.Freed |> Result.isOk
+            let fine (line: Line) = line.Outcome |> Result.bind _.Freed |> Result.isOk
 
             return if lines |> List.forall fine then 0 else 1
     }

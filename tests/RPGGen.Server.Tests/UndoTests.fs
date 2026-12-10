@@ -26,7 +26,10 @@ let tests =
         [ testTask "tearing out a page deletes its picture and portraits of characters the story no longer has" {
               let root = Path.Combine(Path.GetTempPath(), $"rpggen-undo-{Guid.NewGuid():N}")
               let stories = Store.StoriesRoot root
-              let header = { Fixture.story.Header with Id = "undo-story" }
+
+              let header =
+                  { Fixture.story.Header with
+                      Id = "undo-story" }
 
               try
                   Expect.isOk (Store.create stories header) "created"
@@ -35,10 +38,15 @@ let tests =
                       Expect.isOk (Store.append stories header.Id page) $"page {page.Number}"
 
                   let last = Fixture.story.Pages |> List.last |> _.Number
-                  let file (relative: string) = Path.Combine(Store.folder stories header.Id, relative.Replace('/', Path.DirectorySeparatorChar))
+
+                  let file (relative: string) =
+                      Path.Combine(Store.folder stories header.Id, relative.Replace('/', Path.DirectorySeparatorChar))
 
                   let pictures =
-                      [ Illustrate.pagePath last; Illustrate.pagePath (last - 1); "portraits/mira.png"; "portraits/nobody.png" ]
+                      [ Illustrate.pagePath last
+                        Illustrate.pagePath (last - 1)
+                        "portraits/mira.png"
+                        "portraits/nobody.png" ]
 
                   for relative in pictures do
                       Directory.CreateDirectory(Path.GetDirectoryName(file relative) |> string) |> ignore
@@ -47,10 +55,12 @@ let tests =
                   let context = DefaultHttpContext()
                   context.Response.Body <- new MemoryStream()
                   let finish: HttpFunc = fun ctx -> Task.FromResult(Some ctx)
+
                   let services: Program.Services =
                       { Stories = stories
                         Backend = unused
                         Pictures = Pictures.none () }
+
                   let! _ = Program.undo services header.Id finish context
                   Expect.equal context.Response.StatusCode 200 "torn out"
 

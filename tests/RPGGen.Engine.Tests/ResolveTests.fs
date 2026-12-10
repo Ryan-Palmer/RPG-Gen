@@ -62,8 +62,7 @@ let tests =
     testList
         "resolve bookkeeping"
         [ test "resampled counts the repair call too" {
-              let timings repairCall =
-                  Pipeline.pageTimings (call "interpret" false) [] (resolved repairCall) None 3.0
+              let timings repairCall = Pipeline.pageTimings (call "interpret" false) [] (resolved repairCall) None 3.0
 
               Expect.equal (timings (Some(call "repair" true))).["resampled"] 1.0 "a resampled repair"
               Expect.equal (timings (Some(call "repair" false))).["resampled"] 0.0 "a clean repair"
@@ -76,7 +75,8 @@ let tests =
                   Pipeline.pageTimings
                       (call "interpret" true)
                       [ call "objects" true; call "restadded" false ]
-                      { resolved None with ResolveCall = call "resolve" true }
+                      { resolved None with
+                          ResolveCall = call "resolve" true }
                       None
                       3.0
 
@@ -84,28 +84,50 @@ let tests =
               Expect.equal timings["restadded"] 1.0 "the marker"
           }
 
-          test "a Damage op beside the same character's Fall is dropped: neither requested nor rejected, counted as falldropped" {
+          test
+              "a Damage op beside the same character's Fall is dropped: neither requested nor rejected, counted as falldropped" {
               let mira = CharacterId "mira"
               let fall = Fall(mira, 30, "slipped from the cliff")
-              let first = Pipeline.attempt (context ()) world false (answer [ fall; Damage(mira, "the fall", Deadly, Bludgeoning) ])
+
+              let first =
+                  Pipeline.attempt
+                      (context ())
+                      world
+                      false
+                      (answer [ fall; Damage(mira, "the fall", Deadly, Bludgeoning) ])
+
               Expect.equal first.Resolution.Ops [ fall ] "only the fall is requested"
               Expect.equal first.FallDropped [ Damage(mira, "the fall", Deadly, Bludgeoning) ] "dropped by code"
               Expect.isEmpty first.Rejected "no rule rejected anything"
 
               let timings =
-                  Pipeline.pageTimings (call "interpret" false) [] { resolved None with FallDropped = first.FallDropped } None 1.0
+                  Pipeline.pageTimings
+                      (call "interpret" false)
+                      []
+                      { resolved None with
+                          FallDropped = first.FallDropped }
+                      None
+                      1.0
 
               Expect.equal timings["falldropped"] 1.0 "the count marker"
           }
 
           test "after a rest, AdvanceTime is dropped: neither requested nor rejected, counted as restdropped" {
-              let first = Pipeline.attempt (context ()) world true (answer [ AdvanceTime 480; SetFact("camp", "made") ])
+              let first =
+                  Pipeline.attempt (context ()) world true (answer [ AdvanceTime 480; SetFact("camp", "made") ])
+
               Expect.equal first.Resolution.Ops [ SetFact("camp", "made") ] "requested: the op that was applied"
               Expect.isEmpty first.Rejected "no rule rejected anything"
               Expect.equal first.RestDropped [ AdvanceTime 480 ] "dropped by code"
 
               let timings =
-                  Pipeline.pageTimings (call "interpret" false) [] { resolved None with RestDropped = first.RestDropped } None 1.0
+                  Pipeline.pageTimings
+                      (call "interpret" false)
+                      []
+                      { resolved None with
+                          RestDropped = first.RestDropped }
+                      None
+                      1.0
 
               Expect.equal timings["restdropped"] 1.0 "the count marker"
 
@@ -116,15 +138,21 @@ let tests =
           test "a kept repair brings its own dropped list" {
               // The first answer drops one AdvanceTime and has one op the rules reject; the repair drops two and has
               // none rejected.
-              let first =
-                  Pipeline.attempt (context ()) world true (answer [ AdvanceTime 480; SetFact("!!!", "x") ])
+              let first = Pipeline.attempt (context ()) world true (answer [ AdvanceTime 480; SetFact("!!!", "x") ])
 
               let repair =
-                  Pipeline.attempt (context ()) world true (answer [ AdvanceTime 480; AdvanceTime 60; SetFact("camp", "made") ])
+                  Pipeline.attempt
+                      (context ())
+                      world
+                      true
+                      (answer [ AdvanceTime 480; AdvanceTime 60; SetFact("camp", "made") ])
 
               Expect.equal first.Rejected.Length 1 "the bad fact key"
               let kept = Pipeline.better first repair
               Expect.isTrue (obj.ReferenceEquals(kept, repair)) "the repair is better"
               Expect.equal kept.RestDropped [ AdvanceTime 480; AdvanceTime 60 ] "its own dropped ops, not the first's"
-              Expect.isTrue (obj.ReferenceEquals(Pipeline.better repair first, repair)) "and the first is not better than it"
+
+              Expect.isTrue
+                  (obj.ReferenceEquals(Pipeline.better repair first, repair))
+                  "and the first is not better than it"
           } ]

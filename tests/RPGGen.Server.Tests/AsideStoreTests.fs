@@ -60,7 +60,9 @@ let private run (stories: Store.StoriesRoot) (id: string) (steps: Step list) =
         | Answer key ->
             let told = aside last key
             Expect.isOk (Store.appendAside stories id last told) "recorded"
-            model |> List.map (fun (number, asides) -> if number = last then number, asides @ [ told ] else number, asides)
+
+            model
+            |> List.map (fun (number, asides) -> if number = last then number, asides @ [ told ] else number, asides)
         | TearOut when last = 0 -> model
         | TearOut ->
             Expect.isOk (Store.tearOut stories id) "torn out"
@@ -72,29 +74,34 @@ let private asidesOf (story: Store.Story) =
     story.Pages |> List.map (fun page -> page.Number, page.Asides |> Option.defaultValue [])
 
 let private worldOf (model: (int * Aside list) list) =
-    model |> List.collect (fun (number, asides) -> (page number).Events @ (asides |> List.collect _.Events)) |> Evolve.fold Evolve.empty
+    model
+    |> List.collect (fun (number, asides) -> (page number).Events @ (asides |> List.collect _.Events))
+    |> Evolve.fold Evolve.empty
 
 [<Tests>]
 let tests =
     testList
         "asides on disk (#120)"
-        [ testPropertyWithConfig config "turns, answers and tear-outs: the stored story is the model's, and so is a fork at any page" (fun (steps: Step list, forkAt: NonNegativeInt) ->
-              let root = Path.Combine(Path.GetTempPath(), $"rpggen-asides-{Guid.NewGuid():N}")
-              let stories = Store.StoriesRoot root
-              let id = "asides"
+        [ testPropertyWithConfig
+              config
+              "turns, answers and tear-outs: the stored story is the model's, and so is a fork at any page"
+              (fun (steps: Step list, forkAt: NonNegativeInt) ->
+                  let root = Path.Combine(Path.GetTempPath(), $"rpggen-asides-{Guid.NewGuid():N}")
+                  let stories = Store.StoriesRoot root
+                  let id = "asides"
 
-              try
-                  Expect.isOk (Store.create stories (header id)) "created"
-                  Expect.isOk (Store.append stories id (page 0)) "opening"
-                  let model = run stories id steps
-                  let story = Expect.wantOk (Store.load stories id) "loads"
-                  Expect.equal (asidesOf story) model "asides on their pages"
-                  Expect.equal story.World (worldOf model) "the world folds them"
+                  try
+                      Expect.isOk (Store.create stories (header id)) "created"
+                      Expect.isOk (Store.append stories id (page 0)) "opening"
+                      let model = run stories id steps
+                      let story = Expect.wantOk (Store.load stories id) "loads"
+                      Expect.equal (asidesOf story) model "asides on their pages"
+                      Expect.equal story.World (worldOf model) "the world folds them"
 
-                  let at = forkAt.Get % model.Length
-                  let forked = Expect.wantOk (Store.fork stories id at 2UL DateTimeOffset.UtcNow) "forked"
-                  let child = Expect.wantOk (Store.load stories forked.Id) "the fork loads"
-                  Expect.equal (asidesOf child) (List.take (at + 1) model) "the fork's asides"
-                  Expect.equal child.World (worldOf (List.take (at + 1) model)) "the fork's world"
-              finally
-                  Directory.Delete(root, true)) ]
+                      let at = forkAt.Get % model.Length
+                      let forked = Expect.wantOk (Store.fork stories id at 2UL DateTimeOffset.UtcNow) "forked"
+                      let child = Expect.wantOk (Store.load stories forked.Id) "the fork loads"
+                      Expect.equal (asidesOf child) (List.take (at + 1) model) "the fork's asides"
+                      Expect.equal child.World (worldOf (List.take (at + 1) model)) "the fork's world"
+                  finally
+                      Directory.Delete(root, true)) ]

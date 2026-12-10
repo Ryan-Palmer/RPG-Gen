@@ -29,48 +29,153 @@ type ClassData =
       StartingGoldGp: int } // option B of the starting equipment
 
 let private allSkills =
-    [ Acrobatics; AnimalHandling; Arcana; Athletics; Deception; History; Insight; Intimidation; Investigation
-      Medicine; Nature; Perception; Performance; Persuasion; Religion; SleightOfHand; Stealth; Survival ]
+    [ Acrobatics
+      AnimalHandling
+      Arcana
+      Athletics
+      Deception
+      History
+      Insight
+      Intimidation
+      Investigation
+      Medicine
+      Nature
+      Perception
+      Performance
+      Persuasion
+      Religion
+      SleightOfHand
+      Stealth
+      Survival ]
 
 let classes: ClassData list =
-    [ { Key = "barbarian"; Name = "Barbarian"; HitDie = 12; Saves = [ Strength; Constitution ]; SkillCount = 2
+    [ { Key = "barbarian"
+        Name = "Barbarian"
+        HitDie = 12
+        Saves = [ Strength; Constitution ]
+        SkillCount = 2
         SkillChoices = [ AnimalHandling; Athletics; Intimidation; Nature; Perception; Survival ]
-        Weapons = SimpleAndMartial; Armor = LightMediumAndShields; StartingGoldGp = 75 }
-      { Key = "bard"; Name = "Bard"; HitDie = 8; Saves = [ Dexterity; Charisma ]; SkillCount = 3
-        SkillChoices = allSkills; Weapons = SimpleOnly; Armor = LightArmor; StartingGoldGp = 90 }
-      { Key = "cleric"; Name = "Cleric"; HitDie = 8; Saves = [ Wisdom; Charisma ]; SkillCount = 2
+        Weapons = SimpleAndMartial
+        Armor = LightMediumAndShields
+        StartingGoldGp = 75 }
+      { Key = "bard"
+        Name = "Bard"
+        HitDie = 8
+        Saves = [ Dexterity; Charisma ]
+        SkillCount = 3
+        SkillChoices = allSkills
+        Weapons = SimpleOnly
+        Armor = LightArmor
+        StartingGoldGp = 90 }
+      { Key = "cleric"
+        Name = "Cleric"
+        HitDie = 8
+        Saves = [ Wisdom; Charisma ]
+        SkillCount = 2
         SkillChoices = [ History; Insight; Medicine; Persuasion; Religion ]
-        Weapons = SimpleOnly; Armor = LightMediumAndShields; StartingGoldGp = 110 }
-      { Key = "druid"; Name = "Druid"; HitDie = 8; Saves = [ Intelligence; Wisdom ]; SkillCount = 2
+        Weapons = SimpleOnly
+        Armor = LightMediumAndShields
+        StartingGoldGp = 110 }
+      { Key = "druid"
+        Name = "Druid"
+        HitDie = 8
+        Saves = [ Intelligence; Wisdom ]
+        SkillCount = 2
         SkillChoices = [ AnimalHandling; Arcana; Insight; Medicine; Nature; Perception; Religion; Survival ]
-        Weapons = SimpleOnly; Armor = LightAndShields; StartingGoldGp = 50 }
-      { Key = "fighter"; Name = "Fighter"; HitDie = 10; Saves = [ Strength; Constitution ]; SkillCount = 2
+        Weapons = SimpleOnly
+        Armor = LightAndShields
+        StartingGoldGp = 50 }
+      { Key = "fighter"
+        Name = "Fighter"
+        HitDie = 10
+        Saves = [ Strength; Constitution ]
+        SkillCount = 2
         SkillChoices =
-          [ Acrobatics; AnimalHandling; Athletics; History; Insight; Intimidation; Persuasion; Perception; Survival ]
-        Weapons = SimpleAndMartial; Armor = AllArmorAndShields; StartingGoldGp = 155 }
-      { Key = "monk"; Name = "Monk"; HitDie = 8; Saves = [ Strength; Dexterity ]; SkillCount = 2
+          [ Acrobatics
+            AnimalHandling
+            Athletics
+            History
+            Insight
+            Intimidation
+            Persuasion
+            Perception
+            Survival ]
+        Weapons = SimpleAndMartial
+        Armor = AllArmorAndShields
+        StartingGoldGp = 155 }
+      { Key = "monk"
+        Name = "Monk"
+        HitDie = 8
+        Saves = [ Strength; Dexterity ]
+        SkillCount = 2
         SkillChoices = [ Acrobatics; Athletics; History; Insight; Religion; Stealth ]
-        Weapons = SimpleAndMartialWith [ "light" ]; Armor = NoArmor; StartingGoldGp = 50 }
-      { Key = "paladin"; Name = "Paladin"; HitDie = 10; Saves = [ Wisdom; Charisma ]; SkillCount = 2
+        Weapons = SimpleAndMartialWith [ "light" ]
+        Armor = NoArmor
+        StartingGoldGp = 50 }
+      { Key = "paladin"
+        Name = "Paladin"
+        HitDie = 10
+        Saves = [ Wisdom; Charisma ]
+        SkillCount = 2
         SkillChoices = [ Athletics; Insight; Intimidation; Medicine; Persuasion; Religion ]
-        Weapons = SimpleAndMartial; Armor = AllArmorAndShields; StartingGoldGp = 150 }
-      { Key = "ranger"; Name = "Ranger"; HitDie = 10; Saves = [ Strength; Dexterity ]; SkillCount = 3
+        Weapons = SimpleAndMartial
+        Armor = AllArmorAndShields
+        StartingGoldGp = 150 }
+      { Key = "ranger"
+        Name = "Ranger"
+        HitDie = 10
+        Saves = [ Strength; Dexterity ]
+        SkillCount = 3
         SkillChoices = [ AnimalHandling; Athletics; Insight; Investigation; Nature; Perception; Stealth; Survival ]
-        Weapons = SimpleAndMartial; Armor = LightMediumAndShields; StartingGoldGp = 150 }
-      { Key = "rogue"; Name = "Rogue"; HitDie = 8; Saves = [ Dexterity; Intelligence ]; SkillCount = 4
+        Weapons = SimpleAndMartial
+        Armor = LightMediumAndShields
+        StartingGoldGp = 150 }
+      { Key = "rogue"
+        Name = "Rogue"
+        HitDie = 8
+        Saves = [ Dexterity; Intelligence ]
+        SkillCount = 4
         SkillChoices =
-          [ Acrobatics; Athletics; Deception; Insight; Intimidation; Investigation; Perception; Persuasion
-            SleightOfHand; Stealth ]
-        Weapons = SimpleAndMartialWith [ "finesse"; "light" ]; Armor = LightArmor; StartingGoldGp = 100 }
-      { Key = "sorcerer"; Name = "Sorcerer"; HitDie = 6; Saves = [ Constitution; Charisma ]; SkillCount = 2
+          [ Acrobatics
+            Athletics
+            Deception
+            Insight
+            Intimidation
+            Investigation
+            Perception
+            Persuasion
+            SleightOfHand
+            Stealth ]
+        Weapons = SimpleAndMartialWith [ "finesse"; "light" ]
+        Armor = LightArmor
+        StartingGoldGp = 100 }
+      { Key = "sorcerer"
+        Name = "Sorcerer"
+        HitDie = 6
+        Saves = [ Constitution; Charisma ]
+        SkillCount = 2
         SkillChoices = [ Arcana; Deception; Insight; Intimidation; Persuasion; Religion ]
-        Weapons = SimpleOnly; Armor = NoArmor; StartingGoldGp = 50 }
-      { Key = "warlock"; Name = "Warlock"; HitDie = 8; Saves = [ Wisdom; Charisma ]; SkillCount = 2
+        Weapons = SimpleOnly
+        Armor = NoArmor
+        StartingGoldGp = 50 }
+      { Key = "warlock"
+        Name = "Warlock"
+        HitDie = 8
+        Saves = [ Wisdom; Charisma ]
+        SkillCount = 2
         SkillChoices = [ Arcana; Deception; History; Intimidation; Investigation; Nature; Religion ]
-        Weapons = SimpleOnly; Armor = LightArmor; StartingGoldGp = 100 }
-      { Key = "wizard"; Name = "Wizard"; HitDie = 6; Saves = [ Intelligence; Wisdom ]; SkillCount = 2
+        Weapons = SimpleOnly
+        Armor = LightArmor
+        StartingGoldGp = 100 }
+      { Key = "wizard"
+        Name = "Wizard"
+        HitDie = 6
+        Saves = [ Intelligence; Wisdom ]
+        SkillCount = 2
         SkillChoices = [ Arcana; History; Insight; Investigation; Medicine; Nature; Religion ]
-        Weapons = SimpleOnly; Armor = NoArmor; StartingGoldGp = 55 } ]
+        Weapons = SimpleOnly
+        Armor = NoArmor
+        StartingGoldGp = 55 } ]
 
 let tryClass key = classes |> List.tryFind (fun classData -> classData.Key = key)
 
@@ -108,7 +213,14 @@ let weapons: WeaponData list =
       weapon "spear" "Spear" false false (Dice.d 1 6) Piercing [ "thrown"; "versatile" ]
       // Simple ranged
       weapon "dart" "Dart" false true (Dice.d 1 4) Piercing [ "finesse"; "thrown" ]
-      weapon "light-crossbow" "Light Crossbow" false true (Dice.d 1 8) Piercing [ "ammunition"; "loading"; "two-handed" ]
+      weapon
+          "light-crossbow"
+          "Light Crossbow"
+          false
+          true
+          (Dice.d 1 8)
+          Piercing
+          [ "ammunition"; "loading"; "two-handed" ]
       weapon "shortbow" "Shortbow" false true (Dice.d 1 6) Piercing [ "ammunition"; "two-handed" ]
       weapon "sling" "Sling" false true (Dice.d 1 4) Bludgeoning [ "ammunition" ]
       // Martial melee
@@ -133,7 +245,14 @@ let weapons: WeaponData list =
       // Martial ranged
       weapon "blowgun" "Blowgun" true true { Count = 0; Sides = 1; Bonus = 1 } Piercing [ "ammunition"; "loading" ]
       weapon "hand-crossbow" "Hand Crossbow" true true (Dice.d 1 6) Piercing [ "ammunition"; "light"; "loading" ]
-      weapon "heavy-crossbow" "Heavy Crossbow" true true (Dice.d 1 10) Piercing [ "ammunition"; "heavy"; "loading"; "two-handed" ]
+      weapon
+          "heavy-crossbow"
+          "Heavy Crossbow"
+          true
+          true
+          (Dice.d 1 10)
+          Piercing
+          [ "ammunition"; "heavy"; "loading"; "two-handed" ]
       weapon "longbow" "Longbow" true true (Dice.d 1 8) Piercing [ "ammunition"; "heavy"; "two-handed" ]
       weapon "musket" "Musket" true true (Dice.d 1 12) Piercing [ "ammunition"; "loading"; "two-handed" ]
       weapon "pistol" "Pistol" true true (Dice.d 1 10) Piercing [ "ammunition"; "loading" ] ]
@@ -191,18 +310,51 @@ let tryArmor key = armor |> List.tryFind (fun armorData -> armorData.Key = key)
 
 /// Character Advancement: XP needed for levels 1..20.
 let xpForLevel =
-    [| 0; 300; 900; 2700; 6500; 14000; 23000; 34000; 48000; 64000; 85000; 100000; 120000; 140000; 165000
-       195000; 225000; 265000; 305000; 355000 |]
+    [| 0
+       300
+       900
+       2700
+       6500
+       14000
+       23000
+       34000
+       48000
+       64000
+       85000
+       100000
+       120000
+       140000
+       165000
+       195000
+       225000
+       265000
+       305000
+       355000 |]
 
-let levelForXp (xp: int) =
-    xpForLevel |> Array.findIndexBack (fun need -> xp >= need) |> (+) 1
+let levelForXp (xp: int) = xpForLevel |> Array.findIndexBack (fun need -> xp >= need) |> (+) 1
 
 /// XP Budget per Character (Low, Moderate, High) by party level 1..20.
 let xpBudget =
-    [| 50, 75, 100; 100, 150, 200; 150, 225, 400; 250, 375, 500; 500, 750, 1100; 600, 1000, 1400
-       750, 1300, 1700; 1000, 1700, 2100; 1300, 2000, 2600; 1600, 2300, 3100; 1900, 2900, 4100
-       2200, 3700, 4700; 2600, 4200, 5400; 2900, 4900, 6200; 3300, 5400, 7800; 3800, 6100, 9800
-       4500, 7200, 11700; 5000, 8700, 14200; 5500, 10700, 17200; 6400, 13200, 22000 |]
+    [| 50, 75, 100
+       100, 150, 200
+       150, 225, 400
+       250, 375, 500
+       500, 750, 1100
+       600, 1000, 1400
+       750, 1300, 1700
+       1000, 1700, 2100
+       1300, 2000, 2600
+       1600, 2300, 3100
+       1900, 2900, 4100
+       2200, 3700, 4700
+       2600, 4200, 5400
+       2900, 4900, 6200
+       3300, 5400, 7800
+       3800, 6100, 9800
+       4500, 7200, 11700
+       5000, 8700, 14200
+       5500, 10700, 17200
+       6400, 13200, 22000 |]
 
 let xpAward (size: XpAward) (level: int) =
     let low, moderate, high = xpBudget[(max 1 (min 20 level)) - 1]
@@ -304,60 +456,201 @@ let private attack name toHit dice damageType ranged =
       Ranged = ranged }
 
 let private withMultiattack multiattack (block: StatBlock) =
-    { block with Multiattack = Some multiattack }
+    { block with
+        Multiattack = Some multiattack }
 
 let statBlocks: StatBlock list =
-    [ statBlock "commoner" "Commoner" 10 (Dice.d 1 8) (10, 10, 10, 10, 10, 10) [] [] []
-          [ attack "Club" 2 (Dice.d 1 4) Bludgeoning false ] [ "club" ] 10
-      statBlock "bandit" "Bandit" 12 (Dice.d 2 8 |> Dice.plus 2) (11, 12, 12, 10, 10, 10) [] [] []
+    [ statBlock
+          "commoner"
+          "Commoner"
+          10
+          (Dice.d 1 8)
+          (10, 10, 10, 10, 10, 10)
+          []
+          []
+          []
+          [ attack "Club" 2 (Dice.d 1 4) Bludgeoning false ]
+          [ "club" ]
+          10
+      statBlock
+          "bandit"
+          "Bandit"
+          12
+          (Dice.d 2 8 |> Dice.plus 2)
+          (11, 12, 12, 10, 10, 10)
+          []
+          []
+          []
           [ attack "Scimitar" 3 (Dice.d 1 6 |> Dice.plus 1) Slashing false
             attack "Light Crossbow" 3 (Dice.d 1 8 |> Dice.plus 1) Piercing true ]
-          [ "leather-armor"; "light-crossbow"; "scimitar" ] 25
-      statBlock "bandit-captain" "Bandit Captain" 15 (Dice.d 8 8 |> Dice.plus 16) (15, 16, 14, 14, 11, 14)
-          [ Athletics; Deception ] [] [ Strength; Dexterity; Wisdom ]
+          [ "leather-armor"; "light-crossbow"; "scimitar" ]
+          25
+      statBlock
+          "bandit-captain"
+          "Bandit Captain"
+          15
+          (Dice.d 8 8 |> Dice.plus 16)
+          (15, 16, 14, 14, 11, 14)
+          [ Athletics; Deception ]
+          []
+          [ Strength; Dexterity; Wisdom ]
           [ attack "Scimitar" 5 (Dice.d 1 6 |> Dice.plus 3) Slashing false
             attack "Pistol" 5 (Dice.d 1 10 |> Dice.plus 3) Piercing true ]
-          [ "pistol"; "scimitar"; "studded-leather-armor" ] 450
+          [ "pistol"; "scimitar"; "studded-leather-armor" ]
+          450
       |> withMultiattack (AnyOf(2, [ "Scimitar"; "Pistol" ])) // "two attacks, using Scimitar and Pistol in any combination"
-      statBlock "cultist" "Cultist" 12 (Dice.d 2 8) (11, 12, 10, 10, 11, 10) [ Deception; Religion ] [] [ Wisdom ]
-          [ attack "Ritual Sickle" 3 (Dice.d 1 4 |> Dice.plus 1) Slashing false ] [ "leather-armor"; "sickle" ] 25
-      statBlock "goblin-warrior" "Goblin Warrior" 15 (Dice.d 3 6) (8, 15, 10, 10, 8, 8) [] [ Stealth ] []
+      statBlock
+          "cultist"
+          "Cultist"
+          12
+          (Dice.d 2 8)
+          (11, 12, 10, 10, 11, 10)
+          [ Deception; Religion ]
+          []
+          [ Wisdom ]
+          [ attack "Ritual Sickle" 3 (Dice.d 1 4 |> Dice.plus 1) Slashing false ]
+          [ "leather-armor"; "sickle" ]
+          25
+      statBlock
+          "goblin-warrior"
+          "Goblin Warrior"
+          15
+          (Dice.d 3 6)
+          (8, 15, 10, 10, 8, 8)
+          []
+          [ Stealth ]
+          []
           [ attack "Scimitar" 4 (Dice.d 1 6 |> Dice.plus 2) Slashing false
             attack "Shortbow" 4 (Dice.d 1 6 |> Dice.plus 2) Piercing true ]
-          [ "leather-armor"; "scimitar"; "shield"; "shortbow" ] 50
-      statBlock "guard" "Guard" 16 (Dice.d 2 8 |> Dice.plus 2) (13, 12, 12, 10, 11, 10) [ Perception ] [] []
-          [ attack "Spear" 3 (Dice.d 1 6 |> Dice.plus 1) Piercing false ] [ "chain-shirt"; "shield"; "spear" ] 25
-      statBlock "noble" "Noble" 15 (Dice.d 2 8) (11, 12, 11, 12, 14, 16) [ Deception; Insight; Persuasion ] [] []
-          [ attack "Rapier" 3 (Dice.d 1 8 |> Dice.plus 1) Piercing false ] [ "breastplate"; "rapier" ] 25
-      statBlock "priest-acolyte" "Priest Acolyte" 13 (Dice.d 2 8 |> Dice.plus 2) (14, 10, 12, 10, 14, 11)
-          [ Medicine; Religion ] [] []
+          [ "leather-armor"; "scimitar"; "shield"; "shortbow" ]
+          50
+      statBlock
+          "guard"
+          "Guard"
+          16
+          (Dice.d 2 8 |> Dice.plus 2)
+          (13, 12, 12, 10, 11, 10)
+          [ Perception ]
+          []
+          []
+          [ attack "Spear" 3 (Dice.d 1 6 |> Dice.plus 1) Piercing false ]
+          [ "chain-shirt"; "shield"; "spear" ]
+          25
+      statBlock
+          "noble"
+          "Noble"
+          15
+          (Dice.d 2 8)
+          (11, 12, 11, 12, 14, 16)
+          [ Deception; Insight; Persuasion ]
+          []
+          []
+          [ attack "Rapier" 3 (Dice.d 1 8 |> Dice.plus 1) Piercing false ]
+          [ "breastplate"; "rapier" ]
+          25
+      statBlock
+          "priest-acolyte"
+          "Priest Acolyte"
+          13
+          (Dice.d 2 8 |> Dice.plus 2)
+          (14, 10, 12, 10, 14, 11)
+          [ Medicine; Religion ]
+          []
+          []
           [ attack "Mace" 4 (Dice.d 1 6 |> Dice.plus 2) Bludgeoning false
             attack "Radiant Flame" 4 (Dice.d 2 6) Radiant true ]
-          [ "chain-shirt"; "mace" ] 50
-      statBlock "scout" "Scout" 13 (Dice.d 3 8 |> Dice.plus 3) (11, 14, 12, 11, 13, 11) [] [ Nature; Perception; Stealth; Survival ] []
+          [ "chain-shirt"; "mace" ]
+          50
+      statBlock
+          "scout"
+          "Scout"
+          13
+          (Dice.d 3 8 |> Dice.plus 3)
+          (11, 14, 12, 11, 13, 11)
+          []
+          [ Nature; Perception; Stealth; Survival ]
+          []
           [ attack "Shortsword" 4 (Dice.d 1 6 |> Dice.plus 2) Piercing false
             attack "Longbow" 4 (Dice.d 1 8 |> Dice.plus 2) Piercing true ]
-          [ "leather-armor"; "longbow"; "shortsword" ] 100
+          [ "leather-armor"; "longbow"; "shortsword" ]
+          100
       |> withMultiattack (AnyOf(2, [ "Shortsword"; "Longbow" ])) // "two attacks, using Shortsword and Longbow in any combination"
-      statBlock "skeleton" "Skeleton" 14 (Dice.d 2 8 |> Dice.plus 4) (10, 16, 15, 6, 8, 5) [] [] []
+      statBlock
+          "skeleton"
+          "Skeleton"
+          14
+          (Dice.d 2 8 |> Dice.plus 4)
+          (10, 16, 15, 6, 8, 5)
+          []
+          []
+          []
           [ attack "Shortsword" 5 (Dice.d 1 6 |> Dice.plus 3) Piercing false
             attack "Shortbow" 5 (Dice.d 1 6 |> Dice.plus 3) Piercing true ]
-          [ "shortbow"; "shortsword" ] 50
-      statBlock "zombie" "Zombie" 8 (Dice.d 2 8 |> Dice.plus 6) (13, 6, 16, 3, 6, 5) [] [] [ Wisdom ]
-          [ attack "Slam" 3 (Dice.d 1 8 |> Dice.plus 1) Bludgeoning false ] [] 50
-      statBlock "ogre" "Ogre" 11 (Dice.d 8 10 |> Dice.plus 24) (19, 8, 16, 5, 7, 7) [] [] []
+          [ "shortbow"; "shortsword" ]
+          50
+      statBlock
+          "zombie"
+          "Zombie"
+          8
+          (Dice.d 2 8 |> Dice.plus 6)
+          (13, 6, 16, 3, 6, 5)
+          []
+          []
+          [ Wisdom ]
+          [ attack "Slam" 3 (Dice.d 1 8 |> Dice.plus 1) Bludgeoning false ]
+          []
+          50
+      statBlock
+          "ogre"
+          "Ogre"
+          11
+          (Dice.d 8 10 |> Dice.plus 24)
+          (19, 8, 16, 5, 7, 7)
+          []
+          []
+          []
           [ attack "Greatclub" 6 (Dice.d 2 8 |> Dice.plus 4) Bludgeoning false
             attack "Javelin" 6 (Dice.d 2 6 |> Dice.plus 4) Piercing true ]
-          [ "greatclub"; "javelin" ] 450
-      statBlock "brown-bear" "Brown Bear" 11 (Dice.d 3 10 |> Dice.plus 6) (17, 12, 15, 2, 13, 7) [ Perception ] [] []
+          [ "greatclub"; "javelin" ]
+          450
+      statBlock
+          "brown-bear"
+          "Brown Bear"
+          11
+          (Dice.d 3 10 |> Dice.plus 6)
+          (17, 12, 15, 2, 13, 7)
+          [ Perception ]
+          []
+          []
           [ attack "Bite" 5 (Dice.d 1 8 |> Dice.plus 3) Piercing false
             attack "Claw" 5 (Dice.d 1 4 |> Dice.plus 3) Slashing false ]
-          [] 200
+          []
+          200
       |> withMultiattack (Sequence [ "Bite"; "Claw" ]) // "one Bite attack and one Claw attack"
-      statBlock "giant-rat" "Giant Rat" 13 (Dice.d 2 6) (7, 16, 11, 2, 10, 4) [ Perception ] [] [ Dexterity ]
-          [ attack "Bite" 5 (Dice.d 1 4 |> Dice.plus 3) Piercing false ] [] 25
-      statBlock "wolf" "Wolf" 12 (Dice.d 2 8 |> Dice.plus 2) (14, 15, 12, 3, 12, 6) [ Stealth ] [ Perception ] []
-          [ attack "Bite" 4 (Dice.d 1 6 |> Dice.plus 2) Piercing false ] [] 50 ]
+      statBlock
+          "giant-rat"
+          "Giant Rat"
+          13
+          (Dice.d 2 6)
+          (7, 16, 11, 2, 10, 4)
+          [ Perception ]
+          []
+          [ Dexterity ]
+          [ attack "Bite" 5 (Dice.d 1 4 |> Dice.plus 3) Piercing false ]
+          []
+          25
+      statBlock
+          "wolf"
+          "Wolf"
+          12
+          (Dice.d 2 8 |> Dice.plus 2)
+          (14, 15, 12, 3, 12, 6)
+          [ Stealth ]
+          [ Perception ]
+          []
+          [ attack "Bite" 4 (Dice.d 1 6 |> Dice.plus 2) Piercing false ]
+          []
+          50 ]
 
 let tryStatBlock key = statBlocks |> List.tryFind (fun block -> block.Key = key)
 

@@ -46,39 +46,45 @@ let private story: Store.Story =
         { last with
             Number = last.Number + 1
             Requested = [ destroy "requested-op-reason" ]
-            Rejected = [ { Op = destroy "rejected-op-reason"; Errors = [ "rejected-op-reason" ] } ]
+            Rejected =
+                [ { Op = destroy "rejected-op-reason"
+                    Errors = [ "rejected-op-reason" ] } ]
             FirstOps = Some [ destroy "first-op-reason" ]
-            FirstRejected = Some [ { Op = destroy "first-op-reason"; Errors = [] } ]
+            FirstRejected =
+                Some
+                    [ { Op = destroy "first-op-reason"
+                        Errors = [] } ]
             Beat = "the-beat-the-reader-has-not-seen"
             Events =
-              [ LocationCreated
-                    { Id = vault
-                      Name = "secret-vault-name"
-                      Description = "secret-vault-description"
-                      Visual = "a vault"
-                      Exits = []
-                      Tags = Set.empty }
-                ExitAdded(
-                    Fixture.story.World.PartyLocation,
-                    { To = vault
-                      Label = "a-hidden-way-label"
-                      Tags = set [ "hidden" ] }
-                )
-                NotebookUpdated
-                    { Secrets = [ "notebook-secret-entry" ]
-                      Agendas = Map [ mira, "notebook-agenda" ]
-                      Clocks = [] }
-                FactSet("fact-key-hidden", "fact-value-hidden")
-                LoreAdded "lore-hidden-entry" ] }
+                [ LocationCreated
+                      { Id = vault
+                        Name = "secret-vault-name"
+                        Description = "secret-vault-description"
+                        Visual = "a vault"
+                        Exits = []
+                        Tags = Set.empty }
+                  ExitAdded(
+                      Fixture.story.World.PartyLocation,
+                      { To = vault
+                        Label = "a-hidden-way-label"
+                        Tags = set [ "hidden" ] }
+                  )
+                  NotebookUpdated
+                      { Secrets = [ "notebook-secret-entry" ]
+                        Agendas = Map [ mira, "notebook-agenda" ]
+                        Clocks = [] }
+                  FactSet("fact-key-hidden", "fact-value-hidden")
+                  LoreAdded "lore-hidden-entry" ] }
 
-    { Header = { Fixture.story.Header with Seed = seed }
+    { Header =
+        { Fixture.story.Header with
+            Seed = seed }
       Pages = Fixture.story.Pages @ [ page ] }
 
 let private leaks (text: string) =
     (secrets |> List.filter text.Contains) @ (if text.Contains "\"Seed\"" then [ "Seed" ] else [])
 
-let private body (context: HttpContext) =
-    Encoding.UTF8.GetString((context.Response.Body :?> MemoryStream).ToArray())
+let private body (context: HttpContext) = Encoding.UTF8.GetString((context.Response.Body :?> MemoryStream).ToArray())
 
 let private contextWith (input: string) =
     let context = DefaultHttpContext()
@@ -204,7 +210,11 @@ let tests =
                   let! _ = Questions.ask stories backend (Pictures.none ()) id finish context
                   Expect.equal context.Response.StatusCode 200 "answered"
                   Expect.equal prompts.Count 2 "one model call: its schema and prompt"
-                  Expect.isFalse (prompts |> Seq.exists _.Contains("secret-vault")) "no hidden place id in the schema or prompt"
+
+                  Expect.isFalse
+                      (prompts |> Seq.exists _.Contains("secret-vault"))
+                      "no hidden place id in the schema or prompt"
+
                   Expect.equal (prompts |> Seq.collect leaks |> Seq.toList) [] "nothing hidden in the prompt"
                   Expect.equal (leaks (body context)) [] "nothing hidden in the reply"
               finally
@@ -247,20 +257,30 @@ let tests =
                           @ [ { last with
                                   Number = last.Number + 1
                                   Events =
-                                    [ stranger "never-met-far-away" vault Set.empty
-                                      stranger "never-met-hidden-here" here (set [ "hidden" ])
-                                      stranger "met-friend-here" here Set.empty ] } ] }
+                                      [ stranger "never-met-far-away" vault Set.empty
+                                        stranger "never-met-hidden-here" here (set [ "hidden" ])
+                                        stranger "met-friend-here" here Set.empty ] } ] }
 
               let view = StoryView.ofStory met
               let json = RPGGen.Engine.Json.serialize view
-              Expect.isTrue (met.World.Characters.ContainsKey(CharacterId "never-met-far-away")) "the stranger is in the world"
-              Expect.isTrue (met.World.Characters.ContainsKey(CharacterId "never-met-hidden-here")) "the lurker is in the world"
+
+              Expect.isTrue
+                  (met.World.Characters.ContainsKey(CharacterId "never-met-far-away"))
+                  "the stranger is in the world"
+
+              Expect.isTrue
+                  (met.World.Characters.ContainsKey(CharacterId "never-met-hidden-here"))
+                  "the lurker is in the world"
+
               Expect.isFalse (view.Names.ContainsKey "never-met-far-away") "not met: elsewhere"
               Expect.isFalse (view.Names.ContainsKey "never-met-hidden-here") "not met: hidden"
               Expect.isFalse (json.Contains "never-met") "neither name anywhere in the JSON"
               Expect.equal (view.Names.TryFind "met-friend-here") (Some "met-friend-here") "met, so named"
               Expect.equal (view.Names.TryFind(Id.character mira.Id)) (Some mira.Name) "the party is named"
-              Expect.isTrue (view.People |> List.exists (fun person -> person.Id = "met-friend-here")) "and in the Bestiary"
+
+              Expect.isTrue
+                  (view.People |> List.exists (fun person -> person.Id = "met-friend-here"))
+                  "and in the Bestiary"
           }
 
           test "a place is visited once the party has stood there, not when only heard of (#91)" {
@@ -275,15 +295,20 @@ let tests =
                           @ [ { last with
                                   Number = last.Number + 1
                                   Events =
-                                    [ LocationCreated
-                                          { Id = rumoured
-                                            Name = "rumoured-place"
-                                            Description = "only heard of"
-                                            Visual = ""
-                                            Exits = []
-                                            Tags = Set.empty }
-                                      ExitAdded(vault, { To = rumoured; Label = "a far road"; Tags = Set.empty })
-                                      PartyMoved(vault, story.World.Party) ] } ] }
+                                      [ LocationCreated
+                                            { Id = rumoured
+                                              Name = "rumoured-place"
+                                              Description = "only heard of"
+                                              Visual = ""
+                                              Exits = []
+                                              Tags = Set.empty }
+                                        ExitAdded(
+                                            vault,
+                                            { To = rumoured
+                                              Label = "a far road"
+                                              Tags = Set.empty }
+                                        )
+                                        PartyMoved(vault, story.World.Party) ] } ] }
 
               let places = (StoryView.ofStory moved).Places
               let find id = places |> List.find (fun place -> place.Id = Id.location id)
@@ -292,6 +317,7 @@ let tests =
               Expect.isFalse (find start).Here "left the old place"
               Expect.isTrue (find start).Visited "but it was visited"
               Expect.isFalse (find rumoured).Visited "only heard of"
+
               Expect.isFalse
                   ((find start).Exits |> List.exists (fun exit -> exit.To = Id.location vault))
                   "the hidden exit to a visited place stays hidden"
@@ -302,7 +328,21 @@ let tests =
 
               try
                   let context = contextWith ""
-                  let! _ = Program.listStories { Stories = stories; Backend = { Tales = []; Opening = (fun _ _ _ _ -> Task.FromResult(Error "not used")); Turn = (fun _ _ _ _ _ -> Task.FromResult(Error "not used")); Suggest = (fun _ _ -> Task.FromResult(Error "not used")); RollWorld = (fun _ _ -> Task.FromResult(Error "not used")); Ask = (fun _ _ _ -> Task.FromResult(Error "not used")) }; Pictures = Pictures.none () } finish context
+
+                  let! _ =
+                      Program.listStories
+                          { Stories = stories
+                            Backend =
+                              { Tales = []
+                                Opening = (fun _ _ _ _ -> Task.FromResult(Error "not used"))
+                                Turn = (fun _ _ _ _ _ -> Task.FromResult(Error "not used"))
+                                Suggest = (fun _ _ -> Task.FromResult(Error "not used"))
+                                RollWorld = (fun _ _ -> Task.FromResult(Error "not used"))
+                                Ask = (fun _ _ _ -> Task.FromResult(Error "not used")) }
+                            Pictures = Pictures.none () }
+                          finish
+                          context
+
                   let text = body context
                   Expect.stringContains text story.Header.Id "the story is listed"
                   Expect.equal (leaks text) [] "no seed"
@@ -320,15 +360,34 @@ let tests =
                     Turn =
                       fun _ _ _ emit _ ->
                           emit (Pipeline.Resolved(page.Beat, "summary", 1, None))
-                          emit (Pipeline.PageReady { page with Number = story.Pages.Length })
-                          Task.FromResult(Ok { page with Number = story.Pages.Length })
+
+                          emit (
+                              Pipeline.PageReady
+                                  { page with
+                                      Number = story.Pages.Length }
+                          )
+
+                          Task.FromResult(
+                              Ok
+                                  { page with
+                                      Number = story.Pages.Length }
+                          )
                     Suggest = fun _ _ -> Task.FromResult(Error "not used")
                     RollWorld = fun _ _ -> Task.FromResult(Error "not used")
                     Ask = fun _ _ _ -> Task.FromResult(Error "not used") }
 
               try
                   let context = contextWith """{"Input":"We look around."}"""
-                  let! _ = Program.takeTurn { Stories = stories; Backend = backend; Pictures = Pictures.none () } story.Header.Id finish context
+
+                  let! _ =
+                      Program.takeTurn
+                          { Stories = stories
+                            Backend = backend
+                            Pictures = Pictures.none () }
+                          story.Header.Id
+                          finish
+                          context
+
                   let text = body context
                   Expect.stringContains text "event: PageReady" "the page was sent"
                   Expect.equal (leaks text) [] "nothing hidden in the stream"

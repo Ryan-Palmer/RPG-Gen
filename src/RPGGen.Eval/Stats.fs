@@ -10,7 +10,11 @@ type Ratio =
 
 let ratio (hits: int) (total: int) =
     if total = 0 then
-        { Hits = 0; Of = 0; Rate = nan; Low = nan; High = nan }
+        { Hits = 0
+          Of = 0
+          Rate = nan
+          Low = nan
+          High = nan }
     else
         let zScore = 1.96
         let rate = float hits / float total
@@ -36,11 +40,11 @@ let percentile (fraction: float) (values: float list) =
 
 let median values = percentile 0.5 values
 
-let mean (values: float list) =
-    if values.IsEmpty then nan else List.average values
+let mean (values: float list) = if values.IsEmpty then nan else List.average values
 
 let format (ratio: Ratio) =
-    if ratio.Of = 0 then "n/a"
+    if ratio.Of = 0 then
+        "n/a"
     else
         sprintf
             "%.0f%% (%d/%d, 95%% CI %.0f–%.0f%%)"

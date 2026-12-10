@@ -13,9 +13,25 @@ let ids: Schema.Ids =
     { Schema.Ids.Empty with
         Characters = [ "mira"; "bram"; "old-tam"; "sister-ysolde"; "gorrik"; "wolf"; "wolf-2"; "the-reeve" ]
         Items =
-            [ "rope"; "shortsword"; "longsword"; "shield"; "lantern"; "iron-key"; "silver-compass"; "healing-potion"
-              "thieves-tools"; "bread" ]
-        Locations = [ "cliff-foot"; "ledge-cave"; "ferry-landing"; "mill"; "chapel"; "reeves-hall"; "forest-road"; "gorge-bridge" ]
+            [ "rope"
+              "shortsword"
+              "longsword"
+              "shield"
+              "lantern"
+              "iron-key"
+              "silver-compass"
+              "healing-potion"
+              "thieves-tools"
+              "bread" ]
+        Locations =
+            [ "cliff-foot"
+              "ledge-cave"
+              "ferry-landing"
+              "mill"
+              "chapel"
+              "reeves-hall"
+              "forest-road"
+              "gorge-bridge" ]
         Quests = [ "find-the-compass"; "the-missing-ferryman"; "chapel-bells"; "wolf-winter" ] }
 
 let state =
@@ -66,7 +82,9 @@ let run () =
             |> TaskSeq.mapAsync (fun (index, situation) ->
                 task {
                     let prompt = $"STATE\n{state}\n\nACTION AND RESULT\n{situation}"
-                    let! result, raw, call = Llm.runJson<Resolution> resolver "Resolution" schema prompt CancellationToken.None
+
+                    let! result, raw, call =
+                        Llm.runJson<Resolution> resolver "Resolution" schema prompt CancellationToken.None
 
                     match result with
                     | Ok resolution ->

@@ -90,10 +90,37 @@ let private gameWords =
     )
 
 let private stop =
-    set [ "the"; "a"; "an"; "and"; "of"; "to"; "in"; "on"; "at"; "her"; "his"; "their"; "it"; "as"; "with"; "was"; "is"; "for"; "from"; "into"; "that"; "they"; "she"; "he"; "by"; "but"; "had"; "were" ]
+    set
+        [ "the"
+          "a"
+          "an"
+          "and"
+          "of"
+          "to"
+          "in"
+          "on"
+          "at"
+          "her"
+          "his"
+          "their"
+          "it"
+          "as"
+          "with"
+          "was"
+          "is"
+          "for"
+          "from"
+          "into"
+          "that"
+          "they"
+          "she"
+          "he"
+          "by"
+          "but"
+          "had"
+          "were" ]
 
-let private words (text: string) =
-    Regex.Matches(text.ToLowerInvariant(), @"[a-z']+") |> Seq.map _.Value |> Seq.toArray
+let private words (text: string) = Regex.Matches(text.ToLowerInvariant(), @"[a-z']+") |> Seq.map _.Value |> Seq.toArray
 
 let private fourGrams (text: string) =
     words text
@@ -105,7 +132,9 @@ let private fourGrams (text: string) =
 /// Share of this page's 4-word phrases already used in the previous `window` pages.
 let echoRate (previous: string list) (text: string) =
     let mine = fourGrams text
-    if mine.IsEmpty then 0.0
+
+    if mine.IsEmpty then
+        0.0
     else
         let seen = previous |> List.map fourGrams |> Set.unionMany
         float (Set.intersect mine seen).Count / float mine.Count
@@ -148,7 +177,21 @@ let repetition (narrations: string list) (scored: int -> bool) =
         |> List.map (fun (phrase, pages) -> { Phrase = phrase; PagesUsed = pages }) }
 
 let private allow =
-    set [ "I"; "Monday"; "Tuesday"; "Wednesday"; "Thursday"; "Friday"; "Saturday"; "Sunday"; "God"; "Gods"; "Lord"; "Lady"; "Sir"; "Mister" ]
+    set
+        [ "I"
+          "Monday"
+          "Tuesday"
+          "Wednesday"
+          "Thursday"
+          "Friday"
+          "Saturday"
+          "Sunday"
+          "God"
+          "Gods"
+          "Lord"
+          "Lady"
+          "Sir"
+          "Mister" ]
 
 /// Capitalised words not at a sentence start and not found anywhere in the state slice: invented names.
 let unknownNames (sliceText: string) (text: string) =
@@ -181,17 +224,104 @@ let private genericWords =
 
     let listed =
         [ // kinds
-          "goblin"; "wolf"; "skeleton"; "zombie"; "rat"; "spider"; "bandit"; "thug"; "cultist"; "ghoul"; "beast"; "bear"
-          "boar"; "orc"; "kobold"; "bat"; "crab"; "snake"; "scout"; "ogre"; "dwarf"; "guard"; "monster"; "creature"
-          "predator"; "horror"; "sentry"; "warrior"; "captain"; "noble"; "priest"; "knight"; "commoner"
+          "goblin"
+          "wolf"
+          "skeleton"
+          "zombie"
+          "rat"
+          "spider"
+          "bandit"
+          "thug"
+          "cultist"
+          "ghoul"
+          "beast"
+          "bear"
+          "boar"
+          "orc"
+          "kobold"
+          "bat"
+          "crab"
+          "snake"
+          "scout"
+          "ogre"
+          "dwarf"
+          "guard"
+          "monster"
+          "creature"
+          "predator"
+          "horror"
+          "sentry"
+          "warrior"
+          "captain"
+          "noble"
+          "priest"
+          "knight"
+          "commoner"
           // roles and kinds of person
-          "man"; "woman"; "person"; "stranger"; "figure"; "silhouette"; "thief"; "intruder"; "scavenger"; "gondolier"
-          "fisherman"; "officer"; "customs"; "keeper"; "watcher"; "whistler"; "dweller"; "lurker"; "stalker"; "skulker"
-          "skitterer"; "crawler"; "shadow"; "cloak"; "hermit"; "local"; "villager"; "merchant"; "sailor"; "dockworker"
+          "man"
+          "woman"
+          "person"
+          "stranger"
+          "figure"
+          "silhouette"
+          "thief"
+          "intruder"
+          "scavenger"
+          "gondolier"
+          "fisherman"
+          "officer"
+          "customs"
+          "keeper"
+          "watcher"
+          "whistler"
+          "dweller"
+          "lurker"
+          "stalker"
+          "skulker"
+          "skitterer"
+          "crawler"
+          "shadow"
+          "cloak"
+          "hermit"
+          "local"
+          "villager"
+          "merchant"
+          "sailor"
+          "dockworker"
           // looks and places
-          "old"; "young"; "dread"; "dreadful"; "shadowy"; "shadowed"; "shadows"; "wet"; "pale"; "grey"; "gray"; "black"
-          "hooded"; "veiled"; "black-veiled"; "watchful"; "scraping"; "scavenging"; "drowned"; "cave"; "woods"; "salt"
-          "silent"; "weary"; "grizzled"; "large"; "small"; "lean"; "hungry"; "quiet"; "weathered"; "lone"; "lost" ]
+          "old"
+          "young"
+          "dread"
+          "dreadful"
+          "shadowy"
+          "shadowed"
+          "shadows"
+          "wet"
+          "pale"
+          "grey"
+          "gray"
+          "black"
+          "hooded"
+          "veiled"
+          "black-veiled"
+          "watchful"
+          "scraping"
+          "scavenging"
+          "drowned"
+          "cave"
+          "woods"
+          "salt"
+          "silent"
+          "weary"
+          "grizzled"
+          "large"
+          "small"
+          "lean"
+          "hungry"
+          "quiet"
+          "weathered"
+          "lone"
+          "lost" ]
 
     set (statBlockWords @ listed)
 
@@ -224,8 +354,7 @@ let recreations (before: World) (page: Page) =
                 && (earlier.Location = before.PartyLocation || earlier.Location = created.Location)))
         |> List.map _.Name
 
-let private socialSkills =
-    set [ Persuasion; Deception; Insight; Intimidation; Performance ]
+let private socialSkills = set [ Persuasion; Deception; Insight; Intimidation; Performance ]
 
 /// Talk or a trivial act: no roll, or a check of a social skill.
 let private calmAction (action: PlannedAction) =
@@ -235,8 +364,7 @@ let private calmAction (action: PlannedAction) =
     | _ -> false
 
 /// A page after the opening with at least one action, every one of them calm (no fight, no risky act).
-let calmPage (page: Page) =
-    page.Number > 0 && not page.Actions.IsEmpty && page.Actions |> List.forall calmAction
+let calmPage (page: Page) = page.Number > 0 && not page.Actions.IsEmpty && page.Actions |> List.forall calmAction
 
 /// The Hostile non-player characters this page creates, if it is calm: a fight the party did not start.
 let calmHostiles (page: Page) =
@@ -250,14 +378,30 @@ let calmHostiles (page: Page) =
 
 /// Creature words, as whole words with a plural s/es ("goblins", not "rat" in "pirate" or "bear" in "bearded").
 let private monsterWords =
-    [ "goblin"; "wolf"; "skeleton"; "zombie"; "rat"; "spider"; "bandit"; "thug"; "cultist"; "ghoul"; "beast"; "bear"
-      "boar"; "orc"; "kobold"; "bat"; "crab"; "snake"; "scout" ]
+    [ "goblin"
+      "wolf"
+      "skeleton"
+      "zombie"
+      "rat"
+      "spider"
+      "bandit"
+      "thug"
+      "cultist"
+      "ghoul"
+      "beast"
+      "bear"
+      "boar"
+      "orc"
+      "kobold"
+      "bat"
+      "crab"
+      "snake"
+      "scout" ]
     |> List.map (fun word -> word + "(?:e?s)?")
     |> Cues.wholeWords
 
 /// A person, not a creature: no monster word in the concept or the name.
-let isPerson (character: Character) =
-    not (monsterWords.IsMatch(character.Concept + " " + character.Name))
+let isPerson (character: Character) = not (monsterWords.IsMatch(character.Concept + " " + character.Name))
 
 // ---------- Fights (#105; docs/evals.md "Fights") ----------
 
@@ -344,7 +488,8 @@ let fightOf (pages: Page list) (worlds: World list) =
         roundPages
         |> List.sumBy (fun (index, _) ->
             fightAt index
-            |> Option.map (fun combat -> combat.Order |> List.filter (fun combatant -> combatant.Side = side) |> List.length)
+            |> Option.map (fun combat ->
+                combat.Order |> List.filter (fun combatant -> combatant.Side = side) |> List.length)
             |> Option.defaultValue 0)
 
     let starts =
@@ -359,7 +504,8 @@ let fightOf (pages: Page list) (worlds: World list) =
         |> List.countBy id
         |> Map.ofList
 
-    let party = worlds |> List.tryLast |> Option.map (fun world -> set world.Party) |> Option.defaultValue Set.empty
+    let party =
+        worlds |> List.tryLast |> Option.map (fun world -> set world.Party) |> Option.defaultValue Set.empty
 
     let lifeChanges life =
         events
@@ -380,13 +526,17 @@ let fightOf (pages: Page list) (worlds: World list) =
       RoundsPerFight = starts |> List.map (fun start -> roundsByFight.TryFind start |> Option.defaultValue 0)
       UnfinishedFights = worlds |> List.tryLast |> Option.filter _.Combat.IsSome |> Option.count
       PartyTurns = sides PartySide
-      Defaulted = roundPages |> List.sumBy (fun (_, page) -> page.Defaulted |> Option.map List.length |> Option.defaultValue 0)
+      Defaulted =
+        roundPages
+        |> List.sumBy (fun (_, page) -> page.Defaulted |> Option.map List.length |> Option.defaultValue 0)
       FoeTurns = sides FoeSide
       FoeFallbacks = recorded "foefallbacks" (List.map snd roundPages)
       TacticianFailures = recorded "tacticianfailures" (List.map snd roundPages)
       HarmDropped = recorded "harmdropped" (List.map snd roundPages)
       XpDropped = recorded "xpdropped" (List.map snd indexed)
-      FoeAttackAsHazard = indexed |> List.sumBy (fun (index, page) -> foeAttacksAsHazards worlds[index - 1] worlds[index] page)
+      FoeAttackAsHazard =
+        indexed
+        |> List.sumBy (fun (index, page) -> foeAttacksAsHazards worlds[index - 1] worlds[index] page)
       PcDowns = lifeChanges Down
       PcDeaths = lifeChanges Dead
       PartyFell = ends |> List.filter ((=) FightEnd.PartyFell) |> List.length
@@ -410,7 +560,9 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
         |> List.collect (fun (before, after) -> Invariants.check before after)
         |> fun broken ->
             // Page-level ones too (#95: fights begin one at a time with a foe; the fallen take no turns).
-            broken @ [ for index in 1 .. pages.Length - 1 do yield! Invariants.checkPage worlds[index - 1] pages[index] ]
+            broken
+            @ [ for index in 1 .. pages.Length - 1 do
+                    yield! Invariants.checkPage worlds[index - 1] pages[index] ]
         |> List.distinct
 
     let narrations = pages |> List.map _.Narration
@@ -426,11 +578,16 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
         let slice = Prompts.stateSlice worlds[index] [] + " " + pages[index].Input
         unknownNames slice narrations[index]
 
-    let unknown = [ for index in 1 .. pages.Length - 1 do if isTurn index then unknownOn index ]
+    let unknown =
+        [ for index in 1 .. pages.Length - 1 do
+              if isTurn index then
+                  unknownOn index ]
 
     // Each page against the world before it (worlds[index - 1] is the state after page index - 1).
     let recreated =
-        [ for index in 1 .. pages.Length - 1 do if isTurn index then recreations worlds[index - 1] pages[index] ]
+        [ for index in 1 .. pages.Length - 1 do
+              if isTurn index then
+                  recreations worlds[index - 1] pages[index] ]
 
     let calmHostile = turns |> List.collect calmHostiles
 
@@ -501,7 +658,9 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
           LengthOkPages = rounds |> List.map wordCount |> List.filter lengthOk |> List.length
           Words = rounds |> List.map wordCount
           UnknownNamePages =
-            [ for index in 1 .. pages.Length - 1 do if isRound index then unknownOn index ]
+            [ for index in 1 .. pages.Length - 1 do
+                  if isRound index then
+                      unknownOn index ]
             |> List.filter (List.isEmpty >> not)
             |> List.length }
       Fight = fightOf pages worlds }

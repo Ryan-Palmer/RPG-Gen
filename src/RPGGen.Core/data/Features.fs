@@ -154,7 +154,10 @@ let poolName =
 let uses (classKey: string) (level: int) (abilities: AbilityScores) (feature: Feature) : Resource option =
     let pool size recharge =
         if size > 0 then
-            Some { Current = size; Max = size; Recharge = recharge }
+            Some
+                { Current = size
+                  Max = size
+                  Recharge = recharge }
         else
             None
 

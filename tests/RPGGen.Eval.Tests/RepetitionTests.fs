@@ -13,7 +13,9 @@ let tests =
         "repetition"
         [ test "text with no repeated phrase scores zero" {
               let result =
-                  Metrics.repetition [ "Rain fell on the grey harbour at dawn."; "A gull cried over the empty quay." ] everyPage
+                  Metrics.repetition
+                      [ "Rain fell on the grey harbour at dawn."; "A gull cried over the empty quay." ]
+                      everyPage
 
               Expect.equal result.RepeatedAcross 0 "across"
               Expect.equal result.RepeatedWithin 0 "within"
@@ -34,14 +36,24 @@ let tests =
 
           test "a phrase repeated inside one page is repeated within" {
               let result =
-                  Metrics.repetition [ "Rain fell. The old bridge creaked loudly. The old bridge creaked loudly again." ] everyPage
+                  Metrics.repetition
+                      [ "Rain fell. The old bridge creaked loudly. The old bridge creaked loudly again." ]
+                      everyPage
 
-              Expect.equal result.RepeatedWithin 2 "two windows repeat (bridge creaked loudly / old bridge creaked / ...)"
+              Expect.equal
+                  result.RepeatedWithin
+                  2
+                  "two windows repeat (bridge creaked loudly / old bridge creaked / ...)"
+
               Expect.equal result.RepeatedAcross 0 "single page"
           }
 
           test "the opening counts as read but is not scored" {
-              let withOpening = Metrics.repetition [ "A cold wind blew across the moor."; "A cold wind blew across the sea." ] afterOpening
+              let withOpening =
+                  Metrics.repetition
+                      [ "A cold wind blew across the moor."; "A cold wind blew across the sea." ]
+                      afterOpening
+
               let alone = Metrics.repetition [ "A cold wind blew across the sea." ] everyPage
               Expect.isGreaterThan withOpening.RepeatedAcross 0 "echoes the opening"
               Expect.equal alone.RepeatedAcross 0 "nothing before it"
@@ -58,8 +70,18 @@ let tests =
               let result = Metrics.repetition pages afterOpening
               let phrases = result.Top |> List.map _.Phrase
               Expect.contains phrases "heard the bells ring" "shared by three pages"
-              Expect.equal (result.Top |> List.find (fun top -> top.Phrase = "heard the bells ring")).PagesUsed 3 "pages"
-              Expect.equal phrases (phrases |> List.sortBy id |> List.sortBy (fun phrase -> -(result.Top |> List.find (fun top -> top.Phrase = phrase)).PagesUsed)) "ordered"
+
+              Expect.equal
+                  (result.Top |> List.find (fun top -> top.Phrase = "heard the bells ring")).PagesUsed
+                  3
+                  "pages"
+
+              Expect.equal
+                  phrases
+                  (phrases
+                   |> List.sortBy id
+                   |> List.sortBy (fun phrase -> -(result.Top |> List.find (fun top -> top.Phrase = phrase)).PagesUsed))
+                  "ordered"
           }
 
           test "punctuation and case do not hide a repeat, and stop-word-only windows are ignored" {

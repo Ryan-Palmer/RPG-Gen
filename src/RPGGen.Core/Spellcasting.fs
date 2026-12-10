@@ -22,11 +22,20 @@ let pools (classKey: string) (level: int) : Map<string, Resource> =
         match entry.Kind with
         | Spells.PactCaster ->
             let slots, _ = atLevel Spells.pactSlots level
-            Map.ofList [ pactPool, { Current = slots; Max = slots; Recharge = OnShortRest } ]
+
+            Map.ofList
+                [ pactPool,
+                  { Current = slots
+                    Max = slots
+                    Recharge = OnShortRest } ]
         | Spells.FullCaster
         | Spells.HalfCaster ->
             atLevel (if entry.Kind = Spells.FullCaster then Spells.fullSlots else Spells.halfSlots) level
-            |> List.mapi (fun index count -> slotPool (index + 1), { Current = count; Max = count; Recharge = OnLongRest })
+            |> List.mapi (fun index count ->
+                slotPool (index + 1),
+                { Current = count
+                  Max = count
+                  Recharge = OnLongRest })
             |> Map.ofList
 
 /// The highest spell level a class has slots for at a level (0: none).
@@ -52,7 +61,10 @@ let prepared (classKey: string) (level: int) : Set<string> option =
             |> List.filter (fun key ->
                 Spells.tryFind key |> Option.exists (fun spell -> spell.Level >= 1 && spell.Level <= highest))
 
-        Set.ofList (List.truncate (atLevel entry.Cantrips level) cantrips @ List.truncate (atLevel entry.Prepared level) eligible))
+        Set.ofList (
+            List.truncate (atLevel entry.Cantrips level) cantrips
+            @ List.truncate (atLevel entry.Prepared level) eligible
+        ))
 
 /// What reaching `level` changes for a caster: each slot pool whose size changes (new slots arrive unspent; a pool
 /// the sheet lacks, as in a log written before #24, arrives full), and the spells code prepares, added to those
@@ -68,13 +80,16 @@ let levelUp (character: Character) (level: int) : Event list =
                   ResourceGranted(
                       character.Id,
                       name,
-                      { pool with Current = max 0 (min pool.Max (existing.Current + pool.Max - existing.Max)) }
+                      { pool with
+                          Current = max 0 (min pool.Max (existing.Current + pool.Max - existing.Max)) }
                   )
               | None -> ResourceGranted(character.Id, name, pool)
           match prepared classKey level with
           | Some picked ->
               let known = character.Spells |> Option.defaultValue Set.empty |> Set.union picked
-              if character.Spells <> Some known then SpellsSet(character.Id, known)
+
+              if character.Spells <> Some known then
+                  SpellsSet(character.Id, known)
           | None -> () ]
 
 // ---------- Concentration (SRD 5.2.1 Rules Glossary) ----------
@@ -137,8 +152,7 @@ let private lapse (world: World) (character: Character) =
     else
         []
 
-let lapses (world: World) =
-    world.Characters.Values |> Seq.toList |> List.collect (lapse world)
+let lapses (world: World) = world.Characters.Values |> Seq.toList |> List.collect (lapse world)
 
 /// Concentration on damage: a Constitution save, "DC equals 10 or half the damage taken (round down), whichever
 /// number is higher, up to a maximum DC of 30". `world` is the world after the damage. Dice are drawn only for a

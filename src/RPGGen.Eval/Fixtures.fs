@@ -33,7 +33,10 @@ let private build (opening: Setup.OpeningSpec) (ops: Op list) =
         | Error errors -> failwithf "fixture opening: %A" errors
 
     let opened = Evolve.fold Evolve.empty events
-    let context: Decide.Ctx = { Rng = Rng.seeded 7UL; AttackedThisPage = Set.empty }
+
+    let context: Decide.Ctx =
+        { Rng = Rng.seeded 7UL
+          AttackedThisPage = Set.empty }
 
     match Decide.applyOps context opened ops with
     | world, _, [] -> world
@@ -125,10 +128,7 @@ let private fighting (order: Combatant list) (deathSaves: Map<CharacterId, Death
                 StartedOnPage = 3 } ]
 
 let private wolvesOrder =
-    [ partyAt "mira" 17
-      foeAt "grey-wolf" 14 Close
-      foeAt "scarred-wolf" 14 Near
-      partyAt "bram" 9 ]
+    [ partyAt "mira" 17; foeAt "grey-wolf" 14 Close; foeAt "scarred-wolf" 14 Near; partyAt "bram" 9 ]
 
 let private wolvesBeach =
     lazy
@@ -147,7 +147,12 @@ let private wolvesDown =
     lazy
         (let mira = CharacterId "mira"
          let beach = wolvesBeach.Value
-         let downed = Evolve.fold beach (Decide.damage beach.Characters[mira] beach.Characters[mira].Hp.Current Piercing "a wolf's bite")
+
+         let downed =
+             Evolve.fold
+                 beach
+                 (Decide.damage beach.Characters[mira] beach.Characters[mira].Hp.Current Piercing "a wolf's bite")
+
          fighting wolvesOrder (Map [ mira, { Successes = 0; Failures = 0 } ]) downed)
 
 /// Greyhollow gate mid-fight: Hilde and Pip against a goblin archer (Far) and a goblin cutter (Close).

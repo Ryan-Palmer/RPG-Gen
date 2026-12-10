@@ -20,18 +20,22 @@ type Story =
 /// A page's drawn picture, recorded beside the page log in pictures.jsonl: the page is stored and shown first, and
 /// pages.jsonl is append-only. `load` puts each picture on its page. Paths are relative to the story folder.
 type Picture =
-    { Number: int
-      Image: string
-      ImagePrompt: string
-      /// The picture's timings under the page's stage names (picture, picture-free, portrait-<id>), in seconds.
-      Timings: Map<string, float> }
+    {
+        Number: int
+        Image: string
+        ImagePrompt: string
+        /// The picture's timings under the page's stage names (picture, picture-free, portrait-<id>), in seconds.
+        Timings: Map<string, float>
+    }
 
 /// The page with its picture: the path, the prompt, and the picture's timings beside the page's own.
 let withPicture (picture: Picture) (page: Page) =
     { page with
         Image = Some picture.Image
         ImagePrompt = Some picture.ImagePrompt
-        Timings = picture.Timings |> Map.fold (fun timings stage seconds -> Map.add stage seconds timings) page.Timings }
+        Timings =
+            picture.Timings
+            |> Map.fold (fun timings stage seconds -> Map.add stage seconds timings) page.Timings }
 
 /// The folder that holds one sub-folder per story.
 type StoriesRoot = StoriesRoot of string
@@ -51,8 +55,7 @@ let maxIdLength = 120
 
 /// An id with the shape Store gives (newStoryId): runs of lower-case letters and digits joined by single
 /// hyphens. Anything else from a URL ("..", "a\\b", upper case) names no story and never becomes a path.
-let isStoryId (id: string) =
-    id.Length > 0 && id.Length <= maxIdLength && Slug.ofName id = id
+let isStoryId (id: string) = id.Length > 0 && id.Length <= maxIdLength && Slug.ofName id = id
 
 let folder (StoriesRoot root) (id: string) = Path.Combine(root, id)
 let private headerPath root id = Path.Combine(folder root id, "story.json")
@@ -77,12 +80,21 @@ let private writeNew (path: string) (text: string) =
 let create root (header: StoryHeader) : Result<unit, string> =
     result {
         do! isStoryId header.Id |> Result.requireTrue $"'{header.Id}' is not a story id"
-        do! not (Directory.Exists(folder root header.Id)) |> Result.requireTrue $"story '{header.Id}' already exists"
+
+        do!
+            not (Directory.Exists(folder root header.Id))
+            |> Result.requireTrue $"story '{header.Id}' already exists"
+
         Directory.CreateDirectory(folder root header.Id) |> ignore
 
         // The header claims the id: a create racing this one fails here.
-        do! writeNew (headerPath root header.Id) (Json.serialize header) |> Result.requireSome $"story '{header.Id}' already exists"
-        do! writeNew (pagesPath root header.Id) "" |> Result.requireSome $"story '{header.Id}' cannot be written"
+        do!
+            writeNew (headerPath root header.Id) (Json.serialize header)
+            |> Result.requireSome $"story '{header.Id}' already exists"
+
+        do!
+            writeNew (pagesPath root header.Id) ""
+            |> Result.requireSome $"story '{header.Id}' cannot be written"
     }
 
 /// Create the story under the first free id of `baseId`, `baseId-2`, `baseId-3` ... (two stories begun in the
@@ -112,8 +124,7 @@ let private requireStory root (id: string) =
 let exists root (id: string) = (requireStory root id).IsOk
 
 /// A last line with no newline after it is kept if it is a whole page (or blank); otherwise it is torn.
-let private wholeOrBlank (line: string) =
-    line.Trim() = "" || (Json.deserialize<Page> line).IsOk
+let private wholeOrBlank (line: string) = line.Trim() = "" || (Json.deserialize<Page> line).IsOk
 
 /// pages.jsonl's text as its page lines (blank lines skipped; "\r\n" from older builds is read too) and, apart, a
 /// torn last line: one with no newline after it that is not a page, half a page from a write cut short. An unended
@@ -129,7 +140,9 @@ let private pageLines (text: string) =
     | torn -> ended, Some torn
 
 let private readPageLines root id =
-    tryReadText (pagesPath root id) |> Option.map pageLines |> Result.requireSome "pages.jsonl cannot be read"
+    tryReadText (pagesPath root id)
+    |> Option.map pageLines
+    |> Result.requireSome "pages.jsonl cannot be read"
 
 let private newline = byte '\n'
 
@@ -142,7 +155,7 @@ let private unendedLine (stream: FileStream) =
     if stream.Length = 0L || endsInNewline () then
         None
     else
-        let bytes = Array.zeroCreate<byte> (int stream.Length)
+        let bytes = Array.zeroCreate<byte>(int stream.Length)
         stream.Seek(0L, SeekOrigin.Begin) |> ignore
         stream.ReadExactly bytes
         let start = Array.LastIndexOf(bytes, newline) + 1
@@ -169,23 +182,19 @@ let private appendLine (whole: string -> bool) (line: string) (path: string) =
 
 /// Write `page` at the end of the log (appendLine; a torn last line, see pageLines, is cut off first), so the log
 /// holds exactly the pages `load` read, then this one.
-let private appendPage (page: Page) (path: string) =
-    appendLine wholeOrBlank (Json.serialize page) path
+let private appendPage (page: Page) (path: string) = appendLine wholeOrBlank (Json.serialize page) path
 
 /// Add a page to a story. The error names no path (it reaches the browser in the turn's Failed event).
 let append root (id: string) (page: Page) =
     result {
         do! requireStory root id
 
-        return!
-            tryRead (appendPage page) (pagesPath root id)
-            |> Result.requireSome "the page could not be stored"
+        return! tryRead (appendPage page) (pagesPath root id) |> Result.requireSome "the page could not be stored"
     }
 
 /// A last pictures.jsonl line with no newline after it is kept if it is a whole picture (or blank); otherwise it is
 /// torn (a write cut short) and the next append cuts it off.
-let private wholePicture (line: string) =
-    line.Trim() = "" || (Json.deserialize<Picture> line).IsOk
+let private wholePicture (line: string) = line.Trim() = "" || (Json.deserialize<Picture> line).IsOk
 
 /// Record a stored page's picture: a line in pictures.jsonl, one write flushed to disk (appendLine). The error
 /// names no path.
@@ -210,7 +219,8 @@ let private recordedPictures root (id: string) =
 /// Each page with its latest recorded picture. A page with none keeps its own Image (pages stored with their
 /// picture, before pictures.jsonl); a picture with no page is ignored.
 let private withPictures (pictures: Picture list) (pages: Page list) =
-    let latest = pictures |> List.fold (fun byNumber picture -> Map.add picture.Number picture byNumber) Map.empty
+    let latest =
+        pictures |> List.fold (fun byNumber picture -> Map.add picture.Number picture byNumber) Map.empty
 
     pages
     |> List.map (fun page ->
@@ -219,8 +229,7 @@ let private withPictures (pictures: Picture list) (pages: Page list) =
         | None -> page)
 
 /// A last asides.jsonl line with no newline after it is kept if it is a whole aside (or blank); otherwise it is torn.
-let private wholeAside (line: string) =
-    line.Trim() = "" || (Json.deserialize<AsideLine> line).IsOk
+let private wholeAside (line: string) = line.Trim() = "" || (Json.deserialize<AsideLine> line).IsOk
 
 /// Record an aside on page `number` (#120): a line in asides.jsonl, one write flushed to disk (appendLine). Its events
 /// fold after that page's (Evolve.pageEvents). The caller holds the story's pen, so no page is written meanwhile. The
@@ -250,7 +259,9 @@ let private withAsides (asides: AsideLine list) (pages: Page list) =
     pages
     |> List.map (fun page ->
         match byPage.TryFind page.Number with
-        | Some lines -> { page with Asides = Some(lines |> List.map _.Aside) }
+        | Some lines ->
+            { page with
+                Asides = Some(lines |> List.map _.Aside) }
         | None -> page)
 
 /// The story. A torn last line of pages.jsonl (half a page from a write cut short; see pageLines) is left out and
@@ -269,7 +280,8 @@ let loadWith (report: string -> unit) root (id: string) : Result<Story, string> 
 
         torn
         |> Option.iter (fun line ->
-            report $"story '{id}': left out a torn last line of pages.jsonl ({line.Length} characters; a page write was cut short)")
+            report
+                $"story '{id}': left out a torn last line of pages.jsonl ({line.Length} characters; a page write was cut short)")
 
         let! pages =
             lines
@@ -312,7 +324,8 @@ let private replaceLines (lines: string seq) (path: string) =
     let temporary = path + ".tmp"
 
     try
-        let bytes = Text.UTF8Encoding(false).GetBytes(lines |> Seq.map (fun line -> line + "\n") |> String.concat "")
+        let bytes =
+            Text.UTF8Encoding(false).GetBytes(lines |> Seq.map (fun line -> line + "\n") |> String.concat "")
 
         do
             use stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None)
@@ -393,7 +406,9 @@ let private copyFile (fromFolder: string) (toFolder: string) (relative: string) 
         path.StartsWith(Path.GetFullPath root + string Path.DirectorySeparatorChar, StringComparison.Ordinal)
 
     if within fromFolder source && within toFolder target && File.Exists source then
-        Directory.CreateDirectory(Path.GetDirectoryName(target) |> Option.ofObj |> Option.defaultValue toFolder) |> ignore
+        Directory.CreateDirectory(Path.GetDirectoryName(target) |> Option.ofObj |> Option.defaultValue toFolder)
+        |> ignore
+
         File.Copy(source, target, true)
 
 /// Fork a story at `page`: a new story (new id, `seed`, the parent's title and ", another telling", a header that
@@ -405,9 +420,7 @@ let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset
         let! parent = load root parentId
         let! lines, _ = readPageLines root parentId
 
-        do!
-            (page >= 0 && page < parent.Pages.Length)
-            |> Result.requireTrue $"the story has no page {page}"
+        do! (page >= 0 && page < parent.Pages.Length) |> Result.requireTrue $"the story has no page {page}"
 
         let kept = parent.Pages |> List.filter (fun storyPage -> storyPage.Number <= page)
         let pictures = recordedPictures root parentId |> List.filter (fun picture -> picture.Number <= page)
@@ -419,7 +432,10 @@ let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset
 
         let files =
             // The cover (#38, Illustrate.coverPath) shows the opening, which a fork keeps; it carries no lettering.
-            (kept |> List.choose _.Image) @ (pictures |> List.map _.Image) @ List.ofSeq characters @ [ "cover.png" ]
+            (kept |> List.choose _.Image)
+            @ (pictures |> List.map _.Image)
+            @ List.ofSeq characters
+            @ [ "cover.png" ]
             |> List.distinct
 
         let title = forkTitle parent.Header.Title

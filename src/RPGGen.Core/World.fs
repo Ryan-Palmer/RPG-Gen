@@ -34,42 +34,44 @@ type AttackProfile =
 
 /// A character sheet. `Visual` is frozen at creation: it feeds every illustration prompt, so it never drifts.
 type Character =
-    { Id: CharacterId
-      Name: string
-      Kind: CharacterKind
-      Concept: string // "a wary halfling rogue who owes the thieves' guild"
-      Visual: string
-      Description: string // current, may change ("her cloak is torn")
-      Class: string option // SRD class key, e.g. "rogue"; None for most NPCs
-      Level: int
-      Xp: int
-      Abilities: AbilityScores
-      SkillProficiencies: Set<Skill>
-      Expertise: Set<Skill> // double proficiency (rogues; SRD stat blocks such as the wolf's Perception +5)
-      SaveProficiencies: Set<Ability>
-      Hp: Hp
-      HitDie: int // sides: 6, 8, 10 or 12
-      HitDice: Resource
-      Attacks: AttackProfile list // from a stat block; empty for PCs
-      StatBlock: string option // the SRD stat-block key an NPC was made from (fight XP, multiattack); missing = None
-      ArmorClass: int // derived from equipment and recomputed by code
-      Conditions: Map<Condition, GameTime option> // expiry, if any
-      Exhaustion: int // 0..6
-      Life: Life
-      Attitude: Attitude // toward the party; PCs are Friendly
-      Location: LocationId
-      Resources: Map<string, Resource>
-      Equipped: Set<ItemId>
-      Gold: int // in copper pieces, shown as gp/sp/cp
-      Tags: Set<string>
-      /// The SRD spell keys (Spells.fs) a caster knows or has prepared, cantrips included; None for a non-caster
-      /// (and in logs written before #24). Spell slots are `Resources` ("spell-slots-1", "pact-slots").
-      Spells: Set<string> option
-      /// The spell this character holds by Concentration, if any (SRD 5.2.1: one at a time).
-      Concentration: Concentration option
-      /// Class features in effect (#27): a Rage, Innate Sorcery, a Bardic Inspiration die held. None or empty: none
-      /// (logs written before #27 read as None).
-      Active: ActiveFeature list option }
+    {
+        Id: CharacterId
+        Name: string
+        Kind: CharacterKind
+        Concept: string // "a wary halfling rogue who owes the thieves' guild"
+        Visual: string
+        Description: string // current, may change ("her cloak is torn")
+        Class: string option // SRD class key, e.g. "rogue"; None for most NPCs
+        Level: int
+        Xp: int
+        Abilities: AbilityScores
+        SkillProficiencies: Set<Skill>
+        Expertise: Set<Skill> // double proficiency (rogues; SRD stat blocks such as the wolf's Perception +5)
+        SaveProficiencies: Set<Ability>
+        Hp: Hp
+        HitDie: int // sides: 6, 8, 10 or 12
+        HitDice: Resource
+        Attacks: AttackProfile list // from a stat block; empty for PCs
+        StatBlock: string option // the SRD stat-block key an NPC was made from (fight XP, multiattack); missing = None
+        ArmorClass: int // derived from equipment and recomputed by code
+        Conditions: Map<Condition, GameTime option> // expiry, if any
+        Exhaustion: int // 0..6
+        Life: Life
+        Attitude: Attitude // toward the party; PCs are Friendly
+        Location: LocationId
+        Resources: Map<string, Resource>
+        Equipped: Set<ItemId>
+        Gold: int // in copper pieces, shown as gp/sp/cp
+        Tags: Set<string>
+        /// The SRD spell keys (Spells.fs) a caster knows or has prepared, cantrips included; None for a non-caster
+        /// (and in logs written before #24). Spell slots are `Resources` ("spell-slots-1", "pact-slots").
+        Spells: Set<string> option
+        /// The spell this character holds by Concentration, if any (SRD 5.2.1: one at a time).
+        Concentration: Concentration option
+        /// Class features in effect (#27): a Rage, Innate Sorcery, a Bardic Inspiration die held. None or empty: none
+        /// (logs written before #27 read as None).
+        Active: ActiveFeature list option
+    }
 
 /// A class feature in effect on a character (#27, SRD 5.2.1). Its numbers are derived from the sheet when used.
 and FeatureEffect =
@@ -95,11 +97,13 @@ and HeldCondition =
 
 /// A spell held by Concentration: its key, when its duration runs out (None: until it is broken) and what it holds.
 and Concentration =
-    { Spell: string
-      Until: GameTime option
-      /// Cast in a fight: the round after which its duration is up (the clock does not move during rounds).
-      EndsAfterRound: int option
-      Holds: HeldCondition list }
+    {
+        Spell: string
+        Until: GameTime option
+        /// Cast in a fight: the round after which its duration is up (the clock does not move during rounds).
+        EndsAfterRound: int option
+        Holds: HeldCondition list
+    }
 
 type Holder =
     | InLocation of LocationId
@@ -157,7 +161,9 @@ type WorldBible =
 
 /// The DM's hidden notes (Phase 6 fills these; the shape is here so the log never needs migrating).
 type ProgressClock =
-    { Name: string; Segments: int; Filled: int }
+    { Name: string
+      Segments: int
+      Filled: int }
 
 type DmNotebook =
     { Secrets: string list

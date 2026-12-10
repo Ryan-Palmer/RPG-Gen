@@ -127,7 +127,12 @@ let tests =
               let root, stories, id = stored ()
 
               try
-                  let! status, text = get stories (suggesting (ref 0) (Error "the suggester's answer could not be read\n{raw reply}")) id
+                  let! status, text =
+                      get
+                          stories
+                          (suggesting (ref 0) (Error "the suggester's answer could not be read\n{raw reply}"))
+                          id
+
                   Expect.equal status 502 "bad gateway"
                   Expect.isFalse ((text: string).Contains "raw reply") "only the reader's line"
               finally

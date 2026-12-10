@@ -11,24 +11,93 @@ open FsToolkit.ErrorHandling
 
 /// Cheap consumables nobody tracks (Ryan, 8 Dec).
 let everyday =
-    set [ "food"; "bread"; "ration"; "meal"; "water"; "waterskin"; "flask"; "drink"; "wine"; "ale"; "flint"
-          "tinder"; "tinderbox"; "bedroll"; "blanket"; "chalk"; "string"; "cup"; "mug"; "pipe"; "tobacco" ]
+    set
+        [ "food"
+          "bread"
+          "ration"
+          "meal"
+          "water"
+          "waterskin"
+          "flask"
+          "drink"
+          "wine"
+          "ale"
+          "flint"
+          "tinder"
+          "tinderbox"
+          "bedroll"
+          "blanket"
+          "chalk"
+          "string"
+          "cup"
+          "mug"
+          "pipe"
+          "tobacco" ]
 
 let private coins =
     set [ "coin"; "silver"; "gold"; "copper"; "gp"; "sp"; "cp"; "purse"; "money"; "payment"; "fee" ]
 
-let private ammunition =
-    set [ "arrow"; "bolt"; "quiver"; "ammunition"; "stone"; "bullet"; "needle" ]
+let private ammunition = set [ "arrow"; "bolt"; "quiver"; "ammunition"; "stone"; "bullet"; "needle" ]
 
 /// The body is never missing gear.
 let private body =
-    set [ "hand"; "arm"; "foot"; "feet"; "head"; "fist"; "finger"; "shoulder"; "back"; "leg"; "eye"; "ear"
-          "voice"; "teeth"; "tooth"; "knee"; "elbow"; "palm"; "mouth"; "breath" ]
+    set
+        [ "hand"
+          "arm"
+          "foot"
+          "feet"
+          "head"
+          "fist"
+          "finger"
+          "shoulder"
+          "back"
+          "leg"
+          "eye"
+          "ear"
+          "voice"
+          "teeth"
+          "tooth"
+          "knee"
+          "elbow"
+          "palm"
+          "mouth"
+          "breath" ]
 
 let private stop =
-    set [ "the"; "a"; "an"; "his"; "her"; "their"; "its"; "my"; "our"; "your"; "of"; "from"; "with"; "she"; "he"
-          "they"; "some"; "one"; "two"; "three"; "few"; "that"; "this"; "these"; "those"; "is"; "carrying"
-          "carries"; "carry"; "keeps"; "own"; "old"; "null" ]
+    set
+        [ "the"
+          "a"
+          "an"
+          "his"
+          "her"
+          "their"
+          "its"
+          "my"
+          "our"
+          "your"
+          "of"
+          "from"
+          "with"
+          "she"
+          "he"
+          "they"
+          "some"
+          "one"
+          "two"
+          "three"
+          "few"
+          "that"
+          "this"
+          "these"
+          "those"
+          "is"
+          "carrying"
+          "carries"
+          "carry"
+          "keeps"
+          "own"
+          "old"
+          "null" ]
 
 /// Lower-case content words, each also in a naive singular ("arrows" -> "arrow").
 let words (text: string) =
@@ -45,7 +114,9 @@ let private live (item: Item) = not (item.Tags.Contains "destroyed")
 /// it), the people here and what they carry, and the place itself with its exits.
 let known (world: World) =
     let inside (container: Item) =
-        world.Items.Values |> Seq.filter (fun item -> live item && item.Holder = InContainer container.Id) |> Seq.toList
+        world.Items.Values
+        |> Seq.filter (fun item -> live item && item.Holder = InContainer container.Id)
+        |> Seq.toList
 
     let withContents (things: Item list) = things @ (things |> List.collect inside)
     let here = world.Locations[world.PartyLocation]
@@ -83,7 +154,10 @@ let cued (input: string) (objectWords: string) =
 
     // "with the key", "using her rope"; but not bare materials ("with soaked driftwood", story run 8 Dec).
     let (|WithOrUsing|_|) (sentence: string) =
-        Regex.IsMatch(sentence, @"\b(with|using)\s+(the|his|her|their|my|its|[a-z]+'s)\s+([a-z'-]+\s+){0,2}" + Regex.Escape thing)
+        Regex.IsMatch(
+            sentence,
+            @"\b(with|using)\s+(the|his|her|their|my|its|[a-z]+'s)\s+([a-z'-]+\s+){0,2}" + Regex.Escape thing
+        )
 
     // "the horn he carries", "the rope she has".
     let (|CarriedAfter|_|) (after: string) =
@@ -94,8 +168,7 @@ let cued (input: string) (objectWords: string) =
         Regex.IsMatch(copied, @"\b(she|he|they)\s+(is\s+|are\s+)?(carr|keep|hold|ha[sd])")
 
     // "the antidote from his pouch".
-    let (|FromOwnContainer|_|) (after: string) =
-        Regex.IsMatch(after, @"^\s+from\s+(his|her|their|my)\s+\w+")
+    let (|FromOwnContainer|_|) (after: string) = Regex.IsMatch(after, @"^\s+from\s+(his|her|their|my)\s+\w+")
 
     match text.IndexOf thing with
     | -1 -> false // not copied from the player's words: never refuse on it
@@ -209,7 +282,9 @@ let otherOwnerNamed (world: World) (actor: CharacterId) (input: string) (objectW
     // A name counts in full, by its last word, or by any word of four letters or more.
     let nameWords (name: string) =
         let parts = name.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries) |> Array.toList
-        name.ToLowerInvariant() :: (List.tryLast parts |> Option.toList) @ (parts |> List.filter (fun part -> part.Length >= 4))
+
+        name.ToLowerInvariant() :: (List.tryLast parts |> Option.toList)
+        @ (parts |> List.filter (fun part -> part.Length >= 4))
 
     match sentence with
     | TextBeforePossessive before ->

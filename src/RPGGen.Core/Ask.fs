@@ -21,8 +21,7 @@ type Topic =
 
 /// The `/check` command the quill offers when a question needs a roll ("is he lying?" -> `/check insight`). Code
 /// writes it, never the model, so it always parses (Commands.parse).
-let checkOffer (skill: Skill) =
-    $"/check {(Commands.skillName skill).ToLowerInvariant()}"
+let checkOffer (skill: Skill) = $"/check {(Commands.skillName skill).ToLowerInvariant()}"
 
 let private lower (text: string) = text.ToLowerInvariant()
 
@@ -32,8 +31,30 @@ let private mentions (text: string) (phrase: string) =
 
 /// Words in a name that name nobody on their own: articles and titles ("The Ferryman", "Old Tam", "Sir Bram").
 let private commonWords =
-    set [ "the"; "a"; "an"; "of"; "old"; "young"; "big"; "little"; "sir"; "lady"; "lord"; "dame"; "master"; "mistress"
-          "captain"; "brother"; "sister"; "mother"; "father"; "mr"; "mrs"; "ms"; "miss" ]
+    set
+        [ "the"
+          "a"
+          "an"
+          "of"
+          "old"
+          "young"
+          "big"
+          "little"
+          "sir"
+          "lady"
+          "lord"
+          "dame"
+          "master"
+          "mistress"
+          "captain"
+          "brother"
+          "sister"
+          "mother"
+          "father"
+          "mr"
+          "mrs"
+          "ms"
+          "miss" ]
 
 /// Ways a character is named: their whole name, and each word of it that names them on its own ("Grey Wolf": "grey",
 /// "wolf"; "Old Tam": "tam"; "The Ferryman": "ferryman").
@@ -50,14 +71,26 @@ let private namesOf (character: Character) =
 let private named (text: string) (character: Character) = namesOf character |> List.exists (mentions text)
 
 let private conditionWords =
-    [ Blinded; Charmed; Deafened; Frightened; Grappled; Incapacitated; Invisible; Paralyzed; Petrified; Poisoned; Prone; Restrained; Stunned; Unconscious ]
+    [ Blinded
+      Charmed
+      Deafened
+      Frightened
+      Grappled
+      Incapacitated
+      Invisible
+      Paralyzed
+      Petrified
+      Poisoned
+      Prone
+      Restrained
+      Stunned
+      Unconscious ]
     |> List.map (string >> lower)
 
 /// A pool's name as words ("second-wind" -> "second wind").
 let private poolWords (name: string) = lower (name.Replace('-', ' '))
 
-let private isSlotPool (name: string) =
-    name = Spellcasting.pactPool || name.StartsWith "spell-slots-"
+let private isSlotPool (name: string) = name = Spellcasting.pactPool || name.StartsWith "spell-slots-"
 
 /// The SRD spell the question asks about: its name stands in the question, and the question is about a spell
 /// ("what does Fire Bolt do?", "can I cast Light?"), so "is there any light?" stays with the DM.
@@ -67,8 +100,7 @@ let private spellAsked (text: string) =
 
     // "What is" counts only right before the spell's name ("what is fire bolt?"), so "what is the light in the
     // tower?" stays with the DM.
-    let askedAbout (name: string) =
-        aboutSpells || [ $"what is {name}"; $"what's {name}" ] |> List.exists text.Contains
+    let askedAbout (name: string) = aboutSpells || [ $"what is {name}"; $"what's {name}" ] |> List.exists text.Contains
 
     Spells.spells
     |> List.filter (fun spell ->
@@ -92,12 +124,18 @@ let private topicOf (party: Character list) (text: string) =
     match spellAsked text with
     | Some key -> Some(SpellRules key)
     | None ->
-        if has [ "slot"; "slots"; "pact slots" ] then Some Slots
-        elif has [ "hit dice"; "hit die" ] then Some HitDice
-        elif has [ "hp"; "hit points"; "hit point"; "health" ] then Some HitPoints
-        elif has ("condition" :: "conditions" :: "exhaustion" :: "exhausted" :: conditionWords) then Some Conditions
-        elif has [ "spells"; "cantrips" ] then Some KnownSpells
-        else pool |> Option.map Uses
+        if has [ "slot"; "slots"; "pact slots" ] then
+            Some Slots
+        elif has [ "hit dice"; "hit die" ] then
+            Some HitDice
+        elif has [ "hp"; "hit points"; "hit point"; "health" ] then
+            Some HitPoints
+        elif has ("condition" :: "conditions" :: "exhaustion" :: "exhausted" :: conditionWords) then
+            Some Conditions
+        elif has [ "spells"; "cantrips" ] then
+            Some KnownSpells
+        else
+            pool |> Option.map Uses
 
 let private plural (count: int) (one: string) (many: string) = if count = 1 then $"{count} {one}" else $"{count} {many}"
 
@@ -135,8 +173,7 @@ let private damageText (damage: Spells.SpellDamage) =
     $"{Dice.format damage.Dice}{modifier} {lower (string damage.Type)} damage"
 
 let private effectText (effect: Spells.SpellEffect) =
-    let conditions (list: Condition list) =
-        list |> List.map (string >> lower) |> String.concat " and "
+    let conditions (list: Condition list) = list |> List.map (string >> lower) |> String.concat " and "
 
     match effect with
     | Spells.SpellAttack attack ->
@@ -147,7 +184,8 @@ let private effectText (effect: Spells.SpellEffect) =
     | Spells.ForcedSave save ->
         let failed =
             [ yield! save.Damage |> Option.map damageText |> Option.toList
-              if not save.OnFail.IsEmpty then $"the target is {conditions save.OnFail}" ]
+              if not save.OnFail.IsEmpty then
+                  $"the target is {conditions save.OnFail}" ]
             |> String.concat " and "
 
         let half = if save.Half && save.Damage.IsSome then " (half the damage on a success)" else ""
@@ -166,8 +204,11 @@ let private spellText (party: Character list) (key: string) =
         let level =
             let school = lower (string spell.School)
             let article = if "aeiou".Contains school[0] then "an" else "a"
-            if spell.Level = 0 then $"{article} {school} cantrip"
-            else $"a {ordinal spell.Level}-level {school} spell"
+
+            if spell.Level = 0 then
+                $"{article} {school} cantrip"
+            else
+                $"a {ordinal spell.Level}-level {school} spell"
 
         let duration =
             match spell.Duration with
@@ -189,11 +230,7 @@ let private spellText (party: Character list) (key: string) =
             $"{spell.Name} is {level}. Casting time {castingText spell.CastingTime}, range {rangeText spell.Range}, duration {duration}. It is {effectText spell.Effect} {who}"
 
 let private slotsText (character: Character) =
-    let pools =
-        character.Resources
-        |> Map.toList
-        |> List.filter (fst >> isSlotPool)
-        |> List.sortBy fst
+    let pools = character.Resources |> Map.toList |> List.filter (fst >> isSlotPool) |> List.sortBy fst
 
     if pools.IsEmpty then
         $"{character.Name} casts no spells."
@@ -241,8 +278,7 @@ let private spellsText (character: Character) =
         let cantrips = names (fun spell -> spell.Level = 0)
         let levelled = names (fun spell -> spell.Level > 0)
 
-        let part title (list: string list) =
-            if list.IsEmpty then [] else [ $"""{title}: {String.concat ", " list}""" ]
+        let part title (list: string list) = if list.IsEmpty then [] else [ $"""{title}: {String.concat ", " list}""" ]
 
         match part "cantrips" cantrips @ part "spells" levelled with
         | [] -> $"{character.Name} has no spells ready."
@@ -299,7 +335,10 @@ let answer (world: World) (speaker: CharacterId option) (question: string) : str
         | Some HitDice -> each hitDiceText
         | Some Slots ->
             // Asked of the whole party, only the casters answer (unless nobody casts).
-            let casters = speakers |> List.filter (fun character -> character.Resources |> Map.exists (fun name _ -> isSlotPool name))
+            let casters =
+                speakers
+                |> List.filter (fun character -> character.Resources |> Map.exists (fun name _ -> isSlotPool name))
+
             let asked = if speakers = party && not casters.IsEmpty then casters else speakers
             Some(asked |> List.map slotsText |> String.concat " ")
         | Some KnownSpells ->
@@ -394,19 +433,33 @@ let private restates (world: World) (op: Op) =
     match op with
     | SetFact(key, value) -> world.Facts.TryFind(Slug.ofName key) = Some value
     | AddLore text -> world.Lore |> List.contains text
-    | UpdateDescription(Character id, text) -> world.Characters.TryFind id |> Option.exists (fun character -> character.Description = text)
+    | UpdateDescription(Character id, text) ->
+        world.Characters.TryFind id |> Option.exists (fun character -> character.Description = text)
     | UpdateDescription(Item id, text) -> world.Items.TryFind id |> Option.exists (fun item -> item.Description = text)
     | _ -> false
 
 let settle (world: World) (question: string) (answer: string) (facts: TableFact list) : Aside =
     // What only restates the world is dropped, not refused: an answer from what is known adds nothing.
     let requested = facts |> List.map (opOf world) |> List.filter (restates world >> not)
-    let refusedByCode = requested |> List.choose (fun op -> match told world op with [] -> None | errors -> Some { Op = op; Errors = errors })
+
+    let refusedByCode =
+        requested
+        |> List.choose (fun op ->
+            match told world op with
+            | [] -> None
+            | errors -> Some { Op = op; Errors = errors })
 
     let events, rejected =
         if refusedByCode.IsEmpty then
             let noDice = Rng.fixedRolls []
-            let _, events, rejected = Decide.applyOps { Rng = noDice; AttackedThisPage = Set.empty } world requested
+
+            let _, events, rejected =
+                Decide.applyOps
+                    { Rng = noDice
+                      AttackedThisPage = Set.empty }
+                    world
+                    requested
+
             events, rejected
         else
             [], refusedByCode

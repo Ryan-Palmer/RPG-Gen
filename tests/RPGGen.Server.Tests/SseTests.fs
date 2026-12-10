@@ -21,7 +21,9 @@ let tests =
               context.RequestAborted <- aborted.Token
               context.Response.Body <- new MemoryStream()
               let started = TaskCompletionSource<unit>(TaskCreationOptions.RunContinuationsAsynchronously)
-              let finish = TaskCompletionSource<Result<Page, string>>(TaskCreationOptions.RunContinuationsAsynchronously)
+
+              let finish =
+                  TaskCompletionSource<Result<Page, string>>(TaskCreationOptions.RunContinuationsAsynchronously)
 
               // A turn that emits, then waits (ignoring cancellation, as a page append would) until told to finish.
               let streaming =

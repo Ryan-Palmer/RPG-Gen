@@ -12,11 +12,13 @@ module RPGGen.Server.Chapters
 open RPGGen.Core
 
 type ChapterView =
-    { Number: int
-      Title: string
-      /// The chapter's first and last page numbers.
-      First: int
-      Last: int }
+    {
+        Number: int
+        Title: string
+        /// The chapter's first and last page numbers.
+        First: int
+        Last: int
+    }
 
 /// A chapter holds at least this many pages before another may begin.
 let minPages = 3
@@ -25,12 +27,17 @@ let private placeName (world: World) (id: LocationId) =
     world.Locations.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.location id)
 
 /// "The Vanishing Catch" -> "the Vanishing Catch", to follow "After".
-let private lowerArticle (title: string) =
-    if title.StartsWith "The " then "the " + title.Substring 4 else title
+let private lowerArticle (title: string) = if title.StartsWith "The " then "the " + title.Substring 4 else title
 
 /// The title of a chapter that begins on a page with `events`, given the world before it (`before`), the world after
 /// it (`after`), the places visited before it, and the events of the page before it.
-let private breakTitle (before: World) (after: World) (visited: Set<LocationId>) (previous: Event list) (events: Event list) =
+let private breakTitle
+    (before: World)
+    (after: World)
+    (visited: Set<LocationId>)
+    (previous: Event list)
+    (events: Event list)
+    =
     let newPlace =
         events
         |> List.choose (fun event ->
@@ -68,11 +75,13 @@ let private breakTitle (before: World) (after: World) (visited: Set<LocationId>)
     newPlace |> Option.orElse afterFight |> Option.orElse afterQuest
 
 type private Walk =
-    { World: World
-      Visited: Set<LocationId>
-      Previous: Event list
-      /// The chapters begun so far, latest first: (first page, title).
-      Begun: (int * string) list }
+    {
+        World: World
+        Visited: Set<LocationId>
+        Previous: Event list
+        /// The chapters begun so far, latest first: (first page, title).
+        Begun: (int * string) list
+    }
 
 let private step (walk: Walk) (page: Page) : Walk =
     let after = Evolve.fold walk.World (Evolve.pageEvents page)

@@ -19,7 +19,8 @@ let levelUp (character: Character) (level: int) : Event list =
                   ResourceGranted(
                       character.Id,
                       name,
-                      { pool with Current = max 0 (min pool.Max (existing.Current + pool.Max - existing.Max)) }
+                      { pool with
+                          Current = max 0 (min pool.Max (existing.Current + pool.Max - existing.Max)) }
                   )
               | None -> ResourceGranted(character.Id, name, pool) ]
 
@@ -48,8 +49,7 @@ let private lapse (world: World) (character: Character) =
         []
 
 /// Every feature in effect that has lapsed (a Rage whose bearer can no longer keep it).
-let lapses (world: World) =
-    world.Characters.Values |> Seq.toList |> List.collect (lapse world)
+let lapses (world: World) = world.Characters.Values |> Seq.toList |> List.collect (lapse world)
 
 /// Features whose time is up when the clock reaches `now`.
 let expiries (world: World) (now: int) =
@@ -73,8 +73,7 @@ let allyBeside (world: World) (attacker: Character) (target: Character) =
 
     match world.Combat with
     | Some combat ->
-        let sideOf id =
-            combat.Order |> List.tryFind (fun combatant -> combatant.Id = id) |> Option.map _.Side
+        let sideOf id = combat.Order |> List.tryFind (fun combatant -> combatant.Id = id) |> Option.map _.Side
 
         let targetClose =
             combat.Order
@@ -96,10 +95,8 @@ let sneakAttackApplies
     (advantage: Advantage)
     =
     Sheet.hasFeature attacker Features.SneakAttack
-    && weapon
-       |> Option.exists (fun data -> data.Ranged || data.Properties |> List.contains "finesse")
-    && (advantage = Advantage
-        || (advantage = Normal && allyBeside world attacker target))
+    && weapon |> Option.exists (fun data -> data.Ranged || data.Properties |> List.contains "finesse")
+    && (advantage = Advantage || (advantage = Normal && allyBeside world attacker target))
 
 /// Sneak Attack's extra dice: d6s from the Rogue table, doubled on a Critical Hit (SRD: "roll the attack's damage
 /// dice twice", and the extra dice are the attack's).

@@ -16,7 +16,15 @@ open RPGGen.Engine
 open RPGGen.Eval
 open RPGGen.Eval.Vision
 
-let private question kind (story: string) (image: string) (page: int option) (character: string option) (attribute: string option) control =
+let private question
+    kind
+    (story: string)
+    (image: string)
+    (page: int option)
+    (character: string option)
+    (attribute: string option)
+    control
+    =
     { Scenario = story
       Story = story
       Image = image
@@ -34,10 +42,14 @@ let private no = { P = Some 0.1; Count = None }
 let private count n = { P = None; Count = Some n }
 let private none = { P = None; Count = None }
 
-let private shownOnPage page who attribute = question Shown "s" $"pages/{page}.png" (Some page) (Some who) (Some attribute) false
+let private shownOnPage page who attribute =
+    question Shown "s" $"pages/{page}.png" (Some page) (Some who) (Some attribute) false
+
 let private presentOnPage page who = question Present "s" $"pages/{page}.png" (Some page) (Some who) None false
 let private figuresOnPage page = question Figures "s" $"pages/{page}.png" (Some page) None None false
-let private shownOnPortrait who attribute = question Shown "s" $"portraits/{who}.png" None (Some who) (Some attribute) false
+
+let private shownOnPortrait who attribute =
+    question Shown "s" $"portraits/{who}.png" None (Some who) (Some attribute) false
 
 /// Two pages: on page 1 Mira is drawn well and Bram is missing (one figure counted); on page 2 both are fine.
 let private sample =
@@ -84,14 +96,21 @@ type private FakeVision(logprobs: string -> (string * float) list) =
 
         let tops =
             logprobs body
-            |> List.map (fun (token, probability) -> {| token = token; logprob = log probability |})
+            |> List.map (fun (token, probability) ->
+                {| token = token
+                   logprob = log probability |})
             |> List.toArray
 
         let reply =
             JsonSerializer.Serialize
                 {| choices = [| {| logprobs = {| content = [| {| token = "x"; top_logprobs = tops |} |] |} |} |] |}
 
-        Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK, Content = new StringContent(reply, Encoding.UTF8, "application/json")))
+        Task.FromResult(
+            new HttpResponseMessage(
+                HttpStatusCode.OK,
+                Content = new StringContent(reply, Encoding.UTF8, "application/json")
+            )
+        )
 
 [<Tests>]
 let tests =
@@ -101,7 +120,12 @@ let tests =
               let doc = evalsDoc ()
               Expect.stringContains doc Prompts.visionRule "rule"
               Expect.stringContains doc (pinned (Prompts.presentQuestion "{Name}" "{looks}" [ "YES"; "NO" ])) "present"
-              Expect.stringContains doc (pinned (Prompts.shownQuestion "{Name}" [ "{others}" ] false "{attribute}" [ "YES"; "NO" ])) "shown"
+
+              Expect.stringContains
+                  doc
+                  (pinned (Prompts.shownQuestion "{Name}" [ "{others}" ] false "{attribute}" [ "YES"; "NO" ]))
+                  "shown"
+
               Expect.stringContains doc "Look at {Name}, the main figure." "the portrait line in full"
               Expect.stringContains doc (pinned Prompts.figuresQuestion) "figures"
           }
@@ -118,7 +142,10 @@ let tests =
           }
 
           test "too little mass on YES and NO, or a missing order, is unanswered" {
-              Expect.isNone (yesOf [ Some(Map [ "YES", 0.2; "NO", 0.1 ]); Some(Map [ "YES", 0.6; "NO", 0.3 ]) ]) "low mass"
+              Expect.isNone
+                  (yesOf [ Some(Map [ "YES", 0.2; "NO", 0.1 ]); Some(Map [ "YES", 0.6; "NO", 0.3 ]) ])
+                  "low mass"
+
               Expect.isNone (yesOf [ Some(Map [ "YES", 0.9; "NO", 0.1 ]); None ]) "no odds"
               Expect.isNone (yesOf []) "nothing"
           }
@@ -148,15 +175,26 @@ let tests =
           }
 
           test "a run with too many unanswered questions or a lenient control is not usable" {
-              let silent = sample |> List.map (fun (question, answer) -> question, (if question.Kind = Shown then none else answer))
+              let silent =
+                  sample
+                  |> List.map (fun (question, answer) -> question, (if question.Kind = Shown then none else answer))
+
               Expect.isFalse (score silent).Usable "unanswered"
-              let lenient = sample |> List.map (fun (question, answer) -> question, (if question.Control then yes else answer))
+
+              let lenient =
+                  sample |> List.map (fun (question, answer) -> question, (if question.Control then yes else answer))
+
               Expect.isFalse (score lenient).Usable "the control says yes"
           }
 
           test "the majority over repeats" {
               Expect.equal (majority [ yes; no; yes ]).P (Some 0.9) "two of three"
-              Expect.equal (majority [ { P = Some 0.4; Count = None }; { P = Some 0.7; Count = None } ]).P (Some 0.55) "a tie by the mean"
+
+              Expect.equal
+                  (majority [ { P = Some 0.4; Count = None }; { P = Some 0.7; Count = None } ]).P
+                  (Some 0.55)
+                  "a tie by the mean"
+
               Expect.equal (majority [ none; no ]).P (Some 0.1) "unanswered left out"
               Expect.equal (majority [ none; none ]) none "nothing answered"
               Expect.equal (majority [ count 2; count 4; count 3 ]).Count (Some 3) "median count"
@@ -183,17 +221,36 @@ let tests =
               let noise = judgeNoise lines
               Expect.equal (noise.Flips.Hits, noise.Flips.Of) (2, 3) "mira and the count flipped"
               Expect.floatClose Accuracy.high noise.LargestSpread 0.5 "0.9 to 0.4"
-              Expect.equal (flipsByClass lines |> Map.toList) [ PagePresent, 1; Recognisable, 1 ] "Mira present, so recognisable; the counts 2 and 3 both cover a cast of 2"
+
+              Expect.equal
+                  (flipsByClass lines |> Map.toList)
+                  [ PagePresent, 1; Recognisable, 1 ]
+                  "Mira present, so recognisable; the counts 2 and 3 both cover a cast of 2"
           }
 
           test "paired comparison and the call" {
               let before = verdicts sample
-              let improved = sample |> List.map (fun (question, answer) -> question, (if question.Kind = Shown && question.Page.IsSome then yes else answer))
+
+              let improved =
+                  sample
+                  |> List.map (fun (question, answer) ->
+                      question, (if question.Kind = Shown && question.Page.IsSome then yes else answer))
+
               let pairs = pairs before (verdicts improved)
-              Expect.equal (pairs[PageShown].Gained, pairs[PageShown].Lost, pairs[PageShown].Paired) (3, 0, 8) "three page attributes gained"
+
+              Expect.equal
+                  (pairs[PageShown].Gained, pairs[PageShown].Lost, pairs[PageShown].Paired)
+                  (3, 0, 8)
+                  "three page attributes gained"
+
               Expect.equal pairs[PortraitShown].Gained 0 "portraits unchanged"
               Expect.equal pairs[FiguresEnough].Paired 2 "both pages' counts"
-              Expect.equal (pairs[Recognisable].Paired, pairs[Recognisable].Gained) (4, 0) "slots: Bram on page 1 is still not present"
+
+              Expect.equal
+                  (pairs[Recognisable].Paired, pairs[Recognisable].Gained)
+                  (4, 0)
+                  "slots: Bram on page 1 is still not present"
+
               Expect.equal (pairs[CastAccurate].Paired, pairs[CastAccurate].Gained) (2, 0) "pages"
               Expect.equal (call [ 3; 4 ] 1 1) Better "beats the baselines' spread"
               Expect.equal (call [ 3; 1 ] 1 1) Noise "not against both"
@@ -210,14 +267,24 @@ let tests =
 
               let items = calibrationSample "run-1" many
               Expect.equal items.Length 60 "sixty"
-              Expect.equal (items |> List.filter (fun item -> item.Image.StartsWith "portraits/") |> List.length) 20 "twenty portraits"
+
+              Expect.equal
+                  (items |> List.filter (fun item -> item.Image.StartsWith "portraits/") |> List.length)
+                  20
+                  "twenty portraits"
+
               Expect.isTrue (items |> List.forall (fun item -> item.Answer = "")) "unanswered"
               Expect.equal (calibrationSample "run-1" many) items "fixed"
               Expect.isFalse (JsonSerializer.Serialize(items[0]).Contains "0.9") "the judge's answer is not in the file"
 
               let answered =
                   items
-                  |> List.mapi (fun index item -> { item with Answer = (if index < 10 then "yes" elif index < 20 then "unsure" else "no") })
+                  |> List.mapi (fun index item ->
+                      { item with
+                          Answer =
+                              (if index < 10 then "yes"
+                               elif index < 20 then "unsure"
+                               else "no") })
 
               let judged = agreement answered many
               Expect.equal judged.Agreement.Of 50 "unsure left out"
@@ -235,8 +302,14 @@ let tests =
               Expect.equal figures.Length pages.Length "one count per page"
 
               for page in pages do
-                  let cast = castOf pages page.Number |> List.map (fun character -> RPGGen.Core.Id.character character.Id)
-                  let present = asked |> List.filter (fun q -> q.Kind = Present && q.Page = Some page.Number) |> List.choose _.Character
+                  let cast =
+                      castOf pages page.Number |> List.map (fun character -> RPGGen.Core.Id.character character.Id)
+
+                  let present =
+                      asked
+                      |> List.filter (fun q -> q.Kind = Present && q.Page = Some page.Number)
+                      |> List.choose _.Character
+
                   Expect.equal present cast $"page {page.Number}: one Present per cast member, in reference order"
 
               let shown = asked |> List.filter (fun q -> q.Kind = Shown)
@@ -249,10 +322,17 @@ let tests =
 
               let controls = asked |> List.filter _.Control
               Expect.isNonEmpty controls "a control on each portrait"
-              Expect.isTrue (controls |> List.forall (fun q -> q.Page.IsNone && not (q.Image.EndsWith $"{Option.get q.Character}.png"))) "about someone else's portrait"
+
+              Expect.isTrue
+                  (controls
+                   |> List.forall (fun q -> q.Page.IsNone && not (q.Image.EndsWith $"{Option.get q.Character}.png")))
+                  "about someone else's portrait"
 
               let firstPage = asked |> List.findIndex (fun q -> q.Page.IsSome)
-              Expect.isTrue (asked |> List.skip firstPage |> List.forall (fun q -> q.Page.IsSome)) "portraits first, then pages"
+
+              Expect.isTrue
+                  (asked |> List.skip firstPage |> List.forall (fun q -> q.Page.IsSome))
+                  "portraits first, then pages"
           }
 
           testTask "asking sends the picture and both orders, and reads the odds" {
@@ -265,13 +345,21 @@ let tests =
                   // YES-first order gets 0.8/0.2, the reversed order 0.6/0.4.
                   let fake =
                       new FakeVision(fun body ->
-                          if body.Contains "YES: some figure" && body.IndexOf "YES: some figure" < body.IndexOf "NO: no figure" then
+                          if
+                              body.Contains "YES: some figure"
+                              && body.IndexOf "YES: some figure" < body.IndexOf "NO: no figure"
+                          then
                               [ "YES", 0.8; "NO", 0.2 ]
                           else
                               [ "NO", 0.4; " yes", 0.6 ])
 
                   let http = new HttpClient(fake)
-                  let q = { presentOnPage 3 "mira" with Asked = Prompts.yesNoOrders |> List.map (Prompts.presentQuestion "Mira" "a halfling"); Answers = [ "YES"; "NO" ] }
+
+                  let q =
+                      { presentOnPage 3 "mira" with
+                          Asked = Prompts.yesNoOrders |> List.map (Prompts.presentQuestion "Mira" "a halfling")
+                          Answers = [ "YES"; "NO" ] }
+
                   let! line = ask http Llm.defaults folder 2 q CancellationToken.None
                   Expect.equal fake.Bodies.Length 2 "one call per order"
                   Expect.floatClose Accuracy.high (Option.get line.P) 0.7 "averaged"

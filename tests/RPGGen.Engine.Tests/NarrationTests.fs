@@ -40,7 +40,9 @@ type StubChat(deltas: string seq) =
 /// An engine whose Narrator is the stub (the other agents are never called by an opening).
 let private engineWith (stub: StubChat) =
     let engine = Pipeline.create (new HttpClient()) Llm.defaults
-    { engine with Narrator = Llm.agent stub "narrator" Prompts.narrator 0.9f }
+
+    { engine with
+        Narrator = Llm.agent stub "narrator" Prompts.narrator 0.9f }
 
 let private open' (stub: StubChat) : Task<Result<RPGGen.Core.Page, string> * Pipeline.TurnEvent list> =
     task {
@@ -53,7 +55,7 @@ let private open' (stub: StubChat) : Task<Result<RPGGen.Core.Page, string> * Pip
 let private recordedNarrations () =
     IO.Directory.GetFiles(PipelineTests.cassette, "*.json")
     |> Array.toList
-    |> List.choose (fun path -> Json.deserialize<Cassette.Entry> (IO.File.ReadAllText path) |> Result.toOption)
+    |> List.choose (fun path -> Json.deserialize<Cassette.Entry>(IO.File.ReadAllText path) |> Result.toOption)
     |> List.filter (fun entry -> entry.Response.StartsWith "data:")
     |> List.map (fun entry ->
         entry.Response.Split('\n')
@@ -66,7 +68,10 @@ let private recordedNarrations () =
                 match choice.TryGetProperty "delta" with
                 | true, delta ->
                     match delta.TryGetProperty "content" with
-                    | true, content when content.ValueKind = Text.Json.JsonValueKind.String && content.GetString() <> "" -> 1
+                    | true, content when
+                        content.ValueKind = Text.Json.JsonValueKind.String && content.GetString() <> ""
+                        ->
+                        1
                     | _ -> 0
                 | _ -> 0)))
 
@@ -99,7 +104,11 @@ let tests =
 
               Expect.isFalse (events |> List.exists _.IsPageReady) "no PageReady"
               // The reader saw the deltas up to the cap, and nothing after it was asked for.
-              Expect.equal (events |> List.filter _.IsNarrationDelta |> List.length) Llm.maxProseDeltas "deltas up to the cap"
+              Expect.equal
+                  (events |> List.filter _.IsNarrationDelta |> List.length)
+                  Llm.maxProseDeltas
+                  "deltas up to the cap"
+
               Expect.isLessThanOrEqual stub.Produced (Llm.maxProseDeltas + 1) "nothing read past the cap"
               Expect.isTrue stub.Disposed "the stream (the HTTP response) was disposed"
           }
@@ -113,8 +122,7 @@ let tests =
 /// A chat client whose every (non-streamed) reply is `text`.
 type StubReply(text: string) =
     interface IChatClient with
-        member _.GetResponseAsync(_, _, _) =
-            Task.FromResult(ChatResponse(ChatMessage(ChatRole.Assistant, text)))
+        member _.GetResponseAsync(_, _, _) = Task.FromResult(ChatResponse(ChatMessage(ChatRole.Assistant, text)))
 
         member _.GetStreamingResponseAsync(_, _, _) = failwith "not streamed"
         member _.GetService(_, _) = null

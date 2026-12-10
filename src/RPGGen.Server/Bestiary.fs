@@ -12,28 +12,30 @@ open RPGGen.Core
 type PersonNote = { Page: int; Text: string }
 
 type PersonView =
-    { Id: string
-      Name: string
-      Visual: string
-      /// As last seen.
-      Description: string
-      /// hostile | indifferent | friendly, as last seen
-      Attitude: string
-      /// Turned friendly while the party was there.
-      Befriended: bool
-      /// alive | down | dead, as last seen
-      Life: string
-      /// slain | dead | fallen | fled | here | parted
-      Fate: string
-      /// The page that sealed the fate (slain, dead, fallen, fled).
-      FatePage: int option
-      Met: int
-      MetAt: string
-      LastSeen: int
-      LastSeenAt: string
-      Notes: PersonNote list
-      /// Their portrait, relative to the story folder, once it has been drawn.
-      Portrait: string option }
+    {
+        Id: string
+        Name: string
+        Visual: string
+        /// As last seen.
+        Description: string
+        /// hostile | indifferent | friendly, as last seen
+        Attitude: string
+        /// Turned friendly while the party was there.
+        Befriended: bool
+        /// alive | down | dead, as last seen
+        Life: string
+        /// slain | dead | fallen | fled | here | parted
+        Fate: string
+        /// The page that sealed the fate (slain, dead, fallen, fled).
+        FatePage: int option
+        Met: int
+        MetAt: string
+        LastSeen: int
+        LastSeenAt: string
+        Notes: PersonNote list
+        /// Their portrait, relative to the story folder, once it has been drawn.
+        Portrait: string option
+    }
 
 let private placeName (world: World) =
     world.Locations.TryFind world.PartyLocation |> Option.map _.Name |> Option.defaultValue ""
@@ -48,7 +50,10 @@ let private withParty (world: World) (id: CharacterId) =
     | None -> false
 
 /// One event of a page and the world on either side of it.
-type private Moment = { Event: Event; Before: World; After: World }
+type private Moment =
+    { Event: Event
+      Before: World
+      After: World }
 
 /// One page, the world on either side of it, and its events one by one.
 type private Step =
@@ -65,7 +70,15 @@ let private step (before: World) (page: Page) =
     { Page = page
       Before = before
       After = List.last worlds
-      Moments = List.map3 (fun event before after -> { Event = event; Before = before; After = after }) events (List.take events.Length worlds) (List.tail worlds) }
+      Moments =
+        List.map3
+            (fun event before after ->
+                { Event = event
+                  Before = before
+                  After = after })
+            events
+            (List.take events.Length worlds)
+            (List.tail worlds) }
 
 let private steps (pages: Page list) =
     pages
@@ -75,7 +88,8 @@ let private steps (pages: Page list) =
 /// Hidden when the page ends: unseen for the whole page. A character the Resolver creates and then tags hidden
 /// passes through an untagged moment between the two events; that moment must not count as meeting them.
 let private hiddenAtEnd (id: CharacterId) (step: Step) =
-    World.tryCharacter id step.After |> Option.exists (fun character -> character.Tags.Contains "hidden")
+    World.tryCharacter id step.After
+    |> Option.exists (fun character -> character.Tags.Contains "hidden")
 
 /// The events of a page that happened while they were with the party (just before or just after each one):
 /// nothing that happened to them once the party had left them, or before the party arrived.
@@ -86,8 +100,7 @@ let private seenEvents (id: CharacterId) (step: Step) =
         step.Moments |> List.filter (fun moment -> withParty moment.Before id || withParty moment.After id)
 
 /// Every state of the world during a page: before it, and after each of its events.
-let private states (step: Step) =
-    step.Before :: (step.Moments |> List.map _.After)
+let private states (step: Step) = step.Before :: (step.Moments |> List.map _.After)
 
 /// The party saw them on this page.
 let private seenOn (id: CharacterId) (step: Step) =
@@ -95,7 +108,10 @@ let private seenOn (id: CharacterId) (step: Step) =
 
 /// Where the party stood with them on a page: the first or the last place they were together.
 let private together (pick: (World -> bool) -> World list -> World option) (id: CharacterId) (step: Step) =
-    states step |> pick (fun world -> withParty world id) |> Option.map placeName |> Option.defaultValue ""
+    states step
+    |> pick (fun world -> withParty world id)
+    |> Option.map placeName
+    |> Option.defaultValue ""
 
 /// The world as the party last saw them on a page: its end if they were still there, else just after the last
 /// thing the party saw (they left, or the party did).
@@ -223,7 +239,8 @@ let private personView
       Notes =
         { Page = pageOf first
           Text = $"Met at {together List.tryFind id first}" }
-        :: (seen |> List.collect (fun step -> notesOn id step |> List.map (fun text -> { Page = pageOf step; Text = text })))
+        :: (seen
+            |> List.collect (fun step -> notesOn id step |> List.map (fun text -> { Page = pageOf step; Text = text })))
       Portrait = portraitOf id }
 
 /// Everyone the party has met, in the order they were met.

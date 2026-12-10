@@ -117,7 +117,8 @@ let tests =
                       })
           }
 
-          testTask "checking a command: a refused one gives its reason, a fitting one or free text is ok, nothing stored" {
+          testTask
+              "checking a command: a refused one gives its reason, a fitting one or free text is ok, nothing stored" {
               do!
                   withStory "checked" (fun services ->
                       task {

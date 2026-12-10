@@ -65,14 +65,19 @@ let private results (outcomes: JsonElement list) =
           match outcome with
           | Prop "Results" results ->
               for pair in results.EnumerateArray() do
-                  yield (text outcome "Input", pair[0].GetString() |> Option.ofObj |> Option.defaultValue ""), pair[1].GetBoolean()
+                  yield
+                      (text outcome "Input", pair[0].GetString() |> Option.ofObj |> Option.defaultValue ""),
+                      pair[1].GetBoolean()
           | _ ->
               let label = text outcome "Label"
               // The 8 Dec rule: a no-roll item that was refused is wrong (older runs scored it right).
               let ok = outcome.GetProperty("Correct").GetBoolean() && not (label = "no-roll" && refused outcome)
               yield (text outcome "Input", label), ok ]
     |> List.groupBy fst
-    |> List.map (fun (key, passes) -> key, { Right = passes |> List.filter snd |> List.length; Total = passes.Length })
+    |> List.map (fun (key, passes) ->
+        key,
+        { Right = passes |> List.filter snd |> List.length
+          Total = passes.Length })
     |> Map.ofList
 
 let private majority (tally: Tally) = tally.Right * 2 > tally.Total
@@ -91,9 +96,14 @@ let run (runsDir: string) (baseNames: string) (newNames: string) (all: bool) =
     let keys = Set.union (baseTallies.Keys |> Set.ofSeq) (newTallies.Keys |> Set.ofSeq)
 
     if not resolver then
-        printfn $"false refusals (non-refuse answers refused): base {falseRefusals baseOutcomes}, new {falseRefusals newOutcomes}"
+        printfn
+            $"false refusals (non-refuse answers refused): base {falseRefusals baseOutcomes}, new {falseRefusals newOutcomes}"
 
-    printfn "%-14s %8s %8s  (items right in a majority of repeats)" (if resolver then "label kind" else "class") "base" "new"
+    printfn
+        "%-14s %8s %8s  (items right in a majority of repeats)"
+        (if resolver then "label kind" else "class")
+        "base"
+        "new"
 
     for labelKind, kindKeys in keys |> Seq.groupBy (snd >> kind) |> Seq.sortBy fst do
         let count (tallies: Map<_, Tally>) =
@@ -109,8 +119,14 @@ let run (runsDir: string) (baseNames: string) (newNames: string) (all: bool) =
         [ for key in keys do
               let baseTally, newTally = baseTallies.TryFind key, newTallies.TryFind key
               let baseRight, newRight = baseTally |> Option.exists majority, newTally |> Option.exists majority
-              let tag = if newRight && not baseRight then "GAINED" elif baseRight && not newRight then "LOST" else ""
-              if (tag <> "" && baseTally.IsSome && newTally.IsSome) || all then yield tag, key, baseTally, newTally ]
+
+              let tag =
+                  if newRight && not baseRight then "GAINED"
+                  elif baseRight && not newRight then "LOST"
+                  else ""
+
+              if (tag <> "" && baseTally.IsSome && newTally.IsSome) || all then
+                  yield tag, key, baseTally, newTally ]
 
     for title in [ "GAINED"; "LOST" ] do
         let titled = changes |> List.filter (fun (tag, _, _, _) -> tag = title)

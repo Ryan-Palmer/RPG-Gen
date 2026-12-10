@@ -24,7 +24,13 @@ let private casters =
           Visual = "wizard"
           Description = "wizard"
           Class = "wizard"
-          Abilities = { Str = 8; Dex = 14; Con = 13; Int = 15; Wis = 12; Cha = 10 }
+          Abilities =
+            { Str = 8
+              Dex = 14
+              Con = 13
+              Int = 15
+              Wis = 12
+              Cha = 10 }
           Skills = [ Arcana; History ]
           Expertise = []
           Gear = []
@@ -60,7 +66,11 @@ let tests =
               let poisoned = Evolve.fold world [ ConditionAdded(mira, Poisoned, None) ]
               let text = Ask.answer poisoned (Some mira) "am I still poisoned?"
               Expect.equal text (Some "Mira is poisoned.") "poisoned"
-              Expect.equal (Ask.answer world (Some mira) "any conditions on Bram?") (Some "Bram has no conditions.") "none"
+
+              Expect.equal
+                  (Ask.answer world (Some mira) "any conditions on Bram?")
+                  (Some "Bram has no conditions.")
+                  "none"
           }
 
           test "spell slots on a level-1 caster, from Setup" {
@@ -116,8 +126,24 @@ let tests =
 
           test "every check offer is a command that parses" {
               let skills =
-                  [ Acrobatics; AnimalHandling; Arcana; Athletics; Deception; History; Insight; Intimidation; Investigation
-                    Medicine; Nature; Perception; Performance; Persuasion; Religion; SleightOfHand; Stealth; Survival ]
+                  [ Acrobatics
+                    AnimalHandling
+                    Arcana
+                    Athletics
+                    Deception
+                    History
+                    Insight
+                    Intimidation
+                    Investigation
+                    Medicine
+                    Nature
+                    Perception
+                    Performance
+                    Persuasion
+                    Religion
+                    SleightOfHand
+                    Stealth
+                    Survival ]
 
               for skill in skills do
                   let offer = Ask.checkOffer skill
@@ -163,17 +189,41 @@ let private genFacts (current: World) =
         return! Gen.listOfLength count (genFact current)
     }
 
-let private blank : Page =
-    { Number = 0; Input = ""; Actions = []; Rolls = []; Round = None; Defaulted = None; Requested = []; Rejected = []
-      Repaired = false; Asides = None; FirstOps = None; FirstRejected = None; Events = []; Beat = ""; Summary = ""
-      Narration = ""; Shot = None; ImagePrompt = None; Image = None; Audio = None; Timings = Map.empty }
+let private blank: Page =
+    { Number = 0
+      Input = ""
+      Actions = []
+      Rolls = []
+      Round = None
+      Defaulted = None
+      Requested = []
+      Rejected = []
+      Repaired = false
+      Asides = None
+      FirstOps = None
+      FirstRejected = None
+      Events = []
+      Beat = ""
+      Summary = ""
+      Narration = ""
+      Shot = None
+      ImagePrompt = None
+      Image = None
+      Audio = None
+      Timings = Map.empty }
 
 /// The fixture's pages (setup, then a page of random ops), with asides settled one after another on the last page.
 let private genStory =
     gen {
         let! ops, seed = PropertyTests.genOps
         let after, events, _ = PropertyTests.run (ops, seed)
-        let pages = [ { blank with Events = setupEvents }; { blank with Number = 1; Events = events } ]
+
+        let pages =
+            [ { blank with Events = setupEvents }
+              { blank with
+                  Number = 1
+                  Events = events } ]
+
         let! askings = Gen.choose (0, 4)
 
         let ask (sofar: Gen<World * Aside list>) _ =
@@ -217,13 +267,20 @@ let asideTests =
               let again = Ask.settle known "how far?" "A day." [ Ask.Fact("Tower Distance", "a day") ]
               Expect.equal again.Answer Ask.cannotTell "refused"
               Expect.isEmpty again.Events "nothing set"
-              Expect.isFalse (again.Rejected |> List.exists (fun rejection -> rejection.Errors |> List.exists _.Contains("half a day"))) "the known value is not told"
+
+              Expect.isFalse
+                  (again.Rejected
+                   |> List.exists (fun rejection -> rejection.Errors |> List.exists _.Contains("half a day")))
+                  "the known value is not told"
           }
 
           test "a fact told again as it stands is dropped, not refused: nothing to add" {
               let told = Ask.settle world "how far?" "Half a day." [ Ask.Fact("tower-distance", "half a day") ]
               let known = Evolve.fold world told.Events
-              let again = Ask.settle known "how far?" "Half a day, as I said." [ Ask.Fact("tower-distance", "half a day") ]
+
+              let again =
+                  Ask.settle known "how far?" "Half a day, as I said." [ Ask.Fact("tower-distance", "half a day") ]
+
               Expect.equal again.Answer "Half a day, as I said." "answered"
               Expect.isEmpty again.Events "nothing new"
               Expect.isEmpty again.Rejected "nothing refused"
@@ -231,7 +288,10 @@ let asideTests =
 
           test "someone or something hidden here is not visible, so cannot be described" {
               let hidden =
-                  Evolve.fold world [ TagSet(Character(CharacterId "old-tam"), "hidden"); TagSet(Character(CharacterId "wolf"), "hidden") ]
+                  Evolve.fold
+                      world
+                      [ TagSet(Character(CharacterId "old-tam"), "hidden")
+                        TagSet(Character(CharacterId "wolf"), "hidden") ]
 
               let characters, _, _ = Ask.visible hidden
               Expect.isFalse (List.contains (CharacterId "old-tam") characters) "hidden Old Tam"
@@ -242,7 +302,11 @@ let asideTests =
 
           test "all or nothing: one refused fact sets none" {
               let aside =
-                  Ask.settle world "q" "a" [ Ask.Lore "the old kings sleep"; Ask.Describe(Character(CharacterId "ghost"), "pale") ]
+                  Ask.settle
+                      world
+                      "q"
+                      "a"
+                      [ Ask.Lore "the old kings sleep"; Ask.Describe(Character(CharacterId "ghost"), "pale") ]
 
               Expect.equal aside.Answer Ask.cannotTell "refused"
               Expect.isEmpty aside.Events "the lore is not kept either"
@@ -251,7 +315,13 @@ let asideTests =
           test "a place keeps its description; a person the party sees may be described" {
               let place = Ask.settle world "q" "a" [ Ask.Describe(Location world.PartyLocation, "wet") ]
               Expect.equal place.Answer Ask.cannotTell "a place"
-              let tam = Ask.settle world "q" "a" [ Ask.Describe(Character(CharacterId "old-tam"), "his boat is patched with tar") ]
+
+              let tam =
+                  Ask.settle
+                      world
+                      "q"
+                      "a"
+                      [ Ask.Describe(Character(CharacterId "old-tam"), "his boat is patched with tar") ]
 
               match tam.Events with
               | [ DescriptionUpdated(Character(CharacterId "old-tam"), text) ] ->
@@ -286,24 +356,47 @@ let asideTests =
               Expect.isEmpty aside.Events "the goal stays"
           }
 
-          testPropertyWithConfig storyConfig "asides fold after their page's events, and a kept aside only sets facts" (fun (pages: Page list, asides: Aside list) ->
-              let withAsides = pages |> List.mapi (fun index page -> if index = 1 then { page with Asides = Some asides } else page)
-              let expected = Evolve.fold (Evolve.ofPages pages) (asides |> List.collect _.Events)
-              Expect.equal (Evolve.ofPages withAsides) expected "the fold"
+          testPropertyWithConfig
+              storyConfig
+              "asides fold after their page's events, and a kept aside only sets facts"
+              (fun (pages: Page list, asides: Aside list) ->
+                  let withAsides =
+                      pages
+                      |> List.mapi (fun index page -> if index = 1 then { page with Asides = Some asides } else page)
 
-              for aside in asides do
-                  if aside.Events.IsEmpty then
-                      Expect.isTrue (aside.Answer = Ask.cannotTell || aside.Requested.IsEmpty) "refused, or nothing told"
+                  let expected = Evolve.fold (Evolve.ofPages pages) (asides |> List.collect _.Events)
+                  Expect.equal (Evolve.ofPages withAsides) expected "the fold"
 
-              match Invariants.check (Evolve.ofPages pages) (Evolve.ofPages withAsides) with
-              | [] -> ()
-              | broken -> failtestf "%A" broken)
+                  for aside in asides do
+                      if aside.Events.IsEmpty then
+                          Expect.isTrue
+                              (aside.Answer = Ask.cannotTell || aside.Requested.IsEmpty)
+                              "refused, or nothing told"
 
-          testPropertyWithConfig storyConfig "tearing out a page takes its asides with it" (fun (pages: Page list, asides: Aside list) ->
-              let next = { blank with Number = 2; Asides = Some asides }
-              let story = pages @ [ next ]
-              Expect.equal (Evolve.ofPages (List.take 2 story)) (Evolve.ofPages pages) "the page before, as it was")
+                  match Invariants.check (Evolve.ofPages pages) (Evolve.ofPages withAsides) with
+                  | [] -> ()
+                  | broken -> failtestf "%A" broken)
 
-          testPropertyWithConfig storyConfig "a page's world never depends on a later page's asides" (fun (pages: Page list, asides: Aside list) ->
-              let later = pages @ [ { blank with Number = 2; Asides = Some asides } ]
-              Expect.equal (Evolve.ofPages (List.take 1 later)) (Evolve.ofPages (List.take 1 pages)) "page 0") ]
+          testPropertyWithConfig
+              storyConfig
+              "tearing out a page takes its asides with it"
+              (fun (pages: Page list, asides: Aside list) ->
+                  let next =
+                      { blank with
+                          Number = 2
+                          Asides = Some asides }
+
+                  let story = pages @ [ next ]
+                  Expect.equal (Evolve.ofPages (List.take 2 story)) (Evolve.ofPages pages) "the page before, as it was")
+
+          testPropertyWithConfig
+              storyConfig
+              "a page's world never depends on a later page's asides"
+              (fun (pages: Page list, asides: Aside list) ->
+                  let later =
+                      pages
+                      @ [ { blank with
+                              Number = 2
+                              Asides = Some asides } ]
+
+                  Expect.equal (Evolve.ofPages (List.take 1 later)) (Evolve.ofPages (List.take 1 pages)) "page 0") ]

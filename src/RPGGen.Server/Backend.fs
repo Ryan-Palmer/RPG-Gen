@@ -29,22 +29,24 @@ let styleOf (beginning: Beginning) =
     | FromTale _ -> None
 
 type Backend =
-    { /// The tales a new story can begin from; the first is the default.
-      Tales: Tale list
-      /// Write the opening page (page 0) of a new story, given the story's header.
-      Opening: Beginning -> StoryHeader -> Emit -> CancellationToken -> Task<Result<Page, string>>
-      /// Write the next page from the player's input, given the story so far.
-      Turn: StoryHeader -> Page list -> string -> Emit -> CancellationToken -> Task<Result<Page, string>>
-      /// Three moves for a hesitating reader (#43), from the suggester's prompt (Suggest.prompt: the players' view
-      /// only). Never stored.
-      Suggest: string -> CancellationToken -> Task<Result<Schema.Suggestions, string>>
-      /// The DM's answer to a player's question between pages (#120), given the asker's schema (Schema.tableReply) and
-      /// prompt (Questions.prompt: the players' view only). The route settles and stores it (Ask.settle,
-      /// Store.appendAside); no time passes.
-      Ask: string -> string -> CancellationToken -> Task<Result<Schema.TableAnswer, string>>
-      /// A new world and party for the wizard's form from the world roller's prompt (#42: Prompts.rollWorldUser over the
-      /// reader's line). Never stored; Core checks it like any written world.
-      RollWorld: string -> CancellationToken -> Task<Result<Creation.WorldChoice, string>> }
+    {
+        /// The tales a new story can begin from; the first is the default.
+        Tales: Tale list
+        /// Write the opening page (page 0) of a new story, given the story's header.
+        Opening: Beginning -> StoryHeader -> Emit -> CancellationToken -> Task<Result<Page, string>>
+        /// Write the next page from the player's input, given the story so far.
+        Turn: StoryHeader -> Page list -> string -> Emit -> CancellationToken -> Task<Result<Page, string>>
+        /// Three moves for a hesitating reader (#43), from the suggester's prompt (Suggest.prompt: the players' view
+        /// only). Never stored.
+        Suggest: string -> CancellationToken -> Task<Result<Schema.Suggestions, string>>
+        /// The DM's answer to a player's question between pages (#120), given the asker's schema (Schema.tableReply) and
+        /// prompt (Questions.prompt: the players' view only). The route settles and stores it (Ask.settle,
+        /// Store.appendAside); no time passes.
+        Ask: string -> string -> CancellationToken -> Task<Result<Schema.TableAnswer, string>>
+        /// A new world and party for the wizard's form from the world roller's prompt (#42: Prompts.rollWorldUser over the
+        /// reader's line). Never stored; Core checks it like any written world.
+        RollWorld: string -> CancellationToken -> Task<Result<Creation.WorldChoice, string>>
+    }
 
 let tale (key: string) (spec: Setup.OpeningSpec) =
     { Key = key

@@ -20,8 +20,7 @@ let private withPage (events: Event list) (pages: Page list) : Page list =
             Round = None
             Events = events } ]
 
-let private plainPages count pages =
-    List.replicate count () |> List.fold (fun pages () -> withPage [] pages) pages
+let private plainPages count pages = List.replicate count () |> List.fold (fun pages () -> withPage [] pages) pages
 
 /// A new place, named `name`, and the party's move to it.
 let private arrive (id: string) (name: string) (pages: Page list) =
@@ -37,7 +36,9 @@ let private arrive (id: string) (name: string) (pages: Page list) =
 
 /// The fixture's opening, then the fake engine's three round pages (a fight won), as FakeFightTests makes them.
 let private fightAfter (pages: Page list) =
-    [ "Wolves! Mira draws her sword"; "Mira strikes the grey wolf again"; "Mira finishes the scarred wolf" ]
+    [ "Wolves! Mira draws her sword"
+      "Mira strikes the grey wolf again"
+      "Mira finishes the scarred wolf" ]
     |> List.fold
         (fun (pages: Page list) input ->
             match FakeFight.next (Evolve.ofPages pages) pages.Length input with
@@ -58,7 +59,8 @@ let private brief (chapters: ChapterView list) =
 let tests =
     testList
         "chapters"
-        [ test "the canned story: chapter I where it starts; the move on page 1 is too soon; the quest done on page 6 ends it" {
+        [ test
+              "the canned story: chapter I where it starts; the move on page 1 is too soon; the quest done on page 6 ends it" {
               Expect.equal
                   (brief (ofPages fixture.Pages))
                   [ 0, 6, "Cliff Foot"; 7, 8, "After the Vanishing Catch" ]
@@ -73,7 +75,9 @@ let tests =
           }
 
           test "a page begins a chapter or not by the pages up to it: every shorter story agrees with the whole" {
-              let pages = fixture.Pages |> arrive "salt-mill" "The Salt Mill" |> plainPages 3 |> fightAfter |> plainPages 2
+              let pages =
+                  fixture.Pages |> arrive "salt-mill" "The Salt Mill" |> plainPages 3 |> fightAfter |> plainPages 2
+
               let whole = ofPages pages
 
               for count in 1 .. pages.Length do
@@ -97,7 +101,11 @@ let tests =
               Expect.equal (ofPages pages |> List.map _.Title) [ "Cliff Foot"; "After the Vanishing Catch" ] "too soon"
 
               let later = fixture.Pages |> plainPages 1 |> arrive "salt-mill" "The Salt Mill"
-              Expect.equal (brief (ofPages later) |> List.last) (10, 10, "The Salt Mill") "page 10 is the chapter's fourth"
+
+              Expect.equal
+                  (brief (ofPages later) |> List.last)
+                  (10, 10, "The Salt Mill")
+                  "page 10 is the chapter's fourth"
 
               // Back to the Old Ferry Landing, where the party has stood: no chapter.
               let world = Evolve.ofPages later
@@ -109,7 +117,11 @@ let tests =
               // Pages 9-11 are the fight's rounds (page 9 is the chapter's third page: no break); page 12 follows it.
               let pages = fixture.Pages |> fightAfter |> plainPages 1
               let chapters = ofPages pages
-              Expect.equal (brief chapters |> List.last) (12, 12, "After the Battle at Old Ferry Landing") "after the fight"
+
+              Expect.equal
+                  (brief chapters |> List.last)
+                  (12, 12, "After the Battle at Old Ferry Landing")
+                  "after the fight"
 
               // A new place reached on a round page does not break the fight into chapters.
               let world = Evolve.ofPages (fixture.Pages |> plainPages 3)
@@ -131,7 +143,9 @@ let tests =
                       else
                           page)
 
-              Expect.isTrue (moved |> List.exists (fun page -> page.Number = 13 && page.Round.IsSome)) "page 13 is a round page"
+              Expect.isTrue
+                  (moved |> List.exists (fun page -> page.Number = 13 && page.Round.IsSome))
+                  "page 13 is a round page"
 
               Expect.isFalse
                   (ofPages moved |> List.exists (fun chapter -> chapter.First = 13 || chapter.First = 14))
@@ -141,11 +155,17 @@ let tests =
           test "the story view carries the chapters, and the players' view keeps them" {
               let view = StoryView.ofStory fixture
               Expect.equal (brief view.Chapters) (brief (ofPages fixture.Pages)) "same as the rule"
-              Expect.equal (beginningOn view.Chapters 7 |> Option.map _.Title) (Some "After the Vanishing Catch") "page 7"
+
+              Expect.equal
+                  (beginningOn view.Chapters 7 |> Option.map _.Title)
+                  (Some "After the Vanishing Catch")
+                  "page 7"
+
               Expect.isNone (beginningOn view.Chapters 3) "page 3 begins none"
           }
 
-          test "the bound book: a contents grouped by chapter, a chapter head and an illuminated initial where each begins" {
+          test
+              "the bound book: a contents grouped by chapter, a chapter head and an illuminated initial where each begins" {
               let html =
                   Bound.document
                       { Pictures = fun _ -> None

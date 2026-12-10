@@ -9,11 +9,9 @@ let private bram = CharacterId "bram"
 
 let private parse input = Commands.parse world mira input
 
-let private parsed input =
-    Expect.wantOk (parse input) $"{input} parses"
+let private parsed input = Expect.wantOk (parse input) $"{input} parses"
 
-let private refused input reason =
-    Expect.equal (parse input) (Error reason) $"{input} is refused"
+let private refused input reason = Expect.equal (parse input) (Error reason) $"{input} is refused"
 
 let private only input =
     match parsed input with
@@ -21,25 +19,39 @@ let private only input =
     | actions -> failtestf "%s: one action expected, got %A" input actions
 
 let private withCharacter (update: Character -> Character) (id: CharacterId) (current: World) =
-    { current with Characters = current.Characters.Add(id, update current.Characters[id]) }
+    { current with
+        Characters = current.Characters.Add(id, update current.Characters[id]) }
 
 /// The fixture with its one exit (up to the cave) hidden.
 let private hiddenExit =
     let here = world.Locations[world.PartyLocation]
 
     let exits =
-        here.Exits |> List.map (fun exit -> { exit with Tags = exit.Tags.Add "hidden" })
+        here.Exits
+        |> List.map (fun exit ->
+            { exit with
+                Tags = exit.Tags.Add "hidden" })
 
-    { world with Locations = world.Locations.Add(here.Id, { here with Exits = exits }) }
+    { world with
+        Locations = world.Locations.Add(here.Id, { here with Exits = exits }) }
 
 /// The fixture mid-fight: Mira and Bram against the wolf (close).
 let private fight =
     let combat =
         { Round = 1
           Order =
-            [ { Id = mira; Side = PartySide; Initiative = 15; Zone = None }
-              { Id = CharacterId "wolf"; Side = FoeSide; Initiative = 12; Zone = Some Close }
-              { Id = bram; Side = PartySide; Initiative = 8; Zone = None } ]
+            [ { Id = mira
+                Side = PartySide
+                Initiative = 15
+                Zone = None }
+              { Id = CharacterId "wolf"
+                Side = FoeSide
+                Initiative = 12
+                Zone = Some Close }
+              { Id = bram
+                Side = PartySide
+                Initiative = 8
+                Zone = None } ]
           Timers = []
           DeathSaves = Map.empty
           StartedOnPage = 1 }
@@ -98,7 +110,11 @@ let fightTests =
               | Ok [ action ] -> Expect.equal action.Kind (Yield "we yield") "default words"
               | other -> failtestf "%A" other
 
-              Expect.equal (line "/yield; bram: /dodge") (Error "fleeing or yielding is the whole party's order; give it alone") "alone"
+              Expect.equal
+                  (line "/yield; bram: /dodge")
+                  (Error "fleeing or yielding is the whole party's order; give it alone")
+                  "alone"
+
               Expect.equal (line "/flee") (Error "say more: /flee <exit>") "needs an exit"
           }
 
@@ -126,9 +142,18 @@ let fightTests =
 
           test "a downed member cannot be ordered" {
               let down =
-                  { fight with Characters = fight.Characters.Add(bram, { fight.Characters[bram] with Life = Down }) }
+                  { fight with
+                      Characters =
+                          fight.Characters.Add(
+                              bram,
+                              { fight.Characters[bram] with
+                                  Life = Down }
+                          ) }
 
-              Expect.equal (Commands.ofInput down "/dodge; bram: /dodge") (Some(Error "Bram cannot act right now")) "down"
+              Expect.equal
+                  (Commands.ofInput down "/dodge; bram: /dodge")
+                  (Some(Error "Bram cannot act right now"))
+                  "down"
           }
 
           test "completions offer the fight commands only in a fight" {
@@ -137,7 +162,9 @@ let fightTests =
               Expect.isTrue (verbsOf fight |> List.contains "flee") "flee in a fight"
               Expect.isFalse (verbsOf fight |> List.contains "rest") "no rest in a fight"
 
-              let attack = (Commands.completions fight).Actors.Head.Verbs |> List.find (fun verb -> verb.Verb = "attack")
+              let attack =
+                  (Commands.completions fight).Actors.Head.Verbs |> List.find (fun verb -> verb.Verb = "attack")
+
               Expect.equal (attack.Arguments.Head.Choices |> List.map _.Value) [ "Wolf" ] "only the foes in the fight"
               Expect.equal (attack.Arguments.Head.Choices.Head.Note) (Some "close") "with its zone"
           } ]
@@ -172,8 +199,15 @@ let tests =
           }
 
           test "a hidden exit is never accepted, with the same reason as no exit at all" {
-              Expect.equal (Commands.parse hiddenExit mira "/go ledge cave") (Error "there is no way ledge cave from here") "hidden"
-              Expect.equal (Commands.parse hiddenExit mira "/go up the slick rock") (Error "there is no way up the slick rock from here") "by label"
+              Expect.equal
+                  (Commands.parse hiddenExit mira "/go ledge cave")
+                  (Error "there is no way ledge cave from here")
+                  "hidden"
+
+              Expect.equal
+                  (Commands.parse hiddenExit mira "/go up the slick rock")
+                  (Error "there is no way up the slick rock from here")
+                  "by label"
           }
 
           test "/attack a target, with a held weapon or none" {
@@ -193,7 +227,12 @@ let tests =
 
           test "/use an item, alone or on someone or something" {
               Expect.equal (only "/use rope").Intent "Mira uses Rope" "alone"
-              Expect.equal (only "/use rope on tam").Intent "Mira uses Rope on Old Tam" "on a character, by a word of the name"
+
+              Expect.equal
+                  (only "/use rope on tam").Intent
+                  "Mira uses Rope on Old Tam"
+                  "on a character, by a word of the name"
+
               Expect.equal (only "/use rope on shortsword").Intent "Mira uses Rope on Shortsword" "on an item"
           }
 
@@ -218,7 +257,12 @@ let tests =
           test "/check a skill, for the actor or another party member, at Medium" {
               let action = only "/check perception"
               Expect.equal action.Actor mira "Mira"
-              Expect.equal action.Kind (Check("the player asked for a Perception check", SkillCheck Perception, Medium, Normal)) "kind"
+
+              Expect.equal
+                  action.Kind
+                  (Check("the player asked for a Perception check", SkillCheck Perception, Medium, Normal))
+                  "kind"
+
               let forBram = only "/check sleight of hand for Bram"
               Expect.equal forBram.Actor bram "for Bram"
               Expect.equal forBram.Intent "Bram makes a Sleight of Hand check" "intent"
@@ -246,26 +290,45 @@ let tests =
           }
 
           test "an unknown verb names the commands" {
-              refused "/dance" "there is no /dance command; the commands are /rest, /go, /attack, /use, /give, /check, /say"
+              refused
+                  "/dance"
+                  "there is no /dance command; the commands are /rest, /go, /attack, /use, /give, /check, /say"
+
               refused "/" "type a command after the slash: /rest, /go, /attack, /use, /give, /check, /say"
           }
 
           test "a party member who cannot act is refused; the turn's actor is the first who can" {
               let downed = world |> withCharacter (fun mira -> { mira with Life = Down }) mira
-              Expect.equal (Commands.parse downed mira "/attack wolf") (Error "Mira cannot act right now") "Mira is down"
-              Expect.equal (Commands.parse downed mira "/check stealth") (Error "Mira cannot act right now") "no check either"
+
+              Expect.equal
+                  (Commands.parse downed mira "/attack wolf")
+                  (Error "Mira cannot act right now")
+                  "Mira is down"
+
+              Expect.equal
+                  (Commands.parse downed mira "/check stealth")
+                  (Error "Mira cannot act right now")
+                  "no check either"
 
               match Commands.ofInput downed "/attack wolf" with
               | Some(Ok [ action ]) -> Expect.equal action.Actor bram "Bram acts"
               | other -> failtestf "expected Bram's attack, got %A" other
 
-              Expect.equal (Commands.parse world (CharacterId "old-tam") "/rest short") (Error "only the party acts on the player's word") "not party"
+              Expect.equal
+                  (Commands.parse world (CharacterId "old-tam") "/rest short")
+                  (Error "only the party acts on the player's word")
+                  "not party"
           }
 
           test "every accepted command gets through Mechanics without a refusal" {
               for input in
-                  [ "/rest short"; "/go cave"; "/attack wolf with shortsword"; "/use rope on tam"; "/give rope to bram"
-                    "/check stealth"; "/say tam \"hello\"" ] do
+                  [ "/rest short"
+                    "/go cave"
+                    "/attack wolf with shortsword"
+                    "/use rope on tam"
+                    "/give rope to bram"
+                    "/check stealth"
+                    "/say tam \"hello\"" ] do
                   let outcome = Mechanics.run (Rng.fixedRolls [ 12; 12; 12; 12 ]) world (parsed input)
 
                   let refusals = outcome.Rolls |> List.filter _.IsRefused
@@ -274,8 +337,16 @@ let tests =
 
           test "a command's actions read as prose for the Resolver and Narrator" {
               Expect.equal (Commands.said (parsed "/give rope to bram")) "Mira gives Rope to Bram." "said"
-              Expect.equal (Commands.said (parsed "/say tam \"Across?\"")) "Mira says to Old Tam: \"Across?\"" "a quote ends it"
-              Expect.equal (Commands.said (parsed "/go cave")) "Mira leads the party to Ledge Cave, up the slick rock." "the way"
+
+              Expect.equal
+                  (Commands.said (parsed "/say tam \"Across?\""))
+                  "Mira says to Old Tam: \"Across?\""
+                  "a quote ends it"
+
+              Expect.equal
+                  (Commands.said (parsed "/go cave"))
+                  "Mira leads the party to Ledge Cave, up the slick rock."
+                  "the way"
           }
 
           test "completions offer what the players can see, for each party member" {
@@ -286,18 +357,35 @@ let tests =
               let arguments verb = (miras.Verbs |> List.find (fun choices -> choices.Verb = verb)).Arguments
               let values (argument: Commands.Argument) = argument.Choices |> List.map _.Value
 
-              Expect.equal (miras.Verbs |> List.map _.Verb) [ "rest"; "go"; "attack"; "use"; "give"; "check"; "say" ] "verbs"
+              Expect.equal
+                  (miras.Verbs |> List.map _.Verb)
+                  [ "rest"; "go"; "attack"; "use"; "give"; "check"; "say" ]
+                  "verbs"
+
               Expect.equal (values (arguments "go").Head) [ "up the slick rock" ] "the exit"
-              Expect.equal (values (arguments "attack").Head |> List.sort) [ "Old Tam"; "Wolf" ] "targets: no companions"
+
+              Expect.equal
+                  (values (arguments "attack").Head |> List.sort)
+                  [ "Old Tam"; "Wolf" ]
+                  "targets: no companions"
+
               Expect.equal (values (List.item 1 (arguments "attack"))).Head "Shortsword" "weapons first"
               Expect.equal (List.item 1 (arguments "attack")).Keyword (Some "with") "keyword"
               Expect.containsAll (values (arguments "give").Head) [ "Rope"; "Shortsword" ] "what Mira holds"
-              Expect.equal (values (List.item 1 (arguments "give")) |> List.sort) [ "Bram"; "Old Tam"; "Wolf" ] "people here but Mira"
+
+              Expect.equal
+                  (values (List.item 1 (arguments "give")) |> List.sort)
+                  [ "Bram"; "Old Tam"; "Wolf" ]
+                  "people here but Mira"
+
               let skills = (arguments "check").Head.Choices
               Expect.equal skills.Length 18 "every skill"
 
               Expect.equal
-                  (skills |> List.takeWhile (fun skill -> skill.Note = Some "proficient") |> List.map _.Value |> List.sort)
+                  (skills
+                   |> List.takeWhile (fun skill -> skill.Note = Some "proficient")
+                   |> List.map _.Value
+                   |> List.sort)
                   [ "Acrobatics"; "Athletics"; "Perception"; "Stealth" ]
                   "Mira's proficient skills first"
 
@@ -310,21 +398,44 @@ let tests =
               Expect.isTrue (packed.Characters.ContainsKey second) "a second wolf"
 
               let oneDead = packed |> withCharacter (fun wolf -> { wolf with Life = Dead }) (CharacterId "wolf")
-              Expect.equal (Commands.parse oneDead mira "/attack wolf" |> Result.map (List.map _.Kind)) (Ok [ Attack(second, None) ]) "the live wolf"
 
-              Expect.equal (Commands.parse packed mira "/attack wolf" |> Result.map (List.map _.Kind)) (Ok [ Attack(CharacterId "wolf", None) ]) "the id"
-              Expect.equal (Commands.parse packed mira "/attack wolf-2" |> Result.map (List.map _.Kind)) (Ok [ Attack(second, None) ]) "the other id"
+              Expect.equal
+                  (Commands.parse oneDead mira "/attack wolf" |> Result.map (List.map _.Kind))
+                  (Ok [ Attack(second, None) ])
+                  "the live wolf"
+
+              Expect.equal
+                  (Commands.parse packed mira "/attack wolf" |> Result.map (List.map _.Kind))
+                  (Ok [ Attack(CharacterId "wolf", None) ])
+                  "the id"
+
+              Expect.equal
+                  (Commands.parse packed mira "/attack wolf-2" |> Result.map (List.map _.Kind))
+                  (Ok [ Attack(second, None) ])
+                  "the other id"
 
               Expect.equal
                   (Commands.parse packed mira "/give rope to wol")
                   (Error "\"wol\" could be Wolf (wolf) or Wolf (wolf-2); say which")
                   "a shared prefix is ambiguous, with ids"
 
-              let attack = (Commands.completions packed).Actors.Head.Verbs |> List.find (fun choices -> choices.Verb = "attack")
-              Expect.equal (attack.Arguments.Head.Choices |> List.map _.Value |> List.sort) [ "Old Tam"; "wolf"; "wolf-2" ] "ids for the wolves"
+              let attack =
+                  (Commands.completions packed).Actors.Head.Verbs
+                  |> List.find (fun choices -> choices.Verb = "attack")
 
-              let afterOne = (Commands.completions oneDead).Actors.Head.Verbs |> List.find (fun choices -> choices.Verb = "attack")
-              Expect.equal (afterOne.Arguments.Head.Choices |> List.map _.Value |> List.sort) [ "Old Tam"; "Wolf" ] "the dead wolf is not a target"
+              Expect.equal
+                  (attack.Arguments.Head.Choices |> List.map _.Value |> List.sort)
+                  [ "Old Tam"; "wolf"; "wolf-2" ]
+                  "ids for the wolves"
+
+              let afterOne =
+                  (Commands.completions oneDead).Actors.Head.Verbs
+                  |> List.find (fun choices -> choices.Verb = "attack")
+
+              Expect.equal
+                  (afterOne.Arguments.Head.Choices |> List.map _.Value |> List.sort)
+                  [ "Old Tam"; "Wolf" ]
+                  "the dead wolf is not a target"
           }
 
           test "completions never offer a hidden exit or a destroyed item" {
@@ -333,9 +444,24 @@ let tests =
               Expect.isEmpty go.Arguments.Head.Choices "no hidden exit"
 
               let ropeGone =
-                  { world with Items = world.Items.Add(ItemId "mira-rope", { world.Items[ItemId "mira-rope"] with Tags = Set [ "destroyed" ] }) }
+                  { world with
+                      Items =
+                          world.Items.Add(
+                              ItemId "mira-rope",
+                              { world.Items[ItemId "mira-rope"] with
+                                  Tags = Set [ "destroyed" ] }
+                          ) }
 
-              let give = (Commands.completions ropeGone).Actors.Head.Verbs |> List.find (fun choices -> choices.Verb = "give")
-              Expect.isFalse (give.Arguments.Head.Choices |> List.exists (fun choice -> choice.Value = "Rope")) "no destroyed rope"
-              Expect.equal (Commands.parse ropeGone mira "/give rope to bram") (Error "Mira does not hold a rope") "and not accepted"
+              let give =
+                  (Commands.completions ropeGone).Actors.Head.Verbs
+                  |> List.find (fun choices -> choices.Verb = "give")
+
+              Expect.isFalse
+                  (give.Arguments.Head.Choices |> List.exists (fun choice -> choice.Value = "Rope"))
+                  "no destroyed rope"
+
+              Expect.equal
+                  (Commands.parse ropeGone mira "/give rope to bram")
+                  (Error "Mira does not hold a rope")
+                  "and not accepted"
           } ]

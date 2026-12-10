@@ -9,8 +9,14 @@ open RPGGen.Server
 open RPGGen.Server.Backend
 
 let private tales: Tale list =
-    [ { Key = "compass"; Title = "The Silver Compass"; Genre = "coast"; Party = [ "Mira"; "Bram" ] }
-      { Key = "bell"; Title = "The Drowned Bell"; Genre = "canals"; Party = [ "Ysolde"; "Fenn" ] } ]
+    [ { Key = "compass"
+        Title = "The Silver Compass"
+        Genre = "coast"
+        Party = [ "Mira"; "Bram" ] }
+      { Key = "bell"
+        Title = "The Drowned Bell"
+        Genre = "canals"
+        Party = [ "Ysolde"; "Fenn" ] } ]
 
 let private rogue: Creation.PcChoice =
     { Name = "Wren"
@@ -44,26 +50,57 @@ let tests =
     testList
         "beginnings"
         [ test "an empty body begins the first tale; a key begins that tale" {
-              Expect.equal (Program.beginningOf tales "") (Ok("The Silver Compass", FromTale "compass")) "empty: the first"
-              Expect.equal (Program.beginningOf tales "{}") (Ok("The Silver Compass", FromTale "compass")) "{}: the first"
+              Expect.equal
+                  (Program.beginningOf tales "")
+                  (Ok("The Silver Compass", FromTale "compass"))
+                  "empty: the first"
 
               Expect.equal
-                  (Program.beginningOf tales (body { Tale = Some "bell"; World = None; Style = None }))
+                  (Program.beginningOf tales "{}")
+                  (Ok("The Silver Compass", FromTale "compass"))
+                  "{}: the first"
+
+              Expect.equal
+                  (Program.beginningOf
+                      tales
+                      (body
+                          { Tale = Some "bell"
+                            World = None
+                            Style = None }))
                   (Ok("The Drowned Bell", FromTale "bell"))
                   "the named tale"
           }
 
           test "an unknown tale or unreadable JSON is an error, never the first tale" {
               Expect.stringContains
-                  (Expect.wantError (Program.beginningOf tales (body { Tale = Some "nowhere"; World = None; Style = None })) "unknown key" |> String.concat "; ")
+                  (Expect.wantError
+                      (Program.beginningOf
+                          tales
+                          (body
+                              { Tale = Some "nowhere"
+                                World = None
+                                Style = None }))
+                      "unknown key"
+                   |> String.concat "; ")
                   "no tale"
                   "says which"
 
-              Expect.stringContains (Expect.wantError (Program.beginningOf tales "{\"World\": {\"Title\": 3}") "bad JSON" |> String.concat "; ") "unreadable" "unreadable"
+              Expect.stringContains
+                  (Expect.wantError (Program.beginningOf tales "{\"World\": {\"Title\": 3}") "bad JSON"
+                   |> String.concat "; ")
+                  "unreadable"
+                  "unreadable"
           }
 
           test "a written world becomes its opening spec, titled by the world" {
-              match Program.beginningOf tales (body { Tale = None; World = Some world; Style = None }) with
+              match
+                  Program.beginningOf
+                      tales
+                      (body
+                          { Tale = None
+                            World = Some world
+                            Style = None })
+              with
               | Ok(title, Written(spec, style)) ->
                   Expect.equal title "Mill Ford" "the world's title"
                   Expect.equal (spec.Party |> List.map _.Name) [ "Wren" ] "the party"
@@ -77,7 +114,14 @@ let tests =
           test "a written world with a style preset keeps its key, and the bible holds the preset's prompt (#10)" {
               let watercolour = (Illustrate.tryStyle "watercolour").Value
 
-              match Program.beginningOf tales (body { Tale = None; World = Some world; Style = Some "watercolour" }) with
+              match
+                  Program.beginningOf
+                      tales
+                      (body
+                          { Tale = None
+                            World = Some world
+                            Style = Some "watercolour" })
+              with
               | Ok(_, (Written(spec, style) as beginning)) ->
                   Expect.equal style (Some "watercolour") "the key"
                   Expect.equal (Backend.styleOf beginning) (Some "watercolour") "the header's style"
@@ -86,7 +130,12 @@ let tests =
 
               // The preset stands in for an empty ArtStyle, which Core would refuse on its own.
               Expect.isOk
-                  (Program.beginningOf tales (body { Tale = None; World = Some { world with ArtStyle = "" }; Style = Some "gouache" }))
+                  (Program.beginningOf
+                      tales
+                      (body
+                          { Tale = None
+                            World = Some { world with ArtStyle = "" }
+                            Style = Some "gouache" }))
                   "an empty written style with a preset"
 
               Expect.equal (Backend.styleOf (FromTale "compass")) None "a tale draws in its bible's style"
@@ -95,7 +144,12 @@ let tests =
           test "an unknown style preset is refused, with the world's other reasons (#10)" {
               let reasons =
                   Expect.wantError
-                      (Program.beginningOf tales (body { Tale = None; World = Some { world with Title = "" }; Style = Some "crayon" }))
+                      (Program.beginningOf
+                          tales
+                          (body
+                              { Tale = None
+                                World = Some { world with Title = "" }
+                                Style = Some "crayon" }))
                       "refused"
 
               let error = String.concat "; " reasons
@@ -104,8 +158,21 @@ let tests =
           }
 
           test "a written world that breaks the rules is refused with every reason" {
-              let bad = { world with Title = ""; Party = [ { rogue with Expertise = [] } ] }
-              let reasons = Expect.wantError (Program.beginningOf tales (body { Tale = None; World = Some bad; Style = None })) "refused"
+              let bad =
+                  { world with
+                      Title = ""
+                      Party = [ { rogue with Expertise = [] } ] }
+
+              let reasons =
+                  Expect.wantError
+                      (Program.beginningOf
+                          tales
+                          (body
+                              { Tale = None
+                                World = Some bad
+                                Style = None }))
+                      "refused"
+
               Expect.isGreaterThanOrEqual reasons.Length 2 "one reason per line"
               let error = String.concat "; " reasons
               Expect.stringContains error "title is empty" "the title"
@@ -113,7 +180,11 @@ let tests =
           }
 
           test "a world with a null or missing text field is refused, never a server error" {
-              let written = body { Tale = None; World = Some world; Style = None }
+              let written =
+                  body
+                      { Tale = None
+                        World = Some world
+                        Style = None }
 
               for broken in
                   [ written.Replace("\"Title\":\"Mill Ford\"", "\"Title\":null")
@@ -121,7 +192,12 @@ let tests =
                     written.Replace("\"Name\":\"Wren\"", "\"Name\":null") ] do
                   Expect.notEqual broken written "the test changed the body"
 
-                  match (try Ok(Program.beginningOf tales broken) with error -> Error error.Message) with
+                  match
+                      (try
+                          Ok(Program.beginningOf tales broken)
+                       with error ->
+                           Error error.Message)
+                  with
                   | Ok outcome -> Expect.isError outcome broken
                   | Error thrown -> failtest $"threw instead of refusing: {thrown}"
           }
@@ -131,10 +207,12 @@ let tests =
               Expect.equal offer.Classes.Length 12 "twelve classes"
               Expect.equal (offer.Abilities |> List.map _.Field) [ "Str"; "Dex"; "Con"; "Int"; "Wis"; "Cha" ] "fields"
               Expect.equal offer.StandardArray Creation.standardArray "the array"
+
               Expect.equal
                   (offer.Styles |> List.map _.Key)
                   [ "engraving"; "watercolour"; "gouache"; "ink-and-wash"; "illuminated" ]
                   "the style presets, the default first"
+
               Expect.equal (offer.MaxParty, offer.MaxTitle) (4, 60) "limits"
           }
 

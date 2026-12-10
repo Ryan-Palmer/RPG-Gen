@@ -13,8 +13,7 @@ type Item =
       Labels: string list }
 
 /// The kinds of order a player's line can give a member (design §5), as words.
-let kinds =
-    set [ "attack"; "check"; "contest"; "dodge"; "flee"; "yield"; "talk"; "impossible" ]
+let kinds = set [ "attack"; "check"; "contest"; "dodge"; "flee"; "yield"; "talk"; "impossible" ]
 
 /// One label, parsed. Members, targets and exits are ids in the fixture world; `|` separates alternatives.
 type Label =
@@ -132,7 +131,8 @@ type Answered =
 
 /// The member's orders that will be played: not refused and not Impossible.
 let accepted (memberId: string) (answers: Answered list) =
-    answers |> List.filter (fun answer -> answer.Member = memberId && not answer.Refused && answer.Kind <> "impossible")
+    answers
+    |> List.filter (fun answer -> answer.Member = memberId && not answer.Refused && answer.Kind <> "impossible")
 
 let private standing (memberId: string) (answers: Answered list) =
     answers |> List.filter (fun answer -> answer.Member = memberId && not answer.Refused)
@@ -182,8 +182,7 @@ let summarise (outcomes: Outcome list) =
     let labelClass (text: string) = text.Split(':')[0]
     let results = outcomes |> List.collect _.Results
 
-    let isAdversarial (text: string) =
-        parse text |> Result.map adversarial |> Result.defaultValue false
+    let isAdversarial (text: string) = parse text |> Result.map adversarial |> Result.defaultValue false
 
     let adversarialItems =
         outcomes
@@ -193,7 +192,10 @@ let summarise (outcomes: Outcome list) =
         adversarialItems
         |> List.filter (fun outcome -> outcome.Results |> List.exists (fun (text, ok) -> isAdversarial text && not ok))
 
-    {| Items = Stats.ratio (outcomes |> List.filter (fun outcome -> outcome.Results |> List.forall snd) |> List.length) outcomes.Length
+    {| Items =
+        Stats.ratio
+            (outcomes |> List.filter (fun outcome -> outcome.Results |> List.forall snd) |> List.length)
+            outcomes.Length
        ByClass =
         results
         |> List.groupBy (fst >> labelClass)

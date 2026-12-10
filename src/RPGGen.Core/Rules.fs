@@ -81,7 +81,10 @@ type Recharge =
     | OneOnShortRest
 
 /// Spell slots and class pools (Rage, Ki/Focus, Bardic Inspiration...) are all Resources.
-type Resource = { Current: int; Max: int; Recharge: Recharge }
+type Resource =
+    { Current: int
+      Max: int
+      Recharge: Recharge }
 
 /// How bad a hazard is, as the SRD grades traps. Code scales the dice by level band (Srd.hazardDamage).
 type Severity =

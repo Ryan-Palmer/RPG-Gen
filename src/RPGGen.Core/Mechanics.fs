@@ -12,7 +12,8 @@ type Outcome =
       Rested: bool }
 
 let private refuse (outcome: Outcome) actor reason =
-    { outcome with Rolls = outcome.Rolls @ [ Refused(actor, reason) ] }
+    { outcome with
+        Rolls = outcome.Rolls @ [ Refused(actor, reason) ] }
 
 let private commit (outcome: Outcome) roll events =
     { outcome with
@@ -27,7 +28,14 @@ let private names (character: Character) (text: string) =
 /// An attack whose target has passed its guards: the weapon (if any) must be held and not destroyed; then the roll,
 /// the damage on a hit, and an NPC target turns Hostile. Shared by the party's turn and a round page's turns, with
 /// `sources` for advantage from outside both sheets (a Dodge, a zone). Error is the refusal reason.
-let strike (rng: Rng) (world: World) (actor: Character) (target: Character) (weapon: ItemId option) (sources: Advantage list) =
+let strike
+    (rng: Rng)
+    (world: World)
+    (actor: Character)
+    (target: Character)
+    (weapon: ItemId option)
+    (sources: Advantage list)
+    =
     // A weapon, or any other held object as an improvised weapon (SRD); none means unarmed.
     let weaponHeld =
         result {
@@ -75,7 +83,8 @@ let private step (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
         | Dodge _
         | Flee _
         | Yield _ -> refuse outcome actor.Id "there is no fight"
-        | Check(_, kind, difficulty, advantage) -> commit outcome (Checks.check rng world actor kind difficulty advantage) []
+        | Check(_, kind, difficulty, advantage) ->
+            commit outcome (Checks.check rng world actor kind difficulty advantage) []
         | Contest(kind, opponentId, opposing) ->
             match world.Characters.TryFind opponentId with
             | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->
@@ -97,11 +106,15 @@ let private step (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
             | Some target ->
                 match strike rng world actor target weapon [] with
                 | Error reason -> refuse outcome actor.Id reason
-                | Ok(roll, events) -> { commit outcome roll events with Attacked = outcome.Attacked.Add target.Id }
+                | Ok(roll, events) ->
+                    { commit outcome roll events with
+                        Attacked = outcome.Attacked.Add target.Id }
         | TakeRest kind ->
             // One rest per page covers the whole party, however many members asked for it.
             let events = if outcome.Rested then [] else Decide.rest rng world kind
-            { commit outcome (Unrolled actor.Id) events with Rested = true }
+
+            { commit outcome (Unrolled actor.Id) events with
+                Rested = true }
 
 /// A very easy task (DC 5) succeeds without a roll (docs/rules-cuts.md, 8 Dec). The Interpreter chooses VeryEasy
 /// only for acts that need no roll: in six main-set runs, the confirmation runs and five story runs every one was
@@ -109,7 +122,9 @@ let private step (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
 /// resists something that happens to the character, which is not a trivial act.
 let settleTrivial (action: PlannedAction) =
     match action.Kind with
-    | AbilityOrSkillCheck(reason, _, VeryEasy) -> { action with Kind = NoRoll $"very easy, no roll needed ({reason})" }
+    | AbilityOrSkillCheck(reason, _, VeryEasy) ->
+        { action with
+            Kind = NoRoll $"very easy, no roll needed ({reason})" }
     | _ -> action
 
 /// Keep only the actions of characters the player's text names, unless it speaks for the group ("we", "they",
@@ -146,7 +161,8 @@ let dropUnasked (world: World) (input: string) (actions: PlannedAction list) =
             Cues.introductions voice
             |> List.exists (fun words ->
                 world.Party
-                |> List.exists (fun id -> world.Characters.TryFind id |> Option.exists (fun character -> names character words)))
+                |> List.exists (fun id ->
+                    world.Characters.TryFind id |> Option.exists (fun character -> names character words)))
 
         let speaker =
             if Cues.firstPerson.IsMatch voice && not speakerNamed then
@@ -158,7 +174,8 @@ let dropUnasked (world: World) (input: string) (actions: PlannedAction list) =
 
         // Drop only unnamed party members other than the speaker; anyone else is left for the party-only rule.
         actions
-        |> List.filter (fun action -> not (inParty action) || namedParty.Contains action.Actor || Some action.Actor = speaker)
+        |> List.filter (fun action ->
+            not (inParty action) || namedParty.Contains action.Actor || Some action.Actor = speaker)
 
 /// The roll check (8 Dec; DECISIONS): a separate call asks whether an Easy check needs a roll at all, and code
 /// drops the roll only when the model is sure in both option orders. These are the checks it may ask about:
@@ -193,7 +210,9 @@ let settleByOdds (action: PlannedAction) (odds: (float * float) option list) =
     | Check(reason, _, _, _), Some(_ :: _ as noRoll) when
         noRoll |> List.forall (fun probability -> probability >= rollCheckThreshold)
         ->
-        Some { action with Kind = NoRoll $"ordinary, no roll needed (p {List.min noRoll:F2}; {reason})" }
+        Some
+            { action with
+                Kind = NoRoll $"ordinary, no roll needed (p {List.min noRoll:F2}; {reason})" }
     | _ -> None
 
 /// The rest check (8 Dec; DECISIONS): the Interpreter often reads "we make camp for the night" as a search only,
@@ -223,7 +242,10 @@ let restVerdict (odds: Map<string, float> option list) =
         return!
             [ "LONG", LongRest; "SHORT", ShortRest ]
             |> List.tryPick (fun (answer, kind) ->
-                if orders |> List.forall (fun probability -> probability answer >= restThreshold) then Some kind else None)
+                if orders |> List.forall (fun probability -> probability answer >= restThreshold) then
+                    Some kind
+                else
+                    None)
     }
 
 /// Apply the verdict. A rest the Interpreter gave takes the verdict's kind (every rest on the page, since only the
@@ -238,8 +260,7 @@ let settleRest (world: World) (verdict: RestKind option) (actions: PlannedAction
             |> List.map (fun action -> if action.Kind.IsTakeRest then { action with Kind = TakeRest kind } else action),
             false
         else
-            let holds (test: Character -> bool) (id: CharacterId) =
-                world.Characters.TryFind id |> Option.exists test
+            let holds (test: Character -> bool) (id: CharacterId) = world.Characters.TryFind id |> Option.exists test
 
             // The first party member in the actions, else in the party, who passes `test`.
             let first test =
@@ -251,8 +272,7 @@ let settleRest (world: World) (verdict: RestKind option) (actions: PlannedAction
 
             // Someone who can act if anyone can; otherwise anyone not dead, since a rest needs nobody to act and
             // wakes the downed (Mechanics.step lets a Down member's rest through). A party all down still sleeps.
-            let actor =
-                first Sheet.canAct |> Option.orElse (first (fun character -> character.Life <> Dead))
+            let actor = first Sheet.canAct |> Option.orElse (first (fun character -> character.Life <> Dead))
 
             match actor with
             | None -> actions, false
@@ -262,7 +282,11 @@ let settleRest (world: World) (verdict: RestKind option) (actions: PlannedAction
                     | LongRest -> "The party settles down and sleeps through the night."
                     | ShortRest -> "The party rests for about an hour."
 
-                actions @ [ { Actor = who; Intent = intent; Kind = TakeRest kind } ], true
+                actions
+                @ [ { Actor = who
+                      Intent = intent
+                      Kind = TakeRest kind } ],
+                true
 
 /// On a page with a rest, the rest already advanced the clock (Decide.rest), but the Resolver asks for the time
 /// again on every rest page (29 of 29 in three story runs, 8 Dec; a prompt line did not change it). Splits its

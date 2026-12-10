@@ -42,7 +42,12 @@ let private stored () =
     root, stories, id
 
 /// POST the route with a question: the status and the reply's text.
-let private post (stories: Store.StoriesRoot) (backend: Backend.Backend) (id: string) (question: string) : Task<int * string> =
+let private post
+    (stories: Store.StoriesRoot)
+    (backend: Backend.Backend)
+    (id: string)
+    (question: string)
+    : Task<int * string> =
     task {
         let context = DefaultHttpContext()
 
@@ -70,7 +75,11 @@ let private replyOf (text: string) =
 let private unchanged (stories: Store.StoriesRoot) (id: string) =
     match Store.load stories id with
     | Ok story ->
-        Expect.equal (story.Pages |> List.map (fun page -> { page with Asides = None })) Fixture.story.Pages "no page written"
+        Expect.equal
+            (story.Pages |> List.map (fun page -> { page with Asides = None }))
+            Fixture.story.Pages
+            "no page written"
+
         Expect.equal story.World.Clock Fixture.story.World.Clock "no time passed"
         story.Pages |> List.collect (fun page -> page.Asides |> Option.defaultValue [])
     | Error error -> failtest error
@@ -97,12 +106,20 @@ let tests =
                   | [ aside ] ->
                       Expect.equal aside.Question "how far is the tower?" "the question"
                       Expect.equal aside.Answer reply.Answer "the answer"
-                      Expect.equal aside.Events [ FactSet(FakeEngine.towerFact, "half a day's walk north, past the old ford") ] "the fact"
+
+                      Expect.equal
+                          aside.Events
+                          [ FactSet(FakeEngine.towerFact, "half a day's walk north, past the old ford") ]
+                          "the fact"
                   | other -> failtestf "one aside expected: %A" other
 
                   // The fact is in the world, so later pages' state slice holds it.
                   let story = Expect.wantOk (Store.load stories id) "loads"
-                  Expect.equal (story.World.Facts.TryFind FakeEngine.towerFact) (Some "half a day's walk north, past the old ford") "in the world"
+
+                  Expect.equal
+                      (story.World.Facts.TryFind FakeEngine.towerFact)
+                      (Some "half a day's walk north, past the old ford")
+                      "in the world"
 
                   // Asked again: answered from what was told, and nothing new.
                   let! _, again = post stories (asking calls) id "how far is the tower?"
@@ -146,8 +163,15 @@ let tests =
 
                   let forked = Expect.wantOk (Store.fork stories id last 7UL DateTimeOffset.UtcNow) "forked"
                   let child = Expect.wantOk (Store.load stories forked.Id) "the fork loads"
-                  Expect.equal (child.World.Facts.TryFind FakeEngine.towerFact) (Some "half a day's walk north, past the old ford") "carried"
-                  let earlier = Expect.wantOk (Store.fork stories id (last - 1) 8UL DateTimeOffset.UtcNow) "forked earlier"
+
+                  Expect.equal
+                      (child.World.Facts.TryFind FakeEngine.towerFact)
+                      (Some "half a day's walk north, past the old ford")
+                      "carried"
+
+                  let earlier =
+                      Expect.wantOk (Store.fork stories id (last - 1) 8UL DateTimeOffset.UtcNow) "forked earlier"
+
                   let before = Expect.wantOk (Store.load stories earlier.Id) "loads"
                   Expect.isNone (before.World.Facts.TryFind FakeEngine.towerFact) "not before its page"
 
@@ -254,7 +278,10 @@ let tests =
           test "someone hidden with the party is neither in the asker's schema nor in what it may describe" {
               let world = Fixture.story.World
 
-              match World.present world |> List.tryFind (fun character -> not (world.Party |> List.contains character.Id)) with
+              match
+                  World.present world
+                  |> List.tryFind (fun character -> not (world.Party |> List.contains character.Id))
+              with
               | None -> failtest "the fixture should have someone with the party"
               | Some other ->
                   let id = Id.character other.Id

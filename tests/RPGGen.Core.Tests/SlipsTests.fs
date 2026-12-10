@@ -23,9 +23,20 @@ let tests =
           test "a damaging Fall covers its faller; a short one does not, and others are still asked about" {
               let bruise = Damage(mira, "the fall", Nuisance, Bludgeoning)
               let other = Damage(bram, "a falling stone", Deadly, Bludgeoning)
-              Expect.isNone (Slips.askedAbout [ Fall(mira, 30, "off the cliff"); bruise; other ] bruise) "covered by a 30-foot fall"
-              Expect.equal (Slips.askedAbout [ Fall(mira, 30, "off the cliff"); bruise; other ] other) (Some bram) "someone else"
-              Expect.equal (Slips.askedAbout [ Fall(mira, 5, "off a wall"); bruise ] bruise) (Some mira) "a 5-foot fall does no damage"
+
+              Expect.isNone
+                  (Slips.askedAbout [ Fall(mira, 30, "off the cliff"); bruise; other ] bruise)
+                  "covered by a 30-foot fall"
+
+              Expect.equal
+                  (Slips.askedAbout [ Fall(mira, 30, "off the cliff"); bruise; other ] other)
+                  (Some bram)
+                  "someone else"
+
+              Expect.equal
+                  (Slips.askedAbout [ Fall(mira, 5, "off a wall"); bruise ] bruise)
+                  (Some mira)
+                  "a 5-foot fall does no damage"
           }
 
           test "SLIP must win every order by the threshold; any missing odds keep the Damage" {

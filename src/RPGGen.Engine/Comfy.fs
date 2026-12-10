@@ -34,7 +34,9 @@ type Node =
 type Graph = Node list
 
 let node name nodeClass inputs =
-    { Name = name; Class = nodeClass; Inputs = inputs }
+    { Name = name
+      Class = nodeClass
+      Inputs = inputs }
 
 /// A node's first output.
 let link name = Link(name, 0)
@@ -99,8 +101,7 @@ type Progress =
     | Failed of error: string
 
 /// The start of a reply, for an error message.
-let private clip (body: string) =
-    if body.Length <= 300 then body else body.Substring(0, 300) + "..."
+let private clip (body: string) = if body.Length <= 300 then body else body.Substring(0, 300) + "..."
 
 let private parse (body: string) =
     try
@@ -123,14 +124,12 @@ let private text (element: JsonElement) =
 let private items (element: JsonElement) =
     if element.ValueKind = JsonValueKind.Array then element.EnumerateArray() |> List.ofSeq else []
 
-let private textAt name element =
-    property name element |> Option.bind text
+let private textAt name element = property name element |> Option.bind text
 
 /// /prompt's reply: the prompt id, or the validation error ComfyUI gave (with the node errors).
 let readQueued (status: int) (body: string) : Result<string, string> =
     match status, parse body with
-    | 200, Ok root ->
-        textAt "prompt_id" root |> Result.requireSome $"/prompt replied without a prompt_id: {clip body}"
+    | 200, Ok root -> textAt "prompt_id" root |> Result.requireSome $"/prompt replied without a prompt_id: {clip body}"
     | _, Ok root ->
         let message =
             property "error" root
@@ -209,13 +208,15 @@ let readUploaded (body: string) : Result<string, string> =
 // ---------- Client ----------
 
 type Settings =
-    { Address: Uri
-      /// Between two /history reads.
-      Poll: TimeSpan
-      /// One image, queue to finish. Generous: the first image loads FLUX.3 from disk and encodes text on the CPU.
-      ImageTimeout: TimeSpan
-      /// After /free, how long the GPU's memory may take to come back.
-      FreeTimeout: TimeSpan }
+    {
+        Address: Uri
+        /// Between two /history reads.
+        Poll: TimeSpan
+        /// One image, queue to finish. Generous: the first image loads FLUX.3 from disk and encodes text on the CPU.
+        ImageTimeout: TimeSpan
+        /// After /free, how long the GPU's memory may take to come back.
+        FreeTimeout: TimeSpan
+    }
 
 let defaults =
     { Address = Uri "http://127.0.0.1:8188"
@@ -224,10 +225,12 @@ let defaults =
       FreeTimeout = TimeSpan.FromSeconds 30.0 }
 
 type Client =
-    { Http: HttpClient
-      Settings: Settings
-      /// Sent with every prompt (ComfyUI uses it to address progress messages).
-      ClientId: string }
+    {
+        Http: HttpClient
+        Settings: Settings
+        /// Sent with every prompt (ComfyUI uses it to address progress messages).
+        ClientId: string
+    }
 
 let client (http: HttpClient) (settings: Settings) =
     { Http = http
@@ -248,15 +251,16 @@ let private exchange (client: Client) (request: unit -> HttpRequestMessage) (ct:
         with
         | :? OperationCanceledException when ct.IsCancellationRequested -> return Error "cancelled"
         | :? OperationCanceledException -> return Error "the HTTP request timed out"
-        | :? HttpRequestException as error -> return Error $"ComfyUI not reachable at {client.Settings.Address}: {error.Message}"
+        | :? HttpRequestException as error ->
+            return Error $"ComfyUI not reachable at {client.Settings.Address}: {error.Message}"
         | error -> return Error $"ComfyUI request failed: {error.Message}"
     }
 
 let private exchangeText client request ct =
-    exchange client request ct |> TaskResult.map (fun (status, bytes) -> status, Encoding.UTF8.GetString bytes)
+    exchange client request ct
+    |> TaskResult.map (fun (status, bytes) -> status, Encoding.UTF8.GetString bytes)
 
-let private get (client: Client) (path: string) =
-    fun () -> new HttpRequestMessage(HttpMethod.Get, url client path)
+let private get (client: Client) (path: string) = fun () -> new HttpRequestMessage(HttpMethod.Get, url client path)
 
 let private postJson (client: Client) (path: string) (json: string) =
     fun () ->
@@ -363,8 +367,12 @@ let wait (client: Client) (promptId: string) (ct: CancellationToken) =
                     // A read cut short by the limit itself says nothing about ComfyUI.
                     | Error _ when limit.IsCancellationRequested -> waiting
                     | Error error -> { waiting with LastError = Some error }
-                    | Ok(Succeeded images) -> { waiting with Finished = Some(Ok images) }
-                    | Ok(Failed error) -> { waiting with Finished = Some(Error error) })
+                    | Ok(Succeeded images) ->
+                        { waiting with
+                            Finished = Some(Ok images) }
+                    | Ok(Failed error) ->
+                        { waiting with
+                            Finished = Some(Error error) })
                 { LastError = None; Finished = None }
             |> TaskSeq.takeWhileInclusive (fun waiting -> waiting.Finished.IsNone)
             |> TaskSeq.tryLast
@@ -398,7 +406,10 @@ let run (client: Client) (graph: Graph) (ct: CancellationToken) =
         let! images = wait client promptId ct
         let! image = List.tryHead images |> Result.requireSome "the prompt finished without an image"
         let! bytes = view client image ct
-        return { Bytes = bytes; Seconds = Math.Round(started.Elapsed.TotalSeconds, 2) }
+
+        return
+            { Bytes = bytes
+              Seconds = Math.Round(started.Elapsed.TotalSeconds, 2) }
     }
 
 /// Ask ComfyUI to unload every model and free its cache. This only sets a flag: the worker frees a moment later, and

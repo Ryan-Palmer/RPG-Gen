@@ -37,14 +37,17 @@ let tests =
               // Resolver-set items with "dice": [] build one and never roll (9 Dec: refusing it up front crashed the run).
               let empty = Rng.fixedRolls []
 
-              Expect.throwsC
-                  (fun () -> empty.Next 20 |> ignore)
-                  (fun error -> Expect.isTrue (error :? System.ArgumentException) $"an argument error, got {error.GetType().Name}")
+              Expect.throwsC (fun () -> empty.Next 20 |> ignore) (fun error ->
+                  Expect.isTrue (error :? System.ArgumentException) $"an argument error, got {error.GetType().Name}")
           }
 
           test "scenarioSeed is stable and tells scenarios and seed numbers apart" {
               let names = [ "compass-beach"; "bell-steps"; "greyhollow-gate"; "tam-nets" ]
-              let seeds = [ for name in names do for number in 1..5 -> Rng.scenarioSeed name number ]
+
+              let seeds =
+                  [ for name in names do
+                        for number in 1..5 -> Rng.scenarioSeed name number ]
+
               Expect.equal (List.distinct seeds).Length seeds.Length "all distinct"
               Expect.equal (Rng.scenarioSeed "compass-beach" 1) (Rng.scenarioSeed "compass-beach" 1) "deterministic"
               // Pinned: FNV-1a and the mix are fixed, so this never changes between processes or builds.
