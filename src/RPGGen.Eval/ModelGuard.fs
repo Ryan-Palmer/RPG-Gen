@@ -109,3 +109,75 @@ let ensure (verify: unit -> Task<Result<unit, string>>) (where: string) =
                     $"run stopped {where}: {message}. Reload with scripts/dev.ps1 up lmstudio (context {expected.Context}, parallel {expected.Parallel}) and rerun."
             )
     }
+
+// ---------- One model alone (the story judge, docs/evals.md "Story-quality judge") ----------
+
+/// Every model `lms ps --json` lists: its identifier and loaded context (0 when not given).
+let parseLoaded (json: string) : Result<(string * int) list, string> =
+    try
+        use doc = JsonDocument.Parse json
+
+        doc.RootElement.EnumerateArray()
+        |> Seq.map (fun model ->
+            let identifier =
+                match model.TryGetProperty "identifier" with
+                | true, identifier -> identifier.GetString() |> Option.ofObj |> Option.defaultValue "?"
+                | _ -> "?"
+
+            let context =
+                match model.TryGetProperty "contextLength" with
+                | true, value when value.ValueKind = JsonValueKind.Number -> value.GetInt32()
+                | _ -> 0
+
+            identifier, context)
+        |> List.ofSeq
+        |> Ok
+    with error ->
+        Error error.Message
+
+/// `model` must be loaded with at least `minContext`, and nothing else loaded (two big models do not fit the 31.5 GB
+/// ceiling, and a judge must not run beside the writer). Error says what to unload or load.
+let alone (model: string) (minContext: int) (loaded: Result<(string * int) list, string>) =
+    match loaded with
+    | Error reason -> Error $"could not read LM Studio's loaded models ({reason})"
+    | Ok models ->
+        let others = models |> List.filter (fun (identifier, _) -> identifier <> model) |> List.map fst
+
+        [ match models |> List.tryFind (fun (identifier, _) -> identifier = model) with
+          | None -> $"{model} is not loaded (lms load {model} -c {minContext} --gpu max --parallel 1)"
+          | Some(_, context) when context < minContext ->
+              $"{model} is loaded with context {context}, needs at least {minContext}"
+          | Some _ -> ()
+          for other in others do
+              $"{other} is also loaded (lms unload {other})" ]
+        |> function
+            | [] -> Ok()
+            | problems -> Error(String.concat "; " problems)
+
+/// `lms ps --json`, every loaded model.
+let readLoaded () =
+    task {
+        try
+            let startInfo =
+                ProcessStartInfo(
+                    "lms",
+                    "ps --json",
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    UseShellExecute = false
+                )
+
+            match Process.Start startInfo with
+            | null -> return Error "lms did not start"
+            | started ->
+                use lms = started
+                let! output = lms.StandardOutput.ReadToEndAsync()
+                do! lms.WaitForExitAsync()
+                return if lms.ExitCode = 0 then parseLoaded output else Error $"lms ps exited {lms.ExitCode}"
+        with error ->
+            return Error error.Message
+    }
+
+/// A guard that `model` is loaded alone (the story judge).
+let aloneGuard (model: string) (minContext: int) (reading: unit -> Task<Result<(string * int) list, string>>) =
+    fun () -> task { let! loaded = reading () in return alone model minContext loaded }
