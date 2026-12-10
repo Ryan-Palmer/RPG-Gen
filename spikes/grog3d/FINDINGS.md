@@ -18,8 +18,8 @@ Phase B (the GPU run) is pending. See below for what is known so far.
   disk on I:). It is based on `nvidia/cuda:12.8.1-runtime-ubuntu24.04`, with Python 3.12,
   torch 2.8.0+cu128 and xformers 0.0.32.post2. Build time: about 15 min, most of it downloads on
   a 15 MB/s line.
-- **Weights.** In `I:\.cache\grog3d` (24.7 GB, model revision `2ab6dfc`), mounted read-only at
-  `/weights`. The model card says the flows are stored in fp32.
+- **Weights.** In `I:\.cache\grog3d` (24 GB on disk, model revision `2ab6dfc`; sizes match the
+  Hub listing), mounted read-only at `/weights`. Download: about 30 min at 9–15 MB/s. The model card says the flows are stored in fp32.
 - **GPU in the container.** `docker run --gpus all ... nvidia-smi` sees the RTX 5090 with
   32607 MiB, driver 621.40.
 - **Import check.** All of these import: xformers, flash_attn, cumesh, flex_gemm,
@@ -28,7 +28,11 @@ Phase B (the GPU run) is pending. See below for what is known so far.
   flash_attn. `grog3d --help` works. Torch imports the CUDA driver at import time, so the CLI
   needs `--gpus all` even for `--help`.
 - **WSL2 VM.** There is no `.wslconfig`, so the VM gets the WSL defaults: 62 GB RAM (half of
-  128), 16 GB swap and 32 CPUs. The container has no cgroup memory limit.
+  128), 16 GB swap and 32 CPUs. The container has no cgroup memory limit, so 62 GB is its RAM
+  ceiling, even though Windows had about 80 GB free (10 Dec). Raising it needs a `.wslconfig`
+  edit and a WSL restart; ask first, because other containers live in that VM. A VRAM-to-RAM
+  spill, if the driver allows it under WSL2, would use Windows shared GPU memory (about half of
+  RAM, Windows side), not the VM's RAM.
 - **Requirement gap.** The model card asks for at least 80 GB of VRAM for the CLI. The Space
   README says the models keep about 28 GB resident, with the texture models loaded, on a 40 GB+
   GPU. With the texture bake off, the CLI loads VGGT-Ω, DINOv3, two flows and two decoders,
@@ -51,7 +55,7 @@ no texture bake:
 
 ```
 docker run --rm --gpus all -v I:/.cache/grog3d:/weights:ro -v I:/.cache/grog3d-kernels:/cache \
-  -v <work>:/work -e GROG3D_VRAM_GB=<30.5 - baseline - 1> rpggen-grog3d:0.1 in/lantern0.png --out out/run1
+  -v I:/.cache/grog3d-work:/work -e GROG3D_VRAM_GB=<30.5 - baseline - 1> rpggen-grog3d:0.1 in/lantern0.png --out out/run1
 ```
 
 Peak VRAM comes from `nvidia-smi --query-gpu=memory.used -lms 500` on the host.
