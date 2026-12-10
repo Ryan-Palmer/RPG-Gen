@@ -6,3 +6,4 @@ starlette
 uvicorn
 soundfile
 numpy
+faster-whisper         # /transcribe (voice evals); large-v3-turbo is cached in HF_HOME
