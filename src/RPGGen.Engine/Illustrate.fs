@@ -9,6 +9,7 @@ open System.Buffers.Binary
 open System.IO
 open System.Security.Cryptography
 open System.Text
+open System.Text.RegularExpressions
 open System.Threading
 open FsToolkit.ErrorHandling
 open RPGGen.Core
@@ -207,8 +208,56 @@ let looks = Portraits.looks
 
 let private sentence = Portraits.sentence
 
+let private sexWords =
+    Regex(@"\b(woman|man|girl|boy)\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+
+/// Peoples a character may belong to, longest first so "half-elf" wins over "elf". Human is left out: it is what
+/// FLUX draws anyway.
+let private kindWords =
+    Regex(
+        @"\b(half-elf|half-orc|hobgoblin|dragonborn|halfling|tiefling|goliath|dwarven|dwarf|elven|elf|gnome|orc|goblin|kobold)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// The first match in the character's `Visual`, else in their `Concept`.
+let private firstIn (words: Regex) (character: Character) =
+    [ character.Visual; character.Concept ]
+    |> List.tryPick (fun text ->
+        let found = words.Match text
+        if found.Success then Some(found.Value.ToLowerInvariant()) else None)
+
+/// Who a character is before what they wear (#112): their sex, then their people, read from their own words ("a
+/// woman, a dwarf"). FLUX drew "stocky dwarf woman with braided auburn beard-locks" as a bearded man: the features
+/// outweighed the one word "woman" in the middle. None when the text names neither, and the prompt is as before.
+let lead (character: Character) =
+    let article (word: string) = if "aeiou".Contains word[0] then $"an {word}" else $"a {word}"
+
+    let kind =
+        firstIn kindWords character
+        |> Option.map (function
+            | "dwarven" -> "dwarf"
+            | "elven" -> "elf"
+            | word -> word)
+
+    match firstIn sexWords character, kind with
+    | Some sex, Some kind -> Some $"{article sex}, {article kind}"
+    | Some sex, None -> Some(article sex)
+    | None, Some kind -> Some(article kind)
+    | None, None -> None
+
+/// A character's name and look, with their `lead` first when they have one: "Hilde, a woman, a dwarf. Stocky dwarf
+/// woman with ..." (`separator` is ", " on a portrait, ": " in a page's cast).
+let private named (separator: string) (character: Character) =
+    let look = sentence (looks character)
+
+    match lead character with
+    | Some lead when look <> "" -> $"{character.Name}{separator}{lead}. {Char.ToUpperInvariant look[0]}{look[1..]}"
+    | Some lead -> $"{character.Name}{separator}{lead}."
+    | None -> $"{character.Name}{separator}{look}"
+
 let portraitPrompt (style: string) (character: Character) =
-    $"Full-length character portrait, standing, plain parchment background, facing the viewer. {character.Name}, {sentence (looks character)} Style: {sentence style} {noText}"
+    let who = named ", " character
+    $"Full-length character portrait, standing, plain parchment background, facing the viewer. {who} Style: {sentence style} {noText}"
 
 /// The page image's prompt. The cast is in reference order: the first is <ref_image_0>.
 let pagePrompt (style: string) (shot: Shot) (place: Location option) (cast: Character list) =
@@ -232,7 +281,7 @@ let pagePrompt (style: string) (shot: Shot) (place: Location option) (cast: Char
                 |> List.mapi (fun index character -> $"{character.Name} is the person in <ref_image_{index}>")
                 |> String.concat "; "
 
-            let described = cast |> List.map (fun character -> $"{character.Name}: {sentence (looks character)}")
+            let described = cast |> List.map (named ": ")
             [ $"{cited}; keep their faces, hair, clothes and equipment." ] @ described
 
     [ Some(sentence shot.Shot); setting; mood; Some staging ]
@@ -263,7 +312,7 @@ let coverPrompt (style: string) (title: string) (place: Location option) (cast: 
                 |> List.mapi (fun index character -> $"{character.Name} is the person in <ref_image_{index}>")
                 |> String.concat "; "
 
-            let described = cast |> List.map (fun character -> $"{character.Name}: {sentence (looks character)}")
+            let described = cast |> List.map (named ": ")
 
             [ "The travellers stand together in the lower half, looking out at the reader, the place rising behind them."
               $"{cited}; keep their faces, hair, clothes and equipment." ]
