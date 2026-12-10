@@ -873,6 +873,14 @@ its own, and the judge's agreement with it (accuracy, false yes, false no; unsur
 judge run of that same draw (calibration.json names the run; other draws are other pictures). No pass mark is set until that agreement is known; below 80% the checklist is reported but not
 used.
 
+A second sample, Ryan's portrait labels (#114), is `evals/images/calibration-portraits.json`, in the same shape.
+Every calibration reader (`images judge`'s report, `images calibrate --sweep | --threshold`) merges the two
+(`Vision.mergeCalibration`): where the label file has an answer to the same question (story, image, character,
+attribute), it replaces the frozen item, so no question counts twice. An item with `"Control": true` is another
+character's attribute asked on a portrait (right answer NO): it checks the labeller, is printed on its own
+("Ryan on the control questions ... yes on n/m"), and is never in the agreement, false yes, false no or the count
+of "no" answers.
+
 ### A YES threshold in place of 0.5 (#114; rule written 10 Dec, before any `P(yes)` was read)
 
 The first calibration gave 61% agreement and a false-no rate of 40%. Ryan's file has 48 yes, 1 no and 11 unsure.
