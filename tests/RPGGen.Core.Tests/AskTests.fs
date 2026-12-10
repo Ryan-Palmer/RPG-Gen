@@ -147,6 +147,29 @@ let tests =
               Expect.isNone (askCasters "does the castle hold fire bolt arrows?") "nor is it a spell question"
           }
 
+          test "a narrated spell has its own sentence, never a broken one (#146)" {
+              let text = Expect.wantSome (ask "what does light do?") "answered"
+              Expect.stringContains text "The story tells what it does." "its sentence"
+              Expect.isFalse (text.Contains "It is the story") "not the old broken sentence"
+
+              for spell in Spells.spells do
+                  let described = Expect.wantSome (ask $"what does {spell.Name} do?") spell.Name
+                  Expect.isFalse (described.Contains "It is the story") $"{spell.Name}: a whole sentence"
+          }
+
+          test "with nobody to ask about, code has no answer and the DM is asked (#146)" {
+              for question in
+                  [ "how many slots do I have?"
+                    "what are my hit points?"
+                    "which spells do I know?"
+                    "am I poisoned?"
+                    "how many hit dice do I have?" ] do
+                  Expect.isNone (Ask.answer casters None question) question
+
+              Expect.isSome (Ask.answer casters None "how many slots does Wren have?") "a named member needs no speaker"
+              Expect.isSome (Ask.answer casters None "what does Fire Bolt do?") "a spell needs none either"
+          }
+
           test "anyone outside the party is the DM's, never read by code" {
               Expect.isNone (ask "how many hit points has the wolf got?") "the wolf's sheet is not read"
               Expect.isNone (ask "is Old Tam poisoned?") "nor Old Tam's"

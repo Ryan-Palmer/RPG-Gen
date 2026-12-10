@@ -207,7 +207,7 @@ let private effectText (effect: Spells.SpellEffect) =
         let kind = if attack.Melee then "melee" else "ranged"
         let rays = if attack.Rays > 1 then $"{attack.Rays} {kind} spell attacks" else $"a {kind} spell attack"
         let onHit = if attack.OnHit.IsEmpty then "" else $", and the target is {conditions attack.OnHit}"
-        $"{rays}: {damageText attack.Damage} on a hit{onHit}."
+        $"It is {rays}: {damageText attack.Damage} on a hit{onHit}."
     | Spells.ForcedSave save ->
         let failed =
             [ yield! save.Damage |> Option.map damageText |> Option.toList
@@ -217,12 +217,13 @@ let private effectText (effect: Spells.SpellEffect) =
 
         let half = if save.Half && save.Damage.IsSome then " (half the damage on a success)" else ""
         let outcome = if failed = "" then "" else $": on a failure, {failed}{half}"
-        $"a {string save.Ability} saving throw{outcome}."
-    | Spells.AutoHit(damage, darts) -> $"""{plural darts "dart" "darts"} that always hit, each {damageText damage}."""
+        $"It is a {string save.Ability} saving throw{outcome}."
+    | Spells.AutoHit(damage, darts) ->
+        $"""It is {plural darts "dart" "darts"} that always hit, each {damageText damage}."""
     | Spells.Healing(dice, addModifier) ->
         let modifier = if addModifier then " + spellcasting modifier" else ""
-        $"the target regains {Dice.format dice}{modifier} hit points."
-    | Spells.Narrated -> "the story says what it does."
+        $"The target regains {Dice.format dice}{modifier} hit points."
+    | Spells.Narrated -> "The story tells what it does."
 
 let private spellText (party: Character list) (key: string) =
     match Spells.tryFind key with
@@ -254,7 +255,7 @@ let private spellText (party: Character list) (key: string) =
             | names -> $"""{String.concat " and " names} {(if names.Length = 1 then "has" else "have")} it ready."""
 
         Some
-            $"{spell.Name} is {level}. Casting time {castingText spell.CastingTime}, range {rangeText spell.Range}, duration {duration}. It is {effectText spell.Effect} {who}"
+            $"{spell.Name} is {level}. Casting time {castingText spell.CastingTime}, range {rangeText spell.Range}, duration {duration}. {effectText spell.Effect} {who}"
 
 let private slotsText (character: Character) =
     let pools = character.Resources |> Map.toList |> List.filter (fst >> isSlotPool) |> List.sortBy fst
@@ -352,10 +353,14 @@ let answer (world: World) (speaker: CharacterId option) (question: string) : str
             | [] -> party
             | some -> some
 
-        let each (line: Character -> string) =
-            match speakers |> List.map line with
+        // Nobody asked about (a first-person question with no speaker): no answer, so the question goes to the DM
+        // rather than an empty answer (#146).
+        let eachOf (asked: Character list) (line: Character -> string) =
+            match asked |> List.map line with
             | [] -> None
             | lines -> Some(String.concat " " lines)
+
+        let each = eachOf speakers
 
         match topicOf party aboutParty text with
         | None -> None
@@ -370,11 +375,11 @@ let answer (world: World) (speaker: CharacterId option) (question: string) : str
                 |> List.filter (fun character -> character.Resources |> Map.exists (fun name _ -> isSlotPool name))
 
             let asked = if speakers = party && not casters.IsEmpty then casters else speakers
-            Some(asked |> List.map slotsText |> String.concat " ")
+            eachOf asked slotsText
         | Some KnownSpells ->
             let casters = speakers |> List.filter (fun character -> character.Spells.IsSome)
             let asked = if speakers = party && not casters.IsEmpty then casters else speakers
-            Some(asked |> List.map spellsText |> String.concat " ")
+            eachOf asked spellsText
         | Some(Uses name) ->
             match speakers |> List.choose (poolText name) with
             | [] -> None
