@@ -1,0 +1,119 @@
+"""grog3d CLI with a VRAM cap and peak measurements (spike #127).
+
+Runs `grog3d.inference.run.main` with the same arguments, after:
+- capping PyTorch's allocator at GROG3D_VRAM_GB (default 30.5) of the GPU;
+- optionally casting the flow DiTs to GROG3D_FLOW_DTYPE (bf16 or fp16; default: fp32 as shipped);
+- sampling process RSS every 0.5 s.
+Writes <out>/metrics.json: seconds per stage, torch peak allocated/reserved, peak RSS.
+The cap covers PyTorch tensors only; read the whole-GPU figure from nvidia-smi on the host.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import sys
+import tarfile
+import threading
+import time
+
+import psutil
+import torch
+
+T0 = time.time()
+CAP_GB = float(os.environ.get("GROG3D_VRAM_GB", "30.5"))
+FLOW_DTYPE = os.environ.get("GROG3D_FLOW_DTYPE", "").lower()
+
+# Kernel caches on the mounted /cache, seeded once from the Space's (tuned on sm_120).
+SEED = "/opt/kernel_seed"
+os.makedirs("/cache/flex_gemm", exist_ok=True)
+flex_home = os.path.expanduser("~/.flex_gemm")
+if not os.path.exists(flex_home):
+    os.symlink("/cache/flex_gemm", flex_home)
+if not os.path.isfile("/cache/flex_gemm/autotune_cache.json") and os.path.isdir(SEED):
+    shutil.copy(f"{SEED}/autotune_cache.json", "/cache/flex_gemm/autotune_cache.json")
+    with tarfile.open(f"{SEED}/triton.tar.xz") as tar:
+        tar.extractall("/cache", filter="data")  # holds triton/
+
+total = torch.cuda.get_device_properties(0).total_memory
+torch.cuda.set_per_process_memory_fraction(min(1.0, CAP_GB * 1024**3 / total), 0)
+
+from grog3d.inference import pipeline, run  # noqa: E402
+
+# As the Space's app.py: xformers turns on FlashAttention-3 for capability >= 9, but its FA3
+# kernels are Hopper-only; on Blackwell (sm_120) sparse attention fails with "invalid argument".
+if torch.cuda.get_device_capability()[0] != 9:
+    from xformers.ops.fmha import dispatch
+
+    dispatch._set_use_fa3(False)
+
+stages: dict[str, float] = {}
+peak_rss = 0
+
+
+def _sample_rss() -> None:
+    global peak_rss
+    process = psutil.Process()
+    while True:
+        rss = process.memory_info().rss + sum(c.memory_info().rss for c in process.children(True))
+        peak_rss = max(peak_rss, rss)
+        time.sleep(0.5)
+
+
+threading.Thread(target=_sample_rss, daemon=True).start()
+
+_models_init = pipeline.Models.__init__
+
+
+def _models_init_timed(self, device):  # type: ignore[no-untyped-def]
+    start = time.time()
+    _models_init(self, device)
+    if FLOW_DTYPE in ("bf16", "fp16"):
+        dtype = torch.bfloat16 if FLOW_DTYPE == "bf16" else torch.float16
+        for name in ("ss", "geo"):
+            getattr(self, name).to(dtype)
+        torch.cuda.empty_cache()
+    torch.cuda.synchronize()
+    stages["load_models_s"] = round(time.time() - start, 1)
+    stages["after_load_allocated_gb"] = round(torch.cuda.memory_allocated() / 1024**3, 2)
+
+
+def _cgroup_peak() -> float | None:
+    try:
+        with open("/sys/fs/cgroup/memory.peak") as f:
+            return round(int(f.read()) / 1024**3, 2)
+    except (OSError, ValueError):
+        return None
+
+
+pipeline.Models.__init__ = _models_init_timed  # type: ignore[method-assign]
+
+argv = sys.argv[1:]
+out = argv[argv.index("--out") + 1]
+status = "ok"
+try:
+    run.main(argv)
+except torch.OutOfMemoryError as error:
+    status = f"oom: {error}".splitlines()[0]
+    raise
+except BaseException as error:
+    status = f"error: {error!r}".splitlines()[0]
+    raise
+finally:
+    os.makedirs(out, exist_ok=True)
+    metrics = {
+        "status": status,
+        "cap_gb": CAP_GB,
+        "flow_dtype": FLOW_DTYPE or "fp32",
+        "total_s": round(time.time() - T0, 1),
+        **stages,
+        "torch_peak_allocated_gb": round(torch.cuda.max_memory_allocated() / 1024**3, 2),
+        "torch_peak_reserved_gb": round(torch.cuda.max_memory_reserved() / 1024**3, 2),
+        "peak_rss_gb": round(peak_rss / 1024**3, 2),
+        "cgroup_memory_peak_gb": _cgroup_peak(),
+        "argv": argv,
+    }
+    with open(os.path.join(out, "metrics.json"), "w") as f:
+        json.dump(metrics, f, indent=2)
+    print("METRICS", json.dumps(metrics), flush=True)
