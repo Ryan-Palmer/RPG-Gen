@@ -1055,6 +1055,8 @@ type RecallMarks =
         BelowFloor: int
         /// Pages on which the embedder failed (the page was written with nothing recalled).
         Failures: int
+        /// The step's seconds on each page that had a candidate (on a page with none nothing is sent).
+        Seconds: float list
     }
 
 /// The recall marks from a story's timings (StoryMetrics.Timings: each key's values over the turn pages that carry it).
@@ -1070,4 +1072,9 @@ let recallMarks (timings: Map<string, float list>) : RecallMarks =
       Characters = total "recalledchars"
       Candidates = total "recallcandidates"
       BelowFloor = total "recallbelow"
-      Failures = total "recallfailed" }
+      Failures = total "recallfailed"
+      // "recall" and "recallcandidates" are written together on every page retrieval ran on, so they pair in order.
+      Seconds =
+        List.zip (values "recall") (values "recallcandidates")
+        |> List.filter (fun (_, candidates) -> candidates > 0.0)
+        |> List.map fst }

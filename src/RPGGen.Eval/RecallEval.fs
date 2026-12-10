@@ -7,6 +7,7 @@ module RPGGen.Eval.RecallEval
 open System
 open System.IO
 open System.Text.Json
+open System.Text.RegularExpressions
 open System.Threading
 open FSharp.Control
 open FsToolkit.ErrorHandling
@@ -23,11 +24,13 @@ let private firstPages (pick: Event -> 'key option) (pages: Page list) : Map<'ke
 /// The pages that hold a quiz question's answer, from the log of `before` (the pages before its checkpoint): where
 /// each non-player it names came in (AppearedFirst); where the party first reached each place it names (ReachedFirst,
 /// Visited YES); where the place was made (Visited NO: it was never reached); where the quest began and, if it has,
-/// ended (QuestDone). Names are matched as the quiz wrote them into the question.
+/// ended (QuestDone). Names are matched as the quiz wrote them into the question, as whole words ("Ann" is not in
+/// "Anna").
 let evidence (before: Page list) (question: Quiz.Question) : int list =
     let world = Evolve.ofPages before
     let asked = Quiz.queryOf question
-    let named (name: string) = name.Trim() <> "" && asked.Contains name
+
+    let named (name: string) = name.Trim() <> "" && Regex.IsMatch(asked, $@"(?<!\w){Regex.Escape(name.Trim())}(?!\w)")
 
     let places =
         world.Locations.Values |> Seq.filter (fun place -> named place.Name) |> Seq.map _.Id |> Seq.toList
@@ -163,6 +166,17 @@ let evidenceAt (settings: Recall.Settings) (floor: float) (asked: EvidenceAsked 
              |> List.length)
             asked.Length |}
 
+/// One timed recall for the page written after `before`, as the server does it: the earlier pages are embedded first
+/// and untimed (the server embeds each page after it is written, `Memories.recorder`), so the outcome's seconds and
+/// any failure are the turn's own step.
+let recallAfter (recaller: Recall.Recaller) (story: string) (before: Page list) (query: string) =
+    task {
+        let! _ = Recall.remember recaller story before CancellationToken.None
+        let world = Evolve.ofPages before
+
+        return! Recall.recall recaller story (Prompts.stateSlice world before) world before query CancellationToken.None
+    }
+
 /// The floors the table shows.
 let floors = [ for step in 6..16 -> float step * 0.05 ]
 
@@ -206,16 +220,7 @@ let run (root: string) (source: string) (label: string) (lexical: bool) (withFlo
                 $"recall {runId}: {stories.Length} stories from {source}; embedder {recaller.Model}; floor {settings.Floor}"
 
             let recallFor (scenario: string) (seed: int) (before: Page list) (query: string) =
-                let world = Evolve.ofPages before
-
-                Recall.recall
-                    recaller
-                    $"{scenario}-s{seed}"
-                    (Prompts.stateSlice world before)
-                    world
-                    before
-                    query
-                    CancellationToken.None
+                recallAfter recaller $"{scenario}-s{seed}" before query
 
             // Every turn page outside a fight, as its turn would have asked.
             let! pages =

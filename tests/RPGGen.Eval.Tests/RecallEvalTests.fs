@@ -2,7 +2,10 @@
 /// the evidence a quiz question rests on and whether what was recalled covers it, and the embedder guard.
 module RPGGen.Eval.Tests.RecallEvalTests
 
+open System
+open System.Threading.Tasks
 open Expecto
+open Microsoft.Extensions.AI
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
@@ -135,7 +138,8 @@ let tests =
                     Characters = 610
                     Candidates = 18
                     BelowFloor = 16
-                    Failures = 1 }
+                    Failures = 1
+                    Seconds = [ 0.02; 0.03 ] }
                   ""
 
               Expect.equal
@@ -147,8 +151,30 @@ let tests =
                     Characters = 0
                     Candidates = 0
                     BelowFloor = 0
-                    Failures = 0 }
+                    Failures = 0
+                    Seconds = [] }
                   "the switch off"
+          }
+
+          test "the run scorecard counts recall over the pages with a candidate, as recall <run> does (#165)" {
+              let timings =
+                  Map
+                      [ "total", [ 5.0; 6.0; 7.0 ]
+                        "recall", [ 0.001; 0.02; 0.03 ]
+                        "recalled", [ 0.0; 2.0; 0.0 ]
+                        "recallcandidates", [ 0.0; 9.0; 9.0 ] ]
+
+              let recall =
+                  (Runner.overall
+                      [ { Scenario = "s"
+                          Seed = 1
+                          Metrics =
+                            { Metrics.ofStory story.Value 0 0 with
+                                Timings = timings } } ])
+                      .Recall
+
+              Expect.equal (recall.Recalled.Hits, recall.Recalled.Of) (1, 2) "one of the two pages with a candidate"
+              Expect.floatClose Accuracy.high recall.Seconds.P50 0.025 "the page with no candidate is not timed"
           }
 
           test "a question's query: its text, and for a choice the two names in alphabetical order" {
@@ -211,6 +237,53 @@ let tests =
                   (evidence (question Quiz.QuestDone "Is this quest done: The Lost Bell?" (Quiz.YesNo false)))
                   [ 10 ]
                   "begun, still open"
+          }
+
+          test "a name is matched as a whole word: Ann is not in Anna (#165)" {
+              let pages =
+                  story.Value
+                  @ [ page 12 "Ann comes." "Ann came." [ person "ann" "Ann" ]
+                      page 13 "Anna comes." "Anna came." [ person "anna" "Anna" ] ]
+
+              Expect.equal
+                  (RecallEval.evidence
+                      pages
+                      (question
+                          Quiz.AppearedFirst
+                          "Which of these came into the story first?"
+                          (Quiz.Pick("Anna", "Old Tam"))))
+                  [ 1; 13 ]
+                  "Anna's page and Old Tam's, not Ann's"
+          }
+
+          testTask "recall <run> times the turn's step alone: the earlier pages are embedded first, untimed (#165)" {
+              // Each page's memories take 0.2 s to embed; the query is instant.
+              let slow =
+                  { new Recall.Embedder with
+                      member _.GenerateAsync(values, _, ct) =
+                          task {
+                              let texts = List.ofSeq values
+
+                              if texts |> List.exists _.StartsWith(Recall.documentPrefix) then
+                                  do! Task.Delay(200, ct)
+
+                              return
+                                  GeneratedEmbeddings(
+                                      texts
+                                      |> List.map (fun text ->
+                                          Embedding<float32>(ReadOnlyMemory(Recall.lexicalVector text)))
+                                  )
+                          }
+
+                      member _.GetService(_, _) = null
+                      member _.Dispose() = () }
+
+              let recaller = { lexical () with Embedder = slow }
+              let! (outcome: Recall.Outcome) = RecallEval.recallAfter recaller "story" story.Value "Old Tam's boat"
+
+              Expect.isGreaterThan outcome.Candidates 0 "there was something to recall"
+              Expect.isNone outcome.Problem ""
+              Expect.isLessThan outcome.Seconds 1.0 "twelve pages would take 2.4 s inside the timed step"
           }
 
           test "lost evidence is what lies at or before the latest chronicle entry" {

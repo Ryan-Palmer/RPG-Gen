@@ -556,13 +556,18 @@ let overall (runs: StoryRun list) =
 
          {| Pages = sum _.Pages
             WithCandidates = sum _.WithCandidates
-            Recalled = ratio (sum _.Recalled) (sum _.Pages)
+            // Of the pages with a candidate, as `recall <run>` and the design's mark (retrieval.md section 10) count.
+            Recalled = ratio (sum _.Recalled) (sum _.WithCandidates)
             Items = sum _.Items
             Characters = sum _.Characters
             Candidates = sum _.Candidates
             BelowFloor = sum _.BelowFloor
             Failures = sum _.Failures
-            Seconds = timing "recall" |})
+            Seconds =
+             (let seconds = marks |> List.collect _.Seconds
+
+              {| P50 = Stats.median seconds
+                 P95 = Stats.percentile 0.95 seconds |}) |})
        Interpret = timing "interpret"
        Resolve = timing "resolve"
        Repair = timing "repair"

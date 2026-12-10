@@ -566,8 +566,9 @@ to the Resolver's request. Three instruments, none of which changes a question o
   block (questions with something recalled, items, failures). A quiz question names its subject, so it is a better
   query than a player's action: the arm is an upper bound on what a turn recalls. Needs Gemma and the embedder loaded.
 - **Scorecard `Recall`** (`run`, `rescore`): from each turn page's `Timings` (`Metrics.recallMarks`): pages retrieval
-  ran on, pages with a candidate, pages with something recalled, items, characters, candidates, candidates under the
-  floor, failures, and `recall` seconds (p50, p95). All 0 with the switch off. Information only: an arm that is on
+  ran on, pages with a candidate, pages with something recalled (as a share of the pages with a candidate, like
+  `recall <run>`; #165), items, characters, candidates, candidates under the floor, failures, and `recall` seconds
+  (p50, p95) over the pages with a candidate. All 0 with the switch off. Information only: an arm that is on
   but recalls nothing must not be read as "no effect".
 - **`recall <run> [--lexical] [--floors] [--label <name>]`.** Retrieval alone over a saved run, no Gemma. Writes
   `recall.txt` (each turn page's query and recalled lines with their scores, for reading by hand), `recall.jsonl` and
