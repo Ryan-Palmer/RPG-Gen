@@ -373,7 +373,8 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                 checkedActions
                 |> inOrder (fun action ->
                     task {
-                        if Mechanics.rollCheckCandidate action then
+                        // Not for a check on a DC that stands (#135): it always rolls.
+                        if Mechanics.rollCheckCandidate action && not (Obstacles.holdsDc world action) then
                             let text = if checkedActions.Length = 1 then input else action.Intent
 
                             let! answers =

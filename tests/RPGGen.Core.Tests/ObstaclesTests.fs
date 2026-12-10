@@ -191,6 +191,21 @@ let tests =
               Expect.equal (difficultyOf trivial.Head) (Medium, Some theChest) "still a Medium check"
           }
 
+          test "a check on a DC that stands is not a roll-check candidate" {
+              let first = run scene [ picks Easy ]
+              let retry, _, _ = Obstacles.settle first.World "Mira tries the iron chest again." [ picks Easy ]
+              Expect.isTrue (Mechanics.rollCheckCandidate retry.Head) "an Easy check, as the roll check sees it"
+              Expect.isTrue (Obstacles.holdsDc first.World retry.Head) "but its DC stands, so it rolls"
+              Expect.isFalse (Obstacles.holdsDc scene (picks Easy)) "a first try may still need no roll"
+
+              let forces = check bramId "Bram forces the iron chest" (AbilityCheck Strength) Easy (Some theChest)
+              Expect.isFalse (Obstacles.holdsDc first.World forces) "another approach holds none"
+
+              Expect.isFalse
+                  (Obstacles.holdsDc first.World (check miraId "Mira climbs" (SkillCheck Athletics) Easy None))
+                  ""
+          }
+
           test "another approach has its own DC: forcing is not picking" {
               let first = run scene [ picks Hard ]
 

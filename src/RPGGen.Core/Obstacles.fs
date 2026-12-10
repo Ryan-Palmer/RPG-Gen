@@ -189,6 +189,16 @@ let settle (world: World) (input: string) (actions: PlannedAction list) =
     let settled, (_, kept, changed) = actions |> List.mapFold step (world.Dcs, 0, 0)
     settled, kept, changed
 
+/// Is this a check against something that already holds a DC for its kind? Such a check always rolls: the roll check
+/// (Mechanics.rollCheckCandidate) must not ask whether an Easy one needs a roll, or a lock failed at DC 10 would open
+/// on the retry with no dice.
+let holdsDc (world: World) (action: PlannedAction) =
+    match action.Kind with
+    | Check(_, check, _, _, against) ->
+        target world check against
+        |> Option.exists (fun candidate -> (stored world.Dcs candidate.Obstacle check).IsSome)
+    | _ -> false
+
 /// The difficulty a check rolls at, and the event that stores it: the stored one for what it is against, or the
 /// asked one, which then stands for later checks. No obstacle (None, a saving throw, an id that is not here): the
 /// asked difficulty and no event.
@@ -207,7 +217,7 @@ let rolling (world: World) (check: CheckKind) (asked: Difficulty) (against: Obst
 
 /// Does the event change the obstacle? Then its DCs no longer hold (the guard is alerted, the door is barred, the
 /// chest is carried off). When in doubt it counts: a forgotten DC only means the Interpreter picks again.
-let private changes (obstacle: Obstacle) (event: Event) =
+let changes (obstacle: Obstacle) (event: Event) =
     let entity (target: EntityRef) =
         match obstacle, target with
         | Person who, Character id -> id = who

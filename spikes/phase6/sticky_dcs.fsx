@@ -13,8 +13,8 @@
 // It also counts the turn pages whose player's line names something there: the turns whose Interpreter request
 // carries the `against` field.
 // For each key with two or more rolled checks it prints the pages, DCs and intents (to be read by hand), counts the
-// keys whose DCs differ, and for the named key counts the events that touch a shared thing between two checks of a
-// group (what an expiry rule would see). Very easy checks never roll (Mechanics.settleTrivial), so they are not here.
+// keys whose DCs differ, and for the named key counts the events between two checks of a group that change a thing
+// both name, by the built rule (Obstacles.changes): the pairs whose DC would be forgotten. Very easy checks never roll (Mechanics.settleTrivial), so they are not here.
 // Usage, after `dotnet build RPGGen.slnx`:
 //   dotnet fsi spikes/phase6/sticky_dcs.fsx [--quiet] <run folder> [<run folder> ...]
 #load "../refs.fsx"
@@ -35,6 +35,8 @@ type Seen =
       Success: bool
       Intent: string
       Named: Set<string>
+      /// The named things as stored keys.
+      Things: Set<Obstacle>
       /// The named things the page's player's line names too.
       Offered: Set<string> }
 
@@ -56,29 +58,16 @@ let named (world: World) (words: string) =
         | Thing _ -> Id.obstacle found.Id)
     |> Set.ofList
 
-/// Does the event change this person, thing or exit ("way:" and the place it leads to)? The event's case name if so.
-let touches (thing: string) (event: Event) =
-    let entity (target: EntityRef) =
-        match target with
-        | Character(CharacterId id)
-        | Item(ItemId id) -> id = thing
-        | Location(LocationId id) -> "way:" + id = thing
-        | Quest _ -> false
+/// The stored keys of the people, things and exits at the party's place that the words name.
+let things (world: World) (words: string) =
+    Obstacles.here world
+    |> List.filter (fun found -> Obstacles.offered world words |> List.contains found.Id)
+    |> List.map _.Obstacle
+    |> Set.ofList
 
-    match event with
-    | AttitudeChanged(CharacterId who, _) when who = thing -> Some "AttitudeChanged"
-    | LifeChanged(CharacterId who, _) when who = thing -> Some "LifeChanged"
-    | ConditionAdded(CharacterId who, _, _) when who = thing -> Some "ConditionAdded"
-    | ConditionRemoved(CharacterId who, _) when who = thing -> Some "ConditionRemoved"
-    | Damaged(CharacterId who, _, _, _, _) when who = thing -> Some "Damaged"
-    | CharacterMoved(CharacterId who, _) when who = thing -> Some "CharacterMoved"
-    | ItemTransferred(ItemId item, _) when item = thing -> Some "ItemTransferred"
-    | ItemDestroyed(ItemId item, _) when item = thing -> Some "ItemDestroyed"
-    | ExitAdded(_, exit) when "way:" + Id.location exit.To = thing -> Some "ExitAdded"
-    | TagSet(target, _) when entity target -> Some "TagSet"
-    | TagRemoved(target, _) when entity target -> Some "TagRemoved"
-    | DescriptionUpdated(target, _) when entity target -> Some "DescriptionUpdated"
-    | _ -> None
+/// An event's case name.
+let caseName (event: Event) =
+    (Microsoft.FSharp.Reflection.FSharpValue.GetUnionFields(event, typeof<Event>) |> fst).Name
 
 /// A story's pages, its rolled skill and ability checks on turn pages (no round pages, the world before each), and
 /// its turn pages counted: all, and those whose player's line names something there.
@@ -119,6 +108,7 @@ let storiesOf (folder: string) =
                               Success = success
                               Intent = intent
                               Named = named world words
+                              Things = things world words
                               Offered = Set.intersect (named world words) (named world page.Input) }
                     | _ -> None))
 
@@ -171,19 +161,24 @@ let retries (checks: Seen list) =
     |> List.filter id
     |> List.length
 
-/// For each pair of neighbours in a named group: the events between them (the earlier check's page to the page before
-/// the later one) that touch a thing both name. A pair on one page has none.
+/// For each pair of neighbours in a named group: the kinds of event between them (the earlier check's page to the page
+/// before the later one) that change a thing both name (Obstacles.changes), and whether one of those things is an
+/// exit. A pair on one page has none.
 let touchedBetween (pages: Page list) (checks: Seen list) =
     checks
     |> List.pairwise
     |> List.map (fun (earlier, later) ->
-        let shared = Set.intersect earlier.Named later.Named
+        let shared = Set.intersect earlier.Things later.Things
 
-        pages
-        |> List.filter (fun page -> page.Number >= earlier.Page && page.Number < later.Page)
-        |> List.collect Evolve.pageEvents
-        |> List.collect (fun event -> shared |> Set.toList |> List.choose (fun thing -> touches thing event))
-        |> List.distinct)
+        let kinds =
+            pages
+            |> List.filter (fun page -> page.Number >= earlier.Page && page.Number < later.Page)
+            |> List.collect Evolve.pageEvents
+            |> List.filter (fun event -> shared |> Set.exists (fun thing -> Obstacles.changes thing event))
+            |> List.map caseName
+            |> List.distinct
+
+        shared |> Set.exists _.IsWay, kinds)
 
 let report (quiet: bool) (folder: string) =
     let stories = storiesOf folder
@@ -225,14 +220,21 @@ let report (quiet: bool) (folder: string) =
     line "gate key" gated
 
     printfn
-        "  named key: %d neighbouring pairs, %d with an event on a shared thing between them (%s)"
+        "  named key: %d neighbouring pairs, %d with an event that changes a shared thing between them (%s)"
         between.Length
-        (between |> List.filter (List.isEmpty >> not) |> List.length)
+        (between |> List.filter (snd >> List.isEmpty >> not) |> List.length)
         (between
-         |> List.collect id
+         |> List.collect snd
          |> List.countBy id
          |> List.map (fun (kind, count) -> $"{kind} {count}")
          |> String.concat ", ")
+
+    let onExits = between |> List.filter fst
+
+    printfn
+        "  named key: %d of those pairs share an exit, %d of them with such an event"
+        onExits.Length
+        (onExits |> List.filter (snd >> List.isEmpty >> not) |> List.length)
 
     if not quiet then
         let show (title: string) (groups: ((string * string * string) * Seen list) list) =
