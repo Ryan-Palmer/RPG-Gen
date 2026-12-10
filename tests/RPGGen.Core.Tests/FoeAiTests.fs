@@ -458,6 +458,146 @@ let private moraleTests =
               | other -> failtestf "Won, got %A" other
           } ]
 
+// ---------- whole fights ----------
+
+let private pageOf (number: int) (play: RoundPlay) : Page =
+    { Number = number
+      Input = ""
+      Actions = play.Orders
+      Rolls = play.Outcome.Rolls
+      Round = Some play.Round
+      Defaulted = Some play.Defaulted
+      Requested = []
+      Rejected = []
+      Repaired = false
+      Asides = None
+      ChapterTitle = None
+      FirstOps = None
+      FirstRejected = None
+      Events = play.Outcome.Events
+      Beat = ""
+      Summary = ""
+      Narration = ""
+      Shot = None
+      ImagePrompt = None
+      Image = None
+      Audio = None
+      Timings = Map.empty }
+
+/// The record of one fight played by `playRound` and `close` alone: each page's broken invariants, every event, and
+/// the ending (None if it ran past 12 rounds).
+type private Fought =
+    { Broken: string list
+      Events: Event list
+      Ending: FightEnd option }
+
+/// Play a fight against two bandits and their captain to its end: Mira and Bram get code's defaults every round.
+[<TailCall>]
+let rec private fight seed (page: int) (current: World) (foes: (CharacterId * Zone) list) lastRound (fought: Fought) =
+    // Mira and Bram strike the first foe still standing and Hostile here (the first foe named on round 1).
+    let target =
+        current.Combat
+        |> Option.map (fun combat ->
+            combat.Order |> List.filter (fun combatant -> combatant.Side = FoeSide) |> List.map _.Id)
+        |> Option.defaultValue (foes |> List.map fst)
+        |> List.tryFind (fun id ->
+            current.Characters.TryFind id
+            |> Option.exists (fun foe ->
+                foe.Life = Alive && foe.Attitude = Hostile && foe.Location = current.PartyLocation))
+
+    let strikes =
+        match target with
+        | Some id ->
+            [ miraId; bramId ]
+            |> List.map (fun partyMember ->
+                { Actor = partyMember
+                  Intent = "strikes"
+                  Kind =
+                    Attack(
+                        id,
+                        World.itemsHeldBy partyMember current |> List.tryFind _.Kind.IsWeapon |> Option.map _.Id
+                    ) })
+        | None -> []
+
+    match Combat.playRound seed page current foes lastRound strikes with
+    | None -> fought
+    | Some play ->
+        let record = pageOf page play
+        let closing = Combat.close play.Outcome.World
+        let after = Evolve.fold play.Outcome.World closing
+
+        let fought =
+            { Broken =
+                fought.Broken
+                @ Invariants.check current after
+                @ Invariants.checkPage
+                    current
+                    { record with
+                        Events = record.Events @ closing }
+              Events = fought.Events @ play.Outcome.Events @ closing
+              Ending =
+                closing
+                |> List.tryPick (function
+                    | FightEnded ending -> Some ending
+                    | _ -> None) }
+
+        if fought.Ending.IsSome || page > 14 then
+            fought
+        else
+            fight seed (page + 1) after [] play.Orders fought
+
+let private wholeFightTests =
+    testList
+        "foe AI: whole fights (#100)"
+        [ test "fights played by code keep every invariant; some foes break and run or yield" {
+              let built, _ = apply arena [ npc "Bandit Two" (Some "bandit") ]
+              let twoId = CharacterId "bandit-two"
+              let current = Evolve.fold built [ AttitudeChanged(twoId, Hostile) ]
+              let foes = [ banditId, Close; twoId, Near; captainId, Near ]
+
+              let fights =
+                  [ 1UL .. 40UL ]
+                  |> List.map (fun seed ->
+                      fight
+                          seed
+                          3
+                          current
+                          foes
+                          []
+                          { Broken = []
+                            Events = []
+                            Ending = None })
+
+              for index, fought in List.indexed fights do
+                  Expect.isEmpty fought.Broken $"seed {index + 1}: every page sound"
+
+              let broke =
+                  fights
+                  |> List.sumBy (fun fought ->
+                      fought.Events
+                      |> List.filter (function
+                          | CombatantLeft _ -> true
+                          | AttitudeChanged(who, Indifferent) -> List.contains who [ banditId; twoId; captainId ]
+                          | _ -> false)
+                      |> List.length)
+
+              Expect.isGreaterThan broke 0 "some bandit breaks in 40 fights"
+
+              for fought in fights do
+                  let fled =
+                      fought.Events
+                      |> List.choose (function
+                          | CombatantLeft(who, LeftHow.Fled) -> Some who
+                          | _ -> None)
+
+                  match fought.Ending with
+                  | Some FightEnd.Routed ->
+                      Expect.equal (List.sort fled) (List.sort [ banditId; twoId; captainId ]) "routed: all fled"
+
+                      Expect.isFalse (fought.Events |> List.exists _.IsXpGained) "no XP for a rout"
+                  | _ -> ()
+          } ]
+
 // ---------- determinism ----------
 
 let private determinismTests =
@@ -507,4 +647,5 @@ let private determinismTests =
           } ]
 
 [<Tests>]
-let tests = testList "foe AI" [ dataTests; pickTests; targetTests; moraleTests; determinismTests ]
+let tests =
+    testList "foe AI" [ dataTests; pickTests; targetTests; moraleTests; wholeFightTests; determinismTests ]

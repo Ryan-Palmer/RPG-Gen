@@ -399,7 +399,7 @@ a rejection):
 - `Damage` to any combatant: "in a fight, harm comes from the dice" (`harmdropped`). `Fall` stays, for a
   shove off a ledge.
 - `AwardXp` on the page where a fight ends (`xpdropped`): code awards fight XP. The sum is the stat-block
-  XP of every foe defeated (Dead, Down, Yielded or Fled), shared among the party members who are not Dead,
+  XP of every foe defeated (Dead, Down, Yielded or Fled; since #100 code gives none for a foe that Fled, Ryan's call), shared among the party members who are not Dead,
   rounded down. This uses the existing `XpGained` and `LevelGained` paths. The Resolver set's `xp` label
   must then also count `XpGained` events. That is a scorer change, in its own commit (ticket 11b), before
   ticket 5a.
