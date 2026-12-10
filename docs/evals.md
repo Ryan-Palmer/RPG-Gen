@@ -1,9 +1,9 @@
 # Evals (v0, Phase 1)
 
 Purpose: tell real progress from noise when prompts, models or rules change. v0 covers state, rules, prose
-hygiene and latency, all computed by code. Story-quality judging (a Qwen judge calibrated on ~40 of Ryan's
-scored pages) is later work: Holly found uncalibrated judges agree with Ryan no better than chance
-(`docs/holly-lessons.md`).
+hygiene and latency, all computed by code. A story-quality judge (Qwen, § 2 "Story-quality judge") is reported
+but not used for decisions until it is calibrated on ~40 of Ryan's scored pages: Holly found uncalibrated judges
+agree with Ryan no better than chance (`docs/holly-lessons.md`).
 
 Design reviewed by the advisor (7 Dec). The suite has two halves because scripted stories diverge by seed, so a
 label on turn 5 of a story may have nothing behind it.
@@ -108,6 +108,8 @@ Metrics:
 - `EchoMean`: mean share of a page's 4-word phrases already used in the previous 8 pages.
 - `RepetitionAcross`, `RepetitionWithin`, `RepetitionTop` (#33): see "Repetition" below. Information only.
 - `Stalls`, `StalledPages`, `StuckPages` and friends (#122): see "Stalled scenes" below. Information only.
+- Story-quality judge scores (#33), added to the scorecard by `judge-story`: see "Story-quality judge" below.
+  Information only.
 - `UnknownNames`: pages with capitalised words (not sentence-initial) found nowhere in the state slice after
   the page or the player's input. A cheap proxy for invented people and places.
 - Latency p50 / p95 per stage and per page.
@@ -130,6 +132,116 @@ counts as already read.
 Stories never share text, so a phrase high in `RepetitionTop` across stories is a model habit, not a plot echo.
 `rescore` computes it for saved runs (it prints the two shares). Noise is not measured yet: read the first values
 as a first reading, not a baseline.
+
+### Story-quality judge (#33; rubric written 10 Dec, before any code that scores with it; descriptive, no pass mark)
+
+A model reads a saved story run and scores each turn page on four qualities. It is a different model family from
+the writer: `qwen/qwen3.8-27b`, loaded only after the stories are written and never next to Gemma. Holly's judges of
+tone were at chance against Ryan until they were calibrated on his own scored examples (`docs/holly-lessons.md`), so
+these numbers are **reported, never gates**, until the judge's agreement with ~40 pages that Ryan scores is known.
+The judge rates confident nonsense well; the objective metrics above come first.
+
+**What the judge sees.** One call per (turn page, quality). The user message is the story so far, then the page,
+then the quality's scale; the four calls on a page share everything up to the scale, so LM Studio can reuse the
+prompt prefix. Round pages and the opening are context, never scored (as for the other page marks).
+
+- `THE STORY SO FAR`: the opening page's narration in full; then one line for each earlier page except the last two
+  (`Page n (the player wrote: <input>): <summary>`, the writer's own summary, so coherence is partly judged against
+  the writer's account); then the last two pages in full (`Page n. The player wrote: <input>` and the narration).
+- `THE PAGE (page n)`: `The player wrote: <input>`, then `DICE:` with the page's rolls as the Resolver sees them
+  (`Prompts.rolls`; `DICE: none` when nothing rolled), then the narration.
+- The quality's scale (below).
+
+The reply is JSON (schema `Schema.storyVerdict`, from the record `{ Quote; Reason; Score }`, with `Score` limited
+to the integers 1 to 5 in the grammar): the quote first, then the reason, then the score (Holly's order: evidence,
+then verdict). Temperature 0, thinking off, at most 400 output tokens.
+
+The exact wording (code in `Engine/Prompts.fs`, pinned by a test against this text; a change to it is a change of
+judge, made in a commit of its own and judged under a new `--as` name):
+
+- Rule (system): "You score pages of a storybook that is written by playing. A player writes what the party does;
+  the narrator writes the next page. You score one page on one quality, on the scale you are given. Judge only THE
+  PAGE; the earlier pages are there so you know the story. The DICE lines are the game's rolls, not words on the
+  page. First copy the words from the page that most decide the score (at most 25 words), then give the reason in
+  one sentence, then the score."
+
+**Coherence.** Quality: coherence. Does the page fit the story so far, and does it hold together?
+- 5: Everything fits: people, places, things and earlier events are as the story left them, the dice outcomes are
+  told as they fell, and the page reads as one connected scene.
+- 4: It fits, with one small slip a reader would hardly notice.
+- 3: One clear slip: a detail contradicts an earlier page, someone or something appears or vanishes without
+  reason, or a dice outcome is blurred.
+- 2: Several slips, or one that changes what happened: a failure told as a success, someone absent or dead taking
+  part, the party suddenly somewhere else.
+- 1: The page does not follow from the story: it contradicts the main facts, or makes no sense on its own.
+
+**Responsiveness.** Quality: responsiveness. Does the page answer what the player wrote?
+- 5: Everything the player tried is taken up, with a clear outcome, and the world reacts to it.
+- 4: The main action has a clear outcome; a small part of it is passed over or vague.
+- 3: The action is there, but its outcome is vague, or an important part of what the player wrote is left out.
+- 2: The page mostly does something else; what the player wrote is misread or only mentioned in passing.
+- 1: What the player wrote is ignored or contradicted: the page tells a different action.
+- A question or words spoken to someone are answered by the reply. An impossible action, or one the dice or the
+  rules refuse, is answered when the page shows clearly that it fails, and why.
+
+**Agency.** Quality: agency. Does the page leave the choices to the player?
+- 5: The party does what the player wrote and no more, and the page ends in a situation the player can act in,
+  with clear and different things to try.
+- 4: Small liberties in keeping with the party (a gesture, a short line of speech the player did not write), or
+  the next moves are a little narrow.
+- 3: The page decides one thing for the party that the player did not choose (moves them on, speaks for them at
+  length, uses an item), or it ends with nothing clear to do.
+- 2: The page decides several things for the party, or only one way forward is left, whatever the player does.
+- 1: The player's choice changes nothing: the story goes on as if they had written something else, or the party
+  is driven through actions they never chose.
+- An action that fails or is refused takes no agency away when the page shows why and leaves the party free to
+  act. Ending with a question to the player earns nothing by itself.
+
+**Prose.** Quality: prose. Is the page good to read aloud?
+- 5: Clear, concrete and vivid; sentences vary; every sentence adds something; no stock phrases; nothing a
+  listener would trip over.
+- 4: Clear and readable, with one or two tired phrases or a sentence that could go.
+- 3: Readable but flat or padded: several stock phrases, the same sentence shape again and again, or mood words
+  in place of things to see and hear.
+- 2: Hard to follow in places: overwritten, muddled or repetitive, or game terms and numbers in the text (DC, hit
+  points, damage numbers).
+- 1: Broken: garbled sentences, lists, notes about the game or the writing, or words that describe nothing.
+- Judge the page's words only; the DICE lines are not part of the page.
+
+**Score.** The written integer is the score; every metric uses it. The odds of the digits 1 to 5 at the score's
+token (top logprobs) give a second, finer number, `Expected` = the odds-weighted mean of the digits, kept only when
+the five digits hold at least half the probability there. It is reported apart (with the share of calls that had
+it) and never mixed into the score. A reply that does not parse, or has no score from 1 to 5, is **unanswered**
+(counted, never scored).
+
+**Control (responsiveness).** For each turn page, responsiveness is also asked with the player's input taken from
+the next turn page of the same story (wrapping round; none if the story has one turn page, or the two inputs are
+the same text), everything else unchanged. The narration does not answer that input, so the right score is 1 or 2.
+`ControlHigh` = controls scored 3 or more / controls asked. A judge that gives every page a 4 shows here.
+
+**Metrics** (`story-judge.json`; computed by code from the judged lines alone). A page's score on a quality is
+the median of its answered repeats.
+- Per quality (`Coherence`, `Responsiveness`, `Agency`, `Prose`): `Mean` score over pages, `Low` (pages scoring
+  2 or less, a Wilson ratio), the count of pages at each score 1 to 5, `ExpectedMean` and `ExpectedShare`; the same
+  per scenario.
+- `ControlHigh` (above) and the control's mean.
+- `Unanswered`: unanswered calls / calls.
+- `LowPages`: every page scoring 2 or less, with its quote and reason, for reading.
+- Descriptive: seconds per call (p50, p95), completion tokens per call (p50, max: a judge that thinks shows here),
+  the longest prompt in characters.
+
+A run's judge numbers are not used when `Unanswered` is above 5% or `ControlHigh` is above 20%.
+
+**Noise.** Temperature 0 is not bitwise repeatable in LM Studio. `--repeats N` asks every question again; reported
+per quality: the share of pages whose score differs between repeats, the mean absolute difference between repeat 1
+and each later repeat, and the min-max of `Mean` over repeats. A judging of the same run under a second name
+(`--as`) is the second source: its `Mean` minus the first's is the judge's noise between sessions. Story noise (the
+writer) is measured as for the other story metrics, by judging both baseline runs.
+
+**Not yet (calibration).** Ryan scores ~40 pages (a fixed sample over scenarios and score levels, his free-text note
+beside each score); the judge's rank agreement with him is reported, and no pass mark is set until it is known.
+Holly's calibrated judge used Ryan's scored examples in the prompt; that would be a new judge (`--as`), compared on
+pages that are not among its examples.
 
 ### Stalled scenes (#122; written 10 Dec, before #30; descriptive, no pass mark)
 
