@@ -65,27 +65,46 @@ let parseLmsPs (json: string) =
     with error ->
         Unreadable error.Message
 
-let private runLmsPs () =
+/// What a program printed on its standard output. Both of its streams are read (the error stream too, so a full pipe
+/// never stalls it, #153), and a failed run's reason carries what it said on the error stream.
+let runProgram (fileName: string) (arguments: string) : Task<Result<string, string>> =
     task {
         try
             let startInfo =
                 ProcessStartInfo(
-                    "lms",
-                    "ps --json",
+                    fileName,
+                    arguments,
                     RedirectStandardOutput = true,
                     RedirectStandardError = true,
                     UseShellExecute = false
                 )
 
             match Process.Start startInfo with
-            | null -> return Unreadable "lms did not start"
+            | null -> return Error $"{fileName} did not start"
             | started ->
-                use lms = started
-                let! output = lms.StandardOutput.ReadToEndAsync()
-                do! lms.WaitForExitAsync()
-                return if lms.ExitCode = 0 then parseLmsPs output else Unreadable $"lms ps exited {lms.ExitCode}"
+                use program = started
+                let outputRead = program.StandardOutput.ReadToEndAsync()
+                let errorsRead = program.StandardError.ReadToEndAsync()
+                let! output = outputRead
+                let! errors = errorsRead
+                do! program.WaitForExitAsync()
+
+                return
+                    if program.ExitCode = 0 then
+                        Ok output
+                    else
+                        match errors.Trim() with
+                        | "" -> Error $"{fileName} {arguments} exited {program.ExitCode}"
+                        | said -> Error $"{fileName} {arguments} exited {program.ExitCode}: {said}"
         with error ->
-            return Unreadable error.Message
+            return Error error.Message
+    }
+
+let private runLmsPs () =
+    task {
+        match! runProgram "lms" "ps --json" with
+        | Ok output -> return parseLmsPs output
+        | Error reason -> return Unreadable reason
     }
 
 /// Read the loaded model's settings with `lms ps --json` (the REST model list has no parallel).
@@ -157,25 +176,9 @@ let alone (model: string) (minContext: int) (loaded: Result<(string * int) list,
 /// `lms ps --json`, every loaded model.
 let readLoaded () =
     task {
-        try
-            let startInfo =
-                ProcessStartInfo(
-                    "lms",
-                    "ps --json",
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true,
-                    UseShellExecute = false
-                )
-
-            match Process.Start startInfo with
-            | null -> return Error "lms did not start"
-            | started ->
-                use lms = started
-                let! output = lms.StandardOutput.ReadToEndAsync()
-                do! lms.WaitForExitAsync()
-                return if lms.ExitCode = 0 then parseLoaded output else Error $"lms ps exited {lms.ExitCode}"
-        with error ->
-            return Error error.Message
+        match! runProgram "lms" "ps --json" with
+        | Ok output -> return parseLoaded output
+        | Error reason -> return Error reason
     }
 
 /// A guard that `model` is loaded alone (the story judge).

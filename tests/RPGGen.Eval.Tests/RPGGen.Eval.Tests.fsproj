@@ -21,6 +21,7 @@
     <Compile Include="RepetitionTests.fs" />
     <Compile Include="StallTests.fs" />
     <Compile Include="NotebookMetricsTests.fs" />
+    <Compile Include="TimingMarksTests.fs" />
     <Compile Include="PlayerBotTests.fs" />
     <Compile Include="AdversarialSetTests.fs" />
     <Compile Include="AdversarialScoreTests.fs" />
