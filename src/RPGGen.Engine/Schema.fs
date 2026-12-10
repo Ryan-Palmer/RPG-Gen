@@ -32,6 +32,11 @@ type Ids =
         Attacks: string list
         /// `OwnerId` (the plotter's clocks, #30): the living non-players; the enum always starts with "nobody".
         Owners: string list
+        /// `FighterId`: anyone in the fight here and not dead, on either side (a spell's targets).
+        Fighters: string list
+        /// `FeatureId`: the class features offered this turn (#27; `withFeatures`, from `ClassFeatures.offered`), each
+        /// once, sorted. Empty unless offered, which drops the feature kind and leaves the schema as it was before.
+        Features: string list
     }
 
     static member Empty =
@@ -44,7 +49,9 @@ type Ids =
           Targets = []
           Exits = []
           Attacks = []
-          Owners = [] }
+          Owners = []
+          Fighters = []
+          Features = [] }
 
     static member ofWorld(world: World) =
         let live (item: Item) = not (item.Tags.Contains "destroyed")
@@ -54,6 +61,9 @@ type Ids =
             Items = world.Items.Values |> Seq.filter live |> Seq.map (fun item -> Id.item item.Id) |> Seq.toList
             Locations = world.Locations.Keys |> Seq.map Id.location |> Seq.toList
             Quests = world.Quests.Keys |> Seq.map Id.quest |> Seq.toList }
+
+    /// These ids with these class features offered (#27; the keys from `ClassFeatures.offeredKeys`).
+    member ids.withFeatures(keys: string list) = { ids with Features = keys }
 
     /// The ids for one call in a fight: the world's, plus the role lists. `side` is whoever gives the orders
     /// (PartySide for the combat Interpreter, FoeSide for the Tactician); their targets are the other side's.
@@ -65,7 +75,8 @@ type Ids =
             Foes = Combat.actors world combat FoeSide |> characters
             Targets = Combat.targets world combat side |> characters
             Exits = Commands.exits world |> List.map (fun exit -> Id.location exit.To) |> List.distinct
-            Attacks = Combat.attackNames world combat }
+            Attacks = Combat.attackNames world combat
+            Fighters = Combat.fighters world combat |> characters }
 
 /// A JSON object with its properties in this order (the order is part of the schema text, and so of the cassette).
 let private node (props: (string * JsonNode) list) = JsonObject(props |> List.map KeyValuePair) :> JsonNode
@@ -111,6 +122,8 @@ let private idEnum (ids: Ids) (dataType: Type) =
     elif dataType = typeof<ExitId> then Some ids.Exits
     elif dataType = typeof<AttackName> then Some ids.Attacks
     elif dataType = typeof<OwnerId> then Some(Notebook.nobody :: ids.Owners)
+    elif dataType = typeof<FighterId> then Some ids.Fighters
+    elif dataType = typeof<FeatureId> then Some ids.Features
     else None
 
 /// The ids of one call and the union cases it hides on top of the `[<ModelHidden>]` ones (a union type and a case

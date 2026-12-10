@@ -273,6 +273,7 @@ let rescore (saved: Outcome) =
 let private kindWord (kind: ActionKind) =
     match kind with
     | Attack _ -> "attack"
+    | UseFeature _ -> "feature"
     | Check _ -> "check"
     | Contest _ -> "contest"
     | Dodge _ -> "dodge"

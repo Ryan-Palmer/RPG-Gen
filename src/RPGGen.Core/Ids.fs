@@ -56,6 +56,17 @@ type ExitId = ExitId of string
 [<Struct>]
 type AttackName = AttackName of string
 
+/// Anyone in the fight's order who is here and not dead, on either side: whom a spell may be aimed at (a foe, an ally
+/// to heal, the caster).
+[<Struct>]
+type FighterId = FighterId of string
+
+/// The key of a class feature a party member can ask to use this turn (#27; `Features.usable`, "second-wind"). One
+/// list per call, not per member: a schema gives every field of one id type the same enum; code refuses a feature the
+/// actor does not have.
+[<Struct>]
+type FeatureId = FeatureId of string
+
 /// A union case the model never writes: stored and played by code, left out of every generated model schema
 /// (Engine `Schema.fs`). Keeps the exploration schemas byte-identical when combat cases join a stored union.
 [<AttributeUsage(AttributeTargets.All, AllowMultiple = false)>]
@@ -115,6 +126,8 @@ module Id =
     let ofTarget (TargetId id) = CharacterId id
     let ofExit (ExitId id) = LocationId id
     let attackName (AttackName name) = name
+    let ofFighter (FighterId id) = CharacterId id
+    let feature (FeatureId key) = key
 
     let entity =
         function

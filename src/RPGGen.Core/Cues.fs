@@ -99,3 +99,7 @@ let namesSomeone (name: string) (id: string) (text: string) =
            word.Length >= 3
            && not (notNaming.Contains word)
            && (found.Contains word || found.Contains(word + "s") || found.Contains(word + "es")))
+
+/// Words about poison ("draws the poison out", "the poisoned guard"): Lay on Hands then ends the Poisoned condition
+/// rather than healing (#27).
+let poison = Regex(@"\b(?:poison|venom)", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)

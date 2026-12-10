@@ -322,19 +322,35 @@ let private partyOnly (world: World) (action: PlannedAction) =
     else
         action
 
+/// The Interpreter's request for these words: its schema and its user prompt. The feature kind (#27) is there only for
+/// the features `ClassFeatures.offered` picks; on any other turn the request is as it was before features.
+let interpretRequest (world: World) (slice: string) (input: string) =
+    let features = ClassFeatures.offered world input world.Party
+
+    Schema.forType<Interpretation>((Schema.Ids.ofWorld world).withFeatures(ClassFeatures.offeredKeys features)),
+    Prompts.interpretUser slice input
+
+/// The combat Interpreter's request for these words: its ids, schema and user prompt, as `interpretRequest` with the
+/// members who can act.
+let ordersRequest (world: World) (fight: Combat) (slice: string) (input: string) =
+    let fightIds = Schema.Ids.forFight PartySide world fight
+    let features = ClassFeatures.offered world input (fightIds.Members |> List.map CharacterId)
+    let ids = fightIds.withFeatures (ClassFeatures.offeredKeys features)
+
+    // At most one order per member who can act: the grammar ends a repetition loop there. Without it, a line for
+    // a downed member (not in the member list) looped the other member's order to the 16-item cap (skirmish
+    // recording, 9 Dec). Code still refuses a second order for one member.
+    ids,
+    Schema.forType<Orders.RoundOrders> ids |> Schema.capTopList "Orders" ids.Members.Length,
+    Prompts.ordersUser slice (Prompts.roundBlock world fight) input
+
 let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct =
     task {
         use span = Telemetry.span "interpret"
         span.Tag("rpggen.input", input)
-        let schema = Schema.forType<Interpretation>(Schema.Ids.ofWorld world)
+        let schema, prompt = interpretRequest world slice input
 
-        let! result, _, call =
-            Llm.runJson<Interpretation>
-                engine.Interpreter
-                "Interpretation"
-                schema
-                (Prompts.interpretUser slice input)
-                ct
+        let! result, _, call = Llm.runJson<Interpretation> engine.Interpreter "Interpretation" schema prompt ct
 
         engine.Calls.Enqueue call
 
@@ -432,17 +448,12 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: stri
     task {
         use span = Telemetry.span "orders"
         span.Tag("rpggen.input", input)
-        let ids = Schema.Ids.forFight PartySide world fight
+        let members = (Schema.Ids.forFight PartySide world fight).Members
 
-        if ids.Members.IsEmpty then
+        if members.IsEmpty then
             return Ok [], None, []
         else
-            // At most one order per member who can act: the grammar ends a repetition loop there. Without it, a line for
-            // a downed member (not in the member list) looped the other member's order to the 16-item cap (skirmish
-            // recording, 9 Dec). Code still refuses a second order for one member.
-            let schema = Schema.forType<Orders.RoundOrders> ids |> Schema.capTopList "Orders" ids.Members.Length
-
-            let prompt = Prompts.ordersUser slice (Prompts.roundBlock world fight) input
+            let _, schema, prompt = ordersRequest world fight slice input
             let! result, _, call = Llm.runJson<Orders.RoundOrders> engine.Orders "RoundOrders" schema prompt ct
             engine.Calls.Enqueue call
 
@@ -450,7 +461,8 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: stri
                 result
                 |> Result.map (fun answer ->
                     answer.Orders
-                    |> List.map Orders.toAction
+                    // A feature order that names a foe to strike as well is two actions (#27).
+                    |> List.collect Orders.toActions
                     |> Mechanics.dropUnasked world input
                     |> Mechanics.dropForTheFallen world input
                     |> Targets.refuseAbsent world slice input

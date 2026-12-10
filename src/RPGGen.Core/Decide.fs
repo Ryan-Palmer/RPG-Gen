@@ -1143,7 +1143,9 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
             do!
                 require
                     [ amount > 0, "amount must be positive"
-                      resource.Current >= amount, $"{character.Name} has only {resource.Current} {name}" ]
+                      resource.Current >= amount, $"{character.Name} has only {resource.Current} {name}"
+                      // A feature's uses are spent by the feature itself (#27, `useFeature`), never by an op.
+                      not (Features.isPool name), "a class feature's uses are spent by using it, not by an op" ]
 
             return [ ResourceSet(character.Id, name, resource.Current - amount) ]
         }
@@ -1814,7 +1816,23 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : V<FeatureOutcom
                 | None -> Error [ $"{user.Name} has no pact slots" ]
             | FeatureUse.FavoredEnemy _, Some found -> freeCast "hunters-mark" [ found.Id ]
             | FeatureUse.PaladinsSmite, _ -> freeCast "divine-smite" []
-            | (FeatureUse.ActionSurge | FeatureUse.TurnUndead | FeatureUse.DivineSense | FeatureUse.FlurryOfBlows | FeatureUse.PatientDefense | FeatureUse.StepOfTheWind),
+            // The Dodge lasts until the monk's next turn, which is on the next round page: kept as a feature in effect
+            // (the round ends it when that turn begins; the round after next and a minute are backstops). Outside a
+            // fight there is nobody to dodge.
+            | FeatureUse.PatientDefense, _ ->
+                match world.Combat with
+                | Some combat ->
+                    Ok(
+                        unrolled
+                            [ FeatureStarted(
+                                  user.Id,
+                                  { Feature = Dodging
+                                    Ends = Some(GameTime(World.minutes world.Clock + 1))
+                                    EndsAfterRound = Some(combat.Round + 1) }
+                              ) ]
+                    )
+                | None -> Ok(unrolled [])
+            | (FeatureUse.ActionSurge | FeatureUse.TurnUndead | FeatureUse.DivineSense | FeatureUse.FlurryOfBlows | FeatureUse.StepOfTheWind),
               _ -> Ok(unrolled [])
             | _, None -> Error [ $"{request.Use} needs a target" ]
 

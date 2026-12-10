@@ -66,6 +66,153 @@ let strike
 
         roll, events)
 
+/// A check, with a held Bardic Inspiration die (#27): the holder's failed check or saving throw rolls the die and adds
+/// it (`Decide.inspire`; code spends it on the first failure, docs/rules-cuts.md). The roll as it stands after the
+/// die, and the die's end. No die held, or a success: the plain roll, no event, and no extra dice drawn. Shared by the
+/// party's turn and a round page's turns.
+let rollCheck (rng: Rng) (world: World) (actor: Character) (kind: CheckKind) (difficulty: Difficulty) advantage =
+    let roll = Checks.check rng world actor kind difficulty advantage
+
+    match Decide.inspire rng world roll with
+    | Some(raised, events) -> raised, events
+    | None -> roll, []
+
+/// What a feature use did: its rolls (an `Unrolled` for a use that rolls no d20), its events, and whom it harmed (they
+/// count as attacked on the page).
+type FeaturePlay =
+    { Rolls: RollResult list
+      Events: Event list
+      Harmed: CharacterId list }
+
+/// A refused feature use says the feature is not used (#119 found a refusal that gives only the reason told as done).
+let featureRefusal (entry: Features.Usable) (reason: string) = $"no {entry.Name} is used: {reason}"
+
+/// Whether the actor has this feature and a use of it left, in plain words when not.
+let featureReady (actor: Character) (entry: Features.Usable) =
+    let left =
+        Features.poolName entry.Feature
+        |> Option.bind actor.Resources.TryFind
+        |> Option.map _.Current
+        |> Option.defaultValue 0
+
+    if not (Features.canUse actor.Class actor.Level entry) then
+        Error $"{actor.Name} has no {entry.Name}"
+    elif left <= 0 then
+        Error $"{actor.Name} has none left"
+    else
+        Ok()
+
+/// The guards of an attack, for a feature that harms: here, not dead, never a companion (`ally`), and someone not
+/// hostile must be named, since the id enum forces some target even when the words name nobody here.
+let private harmGuard (actor: Character) (intent: string) (ally: Character -> bool) (target: Character) =
+    if target.Location <> actor.Location then
+        Error $"{target.Name} is not here"
+    elif target.Life = Dead then
+        Error $"{target.Name} is already dead"
+    elif ally target then
+        Error $"{actor.Name} will not attack {target.Name}, a companion"
+    elif target.Attitude <> Hostile && not (names target intent) then
+        Error $"there is no such foe here ({target.Name} is not hostile)"
+    else
+        Ok()
+
+/// A class feature used (#27, docs/design/class-features.md), shared by the party's turn and a round page's turns
+/// (Flurry of Blows in a fight goes through the round's zone rules instead: `Combat`). Code picks what the SRD leaves
+/// to the player: Lay on Hands heals what the target is missing as far as the pool goes, or ends Poisoned when the
+/// intent says poison and the target is Poisoned; Divine Spark harms a Hostile creature and heals anyone else. Then
+/// `Decide.useFeature` checks the feature, the uses and the target, spends the use and rolls. Error is the refusal
+/// reason; a refused use draws no dice and changes nothing.
+let useFeature
+    (rng: Rng)
+    (world: World)
+    (actor: Character)
+    (intent: string)
+    (ally: Character -> bool)
+    (feature: FeatureId)
+    (target: CharacterId option)
+    : Result<FeaturePlay, string> =
+    let key = Id.feature feature
+
+    match Features.tryUsable key with
+    | None -> Error $"there is no feature '{key}'"
+    | Some entry ->
+        let found = target |> Option.bind world.Characters.TryFind
+
+        let run (use': Decide.FeatureUse) (harmed: CharacterId list) =
+            Decide.useFeature rng world { User = actor.Id; Use = use' }
+            |> Result.mapError (String.concat "; ")
+            |> Result.map (fun outcome ->
+                { Rolls = (if outcome.Rolls.IsEmpty then [ Unrolled actor.Id ] else outcome.Rolls)
+                  Events = outcome.Events
+                  Harmed = harmed })
+
+        let left =
+            Features.poolName entry.Feature
+            |> Option.bind actor.Resources.TryFind
+            |> Option.map _.Current
+            |> Option.defaultValue 0
+
+        let played =
+            result {
+                do! featureReady actor entry
+
+                match key, target, found with
+                | "rage", _, _ -> return! run Decide.FeatureUse.Rage []
+                | "second-wind", _, _ -> return! run Decide.FeatureUse.SecondWind []
+                | "bardic-inspiration", Some id, _ -> return! run (Decide.FeatureUse.BardicInspiration id) []
+                | "bardic-inspiration", None, _ -> return! Error "nobody is named to inspire"
+                | "lay-on-hands", _, _ ->
+                    let who = target |> Option.defaultValue actor.Id
+
+                    let poisoned =
+                        world.Characters.TryFind who
+                        |> Option.exists (fun touched -> touched.Conditions.ContainsKey Poisoned)
+
+                    if poisoned && Cues.poison.IsMatch intent then
+                        return! run (Decide.FeatureUse.LayOnHandsCure who) []
+                    else
+                        return! run (Decide.FeatureUse.LayOnHands(who, left)) []
+                | "divine-spark", Some id, _ ->
+                    let harm =
+                        found
+                        |> Option.exists (fun aimed ->
+                            aimed.Kind = NonPlayer && aimed.Attitude = Hostile && not (ally aimed))
+
+                    return! run (Decide.FeatureUse.DivineSpark(id, harm)) (if harm then [ id ] else [])
+                | "divine-spark", None, _ -> return! Error "nobody is named for the spark"
+                | "turn-undead", _, _ -> return! run Decide.FeatureUse.TurnUndead []
+                | "divine-sense", _, _ -> return! run Decide.FeatureUse.DivineSense []
+                | ("patient-defense" | "step-of-the-wind"), _, _ when world.Combat.IsNone ->
+                    return! Error "there is no fight"
+                | "patient-defense", _, _ -> return! run Decide.FeatureUse.PatientDefense []
+                | "step-of-the-wind", _, _ -> return! run Decide.FeatureUse.StepOfTheWind []
+                | "flurry-of-blows", _, None -> return! Error "no foe is named"
+                | "flurry-of-blows", _, Some foe ->
+                    do! harmGuard actor intent ally foe
+                    let! spent = run Decide.FeatureUse.FlurryOfBlows [ foe.Id ]
+
+                    // Two Unarmed Strikes, the second against the world the first left (none at a foe it killed).
+                    let blow (after: World, rolls: RollResult list, events: Event list) =
+                        let struck = after.Characters[foe.Id]
+
+                        if struck.Life = Dead then
+                            after, rolls, events
+                        else
+                            match strike rng after after.Characters[actor.Id] struck None [] with
+                            | Ok(roll, hurt) -> Evolve.fold after hurt, rolls @ [ roll ], events @ hurt
+                            | Error _ -> after, rolls, events
+
+                    let _, rolls, events = (Evolve.fold world spent.Events, [], spent.Events) |> blow |> blow
+
+                    return
+                        { spent with
+                            Rolls = (if rolls.IsEmpty then spent.Rolls else rolls)
+                            Events = events }
+                | _ -> return! Error $"there is no feature '{key}'"
+            }
+
+        played |> Result.mapError (featureRefusal entry)
+
 /// A Prone character who can act stands up as part of their next action (#87, Ryan 9 Dec: as in the rules): the
 /// event to emit before the action, so its roll is made standing. Not for a rest (the rest stands them up), an
 /// impossible act, or a fight order outside a fight; a downed character stays Prone (#94).
@@ -76,6 +223,7 @@ let standUp (actor: Character) (kind: ActionKind) =
         | Check _
         | Contest _
         | Attack _
+        | UseFeature _
         | Dodge _
         | Flee _
         | Yield _ -> true
@@ -96,14 +244,26 @@ let private act (rng: Rng) (outcome: Outcome) (actor: Character) (action: Planne
     | Flee _
     | Yield _ -> refuse outcome actor.Id "there is no fight"
     | Check(reason, kind, difficulty, advantage) ->
-        let roll = Checks.check rng world actor kind difficulty advantage
+        let roll, inspired = rollCheck rng world actor kind difficulty advantage
         // A Medicine check can stabilise a dying companion (#26).
-        commit outcome roll (Decide.stabilise world actor (action.Intent + " " + reason) roll)
+        commit outcome roll (inspired @ Decide.stabilise world actor (action.Intent + " " + reason) roll)
     | Contest(kind, opponentId, opposing) ->
         match world.Characters.TryFind opponentId with
         | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->
             commit outcome (Checks.contest rng world actor kind opponent opposing) []
         | _ -> refuse outcome actor.Id "the opponent is not here"
+    | UseFeature(feature, target) ->
+        let companion (other: Character) = other.Kind = PlayerCharacter || List.contains other.Id world.Party
+
+        match useFeature rng world actor action.Intent companion feature target with
+        | Error reason -> refuse outcome actor.Id reason
+        | Ok play ->
+            // Whoever a feature harmed counts as attacked: a Damage op for them is refused (Decide).
+            { outcome with
+                World = Evolve.fold outcome.World play.Events
+                Rolls = outcome.Rolls @ play.Rolls
+                Events = outcome.Events @ play.Events
+                Attacked = Set.union outcome.Attacked (Set.ofList play.Harmed) }
     | Attack(targetId, weapon) ->
         match world.Characters.TryFind targetId with
         | None -> refuse outcome actor.Id "no such target"
