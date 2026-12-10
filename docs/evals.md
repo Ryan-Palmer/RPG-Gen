@@ -379,8 +379,9 @@ texts; only the picture code under test differs. Heldout stories are drawn only 
 ### What a run makes
 
 - `RPGGen.Eval images draw [--set dev | --from <story run> [--seed N]] --label <name> [--reseed <tag>]
-  [--scenarios a,b] [--pages 0,2-3]` (ComfyUI; `--from` draws one seed of any dev story run instead of a frozen
-  set, for looking, not for decisions): `evals/runs/<stamp>-<label>/stories/<scenario>/` (story.json, pages.jsonl, `pages/<n>.png`,
+  [--style <preset>] [--scenarios a,b] [--pages 0,2-3]` (ComfyUI; `--from` draws one seed of any dev story run instead of a frozen
+  set, for looking, not for decisions; `--style` draws every story in one of `Illustrate.styles` (#10), with the
+  same story ids and seeds, and `images-run.json` records it): `evals/runs/<stamp>-<label>/stories/<scenario>/` (story.json, pages.jsonl, `pages/<n>.png`,
   `portraits/<id>.png`, drawn by `Illustrate.page` exactly as the server draws) and `drawn.jsonl` (per page:
   prompt, seed, cast, timings, GPU memory).
 - `images judge <run> [--repeats N] [--as <name>] [--scenarios ...] [--pages ...]` (LM Studio: Gemma 4 with its
