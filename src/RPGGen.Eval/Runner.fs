@@ -245,6 +245,19 @@ let playOne (engine: Pipeline.Engine) (chronicle: bool) (scenario: Scenario) (se
                     | [] -> return pages
             }
 
+        // The pages' memories embedded after the last of them (#31), when the engine's retrieval is on: as the server
+        // does (Memories.recorder), behind the chronicle entry. A failure is logged; the next turn embeds what is
+        // missing, or recalls nothing.
+        let remembered (pages: Page list) =
+            task {
+                match engine.Recall with
+                | None -> ()
+                | Some recaller ->
+                    match! Recall.remember recaller header.Id pages CancellationToken.None with
+                    | Ok _ -> ()
+                    | Error error -> log $"  {scenario.Name} s{seed} p{pages.Length - 1} NOT REMEMBERED: {error}"
+            }
+
         let opened () =
             task {
                 let! page = Pipeline.opening engine opening ignoreEvent CancellationToken.None
@@ -285,6 +298,7 @@ let playOne (engine: Pipeline.Engine) (chronicle: bool) (scenario: Scenario) (se
             log $"  {scenario.Name} s{seed} OPENING FAILED: {error}"
             return [], 1 + scenario.Player.Turns, (if retried then 1 else 0)
         | Ok first, openingRetried ->
+            do! remembered [ first ]
             // The DM's first plan, written after the opening (#30).
             let! opened = plotted [ first ]
 
@@ -316,6 +330,7 @@ let playOne (engine: Pipeline.Engine) (chronicle: bool) (scenario: Scenario) (se
                                     let total = page.Timings.TryFind "total" |> Option.defaultValue 0.0
                                     log $"  {scenario.Name} s{seed} p{page.Number} {total:F1}s"
                                     let! pages = chronicled (progress.Pages @ [ page ])
+                                    do! remembered pages
                                     let! pages = plotted pages
                                     return { progress with Pages = pages }
                                 | Error error ->
@@ -710,6 +725,9 @@ type Arm =
         Notebook: bool
         /// The fail-forward note (#30).
         FailForward: bool
+        /// Retrieval (#31): the Resolver's slice ends with the older records closest to the action. Needs the
+        /// embedder loaded in LM Studio.
+        Recall: bool
     }
 
 let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
@@ -723,7 +741,8 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
             { Pipeline.create http Llm.defaults with
                 WornNote = wornNote
                 Notebook = arm.Notebook
-                FailForward = arm.FailForward }
+                FailForward = arm.FailForward
+                Recall = if arm.Recall then Some(recaller http false) else None }
 
         let stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss")
         let runId = $"{stamp}-{label}"
@@ -737,10 +756,14 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
             File.AppendAllText(logFile, line + "\n")
 
         do! ModelGuard.ensure ModelGuard.live "before the run"
+
+        if arm.Recall then
+            do! ModelGuard.ensureHas Recall.model "before the run"
+
         let! model = loadedModel http
 
         log
-            $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; worn note {wornNote}; chronicle {chronicle}; notebook {arm.Notebook}; fail forward {arm.FailForward}"
+            $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; worn note {wornNote}; chronicle {chronicle}; notebook {arm.Notebook}; fail forward {arm.FailForward}; recall {arm.Recall}"
 
         match model with
         | Some(_, context) when context > 0 && context < 12288 ->
@@ -796,6 +819,11 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
                Chronicle = chronicle
                Notebook = arm.Notebook
                FailForward = arm.FailForward
+               Recall =
+                engine.Recall
+                |> Option.map (fun recaller ->
+                    {| Embedder = recaller.Model
+                       Settings = recaller.Settings |})
                Overall = overall runs
                ByScenario =
                 runs
