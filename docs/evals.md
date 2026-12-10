@@ -765,6 +765,98 @@ its own, and the judge's agreement with it (accuracy, false yes, false no; unsur
 judge run of that same draw (calibration.json names the run; other draws are other pictures). No pass mark is set until that agreement is known; below 80% the checklist is reported but not
 used.
 
+### A YES threshold in place of 0.5 (#114; rule written 10 Dec, before any `P(yes)` was read)
+
+The first calibration gave 61% agreement and a false-no rate of 40%. Ryan's file has 48 yes, 1 no and 11 unsure.
+That is known; no judge probability has been read yet. Because of it, the rule below does not trust the
+calibration's false yes: one "no" answer cannot measure a rate.
+
+Data: the calibration items Ryan answered yes or no (49), each with the judge's `P(yes)` for that question (median
+over the repeats of the calibrated draw, as `Vision.majorities`), and the Shown control questions of the same
+draw (`JudgeFalseYes`, right answer NO). A question passes at threshold `t` when `P(yes) >= t`; today's rule is
+`t = 0.50`.
+
+`images calibrate <run> --sweep` scores the grid `t = 0.05, 0.10, ... 0.95` and prints per `t`: agreement,
+false no (Ryan yes, judge no) and false yes (Ryan no, judge yes), each with its count, and `ControlFalseYes`
+(control questions passing / asked). It also prints the always-yes score (the share of Ryan's answers that are
+yes: a judge that never says no gets this), which is the number to beat before any gain counts. `--threshold p`
+prints one row.
+
+The pick, in this order:
+1. Keep each `t` whose `ControlFalseYes` is 5% or less.
+2. Among those, take the highest agreement.
+3. Ties go to the `t` nearest 0.50 (the higher one if equal).
+
+The pick is **reported, not adopted** (`Vision.passes`, the metrics and the pass marks keep 0.50) until both hold:
+Ryan has answered at least 15 "no" questions (a second calibration sample, since this one has 1), and on the
+whole sample the pick has agreement of at least 80% with false yes of 5% or less. If the pick is the lowest
+threshold in the grid or its agreement is within one question of the always-yes score, the result is "the
+threshold alone does not work", not a win.
+
+Cautions: the sample is half passing and half failing by the judge at 0.50, so its agreement is not a rate over
+all questions; the threshold is picked and scored on the same 49 questions; the controls are easy negatives
+(another character's portrait, no shared attribute) and are asked on portraits only.
+
+Result (10 Dec; judge run on the rebuilt draw `20261209-161932-img-base-a`, 1,864 questions, unanswered 0; its
+metrics equal the first baseline's, and 0.50 gives the calibration's 61% agreement, false no 40%): the grid gives
+agreement 80% (39/49) at 0.05, 76% at 0.10, 65% at 0.25 to 0.35, 61% at 0.50 to 0.70, 53% at 0.90 and 0.95; false
+no falls from 40% to 21% as `t` falls to 0.05; control false yes is 0/110 on the whole grid. The pick is 0.05,
+the lowest threshold tried, so by the rule the threshold alone does not work, and nothing is adopted. Why: the
+judge's `P(yes)` is bimodal and confidently wrong where it is wrong. Of Ryan's 48 yes answers, 19 have `P(yes)`
+below 0.5 and 12 of those below 0.1, three below 0.001. The control questions top out at 0.008. Looked at
+after the rule was fixed (not part of it): `t = 0.02` gives 86%, `0.01` gives 90% (false no 10%) and `0.001` gives
+94% with control false yes 5/110; at `0.0001` it is 98% with 16/110. Those thresholds sit in the tail where the
+easy controls start to pass, the one "no" answer (chain shirt, 0.00002) is not a real test of false yes, and a
+single threshold that low is a different judge from the one the checklist was written for. Not adopted.
+
+### Shown question: proposed wording (#114; tried once, reverted)
+
+Tried 10 Dec (commit 8a8be64, reverted): the proposed YES and NO lines and the body variant below, judged as
+`judged-wording2.jsonl` on the same pictures. Against the first wording, on Ryan's 49 yes and no answers at 0.50:
+agreement 65% (32/49) against 61% (30/49), false no 35% against 40%, false yes 0 of 1 in both; the two gained
+are Ysolde "tall woman" (0.37 to 0.52) and the Customs Official "man" (0.20 to 0.97), both body variants. The
+checks: Shown controls 1/110 pass against 0/110 (Bram's portrait is judged to look like the fisherman's "weathered
+man": a body word is shared by many people, so a look question cannot tell them apart), over all Shown questions
+34 flipped, 11 to yes and 23 to no, PageChecklist 78% to 76%. The rule kept the wording only if the controls stayed
+at 0/110; they did not, so it was reverted. Of the 34 flips, 18 are body-variant questions (6 to yes, 12 to no) and 16 the rest (5 to yes, 11 to no), so
+neither part made the judge more willing to say yes; the gain is two questions, inside what 49 answers can show. The text below is the untried proposal.
+
+Not in force. The wording above stays until a run says otherwise; a change is its own commit with a run id (and
+the pinning test). No judge answer per question has been read yet (see the DECISIONS entry of 10 Dec), so the
+list is a **hypothesis**: it comes from Ryan's answers in `calibration.json` and from the most-missed attributes
+of the first baseline. `images calibrate <run> --sweep` prints the measured list per attribute.
+
+Where agreement is likely worst:
+1. **Small details**: mace at her hip, chain shirt, freckles, scar, pendant. The judge has to find them in a
+   1024 x 768 plate with up to four figures. Ryan said yes to most of them; the baseline fails them most often.
+2. **Hard to see at all**: ink-stained fingers, map case, glowing eyes. Ryan answered "unsure" to 6 of these.
+   These may never be judgeable; if the sweep confirms it, drop them from the checklist (a metric change).
+3. **Body descriptions**: stocky dwarf woman, tall broad man in his forties, slender elf, tall woman. Several
+   claims in one attribute; "stocky dwarf woman" is five of Ryan's 11 "unsure" (Hilde is drawn as a man, #112).
+
+Measured on the rebuilt draw (`images calibrate <run> --sweep`, per attribute at 0.50, Ryan's yes and no answers
+only, small counts): the judge agreed with Ryan on 0 of 4 Ysolde "tall woman", 0 of 2 Mira "freckles", 0 of 2 Pip "longbow across
+his back", 0 of 1 Bram scar, 0 of 1 Ysolde "close-cropped black hair", 1 of 5 Ysolde "mace at her hip", 1 of 2
+chain shirt and 1 of 2 sea-grey robes. This fits the three groups above, plus a fourth: **position claims**
+("across his back", "at her hip") that a figure seen from the front may hide.
+
+Proposed lines, replacing the two option lines of **Shown** (the rest of the question is unchanged):
+- YES: "it can be seen on {Name}, even if it is small or partly hidden"
+- NO: "it cannot be seen on {Name}, or something different is drawn instead, or it is only on someone else"
+
+For the body descriptions, a variant of the question line: "Does {Name} look like this: {attribute}? Judge by
+the body and face, not the clothes." The YES line stays. Splitting such attributes (dwarf, woman, stocky) is a
+checklist rule change and a separate commit.
+
+Why: "clearly drawn" asks for more than the picture holds at plate size, and the judge's errors are mostly false
+no (40%). If the new lines move agreement and not the controls, they stay. The judge's false yes is not at risk
+here; the controls (0/110 passes at 0.50) show how far it is from yes.
+
+To measure, on the rebuilt calibrated draw (the judge is repeatable, so one repeat is enough):
+`RPGGen.Eval images judge 20261209-161932-img-base-a` with the current wording, then the same command with
+`--as wording2` after the wording commit, then `images calibrate 20261209-161932-img-base-a [--as wording2]
+--sweep` on each.
+
 No pass marks are written yet: the first baseline is descriptive.
 
 ## Noise and decisions

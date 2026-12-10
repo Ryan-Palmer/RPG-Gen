@@ -395,6 +395,13 @@ let main argv =
         let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
         Images.sheets folder (flag "--as" rest)
     | "images" :: "compare" :: baseRuns :: newRun :: rest -> Images.compare repoRoot baseRuns newRun (flag "--as" rest)
+    | "images" :: "calibrate" :: run :: rest when (List.contains "--sweep" rest || (flag "--threshold" rest).IsSome) ->
+        Images.calibrationReport
+            repoRoot
+            run
+            (flag "--as" rest)
+            (flag "--threshold" rest
+             |> Option.map (fun text -> Double.Parse(text, Globalization.CultureInfo.InvariantCulture)))
     | "images" :: "calibrate" :: run :: rest -> Images.calibrate repoRoot run (flag "--as" rest)
     // An unknown --set is an error, never a silent run of the main set.
     | "labelled" :: rest when (flag "--set" rest |> Option.exists (fun set -> set.StartsWith "fight-orders")) ->
@@ -463,6 +470,6 @@ let main argv =
         0
     | _ ->
         eprintfn
-            "usage: RPGGen.Eval probe | play [--record <folder> | --script <file> | --skirmish [--record <folder>]] | labelled [--set confirm|owner|fight-orders|fight-orders-blind] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | ask-labelled [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | rescore <run> [--out <file>] | judge-story <run> [--repeats N] [--as NAME] [--scenarios a,b] [--seeds 1,2] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--style KEY] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
+            "usage: RPGGen.Eval probe | play [--record <folder> | --script <file> | --skirmish [--record <folder>]] | labelled [--set confirm|owner|fight-orders|fight-orders-blind] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | ask-labelled [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | rescore <run> [--out <file>] | judge-story <run> [--repeats N] [--as NAME] [--scenarios a,b] [--seeds 1,2] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--style KEY] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] [--sweep | --threshold P] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
 
         2

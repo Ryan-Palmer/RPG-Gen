@@ -290,6 +290,118 @@ let tests =
               Expect.equal judged.Agreement.Of 50 "unsure left out"
           }
 
+          test "calibration thresholds: scores, the pick and the verdict" {
+              let at p = { P = Some p; Count = None }
+
+              /// Ryan's answer and the judge's P(yes) for one calibration item on its own portrait.
+              let setup (cases: (string * string * float) list) (controls: float list) =
+                  let items =
+                      cases
+                      |> List.mapi (fun index (ryan, attribute, _) ->
+                          { Run = "r"
+                            Scenario = "s"
+                            Story = "s"
+                            Image = $"portraits/p{index}.png"
+                            Character = $"p{index}"
+                            Name = "Pip"
+                            Attribute = attribute
+                            Answer = ryan })
+
+                  let answers =
+                      [ for index, (_, attribute, p) in List.indexed cases do
+                            shownOnPortrait $"p{index}" attribute, at p
+                        for index, p in List.indexed controls do
+                            question Shown "s" $"portraits/c{index}.png" None (Some $"c{index}") (Some "x") true, at p ]
+
+                  items, answers
+
+              let rowAt t (items, answers) = thresholdRow t items answers
+
+              // Five yes the judge doubts (0.3), five sure yes, two no (0.1 and 0.4); one control at 0.2.
+              let small =
+                  setup
+                      [ for _ in 1..5 do
+                            "yes", "hat", 0.9
+                        for _ in 1..5 do
+                            "yes", "boots", 0.3
+                        "no", "wings", 0.1
+                        "no", "tail", 0.4 ]
+                      [ for _ in 1..10 do
+                            0.02
+                        0.2 ]
+
+              let half = rowAt 0.5 small
+              Expect.equal (half.Agreement.Hits, half.Agreement.Of) (7, 12) "today's rule"
+              Expect.equal (half.FalseNo.Hits, half.FalseNo.Of) (5, 10) "the doubted yes answers are false no"
+              Expect.equal (agreement (fst small) (snd small)).Agreement half.Agreement "agreement is the 0.5 row"
+              Expect.equal (rowAt 0.3 small).FalseNo.Hits 0 "0.3 passes 0.3 (>=)"
+              Expect.equal (rowAt 0.3 small).FalseYes.Hits 1 "but lets the 0.4 no through"
+              Expect.equal (rowAt 0.15 small).ControlFalseYes.Hits 1 "the control at 0.2 passes at 0.15"
+              Expect.equal (rowAt 0.25 small).ControlFalseYes.Hits 0 "and not at 0.25"
+              Expect.equal (alwaysYes (fst small) (snd small)).Hits 10 "always yes gets the ten yes answers"
+              Expect.equal (noAnswers (fst small) (snd small)) 2 "two no answers"
+
+              let rows = thresholdGrid |> List.map (fun t -> rowAt t small)
+              Expect.equal thresholdGrid.Length 19 "0.05 to 0.95"
+              Expect.contains thresholdGrid 0.5 "the grid holds today's 0.5"
+
+              let pick = pickThreshold rows
+              Expect.equal (pick |> Option.map _.Threshold) (Some 0.3) "0.25 and 0.3 tie; 0.3 is nearer 0.5"
+
+              match verdict 2 (alwaysYes (fst small) (snd small)) pick with
+              | DoesNotWork _ -> ()
+              | other -> failwith $"11/12 against 10/12 for always yes is not a gain: {other}"
+
+              // A larger sample: 20 yes (4 doubted), 16 no, every control low.
+              let large =
+                  setup
+                      [ for _ in 1..16 do
+                            "yes", "hat", 0.9
+                        for _ in 1..4 do
+                            "yes", "boots", 0.3
+                        for _ in 1..16 do
+                            "no", "wings", 0.05 ]
+                      [ for _ in 1..20 do
+                            0.02 ]
+
+              let largeRows = thresholdGrid |> List.map (fun t -> rowAt t large)
+              let largePick = pickThreshold largeRows
+              Expect.equal (largePick |> Option.map _.Threshold) (Some 0.3) "0.1 to 0.3 all agree fully; nearest 0.5"
+              Expect.equal (rowAt 0.05 large).FalseYes.Hits 16 "0.05 lets every no through (>=)"
+              Expect.equal (verdict 16 (alwaysYes (fst large) (snd large)) largePick) Adopt "enough no answers and 100%"
+
+              Expect.equal
+                  (verdict 14 (alwaysYes (fst large) (snd large)) largePick)
+                  (ReportOnly [ "only 14 no answers (15 needed)" ])
+                  "needs 15 no answers"
+
+              // No controls measured: no threshold qualifies.
+              let noControls = setup [ "yes", "hat", 0.9; "no", "wings", 0.1 ] []
+
+              Expect.isNone
+                  (pickThreshold (thresholdGrid |> List.map (fun t -> rowAt t noControls)))
+                  "no controls, no pick"
+
+              // A control that passes at 0.5 rules out every threshold up to its P(yes).
+              let lenient = setup [ "yes", "hat", 0.9; "no", "wings", 0.1 ] [ 0.9 ]
+
+              Expect.equal
+                  (pickThreshold (thresholdGrid |> List.map (fun t -> rowAt t lenient)) |> Option.map _.Threshold)
+                  (Some 0.95)
+                  "only 0.95 keeps it out"
+
+              // Worst first, and the attribute table is at the asked threshold.
+              let worst = byAttribute 0.5 (fst small) (snd small)
+              Expect.equal (worst.Head.Attribute) "boots" "the doubted yes answers are the worst"
+              Expect.equal worst.Head.Agreement.Hits 0 "none right at 0.5"
+
+              Expect.equal
+                  (byAttribute 0.3 (fst small) (snd small) |> List.find (fun row -> row.Attribute = "boots"))
+                      .Agreement.Hits
+                  5
+                  "all right at 0.3"
+          }
+
           test "the questions of a frozen story" {
               let stories =
                   match Images.readSet (Path.Combine(Program.repoRoot, "evals", "images", "dev.jsonl")) with

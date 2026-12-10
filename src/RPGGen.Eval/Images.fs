@@ -722,3 +722,79 @@ let calibrate (repoRoot: string) (run: string) (judgedName: string option) =
     | Error error ->
         eprintfn "%s" error
         2
+
+/// `images calibrate <run> --sweep | --threshold <p>`: the judge's saved odds scored at other YES thresholds
+/// against Ryan's frozen answers (docs/evals.md "A YES threshold in place of 0.5"). Read-only; no model.
+let calibrationReport (repoRoot: string) (run: string) (judgedName: string option) (threshold: float option) =
+    let report =
+        result {
+            let path = calibrationFile repoRoot
+            do! File.Exists path |> Result.requireTrue $"{path} does not exist; run `images calibrate <run>` first"
+            let! source = source (runFolder repoRoot run)
+            let! judged = readJudged source.Folder judgedName
+            do! (not judged.IsEmpty) |> Result.requireTrue "the run has not been judged"
+            let! all = Json.deserialize<Vision.CalibrationItem list>(File.ReadAllText path)
+            let items = all |> List.filter (fun item -> item.Run = source.RunId)
+
+            do!
+                (not items.IsEmpty)
+                |> Result.requireTrue $"calibration.json is for another draw than {source.RunId}"
+
+            return items, Vision.majorities judged
+        }
+
+    match report with
+    | Error error ->
+        eprintfn "%s" error
+        2
+    | Ok(items, answers) ->
+        let percent (ratio: Stats.Ratio) =
+            if ratio.Of = 0 then "n/a" else sprintf "%.0f%% (%d/%d)" (100.0 * ratio.Rate) ratio.Hits ratio.Of
+
+        let line (row: Vision.ThresholdRow) =
+            printfn
+                "t %.2f  agreement %-16s false no %-16s false yes %-12s control false yes %s"
+                row.Threshold
+                (percent row.Agreement)
+                (percent row.FalseNo)
+                (percent row.FalseYes)
+                (percent row.ControlFalseYes)
+
+        let worst (heading: string) (at: float) =
+            printfn "\n%s (worst first, threshold %.2f):" heading at
+
+            Vision.byAttribute at items answers
+            |> List.truncate 12
+            |> List.iter (fun row ->
+                printfn
+                    "  %-14s %-34s agreement %-14s false no %s"
+                    row.Name
+                    row.Attribute
+                    (percent row.Agreement)
+                    (percent row.FalseNo))
+
+        let always = Vision.alwaysYes items answers
+        printfn "Always saying yes would score %s on Ryan's yes and no answers." (percent always)
+
+        match threshold with
+        | Some t ->
+            line (Vision.thresholdRow t items answers)
+            worst "Per attribute" t
+        | None ->
+            let rows = Vision.thresholdGrid |> List.map (fun t -> Vision.thresholdRow t items answers)
+            rows |> List.iter line
+            let pick = Vision.pickThreshold rows
+            let noCount = Vision.noAnswers items answers
+
+            match Vision.verdict noCount always pick with
+            | Vision.NoPick -> printfn "\nNo pick: no threshold keeps the control false yes at 5%% or less."
+            | Vision.DoesNotWork why ->
+                printfn "\nPick %.2f. The threshold alone does not work: %s." pick.Value.Threshold why
+            | Vision.ReportOnly unmet ->
+                printfn "\nPick %.2f, reported not adopted: %s." pick.Value.Threshold (String.concat "; " unmet)
+            | Vision.Adopt -> printfn "\nPick %.2f meets the adoption conditions." pick.Value.Threshold
+
+            worst "Per attribute at 0.50" 0.5
+            pick |> Option.iter (fun row -> worst "Per attribute at the pick" row.Threshold)
+
+        0

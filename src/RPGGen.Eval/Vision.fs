@@ -718,8 +718,13 @@ let calibrationSample (run: string) (answers: (Question * Answer) list) =
     |> List.sortBy (fun item ->
         Illustrate.seedOf [ "order"; item.Scenario; item.Image; item.Character; item.Attribute ])
 
-/// The judge against Ryan's answers, on the same images (unsure and unanswered left out).
-let agreement (items: CalibrationItem list) (answers: (Question * Answer) list) =
+/// A pass at a YES threshold (docs/evals.md "A YES threshold in place of 0.5"); `passes` is the 0.5 case and is
+/// what every metric uses.
+let passesAt (threshold: float) (answer: Answer) = answer.P |> Option.exists (fun p -> p >= threshold)
+
+/// Ryan's yes or no on each calibration item with the judge's answer to the same question (unsure and
+/// unanswered left out).
+let private compare (items: CalibrationItem list) (answers: (Question * Answer) list) =
     let judge =
         answers
         |> List.filter (fun (question, _) -> question.Kind = Shown && not question.Control)
@@ -731,15 +736,106 @@ let agreement (items: CalibrationItem list) (answers: (Question * Answer) list) 
             answer)
         |> Map.ofList
 
-    let compared =
-        items
-        |> List.choose (fun item ->
-            let ryan = item.Answer.Trim().ToLowerInvariant()
+    items
+    |> List.choose (fun item ->
+        let ryan = item.Answer.Trim().ToLowerInvariant()
 
-            match ryan, judge.TryFind(item.Story, item.Image, item.Character, item.Attribute) with
-            | ("yes" | "no"), Some answer when not (unanswered answer) -> Some((ryan = "yes"), passes answer)
-            | _ -> None)
+        match ryan, judge.TryFind(item.Story, item.Image, item.Character, item.Attribute) with
+        | ("yes" | "no"), Some answer when not (unanswered answer) -> Some(item, (ryan = "yes"), answer)
+        | _ -> None)
 
-    {| Agreement = compared |> ratioOf (fun (ryan, judged) -> ryan = judged)
-       FalseYes = compared |> List.filter (fst >> not) |> ratioOf snd
-       FalseNo = compared |> List.filter fst |> ratioOf (snd >> not) |}
+let private scoreAt (threshold: float) (compared: (CalibrationItem * bool * Answer) list) =
+    let judged = compared |> List.map (fun (_, ryan, answer) -> ryan, passesAt threshold answer)
+
+    {| Agreement = judged |> ratioOf (fun (ryan, said) -> ryan = said)
+       FalseYes = judged |> List.filter (fst >> not) |> ratioOf snd
+       FalseNo = judged |> List.filter fst |> ratioOf (snd >> not) |}
+
+/// The judge against Ryan's answers, on the same images (unsure and unanswered left out).
+let agreement (items: CalibrationItem list) (answers: (Question * Answer) list) = compare items answers |> scoreAt 0.5
+
+/// The thresholds tried: 0.05, 0.10, ... 0.95.
+let thresholdGrid = [ 1..19 ] |> List.map (fun step -> float step / 20.0)
+
+/// One threshold scored against Ryan's answers and the control questions (right answer NO).
+type ThresholdRow =
+    {
+        Threshold: float
+        Agreement: Stats.Ratio
+        /// Ryan said no, the judge said yes.
+        FalseYes: Stats.Ratio
+        /// Ryan said yes, the judge said no.
+        FalseNo: Stats.Ratio
+        /// Shown control questions that pass / asked.
+        ControlFalseYes: Stats.Ratio
+    }
+
+let thresholdRow (threshold: float) (items: CalibrationItem list) (answers: (Question * Answer) list) =
+    let score = compare items answers |> scoreAt threshold
+
+    let controls =
+        answers
+        |> List.filter (fun (question, answer) -> question.Kind = Shown && question.Control && not (unanswered answer))
+
+    { Threshold = threshold
+      Agreement = score.Agreement
+      FalseYes = score.FalseYes
+      FalseNo = score.FalseNo
+      ControlFalseYes = controls |> ratioOf (snd >> passesAt threshold) }
+
+/// What a judge that never says no would score on Ryan's answers: the share of them that are yes.
+let alwaysYes (items: CalibrationItem list) (answers: (Question * Answer) list) =
+    compare items answers |> ratioOf (fun (_, ryan, _) -> ryan)
+
+/// Ryan's "no" answers that the judge also answered (the calibration's false-yes denominator).
+let noAnswers (items: CalibrationItem list) (answers: (Question * Answer) list) =
+    compare items answers |> List.filter (fun (_, ryan, _) -> not ryan) |> List.length
+
+/// The rule of docs/evals.md: thresholds whose control false yes is 5% or less (and measured), then the highest
+/// agreement, then the nearest 0.50, then the higher.
+let pickThreshold (rows: ThresholdRow list) =
+    rows
+    |> List.filter (fun row -> row.Agreement.Of > 0 && row.ControlFalseYes.Of > 0 && row.ControlFalseYes.Rate <= 0.05)
+    |> List.sortBy (fun row -> -row.Agreement.Rate, abs (row.Threshold - 0.5), -row.Threshold)
+    |> List.tryHead
+
+type Verdict =
+    | NoPick
+    /// The gain is the threshold falling to the floor or to the always-yes score, not a better judge.
+    | DoesNotWork of string
+    /// Reported, not used: the unmet conditions.
+    | ReportOnly of string list
+    | Adopt
+
+/// docs/evals.md: the pick is adopted only with at least 15 "no" answers and, on the whole sample, agreement of 80%
+/// or more with false yes of 5% or less.
+let verdict (noCount: int) (always: Stats.Ratio) (pick: ThresholdRow option) =
+    match pick with
+    | None -> NoPick
+    | Some row when row.Threshold <= List.head thresholdGrid -> DoesNotWork "the pick is the lowest threshold tried"
+    | Some row when row.Agreement.Hits <= always.Hits + 1 ->
+        DoesNotWork "the pick is within one question of a judge that always says yes"
+    | Some row ->
+        let unmet =
+            [ if noCount < 15 then
+                  $"only {noCount} no answers (15 needed)"
+              if row.Agreement.Rate < 0.8 then
+                  "agreement below 80%"
+              if row.FalseYes.Of > 0 && row.FalseYes.Rate > 0.05 then
+                  "false yes above 5%" ]
+
+        if unmet.IsEmpty then Adopt else ReportOnly unmet
+
+/// Agreement per character and attribute at a threshold, worst first (more questions first on a tie).
+let byAttribute (threshold: float) (items: CalibrationItem list) (answers: (Question * Answer) list) =
+    compare items answers
+    |> List.groupBy (fun (item, _, _) -> item.Name, item.Attribute)
+    |> List.map (fun ((name, attribute), group) ->
+        let score = scoreAt threshold (group)
+
+        {| Name = name
+           Attribute = attribute
+           Agreement = score.Agreement
+           FalseNo = score.FalseNo
+           FalseYes = score.FalseYes |})
+    |> List.sortBy (fun row -> row.Agreement.Rate, -row.Agreement.Of, row.Name, row.Attribute)
