@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <Compile Include="Stats.fs" />
+    <Compile Include="Latency.fs" />
     <Compile Include="Probe.fs" />
     <Compile Include="Play.fs" />
     <Compile Include="Fixtures.fs" />

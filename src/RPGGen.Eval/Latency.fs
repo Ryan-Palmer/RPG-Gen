@@ -1,0 +1,228 @@
+/// Latency per stage (#34; docs/evals.md "Latency"): p50 and p95 of each stage's seconds over the turn pages of saved
+/// story runs (or story folders, whose pictures.jsonl and voice.jsonl carry the picture's and the voice's timings),
+/// against one budget per stage in evals/latency-budgets.json. A report, never a gate: book quality comes first.
+module RPGGen.Eval.Latency
+
+open System
+open System.IO
+open System.Text.Json
+
+/// A saved page's timings: the story it belongs to, its number, whether it was repaired, and its stage seconds.
+type Timed =
+    { Story: string
+      Number: int
+      Repaired: bool
+      Timings: Map<string, float> }
+
+/// The side questions asked on a turn (seconds, 0.0 when not asked); summed into one row.
+let sideQuestions =
+    [ "objects"; "ownercheck"; "rollcheck"; "restcheck"; "hostilecheck"; "questcheck"; "slipcheck" ]
+
+/// Seconds from the turn's start to its first narrated text: everything before the narrate call, then the narrate
+/// call's first token (Pipeline writes "narrate_first" from the start of that call; 0.0 when it was not measured).
+let firstText (page: Timed) =
+    match page.Timings.TryFind "total", page.Timings.TryFind "narrate", page.Timings.TryFind "narrate_first" with
+    | Some total, Some narrate, Some first when first > 0.0 -> Some(total - narrate + first)
+    | _ -> None
+
+/// A reported stage: its name, and its seconds on a page (None where the page has no reading).
+type Stage =
+    { Name: string
+      Seconds: Timed -> float option }
+
+let private key (name: string) (page: Timed) = page.Timings.TryFind name
+
+/// The stages in report order. The Timings map also holds counts ("restadded", "resampled", ...), so only these
+/// keys are read.
+let stages: Stage list =
+    [ { Name = "Interpret"
+        Seconds = key "interpret" }
+      { Name = "Resolve"
+        Seconds = key "resolve" }
+      { Name = "Side questions"
+        Seconds =
+          fun page ->
+              match sideQuestions |> List.choose page.Timings.TryFind with
+              | [] -> None
+              | found -> Some(List.sum found) }
+      { Name = "Repair"
+        // 0.0 on a page with no repair: that is no reading (#153).
+        Seconds = fun page -> if page.Repaired then key "repair" page else None }
+      { Name = "Narrate"
+        Seconds = key "narrate" }
+      { Name = "First text"
+        Seconds = firstText }
+      { Name = "Whole page"
+        Seconds = key "total" }
+      { Name = "Chronicle"
+        Seconds = key "chronicle" }
+      { Name = "Notebook"
+        Seconds = key "plot" }
+      { Name = "Picture"
+        Seconds = key "picture" }
+      { Name = "Page then picture"
+        Seconds = fun page -> Option.map2 (+) (key "total" page) (key "picture" page) }
+      { Name = "Voice"
+        Seconds = key "voice" }
+      { Name = "First audio"
+        Seconds = key "voice-first" } ]
+
+/// One stage's line of the report.
+type Row =
+    { Stage: string
+      Pages: int
+      P50: float
+      P95: float
+      Budget: float option }
+
+    /// Over budget: the stage's p95 is above its budget (a stage with no readings or no budget never is).
+    member row.Over =
+        match row.Budget with
+        | Some budget when row.Pages > 0 -> row.P95 > budget
+        | _ -> false
+
+let rows (budgets: Map<string, float>) (pages: Timed list) =
+    stages
+    |> List.map (fun stage ->
+        let seconds = pages |> List.choose stage.Seconds
+
+        { Stage = stage.Name
+          Pages = seconds.Length
+          P50 = Stats.median seconds
+          P95 = Stats.percentile 0.95 seconds
+          Budget = budgets.TryFind stage.Name })
+
+let private numbers (element: JsonElement) =
+    element.EnumerateObject()
+    |> Seq.choose (fun property ->
+        if property.Value.ValueKind = JsonValueKind.Number then
+            Some(property.Name, property.Value.GetDouble())
+        else
+            None)
+    |> Map.ofSeq
+
+let private property (name: string) (element: JsonElement) =
+    match element.ValueKind, element with
+    | JsonValueKind.Object, _ ->
+        match element.TryGetProperty name with
+        | true, value -> Some value
+        | _ -> None
+    | _ -> None
+
+/// One JSON line: a run's pages.jsonl line ({ Scenario, Seed, Page }), a story's page, or a pictures.jsonl or
+/// voice.jsonl line ({ Number, Timings }). Only the number, the repair flag and the timings are read, so runs saved
+/// before the Page type last changed still read. `source` names the story for a story folder's lines.
+let parseLine (source: string) (line: string) : Timed option =
+    if String.IsNullOrWhiteSpace line then
+        None
+    else
+        use document = JsonDocument.Parse line
+        let root = document.RootElement
+
+        let story, page =
+            match property "Page" root with
+            | Some page ->
+                let scenario =
+                    property "Scenario" root
+                    |> Option.bind (fun value -> Option.ofObj (value.GetString()))
+                    |> Option.defaultValue ""
+
+                let seed =
+                    property "Seed" root
+                    |> Option.filter (fun value -> value.ValueKind = JsonValueKind.Number)
+                    |> Option.map _.GetInt32()
+                    |> Option.defaultValue 0
+
+                $"{source}/{scenario}/s{seed}", page
+            | None -> source, root
+
+        match property "Number" page with
+        | Some number when number.ValueKind = JsonValueKind.Number ->
+            Some
+                { Story = story
+                  Number = number.GetInt32()
+                  Repaired =
+                    property "Repaired" page |> Option.exists (fun value -> value.ValueKind = JsonValueKind.True)
+                  Timings =
+                    property "Timings" page
+                    |> Option.filter (fun value -> value.ValueKind = JsonValueKind.Object)
+                    |> Option.map numbers
+                    |> Option.defaultValue Map.empty }
+        | _ -> None
+
+/// The pages with each extra line's timings (a picture's, a voice's) added to the page of the same story and number;
+/// the last line for a page wins, as Store.load does.
+let merge (extras: Timed list) (pages: Timed list) =
+    let byPage = extras |> List.map (fun extra -> (extra.Story, extra.Number), extra.Timings) |> Map.ofList
+
+    pages
+    |> List.map (fun page ->
+        match byPage.TryFind(page.Story, page.Number) with
+        | Some timings ->
+            { page with
+                Timings = timings |> Map.fold (fun merged stage seconds -> Map.add stage seconds merged) page.Timings }
+        | None -> page)
+
+/// The turn pages (the opening has only narrate and total) of a run folder or a story folder.
+let load (folder: string) =
+    let source = Path.GetFileName(Path.TrimEndingDirectorySeparator folder)
+
+    let read (name: string) =
+        let path = Path.Combine(folder, name)
+
+        if File.Exists path then
+            File.ReadAllLines path |> Array.toList |> List.choose (parseLine source)
+        else
+            []
+
+    read "pages.jsonl"
+    |> merge (read "pictures.jsonl")
+    |> merge (read "voice.jsonl")
+    |> List.filter (fun page -> page.Number > 0)
+
+/// The budgets file: { "<stage>": <p95 seconds>, ... }; other values (a note) are skipped. Empty if missing.
+let budgets (path: string) =
+    if File.Exists path then
+        use document = JsonDocument.Parse(File.ReadAllText path)
+        numbers document.RootElement
+    else
+        Map.empty
+
+/// The report as a Markdown table (it goes into issue comments as it is).
+let table (runs: string list) (rows: Row list) =
+    let seconds value = if Double.IsNaN value then "-" else sprintf "%.1f" value
+
+    [ yield $"""Latency over {String.Join(", ", runs)}: turn pages, seconds. A report, never a gate."""
+      yield ""
+      yield "| Stage | Pages | p50 | p95 | Budget (p95) | |"
+      yield "|---|---:|---:|---:|---:|---|"
+      for row in rows do
+          let budget = row.Budget |> Option.map (sprintf "%.1f") |> Option.defaultValue "-"
+
+          let mark =
+              if row.Pages = 0 then "no data"
+              elif row.Over then "**over budget**"
+              else ""
+
+          yield $"| {row.Stage} | {row.Pages} | {seconds row.P50} | {seconds row.P95} | {budget} | {mark} |" ]
+    |> String.concat "\n"
+
+/// `latency <run>[,<run>...] [--budgets <file>]`: each a folder name under evals/runs or a path (a story folder too).
+let run (runsFolder: string) (budgetsPath: string) (runs: string) =
+    let folders =
+        runs.Split(',', StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
+        |> Array.toList
+        |> List.map (fun run -> if Directory.Exists run then run else Path.Combine(runsFolder, run))
+
+    match folders |> List.filter (Directory.Exists >> not) with
+    | [] ->
+        let pages = folders |> List.collect load
+
+        let names =
+            folders |> List.map (fun folder -> Path.GetFileName(Path.TrimEndingDirectorySeparator folder))
+
+        printfn "%s" (table names (rows (budgets budgetsPath) pages))
+        0
+    | missing ->
+        eprintfn "latency: no such run: %s" (String.Join(", ", missing))
+        2
