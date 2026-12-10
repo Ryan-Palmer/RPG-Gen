@@ -93,8 +93,20 @@ let private npcLine (world: World) (character: Character) =
 
     $"- {character.Name} [{Id.character character.Id}]: {character.Concept}; {character.Attitude}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {conditions character}{tags character.Tags}{carrying}. {character.Description}"
 
-/// The state slice: everything the models may rely on, with ids in [brackets].
-let stateSlice (world: World) (summaries: string list) =
+/// The slice's account of the story so far, from the pages before the one being written: its lines (a blank line, the
+/// heading, one line per page with the page's number), or none before the first page. The continuity quiz
+/// (Eval/Quiz.fs) asks from these same lines, so it measures what a turn would see.
+let storySoFar (pages: Page list) : string list =
+    if pages.IsEmpty then
+        []
+    else
+        [ yield ""
+          yield "STORY SO FAR (one line per page):"
+          for page in pages -> $"{page.Number}. {page.Summary}" ]
+
+/// The state slice: everything the models may rely on, with ids in [brackets], ending with the story so far
+/// (storySoFar) over `pages`, the pages before the one being written.
+let stateSlice (world: World) (pages: Page list) =
     let bible = world.Bible
     let here = world.Locations[world.PartyLocation]
     let others = World.present world |> List.filter (fun character -> character.Kind = NonPlayer)
@@ -154,10 +166,7 @@ let stateSlice (world: World) (summaries: string list) =
       yield! section "QUESTS:" [ for quest in world.Quests.Values -> questLine quest ]
       yield! section "FACTS:" [ for KeyValue(key, value) in world.Facts -> $"- {key} = {value}" ]
       yield! section "LORE:" [ for lore in world.Lore -> $"- {lore}" ]
-      yield!
-          section
-              "STORY SO FAR (one line per page):"
-              [ for index, summary in List.indexed summaries -> $"{index}. {summary}" ] ]
+      yield! storySoFar pages ]
     // AppendLine's ending after every line, the last included: the prompts (and cassette keys) stay byte-identical.
     |> List.map (fun line -> line + Environment.NewLine)
     |> String.concat ""
@@ -903,14 +912,18 @@ let tidyChapterTitle (title: string) : string option =
 // ---------- Player-bot (evals only; docs/PLAN.md "Scenarios", #122) ----------
 
 /// How the player-bot plays. Passive (#122): it never pushes the story, so a DM with no plan of its own shows up as a
-/// stalled scene (docs/evals.md "Stalled scenes").
-type Persona = | Passive
+/// stalled scene (docs/evals.md "Stalled scenes"). Cooperative (#29): it follows the story's leads, so a long story
+/// keeps meeting people and reaching places (the long set, for the continuity quiz).
+type Persona =
+    | Passive
+    | Cooperative
 
 /// A persona from a scenario file's "persona" value.
 let persona (name: string) =
     match name.Trim().ToLowerInvariant() with
     | "passive" -> Ok Passive
-    | other -> Error $"unknown persona \"{other}\" (known: passive)"
+    | "cooperative" -> Ok Cooperative
+    | other -> Error $"unknown persona \"{other}\" (known: passive, cooperative)"
 
 /// The player-bot's instructions. Like the suggester it sees only the players' view, and it quotes no example moves
 /// (docs/holly-lessons.md: quoted phrasings become stock phrases).
@@ -927,6 +940,10 @@ matters. Say only what the party tries; never say how it turns out and never des
 around, listen, wait, talk with the people already here, answer what you are asked, follow when someone leads.
 Do not choose a goal, set off for a new place, start a fight or open a new line of inquiry unless the latest page
 puts it directly in front of the party."""
+        | Cooperative ->
+            """Play a cooperative party. Follow the story's leads: take up the party's quests, go where the latest page
+points, talk with the people who can help, and take sensible risks to get on. Keep the story moving; do not wait
+about or repeat what the party has just done."""
 
     $"{common}\n{style}"
 
@@ -947,6 +964,21 @@ let playerBotUser (party: string list) (people: string list) (journal: string li
       ""
       "What does the party do now?" ]
     |> String.concat "\n"
+
+// ---------- Continuity quiz (evals only, #29; docs/evals.md "Continuity quiz") ----------
+
+/// The quiz's instructions: answer from the story's record alone. No "cannot tell" option (docs/holly-lessons.md: Gemma
+/// takes it whenever it is offered as an equal choice).
+let quizRule =
+    "You check what a D&D story's record says. Answer from the record below only, as well as it lets you."
+
+/// A quiz question with two named choices, asked as letters: `first` is A and `second` is B.
+let quizPick (story: string) (question: string) (first: string) (second: string) =
+    $"{story.Trim()}\n\nQUESTION: {question}\nA: {first}\nB: {second}\nAnswer with one letter: A or B."
+
+/// A quiz question answered YES or NO, the two words in `order`.
+let quizYesNo (story: string) (question: string) (order: string list) =
+    $"""{story.Trim()}{"\n\n"}QUESTION: {question}{"\n"}Answer with one word: {String.Join(" or ", order)}."""
 
 // ---------- Roll a world (#42) ----------
 

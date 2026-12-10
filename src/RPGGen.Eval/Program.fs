@@ -265,6 +265,11 @@ let main argv =
         // Story metrics recomputed from a saved run's pages (no model calls); a folder name or a path.
         let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
         Runner.rescore folder (flag "--out" rest |> Option.defaultValue (Path.Combine(folder, "rescore.json")))
+    | "quiz" :: run :: rest ->
+        // The continuity quiz (#29, docs/evals.md) over a saved run's stories; needs LM Studio.
+        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
+        let every = flag "--every" rest |> Option.map int |> Option.defaultValue Quiz.defaultEvery
+        wait (Quiz.run repoRoot folder (flag "--label" rest |> Option.defaultValue "quiz") every)
     // Pictures for a saved story through ComfyUI (127.0.0.1:8188), and a contact sheet in its folder.
     | "illustrate" :: folder :: rest -> wait (Illustrations.run folder (flag "--pages" rest))
     // Image evals (docs/evals.md § 3): draw needs ComfyUI, judge needs LM Studio's Gemma 4 with vision.

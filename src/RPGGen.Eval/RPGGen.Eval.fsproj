@@ -15,6 +15,7 @@
     <Compile Include="FightOrders.fs" />
     <Compile Include="Metrics.fs" />
     <Compile Include="Runner.fs" />
+    <Compile Include="Quiz.fs" />
     <Compile Include="Compare.fs" />
     <Compile Include="Illustrations.fs" />
     <Compile Include="Checklist.fs" />

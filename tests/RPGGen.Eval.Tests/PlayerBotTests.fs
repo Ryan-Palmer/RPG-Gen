@@ -79,6 +79,23 @@ let tests =
               Expect.stringContains instructions "never push the story" "the point of it"
           }
 
+          test "the cooperative persona (#29) follows the story's leads" {
+              Expect.equal (Prompts.persona "cooperative") (Ok Prompts.Cooperative) "parsed"
+              let instructions = Prompts.playerBot Prompts.Cooperative
+              Expect.stringContains instructions "cooperative party" "persona"
+              Expect.stringContains instructions "Follow the story's leads" "the point of it"
+          }
+
+          test "the long set (#29) is the cooperative bot on each opening, 24 turns" {
+              let scenarios =
+                  Runner.loadScenarios (System.IO.Path.Combine(Program.repoRoot, "evals", "scenarios", "long"))
+
+              Expect.equal (scenarios |> List.map _.Name) [ "bell-long"; "compass-long"; "greyhollow-long" ] "names"
+
+              for scenario in scenarios do
+                  Expect.equal scenario.Player (Runner.Bot(Prompts.Cooperative, 24)) scenario.Name
+          }
+
           test "the bot sees the party, the people here, the summaries and the latest page, never hidden state" {
               let opening =
                   Setup.opening Samples.compass

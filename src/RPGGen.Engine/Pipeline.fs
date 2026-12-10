@@ -650,7 +650,7 @@ let private resolveWith
     (engine: Engine)
     (world0: World)
     (mechanics: Mechanics.Outcome)
-    (summaries: string list)
+    (pages: Page list)
     (input: string)
     (actions: PlannedAction list)
     (rng: Rng)
@@ -660,7 +660,7 @@ let private resolveWith
     taskResult {
         emit (Stage "resolving")
         use span = Telemetry.span "resolve"
-        let slice1 = Prompts.stateSlice mechanics.World summaries
+        let slice1 = Prompts.stateSlice mechanics.World pages
         let rollText = Prompts.rolls mechanics.World mechanics.Rolls
         let mechanicsFacts = Prompts.facts world0 mechanics.World mechanics.Events
         let note = fight |> Option.map (fun fight -> Prompts.combatNote fight.Round) |> Option.defaultValue ""
@@ -751,8 +751,8 @@ let private resolveWith
 
 /// Resolve the rolled actions of a page outside a fight. Public so the Resolver's labelled set can call it on frozen
 /// worlds with forced dice.
-let resolveStep engine world0 mechanics summaries input actions rng emit ct =
-    resolveWith None engine world0 mechanics summaries input actions rng emit ct
+let resolveStep engine world0 mechanics pages input actions rng emit ct =
+    resolveWith None engine world0 mechanics pages input actions rng emit ct
 
 /// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
 /// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "restdropped": the kept answer's AdvanceTime ops dropped after a rest, and "falldropped": its Damage ops dropped because a Fall does that damage, which are in neither Requested
@@ -820,8 +820,7 @@ let turn
         span.Tag("rpggen.input", input)
         let rng = Rng.forPage header.Seed number
         let world0 = Evolve.ofPages pages
-        let summaries = pages |> List.map _.Summary
-        let slice0 = Prompts.stateSlice world0 summaries
+        let slice0 = Prompts.stateSlice world0 pages
 
         // 1. Interpret; a slash command (Core/Commands.fs, #89) is parsed by code instead, with no model call, and a
         // command that does not fit the world fails the turn with its reason. The Resolver and Narrator read a
@@ -906,7 +905,7 @@ let turn
 
         // 3. Resolve, with one repair pass
         let! resolved =
-            resolveWith (play |> Option.map _.Fight) engine world0 mechanics summaries said played rng emit ct
+            resolveWith (play |> Option.map _.Fight) engine world0 mechanics pages said played rng emit ct
 
         let resolution, world2, events2, rejected, repaired =
             resolved.Resolution, resolved.World, resolved.Events, resolved.Rejected, resolved.Repaired
@@ -923,7 +922,7 @@ let turn
         let allEvents = mechanics.Events @ events2 @ closing
         // The next round's start is the next page's business, not a fact of this one.
         let facts = Prompts.facts world0 world3 (allEvents |> List.filter (fun event -> not event.IsRoundBegan))
-        let slice2 = Prompts.stateSlice world3 summaries
+        let slice2 = Prompts.stateSlice world3 pages
         let worn = if engine.WornNote then Prompts.wornPhrases (pages |> List.map _.Narration) else []
         let roundNote = play |> Option.map (fun play -> Prompts.roundNote play.Round) |> Option.defaultValue ""
 

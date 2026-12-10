@@ -180,13 +180,43 @@ the story seed fixes the dice only, so two runs differ in the bot's inputs as we
 Personas (`Prompts.Persona`):
 - `passive`: reacts to what is in front of the party and never pushes the story (no new goal, no new place, no
   fight, no new line of inquiry unless the latest page puts it in front of the party). A DM with no plan then shows
-  up as stalled scenes. PLAN's cooperative, chaotic and adversarial personas are not written yet.
+  up as stalled scenes.
+- `cooperative` (#29, 10 Dec): follows the story's leads (takes up quests, goes where the latest page points, talks
+  with people who can help), so a long story keeps meeting people and reaching places. PLAN's chaotic and adversarial
+  personas are not written yet.
 
 The passive set (`evals/scenarios/passive/`, frozen 10 Dec): `bell-passive`, `compass-passive`,
 `greyhollow-passive`, one per opening, 15 turns each, no setup. Run with
 `RPGGen.Eval run passive --seeds 3 --label <name>` (9 stories, 135 turns plus about 135 short bot calls). Not run
 yet. Before #30's pacing changes: two runs at one commit for the noise of `Stalls`, `StalledPages` and
 `StuckPages`, then the pacing change is judged against that spread.
+
+### Continuity quiz (#29; written 10 Dec, before the chronicle)
+
+Does the story's memory in the prompt keep its thread? Code sets a quiz before every 4th page of a saved story
+(`Quiz.checkpoints`: before pages 4, 8, 12 ...) from the log of the pages before it, and Gemma answers it from the
+**story-so-far lines alone** (`Prompts.storySoFar`, the lines a turn there would see), never the rest of the slice, so
+the state cannot answer for the memory. Questions (`Quiz.questions`; at most 2 of each kind per checkpoint):
+
+- `AppearedFirst`: which of two non-players came into the story first (`CharacterCreated`). Named once only (two Grey
+  Wolves are never asked about), first appearances at least 2 pages apart, oldest pairs first, no name in two pairs.
+- `ReachedFirst`: which of two places the party reached first (`PartyMoved`, the starting place left out), same rules.
+- `Visited`: YES for the oldest place reached that is not where the party is now; NO for the oldest place made and
+  never reached.
+- `QuestDone`: YES for the oldest completed quest, NO for the oldest still open.
+
+Each question is asked twice (true choice as A then B; YES or NO first), temperature 0, scored by the first word's odds
+(`Llm.firstWordOdds`): the true word's share of the two words' odds, averaged over the two. **Right** = score above
+0.5. Reported overall, by kind, and before and from page 8 (`quiz.json`), with the mean length of the story-so-far
+lines; every question in `quiz.jsonl`. Run: `RPGGen.Eval quiz <run> --label <name> [--every 4]`.
+
+The long set (`evals/scenarios/long/`, frozen 10 Dec): `bell-long`, `compass-long`, `greyhollow-long`, the
+cooperative player-bot for 24 turns each (`RPGGen.Eval run long --seeds 2 --label <name>`: 6 stories, 144 turns).
+
+Pass mark for a memory change (written before any run): on the same stories, the quiz from page 8 with the change is
+**right within 5 points** of the quiz with every page's line, while its story-so-far lines are **at most 60%** as long
+at the last checkpoint. The full log holds more, so the change may score a little lower; the claim is "nearly as good,
+in a bounded prompt". Noise first: the quiz twice over one run (temperature 0, so the spread should be small).
 
 ### Proposed: `Recreations` (same-name re-creation; 8 Dec, descriptive only, no pass mark)
 
