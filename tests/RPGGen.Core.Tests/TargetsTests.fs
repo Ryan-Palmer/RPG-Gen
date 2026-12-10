@@ -116,13 +116,21 @@ let tests =
                       Kind = Contest(SkillCheck Athletics, wolfId, SkillCheck Athletics) }
                     { Actor = CharacterId "bram"
                       Intent = "bribes"
-                      Kind = Contest(SkillCheck Deception, wolfId, SkillCheck Insight) } ]
+                      Kind = Contest(SkillCheck Deception, wolfId, SkillCheck Insight) }
+                    { Actor = CharacterId "mira"
+                      Intent = "lashes out"
+                      Kind = UseFeature(FeatureId "flurry-of-blows", Some wolfId) }
+                    { Actor = CharacterId "mira"
+                      Intent = "heals"
+                      Kind = UseFeature(FeatureId "lay-on-hands", Some wolfId) } ]
 
               let kinds = Targets.refuseAbsent scene "" input actions |> List.map _.Kind
 
               Expect.isTrue kinds[0].IsImpossible "the attack"
               Expect.isTrue kinds[1].IsImpossible "the shove"
               Expect.isFalse kinds[2].IsImpossible "a talking contest"
+              Expect.isTrue kinds[3].IsImpossible "a feature that strikes (#27)"
+              Expect.isFalse kinds[4].IsImpossible "a feature that does not"
           }
 
           test "in a fight, here is the combatants: a bystander at the place is absent" {

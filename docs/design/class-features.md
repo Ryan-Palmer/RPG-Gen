@@ -86,7 +86,8 @@ The round runner (`Combat.round`) plays, for one member:
 
 1. a Bonus Action feature, if they have an order for one;
 2. their action (their first other order);
-3. Flurry of Blows last, so the strikes land on the foe the action closed with.
+3. Flurry of Blows last, so the strikes land on the foe the action closed with. With no foe named it strikes
+   the foe of the member's attack.
 
 A second action is refused ("one action per round"), as before. So is a second Bonus Action. Divine Spark and
 Turn Undead are actions: an attack beside them is refused.
@@ -124,8 +125,8 @@ Details:
   `Invariants.checkPage` see the whole hit. Outside a fight it applies to a member's first qualifying hit on the
   page.
 - Sneak Attack draws dice from the page's stream. A rogue's hit with an ally present changes every later die on
-  the page. The `compass` and `skirmish` cassettes have Mira (Rogue) and Bram, so they need a re-record. This
-  wiring is its own commit.
+  the page. The cassettes have Mira (Rogue) and Bram: `skirmish` misses on 3 tests and needs a re-record;
+  `compass` still replays. This wiring is its own commit (02b6e58).
 
 ## 5. Evidence and evals
 
