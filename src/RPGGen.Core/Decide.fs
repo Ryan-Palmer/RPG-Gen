@@ -132,7 +132,7 @@ let private newId (world: World) (name: string) =
     if slug = "" then
         Error [ $"'{name}' gives an empty id" ]
     else
-        Ok(Slug.unique (World.idTaken world) slug)
+        Ok(Slug.unique (fun slug -> World.idTaken world slug || NextPlace.reserved.Contains slug) slug)
 
 // ---------- shared consequences ----------
 
@@ -774,9 +774,14 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
             return [ CharacterMoved(character.Id, destination) ]
         }
 
-    | MoveParty toward ->
+    | MoveParty(NextPlace text) when text = NextPlace.created ->
+        // applyOps names the place created earlier in the answer before it gets here (#137).
+        Error
+            [ "no place was created earlier in this answer; create it first (CreateLocation), or set its PartyEntersNow true" ]
+
+    | MoveParty(NextPlace toward) ->
         validation {
-            let! destination = findLocation world toward
+            let! destination = findLocation world (LocationId toward)
 
             do!
                 require
@@ -1198,6 +1203,19 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
 /// Apply ops in order, each against the world left by the ones before. Rejected ops change nothing.
 let applyOps (ctx: Ctx) (world: World) (ops: Op list) =
     let folder (world, events, rejections) op =
+        // MoveParty "new": the place created latest by the earlier ops of this answer (#137).
+        let op =
+            match op with
+            | MoveParty(NextPlace text) when text = NextPlace.created ->
+                events
+                |> List.choose (function
+                    | LocationCreated location -> Some location.Id
+                    | _ -> None)
+                |> List.tryLast
+                |> Option.map (fun id -> MoveParty(NextPlace(Id.location id)))
+                |> Option.defaultValue op
+            | other -> other
+
         match decide ctx world op with
         | Ok decided ->
             // Concentration ends for anyone the op left unable to act (#24): a condition, a fall to 0 HP.

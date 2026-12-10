@@ -156,13 +156,14 @@ let tests =
               let beach = world.PartyLocation
               let cave = LocationId "ledge-cave"
               let shape ops = Mechanics.shapeMoves world ops |> fun (keep, dropped) -> keep, dropped |> List.map _.Op
+              let party (place: LocationId) = MoveParty(NextPlace(Id.location place))
 
-              Expect.equal (shape [ MoveParty beach ]) ([], [ MoveParty beach ]) "MoveParty to where the party is"
-              Expect.equal (shape [ MoveParty cave ]) ([ MoveParty cave ], []) "a real move is kept"
+              Expect.equal (shape [ party beach ]) ([], [ party beach ]) "MoveParty to where the party is"
+              Expect.equal (shape [ party cave ]) ([ party cave ], []) "a real move is kept"
 
               Expect.equal
                   (shape [ MoveCharacter(miraId, Place "cave") ] |> fst)
-                  [ MoveParty(LocationId "cave") ]
+                  [ party (LocationId "cave") ]
                   "a member's move becomes MoveParty; Decide judges the place"
 
               Expect.equal
@@ -172,12 +173,12 @@ let tests =
 
               Expect.equal
                   (shape [ MoveCharacter(miraId, Place "ledge-cave"); MoveCharacter(bram, Place "ledge-cave") ])
-                  ([ MoveParty cave ], [ MoveCharacter(bram, Place "ledge-cave") ])
+                  ([ party cave ], [ MoveCharacter(bram, Place "ledge-cave") ])
                   "each member to the same place: the party moves once"
 
               Expect.equal
-                  (shape [ MoveParty cave; MoveParty beach ])
-                  ([ MoveParty cave; MoveParty beach ], [])
+                  (shape [ party cave; party beach ])
+                  ([ party cave; party beach ], [])
                   "a move back after a move is a real move"
 
               Expect.equal
@@ -196,13 +197,82 @@ let tests =
                         PartyEntersNow = true }
 
               Expect.equal
-                  (shape [ entered; MoveParty beach ])
-                  ([ entered; MoveParty beach ], [])
+                  (shape [ entered; party beach ])
+                  ([ entered; party beach ], [])
                   "after entering a new place, a move back is kept"
 
               // Applied: the converted move takes the party up to the cave, with nothing rejected.
               let after, _ = apply world (shape [ MoveCharacter(miraId, Place "ledge-cave") ] |> fst)
               Expect.equal after.PartyLocation cave "the party moved"
+          }
+
+          test "MoveParty 'new' enters the place created earlier in the answer (#137)" {
+              let created = MoveParty(NextPlace NextPlace.created)
+              let shape ops = Mechanics.shapeMoves world ops |> fun (keep, dropped) -> keep, dropped |> List.map _.Op
+
+              let place name enters =
+                  CreateLocation
+                      { Name = name
+                        Description = "a place"
+                        Visual = "a place"
+                        ConnectTo = Some(Place "here")
+                        WayThere = "along the shore"
+                        WayBack = "back"
+                        PartyEntersNow = enters }
+
+              let pool = place "Tide Pool" false
+              let applied ops = Decide.applyOps (ctx [ 4 ]) world (shape ops |> fst)
+
+              let after, _, rejected = applied [ pool; created ]
+              Expect.isEmpty rejected "after the place: accepted"
+              Expect.equal after.PartyLocation (LocationId "tide-pool") "after the place: the party is in it"
+
+              Expect.equal (shape [ created; pool ]) ([ pool; created ], []) "written first: moved after the place"
+              let after, _, rejected = applied [ created; SetFact("tide", "out"); pool ]
+              Expect.isEmpty rejected "written first: accepted"
+              Expect.equal after.PartyLocation (LocationId "tide-pool") "written first: the party is in it"
+
+              Expect.equal
+                  (shape [ place "Tide Pool" true; created ])
+                  ([ place "Tide Pool" true ], [ created ])
+                  "already entered: dropped, not rejected"
+
+              let after, _, rejected = applied [ pool; place "Sea Cave" false; created ]
+              Expect.isEmpty rejected "two places: accepted"
+              Expect.equal after.PartyLocation (LocationId "sea-cave") "two places: the latest"
+
+              // "here" in the ops between still means where the party stood: the move happens where it was written.
+              let after, _, rejected = applied [ pool; npc "Gull" None; created ]
+              Expect.isEmpty rejected "here between: accepted"
+
+              Expect.equal
+                  after.Characters[CharacterId "gull"].Location
+                  world.PartyLocation
+                  "the gull stays on the beach"
+
+              Expect.equal after.PartyLocation (LocationId "tide-pool") "and the party goes on"
+
+              let _, _, rejected = applied [ created ]
+              Expect.equal (rejected |> List.map _.Op) [ created ] "no place made: a real rejection, for the repair"
+              Expect.stringContains (rejected.Head.Errors |> String.concat " ") "CreateLocation" "the hint"
+          }
+
+          test "new ids never take the words 'here' or 'new' (#137)" {
+              let after, _ =
+                  apply
+                      world
+                      [ CreateLocation
+                            { Name = "New"
+                              Description = "d"
+                              Visual = "v"
+                              ConnectTo = Some(Place "here")
+                              WayThere = "a"
+                              WayBack = "b"
+                              PartyEntersNow = false }
+                        npc "Here" None ]
+
+              Expect.isTrue (after.Locations.ContainsKey(LocationId "new-2")) "a place named New"
+              Expect.isTrue (after.Characters.ContainsKey(CharacterId "here-2")) "a person named Here"
           }
 
           test "AddCondition with 0 minutes is still refused, so the repair drops or times it (#131)" {
@@ -636,7 +706,7 @@ let tests =
           }
 
           test "the party moves together along exits" {
-              let moved, events = apply world [ MoveParty(LocationId "ledge-cave") ]
+              let moved, events = apply world [ MoveParty(NextPlace "ledge-cave") ]
               Expect.equal moved.PartyLocation (LocationId "ledge-cave") ""
               Expect.equal (mira' moved).Location moved.PartyLocation ""
               Expect.equal (bram' moved).Location moved.PartyLocation ""
@@ -656,7 +726,7 @@ let tests =
                               WayBack = ""
                               PartyEntersNow = false } ]
 
-              decide [ 1 ] withIsle (MoveParty(LocationId "far-isle")) |> rejectedWith 1
+              decide [ 1 ] withIsle (MoveParty(NextPlace "far-isle")) |> rejectedWith 1
           }
 
           test "the party enters a new place only by a route from where it is (#83)" {

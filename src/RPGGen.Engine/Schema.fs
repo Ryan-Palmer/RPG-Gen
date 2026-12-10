@@ -32,6 +32,8 @@ type Ids =
         Attacks: string list
         /// `OwnerId` (the plotter's clocks, #30): the living non-players; the enum always starts with "nobody".
         Owners: string list
+        /// `NextPlace` (MoveParty, #137): the places other than the party's; the enum always ends with "new".
+        NextPlaces: string list
     }
 
     static member Empty =
@@ -44,7 +46,8 @@ type Ids =
           Targets = []
           Exits = []
           Attacks = []
-          Owners = [] }
+          Owners = []
+          NextPlaces = [] }
 
     static member ofWorld(world: World) =
         let live (item: Item) = not (item.Tags.Contains "destroyed")
@@ -53,7 +56,12 @@ type Ids =
             Characters = world.Characters.Keys |> Seq.map Id.character |> Seq.toList
             Items = world.Items.Values |> Seq.filter live |> Seq.map (fun item -> Id.item item.Id) |> Seq.toList
             Locations = world.Locations.Keys |> Seq.map Id.location |> Seq.toList
-            Quests = world.Quests.Keys |> Seq.map Id.quest |> Seq.toList }
+            Quests = world.Quests.Keys |> Seq.map Id.quest |> Seq.toList
+            NextPlaces =
+                world.Locations.Keys
+                |> Seq.filter (fun id -> id <> world.PartyLocation)
+                |> Seq.map Id.location
+                |> Seq.toList }
 
     /// The ids for one call in a fight: the world's, plus the role lists. `side` is whoever gives the orders
     /// (PartySide for the combat Interpreter, FoeSide for the Tactician); their targets are the other side's.
@@ -111,6 +119,7 @@ let private idEnum (ids: Ids) (dataType: Type) =
     elif dataType = typeof<ExitId> then Some ids.Exits
     elif dataType = typeof<AttackName> then Some ids.Attacks
     elif dataType = typeof<OwnerId> then Some(Notebook.nobody :: ids.Owners)
+    elif dataType = typeof<NextPlace> then Some(ids.NextPlaces @ [ NextPlace.created ])
     else None
 
 /// The ids of one call and the union cases it hides on top of the `[<ModelHidden>]` ones (a union type and a case

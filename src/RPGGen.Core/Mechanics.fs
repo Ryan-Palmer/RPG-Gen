@@ -378,41 +378,79 @@ let restTime (rested: bool) (ops: Op list) =
             { Op = op
               Errors = [ "the rest already advanced the clock" ] })
 
+/// Where the party stands while shapeMoves walks an answer's ops.
+type private Standing =
+    /// At a known place.
+    | At of LocationId
+    /// In the place created latest in this answer (entered by PartyEntersNow or MoveParty "new").
+    | InNew
+    /// Not known by any word the answer can write (in a new place, after a newer one was created).
+    | Unsure
+
 /// Moves the Resolver writes in a shape the rules refuse, for an intent they allow (#131, move 1 of the #130 audit):
 /// in `20261210-103242-t1-dev-new`, 12 first-attempt rejections were a MoveParty to where the party stood and 9 a
-/// MoveCharacter for a party member. Code fixes the shape instead of asking for a repair. Going through the ops in
-/// order, with the party's place as the earlier ops leave it:
-/// - a MoveParty to where the party is is dropped;
+/// MoveCharacter for a party member. Code fixes the shape instead of asking for a repair. First, a MoveParty "new"
+/// (#137) written before the answer's first CreateLocation goes just after it (the place must exist to be entered).
+/// Then, going through the ops in order, with the party's place as the earlier ops leave it:
+/// - a MoveParty to where the party is is dropped, "new" included when the party already entered the new place;
 /// - a party member's MoveCharacter becomes a MoveParty to that place (the party moves together), and is dropped
 ///   when that place is "here" or where the party is.
-/// A converted MoveParty still goes through Decide, so "no route" stays a real rejection with its repair hint.
-/// Returns the ops to apply and the ones dropped, each with the reason. Like restTime, dropping is code's own
-/// decision, counted in the page's timings ("shapedropped"), not in Rejected.
+/// A converted MoveParty still goes through Decide, so "no route" stays a real rejection with its repair hint, and so
+/// does a MoveParty "new" in an answer that creates no place. Returns the ops to apply and the ones dropped, each with
+/// the reason. Like restTime, dropping is code's own decision, counted in the page's timings ("shapedropped"), not in
+/// Rejected.
 let shapeMoves (world: World) (ops: Op list) =
     let isMember (who: CharacterId) =
         world.Characters.TryFind who |> Option.exists (fun character -> character.Kind <> NonPlayer)
+
+    let isNew (op: Op) =
+        match op with
+        | MoveParty(NextPlace text) -> text = NextPlace.created
+        | _ -> false
+
+    let ordered =
+        match ops |> List.tryFindIndex _.IsCreateLocation with
+        | Some index ->
+            let before, creating = List.splitAt index ops
+            let early, others = before |> List.partition isNew
+            others @ [ List.head creating ] @ early @ List.tail creating
+        | None -> ops
 
     let dropped op =
         Error
             { Op = op
               Errors = [ "the party is already there" ] }
 
-    // `here`: the party's place after the earlier ops; None once a new place may have been entered (its id is made
-    // at commit, so no MoveParty in this answer can name it, and a move back is a real move).
-    let step (here: LocationId option) (op: Op) =
+    // `created`: whether an earlier op of this answer creates a place (MoveParty "new" names the latest one).
+    let step (here: Standing, created: bool) (op: Op) =
         let toward (target: LocationId) =
-            if Some target = here then here, dropped op else Some target, Ok(MoveParty target)
+            if here = At target then
+                (here, created), dropped op
+            else
+                (At target, created), Ok(MoveParty(NextPlace(Id.location target)))
 
         match op with
-        | MoveParty target -> toward target
+        | MoveParty(NextPlace text) when text = NextPlace.created ->
+            match here with
+            | InNew when created -> (here, created), dropped op
+            | _ when created -> (InNew, created), Ok op
+            | _ -> (here, created), Ok op
+        | MoveParty(NextPlace text) -> toward (LocationId text)
         | MoveCharacter(who, Place text) when isMember who ->
-            if text.Trim().ToLowerInvariant() = "here" then here, dropped op else toward (LocationId text)
-        | CreateLocation location when location.PartyEntersNow -> None, Ok op
-        | other -> here, Ok other
+            if text.Trim().ToLowerInvariant() = "here" then
+                (here, created), dropped op
+            else
+                toward (LocationId text)
+        | CreateLocation location when location.PartyEntersNow -> (InNew, true), Ok op
+        | CreateLocation _ when here = InNew -> (Unsure, true), Ok op
+        | CreateLocation _ -> (here, true), Ok op
+        | other -> (here, created), Ok other
 
     let shaped =
-        ops
-        |> List.mapFold (fun here op -> step here op |> fun (after, result) -> result, after) (Some world.PartyLocation)
+        ordered
+        |> List.mapFold
+            (fun state op -> step state op |> fun (after, result) -> result, after)
+            (At world.PartyLocation, false)
         |> fst
 
     shaped |> List.choose Result.toOption,

@@ -84,7 +84,9 @@ let genOp (current: World) : Gen<Op> =
               (pick [ true; false ])
           Gen.map2 (fun from towards -> AddExit(from, towards, "a path")) anyLocation anyLocation
           Gen.map2 (fun character place -> MoveCharacter(character, place)) anyCharacter anyPlace
-          anyLocation |> Gen.map MoveParty
+          Gen.oneof
+              [ anyLocation |> Gen.map (fun place -> MoveParty(NextPlace(Id.location place)))
+                Gen.constant (MoveParty(NextPlace NextPlace.created)) ]
           Gen.map2 (fun item destination -> TransferItem(item, destination)) anyItem anyDestination
           anyItem |> Gen.map (fun item -> DestroyItem(item, "smashed"))
           Gen.map3

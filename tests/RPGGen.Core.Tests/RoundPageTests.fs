@@ -407,7 +407,7 @@ let fleeTests =
               let world = play.Outcome.World
               let refused op = Decide.decide (ctx [ 9 ]) world op |> Result.isError
               Expect.isTrue (refused (MoveCharacter(greyId, Place "ledge-cave"))) "a combatant"
-              Expect.isTrue (refused (MoveParty cave)) "the party"
+              Expect.isTrue (refused (MoveParty(NextPlace(Id.location cave)))) "the party"
               Expect.isFalse (refused (MoveCharacter(tamId, Place "ledge-cave"))) "a bystander may move"
           } ]
 

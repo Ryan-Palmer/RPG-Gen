@@ -21,6 +21,20 @@ type QuestId = QuestId of string
 [<Struct>]
 type Place = Place of string
 
+/// Where MoveParty takes the party (#137): the id of a place other than the party's, or "new", the place created
+/// latest earlier in the same answer (its id is made from its name when it is applied, so the model cannot name it).
+/// One string with its own enum, like Place: the enum always holds "new", so MoveParty never leaves the schema, even
+/// when the party's place is the only one (#131 b lost it there, and the model then moved an NPC instead).
+[<Struct>]
+type NextPlace = NextPlace of string
+
+module NextPlace =
+    /// The word for the place created earlier in the same answer.
+    let created = "new"
+
+    /// The words a new id may not take: "here" (Place, Destination) and "new" (NextPlace) mean something else there.
+    let reserved = set [ "here"; created ]
+
 /// Where a thing goes: "here" (on the ground at the party's location), or the id of a location, a character
 /// (they carry it) or a container item (it goes inside). Ids are unique across kinds, so one string is enough.
 [<Struct>]

@@ -60,7 +60,8 @@ type Op =
     | AddExit of from: LocationId * toward: LocationId * label: string
     /// NPCs only: the party never splits (see docs/rules-cuts.md).
     | MoveCharacter of who: CharacterId * toward: Place
-    | MoveParty of toward: LocationId
+    /// A place other than the party's, or "new": the place created latest earlier in this answer (#137).
+    | MoveParty of toward: NextPlace
     | TransferItem of item: ItemId * toward: Destination
     | DestroyItem of item: ItemId * reason: string
     /// Hazards other than falls (traps, fire, poison, freezing water), never attacks. Code rolls by severity and level.
