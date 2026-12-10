@@ -134,6 +134,27 @@ let tests =
                       })
           }
 
+          testTask "a turn longer than 2,000 characters is a 400 with its reason, and no turn runs (#153)" {
+              do!
+                  withStory "long-words" (fun services inputs ->
+                      task {
+                          let long = post (Json.serialize {| Input = String('x', 2001) |})
+                          let! _ = Program.takeTurn services "long-words" finish long
+                          Expect.equal long.Response.StatusCode 400 "too long"
+                          long.Response.Body.Position <- 0L
+                          let reply = (new StreamReader(long.Response.Body)).ReadToEnd()
+                          Expect.stringContains reply "2000 characters" "says how long words may be"
+                          Expect.isEmpty inputs "no turn was written"
+                          let story = Expect.wantOk (Store.load services.Stories "long-words") "loads"
+                          Expect.equal story.Pages.Length Fixture.story.Pages.Length "no page added"
+
+                          // Padding is trimmed first: 2,000 characters of words is still a turn.
+                          let longest = post (Json.serialize {| Input = "  " + String('x', 2000) + "  " |})
+                          let! _ = Program.takeTurn services "long-words" finish longest
+                          Expect.equal longest.Response.StatusCode 200 "at the limit"
+                      })
+          }
+
           testTask "a turn is refused once the whole party is dead; tear-out and fork still work (#126)" {
               do!
                   withPages "ended" buried (fun services inputs ->

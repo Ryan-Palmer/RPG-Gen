@@ -2,7 +2,7 @@
 // first: arrows move, Tab or Enter accept, Esc closes), the book commands done in the page without a turn, and a
 // command checked before its page is turned, so a refused one keeps its words with the reason beside them.
 import * as api from "./api.js";
-import { el } from "./dom.js";
+import { el, focusUnlessMoved } from "./dom.js";
 import { SuggestedMoves } from "./suggest.js";
 import { TableTalk } from "./table.js";
 /** `/ask <question>`: a question to the DM (#120), answered beside the book; never a page. */
@@ -12,6 +12,8 @@ export function askOf(typed) {
     const match = /^\/ask(?:\s+([\s\S]*))?$/i.exec(typed.trim());
     return match ? (match[1] ?? "").trim() : undefined;
 }
+/** What the quill says of words sent while the DM answers a question (#151). */
+export const heldNote = "The DM is answering; your words will be sent after.";
 /** Commands about the book itself: done in the page, no page written. */
 export const bookVerbs = [
     { Verb: "tear-out", Help: "tear out the last page" },
@@ -98,6 +100,10 @@ export class Quill {
     /** Esc closed the popup: it stays closed until the text changes. */
     dismissed = false;
     checking = false;
+    /** A question to the DM is being answered (#120): it holds the story's pen meanwhile. */
+    asking = false;
+    /** Words sent while the DM answers, to be sent once the answer is back (#151). The latest replaces any before. */
+    held;
     loading = 0;
     storyShown;
     list;
@@ -123,6 +129,7 @@ export class Quill {
         input.setAttribute("aria-expanded", "false");
         input.setAttribute("aria-describedby", this.note.id);
         input.addEventListener("input", () => {
+            this.held = undefined; // words changed after they were sent are not sent for the reader
             this.dismissed = false;
             this.say("");
             this.update();
@@ -163,16 +170,23 @@ export class Quill {
                 this.verbs = [];
         });
     }
-    /** The quill's words are sent: a book command is done here, a command is checked, then `play` turns the page. */
+    /** The quill's words are sent: a book command is done here, a command is checked, then `play` turns the page. While
+     *  the DM answers a question, words that would need the story's pen (a turn, a command, another question, a tear-out)
+     *  are held and sent once the answer is back (#151). */
     async submit(typed, play) {
         this.close();
         this.moves.clear();
+        const verb = typed.startsWith("/") ? bookVerb(typed) : undefined;
+        if (this.asking && (!verb || verb === "tear-out")) {
+            this.held = { typed, play };
+            this.say(heldNote);
+            return;
+        }
         if (!typed.startsWith("/"))
             return play(typed);
         const question = askOf(typed);
         if (question !== undefined)
             return this.ask(question);
-        const verb = bookVerb(typed);
         if (verb) {
             // Before any await: /bind opens a tab, which needs the keypress that sent it.
             const reason = this.hooks.book(verb);
@@ -204,13 +218,13 @@ export class Quill {
     /** Ask the DM: the answer goes on the card beside the book, the quill is cleared, and no page is turned. */
     async ask(question) {
         const id = this.hooks.storyId();
-        if (!id || this.checking)
+        if (!id || this.checking || this.asking)
             return;
         if (!question) {
             this.say("Ask a question: /ask <question>");
             return;
         }
-        this.checking = true;
+        this.asking = true;
         this.say("");
         this.table.pending(question);
         try {
@@ -232,8 +246,19 @@ export class Quill {
             this.say(error.message);
         }
         finally {
-            this.checking = false;
-            this.input.focus();
+            this.asking = false;
+            const held = this.held;
+            this.held = undefined;
+            if (this.hooks.storyId() === id) {
+                // The words held meanwhile are sent now, if they are still the quill's (typing drops them: see `input`).
+                if (held && !this.input.disabled && this.input.value.trim() === held.typed) {
+                    if (this.note.textContent === heldNote)
+                        this.say(""); // a failed answer's reason stays
+                    void this.submit(held.typed, held.play);
+                }
+                else
+                    focusUnlessMoved(this.input); // not from a panel the reader opened meanwhile (#153)
+            }
         }
     }
     say(text) {

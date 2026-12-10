@@ -54,14 +54,6 @@ let rec private findRoot (directory: DirectoryInfo) =
 
 let repoRoot = findRoot (DirectoryInfo(AppContext.BaseDirectory))
 
-
-/// The answer for a scribe's refusal.
-let refused (refusal: Scribe.Refusal) : HttpHandler =
-    match refusal with
-    | Scribe.Busy -> problem 409 "a turn is already being written"
-    | Scribe.NotAnswering -> problem 503 "the story is not answering; try again"
-    | Scribe.Failed message -> problem 400 message
-
 /// A story with its opening page written. One without (its opening failed) cannot be shown or played.
 let private loadOpened (services: Services) (id: string) =
     Store.load services.Stories id
@@ -251,22 +243,29 @@ let createStory (services: Services) : HttpHandler =
                     return Some ctx
         }
 
-/// The player's words from a turn's body, or None for a body that is not JSON with some words in Input.
+/// The player's words from a turn's body, trimmed; an Error with the reason for a body that is not JSON with some words
+/// in Input, or words longer than `maxInput`.
 let private turnInput (ctx: HttpContext) =
     task {
-        try
-            let! request = ctx.BindJsonAsync<TurnRequest>()
+        let! words =
+            task {
+                try
+                    let! request = ctx.BindJsonAsync<TurnRequest>()
 
-            return
-                match box request with
-                | null -> None
-                | _ -> request.Input |> Option.map _.Trim() |> Option.filter (fun input -> input <> "")
-        with _ ->
-            return None
+                    return
+                        match box request with
+                        | null -> None
+                        | _ -> request.Input |> Option.map _.Trim() |> Option.filter (fun input -> input <> "")
+                with _ ->
+                    return None
+            }
+
+        return
+            match words with
+            | None -> Error "say what the party does"
+            | Some words when words.Length > maxInput -> Error $"the words are longer than {maxInput} characters"
+            | Some words -> Ok words
     }
-
-/// Why a turn on a story whose whole party is dead is refused (#126).
-let tellEnded = "the tale has ended: the whole party is dead. Tear out a page or fork to go back."
 
 let takeTurn (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
@@ -274,10 +273,10 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
             let! input = turnInput ctx
 
             match input with
-            | None -> return! problem 400 "say what the party does" next ctx
+            | Error reason -> return! problem 400 reason next ctx
             // A scribe only for a story on disk.
-            | Some _ when not (Store.exists services.Stories id) -> return! problem 404 $"no story '{id}'" next ctx
-            | Some input ->
+            | Ok _ when not (Store.exists services.Stories id) -> return! problem 404 $"no story '{id}'" next ctx
+            | Ok input ->
                 let scribe = Scribe.forStory id
                 // The last page's picture is drawn while its turn still holds the pen: wait for it (and any other
                 // picture) rather than be refused, and begin model calls only once it is done (DECISIONS, 9 Dec).

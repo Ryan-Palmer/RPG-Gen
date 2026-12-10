@@ -83,3 +83,27 @@ test("the whole party dead ends the tale: a closing line, tear-out and fork in p
   await expect(page.locator("#tale-end")).toBeHidden();
   await expect(page.locator("#input")).toBeEnabled();
 });
+
+test("once the tale has ended the quill is disabled and no moves are asked for (#153)", async ({ page, request }) => {
+  const id = await newStory(request);
+  const fell = await request.post(`/api/stories/${id}/turns`, { data: { Input: "An avalanche thunders down the pass" } });
+  expect(fell.ok()).toBeTruthy();
+  await fell.body(); // the page, its picture
+  const asked: string[] = [];
+  page.on("request", (sent) => {
+    if (sent.url().includes("/suggestions")) asked.push(sent.url());
+  });
+
+  await page.clock.install();
+  await page.goto(`/#/${id}`);
+  await expect(page.locator("#tale-end")).toBeVisible();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByLabel("Offer three moves when I pause").check();
+  await expect(page.locator("html")).toHaveAttribute("data-suggest", "on");
+  await page.keyboard.press("Escape");
+
+  await expect(page.locator("#input")).toBeDisabled();
+  await page.clock.fastForward(20_000); // well past the pause the page waits before asking
+  await page.waitForTimeout(300);
+  expect(asked).toEqual([]);
+});
