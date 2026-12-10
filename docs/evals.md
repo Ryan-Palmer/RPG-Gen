@@ -155,7 +155,7 @@ Metrics:
   Information only.
 - `UnknownNames`: pages with capitalised words (not sentence-initial) found nowhere in the state slice after
   the page or the player's input. A cheap proxy for invented people and places.
-- Latency p50 / p95 per stage and per page.
+- Latency p50 / p95 per stage and per page. `Repair` is the seconds of the repair call on the pages that ran one; a page with no repair has no reading, not 0 (#153: before, every page counted and the p50 was 0 unless over half were repaired).
 
 ### Repetition (#33; descriptive, no pass mark)
 
