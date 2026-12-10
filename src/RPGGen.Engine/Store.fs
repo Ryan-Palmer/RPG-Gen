@@ -1,7 +1,7 @@
 /// Stories on disk: stories/<id>/story.json (header) + pages.jsonl (one page per line, append-only) + pictures.jsonl
 /// (one line per drawn page picture, since a page is stored before its picture is drawn) + voice.jsonl (one line per
 /// page read aloud, #14, for the same reason) + asides.jsonl (#120) + chronicle.jsonl (#29, one line per chronicle
-/// entry, written after its page).
+/// entry, written after its page) + notebook.jsonl (#30, the DM's notebook as the plot step left it after a page).
 /// The world is never stored; it is the fold of the pages' events.
 module RPGGen.Engine.Store
 
@@ -88,12 +88,16 @@ let private picturesPath root id = Path.Combine(folder root id, "pictures.jsonl"
 let private asidesPath root id = Path.Combine(folder root id, "asides.jsonl")
 let private voicesPath root id = Path.Combine(folder root id, "voice.jsonl")
 let private chroniclePath root id = Path.Combine(folder root id, "chronicle.jsonl")
+let private notebookPath root id = Path.Combine(folder root id, "notebook.jsonl")
 
 /// A question asked at the table (#120), recorded in asides.jsonl against the page it was asked on (the latest then).
 type AsideLine = { Number: int; Aside: Aside }
 
 /// A chronicle entry (#29), recorded in chronicle.jsonl against the page it was written after.
 type ChronicleLine = { Number: int; Chronicle: Chronicle }
+
+/// The DM's notebook after page `Number` (#30), recorded in notebook.jsonl by the plot step. Never the players'.
+type NotebookLine = { Number: int; Notebook: DmNotebook }
 
 /// Write a file that must not exist yet (FileMode.CreateNew, so of two racing writers only one succeeds).
 let private writeNew (path: string) (text: string) =
@@ -365,6 +369,43 @@ let private withChronicles (lines: ChronicleLine list) (pages: Page list) =
         | Some chronicle -> { page with Chronicle = Some chronicle }
         | None -> page)
 
+/// A last notebook.jsonl line with no newline after it is kept if it is a whole line (or blank); otherwise it is torn.
+let private wholeNotebook (line: string) = line.Trim() = "" || (Json.deserialize<NotebookLine> line).IsOk
+
+/// Record the DM's notebook as the plot step left it after page `number` (#30): a line in notebook.jsonl, one write
+/// flushed to disk (appendLine). It folds after that page's events and asides (Evolve.pageEvents). The caller holds the
+/// story's pen, so no page is written or torn out meanwhile. The error names no path.
+let appendNotebook root (id: string) (number: int) (notebook: DmNotebook) =
+    result {
+        do! requireStory root id
+
+        return!
+            tryRead
+                (appendLine wholeNotebook (Json.serialize { Number = number; Notebook = notebook }))
+                (notebookPath root id)
+            |> Result.requireSome "the notebook could not be recorded"
+    }
+
+/// The notebook.jsonl lines that read as notebooks, in order. A torn line (a write cut short) is skipped: the notebook
+/// stays as the line before left it, and the next plot step moves it on from there. No file: none.
+let private recordedNotebooks root (id: string) =
+    tryRead File.ReadAllLines (notebookPath root id)
+    |> Option.defaultValue [||]
+    |> Array.filter (fun line -> line.Trim() <> "")
+    |> Array.choose (fun line -> Json.deserialize<NotebookLine> line |> Result.toOption)
+    |> Array.toList
+
+/// Each page with the latest notebook recorded after it; a line with no page is ignored.
+let private withNotebooks (lines: NotebookLine list) (pages: Page list) =
+    let latest =
+        lines |> List.fold (fun byNumber line -> Map.add line.Number line.Notebook byNumber) Map.empty
+
+    pages
+    |> List.map (fun page ->
+        match latest.TryFind page.Number with
+        | Some notebook -> { page with Plotted = Some notebook }
+        | None -> page)
+
 /// The story. A torn last line of pages.jsonl (half a page from a write cut short; see pageLines) is left out and
 /// told to `report`; the next append or tear-out cuts it off. Any other line that is not a page is an Error.
 let loadWith (report: string -> unit) root (id: string) : Result<Story, string> =
@@ -397,7 +438,8 @@ let loadWith (report: string -> unit) root (id: string) : Result<Story, string> 
                 |> withPictures (recordedPictures root id)
                 |> withVoices (recordedVoices root id)
                 |> withAsides (recordedAsides root id)
-                |> withChronicles (recordedChronicles root id) }
+                |> withChronicles (recordedChronicles root id)
+                |> withNotebooks (recordedNotebooks root id) }
     }
 
 /// The story (loadWith), a torn last line reported on stderr.
@@ -480,6 +522,17 @@ let tearOut root (id: string) =
                 tryRead (replaceLines kept) (chroniclePath root id)
                 |> Result.requireSome "the torn-out page's chronicle could not be forgotten"
 
+        // And the notebook written after it (#30): the DM's plan goes back to where it stood before the page.
+        if File.Exists(notebookPath root id) then
+            let kept =
+                recordedNotebooks root id
+                |> List.filter (fun line -> line.Number < lines.Length - 1)
+                |> List.map Json.serialize
+
+            do!
+                tryRead (replaceLines kept) (notebookPath root id)
+                |> Result.requireSome "the torn-out page's notebook could not be forgotten"
+
         return!
             tryRead (replaceLines (List.take (lines.Length - 1) lines)) (pagesPath root id)
             |> Result.requireSome "the page could not be torn out"
@@ -546,7 +599,7 @@ let private copyFile (fromFolder: string) (toFolder: string) (relative: string) 
         File.Copy(source, target, true)
 
 /// Fork a story at `page`: a new story (new id, `seed`, the parent's title and ", another telling", a header that
-/// links to the parent and the page) holding the parent's pages 0..page, the pictures.jsonl, voice.jsonl, asides.jsonl and chronicle.jsonl
+/// links to the parent and the page) holding the parent's pages 0..page, the pictures.jsonl, voice.jsonl, asides.jsonl, chronicle.jsonl and notebook.jsonl
 /// lines of those pages, and the pictures, portraits and audio they use. The parent is only read. The new story's pages.jsonl is written last, in one
 /// move, so a fork that fails halfway has no pages (and is discarded). Errors name no path.
 let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset) : Result<StoryHeader, string> =
@@ -563,6 +616,8 @@ let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset
         let asides = recordedAsides root parentId |> List.filter (fun line -> line.Number <= page)
         // The chronicle entries up to the page (#29): the story so far is the same story.
         let chronicles = recordedChronicles root parentId |> List.filter (fun line -> line.Number <= page)
+        // The DM's notebook up to the page (#30): the same plan, which the new telling then moves its own way.
+        let notebooks = recordedNotebooks root parentId |> List.filter (fun line -> line.Number <= page)
 
         // Every look's portrait up to the page (#44); the parent's page pictures are the latest recorded ones (load).
         let characters = Portraits.allPaths kept
@@ -597,6 +652,7 @@ let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset
                     replaceLines (voices |> List.map Json.serialize) (voicesPath root header.Id)
                     replaceLines (asides |> List.map Json.serialize) (asidesPath root header.Id)
                     replaceLines (chronicles |> List.map Json.serialize) (chroniclePath root header.Id)
+                    replaceLines (notebooks |> List.map Json.serialize) (notebookPath root header.Id)
                     replaceLines (List.take (page + 1) lines) (pagesPath root header.Id))
                 ""
 
