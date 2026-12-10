@@ -2,7 +2,13 @@
 module RPGGen.Engine.Tests.SpeechTests
 
 open System
+open System.IO
+open System.Net
+open System.Net.Http
 open System.Text
+open System.Threading
+open System.Threading.Tasks
+open FSharp.Control
 open Expecto
 open FsCheck
 open RPGGen.Engine
@@ -22,6 +28,48 @@ let private chunks (deltas: string list) =
 let private narration =
     "The fog lifts from the harbour. Mira kneels by the nets, her fingers cold and quick; something glints below. "
     + "\"Dr. Halloran said it would be here,\" she whispers. The tide turns at 3.5 bells! Does anyone hear the bell?"
+
+/// A body handed out at most `most` bytes a read, as a slow network would.
+type Trickle(bytes: byte array, most: int) =
+    inherit MemoryStream(bytes)
+
+    override stream.Read(buffer: byte array, offset: int, count: int) = base.Read(buffer, offset, min count most)
+
+    override stream.ReadAsync(buffer: Memory<byte>, ct: CancellationToken) =
+        base.ReadAsync(buffer.Slice(0, min buffer.Length most), ct)
+
+/// A fake sidecar: answers /speak with `status`, `rate` in X-Sample-Rate and `body` in `most`-byte reads; keeps the
+/// request bodies it saw.
+type FakeSidecar(status: HttpStatusCode, rate: string option, body: byte array, most: int) =
+    inherit HttpMessageHandler()
+    let seen = Collections.Concurrent.ConcurrentQueue<string * string>()
+
+    member _.Seen = List.ofSeq seen
+
+    override _.SendAsync(request: HttpRequestMessage, ct: CancellationToken) =
+        let text =
+            match request.Content with
+            | null -> ""
+            | content -> content.ReadAsStringAsync(ct).Result
+
+        let path = request.RequestUri |> Option.ofObj |> Option.map _.AbsolutePath |> Option.defaultValue ""
+        seen.Enqueue(path, text)
+        let response = new HttpResponseMessage(status, Content = new StreamContent(new Trickle(body, most)))
+        rate |> Option.iter (fun rate -> response.Headers.Add("X-Sample-Rate", rate))
+        Task.FromResult response
+
+let private utf8 (text: string) = Encoding.UTF8.GetBytes text
+
+let private speakWith (sidecar: FakeSidecar) (first: bool) : Task<Result<int * byte array list, string>> =
+    task {
+        let speaker = Speech.sidecar (new HttpClient(sidecar)) Speech.defaultAddress
+
+        match! speaker.Speak "The bell rings." first CancellationToken.None with
+        | Error error -> return Error error
+        | Ok speech ->
+            let! chunks = speech.Pcm |> TaskSeq.toListAsync
+            return Ok(speech.Rate, chunks)
+    }
 
 [<Tests>]
 let tests =
@@ -102,4 +150,38 @@ let tests =
               let whole, carried = Speech.wholeSamples carried [| 4uy |]
               Expect.equal whole [| 3uy; 4uy |] "joined"
               Expect.isEmpty carried "nothing left"
+          }
+
+          testTask "the sidecar is asked with the text and trim_lead, and its rate is used" {
+              let sidecar = new FakeSidecar(HttpStatusCode.OK, Some "24000", Array.zeroCreate 8, 8)
+              let! spoken = speakWith sidecar true
+              let rate, chunks = Expect.wantOk spoken "spoken"
+              Expect.equal rate 24_000 "X-Sample-Rate"
+              Expect.equal (chunks |> List.sumBy (fun (chunk: byte array) -> chunk.Length)) 8 "every byte"
+              let path, body = List.exactlyOne sidecar.Seen
+              Expect.equal path "/speak" "/speak"
+              Expect.stringContains body "\"text\":\"The bell rings.\"" "the text"
+              Expect.stringContains body "\"trim_lead\":true" "trim_lead for the first sentence"
+          }
+
+          testTask "an answer that is not 200 is an Error" {
+              let sidecar =
+                  new FakeSidecar(HttpStatusCode.ServiceUnavailable, None, utf8 "no narrator voice set", 100)
+
+              let! spoken = speakWith sidecar false
+              Expect.stringContains (Expect.wantError spoken "refused") "503" "the status"
+          }
+
+          testTask "a body in thousands of odd-sized reads comes out whole, in whole samples, at the default rate" {
+              let body = Array.init 6_001 byte
+              let sidecar = new FakeSidecar(HttpStatusCode.OK, None, body, 3)
+              let! spoken = speakWith sidecar false
+              let rate, chunks = Expect.wantOk spoken "spoken"
+              Expect.equal rate Speech.defaultRate "48 kHz"
+              Expect.isTrue (chunks |> List.forall (fun (chunk: byte array) -> chunk.Length % 2 = 0)) "whole samples"
+
+              Expect.equal
+                  (Array.concat chunks)
+                  body[..5_999]
+                  "every whole sample, in order (the odd last byte dropped)"
           } ]

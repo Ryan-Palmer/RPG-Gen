@@ -45,7 +45,7 @@ let private listenerRoom = 2048
 /// A new listener: its key (for `leave`) and what it will be sent.
 let listen (relay: Relay) =
     let channel =
-        Channel.CreateBounded<Message>(BoundedChannelOptions(listenerRoom, FullMode = BoundedChannelFullMode.DropWrite))
+        Channel.CreateBounded<Message>(BoundedChannelOptions(listenerRoom, FullMode = BoundedChannelFullMode.Wait))
 
     let key = Guid.NewGuid()
     relay.Listeners[key] <- channel
@@ -56,7 +56,8 @@ let leave (relay: Relay) (key: Guid) =
     | true, channel -> channel.Writer.TryComplete() |> ignore
     | _ -> ()
 
-/// Send to every listener. One whose queue is full is let go (its socket closes; the page reconnects).
+/// Send to every listener (never waiting: with FullMode Wait, TryWrite is false when the queue is full, where DropWrite
+/// would drop quietly). One whose queue is full is let go (its socket closes; the page reconnects).
 let private tell (relay: Relay) (message: Message) =
     for KeyValue(key, channel) in relay.Listeners do
         if not (channel.Writer.TryWrite message) then
@@ -67,7 +68,8 @@ let private said (relay: Relay) (message: obj) = tell relay (Said(Json.serialize
 // ---------- The voice ----------
 
 type private Job =
-    | Say of story: string * page: int * index: int * text: string
+    /// `dropped` fires when the page will not be stored: its sentences still queued are skipped.
+    | Say of story: string * page: int * index: int * text: string * dropped: CancellationToken
     /// The page is stored: save what was said and complete the task.
     | Save of story: string * page: int * finished: TaskCompletionSource
     /// The page was not stored: forget what was said and complete the task.
@@ -103,6 +105,8 @@ type Voice =
             /// (PLAN, VRAM: the voice unparked while FLUX.3 draws is over the ceiling).
             Lane: SemaphoreSlim
             Order: Order
+            /// The most a park may take before the picture is drawn regardless.
+            ParkLimit: TimeSpan
         }
 
 /// Sentences the queue holds before the narration waits for the speaker (FullMode Wait).
@@ -117,7 +121,8 @@ let private newVoice (speaker: Speech.Speaker option) (order: Order) (relay: Rel
       Jobs = Channel.CreateBounded<Job>(BoundedChannelOptions(queueRoom, FullMode = BoundedChannelFullMode.Wait))
       Relay = relay
       Lane = new SemaphoreSlim(1, 1)
-      Order = order }
+      Order = order
+      ParkLimit = TimeSpan.FromSeconds 30.0 }
 
 /// No voice (`--voice off`): pages are stored and shown, and nothing is said.
 let silent () = newVoice None SpeakFirst (relay ())
@@ -127,12 +132,22 @@ let order (voice: Voice) = voice.Order
 let relayOf (voice: Voice) = voice.Relay
 
 /// Speak one sentence into the page's recording, sending its sound to the listeners as it comes.
-let private say (voice: Voice) (speaker: Speech.Speaker) story page index (text: string) (recording: Recording) =
+let private say
+    (voice: Voice)
+    (speaker: Speech.Speaker)
+    story
+    page
+    index
+    (text: string)
+    (dropped: CancellationToken)
+    (recording: Recording)
+    =
     task {
         do! voice.Lane.WaitAsync()
 
         try
-            use deadline = new CancellationTokenSource(sentenceDeadline text)
+            use deadline = CancellationTokenSource.CreateLinkedTokenSource dropped
+            deadline.CancelAfter(sentenceDeadline text)
             let clock = Stopwatch.StartNew()
 
             match! speaker.Speak text (index = 0) deadline.Token with
@@ -209,16 +224,16 @@ let private work (voice: Voice) (speaker: Speech.Speaker) (root: Store.StoriesRo
             task {
                 try
                     match job with
-                    | Say(story, page, index, text) ->
+                    | Say(story, page, index, text, dropped) ->
                         let recording = recordings.TryFind((story, page)) |> Option.defaultValue fresh
 
-                        if recording.Failed.IsSome then
+                        if recording.Failed.IsSome || dropped.IsCancellationRequested then
                             return recordings
                         else
                             let! spoken =
                                 task {
                                     try
-                                        return! say voice speaker story page index text recording
+                                        return! say voice speaker story page index text dropped recording
                                     with error ->
                                         return
                                             { recording with
@@ -289,6 +304,9 @@ let start (speaker: Speech.Speaker) (order: Order) (root: Store.StoriesRoot) (lo
     work voice speaker root log |> ignore
     voice
 
+/// The voice with another limit on each park (30 s unless set; a park takes about half a second).
+let withParkLimit (limit: TimeSpan) (voice: Voice) = { voice with ParkLimit = limit }
+
 /// Run `draw` with the GPU to itself: after any sentence being spoken, with the voice parked (a park that fails is
 /// logged, and the picture is drawn all the same). /speak brings the voice back on demand.
 let quietWhile (voice: Voice) (log: string -> unit) (draw: unit -> Task<'result>) : Task<'result> =
@@ -299,7 +317,18 @@ let quietWhile (voice: Voice) (log: string -> unit) (draw: unit -> Task<'result>
             do! voice.Lane.WaitAsync()
 
             try
-                match! speaker.Park CancellationToken.None with
+                // Bounded: a sidecar that stalls must not hold the lane (and every turn) for ever.
+                let! parked =
+                    task {
+                        use limit = new CancellationTokenSource(voice.ParkLimit)
+
+                        try
+                            return! (speaker.Park limit.Token).WaitAsync limit.Token
+                        with error ->
+                            return Error error.Message
+                    }
+
+                match parked with
                 | Ok() -> ()
                 | Error error -> log $"the voice could not be parked before a picture: {error}"
 
@@ -334,11 +363,13 @@ let forPage (voice: Voice) (story: string) (page: int) : PageVoice =
     | None -> nothing
     | Some _ ->
         let heard = Channel.CreateUnbounded<Heard>()
+        // Fired by Drop: the page's sentences still queued are skipped, and the one being spoken is cut short.
+        let dropping = new CancellationTokenSource()
         let finished = TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
 
         let queue (index: int) (sentences: string list) =
             sentences
-            |> List.mapi (fun offset text -> Say(story, page, index + offset, text))
+            |> List.mapi (fun offset text -> Say(story, page, index + offset, text, dropping.Token))
             |> TaskSeq.ofList
             |> TaskSeq.iterAsync (fun job -> task { do! voice.Jobs.Writer.WriteAsync job })
 
@@ -383,7 +414,10 @@ let forPage (voice: Voice) (story: string) (page: int) : PageVoice =
 
         { Hear = fun text -> heard.Writer.TryWrite(Delta text) |> ignore
           Speak = fun () -> finish Stored
-          Drop = fun () -> finish NotStored }
+          Drop =
+            fun () ->
+                dropping.Cancel()
+                finish NotStored }
 
 // ---------- The fake speaker ----------
 

@@ -187,19 +187,25 @@ let defaultAddress = Uri "http://127.0.0.1:8766"
 /// VoxCPM2's rate, if the sidecar's answer does not say.
 let defaultRate = 48_000
 
-/// The stream's bytes in whole samples, as they arrive.
-let rec private readWhole (stream: Stream) (carried: byte array) (ct: CancellationToken) : TaskSeq<byte array> =
+/// The stream's bytes in whole samples, as they arrive. A loop with mutable locals (the CLAUDE.md exception): written
+/// recursively, each read nested one enumerator deeper and a body of 2,000 small reads overflowed the stack (SpeechTests).
+let private readWhole (stream: Stream) (ct: CancellationToken) : TaskSeq<byte array> =
     taskSeq {
         let buffer = Array.zeroCreate<byte> 16_384
-        let! read = stream.ReadAsync(buffer.AsMemory(), ct)
+        let mutable carried: byte array = [||]
+        let mutable reading = true
 
-        if read > 0 then
-            let whole, carry = wholeSamples carried buffer[.. read - 1]
+        while reading do
+            let! read = stream.ReadAsync(buffer.AsMemory(), ct)
 
-            if whole.Length > 0 then
-                yield whole
+            if read = 0 then
+                reading <- false
+            else
+                let whole, carry = wholeSamples carried buffer[.. read - 1]
+                carried <- carry
 
-            yield! readWhole stream carry ct
+                if whole.Length > 0 then
+                    yield whole
     }
 
 /// The answer's error text, short.
@@ -261,7 +267,7 @@ let sidecar (http: HttpClient) (address: Uri) : Speaker =
                         taskSeq {
                             use response = response
                             use! stream = response.Content.ReadAsStreamAsync ct
-                            yield! readWhole stream [||] ct
+                            yield! readWhole stream ct
                         }
 
                     return Ok { Rate = rate; Pcm = pcm }
