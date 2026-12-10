@@ -125,6 +125,7 @@ let private line repeat (item: Item) (score: int option) =
       Score = score
       Expected = score |> Option.map float
       Quote = Some "q"
+      QuoteOnPage = score |> Option.map (fun _ -> true)
       Reason = Some "r"
       Error = None
       Seconds = 1.0
@@ -137,7 +138,22 @@ let private item quality control number =
       Page = number
       Quality = quality
       Control = control
-      InputFrom = if control then Some(number + 1) else None }
+      InputFrom = if control then Some(number + 1) else None
+      NarrationSeed = None }
+
+/// The same scenario played with another seed: the same page numbers, other narration.
+let private twin =
+    lazy
+        { story.Value with
+            Seed = 2
+            Pages =
+                story.Value.Pages
+                |> List.map (fun page ->
+                    if page.Number > 0 then
+                        { page with
+                            Narration = $"Seed two, page {page.Number}." }
+                    else
+                        page) }
 
 /// A run folder with the story's pages and a scorecard.
 let private runFolder () =
@@ -197,8 +213,8 @@ let tests =
                   "1 to 5"
           }
 
-          test "a story asks four qualities per turn page and a control from the next turn page" {
-              let asked = items story.Value
+          test "a story asks four qualities per turn page and a control from half a story ahead" {
+              let asked = items [ story.Value ] story.Value
               let pages = asked |> List.map _.Page |> List.distinct
               Expect.equal pages [ 1; 2; 3; 5 ] "turn pages only: no opening, no round page"
               Expect.equal asked.Length (4 * 5) "four qualities and a control each"
@@ -207,12 +223,51 @@ let tests =
 
               Expect.equal
                   (controls |> List.map (fun item -> item.Page, item.InputFrom))
-                  [ 1, Some 2; 2, Some 3; 3, Some 5; 5, Some 1 ]
-                  "next, wrapping"
+                  [ 1, Some 3; 2, Some 5; 3, Some 1; 5, Some 2 ]
+                  "two turn pages ahead (4 turn pages / 2), wrapping"
 
               Expect.isTrue
                   (controls |> List.forall (fun item -> item.Quality = Prompts.Responsiveness))
-                  "responsiveness"
+                  "responsiveness: no coherence control with one seed"
+          }
+
+          test "a coherence control takes the same page from the next seed of the scenario" {
+              let run = [ story.Value; twin.Value ]
+
+              let controls =
+                  items run story.Value |> List.filter (fun item -> item.Quality = Prompts.Coherence && item.Control)
+
+              Expect.equal
+                  (controls |> List.map (fun item -> item.Page, item.NarrationSeed))
+                  [ 1, Some 2; 2, Some 2; 3, Some 2; 5, Some 2 ]
+                  "every turn page, from seed 2"
+
+              let back =
+                  items run twin.Value |> List.filter (fun item -> item.Quality = Prompts.Coherence && item.Control)
+
+              Expect.isTrue (back |> List.forall (fun item -> item.NarrationSeed = Some 1)) "seed 2 wraps to seed 1"
+
+              let item = controls.Head
+
+              let real =
+                  prompt
+                      run
+                      story.Value
+                      { item with
+                          Control = false
+                          NarrationSeed = None }
+
+              let shown = prompt run story.Value item
+
+              Expect.stringContains
+                  shown
+                  "THE PAGE (page 1)\nThe player wrote: We search the wreck.\nDICE: none\nSeed two, page 1."
+                  "the other seed's narration"
+
+              Expect.equal
+                  (shown.Replace("Seed two, page 1.", "Planks groan under Mira's boots."))
+                  real
+                  "nothing else changes"
           }
 
           test "no control with one turn page, or when the next input is the same" {
@@ -220,7 +275,7 @@ let tests =
                   { story.Value with
                       Pages = story.Value.Pages |> List.take 2 }
 
-              Expect.isEmpty (items one |> List.filter _.Control) "one turn page"
+              Expect.isEmpty (items [ one ] one |> List.filter _.Control) "one turn page"
 
               let same =
                   { story.Value with
@@ -228,12 +283,13 @@ let tests =
                           story.Value.Pages
                           |> List.map (fun page -> if page.Number > 0 then { page with Input = "Wait." } else page) }
 
-              Expect.isEmpty (items same |> List.filter _.Control) "same input"
+              Expect.isEmpty (items [ same ] same |> List.filter _.Control) "same input"
           }
 
           test "the prompt: the opening, summaries, the last two pages in full, then the page and its dice" {
               let text =
                   prompt
+                      [ story.Value ]
                       story.Value
                       (item Prompts.Coherence false 5 |> fun item -> { item with Scenario = "compass-shore" })
 
@@ -268,6 +324,7 @@ let tests =
 
               let climbing =
                   prompt
+                      [ story.Value ]
                       story.Value
                       { item Prompts.Prose false 2 with
                           Scenario = "compass-shore" }
@@ -279,6 +336,7 @@ let tests =
           test "the four qualities share the prompt up to the scale; the control swaps only the input" {
               let ask quality =
                   prompt
+                      [ story.Value ]
                       story.Value
                       { item quality false 3 with
                           Scenario = "compass-shore" }
@@ -289,6 +347,7 @@ let tests =
 
               let control =
                   prompt
+                      [ story.Value ]
                       story.Value
                       { item Prompts.Responsiveness true 3 with
                           Scenario = "compass-shore"
@@ -312,10 +371,21 @@ let tests =
                   Llm.parseJsonReply (reply 4 [ "4", 0.6; "3", 0.3; "5", 0.1 ]) |> Result.defaultWith failtest
 
               Expect.equal parsed.CompletionTokens (Some 12) "usage"
-              let line = judged 1 (item Prompts.Prose false 1) 50 (Ok parsed) 2.0
+              let line = judged 1 (item Prompts.Prose false 1) "A q at the door." 50 (Ok parsed) 2.0
               Expect.equal line.Score (Some 4) "written"
               Expect.equal line.Expected (Some 3.8) "0.6*4 + 0.3*3 + 0.1*5"
               Expect.equal line.Quote (Some "q") "quote"
+              Expect.equal line.QuoteOnPage (Some true) "on the page"
+          }
+
+          test "a quote is on the page as plain text, in parts around an ellipsis" {
+              let page = "Mira's lantern swung; the bell rang twice. Bram laughed."
+              Expect.isTrue (quoteOnPage page "the bell rang twice") "verbatim"
+              Expect.isTrue (quoteOnPage page "MIRA'S LANTERN SWUNG — the bell") "case and punctuation ignored"
+              Expect.isTrue (quoteOnPage page "lantern swung ... Bram laughed") "parts around an ellipsis"
+              Expect.isFalse (quoteOnPage page "the bell rang three times") "not on the page"
+              Expect.isFalse (quoteOnPage page "ram laughed") "whole words only"
+              Expect.isFalse (quoteOnPage page "...") "empty"
           }
 
           test "no odds when the digits hold under half the mass, or the token is not the score" {
@@ -332,7 +402,7 @@ let tests =
                      CompletionTokens = Some 400 }
                   : Llm.JsonReply)
 
-              let line = judged 1 (item Prompts.Prose false 1) 50 (Ok thinking) 2.0
+              let line = judged 1 (item Prompts.Prose false 1) "" 50 (Ok thinking) 2.0
               Expect.isNone line.Score "unanswered"
               Expect.stringContains (line.Error |> Option.defaultValue "") "<think>" "the reply is kept"
               Expect.equal line.CompletionTokens (Some 400) "tokens kept: a thinking judge shows"
@@ -341,6 +411,7 @@ let tests =
                   judged
                       1
                       (item Prompts.Prose false 1)
+                      ""
                       50
                       (Ok
                           { thinking with
@@ -349,7 +420,7 @@ let tests =
 
               Expect.isNone outOfRange.Score "7 is not a score"
 
-              let failed = judged 1 (item Prompts.Prose false 1) 50 (Error "HTTP 500") 2.0
+              let failed = judged 1 (item Prompts.Prose false 1) "" 50 (Error "HTTP 500") 2.0
               Expect.equal failed.Error (Some "HTTP 500") "why"
           }
 
@@ -365,16 +436,30 @@ let tests =
                     // Controls: one answered 1, one 4 (a judge saying yes to a mismatched input).
                     line 1 (item Prompts.Responsiveness true 1) (Some 1)
                     line 1 (item Prompts.Responsiveness true 2) (Some 4)
+                    // The real pages: page 1 above its control, page 2 level with it.
+                    line 1 (item Prompts.Responsiveness false 1) (Some 3)
+                    line 1 (item Prompts.Responsiveness false 2) (Some 4)
                     line 1 (item Prompts.Coherence false 1) None ]
 
-              let scores = score lines
+              let scores = score (fun item -> $"beat of page {item.Page}") lines
               let prose = scores.Qualities |> List.find (fun quality -> quality.Quality = Prompts.Prose)
               Expect.equal prose.Pages 2 "two pages"
               Expect.equal prose.Mean 3.0 "(2 + 4) / 2"
               Expect.equal (prose.Low.Hits, prose.Low.Of) (1, 2) "page 1 is low"
               Expect.equal prose.Counts [ 0; 1; 0; 1; 0 ] "a 2 and a 4"
-              Expect.equal (scores.Control.Hits, scores.Control.Of) (1, 2) "one control scored 3 or more"
-              Expect.equal (scores.Unanswered.Hits, scores.Unanswered.Of) (1, 9) "one unanswered"
+              let control = scores.Controls |> List.exactlyOne
+              Expect.equal control.Quality Prompts.Responsiveness "responsiveness"
+              Expect.equal (control.High.Hits, control.High.Of) (1, 2) "one control scored 3 or more"
+              Expect.equal (control.Gap.Hits, control.Gap.Of) (1, 2) "page 1 above its control, page 2 not"
+              Expect.equal (scores.Unanswered.Hits, scores.Unanswered.Of) (1, 11) "one unanswered"
+
+              let usable quality = (scores.Qualities |> List.find (fun score -> score.Quality = quality)).Usable
+
+              Expect.isTrue (usable Prompts.Prose) "prose: no control, all answered"
+              Expect.isFalse (usable Prompts.Responsiveness) "responsiveness: its control is high 50% > 10%"
+              Expect.isFalse (usable Prompts.Coherence) "coherence: unanswered"
+              Expect.isFalse (usable Prompts.Agency) "agency: never asked"
+              Expect.equal prose.QuoteOnPage.Rate 1.0 "quotes on the page"
 
               let coherence = scores.Qualities |> List.find (fun quality -> quality.Quality = Prompts.Coherence)
               Expect.equal coherence.Pages 0 "an unanswered page has no score"
@@ -385,8 +470,8 @@ let tests =
               Expect.equal noise.MeanByRepeat [ 3.0; 3.5; 3.5 ] "per repeat"
 
               Expect.equal
-                  (scores.LowPages |> List.map (fun low -> low.Page, low.Quality, low.Score))
-                  [ 1, Prompts.Prose, 2 ]
+                  (scores.LowPages |> List.map (fun low -> low.Page, low.Quality, low.Score, low.Beat))
+                  [ 1, Prompts.Prose, 2, "beat of page 1" ]
                   "the low page, never a control"
           }
 
@@ -419,9 +504,12 @@ let tests =
               let folder = runFolder ()
               let fake = new FakeJudge(fun _ -> reply 4 [ "4", 0.5; "5", 0.5 ])
               let http = new HttpClient(fake)
-              let! code = run folder 2 None None None http ok
+              let! even = run folder 2 None None None http ok
+              Expect.equal even 2 "an even number of repeats is refused"
+              Expect.isEmpty fake.Bodies "before any call"
+              let! code = run folder 3 None None None http ok
               Expect.equal code 0 "ok"
-              Expect.equal fake.Bodies.Length (1 + 2 * 20) "the probe, then 20 items x 2 repeats"
+              Expect.equal fake.Bodies.Length (1 + 3 * 20) "the probe, then 20 items x 3 repeats"
 
               let first = JsonNode.Parse(fake.Bodies.Head) |> nonNull
               Expect.equal (first["model"] |> nonNull |> _.GetValue<string>()) judgeModel "Qwen"
@@ -435,7 +523,7 @@ let tests =
                   "structured"
 
               let judgedLines = File.ReadAllLines(judgedFile folder None)
-              Expect.equal judgedLines.Length 40 "every line"
+              Expect.equal judgedLines.Length 60 "every line"
 
               let scorecard = JsonNode.Parse(File.ReadAllText(Path.Combine(folder, "scorecard.json"))) |> nonNull
 
