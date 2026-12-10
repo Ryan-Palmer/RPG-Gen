@@ -21,6 +21,7 @@
     <Compile Include="ChapterTitleTests.fs" />
     <Compile Include="WorldRollTests.fs" />
     <Compile Include="TableAnswerTests.fs" />
+    <Compile Include="SpeechTests.fs" />
     <None Include="cassettes\**\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="snapshots\*.json" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="Main.fs" />

@@ -225,6 +225,31 @@ let endTests =
               Expect.equal dropped [ xp ] "the XP"
           }
 
+          test "the Resolver's Prone on combatants is dropped, unless they lost a contest this round (#117)" {
+              let fight = (roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get).Fight
+
+              let d20 =
+                  { Faces = [ 12 ]
+                    Kept = 12
+                    Modifier = 0
+                    Total = 12
+                    Advantage = Normal }
+
+              let wolfDown = AddCondition(wolfId, Prone, None)
+              let bramDown = AddCondition(bramId, Prone, Some 1)
+              let tamDown = AddCondition(tamId, Prone, None)
+              let poisoned = AddCondition(bramId, Poisoned, Some 1)
+              let shoved = Contested(miraId, d20, wolfId, d20, true)
+              let held = Contested(bramId, d20, greyId, d20, false)
+              let ops = [ wolfDown; bramDown; tamDown; poisoned ]
+              let kept, prone = Combat.dropResolverProne fight [ shoved; held ] ops
+              Expect.equal kept [ wolfDown; tamDown; poisoned ] "the shoved wolf, a bystander, another condition"
+              Expect.equal prone [ bramDown ] "Bram was only hit"
+              let keptNone, proneAll = Combat.dropResolverProne fight [] ops
+              Expect.equal keptNone [ tamDown; poisoned ] "no contest: no Prone in the fight"
+              Expect.equal proneAll [ wolfDown; bramDown ] "both dropped"
+          }
+
           test "every foe down: the fight is won, with code's XP once" {
               let play = roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get
               let beaten = play.Outcome.World |> kill wolfId |> kill greyId
@@ -244,7 +269,13 @@ let endTests =
           test "the whole party down: the fight ends (PartyFell, D3)" {
               let play = roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get
               let fallen = play.Outcome.World |> fresh wolfId |> fresh greyId |> down miraId |> down bramId
-              Expect.equal (Combat.close fallen) [ FightEnded FightEnd.PartyFell ] "party fell"
+              // D3: a beaten party is captured or left for dead, not finished off: the dying become stable (#26).
+              Expect.equal
+                  (Combat.close fallen)
+                  [ DeathSaveRolled(miraId, DeathSaves.stable)
+                    DeathSaveRolled(bramId, DeathSaves.stable)
+                    FightEnded FightEnd.PartyFell ]
+                  "party fell"
           }
 
           test "a foe who is no longer hostile is out of the fight" {
@@ -379,5 +410,189 @@ let fleeTests =
               Expect.isFalse (refused (MoveCharacter(tamId, Place "ledge-cave"))) "a bystander may move"
           } ]
 
+let private causes (current: World) (ids: CharacterId list) : Decide.Ctx =
+    { ctx [ 9 ] with
+        MayStopFighting = Set.ofList ids }
+
+let private yields actor = act actor "throws down the sword" (Yield "we yield")
+
+let endingTests =
+    testList
+        "fight endings (#101, §3.2)"
+        [ test "a foe stops fighting only with a cause this round" {
+              let world = (roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get).Outcome.World
+              let calm = SetAttitude(greyId, Indifferent)
+              Expect.isError (Decide.decide (causes world []) world calm) "no cause: refused"
+              Expect.isOk (Decide.decide (causes world [ greyId ]) world calm) "a cause: accepted"
+              Expect.isOk (Decide.decide (causes world []) world (SetAttitude(tamId, Friendly))) "a bystander"
+          }
+
+          test "the causes: a party member's social check that succeeds, or the foe's own yield" {
+              let world = (roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get).Outcome.World
+
+              let d20 =
+                  { Faces = [ 15 ]
+                    Kept = 15
+                    Modifier = 2
+                    Total = 17
+                    Advantage = Normal }
+
+              let talked success = Checked(miraId, SkillCheck Intimidation, 15, d20, success)
+              Expect.equal (Combat.stopCauses world [] [ talked true ]) (set [ wolfId; greyId ]) "every foe"
+              Expect.isEmpty (Combat.stopCauses world [] [ talked false ]) "a failed check is no cause"
+
+              Expect.equal
+                  (Combat.stopCauses world [ act greyId "the grey wolf slinks back" (Yield "whimpers") ] [])
+                  (set [ greyId ])
+                  "its own yield"
+
+              Expect.isEmpty (Combat.stopCauses arena [] [ talked true ]) "no fight, no foes"
+          }
+
+          test "a foe that yielded takes no turn, is no target, and counts for the fight's XP" {
+              let one = roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get
+
+              let ready =
+                  Evolve.fold
+                      (one.Outcome.World |> fresh miraId |> fresh bramId |> fresh wolfId |> fresh greyId)
+                      [ AttitudeChanged(greyId, Indifferent); RoundBegan 2 ]
+
+              let two = Combat.playRound 11UL 4 ready [] [] [] |> Option.get
+              Expect.contains two.Outcome.Rolls (Skipped(greyId, "yielded")) "no turn"
+              Expect.isFalse (two.Orders |> List.exists (fun order -> order.Actor = greyId)) "no default order"
+              Expect.isFalse (Combat.targets ready (two.Fight) PartySide |> List.contains greyId) "no target"
+
+              let lastRound = [ act miraId "Mira stabs the Grey Wolf" (Attack(greyId, swordOf miraId arena)) ]
+              let again = Combat.playRound 11UL 4 ready [] lastRound [] |> Option.get
+
+              Expect.isFalse
+                  (again.Orders |> List.exists (fun order -> order.Kind = Attack(greyId, swordOf miraId arena)))
+                  "Mira's default does not go back to a foe that yielded"
+
+              let won = two.Outcome.World |> fresh miraId |> kill wolfId
+              let closing = Combat.close won
+              Expect.equal closing.Head (FightEnded FightEnd.Won) "won by a kill and a yield"
+              Expect.contains closing (XpGained(miraId, 50)) "both wolves count (100 XP shared by two)"
+          }
+
+          test "the whole party yields: the foes accept, the fight ends Surrendered, with no XP" {
+              let play = roundTwo 11UL [ yields miraId; yields bramId ]
+              Expect.contains play.Outcome.Rolls (Skipped(wolfId, "the party yields")) "the wolf stops"
+
+              Expect.isFalse
+                  (play.Outcome.Rolls |> List.exists (fun roll -> roll.IsAttacked || roll.IsRefused))
+                  "no blow, no refusal"
+
+              Expect.equal (List.last play.Outcome.Events) (FightEnded FightEnd.Surrendered) "surrendered"
+              Expect.isNone play.Outcome.World.Combat "the fight is over"
+              Expect.isFalse (play.Outcome.Events |> List.exists _.IsXpGained) "no XP"
+              Expect.isEmpty (Combat.close play.Outcome.World) "nothing left to close"
+          }
+
+          test "one member yields while another fights: the yield is refused" {
+              let play = roundTwo 11UL [ yields miraId; act bramId "Bram guards" (Dodge "guards") ]
+              Expect.contains play.Outcome.Rolls (Refused(miraId, "the party yields together")) "refused"
+              Expect.isSome play.Outcome.World.Combat "the fight goes on"
+          }
+
+          test "a named bystander attacked turns Hostile as the fight begins, so he fights" {
+              let play =
+                  roundOne 11UL arena [ act miraId "Mira strikes Old Tam" (Attack(tamId, swordOf miraId arena)) ]
+                  |> Option.get
+
+              Expect.equal play.Outcome.Events.Head (AttitudeChanged(tamId, Hostile)) "hostile first"
+              Expect.isFalse (play.Outcome.Rolls |> List.contains (Skipped(tamId, "yielded"))) "not yielded"
+          } ]
+
+let ambushTests =
+    testList
+        "StartFight (#101, §3.1)"
+        [ test "accepted for present, living, Hostile NPCs, with no events; refused otherwise" {
+              let decide op = Decide.decide (ctx [ 9 ]) arena op
+              let start foes = StartFight(foes, true, "the wolves spring")
+              Expect.equal (decide (start [ wolfId; greyId ])) (Ok []) "accepted, nothing yet"
+              Expect.isError (decide (start [])) "no foes"
+              Expect.isError (decide (start [ tamId ])) "Old Tam is not hostile"
+              Expect.isError (decide (start [ miraId ])) "a party member"
+              Expect.isError (decide (start [ CharacterId "ghost" ])) "nobody"
+              Expect.isError (Decide.decide (ctx [ 9 ]) (kill wolfId arena) (start [ wolfId ])) "dead"
+
+              let away = Evolve.fold arena [ CharacterMoved(wolfId, cave) ]
+              Expect.isError (Decide.decide (ctx [ 9 ]) away (start [ wolfId ])) "not here"
+
+              let fighting = (roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get).Outcome.World
+              Expect.isError (Decide.decide (ctx [ 9 ]) fighting (start [ greyId ])) "a fight is on"
+          }
+
+          test "at commit the fight begins with the foes Near; the surprised party rolls at Disadvantage" {
+              let events, rolls = Combat.ambush 11UL 5 arena [ StartFight([ wolfId; greyId ], true, "ambush") ]
+
+              match events with
+              | [ FightBegan fight ] ->
+                  Expect.equal fight.Round 1 "round 1 is the next page"
+                  Expect.equal fight.StartedOnPage 5 "this page"
+
+                  Expect.equal
+                      (fight.Order
+                       |> List.filter (fun combatant -> combatant.Side = FoeSide)
+                       |> List.map _.Zone
+                       |> List.distinct)
+                      [ Some Near ]
+                      "foes Near"
+
+                  Expect.equal
+                      (fight.Order |> List.filter (fun combatant -> combatant.Side = PartySide)).Length
+                      2
+                      "the party"
+              | other -> failtestf "one FightBegan, got %A" other
+
+              for roll in rolls do
+                  match roll with
+                  | Initiative(who, d20, _) when who |> List.exists (fun id -> List.contains id arena.Party) ->
+                      Expect.equal d20.Advantage Disadvantage "surprised"
+                  | Initiative(_, d20, _) -> Expect.equal d20.Advantage Normal "the foes are not"
+                  | other -> failtestf "only initiative: %A" other
+
+              let _, calm = Combat.ambush 11UL 5 arena [ StartFight([ wolfId ], false, "they attack") ]
+
+              for roll in calm do
+                  match roll with
+                  | Initiative(_, d20, _) -> Expect.equal d20.Advantage Normal "no surprise"
+                  | _ -> ()
+          }
+
+          test "foes that are no longer Hostile after the page's ops start nothing; a running fight is not restarted" {
+              let calmed = Evolve.fold arena [ AttitudeChanged(wolfId, Indifferent) ]
+              Expect.equal (Combat.ambush 11UL 5 calmed [ StartFight([ wolfId ], false, "x") ]) ([], []) "none left"
+
+              let started, _ = Combat.ambush 11UL 5 calmed [ StartFight([ wolfId; greyId ], false, "x") ]
+
+              match started with
+              | [ FightBegan fight ] ->
+                  Expect.isFalse
+                      (fight.Order |> List.exists (fun combatant -> combatant.Id = wolfId))
+                      "the wolf stays out"
+              | other -> failtestf "one FightBegan, got %A" other
+
+              let fighting = (roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get).Outcome.World
+
+              Expect.equal
+                  (Combat.ambush 11UL 5 fighting [ StartFight([ greyId ], false, "x") ])
+                  ([], [])
+                  "one fight at a time"
+
+              Expect.equal (Combat.ambush 11UL 5 arena []) ([], []) "no op, no fight"
+          }
+
+          test "the next page plays round 1 of the ambush" {
+              let events, _ = Combat.ambush 11UL 5 arena [ StartFight([ wolfId; greyId ], true, "ambush") ]
+              let begun = Evolve.fold arena events
+              let one = Combat.playRound 11UL 6 begun [] [] [] |> Option.get
+              Expect.equal one.Round 1 "round 1"
+              Expect.isFalse (one.Outcome.Events |> List.exists _.IsFightBegan) "no second start"
+              Expect.isEmpty (Invariants.checkPage begun (pageOf 6 one)) "the page is sound"
+          } ]
+
 [<Tests>]
-let tests = testList "round pages" [ startTests; roundTests; endTests; fleeTests ]
+let tests =
+    testList "round pages" [ startTests; roundTests; endTests; fleeTests; endingTests; ambushTests ]

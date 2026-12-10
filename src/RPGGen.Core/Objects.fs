@@ -182,8 +182,9 @@ let cued (input: string) (objectWords: string) =
         | _, _, FromOwnContainer, _ -> true
         | _ -> false
 
-/// Some reason when the action should be refused because the actor lacks the object the player gave them.
-let check (world: World) (actor: Character) (input: string) (objectWords: string option) =
+/// Some reason when the action should be refused because the actor lacks the object the player gave them. `cued`
+/// says whether the player marked it as the actor's own (`cued`, or something the action itself shows).
+let private checkCued (isCued: string -> bool) (world: World) (actor: Character) (objectWords: string option) =
     match objectWords |> Option.map _.Trim() with
     | None -> None
     | Some given when given = "" || given.Equals("null", StringComparison.OrdinalIgnoreCase) -> None
@@ -223,7 +224,7 @@ let check (world: World) (actor: Character) (input: string) (objectWords: string
             elif is ammunition then Ammunition
             else Gear
 
-        if wordsGiven.IsEmpty || not (cued input given) then
+        if wordsGiven.IsEmpty || not (isCued given) then
             None
         elif wordsGiven |> Set.exists matches then
             None
@@ -235,6 +236,24 @@ let check (world: World) (actor: Character) (input: string) (objectWords: string
             | Gear ->
                 let shown = Regex.Replace(given, @"^(the|a|an)\s+", "", RegexOptions.IgnoreCase)
                 Some $"{actor.Name} has no {shown}"
+
+/// Some reason when the action should be refused because the actor lacks the object the player gave them.
+let check (world: World) (actor: Character) (input: string) (objectWords: string option) =
+    checkCued (cued input) world actor objectWords
+
+/// SRD gear thrown as an attack (#125): "Pip throws a flask of alchemist's fire" names no possessive, but an attack
+/// with it can only use one the attacker holds, so it is checked without a cue. Not "acid" alone (Acid Splash).
+let private thrownGear =
+    [ "alchemist's fire"; "vial of acid"; "flask of oil"; "caltrops"; "ball bearings" ]
+
+/// The first thrown gear the player's text names, if any.
+let gearNamed (input: string) =
+    let text = input.ToLowerInvariant().Replace('’', '\'')
+
+    thrownGear
+    |> List.filter (fun gear -> Regex.IsMatch(text, @"\b" + Regex.Escape gear + @"\b"))
+    |> List.sortBy (fun gear -> text.IndexOf gear)
+    |> List.tryHead
 
 /// Weapon words from the SRD list ("crossbow" from "Light Crossbow"), plus the common generic names.
 let private weaponWords =
@@ -254,6 +273,8 @@ let weaponNamed (input: string) =
 /// looks for a weapon named in the player's text.
 let checkAction (world: World) (actor: Character) (input: string) (action: PlannedAction) (objectWords: string option) =
     match objectWords, action.Kind with
+    | (None | Some ""), Attack _ when (gearNamed input).IsSome ->
+        checkCued (fun _ -> true) world actor (gearNamed input)
     | (None | Some ""), Attack _ -> check world actor input (weaponNamed input)
     | copied, _ -> check world actor input copied
 

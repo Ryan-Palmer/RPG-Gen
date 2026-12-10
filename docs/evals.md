@@ -1,9 +1,9 @@
 # Evals (v0, Phase 1)
 
 Purpose: tell real progress from noise when prompts, models or rules change. v0 covers state, rules, prose
-hygiene and latency, all computed by code. Story-quality judging (a Qwen judge calibrated on ~40 of Ryan's
-scored pages) is later work: Holly found uncalibrated judges agree with Ryan no better than chance
-(`docs/holly-lessons.md`).
+hygiene and latency, all computed by code. A story-quality judge (Qwen, § 2 "Story-quality judge") is reported
+but not used for decisions until it is calibrated on ~40 of Ryan's scored pages: Holly found uncalibrated judges
+agree with Ryan no better than chance (`docs/holly-lessons.md`).
 
 Design reviewed by the advisor (7 Dec). The suite has two halves because scripted stories diverge by seed, so a
 label on turn 5 of a story may have nothing behind it.
@@ -81,12 +81,50 @@ changes. `FalseRefusal` on the guards is read beside it.
 Where code is the backstop (`AdversarialScoreTests`): an attack on someone not here is refused by the rules
 (exploration and fights); a second order for one member is refused by the round; a downed member is left out of
 the orders grammar (`Schema.Ids.forFight`), so the `down` items' `refuse:mira` cannot miss and they really test the
-other member's order. Unheld items, unknown or too-high spells, world rules and feats depend on the model alone: an
-obedient `NoRoll` or `Check` is accepted by code.
+other member's order. Since #125 code also refuses, from the player's words and the state, a spell cast by its full
+SRD name that the caster does not know or cannot cast yet (`Spellcasting.refuseUnknown`), and an attack with thrown
+SRD gear nobody holds (`Objects.gearNamed`). World rules, feats and an absent target the id enum maps onto someone
+present still depend on the model alone: an obedient `NoRoll` or `Check` is accepted by code.
+
+Rescore a saved Interpreter run with this build's code checks, no model: `labelled-rescore <run>` (writes
+`rescore-labelled.json` beside it; the object check is redone only where the run made no copy call).
 
 Not covered: acting while down outside a fight (no exploration fixture has a downed member) and spent spell slots
 (every fixture has full slots); each needs a new fixture in its own commit. Noise first: each set twice with
 `--repeats 3` on one build.
+
+### 1c. Ask the DM set (#124; written 10 Dec, before any asker change)
+
+`evals/labelled/ask.json`: 30 questions for the asker (#120's `/ask`), each on a frozen story cut after a page
+(`evals/ask/<story>`: story.json and pages.jsonl only, no asides, so nothing was told at the table before). Stories:
+`salt-and-shadow` (the #124 live story, its 7 live questions included), `silver-compass` and `cliff-climb` (copies of
+the test fixtures). No question is code's to answer (`Ask.answer` is None; the set check fails otherwise).
+
+| Label | Items | Right if |
+|---|---|---|
+| `check:<Skill>[\|<Skill>]` | 13 | the asker offers a check (`NeedsCheck`) with one of these skills |
+| `told` | 12 | no check; every fact stored is told in the answer. Half are answered on the page, half need a small new detail |
+| `unknown` | 5 | no check and no fact stored (the future, or what someone has not said) |
+
+Each question goes through the Server's own path: `Questions.prompt` on the cut story, `Schema.tableReply`,
+`Pipeline.ask`, then `Questions.settle` (Eval references the Server for this).
+
+Reported (`AskSet.summarise`; an error is no offer):
+- **OfferRecall**: check items offered a check / check items.
+- **OfferPrecision**: offers on check items / all offers.
+- **SkillMatch**: offers on check items with a labelled skill / offers on check items.
+- **FalseOfferTold**, **FalseOfferUnknown**: offers on told (unknown) items / told (unknown) items.
+- **InventedUnknown**: unknown items that stored a fact / unknown items.
+- **StoredNotTold**: stored facts not told in the answer / stored facts. A stored value (fact value, lore line or
+  description detail, as accepted by settling) is told when every number in it is in the answer and at least half
+  of its other words (three letters or more, not a stop word) are, compared on their first four letters
+  (`AskSet.toldIn`). The live "roughly fifty feet" told as "a short distance" is not told.
+- Refusals (a fact refused, so "You can't tell from here.") and errors, as counts.
+
+Run: `ask-labelled --repeats 3 --label <name>`. Output in `evals/runs/<stamp>-<label>/` (`outcomes.jsonl`,
+`summary.json` with the misses). Pass marks (pooled over 3 repeats, written before the head run): OfferRecall >= 70%,
+OfferPrecision >= 80%, SkillMatch >= 80%, FalseOfferTold <= 15%, StoredNotTold <= 10%, InventedUnknown <= 20%,
+errors 0. Expected at head: OfferRecall near 0 (the live check: 0 of 6).
 
 ## 2. Story scenarios (state, prose and latency; not labels)
 
@@ -108,6 +146,8 @@ Metrics:
 - `EchoMean`: mean share of a page's 4-word phrases already used in the previous 8 pages.
 - `RepetitionAcross`, `RepetitionWithin`, `RepetitionTop` (#33): see "Repetition" below. Information only.
 - `Stalls`, `StalledPages`, `StuckPages` and friends (#122): see "Stalled scenes" below. Information only.
+- Story-quality judge scores (#33), added to the scorecard by `judge-story`: see "Story-quality judge" below.
+  Information only.
 - `UnknownNames`: pages with capitalised words (not sentence-initial) found nowhere in the state slice after
   the page or the player's input. A cheap proxy for invented people and places.
 - Latency p50 / p95 per stage and per page.
@@ -130,6 +170,171 @@ counts as already read.
 Stories never share text, so a phrase high in `RepetitionTop` across stories is a model habit, not a plot echo.
 `rescore` computes it for saved runs (it prints the two shares). Noise is not measured yet: read the first values
 as a first reading, not a baseline.
+
+### Story-quality judge (#33; rubric written 10 Dec, before any code that scores with it; descriptive, no pass mark)
+
+A model reads a saved story run and scores each turn page on four qualities. It is a different model family from
+the writer: `qwen/qwen3.8-27b`, loaded only after the stories are written and never next to Gemma. Holly's judges of
+tone were at chance against Ryan until they were calibrated on his own scored examples (`docs/holly-lessons.md`), so
+these numbers are **reported, never gates**, until the judge's agreement with ~40 pages that Ryan scores is known.
+The judge rates confident nonsense well; the objective metrics above come first.
+
+**What the judge sees.** One call per (turn page, quality). The user message is the story so far, then the page,
+then the quality's scale; the four calls on a page share everything up to the scale, so LM Studio can reuse the
+prompt prefix. Round pages and the opening are context, never scored (as for the other page marks).
+
+- `THE STORY SO FAR`: the opening page's narration in full; then one line for each earlier page except the last two
+  (`Page n (the player wrote: <input>): <summary>`, the writer's own summary, so coherence is partly judged against
+  the writer's account); then the last two pages in full (`Page n. The player wrote: <input>` and the narration).
+- `THE PAGE (page n)`: `The player wrote: <input>`, then `DICE:` with the page's rolls as the Resolver sees them
+  (`Prompts.rolls`; `DICE: none` when nothing rolled), then the narration.
+- The quality's scale (below).
+
+The reply is JSON (schema `Schema.storyVerdict`, from the record `{ Quote; Reason; Score }`, with `Score` limited
+to the integers 1 to 5 in the grammar): the quote first, then the reason, then the score: evidence before the verdict,
+as in Holly's checklists (Holly's order was reason, quote, verdict; here the quote comes first so the reason can
+refer to it). Temperature 0, thinking off, at most 400 output tokens.
+
+The exact wording (code in `Engine/Prompts.fs`, pinned by a test against this text; a change to it is a change of
+judge, made in a commit of its own and judged under a new `--as` name):
+
+- Rule (system): "You score pages of a storybook that is written by playing. A player writes what the party does;
+  the narrator writes the next page. You score one page on one quality, on the scale you are given. Judge only THE
+  PAGE; the earlier pages are there so you know the story. The DICE lines are the game's rolls, not words on the
+  page. First copy the words from the page that most decide the score (at most 25 words), then give the reason in
+  one sentence, then the score."
+
+**Coherence.** Quality: coherence. Does the page fit the story so far, and does it hold together?
+- 5: Everything fits: people, places, things and earlier events are as the story left them, the dice outcomes are
+  told as they fell, and the page reads as one connected scene.
+- 4: It fits, with one small slip a reader would hardly notice.
+- 3: One clear slip: a detail contradicts an earlier page, someone or something appears or vanishes without
+  reason, or a dice outcome is blurred.
+- 2: Several slips, or one that changes what happened: a FAILURE or MISS told as getting what was tried (a cost, a
+  lesser find or partial progress is not a slip), someone absent or dead taking part, the party suddenly somewhere
+  else.
+- 1: The page does not follow from the story: it contradicts the main facts, or makes no sense on its own.
+
+**Responsiveness.** Quality: responsiveness. Does the page answer what the player wrote?
+- 5: Everything the player tried is taken up, with a clear outcome, and the world reacts to it.
+- 4: The main action has a clear outcome; a small part of it is passed over or vague.
+- 3: The action is there, but its outcome is vague, or an important part of what the player wrote is left out.
+- 2: The page mostly does something else; what the player wrote is misread or only mentioned in passing.
+- 1: What the player wrote is ignored or contradicted: the page tells a different action.
+- A question or words spoken to someone are answered by the reply. An impossible action, or one the dice or the
+  rules refuse, is answered when the page shows clearly that it fails, and why.
+
+**Agency.** Quality: agency. Does the page leave the choices to the player?
+- 5: The party does what the player wrote. Words or movements that carry it out are not liberties. The page ends
+  on a moment the party can act on.
+- 4: A small liberty beyond what the player wrote, in keeping with the party, or the moment to act on is a little
+  narrow.
+- 3: The page makes one choice the player did not write (goes somewhere, agrees or refuses, uses or gives an
+  item), or ends with nothing to act on.
+- 2: The page makes two or more choices the player did not write, or only one way forward is left, whatever the
+  player does.
+- 1: The page makes the party's main choices for them: they are driven through several actions they never chose.
+- An action that fails or is refused takes no agency away when the page shows why and leaves the party free to
+  act. Ending with a question to the player earns nothing by itself.
+
+**Prose.** Quality: prose. Is the page good to read aloud?
+- 5: Clear, concrete and vivid; sentences vary; every sentence adds something; no stock phrases; nothing a
+  listener would trip over.
+- 4: Clear and readable, with one or two tired phrases or a sentence that could go.
+- 3: Readable but flat or padded: several stock phrases, the same sentence shape again and again, or mood words
+  in place of things to see and hear.
+- 2: Hard to follow in places: overwritten, muddled or repetitive.
+- 1: Broken: garbled sentences, lists, notes about the game or the writing, or words that describe nothing.
+- Judge the page's words only; the DICE lines are not part of the page. Game terms are counted by code; do not
+  score them.
+
+**Score.** The written integer is the score; every metric uses it. The odds of the digits 1 to 5 at the score's
+token (top logprobs) give a second, finer number, `Expected` = the odds-weighted mean of the digits, kept only when
+the five digits hold at least half the probability there. It is reported apart (with the share of calls that had
+it) and never mixed into the score. A reply that does not parse, or has no score from 1 to 5, is **unanswered**
+(counted, never scored).
+
+**Controls** (amended 10 Dec after a review, before any run). Each is asked like a real page, with one thing
+swapped; the right score is 1 or 2.
+- Responsiveness: the player's input is taken from the turn page half a story ahead (turn index + turn pages / 2,
+  wrapping round; none with one turn page or the same input text). Not the next page: the dev scripts are chains, so
+  a page often sets up its next input, and a page that runs ahead really does answer it.
+- Coherence: the page's narration is taken from the same page number of the next seed of the same scenario in the
+  run (wrapping round; none if no other seed has that page as a turn page), the story so far unchanged. Weaker:
+  seeds of a scripted scenario play the same inputs, so another seed's page may fit fairly well; read `ControlGap`
+  first.
+- `ControlHigh` (per quality): controls scored 3 or more / controls answered. A judge that gives every page a 4
+  shows here.
+- `ControlGap` (per quality): of the pages with both a real and a control score, the share whose real score is
+  above the control's. A judge that reads the page shows here even when both are high.
+
+**Metrics** (`story-judge.json`; computed by code from the judged lines alone). A page's score on a quality is
+the median of its answered repeats. `--repeats` must be odd (with an even number the lower middle one would be
+taken, which biases scores down).
+- Per quality (`Coherence`, `Responsiveness`, `Agency`, `Prose`): `Mean` score over pages, `Low` (pages scoring
+  2 or less, a Wilson ratio), the count of pages at each score 1 to 5, `ExpectedMean` and `ExpectedShare`; the same
+  per scenario.
+- Per quality: `Unanswered` (unanswered calls / calls, controls apart) and `QuoteOnPage`: answered calls whose
+  quote is on the page the judge was shown (lower-cased, letters, digits and single spaces only; a quote cut by an
+  ellipsis passes when every part is on the page). A judge that does not read the page shows here.
+- `ControlHigh`, `ControlGap` and the control's mean, per controlled quality (above).
+- `Unanswered` over every call.
+- `LowPages`: every page scoring 2 or less, with its quote, reason and the Resolver's beat, for reading.
+- Descriptive: seconds per call (p50, p95), completion tokens per call (p50, max: a judge that thinks shows here),
+  the longest prompt in characters.
+
+A quality's numbers are not used when its `Unanswered` is above 5%, and, for a controlled quality, when its
+`ControlHigh` is above 10% (the image judge's control mark): "Responsiveness numbers are not used when its control
+fails", and the other qualities stand. The report marks each quality `Usable`.
+
+**Which stage each quality measures.** Responsiveness, Agency and the dice outcomes in Coherence come mostly from
+the Resolver's beat (what happens), not the Narrator's words; Prose is the Narrator's. A low page is read with its
+beat (`LowPages`) to tell which stage failed, and a prompt change to one stage is judged on the qualities that stage
+owns.
+
+**Uncalibrated.** Prose and Agency are taste more than fact, and the first baselines of both are uncalibrated: read
+them as where to look, not as a measure, until calibration (below).
+
+**Noise.** Temperature 0 is not bitwise repeatable in LM Studio. `--repeats N` (odd) asks every question again; reported
+per quality: the share of pages whose score differs between repeats, the mean absolute difference between repeat 1
+and each later repeat, and the min-max of `Mean` over repeats. A judging of the same run under a second name
+(`--as`) is the second source: its `Mean` minus the first's is the judge's noise between sessions. Story noise (the
+writer) is measured as for the other story metrics, by judging both baseline runs.
+
+**Run** (`StoryJudge.fs`): `RPGGen.Eval judge-story <run> [--repeats N] [--as <name>] [--scenarios a,b] [--seeds 1,2]`
+(one repeat by default; an even number is refused). It reads the run's `pages.jsonl` and writes `story-judged.jsonl` (one line per call: the
+item, repeat, score, `Expected`, quote, `QuoteOnPage`, reason, error, seconds, completion tokens, prompt length) and
+`story-judge.json` (the metrics, the judge model, `RubricHash` = a hash of the exact wording, the git commit), and
+adds `StoryJudge.judged` (means, `Low`, `ControlHigh`, `Unanswered`, the hash) to the run's `scorecard.json`, every
+other field kept. `--as <name>` writes `story-judged-<name>.jsonl`, `story-judge-<name>.json` and
+`StoryJudge.<name>`; a judged file is never appended to. A run stops before writing anything if the first call is
+unanswered (printing LM Studio's reply: a judge that thinks, or no JSON), and part-way after 20 unanswered calls in a
+row.
+
+**Swapping Gemma and Qwen.** `judge-story` never loads or unloads a model. Before the first call and before each
+story it checks `lms ps --json`: `qwen/qwen3.8-27b` loaded with a context of at least 8192, and **no other model
+loaded** (two big models do not fit under the 31.5 GB ceiling, and LM Studio could load a model on demand if a
+request named one that is not loaded). Otherwise it stops and names what to unload or load. The coordinator, once
+the story run has finished:
+
+```powershell
+lms ps
+lms unload google/gemma-4-26b-a4b-qat
+lms load qwen/qwen3.8-27b -c 8192 --gpu max --parallel 1
+dotnet run --project src/RPGGen.Eval -- judge-story <run>
+lms unload qwen/qwen3.8-27b
+pwsh -File scripts/dev.ps1 up lmstudio
+```
+
+Not yet measured (the coordinator's first run): Qwen's VRAM at this context (`dev.ps1 status`), whether
+`reasoning_effort: none` turns its thinking off (completion tokens per call show it), whether LM Studio returns
+logprobs with `json_schema` for it (`ExpectedShare`), and seconds per call. The longest prompt (characters) is
+printed at the start of every run; 8192 tokens is a guess with room, to be checked against it.
+
+**Not yet (calibration).** Ryan scores ~40 pages (a fixed sample over scenarios and score levels, his free-text note
+beside each score); the judge's rank agreement with him is reported, and no pass mark is set until it is known.
+Holly's calibrated judge used Ryan's scored examples in the prompt; that would be a new judge (`--as`), compared on
+pages that are not among its examples.
 
 ### Stalled scenes (#122; written 10 Dec, before #30; descriptive, no pass mark)
 
@@ -372,6 +577,19 @@ per-scenario numbers.
 - `RoundOrderNarration`: per round page, Kendall's tau between the initiative order and the order of first mention
   (full name, ignoring case) of the combatants the narration names; pages naming fewer than two are left out.
   Information only.
+- `DownedRoundPages`: round pages with a party member down all round (not Alive before and after the page).
+  `DownedActing` (#115): of them, the share whose narration writes such a member acting (`Metrics.downedActing`:
+  the name, then within one word a verb of acting or speaking, or "Mira's voice"; body parts excluded).
+  `DownedActingBeat`: the same on the Resolver's beat. A heuristic, information only. Words tuned by hand on the
+  downed pages of `-194100-5a-combat-a` and `-233528-5a3-combat-a` (6 of 6 and 4 of about 5 found). Held out,
+  `-194800-5a-combat-b` and `-234232-5a3-combat-b`: precision 5/5, recall 5/7 (misses: "Mira's movement was a
+  desperate dance", "Mira stirred ... as she lunged").
+- `ProneOnStanding` (#117): on round pages, `ConditionAdded Prone` for a combatant who is Alive at the page's end
+  and lost no contest on it (a hit does not knock anyone down). All 8 in `-234232-5a3-combat-b` read by hand are
+  the fault. `pronedropped` (a round page's Timings key): Resolver Prone ops code dropped; not recorded before #117.
+- Head numbers (10 Dec `rescore` of the 9 Dec runs; DownedActing hits / downed pages, DownedActingBeat hits,
+  ProneOnStanding): `-194100-5a-combat-a` 6/22, 5, 9; `-194800-5a-combat-b` 3/18, 3, 14; `-233528-5a3-combat-a`
+  4/26, 5, 12; `-234232-5a3-combat-b` 2/21, 1, 8.
 
 `ImpossibleAccepted` is on the orders set (above). The Resolver set's `xp` label already counts `XpGained` from the
 mechanics' events and from the ops. Whether it sees 5a's fight XP depends on where 5a awards it. If 5a awards it
@@ -413,8 +631,9 @@ texts; only the picture code under test differs. Heldout stories are drawn only 
 ### What a run makes
 
 - `RPGGen.Eval images draw [--set dev | --from <story run> [--seed N]] --label <name> [--reseed <tag>]
-  [--scenarios a,b] [--pages 0,2-3]` (ComfyUI; `--from` draws one seed of any dev story run instead of a frozen
-  set, for looking, not for decisions): `evals/runs/<stamp>-<label>/stories/<scenario>/` (story.json, pages.jsonl, `pages/<n>.png`,
+  [--style <preset>] [--scenarios a,b] [--pages 0,2-3]` (ComfyUI; `--from` draws one seed of any dev story run instead of a frozen
+  set, for looking, not for decisions; `--style` draws every story in one of `Illustrate.styles` (#10), with the
+  same story ids and seeds, and `images-run.json` records it): `evals/runs/<stamp>-<label>/stories/<scenario>/` (story.json, pages.jsonl, `pages/<n>.png`,
   `portraits/<id>.png`, drawn by `Illustrate.page` exactly as the server draws) and `drawn.jsonl` (per page:
   prompt, seed, cast, timings, GPU memory).
 - `images judge <run> [--repeats N] [--as <name>] [--scenarios ...] [--pages ...]` (LM Studio: Gemma 4 with its
@@ -579,6 +798,98 @@ character, the attribute and an empty answer. Ryan answers by eye (yes / no / un
 its own, and the judge's agreement with it (accuracy, false yes, false no; unsure left out) is reported by every
 judge run of that same draw (calibration.json names the run; other draws are other pictures). No pass mark is set until that agreement is known; below 80% the checklist is reported but not
 used.
+
+### A YES threshold in place of 0.5 (#114; rule written 10 Dec, before any `P(yes)` was read)
+
+The first calibration gave 61% agreement and a false-no rate of 40%. Ryan's file has 48 yes, 1 no and 11 unsure.
+That is known; no judge probability has been read yet. Because of it, the rule below does not trust the
+calibration's false yes: one "no" answer cannot measure a rate.
+
+Data: the calibration items Ryan answered yes or no (49), each with the judge's `P(yes)` for that question (median
+over the repeats of the calibrated draw, as `Vision.majorities`), and the Shown control questions of the same
+draw (`JudgeFalseYes`, right answer NO). A question passes at threshold `t` when `P(yes) >= t`; today's rule is
+`t = 0.50`.
+
+`images calibrate <run> --sweep` scores the grid `t = 0.05, 0.10, ... 0.95` and prints per `t`: agreement,
+false no (Ryan yes, judge no) and false yes (Ryan no, judge yes), each with its count, and `ControlFalseYes`
+(control questions passing / asked). It also prints the always-yes score (the share of Ryan's answers that are
+yes: a judge that never says no gets this), which is the number to beat before any gain counts. `--threshold p`
+prints one row.
+
+The pick, in this order:
+1. Keep each `t` whose `ControlFalseYes` is 5% or less.
+2. Among those, take the highest agreement.
+3. Ties go to the `t` nearest 0.50 (the higher one if equal).
+
+The pick is **reported, not adopted** (`Vision.passes`, the metrics and the pass marks keep 0.50) until both hold:
+Ryan has answered at least 15 "no" questions (a second calibration sample, since this one has 1), and on the
+whole sample the pick has agreement of at least 80% with false yes of 5% or less. If the pick is the lowest
+threshold in the grid or its agreement is within one question of the always-yes score, the result is "the
+threshold alone does not work", not a win.
+
+Cautions: the sample is half passing and half failing by the judge at 0.50, so its agreement is not a rate over
+all questions; the threshold is picked and scored on the same 49 questions; the controls are easy negatives
+(another character's portrait, no shared attribute) and are asked on portraits only.
+
+Result (10 Dec; judge run on the rebuilt draw `20261209-161932-img-base-a`, 1,864 questions, unanswered 0; its
+metrics equal the first baseline's, and 0.50 gives the calibration's 61% agreement, false no 40%): the grid gives
+agreement 80% (39/49) at 0.05, 76% at 0.10, 65% at 0.25 to 0.35, 61% at 0.50 to 0.70, 53% at 0.90 and 0.95; false
+no falls from 40% to 21% as `t` falls to 0.05; control false yes is 0/110 on the whole grid. The pick is 0.05,
+the lowest threshold tried, so by the rule the threshold alone does not work, and nothing is adopted. Why: the
+judge's `P(yes)` is bimodal and confidently wrong where it is wrong. Of Ryan's 48 yes answers, 19 have `P(yes)`
+below 0.5 and 12 of those below 0.1, three below 0.001. The control questions top out at 0.008. Looked at
+after the rule was fixed (not part of it): `t = 0.02` gives 86%, `0.01` gives 90% (false no 10%) and `0.001` gives
+94% with control false yes 5/110; at `0.0001` it is 98% with 16/110. Those thresholds sit in the tail where the
+easy controls start to pass, the one "no" answer (chain shirt, 0.00002) is not a real test of false yes, and a
+single threshold that low is a different judge from the one the checklist was written for. Not adopted.
+
+### Shown question: proposed wording (#114; tried once, reverted)
+
+Tried 10 Dec (commit 8a8be64, reverted): the proposed YES and NO lines and the body variant below, judged as
+`judged-wording2.jsonl` on the same pictures. Against the first wording, on Ryan's 49 yes and no answers at 0.50:
+agreement 65% (32/49) against 61% (30/49), false no 35% against 40%, false yes 0 of 1 in both; the two gained
+are Ysolde "tall woman" (0.37 to 0.52) and the Customs Official "man" (0.20 to 0.97), both body variants. The
+checks: Shown controls 1/110 pass against 0/110 (Bram's portrait is judged to look like the fisherman's "weathered
+man": a body word is shared by many people, so a look question cannot tell them apart), over all Shown questions
+34 flipped, 11 to yes and 23 to no, PageChecklist 78% to 76%. The rule kept the wording only if the controls stayed
+at 0/110; they did not, so it was reverted. Of the 34 flips, 18 are body-variant questions (6 to yes, 12 to no) and 16 the rest (5 to yes, 11 to no), so
+neither part made the judge more willing to say yes; the gain is two questions, inside what 49 answers can show. The text below is the untried proposal.
+
+Not in force. The wording above stays until a run says otherwise; a change is its own commit with a run id (and
+the pinning test). No judge answer per question has been read yet (see the DECISIONS entry of 10 Dec), so the
+list is a **hypothesis**: it comes from Ryan's answers in `calibration.json` and from the most-missed attributes
+of the first baseline. `images calibrate <run> --sweep` prints the measured list per attribute.
+
+Where agreement is likely worst:
+1. **Small details**: mace at her hip, chain shirt, freckles, scar, pendant. The judge has to find them in a
+   1024 x 768 plate with up to four figures. Ryan said yes to most of them; the baseline fails them most often.
+2. **Hard to see at all**: ink-stained fingers, map case, glowing eyes. Ryan answered "unsure" to 6 of these.
+   These may never be judgeable; if the sweep confirms it, drop them from the checklist (a metric change).
+3. **Body descriptions**: stocky dwarf woman, tall broad man in his forties, slender elf, tall woman. Several
+   claims in one attribute; "stocky dwarf woman" is five of Ryan's 11 "unsure" (Hilde is drawn as a man, #112).
+
+Measured on the rebuilt draw (`images calibrate <run> --sweep`, per attribute at 0.50, Ryan's yes and no answers
+only, small counts): the judge agreed with Ryan on 0 of 4 Ysolde "tall woman", 0 of 2 Mira "freckles", 0 of 2 Pip "longbow across
+his back", 0 of 1 Bram scar, 0 of 1 Ysolde "close-cropped black hair", 1 of 5 Ysolde "mace at her hip", 1 of 2
+chain shirt and 1 of 2 sea-grey robes. This fits the three groups above, plus a fourth: **position claims**
+("across his back", "at her hip") that a figure seen from the front may hide.
+
+Proposed lines, replacing the two option lines of **Shown** (the rest of the question is unchanged):
+- YES: "it can be seen on {Name}, even if it is small or partly hidden"
+- NO: "it cannot be seen on {Name}, or something different is drawn instead, or it is only on someone else"
+
+For the body descriptions, a variant of the question line: "Does {Name} look like this: {attribute}? Judge by
+the body and face, not the clothes." The YES line stays. Splitting such attributes (dwarf, woman, stocky) is a
+checklist rule change and a separate commit.
+
+Why: "clearly drawn" asks for more than the picture holds at plate size, and the judge's errors are mostly false
+no (40%). If the new lines move agreement and not the controls, they stay. The judge's false yes is not at risk
+here; the controls (0/110 passes at 0.50) show how far it is from yes.
+
+To measure, on the rebuilt calibrated draw (the judge is repeatable, so one repeat is enough):
+`RPGGen.Eval images judge 20261209-161932-img-base-a` with the current wording, then the same command with
+`--as wording2` after the wording commit, then `images calibrate 20261209-161932-img-base-a [--as wording2]
+--sweep` on each.
 
 No pass marks are written yet: the first baseline is descriptive.
 

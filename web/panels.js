@@ -248,7 +248,7 @@ function galleryPlate(page, view, actions) {
             alt: page.Shot?.Shot ?? (opening ? `Frontispiece: ${view.Header.Title}` : `Plate ${roman(page.Number)}`),
             loading: "lazy",
         })
-        : el("span", { class: "gallery-empty" }, el("span", { class: "gallery-shot", text: page.Shot?.Shot ?? (opening ? view.Header.Title : "No shot was set down for this plate.") }), el("span", { class: "gallery-note", text: "Plate to be engraved" }));
+        : el("span", { class: "gallery-empty" }, el("span", { class: "gallery-shot", text: page.Shot?.Shot ?? (opening ? view.Header.Title : "No shot was set down for this plate.") }), el("span", { class: "gallery-note", text: "Plate to be drawn" }));
     const open = el("button", { type: "button", class: "gallery-button", "data-page": page.Number, title: opening ? "Open the opening page" : `Open page ${page.Number}` }, el("span", { class: "gallery-frame" }, picture), el("span", { class: "gallery-caption" }, el("span", { class: "gallery-number", text: opening ? "Frontispiece" : `Plate ${roman(page.Number)} · page ${page.Number}` }), el("span", { class: "gallery-action", text: opening ? view.Header.Title : page.Input })));
     open.addEventListener("click", () => actions.goToPage(page.Number));
     return el("li", { class: page.Image ? "gallery-plate drawn" : "gallery-plate", "data-number": page.Number }, open);

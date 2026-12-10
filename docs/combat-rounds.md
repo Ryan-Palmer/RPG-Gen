@@ -200,7 +200,7 @@ fight XP and multiattack.
 ```fsharp
 type OrderKind =
     | Attack of target: TargetId * weapon: ItemId option
-    | Check of reason: string * check: CheckKind * difficulty: Difficulty * advantage: Advantage
+    | Check of reason: string * check: CheckKind * difficulty: Difficulty   // rolled Normal by code (#116)
     | Contest of check: CheckKind * opponent: TargetId * opposing: CheckKind
     | Dodge of reason: string
     | Flee of toward: ExitId              // an exit from here
@@ -294,7 +294,8 @@ with a reason), which keeps every list well under the 16-item cap.
   Strike with any line of a multiattack rolls the whole multiattack against the same target, or the next
   standing one.
 - **Missing and broken orders.** A foe with no order, or with a second order, gets code's default: Strike
-  the party member at its zone with the lowest current HP, using its first valid line. If a target has
+  a standing party member with its first valid line, spread across the party (#118: the member fewest foes
+  go for this round; ties to whoever attacked it last round, then its last target, then the lowest HP). If a target has
   gone Down, Dead or out of the fight by the foe's turn, code retargets to another standing party member,
   or else the foe Dodges. If the Tactician's reply cannot be parsed after the resample, every foe gets the
   default and the page goes on. This is counted, and it is not a TurnFailure.
@@ -385,14 +386,15 @@ a rejection):
 
 ### 8.1 Death saves (#26)
 
-- **In a fight.** A Down party member's turn is a death save (SRD 5.2.1): d20 from the party stream; 10 or
+- **In a fight.** A Down party member's turn is a death save (SRD 5.2.1): d20 from its own stream; 10 or
   more is a success; 1 counts as two failures; 20 wakes them with 1 HP and they act from the next round.
   Damage while Down is one failure, and a critical is two. Three successes: Stable (the tally stays at 3
   successes, and the turns are Skipped "stable"). Three failures: Dead. A Medicine check DC 10 (Easy) on
   them as an order stabilises them, and so does any healing.
 - `Decide.damage` gains the failure rule. Its massive-damage rule (overflow ≥ max HP kills) stays.
-- **Outside a fight.** The Phase 1 cut stays: the downed are stable and wake on a rest. When a fight ends,
-  every member still rolling becomes stable. Proposed for **Ryan's call** (D5).
+- **Outside a fight** (D5, Ryan in #110: by the rules). One death save per page, from the page after the fall,
+  until stable, healed or dead; the tally lives on the character sheet, so it outlives a fight. A rest wakes
+  only the stable. A PartyFell ending makes the dying stable (D3). Built in #26 (DECISIONS 10 Dec).
 
 ### 8.2 Spellcasting (#24)
 
@@ -415,11 +417,10 @@ a rejection):
 - "until the end of its next turn" effects on a condition (some spells) end after the next round;
 - the `Conditions` map keeps `None` for them while the timer runs.
 
-**Dodge is not a condition and has no timer.** A declared Dodge covers the whole round it is declared in:
-attacks against the dodger have Disadvantage, and its Dexterity saves have Advantage, for every turn on
-that page. It is page-local: code reads it from the page's orders and keeps no state. In the SRD it lasts
-until the start of the dodger's next turn. Over a round that is nearly the same, and it keeps a late
-dodger protected (rules-cuts row: "A Dodge lasts the round it is declared in").
+**Dodge is not a condition and has no timer.** As in the SRD, a Dodge starts on the dodger's turn and lasts
+until the start of its next: attacks against the dodger have Disadvantage, and its Dexterity saves have
+Advantage. Code keeps no state: it reads last round's Dodge from the previous round page's orders (#123;
+the earlier "whole round" cut is gone).
 
 At each round's end, `Decide` emits `ConditionRemoved` and `RoundTimerCleared` for timers that are up.
 When the fight ends:
@@ -543,14 +544,14 @@ for round pages and other pages, so a round's length and rejections do not move 
 | D2 | Do foes attack a downed member? | Not while another member stands | "Foes ignore the fallen while anyone still fights" |
 | D3 | The whole party is down | The fight ends (`PartyFell`). The next page is the aftermath: the Resolver chooses capture or being left for dead. The downed are stable. If all are dead, the story's last page | "A beaten party is captured or left for dead, not finished off" |
 | D4 | Fleeing | **Decided (Ryan, 9 Dec, #109): by the rules.** Each foe Close to the party that can act makes one opportunity attack as the party leaves its reach (on the weakest standing member); the foes get their turns in the round the party leaves. Pursuit is the DM's call: not in code yet (after a Fled ending the Resolver may move foes) | Played in #99 (5a) |
-| D5 | Death saves outside a fight | Only in fights; after a fight the downed are stable | Narrows the Phase 1 row |
+| D5 | Death saves outside a fight | Decided (Ryan, #110): by the rules, one per page until stable, healed or dead | Replaces the Phase 1 row |
 | D6 | Round page length | Measure first (band 90-160 words, reported apart); decide after the first combat runs | - |
 
 Also new rows with no choice in them:
 - "Zones are per foe, relative to the party";
 - "Foes of one kind share an initiative roll" (SRD option);
 - "At most 8 combatants in a fight";
-- "A Dodge lasts the round it is declared in".
+- (dropped, #123: Dodge follows the SRD.)
 
 ## 12. Staged plan (tickets)
 

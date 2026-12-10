@@ -342,7 +342,8 @@ let tests =
                                 RollWorld = (fun _ _ -> Task.FromResult(Error "not used"))
                                 Chronicle = (fun _ _ -> Task.FromResult(Error "not used"))
                                 Ask = (fun _ _ _ -> Task.FromResult(Error "not used")) }
-                            Pictures = Pictures.none () }
+                            Pictures = Pictures.none ()
+                            Voice = Voice.silent () }
                           finish
                           context
 
@@ -387,7 +388,8 @@ let tests =
                       Program.takeTurn
                           { Stories = stories
                             Backend = backend
-                            Pictures = Pictures.none () }
+                            Pictures = Pictures.none ()
+                            Voice = Voice.silent () }
                           story.Header.Id
                           finish
                           context

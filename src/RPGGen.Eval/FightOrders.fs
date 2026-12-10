@@ -232,7 +232,7 @@ let answered (world: World) (actions: PlannedAction list) =
     match world.Combat with
     | None -> []
     | Some fight ->
-        let outcome = Combat.round (Combat.streams 11UL 0 fight) world actions
+        let outcome = Combat.round (Combat.streams 11UL 0 fight) Set.empty world actions
 
         let refusals =
             outcome.Rolls

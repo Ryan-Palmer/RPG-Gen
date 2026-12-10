@@ -92,6 +92,14 @@ button { font: inherit; color: inherit; }
   box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.25);
 }
 #new-story { justify-self: end; }
+/* The storyteller's voice (#14): mute (pressed: muted) and read again. */
+.voice { display: flex; gap: 0.6rem; }
+.voice .voice-cross { display: none; }
+#voice-mute[aria-pressed="true"] .voice-waves { display: none; }
+#voice-mute[aria-pressed="true"] .voice-cross { display: inline; }
+#voice-mute[aria-pressed="true"] { background: rgba(194, 154, 69, 0.2); }
+.voice[data-state="live"] #voice-mute, .voice[data-state="saved"] #voice-mute { color: #fff0cc; }
+#voice-replay:disabled { opacity: 0.45; cursor: default; }
 .masthead-button svg { width: 1.15rem; height: 1.15rem; }
 .masthead-button:hover, .masthead-button[aria-expanded="true"] { background: rgba(194, 154, 69, 0.2); color: #fff0cc; }
 .masthead-button:focus-visible, .ribbon:focus-visible, .corner:focus-visible, button:focus-visible, textarea:focus-visible {
@@ -1535,3 +1543,10 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .journal-chronicle { margin: 0.4em 0 0.6em; padding: 0.7em 1em 0.6em; border-left: 3px double var(--ochre); background: rgba(178, 125, 42, 0.06); }
 .journal-chronicle-heading { display: block; font-variant: small-caps; letter-spacing: 0.08em; color: var(--vermilion); font-size: 0.9em; }
 .journal-chronicle-text { margin: 0.25em 0 0; font-style: italic; color: var(--ink-soft); }
+/* The tale's end (#126): a closing line under the last page, and tear-out and fork in place of the quill. */
+.tale-end-line { margin: 1.2rem 0 0; text-align: center; font-style: italic; font-variant: small-caps; letter-spacing: 0.12em; color: var(--faded); }
+.tale-end { text-align: center; }
+.tale-end[hidden] { display: none; }
+.tale-end-note { margin: 0 0 0.5rem; font-style: italic; color: var(--faded); }
+.tale-end-buttons { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; }
+.quill-row[hidden] { display: none; }

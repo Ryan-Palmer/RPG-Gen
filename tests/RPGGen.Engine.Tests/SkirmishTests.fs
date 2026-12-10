@@ -45,7 +45,7 @@ let private playAll () : Threading.Tasks.Task<Page list> =
                 [ first ]
     }
 
-let private roundKeys = [ "foefallbacks"; "harmdropped"; "xpdropped" ]
+let private roundKeys = [ "foefallbacks"; "harmdropped"; "xpdropped"; "pronedropped" ]
 
 [<Tests>]
 let tests =
@@ -84,11 +84,19 @@ let tests =
 
                       let inFight id = fight.Order |> List.exists (fun combatant -> combatant.Id = id)
 
+                      let losers =
+                          page.Rolls
+                          |> List.choose (function
+                              | Contested(_, _, opponent, _, true) -> Some opponent
+                              | _ -> None)
+
                       for op in page.Requested do
                           match op with
                           | Damage(who, _, _, _) ->
                               Expect.isFalse (inFight who) $"page {page.Number}: no Resolver harm to {who}"
                           | AwardXp _ -> failtestf "page %d: the Resolver's AwardXp was kept" page.Number
+                          | AddCondition(who, Prone, _) when inFight who ->
+                              Expect.contains losers who $"page {page.Number}: Prone only for a contest's loser (#117)"
                           | _ -> ()
                   | _, None ->
                       for key in roundKeys do

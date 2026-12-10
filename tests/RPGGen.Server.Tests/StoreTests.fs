@@ -683,7 +683,6 @@ let tests =
                               Initiative = 11
                               Zone = Some Far } ]
                         Timers = []
-                        DeathSaves = Map.empty
                         StartedOnPage = 1 }
 
                   let round number events =
@@ -729,9 +728,7 @@ let tests =
                   let back = Evolve.ofPages (Expect.wantOk (Store.load stories "brawl") "loads").Pages
                   Expect.equal back (worldAt 3) "back to round 2"
 
-                  Expect.isEmpty
-                      (back.Combat |> Option.map _.DeathSaves |> Option.defaultValue Map.empty)
-                      "no tally before round 3")
+                  Expect.isNone (back.Characters.TryFind mira |> Option.bind _.DeathSaves) "no tally before round 3")
           }
 
           // A frozen log written before the combat events (#95): a real smoke run of 8 Dec, copied verbatim (only

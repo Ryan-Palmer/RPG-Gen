@@ -115,11 +115,16 @@ jobs:
 
       - name: Install Chromium
         if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.playwright-cache.outputs.cache-hit != 'true' }}
-        run: npx playwright install --with-deps chromium
+        # The runner's apt lists can be stale ("Unable to locate package fonts-unifont", 10 Dec): refresh them first.
+        run: |
+          sudo apt-get update
+          npx playwright install --with-deps chromium
 
       - name: Install Chromium's system dependencies
         if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.playwright-cache.outputs.cache-hit == 'true' }}
-        run: npx playwright install-deps chromium
+        run: |
+          sudo apt-get update
+          npx playwright install-deps chromium
 
       # tsc, then Playwright against the server in fake-engine mode on 127.0.0.1:5081 (tests/e2e/serve.mjs).
       - name: Playwright (fake engine)

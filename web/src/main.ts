@@ -12,6 +12,7 @@ import type { PanelName } from "./panels.js";
 import { bookAddress } from "./bind.js";
 import { Quill } from "./quill.js";
 import { createWizard } from "./wizard.js";
+import { Voice } from "./voice.js";
 
 const book = new Book(byId("book"), byId("spread"), byId("left-page"), byId("right-page"));
 const form = byId<HTMLFormElement>("turn");
@@ -19,12 +20,19 @@ const input = byId<HTMLTextAreaElement>("input");
 const go = byId<HTMLButtonElement>("go");
 const latestButton = byId<HTMLButtonElement>("latest");
 const tearOutButton = byId<HTMLButtonElement>("undo");
+// The tale's end (#126): in place of the quill once every player character is dead.
+const taleEnd = byId("tale-end");
+const quillRow = byId("quill-row");
+const endFork = byId<HTMLButtonElement>("end-fork");
+const endUndo = byId<HTMLButtonElement>("end-undo");
 const statusLine = byId("status");
 const where = byId("where");
 const previous = byId<HTMLButtonElement>("previous");
 const next = byId<HTMLButtonElement>("next");
 const panel = byId("panel");
 const panelBody = byId("panel-body");
+// The narration read aloud (#14): live as it is spoken, and again from its saved audio.
+const voice = new Voice(byId("voice"), byId<HTMLButtonElement>("voice-mute"), byId<HTMLButtonElement>("voice-replay"));
 // "Previously..." (#49): the recap card, shown when a story is reopened at its latest page.
 const previously = new Previously(byId("previously"));
 
@@ -82,6 +90,8 @@ function context(page: Page): PageContext {
     order: dice?.Order,
     engraving: state.engraving?.storyId === storyId && state.engraving.number === page.Number,
     chapter: state.view?.Chapters?.find((chapter) => chapter.First === page.Number),
+    // The tale's last page, once the whole party is dead (#126); not a page being written.
+    ended: state.view?.Ended === true && !state.writing && page.Number === latest(),
   };
 }
 
@@ -112,10 +122,17 @@ function updateControls(): void {
   // Not while the page's picture is drawn (the server would hold the tear-out until it is), nor while a leaf turns.
   const engravingHere = state.engraving !== undefined && state.engraving.storyId === state.view?.Header.Id;
   tearOutButton.hidden = !onLatest || state.index === 0 || state.writing || engravingHere || turning;
+  // The whole party is dead (#126): on the last page the quill gives way to tear-out and fork; the server refuses turns.
+  const ended = state.view?.Ended === true && onLatest && !state.writing;
+  taleEnd.hidden = !ended;
+  quillRow.hidden = ended;
+  endUndo.hidden = tearOutButton.hidden;
   byId("book").dataset.page = String(state.index);
   byId("book").dataset.latest = String(onLatest);
   where.textContent = state.pages.length
-    ? onLatest
+    ? ended
+      ? "The tale has ended"
+      : onLatest
       ? state.writing
         ? "Writing the next page…"
         : state.index === 0
@@ -129,8 +146,23 @@ function updateControls(): void {
       ? "What does the party do?"
       : "Return to the latest page to write.";
   writeHash();
+  voiceFollows();
   if (state.panel === "journal") renderPanel();
 }
+
+/** Tell the voice which page is on view; `play`: the reader turned to it, so its saved audio is read. */
+function voiceFollows(play = false): void {
+  const id = state.view?.Header.Id;
+  const page = state.pages[state.index];
+  if (id && page) voice.show(id, page.Number, page.Audio, play);
+}
+
+voice.onSaved = (storyId, number, audio) => {
+  if (state.view?.Header.Id !== storyId) return;
+  const withAudio = (page: Page): Page => (page.Number === number ? { ...page, Audio: audio } : page);
+  state.view = { ...state.view, Pages: state.view.Pages.map(withAudio) };
+  state.pages = state.pages.map(withAudio);
+};
 
 function writeHash(): void {
   const id = state.view?.Header.Id;
@@ -168,6 +200,7 @@ async function goTo(index: number): Promise<void> {
   const focused = document.activeElement;
   previously.hide();
   state.index = target;
+  voiceFollows(true);
   const turned = book.turn(direction, spreadAt(target));
   updateControls();
   await turned;
@@ -467,6 +500,7 @@ async function beginStory(beginning: api.Beginning): Promise<boolean> {
   const previousId = state.view?.Header.Id;
   const page = draft(0, "");
   state.view = undefined;
+  voice.show(undefined, 0, undefined);
   state.live?.dispose();
   const title = "World" in beginning ? beginning.World.Title.trim() || "A New Tale" : "A New Tale";
   const live = new LivePage(page, { storyId: "", title });
@@ -504,7 +538,11 @@ async function beginStory(beginning: api.Beginning): Promise<boolean> {
           feed(live, event);
         }
       },
-      (opened) => (storyId = opened.headers.get("X-Story-Id") ?? undefined),
+      (opened) => {
+        storyId = opened.headers.get("X-Story-Id") ?? undefined;
+        // The opening is read aloud as it is written: listen for it now.
+        if (storyId) voice.show(storyId, 0, undefined);
+      },
     );
     if (shown && storyId) {
       await shown;
@@ -585,6 +623,10 @@ tearOutButton.addEventListener("click", async () => {
     say((error as Error).message, true);
   }
 });
+
+// The tale's end offers the same tear-out, and a fork from the page before the last (the last page may be the fall).
+endUndo.addEventListener("click", () => tearOutButton.click());
+endFork.addEventListener("click", () => void forkHere(Math.max(0, latest() - 1)));
 
 // New story opens the library at its tales.
 byId("new-story").addEventListener("click", () => openPanel("library"));

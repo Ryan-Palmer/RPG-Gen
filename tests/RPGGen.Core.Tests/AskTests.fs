@@ -288,6 +288,27 @@ let asideTests =
               Expect.isEmpty again.Rejected "nothing refused"
           }
 
+          test "a description that is only its target's name is dropped, not refused (#124)" {
+              let mira = CharacterId "mira"
+              let name = world.Characters[mira].Name
+
+              let aside =
+                  Ask.settle
+                      world
+                      "is there a way up?"
+                      "A narrow fissure, forty feet up."
+                      [ Ask.Fact("cliff-height", "forty feet")
+                        Ask.Describe(Character mira, name)
+                        Ask.Describe(Character mira, $" {name.ToUpperInvariant()}. ") ]
+
+              Expect.equal aside.Answer "A narrow fissure, forty feet up." "answered"
+              Expect.equal aside.Events [ FactSet("cliff-height", "forty feet") ] "only the fact"
+              Expect.isEmpty aside.Rejected "nothing refused"
+
+              let real = Ask.settle world "q" "a" [ Ask.Describe(Character mira, $"{name} is soaked") ]
+              Expect.equal real.Events.Length 1 "a real description is kept"
+          }
+
           test "someone or something hidden here is not visible, so cannot be described" {
               let hidden =
                   Evolve.fold

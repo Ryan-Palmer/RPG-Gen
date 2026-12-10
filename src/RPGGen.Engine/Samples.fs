@@ -274,7 +274,8 @@ let withSetup (setup: Op list) (opening: Page) =
 
         let context: Decide.Ctx =
             { Rng = Rng.seeded 7UL
-              AttackedThisPage = Set.empty }
+              AttackedThisPage = Set.empty
+              MayStopFighting = Set.empty }
 
         match Decide.applyOps context world setup with
         | _, events, [] ->

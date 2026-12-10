@@ -34,11 +34,13 @@ type NewStoryRequest =
         Style: string option
     }
 
-/// Where stories live, what writes their pages and what draws their pictures.
+/// Where stories live, what writes their pages, what draws their pictures and what reads them aloud (the engraver
+/// holds the same voice: it speaks around each picture).
 type Services =
     { Stories: Store.StoriesRoot
       Backend: Backend
-      Pictures: Pictures.Engraver }
+      Pictures: Pictures.Engraver
+      Voice: Voice.Voice }
 
 /// The nearest folder at or above `directory` holding RPGGen.slnx (else the current directory).
 [<TailCall>]
@@ -263,6 +265,9 @@ let private turnInput (ctx: HttpContext) =
             return None
     }
 
+/// Why a turn on a story whose whole party is dead is refused (#126).
+let tellEnded = "the tale has ended: the whole party is dead. Tear out a page or fork to go back."
+
 let takeTurn (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
         task {
@@ -285,6 +290,9 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
                     try
                         match loadOpened services id with
                         | Error error -> return! problem 404 error next ctx
+                        // The tale is over when every player character is dead (#126): no new page, no model call.
+                        // Tear-out and fork are not refused, so the reader can go back.
+                        | Ok story when World.partyDead story.World -> return! problem 409 tellEnded next ctx
                         | Ok story ->
                             do!
                                 Sse.stream ctx (fun emit ->
@@ -312,8 +320,26 @@ let private pruneAfterTearOut (services: Services) (id: string) =
     | Ok story ->
         let lastPage = story.Pages |> List.fold (fun last page -> max last page.Number) 0
 
+        // The torn page's audio (#14): its line, and its file.
+        let tornAudio () =
+            try
+                let path =
+                    Path.Combine(
+                        Store.folder services.Stories id,
+                        (Store.voicePath (lastPage + 1)).Replace('/', Path.DirectorySeparatorChar)
+                    )
+
+                if File.Exists path then
+                    File.Delete path
+
+                Ok()
+            with error ->
+                Error $"the torn-out page's audio could not be deleted ({error.Message})"
+
         [ Illustrate.prune services.Stories story |> Result.map ignore |> Result.mapError (String.concat "; ")
-          Store.keepPicturesUpTo services.Stories id lastPage ]
+          Store.keepPicturesUpTo services.Stories id lastPage
+          Store.keepVoicesUpTo services.Stories id lastPage
+          tornAudio () ]
         |> List.iter (function
             | Ok() -> ()
             | Error error -> eprintfn $"Pictures: story {id}, after tearing out a page: {error}")
@@ -386,7 +412,8 @@ let endpoints (services: Services) =
                 (Replies.storyId (Suggest.suggestions services.Stories services.Backend services.Pictures))
             routef "/api/stories/%s" (Replies.storyId (getStory services))
             routef "/api/stories/%s/book" (Replies.storyId (bindBook services))
-            routef "/api/stories/%s/book.zip" (Replies.storyId (bookFolder services)) ]
+            routef "/api/stories/%s/book.zip" (Replies.storyId (bookFolder services))
+            route "/api/voice" (Voice.socket services.Voice) ]
       POST
           [ route "/api/stories" (createStory services)
             route "/api/stories/check" (checkBeginning services)
@@ -425,8 +452,18 @@ type PictureSource =
     /// The fake engine's plate, after a pause scaled by the fake pace: page first, picture after, no GPU.
     | FakePlates
 
-/// Settings from the command line (`--urls http://127.0.0.1:5081`, `--fake`, `--comfy off`) or the environment
-/// (RPGGEN_URLS, RPGGEN_STORIES, RPGGEN_FAKE_ENGINE=1, RPGGEN_FAKE_STORY, RPGGEN_FAKE_PACE, RPGGEN_COMFY).
+/// Who reads new pages aloud (#14).
+type VoiceSource =
+    /// None: pages are stored silent (`--voice off`).
+    | NoVoice
+    /// The voice sidecar at this address.
+    | SidecarAt of Uri
+    /// The fake engine's tone per sentence, at real time scaled by the fake pace: no GPU.
+    | FakeVoice
+
+/// Settings from the command line (`--urls http://127.0.0.1:5081`, `--fake`, `--comfy off`, `--voice off`) or the
+/// environment (RPGGEN_URLS, RPGGEN_STORIES, RPGGEN_FAKE_ENGINE=1, RPGGEN_FAKE_STORY, RPGGEN_FAKE_PACE, RPGGEN_COMFY,
+/// RPGGEN_VOICE, RPGGEN_VOICE_ORDER).
 type Settings =
     {
         Urls: string
@@ -437,6 +474,12 @@ type Settings =
         /// Where new pages' pictures come from: ComfyUI for the real engine (127.0.0.1:8188), the fake plate for the
         /// fake one, unless an address is given; `off` turns them off.
         Pictures: PictureSource
+        /// Who reads new pages aloud: the sidecar for the real engine (127.0.0.1:8766), the fake tone for the fake
+        /// one, unless an address is given; `off` turns it off.
+        Voice: VoiceSource
+        /// When a page is read: `speak-first` (as its narration streams, the default) or `draw-first` (after its
+        /// picture).
+        VoiceOrder: Voice.Order
     }
 
 let private environment (name: string) =
@@ -484,7 +527,22 @@ let settings (args: string array) (configuration: IConfiguration) =
             | true, NonNull address when address.Scheme = Uri.UriSchemeHttp || address.Scheme = Uri.UriSchemeHttps ->
                 ComfyAt address
             | _ -> failwith $"comfy: '{text}' is not an http address (give one like http://127.0.0.1:8188, or off)"
-        | None -> if fake then FakePlates else ComfyAt Comfy.defaults.Address }
+        | None -> if fake then FakePlates else ComfyAt Comfy.defaults.Address
+      Voice =
+        match setting "voice" "RPGGEN_VOICE" with
+        | Some text when text.Trim().ToLowerInvariant() = "off" -> NoVoice
+        | Some text ->
+            match Uri.TryCreate(text.Trim(), UriKind.Absolute) with
+            | true, NonNull address when address.Scheme = Uri.UriSchemeHttp || address.Scheme = Uri.UriSchemeHttps ->
+                SidecarAt address
+            | _ -> failwith $"voice: '{text}' is not an http address (give one like http://127.0.0.1:8766, or off)"
+        | None -> if fake then FakeVoice else SidecarAt Speech.defaultAddress
+      VoiceOrder =
+        match setting "voice-order" "RPGGEN_VOICE_ORDER" |> Option.map _.Trim().ToLowerInvariant() with
+        | None
+        | Some "speak-first" -> Voice.SpeakFirst
+        | Some "draw-first" -> Voice.DrawFirst
+        | Some other -> failwith $"voice-order: '{other}' is not speak-first or draw-first" }
 
 [<EntryPoint>]
 let main args =
@@ -535,10 +593,25 @@ let main args =
         pictures
         |> Pictures.withChronicler (Chronicles.recorder written.Chronicle stories (eprintfn "Chronicle: %s"))
 
+    let voice =
+        match settings.Voice with
+        | NoVoice -> Voice.silent ()
+        | SidecarAt address ->
+            printfn
+                $"Voice: the sidecar at {address}, {settings.VoiceOrder} (a page it cannot read stays silent; the reason is logged)."
+
+            // No timeout of its own: Voice.sentenceDeadline bounds each sentence.
+            let http = new Net.Http.HttpClient(Timeout = Threading.Timeout.InfiniteTimeSpan)
+            Voice.start (Speech.sidecar http address) settings.VoiceOrder stories (eprintfn "Voice: %s")
+        | FakeVoice ->
+            printfn "Voice: a fake tone for each sentence (no GPU)."
+            Voice.start (Voice.fake settings.FakePace) settings.VoiceOrder stories (eprintfn "Voice: %s")
+
     let services =
         { Stories = stories
           Backend = written
-          Pictures = pictures }
+          Pictures = pictures |> Pictures.withVoice voice
+          Voice = voice }
 
     builder.Services.AddGiraffe() |> ignore
 
@@ -546,6 +619,7 @@ let main args =
     |> ignore
 
     let app = builder.Build()
+    app.UseWebSockets() |> ignore
     let web = Path.Combine(repoRoot, "web")
     let files = new PhysicalFileProvider(web)
     app.UseDefaultFiles(DefaultFilesOptions(FileProvider = files)) |> ignore

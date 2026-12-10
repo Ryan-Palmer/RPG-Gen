@@ -38,6 +38,14 @@ let check (before: World) (world: World) : string list =
           // SRD 5.2.1 Unconscious: a downed PC is Prone too, and Decide refuses to stand them up (#94).
           if character.Life = Down && not (character.Conditions.ContainsKey Prone) then
               $"{character.Name} is down but not Prone"
+          // Death saves (#26): only a downed party member has a tally, each count 0-3, and three failures is death.
+          match character.DeathSaves with
+          | None -> ()
+          | Some _ when character.Kind <> PlayerCharacter || character.Life <> Down ->
+              $"death saves for {character.Name}, who is not a downed party member"
+          | Some tally when tally.Successes < 0 || tally.Successes > 3 || tally.Failures < 0 || tally.Failures > 2 ->
+              $"{character.Name} death saves {tally.Successes}/{tally.Failures}"
+          | Some _ -> ()
 
           for itemId in character.Equipped do
               match world.Items.TryFind itemId with
@@ -156,14 +164,7 @@ let check (before: World) (world: World) : string list =
 
           for shared, count in combat.Order |> List.countBy _.Id do
               if count > 1 then
-                  $"{Id.character shared} is in the order of battle {count} times"
-
-          for KeyValue(id, tally) in combat.DeathSaves do
-              match world.Characters.TryFind id with
-              | Some character when character.Kind = PlayerCharacter && character.Life = Down ->
-                  if tally.Successes < 0 || tally.Successes > 3 || tally.Failures < 0 || tally.Failures > 3 then
-                      $"{character.Name} death saves {tally.Successes}/{tally.Failures}"
-              | _ -> $"death saves for {Id.character id}, who is not a downed party member" ]
+                  $"{Id.character shared} is in the order of battle {count} times" ]
 
 /// Broken invariants of one page that the worlds alone cannot show, given the world `before` it: fights begin one at a
 /// time and with a foe, and on a round page nobody Down or Dead takes a turn: not anyone fallen at its start (a death save is not a turn;

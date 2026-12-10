@@ -438,9 +438,24 @@ let private restates (world: World) (op: Op) =
     | UpdateDescription(Item id, text) -> world.Items.TryFind id |> Option.exists (fun item -> item.Description = text)
     | _ -> false
 
+/// A description that is only its target's name ("Mira" for Mira, "Shortsword" for her shortsword): it tells nothing
+/// (#124: Gemma described the whole party by name on a third of its answers in the live set run).
+let private nameOnly (world: World) (fact: TableFact) =
+    let bare (text: string) = text.Trim().TrimEnd('.', '!', '?').Trim().ToLowerInvariant()
+
+    match fact with
+    | Describe(Character id, text) ->
+        world.Characters.TryFind id |> Option.exists (fun character -> bare character.Name = bare text)
+    | Describe(Item id, text) -> world.Items.TryFind id |> Option.exists (fun item -> bare item.Name = bare text)
+    | _ -> false
+
 let settle (world: World) (question: string) (answer: string) (facts: TableFact list) : Aside =
-    // What only restates the world is dropped, not refused: an answer from what is known adds nothing.
-    let requested = facts |> List.map (opOf world) |> List.filter (restates world >> not)
+    // What only restates the world, or only names who or what it describes, is dropped, not refused: it adds nothing.
+    let requested =
+        facts
+        |> List.filter (nameOnly world >> not)
+        |> List.map (opOf world)
+        |> List.filter (restates world >> not)
 
     let refusedByCode =
         requested
@@ -456,7 +471,8 @@ let settle (world: World) (question: string) (answer: string) (facts: TableFact 
             let _, events, rejected =
                 Decide.applyOps
                     { Rng = noDice
-                      AttackedThisPage = Set.empty }
+                      AttackedThisPage = Set.empty
+                      MayStopFighting = Set.empty }
                     world
                     requested
 

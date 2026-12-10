@@ -213,3 +213,36 @@ let summarise (outcomes: Outcome list) =
        Errors = outcomes |> List.filter _.Error.IsSome |> List.length
        UnstableItems = unstable
        MedianSeconds = Stats.median (outcomes |> List.map _.Seconds) |}
+
+/// The code checks that run on the Interpreter's answer and read only the player's words and the state, applied
+/// again to a saved answer: the spell check, and the object check where the live run made no copy call (no
+/// ownership cue, so the copy was empty). A run's answers are already after the checks of the build that made it.
+let recheck (world: World) (input: string) (actions: PlannedAction list) =
+    Spellcasting.refuseUnknown world input actions
+    |> List.map (fun action ->
+        if action.Kind.IsImpossible || Objects.mayCue input then
+            action
+        else
+            match world.Characters.TryFind action.Actor with
+            | Some actor ->
+                match Objects.checkAction world actor input action None with
+                | Some reason -> { action with Kind = Impossible reason }
+                | None -> action
+            | None -> action)
+
+/// A saved run's outcomes rescored with this build's code checks (`recheck`) and rules (`Mechanics.run`, same seed
+/// as `run`), with no model calls. Outcomes with an error stay as they were.
+let rescore (outcomes: Outcome list) =
+    outcomes
+    |> List.map (fun outcome ->
+        match outcome.Error with
+        | Some _ -> outcome
+        | None ->
+            let world = Fixtures.world outcome.Item.Fixture
+            let actions = recheck world outcome.Item.Input outcome.Actions
+            let rolls = (Mechanics.run (Rng.seeded 11UL) world actions).Rolls
+
+            { outcome with
+                Actions = actions
+                Rolls = rolls
+                Correct = score outcome.Item.Label actions rolls })

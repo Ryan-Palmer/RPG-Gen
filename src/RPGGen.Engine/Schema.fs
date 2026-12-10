@@ -306,23 +306,49 @@ let worldChoice (artStyle: string) =
     (properties (nonNull party["items"]))["Class"] <- enumOf worldClasses
     schema.ToJsonString()
 
-/// The DM's answer to a player's question at the table (#120), told from what the players know, then any new facts
-/// the answer sets (none when it only repeats what is known). Code checks each fact (Ask.settle) and stores the aside;
-/// a refused fact turns the answer into "you can't tell from here".
+/// The story-quality judge's verdict on one page and one quality (docs/evals.md "Story-quality judge", #33): the
+/// evidence first, then the reason, then the score (evidence before the verdict, as in Holly's checklists).
+type StoryVerdict =
+    { Quote: string
+      Reason: string
+      Score: int }
+
+/// The judge's scores, 1 to 5.
+let verdictScores = [ 1..5 ]
+
+/// The judge's schema: `StoryVerdict`, with `Score` limited to 1 to 5 in the grammar (an `int` alone is any integer).
+let storyVerdict =
+    let schema =
+        schemaOf { Ids = Ids.Empty; Hidden = [] } typeof<StoryVerdict>
+        |> Option.defaultWith (fun () -> failwith "Schema: StoryVerdict has no shape")
+
+    (nonNull schema["properties"])["Score"] <-
+        node
+            [ "type", text "integer"
+              "enum",
+              JsonArray(verdictScores |> List.map (fun score -> JsonValue.Create score :> JsonNode) |> List.toArray) ]
+
+    schema.ToJsonString()
+
+/// The DM's answer to a player's question at the table (#120): any new facts it sets (none when it only repeats what
+/// is known), then the answer that tells them. The facts come first so the answer is written from them (#124: with the
+/// answer first, "a short distance" was told and "roughly fifty feet" stored). Code checks each fact (Ask.settle) and
+/// stores the aside; a refused fact turns the answer into "you can't tell from here".
 type Told =
-    { Answer: string
-      NewFacts: Ask.TableFact list }
+    { NewFacts: Ask.TableFact list
+      Answer: string }
 
 /// A question only a roll can settle ("is he lying?", "are there traps?"): the skill that would settle it, then a
 /// short line saying so. Code offers the roll as a `/check` command (Ask.checkOffer) that turns a page as usual.
 type CheckNeeded = { Skill: Skill; Answer: string }
 
 /// The kind of answer comes first, so the model decides whether a roll is needed before it writes. Every case is an
-/// object (a bare-string or null choice was the model's lazy pick, DECISIONS 7 Dec); Told is listed first, since most
-/// questions are answered. Stored as an aside on the latest page (Store.appendAside).
+/// object (a bare-string or null choice was the model's lazy pick, DECISIONS 7 Dec). NeedsCheck is listed first, as the
+/// prompt asks that decision first: with Told first Gemma never offered a check (#124). Stored as an aside on the
+/// latest page (Store.appendAside).
 type TableAnswer =
-    | Told of Told
     | NeedsCheck of CheckNeeded
+    | Told of Told
 
 /// The asker's whole reply.
 type TableReply = { Reply: TableAnswer }

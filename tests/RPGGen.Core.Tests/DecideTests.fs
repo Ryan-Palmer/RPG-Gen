@@ -112,10 +112,11 @@ let tests =
                                   current.Characters[id]
                                   current.Characters[id].Hp.Current
                                   Bludgeoning
-                                  "fall"))
+                                  "fall"
+                               @ [ DeathSaveRolled(id, DeathSaves.stable) ]))
                       world
 
-              Expect.equal [ (mira' down).Life; (bram' down).Life ] [ Down; Down ] "both down"
+              Expect.equal [ (mira' down).Life; (bram' down).Life ] [ Down; Down ] "both down (and stable, #26)"
 
               let groan =
                   { Actor = miraId
@@ -281,6 +282,34 @@ let tests =
                   Expect.equal (ids (Mechanics.dropUnasked world input actions)) [ miraId ] input
           }
 
+          test "in a fight, words for a member who is down give the others nothing (#116)" {
+              let watch =
+                  [ { Actor = bramId
+                      Intent = "Bram watches the treeline"
+                      Kind = Check("watching", SkillCheck Perception, Easy, Normal) } ]
+
+              let miraDown =
+                  { world with
+                      Characters = world.Characters.Change(miraId, Option.map (fun mira -> { mira with Life = Down })) }
+
+              let ids (actions: PlannedAction list) = actions |> List.map _.Actor
+              let fallen input = ids (Mechanics.dropForTheFallen miraDown input watch)
+              Expect.equal (fallen "Mira stabs at the wolf.") [] "only Mira named, and she is down"
+              Expect.equal (fallen "Mira stabs and Bram swings.") [ bramId ] "Bram is named too"
+              Expect.equal (fallen "We keep fighting.") [ bramId ] "group words"
+              Expect.equal (fallen "I pull Mira back.") [ bramId ] "first person: the speaker can act"
+              Expect.equal (fallen "Keep fighting.") [ bramId ] "nobody named"
+              Expect.equal (fallen "Tend to Mira.") [ bramId ] "Mira is the one tended: Bram was asked"
+              Expect.equal (fallen "Drag Mira clear of the wolves.") [ bramId ] "the same"
+              Expect.equal (fallen "Mira's wound needs binding.") [ bramId ] "her wound, not her act"
+              Expect.equal (fallen "Mira, hold on!") [ bramId ] "an address"
+
+              Expect.equal
+                  (ids (Mechanics.dropForTheFallen world "Mira stabs at the wolf." watch))
+                  [ bramId ]
+                  "Mira standing: left to dropUnasked"
+          }
+
           test "a sheet with a skill or an expertise chosen twice is refused (issue #67)" {
               let twice =
                   { Fixture.mira with
@@ -417,7 +446,11 @@ let tests =
           }
 
           test "a rest stands up a Prone member who is awake (#88)" {
-              let down = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
+              let down =
+                  Evolve.fold
+                      world
+                      (Decide.damage (mira' world) 9 Bludgeoning "fall" @ [ DeathSaveRolled(miraId, DeathSaves.stable) ]) // stable: a rest wakes her (#26)
+
               let rested = Evolve.fold down (Decide.rest (Rng.fixedRolls [ 1 ]) down ShortRest)
               Expect.equal (mira' rested).Life Alive "awake"
               Expect.isFalse ((mira' rested).Conditions.ContainsKey Prone) "on her feet"
@@ -498,7 +531,8 @@ let tests =
           test "a character attacked this page cannot also take hazard damage" {
               let attacked =
                   { ctx [ 5 ] with
-                      AttackedThisPage = Set [ CharacterId "wolf" ] }
+                      AttackedThisPage = Set [ CharacterId "wolf" ]
+                      MayStopFighting = Set.empty }
 
               Decide.decide attacked world (Damage(CharacterId "wolf", "rocks", Nuisance, Bludgeoning))
               |> rejectedWith 1
@@ -827,7 +861,10 @@ let tests =
           }
 
           test "a timed Unconscious on a downed PC (old state) never expires, and a rest removes it once (#82)" {
-              let down = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
+              let down =
+                  Evolve.fold
+                      world
+                      (Decide.damage (mira' world) 9 Bludgeoning "fall" @ [ DeathSaveRolled(miraId, DeathSaves.stable) ]) // stable: a rest wakes her (#26)
 
               let timed =
                   Evolve.fold
@@ -1022,8 +1059,12 @@ let tests =
               Expect.isTrue (unarmed.Attacked.Contains(CharacterId "wolf")) ""
           }
 
-          test "a downed PC wakes with 1 HP on a short rest, then spends Hit Dice" {
-              let down = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
+          test "a stable downed PC wakes with 1 HP on a short rest, then spends Hit Dice" {
+              let down =
+                  Evolve.fold
+                      world
+                      (Decide.damage (mira' world) 9 Bludgeoning "fall" @ [ DeathSaveRolled(miraId, DeathSaves.stable) ]) // stable: a rest wakes her (#26)
+
               Expect.equal (mira' down).Life Down ""
               let rested = Evolve.fold down (Decide.rest (Rng.fixedRolls [ 3 ]) down ShortRest)
               Expect.equal (mira' rested).Life Alive ""
@@ -1100,7 +1141,10 @@ let tests =
           test "mechanics: a rest given to a downed character still rests the party" {
               // Heldout gate, 9 Dec (compass s2 p11): "We sleep in the lee of the cliff" put the LongRest on the
               // downed Mira; it was refused and the party never slept.
-              let down = Evolve.fold world (Decide.damage (mira' world) 9 Bludgeoning "fall")
+              let down =
+                  Evolve.fold
+                      world
+                      (Decide.damage (mira' world) 9 Bludgeoning "fall" @ [ DeathSaveRolled(miraId, DeathSaves.stable) ]) // stable: a rest wakes her (#26)
 
               let sleep =
                   { Actor = miraId

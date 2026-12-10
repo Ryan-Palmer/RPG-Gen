@@ -26,7 +26,13 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1440, height: 900 },
+        deviceScaleFactor: 1,
+        // The storyteller's voice (#14) plays as soon as a page is read, as it would after the reader's first click.
+        launchOptions: { args: ["--autoplay-policy=no-user-gesture-required"] },
+      },
     },
   ],
   webServer: {

@@ -47,6 +47,13 @@ let private wolf: Op =
 
 let private seed = 5UL
 
+let private d20 face : D20 =
+    { Faces = [ face ]
+      Kept = face
+      Modifier = 0
+      Total = face
+      Advantage = Normal }
+
 /// Page 0: the compass opening with a Hostile wolf. Page 1: a calm page where the Resolver wrote the wolf's bite as
 /// a piercing hazard (and a fall, which does not count). Pages 2 and 3: the two rounds of a fight the party wins.
 let private story =
@@ -74,7 +81,7 @@ let private story =
          let roundOn (number: int) (world: World) (orders: PlannedAction list) =
              let combat = world.Combat |> Option.defaultWith (fun () -> failtest "a fight")
              let all, defaulted = Combat.withDefaults world combat [] orders
-             let outcome = Combat.round (Combat.streams seed number combat) world all
+             let outcome = Combat.round (Combat.streams seed number combat) Set.empty world all
              outcome, defaulted |> List.filter (fun id -> world.Party |> List.contains id)
 
          let swing: PlannedAction =
@@ -161,6 +168,47 @@ let private metricTests =
                   (Metrics.foeAttacksAsHazards worlds[0] worlds[1] { pages[1] with Round = Some 1 })
                   0
                   "a round page"
+          }
+
+          test "a downed member written as acting (#115)" {
+              let world = Evolve.fold Evolve.empty (story.Value |> List.take 3 |> List.collect _.Events)
+              let acting text = Metrics.downedActing world [ miraId ] text
+
+              Expect.equal (acting "Mira swings her blade at the wolf.") [ miraId ] "a swing"
+              Expect.equal (acting "mira, then lunges") [] "a comma breaks it"
+              Expect.equal (acting "Mira still stands over the wolf.") [ miraId ] "one word between"
+              Expect.equal (acting "Mira's blade slashes the air.") [ miraId ] "her blade"
+              Expect.equal (acting "Mira lies still as the wolf lunges.") [] "she lies still"
+              Expect.equal (acting "Mira’s chest rises and falls.") [] "her body, not an act"
+              Expect.equal (acting "Mira’s voice cracked, a plea.") [ miraId ] "she speaks"
+              Expect.equal (acting "Mira pleaded for mercy.") [ miraId ] "she pleads"
+              Expect.equal (acting "The wolf lunges at Mira and Bram swings.") [] "Bram acts, not Mira"
+              Expect.equal (Metrics.downedActing world [ bramId ] "Bram swings.") [ bramId ] "any listed member"
+          }
+
+          test "Prone on a combatant who stands and lost no contest (#117)" {
+              let pages = story.Value
+
+              let worlds =
+                  pages |> List.scan (fun world page -> Evolve.fold world page.Events) Evolve.empty |> List.tail
+
+              let combat = worlds[2].Combat |> Option.defaultWith (fun () -> failtest "a fight")
+
+              let knocked =
+                  { pages[2] with
+                      Events = [ ConditionAdded(bramId, Prone, None) ] }
+
+              Expect.equal (Metrics.proneOnStanding worlds[2] combat knocked) 1 "hit, still standing, knocked down"
+
+              let shoved =
+                  { knocked with
+                      Rolls = [ Contested(wolfId, d20 15, bramId, d20 3, true) ] }
+
+              Expect.equal (Metrics.proneOnStanding worlds[2] combat shoved) 0 "lost a shove"
+              let fight = (Metrics.ofStory pages 0 0).Fight
+              Expect.equal fight.ProneOnStanding 0 "none in the story"
+              Expect.equal fight.ProneDropped None "not recorded"
+              Expect.equal fight.DownedRoundPages 0 "nobody down"
           }
 
           test "Kendall's tau" {

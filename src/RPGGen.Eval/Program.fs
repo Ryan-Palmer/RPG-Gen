@@ -163,6 +163,41 @@ let fightOrders (set: string) (args: string list) =
             return 0
     }
 
+/// The Ask the DM set (#124, docs/evals.md § 1c): each question through the asker (`Pipeline.ask`) on the Server's own
+/// prompt and schema for its frozen story, settled as the Server does, then scored (AskSet).
+let askLabelled (args: string list) =
+    task {
+        let repeats = flag "--repeats" args |> Option.map int |> Option.defaultValue 3
+        let label = flag "--label" args |> Option.defaultValue "ask"
+        let items = AskSet.load (Path.Combine(repoRoot, "evals", "labelled", "ask.json"))
+        let stories = AskSet.stories repoRoot
+
+        match items |> List.collect (AskSet.problems stories) with
+        | _ :: _ as problems ->
+            problems |> List.iter (eprintfn "%s")
+            return 2
+        | [] ->
+            use http = Cassette.httpClient Cassette.Live
+            let engine = Pipeline.create http Llm.defaults
+            let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
+            let folder = Path.Combine(repoRoot, "evals", "runs", runId)
+            do! ModelGuard.ensure ModelGuard.live "before the run"
+            let! model = Runner.loadedModel http
+            printfn "ask run %s: %d items x %d repeats; model %A" runId items.Length repeats model
+
+            let ask schema prompt =
+                task {
+                    do! ModelGuard.ensure ModelGuard.live "before a question"
+                    return! Pipeline.ask engine schema prompt Threading.CancellationToken.None
+                }
+
+            let! outcomes = AskSet.run ask stories items repeats
+            let readable = AskSet.write folder runId repeats model outcomes
+            printfn "\n%s" (JsonSerializer.Serialize(readable, Runner.reportOptions))
+            printfn "written: %s" folder
+            return 0
+    }
+
 /// `set`: the set file's name (ResolverSet.setName).
 let resolverLabelled (set: string) (args: string list) =
     task {
@@ -272,6 +307,54 @@ let main argv =
         // `--without-chronicle` (#29): every page's line, as if no entry had been written (the paired arm).
         let withChronicle = not (rest |> List.contains "--without-chronicle")
         wait (Quiz.run repoRoot folder (flag "--label" rest |> Option.defaultValue "quiz") every withChronicle)
+    | "labelled-rescore" :: run :: _ ->
+        // A saved Interpreter run rescored with this build's code checks and rules (Labelled.rescore; no model).
+        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
+
+        let before =
+            File.ReadLines(Path.Combine(folder, "outcomes.jsonl"))
+            |> Seq.filter (String.IsNullOrWhiteSpace >> not)
+            |> Seq.map (fun line ->
+                match Json.deserialize<Labelled.Outcome> line with
+                | Ok outcome -> outcome
+                | Error error -> failwith $"bad outcome line: {error}")
+            |> List.ofSeq
+
+        let after = Labelled.rescore before
+
+        let readable (outcomes: Labelled.Outcome list) =
+            let summary = Labelled.summarise outcomes
+
+            {| Accuracy = Stats.format summary.Accuracy
+               FalseRefusal = Stats.format summary.FalseRefusal
+               ImpossibleAccepted = Stats.format summary.ImpossibleAccepted
+               ByClass = summary.ByClass |> List.map (fun (labelClass, ratio) -> $"{labelClass}: {Stats.format ratio}") |}
+
+        let changed =
+            List.zip before after
+            |> List.filter (fun (old, fresh) -> old.Correct <> fresh.Correct)
+            |> List.map (fun (old, fresh) ->
+                {| Input = old.Item.Input
+                   Label = old.Item.Label
+                   Was = old.Correct
+                   Now = fresh.Correct
+                   Got = fresh.Actions |> List.map (fun action -> Json.serialize action.Kind) |})
+
+        let report =
+            {| Run = Path.GetFileName folder
+               Before = readable before
+               After = readable after
+               Changed = changed
+               StillAccepted =
+                after
+                |> List.filter (fun outcome -> outcome.Item.Label = "refuse" && not outcome.Correct)
+                |> List.map _.Item.Input
+                |> List.countBy id |}
+
+        let json = JsonSerializer.Serialize(report, Runner.reportOptions)
+        File.WriteAllText(Path.Combine(folder, "rescore-labelled.json"), json)
+        printfn "%s" json
+        0
     // Pictures for a saved story through ComfyUI (127.0.0.1:8188), and a contact sheet in its folder.
     | "illustrate" :: folder :: rest -> wait (Illustrations.run folder (flag "--pages" rest))
     // Image evals (docs/evals.md § 3): draw needs ComfyUI, judge needs LM Studio's Gemma 4 with vision.
@@ -284,15 +367,48 @@ let main argv =
             | None -> Images.FrozenSet(flag "--set" rest |> Option.defaultValue "dev")
 
         let label = flag "--label" rest |> Option.defaultValue "images"
-        wait (Images.draw repoRoot from label (flag "--reseed" rest) (flag "--scenarios" rest) (flag "--pages" rest))
+
+        wait (
+            Images.draw
+                repoRoot
+                from
+                label
+                (flag "--reseed" rest)
+                (flag "--style" rest)
+                (flag "--scenarios" rest)
+                (flag "--pages" rest)
+        )
     | "images" :: "judge" :: run :: rest ->
         let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
         let repeats = flag "--repeats" rest |> Option.map int |> Option.defaultValue 1
         wait (Images.judge repoRoot folder repeats (flag "--as" rest) (flag "--scenarios" rest) (flag "--pages" rest))
+    // The story-quality judge (docs/evals.md "Story-quality judge"): needs qwen/qwen3.8-27b loaded alone in LM Studio.
+    | "judge-story" :: run :: rest ->
+        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
+        let repeats = flag "--repeats" rest |> Option.map int |> Option.defaultValue 1
+        use http = new Net.Http.HttpClient(Timeout = TimeSpan.FromMinutes 5.0)
+
+        wait (
+            StoryJudge.run
+                folder
+                repeats
+                (flag "--as" rest)
+                (flag "--scenarios" rest)
+                (flag "--seeds" rest)
+                http
+                (ModelGuard.aloneGuard StoryJudge.judgeModel StoryJudge.judgeContext ModelGuard.readLoaded)
+        )
     | "images" :: "sheets" :: run :: rest ->
         let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
         Images.sheets folder (flag "--as" rest)
     | "images" :: "compare" :: baseRuns :: newRun :: rest -> Images.compare repoRoot baseRuns newRun (flag "--as" rest)
+    | "images" :: "calibrate" :: run :: rest when (List.contains "--sweep" rest || (flag "--threshold" rest).IsSome) ->
+        Images.calibrationReport
+            repoRoot
+            run
+            (flag "--as" rest)
+            (flag "--threshold" rest
+             |> Option.map (fun text -> Double.Parse(text, Globalization.CultureInfo.InvariantCulture)))
     | "images" :: "calibrate" :: run :: rest -> Images.calibrate repoRoot run (flag "--as" rest)
     // An unknown --set is an error, never a silent run of the main set.
     | "labelled" :: rest when (flag "--set" rest |> Option.exists (fun set -> set.StartsWith "fight-orders")) ->
@@ -314,6 +430,7 @@ let main argv =
         | Error error ->
             eprintfn "%s" error
             2
+    | "ask-labelled" :: rest -> wait (askLabelled rest)
     | "resolver-labelled" :: rest ->
         match ResolverSet.setName (flag "--set" rest) with
         | Ok set -> wait (resolverLabelled set rest)
@@ -362,6 +479,6 @@ let main argv =
         0
     | _ ->
         eprintfn
-            "usage: RPGGen.Eval probe | play [--record <folder> | --script <file> | --skirmish [--record <folder>]] | labelled [--set confirm|owner|fight-orders|fight-orders-blind] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | rescore <run> [--out <file>] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
+            "usage: RPGGen.Eval probe | play [--record <folder> | --script <file> | --skirmish [--record <folder>]] | labelled [--set confirm|owner|fight-orders|fight-orders-blind] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | ask-labelled [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] | rescore <run> [--out <file>] | judge-story <run> [--repeats N] [--as NAME] [--scenarios a,b] [--seeds 1,2] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--style KEY] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] [--sweep | --threshold P] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
 
         2

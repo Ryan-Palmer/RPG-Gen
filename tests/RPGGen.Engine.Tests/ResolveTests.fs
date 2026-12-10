@@ -38,6 +38,7 @@ let private resolved (repairCall: Llm.CallRecord option) : Pipeline.Resolved =
       SlipDropped = []
       HarmDropped = []
       XpDropped = []
+      ProneDropped = []
       Repaired = repairCall.IsSome
       FirstOps = []
       First = applied
@@ -54,7 +55,8 @@ let private world =
 
 let private context () : Decide.Ctx =
     { Rng = Rng.fixedRolls [ 4 ]
-      AttackedThisPage = Set.empty }
+      AttackedThisPage = Set.empty
+      MayStopFighting = Set.empty }
 
 let private answer ops = { resolution with Ops = ops }
 

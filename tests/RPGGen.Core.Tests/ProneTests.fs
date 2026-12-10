@@ -51,7 +51,6 @@ let private fighting zone (current: World) =
                       Initiative = 10
                       Zone = Some zone } ]
                 Timers = []
-                DeathSaves = Map.empty
                 StartedOnPage = 3 } ]
 
 let private dice (rolls: (CharacterId * int list) list) =
@@ -136,7 +135,9 @@ let tests =
           test "in a fight, standing costs half the movement: from Near she closes and cannot strike" {
               let blade = Some(shortsword fallen)
               let near = fighting Near fallen
-              let outcome = Combat.round (dice [ miraId, []; wolfId, [ 2 ] ]) near [ act (Attack(wolfId, blade)) ]
+
+              let outcome =
+                  Combat.round (dice [ miraId, []; wolfId, [ 2 ] ]) Set.empty near [ act (Attack(wolfId, blade)) ]
 
               Expect.equal
                   (outcome.Events |> List.take 2)
@@ -151,7 +152,11 @@ let tests =
               let close = fighting Close fallen
 
               let struck =
-                  Combat.round (dice [ miraId, [ 15; 3 ]; wolfId, [ 2 ] ]) close [ act (Attack(wolfId, blade)) ]
+                  Combat.round
+                      (dice [ miraId, [ 15; 3 ]; wolfId, [ 2 ] ])
+                      Set.empty
+                      close
+                      [ act (Attack(wolfId, blade)) ]
 
               Expect.equal struck.Events.Head (ConditionRemoved(miraId, Prone)) "up first"
 
@@ -160,7 +165,9 @@ let tests =
                   Expect.equal d20.Advantage Normal "a Close foe: she stands and strikes"
               | other -> failtestf "%A" other
 
-              let rested = Combat.round (dice [ miraId, []; wolfId, [ 2 ] ]) close [ act (TakeRest ShortRest) ]
+              let rested =
+                  Combat.round (dice [ miraId, []; wolfId, [ 2 ] ]) Set.empty close [ act (TakeRest ShortRest) ]
+
               Expect.isTrue (prone rested.World) "a refused turn leaves her lying"
           }
 

@@ -155,7 +155,8 @@ let run (ops, seed: int) =
 
     Decide.applyOps
         { Rng = rng
-          AttackedThisPage = Set.empty }
+          AttackedThisPage = Set.empty
+          MayStopFighting = Set.empty }
         world
         ops
 
@@ -200,7 +201,8 @@ let tests =
                   let _, secondEvents, _ =
                       Decide.applyOps
                           { Rng = Rng.seeded 1UL
-                            AttackedThisPage = Set.empty }
+                            AttackedThisPage = Set.empty
+                            MayStopFighting = Set.empty }
                           firstHalf
                           (List.skip half ops)
 

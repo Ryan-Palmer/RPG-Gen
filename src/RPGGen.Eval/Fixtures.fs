@@ -36,7 +36,8 @@ let private build (opening: Setup.OpeningSpec) (ops: Op list) =
 
     let context: Decide.Ctx =
         { Rng = Rng.seeded 7UL
-          AttackedThisPage = Set.empty }
+          AttackedThisPage = Set.empty
+          MayStopFighting = Set.empty }
 
     match Decide.applyOps context opened ops with
     | world, _, [] -> world
@@ -117,14 +118,13 @@ let private foeAt id initiative zone =
       Initiative = initiative
       Zone = Some zone }
 
-let private fighting (order: Combatant list) (deathSaves: Map<CharacterId, DeathSaves>) (world: World) =
+let private fighting (order: Combatant list) (world: World) =
     Evolve.fold
         world
         [ FightBegan
               { Round = 2
                 Order = order
                 Timers = []
-                DeathSaves = deathSaves
                 StartedOnPage = 3 } ]
 
 let private wolvesOrder =
@@ -140,9 +140,9 @@ let private wolvesBeach =
               exitTo "Old Ferry Landing" ])
 
 /// Compass beach mid-fight: Mira and Bram against two wolves (one Close, one Near); Old Tam looks on.
-let private wolvesFight = lazy (fighting wolvesOrder Map.empty wolvesBeach.Value)
+let private wolvesFight = lazy (fighting wolvesOrder wolvesBeach.Value)
 
-/// The same fight with Mira down at 0 HP (Unconscious, Prone, no death saves yet): she cannot be given an order.
+/// The same fight with Mira down at 0 HP (Unconscious, Prone, no death saves yet: 0/0): she cannot be given an order.
 let private wolvesDown =
     lazy
         (let mira = CharacterId "mira"
@@ -153,7 +153,7 @@ let private wolvesDown =
                  beach
                  (Decide.damage beach.Characters[mira] beach.Characters[mira].Hp.Current Piercing "a wolf's bite")
 
-         fighting wolvesOrder (Map [ mira, { Successes = 0; Failures = 0 } ]) downed)
+         fighting wolvesOrder downed)
 
 /// Greyhollow gate mid-fight: Hilde and Pip against a goblin archer (Far) and a goblin cutter (Close).
 let private goblinsFight =
@@ -167,8 +167,7 @@ let private goblinsFight =
              [ partyAt "pip" 18
                foeAt "goblin-archer" 15 Far
                foeAt "goblin-cutter" 15 Close
-               partyAt "hilde" 6 ]
-             Map.empty)
+               partyAt "hilde" 6 ])
 
 /// Saint Orla's Steps mid-fight: Ysolde and Fenn against a knife bandit (Close) and a crossbow bandit (Near).
 let private banditsFight =
@@ -182,8 +181,7 @@ let private banditsFight =
              [ partyAt "fenn" 16
                foeAt "knife-bandit" 12 Close
                foeAt "crossbow-bandit" 12 Near
-               partyAt "ysolde" 8 ]
-             Map.empty)
+               partyAt "ysolde" 8 ])
 
 /// The fight fixtures' names (for the set checks).
 let fights = [ "wolves-fight"; "wolves-down"; "goblins-fight"; "bandits-fight" ]

@@ -218,6 +218,8 @@ export interface StoryView {
   Journal: JournalEntry[];
   Chapters: ChapterView[];
   Recap?: Recap;
+  /** Every player character is dead (#126): the tale ends, and the server refuses new turns. */
+  Ended: boolean;
   Dice: PageDice[];
   Names: Record<string, string>;
   Clock: string;

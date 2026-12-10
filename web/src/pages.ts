@@ -16,6 +16,8 @@ export interface PageContext {
   engraving?: boolean;
   /** The chapter this page begins, if it begins one (#39). */
   chapter?: ChapterView;
+  /** The tale ends on this page: every player character is dead (#126). A closing line goes under the narration. */
+  ended?: boolean;
 }
 
 const isOpening = (page: Page) => page.Number === 0;
@@ -33,9 +35,9 @@ export function leftPage(page: Page, context: PageContext): HTMLElement {
           { class: "plate-vignette" },
           page.Shot
             ? el("p", { class: "plate-shot", text: page.Shot.Shot })
-            : el("p", { class: "plate-shot", text: isOpening(page) ? context.title : "The engraver has not yet cut this plate." }),
+            : el("p", { class: "plate-shot", text: isOpening(page) ? context.title : "The illustrator has not yet drawn this plate." }),
           page.Shot?.Mood ? el("p", { class: "plate-mood", text: page.Shot.Mood }) : null,
-          el("p", { class: "plate-note", text: context.engraving ? "The engraver is at work" : "Plate to be engraved" }),
+          el("p", { class: "plate-note", text: context.engraving ? "The illustrator is at work" : "Plate to be drawn" }),
         ),
       );
 
@@ -276,6 +278,7 @@ export function rightPage(page: Page, context: PageContext): HTMLElement {
       // A chapter's first page: a vine down the margin beside its illuminated initial (book.css).
       chapter ? svg(vine, "vine") : null,
       narration,
+      context.ended ? el("p", { class: "tale-end-line", text: "Here the tale ends." }) : null,
     ),
     el("footer", { class: "folio folio-right", text: page.Number === 0 ? "" : String(page.Number) }),
   );
@@ -288,7 +291,7 @@ const stageWords: Record<string, string> = {
   repairing: "The rules are consulted…",
   narrating: "The tale is set down…",
   // After the page is shown, while its picture is drawn (the status line; the quill is free).
-  illustrating: "The engraver cuts the plate…",
+  illustrating: "The illustrator draws the plate…",
   // A turn sent while the last page's picture is still drawn: the server waits for it.
   waiting: "The engraver finishes the last plate…",
 };
