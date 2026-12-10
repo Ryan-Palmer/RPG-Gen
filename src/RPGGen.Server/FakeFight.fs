@@ -11,8 +11,18 @@ open RPGGen.Core
 /// The words that start the canned fight.
 let starts (input: string) = input.Contains("wolves", StringComparison.OrdinalIgnoreCase)
 
-let private greyWolf = CharacterId "grey-wolf"
-let private scarredWolf = CharacterId "scarred-wolf"
+let private greyName = "Grey Wolf"
+let private scarredName = "Scarred Wolf"
+
+/// The id a wolf gets: its slug, or the next free one when an earlier fight's wolves are still in the story.
+let private freshId (world: World) (slug: string) = CharacterId(Slug.unique (World.idTaken world) slug)
+
+/// The foe in the order of battle with this name: the fight's own wolf, whatever id it was given.
+let private foeNamed (world: World) (combat: Combat) (name: string) =
+    combat.Order
+    |> List.filter (fun combatant -> combatant.Side = FoeSide)
+    |> List.map _.Id
+    |> List.tryFind (fun id -> world.Characters.TryFind id |> Option.exists (fun foe -> foe.Name = name))
 
 let private d20 (kept: int) (modifier: int) =
     { Faces = [ kept ]
@@ -132,8 +142,11 @@ let private roundOne (world: World) (number: int) (input: string) =
         let bitten = guard |> Option.defaultValue leader
         let dex (character: Character) = Sheet.modifier character Dexterity
 
+        let greyWolf = freshId world "grey-wolf"
+        let scarredWolf = freshId world "scarred-wolf"
+
         let wolves =
-            wolf world greyWolf "Grey Wolf" "grey" @ wolf world scarredWolf "Scarred Wolf" "scarred, one-eared"
+            wolf world greyWolf greyName "grey" @ wolf world scarredWolf scarredName "scarred, one-eared"
 
         let withWolves = Evolve.fold world wolves
         let wolfDex = Sheet.modifier withWolves.Characters[greyWolf] Dexterity
@@ -218,8 +231,12 @@ let private roundOne (world: World) (number: int) (input: string) =
 let private roundTwo (world: World) (combat: Combat) (number: int) (input: string) =
     let inOrder side = combat.Order |> List.filter (fun combatant -> combatant.Side = side) |> List.map _.Id
 
-    match inOrder PartySide |> List.choose world.Characters.TryFind with
-    | leader :: rest ->
+    match
+        inOrder PartySide |> List.choose world.Characters.TryFind,
+        foeNamed world combat greyName,
+        foeNamed world combat scarredName
+    with
+    | leader :: rest, Some greyWolf, Some scarredWolf ->
         let bitten = rest |> List.tryHead |> Option.defaultValue leader
         let grey = world.Characters[greyWolf]
 
@@ -256,16 +273,18 @@ let private roundTwo (world: World) (combat: Combat) (number: int) (input: strin
                 $"{leader.Name} drove the blade home and the grey wolf lay still. The scarred wolf did not stop: it hit {bitten.Name} at the knees and bore them down into the frost. {bitten.Name} lay there, breath ragged, holding on."
                 $"{bitten.Name} down in the frost, a scarred wolf over them, {leader.Name} turning"
         )
-    | [] -> Error "nobody in the party can fight"
+    | _ -> Error "nobody in the party can fight the wolves"
 
 /// Round 3: the leader slays the scarred wolf with a critical hit and the fight is won; fight XP by Core.
 let private roundThree (world: World) (combat: Combat) (number: int) (input: string) =
     match
         combat.Order
         |> List.filter (fun combatant -> combatant.Side = PartySide)
-        |> List.choose (fun combatant -> world.Characters.TryFind combatant.Id)
+        |> List.choose (fun combatant -> world.Characters.TryFind combatant.Id),
+        foeNamed world combat greyName,
+        foeNamed world combat scarredName
     with
-    | leader :: _ ->
+    | leader :: _, Some greyWolf, Some scarredWolf ->
         let scarred = world.Characters[scarredWolf]
 
         let script =
@@ -290,7 +309,7 @@ let private roundThree (world: World) (combat: Combat) (number: int) (input: str
                 $"{leader.Name} met the scarred wolf's leap with the point of the blade. It fell without a sound, and the dusk was quiet again."
                 $"{leader.Name} standing over two still wolves in the frost"
         )
-    | [] -> Error "nobody in the party can fight"
+    | _ -> Error "nobody in the party can fight the wolves"
 
 /// The canned fight's next page after `world` (the story so far), if this turn belongs to it: the next round while
 /// a fight runs, or round 1 when the words mention wolves. None: not a fight turn.

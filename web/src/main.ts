@@ -341,11 +341,12 @@ async function refreshPortraits(storyId: string): Promise<void> {
   renderPanel();
 }
 
-/** The DM answered at the table (#120): the Journal now holds the aside. Only the Journal changes (no time passes). */
+/** The DM answered at the table (#120): the Journal now holds the aside, and the answer may have changed the party or
+ *  the people met. No page is written and no time passes, so the pages stay as they are. */
 async function refreshJournal(storyId: string): Promise<void> {
   const view = await api.getStory(storyId).catch(() => undefined);
   if (!view || state.view?.Header.Id !== storyId) return;
-  state.view = { ...state.view, Journal: view.Journal };
+  state.view = { ...state.view, Journal: view.Journal, Party: view.Party, People: view.People };
   renderPanel();
 }
 

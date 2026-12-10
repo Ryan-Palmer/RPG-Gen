@@ -116,6 +116,23 @@ let contestWith
 let contest (rng: Rng) (world: World) (actor: Character) (kind: CheckKind) (opponent: Character) (opposing: CheckKind) =
     contestWith rng world actor kind opponent opposing Normal
 
+/// Advantage sources of an attack that come from the two sheets (conditions, armour). `ranged` is whether the attack
+/// is a ranged one (a Prone target gives Advantage to melee, Disadvantage to ranged).
+let attackSources (world: World) (attacker: Character) (target: Character) (ranged: bool) =
+    [ if [ Blinded; Poisoned; Prone; Restrained; Frightened ] |> List.exists (has attacker) then
+          Disadvantage
+      // Weapon and unarmed attacks use Strength or Dexterity: untrained armour hampers them all (#85).
+      if Sheet.wearsUntrainedArmor world attacker then
+          Disadvantage
+      if has attacker Invisible then
+          Advantage
+      if has target Invisible then
+          Disadvantage
+      if [ Blinded; Paralyzed; Restrained; Stunned; Unconscious; Petrified ] |> List.exists (has target) then
+          Advantage
+      if has target Prone then
+          (if ranged then Disadvantage else Advantage) ]
+
 /// An attack roll and, on a hit, its damage. Natural 20 always hits and doubles the damage dice;
 /// natural 1 always misses. Melee hits on a Paralyzed or Unconscious target are critical.
 /// An attack with a given line (a weapon's, a stat block's, or a spell attack's, #24), with extra advantage sources
@@ -128,21 +145,7 @@ let attackWithLine
     (line: AttackProfile)
     (extra: Advantage list)
     =
-    let sources =
-        [ if [ Blinded; Poisoned; Prone; Restrained; Frightened ] |> List.exists (has attacker) then
-              Disadvantage
-          // Weapon and unarmed attacks use Strength or Dexterity: untrained armour hampers them all (#85).
-          if Sheet.wearsUntrainedArmor world attacker then
-              Disadvantage
-          if has attacker Invisible then
-              Advantage
-          if has target Invisible then
-              Disadvantage
-          if [ Blinded; Paralyzed; Restrained; Stunned; Unconscious; Petrified ] |> List.exists (has target) then
-              Advantage
-          if has target Prone then
-              (if line.Ranged then Disadvantage else Advantage)
-          yield! extra ]
+    let sources = attackSources world attacker target line.Ranged @ extra
 
     let roll = rollD20 rng (Rules.combine sources) (line.ToHit + exhaustionPenalty attacker)
     let ac = target.ArmorClass

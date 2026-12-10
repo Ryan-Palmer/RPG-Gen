@@ -189,7 +189,15 @@ let damageRolled
     (reason: string)
     =
     let hurt = damage character amount damageType reason
-    let saved = hurt @ snd (Spellcasting.concentrationSave rng (Evolve.fold world hurt) character.Id amount)
+
+    // The save's DC is half the damage taken: what the Damaged event records, after resistance (Rage halves B/P/S).
+    let taken =
+        hurt
+        |> List.sumBy (function
+            | Damaged(_, dealt, _, _, _) -> dealt
+            | _ -> 0)
+
+    let saved = hurt @ snd (Spellcasting.concentrationSave rng (Evolve.fold world hurt) character.Id taken)
     // A Rage ends when its bearer falls (#27).
     saved @ ClassFeatures.lapses (Evolve.fold world saved)
 
@@ -1145,9 +1153,10 @@ let private impose (world: World) (spell: Spells.SpellData) (bearer: Character) 
 
     events, holds
 
-/// An NPC hit by a harmful spell turns Hostile, as one attacked does (Mechanics.strike).
+/// An NPC hit by a harmful spell turns Hostile, as one attacked does (Mechanics.strike); a dead one does not. Pass the
+/// target as the hit left it.
 let private provoked (target: Character) =
-    [ if target.Kind = NonPlayer && target.Attitude <> Hostile then
+    [ if target.Kind = NonPlayer && target.Life <> Dead && target.Attitude <> Hostile then
           AttitudeChanged(target.Id, Hostile) ]
 
 /// The rolls, events and held conditions of a cast so far, and the world they leave.
@@ -1298,13 +1307,16 @@ let private castPaid (free: string option) (rng: Rng) (world: World) (request: C
                                 let damaged = hurt state target amount damageType
                                 let afterHit = Evolve.fold state.World damaged
 
+                                // A target the hit killed takes no conditions and is not angered.
+                                let bearer = afterHit.Characters[targetId]
+
                                 let conditions, holds =
-                                    impose afterHit spell afterHit.Characters[targetId] attack.OnHit
+                                    if bearer.Life = Dead then [], [] else impose afterHit spell bearer attack.OnHit
 
                                 let drained =
                                     if attack.Drain then heal afterHit.Characters[caster.Id] (amount / 2) else []
 
-                                push state [ roll ] (damaged @ conditions @ drained @ provoked target) holds
+                                push state [ roll ] (damaged @ conditions @ drained @ provoked bearer) holds
                             | _ -> push state [ roll ] (provoked target) [])
                     start
             | Spells.ForcedSave save ->
@@ -1348,7 +1360,7 @@ let private castPaid (free: string option) (rng: Rng) (world: World) (request: C
 
                             // Charm alone does not anger (Charm Person); harm does.
                             let angered =
-                                if save.Damage.IsSome || save.OnFail <> [ Charmed ] then provoked target else []
+                                if save.Damage.IsSome || save.OnFail <> [ Charmed ] then provoked bearer else []
 
                             push state [ roll ] (damaged @ conditions @ angered) holds)
                     start
@@ -1365,7 +1377,9 @@ let private castPaid (free: string option) (rng: Rng) (world: World) (request: C
                 |> List.fold
                     (fun state (targetId, amount) ->
                         let target = current state targetId
-                        push state [] (hurt state target amount damage.Type @ provoked target) [])
+                        let damaged = hurt state target amount damage.Type
+                        let bearer = (Evolve.fold state.World damaged).Characters[targetId]
+                        push state [] (damaged @ provoked bearer) [])
                     start
             | Spells.Healing(dice, addModifier) ->
                 let bonus = if addModifier then Sheet.modifier caster entry.Ability else 0
@@ -1737,7 +1751,8 @@ let tacticalMind (rng: Rng) (world: World) (roll: RollResult) =
                     match raised with
                     | Checked(_, _, _, _, true) ->
                         raised, [ ResourceSet(actor, Features.Pools.secondWind, uses.Current - 1) ]
-                    | _ -> raised, [])
+                    // Still failing: the use is not expended, and the roll stays as it was (no boosted total shown).
+                    | _ -> roll, [])
             | _ -> None)
     | _ -> None
 
