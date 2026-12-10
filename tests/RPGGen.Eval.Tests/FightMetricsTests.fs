@@ -302,8 +302,8 @@ let private scorerTests =
 
               Expect.equal
                   (summary.ImpossibleAccepted.Hits, summary.ImpossibleAccepted.Of)
-                  (1, 2)
-                  "one of two answered accepted"
+                  (1, 1)
+                  "one of the one answered refuse item accepted: a one-act item cannot miss, so it is not in the rate (#153)"
 
               Expect.equal (summary.Items.Hits, summary.Items.Of) (2, 5) "items wholly right"
               Expect.equal summary.Errors 2 "two errors"
@@ -334,7 +334,11 @@ let private scorerTests =
                     FightOrders.outcome (item "wolves-fight" [ "refuse:bram"; "refuse:mira" ]) 1 (Ok [ attack ]) ]
 
               let summary = FightOrders.summarise outcomes
-              Expect.equal summary.MissingOrder 2 "two items left Bram out"
+
+              Expect.equal
+                  summary.MissingOrder
+                  1
+                  "one refuse item left Bram out (a one-act item cannot miss, so it is not counted)"
 
               Expect.equal
                   (summary.ImpossibleAccepted.Hits, summary.ImpossibleAccepted.Of)

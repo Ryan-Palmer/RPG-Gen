@@ -166,6 +166,66 @@ let private tidy (piece: string) = String.Join(" ", stripLeading (wordsOf piece)
 /// Rule 6: a piece that starts with an -ing word is kept only when that word holds or wears something.
 let private drawable (piece: string) = not (startsWithIng piece) || holdingWords.Contains(firstWord piece)
 
+/// Relative size: not judgeable from one picture (docs/evals.md "Size words"). Build words (stocky, broad) stay.
+let private sizeWords =
+    set [ "tall"; "short"; "massive"; "huge"; "towering"; "tiny"; "giant"; "enormous"; "small" ]
+
+/// Goes with a size word in front of it ("very tall").
+let private intensifiers = set [ "very"; "extremely"; "unusually"; "exceptionally" ]
+
+/// Nouns that make the words before them a description of the body (not of a thing held or worn).
+let private buildNouns = set [ "frame"; "build"; "stature" ]
+
+let private bodyNouns =
+    set
+        [ "man"
+          "woman"
+          "boy"
+          "girl"
+          "child"
+          "person"
+          "elf"
+          "dwarf"
+          "halfling"
+          "gnome"
+          "human"
+          "orc"
+          "goblin"
+          "figure"
+          "silhouette"
+          "shape"
+          "creature"
+          "beast"
+          "wolf" ]
+    |> Set.union buildNouns
+
+/// Rule 9: a size word at the start of an attribute is dropped when the attribute describes a body (its head noun,
+/// the last word before the first preposition, is a person or creature noun). "tall woman" -> "woman"; "short
+/// sword" and "short copper-red hair" stay. Nothing left, or only a build noun, gives "".
+let private withoutSize (attribute: string) =
+    let words = wordsOf attribute
+    let isSizeOrIntensifier word = sizeWords.Contains(bare word) || intensifiers.Contains(bare word)
+
+    let rest = words |> List.skipWhile isSizeOrIntensifier |> List.skipWhile (fun word -> bare word = "and")
+
+    let head =
+        rest
+        |> List.takeWhile (fun word -> not (prepositions.Contains(bare word)))
+        |> List.tryLast
+        |> Option.map bare
+
+    // An intensifier alone ("very old man") is not a size word: the run in front must hold one.
+    let hasSizeWord =
+        words |> List.takeWhile isSizeOrIntensifier |> List.exists (bare >> sizeWords.Contains)
+
+    match hasSizeWord, head with
+    | true, _ when List.isEmpty rest -> ""
+    | true, Some noun when bodyNouns.Contains noun ->
+        match rest with
+        | [ only ] when buildNouns.Contains(bare only) -> ""
+        | _ -> String.Join(" ", rest)
+    | _ -> attribute
+
 /// Face and hair, and small things worn or on the hands (docs/evals.md "Portrait-only attributes", rules 1 and 2).
 let private detailWords =
     set
@@ -222,7 +282,7 @@ let portraitOnly (attribute: string) =
     let words = Regex.Split(attribute.ToLowerInvariant(), @"[^a-z]+")
     words |> Array.exists detailWords.Contains || position.IsMatch attribute
 
-/// The attributes of a character's text, in text order (docs/evals.md § 3, rules 1-8).
+/// The attributes of a character's text, in text order (docs/evals.md § 3, rules 1-9).
 let attributes (text: string) : string list =
     Regex.Split(text, @"[.;!?]")
     |> List.ofArray
@@ -237,6 +297,7 @@ let attributes (text: string) : string list =
     |> List.filter drawable
     |> List.filter (sensory.IsMatch >> not)
     |> List.map tidy
+    |> List.map withoutSize
     |> List.filter (fun piece -> piece <> "")
     |> List.distinctBy _.ToLowerInvariant()
     |> List.truncate maxAttributes

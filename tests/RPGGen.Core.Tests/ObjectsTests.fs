@@ -42,6 +42,24 @@ let objects =
               allowed "bram" "Bram pays with his silver." "silver"
           }
 
+          test "British spelling and more of the body pass (#148)" {
+              allowed "mira" "Mira tightens her armour." "her armour" // she wears Leather Armor
+              allowed "mira" "Mira tightens the straps of her armour." "armour straps"
+              allowed "mira" "Mira ties back her hair." "her hair"
+              allowed "bram" "Bram strokes his beard." "his beard"
+              allowed "mira" "Mira wipes her face." "her face"
+              // Near misses: still refused, and the refusal shows the thing without the possessive.
+              Expect.equal
+                  (check "mira" "Mira raises her lantern." (Some "her lantern"))
+                  (Some "Mira has no lantern")
+                  "no her"
+
+              Expect.equal
+                  (check "mira" "Mira draws her colourful banner." (Some "her colourful banner"))
+                  (Some "Mira has no colourful banner")
+                  ""
+          }
+
           test "no money when the purse is empty" {
               let broke =
                   { world.Characters[CharacterId "bram"] with
@@ -78,6 +96,44 @@ let objects =
               Expect.isNone (attack "bram" "Bram swings his longsword at the wolf.") "longsword is held"
               Expect.isNone (attack "bram" "Bram attacks the wolf.") "no weapon named"
               Expect.isNone (attack "bram" "Bram grabs a spear from the rack and throws it.") "not his own"
+          }
+
+          test "a foe's weapon the attacker avoids is not the attacker's (#147)" {
+              let attack who input =
+                  let action =
+                      { Actor = CharacterId who
+                        Intent = input
+                        Kind = Attack(CharacterId "wolf", None) }
+
+                  Objects.checkAction world (world.Characters[CharacterId who]) input action None
+
+              Expect.isNone (attack "mira" "Mira ducks his axe and stabs the wolf.") "the foe's axe"
+              Expect.isNone (attack "mira" "Mira ducks under his axe and stabs the wolf.") "under the foe's axe"
+              Expect.isNone (attack "bram" "Bram parries its sword and cuts at the wolf.") "parries its"
+              // Near misses: the attacker's own weapon, which they do not hold, is still refused.
+              Expect.equal (attack "mira" "Mira swings her axe at the wolf.") (Some "Mira has no axe") "her own axe"
+
+              Expect.equal
+                  (attack "mira" "Mira grabs her axe and swings at the wolf.")
+                  (Some "Mira has no axe")
+                  "grabs her own axe"
+
+              Expect.equal
+                  (attack "mira" "Mira ducks his axe and swings her greataxe at the wolf.")
+                  (Some "Mira has no greataxe")
+                  "the next weapon is hers"
+
+              Expect.equal
+                  (attack "bram" "Bram dodges its claws and fires his crossbow at the wolf.")
+                  (Some "Bram has no crossbow")
+                  "dodges, then his own crossbow"
+          }
+
+          test "a bolt with no shooting in the text is not ammunition (#147)" {
+              allowed "bram" "Bram bars the door with the bolt." "the bolt"
+              allowed "mira" "Mira draws the bolt on the gate." "the bolt"
+              refused "bram" "Bram fires his bolts at the wolf." "his bolts"
+              refused "bram" "Bram loads a bolt from his quiver." "his quiver"
           }
 
           test "the copy call is skipped when nothing in the text can mark an object as the actor's own" {

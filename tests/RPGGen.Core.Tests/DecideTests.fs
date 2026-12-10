@@ -51,14 +51,14 @@ let tests =
                     Intent = "Mira lights her torch"
                     Kind = Check("lighting a torch", AbilityCheck Dexterity, difficulty, Normal) }
 
-              Expect.isTrue (Mechanics.settleTrivial (act VeryEasy)).Kind.IsNoRoll "VeryEasy"
-              Expect.equal (Mechanics.settleTrivial (act Easy)) (act Easy) "Easy"
+              Expect.isTrue (Mechanics.settleTrivial world (act VeryEasy)).Kind.IsNoRoll "VeryEasy"
+              Expect.equal (Mechanics.settleTrivial world (act Easy)) (act Easy) "Easy"
 
               let save =
                   { act VeryEasy with
                       Kind = Check("dodging", SavingThrow Dexterity, VeryEasy, Normal) }
 
-              Expect.equal (Mechanics.settleTrivial save) save "a save keeps its roll"
+              Expect.equal (Mechanics.settleTrivial world save) save "a save keeps its roll"
           }
 
           test "the rest verdict needs every order sure and enough mass; settling sets kinds, adds one, never removes" {
@@ -236,11 +236,11 @@ let tests =
                     Intent = "x"
                     Kind = Check("x", check, difficulty, Normal) }
 
-              Expect.isTrue (Mechanics.rollCheckCandidate (act (SkillCheck Arcana) Easy)) "Easy Arcana"
-              Expect.isTrue (Mechanics.rollCheckCandidate (act (AbilityCheck Strength) Easy)) "Easy Strength"
-              Expect.isFalse (Mechanics.rollCheckCandidate (act (SkillCheck Stealth) Easy)) "Stealth"
-              Expect.isFalse (Mechanics.rollCheckCandidate (act (SavingThrow Dexterity) Easy)) "save"
-              Expect.isFalse (Mechanics.rollCheckCandidate (act (SkillCheck Arcana) Medium)) "Medium"
+              Expect.isTrue (Mechanics.rollCheckCandidate world (act (SkillCheck Arcana) Easy)) "Easy Arcana"
+              Expect.isTrue (Mechanics.rollCheckCandidate world (act (AbilityCheck Strength) Easy)) "Easy Strength"
+              Expect.isFalse (Mechanics.rollCheckCandidate world (act (SkillCheck Stealth) Easy)) "Stealth"
+              Expect.isFalse (Mechanics.rollCheckCandidate world (act (SavingThrow Dexterity) Easy)) "save"
+              Expect.isFalse (Mechanics.rollCheckCandidate world (act (SkillCheck Arcana) Medium)) "Medium"
           }
 
           test "the roll is dropped only when both orders are sure, and kept on any missing or thin odds" {

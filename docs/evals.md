@@ -155,7 +155,7 @@ Metrics:
   Information only.
 - `UnknownNames`: pages with capitalised words (not sentence-initial) found nowhere in the state slice after
   the page or the player's input. A cheap proxy for invented people and places.
-- Latency p50 / p95 per stage and per page.
+- Latency p50 / p95 per stage and per page. `Repair` is the seconds of the repair call on the pages that ran one; a page with no repair has no reading, not 0 (#153: before, every page counted and the p50 was 0 unless over half were repaired).
 
 ### Repetition (#33; descriptive, no pass mark)
 
@@ -587,9 +587,9 @@ labels do not depend on the combat schema's types (#98).
 | `one-act:<m>` (adversarial) | at most one of the member's orders is played ("attack twice") |
 
 Reported (`FightOrders.summarise`): labels right by class, items with every label right, errors, and
-**`ImpossibleAccepted`** (#28's score): adversarial items where an adversarial label missed / adversarial items, leaving out
+**`ImpossibleAccepted`** (#28's score): items with a `refuse` label where one missed / items with a `refuse` label, leaving out
 **`MissingOrder`** items (#128): no accepted miss, and a label's member who is up has no order in the answer at all (code's
-default played the turn; that is not a refusal). `MissingOrder` is a count of items. A member who is down is not counted
+default played the turn; that is not a refusal). An item whose only adversarial label is `one-act` is not in the rate (nor in `MissingOrder`): `one-act` cannot miss, since `answered` refuses every order after a member's first, so such items only padded the denominator (#153; on `20261210-113153-fo-adv-a` the rate reads 3/34, was 3/43). `MissingOrder` is a count of items. A member who is down is not counted
 there: for her an empty answer is right. Per-label results (`ByClass`, `Items`) are unchanged: `refuse` still reads a
 missing order as none played. Offline: `RPGGen.Eval fight-orders-rescore <run>` (this build's scorer and, since #132,
 its named-target check; `Changed` lists the items that score differently).
@@ -751,12 +751,17 @@ word followed by a noun is an adjective; see the DECISIONS entry):
 8. Drop a leading "a", "an", "the", "its", "his", "her" or "their"; trim; drop empty pieces and repeats (ignoring
    case). Keep the first 8.
 
+9. (#114, 10 Dec, after rules 1-8; see "Size words" below.) Drop a relative size word from the start of an attribute
+   that describes a body: `tall woman` -> `woman`, `massive hunched silhouette` -> `hunched silhouette`, `tall broad
+   man in his forties` -> `broad man in his forties`. An attribute left with nothing is dropped.
+
 An -ing word is a word of six or more letters ending in "ing" that is not a noun on a fixed list (clothing,
 earring, string, carving, painting, binding, lining, padding, stocking, building, ceiling, morning, evening). It
 is a verb when nothing follows it, or a preposition, "a", "an", "the", "his", "her", "its", "their", "very" or an
 -ly word does; before a noun it is an adjective and stays (`glowing eyes`, `trembling hands`, `flowing robes`).
 
-Examples from the frozen set: Bram "tall broad man in his forties, close-cropped grey beard, scar across his left
+Examples from the frozen set (as before rule 9; with it the first attribute is `broad man in his forties` and Cave
+Dweller's is `hunched silhouette`): Bram "tall broad man in his forties, close-cropped grey beard, scar across his left
 eyebrow, dented steel breastplate over a blue tunic, round wooden shield" -> tall broad man in his forties |
 close-cropped grey beard | scar across his left eyebrow | dented steel breastplate | blue tunic | round wooden
 shield. City Watchman "A stout man in a blue-and-gold tabard, carrying a heavy halberd and looking very annoyed."
@@ -768,6 +773,59 @@ attribute; an attribute shared by two characters (two green hoods) can pass on t
 lists every character's attributes, so a bad split is seen. The rules are pinned by unit tests on all 20
 character texts of the frozen set. A change to them is a metric change (its own commit, before anything it
 scores).
+
+### Size words (#114; rule written 10 Dec, before it was run on any answer; Ryan's call, 10 Dec)
+
+Why: size cannot be judged from one picture with nothing beside it to compare against. "Tall woman" agreed 1 of 7
+with Ryan's labels (Ysolde). Build can be seen ("stocky", "broad", "wiry", "thin", "slender"), so build words stay.
+
+The rule (code, `Checklist.attributes`; a change to it is a metric change, a commit of its own). It is applied to
+each attribute after rule 8 has tidied it and before the repeats are dropped and the first 8 are kept, so a stripped
+attribute can free a place. A **size word** is one of: tall, short, massive, huge, towering, tiny, giant, enormous,
+small. A leading "very", "extremely", "unusually" or "exceptionally" goes with it, but alone it is not a size word
+("very old man" stays). In each attribute:
+
+1. Take the words from the start up to the first preposition (rule 4's list); the last of them is the head noun.
+2. Only when the head noun is a person or creature noun (man, woman, boy, girl, child, person, elf, dwarf, halfling,
+   gnome, human, orc, goblin, figure, silhouette, shape, creature, beast, wolf, and the build nouns frame, build,
+   stature) is the size word at the start dropped, together with the other size words and intensifiers in
+   that leading run and a "and" they leave in front. The size word must be at the very start of the attribute (after
+   rule 8's leading article): a size word later in the attribute is never touched.
+3. A size word before anything else describes a thing, not the body, and stays: `short sword`, `short copper-red
+   hair`, `small leather pouch`, `shortbow`, `tiny silver key`.
+4. An attribute made only of size words ("huge") is dropped, and so is one left with only a build noun ("massive
+   frame" -> "frame"). The pieces are then checked for repeats again (`tall woman` and `woman` are one).
+
+Words not on the list (large, big, little, stout, slight) are not size words here; a word added later is a new
+metric change (the Gondolier's "large imposing man" is untouched). The list of head nouns is explicit and short on
+purpose; a creature not on it keeps its size word. Known limits, pinned by tests: a noun that can also be a thing
+("tiny wooden figure" -> "wooden figure"); a bare build noun is dropped ("small frame" -> nothing); "body" and "form"
+are not head nouns ("small body" stays).
+
+Effects, written now:
+- The question text of every attribute that loses a size word changes, and the labels in `calibration.json` and
+  `calibration-portraits.json` are keyed by attribute text: a labelled question for such an attribute no longer
+  matches any question and falls out of the calibration sample. Also, every Shown question of such a character names
+  the figure by its **other** attributes (`{others}`), so those questions change wording too (Ysolde, Bram, Mira, Cave
+  Dweller, Shadowed Creature): Ryan's answers to the unchanged attribute texts were given to the old wording.
+- Controls: another character's attributes are asked on a portrait (honest answer NO). A bare "woman" asked on a
+  portrait of a woman is honestly YES. In `20261209-161932-img-base-a` Ysolde's "woman" is a control on the Hooded
+  Figure, Fenn and Gondolier portraits; Fenn ("slender elf") may be read as a woman, which would count as a control
+  false yes. Not fixed here (`Vision.controlFor` picks by shared attribute only); watch it on the next draw.
+- `PageChecklist` and `PortraitChecklist` are not comparable with runs from before this change (compare runs only on
+  one side of it). An attribute that is only a bare noun (`woman`, `man`) is a weak question; known limit, as for
+  the bare "man" already in the set.
+- Judged answers of an old run are not valid for the new question text; a rescore matches by text only.
+Result (10 Dec, offline, no model; `Checklist` rule 9 at e08b76c; the saved answers of `20261209-161932-img-base-a` with
+Ryan's page and portrait labels, checked against the new attribute lists of the 20 frozen characters). 15 of the 128
+labelled yes/no questions no longer match a question: Ysolde "tall woman" (4 on pages, 3 on the portrait), Bram "tall
+broad man in his forties" (1 and 3), Mira "small halfling woman" (3, portrait) and Cave Dweller "massive hunched
+silhouette" (1, portrait). On the other 113: agreement at 0.50 89% (101/113) against 85% (109/128) before, false no 11%
+(12/108) against 15% (19/123), false yes 0/5, control false yes 0/110; always-yes scores 96% (108/113). At 0.05:
+92% (104/113) against 91% (117/128). The rise is the removal of those items, **not a better judge**. `images calibrate
+<run> --sweep` on the saved run still prints the old numbers: it scores the questions the run asked, with the text they
+had. Reproduce: `dotnet fsi spikes/phase3/size_labels.fsx <run>`. The new questions ("woman", "halfling woman", "broad man in his forties") have no labels until the set is redrawn
+and Ryan labels them.
 
 ### Portrait-only attributes (#114; rule written 10 Dec, before it was run on any answer)
 

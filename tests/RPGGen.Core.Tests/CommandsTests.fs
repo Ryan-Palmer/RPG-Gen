@@ -235,6 +235,13 @@ let tests =
               Expect.equal (only "/use rope on shortsword").Intent "Mira uses Rope on Shortsword" "on an item"
           }
 
+          test "/use an item on oneself, by name or by a self word (#149)" {
+              Expect.equal (only "/use rope on mira").Intent "Mira uses Rope on Mira" "her own name"
+              Expect.equal (only "/use rope on herself").Intent "Mira uses Rope on Mira" "herself"
+              Expect.equal (only "/use rope on me").Intent "Mira uses Rope on Mira" "me"
+              Expect.equal (only "/use rope on bram").Intent "Mira uses Rope on Bram" "a companion"
+          }
+
           test "/use refuses what is not to hand and targets not here" {
               refused "/use lantern" "Mira has no lantern to hand"
               refused "/use rope on goblin" "there is no goblin here"
