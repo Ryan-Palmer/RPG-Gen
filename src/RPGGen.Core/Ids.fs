@@ -21,10 +21,10 @@ type QuestId = QuestId of string
 [<Struct>]
 type Place = Place of string
 
-/// Where MoveParty takes the party (#137): the id of a place other than the party's, or "new", the place created
-/// latest earlier in the same answer (its id is made from its name when it is applied, so the model cannot name it).
-/// One string with its own enum, like Place: the enum always holds "new", so MoveParty never leaves the schema, even
-/// when the party's place is the only one (#131 b lost it there, and the model then moved an NPC instead).
+/// Where MoveParty takes the party (#137): the id of a place, or "new", the place created latest earlier in the same
+/// answer (its id is made from its name when it is applied, so the model cannot name it). One string with its own
+/// enum, like Place, so a new place can be entered by MoveParty as well as by PartyEntersNow (#131 b took MoveParty
+/// away where the party's place was the only one; the model then moved an NPC and made the place without entering).
 [<Struct>]
 type NextPlace = NextPlace of string
 

@@ -43,9 +43,10 @@ let tests =
                   let towards = enumOf cases["MoveParty"] "toward"
                   Expect.equal (List.last towards) NextPlace.created $"{name}: MoveParty can enter a new place"
 
-                  Expect.isFalse
-                      (towards |> List.contains (Id.location world.PartyLocation))
-                      $"{name}: MoveParty does not offer where the party is"
+                  Expect.equal
+                      towards
+                      ((world.Locations.Keys |> Seq.map Id.location |> Seq.toList) @ [ NextPlace.created ])
+                      $"{name}: MoveParty offers every place (code drops a move to here), then the new one"
 
                   Expect.equal
                       (enumOf cases["MoveCharacter"] "who")
@@ -57,11 +58,15 @@ let tests =
                   Expect.isFalse (described.Contains "\"Quest\"") $"{name}: no quest's goal"
           }
 
-          test "the shore-path fixture: MoveParty offers only the new place, and taking it enters the place" {
+          test "the shore-path fixture: MoveParty offers the new place, and taking it enters the place" {
               let world = Fixtures.world "compass-beach"
               Expect.equal world.Locations.Count 1 "the party's place is the only one"
               let cases = opCases world
-              Expect.equal (enumOf cases["MoveParty"] "toward") [ NextPlace.created ] "only 'new'"
+
+              Expect.equal
+                  (enumOf cases["MoveParty"] "toward")
+                  [ Id.location world.PartyLocation; NextPlace.created ]
+                  "here, or the new place"
 
               // The reverted run's answer shape, with the move written as the schema now offers it: the place is made
               // without entering it, and MoveParty "new" (here written first) takes the party in.

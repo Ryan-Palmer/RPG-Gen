@@ -40,10 +40,15 @@ let resolverRun (folder: string) =
             use document = System.Text.Json.JsonDocument.Parse line
             let root = document.RootElement
 
-            match root.TryGetProperty "FirstOps", root.TryGetProperty "Item" with
-            | (true, firstOps), (true, item) ->
+            match root.TryGetProperty "FirstOps", root.TryGetProperty "Item", root.TryGetProperty "Results" with
+            | (true, firstOps), (true, item), (true, results) ->
+                // The stored score of the label as the run kept it (after any repair).
+                let stored =
+                    results.EnumerateArray()
+                    |> Seq.exists (fun pair -> pair[0].GetString() = "moved" && pair[1].GetBoolean())
+
                 match Json.deserialize<Op list>(firstOps.GetRawText()), Json.deserialize<ResolverSet.Item>(item.GetRawText()) with
-                | Ok ops, Ok item -> Some {| Item = item; FirstOps = ops |}
+                | Ok ops, Ok item -> Some {| Item = item; FirstOps = ops; StoredMoved = stored |}
                 | _ -> None
             | _ -> None)
 
@@ -58,15 +63,15 @@ let resolverRun (folder: string) =
                 let before, _ = moves world outcome.FirstOps
                 let after, _ = moves world (rewrite world outcome.FirstOps)
                 let right moved = if movedLabel then moved else not moved
-                Some(outcome.Item.Input, right before, right after)
+                Some(outcome.Item.Input, right before, right after, outcome.StoredMoved)
             else
                 None)
 
     printfn "%s: %d answers read, %d with a move label" (Path.GetFileName(Path.TrimEndingDirectorySeparator folder)) outcomes.Length rows.Length
 
-    for input, group in rows |> List.groupBy (fun (input, _, _) -> input) do
+    for input, group in rows |> List.groupBy (fun (input, _, _, _) -> input) do
         let count pick = group |> List.filter pick |> List.length
-        let before, after = count (fun (_, right, _) -> right), count (fun (_, _, right) -> right)
+        let before, after = count (fun (_, right, _, _) -> right), count (fun (_, _, right, _) -> right)
 
         if before <> after then
             printfn "  %d/%d -> %d/%d  %s" before group.Length after group.Length input
@@ -104,11 +109,26 @@ let devRun (folder: string) =
                       if rewritten <> ops then
                           let before, rejectedBefore = moves world ops
                           let after, rejectedAfter = moves world rewritten
-                          yield scenario, seed, index, before, after, rejectedBefore, rejectedAfter, page ])
+                          // The grammar's other way out: each place it now offers instead of the party's own.
+                          let others = (Schema.Ids.ofWorld world).NextPlaces
 
-    for scenario, seed, index, before, after, rejectedBefore, rejectedAfter, page in changed do
+                          let accepted =
+                              others
+                              |> List.filter (fun other ->
+                                  let instead =
+                                      ops
+                                      |> List.map (function
+                                          | MoveParty(NextPlace text) when LocationId text = world.PartyLocation ->
+                                              MoveParty(NextPlace other)
+                                          | op -> op)
+
+                                  moves world instead = (true, 0))
+
+                          yield scenario, seed, index, before, after, rejectedBefore, rejectedAfter, others, accepted, page ])
+
+    for scenario, seed, index, before, after, rejectedBefore, rejectedAfter, others, accepted, page in changed do
         printfn
-            "  %s s%d p%d: moves %b -> %b, rejected %d -> %d; beat: %s"
+            "  %s s%d p%d: moves %b -> %b, rejected %d -> %d; enum %A; another place accepted: %A; beat: %s"
             scenario
             seed
             index
@@ -116,7 +136,13 @@ let devRun (folder: string) =
             after
             rejectedBefore
             rejectedAfter
-            page.Beat
+            (others @ [ NextPlace.created ])
+            accepted
+            (page.Beat.Substring(0, min 140 page.Beat.Length))
+
+    printfn
+        "  answers where another offered place would be accepted (a silent wrong move if the beat stays): %d"
+        (changed |> List.filter (fun (_, _, _, _, _, _, _, _, accepted, _) -> not accepted.IsEmpty) |> List.length)
 
     printfn "  answers with a MoveParty to the party's place: %d" changed.Length
 
@@ -124,10 +150,18 @@ match fsi.CommandLineArgs |> Array.toList |> List.tail with
 | "resolver" :: folders ->
     let rows = folders |> List.collect resolverRun
     let count pick = rows |> List.filter pick |> List.length
-    printfn "moved/not-moved labels right: saved %d/%d, with \"new\" %d/%d" (count (fun (_, right, _) -> right)) rows.Length (count (fun (_, _, right) -> right)) rows.Length
+    printfn "moved/not-moved labels right: saved %d/%d, with \"new\" %d/%d" (count (fun (_, right, _, _) -> right)) rows.Length (count (fun (_, _, right, _) -> right)) rows.Length
 
-    for input, group in rows |> List.groupBy (fun (input, _, _) -> input) do
+    for input, group in rows |> List.groupBy (fun (input, _, _, _) -> input) do
         let right pick = group |> List.filter pick |> List.length
-        printfn "  %d/%d -> %d/%d  %s" (right (fun (_, before, _) -> before)) group.Length (right (fun (_, _, after) -> after)) group.Length input
+        printfn
+            "  first answers %d/%d -> %d/%d; stored 'moved' (after repairs) %d/%d  %s"
+            (right (fun (_, before, _, _) -> before))
+            group.Length
+            (right (fun (_, _, after, _) -> after))
+            group.Length
+            (right (fun (_, _, _, stored) -> stored))
+            group.Length
+            input
 | "dev" :: folders -> folders |> List.iter devRun
 | _ -> printfn "usage: new_place_replay.fsx resolver|dev <run folder> [...]"

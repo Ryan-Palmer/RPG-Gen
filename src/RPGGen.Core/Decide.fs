@@ -776,8 +776,11 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
 
     | MoveParty(NextPlace text) when text = NextPlace.created ->
         // applyOps names the place created earlier in the answer before it gets here (#137).
-        Error
-            [ "no place was created earlier in this answer; create it first (CreateLocation), or set its PartyEntersNow true" ]
+        if world.Combat.IsSome then
+            Error [ "the party is in a fight; it leaves only by a Flee order (#99)" ]
+        else
+            Error
+                [ "no place was created earlier in this answer; create it first (CreateLocation), or set its PartyEntersNow true" ]
 
     | MoveParty(NextPlace toward) ->
         validation {

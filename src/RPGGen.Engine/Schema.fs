@@ -32,7 +32,9 @@ type Ids =
         Attacks: string list
         /// `OwnerId` (the plotter's clocks, #30): the living non-players; the enum always starts with "nobody".
         Owners: string list
-        /// `NextPlace` (MoveParty, #137): the places other than the party's; the enum always ends with "new".
+        /// `NextPlace` (MoveParty, #137): every place, then "new". The party's own place stays (code drops a move there,
+        /// #131): offered only other places, the model took one it never meant (offline, 8 of 19 such answers in
+        /// `20261210-172124-131-dev-head` would have moved the party, unseen by any rejection).
         NextPlaces: string list
     }
 
@@ -57,11 +59,7 @@ type Ids =
             Items = world.Items.Values |> Seq.filter live |> Seq.map (fun item -> Id.item item.Id) |> Seq.toList
             Locations = world.Locations.Keys |> Seq.map Id.location |> Seq.toList
             Quests = world.Quests.Keys |> Seq.map Id.quest |> Seq.toList
-            NextPlaces =
-                world.Locations.Keys
-                |> Seq.filter (fun id -> id <> world.PartyLocation)
-                |> Seq.map Id.location
-                |> Seq.toList }
+            NextPlaces = world.Locations.Keys |> Seq.map Id.location |> Seq.toList }
 
     /// The ids for one call in a fight: the world's, plus the role lists. `side` is whoever gives the orders
     /// (PartySide for the combat Interpreter, FoeSide for the Tactician); their targets are the other side's.

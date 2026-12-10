@@ -409,6 +409,11 @@ let fleeTests =
               Expect.isTrue (refused (MoveCharacter(greyId, Place "ledge-cave"))) "a combatant"
               Expect.isTrue (refused (MoveParty(NextPlace(Id.location cave)))) "the party"
               Expect.isFalse (refused (MoveCharacter(tamId, Place "ledge-cave"))) "a bystander may move"
+
+              // MoveParty "new" with no place made gives the fight's reason, not "create it first" (#137).
+              match Decide.decide (ctx [ 9 ]) world (MoveParty(NextPlace NextPlace.created)) with
+              | Error errors -> Expect.stringContains (String.concat " " errors) "fight" "the fight's reason"
+              | Ok _ -> failtest "the party left a fight"
           } ]
 
 let private causes (current: World) (ids: CharacterId list) : Decide.Ctx =
