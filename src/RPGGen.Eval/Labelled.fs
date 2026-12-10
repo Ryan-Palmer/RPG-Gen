@@ -227,7 +227,7 @@ let summarise (outcomes: Outcome list) =
 /// after the checks of the build that made it.
 let recheck (world: World) (input: string) (actions: PlannedAction list) =
     Spellcasting.refuseUnknown world input actions
-    |> Spellcasting.refuseMismatch input
+    |> Spellcasting.refuseMismatch world input
     |> Targets.refuseAbsent world (Prompts.stateSlice world []) input
     |> List.map (fun action ->
         if action.Kind.IsImpossible || Objects.mayCue input then

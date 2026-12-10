@@ -426,9 +426,47 @@ type private Asked =
     /// Some other words that may name a spell: up to the first four, lower case ("cone of cold", "mage armour").
     | Unnamed of string list
 
-/// What the player's words ask to cast, for each "cast" outside quotes; left out when the words name no spell at all
-/// ("casts a spell", "casts her magic", "casts at the bandit").
-let private askedFor (input: string) =
+/// Where clauses start: after sentence marks and commas, and at a joining word ("and", "then", "while", "but", "as").
+let private clauseBreak =
+    Regex(@"[.!?;,]|\b(?:and|then|while|but|as)\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+
+/// The party member named first in a piece of text, and where.
+let private firstNamedAt (party: Character list) (text: string) =
+    party
+    |> List.choose (fun character -> namedAt character text |> Option.map (fun at -> at, character))
+    |> List.sortBy fst
+    |> List.tryHead
+
+/// The party member named first in a piece of text.
+let private firstNamed (party: Character list) (text: string) = firstNamedAt party text |> Option.map snd
+
+/// The text cut into clauses at `clauseBreak`.
+let private clauses (text: string) =
+    let starts =
+        0 :: (clauseBreak.Matches text |> Seq.map (fun found -> found.Index + found.Length) |> Seq.toList)
+
+    List.zip starts ((starts |> List.tail) @ [ text.Length ])
+    |> List.map (fun (first, last) -> text.Substring(first, max 0 (last - first)))
+
+/// Who casts at `cue` (#162): the party member named first in the nearest clause up to the cue that names one, so
+/// "Fenn casts fire bolt and Ysolde heals Bram" gives Fenn, and "Wren sneaks to Bram's side and casts fire bolt" gives
+/// Wren. None when the words name no party member before the cue.
+let private casterAt (party: Character list) (voice: string) (cue: int) =
+    clauses (voice.Substring(0, cue)) |> List.rev |> List.tryPick (firstNamed party)
+
+/// The party members the words make act: each named first in some clause and followed there by more words
+/// ("Ysolde" in "Ysolde casts sanctuary on Fenn"; Fenn is only acted on, and so is Wren in "on Bram and Wren").
+let private subjects (party: Character list) (voice: string) =
+    clauses voice
+    |> List.choose (fun clause ->
+        firstNamedAt party clause
+        |> Option.filter (fun (at, _) -> Regex.IsMatch(clause.Substring at, @"^[\w'-]+\W+[a-zA-Z]"))
+        |> Option.map (fun (_, character) -> character.Id))
+    |> Set.ofList
+
+/// What the player's words ask to cast, for each "cast" outside quotes, with who casts it (`casterAt`); left out when
+/// the words name no spell at all ("casts a spell", "casts her magic", "casts at the bandit").
+let private askedFor (party: Character list) (input: string) =
     let voice = Cues.outsideQuotes input
 
     castCue.Matches voice
@@ -436,20 +474,40 @@ let private askedFor (input: string) =
     |> List.choose (fun cue ->
         let after = voice.Substring(cue.Index + cue.Length)
 
-        match spellAtStart after with
-        | Some spell -> Some(Named spell)
-        | None ->
-            let words =
-                Regex.Matches(after.ToLowerInvariant(), "[a-z']+")
-                |> Seq.map _.Value
-                |> Seq.truncate 4
-                |> Seq.toList
+        let asked =
+            match spellAtStart after with
+            | Some spell -> Some(Named spell)
+            | None ->
+                let words =
+                    Regex.Matches(after.ToLowerInvariant(), "[a-z']+")
+                    |> Seq.map _.Value
+                    |> Seq.truncate 4
+                    |> Seq.toList
 
-            match words with
-            | [] -> None
-            | first :: _ when openingWords.Contains first -> None
-            | _ when words |> List.exists genericWords.Contains -> None
-            | _ -> Some(Unnamed words))
+                match words with
+                | [] -> None
+                | first :: _ when openingWords.Contains first -> None
+                | _ when words |> List.exists genericWords.Contains -> None
+                | _ -> Some(Unnamed words)
+
+        asked |> Option.map (fun asked -> casterAt party voice cue.Index |> Option.map _.Id, asked))
+
+/// The SRD spells the text names by their full names, longest first, a word in one name never counted for another:
+/// "shield of faith" names Shield of Faith, not Shield (#162), "lightning bolt" names Lightning Bolt, not Light.
+let private namedSpells (text: string) =
+    spellsByName
+    |> List.fold
+        (fun (words: string, found) spell ->
+            let named = wordsOf spell.Name
+            let together = " " + named.Trim().Replace(" ", "") + " "
+
+            if words.Contains named || words.Contains together then
+                words.Replace(named, " # ").Replace(together, " # "), spell.Key :: found
+            else
+                words, found)
+        (wordsOf text, [])
+    |> snd
+    |> Set.ofList
 
 /// Loose words for the spell: one of them shares its first four letters or more with a word of the name ("mage armour"
 /// for Mage Armor, "a blessing" for Bless, "fire at the guard" for Fire Bolt). "Cone of cold" shares none with Fire Bolt.
@@ -464,31 +522,45 @@ let private loosely (words: string list) (name: string) =
 
 /// The spell check's other half (#119): the cast kind's spell is an enum of the party's known spells, so a cast the
 /// words ask for by a name nobody here knows ("Fenn casts cone of cold") can only come back as some other spell. A
-/// cast becomes Impossible when the words name a spell after "cast" and name the chosen one nowhere: not by its whole
-/// name, and not loosely after a "cast" whose words are not an SRD name. A cast the words leave open ("Ysolde casts a
-/// healing spell on Fenn") is kept.
-let refuseMismatch (input: string) (actions: PlannedAction list) =
-    let asked = askedFor input
+/// cast becomes Impossible when the words name a spell after a "cast" of its own caster's (#162: "Fenn casts fire bolt
+/// and Ysolde heals Bram" does not refuse Ysolde's Cure Wounds; a "cast" naming nobody before it counts for every
+/// caster, and every "cast" counts for a caster the words do not make act, as Fenn in "Ysolde casts sanctuary on
+/// Fenn") and name the chosen one nowhere: not by its whole name (Shield is not named in "shield of faith"), and not
+/// loosely after such a "cast" whose words are not an SRD name. A cast the words leave open ("Ysolde casts a healing
+/// spell on Fenn") is kept.
+let refuseMismatch (world: World) (input: string) (actions: PlannedAction list) =
+    let party = world.Party |> List.choose world.Characters.TryFind
+    let asked = askedFor party input
+    let named = namedSpells input
+    let acting = subjects party (Cues.outsideQuotes input)
 
     actions
     |> List.map (fun action ->
         match action.Kind with
-        | Cast(chosen, _) when not asked.IsEmpty ->
-            let name =
-                Spells.tryFind (Id.spell chosen) |> Option.map _.Name |> Option.defaultValue (Id.spell chosen)
+        | Cast(chosen, _) ->
+            let own =
+                asked
+                |> List.choose (fun (caster, asked) ->
+                    if not (acting.Contains action.Actor) || caster |> Option.forall ((=) action.Actor) then
+                        Some asked
+                    else
+                        None)
+
+            let key = Id.spell chosen
+            let name = Spells.tryFind key |> Option.map _.Name |> Option.defaultValue key
 
             let looseMatch =
-                asked
+                own
                 |> List.exists (function
                     | Unnamed words -> loosely words name
                     | Named _ -> false)
 
-            if names input name || looseMatch then
+            if own.IsEmpty || named.Contains key || looseMatch then
                 action
             else
                 let reason =
                     match
-                        asked
+                        own
                         |> List.tryPick (function
                             | Named spell -> Some spell
                             | Unnamed _ -> None)

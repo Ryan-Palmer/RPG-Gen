@@ -1199,7 +1199,7 @@ let castKind =
 
 let private chosen input spell =
     [ cast "wren" input spell [ "wolf" ] ]
-    |> Spellcasting.refuseMismatch input
+    |> Spellcasting.refuseMismatch casters input
     |> List.map (fun action ->
         match action.Kind with
         | Impossible reason -> Some reason
@@ -1260,7 +1260,78 @@ let mismatch =
                     Intent = "Wren stabs the wolf"
                     Kind = Attack(wolfId, None) }
 
-              Expect.equal (Spellcasting.refuseMismatch "Wren casts cone of cold." [ attack ]) [ attack ] ""
+              Expect.equal (Spellcasting.refuseMismatch casters "Wren casts cone of cold." [ attack ]) [ attack ] ""
+          }
+
+          test "one character's spell words do not refuse another's cast (#162)" {
+              let cora input spell =
+                  [ cast "cora" input spell [ "bram" ] ]
+                  |> Spellcasting.refuseMismatch casters input
+                  |> List.map _.Kind
+
+              let cure = [ ActionKind.Cast(SpellId "cure-wounds", [ CharacterId "bram" ]) ]
+
+              Expect.equal (cora "Wren casts fire bolt at the wolf and Cora heals Bram." "cure-wounds") cure "fire bolt"
+              Expect.equal (cora "Bram casts the net; Cora heals Bram." "cure-wounds") cure "the net"
+
+              Expect.equal
+                  (cora "Wren sneaks to Bram's side and casts sleep. Cora heals Bram." "cure-wounds")
+                  cure
+                  "Wren's"
+
+              // The caster's own words still count, and a "cast" that names nobody counts for everyone.
+              Expect.equal
+                  (chosen "Wren casts magic missile at the wolf and Cora heals Bram." "fire-bolt")
+                  (Some "the words ask for Magic Missile, not Fire Bolt")
+                  "Wren's own"
+
+              Expect.equal
+                  (chosen "Cora heals Bram while Wren casts magic missile at the wolf." "fire-bolt")
+                  (Some "the words ask for Magic Missile, not Fire Bolt")
+                  "named after another"
+
+              Expect.equal
+                  (chosen "Then casts magic missile at the wolf." "fire-bolt")
+                  (Some "the words ask for Magic Missile, not Fire Bolt")
+                  "nobody named"
+
+              // A member the words only act on, or do not name, is held to every "cast".
+              Expect.equal
+                  (chosen "Cora casts bless on Wren." "fire-bolt")
+                  (Some "the words ask for Bless, not Fire Bolt")
+                  "Wren is only blessed"
+
+              Expect.equal
+                  (chosen "Cora casts bless on Bram." "fire-bolt")
+                  (Some "the words ask for Bless, not Fire Bolt")
+                  "Wren is not named"
+
+              Expect.equal
+                  (chosen "Cora casts bless on Bram and Wren." "fire-bolt")
+                  (Some "the words ask for Bless, not Fire Bolt")
+                  "Wren is blessed too"
+          }
+
+          test "a shorter spell name inside a longer one is not named (#162)" {
+              let cora input spell =
+                  [ cast "cora" input spell [ "bram" ] ]
+                  |> Spellcasting.refuseMismatch casters input
+                  |> List.map _.Kind
+
+              Expect.equal
+                  (cora "Cora casts shield of faith on Bram." "shield")
+                  [ Impossible "the words ask for Shield of Faith, not Shield" ]
+                  "Shield"
+
+              Expect.equal
+                  (cora "Cora casts mass healing word." "healing-word")
+                  [ Impossible "the words ask for Mass Healing Word, not Healing Word" ]
+                  "Healing Word"
+
+              Expect.equal
+                  (cora "Cora casts shield of faith on Bram." "shield-of-faith")
+                  [ ActionKind.Cast(SpellId "shield-of-faith", [ CharacterId "bram" ]) ]
+                  "the named spell"
           } ]
 
 // ---------- a cast on a round page (#119) ----------
