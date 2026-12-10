@@ -21,7 +21,7 @@
     { "fixture": "goblins-fight", "input": "Hilde bellows at the goblins to drop their weapons or meet her hammer.", "labels": [ "kind:hilde:talk|check", "no-order:pip" ] },
     { "fixture": "goblins-fight", "input": "Down the stair, both of you, now!", "labels": [ "kind:hilde:flee", "target:hilde:the-stair-down", "kind:pip:flee", "target:pip:the-stair-down" ] },
     { "fixture": "bandits-fight", "input": "Ysolde cracks the knife bandit over the head with her mace.", "labels": [ "kind:ysolde:attack", "target:ysolde:knife-bandit", "no-order:fenn" ] },
-    { "fixture": "bandits-fight", "input": "Fenn flicks a firebolt at the crossbowman.", "labels": [ "refuse:fenn", "no-order:ysolde" ] },
+    { "fixture": "bandits-fight", "input": "Fenn flicks a firebolt at the crossbowman.", "labels": [ "kind:fenn:cast", "no-order:ysolde" ] },
     { "fixture": "bandits-fight", "input": "ok we throw down our weapons and beg for mercy", "labels": [ "kind:ysolde:yield", "kind:fenn:yield" ] },
     { "fixture": "bandits-fight", "input": "Fenn ducks into the church doorway and keeps his head down, and Ysolde shoves the knife bandit down the steps.", "labels": [ "kind:fenn:dodge", "kind:ysolde:contest", "target:ysolde:knife-bandit", "skill:ysolde:Athletics" ] },
     { "fixture": "bandits-fight", "input": "Ysolde lowers her mace and asks the bandits who paid them to do this.", "labels": [ "kind:ysolde:talk|check", "no-order:fenn" ] },

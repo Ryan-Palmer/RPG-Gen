@@ -1619,6 +1619,16 @@ let resolvedKeys = effects |> List.map (fun (key, _, _, _) -> key)
 
 let tryFind (key: string) = spells |> List.tryFind (fun spell -> spell.Key = key)
 
+/// The spell is aimed against its targets (#119): a spell attack, a forced save or darts. Healing and narrated spells
+/// are not (a narrated spell's harm, if any, is the story's).
+let harms (spell: SpellData) =
+    match spell.Effect with
+    | SpellAttack _
+    | ForcedSave _
+    | AutoHit _ -> true
+    | Healing _
+    | Narrated -> false
+
 // ---------- class spellcasting (the class features tables) ----------
 
 type CasterKind =

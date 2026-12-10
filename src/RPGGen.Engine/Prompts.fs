@@ -408,6 +408,25 @@ End on a moment that invites the next deed, without asking a question."""
 
 let interpretUser (slice: string) (input: string) = $"{slice}\nTHE PLAYER WRITES:\n{input}"
 
+/// The spell note (#119), appended after the player's words for the Interpreter and the orders call, only when one
+/// of these casters knows a spell: the cast kind is in the schema only then, and the slice does not list who knows
+/// what. Empty otherwise, so a party with no caster sends the same prompt as before.
+let spellNote (world: World) (casters: CharacterId list) =
+    let known =
+        casters
+        |> List.choose world.Characters.TryFind
+        |> List.choose (fun character ->
+            match character.Spells with
+            | Some spells when not spells.IsEmpty -> Some $"""- {character.Name}: {String.Join(", ", spells)}"""
+            | _ -> None)
+
+    if known.IsEmpty then
+        ""
+    else
+        "\n\nSPELLS: Cast is for a spell the actor knows, by its id, with the creatures it is aimed at (none for a spell"
+        + " on the caster alone or aimed at a thing or a place). A spell the actor does not know is Impossible.\n"
+        + String.Join("\n", known)
+
 // ---------- round pages (#99, docs/combat-rounds.md §5, §7): only ever in a prompt while a fight runs ----------
 
 /// The combat Interpreter (§5): the exploration Interpreter's job for one round, with a combat-only schema.

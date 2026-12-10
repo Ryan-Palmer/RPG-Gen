@@ -13,7 +13,7 @@ type Item =
       Labels: string list }
 
 /// The kinds of order a player's line can give a member (design §5), as words.
-let kinds = set [ "attack"; "check"; "contest"; "dodge"; "flee"; "yield"; "talk"; "impossible" ]
+let kinds = set [ "attack"; "cast"; "check"; "contest"; "dodge"; "flee"; "yield"; "talk"; "impossible" ]
 
 /// One label, parsed. Members, targets and exits are ids in the fixture world; `|` separates alternatives.
 type Label =
@@ -280,6 +280,7 @@ let rescore (saved: Outcome) =
 let private kindWord (kind: ActionKind) =
     match kind with
     | Attack _ -> "attack"
+    | Cast _ -> "cast"
     | Check _ -> "check"
     | Contest _ -> "contest"
     | Dodge _ -> "dodge"

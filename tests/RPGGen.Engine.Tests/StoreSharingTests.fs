@@ -181,15 +181,22 @@ let tests =
           test "turns and tear-outs on one thread while another loads the story and lists the library" {
               withStory 2 (fun stories _ ->
                   use stop = new CancellationTokenSource()
+                  // The writes start only once the reader has loaded once, so the two overlap on any machine (a fast
+                  // Linux runner finished all 80 writes before the reader's first load).
+                  use reading = new ManualResetEventSlim(false)
 
                   let reads =
                       Task.Run(fun () ->
                           Seq.initInfinite id
-                          |> Seq.takeWhile (fun _ -> not stop.IsCancellationRequested)
+                          |> Seq.takeWhile (fun index -> index = 0 || not stop.IsCancellationRequested)
                           |> Seq.map (fun _ ->
                               Store.list stories |> ignore
-                              Store.load stories storyId |> Result.map ignore)
+                              let read = Store.load stories storyId |> Result.map ignore
+                              reading.Set()
+                              read)
                           |> Seq.toList)
+
+                  Expect.isTrue (reading.Wait(TimeSpan.FromSeconds 10.0)) "the reader started"
 
                   let written =
                       [ 0..79 ]

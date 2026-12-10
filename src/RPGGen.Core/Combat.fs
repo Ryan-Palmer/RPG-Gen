@@ -217,6 +217,15 @@ module Combat =
     /// the foes' orders that leaves out downed party members (D2, as `foeTarget` does).
     let targets (world: World) (combat: Combat) (side: Side) = standingOn world combat (otherSide side) |> List.map _.Id
 
+    /// Whom a spell may be aimed at (#119): everyone in the order who is here and not dead, on either side (the downed
+    /// included, to be healed), in initiative order.
+    let fighters (world: World) (combat: Combat) =
+        combat.Order
+        |> List.filter (fun combatant ->
+            world.Characters.TryFind combatant.Id
+            |> Option.exists (fun character -> character.Life <> Dead && character.Location = world.PartyLocation))
+        |> List.map _.Id
+
     /// The names of the attack lines of every foe in the fight, in initiative order, each once.
     let attackNames (world: World) (combat: Combat) =
         combat.Order
@@ -805,6 +814,36 @@ module Combat =
             | _ -> add state (Refused(actor.Id, "the opponent is not here")) []
         | Attack(targetId, weapon) ->
             attackTurn rng start standingAtStart state attacker actor order.Intent targetId weapon
+        // A cast (#119): code's guards and `Decide.cast`, every die from the caster's stream. No zones yet (§8.2's
+        // range to zone is not built) and no Dodge Disadvantage on a spell attack (`Decide.cast` takes no sources).
+        | Cast(spell, targets) ->
+            let combat = currentCombat state start
+
+            let ally (target: Character) =
+                match combatantOf combat target.Id with
+                | Some combatant -> combatant.Side = attacker.Side
+                | None -> attacker.Side = PartySide && target.Kind = PlayerCharacter
+
+            let cast state targets =
+                match Mechanics.castSpell rng world actor order.Intent ally spell targets with
+                | Error reason -> add state (Refused(actor.Id, reason)) []
+                | Ok(rolls, events) ->
+                    // The events with the first roll; a cast always has one (`castSpell`).
+                    rolls
+                    |> List.mapi (fun index roll -> roll, (if index = 0 then events else []))
+                    |> List.fold (fun state (roll, events) -> add state roll events) state
+
+            // A harmful spell at one foe who fell earlier this round goes to another, as an attack does (`attackTurn`).
+            match harmfulCast order.Kind, attacker.Side with
+            | Some [ target ], PartySide when
+                standingAtStart.Contains target
+                && combatantOf combat target |> Option.exists (fun other -> other.Side = FoeSide)
+                && not (standing world target)
+                ->
+                match partyRetarget world combat with
+                | Some other -> cast (fallback state attacker.Id) [ other ]
+                | None -> add (fallback state attacker.Id) (Skipped(attacker.Id, "no foe left standing")) []
+            | _ -> cast state targets
 
     /// Where the party flees this round (§3.2: the party leaves together): Ok when every party member who can act
     /// has a Flee order through the same visible exit from here; otherwise the reason each Flee order is refused.
@@ -1048,16 +1087,22 @@ module Combat =
     let partyAttacks (storySeed: uint64) (page: int) (world: World) (actions: PlannedAction list) =
         let party (action: PlannedAction) = world.Party |> List.contains action.Actor
 
-        if not (actions |> List.exists (fun action -> party action && action.Kind.IsAttack)) then
+        let aggressive (action: PlannedAction) = action.Kind.IsAttack || (harmfulCast action.Kind).IsSome
+
+        if not (actions |> List.exists (fun action -> party action && aggressive action)) then
             []
         else
             let dry = Mechanics.run (Rng.forKey storySeed page "fight-start") world (actions |> List.filter party)
 
-            dry.Rolls
-            |> List.choose (function
-                | Attacked(_, target, _, _, _, _, _, _) -> Some target
-                | _ -> None)
-            |> List.distinct
+            let struck =
+                dry.Rolls
+                |> List.choose (function
+                    | Attacked(_, target, _, _, _, _, _, _) -> Some target
+                    | _ -> None)
+                |> List.distinct
+
+            // The targets of a harmful cast that passed (#119; a save spell rolls no attack), after those struck.
+            struck @ (dry.Attacked |> Set.toList |> List.filter (fun id -> not (List.contains id struck)))
 
     /// The foes a party attack brings into the fight (§3.1): the attacked first, Close (they were within reach), then
     /// every other present, living, Hostile NonPlayer, Near; cut to `maxCombatants` with the party. Nobody attacked:
