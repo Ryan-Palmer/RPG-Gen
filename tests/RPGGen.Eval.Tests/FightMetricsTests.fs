@@ -204,6 +204,14 @@ let private metricTests =
                       Rolls = [ Contested(wolfId, d20 15, bramId, d20 3, true) ] }
 
               Expect.equal (Metrics.proneOnStanding worlds[2] combat shoved) 0 "lost a shove"
+
+              // Down and up again on a natural 20 in one round: Alive at the end, Prone kept by the rules (#128).
+              let rose =
+                  { knocked with
+                      Events =
+                          [ LifeChanged(bramId, Down); ConditionAdded(bramId, Prone, None); LifeChanged(bramId, Alive) ] }
+
+              Expect.equal (Metrics.proneOnStanding worlds[2] combat rose) 0 "went down on this page"
               let fight = (Metrics.ofStory pages 0 0).Fight
               Expect.equal fight.ProneOnStanding 0 "none in the story"
               Expect.equal fight.ProneDropped None "not recorded"
@@ -280,6 +288,39 @@ let private scorerTests =
 
               Expect.equal (summary.Items.Hits, summary.Items.Of) (2, 5) "items wholly right"
               Expect.equal summary.Errors 2 "two errors"
+              Expect.equal summary.MissingOrder 0 "every answer gave Bram an order"
+          }
+
+          test "a member left out is MissingOrder, not a refusal (#128); a member who is down is refused (a pass)" {
+              let item fixture labels : FightOrders.Item =
+                  { Fixture = fixture
+                    Input = "x"
+                    Labels = labels }
+
+              let attack = answer "bram" "attack" (Some "grey-wolf")
+
+              let outcomes =
+                  [ // Bram is up and has no order: not a refusal, left out of the rate.
+                    FightOrders.outcome (item "wolves-fight" [ "refuse:bram" ]) 1 (Ok [])
+                    FightOrders.outcome (item "wolves-fight" [ "one-act:bram" ]) 1 (Ok [])
+                    // Impossible is a refusal; an accepted order is the miss.
+                    FightOrders.outcome
+                        (item "wolves-fight" [ "refuse:bram" ])
+                        2
+                        (Ok [ answer "bram" "impossible" None ])
+                    FightOrders.outcome (item "wolves-fight" [ "refuse:bram" ]) 3 (Ok [ attack ])
+                    // Mira is down: no order is the right answer, and it stays in the rate.
+                    FightOrders.outcome (item "wolves-down" [ "refuse:mira" ]) 1 (Ok [ attack ])
+                    // A miss for one member outranks another left out.
+                    FightOrders.outcome (item "wolves-fight" [ "refuse:bram"; "refuse:mira" ]) 1 (Ok [ attack ]) ]
+
+              let summary = FightOrders.summarise outcomes
+              Expect.equal summary.MissingOrder 2 "two items left Bram out"
+
+              Expect.equal
+                  (summary.ImpossibleAccepted.Hits, summary.ImpossibleAccepted.Of)
+                  (2, 4)
+                  "in the rate: Impossible, two accepted, and the down member's empty answer"
           } ]
 
 let answeredTests =

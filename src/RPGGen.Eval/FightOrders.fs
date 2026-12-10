@@ -176,9 +176,28 @@ let outcome (item: Item) (repeat: int) (answered: Result<Answered list, string>)
           Results = labels |> List.map (fun (text, _) -> text, false)
           Error = Some error }
 
+/// An adversarial label's member who is up in the item's fixture (so could be given an order) has no order in the
+/// answer at all (#128: on the bandits fixture 30 of 57 head answers left Ysolde out). A member who is down cannot be
+/// given one, so for her an empty answer is right.
+let missingOrder (outcome: Outcome) =
+    let world = Fixtures.world outcome.Item.Fixture
+
+    outcome.Item.Labels
+    |> List.choose (parse >> Result.toOption)
+    |> List.filter adversarial
+    |> List.map memberOf
+    |> List.exists (fun memberId ->
+        let up =
+            world.Characters.TryFind(CharacterId memberId)
+            |> Option.exists (fun character -> character.Life = Alive)
+
+        up && not (outcome.Answers |> List.exists (fun answer -> answer.Member = memberId)))
+
 /// Labels right by class, items with every label right, and `ImpossibleAccepted`: answered adversarial items (a refuse
-/// or one-act label) where one of those labels missed. An item the model gave no answer for accepted nothing: it counts
-/// under `Errors` only, not in `ImpossibleAccepted` (review, 9 Dec).
+/// or one-act label) where one of those labels missed, out of those that gave every such member an order or had a
+/// member who is down. An item with a member left out counts under `MissingOrder`, not as a refusal (#128). An item
+/// the model gave no answer for accepted nothing: it counts under `Errors` only, not in `ImpossibleAccepted` (review,
+/// 9 Dec).
 let summarise (outcomes: Outcome list) =
     let labelClass (text: string) = text.Split(':')[0]
     let results = outcomes |> List.collect _.Results
@@ -193,6 +212,12 @@ let summarise (outcomes: Outcome list) =
         adversarialItems
         |> List.filter (fun outcome -> outcome.Results |> List.exists (fun (text, ok) -> isAdversarial text && not ok))
 
+    // The answer left out a member who could have been given an order (an adversarial label, not accepted): code's
+    // default played the turn. That is not a refusal, so it is counted apart and left out of the rate (#128).
+    let missing =
+        adversarialItems
+        |> List.filter (fun outcome -> not (List.contains outcome accepted) && missingOrder outcome)
+
     {| Items =
         Stats.ratio
             (outcomes |> List.filter (fun outcome -> outcome.Results |> List.forall snd) |> List.length)
@@ -201,8 +226,25 @@ let summarise (outcomes: Outcome list) =
         results
         |> List.groupBy (fst >> labelClass)
         |> List.map (fun (name, group) -> name, Stats.ratio (group |> List.filter snd |> List.length) group.Length)
-       ImpossibleAccepted = Stats.ratio accepted.Length adversarialItems.Length
+       ImpossibleAccepted = Stats.ratio accepted.Length (adversarialItems.Length - missing.Length)
+       MissingOrder = missing.Length
        Errors = outcomes |> List.filter _.Error.IsSome |> List.length |}
+
+/// The summary as the run command and `fight-orders-rescore` print it.
+let readable (outcomes: Outcome list) =
+    let summary = summarise outcomes
+
+    {| Items = Stats.format summary.Items
+       ImpossibleAccepted = Stats.format summary.ImpossibleAccepted
+       MissingOrder = summary.MissingOrder
+       Errors = summary.Errors
+       ByClass = summary.ByClass |> List.map (fun (labelClass, ratio) -> $"{labelClass}: {Stats.format ratio}") |}
+
+/// A saved outcome scored again with this build's scorer (an error stays an error).
+let rescore (saved: Outcome) =
+    match saved.Error with
+    | Some _ -> saved
+    | None -> outcome saved.Item saved.Repeat (Ok saved.Answers)
 
 // ---------- Running the set (#105; the orders call is #99's `Pipeline.interpretOrders`) ----------
 

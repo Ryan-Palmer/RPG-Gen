@@ -133,19 +133,12 @@ let fightOrders (set: string) (args: string list) =
             for outcome in outcomes do
                 File.AppendAllText(Path.Combine(folder, "outcomes.jsonl"), Json.serialize outcome + "\n")
 
-            let summary = FightOrders.summarise outcomes
-
             let report =
                 {| RunId = runId
                    Set = set
                    Repeats = repeats
                    Model = model
-                   Readable =
-                    {| Items = Stats.format summary.Items
-                       ImpossibleAccepted = Stats.format summary.ImpossibleAccepted
-                       Errors = summary.Errors
-                       ByClass =
-                        summary.ByClass |> List.map (fun (labelClass, ratio) -> $"{labelClass}: {Stats.format ratio}") |}
+                   Readable = FightOrders.readable outcomes
                    Misses =
                     outcomes
                     |> List.filter (fun outcome -> outcome.Results |> List.exists (snd >> not))
@@ -300,6 +293,29 @@ let main argv =
         // Story metrics recomputed from a saved run's pages (no model calls); a folder name or a path.
         let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
         Runner.rescore folder (flag "--out" rest |> Option.defaultValue (Path.Combine(folder, "rescore.json")))
+    | "fight-orders-rescore" :: run :: rest ->
+        // A saved fight orders run (outcomes.jsonl) rescored with this build's scorer (no model); a folder name or a path.
+        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
+
+        let before =
+            File.ReadLines(Path.Combine(folder, "outcomes.jsonl"))
+            |> Seq.filter (String.IsNullOrWhiteSpace >> not)
+            |> Seq.map (fun line ->
+                match Json.deserialize<FightOrders.Outcome> line with
+                | Ok outcome -> outcome
+                | Error error -> failwith $"bad outcome line: {error}")
+            |> List.ofSeq
+
+        let report =
+            {| Run = Path.GetFileName folder
+               Before = FightOrders.readable before
+               After = FightOrders.readable (before |> List.map FightOrders.rescore) |}
+
+        let json = JsonSerializer.Serialize(report, Runner.reportOptions)
+
+        flag "--out" rest |> Option.iter (fun out -> File.WriteAllText(out, json))
+        printfn "%s" json
+        0
     | "labelled-rescore" :: run :: _ ->
         // A saved Interpreter run rescored with this build's code checks and rules (Labelled.rescore; no model).
         let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
