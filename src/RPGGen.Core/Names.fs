@@ -1,0 +1,135 @@
+/// Who counts as the same person, and who counts as a person at all: names compared ignoring case, numbers, filler
+/// words and order, and the kinds, roles and looks that are not names. The Recreations metric (Eval) scores the fault;
+/// Decide refuses it (#55).
+module RPGGen.Core.Names
+
+open System.Text.RegularExpressions
+
+let private fillers = set [ "the"; "a"; "an" ]
+
+/// A name's words ignoring case, numbers, "the"/"a"/"an" and order: "The Chapel Keeper 2" -> "chapel keeper".
+let nameKey (name: string) =
+    Regex.Matches(name.ToLowerInvariant(), "[a-z']+")
+    |> Seq.map _.Value
+    |> Seq.filter (fillers.Contains >> not)
+    |> Seq.sort
+    |> String.concat " "
+
+/// Words that describe a kind, a role or a look, not a person (docs/evals.md, Recreations, 9 Dec, #58): the SRD
+/// stat block keys and names, plus the creature, role and descriptor words the saved dev runs use in names.
+let private genericWords =
+    let statBlockWords =
+        Srd.statBlocks
+        |> List.collect (fun block -> [ block.Key; block.Name ])
+        |> List.collect (fun text -> Regex.Matches(text.ToLowerInvariant(), "[a-z]+") |> Seq.map _.Value |> Seq.toList)
+
+    let listed =
+        [ // kinds
+          "goblin"
+          "wolf"
+          "skeleton"
+          "zombie"
+          "rat"
+          "spider"
+          "bandit"
+          "thug"
+          "cultist"
+          "ghoul"
+          "beast"
+          "bear"
+          "boar"
+          "orc"
+          "kobold"
+          "bat"
+          "crab"
+          "snake"
+          "scout"
+          "ogre"
+          "dwarf"
+          "guard"
+          "monster"
+          "creature"
+          "predator"
+          "horror"
+          "sentry"
+          "warrior"
+          "captain"
+          "noble"
+          "priest"
+          "knight"
+          "commoner"
+          // roles and kinds of person
+          "man"
+          "woman"
+          "person"
+          "stranger"
+          "figure"
+          "silhouette"
+          "thief"
+          "intruder"
+          "scavenger"
+          "gondolier"
+          "fisherman"
+          "officer"
+          "customs"
+          "keeper"
+          "watcher"
+          "whistler"
+          "dweller"
+          "lurker"
+          "stalker"
+          "skulker"
+          "skitterer"
+          "crawler"
+          "shadow"
+          "cloak"
+          "hermit"
+          "local"
+          "villager"
+          "merchant"
+          "sailor"
+          "dockworker"
+          // looks and places
+          "old"
+          "young"
+          "dread"
+          "dreadful"
+          "shadowy"
+          "shadowed"
+          "shadows"
+          "wet"
+          "pale"
+          "grey"
+          "gray"
+          "black"
+          "hooded"
+          "veiled"
+          "black-veiled"
+          "watchful"
+          "scraping"
+          "scavenging"
+          "drowned"
+          "cave"
+          "woods"
+          "salt"
+          "silent"
+          "weary"
+          "grizzled"
+          "large"
+          "small"
+          "lean"
+          "hungry"
+          "quiet"
+          "weathered"
+          "lone"
+          "lost" ]
+
+    set (statBlockWords @ listed)
+
+/// A named person: a name with at least one word that is not generic. "Goblin", "Goblin 2", "Cave Dweller",
+/// "Hooded Figure", "The Watcher" and "Gondolier" are kinds, roles or epithets; "Barnaby" and "Old Man Kaelen" are
+/// names. (The stat block is no test: every NPC has one, a commoner when none is chosen.)
+let isNamedPerson (name: string) =
+    Regex.Matches(name.ToLowerInvariant(), "[a-z]+")
+    |> Seq.map _.Value
+    |> Seq.exists (fun word -> not (fillers.Contains word) && not (genericWords.Contains word))
