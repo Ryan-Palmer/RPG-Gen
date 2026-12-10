@@ -50,6 +50,16 @@ type ExitId = ExitId of string
 [<Struct>]
 type AttackName = AttackName of string
 
+/// Anyone in the fight's order who is here and not dead, on either side: whom a spell may be aimed at (a foe, an ally
+/// to heal, the caster).
+[<Struct>]
+type FighterId = FighterId of string
+
+/// An SRD spell key ("fire-bolt") that a party member who can act knows (#119). One list per call, not per caster: a
+/// schema gives every field of one id type the same enum; `Decide.cast` refuses a spell the actor does not know.
+[<Struct>]
+type SpellId = SpellId of string
+
 /// A union case the model never writes: stored and played by code, left out of every generated model schema
 /// (Engine `Schema.fs`). Keeps the exploration schemas byte-identical when combat cases join a stored union.
 [<AttributeUsage(AttributeTargets.All, AllowMultiple = false)>]
@@ -109,6 +119,8 @@ module Id =
     let ofTarget (TargetId id) = CharacterId id
     let ofExit (ExitId id) = LocationId id
     let attackName (AttackName name) = name
+    let ofFighter (FighterId id) = CharacterId id
+    let spell (SpellId key) = key
 
     let entity =
         function

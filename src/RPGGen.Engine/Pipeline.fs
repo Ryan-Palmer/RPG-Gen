@@ -316,7 +316,7 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                 engine.Interpreter
                 "Interpretation"
                 schema
-                (Prompts.interpretUser slice input)
+                (Prompts.interpretUser slice input + Prompts.spellNote world world.Party)
                 ct
 
         engine.Calls.Enqueue call
@@ -327,6 +327,7 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                 interpretation.Actions
                 |> Mechanics.dropUnasked world input
                 |> Spellcasting.refuseUnknown world input
+                |> Spellcasting.refuseMismatch input
                 |> Targets.refuseAbsent world slice input
                 |> List.map (partyOnly world >> Mechanics.settleTrivial))
         with
@@ -409,7 +410,7 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
 
 /// The combat Interpreter (#99, docs/combat-rounds.md §5): the player's words as one order per party member for this
 /// round, with the combat-only schema (`Orders.RoundOrders`, role ids from `Schema.Ids.forFight`). Then, as outside a
-/// fight: `dropUnasked` (and `dropForTheFallen`, #116), the named-target check (#132), the party only, `settleTrivial` and the object check. No roll or rest check: a round has no
+/// fight: `dropUnasked` (and `dropForTheFallen`, #116), the spell checks (#119), the named-target check (#132), the party only, `settleTrivial` and the object check. No roll or rest check: a round has no
 /// rests, and every act in a fight is worth its roll. Nobody able to act: no call and no orders.
 let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: string) (input: string) ct =
     task {
@@ -425,7 +426,10 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: stri
             // recording, 9 Dec). Code still refuses a second order for one member.
             let schema = Schema.forType<Orders.RoundOrders> ids |> Schema.capTopList "Orders" ids.Members.Length
 
-            let prompt = Prompts.ordersUser slice (Prompts.roundBlock world fight) input
+            let prompt =
+                Prompts.ordersUser slice (Prompts.roundBlock world fight) input
+                + Prompts.spellNote world (ids.Members |> List.map CharacterId)
+
             let! result, _, call = Llm.runJson<Orders.RoundOrders> engine.Orders "RoundOrders" schema prompt ct
             engine.Calls.Enqueue call
 
@@ -436,6 +440,10 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: stri
                     |> List.map Orders.toAction
                     |> Mechanics.dropUnasked world input
                     |> Mechanics.dropForTheFallen world input
+                    // The spell checks, as outside a fight (#119): an unknown spell, or a cast the words ask for
+                    // by another name.
+                    |> Spellcasting.refuseUnknown world input
+                    |> Spellcasting.refuseMismatch input
                     |> Targets.refuseAbsent world slice input
                     |> List.map (partyOnly world >> Mechanics.settleTrivial))
             with

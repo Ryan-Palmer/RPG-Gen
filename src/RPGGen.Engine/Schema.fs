@@ -30,6 +30,11 @@ type Ids =
         Exits: string list
         /// `AttackName`: the fight's foes' attack lines.
         Attacks: string list
+        /// `FighterId`: anyone in the fight here and not dead, on either side (a spell's targets).
+        Fighters: string list
+        /// `SpellId`: the spells the party knows (#119; in a fight, the members who can act), each once, sorted. Empty
+        /// for a party with no caster, which drops the cast kind and leaves the schema as it was.
+        Spells: string list
     }
 
     static member Empty =
@@ -41,7 +46,17 @@ type Ids =
           Foes = []
           Targets = []
           Exits = []
-          Attacks = [] }
+          Attacks = []
+          Fighters = []
+          Spells = [] }
+
+    /// The spells these characters know, each once, sorted.
+    static member spellsOf (world: World) (casters: CharacterId list) =
+        casters
+        |> List.choose world.Characters.TryFind
+        |> List.collect (fun character -> character.Spells |> Option.map Set.toList |> Option.defaultValue [])
+        |> List.distinct
+        |> List.sort
 
     static member ofWorld(world: World) =
         let live (item: Item) = not (item.Tags.Contains "destroyed")
@@ -50,7 +65,8 @@ type Ids =
             Characters = world.Characters.Keys |> Seq.map Id.character |> Seq.toList
             Items = world.Items.Values |> Seq.filter live |> Seq.map (fun item -> Id.item item.Id) |> Seq.toList
             Locations = world.Locations.Keys |> Seq.map Id.location |> Seq.toList
-            Quests = world.Quests.Keys |> Seq.map Id.quest |> Seq.toList }
+            Quests = world.Quests.Keys |> Seq.map Id.quest |> Seq.toList
+            Spells = Ids.spellsOf world world.Party }
 
     /// The ids for one call in a fight: the world's, plus the role lists. `side` is whoever gives the orders
     /// (PartySide for the combat Interpreter, FoeSide for the Tactician); their targets are the other side's.
@@ -62,7 +78,9 @@ type Ids =
             Foes = Combat.actors world combat FoeSide |> characters
             Targets = Combat.targets world combat side |> characters
             Exits = Commands.exits world |> List.map (fun exit -> Id.location exit.To) |> List.distinct
-            Attacks = Combat.attackNames world combat }
+            Attacks = Combat.attackNames world combat
+            Fighters = Combat.fighters world combat |> characters
+            Spells = Ids.spellsOf world (Combat.actors world combat PartySide) }
 
 /// A JSON object with its properties in this order (the order is part of the schema text, and so of the cassette).
 let private node (props: (string * JsonNode) list) = JsonObject(props |> List.map KeyValuePair) :> JsonNode
@@ -107,6 +125,8 @@ let private idEnum (ids: Ids) (dataType: Type) =
     elif dataType = typeof<TargetId> then Some ids.Targets
     elif dataType = typeof<ExitId> then Some ids.Exits
     elif dataType = typeof<AttackName> then Some ids.Attacks
+    elif dataType = typeof<FighterId> then Some ids.Fighters
+    elif dataType = typeof<SpellId> then Some ids.Spells
     else None
 
 /// The ids of one call and the union cases it hides on top of the `[<ModelHidden>]` ones (a union type and a case

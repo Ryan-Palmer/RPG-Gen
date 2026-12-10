@@ -314,3 +314,84 @@ let refuseUnknown (world: World) (input: string) (actions: PlannedAction list) =
         match refusals.TryFind action.Actor with
         | Some reason when not action.Kind.IsImpossible -> { action with Kind = Impossible reason }
         | _ -> action)
+
+/// Words just after "cast" that name no spell: "casts a healing spell", "casts her magic", "casts at the bandit".
+let private genericWords =
+    set [ "spell"; "spells"; "magic"; "cantrip"; "cantrips"; "prayer"; "ritual"; "incantation"; "charm" ]
+
+let private openingWords =
+    set
+        [ "his"
+          "her"
+          "their"
+          "its"
+          "my"
+          "our"
+          "your"
+          "at"
+          "on"
+          "upon"
+          "toward"
+          "towards"
+          "against"
+          "over"
+          "into"
+          "again"
+          "it"
+          "them"
+          "something"
+          "whatever" ]
+
+/// Letters only, lower case, so "Hunter's Mark" and "hunters mark" match.
+let private squeeze (text: string) = String(text.ToLowerInvariant() |> Seq.filter Char.IsLetter |> Seq.toArray)
+
+/// What the player's words ask to cast, for each "cast" outside quotes: Some spell for an SRD spell name, None for a
+/// name code does not know ("cone of cold"); left out when the words name no spell at all.
+let private askedFor (input: string) =
+    let voice = Cues.outsideQuotes input
+
+    castCue.Matches voice
+    |> Seq.toList
+    |> List.choose (fun cue ->
+        let after = voice.Substring(cue.Index + cue.Length)
+
+        match spellAtStart after with
+        | Some spell -> Some(Some spell)
+        | None ->
+            let words =
+                Regex.Matches(after.ToLowerInvariant(), "[a-z']+")
+                |> Seq.map _.Value
+                |> Seq.truncate 4
+                |> Seq.toList
+
+            match words with
+            | [] -> None
+            | first :: _ when openingWords.Contains first -> None
+            | _ when words |> List.exists genericWords.Contains -> None
+            | _ -> Some None)
+
+/// The spell check's other half (#119): the cast kind's spell is an enum of the party's known spells, so a cast the
+/// words ask for by a name nobody here knows ("Fenn casts cone of cold") can only come back as some other spell. A
+/// cast whose spell the words do not name anywhere, when they name a spell after "cast", becomes Impossible. A cast
+/// the words leave open ("Ysolde casts a healing spell on Fenn") is kept.
+let refuseMismatch (input: string) (actions: PlannedAction list) =
+    let asked = askedFor input
+    let words = squeeze input
+
+    actions
+    |> List.map (fun action ->
+        match action.Kind with
+        | Cast(chosen, _) when not asked.IsEmpty ->
+            let name =
+                Spells.tryFind (Id.spell chosen) |> Option.map _.Name |> Option.defaultValue (Id.spell chosen)
+
+            if words.Contains(squeeze name) then
+                action
+            else
+                let reason =
+                    match asked |> List.choose id with
+                    | spell :: _ -> $"the words ask for {spell.Name}, not {name}"
+                    | [] -> $"the words ask for a spell other than {name}"
+
+                { action with Kind = Impossible reason }
+        | _ -> action)

@@ -1,0 +1,128 @@
+/// The cast kind in the model schemas (#119): the spell enum, who may be targeted in a fight, the spell note, and a
+/// party with no caster left byte-identical (the compass snapshots in FightSchemaTests).
+module RPGGen.Engine.Tests.CastSchemaTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Engine.Tests.Snapshot
+
+let private opened (spec: Setup.OpeningSpec) =
+    match Setup.opening spec with
+    | Ok events -> Evolve.fold Evolve.empty events
+    | Error errors -> failwithf "%A" errors
+
+/// The drowned bell's party: Ysolde the cleric and Fenn the wizard.
+let private bell = opened Samples.drownedBell
+
+let private compass = opened Samples.compass
+
+let private ysolde = CharacterId "ysolde"
+let private fenn = CharacterId "fenn"
+let private banditId = CharacterId "bandit"
+
+/// The bell party in a fight with a bandit (Near).
+let private bellFight =
+    let ctx: Decide.Ctx =
+        { Rng = Rng.fixedRolls [ 4 ]
+          AttackedThisPage = Set.empty
+          MayStopFighting = Set.empty }
+
+    let built, _, rejected =
+        Decide.applyOps
+            ctx
+            bell
+            [ CreateCharacter
+                  { Name = "Bandit"
+                    Concept = "bandit"
+                    Visual = "bandit"
+                    Description = "bandit"
+                    StatBlock = Some "bandit"
+                    Attitude = Hostile
+                    Place = Place "here"
+                    Carrying = [] } ]
+
+    if not rejected.IsEmpty then
+        failwithf "rejected: %A" rejected
+
+    let combatant id side initiative zone =
+        { Id = id
+          Side = side
+          Initiative = initiative
+          Zone = zone }
+
+    Evolve.fold
+        built
+        [ FightBegan
+              { Round = 1
+                Order =
+                  [ combatant fenn PartySide 16 None
+                    combatant banditId FoeSide 12 (Some Near)
+                    combatant ysolde PartySide 8 None ]
+                Timers = []
+                StartedOnPage = 1 } ]
+
+let private combat (world: World) = world.Combat |> Option.defaultWith (fun () -> failtest "a fight is in progress")
+
+let private known (world: World) id = world.Characters[id].Spells |> Option.defaultValue Set.empty |> Set.toList
+
+[<Tests>]
+let tests =
+    testList
+        "the cast kind in the schemas (#119)"
+        [ test "a party with no caster has no cast kind and no spell note" {
+              let ids = Schema.Ids.ofWorld compass
+              Expect.isEmpty ids.Spells "no spells"
+              Expect.isFalse (Schema.casesWithIds<ActionKind> ids |> List.contains "Cast") "no Cast"
+              Expect.equal (Prompts.spellNote compass compass.Party) "" "no note"
+          }
+
+          test "the spell enum is the party's known spells, each once, sorted" {
+              let ids = Schema.Ids.ofWorld bell
+
+              Expect.equal ids.Spells (known bell ysolde @ known bell fenn |> List.distinct |> List.sort) "union"
+              Expect.isNonEmpty (known bell ysolde) "Ysolde knows spells"
+              Expect.isNonEmpty (known bell fenn) "Fenn knows spells"
+
+              Expect.equal
+                  (Schema.casesWithIds<ActionKind> ids)
+                  [ "Check"; "Contest"; "Attack"; "Cast"; "TakeRest"; "NoRoll"; "Impossible" ]
+                  "Cast after Attack"
+          }
+
+          test "the caster party's Interpreter schema (snapshot)" {
+              snapshot "bell-interpretation.schema.json" (Schema.forType<Interpretation>(Schema.Ids.ofWorld bell))
+          }
+
+          test "in a fight, spells are those of the members who can act; anyone here may be a target" {
+              let fenceless =
+                  { bellFight with
+                      Characters = bellFight.Characters.Change(fenn, Option.map (fun fenn -> { fenn with Life = Down })) }
+
+              let ids = Schema.Ids.forFight PartySide fenceless (combat fenceless)
+              Expect.equal ids.Spells (known bell ysolde |> List.sort) "Fenn is down"
+              Expect.equal ids.Fighters [ "fenn"; "bandit"; "ysolde" ] "the downed may be healed"
+          }
+
+          test "the caster party's round orders schema (snapshot)" {
+              let ids = Schema.Ids.forFight PartySide bellFight (combat bellFight)
+              snapshot "bell-round-orders.schema.json" (Schema.forType<Orders.RoundOrders> ids)
+          }
+
+          test "the spell note lists each caster's own spells" {
+              let note = Prompts.spellNote bell bell.Party
+              Expect.stringStarts note "\n\nSPELLS: Cast is for a spell the actor knows" "the rule"
+
+              Expect.stringContains note $"""- Ysolde: {System.String.Join(", ", known bell ysolde)}""" "Ysolde's"
+
+              Expect.stringContains note $"""- Fenn: {System.String.Join(", ", known bell fenn)}""" "Fenn's"
+          }
+
+          test "a cast order becomes a cast action on world ids" {
+              let order: Orders.Order =
+                  { Actor = MemberId "ysolde"
+                    Intent = "Ysolde heals Fenn"
+                    Kind = Orders.OrderKind.Cast(SpellId "healing-word", [ FighterId "fenn" ]) }
+
+              Expect.equal (Orders.toAction order).Kind (Cast(SpellId "healing-word", [ fenn ])) ""
+          } ]

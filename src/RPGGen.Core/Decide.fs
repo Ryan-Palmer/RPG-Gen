@@ -1141,7 +1141,10 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
             do!
                 require
                     [ amount > 0, "amount must be positive"
-                      resource.Current >= amount, $"{character.Name} has only {resource.Current} {name}" ]
+                      resource.Current >= amount, $"{character.Name} has only {resource.Current} {name}"
+                      // A slot is spent by the cast itself (#119), never by an op.
+                      not (name = Spellcasting.pactPool || name.StartsWith "spell-slots-"),
+                      "spell slots are spent by casting, not by an op" ]
 
             return [ ResourceSet(character.Id, name, resource.Current - amount) ]
         }

@@ -20,6 +20,9 @@ type ActionKind =
     /// Opposed roll, e.g. Stealth against a guard's Perception, Athletics against Athletics to grapple.
     | Contest of check: CheckKind * opponent: CharacterId * opposing: CheckKind
     | Attack of target: CharacterId * weapon: ItemId option // None = unarmed strike or natural weapon
+    /// A spell the actor knows (#119), at its own level; code checks and rolls it (`Decide.cast`). No targets for a
+    /// spell on the caster alone. Only in the schema when a party member knows a spell (an empty enum drops it).
+    | Cast of spell: SpellId * targets: CharacterId list
     | TakeRest of kind: RestKind
     /// Talking, looking, moving somewhere safe, trivial acts.
     | NoRoll of reason: string
@@ -54,6 +57,13 @@ module ActionKinds =
         | Attack _ -> true
         | _ -> false
 
+    /// A spell aimed against its targets (`Spells.harms`): Some of its targets. Unknown spells harm
+    /// nobody here (`Decide.cast` refuses them).
+    let harmfulCast (kind: ActionKind) =
+        match kind with
+        | Cast(spell, targets) when Spells.tryFind (Id.spell spell) |> Option.exists Spells.harms -> Some targets
+        | _ -> None
+
 /// Party actions come from the Interpreter; in Phase 5 foes' actions (chosen by the model, rolled by code) use the
 /// same type, so a combat round is just a longer action list, stored in initiative order. The fight's order of battle
 /// (World.Combat) says whose side each actor is on.
@@ -74,6 +84,9 @@ module Orders =
     [<RequireQualifiedAccess>]
     type OrderKind =
         | Attack of target: TargetId * weapon: ItemId option
+        /// A spell the actor knows (#119; §8.2), on anyone in the fight (an ally to heal, a foe), or nobody for a
+        /// spell on the caster alone.
+        | Cast of spell: SpellId * targets: FighterId list
         /// No advantage field (#116): the orders call set Disadvantage on all 37 round-page checks of the 9 Dec combat
         /// runs; code rolls them Normal, and conditions add their own (Checks).
         | Check of reason: string * check: CheckKind * difficulty: Difficulty
@@ -115,6 +128,7 @@ module Orders =
         let kind =
             match order.Kind with
             | OrderKind.Attack(target, weapon) -> Attack(Id.ofTarget target, weapon)
+            | OrderKind.Cast(spell, targets) -> Cast(spell, targets |> List.map Id.ofFighter)
             | OrderKind.Check(reason, check, difficulty) -> Check(reason, check, difficulty, Normal)
             | OrderKind.Contest(check, opponent, opposing) -> Contest(check, Id.ofTarget opponent, opposing)
             | OrderKind.Dodge reason -> Dodge reason
