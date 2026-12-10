@@ -135,14 +135,17 @@ let stuckRuns (stuck: bool option list) =
 
     (if current > 0 then current :: finished else finished) |> List.rev
 
-/// A party member failed a check or lost a contest on the page. A missed attack is not counted: the fight goes on.
-let failedRoll (party: CharacterId list) (page: Page) =
-    page.Rolls
+/// A party member failed a check or lost a contest among `rolls`. A missed attack is not counted: the fight goes on.
+let failed (party: CharacterId list) (rolls: RollResult list) =
+    rolls
     |> List.exists (fun roll ->
         match roll with
         | Checked(actor, _, _, _, false)
         | Contested(actor, _, _, _, false) -> List.contains actor party
         | _ -> false)
+
+/// A party member failed a check or lost a contest on the page (`failed`).
+let failedRoll (party: CharacterId list) (page: Page) = failed party page.Rolls
 
 /// One turn page's three tests.
 type TurnFlags =
