@@ -35,7 +35,8 @@ type RoundPlay =
         Defaulted: CharacterId list
         /// Foe turns whose order code changed (`RoundOutcome.Fallbacks` on the foe side; "foefallbacks").
         FoeFallbacks: int
-        /// The round: initiative rolls first on round 1, then the turns; FightBegan first among the events.
+        /// The round: initiative rolls first on round 1, then the turns; on round 1 the events start with the foes
+        /// turning Hostile (if any were not), then FightBegan.
         Outcome: RoundOutcome
     }
 
@@ -327,7 +328,8 @@ module Combat =
                              | Attack(target, weapon) when action.Actor = combatant.Id -> Some(target, weapon)
                              | _ -> None)
                          |> Option.filter (fun (target, _) ->
-                             combatantOf combat target |> Option.exists (fun foe -> foe.Side = FoeSide)
+                             combatantOf combat target
+                             |> Option.exists (fun foe -> foe.Side = FoeSide && (outOfFight world foe).IsNone)
                              && standing world target)
                          |> Option.map (fun (target, weapon) ->
                              $"{name combatant.Id} keeps attacking {name target}", Attack(target, weapon))
@@ -807,7 +809,11 @@ module Combat =
 
     /// Who dodged last round (its orders), still protected until their own turn this round.
     let lastDodgers (lastRound: PlannedAction list) =
-        lastRound |> List.filter _.Kind.IsDodge |> List.map _.Actor |> Set.ofList
+        lastRound
+        |> List.distinctBy _.Actor // a second order was refused, never played
+        |> List.filter _.Kind.IsDodge
+        |> List.map _.Actor
+        |> Set.ofList
 
     /// Play a round page: on round 1 (`world` has no fight and `foes` is not empty) the fight starts first, with
     /// initiative; then every combatant without an order gets code's default (`withDefaults`; `lastRound` is the

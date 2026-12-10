@@ -505,9 +505,10 @@ let private roundTests =
                   "a Stunned dodger has no Dodge (and is easier to hit)"
 
               Expect.equal
-                  (Combat.lastDodgers [ dodge bramId; attack wolfId bramId None ])
+                  (Combat.lastDodgers
+                      [ dodge bramId; attack wolfId bramId None; attack miraId wolfId None; dodge miraId ])
                   (set [ bramId ])
-                  "last round's dodgers come from its orders"
+                  "last round's dodgers come from its played orders (Mira's second order was refused)"
           }
 
           test "melee moves in from Near; from Far the turn is spent closing" {

@@ -429,6 +429,13 @@ let endingTests =
               Expect.isFalse (two.Orders |> List.exists (fun order -> order.Actor = greyId)) "no default order"
               Expect.isFalse (Combat.targets ready (two.Fight) PartySide |> List.contains greyId) "no target"
 
+              let lastRound = [ act miraId "Mira stabs the Grey Wolf" (Attack(greyId, swordOf miraId arena)) ]
+              let again = Combat.playRound 11UL 4 ready [] lastRound [] |> Option.get
+
+              Expect.isFalse
+                  (again.Orders |> List.exists (fun order -> order.Kind = Attack(greyId, swordOf miraId arena)))
+                  "Mira's default does not go back to a foe that yielded"
+
               let won = two.Outcome.World |> fresh miraId |> kill wolfId
               let closing = Combat.close won
               Expect.equal closing.Head (FightEnded FightEnd.Won) "won by a kill and a yield"
