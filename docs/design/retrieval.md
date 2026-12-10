@@ -39,8 +39,8 @@ are never read. A page's narration is not embedded: its words are prose, and the
 
 The embedder is `text-embedding-nomic-embed-text-v1.5` in LM Studio (`/v1/embeddings`), through
 Microsoft.Extensions.AI's `IEmbeddingGenerator<string, Embedding<float32>>` over the OpenAI client. Its model card
-asks for a task prefix, so documents are sent as `search_document: <text>` and the query as `search_query: <text>`.
-Vectors have 768 numbers.
+(huggingface.co/nomic-ai/nomic-embed-text-v1.5, read 10 Dec) says every text must carry a task prefix, so documents
+are sent as `search_document: <text>` and the query as `search_query: <text>`. Vectors have 768 numbers.
 
 ## 3. What may be recalled (candidates)
 
@@ -160,27 +160,30 @@ request is as before: the compass and skirmish cassettes replay with no new reco
 - Scorecard counts from each page's `Timings` (all 0 with the switch off): turn pages with something recalled,
   items, characters, candidates under the floor, failures, and `recall` seconds. An arm that is on but silent must
   not read as "no effect".
-- `recall <run> [--lexical] [--floors]`: retrieval alone over a saved run, no Gemma. It prints each turn page's
-  recalled section (for hand reads), the counts, and `EvidenceRecalled`: of the quiz's questions from page 8 whose
+- `recall <run> [--lexical] [--floors]`: retrieval alone over a saved run, no Gemma. It writes each turn page's
+  recalled section (`recall.txt`, for hand reads), the counts, and `EvidenceRecalled`: of the quiz's questions whose
   evidence page has left the slice, the share where that page or the entry that covers it is recalled.
   `--lexical` uses the word-hash test embedder (no LM Studio): the offline baseline. `--floors` prints the
   counts at each floor from 0.3 to 0.8.
 
-**What the quiz can show.** In both saved quiz runs every miss from page 8 is a `Visited` question whose answer is
-NO (a place made but never reached): 10 of 15 wrong with the chronicle, 13 of 15 with every page's line; the other
-35 questions are all right. A recalled page that names such a place is likely to push towards YES. So the quiz
+**What the quiz can show.** In both saved quiz runs (`20261210-155712-quiz-chron`, `-155723-quiz-chron-full`) every
+miss from page 8 is a `Visited` question whose answer is NO (a place made but never reached): 10 of 15 wrong with
+the chronicle, 13 of 15 with every page's line; the other 35 questions are all right
+(`spikes/phase6/recall_offline.fsx misses`). A recalled page that names such a place is likely to push towards YES. So the quiz
 has almost nothing for retrieval to win, and one kind it can lose.
 
 **Marks, written before any run:**
 
 - Quiz from page 8, paired on the same stories (`--recall` against plain): right within 5 points (the #29 mark).
   `Visited` NO is reported apart and is not expected to improve. No gain is promised.
-- `EvidenceRecalled` with nomic above the `--lexical` baseline at the chosen floor. Information the first time.
+- `EvidenceRecalled` (`All`) with nomic at its chosen floor above 27/50, the word-hash row at floor 0.5; the
+  word-hash row at 0.3 (32/50) is reported beside it. The two embedders' scores are on different scales, so the
+  floors themselves do not compare. Information the first time.
 - Long and dev stories, new against head: `TurnFailures` 0; no invariant violations; `OpRejectionFirst`,
   `RepairRate`, `GameWords`, `LengthOk` inside head's band; `StuckPages` and `Stalls` within noise;
   `Recreations` no higher; `RepetitionAcross` within noise (Holly's parroting, through the beat).
-- Recall counts on the long run: something recalled on at least a third of the turn pages after page 8, and
-  failures 0. Otherwise the arm is silent and gives no verdict.
+- Recall counts on the long run (scorecard `Recall`): `Recalled.Hits` at least a third of `WithCandidates`, and
+  `Failures` 0. Otherwise the arm is silent and gives no verdict.
 - Latency: turn p50 at most 0.3 s above head; `recall` p50 and p95 reported.
 - Hand read: the first 20 recalled sections of the long run (by scenario, seed, page): is each item about the
   action, and does the page keep to it or contradict it?
@@ -190,9 +193,17 @@ has almost nothing for retrieval to win, and one kind it can lose.
 One session. Nothing here loads a second large model. Stop before `judge-story`: `ModelGuard.alone` refuses a second
 loaded model, so unload the embedder first.
 
+**Two strings are unverified** (no `lms` command was run while this was built): the name `lms load` takes for the
+embedder, and the `identifier` that `lms ps --json` then reports. `ModelGuard.has` and the `/v1/embeddings` request
+both use `Recall.model` (`text-embedding-nomic-embed-text-v1.5`) and match the identifier exactly. So step 0 begins
+by reading them. If the identifier differs, unload it and load it again under that name (`lms load --help` shows
+the flag; `--identifier` in current builds): a `--recall` command otherwise stops with "is not loaded".
+
 ```
 # Step 0: the embedder, alone questions first
-lms load text-embedding-nomic-embed-text-v1.5 --gpu off      # CPU first: no VRAM
+lms ls                                                       # the embedder's key as LM Studio lists it
+lms load text-embedding-nomic-embed-text-v1.5 --gpu off      # CPU first: no VRAM (use the key from lms ls)
+lms ps --json                                                # its "identifier" must be text-embedding-nomic-embed-text-v1.5
 pwsh -File scripts/dev.ps1 status                            # VRAM against 30.5 GB; Gemma still 12288 / parallel 1
 dotnet build src/RPGGen.Eval -o .run/eval-recall
 E = dotnet .run/eval-recall/RPGGen.Eval.dll
@@ -226,3 +237,49 @@ is a hand-written `IEmbeddingGenerator` over raw HTTP asking for floats (as `Llm
 framework). The client itself reads both forms (checked against a stub, 10 Dec).
 
 No cassette needs a new recording: with the switch off no request changes.
+
+## 12. As built (10 Dec)
+
+| Part | Where |
+|---|---|
+| Memories, candidates, ranking, budget, the section | `Engine/Recall.fs` (`batch`, `candidates`, `rank`, `pick`, `section`, `defaults`) |
+| Embedder | `Recall.embedder` (the OpenAI client's `IEmbeddingGenerator`, over the engine's `HttpClient`); `Recall.lexical` (word-hash stand-in, no model) |
+| The two steps | `Recall.remember` (a page's memories, one request a page), `Recall.recall` (the query alone, then rank and pick) |
+| Memo | `Recall.Shelf`; on disk `Engine/Store.fs` (`memory.jsonl`, `Store.shelf`, `memo`, `appendMemo`); in memory `Recall.inMemory` |
+| The turn | `Engine/Pipeline.fs` (`Engine.Recall`, the `recall` span, `resolveWith`'s `recalled`, the `recall*` timings) |
+| Server | `--recall on`, `Backend.liveWith`, `Server/Memories.fs`, `Pictures.withRememberer` |
+| Eval | `run ... --recall`, `quiz ... --recall` (`Quiz.storyFor`), `recall <run>` (`Eval/RecallEval.fs`), `Metrics.recallMarks`, `ModelGuard.has` |
+| Tests | `RecallTests`, `RecallTurnTests` (Engine); `RecallEvalTests` (Eval); `MemoriesTests`, `SettingsTests` (Server) |
+
+Departures from sections 1 to 11: none. One note: a page's own last line. The page just before the one being written
+may be at the latest chronicle entry's page (an entry is written after its page), so its beat can be recalled on the
+very next turn. That is by the rule (its summary line has left the slice), and the saved run shows it happening.
+
+## 13. Offline evidence (10 Dec, no model called)
+
+- **The switch off changes nothing.** `Prompts.fs`, `Schema.fs` and Core are untouched. `RPGGen.Eval dump` (slice,
+  schemas, the four fixtures) is byte-identical to the branch's base 4bfaa77 (`diff -r`, empty). The compass and
+  skirmish cassettes replay with no new recording.
+- **The switch on, with nothing to recall, changes nothing.** The whole compass story replays from its cassette
+  with `Engine.Recall` set (six pages, no chronicle entry), and the embedder gets no request (`RecallTurnTests`).
+- **Only the Resolver reads the section.** One turn is played twice against the compass recordings (a fake model
+  that answers by agent), with the switch off and on, on a story with a chronicle entry and a notebook full of
+  secrets. The Interpreter's, Narrator's, object copier's and roll check's request bodies are byte-identical; every
+  Resolver request has the section with the switch on and none has it off; no request and no embedded text holds a
+  secret, clue, agenda, clock step or scene question (`RecallTurnTests`, `RecallTests`).
+- **Failure costs nothing.** With an embedder that throws, the turn is written, the Resolver's request has no
+  section and `recallfailed` is 1; on the server the page is stored and the reason logged (`MemoriesTests`).
+- **Cassettes.** Embedding requests recorded through `Cassette.Handler` replay with the embedder unreachable: the
+  same vectors, the same section, the same scores (`RecallTests`).
+- **Wire.** The OpenAI client sends `{"input":[...],"model":"text-embedding-nomic-embed-text-v1.5",
+  "encoding_format":"base64"}` to `/v1/embeddings` and reads back both a float array and base64
+  (`spikes/phase6/recall_offline.fsx wire`, against a stub). Whether LM Studio accepts `encoding_format` is GPU step 0.
+- **Sizes** (section 1): `spikes/phase6/recall_offline.fsx sizes` over `20261210-154227-long-chron`.
+- **Word-hash baseline** (`recall <long-chron> --lexical --floors`, run `20261210-212303-rc-lexical`): 107 turn
+  pages, 67 with a candidate (none before a story's first chronicle entry). At floor 0.5: something recalled on 6
+  of 67 pages, 11 items, 3,544 characters (about 320 an item); `EvidenceRecalled` 27/50 (54%): `Visited` 27/42,
+  `AppearedFirst` 0/4, `ReachedFirst` 0/4. At floor 0.3: 56 of 67 pages, 191 items, `EvidenceRecalled` 32/50 (64%).
+  Word-hash scores are not nomic's: the table shows the tooling works and gives nomic a baseline to beat. It says
+  nothing about where nomic's floor should be.
+- **Not measured:** everything that needs the embedder or Gemma. The floor (0.5), the section's wording, the effect
+  on the quiz and on stories, the embedder's seconds per call and its effect on Gemma's speed are all unmeasured.
