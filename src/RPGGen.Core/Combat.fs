@@ -803,7 +803,11 @@ module Combat =
         | Check(reason, check, difficulty, advantage) ->
             let roll = Checks.check rng world actor check difficulty advantage
             // A Medicine check can stabilise a dying companion (#26).
-            add state roll (Decide.stabilise world actor (order.Intent + " " + reason) roll)
+            // A Strength or Dexterity check frees a Grappled or Restrained actor (#138): the turn's action.
+            add
+                state
+                roll
+                (Decide.stabilise world actor (order.Intent + " " + reason) roll @ Decide.breakFree actor roll)
         | Contest(check, opponentId, opposing) ->
             match world.Characters.TryFind opponentId with
             | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->
@@ -915,7 +919,8 @@ module Combat =
         if standingOn world (currentCombat attacked start) PartySide |> List.isEmpty then
             attacked
         else
-            let events = [ PartyMoved(toward, world.Party); FightEnded FightEnd.Fled ]
+            // The fight's rounds reach the clock and its timers go with the party (#142).
+            let events = PartyMoved(toward, world.Party) :: Decide.endFight world FightEnd.Fled
 
             { attacked with
                 Outcome =
@@ -1056,7 +1061,7 @@ module Combat =
                 match leaving, surrender with
                 | Ok toward, _ -> leave streamOf start played toward
                 | _, Ok() ->
-                    let ended = [ FightEnded FightEnd.Surrendered ]
+                    let ended = Decide.endFight played.Outcome.World FightEnd.Surrendered
 
                     { played with
                         Outcome =
@@ -1310,15 +1315,15 @@ module Combat =
             | Some FightEnd.Won ->
                 let defeated = fight.Order |> List.filter (fun combatant -> combatant.Side = FoeSide) |> List.map _.Id
 
-                FightEnded FightEnd.Won :: Decide.awardFightXp world (defeated @ fled)
-            | Some FightEnd.Routed -> FightEnded FightEnd.Routed :: Decide.awardFightXp world fled
+                Decide.endFight world FightEnd.Won @ Decide.awardFightXp world (defeated @ fled)
+            | Some FightEnd.Routed -> Decide.endFight world FightEnd.Routed @ Decide.awardFightXp world fled
             // D3: a beaten party is captured or left for dead, not finished off, so the dying become stable.
             | Some FightEnd.PartyFell ->
                 [ for character in world.Party |> List.choose world.Characters.TryFind do
                       if DeathSaves.rolling character then
                           DeathSaveRolled(character.Id, DeathSaves.stable)
-                  FightEnded FightEnd.PartyFell ]
-            | Some other -> [ FightEnded other ]
+                  yield! Decide.endFight world FightEnd.PartyFell ]
+            | Some other -> Decide.endFight world other
             | None -> endRound world
 
     // ---------- endings the Resolver may ask for (#101, §3.1, §3.2) ----------

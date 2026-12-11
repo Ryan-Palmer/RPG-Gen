@@ -453,7 +453,7 @@ let private rollViewsIn
                   "death saving throw"
                   roll
                   "DC 10"
-                  (if roll.Kept >= 10 then "success" else "failure")
+                  (if DeathSaves.succeeds roll.Kept roll.Total then "success" else "failure")
                   None ]
         | Skipped(who, reason) -> [ unrolled (name who) "loses the turn" "skipped" reason ]
         | Closed(who, toward, _) ->

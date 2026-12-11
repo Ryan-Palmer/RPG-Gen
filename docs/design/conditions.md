@@ -1,0 +1,112 @@
+# Condition durations (design for #138, #142, #150)
+
+Status: rule written 10 Dec, before the code. Code owns when a condition ends; the model only says which
+condition and, if it knows, for how long. Rules text is SRD 5.2.1 (CC-BY-4.0); the local copy is
+`.run/srd/srd.txt`.
+
+## 1. What goes wrong today
+
+Measured offline on saved dev runs (18 stories each) with `spikes/phase6/lingering_conditions.fsx`:
+
+| Run (current rule) | PC conditions on at the last page with no expiry | Repair pages caused only by a 0-minute condition |
+|---|---|---|
+| `20261210-172124-131-dev-head` | 3 | 6 of 67 |
+| `20261210-201548-f100head-dev` | 6 | 9 of 48 |
+| `20261210-162243-v2head-dev` | 3 | 4 of 71 |
+| `20261210-184230-dev119-head` | 5 | 11 of 78 |
+
+Three causes:
+
+1. **`minutes: null` means "until removed", and nothing removes it.** Bram was Restrained for 11 pages and 69 game
+   minutes while he dug, climbed and argued (`f100head-dev`, compass-trouble s1). The 0-minute rule tried in #131
+   did the same (`20261210-174533-131-dev-a`: 10 such conditions at the last page).
+2. **A re-add with `null` wipes a running expiry.** Pip's Poisoned had 5 minutes; a second `AddCondition` with
+   `null` made it endless (`dev119-head`, greyhollow-trouble s3 p6).
+3. **A fight drops its round timers when it ends (#142).** The condition keeps no expiry, and the clock does not
+   move for the fight's rounds.
+
+Timed conditions are not at fault. A 5-minute Frightened that stays 12 pages is 12 pages of 10 to 30 seconds each.
+
+## 2. The rule: every condition has an end that code owns
+
+| Condition | How the SRD ends it | In code | No minutes given |
+|---|---|---|---|
+| Prone | Stand up (half the movement) | Ends on the bearer's next act (#87); no clock | - |
+| Unconscious at 0 HP | Regain Hit Points | Healing only (#82); no clock | - |
+| Unconscious (asleep) | Sleep: up to 1 minute | Clock | 1 minute |
+| Grappled | "A Grappled creature can use its action to make a Strength (Athletics) or Dexterity (Acrobatics) check against the grapple's escape DC, ending the condition on itself on a success." Also when out of the grappler's range | Clock, and the escape check (§4) | 1 minute |
+| Restrained | By its source. Falling Net: "Restrained condition until it escapes ... a DC 10 Strength (Athletics) check, freeing itself or another creature". Entangle, Black Tentacles: a Strength (Athletics) check, or 1 minute | Clock, and the escape check (§4) | 1 minute |
+| Poisoned | A duration: "for 1 hour" is the most common (Potion of Poison, poisons, traps); 1 minute to 24 hours elsewhere | Clock; Lay on Hands also ends it | 1 hour |
+| Blinded, Deafened, Frightened, Paralyzed | "for 1 minute" is the most common | Clock | 1 minute |
+| Charmed, Invisible | The spell's duration (Charm Person, Invisibility: 1 hour) | Clock | 1 hour |
+| Incapacitated, Stunned | "until the end of its next turn" (Sleep's first save, Stunning Strike) | Clock | 1 round (momentary) |
+| Petrified | Until magic removes it | No clock | Until removed |
+
+**No minutes** is `null` or 0 (or less). Code then uses the last column. So:
+
+- 0 minutes is accepted. It is not "until removed" and it is not refused: the 0-minute repair goes.
+- Only Petrified, Prone and the downed character's Unconscious can be without an expiry.
+- Minutes the model gives are kept as they are (a night in a cell: 480).
+- One round outside a fight is one minute on the clock (a round rounds up, as for spell conditions).
+
+**A re-add keeps the later end.** A second `AddCondition` for a condition the character has never shortens it and
+never removes its expiry. A condition a Concentration spell holds stays the spell's.
+
+## 3. Fights (#142; replaces the fight-end lines of docs/combat-rounds.md §8.3)
+
+- In a fight a duration counts rounds, 10 a minute (as today). No minutes: the default, in rounds (1 or 10 or 600).
+- **When a fight ends** (Won, Routed, PartyFell, Fled, Surrendered), in this order:
+  1. the clock moves 6 seconds for each round played (`Decide.passTime`; minute expiries that are due end);
+  2. a timer due at this round's end ends its condition;
+  3. each other timer becomes a minute expiry: the minute the clock has reached (rounded up), plus
+     ceil(rounds left / 10). New event `ConditionTimed(who, condition, until)`: the condition is not new, so no
+     page fact says "is now Poisoned" again;
+  4. `FightEnded`.
+- §8.3 said "ceil(rounds / 10) minutes, at least 1". It was written before the clock had seconds (#1). A whole
+  minute would end every 1-minute spell and feature at the end of a two-round fight, since their minute ends were
+  stamped while the clock stood still.
+- A duration that starts in a fight (a spell, a feature) counts its minutes from the clock plus the rounds
+  already played, rounded up. It can end up to a minute late, never early.
+
+Not done: a minute expiry set before a fight does not run out during the fight. It ends when the fight's time
+reaches the clock at the fight's end. A fight is rarely longer than a minute.
+
+## 4. The escape check
+
+A Grappled or Restrained character who succeeds on their own Strength or Dexterity check (Athletics, Acrobatics,
+or the bare ability) is free: code removes both conditions after the roll, on a normal page and on a round page
+(where the check is the turn's action, as the SRD asks).
+
+- The DC is the Interpreter's pick from the ladder, as for every check. Code does not know the source's escape
+  DC (the SRD's run from 10 for a net to 20).
+- A companion frees someone through the story: the Resolver's `RemoveCondition`.
+- Foes do not make escape checks (they have no check orders); their clock frees them.
+
+The clock is the backstop for when nobody tries. A creature that tries every round gets 10 tries in a minute.
+
+## 5. Death saves and Exhaustion (#150)
+
+"When you make a D20 Test, the roll is reduced by 2 times your Exhaustion level." A death save is a saving
+throw, so the total (the d20 minus the penalty) is compared with 10. The rules for a 1 and a 20 read the die
+itself ("when you roll a 1 on the d20").
+
+## 6. Ryan's calls
+
+Wired as proposed so they can be measured; each is one line to change.
+
+1. **The backstop for Grappled and Restrained is 1 minute.** A captive tied up with no minutes is free after a
+   minute unless the Resolver gives minutes or adds the condition again. The other choices: 10 minutes, 1 hour,
+   or no clock at all (then a forgotten one never ends, as today).
+2. **Poisoned with no minutes lasts 1 hour**, the SRD's usual figure. It is Disadvantage on attacks and ability
+   checks for most of a 12-page story. A shorter default (10 minutes) would be a storybook cut.
+3. **Any successful Strength or Dexterity check frees a held character**, not only one made to escape. A
+   Restrained character who has just climbed a cliff is not Restrained.
+
+## 7. Measures
+
+Offline (no model), saved dev runs replayed against their own clocks (`lingering_conditions.fsx`; an estimate,
+since the story would differ once a condition ends): PC conditions with no expiry at the last page 3, 6, 3, 5
+-> 0 in each of the four runs above; in `f100head-dev` the six stretches that lost their expiry go from 50
+condition-pages to 32.
+
+GPU A/B commands are in docs/PROGRESS.md under "Next step".

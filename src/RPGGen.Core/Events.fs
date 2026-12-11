@@ -18,6 +18,9 @@ type Event =
     | LifeChanged of who: CharacterId * life: Life
     | ConditionAdded of who: CharacterId * condition: Condition * until: GameTime option
     | ConditionRemoved of who: CharacterId * condition: Condition
+    /// A condition the character already has gets a minute expiry (#142): a fight's round timer, carried to the clock
+    /// when the fight ends. Not a new condition, so no page fact says "is now ..." again.
+    | ConditionTimed of who: CharacterId * condition: Condition * until: GameTime
     | ExhaustionSet of who: CharacterId * level: int
     | AttitudeChanged of who: CharacterId * attitude: Attitude
     | TagSet of target: EntityRef * tag: string

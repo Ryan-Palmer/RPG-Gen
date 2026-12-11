@@ -146,6 +146,18 @@ let evolve (world: World) (event: Event) : World =
         |> updateCombat (fun combat ->
             { combat with
                 Timers = combat.Timers |> List.filter (not << sameTimer who condition) })
+    // A fight's round timer carried to the clock (#142): only a condition the character still has.
+    | ConditionTimed(who, condition, until) ->
+        world
+        |> updateCharacter who (fun character ->
+            if character.Conditions.ContainsKey condition then
+                { character with
+                    Conditions = character.Conditions.Add(condition, Some until) }
+            else
+                character)
+        |> updateCombat (fun combat ->
+            { combat with
+                Timers = combat.Timers |> List.filter (not << sameTimer who condition) })
     | ExhaustionSet(who, level) -> world |> updateCharacter who (fun character -> { character with Exhaustion = level })
     | AttitudeChanged(who, attitude) ->
         world |> updateCharacter who (fun character -> { character with Attitude = attitude })
