@@ -146,3 +146,7 @@ branch before the runs. Otherwise the `play` arm is not today's play.
 - Calls per open action and the median check-step seconds per arm.
 - Sweeps from `focused-report --threshold 0.5|0.6|0.8|0.9`. A threshold chosen from a sweep counts only after a new
   confirm run.
+
+## 5. Result (11 Dec)
+
+No worse, not better: pooled net 0 against N = 3; no set below -1; W5 and W6 pass. Not adopted on this evidence; adoption is Ryan's call. Run ids, per-item gains and losses, cost and the threshold sweep are in DECISIONS (11 Dec).
