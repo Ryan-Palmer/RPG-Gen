@@ -708,6 +708,45 @@ let slipQuestion (name: string) (input: string option) (beat: string) (order: st
           yield $"Answer with one word: {words}." ]
     )
 
+/// The party-move question (#182, docs/design/party-move.md): asked when the Resolver's answer shows a move that does
+/// not land (Core PartyMove.question), from the party's place, the player's words and the beat. STAY, then NEW or the
+/// places the answer made. Two orders: as offered, and reversed. Unmeasured wording (the A/B is the gate).
+let moveRule =
+    "You help run a D&D storybook game. The party always moves together. It has gone somewhere only when the whole party plainly arrives there; looking at a place, heading for it, preparing to go, or one member going ahead is not enough."
+
+let moveOrders (question: PartyMove.Question) = [ question.Words; List.rev question.Words ]
+
+let moveQuestion (here: string) (input: string) (beat: string) (question: PartyMove.Question) (order: string list) =
+    let options =
+        Map
+            [ PartyMove.stay, $"the party is still at {here}"
+              PartyMove.somewhereNew, $"the whole party has left {here} for a place not yet in the story"
+              yield! question.Created |> List.map (fun (word, name) -> word, $"the whole party has gone into {name}") ]
+
+    let lines = order |> List.map (fun word -> $"{word}: {options[word]}")
+    let words = String.Join(", ", order)
+
+    String.Join(
+        "\n",
+        [ yield $"The party was at: {here}"
+          yield $"The player wrote: {input}"
+          yield $"What happened: {beat}"
+          yield "Where is the party at the end of this?"
+          yield! lines
+          yield $"Answer with one word: {words}." ]
+    )
+
+/// The new place's request (#182): the party has left `here` for a place not yet in the story (the move question
+/// answered NEW). Code joins it to here and enters it (PartyMove.newPlace).
+let newPlaceUser (here: Location) (input: string) (beat: string) =
+    String.Join(
+        "\n",
+        [ $"THE PARTY WAS AT: {here.Name}. {here.Description}"
+          $"THE PLAYER WRITES:\n{input}"
+          $"WHAT HAPPENED:\n{beat}"
+          $"The whole party has left {here.Name} for a place not yet in the story. Give the place where the party is at the end of this: Name (a display name as people would say it), Description (one or two sentences), Visual (what an illustrator would draw there), WayThere (how one goes from {here.Name} to it) and WayBack (how one returns)." ]
+    )
+
 let objectsUser (world: World) (input: string) (actions: PlannedAction list) =
     let actors =
         actions
