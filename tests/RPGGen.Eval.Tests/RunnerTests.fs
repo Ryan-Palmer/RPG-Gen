@@ -362,7 +362,7 @@ let tests =
                   let header = Runner.header (Some difficulty) scenario 2
                   Expect.equal header.Difficulty (Some difficulty) $"{difficulty}"
                   Expect.equal header.Id "unreachable-s2" "the id is the scenario and seed"
-                  Expect.equal header.Seed 2UL "the seed"
+                  Expect.equal header.Seed (Rng.scenarioSeed "unreachable" 2) "the dice seed mixes scenario and number (#7)"
           }
 
           test "the scorecard's Difficulty field (#154): the name, omitted for a run without one" {
