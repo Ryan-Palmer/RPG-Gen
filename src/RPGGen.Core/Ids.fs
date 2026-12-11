@@ -32,6 +32,13 @@ type Destination = Destination of string
 [<Struct>]
 type OwnerId = OwnerId of string
 
+/// What a check is made against, as the Interpreter writes it (#135, docs/design/sticky-dcs.md): the id of a person or
+/// a thing that is here, or of the place an exit leads to. Its own id type with its own list (Engine `Schema.Ids`):
+/// only what the player's words name or what already holds a DC, so most turns have none and their schema has no
+/// such field.
+[<Struct>]
+type ObstacleId = ObstacleId of string
+
 // ---------- Role ids (docs/combat-rounds.md §5, §6) ----------
 // A schema gives every field of one id type the same enum, so a fight's model-facing types use one wrapper per role,
 // each with its own list (Engine `Schema.Ids.forFight`). Code maps them back to CharacterId / LocationId.
@@ -136,6 +143,7 @@ module Id =
     let ofTarget (TargetId id) = CharacterId id
     let ofExit (ExitId id) = LocationId id
     let attackName (AttackName name) = name
+    let obstacle (ObstacleId id) = id
     let ofFighter (FighterId id) = CharacterId id
     let feature (FeatureId key) = key
     let spell (SpellId key) = key

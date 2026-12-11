@@ -45,7 +45,7 @@ let private dice (rolls: (CharacterId * int list) list) =
 let private medicine actor : PlannedAction =
     { Actor = actor
       Intent = "Bram presses a cloth to the wound"
-      Kind = Check("to stop the bleeding", SkillCheck Medicine, Easy, Normal) }
+      Kind = Check("to stop the bleeding", SkillCheck Medicine, Easy, Normal, None) }
 
 [<Tests>]
 let tests =
@@ -217,13 +217,13 @@ let tests =
               "a Medicine check on the dying is rolled at the SRD's DC 10, however easy or hard the model made it (#143)" {
               let medicineAt difficulty =
                   { medicine bramId with
-                      Kind = Check("to stop the bleeding", SkillCheck Medicine, difficulty, Normal) }
+                      Kind = Check("to stop the bleeding", SkillCheck Medicine, difficulty, Normal, None) }
 
               let settled = Mechanics.settleTrivial miraDown (medicineAt VeryEasy)
 
               Expect.equal
                   settled.Kind
-                  (Check("to stop the bleeding", SkillCheck Medicine, Easy, Normal))
+                  (Check("to stop the bleeding", SkillCheck Medicine, Easy, Normal, None))
                   "VeryEasy: kept as a roll at DC 10"
 
               let outside = Mechanics.run (Rng.fixedRolls [ 10 ]) miraDown [ settled ]
@@ -248,7 +248,7 @@ let tests =
           test "with nobody dying, or another skill, a very easy check still needs no roll (#143)" {
               let veryEasy check =
                   { medicine bramId with
-                      Kind = Check("x", check, VeryEasy, Normal) }
+                      Kind = Check("x", check, VeryEasy, Normal, None) }
 
               Expect.isTrue
                   (Mechanics.settleTrivial world (veryEasy (SkillCheck Medicine))).Kind.IsNoRoll
@@ -262,7 +262,7 @@ let tests =
                   (Mechanics.rollCheckCandidate
                       world
                       { medicine bramId with
-                          Kind = Check("x", SkillCheck Medicine, Easy, Normal) })
+                          Kind = Check("x", SkillCheck Medicine, Easy, Normal, None) })
                   "nobody dying: the roll check may ask"
 
               let alone =

@@ -70,7 +70,7 @@ let private checkNames =
 
 let private usedChecks (action: PlannedAction) =
     match action.Kind with
-    | Check(_, check, _, _) -> checkNames check
+    | Check(_, check, _, _, _) -> checkNames check
     | Contest(check, _, _) -> checkNames check
     | _ -> []
 

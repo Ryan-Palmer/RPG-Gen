@@ -225,7 +225,7 @@ let tests =
                   match Commands.parse world mira offer with
                   | Ok [ action ] ->
                       match action.Kind with
-                      | Check(_, SkillCheck checkedSkill, _, _) -> Expect.equal checkedSkill skill offer
+                      | Check(_, SkillCheck checkedSkill, _, _, _) -> Expect.equal checkedSkill skill offer
                       | other -> failtestf "%s: %A" offer other
                   | other -> failtestf "%s: %A" offer other
           }
