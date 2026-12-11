@@ -1,5 +1,5 @@
 {
-  "about": "p95 seconds per stage (#34; docs/evals.md 'Latency'). Set 10 Dec from runs 20261209-124450-falls-story and 20261209-114132-merged-dev (dev set, 576 turn pages): each stage's p95 x 1.5, rounded up to 0.5 s. A report, never a gate. Stages with no saved readings (picture, voice, chronicle, notebook) have no budget yet.",
+  "about": "p95 seconds per stage (#34; docs/evals.md 'Latency'). Set 10 Dec from runs 20261209-124450-falls-story and 20261209-114132-merged-dev (dev set, 576 turn pages): each stage's p95 x 1.5, rounded up to 0.5 s. A report, never a gate. Stages with no saved readings (picture, voice, recall, chronicle, remember, notebook) have no budget yet.",
   "Interpret": 2.5,
   "Resolve": 4.5,
   "Side questions": 1.5,

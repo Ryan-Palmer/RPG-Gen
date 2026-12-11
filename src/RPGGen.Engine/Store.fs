@@ -713,7 +713,8 @@ let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset
               Seed = seed
               Created = now
               Parent = Some { Story = parentId; Page = page }
-              Style = parent.Header.Style }
+              Style = parent.Header.Style
+              Difficulty = parent.Header.Difficulty }
 
         let! header = createUnique root makeHeader (newStoryId title now)
 

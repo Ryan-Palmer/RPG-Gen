@@ -22,7 +22,8 @@ let private header: StoryHeader =
       Seed = 42UL
       Created = DateTimeOffset.UnixEpoch
       Parent = None
-      Style = None }
+      Style = None
+      Difficulty = None }
 
 let private playAll () : Threading.Tasks.Task<Page list> =
     task {

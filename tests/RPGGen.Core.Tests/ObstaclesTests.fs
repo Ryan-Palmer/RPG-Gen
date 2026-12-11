@@ -191,6 +191,33 @@ let tests =
               Expect.equal (difficultyOf trivial.Head) (Medium, Some theChest) "still a Medium check"
           }
 
+          test "at Gentle the store keeps the Interpreter's pick, so each retry rolls one rung easier, not one more" {
+              let gentle = Some StoryDifficulty.Gentle
+
+              // As the Engine does it: settle, bias the action, roll at the story's difficulty.
+              let turn current (input: string) actions =
+                  let settled, _, _ = Obstacles.settle current input actions
+
+                  settled
+                  |> List.map (Mechanics.biasDc gentle current)
+                  |> Mechanics.runWith gentle (Rng.fixedRolls [ 10 ]) current
+
+              let first = turn scene "Mira tries the iron chest." [ picks Hard ]
+              Expect.equal (dcOf first) [ 15 ] "Hard picked, rolled one rung easier"
+              Expect.equal first.Events [ chestLock Hard ] "the pick is stored, not the rolled DC"
+
+              let second = turn first.World "Mira tries the iron chest again." [ picks Hard ]
+              Expect.equal (dcOf second) [ 15 ] "the retry rolls at the same DC"
+
+              let third = turn second.World "Mira tries the iron chest once more." [ picks Easy ]
+              Expect.equal (dcOf third) [ 15 ] "a lower pick on a retry still meets the stored Hard, biased once"
+              Expect.equal third.World.Dcs.Length 1 "still one DC"
+
+              let plain = check miraId "Mira climbs" (SkillCheck Athletics) Hard None |> Mechanics.biasDc gentle scene
+
+              Expect.equal (difficultyOf plain) (Medium, None) "a check against nothing is biased on the action"
+          }
+
           test "a check on a DC that stands is not a roll-check candidate" {
               let first = run scene [ picks Easy ]
               let retry, _, _ = Obstacles.settle first.World "Mira tries the iron chest again." [ picks Easy ]

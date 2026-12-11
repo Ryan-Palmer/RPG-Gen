@@ -103,6 +103,31 @@ type XpAward =
     | Moderate
     | High
 
+/// A story's difficulty (#154), chosen in the new-story wizard: it picks the encounter budget's tier
+/// (`Encounter.tierFor`: Gentle = Low, Normal = Moderate, Hard = High). Qualified: `Difficulty.Hard` is a DC.
+[<RequireQualifiedAccess>]
+type StoryDifficulty =
+    | Gentle
+    | Normal
+    | Hard
+
+module StoryDifficulty =
+    /// Whether downed party members make death saves (#154): not at Gentle, where they are made Stable as they fall
+    /// (`Decide.stabiliseDying`). Normal, Hard and a story without a difficulty keep them.
+    let rollsDeathSaves (difficulty: StoryDifficulty option) = difficulty <> Some StoryDifficulty.Gentle
+
+    /// The DC bias (#154): the rung code rolls against for a DC the Interpreter picked. Gentle is one rung easier,
+    /// never below Very easy (DC 5); Normal, Hard and a story without a difficulty keep the pick (the SRD gives only
+    /// the ladder: "the GM ultimately sets them").
+    let biasDc (difficulty: StoryDifficulty option) (dc: Difficulty) =
+        match difficulty, dc with
+        | Some StoryDifficulty.Gentle, (VeryEasy | Easy) -> VeryEasy
+        | Some StoryDifficulty.Gentle, Medium -> Easy
+        | Some StoryDifficulty.Gentle, Difficulty.Hard -> Medium
+        | Some StoryDifficulty.Gentle, VeryHard -> Difficulty.Hard
+        | Some StoryDifficulty.Gentle, NearlyImpossible -> VeryHard
+        | (Some StoryDifficulty.Normal | Some StoryDifficulty.Hard | None), _ -> dc
+
 /// Healing the model may grant outside rests; code rolls the dice (SRD potions: 2d4+2, 4d4+4).
 type HealSize =
     | Light

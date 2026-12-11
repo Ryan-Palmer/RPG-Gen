@@ -73,7 +73,8 @@ let private story (later: Page list) =
         Decide.applyOps
             { Rng = Rng.fixedRolls [ 4 ]
               AttackedThisPage = Set.empty
-              MayStopFighting = Set.empty }
+              MayStopFighting = Set.empty
+              Budget = Decide.Budget.Unchecked }
             world
             [ CreateItem
                   { Name = "Iron Chest"

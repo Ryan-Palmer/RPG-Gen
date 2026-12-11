@@ -199,6 +199,10 @@ let holdsDc (world: World) (action: PlannedAction) =
         |> Option.exists (fun candidate -> (stored world.Dcs candidate.Obstacle check).IsSome)
     | _ -> false
 
+/// Does the check stick to something here (a stored DC stands for it, or its roll sets one)? Such a check takes the
+/// story's DC bias (#154) at the roll, on the stored pick, not on the action (`Mechanics.biasDc`).
+let sticks (world: World) (check: CheckKind) (against: ObstacleId option) = (target world check against).IsSome
+
 /// The difficulty a check rolls at, and the event that stores it: the stored one for what it is against, or the
 /// asked one, which then stands for later checks. No obstacle (None, a saving throw, an id that is not here): the
 /// asked difficulty and no event.

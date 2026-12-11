@@ -59,6 +59,67 @@ let tests =
                   Expect.stringContains message "context length is 8192" "says what"
           } ]
 
+let private reads (reading: Reading) () = Task.FromResult reading
+
+[<Tests>]
+let modeTests =
+    testList
+        "ModelGuard modes (#170)"
+        [ test "play and eval are the only settings a run accepts" {
+              Expect.equal (modeOf (Loaded(12288, Some 1))) (Ok Play) "play"
+              Expect.equal (modeOf (Loaded(24576, Some 2))) (Ok Eval) "eval"
+
+              for context, slots in [ 12288, 2; 24576, 1; 8192, 4; 49152, 4 ] do
+                  match modeOf (Loaded(context, Some slots)) with
+                  | Ok mode -> failtestf "%d / %d passed as %A" context slots mode
+                  | Error message ->
+                      Expect.stringContains message $"context {context}, parallel {slots}" "names what is loaded"
+                      Expect.stringContains message "play (context 12288, parallel 1)" "names play"
+                      Expect.stringContains message "eval (context 24576, parallel 2)" "names eval"
+          }
+          test "a reading without parallel is told by its context" {
+              Expect.equal (modeOf (Loaded(12288, None))) (Ok Play) "play"
+              Expect.equal (modeOf (Loaded(24576, None))) (Ok Eval) "eval"
+              Expect.isError (modeOf (Loaded(16384, None))) "neither"
+          }
+          test "not loaded and unreadable are no mode" {
+              Expect.isError (modeOf NotLoaded) "not loaded"
+              Expect.isError (modeOf (Unreadable "boom")) "unreadable"
+          }
+          testTask "a run pinned to one mode stops when Gemma is reloaded in the other" {
+              let! mode = start (reads (Loaded(24576, Some 2))) "before the run"
+              Expect.equal mode Eval "started in eval mode"
+              let! stillEval = pinned mode (reads (Loaded(24576, Some 2))) ()
+              Expect.equal stillEval (Ok()) "same mode passes"
+              let! nowPlay = pinned mode (reads (Loaded(12288, Some 1))) ()
+              Expect.isError nowPlay "play settings fail an eval run"
+              let! nowEval = pinned Play (reads (Loaded(24576, Some 2))) ()
+              Expect.isError nowEval "eval settings fail a play run"
+          }
+          testTask "start stops a run when Gemma is in neither mode" {
+              try
+                  let! _ = start (reads (Loaded(12288, Some 2))) "before the run"
+                  failtest "expected ModelChanged"
+              with ModelChanged message ->
+                  Expect.stringContains message "before the run" "says where"
+                  Expect.stringContains message "dev.ps1 mode play" "says how to fix it"
+          }
+          test "the recorded settings name the mode and its pair" {
+              Expect.equal
+                  (recorded Eval)
+                  { Mode = "eval"
+                    Context = 24576
+                    Parallel = 2 }
+                  "eval"
+
+              Expect.equal
+                  (recorded Play)
+                  { Mode = "play"
+                    Context = 12288
+                    Parallel = 1 }
+                  "play"
+          } ]
+
 [<Tests>]
 let running =
     testList

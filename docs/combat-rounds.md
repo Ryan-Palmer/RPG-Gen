@@ -274,7 +274,7 @@ model call may be trialled later. Code (`Core/Tactics.fs`, `Combat.foeOrders`, `
 - **The pick** is weighted and seeded: one draw from the foe's own stream for the page, before its turn, and only when
   there is a real choice. Same seed and page: the same fight. Another page: maybe another choice.
 - **Morale** (the DMG's optional rule, not in SRD 5.2.1): at the round's end, a DC 10 Wisdom save from the foe's
-  stream when it dropped to half its HP or fewer this round, or its leader fell this round. Each trigger happens once,
+  stream when it dropped to half its HP or fewer this round (#154: 3/4 at Gentle, 1/4 at Hard), or its leader fell this round. Each trigger happens once,
   so no state is stored. The leader is the foe with strictly the most stat-block XP (a captain among bandits).
 - **Running:** `CombatantLeft Fled`, then `CharacterMoved` through the first unlocked way out (hidden ones too). No
   opportunity attack on a fleeing foe (a cut). **Yielding:** `AttitudeChanged Indifferent`; it stays in the order and

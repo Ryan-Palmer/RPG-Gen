@@ -507,7 +507,8 @@ let settle (world: World) (question: string) (answer: string) (facts: TableFact 
                 Decide.applyOps
                     { Rng = noDice
                       AttackedThisPage = Set.empty
-                      MayStopFighting = Set.empty }
+                      MayStopFighting = Set.empty
+                      Budget = Decide.Budget.Unchecked }
                     world
                     requested
 

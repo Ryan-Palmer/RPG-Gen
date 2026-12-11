@@ -17,7 +17,37 @@ type Reading =
     | NotLoaded
     | Unreadable of reason: string
 
-let expected = { Context = 12288; Parallel = 1 }
+/// The two ways Gemma is loaded (#170, Ryan 11 Dec). Play: one request at a time, as the app runs it; latency budgets
+/// come only from runs in this mode. Eval: two requests at once (two evals side by side, 1.4x throughput), each with
+/// the room it has in play. `scripts/dev.ps1 mode play|eval` switches between them.
+type Mode =
+    | Play
+    | Eval
+
+let settings mode =
+    match mode with
+    | Play -> { Context = 12288; Parallel = 1 }
+    | Eval -> { Context = 24576; Parallel = 2 }
+
+let modes = [ Play; Eval ]
+
+let modeName mode =
+    match mode with
+    | Play -> "play"
+    | Eval -> "eval"
+
+/// What a run's summary or scorecard records as `Settings`: the mode it ran under, and that mode's context and parallel.
+type Recorded =
+    { Mode: string
+      Context: int
+      Parallel: int }
+
+let recorded mode =
+    let wanted = settings mode
+
+    { Mode = modeName mode
+      Context = wanted.Context
+      Parallel = wanted.Parallel }
 
 /// Raised by `ensure` when the loaded model differs from the expected settings; the message names what changed.
 exception ModelChanged of string
@@ -114,20 +144,58 @@ let read () = runLmsPs ()
 let guard (wanted: Settings) (reading: unit -> Task<Reading>) : unit -> Task<Result<unit, string>> =
     fun () -> task { let! current = reading () in return check wanted current }
 
-/// The live guard for a run: `lms ps` each time it is called (cheap next to a model call).
-let live = guard expected read
+/// The mode a reading is in: only the play or the eval settings pass (a reading without parallel is told by its
+/// context). Error names what is loaded and both modes.
+let modeOf (reading: Reading) : Result<Mode, string> =
+    match modes |> List.tryFind (fun mode -> check (settings mode) reading |> Result.isOk) with
+    | Some mode -> Ok mode
+    | None ->
+        let loaded =
+            match reading with
+            | Loaded(context, Some slots) -> $"{Llm.defaults.Model} is loaded with context {context}, parallel {slots}"
+            | Loaded(context, None) -> $"{Llm.defaults.Model} is loaded with context {context}"
+            | NotLoaded -> $"{Llm.defaults.Model} is not loaded in LM Studio"
+            | Unreadable reason -> $"could not read LM Studio's loaded model ({reason})"
+
+        let wanted =
+            modes
+            |> List.map (fun mode ->
+                let pair = settings mode
+                $"{modeName mode} (context {pair.Context}, parallel {pair.Parallel})")
+            |> String.concat " or "
+
+        Error $"{loaded}; a run needs {wanted}"
+
+let private reloadHint = "Load Gemma with scripts/dev.ps1 mode play (or mode eval) and rerun."
 
 /// Run the guard; raise `ModelChanged` naming what changed. `where` says at which point ("before the run", "before item 4").
 let ensure (verify: unit -> Task<Result<unit, string>>) (where: string) =
     task {
         match! verify () with
         | Ok() -> ()
-        | Error message ->
-            raise (
-                ModelChanged
-                    $"run stopped {where}: {message}. Reload with scripts/dev.ps1 up lmstudio (context {expected.Context}, parallel {expected.Parallel}) and rerun."
-            )
+        | Error message -> raise (ModelChanged $"run stopped {where}: {message}. {reloadHint}")
     }
+
+/// The mode Gemma is loaded in at the start of a run (read with the given function, a fake in tests); raise
+/// `ModelChanged` if it is in neither. The run then checks against this mode only (`pinned`), so a reload into the
+/// other mode mid-run stops it rather than mixing settings in one run.
+let start (reading: unit -> Task<Reading>) (where: string) =
+    task {
+        let! current = reading ()
+
+        match modeOf current with
+        | Ok mode -> return mode
+        | Error message -> return raise (ModelChanged $"run stopped {where}: {message}. {reloadHint}")
+    }
+
+/// A guard held to one mode.
+let pinned (mode: Mode) (reading: unit -> Task<Reading>) = guard (settings mode) reading
+
+/// The mode Gemma is loaded in now (`lms ps`), for the start of a live run.
+let detect (where: string) = start read where
+
+/// The live guard for a run in `mode`: `lms ps` each time it is called (cheap next to a model call).
+let live (mode: Mode) = pinned mode read
 
 // ---------- One model alone (the story judge, docs/evals.md "Story-quality judge") ----------
 

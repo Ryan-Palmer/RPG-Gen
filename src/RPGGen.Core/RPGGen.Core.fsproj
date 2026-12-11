@@ -17,11 +17,14 @@
     <Compile Include="Targets.fs" />
     <Compile Include="Obstacles.fs" />
     <Compile Include="Evolve.fs" />
+    <Compile Include="Chapters.fs" />
+    <Compile Include="Encounter.fs" />
     <Compile Include="Pacing.fs" />
     <Compile Include="Notebook.fs" />
     <Compile Include="Sheet.fs" />
     <Compile Include="Checks.fs" />
     <Compile Include="Spellcasting.fs" />
+    <Compile Include="Jumps.fs" />
     <Compile Include="ClassFeatures.fs" />
     <Compile Include="Decide.fs" />
     <Compile Include="Rulings.fs" />

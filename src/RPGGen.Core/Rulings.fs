@@ -36,11 +36,27 @@ let private downWords =
 /// Words that push the shoved one away instead (SRD: a shove pushes 5 feet or knocks Prone).
 let private awayWords = Cues.wholeWords [ @"push\w*"; "back"; "away"; "aside"; "off"; "into"; "out" ]
 
+/// Words that get away from a hold rather than take one (#166): "breaks free", "wrestles loose", "escapes", "slips
+/// out of its grip". Not "to free Mira": a grapple to rescue someone is still a grapple.
+let private escapeWords =
+    Cues.wholeWords [ @"(?<!\bto\s)(?:free|loose)"; @"escap(?:e|es|ed|ing)"; @"slip\w*\s+(?:out|away)" ]
+
+/// A contest for fun, not a grapple (#166): "arm-wrestles the blacksmith".
+let private friendlyWords = Cues.wholeWords [ @"arm[- ]?wrestl\w*"; @"thumb[- ]?wrestl\w*" ]
+
+/// A shove that gets past the loser, not one that knocks them over (#166): "shoves past the wolf", "pushes his way
+/// through the guards".
+let private pastWords =
+    Cues.wholeWords
+        [ @"(?:shov|push|barg|elbow|shoulder)\w*\s+(?:(?:his|her|their|my|its|our|your)\s+way\s+)?(?:past|through|by)" ]
+
 /// What a won Athletics contest does to its loser, read from the act's words: Grappled for a grapple; Prone for a
 /// shove, unless the words push the loser away and do not put them down (then nothing: the Resolver tells where they
-/// go); None for any other contest.
+/// go); None for any other contest. None too for an escape, a friendly contest, or a shove past the loser (#166).
 let contestCondition (loser: Character) (intent: string) =
-    if grappleWords.IsMatch intent || seizes loser intent then
+    if escapeWords.IsMatch intent || friendlyWords.IsMatch intent || pastWords.IsMatch intent then
+        None
+    elif grappleWords.IsMatch intent || seizes loser intent then
         Some Grappled
     elif shoveWords.IsMatch intent then
         if awayWords.IsMatch intent && not (downWords.IsMatch intent) then None else Some Prone
@@ -54,7 +70,8 @@ let grappleMinutes = 1
 /// Code's events for a contest the actor won (#133): the loser of a won shove falls Prone, the loser of a won grapple
 /// is Grappled for `grappleMinutes`. Only an Athletics contest counts (a shove or grapple is Athletics against
 /// Athletics or Acrobatics); nothing if the loser is not up or already has the condition, or if both are in the party
-/// (a hand up a cliff is not a grapple: `20261210-154227-long-chron`, compass-long seed 2, page 2).
+/// (a hand up a cliff is not a grapple: `20261210-154227-long-chron`, compass-long seed 2, page 2). A won escape
+/// grapples nobody (#166); freeing the actor is left to the Resolver.
 let contestWon (world: World) (intent: string) (check: CheckKind) (roll: RollResult) =
     match check, roll with
     | SkillCheck Athletics, Contested(actorId, _, loserId, _, true) when
@@ -75,6 +92,24 @@ let contestWon (world: World) (intent: string) (check: CheckKind) (roll: RollRes
 let private drinkWords =
     Cues.wholeWords [ @"drinks?"; "drank"; "drinking"; @"quaff\w*"; @"swig\w*"; @"gulp\w*"; "downs"; @"sips?" ]
 
+/// Words just before a drink word that say it does not happen (#168): "will not drink it", "won't drink", "never
+/// drinks", "instead of drinking", "before drinking", "without drinking", "rather than drink".
+let private notYet =
+    System.Text.RegularExpressions.Regex(
+        @"(?:\bnot|n['’]t|\bnever|\binstead\s+of|\bbefore|\bwithout|\brather\s+than)(?:\s+\w+){0,2}\s+$",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase
+    )
+
+/// The words drink something: a drink word not denied just before it (`notYet`) and not asked about (its sentence
+/// ends in "?": "is it safe to drink?").
+let private drinks (intent: string) =
+    drinkWords.Matches intent
+    |> Seq.exists (fun found ->
+        let after = intent.Substring(found.Index)
+        let mark = after.IndexOfAny [| '.'; '!'; '?'; ';' |]
+
+        not (notYet.IsMatch(intent.Substring(0, found.Index))) && (mark < 0 || after[mark] <> '?'))
+
 /// The reason on a potion's ItemDestroyed when code uses it up.
 let drunkReason = "drunk"
 
@@ -92,7 +127,8 @@ let potionHealing (item: Item) =
 /// A drunk healing potion (#133): when the act's words drink a potion and the actor holds an SRD healing potion (one
 /// item, not a stack: there is no event for a smaller stack), code heals the actor by its dice and uses it up. A
 /// Greater potion is chosen when the words say "greater", else a plain one first. A drinker at full HP rolls nothing.
-/// Not when the words name someone else here (a potion given to another to drink).
+/// Not when the words name someone else here (a potion given to another to drink), nor when they deny the drink or ask
+/// about it ("he will not drink it yet", "is it safe to drink?", #168).
 let drink (rng: Rng) (world: World) (actor: Character) (intent: string) =
     let wantsGreater = intent.ToLowerInvariant().Contains "greater"
 
@@ -105,7 +141,7 @@ let drink (rng: Rng) (world: World) (actor: Character) (intent: string) =
             && Cues.namesSomeone other.Name (Id.character other.Id) intent)
 
     let potion =
-        if drinkWords.IsMatch intent && intent.ToLowerInvariant().Contains "potion" && not forSomeoneElse then
+        if drinks intent && intent.ToLowerInvariant().Contains "potion" && not forSomeoneElse then
             world.Items.Values
             |> Seq.filter (fun item ->
                 item.Holder = HeldBy actor.Id && not (item.Tags.Contains "destroyed") && item.Quantity = 1)
@@ -159,8 +195,11 @@ let private acquired (world: World) (ops: Op list) =
                 // The Resolver gives gear an SRD key too ("Bundle of Torches", key "torch", quantity 6, in the
                 // confirmation set's tinker item): the key first, then the name.
                 let each = spec.SrdKey |> Option.bind Srd.priceOfKey |> Option.orElse (Srd.priceOf spec.Name)
+                // Ten Iron Spikes are one bundle at 1 GP (#168).
+                let bundle =
+                    max (spec.SrdKey |> Option.map Srd.bundleOf |> Option.defaultValue 1) (Srd.bundleOf spec.Name)
 
-                buyer, each |> Option.map (fun price -> price * max 1 spec.Quantity))
+                buyer, each |> Option.map (Srd.lotPrice bundle spec.Quantity))
         | TransferItem(id, toward) ->
             match memberOf toward, world.Items.TryFind id with
             | Some buyer, Some item when heldByNpc item ->
@@ -170,7 +209,7 @@ let private acquired (world: World) (ops: Op list) =
                     | Armor key -> Srd.priceOfKey key
                     | _ -> Srd.priceOf item.Name
 
-                Some(buyer, each |> Option.map (fun price -> price * max 1 item.Quantity))
+                Some(buyer, each |> Option.map (Srd.lotPrice (Srd.bundleOf item.Name) item.Quantity))
             | _ -> None
         | _ -> None)
 
@@ -323,3 +362,36 @@ let dropXp (before: World) (world: World) (rolls: RollResult list) (ops: Op list
         keep, drop |> List.map (dropped "code pays this page's XP by rule")
     else
         ops, []
+
+/// What `applyPaying` did: the world and events after the ops and code's XP, the rejected ops, the AwardXp ops it
+/// dropped, and code's XP events for foes overcome without a fight.
+type Paid =
+    { World: World
+      Events: Event list
+      Rejected: Rejection list
+      XpDropped: Rejection list
+      OvercomeXp: Event list }
+
+/// Apply the page's ops and pay the XP for foes overcome without a fight (#133). The AwardXp ops wait until the other
+/// ops are applied (#168): when those ops overcome a foe (a Fall or Damage that downs a hostile foe, which `dropXp`
+/// cannot see before the dice), code pays and the awards are dropped; otherwise they are applied after the rest.
+/// `before`: the world before the page's mechanics; `world`: the world to apply the ops to.
+let applyPaying (context: Decide.Ctx) (before: World) (world: World) (rolls: RollResult list) (ops: Op list) =
+    let awards, others = ops |> List.partition _.IsAwardXp
+    let after, events, rejected = Decide.applyOps context world others
+
+    match overcomeXp before after rolls with
+    | [] ->
+        let paid, awarded, refused = Decide.applyOps context after awards
+
+        { World = paid
+          Events = events @ awarded
+          Rejected = rejected @ refused
+          XpDropped = []
+          OvercomeXp = [] }
+    | xp ->
+        { World = Evolve.fold after xp
+          Events = events
+          Rejected = rejected
+          XpDropped = awards |> List.map (dropped "code pays this page's XP by rule")
+          OvercomeXp = xp }

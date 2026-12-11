@@ -54,8 +54,12 @@ let stages: Stage list =
         Seconds = firstText }
       { Name = "Whole page"
         Seconds = key "total" }
+      { Name = "Recall"
+        Seconds = key "recall" }
       { Name = "Chronicle"
         Seconds = key "chronicle" }
+      { Name = "Remember"
+        Seconds = key "remember" }
       { Name = "Notebook"
         Seconds = key "plot" }
       { Name = "Picture"
@@ -207,6 +211,38 @@ let table (runs: string list) (rows: Row list) =
           yield $"| {row.Stage} | {row.Pages} | {seconds row.P50} | {seconds row.P95} | {budget} | {mark} |" ]
     |> String.concat "\n"
 
+/// The parallel a run's scorecard records as `Settings.Parallel` (#170). 1 when there is no scorecard (a story folder
+/// from the Server, which plays one request at a time) or it predates the field (every run before 11 Dec).
+let parallelOf (scorecard: string option) =
+    scorecard
+    |> Option.bind (fun json ->
+        try
+            use document = JsonDocument.Parse json
+
+            document.RootElement
+            |> property "Settings"
+            |> Option.bind (property "Parallel")
+            |> Option.filter (fun value -> value.ValueKind = JsonValueKind.Number)
+            |> Option.map _.GetInt32()
+        with _ ->
+            None)
+    |> Option.defaultValue 1
+
+/// A folder's scorecard.json, if it has one.
+let private scorecardOf (folder: string) =
+    let path = Path.Combine(folder, "scorecard.json")
+    if File.Exists path then Some(File.ReadAllText path) else None
+
+/// The runs whose pages may feed latency (parallel 1, play mode) and the rest with their parallel: a page's seconds
+/// at parallel 2 include waiting on the other run's requests, so budgets come only from play mode.
+let split (parallelOfFolder: string -> int) (folders: string list) =
+    let kept, skipped =
+        folders
+        |> List.map (fun folder -> folder, parallelOfFolder folder)
+        |> List.partition (fun (_, slots) -> slots = 1)
+
+    kept |> List.map fst, skipped
+
 /// `latency <run>[,<run>...] [--budgets <file>]`: each a folder name under evals/runs or a path (a story folder too).
 let run (runsFolder: string) (budgetsPath: string) (runs: string) =
     let folders =
@@ -216,13 +252,24 @@ let run (runsFolder: string) (budgetsPath: string) (runs: string) =
 
     match folders |> List.filter (Directory.Exists >> not) with
     | [] ->
-        let pages = folders |> List.collect load
+        let nameOf (folder: string) = Path.GetFileName(Path.TrimEndingDirectorySeparator folder)
 
-        let names =
-            folders |> List.map (fun folder -> Path.GetFileName(Path.TrimEndingDirectorySeparator folder))
+        let kept, skipped = split (scorecardOf >> parallelOf) folders
 
-        printfn "%s" (table names (rows (budgets budgetsPath) pages))
-        0
+        for folder, slots in skipped do
+            eprintfn
+                "latency: skipped %s: it ran at parallel %d (eval mode); latency comes only from play mode (parallel 1)"
+                (nameOf folder)
+                slots
+
+        match kept with
+        | [] ->
+            eprintfn "latency: no run left at parallel 1"
+            2
+        | _ ->
+            let pages = kept |> List.collect load
+            printfn "%s" (table (kept |> List.map nameOf) (rows (budgets budgetsPath) pages))
+            0
     | missing ->
         eprintfn "latency: no such run: %s" (String.Join(", ", missing))
         2
