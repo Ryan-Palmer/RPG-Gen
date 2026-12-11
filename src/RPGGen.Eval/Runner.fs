@@ -248,7 +248,8 @@ let playOne (engine: Pipeline.Engine) (chronicle: bool) (scenario: Scenario) (se
               Seed = uint64 seed
               Created = DateTimeOffset.UnixEpoch
               Parent = None
-              Style = None }
+              Style = None
+              Difficulty = None }
 
         let ignoreEvent (_: Pipeline.TurnEvent) = ()
 

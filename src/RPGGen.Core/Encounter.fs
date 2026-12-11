@@ -1,7 +1,7 @@
 /// The encounter budget for new Hostile creatures (#134, move 5 of the #130 audit; Ryan, 10 Dec: a soft cap).
 /// SRD 5.2.1 "Combat Encounter Difficulty": an encounter's XP budget is the sum, over the party, of each character's
 /// "XP Budget per Character" at their own level, for a difficulty tier (`XpAward`: Low, Moderate or High).
-/// `defaultTier` is High; #154 will let a story choose it (gentle, normal, hard). A creature the Resolver brings on
+/// A story's difficulty picks the tier (`tierFor`, #154); `defaultTier`, High, is a story's without one. A creature the Resolver brings on
 /// Hostile, or turns Hostile, must fit that budget together with the Hostile foes already at its place; one that does
 /// not fit may still come if it is not Hostile. One over-budget foe a chapter is allowed, up to 1.5 times the budget
 /// (`ceiling`; Ryan, 10 Dec) (`Decide.Budget`, set by the Engine from `allowanceUsed`). Code-made hostility (an
@@ -9,8 +9,17 @@
 /// offline measure (spikes/phase6/encounter_budget.fsx) share it.
 module RPGGen.Core.Encounter
 
-/// The difficulty tier the budget uses today: High (#134). #154 will make it a story's setting.
+/// The tier for a story without a difficulty: High, the rule before #154.
 let defaultTier = High
+
+/// The budget's tier for a story's difficulty (#154): Gentle = Low, Normal = Moderate, Hard = High; None (a story
+/// without one) = `defaultTier`. The one boss a chapter is still capped at 1.5 times this tier's budget (`ceiling`).
+let tierFor (difficulty: StoryDifficulty option) =
+    match difficulty with
+    | Some StoryDifficulty.Gentle -> Low
+    | Some StoryDifficulty.Normal -> Moderate
+    | Some StoryDifficulty.Hard -> High
+    | None -> defaultTier
 
 /// The party's budget at a tier: each living PC's XP budget per character at that tier, at that PC's level.
 let budget (tier: XpAward) (world: World) =

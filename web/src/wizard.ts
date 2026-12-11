@@ -1,7 +1,7 @@
 // The new-story wizard: a world and a party of one to four, by the SRD's rules as Core offers them
 // (GET /api/creation). The page holds no rules of its own: it offers the choices, keeps the Standard Array a
 // permutation, and shows the server's reasons when it refuses the whole request.
-import type { AbilityChoice, ClassView, CreationView, PcChoice, RolledWorld, WorldChoice, Written } from "./api.js";
+import type { AbilityChoice, ClassView, CreationView, Difficulty, PcChoice, RolledWorld, WorldChoice, Written } from "./api.js";
 import { el, svg } from "./dom.js";
 import { icons } from "./icons.js";
 
@@ -290,6 +290,13 @@ export function createWizard(offer: CreationView, actions: WizardActions): HTMLE
   // The art style (#10): a preset, never free text; the server holds each one's prompt. Kept when a world is rolled.
   const style = el("select", { name: "art-style" }, ...offer.Styles.map((preset) => el("option", { value: preset.Key, text: preset.Name })));
   if (offer.Styles.length) style.value = offer.Styles[0].Key;
+  // The difficulty (#154): it picks the encounter budget. Normal to begin with; kept when a world is rolled.
+  const difficulty = el(
+    "select",
+    { name: "difficulty" },
+    ...offer.Difficulties.map((choice) => el("option", { value: choice.Key, text: `${choice.Name}: ${choice.About}` })),
+  );
+  difficulty.value = offer.Difficulty;
   const hour = el("select", { name: "start-hour" }, ...Array.from({ length: 24 }, (_, value) => el("option", { value: String(value), text: hourName(value) })));
   hour.value = "9";
 
@@ -338,7 +345,7 @@ export function createWizard(offer: CreationView, actions: WizardActions): HTMLE
     StartHour: Number(hour.value),
     Party: characters.map((card) => card.choice()),
   });
-  const current = (): Written => ({ World: currentWorld(), Style: style.value });
+  const current = (): Written => ({ World: currentWorld(), Style: style.value, Difficulty: difficulty.value as Difficulty });
 
   // "Surprise me" (#42): one line asks for a whole world and party, which fills the form to be changed at will.
   const surpriseLine = line("surprise", offer.MaxLine, "a heist in a city of canals");
@@ -407,6 +414,7 @@ export function createWizard(offer: CreationView, actions: WizardActions): HTMLE
       field("Magic", world.Magic, "How it works and what it costs."),
       field("Limits", world.Limits, "What never happens in this world."),
       field("Art style", style, "Every picture of the tale is drawn in this style: portraits, pages and cover."),
+      field("Difficulty", difficulty, "How strong the foes the tale brings on may be."),
     ),
     el(
       "fieldset",

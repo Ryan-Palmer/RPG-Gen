@@ -100,8 +100,60 @@ let tests =
               Expect.equal (Encounter.budget High fallen) 100 "the dead are not counted"
           }
 
-          test "the tier is a parameter (#154 will make it a setting); today's is High" {
-              Expect.equal Encounter.defaultTier High "today's behaviour"
+          test "a story's difficulty picks the tier (#154): gentle Low, normal Moderate, hard High; none is High" {
+              Expect.equal (Encounter.tierFor (Some StoryDifficulty.Gentle)) Low "gentle"
+              Expect.equal (Encounter.tierFor (Some StoryDifficulty.Normal)) Moderate "normal"
+              Expect.equal (Encounter.tierFor (Some StoryDifficulty.Hard)) High "hard"
+              Expect.equal (Encounter.tierFor None) High "a story without one: the rule before #154"
+              Expect.equal Encounter.defaultTier High "the default"
+          }
+
+          test "at each tier, the chapter's one boss may take the foes up to 1.5 times that tier's budget, no further" {
+              // Two level-1 PCs with a scout (100 XP) already Hostile there. Each arrival: whether it fits the
+              // tier's budget, may come only as the chapter's one boss (within 1.5x), or is refused either way.
+              let scouted =
+                  [ hostile "Scout" (Some "scout") ]
+                  |> Decide.applyOps (budgetCtx Decide.Budget.Unchecked) world
+                  |> fun (after, _, rejected) ->
+                      Expect.isEmpty rejected "the scout is there"
+                      after
+
+              let fits, boss, refused = "fits", "boss", "refused"
+
+              for difficulty, budget, expected in
+                  [ StoryDifficulty.Gentle, 100, [ "wolf", boss; "scout", refused; "brown-bear", refused ]
+                    StoryDifficulty.Normal, 150, [ "wolf", fits; "scout", boss; "brown-bear", refused ]
+                    StoryDifficulty.Hard, 200, [ "scout", fits; "brown-bear", boss; "bandit-captain", refused ] ] do
+                  let tier = Encounter.tierFor (Some difficulty)
+                  Expect.equal (Encounter.budget tier world) budget $"{difficulty}: two level-1 PCs"
+
+                  for key, outcome in expected do
+                      let arrival = hostile key (Some key)
+                      let strict = errorsOf (Decide.Budget.Strict tier) scouted arrival
+                      let oneOver = errorsOf (Decide.Budget.OneOver tier) scouted arrival
+
+                      let got =
+                          match strict, oneOver with
+                          | [], [] -> fits
+                          | _ :: _, [] -> boss
+                          | _ -> refused
+
+                      Expect.equal got outcome $"{difficulty}: a {key} with the scout"
+
+                      if outcome <> fits then
+                          Expect.stringContains
+                              strict[0]
+                              $"may total {budget} XP"
+                              $"{difficulty}: names the tier's budget"
+
+                      if outcome = refused then
+                          Expect.stringContains
+                              oneOver[2]
+                              $"only up to {Encounter.ceiling budget} XP in all"
+                              $"{difficulty}: names 1.5x the tier's budget"
+          }
+
+          test "the tier is a parameter of the budget and the check" {
               Expect.equal (Encounter.budget Low world) 100 "Low: 50 a level-1 PC"
               Expect.equal (Encounter.budget Moderate world) 150 "Moderate: 75 a level-1 PC"
 

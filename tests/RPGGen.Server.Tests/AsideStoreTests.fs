@@ -33,7 +33,8 @@ let private header (id: string) : StoryHeader =
       Seed = 1UL
       Created = DateTimeOffset(2026, 12, 9, 0, 0, 0, TimeSpan.Zero)
       Parent = None
-      Style = None }
+      Style = None
+      Difficulty = None }
 
 let private page (number: int) : Page =
     { Fixture.story.Pages.Head with

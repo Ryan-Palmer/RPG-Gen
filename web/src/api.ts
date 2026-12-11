@@ -11,6 +11,7 @@ export interface StoryHeader {
   /** The cover drawn for the library (#38), relative to the story folder; missing until drawn. */
   Cover?: string;
   Style?: string; // the art style preset its pictures are drawn in (#10); none: the world's own
+  Difficulty?: Difficulty; // chosen in the wizard (#154); none: played as Hard
 }
 
 export interface Shot {
@@ -423,11 +424,22 @@ export interface StyleView {
   Name: string;
 }
 
+/** A story's difficulty (#154): it picks the SRD encounter budget (Gentle Low, Normal Moderate, Hard High). */
+export type Difficulty = "Gentle" | "Normal" | "Hard";
+
+export interface DifficultyView {
+  Key: Difficulty;
+  Name: string;
+  About: string;
+}
+
 export interface CreationView {
   Classes: ClassView[];
   Abilities: AbilityChoice[];
   StandardArray: number[];
   Styles: StyleView[]; // the default first
+  Difficulties: DifficultyView[]; // gentlest first
+  Difficulty: Difficulty; // the one the wizard starts on
   MaxParty: number;
   MaxTitle: number;
   MaxName: number;
@@ -462,7 +474,7 @@ export interface WorldChoice {
 }
 
 /** A world written in the wizard, with its art style preset (#10; a `StyleView` key, whose prompt replaces ArtStyle). */
-export type Written = { World: WorldChoice; Style: string };
+export type Written = { World: WorldChoice; Style: string; Difficulty: Difficulty };
 
 /** What a new story begins from: one of the tales, or a world written in the wizard. */
 export type Beginning = { Tale: string } | Written;

@@ -713,6 +713,7 @@ type Resolved =
 /// to the end of this request's state slice (#31, Recall.section); "" changes nothing.
 let private resolveWith
     (fight: Combat option)
+    (tier: XpAward)
     (engine: Engine)
     (world0: World)
     (mechanics: Mechanics.Outcome)
@@ -757,10 +758,8 @@ let private resolveWith
               // On a round page, the foes with a cause to stop fighting (§3.2); off one, nobody is a foe.
               MayStopFighting = Combat.stopCauses mechanics.World actions mechanics.Rolls
               // One Hostile foe over the encounter budget a chapter (#134), counted over the pages already written.
-              // The tier is High until #154 makes it a story's setting.
+              // The tier is the story's difficulty's (#154).
               Budget =
-                let tier = Encounter.defaultTier
-
                 if Encounter.allowanceUsed tier pages then Decide.Budget.Strict tier else Decide.Budget.OneOver tier }
 
         let dropFight (resolution: Resolution) =
@@ -849,7 +848,7 @@ let private resolveWith
 /// Resolve the rolled actions of a page outside a fight. Public so the Resolver's labelled set can call it on frozen
 /// worlds with forced dice.
 let resolveStep engine world0 mechanics pages input actions rng emit ct =
-    resolveWith None engine world0 mechanics pages "" input actions rng emit ct
+    resolveWith None Encounter.defaultTier engine world0 mechanics pages "" input actions rng emit ct
 
 /// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
 /// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "restdropped": the kept answer's AdvanceTime ops dropped after a rest, "falldropped": its Damage ops dropped because a Fall does that damage, and "shapedropped": its moves to where the party already is (#131), and "ruledropped": its ops for results code already applied by rule (#133), which are in neither Requested (and "pricefixed": its charges for SRD gear set to the SRD price, #133)
@@ -919,6 +918,8 @@ let turn
         span.Tag("rpggen.page", number)
         span.Tag("rpggen.input", input)
         let rng = Rng.forPage header.Seed number
+        // Death saves are rolled at every difficulty but Gentle (#154).
+        let deathSaves = StoryDifficulty.rollsDeathSaves header.Difficulty
         let world0 = Evolve.ofPages pages
         let slice0 = Prompts.stateSlice world0 pages
 
@@ -969,7 +970,7 @@ let turn
                 else
                     Combat.partyAttacks header.Seed number world0 actions |> Combat.startingFoes world0
 
-            Combat.playRound header.Seed number world0 foes lastRound actions
+            Combat.playRoundWith deathSaves header.Seed number world0 foes lastRound actions
 
         // 2. Mechanics: the page's actions in order, or on a round page every combatant's turn in initiative order
         // (each from its own dice stream).
@@ -1031,6 +1032,7 @@ let turn
         let! resolved =
             resolveWith
                 (play |> Option.map _.Fight)
+                (Encounter.tierFor header.Difficulty)
                 engine
                 world0
                 mechanics
@@ -1061,8 +1063,10 @@ let turn
 
         // Off a round page, every party member dying since the page began makes one death save (#26, #110), each
         // from its own stream; nobody else's dice move, and a page with nobody dying rolls nothing.
+        // At Gentle (#154) nobody makes death saves: anyone dying at the page's end, round page or not, is made Stable.
         let closing, ambushRolls =
             match play with
+            | _ when not deathSaves -> closing @ Decide.stabiliseDying (Evolve.fold world2 closing), ambushRolls
             | Some _ -> closing, ambushRolls
             | None ->
                 let saveRolls, saves = Decide.pageDeathSaves header.Seed number world0 (Evolve.fold world2 closing)

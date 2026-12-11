@@ -957,7 +957,27 @@ module Combat =
     /// party yields, the foes accept: their turns are Skipped and the round ends the fight Surrendered (no XP). Every die on a turn comes from the turn-taker's stream (`streamOf`;
     /// `streams` in play, fixed rolls per id in tests). `dodging`: who dodged last round (`lastDodgers`), still
     /// protected until their own turn. Round end is `endRound`.
-    let round (streamOf: CharacterId -> Rng) (dodging: Set<CharacterId>) (world: World) (orders: PlannedAction list) =
+    /// `round` with or without death saves (#154): without them (Gentle), anyone dying is made Stable before each
+    /// turn and at the round's end (`Decide.stabiliseDying`), so a downed party member's turn is Skipped "stable".
+    let roundWith
+        (deathSaves: bool)
+        (streamOf: CharacterId -> Rng)
+        (dodging: Set<CharacterId>)
+        (world: World)
+        (orders: PlannedAction list)
+        =
+        let stabilised (state: State) =
+            if deathSaves then
+                state
+            else
+                let events = Decide.stabiliseDying state.Outcome.World
+
+                { state with
+                    Outcome =
+                        { state.Outcome with
+                            World = Evolve.fold state.Outcome.World events
+                            Events = state.Outcome.Events @ events } }
+
         let empty =
             { Outcome =
                 { World = world
@@ -990,6 +1010,7 @@ module Combat =
                         let state =
                             { state with
                                 Dodgers = state.Dodgers.Remove combatant.Id }
+                            |> stabilised
 
                         let afterTurn =
                             match state.Outcome.World.Characters.TryFind combatant.Id with
@@ -1041,7 +1062,11 @@ module Combat =
             orders
             |> List.filter (fun order -> not (inOrder order.Actor))
             |> List.fold (fun state order -> add state (Refused(order.Actor, "not in the fight")) []) played
+            |> stabilised
             |> _.Outcome
+
+    /// `roundWith` death saves: the SRD's rule, and every difficulty's but Gentle.
+    let round streamOf dodging world orders = roundWith true streamOf dodging world orders
 
     /// The timers that are up when `combat.Round` ends: those ending after this round or earlier (#103). For each,
     /// the condition goes (if the character still has it; a downed character's Unconscious and Prone stay,
@@ -1142,7 +1167,8 @@ module Combat =
     /// Play a round page: on round 1 (`world` has no fight and `foes` is not empty) the fight starts first, with
     /// initiative; then every combatant without an order gets code's default (`withDefaults`; `lastRound` is the
     /// previous round page's Actions) and the round runs. None if there is no fight to play.
-    let playRound
+    let playRoundWith
+        (deathSaves: bool)
         (storySeed: uint64)
         (page: int)
         (world: World)
@@ -1175,7 +1201,7 @@ module Combat =
                 let streamOf = streams storySeed page fight
                 let chosen = foeOrders streamOf begun fight lastRound orders
                 let all, defaulted = withDefaults begun fight lastRound (orders @ chosen)
-                let played = round streamOf (lastDodgers lastRound) begun all
+                let played = roundWith deathSaves streamOf (lastDodgers lastRound) begun all
                 let saves, broke = morale streamOf begun played.World
 
                 let outcome =
@@ -1200,6 +1226,10 @@ module Combat =
                     { outcome with
                         Rolls = initiative @ outcome.Rolls
                         Events = startEvents @ outcome.Events } }))
+
+    /// `playRoundWith` death saves: every difficulty's but Gentle (#154).
+    let playRound storySeed page world foes lastRound orders =
+        playRoundWith true storySeed page world foes lastRound orders
 
     /// The Resolver's ops a round page does not take (§7), each dropped and counted, never rejected: Damage to a
     /// combatant (harm in a fight comes from the dice; a Fall stays, for a shove off a ledge) and AwardXp (code awards
