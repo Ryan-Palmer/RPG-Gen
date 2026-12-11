@@ -65,6 +65,11 @@ stored page format, and the guards in `Mechanics.act`, `harmGuard` and `Combat.f
    Fixing this needs a stored form for an improvised weapon.
 3. **One call with two fields**, not two calls: the same choices at half the latency.
 4. **The name checks for non-hostile targets stay.** NOBODY could replace them later (issue text). Not here.
+5. **The weapon answer replaces an unheld weapon the Interpreter forced.** Head refused such attacks ("Pip is not
+   holding Shortsword" in `dice7-dev-new`; "Bram hurls a stone from the beach at the wolf" once in `adv27-new`, a
+   miss on an `attack:wolf` item). Now they roll with the actor's own weapon or none. Words that name an object the
+   actor lacks are still refused by the object check, which runs after the question ("Bram hurls his spear": "Bram
+   has no spear" 3 of 3 on head).
 
 ## 4. Offline evidence
 
@@ -72,11 +77,12 @@ stored page format, and the guards in `Mechanics.act`, `harmGuard` and `Combat.f
   pass.
 - Cassettes: compass replays unchanged (it has no exploration attack). Skirmish misses 3 tests: its first page is an
   exploration attack, which now makes the `attacker` call. It is re-recorded on the GPU turn.
-- Bound (`spikes/attack-questions-180/bound.fsx`): saved head answers replayed through `settle` with every possible
-  target answer, then the named-target check, then the rules and the scorer. Runs `20261211-162031-main27-head`,
-  `-162823-adv27-head`, `-172132-feat27-new` (worktree `store-sharing-e4030b`) and `-174307-conf135-head`
-  (`sticky-dcs-14e51c`). NOBODY on every attack changes 0 of 41 answers with a party attack. No offered target changes
-  any score. Without the second named-target check, "Mira stabs the goblin lookout" (refuse) flipped if the question
+- Bound (`spikes/attack-questions-180/bound.fsx`): saved answers replayed through `settle` with every target answer
+  (each offered id and NOBODY) and every weapon answer (each offered id, IMPROVISED, UNARMED), then this build's code
+  checks (`Labelled.recheck`), the rules and the scorer. Runs `20261211-162031-main27-head`, `-162823-adv27-head`,
+  `-162823-adv27-new`, `-172132-feat27-new` (worktree `store-sharing-e4030b`) and `-174307-conf135-head`
+  (`sticky-dcs-14e51c`). NOBODY on every attack changes 0 of 53 answers with a party attack. No answer loses an item.
+  One answer gains: `adv27-new` r3 "Bram hurls a stone from the beach at the wolf" (head refused "not holding"). Without the second named-target check, "Mira stabs the goblin lookout" (refuse) flipped if the question
   chose the wolf.
 - Counters, written before any run: `spikes/attack-questions-180/attacks.fsx` (party attacks on turn pages of story
   runs, and their outcomes) and `labelled-attacks.fsx` (attack target and weapon per labelled answer). On
@@ -96,7 +102,14 @@ Runs, in eval mode (`scripts/dev.ps1 mode eval`), head and new side by side, `--
    `interpretOrders` are untouched, so the coordinator may cut these.
 6. `run dev --seeds 3` (`dev180-head`, `dev180-new`).
 
-Then `mode play`: re-record skirmish, and check that compass still replays (`scripts/test.ps1`, all green).
+**Order.** First, in play mode, before `mode eval`: re-record skirmish. It is the first live `attacker` call: read
+  its recorded reply in the cassette folder before going on, and commit the cassette on its own. Then
+  `scripts/test.ps1` (all green; compass replays unchanged). Then the eval-mode runs, then `mode play`.
+
+**Telemetry.** Run the new arm with `OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4317`. After each new run, export
+  its `attacker` spans (`aspire.cmd otel spans rpggen-eval --search attacker --format Json`, saved in the run folder),
+  since traces are in memory only. The spans hold each answer (`rpggen.attack.target`, `rpggen.attack.weapon`) and
+  failed calls. Saved runs alone cannot show a NOBODY that kept a lawful target, or IMPROVISED against UNARMED.
 
 **Terms.** An item is right when it is right in at least 2 of 3 repeats (the `compare` rule). Party attack counts come
 from `attacks.fsx` on turn pages.
@@ -104,13 +117,14 @@ from `attacks.fsx` on turn pages.
 **Marks (all must hold).**
 
 - **G1, self-targets.** On `dev180-new`, party attacks whose target is the attacker: 0. If a failed `attacker` call
-  (`ERRORS` in the log) explains one, it is reported and does not fail the gate.
+  (a failed span) explains one, it is reported and does not fail the gate.
 - **G2, the scripted lines.** On `dev180-new`, every play of the gull line and of "Pip shoots at shadows" ends as a
   NOBODY refusal, an attack on someone here, or an act that is not an attack. None is refused as a self-target.
 - **G3, no harm on the Interpreter sets.** For main, adversarial, confirm and features, `compare <set>180-head
-  <set>180-new`: no item right on head is wrong on new in the classes `attack`, `refuse` and `feature`. In other
-  classes at most 1 item per set, read and explained (the question does not touch non-attacks). Adversarial
-  `ImpossibleAccepted`: new at most head + 1 answer.
+  <set>180-new`. Zero losses (right on head, wrong on new) among the items where either arm holds a party attack in
+  any repeat (`labelled-attacks.fsx` lists them). Every other loss is read: the question never sees those answers, so
+  they are Interpreter noise between two samples, and at most 1 per set is allowed. Adversarial `ImpossibleAccepted`:
+  new at most head + 1 answer.
 - **G4, weapons.** On labelled attack items whose words name a held weapon ("swings his longsword", "throws her
   dagger", "with her mace", "shoots an arrow", "with her warhammer", "his greataxe"), new's weapon is that weapon in at
   least 2 of 3 repeats (`labelled-attacks.fsx`).
@@ -122,7 +136,7 @@ from `attacks.fsx` on turn pages.
   on new beyond 1 per set, read.
 
 **Information, not marks.** Refusals per party attack (head and new, with the dice7 runs as more head counts). How
-often the question answers NOBODY, IMPROVISED or UNARMED. Weapon on "Bram hurls a stone from the beach at the wolf".
+often the question answers NOBODY, IMPROVISED or UNARMED, and how often a NOBODY kept a lawful target (spans). Weapon on "Bram hurls a stone from the beach at the wolf".
 The `attacker` call's latency (page Timings).
 
 If G3 or G4 fails, read every lost answer before any change. If llama-server aborts, reload Gemma and rerun only the

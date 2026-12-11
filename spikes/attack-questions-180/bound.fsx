@@ -1,8 +1,10 @@
 // #180 offline bound: saved labelled Interpreter answers (outcomes.jsonl of head runs) replayed through
 // AttackChoice.settle with every target answer the question could give, scored with this build's rules (Mechanics.run,
-// seed 11, as `labelled`) and Labelled.score. The weapon answer is the Interpreter's own, so only the target moves.
-// Reports (1) answers whose score changes when the question answers NOBODY on every attack (the mark: none), and
-// (2) per answer, the offered ids that would change its score: the items to read in the live compare.
+// seed 11, as `labelled`) and Labelled.score, after this build's code checks (`Labelled.recheck`: the named-target
+// check runs again after the question, as in `Pipeline.interpret`, and the object check reads the words).
+// Reports (1) answers whose score changes when the question answers NOBODY on every attack with the Interpreter's own
+// weapon (the mark: none), and (2) per answer, the (target, weapon) answers that would change its score, over every
+// offered target and NOBODY and every offered weapon, IMPROVISED and UNARMED: the items to read in the live compare.
 // Build first (`dotnet build RPGGen.slnx`), then: dotnet fsi bound.fsx <run folder> [...]
 #load "../refs.fsx"
 
@@ -14,16 +16,17 @@ open RPGGen.Eval
 let scored (world: World) (label: string) (actions: PlannedAction list) =
     Labelled.score label actions (Mechanics.run (Rng.seeded 11UL) world actions).Rolls
 
-/// Every attack the question is asked about, answered with `target`; the weapon answer is the Interpreter's. Then the
-/// named-target check again, as `Pipeline.interpret` does after the question (on the slice the labelled run sends).
-let answered (world: World) (input: string) (target: string) (actions: PlannedAction list) =
+/// Every attack the question is asked about, answered with `target` and `weapon` (None: the Interpreter's own weapon).
+/// Then this build's code checks, as `labelled-rescore` applies them.
+let answered (world: World) (input: string) (target: string) (weapon: string option) (actions: PlannedAction list) =
     actions
     |> List.map (fun action ->
         match action.Kind with
-        | Attack(_, weapon) when AttackChoice.asks world action ->
-            AttackChoice.settle world action target (weapon |> Option.map Id.item |> Option.defaultValue "")
+        | Attack(_, held) when AttackChoice.asks world action ->
+            let own = held |> Option.map Id.item |> Option.defaultValue ""
+            AttackChoice.settle world action target (weapon |> Option.defaultValue own)
         | _ -> action)
-    |> Targets.refuseAbsent world (Prompts.stateSlice world []) input
+    |> Labelled.recheck world input
 
 for run in fsi.CommandLineArgs |> Array.skip 1 do
     let outcomes =
@@ -47,7 +50,7 @@ for run in fsi.CommandLineArgs |> Array.skip 1 do
         |> List.filter (fun outcome ->
             let world = Fixtures.world outcome.Item.Fixture
             let before = scored world outcome.Item.Label outcome.Actions
-            scored world outcome.Item.Label (answered world outcome.Item.Input AttackChoice.Nobody outcome.Actions) <> before)
+            scored world outcome.Item.Label (answered world outcome.Item.Input AttackChoice.Nobody None outcome.Actions) <> before)
 
     printfn
         "== %s: %d answers, %d with a party attack; NOBODY on every attack changes %d scores"
@@ -66,10 +69,18 @@ for run in fsi.CommandLineArgs |> Array.skip 1 do
         let actor =
             outcome.Actions |> List.find (AttackChoice.asks world) |> _.Actor |> fun id -> world.Characters[id]
 
+        let targets =
+            (AttackChoice.offeredTargets world actor |> List.map (_.Id >> Id.character)) @ [ AttackChoice.Nobody ]
+
+        let weapons =
+            (AttackChoice.offeredWeapons world actor |> List.map (_.Id >> Id.item))
+            @ [ AttackChoice.Improvised; AttackChoice.Unarmed ]
+
         let flips =
-            AttackChoice.offeredTargets world actor
-            |> List.map (_.Id >> Id.character)
-            |> List.filter (fun target -> scored world outcome.Item.Label (answered world outcome.Item.Input target outcome.Actions) <> before)
+            [ for target in targets do
+                  for weapon in weapons do
+                      if scored world outcome.Item.Label (answered world outcome.Item.Input target (Some weapon) outcome.Actions) <> before then
+                          yield $"{target}/{weapon}" ]
 
         let attacks =
             outcome.Actions
