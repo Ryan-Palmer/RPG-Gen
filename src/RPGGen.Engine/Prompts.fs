@@ -376,7 +376,7 @@ Op rules:
   its Destination.
 - CreateCharacter for a new person or creature (StatBlock: an SRD key such as bandit, guard, wolf, commoner,
   noble, scout, cultist, priest-acolyte, goblin-warrior, skeleton, zombie, ogre, brown-bear, giant-rat,
-  bandit-captain, or null). Names are display names as people would say them, never slugs.
+  bandit-captain, or none). Names are display names as people would say them, never slugs.
 - CreateLocation when the party reaches a place that is not yet in the state, even one mentioned in a
   description: ConnectTo "here"; WayThere says how one goes from here to the new place, WayBack how one
   returns; PartyEntersNow true if the whole party goes there now.

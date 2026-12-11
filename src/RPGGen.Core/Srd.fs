@@ -907,5 +907,33 @@ let temperament (key: string option) =
 /// The default for a person with no stat block of their own.
 let commoner = statBlocks |> List.find (fun block -> block.Key = "commoner")
 
+// ---------- keys the Resolver may write (#184) ----------
+
+/// The word for no key in the Resolver's key enums (#184): a person made as a commoner, an item with no SRD stats or
+/// price. A word, not JSON null: given a free string, the Resolver wrote the string "null" (DECISIONS 11 Dec).
+let noKey = "none"
+
+/// The stat-block keys a new character may be made from, in data order (the Resolver's `StatBlock` enum, then `noKey`).
+let statBlockKeys = statBlocks |> List.map _.Key
+
+/// Priced gear (#133): each thing in `prices` that is not a weapon or armour, by its name with hyphens for spaces, so
+/// `priceOfKey` and `bundleOf` read it back ("iron-spikes").
+let gearKeys =
+    let armoury =
+        (weapons |> List.map _.Name) @ (armor |> List.map _.Name)
+        |> List.map _.ToLowerInvariant()
+        |> Set.ofList
+
+    prices
+    |> List.map fst
+    |> List.filter (armoury.Contains >> not)
+    |> List.map (fun name -> name.Replace(' ', '-'))
+
+/// The item keys the Resolver may write (its `SrdKey` enum, then `noKey`): weapons, armour, then priced gear.
+let itemKeys = (weapons |> List.map _.Key) @ (armor |> List.map _.Key) @ gearKeys
+
+/// A key the Resolver wrote, with `noKey` read as None (the one place the word is read).
+let chosen (key: string option) = key |> Option.filter ((<>) noKey)
+
 /// The SRD's fixed-value average: dice average rounded down, plus the bonus (2d8+2 -> 11).
 let average (dice: Dice) = dice.Count * (dice.Sides + 1) / 2 + dice.Bonus

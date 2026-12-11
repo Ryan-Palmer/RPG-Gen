@@ -18,7 +18,8 @@ type NewCharacter =
         Concept: string
         Visual: string
         Description: string
-        /// SRD stat-block key for NPCs ("bandit", "wolf") when one fits; None = a commoner.
+        /// SRD stat-block key for NPCs ("bandit", "wolf") when one fits; None or "none" (`Srd.noKey`) = a commoner. The
+        /// schema offers only `Srd.statBlockKeys` and "none" (#184); stored answers may hold anything.
         StatBlock: string option
         Attitude: Attitude
         Place: Place
@@ -36,7 +37,7 @@ type NewItem =
     { Name: string
       Description: string
       Category: ItemCategory
-      SrdKey: string option // for a weapon or armour: its SRD key ("longsword", "chain-mail", "shield")
+      SrdKey: string option // a weapon's, armour's or priced gear's SRD key, or "none" (`Srd.itemKeys`, #184)
       ValueCp: int option // for treasure
       Destination: Destination
       Quantity: int }

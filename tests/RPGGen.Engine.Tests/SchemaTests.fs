@@ -92,4 +92,57 @@ let tests =
 
               check (Schema.forType<Resolution> ids |> parse)
               check (Schema.forType<Interpretation> ids |> parse)
+          }
+
+          test "a new character's stat block and a new item's SRD key are enums from the SRD, with none (#184)" {
+              let resolution = Schema.forType<Resolution> ids |> parse
+
+              // The op case's body: the object under the case name (`{"CreateItem": {...}}`).
+              let caseBody (name: string) : JsonNode =
+                  descendants resolution
+                  |> Seq.pick (fun node ->
+                      match node with
+                      | :? JsonObject as jsonObject when jsonObject.ContainsKey "properties" ->
+                          let properties = (nonNull jsonObject["properties"]).AsObject()
+                          if properties.ContainsKey name then Option.ofObj properties[name] else None
+                      | _ -> None)
+
+              let field (case: string) (name: string) : JsonNode =
+                  let body = caseBody case
+                  nonNull (nonNull body["properties"]).[name]
+
+              let enumValues (node: JsonNode) =
+                  (nonNull node["enum"]).AsArray()
+                  |> Seq.map (fun value -> (nonNull value).GetValue<string>())
+                  |> Seq.toList
+
+              let statBlock = field "CreateCharacter" "StatBlock"
+              let srdKey = field "CreateItem" "SrdKey"
+              Expect.equal ((nonNull statBlock["type"]).GetValue<string>()) "string" "a plain string enum"
+              Expect.equal (enumValues statBlock) (Srd.statBlockKeys @ [ "none" ]) "every stat block, then none"
+              Expect.equal (enumValues srdKey) (Srd.itemKeys @ [ "none" ]) "weapons, armour, priced gear, then none"
+              Expect.isFalse (statBlock.ToJsonString().Contains "null") "no null for the stat block"
+              Expect.isFalse (srdKey.ToJsonString().Contains "null") "no null for the key"
+          }
+
+          test "every stat-block key the Resolver prompt names is in the enum (#184)" {
+              let named =
+                  System.Text.RegularExpressions.Regex
+                      .Match(Prompts.resolver, @"StatBlock: an SRD key such as ([^)]*)\)")
+                      .Groups[1].Value.Replace("\r\n", " ")
+                      .Replace("\n", " ")
+                      .Split(',')
+                  |> Array.map _.Trim()
+                  |> Array.map (fun word -> word.Replace("or ", ""))
+                  |> Array.filter ((<>) "")
+                  |> Array.toList
+
+              Expect.isGreaterThan named.Length 10 "the list was found"
+
+              for key in named do
+                  Expect.contains (Srd.statBlockKeys @ [ Srd.noKey ]) key key
+
+              for key in [ "longsword"; "dagger"; "shortbow"; "leather-armor"; "chain-mail"; "shield" ] do
+                  Expect.stringContains Prompts.resolver key key
+                  Expect.contains Srd.itemKeys key key
           } ]

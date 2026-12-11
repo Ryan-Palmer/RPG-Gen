@@ -155,6 +155,21 @@ let private visible (scope: Scope) (unionCase: UnionCaseInfo) =
     unionCase.GetCustomAttributes(typeof<ModelHiddenAttribute>).Length = 0
     && not (scope.Hidden |> List.contains (unionCase.DeclaringType, unionCase.Name))
 
+/// Free-string fields the grammar keeps to SRD data (#184), by record type and field name: the keys, then the none
+/// word (`Srd.noKey`; no JSON null, since given a free string the Resolver wrote the string "null"). The F# field stays
+/// `string option`, so stored answers read as before and code still checks the key (`Srd.chosen` reads the word).
+let private keyFields: ((Type * string) * string list) list =
+    [ (typeof<NewCharacter>, "StatBlock"), Srd.statBlockKeys @ [ Srd.noKey ]
+      (typeof<NewItem>, "SrdKey"), Srd.itemKeys @ [ Srd.noKey ] ]
+
+let private keyField (field: Reflection.PropertyInfo) =
+    match field.DeclaringType with
+    | null -> None
+    | owner ->
+        keyFields
+        |> List.tryPick (fun ((keyOwner, name), keys) ->
+            if keyOwner = owner && name = field.Name then Some keys else None)
+
 /// Largest list the model may write (ops per page, actions, items carried by a new character).
 let maxItems = 16
 
@@ -236,12 +251,14 @@ and private unionSchema scope unionType =
         | [] -> None
         | all -> Some(anyOf all)
 
-/// A record's (or a case's) fields as an object; None if any field has none.
+/// A record's (or a case's) fields as an object; None if any field has none. A key field (`keyFields`) is its enum.
 and private fieldsObj scope (fields: Reflection.PropertyInfo array) =
     fields
     |> Array.toList
     |> List.traverseOptionM (fun field ->
-        schemaOf scope field.PropertyType |> Option.map (fun schema -> field.Name, schema))
+        match keyField field with
+        | Some keys -> Some(field.Name, enumOf keys)
+        | None -> schemaOf scope field.PropertyType |> Option.map (fun schema -> field.Name, schema))
     |> Option.map obj
 
 /// The schema for 'T with the given ids, hiding these cases (a union type and a case name) as well as the
