@@ -594,7 +594,8 @@ let tests =
               let attacked =
                   { ctx [ 5 ] with
                       AttackedThisPage = Set [ CharacterId "wolf" ]
-                      MayStopFighting = Set.empty }
+                      MayStopFighting = Set.empty
+                      Budget = Decide.Budget.Unchecked }
 
               Decide.decide attacked world (Damage(CharacterId "wolf", "rocks", Nuisance, Bludgeoning))
               |> rejectedWith 1

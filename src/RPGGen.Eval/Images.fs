@@ -72,7 +72,8 @@ let export
               Seed = uint64 seed
               Created = DateTimeOffset.UnixEpoch
               Parent = None
-              Style = style }
+              Style = style
+              Difficulty = None }
 
         do! Store.create root header
         do! pages |> List.traverseResultM (Store.append root id) |> Result.ignore

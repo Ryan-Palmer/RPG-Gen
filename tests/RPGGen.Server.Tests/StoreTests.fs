@@ -15,7 +15,8 @@ let private header (id: string) (created: DateTimeOffset) : StoryHeader =
       Seed = 7UL
       Created = created
       Parent = None
-      Style = None }
+      Style = None
+      Difficulty = None }
 
 /// The least a page needs: a number and some narration to tell pages apart.
 let private page (number: int) : Page =
@@ -89,6 +90,26 @@ let tests =
                   """{"LogVersion":1,"Id":"old","Title":"An old tale","Seed":7,"Created":"2026-12-08T10:00:00+00:00"}"""
 
               Expect.equal (Json.deserialize<StoryHeader> old |> Result.map _.Style) (Ok None) "no field: None"
+          }
+
+          test
+              "a header's difficulty (#154): stored by name, omitted when None, and missing in an old story.json reads None" {
+              let plain = header "plain" (day 1)
+              Expect.isFalse ((Json.serialize plain).Contains "Difficulty") "None is omitted"
+
+              let gentle =
+                  { plain with
+                      Difficulty = Some StoryDifficulty.Gentle }
+
+              Expect.stringContains (Json.serialize gentle) "\"Difficulty\":\"Gentle\"" "by name"
+              Expect.equal (Json.deserialize<StoryHeader>(Json.serialize gentle)) (Ok gentle) "round-trips"
+
+              let old =
+                  """{"LogVersion":1,"Id":"old","Title":"An old tale","Seed":7,"Created":"2026-12-08T10:00:00+00:00"}"""
+
+              let read = Json.deserialize<StoryHeader> old |> Result.map _.Difficulty
+              Expect.equal read (Ok None) "no field: None"
+              Expect.equal (Encounter.tierFor None) High "which reads as hard"
           }
 
           test "create, append and load round-trip the header and pages" {

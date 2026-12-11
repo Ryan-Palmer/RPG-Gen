@@ -456,14 +456,26 @@ let private casterAt (party: Character list) (voice: string) (cue: int) =
     clauses (voice.Substring(0, cue)) |> List.rev |> List.tryPick (firstNamed party)
 
 /// The party members the words make act: each named first in some clause and followed there by more words
-/// ("Ysolde" in "Ysolde casts sanctuary on Fenn"; Fenn is only acted on, and so is Wren in "on Bram and Wren").
+/// ("Ysolde" in "Ysolde casts sanctuary on Fenn"; Fenn is only acted on, and so is Wren in "on Bram and Wren"), or
+/// addressed by name and a comma at the start of a sentence ("Cora, heal Bram!", #167).
 let private subjects (party: Character list) (voice: string) =
+    let addressed =
+        Regex.Matches(voice, @"(?:^|[.!?;:])\s*([\w'-]+)\s*,")
+        |> Seq.choose (fun found ->
+            let word = found.Groups[1].Value.ToLowerInvariant()
+
+            party
+            |> List.tryFind (fun character -> nameWords character |> List.contains word)
+            |> Option.map _.Id)
+        |> Set.ofSeq
+
     clauses voice
     |> List.choose (fun clause ->
         firstNamedAt party clause
         |> Option.filter (fun (at, _) -> Regex.IsMatch(clause.Substring at, @"^[\w'-]+\W+[a-zA-Z]"))
         |> Option.map (fun (_, character) -> character.Id))
     |> Set.ofList
+    |> Set.union addressed
 
 /// What the player's words ask to cast, for each "cast" outside quotes, with who casts it (`casterAt`); left out when
 /// the words name no spell at all ("casts a spell", "casts her magic", "casts at the bandit").

@@ -31,7 +31,8 @@ let header: StoryHeader =
       Seed = 42UL
       Created = DateTimeOffset.UnixEpoch
       Parent = None
-      Style = None }
+      Style = None
+      Difficulty = None }
 
 let playAll () : Threading.Tasks.Task<Page list * Pipeline.TurnEvent list> =
     task {

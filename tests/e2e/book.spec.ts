@@ -547,6 +547,9 @@ test.describe("the new-story wizard", () => {
       "Illuminated manuscript",
     ]);
     await expect(wizard(page).locator("select[name=art-style]")).toHaveValue("engraving");
+    // The difficulties (#154), gentlest first; a new story starts on Normal.
+    await expect(wizard(page).locator("select[name=difficulty] option")).toHaveText([/^Gentle: .*Low/, /^Normal: .*Moderate/, /^Hard: .*High/]);
+    await expect(wizard(page).locator("select[name=difficulty]")).toHaveValue("Normal");
 
     // The rogue's suggested array; then Strength takes the 15 and Dexterity gets Strength's 12.
     await card(page, 0).locator("select[name=class]").selectOption("rogue");
@@ -579,6 +582,7 @@ test.describe("the new-story wizard", () => {
     await openWizard(page);
     const form = wizard(page);
     await form.getByLabel("Art style").selectOption({ label: "Watercolour" });
+    await form.getByLabel("Difficulty").selectOption("Gentle");
     await form.locator("[name=title]").fill("The Lantern Road");
     await form.locator("[name=genre]").fill("low fantasy on a cold coast");
     await form.locator("[name=place]").fill("Mill Ford");
@@ -605,9 +609,11 @@ test.describe("the new-story wizard", () => {
     await form.getByRole("button", { name: "Begin this tale" }).click();
     const body = (await begun).postDataJSON() as {
       Style: string;
+      Difficulty: string;
       World: { Title: string; StartHour: number; Party: { Name: string; Class: string; Array: Record<string, number>; Plus2: string; Plus1: string; Skills: string[] }[] };
     };
     expect(body.Style).toBe("watercolour");
+    expect(body.Difficulty).toBe("Gentle");
     expect(body.World.Title).toBe("The Lantern Road");
     expect(body.World.Party.map((pc) => [pc.Name, pc.Class])).toEqual([["Wren", "fighter"], ["Odo", "wizard"]]);
     for (const pc of body.World.Party) {
@@ -627,7 +633,10 @@ test.describe("the new-story wizard", () => {
     const id = decodeURIComponent(new URL(page.url()).hash.split("/")[1]);
     const begunStory = await request.get(`/api/stories/${encodeURIComponent(id)}`);
     expect(begunStory.ok()).toBe(true);
-    expect(((await begunStory.json()) as { Header: { Style?: string } }).Header.Style).toBe("watercolour");
+    const begunHeader = ((await begunStory.json()) as { Header: { Style?: string; Difficulty?: string } }).Header;
+    expect(begunHeader.Style).toBe("watercolour");
+    // And the chosen difficulty (#154), which picks its encounter budget.
+    expect(begunHeader.Difficulty).toBe("Gentle");
   });
 
   test("surprise me: one line fills the whole form, the reader edits it, and it begins with the edit (#42)", async ({ page }) => {

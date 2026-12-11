@@ -164,19 +164,31 @@ Metrics:
 
 ### Latency (#34; a report, never a gate)
 
-Book quality comes first; a couple of minutes a turn is fine (Ryan). `RPGGen.Eval latency <run>[,<run>...]
+Book quality comes first; a couple of minutes a turn is fine (Ryan). **Latency comes only from play mode**
+(context 12288, parallel 1; "Eval mode" below): at parallel 2 a page's seconds include waiting on the other run's
+requests. `latency` skips, with a line on stderr, every run whose scorecard records `Settings.Parallel` other than
+1; a run or story folder without the field counts as parallel 1 (all runs before 11 Dec, and the Server's
+stories). `RPGGen.Eval latency <run>[,<run>...]
 [--budgets <file>]` (no model) reads saved runs' turn pages (or a story folder, whose `pictures.jsonl` and
 `voice.jsonl` add the picture's and the voice's timings) and prints p50 / p95 per stage as a Markdown table:
 Interpret, Resolve, Side questions (the side questions' seconds summed per page), Repair (repaired pages only),
 Narrate, First text (`total - narrate + narrate_first`: the turn's start to the first narrated token), Whole page
-(`total`), Chronicle, Notebook (`plot`), Picture, Page then picture (`total + picture`), Voice and First audio
+(`total`), Recall (`recall`), Chronicle, Remember (`remember`), Notebook (`plot`), Picture, Page then picture (`total + picture`), Voice and First audio
 (`voice-first`, from the voice's start). Count keys (`resampled`, `restadded`, ...) are not stages.
 
 Budgets: one p95 ceiling per stage in `evals/latency-budgets.json`, set 10 Dec from the dev runs
 `20261209-124450-falls-story` and `20261209-114132-merged-dev` (576 turn pages) as p95 x 1.5, rounded up to
-0.5 s. A stage whose p95 is above its budget is marked "over budget". Picture, voice, chronicle and notebook have no
-budget until saved runs carry them (one illustrated story has a single picture reading, 13.6 s; the eval Runner does
-not time the chronicle).
+0.5 s. A stage whose p95 is above its budget is marked "over budget". Picture, voice, recall, chronicle, remember and
+notebook have no budget until saved runs carry them (one illustrated story has a single picture reading, 13.6 s).
+
+The eval Runner times the steps that follow a page (as the server's recorders run them), each on the page it follows
+and only where the step ran: `chronicle` (the chronicler's call, on the page an entry was due after, written or
+failed), `remember` (embedding the page's memories, with `--recall`) and `plot` (the notebook's plot step, with
+`--notebook`). `recall` (retrieval for the Resolver) is the turn's own. The names are the server's span names
+(`chronicle`, `plot`, `recall`; the server records no page timings for them, so `remember` is the Runner's own name).
+Timings are measurement only: no prompt, schema or step changed. **No budget for Recall, Chronicle, Remember or
+Notebook yet: no saved run carries a reading** (runs made before this change have none); set them from the first
+runs with `--recall`, `--notebook` and the chronicle (the default) as for the other stages.
 
 ### Repetition (#33; descriptive, no pass mark)
 
@@ -1251,6 +1263,44 @@ change is judged by them. A change to the scoring goes in its own commit, apart 
 Offline tests: `VoiceEvalTests.fs` (WER and normalisation, WAV checks on generated tones, a page scored with a fake
 speech-to-text). Live, on the GPU: start the sidecar, play 3 turns at `storybook`, then
 `RPGGen.Eval voice <story folder>`.
+
+## Eval mode: two runs side by side (#170; Ryan, 11 Dec)
+
+Gemma has two load settings, and every run that calls Gemma through the guard (the labelled, Resolver, fight
+orders and Ask sets, story runs, the quiz) accepts only these two (`play`, `probe` and `images judge` have no
+guard):
+
+| Mode | Context | Parallel | For |
+|---|---|---|---|
+| play | 12288 | 1 | the app, latency (#34), every baseline before 11 Dec |
+| eval | 24576 | 2 | two evals at once: 1.4x items per minute, about 19 GB, no errors (spike, #170) |
+
+`pwsh -File scripts/dev.ps1 mode eval` (or `mode play`) reloads Gemma in a mode: it unloads only Gemma, and only
+when one copy is loaded, idle, with nothing queued, then loads it with the mode's settings and checks them.
+`status` shows the mode. Run it from the main checkout, like `up`.
+
+A run reads the mode before it starts (`ModelGuard.detect`) and stops if Gemma is in neither. It then checks
+against that mode only, so a reload into the other mode mid-run stops it. Each run records its mode as `Settings`
+(`{ Mode, Context, Parallel }`) in its `summary.json`, `scorecard.json` or `quiz.json`.
+
+An A/B with head and new side by side, in eval mode (example: the Resolver set):
+
+1. Build each side into its own folder, never with `dotnet run` (two builds of one project at once collide):
+   `git worktree add --detach .run/head-<n> <head commit>`, `dotnet build .run/head-<n>/src/RPGGen.Eval -o
+   .run/eval-head-<n>`, `dotnet build src/RPGGen.Eval -o .run/eval-<n>`. A head from before 2163c88 (#170) knows
+   only play mode and stops before the run in eval mode: cherry-pick 2163c88 into the head worktree before
+   building it (Eval code only, no prompt or schema change), or run that A/B in play mode, one run at a time.
+2. `pwsh -File scripts/dev.ps1 mode eval` (with nothing else using Gemma).
+3. Start both at once, each with its own label (in two shells, or with `Start-Process`):
+   `.run/eval-head-<n>/RPGGen.Eval.exe resolver-labelled --repeats 3 --label <n>-res-head` and
+   `.run/eval-<n>/RPGGen.Eval.exe resolver-labelled --repeats 3 --label <n>-res-new`. Both runs land in the
+   `evals/runs` of the checkout the commands start in.
+4. `RPGGen.Eval compare <n>-res-head <n>-res-new`.
+5. `pwsh -File scripts/dev.ps1 mode play` when done, and check `status`.
+
+**Eval-mode runs are not compared with parallel-1 runs, or parallel-1 baselines, until the item noise at parallel
+2 is measured** (two copies of one build side by side, compared). Until then, both sides of an A/B run in the same
+mode. Latency and story-run timings are read only from play-mode runs.
 
 ## Noise and decisions
 

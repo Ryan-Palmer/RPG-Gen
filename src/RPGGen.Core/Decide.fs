@@ -6,15 +6,44 @@ open FsToolkit.ErrorHandling
 
 /// Per-page context: the page's dice, and who was attacked by the mechanics step (their damage is already
 /// applied, so a Resolver Damage op on them would apply it twice).
+/// The encounter budget for Hostile arrivals (#134, Encounter.fs).
+[<RequireQualifiedAccess>]
+type Budget =
+    /// Not checked: scenario setup, fixtures, table answers.
+    | Unchecked
+    /// Checked, and one foe over it may still come (the chapter has had none), if the foes already there fit it and
+    /// with that foe they fit 1.5 times it (`Encounter.ceiling`; Ryan, 10 Dec).
+    /// `applyOps` spends it: a later op on the same page is Strict. The tier is the SRD difficulty the budget uses
+    /// (`Encounter.tierFor` the story's difficulty, #154).
+    | OneOver of tier: XpAward
+    /// Checked at a tier; no foe over it may come.
+    | Strict of tier: XpAward
+    /// Strict, but the page may begin a new chapter (#171): an op that brings the party to a place not in `visited`
+    /// (Chapters rule 1) restores the allowance, so later ops on the page are OneOver.
+    | StrictUntilNewPlace of tier: XpAward * visited: Set<LocationId>
+
 type Ctx =
     {
         Rng: Rng
         AttackedThisPage: Set<CharacterId>
         /// Foes with a cause to stop fighting this round (§3.2, `Combat.stopCauses`); empty off round pages.
         MayStopFighting: Set<CharacterId>
+        Budget: Budget
     }
 
 type V<'a> = Validation<'a, string>
+
+/// The budget for the page after `pages` (the story so far; #134, #171): OneOver unless the current chapter has had
+/// its one foe over the budget, and OneOver again if this page begins a new chapter (after a fight or a completed
+/// quest), or once it brings the party to a new place.
+let budgetFor (tier: XpAward) (pages: Page list) =
+    if not (Encounter.allowanceUsed tier pages) then
+        Budget.OneOver tier
+    else
+        match Chapters.next pages with
+        | Chapters.Next.Begins -> Budget.OneOver tier
+        | Chapters.Next.OnNewPlace visited -> Budget.StrictUntilNewPlace(tier, visited)
+        | Chapters.Next.Continues -> Budget.Strict tier
 
 // ---------- lookups ----------
 
@@ -266,6 +295,14 @@ let stabilise (world: World) (actor: Character) (words: string) (roll: RollResul
         | [], [ one ] -> [ DeathSaveRolled(one.Id, DeathSaves.stable) ]
         | _ -> []
     | _ -> []
+
+/// Gentle difficulty (#154): every party member dying in `world` (Down, not Stable) becomes Stable, with no die. A
+/// Stable member wakes as the rules allow (healing, a rest); damage while Down still counts as for anyone Stable.
+let stabiliseDying (world: World) =
+    world.Party
+    |> List.choose world.Characters.TryFind
+    |> List.filter DeathSaves.rolling
+    |> List.map (fun character -> DeathSaveRolled(character.Id, DeathSaves.stable))
 
 /// The death saves of a page that is not a round page (#110, Ryan's call: one per page, as the rules ask each turn):
 /// every party member dying both at the page's start (`before`) and after its events (`after`), each from its own
@@ -697,6 +734,24 @@ let private acAfter (world: World) (character: Character) (events: Event list) =
             events @ [ ArmorClassSet(character.Id, Sheet.armorClass after updated) ]
         | _ -> events
 
+// ---------- the encounter budget (#134) ----------
+
+/// Whether a Hostile arrival (`arrival` as it would stand, Hostile, at its place) fits the encounter budget. A refusal
+/// is `Encounter.refusal`: its first line's wording stays fixed (Eval's rejection kinds), the rest names what fits (#169).
+let private withinBudget (ctx: Ctx) (world: World) (arrival: Character) (refused: Encounter.Refused) : V<unit> =
+    let checkedAt, oneOver =
+        match ctx.Budget with
+        | Budget.Unchecked -> None, false
+        | Budget.OneOver tier -> Some tier, true
+        | Budget.Strict tier -> Some tier, false
+        | Budget.StrictUntilNewPlace(tier, _) -> Some tier, false
+
+    match checkedAt |> Option.bind (fun tier -> Encounter.over tier world arrival) with
+    | None -> Ok()
+    // The chapter's one foe over the budget, if the foes already there fit it and with it they fit the ceiling.
+    | Some over when oneOver && over.WithinCeiling -> Ok()
+    | Some over -> Error(Encounter.refusal oneOver refused over)
+
 // ---------- new things ----------
 
 let private gearItem (world: World) (taken: string -> bool) (owner: CharacterId) (name: string) (kind: ItemKind) =
@@ -821,7 +876,23 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                             [ $"{existing.Name} is already here, with the id '{Id.character existing.Id}': refer to that id, do not create them again" ]
                     | None -> Ok()
 
-            return newNpc world spec locationId (CharacterId id)
+            let events = newNpc world spec locationId (CharacterId id)
+
+            do!
+                events
+                |> List.tryPick (fun event ->
+                    match event with
+                    | CharacterCreated character when character.Attitude = Hostile -> Some character
+                    | _ -> None)
+                |> Option.map (fun character ->
+                    withinBudget
+                        ctx
+                        world
+                        character
+                        (Encounter.Created(character.Name, defaultArg character.StatBlock Srd.commoner.Key)))
+                |> Option.defaultValue (Ok())
+
+            return events
         }
 
     | CreateItem spec ->
@@ -944,6 +1015,18 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                       $"{character.Name} is in the party; the party moves together (MoveParty)"
                       alive character
                       not (inFight world character.Id), $"{character.Name} is in the fight; code moves combatants (#99)" ]
+
+            // A Hostile foe moved in is an arrival at its new place (#171).
+            do!
+                if character.Attitude = Hostile && character.Life = Alive && character.Location <> destination then
+                    withinBudget
+                        ctx
+                        world
+                        { character with
+                            Location = destination }
+                        (Encounter.Moved(character.Name, placeName world destination))
+                else
+                    Ok()
 
             return [ CharacterMoved(character.Id, destination) ]
         }
@@ -1138,6 +1221,17 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                           && not (ctx.MayStopFighting.Contains character.Id)
                       ),
                       $"{character.Name} has no cause to stop fighting" ]
+
+            // Turning on the party is a Hostile arrival (#134); an attack still turns anyone Hostile (Mechanics).
+            do!
+                if attitude = Hostile && character.Kind = NonPlayer && character.Life = Alive then
+                    withinBudget
+                        ctx
+                        world
+                        { character with Attitude = Hostile }
+                        (Encounter.Turned(character.Name, character.Attitude))
+                else
+                    Ok()
 
             return [ AttitudeChanged(character.Id, attitude) ]
         }
@@ -1338,17 +1432,54 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
 
 /// Apply ops in order, each against the world left by the ones before. Rejected ops change nothing.
 let applyOps (ctx: Ctx) (world: World) (ops: Op list) =
-    let folder (world, events, rejections) op =
+    // An op that brings on the chapter's one foe over the encounter budget spends it (#134): later ops are Strict.
+    let spends tier (world: World) (decided: Event list) =
+        decided
+        |> List.exists (fun event ->
+            match event with
+            | CharacterCreated character when character.Attitude = Hostile ->
+                (Encounter.over tier world character).IsSome
+            | AttitudeChanged(who, Hostile) ->
+                world.Characters.TryFind who
+                |> Option.exists (fun character ->
+                    (Encounter.over tier world { character with Attitude = Hostile }).IsSome)
+            | CharacterMoved(who, toward) ->
+                world.Characters.TryFind who
+                |> Option.exists (fun character ->
+                    character.Attitude = Hostile
+                    && character.Life = Alive
+                    && character.Location <> toward
+                    && (Encounter.over tier world { character with Location = toward }).IsSome)
+            | _ -> false)
+
+    // An op that brings the party to a new place begins a new chapter: the allowance is back (#171).
+    let newPlace (visited: Set<LocationId>) (decided: Event list) =
+        decided
+        |> List.exists (fun event ->
+            match event with
+            | PartyMoved(toward, _) -> not (visited.Contains toward)
+            | _ -> false)
+
+    let folder (ctx: Ctx, world, events, rejections) op =
         match decide ctx world op with
         | Ok decided ->
+            let ctx =
+                match ctx.Budget with
+                | Budget.OneOver tier when spends tier world decided -> { ctx with Budget = Budget.Strict tier }
+                | Budget.StrictUntilNewPlace(tier, visited) when newPlace visited decided ->
+                    { ctx with
+                        Budget = Budget.OneOver tier }
+                | _ -> ctx
+
             // Concentration ends for anyone the op left unable to act (#24): a condition, a fall to 0 HP.
             let decided = decided @ Spellcasting.lapses (Evolve.fold world decided)
             // So does a Rage, or one whose bearer put on Heavy armour (#27).
             let decided = decided @ ClassFeatures.lapses (Evolve.fold world decided)
-            Evolve.fold world decided, events @ decided, rejections
-        | Error errors -> world, events, rejections @ [ { Op = op; Errors = errors } ]
+            ctx, Evolve.fold world decided, events @ decided, rejections
+        | Error errors -> ctx, world, events, rejections @ [ { Op = op; Errors = errors } ]
 
-    ops |> List.fold folder (world, [], [])
+    let _, after, events, rejections = ops |> List.fold folder (ctx, world, [], [])
+    after, events, rejections
 
 // ---------- spellcasting (#24, SRD 5.2.1) ----------
 

@@ -138,9 +138,12 @@ let tests =
               let folder = Path.Combine(Path.GetTempPath(), $"rpggen-askset-{System.Guid.NewGuid():N}")
 
               try
-                  AskSet.write folder "test" 1 "canned" outcomes |> ignore
+                  AskSet.write folder "test" 1 (ModelGuard.recorded ModelGuard.Eval) "canned" outcomes |> ignore
                   Expect.equal (File.ReadAllLines(Path.Combine(folder, "outcomes.jsonl")).Length) 4 "outcomes"
                   Expect.stringContains (File.ReadAllText(Path.Combine(folder, "summary.json"))) "OfferRecall" "summary"
+
+                  let summaryJson = File.ReadAllText(Path.Combine(folder, "summary.json"))
+                  Expect.equal (Latency.parallelOf (Some summaryJson)) 2 "the summary records the mode it ran in (#170)"
               finally
                   Directory.Delete(folder, true)
           }
