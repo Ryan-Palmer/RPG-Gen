@@ -890,6 +890,8 @@ let turn
         span.Tag("rpggen.page", number)
         span.Tag("rpggen.input", input)
         let rng = Rng.forPage header.Seed number
+        // Death saves are rolled at every difficulty but Gentle (#154).
+        let deathSaves = StoryDifficulty.rollsDeathSaves header.Difficulty
         let world0 = Evolve.ofPages pages
         let slice0 = Prompts.stateSlice world0 pages
 
@@ -940,7 +942,7 @@ let turn
                 else
                     Combat.partyAttacks header.Seed number world0 actions |> Combat.startingFoes world0
 
-            Combat.playRound header.Seed number world0 foes lastRound actions
+            Combat.playRoundWith deathSaves header.Seed number world0 foes lastRound actions
 
         // 2. Mechanics: the page's actions in order, or on a round page every combatant's turn in initiative order
         // (each from its own dice stream).
@@ -1033,8 +1035,10 @@ let turn
 
         // Off a round page, every party member dying since the page began makes one death save (#26, #110), each
         // from its own stream; nobody else's dice move, and a page with nobody dying rolls nothing.
+        // At Gentle (#154) nobody makes death saves: anyone dying at the page's end, round page or not, is made Stable.
         let closing, ambushRolls =
             match play with
+            | _ when not deathSaves -> closing @ Decide.stabiliseDying (Evolve.fold world2 closing), ambushRolls
             | Some _ -> closing, ambushRolls
             | None ->
                 let saveRolls, saves = Decide.pageDeathSaves header.Seed number world0 (Evolve.fold world2 closing)

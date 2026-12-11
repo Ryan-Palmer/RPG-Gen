@@ -279,6 +279,14 @@ let stabilise (world: World) (actor: Character) (words: string) (roll: RollResul
         | _ -> []
     | _ -> []
 
+/// Gentle difficulty (#154): every party member dying in `world` (Down, not Stable) becomes Stable, with no die. A
+/// Stable member wakes as the rules allow (healing, a rest); damage while Down still counts as for anyone Stable.
+let stabiliseDying (world: World) =
+    world.Party
+    |> List.choose world.Characters.TryFind
+    |> List.filter DeathSaves.rolling
+    |> List.map (fun character -> DeathSaveRolled(character.Id, DeathSaves.stable))
+
 /// The death saves of a page that is not a round page (#110, Ryan's call: one per page, as the rules ask each turn):
 /// every party member dying both at the page's start (`before`) and after its events (`after`), each from its own
 /// stream (`Rng.forKey ... "death-save:<id>"`, so no other die moves). One who fell on this page saves from the next.

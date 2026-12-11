@@ -105,6 +105,11 @@ type StoryDifficulty =
     | Normal
     | Hard
 
+module StoryDifficulty =
+    /// Whether downed party members make death saves (#154): not at Gentle, where they are made Stable as they fall
+    /// (`Decide.stabiliseDying`). Normal, Hard and a story without a difficulty keep them.
+    let rollsDeathSaves (difficulty: StoryDifficulty option) = difficulty <> Some StoryDifficulty.Gentle
+
 /// Healing the model may grant outside rests; code rolls the dice (SRD potions: 2d4+2, 4d4+4).
 type HealSize =
     | Light
