@@ -120,6 +120,7 @@ let private page
       Asides = None
       ChapterTitle = None
       Chronicle = None
+      Plotted = None
       FirstOps = None
       FirstRejected = None
       Events = script.Events
@@ -189,7 +190,8 @@ let private roundOne (world: World) (number: int) (input: string) =
                       { Round = 1
                         Order = order
                         Timers = []
-                        StartedOnPage = number } ]
+                        StartedOnPage = number
+                        Fled = None } ]
             |> roll (Initiative([ leader.Id ], leaderRoll, leaderRoll.Total))
             |> roll (Initiative([ greyWolf; scarredWolf ], wolvesRoll, wolvesRoll.Total))
             |> fun script ->

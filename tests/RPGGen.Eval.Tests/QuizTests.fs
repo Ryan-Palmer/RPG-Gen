@@ -20,6 +20,7 @@ let private page number summary events : Page =
       Asides = None
       ChapterTitle = None
       Chronicle = None
+      Plotted = None
       FirstOps = None
       FirstRejected = None
       Events = events
@@ -201,7 +202,8 @@ let tests =
                     Truth = "YES"
                     Shares = []
                     Score = score
-                    StoryLength = 10 }
+                    StoryLength = 10
+                    Recalled = None }
 
               let totals = Quiz.tally [ asked (Some 0.9); asked (Some 0.5); asked None ]
               Expect.equal (totals.Questions, totals.Answered, totals.Right.Hits) (3, 2, 1) "a half is not right"

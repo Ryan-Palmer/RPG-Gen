@@ -20,6 +20,7 @@ let private page number events : Page =
       Asides = None
       ChapterTitle = None
       Chronicle = None
+      Plotted = None
       FirstOps = None
       FirstRejected = None
       Events = events
@@ -136,6 +137,23 @@ let private metricTests =
               let world = Evolve.fold Evolve.empty (story.Value |> List.take 3 |> List.collect _.Events)
               let combat = world.Combat |> Option.defaultWith (fun () -> failtest "still fighting after round 1")
               Expect.isNone (Metrics.roundOrderNarration world combat "Nobody is named.") "fewer than two named"
+          }
+
+          test "a fight that begins and ends on one round page is a one-round fight (#139)" {
+              let pages = story.Value
+              let round1 = pages[2]
+
+              // The fight's begin and end on page 2: no fight in the world before the page or after it.
+              let oneRound =
+                  { round1 with
+                      Events = round1.Events @ [ FightEnded FightEnd.Won ] }
+
+              let fight = (Metrics.ofStory [ pages[0]; pages[1]; oneRound ] 0 0).Fight
+              Expect.equal fight.RoundPages 1 "one round page"
+              Expect.equal fight.RoundsPerFight [ 1 ] "one round, not zero"
+              Expect.equal fight.PartyTurns 2 "two members, one round"
+              Expect.equal fight.FoeTurns 1 "one wolf, one round"
+              Expect.equal fight.RoundOrderNarration.Length 1 "the round's narration is scored"
           }
 
           test "round pages are kept out of the Phase 1 marks and counted apart" {
@@ -284,8 +302,8 @@ let private scorerTests =
 
               Expect.equal
                   (summary.ImpossibleAccepted.Hits, summary.ImpossibleAccepted.Of)
-                  (1, 2)
-                  "one of two answered accepted"
+                  (1, 1)
+                  "one of the one answered refuse item accepted: a one-act item cannot miss, so it is not in the rate (#153)"
 
               Expect.equal (summary.Items.Hits, summary.Items.Of) (2, 5) "items wholly right"
               Expect.equal summary.Errors 2 "two errors"
@@ -316,7 +334,11 @@ let private scorerTests =
                     FightOrders.outcome (item "wolves-fight" [ "refuse:bram"; "refuse:mira" ]) 1 (Ok [ attack ]) ]
 
               let summary = FightOrders.summarise outcomes
-              Expect.equal summary.MissingOrder 2 "two items left Bram out"
+
+              Expect.equal
+                  summary.MissingOrder
+                  1
+                  "one refuse item left Bram out (a one-act item cannot miss, so it is not counted)"
 
               Expect.equal
                   (summary.ImpossibleAccepted.Hits, summary.ImpossibleAccepted.Of)

@@ -126,7 +126,8 @@ let private fighting (order: Combatant list) (world: World) =
               { Round = 2
                 Order = order
                 Timers = []
-                StartedOnPage = 3 } ]
+                StartedOnPage = 3
+                Fled = None } ]
 
 let private wolvesOrder =
     [ partyAt "mira" 17; foeAt "grey-wolf" 14 Close; foeAt "scarred-wolf" 14 Near; partyAt "bram" 9 ]

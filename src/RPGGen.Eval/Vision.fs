@@ -695,7 +695,24 @@ type CalibrationItem =
         Attribute: string
         /// "yes", "no" or "unsure"; empty until answered.
         Answer: string
+        /// A control (another character's attribute asked on this portrait; the honest answer is NO): it checks the
+        /// labeller and is never scored against the judge. None in the first sample.
+        Control: bool option
     }
+
+/// A control question for the labeller (`images label`), not a question about the judge.
+let isControl (item: CalibrationItem) = item.Control = Some true
+
+/// What a calibration item asks, on which picture.
+let calibrationKey (item: CalibrationItem) = item.Story, item.Image, item.Character, item.Attribute
+
+/// The frozen sample and a later label file (`images label`) as one list: where the later file has an answer to the
+/// same question, it replaces the earlier item, so no question is scored twice (the later file's unanswered items
+/// carry nothing and are left out).
+let mergeCalibration (frozen: CalibrationItem list) (later: CalibrationItem list) =
+    let answered = later |> List.filter (fun item -> item.Answer.Trim() <> "")
+    let replaced = answered |> List.map calibrationKey |> Set.ofList
+    (frozen |> List.filter (calibrationKey >> replaced.Contains >> not)) @ answered
 
 /// 60 Shown questions from a judged run, chosen by a fixed hash: 20 on portraits and 40 on pages, half passing
 /// and half failing by the judge's majority.
@@ -727,7 +744,8 @@ let calibrationSample (run: string) (answers: (Question * Answer) list) =
           Character = question.Character |> Option.defaultValue ""
           Name = question.Name |> Option.defaultValue ""
           Attribute = question.Attribute |> Option.defaultValue ""
-          Answer = "" })
+          Answer = ""
+          Control = None })
     |> List.sortBy (fun item ->
         Illustrate.seedOf [ "order"; item.Scenario; item.Image; item.Character; item.Attribute ])
 
@@ -755,9 +773,9 @@ let movedItems (items: CalibrationItem list) (answers: (Question * Answer) list)
     |> List.map (fun item -> item, onPortrait.TryFind(item.Story, item.Character, item.Attribute))
 
 /// Ryan's yes or no on each calibration item with the judge's answer to the same question (unsure and
-/// unanswered left out; items whose question moved to the portrait left out).
+/// unanswered left out; items whose question moved to the portrait left out; the labeller's controls left out).
 let private compare (items: CalibrationItem list) (answers: (Question * Answer) list) =
-    let items = items |> List.filter (isMoved >> not)
+    let items = items |> List.filter (fun item -> not (isMoved item || isControl item))
 
     let judge =
         answers
@@ -824,6 +842,14 @@ let alwaysYes (items: CalibrationItem list) (answers: (Question * Answer) list) 
 /// Ryan's "no" answers that the judge also answered (the calibration's false-yes denominator).
 let noAnswers (items: CalibrationItem list) (answers: (Question * Answer) list) =
     compare items answers |> List.filter (fun (_, ryan, _) -> not ryan) |> List.length
+
+/// The labeller on the control questions (right answer NO): yes answers / yes and no answers.
+let labellerFalseYes (items: CalibrationItem list) =
+    items
+    |> List.filter isControl
+    |> List.map _.Answer.Trim().ToLowerInvariant()
+    |> List.filter (fun answer -> answer = "yes" || answer = "no")
+    |> ratioOf ((=) "yes")
 
 /// The rule of docs/evals.md: thresholds whose control false yes is 5% or less (and measured), then the highest
 /// agreement, then the nearest 0.50, then the higher.

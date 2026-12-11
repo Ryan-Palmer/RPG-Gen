@@ -31,6 +31,7 @@ let private page (number: int) : Page =
       Asides = None
       ChapterTitle = None
       Chronicle = None
+      Plotted = None
       FirstOps = None
       FirstRejected = None
       Events = []
@@ -683,7 +684,8 @@ let tests =
                               Initiative = 11
                               Zone = Some Far } ]
                         Timers = []
-                        StartedOnPage = 1 }
+                        StartedOnPage = 1
+                        Fled = None }
 
                   let round number events =
                       { page number with

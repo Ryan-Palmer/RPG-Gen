@@ -18,11 +18,14 @@
     <Compile Include="Evolve.fs" />
     <Compile Include="Chapters.fs" />
     <Compile Include="Encounter.fs" />
+    <Compile Include="Pacing.fs" />
+    <Compile Include="Notebook.fs" />
     <Compile Include="Sheet.fs" />
     <Compile Include="Checks.fs" />
     <Compile Include="Spellcasting.fs" />
     <Compile Include="ClassFeatures.fs" />
     <Compile Include="Decide.fs" />
+    <Compile Include="Rulings.fs" />
     <Compile Include="Mechanics.fs" />
     <Compile Include="Hostility.fs" />
     <Compile Include="Completion.fs" />
@@ -32,6 +35,7 @@
     <Compile Include="Setup.fs" />
     <Compile Include="Creation.fs" />
     <Compile Include="Invariants.fs" />
+    <Compile Include="Tactics.fs" />
     <Compile Include="Combat.fs" />
   </ItemGroup>
 

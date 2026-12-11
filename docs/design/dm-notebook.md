@@ -1,0 +1,249 @@
+# The DM notebook (#30)
+
+10 Dec. `World.Notebook` exists, but nothing moves it. This design makes it move: a step after each page
+advances clocks, lets agendas act off-page and marks what the party has earned. The next page's Resolver then
+reads a short note made from the notebook. The plan sets pressure and direction, never the outcome.
+
+It follows the code-first rule (PLAN, #130; `docs/design/code-vs-model.md`).
+
+## 1. Who does what
+
+| Part | Owner |
+|---|---|
+| When a clock ticks, which step happens, when a clock stops | Code |
+| Which clues the party can find on this page (the clue's site is present) | Code |
+| When a secret is earned (enough clues found) and may be told | Code |
+| When a scene has run long; when a stall needs a complication | Code |
+| What the plotter must write next (a scene, a secret, a clock) | Code |
+| Secrets, clues, agendas, clock steps, scene questions (the words) | Model: the **plotter**, one call, only when something is missing |
+| "Is the scene question answered?", "Did the page give this clue?", "Did the party hinder this plan?" | Model: narrow yes/no side questions (odds, two option orders), as the quest check does |
+| How pressure shows on the page | Model: the Resolver's beat and ops, checked by `Decide` as always |
+
+The Resolver's schema does not change. The Interpreter, Narrator and every players'-view prompt (asker,
+suggester, chronicler, titler, player-bot, quiz) never see the notebook.
+
+## 2. Types (Core `World.fs`)
+
+`DmNotebook` keeps its three names and gains two fields (`Scene`, `Pending`). No stored log, fixture, cassette or snapshot holds a
+`NotebookUpdated` event (checked 10 Dec), so the shape can change without a migration. No new event case:
+`NotebookUpdated` carries the whole notebook, and `Metrics.substantive` already classes it as bookkeeping.
+
+```fsharp
+type ClueSite =
+    | AtPlace of place: LocationId
+    | WithPerson of person: CharacterId
+    | OnThing of thing: ItemId
+    | Anywhere of how: string          // a rumour, a letter, a dream
+
+type Clue = { Text: string; Site: ClueSite; FoundOn: int option }      // the page it was found on
+type Secret = { Truth: string; Clues: Clue list; EarnedOn: int option }
+
+type ProgressClock =
+    { Name: string
+      Owner: CharacterId option        // whose plan it is
+      Steps: string list               // one per segment: what happens off-page when it fills
+      Filled: int
+      Every: int                       // turn pages per segment
+      Waited: int                      // turn pages since the last tick
+      Stopped: bool }
+
+type Scene = { Question: string; Endings: string list; Began: int }
+
+type DmNote =                          // for the next page's Resolver only
+    | Meanwhile of step: string        // a clock ticked off-page
+    | Complication of step: string option  // a stall: bring this in front of the party (None: no clock runs)
+    | SceneOver of question: string
+
+type DmNotebook =
+    { Secrets: Secret list
+      Agendas: Map<CharacterId, string>   // what an NPC wants (unchanged)
+      Clocks: ProgressClock list
+      Scene: Scene option
+      Pending: DmNote list }
+```
+
+The plotter's drafts are their own types (`Plot.Plan`, `Plot.NextScene` in `Core/Notebook.fs`), so the model never
+writes a tick count or a found mark. A drafted clock names its owner with `OwnerId`: "nobody" or a living
+non-player. The enum is never empty, so a plan has a valid schema in a world with no non-players yet.
+
+## 3. When each part runs
+
+**After each page (the plot step).** It runs where the chronicle runs: after the page is stored and its picture
+drawn, under the story's pen, so the next turn waits for it. A failure never costs the page: the notebook stays
+as it was and the step is due again after the next page. On a round page only the plotter runs (if something is
+missing); a fight is not judged. On a page with a new chronicle entry the step reads the pages with that entry, on
+the server as in the eval runner (#164).
+
+1. **Side questions** about the page just written (the player's words and the beat):
+   - scene answered? (one question);
+   - clue found? (one per clue that was on offer on this page);
+   - plan hindered? (one per running clock).
+   A change needs YES in both option orders at the threshold. Any failure changes nothing.
+2. **Code** (`Core/Notebook.fs`, pure, no dice):
+   - a found clue is marked; a secret with 2 found clues is earned;
+   - a stranded secret (not earned, and none of its unfound clues on offer for 6 turn pages in a row,
+     `Notebook.strandedAfter`) has those clues moved to `Anywhere`, so one secret out of reach cannot hold back
+     every later secret (#163);
+   - each running clock waits one more page; at `Every` it ticks and its step becomes a `Meanwhile` note. A
+     long rest on the page ticks every running clock. A hindered clock starts its wait again. A clock whose
+     owner is dead stops. A full clock is done;
+   - a stall (2 stuck turn pages in a row, the #122 test; `Notebook.nudgeAfter`, one short of the metric's 3) ticks the fullest running clock and its step becomes a
+     `Complication` note. With no clock, the note asks for a complication from the scene. Once for each stall:
+     only the page that makes the run 2 pages long nudges; the stuck pages after it bring no other (#164);
+   - an agenda is kept only while its owner has a running clock (#164);
+   - an answered scene is closed with a `SceneOver` note.
+3. **Plotter**, only when something is missing: no scene, no unearned secret, or no running clock. Code keeps
+   what it asked for and drops the rest. Code checks the drafts: 2 or 3 clues per secret, 2 to 6 steps per
+   clock, no clue sited on a party member, one line each, length limits. The plotter is shown what is in play
+   whole (unearned secrets with clues, running clocks with steps) and the newest 3 finished secrets and clocks
+   as one line each (`Notebook.pastShown`, #164), so its request does not grow with the story.
+
+The opening page has an empty notebook, so the plotter writes the first plan after it.
+
+**On each turn page (no fight).** Code builds the Resolver's note from the notebook (`Prompts.notebookNote`),
+appended after its request like the quest note:
+
+- the scene question and its endings; after 6 turn pages, a line to bring it to an ending;
+- the clues on offer here (site present: the party's place, a person present, a thing here or carried, in a
+  container or not, or anywhere), with the rule that a clue is given only when the action earns it;
+- a secret's truth, only for 3 pages after it is earned. **An unearned truth is never in any prompt but the
+  plotter's.** This is how code owns reveal legality: the Resolver cannot tell what it was not shown;
+- what each person present wants (their agenda);
+- the `Meanwhile`, `Complication` and `SceneOver` notes.
+
+**Fail forward.** A separate per-request note, only on a turn page with a failed check or lost contest: the
+failure stands, and the situation must change because of it. It has its own switch, so the A/B can tell it
+from the notebook.
+
+## 4. What is stored
+
+- The plot step's result is one line in `notebook.jsonl` beside the page log: `{ Number; Notebook }`. `Store.load`
+  merges it onto its page (`Page.Notebook`), and `Evolve.pageEvents` folds it as a `NotebookUpdated` after the
+  page's own events and asides. A torn-out page takes its line with it; a fork keeps the lines up to its page.
+- Nothing off-page changes the world directly. A clock's step reaches the world only when the Resolver writes
+  ops for it on a later page, and `Decide` checks them. So `page.Events` holds only what happened on the page,
+  and the stall metric's "no news" test is not moved by construction.
+- `StoryView` and `Bound` never read `Page.Notebook` (leak tests).
+
+## 5. Switches
+
+`Engine.Notebook` and `Engine.FailForward`, both off by default. With both off, or with an empty notebook and no
+failed roll, every request is byte-identical to today's: the compass and skirmish cassettes replay.
+
+- Eval: `run <set> ... --notebook --fail-forward`.
+- Server: `--pacing on` (`RPGGEN_PACING=on`) turns both on. The fake engine has a canned plot step.
+
+## 6. The chronicle and the stall metric
+
+- **Chronicle (#29).** It tells what the players read, so it never reads the notebook. The plotter reads the
+  state slice, which ends with the chronicle's story so far, so a plan written at page 30 still knows page 3.
+  The two steps run one after the other behind the picture: chronicle first, then the plot step.
+- **Stall metric (#122).** The stuck test (`substantive`, `repetition`, the run count) moves from Eval to Core
+  (`Pacing.fs`) as a pure move in its own commit, so the nudge and the metric use one definition.
+  `Metrics.stalls` keeps its values (`StallTests` unchanged).
+- **The nudge is keyed on the test that the metric counts**, so a fall in `Stalls` is partly by construction.
+  The eval plan pairs it with measures the nudge cannot move directly.
+
+## 7. Eval plan
+
+**Metrics** (each in its own commit, before the change it scores):
+
+- `FailedStuck`: of turn pages with a failed check or lost contest, the share that stay in place with no
+  substantive event. Scores fail forward. Works on saved runs today (`rescore`).
+- Notebook counts per story (all 0 with the switch off): scenes answered, pages per scene, clock steps, clocks
+  filled, clues found, secrets earned, complications, plot steps failed.
+- `SecretLeaks`: pages whose narration shares a 5-word window with a truth not yet earned. The truth is in no
+  Resolver or Narrator prompt, so this is close to 0 by construction: it fires only if a clue restates its truth.
+- `NoteEchoes`: pages whose narration shares a 5-word window with a line of the Resolver's note that is not
+  meant to be read out (the scene question and its endings, an agenda, a `Meanwhile` step). This is what can leak.
+- Existing: `StuckPages`, `Stalls`, `LongestStuckRun` (#122); the continuity quiz (#29); the story judge's
+  Agency and Coherence (#33, information only until calibrated); `OpRejectionFirst`, `RepairRate`,
+  `TurnFailures`, `InvariantViolations`, `GameWords`, `LengthOk`; page latency.
+
+**Side-question thresholds first.** The three questions are new and unmeasured. Before the A/B, the spike
+`spikes/phase6/notebook_odds.fsx` (F#, the real `Prompts` functions) asks them over 50 hand-labelled pages from two
+saved runs and prints, per threshold, how many YES and NO cases are accepted. Until it is run they use 0.8, the
+quest check's (`Notebook.threshold`). A change of threshold or wording after the spike is its own commit.
+
+**GPU commands** (one session, arms interleaved, one build: the arms differ only by flags):
+
+```
+dotnet build RPGGen.slnx
+dotnet fsi spikes/phase6/notebook_odds.fsx          # thresholds; about 100 one-word calls
+
+dotnet build src/RPGGen.Eval -o .run/eval-notebook
+E = dotnet .run/eval-notebook/RPGGen.Eval.dll
+
+# noise: two head runs of the passive set (10 Dec's passive-a and passive-b already are such a pair, at an older commit)
+E run passive --seeds 3 --label nb-head-a
+E run passive --seeds 3 --label nb-head-b
+# arms
+E run passive --seeds 3 --label nb-ff   --fail-forward
+E run passive --seeds 3 --label nb-new  --notebook --fail-forward
+E run long    --seeds 2 --label nb-long-head
+E run long    --seeds 2 --label nb-long-new --notebook --fail-forward
+E quiz <nb-long-head> --label nb-quiz-head
+E quiz <nb-long-new>  --label nb-quiz-new
+E run dev     --seeds 3 --label nb-dev-head
+E run dev     --seeds 3 --label nb-dev-new  --notebook --fail-forward
+# then, Gemma unloaded and Qwen loaded alone (CLAUDE.md "Story-quality judge")
+E judge-story <nb-long-head>
+E judge-story <nb-long-new>
+```
+
+**Marks, written before any run.**
+
+- Passive set: `StuckPages` on new below both head runs by more than the head-a to head-b gap; `SecretLeaks` 0
+  (each hit read by hand); `TurnFailures` 0; no invariant violations.
+- `FailedStuck`: `nb-ff` below both head runs by more than their gap. A page can pass on a throwaway fact, so 20
+  failed-roll pages of `nb-ff` (the first 20 by scenario, seed and page) are also read by hand: does the failure
+  change the situation in the story, or only in the log?
+- `NoteEchoes` on `nb-new`: every hit read by hand; a hidden line read out to the players is a fault.
+- Long set: quiz from page 8 no worse than 5 points below head (the chronicle's mark).
+- Dev set: the Phase 1 marks inside head's band (`OpRejectionFirst` within noise, `GameWords`, `LengthOk`).
+- Latency: turn p50 unchanged (the plot step is outside the turn); plot step p50 and p95 reported.
+- Information: the notebook counts, judge Agency, and a hand read of every `Complication` page and every
+  earned secret in `nb-new`.
+
+No cassette needs a new recording: with the switches off every request is unchanged, and compass and skirmish replay.
+
+**First readings, offline (10 Dec, saved runs rescored, no model).** `FailedStuck`: passive 42/62 (68%) and 49/71
+(69%); dev 90/143 (63%) and 88/143 (62%); long 44/88 (50%). Passive stalls 4 and 3, stuck pages 35/102 and 33/105,
+longest stuck run 6 and 6 (`-113627-passive-a`, `-115111-passive-b`, one commit: the head noise).
+
+## 8. As built (10 Dec)
+
+| Part | Where |
+|---|---|
+| Types | `Core/World.fs` (notebook), `Core/Ids.fs` (`OwnerId`), `Core/Turn.fs` (`Page.Plotted`) |
+| Rules | `Core/Notebook.fs` (`advance`, `needs`, `merge`, `cluesOnOffer`, `yes`), `Core/Pacing.fs` (the stuck test) |
+| Storage | `Engine/Store.fs` (`appendNotebook`, `notebook.jsonl`), `Core/Evolve.fs` (`pageEvents`) |
+| Prompts | `Engine/Prompts.fs` (`plotter`, `plotUser`, the three questions, `notebookNote`, `failNote`) |
+| The step | `Engine/Pipeline.fs` (`plotStep`, `plotter`, `Engine.Notebook`, `Engine.FailForward`), `Engine/Schema.fs` (`plan`) |
+| Server | `Server/Plots.fs`, `Pictures.withPlotter`, `--pacing on`; the fake engine's `FakeEngine.plotter` |
+| Eval | `run ... --notebook --fail-forward`; `Metrics.notebookMarks`, `FailedStuck`; `spikes/phase6/notebook_odds.fsx` |
+| Leak tests | `PlayersViewTests`, `StoryViewTests`, `BoundTests`, `NotebookStoreTests` (the stream), `NotebookPromptTests` (the note) |
+
+## 9. Decided, and what is left
+
+**Ryan's calls (10 Dec, as built):**
+
+1. **Off-page acts change only the notebook.** They reach the world only through the Resolver's ops on a later
+   page. The plot step never writes world ops itself (that would add a second writer of state).
+2. **Clocks tick by turn pages only, for now.** Pages are the reader's pace; game time per page varies from seconds
+   to days. A deadline in game time ("at midnight") is not built.
+3. **Pacing stays off by default** until the A/B passes; only then does `--pacing on` become the default.
+4. **The nudge comes after 2 stuck pages** (`Notebook.nudgeAfter`), one short of the 3 that the stall metric counts,
+   so that it acts before a stall forms. One nudge for each stall (#164). If the plot step is missed on that one
+   page (its deadline, a crash), that stall gets no nudge: no state is kept for it.
+
+**Notes:**
+
+5. **A scene's cut.** When a scene ends the Resolver is told to move on "if the player's action allows". The player
+   still decides where the party goes; code never moves it.
+6. **The first plan is written into a small world.** The sample openings have one place and no non-players, and the
+   passive set has no setup. So the first secret's clues are mostly reachable at once, the first clock has no owner
+   and there are no agendas until the story has made people and places. The passive A/B will exercise clocks, the
+   scene question and the nudge more than site gating and agendas; the long and dev sets show those.
+7. **Not built:** a deadline in game time for a clock; a clock the party can stop without killing its owner (the
+   hinder check only delays it); a chaotic or adversarial player-bot.

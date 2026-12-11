@@ -27,7 +27,9 @@ let private applied: Pipeline.Attempt =
       Rejected = []
       RestDropped = []
       FallDropped = []
-      ShapeDropped = [] }
+      ShapeDropped = []
+      RuleDropped = []
+      PriceFixed = [] }
 
 let private resolved (repairCall: Llm.CallRecord option) : Pipeline.Resolved =
     { Resolution = resolution
@@ -37,6 +39,8 @@ let private resolved (repairCall: Llm.CallRecord option) : Pipeline.Resolved =
       RestDropped = []
       FallDropped = []
       ShapeDropped = []
+      RuleDropped = []
+      PriceFixed = []
       SlipDropped = []
       HarmDropped = []
       XpDropped = []
@@ -62,6 +66,17 @@ let private context () : Decide.Ctx =
       Budget = Decide.Budget.Unchecked }
 
 let private answer ops = { resolution with Ops = ops }
+
+/// `Pipeline.attempt` on a page whose mechanics rolled nothing: `world` before and after them.
+let private attempt context (world: World) (rested: bool) raw =
+    let mechanics: Mechanics.Outcome =
+        { World = world
+          Rolls = []
+          Events = []
+          Attacked = Set.empty
+          Rested = rested }
+
+    Pipeline.attempt context world mechanics "" raw
 
 [<Tests>]
 let tests =
@@ -96,11 +111,7 @@ let tests =
               let fall = Fall(mira, 30, "slipped from the cliff")
 
               let first =
-                  Pipeline.attempt
-                      (context ())
-                      world
-                      false
-                      (answer [ fall; Damage(mira, "the fall", Deadly, Bludgeoning) ])
+                  attempt (context ()) world false (answer [ fall; Damage(mira, "the fall", Deadly, Bludgeoning) ])
 
               Expect.equal first.Resolution.Ops [ fall ] "only the fall is requested"
               Expect.equal first.FallDropped [ Damage(mira, "the fall", Deadly, Bludgeoning) ] "dropped by code"
@@ -120,7 +131,7 @@ let tests =
 
           test "a MoveParty to where the party is is dropped: neither requested nor rejected, counted as shapedropped" {
               let here = MoveParty world.PartyLocation
-              let first = Pipeline.attempt (context ()) world false (answer [ here; SetFact("tide", "out") ])
+              let first = attempt (context ()) world false (answer [ here; SetFact("tide", "out") ])
 
               Expect.equal first.Resolution.Ops [ SetFact("tide", "out") ] "requested: the op that was applied"
               Expect.isEmpty first.Rejected "no rule rejected anything"
@@ -139,8 +150,7 @@ let tests =
           }
 
           test "after a rest, AdvanceTime is dropped: neither requested nor rejected, counted as restdropped" {
-              let first =
-                  Pipeline.attempt (context ()) world true (answer [ AdvanceTime 480; SetFact("camp", "made") ])
+              let first = attempt (context ()) world true (answer [ AdvanceTime 480; SetFact("camp", "made") ])
 
               Expect.equal first.Resolution.Ops [ SetFact("camp", "made") ] "requested: the op that was applied"
               Expect.isEmpty first.Rejected "no rule rejected anything"
@@ -157,7 +167,7 @@ let tests =
 
               Expect.equal timings["restdropped"] 1.0 "the count marker"
 
-              let unrested = Pipeline.attempt (context ()) world false (answer [ AdvanceTime 480 ])
+              let unrested = attempt (context ()) world false (answer [ AdvanceTime 480 ])
               Expect.equal (unrested.Resolution.Ops, unrested.RestDropped) ([ AdvanceTime 480 ], []) "no rest: kept"
           }
 
@@ -169,7 +179,7 @@ let tests =
                   Evolve.fold world [ ConditionAdded(mira, Stunned, Some(GameTime(World.minutes world.Clock + 1))) ]
 
               let page =
-                  Pipeline.attempt
+                  attempt
                       (context ())
                       stunned
                       false
@@ -183,24 +193,20 @@ let tests =
                     ConditionAdded(mira, Poisoned, Some(GameTime(World.minutes world.Clock + 2))) ]
                   "time, the stun ends, then the poison for a minute from now"
 
-              let moments = Pipeline.attempt (context ()) world false (answer [])
+              let moments = attempt (context ()) world false (answer [])
               Expect.equal moments.Events [ SecondsPassed 6 ] "the shortest page still moves the clock"
 
-              let rested = Pipeline.attempt (context ()) world true { answer [] with Time = Hours 8 }
+              let rested = attempt (context ()) world true { answer [] with Time = Hours 8 }
               Expect.isEmpty rested.Events "a rest page keeps the rest's time"
           }
 
           test "a kept repair brings its own dropped list" {
               // The first answer drops one AdvanceTime and has one op the rules reject; the repair drops two and has
               // none rejected.
-              let first = Pipeline.attempt (context ()) world true (answer [ AdvanceTime 480; SetFact("!!!", "x") ])
+              let first = attempt (context ()) world true (answer [ AdvanceTime 480; SetFact("!!!", "x") ])
 
               let repair =
-                  Pipeline.attempt
-                      (context ())
-                      world
-                      true
-                      (answer [ AdvanceTime 480; AdvanceTime 60; SetFact("camp", "made") ])
+                  attempt (context ()) world true (answer [ AdvanceTime 480; AdvanceTime 60; SetFact("camp", "made") ])
 
               Expect.equal first.Rejected.Length 1 "the bad fact key"
               let kept = Pipeline.better first repair

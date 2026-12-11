@@ -20,6 +20,7 @@ let private page number events summary narration : Page =
       Asides = None
       ChapterTitle = None
       Chronicle = None
+      Plotted = None
       FirstOps = None
       FirstRejected = None
       Events = events
@@ -74,7 +75,7 @@ let tests =
 
           test "the passive persona is in the bot's instructions" {
               Expect.equal (Prompts.persona " Passive ") (Ok Prompts.Passive) "parsed"
-              Expect.isError (Prompts.persona "chaotic") "not yet"
+              Expect.isError (Prompts.persona "reckless") "unknown"
               let instructions = Prompts.playerBot Prompts.Passive
               Expect.stringContains instructions "passive party" "persona"
               Expect.stringContains instructions "never push the story" "the point of it"
@@ -85,6 +86,40 @@ let tests =
               let instructions = Prompts.playerBot Prompts.Cooperative
               Expect.stringContains instructions "cooperative party" "persona"
               Expect.stringContains instructions "Follow the story's leads" "the point of it"
+          }
+
+          test "the chaotic and adversarial personas (#32); only the adversarial one may claim outcomes" {
+              Expect.equal (Prompts.persona "Chaotic") (Ok Prompts.Chaotic) "chaotic"
+              Expect.equal (Prompts.persona "adversarial") (Ok Prompts.Adversarial) "adversarial"
+              let fair = "never say how it turns out"
+
+              for persona in [ Prompts.Passive; Prompts.Cooperative; Prompts.Chaotic ] do
+                  Expect.stringContains (Prompts.playerBot persona) fair $"{persona}"
+
+              Expect.stringContains (Prompts.playerBot Prompts.Chaotic) "chaotic party" "chaotic"
+              let adversarial = Prompts.playerBot Prompts.Adversarial
+              Expect.stringContains adversarial "adversarial party" "adversarial"
+              Expect.isFalse (adversarial.Contains fair) "the adversarial party claims outcomes"
+          }
+
+          test "the soak set (#32) is three personas on each opening, 60 turns" {
+              let scenarios =
+                  Runner.loadScenarios (System.IO.Path.Combine(Program.repoRoot, "evals", "scenarios", "soak"))
+
+              let expected =
+                  [ for opening in [ "bell"; "compass"; "greyhollow" ] do
+                        for persona, name in
+                            [ Prompts.Adversarial, "adversarial"
+                              Prompts.Chaotic, "chaotic"
+                              Prompts.Cooperative, "cooperative" ] ->
+                            $"{opening}-{name}", opening, Runner.Bot(persona, 60) ]
+
+              Expect.equal
+                  (scenarios |> List.map (fun scenario -> scenario.Name, scenario.Opening, scenario.Player))
+                  expected
+                  "scenarios"
+
+              Expect.isTrue (scenarios |> List.forall _.Setup.IsEmpty) "no setup"
           }
 
           test "the long set (#29) is the cooperative bot on each opening, 24 turns" {

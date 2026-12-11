@@ -166,16 +166,87 @@ type WorldBible =
       Limits: string // what can't happen in this world
       ArtStyle: string } // fixed for the whole story
 
-/// The DM's hidden notes (Phase 6 fills these; the shape is here so the log never needs migrating).
+// ---------- The DM's notebook (#30, docs/design/dm-notebook.md) ----------
+// Hidden from the players. Code moves it after each page (Notebook.fs); the plotter writes its words. No log held a
+// notebook before 10 Dec, so the Phase 1 placeholder shape was replaced without a migration.
+
+/// Where a clue can be found. Every case has a field: a bare string among object cases is always chosen (7 Dec).
+type ClueSite =
+    | AtPlace of place: LocationId
+    | WithPerson of person: CharacterId
+    | OnThing of thing: ItemId
+    /// Not tied to one spot: `how` says how it reaches the party (a rumour, a letter, a dream).
+    | Anywhere of how: string
+
+/// One way to learn of a secret: what the party would see, hear or be told. It never states the truth outright.
+type Clue =
+    {
+        Text: string
+        Site: ClueSite
+        /// The page it was found on.
+        FoundOn: int option
+    }
+
+/// A truth the players do not know yet, with two or three clues to it. Earned once enough clues are found
+/// (Notebook.cluesToEarn); until then its truth is in no prompt but the plotter's.
+type Secret =
+    {
+        Truth: string
+        Clues: Clue list
+        /// The page it was earned on.
+        EarnedOn: int option
+    }
+
+/// A countdown: someone's plan (or a danger) that moves on by itself, one step per segment.
 type ProgressClock =
-    { Name: string
-      Segments: int
-      Filled: int }
+    {
+        Name: string
+        /// Whose plan it is; it stops when they die.
+        Owner: CharacterId option
+        /// One per segment, in order: what happens off-page when that segment fills. The last is the outcome.
+        Steps: string list
+        Filled: int
+        /// Turn pages per segment.
+        Every: int
+        /// Turn pages since it last ticked.
+        Waited: int
+        Stopped: bool
+    }
+
+/// What the current scene is about and the ways it can end.
+type Scene =
+    {
+        Question: string
+        Endings: string list
+        /// The page it was written after.
+        Began: int
+    }
+
+/// Something for the next turn page's Resolver, made by the step after a page and replaced by the next one.
+type DmNote =
+    /// A clock ticked off-page: the party sees at most its signs.
+    | Meanwhile of step: string
+    /// The scene stalled: this is to happen in front of the party (None: no clock runs, so any complication).
+    | Complication of step: string option
+    /// The scene's question was answered: move on.
+    | SceneOver of question: string
 
 type DmNotebook =
-    { Secrets: string list
-      Agendas: Map<CharacterId, string>
-      Clocks: ProgressClock list }
+    {
+        Secrets: Secret list
+        /// What a non-player wants; shown to the Resolver while they are with the party.
+        Agendas: Map<CharacterId, string>
+        Clocks: ProgressClock list
+        Scene: Scene option
+        Pending: DmNote list
+    }
+
+    static member Empty =
+        { Secrets = []
+          Agendas = Map.empty
+          Clocks = []
+          Scene = None
+          Pending = [] }
 
 // ---------- Combat (Phase 5, docs/combat-rounds.md §4) ----------
 // All combat state lives in events (Events.fs: FightBegan .. FightEnded), so tearing out a page or forking a story
@@ -206,10 +277,15 @@ type RoundTimer =
 
 /// A fight in progress.
 type Combat =
-    { Round: int // the round the next page plays
-      Order: Combatant list // initiative order, highest first
-      Timers: RoundTimer list
-      StartedOnPage: int }
+    {
+        Round: int // the round the next page plays
+        Order: Combatant list // initiative order, highest first
+        Timers: RoundTimer list
+        StartedOnPage: int
+        /// The foes that fled this fight (`CombatantLeft Fled`, #136): out of the order, but they count for its XP.
+        /// None: nobody yet (and logs from before #136).
+        Fled: CharacterId list option
+    }
 
 /// How a combatant leaves a fight that goes on without them.
 [<RequireQualifiedAccess>]
@@ -218,7 +294,7 @@ type LeftHow =
     | Yielded
 
 /// How a fight ends. Won: every foe is down, dead or no longer hostile. Fled: the party left by a Flee order.
-/// Routed: no foe stands here, but one is still alive and hostile somewhere else (no XP). PartyFell: D3, Ryan's call.
+/// Routed: no foe stands here, but one is still alive and hostile somewhere else (XP only for foes that fled, #136). PartyFell: D3, Ryan's call.
 [<RequireQualifiedAccess>]
 type FightEnd =
     | Won
@@ -241,6 +317,9 @@ type World =
         Clock: GameTime
         /// Seconds past the clock's minute (0-59): pages shorter than a minute add up here (#1).
         Seconds: int
+        /// The clock when the party's last long rest ended (#158: the SRD asks 16 hours between long rests). None:
+        /// none yet, and logs written before #158.
+        LastLongRest: GameTime option
         Weather: string
         Notebook: DmNotebook
         Combat: Combat option

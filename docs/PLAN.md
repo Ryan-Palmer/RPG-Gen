@@ -98,7 +98,7 @@ Each stage is an Agent Framework agent. State changes come back as structured ou
 4. **In sequence after commit** (Phase 0, S4: running these in parallel slowed each 3–6× and overfilled VRAM):
    - **Narrate** (streamed prose to the page). Input is the beat plus the applied ops rendered as facts. Policy: the narrator adds sensory colour only. It may not introduce named characters, items, exits or state changes; anything that matters must already be an op. This closes v1's "two writers" problem, and the unbacked-claim metric (below) checks it.
    - **Illustrate** (voice parked). Code builds the prompt; the LLM only supplies the one-line `shot`. Then evict FLUX.3.
-   - **Voice** (unpark, speak the whole narration sentence by sentence, park). The order of illustrate and voice is a tunable. As built (#14, 10 Dec): `--voice-order`, default `speak-first` (read as the narration streams, the voice parked before the picture), `draw-first` as above; pending Ryan's feel check.
+   - **Voice** (unpark, speak the whole narration sentence by sentence, park). The order of illustrate and voice is a tunable. As built (#14, 10 Dec): `--voice-order`, default `draw-first` (Ryan, 10 Dec: the picture comes sooner and there is no ~40 s cost per page), `speak-first` reads as the narration streams, the voice parked before the picture.
 5. **Page committed** to the story log with action, check, roll, ops applied and rejected, narration, summary, asset paths and per-stage timings.
 
 ### World model and ops (`RPGGen.Core`)
@@ -136,7 +136,7 @@ Follow real D&D so it is familiar and consistent. Source: the D&D System Referen
   3. Passing LM Studio-specific options (thinking off, sampling) through the framework.
   4. Any added time to first token compared with a raw HTTP call.
 
-**State slice (about 3–4k tokens):** world bible; party sheets; current location, exits, who and what is present; active quests; facts and lore matching names in the action; the last 3 pages verbatim; a rolling chronicle re-summarised every ~8 pages in the background. Embedding retrieval (nomic is already installed) comes in Phase 5.
+**State slice (about 3–4k tokens):** world bible; party sheets; current location, exits, who and what is present; active quests; facts and lore matching names in the action; the last 3 pages verbatim; a rolling chronicle re-summarised every ~8 pages in the background. Embedding retrieval (nomic is already installed) comes in Phase 5. **As built (10 Dec):** the slice prints every fact and lore line (nothing is matched by name; a saved 25-page story holds 0 to 8 facts and no lore), the chronicle is #29, and retrieval is #31 (`docs/design/retrieval.md`): behind `--recall`, off by default, the Resolver alone reads the few older pages closest to the action.
 
 ### Illustration
 

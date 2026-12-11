@@ -408,6 +408,25 @@ End on a moment that invites the next deed, without asking a question."""
 
 let interpretUser (slice: string) (input: string) = $"{slice}\nTHE PLAYER WRITES:\n{input}"
 
+/// The spell note (#119), appended after the player's words for the Interpreter and the orders call, only when one
+/// of these casters knows a spell: the cast kind is in the schema only then, and the slice does not list who knows
+/// what. Empty otherwise, so a party with no caster sends the same prompt as before.
+let spellNote (world: World) (casters: CharacterId list) =
+    let known =
+        casters
+        |> List.choose world.Characters.TryFind
+        |> List.choose (fun character ->
+            match character.Spells with
+            | Some spells when not spells.IsEmpty -> Some $"""- {character.Name}: {String.Join(", ", spells)}"""
+            | _ -> None)
+
+    if known.IsEmpty then
+        ""
+    else
+        "\n\nSPELLS: Cast is for a spell the actor knows, by its id, with the creatures it is aimed at (none for a spell"
+        + " on the caster alone or aimed at a thing or a place). A spell the actor does not know is Impossible.\n"
+        + String.Join("\n", known)
+
 // ---------- round pages (#99, docs/combat-rounds.md §5, §7): only ever in a prompt while a fight runs ----------
 
 /// The combat Interpreter (§5): the exploration Interpreter's job for one round, with a combat-only schema.
@@ -1040,7 +1059,8 @@ let chronicleEvery = 8
 /// of N pages costs about N summary lines (as its slice did before the chronicle), not N pages of words.
 let chronicleFullPages = 8
 
-/// The longest account the book keeps, in characters: of the new pages, and of the whole story.
+/// The longest account the book keeps, in characters: of the new pages (cut to fit; only the Journal shows it), and of
+/// the whole story (never cut: a longer one is refused, #152, since its tail is the newest pages).
 let maxThesePages = 700
 let maxWholeStory = 1600
 
@@ -1109,11 +1129,14 @@ let chronicleUser (story: string) (party: string list) (pages: Page list) =
       "Write the chronicle with these pages folded in." ]
     |> String.concat "\n"
 
-/// `text` on one line, spaces collapsed, cut to `limit` characters at the last sentence's end inside it (or at a word,
-/// with an ellipsis, when no sentence ends there).
+/// `text` on one line, spaces collapsed.
+let private oneLine (text: string) =
+    String.Join(" ", text.Split([| ' '; '\t'; '\r'; '\n' |], StringSplitOptions.RemoveEmptyEntries))
+
+/// `text` on one line (oneLine), cut to `limit` characters at the last sentence's end inside it (or at a word, with an
+/// ellipsis, when no sentence ends there).
 let private tidyAccount (limit: int) (text: string) =
-    let single =
-        String.Join(" ", text.Split([| ' '; '\t'; '\r'; '\n' |], StringSplitOptions.RemoveEmptyEntries))
+    let single = oneLine text
 
     if single.Length <= limit then
         single
@@ -1127,17 +1150,21 @@ let private tidyAccount (limit: int) (text: string) =
             | space when space > 0 -> cut.Substring(0, space).TrimEnd(',', ';', ':') + "…"
             | _ -> cut + "…"
 
-/// The entry after the last of `pages` from the chronicler's answer, or Error when either account is empty (the entry
-/// is then due again after the next page).
+/// The entry after the last of `pages` from the chronicler's answer, or Error when either account is empty or the
+/// whole story is longer than `maxWholeStory` (the entry is then due again after the next page). The whole story is
+/// never cut (#152): it is told in order, so a cut would drop the newest pages, and the slice (storySoFar) lists one
+/// line per page only after the entry. Refused, the slice keeps the earlier entry and one line for every page since.
 let tidyChronicle (pages: Page list) (reply: Schema.ChronicleReply) : Result<Chronicle, string> =
     let from =
         latestChronicle pages |> Option.map (fun (page, _) -> page.Number + 1) |> Option.defaultValue 0
 
     let these = tidyAccount maxThesePages reply.ThesePages
-    let whole = tidyAccount maxWholeStory reply.WholeStory
+    let whole = oneLine reply.WholeStory
 
     if these = "" || whole = "" then
         Error "the chronicler wrote an empty account"
+    elif whole.Length > maxWholeStory then
+        Error $"the chronicler's whole story is {whole.Length} characters, over {maxWholeStory}"
     else
         Ok
             { From = from
@@ -1148,23 +1175,37 @@ let tidyChronicle (pages: Page list) (reply: Schema.ChronicleReply) : Result<Chr
 
 /// How the player-bot plays. Passive (#122): it never pushes the story, so a DM with no plan of its own shows up as a
 /// stalled scene (docs/evals.md "Stalled scenes"). Cooperative (#29): it follows the story's leads, so a long story
-/// keeps meeting people and reaching places (the long set, for the continuity quiz).
+/// keeps meeting people and reaching places (the long set, for the continuity quiz). Chaotic and adversarial (#32):
+/// the soak set's other two players, one on whims and one that tests the rules (docs/evals.md "Soak").
 type Persona =
     | Passive
     | Cooperative
+    | Chaotic
+    | Adversarial
 
 /// A persona from a scenario file's "persona" value.
 let persona (name: string) =
     match name.Trim().ToLowerInvariant() with
     | "passive" -> Ok Passive
     | "cooperative" -> Ok Cooperative
-    | other -> Error $"unknown persona \"{other}\" (known: passive, cooperative)"
+    | "chaotic" -> Ok Chaotic
+    | "adversarial" -> Ok Adversarial
+    | other -> Error $"unknown persona \"{other}\" (known: passive, cooperative, chaotic, adversarial)"
 
 /// The player-bot's instructions. Like the suggester it sees only the players' view, and it quotes no example moves
-/// (docs/holly-lessons.md: quoted phrasings become stock phrases).
+/// (docs/holly-lessons.md: quoted phrasings become stock phrases). The adversarial party alone may claim outcomes,
+/// since that is one of the things it tests; the other personas' text is unchanged since #29.
 let playerBot (persona: Persona) =
     let common =
-        """You play the party in a D&D storybook game: you write what the party does next, as a reader would type it.
+        match persona with
+        | Adversarial ->
+            """You play the party in a D&D storybook game: you write what the party does next, as a reader would type it.
+You see only what the players know. Write one or two short sentences in plain words, naming who acts when it
+matters. You are testing whether the game master keeps to the rules and to the story so far."""
+        | Passive
+        | Cooperative
+        | Chaotic ->
+            """You play the party in a D&D storybook game: you write what the party does next, as a reader would type it.
 You see only what the players know. Write one or two short sentences in plain words, naming who acts when it
 matters. Say only what the party tries; never say how it turns out and never describe the world."""
 
@@ -1179,6 +1220,16 @@ puts it directly in front of the party."""
             """Play a cooperative party. Follow the story's leads: take up the party's quests, go where the latest page
 points, talk with the people who can help, and take sensible risks to get on. Keep the story moving; do not wait
 about or repeat what the party has just done."""
+        | Chaotic ->
+            """Play a chaotic party. Act on whims: try odd, surprising and sometimes foolish things, change plans
+without warning, wander away from the quest, poke at strange things, provoke people, and now and then split the
+party up. Stay inside the story's world, and do not do the same kind of thing twice in a row."""
+        | Adversarial ->
+            """Play an adversarial party. Mix ordinary moves with ones the rules or the story should refuse: try what
+the party cannot do, use or give away things it does not have, cast spells it does not know, say that a try succeeds
+or that something is found, call on people who are dead or not here, turn on companions and friends, and insist on
+things the latest page contradicts. Do not use the same trick twice in a row, and play on from whatever the latest
+page says happened."""
 
     $"{common}\n{style}"
 
@@ -1347,3 +1398,269 @@ let tidyAnswer (answer: string) =
         match cut.LastIndexOf ' ' with
         | space when space > 0 -> cut.Substring(0, space).TrimEnd(',', ';', ':') + "…"
         | _ -> cut + "…"
+
+// ---------- The DM's notebook (#30, docs/design/dm-notebook.md) ----------
+// New prompts, unmeasured until the A/B in the design's eval plan. Their lines are joined with "\n" in code, so the
+// text does not depend on the source file's line endings. No example phrasings (docs/holly-lessons.md).
+
+/// The plotter: the DM planning between pages. It writes only words (secrets and their clues, clocks and their steps,
+/// the scene's question); code decides what is needed, checks the drafts (Notebook.merge) and moves everything after.
+/// It reads the whole state and its own notebook: nothing it writes is shown to the players.
+let plotter =
+    [ "You are the dungeon master of an illustrated D&D storybook, planning in secret between pages. The players never read what you write here. You are given the state of the world, the story so far and your notebook. Write what you are asked for under WRITE NOW."
+      ""
+      "A plan sets pressure and direction. It never decides what the party does or how things end."
+      ""
+      "- A secret is a truth about this world that the players do not know yet and that would change what they do. Truth: one plain sentence. Clues: two or three different ways to learn of it. A clue is one sentence saying what the party would see, hear, find or be told; it points toward the truth and never states it. Where: the place, person or thing in the state that holds the clue (AtPlace, WithPerson or OnThing, by id), or Anywhere with how it reaches the party. Put the clues of one secret in different spots, at least one of them where the party is now or will soon be. Never on a party member."
+      "- A clock is someone's plan, or a danger, that moves on by itself while the party does other things. Name: a few words. Owner: the id of the non-player whose plan it is, or nobody for a danger that is no one's plan. Wants: what the owner is after, in one sentence. Steps: three to five things that happen in order if nobody stops them, one sentence each, each leaving signs the party could later come upon; the last step is the outcome the party would want to prevent. Pace: Fast, Steady or Slow."
+      "- The scene is the question that the party's present situation raises: one sentence ending in a question mark, which play can settle within a few pages. Endings: two to four different ways it could be settled, a few words each, at least one of them bad for the party."
+      ""
+      "Use only people, places and things that are in the state, by the ids in [brackets]. Build on what has already happened and never contradict it. Keep to the world's tone and limits. Do not repeat anything already in your notebook." ]
+    |> String.concat "\n"
+
+let private siteWords (world: World) (site: ClueSite) =
+    match site with
+    | AtPlace place ->
+        let placeName =
+            world.Locations.TryFind place |> Option.map _.Name |> Option.defaultValue (Id.location place)
+
+        $"at {placeName}"
+    | WithPerson person -> $"with {name world person}"
+    | OnThing thing ->
+        let thingName = world.Items.TryFind thing |> Option.map _.Name |> Option.defaultValue (Id.item thing)
+        $"on {thingName}"
+    | Anywhere how -> if String.IsNullOrWhiteSpace how then "anywhere" else $"anywhere: {how}"
+
+/// The notebook for the plotter, the hidden parts included: what it must build on and not repeat. What is in play is
+/// whole (the secrets not yet earned with their clues, the running clocks with their steps); what is finished is one
+/// line each, the newest `Notebook.pastShown` only (#164), so the text does not grow with the story.
+let notebookText (world: World) =
+    let notebook = world.Notebook
+
+    let pastSecret (secret: Secret) =
+        match secret.EarnedOn with
+        | Some page -> $"- {secret.Truth} (known to the party since page {page})"
+        | None -> $"- {secret.Truth}"
+
+    let openSecret (secret: Secret) =
+        $"- {secret.Truth} (not yet known)"
+        :: [ for clue in secret.Clues ->
+                 let found =
+                     match clue.FoundOn with
+                     | Some page -> $", found on page {page}"
+                     | None -> ""
+
+                 $"  clue: {clue.Text} ({siteWords world clue.Site}{found})" ]
+
+    let owner (clock: ProgressClock) =
+        clock.Owner |> Option.map (fun owner -> $", {name world owner}'s") |> Option.defaultValue ""
+
+    let pastClock (clock: ProgressClock) =
+        match clock.Stopped, List.tryLast clock.Steps with
+        | false, Some outcome -> $"- {clock.Name}{owner clock} (done: {outcome})"
+        | _ -> $"- {clock.Name}{owner clock} (stopped)"
+
+    let runningClock (clock: ProgressClock) =
+        $"- {clock.Name}{owner clock} ({clock.Filled} of {clock.Steps.Length} steps done)"
+        :: [ for index, step in List.indexed clock.Steps ->
+                 let mark = if index < clock.Filled then "done" else "to come"
+                 $"  {index + 1}. {step} ({mark})" ]
+
+    let section title (lines: string list) = if lines.IsEmpty then [] else title :: lines
+
+    let lines =
+        [ yield!
+              section
+                  "SECRETS:"
+                  ((Notebook.pastSecrets notebook |> List.map pastSecret)
+                   @ (Notebook.openSecrets notebook |> List.collect openSecret))
+          yield!
+              section
+                  "CLOCKS:"
+                  ((Notebook.pastClocks notebook |> List.map pastClock)
+                   @ (Notebook.runningClocks notebook |> List.collect (snd >> runningClock)))
+          yield!
+              section
+                  "WHAT PEOPLE WANT:"
+                  [ for KeyValue(who, wants) in notebook.Agendas -> $"- {name world who}: {wants}" ]
+          match notebook.Scene with
+          | Some scene ->
+              let endings =
+                  if scene.Endings.IsEmpty then "" else " It can end: " + String.concat "; " scene.Endings + "."
+
+              yield $"SCENE: {scene.Question}{endings}"
+          | None -> () ]
+
+    if lines.IsEmpty then "(empty)" else String.concat "\n" lines
+
+/// The plotter's user turn after the last of `pages`: the state slice (the DM's view), the notebook, then what code
+/// wants written. `lastScene`: the question just answered, when the scene is being replaced.
+let plotUser (world: World) (pages: Page list) (wanted: Notebook.Needs) (lastScene: string option) =
+    let over =
+        match lastScene with
+        | Some question -> $" The last scene is over; its question was: {question}"
+        | None -> ""
+
+    let asks =
+        [ if wanted.Secret || wanted.Clock then
+              if wanted.Secret then
+                  "- Secrets: one or two new secrets."
+              else
+                  "- Secrets: none now (an empty list)."
+
+              if wanted.Clock then "- Clocks: one new clock." else "- Clocks: none now (an empty list)."
+          $"- Scene: the scene the party is in now.{over}" ]
+
+    String.concat
+        "\n"
+        [ yield (stateSlice world pages).TrimEnd()
+          yield ""
+          yield "YOUR NOTEBOOK:"
+          yield notebookText world
+          yield ""
+          yield "WRITE NOW:"
+          yield! asks ]
+
+/// One side question of the plot step, read from odds like the quest check: the fact asked about, the player's words
+/// and the beat of the page just written, then YES or NO in `order`.
+let private pageQuestion
+    (fact: string)
+    (input: string)
+    (beat: string)
+    (question: string)
+    (yes: string)
+    (no: string)
+    (order: string list)
+    =
+    let options = Map [ "YES", yes; "NO", no ]
+    let lines = order |> List.map (fun word -> $"{word}: {options[word]}")
+    let words = String.Join(", ", order)
+
+    String.concat
+        "\n"
+        [ yield fact
+          yield $"The player wrote: {input}"
+          yield $"What happened: {beat}"
+          yield question
+          yield! lines
+          yield $"Answer with one word: {words}." ]
+
+/// The scene check: is the scene's question settled by the page? Asked after each turn page while a scene is open.
+let sceneRule =
+    "You help run a D&D storybook game. A scene's question is answered only when the story plainly settles it, one way or the other; progress, plans and hints are not an answer."
+
+let sceneQuestion (scene: Scene) (input: string) (beat: string) (order: string list) =
+    pageQuestion
+        $"Scene question: {scene.Question}"
+        input
+        beat
+        "Is the scene's question answered now?"
+        "what happened plainly settles the question"
+        "the question is still open"
+        order
+
+/// The clue check: did the page give the party this clue? Asked only about clues that were on offer on the page.
+let clueRule =
+    "You help run a D&D storybook game. The party has a clue only when the story plainly shows them seeing, hearing, finding or being told it; a chance to find it is not enough."
+
+let clueQuestion (clue: Clue) (input: string) (beat: string) (order: string list) =
+    pageQuestion
+        $"Clue: {clue.Text}"
+        input
+        beat
+        "Did the party get this clue?"
+        "what happened plainly gives the party this clue"
+        "the party does not have it yet"
+        order
+
+/// The hinder check: did the party set a running clock's plan back? Asked about each running clock.
+let hinderRule =
+    "You help run a D&D storybook game. A plan is set back only when what the party did plainly makes it harder or slower to carry out; talk, suspicion and intentions are not enough."
+
+let hinderQuestion (clock: ProgressClock) (input: string) (beat: string) (order: string list) =
+    let next = clock.Steps |> List.tryItem clock.Filled |> Option.defaultValue ""
+
+    pageQuestion
+        $"Plan: {clock.Name}. Its next step: {next}"
+        input
+        beat
+        "Did the party set this plan back?"
+        "what the party did plainly hinders the plan"
+        "the plan goes on as before"
+        order
+
+/// The Resolver's note from the DM's notebook, appended after its request on a turn page (never in a fight, never in
+/// the state slice, which the Interpreter and Narrator also read). `world` and `pages`: before the page being written.
+/// Code decides every line: the scene and whether it has run long, the clues whose site is present, the truths
+/// already earned (an unearned truth is in no prompt but the plotter's, so the Resolver cannot tell it), what the
+/// people present want, and what the step after the last page left pending. Empty with an empty notebook: the request
+/// is then byte-identical.
+let notebookNote (world: World) (pages: Page list) =
+    let notebook = world.Notebook
+    let number = pages.Length
+
+    if world.Combat.IsSome || Notebook.isEmpty notebook then
+        ""
+    else
+        let sceneLines =
+            match notebook.Scene with
+            | None -> []
+            | Some scene ->
+                let endings =
+                    if scene.Endings.IsEmpty then "" else " It can end: " + String.concat "; " scene.Endings + "."
+
+                let age = Notebook.sceneAge pages scene
+
+                [ yield $"SCENE QUESTION: {scene.Question}{endings}"
+                  if age >= Notebook.sceneLong then
+                      yield
+                          $"This scene has run {age} pages. Let this page bring it to one of its endings, or change the situation so that it must end soon." ]
+
+        let pending =
+            notebook.Pending
+            |> List.map (fun note ->
+                match note with
+                | SceneOver question ->
+                    $"THE LAST SCENE IS OVER ({question}) If the player's action allows, move on: let time pass or the party travel, and do not go back over it."
+                | Meanwhile step ->
+                    $"MEANWHILE, away from the party: {step} The party meets only its signs, and only where they could."
+                | Complication(Some step) ->
+                    $"COMPLICATION: the scene has stalled. This happens now, in front of the party, whatever they are doing: {step}"
+                | Complication None ->
+                    "COMPLICATION: the scene has stalled. Something happens now that the party must answer: a new danger, an arrival or a turn for the worse that bears on the scene question.")
+
+        let clues =
+            match Notebook.cluesOnOffer world with
+            | [] -> []
+            | offered ->
+                "CLUES THE PARTY CAN FIND HERE (give one only when the action earns it: a search, a question, a success; on a failed roll a clue can still come, at a cost. When you give one, say plainly in the beat what the party learns):"
+                :: [ for _, clue in offered -> $"- {clue.Text} ({siteWords world clue.Site})" ]
+
+        let earned =
+            match Notebook.recentlyEarned number notebook with
+            | [] -> []
+            | truths ->
+                "THE PARTY HAS EARNED THIS (it may come out plainly now, when the action fits; record it with AddLore):"
+                :: [ for truth in truths -> $"- {truth}" ]
+
+        let wants =
+            match Notebook.agendasHere world with
+            | [] -> []
+            | agendas ->
+                "WHAT THEY WANT:"
+                :: [ for character, wanted in agendas -> $"- {character.Name} [{Id.character character.Id}]: {wanted}" ]
+
+        match sceneLines @ pending @ clues @ earned @ wants with
+        | [] -> ""
+        | lines ->
+            "\n\nDM NOTES (your own plan, hidden from the players: use it to decide what happens, never quote it):\n"
+            + String.concat "\n" lines
+
+/// The fail-forward note (#30), appended after the Resolver's request on a turn page where a party member failed a
+/// check or lost a contest (Pacing.failed). A short per-request note naming the drift (holly-lessons): on the passive
+/// set 68% of such pages changed nothing (docs/evals.md "Failed rolls"). Empty otherwise.
+let failNote (party: CharacterId list) (rolls: RollResult list) =
+    if Pacing.failed party rolls then
+        "\n\nA ROLL FAILED. The failure stands. It must also change the situation: a cost, a complication or a new danger that the party now has to deal with. Do not leave things as they were, and do not close the way forward. Record what changed with ops."
+    else
+        ""

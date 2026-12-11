@@ -257,14 +257,17 @@ let deathSave (rng: Rng) (character: Character) =
 
 /// A successful Medicine check stabilises a dying party member here (SRD 5.2.1: DC 10 Wisdom (Medicine)): the one the
 /// check's words name, else the only one dying. A check has no target in its schema, so code picks (#26).
+/// The party members the actor could stabilise: dying, here, and not the actor.
+let dyingNear (world: World) (actor: Character) =
+    world.Party
+    |> List.choose world.Characters.TryFind
+    |> List.filter (fun character ->
+        character.Id <> actor.Id && character.Location = actor.Location && DeathSaves.rolling character)
+
 let stabilise (world: World) (actor: Character) (words: string) (roll: RollResult) =
     match roll with
     | Checked(_, SkillCheck Medicine, _, _, true) ->
-        let dying =
-            world.Party
-            |> List.choose world.Characters.TryFind
-            |> List.filter (fun character ->
-                character.Id <> actor.Id && character.Location = actor.Location && DeathSaves.rolling character)
+        let dying = dyingNear world actor
 
         let named =
             dying
@@ -400,6 +403,10 @@ let awardFightXp (world: World) (defeated: CharacterId list) =
     | 0 -> []
     | amount -> grantXp world amount
 
+/// The XP a completed quest pays each living party member (#133): a High award for the party's level (SRD "XP Budget
+/// per Character"), as the design's move 6 says.
+let questXp (world: World) = awardXp world High
+
 /// Spend Hit Dice one at a time (rolled, plus Con) while at least half a die's worth of HP is missing.
 /// Returns the HP and Hit Dice left.
 [<TailCall>]
@@ -510,6 +517,34 @@ let rest (rng: Rng) (world: World) (kind: RestKind) =
               if character.Exhaustion > 0 then
                   ExhaustionSet(character.Id, character.Exhaustion - 1) ]
         |> thenTime 480
+        |> fun events -> events @ [ LongRestEnded (Evolve.fold world events).Clock ]
+
+/// Minutes that must pass after a long rest ends before another may start (SRD 5.2.1: 16 hours).
+let longRestGap = 16 * 60
+
+/// "11 hours", "1 hour 30 minutes", "1 minute".
+let private duration (minutes: int) =
+    let part count unit = if count = 1 then $"1 {unit}" else $"{count} {unit}s"
+
+    [ if minutes / 60 > 0 then
+          part (minutes / 60) "hour"
+      if minutes % 60 > 0 then
+          part (minutes % 60) "minute" ]
+    |> String.concat " "
+
+/// Why a rest of this kind cannot start now: a long rest less than 16 hours after the last one ended (#158, SRD).
+/// A short rest is always allowed.
+let restRefusal (world: World) (kind: RestKind) =
+    match kind, world.LastLongRest with
+    | LongRest, Some(GameTime ended) ->
+        let left = ended + longRestGap - World.minutes world.Clock
+
+        if left > 0 then
+            Some
+                $"the party cannot take another long rest yet: 16 hours must pass after the last one ended ({duration left} left)"
+        else
+            None
+    | _ -> None
 
 /// Breadth-first search over exits: `seen` holds every place queued so far, `frontier` the queue.
 [<TailCall>]
@@ -665,6 +700,37 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
 
           if equip then
               Equipped(id, item.Id) ]
+
+/// The events for a condition on a living character for `minutes` (None: until removed), once its checks have
+/// passed: the AddCondition op's, and code's own for a won shove or grapple (Rulings, #133).
+let conditionAdded (world: World) (character: Character) (condition: Condition) (minutes: int option) =
+    // A downed PC is unconscious until healed (#82): a timed Unconscious on them keeps no expiry, or the
+    // clock would wake them at 0 HP. So does a timed Prone (#94: down implies Prone). Accepted rather than
+    // refused, so no repair round for a harmless op.
+    let until =
+        if (condition = Unconscious || condition = Prone) && character.Life = Down then
+            None
+        else
+            // Part way through a minute the expiry rounds up, so a condition never ends early (#1).
+            let started = World.minutes world.Clock + (if world.Seconds > 0 then 1 else 0)
+            minutes |> Option.map (fun duration -> GameTime(started + duration))
+
+    // In a fight a duration counts rounds, not minutes (docs/combat-rounds.md §8.3, #103): 10 rounds a minute,
+    // ending after round `current + 10m`; the condition carries no minute expiry while the timer runs.
+    let roundTimer =
+        match world.Combat, minutes, until with
+        | Some combat, Some duration, Some _ ->
+            Some
+                { Who = character.Id
+                  Condition = condition
+                  EndsAfterRound = combat.Round + 10 * duration }
+        | _ -> None
+
+    [ yield ConditionAdded(character.Id, condition, (if roundTimer.IsSome then None else until))
+      yield! roundTimer |> Option.map RoundTimerSet |> Option.toList
+      // SRD 5.2.1 Unconscious: "You have the Incapacitated and Prone conditions"; Prone stays after (#88).
+      if condition = Unconscious && character.Conditions.TryFind Prone <> Some None then
+          yield ConditionAdded(character.Id, Prone, None) ]
 
 // ---------- decide one op ----------
 
@@ -991,34 +1057,7 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                       minutes |> Option.forall (fun duration -> duration > 0),
                       "minutes must be positive (or null for until removed)" ]
 
-            // A downed PC is unconscious until healed (#82): a timed Unconscious on them keeps no expiry, or the
-            // clock would wake them at 0 HP. So does a timed Prone (#94: down implies Prone). Accepted rather than
-            // refused, so no repair round for a harmless op.
-            let until =
-                if (condition = Unconscious || condition = Prone) && character.Life = Down then
-                    None
-                else
-                    // Part way through a minute the expiry rounds up, so a condition never ends early (#1).
-                    let started = World.minutes world.Clock + (if world.Seconds > 0 then 1 else 0)
-                    minutes |> Option.map (fun duration -> GameTime(started + duration))
-
-            // In a fight a duration counts rounds, not minutes (docs/combat-rounds.md §8.3, #103): 10 rounds a minute,
-            // ending after round `current + 10m`; the condition carries no minute expiry while the timer runs.
-            let roundTimer =
-                match world.Combat, minutes, until with
-                | Some combat, Some duration, Some _ ->
-                    Some
-                        { Who = character.Id
-                          Condition = condition
-                          EndsAfterRound = combat.Round + 10 * duration }
-                | _ -> None
-
-            return
-                [ yield ConditionAdded(character.Id, condition, (if roundTimer.IsSome then None else until))
-                  yield! roundTimer |> Option.map RoundTimerSet |> Option.toList
-                  // SRD 5.2.1 Unconscious: "You have the Incapacitated and Prone conditions"; Prone stays after (#88).
-                  if condition = Unconscious && character.Conditions.TryFind Prone <> Some None then
-                      yield ConditionAdded(character.Id, Prone, None) ]
+            return conditionAdded world character condition minutes
         }
 
     | RemoveCondition(who, condition) ->
@@ -1140,12 +1179,11 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
             let! quest = findQuest world id
             do! require [ quest.Status = Active, $"'{quest.Title}' is already over"; notBlank "outcome" outcome ]
 
-            let status =
+            // A completed quest pays High XP by rule (#133, move 6 of the #130 audit); a failed one pays nothing.
+            return
                 match op with
-                | CompleteQuest _ -> Completed outcome
-                | _ -> Failed outcome
-
-            return [ QuestEnded(quest.Id, status) ]
+                | CompleteQuest _ -> QuestEnded(quest.Id, Completed outcome) :: questXp world
+                | _ -> [ QuestEnded(quest.Id, Failed outcome) ]
         }
 
     | AdvanceTime minutes ->
@@ -1160,10 +1198,12 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
             return [ WeatherSet weather ]
         }
 
-    | AwardXp(reason, size) ->
+    // Code pays quests and foes by rule (#133); the Resolver's own award is a small bonus for clever play, so
+    // any size it asks for pays Low.
+    | AwardXp(reason, _) ->
         validation {
             do! require [ notBlank "reason" reason; not world.Party.IsEmpty, "there is no party" ]
-            return awardXp world size
+            return awardXp world Low
         }
 
     | Equip(who, id) ->
@@ -1216,7 +1256,10 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
             do!
                 require
                     [ amount > 0, "amount must be positive"
-                      resource.Current >= amount, $"{character.Name} has only {resource.Current} {name}" ]
+                      resource.Current >= amount, $"{character.Name} has only {resource.Current} {name}"
+                      // A slot is spent by the cast itself (#119), never by an op.
+                      not (name = Spellcasting.pactPool || name.StartsWith "spell-slots-"),
+                      "spell slots are spent by casting, not by an op" ]
 
             return [ ResourceSet(character.Id, name, resource.Current - amount) ]
         }
@@ -1307,7 +1350,7 @@ let applyOps (ctx: Ctx) (world: World) (ops: Op list) =
 type Cast =
     { Caster: CharacterId
       Spell: string // SRD key, e.g. "fire-bolt"
-      SlotLevel: int option // None: the spell's own level (a Warlock always casts at their pact slot level)
+      SlotLevel: int option // None: the lowest slot left of the spell's level or higher (a Warlock: their pact slot)
       Targets: CharacterId list }
 
 /// What a cast rolled and did. `SlotLevel` is 0 for a cantrip.
@@ -1342,7 +1385,16 @@ let private slotFor (character: Character) (entry: Spells.ClassCasting) (spell: 
             | Spells.PactCaster -> Spellcasting.pactSlotLevel character.Level, Spellcasting.pactPool
             | Spells.FullCaster
             | Spells.HalfCaster ->
-                let level = defaultArg asked spell.Level
+                // SRD 5.2.1: a spell can use a slot of its level or higher. Unasked, the lowest one left (#160).
+                let left level =
+                    character.Resources.TryFind(Spellcasting.slotPool level)
+                    |> Option.exists (fun slots -> slots.Current >= 1)
+
+                let level =
+                    asked
+                    |> Option.orElse ([ spell.Level .. 9 ] |> List.tryFind left)
+                    |> Option.defaultValue spell.Level
+
                 level, Spellcasting.slotPool level
 
         let left = character.Resources.TryFind pool |> Option.map _.Current |> Option.defaultValue 0
@@ -1422,8 +1474,9 @@ let private push (state: Resolving) (rolls: RollResult list) (events: Event list
 /// (`Checks.attackWithLine`), saves against the spell save DC (one damage roll for every target), healing, Magic
 /// Missile's darts. A `Narrated` spell rolls nothing. Targets who take damage roll for their own Concentration.
 /// `free`: a class feature's pool that pays for the cast instead of a slot, for a spell the feature always has
+/// `atThing`: aimed at no creature (`castAtThing`), so no target is needed and nothing is rolled.
 /// prepared (Favored Enemy's Hunter's Mark, Paladin's Smite's Divine Smite; #27), cast at its own level.
-let private castPaid (free: string option) (rng: Rng) (world: World) (request: Cast) : V<CastOutcome> =
+let private castPaid (atThing: bool) (free: string option) (rng: Rng) (world: World) (request: Cast) : V<CastOutcome> =
     validation {
         let! caster = findCharacter world request.Caster
 
@@ -1476,7 +1529,7 @@ let private castPaid (free: string option) (rng: Rng) (world: World) (request: C
                   spell.Targets <> Spells.SelfOnly || request.Targets |> List.forall ((=) caster.Id),
                   $"{spell.Name} affects only its caster"
                   request.Targets.Length <= allowed, $"{spell.Name} can affect at most {allowed} here"
-                  not resolved || spell.Targets = Spells.SelfOnly || not request.Targets.IsEmpty,
+                  atThing || not resolved || spell.Targets = Spells.SelfOnly || not request.Targets.IsEmpty,
                   $"{spell.Name} needs a target" ]
 
         do!
@@ -1520,6 +1573,7 @@ let private castPaid (free: string option) (rng: Rng) (world: World) (request: C
 
         let resolvedState =
             match spell.Effect with
+            | _ when atThing && request.Targets.IsEmpty -> push start [ Unrolled caster.Id ] [] []
             | Spells.Narrated -> push start [ Unrolled caster.Id ] [] []
             | Spells.SpellAttack attack ->
                 let line =
@@ -1656,7 +1710,11 @@ let private castPaid (free: string option) (rng: Rng) (world: World) (request: C
     }
 
 /// Cast a spell, paying with a slot (see `castPaid`).
-let cast (rng: Rng) (world: World) (request: Cast) : V<CastOutcome> = castPaid None rng world request
+let cast (rng: Rng) (world: World) (request: Cast) : V<CastOutcome> = castPaid false None rng world request
+
+/// Cast a harmful spell at a thing or a place, with no creature for a target (#119: "Fenn casts burning hands at the
+/// crate"): every check of `cast` but the target, and the slot is spent; nothing is rolled, the story tells the rest.
+let castAtThing (rng: Rng) (world: World) (request: Cast) : V<CastOutcome> = castPaid true None rng world request
 
 // ---------- class features (#27, SRD 5.2.1) ----------
 
@@ -1827,6 +1885,7 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : V<FeatureOutcom
 
         let freeCast spell targets =
             castPaid
+                false
                 (Some pool)
                 rng
                 world

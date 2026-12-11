@@ -191,6 +191,44 @@ let run
         })
     |> TaskSeq.toListAsync
 
+/// A saved Resolver run rescored with this build's code, no model (#133): each item's dice and actions are rolled
+/// again (`Mechanics.run`) and the saved kept answer's ops applied as the pipeline applies them (`Pipeline.attempt`,
+/// so this build's drops and code results count), then the labels scored. The page time is not saved, so it is taken
+/// as a few moments; the side questions' changes are already in the saved ops. Outcomes with an error are kept as
+/// they were. Returns each outcome with its rescored results.
+let rescore (outcomes: Outcome list) =
+    outcomes
+    |> List.map (fun outcome ->
+        match outcome.Error with
+        | Some _ -> outcome
+        | None ->
+            let item = outcome.Item
+            let world = Fixtures.world item.Fixture
+            let rng = Rng.fixedRolls item.Dice
+            let mechanics = Mechanics.run rng world item.Actions
+
+            let context: Decide.Ctx =
+                { Rng = rng
+                  AttackedThisPage = mechanics.Attacked
+                  MayStopFighting = Set.empty
+                  // As the pipeline decides a first page of a chapter: the encounter budget (#134) with its allowance.
+                  Budget = Decide.Budget.OneOver Encounter.defaultTier }
+
+            let answer: Resolution =
+                { Beat = outcome.Beat
+                  Time = Moments 6
+                  Ops = outcome.Ops
+                  Illustration = { Shot = ""; Mood = "" }
+                  Summary = "" }
+
+            let applied = Pipeline.attempt context world mechanics item.Input answer
+            let all = mechanics.Events @ applied.Events
+            let asked = outcome.FirstOps @ applied.Resolution.Ops
+
+            { outcome with
+                Rejected = applied.Rejected.Length
+                Results = item.Labels |> List.map (fun label -> label, score label all applied.Events asked) })
+
 let summarise (outcomes: Outcome list) =
     let flat = outcomes |> List.collect _.Results
     let ratio results = Stats.ratio (results |> List.filter snd |> List.length) (List.length results)

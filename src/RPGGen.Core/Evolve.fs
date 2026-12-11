@@ -22,11 +22,9 @@ let empty: World =
       Lore = []
       Clock = GameTime 0
       Seconds = 0
+      LastLongRest = None
       Weather = ""
-      Notebook =
-        { Secrets = []
-          Agendas = Map.empty
-          Clocks = [] }
+      Notebook = DmNotebook.Empty
       Combat = None }
 
 let private updateCharacter id update (world: World) =
@@ -177,6 +175,7 @@ let evolve (world: World) (event: Event) : World =
         { world with
             Clock = GameTime(World.minutes world.Clock + total / 60)
             Seconds = total % 60 }
+    | LongRestEnded at -> { world with LastLongRest = Some at }
     | WeatherSet weather -> { world with Weather = weather }
     | XpGained(who, amount) ->
         world
@@ -246,11 +245,21 @@ let evolve (world: World) (event: Event) : World =
 
                 { combat with
                     Order = ahead @ [ joiner ] @ behind })
-    | CombatantLeft(who, _) ->
+    | CombatantLeft(who, how) ->
         world
         |> updateCombat (fun combat ->
+            // A foe that runs is kept on the fight's record for its XP (#136).
+            let ran =
+                how = LeftHow.Fled
+                && combat.Order |> List.exists (fun combatant -> combatant.Id = who && combatant.Side = FoeSide)
+
             { combat with
-                Order = combat.Order |> List.filter (fun combatant -> combatant.Id <> who) })
+                Order = combat.Order |> List.filter (fun combatant -> combatant.Id <> who)
+                Fled =
+                    if ran then
+                        Some((combat.Fled |> Option.defaultValue [] |> List.filter ((<>) who)) @ [ who ])
+                    else
+                        combat.Fled })
     | ZoneChanged(who, zone) ->
         world
         |> updateCombat (fun combat ->
@@ -305,8 +314,11 @@ let evolve (world: World) (event: Event) : World =
 let fold (world: World) (events: Event seq) = Seq.fold evolve world events
 
 /// Everything a page committed to the log, in order: its own events, then its asides' (#120: facts told at the table
-/// while it was the latest page).
-let pageEvents (page: Page) = page.Events @ (page.Asides |> Option.defaultValue [] |> List.collect _.Events)
+/// while it was the latest page), then the DM's notebook as the plot step left it (#30).
+let pageEvents (page: Page) =
+    page.Events
+    @ (page.Asides |> Option.defaultValue [] |> List.collect _.Events)
+    @ (page.Plotted |> Option.map NotebookUpdated |> Option.toList)
 
 /// The world after a list of pages (the whole story, or up to the page being viewed).
 let ofPages (pages: Page seq) = pages |> Seq.collect pageEvents |> fold empty
