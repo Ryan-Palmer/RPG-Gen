@@ -320,9 +320,48 @@ let private checkObjects
         return checkedActions, Option.toList objectsCall @ ownerCalls
     }
 
-/// The target question (#135, docs/design/sticky-dcs.md): for each skill or ability check, which of the things and
-/// exits here it is made against, or none, as the check's `against`. One short call per check (none when nothing is
-/// here). A failed call leaves the check with no target, as before #135. Returns the actions and the calls.
+/// The target question (#135, docs/design/sticky-dcs.md) for one action: for a skill or ability check, which of the
+/// things and exits here it is made against, or none, as the check's `against`; any other action, or nothing here,
+/// is returned as it is with no call. A failed call leaves the check with no target, as before #135. A step of its
+/// own (with `Obstacles.settle` and `Obstacles.rolling` for the DC store), so another flow can reuse it (#178).
+let askTarget (engine: Engine) (world: World) (input: string) (action: PlannedAction) (ct: CancellationToken) =
+    task {
+        match Obstacles.offered world action, action.Kind with
+        | [], _ -> return action, None
+        | offered, Check(reason, check, difficulty, advantage, _) ->
+            use span = Telemetry.span "targets"
+            let ids = offered |> List.map (_.Id >> Id.obstacle)
+
+            let schema =
+                Schema.forType<TargetReply>
+                    { Schema.Ids.Empty with
+                        Obstacles = ids @ [ Obstacles.noTarget ] }
+
+            let! result, _, call =
+                Llm.runJson<TargetReply>
+                    engine.Targeter
+                    "TargetReply"
+                    schema
+                    (Prompts.targetUser world input action offered)
+                    ct
+
+            let against =
+                match result with
+                | Ok reply -> Obstacles.tie offered (Id.obstacle reply.Target)
+                | Error error ->
+                    span.Fail error
+                    None
+
+            span.Tag("rpggen.target", against |> Option.map Id.obstacle |> Option.defaultValue Obstacles.noTarget)
+
+            return
+                { action with
+                    Kind = Check(reason, check, difficulty, advantage, against) },
+                Some call
+        | _ -> return action, None
+    }
+
+/// `askTarget` for each action in order. Returns the actions and the calls.
 let private askTargets
     (engine: Engine)
     (world: World)
@@ -331,48 +370,7 @@ let private askTargets
     (ct: CancellationToken)
     =
     task {
-        let! answered =
-            actions
-            |> inOrder (fun action ->
-                task {
-                    match Obstacles.offered world action, action.Kind with
-                    | [], _ -> return action, None
-                    | offered, Check(reason, check, difficulty, advantage, _) ->
-                        use span = Telemetry.span "targets"
-                        let ids = offered |> List.map (_.Id >> Id.obstacle)
-
-                        let schema =
-                            Schema.forType<TargetReply>
-                                { Schema.Ids.Empty with
-                                    Obstacles = ids @ [ Obstacles.noTarget ] }
-
-                        let! result, _, call =
-                            Llm.runJson<TargetReply>
-                                engine.Targeter
-                                "TargetReply"
-                                schema
-                                (Prompts.targetUser world input action offered)
-                                ct
-
-                        let against =
-                            match result with
-                            | Ok reply -> Obstacles.tie offered (Id.obstacle reply.Target)
-                            | Error error ->
-                                span.Fail error
-                                None
-
-                        span.Tag(
-                            "rpggen.target",
-                            against |> Option.map Id.obstacle |> Option.defaultValue Obstacles.noTarget
-                        )
-
-                        return
-                            { action with
-                                Kind = Check(reason, check, difficulty, advantage, against) },
-                            Some call
-                    | _ -> return action, None
-                })
-
+        let! answered = actions |> inOrder (fun action -> askTarget engine world input action ct)
         return answered |> List.map fst, answered |> List.choose snd
     }
 

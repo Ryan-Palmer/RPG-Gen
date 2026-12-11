@@ -52,7 +52,10 @@ The key is the thing and the check kind (a skill, or a raw ability).
   mostly contests. In the first design most wrong ties were people and creatures (the ledgers and the reliquary's
   seal tied to the customs guard; tracks tied to the wolf and the goblin).
 - Not the place itself (see above). Not what someone carries.
-- Another approach has its own DC. Picking a lock (Sleight of Hand) and forcing it (Strength) are two keys.
+- DCs are per thing and skill (Ryan, 11 Dec): picking the chest's lock (Sleight of Hand) and forcing it open (Athletics,
+  or raw Strength) keep separate DCs.
+- The question (`Pipeline.askTarget`, one action) and the store (`Obstacles.settle`, `Obstacles.rolling`) are steps of
+  their own, for reuse by the separate-questions spike (#178).
 - Saving throws are left out. A save resists something that happens to the character.
 - Advantage and Disadvantage are not stored. Rain, darkness or help change the roll, not the DC.
 - Fights are left out. A round's orders have no `against` and no target question.

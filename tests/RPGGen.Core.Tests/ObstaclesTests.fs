@@ -261,6 +261,26 @@ let tests =
               Expect.equal second.World.Dcs.Length 2 "two DCs on the chest"
           }
 
+          test
+              "DCs are per thing and skill (Ryan, 11 Dec): picking the lock and forcing it with Athletics keep their own" {
+              let shoves =
+                  check bramId "Bram shoves the iron chest's lid" (SkillCheck Athletics) Medium (Some theChest)
+
+              let set = (run scene [ picks Hard; shoves ]).World
+
+              Expect.equal
+                  (set.Dcs |> List.map (fun held -> held.Check, held.Difficulty))
+                  [ SkillCheck SleightOfHand, Hard; SkillCheck Athletics, Medium ]
+                  "two DCs on one chest"
+
+              let retries, _, _ = Obstacles.settle set [ picks Easy; shoves ]
+
+              Expect.equal
+                  (retries |> List.map (difficultyOf >> fst))
+                  [ Hard; Medium ]
+                  "each retry keeps its own skill's"
+          }
+
           test "two members trying the same thing on one page roll against one DC" {
               let bramPicks =
                   check bramId "Bram tries the iron chest's lock" (SkillCheck SleightOfHand) Easy (Some theChest)
