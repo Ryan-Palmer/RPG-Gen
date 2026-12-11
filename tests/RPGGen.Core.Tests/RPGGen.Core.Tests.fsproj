@@ -30,6 +30,7 @@
     <Compile Include="FeatureTests.fs" />
     <Compile Include="RoundPageTests.fs" />
     <Compile Include="DeathSaveTests.fs" />
+    <Compile Include="DifficultyTests.fs" />
     <Compile Include="RulingsTests.fs" />
     <Compile Include="NotebookTests.fs" />
     <Compile Include="FoeAiTests.fs" />

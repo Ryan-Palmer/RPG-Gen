@@ -927,6 +927,9 @@ let turn
         // command that does not fit the world fails the turn with its reason. The Resolver and Narrator read a
         // command as its actions' intents; the page keeps what was typed. While a fight runs (#99), the player's
         // words are this round's orders (the combat Interpreter); a command line is parsed as a fight line.
+        // The Interpreter's DCs then take the story's bias (#154, `Mechanics.biasDc`); a command's fixed Medium is kept.
+        let biased = List.map (Mechanics.biasDc header.Difficulty world0)
+
         let! actions, interpretCall, extraCalls, said =
             match Commands.ofInput world0 input, world0.Combat with
             | None, None ->
@@ -937,7 +940,7 @@ let turn
                     return
                         interpreted
                         |> withExtras
-                        |> Result.map (fun (actions, call, extra) -> actions, call, extra, input)
+                        |> Result.map (fun (actions, call, extra) -> biased actions, call, extra, input)
                 }
             | None, Some fight ->
                 task {
@@ -946,7 +949,8 @@ let turn
 
                     return
                         result
-                        |> Result.map (fun actions -> actions, call |> Option.defaultValue commandCall, extra, input)
+                        |> Result.map (fun actions ->
+                            biased actions, call |> Option.defaultValue commandCall, extra, input)
                 }
             | Some parsed, _ ->
                 span.Tag("rpggen.command", parsed |> Result.either Json.serialize id)
