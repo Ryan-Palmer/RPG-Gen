@@ -133,7 +133,7 @@ let firstOps =
         | None -> items (prop "Requested" page.Turn))
 
 let opsOf (name: string) (ops: JsonElement list) =
-    ops |> List.choose (fun op -> match case op with | n, Some body when n = name -> Some body | _ -> None)
+    ops |> List.choose (fun op -> match case op with | found, Some body when found = name -> Some body | _ -> None)
 
 let creates = opsOf "CreateCharacter" requested
 
@@ -201,10 +201,10 @@ let rejections =
             match prop "FirstRejected" page.Turn with
             | Some _ as found -> items found
             | None -> final
-        (first |> List.map (fun r -> "first", r)) @ (final |> List.map (fun r -> "final", r)))
+        (first |> List.map (fun rejection -> "first", rejection)) @ (final |> List.map (fun rejection -> "final", rejection)))
 
 let patterns =
-    [ "unknown stat block"; "needs an SRD key"; "has no resource"; "tag must be"; "fact key"; "spell slots"; "class feature" ]
+    [ "unknown stat block"; "needs an SRD key"; "has no resource"; "tag must be"; "fact key"; "spell slots"; "class feature"; "is already here" ]
 
 printfn "\n[Rejections by message] first-attempt total %d, final total %d"
     (rejections |> List.filter (fst >> (=) "first") |> List.length)
@@ -213,15 +213,15 @@ printfn "\n[Rejections by message] first-attempt total %d, final total %d"
 for pattern in patterns do
     let matching stage =
         rejections
-        |> List.filter (fun (s, r) -> s = stage && (items (prop "Errors" r) |> List.exists (fun e -> (text (Some e)).Contains pattern)))
+        |> List.filter (fun (found, rejection) -> found = stage && (items (prop "Errors" rejection) |> List.exists (fun error -> (text (Some error)).Contains pattern)))
         |> List.length
 
     printfn "  %-20s first %d, final %d" pattern (matching "first") (matching "final")
 
     rejections
-    |> List.filter (fun (_, r) -> items (prop "Errors" r) |> List.exists (fun e -> (text (Some e)).Contains pattern))
-    |> List.iter (fun (stage, r) ->
-        match prop "Op" r |> Option.map case with
+    |> List.filter (fun (_, rejection) -> items (prop "Errors" rejection) |> List.exists (fun error -> (text (Some error)).Contains pattern))
+    |> List.iter (fun (stage, rejection) ->
+        match prop "Op" rejection |> Option.map case with
         | Some(name, Some body) ->
             let key = [ "StatBlock"; "SrdKey"; "resource"; "tag"; "key" ] |> List.tryPick (fun field -> prop field body)
             printfn "      %s %s %s (%s)" stage name (text key) (prop "Name" body |> text)
