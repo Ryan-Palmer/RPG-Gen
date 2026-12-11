@@ -112,6 +112,52 @@ let ruled (answer: RulingAnswer option) (item: Item) =
             | Error reason -> $"unscored: refused ({reason})"
         | ruling, _ -> $"unscored: {ruling} does not fit the action"
 
+/// One off-set line per question (#181 gate step 0), to see the answer words' first-token odds before the gated run.
+/// Not a set: no label counts.
+let probes =
+    let athletics = SkillCheck Athletics
+
+    let item ruling fixture actor intent kind =
+        { Ruling = ruling
+          Kind = "probe"
+          Fixture = fixture
+          Input = intent
+          Action =
+            { Actor = CharacterId actor
+              Intent = intent
+              Kind = kind }
+          Label = "" }
+
+    [ item
+          "contest"
+          "compass-beach"
+          "bram"
+          "Bram hauls the wolf off its feet"
+          (Contest(athletics, CharacterId "wolf", athletics))
+      item "drink" "compass-potion" "mira" "Mira swallows her potion in one go" (NoRoll "a quick, unopposed act")
+      item
+          "stabilise"
+          "lantern-dying"
+          "odo"
+          "Odo kneels between the two fallen men and bandages Garrick's leg"
+          (Check("stopping a dying friend's bleeding", SkillCheck Medicine, Easy, Normal))
+      item
+          "cure"
+          "lantern-poisoned"
+          "tamsin"
+          "Tamsin places her palm on Shen's chest"
+          (UseFeature(FeatureId "lay-on-hands", Some(CharacterId "shen"))) ]
+
+/// The odds of each order as text.
+let oddsText (odds: Map<string, float> option list) =
+    odds
+    |> List.map (
+        Option.map (fun found ->
+            found |> Map.toList |> List.map (fun (word, odds) -> $"{word} {odds:F3}") |> String.concat ", ")
+        >> Option.defaultValue "none"
+    )
+    |> String.concat " | "
+
 /// Problems with the set itself: an unscored item, or one whose question would not be asked.
 let problems (items: Item list) =
     items

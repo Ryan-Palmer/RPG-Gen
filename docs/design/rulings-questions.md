@@ -52,7 +52,7 @@ Tricky items are #172's six misses and phrasings with no cue word or a misleadin
 does (Grappled / Prone / none; drink / no-drink; the stabilised id / none; cure / heal), so both arms score against
 one label, through the real Core rulings (`RulingsSet.ruled`).
 
-Command: `RPGGen.Eval rulings --repeats 3 --label <name>`; `rulings --words` is the word arm alone, no model.
+Command: `RPGGen.Eval rulings [--set blind] --repeats 3 --label <name>`; `--words` is the word arm alone, no model; `--probe` asks one off-set line per question and prints the odds.
 
 ## 3. Baseline (offline, words only)
 
@@ -73,9 +73,14 @@ Command: `RPGGen.Eval rulings --repeats 3 --label <name>`; `rulings --words` is 
 The words miss every tricky item by construction, and two negatives: "wrestles his pack back out of the wolf's teeth"
 (Grappled) and "says she will drink the potion if things get worse" (drunk).
 
-## 4. Gate (written 11 Dec, before any run)
+## 4. Gate (written 11 Dec, before any run; amended the same evening, still before any run)
 
-Run: `rulings --repeats 3 --label 181-rulings` with Gemma in play mode (temperature 0; the repeats show any
+**Step 0, probe (not gated).** `rulings --probe --repeats 1 --label 181-probe`: one off-set line per question
+(`RulingsSet.probes`), printing the raw first-token odds. If any question's answer words hold under half the mass in
+either order (a name split into a one-letter first token, say), stop: report it, and do not run the gated sets. Any
+change to the answer words is tried on probe lines only, then the gated runs follow unchanged.
+
+**Main set.** `rulings --repeats 3 --label 181-rulings` with Gemma in play mode (temperature 0; the repeats show any
 nondeterminism). The question arm is the answer when clear, else the words. Pooled over the 3 repeats (129 outcomes):
 
 1. Every ruling: question arm right at least as often as the word arm (contest ≥ 27/48, drink ≥ 18/33,
@@ -84,15 +89,25 @@ nondeterminism). The question arm is the answer when clear, else the words. Pool
 3. Plain: question arm 36/36 (the words get them all; a question must not lose one).
 4. Wrong drinks: question arm 0 (words 3).
 
-Pass: the questions stay on (they are on in this branch). Fail on 3 or 4: the failing ruling's question is switched
-off (its pre-filter returns None) and the rest are re-gated on this run's records; any rewording after a run needs
-fresh lines in a new set, never this one.
+**Blind set.** `evals/labelled/rulings-blind.json` (commit 7dd5fc8: 24 items written by an agent that never saw the
+questions, the main set or the word lists; it guards against the rule texts echoing the main set's negatives).
+`rulings --set blind --repeats 3 --label 181-blind`, pooled (72 outcomes); words-only baseline 18/24 (54/72):
+
+5. Every ruling: question arm ≥ word arm (contest ≥ 12/18, drink ≥ 15/18, stabilise ≥ 12/18, cure ≥ 15/18).
+6. All: question arm ≥ 61/72 (85%).
+7. Wrong drinks: question arm 0.
+
+**Consequences.** A ruling that fails mark 1, 3, 5 or (drink) 4 or 7 has its question switched off (its `...Asked`
+returns None, so its words decide as before), and the other rulings are re-scored from the same run's records with
+it off; marks 2 and 6 are then re-read without it. If 2 or 6 still fail with every failing ruling off, nothing is
+merged and the result goes to Ryan. Any rewording after a run needs fresh lines in a new set, never these.
 
 Report only, not gated: unclear answers per ruling, and the `rulingcheck` seconds.
 
-Also (report only): the compass and skirmish cassettes replay with no new call (checked offline: Engine 213/213), so
-no re-record is needed; one `run combat --seeds 1` with this build to see the questions in a real fight page without
-errors (counts of `rulingcheck` calls and seconds from the scorecard's timings).
+**Live glue (report only).** The compass and skirmish cassettes replay with no new call (offline: Engine 215/215), so
+no re-record is needed. On the GPU: `play --skirmish --script evals/play/rulings-181.txt` (a #172 grapple out of a
+fight, a fight started, a #172 tackle as a fight order) to check `rulingcheck` runs in `Pipeline.turn` on both paths
+and a won contest gets the answer's condition (the dice decide whether Bram wins).
 
 ## 5. Results
 
