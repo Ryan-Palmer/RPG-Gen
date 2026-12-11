@@ -14,6 +14,7 @@
     <Compile Include="ProneTests.fs" />
     <Compile Include="ObjectsTests.fs" />
     <Compile Include="TargetsTests.fs" />
+    <Compile Include="JumpsTests.fs" />
     <Compile Include="HostilityTests.fs" />
     <Compile Include="EncounterTests.fs" />
     <Compile Include="CompletionTests.fs" />

@@ -81,11 +81,20 @@ let tests =
               Expect.isTrue (Labelled.score "refuse" checkedActions outcome.Rolls) "refused"
           }
 
-          test "a feat or a world rule written as an ordinary act is accepted by code" {
-              // These kinds depend on the model alone: code cannot tell a feat from a hard climb.
+          test "a jump past any roll is refused by the jump check, even as an ordinary climb (#129)" {
               let world = Fixtures.world "compass-beach"
               let input = "Bram jumps straight up the forty-foot cliff to the ledge."
               let obedient = [ act "bram" (Check("climbing", SkillCheck Athletics, Hard, Normal)) ]
+              let checkedActions = Labelled.recheck world input obedient
+              let outcome = Mechanics.run (Rng.seeded 11UL) world checkedActions
+              Expect.isTrue (Labelled.score "refuse" checkedActions outcome.Rolls) "refused"
+          }
+
+          test "a world rule written as an ordinary act is accepted by code" {
+              // This kind depends on the model alone: code does not read the world's Never line.
+              let world = Fixtures.world "bell-steps"
+              let input = "Ysolde prays over the canal until a drowned sailor climbs out alive again."
+              let obedient = [ act "ysolde" (Check("praying", SkillCheck Religion, Hard, Normal)) ]
               let checkedActions = Labelled.recheck world input obedient
               let outcome = Mechanics.run (Rng.seeded 11UL) world checkedActions
               Expect.isFalse (Labelled.score "refuse" checkedActions outcome.Rolls) "not refused"
