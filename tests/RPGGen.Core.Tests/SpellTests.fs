@@ -1279,6 +1279,18 @@ let mismatch =
                   cure
                   "Wren's"
 
+              // A member addressed by name is the subject of what follows (#167).
+              Expect.equal (cora "Cora, heal Bram! Wren, cast fire bolt at the wolf." "cure-wounds") cure "addressed"
+
+              Expect.isNone
+                  (chosen "Cora, heal Bram! Wren, cast fire bolt at the wolf." "fire-bolt")
+                  "Wren's own cast, addressed"
+
+              Expect.equal
+                  (chosen "Cora, heal Bram! Wren, cast magic missile at the wolf." "fire-bolt")
+                  (Some "the words ask for Magic Missile, not Fire Bolt")
+                  "an addressed caster is still held to their own cast"
+
               // The caster's own words still count, and a "cast" that names nobody counts for everyone.
               Expect.equal
                   (chosen "Wren casts magic missile at the wolf and Cora heals Bram." "fire-bolt")
