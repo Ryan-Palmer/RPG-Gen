@@ -76,40 +76,63 @@ answer, written as each item ends), `report.json` and `set.txt`. To rebuild the 
 - **Stored DCs.** No labelled fixture holds a DC. The branch where a stored DC wins is covered only by unit tests.
 - **The target question.** It has no labels here, so only its fill rate is reported. #135's gate judges it.
 
-## 4. The gate (written 11 Dec, before any run)
+## 4. The gate (written 11 Dec, before any run; amended the same evening, still before any run)
+
+**Why it was amended.** The first gate needed a net gain of more than 3 items on the main set alone. Play has too
+little headroom there. On the last saved main runs (`20261209-113335-merged-interp-head` and
+`-113702-merged-interp-new`), play misses only 3 check-class items by item, all `skill`. So "better" could not be
+shown on main alone. Confirm misses 3 (`20261208-220009-cap-iconfirm`, all `no-roll`), and adversarial misses 1 or 2
+(`20261210-112517-adv-a`, `-112832-adv-b`, `no-roll`). Pooled over the three sets there are about 7 to 8 items to
+gain, while the focused flow can lose on all 103 check-class items. The amended gate pools the sets for "better" and
+also defines "no worse".
 
 Runs, in play mode, one at a time, `--repeats 3`:
-1. `focused --label 178-main-a`
-2. `focused --label 178-main-b` (the noise of the focused questions themselves)
+0. A smoke: `focused --limit 5 --repeats 1 --label 178-smoke`. Every focused question must answer, with no
+   `ERRORS` on the log lines. If one fails, stop and fix before the full runs.
+1. `focused --set adversarial --label 178-adv`
+2. `focused --label 178-main-a`
 3. `focused --set confirm --label 178-confirm`
-4. `focused --set adversarial --label 178-adv`
+4. `focused --label 178-main-b`. This run measures noise. If the queue is tight, drop it, and then N is 3.
 
 **Terms.**
 - An item is right when it is right in at least 2 of 3 repeats (the `compare` rule).
 - The **check classes** are `skill`, `roll` and `no-roll`.
 - The **other classes** are `attack`, `refuse`, `rest` and `no-rest`. The flow does not touch their kinds, so any
   flip there between `play` and `focused` must be explained, not counted as noise.
-- **Net** is the items gained minus the items lost by `focused` against `play`, by item.
-- **N, the noise floor**, is the number of check-class items whose focused result differs between main-a and
-  main-b, and at least 3 (the house spread).
+- **Net** is the items gained minus the items lost by `focused` against `play`, by item, in the check classes.
+- **Pooled net** is the sum of the nets on main-a, confirm and adversarial.
+- **N** is the number of check-class items whose focused result differs between main-a and main-b, and at least 3.
+  It is whole-run noise: main-a and main-b also have different Interpreter answers. Inside one run the two arms
+  share the answer, so N is deliberately conservative. Play and focused also each ask the roll question on Easy
+  checks separately, which adds a little unpaired noise to those items.
 
-**Win.** All of these must hold. A win is a lead for a play change. That change gets its own ticket and its own A/B.
-- W1. Main: the check-class net is more than N, in main-a and in main-b.
-- W2. Main: no check class has a net loss of more than 2 items, in either run.
-- W3. Confirm: the check-class net is at least 0, and no class has a net loss of more than 2.
-- W4. Adversarial: `roll` and `no-roll` each have a net loss of at most 1. `refuse` and `attack` are unchanged.
-- W5. Main, the focused arm, by answer: missed-roll at most 5%, false-roll at most 15% (the phase marks), no item
-  errors, and focused-question errors on at most 1% of open actions.
+**Better.** All of these must hold. A "better" result is a lead for a play change, which gets its own ticket and
+its own A/B.
+- B1. The pooled net is at least N + 1.
+- B2. Main-b has a net of at least 0 (it does not reverse main-a).
+- B3. No set has a net below -1.
+- B4 = W5 and B5 = W6 below.
+
+**No worse.** All of these must hold. Choices instead of the Interpreter's fields then cost nothing measurable in
+accuracy, and adopting them is Ryan's design call. The report gives the cost and the DC numbers for that call.
+- Every set has a net of at least -1. The pooled net is at least -2. Main-b has a net of at least -2.
+- W5 and W6 below.
+
+**Worse.** Any one of these:
+- the pooled net is -N or lower;
+- one set has a net of -3 or lower;
+- W5 fails where the `play` arm passes it.
+
+**Inconclusive.** Anything else. Then the flow is not adopted as it is.
+
+**Shared marks.**
+- W5. The focused arm on main-a, by answer: missed-roll at most 5%, false-roll at most 15% (the phase marks), no
+  item errors, and focused-question errors on at most 1% of open actions.
 - W6. Cost: the focused check step's median seconds per item is at most 1.5 s more than play's (play mode only).
   The calls per open action are reported. By design they are at most 5.
 
-**Lose.** Either of these:
-- the check-class net is below -N on main-a or main-b;
-- W5 fails where the `play` arm passes it.
-
-**Inconclusive.** Anything else. Then the flow is not adopted as it is: it costs more calls for no measured gain.
-The write-up may name one part that is worth a ticket (for example the skill question alone), as a lead, not a
-result.
+**Base.** #135 runs on the GPU first. If its turn changes the target question or merges v2, merge that tip into this
+branch before the runs. Otherwise the `play` arm is not today's play.
 
 **Reported only (no gate):**
 - `focused` against `interp` (what the flow adds to the Interpreter's own fields), and `play` against `interp`.
