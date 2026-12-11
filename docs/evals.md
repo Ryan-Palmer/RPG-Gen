@@ -1273,7 +1273,7 @@ Each item labels **every person present outside the standing party** (a fallen p
 - `Either`: only part of them (eyes, a hand, a limb), only a thing of theirs (a boat, a weapon), or an unnamed
   silhouette or shadow. Either answer is right.
 
-The labels were written from the shot text alone, before the question existed. The tool refuses an item that
+One reader wrote the labels from dumps that also showed the name match's cast, before the question existed. A blind second labeller (shots and people only) agreed on 136 of 145; the 9 disagreements are Either (2 labels moved, 11 Dec). The tool refuses an item that
 leaves someone outside the standing party unlabelled, or labels someone who is not there.
 
 **Command**: `RPGGen.Eval cast [--ask] [--repeats N] --label <name>` writes `evals/runs/<stamp>-<label>/`
