@@ -92,6 +92,32 @@ for run in runs do
 
         printfn "  pages with a dropped move to here, not asked above, party not moved: %d (at most this many STAY/NEW)" dropped.Length
 
+        // A run made with #182 wired: what the question did (timings "movecheck", "movemade"), and every page it moved.
+        let timed key (page: Page) = page.Timings.TryFind key |> Option.defaultValue 0.0
+        let checkedPages = pages |> List.filter (fun (_, _, page, _, _) -> timed "movecheck" page > 0.0)
+
+        if not checkedPages.IsEmpty then
+            let seconds = checkedPages |> List.map (fun (_, _, page, _, _) -> timed "movecheck" page) |> List.sort
+            let at (share: float) = seconds[min (seconds.Length - 1) (int (share * float seconds.Length))]
+            let made = pages |> List.filter (fun (_, _, page, _, _) -> timed "movemade" page > 0.0)
+
+            printfn
+                "  #182 wired: asked on %d pages (%.1f%%), seconds p50 %.2f p95 %.2f; moved the party on %d:"
+                checkedPages.Length
+                (100.0 * float checkedPages.Length / float (max 1 pages.Length))
+                (at 0.5)
+                (at 0.95)
+                made.Length
+
+            for scenario, seed, page, _, _ in made do
+                let place =
+                    page.Events
+                    |> List.tryPick (function
+                        | LocationCreated location -> Some location.Name
+                        | _ -> None)
+
+                printfn "  MADE %s s%d p%d -> %A | %s | %s" scenario seed page.Number place page.Input page.Beat
+
         if rows then
             for scenario, seed, page, _, _ in dropped do
                 let beat = if page.Beat.Length > 160 then page.Beat.Substring(0, 160) + "..." else page.Beat
