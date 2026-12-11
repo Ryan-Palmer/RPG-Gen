@@ -34,6 +34,10 @@ type AttackReply =
     { Target: AttackTargetId
       Weapon: WieldId }
 
+/// The target question's answer (#135): one id of everything here, or "none" (the enum is
+/// `Obstacles.offered` plus `Obstacles.noTarget`).
+type TargetReply = { Target: ObstacleId }
+
 type Engine =
     {
         Interpreter: Llm.Agent
@@ -42,6 +46,8 @@ type Engine =
         ObjectCopier: Llm.Agent
         /// The attack question (#180): whom a party member's attack is aimed at, and what with.
         Attacker: Llm.Agent
+        /// The target question (#135): what a check is made against, among the things and exits here.
+        Targeter: Llm.Agent
         Resolver: Llm.Agent
         Narrator: Llm.Agent
         /// Three moves for a hesitating reader (#43); never part of a turn.
@@ -79,6 +85,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       Orders = Llm.agent client "orders" Prompts.orders 0.2f
       ObjectCopier = Llm.agent client "objects" Prompts.objectCopier 0.0f
       Attacker = Llm.agent client "attacker" Prompts.attacker 0.0f
+      Targeter = Llm.agent client "targets" Prompts.targeter 0.0f
       Resolver = Llm.agent client "resolver" Prompts.resolver 0.4f
       Narrator = Llm.agent client "narrator" Prompts.narrator 0.9f
       Suggester = Llm.agent client "suggester" Prompts.suggester 0.9f
@@ -321,6 +328,60 @@ let private checkObjects
         return checkedActions, Option.toList objectsCall @ ownerCalls
     }
 
+/// The target question (#135, docs/design/sticky-dcs.md) for one action: for a skill or ability check, which of the
+/// things and exits here it is made against, or none, as the check's `against`; any other action, or nothing here,
+/// is returned as it is with no call. A failed call leaves the check with no target, as before #135. A step of its
+/// own (with `Obstacles.settle` and `Obstacles.rolling` for the DC store), so another flow can reuse it (#178).
+let askTarget (engine: Engine) (world: World) (input: string) (action: PlannedAction) (ct: CancellationToken) =
+    task {
+        match Obstacles.offered world action, action.Kind with
+        | [], _ -> return action, None
+        | offered, Check(reason, check, difficulty, advantage, _) ->
+            use span = Telemetry.span "targets"
+            let ids = offered |> List.map (_.Id >> Id.obstacle)
+
+            let schema =
+                Schema.forType<TargetReply>
+                    { Schema.Ids.Empty with
+                        Obstacles = ids @ [ Obstacles.noTarget ] }
+
+            let! result, _, call =
+                Llm.runJson<TargetReply>
+                    engine.Targeter
+                    "TargetReply"
+                    schema
+                    (Prompts.targetUser world input action offered)
+                    ct
+
+            let against =
+                match result with
+                | Ok reply -> Obstacles.tie offered (Id.obstacle reply.Target)
+                | Error error ->
+                    span.Fail error
+                    None
+
+            span.Tag("rpggen.target", against |> Option.map Id.obstacle |> Option.defaultValue Obstacles.noTarget)
+
+            return
+                { action with
+                    Kind = Check(reason, check, difficulty, advantage, against) },
+                Some call
+        | _ -> return action, None
+    }
+
+/// `askTarget` for each action in order. Returns the actions and the calls.
+let private askTargets
+    (engine: Engine)
+    (world: World)
+    (input: string)
+    (actions: PlannedAction list)
+    (ct: CancellationToken)
+    =
+    task {
+        let! answered = actions |> inOrder (fun action -> askTarget engine world input action ct)
+        return answered |> List.map fst, answered |> List.choose snd
+    }
+
 /// Only party members act on the player's word (foes act on code's orders in a round).
 let private partyOnly (world: World) (action: PlannedAction) =
     if not (world.Party |> List.contains action.Actor) then
@@ -412,20 +473,27 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                 |> Spellcasting.refuseMismatch world input
                 |> Jumps.refuseBeyond world input
                 |> Targets.refuseAbsent world slice input
-                |> List.map (partyOnly world >> Mechanics.settleTrivial world))
+                |> List.map (partyOnly world))
         with
         | Error error ->
             span.Fail error
             return Error error, call, []
         | Ok interpreted ->
-            span.Tag("rpggen.actions.interpreted", Json.serialize interpreted)
-            // The attack question (#180), before the object check: whom and what with, from enums. Then the named-target
-            // check again on the target it chose: the Interpreter's forced self-target passes that check whenever the
-            // words name the attacker ("Mira stabs the goblin lookout", with no lookout here), and the question may move
-            // it onto someone the words do not name.
+            // The attack question (#180), first: whom and what with, from enums. Then the named-target check again on the
+            // target it chose: the Interpreter's forced self-target passes that check whenever the words name the attacker
+            // ("Mira stabs the goblin lookout", with no lookout here), and the question may move it onto someone the words
+            // do not name.
             let! asked = interpreted |> inOrder (fun action -> askAttack engine world input action ct)
-            let actions = asked |> List.map fst |> Targets.refuseAbsent world slice input
+            let attacked = asked |> List.map fst |> Targets.refuseAbsent world slice input
             let attackCalls = asked |> List.choose snd
+            // The target question (#135), then stored DCs (Obstacles.settle), so the roll decisions below see the
+            // difficulty that stands; then very easy checks need no roll (settleTrivial).
+            let! targeted, targetCalls = askTargets engine world input attacked ct
+            let settledDcs, dcKept, dcChanged = Obstacles.settle world targeted
+            let actions = settledDcs |> List.map (Mechanics.settleTrivial world)
+            span.Tag("rpggen.actions.interpreted", Json.serialize actions)
+            span.Tag("rpggen.dckept", dcKept)
+            span.Tag("rpggen.dcchanged", dcChanged)
             let! checkedActions, objectCalls = checkObjects engine world input actions ct
             let odds agent rule question answers = askOdds engine agent rule question answers ct
 
@@ -435,7 +503,8 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                 checkedActions
                 |> inOrder (fun action ->
                     task {
-                        if Mechanics.rollCheckCandidate world action then
+                        // Not for a check on a DC that stands (#135): it always rolls.
+                        if Mechanics.rollCheckCandidate world action && not (Obstacles.holdsDc world action) then
                             let text = if checkedActions.Length = 1 then input else action.Intent
 
                             let! answers =
@@ -494,8 +563,19 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                         return actions, (answers |> List.map snd) @ (if added then [ marker ] else [])
                     }
 
+            // Recorded in the page timings as "dckept" and "dcchanged" (markers, like "restadded").
+            let marker (agent: string) : Llm.CallRecord =
+                { Agent = agent
+                  Seconds = 0.0
+                  FirstTokenSeconds = None
+                  InputTokens = None
+                  OutputTokens = None
+                  Resampled = false }
+
+            let dcCalls = List.replicate dcKept (marker "dckept") @ List.replicate dcChanged (marker "dcchanged")
+
             span.Tag("rpggen.actions", Json.serialize final)
-            return Ok final, call, (attackCalls @ objectCalls @ rollCalls @ restCalls)
+            return Ok final, call, (attackCalls @ targetCalls @ objectCalls @ rollCalls @ restCalls @ dcCalls)
     }
 
 /// The combat Interpreter (#99, docs/combat-rounds.md §5): the player's words as one order per party member for this
@@ -926,10 +1006,14 @@ let pageTimings
     Map
         [ "interpret", interpretCall.Seconds
           "objects", secondsOf "objects"
+          "targets", secondsOf "targets"
+          "targetasked", float (byAgent "targets").Length
           "ownercheck", secondsOf "ownercheck"
           "rollcheck", secondsOf "rollcheck"
           "restcheck", secondsOf "restcheck"
           "restadded", float (byAgent "restadded").Length
+          "dckept", float (byAgent "dckept").Length
+          "dcchanged", float (byAgent "dcchanged").Length
           "restdropped", float resolved.RestDropped.Length
           "falldropped", float resolved.FallDropped.Length
           "shapedropped", float resolved.ShapeDropped.Length
@@ -1044,7 +1128,7 @@ let turn
 
             let mechanics =
                 match play with
-                | None -> Mechanics.run rng world0 actions
+                | None -> Mechanics.runWith header.Difficulty rng world0 actions
                 | Some play ->
                     { World = play.Outcome.World
                       Rolls = play.Outcome.Rolls
@@ -1135,6 +1219,12 @@ let turn
                 let saveRolls, saves = Decide.pageDeathSaves header.Seed number world0 (Evolve.fold world2 closing)
 
                 closing @ saves, ambushRolls @ saveRolls
+
+        // Sticky DCs (#135): whatever the page changed forgets the DCs set on it (the guard is alerted, the door is
+        // barred). Nothing on a page that changes nothing with a DC.
+        let closing =
+            let events = mechanics.Events @ events2 @ closing
+            closing @ Obstacles.forgotten (Evolve.fold world2 closing) events
 
         let world3 = Evolve.fold world2 closing
 

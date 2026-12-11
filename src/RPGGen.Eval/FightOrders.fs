@@ -410,7 +410,7 @@ let answered (world: World) (actions: PlannedAction list) =
                     | _ -> None
                   Checks =
                     match action.Kind with
-                    | Check(_, check, _, _) -> [ checkWord check ]
+                    | Check(_, check, _, _, _) -> [ checkWord check ]
                     | Contest(check, _, _) -> [ checkWord check ]
                     | _ -> []
                   Refused = refused

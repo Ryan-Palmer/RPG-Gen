@@ -12,7 +12,7 @@ let private bramId = CharacterId "bram"
 let private check actor : PlannedAction =
     { Actor = actor
       Intent = "jumps"
-      Kind = Check("jumping", SkillCheck Athletics, Hard, Normal) }
+      Kind = Check("jumping", SkillCheck Athletics, Hard, Normal, None) }
 
 let private refusedIn (current: World) (input: string) (actors: CharacterId list) =
     Jumps.refuseBeyond current input (actors |> List.map check)

@@ -400,7 +400,7 @@ let private durationTests =
 let private held =
     Evolve.fold world [ ConditionAdded(bramId, Restrained, None); ConditionAdded(bramId, Grappled, None) ]
 
-let private check actor kind difficulty = act actor (Check("to get free", kind, difficulty, Normal))
+let private check actor kind difficulty = act actor (Check("to get free", kind, difficulty, Normal, None))
 
 let private heldConditions (current: World) =
     [ Grappled; Restrained ] |> List.filter (bram' current).Conditions.ContainsKey
