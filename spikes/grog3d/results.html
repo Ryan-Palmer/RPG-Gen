@@ -11,16 +11,32 @@ td img { width:100%; max-width:340px; display:block; border-radius:4px } td span
 .pair { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px } .pair img { width:100%; border-radius:4px }
 .verdict { border-left:4px solid var(--bad); padding:8px 12px; margin:16px 0 }
 </style></head><body>
-<h1>grog3d spike (#127): no dioramas yet</h1>
-<p class="lead">11 Dec · facebook/grog3d in Docker on the RTX 5090 · texture bake off · details in FINDINGS.md</p>
-<div class="verdict"><b>No mesh was produced.</b> VGGT-Ω, the depth stage, has no confidence in our engraved plates
-(0 % of pixels above grog3d's 2.0 threshold), and the two painted pictures that passed it gave an empty structure.
-The Space's own example photo got through both flows (whole-GPU peak 24.7 GB), and then CUDA in the container
-started to segfault intermittently, so no run reached mesh decoding.</div>
+<h1>grog3d spike (#127): dioramas from photoreal pictures</h1>
+<p class="lead">11 Dec · facebook/grog3d in Docker on the RTX 5090 · texture bake on for run 13 · details in FINDINGS.md</p>
+<div class="verdict" style="border-left-color:var(--ok)"><b>A textured scene mesh came out</b> from two FLUX.3 klein photoreal pictures
+(run 13: whole-GPU peak 24.6 GB, 159 s, with the offload patch). Our engraved plates still give VGGT no confidence (0 %),
+and the container's CUDA crash still costs a few tries per new image size.</div>
+<h2>Phase C: two FLUX.3 pictures in, a textured mesh out</h2>
+<div class="pair">
+<figure><img src="results/flux-photo-1.jpg" alt="FLUX.3 photo 1"><figcaption>photo-1, from a prompt. VGGT: 67.7 % confident.</figcaption></figure>
+<figure><img src="results/flux-edit-left.jpg" alt="FLUX.3 reference edit, left"><figcaption>edit-left: photo-1 as reference, "three steps to the left". 68.3 %.</figcaption></figure>
+</div>
+<figure><img src="results/run13-textured.jpg" alt="run 13 textured mesh" style="width:100%"><figcaption>Run 13: the textured GLB from those two pictures, four views
+(front, turned 35°, from above, from the side). The preview samples colour only at mesh vertices; a GLB viewer shows the full texture.</figcaption></figure>
+<figure><img src="results/run12-mesh.jpg" alt="run 12 mesh" style="width:100%"><figcaption>Run 12: the same scene without texture, shaded by surface angle.</figcaption></figure>
+<h2>Other views FLUX.3 drew</h2>
+<div class="pair">
+<figure><img src="results/flux-edit-right.jpg" alt="edit right"><figcaption>edit-right: barely moved. 68.2 %.</figcaption></figure>
+<figure><img src="results/flux-photo-2.jpg" alt="photo 2"><figcaption>photo-2, another seed. 66.2 %.</figcaption></figure>
+</div>
+<figure><img src="results/flux-sheet.jpg" alt="three-panel sheet" style="width:100%"><figcaption>One wide image of three photographs: consistent, but the camera hardly moves. Thirds: 61 %, 59 %, 61 %.</figcaption></figure>
+<figure><img src="results/run11-mesh.jpg" alt="run 11 mesh" style="width:100%"><figcaption>Run 11: photo-1 alone.</figcaption></figure>
+<figure><img src="results/run10-mesh.jpg" alt="run 10 mesh" style="width:100%"><figcaption>Run 10: the Space's example photo (a meeting room).</figcaption></figure>
+<h2>Phase B: our own plates</h2>
 <h2>The first try, and the model's own example</h2>
 <div class="pair">
 <figure><img src="results/lantern0.jpg" alt="lantern road page 0"><figcaption>Run 1: lantern-road p0 (engraving). 0 % of pixels confident (max 1.67).</figcaption></figure>
-<figure><figcaption><a href="https://huggingface.co/spaces/facebook/grog3d/blob/84e7b888f338b235b959ed1c2e84638a9f7f84f1/examples/meetingroom_single/view_0.png">The Space's example photo</a> (Meta's, not copied here). Run 4: 88.6 % confident (max 15.0); both flows ran; mesh decode failed on a Triton link error (since fixed).</figcaption></figure>
+<figure><figcaption><a href="https://huggingface.co/spaces/facebook/grog3d/blob/84e7b888f338b235b959ed1c2e84638a9f7f84f1/examples/meetingroom_single/view_0.png">The Space's example photo</a> (Meta's, not copied here). Run 4: 88.6 % confident (max 15.0); both flows ran; mesh decode failed on a Triton link error (since fixed); run 10 later made its mesh.</figcaption></figure>
 </div>
 <h2>VGGT confidence by art style (page 0, share of pixels above 2.0)</h2>
 <table><tr><th></th><th>compass-shore</th><th>bell-night</th><th>greyhollow-descent</th></tr><tr><th>engraving</th><td><img src="results/engraving-compass-shore.jpg" alt="engraving compass-shore"><span>0 % (max 1.13)</span></td><td><img src="results/engraving-bell-night.jpg" alt="engraving bell-night"><span>0 % (max 1.26)</span></td><td><img src="results/engraving-greyhollow-descent.jpg" alt="engraving greyhollow-descent"><span>0 % (max 1.77)</span></td></tr><tr><th>watercolour</th><td><img src="results/watercolour-compass-shore.jpg" alt="watercolour compass-shore"><span>3.5 %</span></td><td><img src="results/watercolour-bell-night.jpg" alt="watercolour bell-night"><span>0 %</span></td><td><img src="results/watercolour-greyhollow-descent.jpg" alt="watercolour greyhollow-descent"><span>3.3 %</span></td></tr><tr><th>ink and wash</th><td><img src="results/inkwash-compass-shore.jpg" alt="ink and wash compass-shore"><span>13 %</span></td><td><img src="results/inkwash-bell-night.jpg" alt="ink and wash bell-night"><span>0 %</span></td><td><img src="results/inkwash-greyhollow-descent.jpg" alt="ink and wash greyhollow-descent"><span>5.3 %</span></td></tr><tr><th>gouache</th><td><img src="results/gouache-compass-shore.jpg" alt="gouache compass-shore"><span>21 %</span></td><td><img src="results/gouache-bell-night.jpg" alt="gouache bell-night"><span>43 % · run 3: empty structure</span></td><td><img src="results/gouache-greyhollow-descent.jpg" alt="gouache greyhollow-descent"><span>33 %</span></td></tr><tr><th>illuminated</th><td><img src="results/illuminated-compass-shore.jpg" alt="illuminated compass-shore"><span>99.98 % · run 2: empty structure</span></td><td><img src="results/illuminated-bell-night.jpg" alt="illuminated bell-night"><span>0 %</span></td><td><img src="results/illuminated-greyhollow-descent.jpg" alt="illuminated greyhollow-descent"><span>15.7 %</span></td></tr></table>

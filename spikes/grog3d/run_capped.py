@@ -100,6 +100,63 @@ def _cgroup_peak() -> float | None:
 
 pipeline.Models.__init__ = _models_init_timed  # type: ignore[method-assign]
 
+# GROG3D_OFFLOAD=1 (for --texture, which the README sizes for a far larger GPU): keep on the GPU only
+# what the current stage uses. The geometry flows and decoders go to system RAM before the texture
+# models load (texturing uses only DINOv3, VGGT's camera tokens and the texture models), and every
+# model goes to system RAM while the bake runs in its child process, then comes back for the next mesh.
+if os.environ.get("GROG3D_OFFLOAD") == "1":
+    loaded: dict[str, object] = {}
+    _models_init_offload = pipeline.Models.__init__
+
+    def _models_init_remembered(self, device):  # type: ignore[no-untyped-def]
+        _models_init_offload(self, device)
+        loaded["models"] = self
+
+    pipeline.Models.__init__ = _models_init_remembered  # type: ignore[method-assign]
+
+    def _modules(names: tuple[str, ...]) -> list[torch.nn.Module]:
+        models = loaded["models"]
+        found = [getattr(models, name) for name in names]
+        # VGGT and DINOv3 are wrappers around `.model`.
+        return [getattr(module, "model", module) for module in found]
+
+    def _move(modules: list[torch.nn.Module], device: str) -> None:
+        for module in modules:
+            module.to(device)
+        torch.cuda.empty_cache()
+        torch.cuda.synchronize()
+
+    def _gb() -> float:
+        return round(torch.cuda.memory_allocated() / 1024**3, 2)
+
+    _texture_models = run.TextureModels
+
+    def _texture_models_offloaded(device):  # type: ignore[no-untyped-def]
+        _move(_modules(("ss", "geo", "ss_decoder", "shape_decoder")), "cpu")
+        stages["before_texture_models_allocated_gb"] = _gb()
+        texture = _texture_models(device)
+        loaded["texture"] = texture
+        stages["with_texture_models_allocated_gb"] = _gb()
+        return texture
+
+    run.TextureModels = _texture_models_offloaded  # type: ignore[assignment,misc]
+
+    _bake = run.bake
+
+    def _bake_offloaded(*args, **kwargs):  # type: ignore[no-untyped-def]
+        texture = loaded["texture"]
+        resident = _modules(("vggt", "dino")) + [texture.flow, texture.encoder]  # type: ignore[attr-defined]
+        _move(resident, "cpu")
+        stages["during_bake_parent_allocated_gb"] = _gb()
+        start = time.time()
+        try:
+            _bake(*args, **kwargs)
+        finally:
+            stages["bake_s"] = round(stages.get("bake_s", 0) + time.time() - start, 1)
+            _move(resident, "cuda")
+
+    run.bake = _bake_offloaded  # type: ignore[assignment]
+
 argv = sys.argv[1:]
 out = argv[argv.index("--out") + 1]
 status = "ok"

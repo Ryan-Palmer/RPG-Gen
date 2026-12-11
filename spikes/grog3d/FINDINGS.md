@@ -3,9 +3,20 @@
 Question: can `facebook/grog3d` (stills → scene mesh) run on this machine (RTX 5090, 32.6 GB;
 128 GB RAM) in a Linux container, inside 30.5 GB of VRAM, as an overnight job?
 
-## Answer (11 Dec): not on our pictures, and not reliably on this machine yet
+## Answer (11 Dec, updated 16:10): yes, from photoreal pictures, as an overnight job
 
-No mesh came out. There are three findings, in order of importance:
+**It works.** From two FLUX.3 klein photoreal pictures of one place (one drawn from a prompt, one a
+reference edit "three steps to the left"), grog3d made a textured scene mesh: a GLB of a thatched
+cottage, lane, stone wall, lantern and handcart. Run 13:
+- Whole-GPU peak 24.6 GB, within the 30.5 GB target, with Gemma and ComfyUI unloaded.
+- 159 s in total: 56 s loading models, 36 s baking the texture. System RAM peak: 27.9 GB.
+- This needs the offload patch (`GROG3D_OFFLOAD=1`, below). The README sizes texturing for a far
+  larger GPU, because the CLI keeps every model resident.
+
+Our engraved plates still do not work as input, and the container crash still costs retries
+(points 1 and 2). See "Phase C" for the Flux and texture runs.
+
+The original three findings follow, in order of importance:
 
 1. **Our pictures do not work as input.** The model's first stage (VGGT-Ω, depth and camera)
    is not confident on illustrations. grog3d keeps only pixels with confidence above 2.0.
@@ -16,6 +27,7 @@ No mesh came out. There are three findings, in order of importance:
      geometry.
 
    Dioramas from our plates would need a different depth front end, or pictures drawn for it.
+   Phase C did the second: photoreal FLUX.3 pictures get 59–68 %.
 2. **CUDA under WSL2 crashes when the driver JIT-compiles PTX; a warm compute cache avoids it.**
    After the first four runs (from about 14:45), CUDA processes in the container segfault, even
    on a plain 4096×4096 matmul. Diagnosis (11 Dec, 15:10–15:45; see "Crash diagnosis" below):
@@ -44,8 +56,8 @@ No mesh came out. There are three findings, in order of importance:
    - The example photo got through VGGT, DINOv3, both flows and the sparse-structure decoder
      with a whole-GPU peak of 24.7 GB (torch 20.4 GB allocated, 21.6 GB reserved). That
      includes the 1.7 GB desktop baseline.
-   - The last step, mesh decoding, never ran, so the true peak is unknown. It is likely under
-     30.5 GB.
+   - Phase C measured the rest: mesh decoding peaks at 24.3–24.7 GB whole-GPU (runs 10–12), and
+     texturing with offload adds nothing to that peak (run 13).
 
    Model loading took 73–88 s from the I: bind mount. The flows took about 20 s for one image.
    RAM peak: 11.7 GB (cgroup).
@@ -56,13 +68,14 @@ the C: shadow copies. The dumps are deleted. `run.sh` now passes `--ulimit core=
 run if C: falls below 10 GB.
 
 **Next, if we want this:**
-- (a) Retry the example photo with the persistent cache (a GPU slot; it may take a few crashed
-  runs to warm the cache for grog3d's own kernels) to get a mesh and a true peak.
-- (b) If crashes continue with a warm cache, or the kernel oopses again: a memory test, then
+- (a) Decide what a diorama is for in the storybook, and how to show a GLB (a three.js viewer?).
+- (b) Make the views better. The reference edit moved the camera once in two tries, and the
+  three-panel sheet hardly moved. Try asking for bigger moves, several seeds per side, and
+  keep only views VGGT can place.
+- (c) Warm the compute cache for the image sizes we use, once, so overnight runs don't lose
+  tries. If crashes continue with a warm cache, or the kernel oopses again: a memory test, then
   another NVIDIA driver or WSL version (Ryan's call).
-- (c) Only then look at the input: try a painted style, or feed grog3d depth from a model that
-  copes with illustrations. It needs VGGT's points, so that is a code change in its pipeline,
-  not a flag.
+- (d) Outdoor scenes: try `--cull-radius 3 --drop-floaters 0.01` (the README's outdoor recipe).
 
 ## Phase A: setup (10 Dec)
 
@@ -139,6 +152,47 @@ bash spikes/grog3d/run.sh run1 27.8 -- in/lantern0.png --out out/run1
 ```
 
 The work folder is `I:\.cache\grog3d-work` (inputs, logs, `*.vram.csv`, `out/<run>/metrics.json`).
+
+## Phase C: photoreal FLUX.3 views, and texture (11 Dec, 15:40–16:10)
+
+Ryan asked whether FLUX.3 klein could draw photoreal pictures, and the same place from two or three
+slightly different angles. `flux_views.fsx` drives ComfyUI with the real `Illustrate.graph`: two
+seeds of one photograph, two reference edits (photo-1 as `<ref_image_0>`, "three steps to the
+left / right"), and one wide image of three photographs side by side, cut into thirds. Peak
+8.6 GB; 14 s for the first image, 1–11 s for the rest.
+
+| Picture | VGGT share > 2.0 | Median | Max |
+|---|---|---|---|
+| photo-1 / photo-2 | 67.7 % / 66.2 % | 4.43 / 4.60 | 7.85 / 8.34 |
+| edit-left / edit-right | 68.3 % / 68.2 % | 4.76 / 4.75 | 8.45 / 8.51 |
+| sheet thirds 0 / 1 / 2 | 61.3 % / 58.8 % / 60.8 % | 3.27 / 2.77 / 3.15 | 5.71 / 5.14 / 8.81 |
+
+By eye: edit-left really moved the camera (the cart and lantern shift against the wall);
+edit-right barely moved. The sheet keeps the place consistent but the three thirds are nearly
+identical.
+
+| Run | Input | Tries | Whole-GPU peak | Result |
+|---|---|---|---|---|
+| 10 | Space example photo | 1 | 24.3 GB | mesh, 866k faces (969k repaired), 152 s |
+| 11 | photo-1 | 4 | 22.6 GB | mesh, 566k faces (956k repaired), 101 s |
+| 12 | photo-1 + edit-left | 5 | 24.7 GB | mesh, 778k faces (983k repaired), 80 s |
+| 13 | as 12, `--texture`, `GROG3D_OFFLOAD=1` | 2 | 24.6 GB | textured GLB (17 MB), 159 s |
+
+All runs capped PyTorch at 27.5–28.0 GB and ran with Gemma and ComfyUI unloaded (baseline about
+1.5 GB). The failed tries were all the libcuda segfault below, at a different place each time,
+while the compute cache grew (64 → 153 kernels). Once a run passed, the next one passed first time.
+
+Offload (`run_capped.py`, `GROG3D_OFFLOAD=1`). The CLI keeps all models on the GPU, and bakes the
+texture in a child process while the parent still holds them. The patch moves the geometry flows
+and decoders to system RAM before the texture models load (5.5 GB allocated afterwards, 11.2 GB
+with the texture models), and moves everything to system RAM during the bake (0.2 GB in the
+parent). CUDA under WSL does not spill to system RAM by itself, so a stage that needs more than
+the GPU would stop with an OOM or hit the watchdog. None did.
+
+`results.html` shows the pictures and mesh previews (`render_ply.py`: grey shaded by normal, or
+coloured from the texture). Previews sample the texture only at mesh vertices, so they look
+grainy. A GLB viewer shows the full 2048 px texture. The meshes are in
+`I:\.cache\grog3d-work\out\run1x` (not committed).
 
 ## Crash diagnosis (11 Dec, 15:10–15:45)
 
