@@ -233,6 +233,88 @@ let tests =
               Expect.isEmpty dropped ""
           }
 
+          test "a Fall that downs a hostile foe pays code's XP once; the Resolver's AwardXp is dropped (#168)" {
+              let fall = Fall(wolfId, 60, "shoved off the ledge")
+              let award = AwardXp("the wolf is gone", Moderate)
+              let kept, early = Rulings.dropXp hostile hostile [] [ fall; award ]
+              Expect.equal kept [ fall; award ] "dropXp cannot see the fall before the dice"
+              Expect.isEmpty early ""
+
+              let paid = Rulings.applyPaying (ctx [ 6 ]) hostile hostile [] kept
+              Expect.notEqual (wolf paid.World).Life Alive "6d6 at 6 each downs the wolf"
+              Expect.equal (paid.XpDropped |> List.map _.Op) [ award ] "the award would pay twice"
+              Expect.equal (xpOf paid.OvercomeXp) [ miraId, 25; bramId, 25 ] "the wolf's 50 XP, shared"
+              Expect.isEmpty (xpOf paid.Events) "no Low award besides"
+
+              let bonus = Rulings.applyPaying (ctx [ 6 ]) world world [] [ award ]
+              Expect.equal (xpOf bonus.Events) [ miraId, 50; bramId, 50 ] "no foe overcome: the award pays Low"
+              Expect.isEmpty bonus.XpDropped ""
+          }
+
+          test "Iron Spikes are priced by the bundle of ten (#168)" {
+              let spikes: NewItem =
+                  { Name = "Iron Spikes"
+                    Description = "a bundle"
+                    Category = ItemCategory.Gear
+                    SrdKey = None
+                    ValueCp = None
+                    Destination = Destination "mira"
+                    Quantity = 10 }
+
+              let charge = ChangeGold(miraId, -1000)
+
+              let ops, _ =
+                  Rulings.fixPrices world "Mira buys iron spikes" [ CreateItem spikes; ChangeGold(miraId, -100) ]
+
+              Expect.equal ops [ CreateItem spikes; ChangeGold(miraId, -100) ] "10 spikes are 1 GP: left as written"
+
+              let fixedUp, _ = Rulings.fixPrices world "Mira buys iron spikes" [ CreateItem spikes; charge ]
+              Expect.equal fixedUp [ CreateItem spikes; ChangeGold(miraId, -100) ] "not 10 GP"
+
+              let twenty, _ =
+                  Rulings.fixPrices world "Mira buys iron spikes" [ CreateItem { spikes with Quantity = 20 }; charge ]
+
+              Expect.equal (List.last twenty) (ChangeGold(miraId, -200)) "two bundles"
+          }
+
+          test "words that deny the drink or ask about it drink nothing (#168)" {
+              let stocked, _ =
+                  apply
+                      world
+                      [ CreateItem
+                            { Name = "Potion of Healing"
+                              Description = "red and bright"
+                              Category = ItemCategory.Gear
+                              SrdKey = None
+                              ValueCp = None
+                              Destination = Destination "bram"
+                              Quantity = 1 } ]
+
+              let bram = bram' stocked
+
+              let hurt =
+                  { stocked with
+                      Characters =
+                          stocked.Characters.Add(
+                              bramId,
+                              { bram with
+                                  Hp = { bram.Hp with Current = 1 } }
+                          ) }
+
+              let run intent =
+                  (Mechanics.run (Rng.fixedRolls [ 3; 4 ]) hurt [ act bramId intent (NoRoll "safe") ]).Events
+
+              Expect.isEmpty (run "Bram keeps his potion of healing; he will not drink it yet") "will not drink"
+              Expect.isEmpty (run "Bram won't drink the potion") "won't"
+              Expect.isEmpty (run "Bram sniffs the potion. Is it safe to drink?") "a question"
+              Expect.isEmpty (run "Bram binds his arm instead of drinking the potion") "instead of"
+
+              Expect.contains
+                  (run "Bram does not wait: he drinks the potion")
+                  (ItemDestroyed(ItemId "potion-of-healing", Rulings.drunkReason))
+                  "a denial elsewhere does not count"
+          }
+
           test "SRD prices, from the 5.2.1 tables" {
               Expect.equal (Srd.priceOf "Torch") (Some 1) "1 CP"
               Expect.equal (Srd.priceOf "torches") (Some 1) "plural"

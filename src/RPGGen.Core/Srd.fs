@@ -535,9 +535,12 @@ let prices: (string * int) list =
 
 let private priceTable = Map.ofList prices
 
-/// The SRD price of one of a thing, in copper, by its name: exact, without a leading article or count, or singular
-/// ("torches", "flasks of oil" is not matched: only whole names). None for anything the tables do not list.
-let priceOf (name: string) =
+/// Gear the SRD prices by the bundle, with the pieces in one (#168): "Spikes, Iron (1 GP) ... come in bundles of ten".
+/// Ball Bearings and Caltrops are priced by the pouch or bag, with no count, so a quantity of them counts bags.
+let private bundleTable = Map.ofList [ "iron spikes", 10 ]
+
+/// A table's entry for a thing by its name: exact, without a leading article or count, or singular.
+let private lookup (table: Map<string, int>) (name: string) =
     let plain =
         System.Text.RegularExpressions.Regex.Replace(
             name.Trim().ToLowerInvariant().Replace('’', '\''),
@@ -558,7 +561,12 @@ let priceOf (name: string) =
           if plain.StartsWith "bottle of " then
               plain.Substring 10 ]
 
-    singulars |> List.tryPick priceTable.TryFind
+    singulars |> List.tryPick table.TryFind
+
+/// The SRD price of one of a thing (or one bundle of it, `bundleOf`), in copper, by its name: exact, without a leading
+/// article or count, or singular ("torches", "flasks of oil" is not matched: only whole names). None for anything the
+/// tables do not list.
+let priceOf (name: string) = lookup priceTable name
 
 /// The SRD price of a weapon or armour by its key ("chain-mail"): its name's price.
 let priceOfKey (key: string) =
@@ -566,6 +574,12 @@ let priceOfKey (key: string) =
     | Some weapon, _ -> priceOf weapon.Name
     | None, Some armour -> priceOf armour.Name
     | None, None -> priceOf (key.Replace('-', ' '))
+
+/// How many pieces the SRD price buys, by name or key (#168): 10 for Iron Spikes, else 1.
+let bundleOf (name: string) = lookup bundleTable (name.Replace('-', ' ')) |> Option.defaultValue 1
+
+/// The SRD price of `quantity` pieces of a thing whose one-bundle price is `each`: whole bundles, rounded up (#168).
+let lotPrice (bundle: int) (quantity: int) (each: int) = each * ((max 1 quantity + bundle - 1) / bundle)
 
 // ---------- travel (#1) ----------
 

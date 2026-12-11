@@ -647,13 +647,16 @@ let attempt (context: Decide.Ctx) (before: World) (mechanics: Mechanics.Outcome)
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events priced
     let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
     let time = Decide.pageTime world rested raw.Time
-    let after, events, rejected = Decide.applyOps context (Evolve.fold world time) ops
-    let overcomeXp = Rulings.overcomeXp before after mechanics.Rolls
+    let paid = Rulings.applyPaying context before (Evolve.fold world time) mechanics.Rolls ops
+    let lateDropped = paid.XpDropped |> List.map _.Op
+    let xpDropped = xpDropped @ paid.XpDropped
 
-    { Resolution = { raw with Ops = ops }
-      World = Evolve.fold after overcomeXp
-      Events = time @ events @ overcomeXp
-      Rejected = rejected
+    { Resolution =
+        { raw with
+            Ops = ops |> List.filter (fun op -> not (List.contains op lateDropped)) }
+      World = paid.World
+      Events = time @ paid.Events @ paid.OvercomeXp
+      Rejected = paid.Rejected
       RestDropped = restDropped |> List.map _.Op
       FallDropped = fallDropped |> List.map _.Op
       ShapeDropped = shapeDropped |> List.map _.Op
