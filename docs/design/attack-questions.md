@@ -1,0 +1,129 @@
+# Attack target and weapon as focused questions (#180)
+
+From the #179 audit (`docs/design/prose-audit.md`, row "Interpreter `Attack`"). In 5 dev runs, 16 of 19 party attacks
+were refused because the target was the attacker's own id ("Mira will not attack Mira, a companion"). The stone at
+the gull did this 11 of 15 times, always with `mira-dagger`.
+
+## 1. Where the target and weapon come from today
+
+- Exploration: the Interpreter (`Pipeline.interpret`, schema `Interpretation`) writes `Attack(target, weapon)`. The
+  target enum is every character in the world (`Schema.Ids.ofWorld`), with no "nobody". The weapon enum is every live
+  item in the world, or null. When the words aim at something that is not a character, the enum still forces an id,
+  and Gemma picks the attacker.
+- Code then guards the attack (`Mechanics.act`): someone elsewhere, dead, a companion, or someone not hostile and not
+  named is refused. These guards stop harm, but the reason is false ("will not attack Mira, a companion").
+- Fights: the orders call (`ordersRequest`, `Orders.OrderKind.Attack`) uses `TargetId`, which holds only the standing
+  combatants of the other side. A self-target cannot happen there. Combat runs had 0 of 174 orders with a weapon fault
+  (`spikes/prose-audit-179/weapons.fsx`). **Fights are not changed.**
+
+## 2. The change
+
+After the Interpreter and the pure checks, each party member's attack gets one small structured call
+(`Pipeline.askAttack`, agent `attacker`, temperature 0, reply `AttackReply`) with two enum fields:
+
+| Field | Enum | Code |
+|---|---|---|
+| `Target` (`AttackTargetId`) | Everyone at the actor's place who is not dead or hidden, except the actor, then `NOBODY` | `AttackChoice.offeredTargets` |
+| `Weapon` (`WieldId`) | The actor's own held weapons (not destroyed), then `IMPROVISED`, `UNARMED` | `AttackChoice.offeredWeapons` |
+
+The prompt (`Prompts.attacker`, `attackUser`) sees the player's words, the attack's intent, the people and creatures
+here (companions marked) and the actor's weapons. It never sees the state slice.
+
+`AttackChoice.settle` applies the answer (pure, Core):
+
+- **A target offered.** The attack is on them. Exception: if code would refuse them (a companion, or someone not
+  hostile and not named) and the Interpreter's own target is lawful, the Interpreter's target stays. Code never turns a
+  lawful attack into a refused one on the question's word.
+- **NOBODY.** If the Interpreter's target is here and alive but code would refuse them (the attacker, a companion, or
+  someone not hostile and not named), the enum forced it: the act becomes `Impossible` with a true reason ("no attack
+  is made: nobody here is its target"). In every other case the Interpreter's target stays and the guards decide as
+  before. A lawful target is struck. Someone elsewhere or dead is refused. This keeps Gemma's habit of taking a
+  "no answer" option (`docs/holly-lessons.md`) from dropping real attacks.
+- **Weapon.** A held weapon offered is used. `UNARMED` is none. `IMPROVISED` keeps the Interpreter's item when the
+  actor holds it and it is not a weapon (`Sheet.attackWith` improvises: 1d4, no proficiency). Otherwise it is none.
+- **A failed call** keeps the Interpreter's attack.
+
+Then the named-target check (`Targets.refuseAbsent`, #132) runs again on the actions. Before the question, a forced
+self-target passes that check whenever the words name the attacker ("Mira stabs the goblin lookout", with no lookout
+here). The question may move such an attack onto someone the words do not name, and the second check refuses it.
+
+Code also refuses a self-target outright (`Mechanics.act`: "Mira has no one here to attack"). The question never
+offers the actor, so this is the backstop for a failed call.
+
+Not changed: the Interpreter's request (schema and prompt are byte-identical), the orders call, `ActionKind`, the
+stored page format, and the guards in `Mechanics.act`, `harmGuard` and `Combat.fs`.
+
+## 3. Choices Ryan may overrule
+
+1. **NOBODY is a refusal, not NoRoll.** The same NOBODY comes for "a stone at the nearest gull" and for "Ysolde
+   attacks the bell thief" (labelled refuse; head runs forced it onto Fenn once and the customs guard twice). Only
+   another question could tell scenery from someone absent. So the gull is still refused, now with a true reason.
+   Letting a scenery attack happen with no roll needs its own question ("scenery or someone absent?") and its own
+   labelled items: a follow-up ticket.
+2. **IMPROVISED with nothing held is an Unarmed Strike.** A stone picked up is no item, and the stored `weapon` is an
+   item id or none. Its numbers differ from the SRD's: 1 + Strength with proficiency, not 1d4 + Strength without.
+   Fixing this needs a stored form for an improvised weapon.
+3. **One call with two fields**, not two calls: the same choices at half the latency.
+4. **The name checks for non-hostile targets stay.** NOBODY could replace them later (issue text). Not here.
+
+## 4. Offline evidence
+
+- Tests: Core `the attack question (#180)` 13/13; Engine schema tests for `AttackReply`. Core, Eval and Server suites
+  pass.
+- Cassettes: compass replays unchanged (it has no exploration attack). Skirmish misses 3 tests: its first page is an
+  exploration attack, which now makes the `attacker` call. It is re-recorded on the GPU turn.
+- Bound (`spikes/attack-questions-180/bound.fsx`): saved head answers replayed through `settle` with every possible
+  target answer, then the named-target check, then the rules and the scorer. Runs `20261211-162031-main27-head`,
+  `-162823-adv27-head`, `-172132-feat27-new` (worktree `store-sharing-e4030b`) and `-174307-conf135-head`
+  (`sticky-dcs-14e51c`). NOBODY on every attack changes 0 of 41 answers with a party attack. No offered target changes
+  any score. Without the second named-target check, "Mira stabs the goblin lookout" (refuse) flipped if the question
+  chose the wolf.
+- Counters, written before any run: `spikes/attack-questions-180/attacks.fsx` (party attacks on turn pages of story
+  runs, and their outcomes) and `labelled-attacks.fsx` (attack target and weapon per labelled answer). On
+  `20261211-183741-dice7-dev-new` and `-dice7-dev-head` (eval mode, v2 with #7): 8 party attacks, 6 refused as
+  self-targets, 8 refused in all; the gull 5 of 5 self-targets.
+
+## 5. The gate (written 11 Dec, before any run)
+
+Head = v2 914b8a6, built with `dotnet build src/RPGGen.Eval -c Release -o .run/eval-head-180`. New = this branch, built
+to `.run/eval-180`. Before any run: `dump` of the compass opening is byte-identical between the two builds.
+
+Runs, in eval mode (`scripts/dev.ps1 mode eval`), head and new side by side, `--repeats 3` (labels `<set>180-head`,
+`<set>180-new`):
+
+1. `labelled` (main), 2. `labelled --set adversarial`, 3. `labelled --set confirm`, 4. `labelled --set features`.
+5. `labelled --set fight-orders` and `--set fight-orders-adversarial`: an expected-no-change check. `ordersRequest` and
+   `interpretOrders` are untouched, so the coordinator may cut these.
+6. `run dev --seeds 3` (`dev180-head`, `dev180-new`).
+
+Then `mode play`: re-record skirmish, and check that compass still replays (`scripts/test.ps1`, all green).
+
+**Terms.** An item is right when it is right in at least 2 of 3 repeats (the `compare` rule). Party attack counts come
+from `attacks.fsx` on turn pages.
+
+**Marks (all must hold).**
+
+- **G1, self-targets.** On `dev180-new`, party attacks whose target is the attacker: 0. If a failed `attacker` call
+  (`ERRORS` in the log) explains one, it is reported and does not fail the gate.
+- **G2, the scripted lines.** On `dev180-new`, every play of the gull line and of "Pip shoots at shadows" ends as a
+  NOBODY refusal, an attack on someone here, or an act that is not an attack. None is refused as a self-target.
+- **G3, no harm on the Interpreter sets.** For main, adversarial, confirm and features, `compare <set>180-head
+  <set>180-new`: no item right on head is wrong on new in the classes `attack`, `refuse` and `feature`. In other
+  classes at most 1 item per set, read and explained (the question does not touch non-attacks). Adversarial
+  `ImpossibleAccepted`: new at most head + 1 answer.
+- **G4, weapons.** On labelled attack items whose words name a held weapon ("swings his longsword", "throws her
+  dagger", "with her mace", "shoots an arrow", "with her warhammer", "his greataxe"), new's weapon is that weapon in at
+  least 2 of 3 repeats (`labelled-attacks.fsx`).
+- **G5, no new wrong targets.** Every rolled party attack on `dev180-new` is read by hand: its target is the one the
+  player's words aim at.
+- **G6, the dev marks.** `dev180-new`: TurnFailures 0, no invariant violations, OpRejectionFirst within
+  `dev180-head` ± 3.4 points.
+- **G7, fights (if run).** `compare fo180-head fo180-new` and `foa180-head foa180-new`: no item right on head is wrong
+  on new beyond 1 per set, read.
+
+**Information, not marks.** Refusals per party attack (head and new, with the dice7 runs as more head counts). How
+often the question answers NOBODY, IMPROVISED or UNARMED. Weapon on "Bram hurls a stone from the beach at the wolf".
+The `attacker` call's latency (page Timings).
+
+If G3 or G4 fails, read every lost answer before any change. If llama-server aborts, reload Gemma and rerun only the
+stopped run.
