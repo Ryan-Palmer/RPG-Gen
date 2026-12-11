@@ -927,7 +927,7 @@ let turn
         span.Tag("rpggen.story", header.Id)
         span.Tag("rpggen.page", number)
         span.Tag("rpggen.input", input)
-        let rng = Rng.forPage header.Seed number
+        let rng = Rng.forPageMixed header.Seed number
         // Death saves are rolled at every difficulty but Gentle (#154).
         let deathSaves = StoryDifficulty.rollsDeathSaves header.Difficulty
         let world0 = Evolve.ofPages pages
