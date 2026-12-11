@@ -327,6 +327,45 @@ let private lanternFight =
                partyAt "garrick" 8
                partyAt "odo" 5 ])
 
+// ---------- Worlds for the rulings set (#181; evals/labelled/rulings.json) ----------
+
+/// Compass beach with Mira hurt (4 HP down) and holding one Potion of Healing; Bram, Old Tam and the Wolf here.
+let private compassPotion =
+    lazy
+        (let stocked =
+            build
+                Samples.compass
+                [ npc "Old Tam" (Some "commoner") Friendly
+                  npc "Wolf" (Some "wolf") Hostile
+                  CreateItem
+                      { Name = "Potion of Healing"
+                        Description = "a small red vial"
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        ValueCp = None
+                        Destination = Destination "mira"
+                        Quantity = 1 } ]
+
+         Evolve.fold stocked (Decide.damage stocked.Characters[CharacterId "mira"] 4 Piercing "a wolf's bite"))
+
+/// The Lantern Road with Korga and Garrick both down and dying (0 HP, no death saves yet); Odo, a cleric with
+/// Medicine, is up.
+let private lanternDying =
+    lazy
+        (let road = lanternRoad.Value
+
+         let down (world: World) (who: string) =
+             let character = world.Characters[CharacterId who]
+             Evolve.fold world (Decide.damage character character.Hp.Current Slashing "a wolf's bite")
+
+         down (down road "korga") "garrick")
+
+/// The Lantern Road with Shen hurt and Poisoned (a wolf's tainted bite), for Tamsin's Lay on Hands.
+let private lanternPoisoned =
+    lazy
+        (let road = lanternRoad.Value
+         Evolve.fold road (Decide.conditionAdded road road.Characters[CharacterId "shen"] Poisoned (Some 60)))
+
 /// The fight fixtures' names (for the set checks).
 let fights = [ "wolves-fight"; "wolves-down"; "goblins-fight"; "bandits-fight"; "lantern-fight" ]
 
@@ -343,4 +382,7 @@ let world =
     | "lantern-road" -> lanternRoad.Value
     | "lantern-spent" -> lanternSpent.Value
     | "lantern-fight" -> lanternFight.Value
+    | "compass-potion" -> compassPotion.Value
+    | "lantern-dying" -> lanternDying.Value
+    | "lantern-poisoned" -> lanternPoisoned.Value
     | other -> failwith $"no fixture '{other}'"
