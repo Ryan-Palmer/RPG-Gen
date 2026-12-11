@@ -168,6 +168,8 @@ type HeaderView =
         Cover: string option
         /// The art style preset its pictures are drawn in (#10, a `CreationView.Styles` key); None: the world's own.
         Style: string option
+        /// The difficulty chosen in the wizard (#154); None: none chosen, played as Hard.
+        Difficulty: StoryDifficulty option
     }
 
 type StoryView =
@@ -451,7 +453,7 @@ let private rollViewsIn
                   "death saving throw"
                   roll
                   "DC 10"
-                  (if roll.Kept >= 10 then "success" else "failure")
+                  (if DeathSaves.succeeds roll.Kept roll.Total then "success" else "failure")
                   None ]
         | Skipped(who, reason) -> [ unrolled (name who) "loses the turn" "skipped" reason ]
         | Closed(who, toward, _) ->
@@ -530,7 +532,8 @@ let headerView (header: StoryHeader) : HeaderView =
       Created = header.Created
       Parent = header.Parent
       Cover = None
-      Style = header.Style }
+      Style = header.Style
+      Difficulty = header.Difficulty }
 
 /// The header with its cover, when `onDisk` says it is drawn (#38).
 let headerDrawn (onDisk: string -> bool) (header: StoryHeader) : HeaderView =
@@ -770,6 +773,12 @@ type AbilityChoice =
 /// An art style preset as the wizard offers it (#10): its prompt stays on the server.
 type StyleView = { Key: string; Name: string }
 
+/// A difficulty as the wizard offers it (#154): what it changes, in a line.
+type DifficultyView =
+    { Key: StoryDifficulty
+      Name: string
+      About: string }
+
 /// Everything the wizard's page offers, from Core: the page holds no rules of its own.
 type CreationView =
     {
@@ -778,6 +787,10 @@ type CreationView =
         StandardArray: int list
         /// The art style presets (#10), the default first; the new-story request names one by its key.
         Styles: StyleView list
+        /// The difficulties (#154), gentlest first; the new-story request names one by its key.
+        Difficulties: DifficultyView list
+        /// The difficulty the wizard starts on (#154): Normal.
+        Difficulty: StoryDifficulty
         MaxParty: int
         MaxTitle: int
         MaxName: int
@@ -823,6 +836,17 @@ let creation: CreationView =
               Field = field })
       StandardArray = Creation.standardArray
       Styles = Illustrate.styles |> List.map (fun preset -> { Key = preset.Key; Name = preset.Name })
+      Difficulties =
+        [ { Key = StoryDifficulty.Gentle
+            Name = "Gentle"
+            About = "Fewer and weaker foes: the SRD's Low encounter budget." }
+          { Key = StoryDifficulty.Normal
+            Name = "Normal"
+            About = "A fair fight: the SRD's Moderate encounter budget." }
+          { Key = StoryDifficulty.Hard
+            Name = "Hard"
+            About = "Dangerous foes: the SRD's High encounter budget." } ]
+      Difficulty = StoryDifficulty.Normal
       MaxParty = Creation.maxParty
       MaxTitle = Creation.maxTitle
       MaxName = Creation.maxName

@@ -5,7 +5,7 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Server
-open RPGGen.Server.Chapters
+open RPGGen.Core.Chapters
 
 let private fixture = Fixture.story
 

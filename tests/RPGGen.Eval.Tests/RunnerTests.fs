@@ -65,7 +65,7 @@ let tests =
               let! pages, failures, retries =
                   task {
                       use http = new HttpClient(handler)
-                      return! Runner.playOne (Pipeline.create http Llm.defaults) true scenario 1 ignore
+                      return! Runner.playOne (Pipeline.create http Llm.defaults) true None scenario 1 ignore
                   }
 
               Expect.isEmpty pages "no pages"
@@ -74,6 +74,79 @@ let tests =
               Expect.isGreaterThanOrEqual handler.Requests 2 "two attempts reached the model"
               let metrics = Metrics.ofStory pages failures retries
               Expect.equal metrics.TurnFailures 3 "in the story's metrics"
+          }
+
+          testTask
+              "a chronicle entry's seconds go on the page it follows, as \"chronicle\"; no entry due, no timing (#34)" {
+              let story count =
+                  [ for number in 0 .. count - 1 ->
+                        { opening [] with
+                            Number = number
+                            Summary = $"Page {number}."
+                            Narration = $"Words of page {number}." } ]
+
+              let asked = ref 0 // a test fake's counter
+
+              let write (_: string) (_: CancellationToken) =
+                  Interlocked.Increment(&asked.contents) |> ignore
+
+                  Task.FromResult(
+                      Ok(
+                          { ThesePages = "They walked on."
+                            WholeStory = "The party set out and walked on." }
+                          : Schema.ChronicleReply
+                      )
+                  )
+
+              let! early = Runner.chronicleStep write "A title" (fun _ _ -> ()) (story 3)
+              Expect.equal asked.Value 0 "none due after three pages"
+              Expect.isEmpty (early |> List.collect (fun page -> page.Timings |> Map.toList)) "no timing"
+
+              let! due = Runner.chronicleStep write "A title" (fun _ _ -> ()) (story Prompts.chronicleEvery)
+              Expect.equal asked.Value 1 "asked once"
+              let last = List.last due
+              Expect.isSome last.Chronicle "the entry is on the page"
+              Expect.isTrue (last.Timings.ContainsKey "chronicle") "its seconds under the stage the report reads"
+              Expect.isGreaterThanOrEqual last.Timings["chronicle"] 0.0 "seconds"
+
+              Expect.isFalse
+                  (due |> List.exists (fun page -> page.Number < last.Number && page.Timings.ContainsKey "chronicle"))
+                  "only the last page"
+          }
+
+          testTask "a failed chronicle entry is logged and still timed; the page keeps no entry (#34)" {
+              let logged = ResizeArray<string>() // a test fake's sink
+
+              let write (_: string) (_: CancellationToken) = Task.FromResult(Error "the model said nothing")
+
+              let pages = [ for number in 0 .. Prompts.chronicleEvery -> { opening [] with Number = number } ]
+
+              let! after =
+                  Runner.chronicleStep write "A title" (fun number text -> logged.Add $"p{number} {text}") pages
+
+              let last = List.last after
+              Expect.isNone last.Chronicle "no entry"
+              Expect.isTrue (last.Timings.ContainsKey "chronicle") "the attempt is timed"
+              Expect.equal logged.Count 1 "logged once"
+              Expect.stringContains logged[0] "NO CHRONICLE: the model said nothing" "why"
+          }
+
+          testTask "embedding a page's memories is timed on the last page as \"remember\" (#34)" {
+              let recaller: Recall.Recaller =
+                  { Embedder = Recall.lexical
+                    Model = "test-embedder"
+                    Shelf = Recall.inMemory ()
+                    Settings = Recall.defaults }
+
+              let pages =
+                  [ { opening [] with
+                        Summary = "A lantern on the road."
+                        Narration = "Mira found a lantern." } ]
+
+              let! remembered = Runner.rememberStep recaller "story" (fun _ _ -> ()) pages
+              let page: Page = List.head remembered
+              Expect.isTrue (page.Timings.ContainsKey "remember") "timed"
+              Expect.equal page.Summary pages.Head.Summary "the page is otherwise as it was"
           }
 
           testTask "a transport error is retried once; a model error is not" {
@@ -272,4 +345,35 @@ let tests =
                       "in ByScenario, in the scorecard's order"
               finally
                   Directory.Delete(folder, true)
+          }
+
+          test "run --difficulty (#154): gentle, normal or hard in any case; none without the flag; else an error" {
+              Expect.equal (Runner.difficultyOf None) (Ok None) "no flag: none"
+              Expect.equal (Runner.difficultyOf (Some "gentle")) (Ok(Some StoryDifficulty.Gentle)) "gentle"
+              Expect.equal (Runner.difficultyOf (Some "Normal")) (Ok(Some StoryDifficulty.Normal)) "Normal"
+              Expect.equal (Runner.difficultyOf (Some "HARD")) (Ok(Some StoryDifficulty.Hard)) "HARD"
+              Expect.isError (Runner.difficultyOf (Some "easy")) "easy is not a difficulty"
+          }
+
+          test "a run's story header carries the run's difficulty (#154); none by default" {
+              Expect.isNone (Runner.header None scenario 2).Difficulty "a plain run: none, as before"
+
+              for difficulty in [ StoryDifficulty.Gentle; StoryDifficulty.Normal; StoryDifficulty.Hard ] do
+                  let header = Runner.header (Some difficulty) scenario 2
+                  Expect.equal header.Difficulty (Some difficulty) $"{difficulty}"
+                  Expect.equal header.Id "unreachable-s2" "the id is the scenario and seed"
+                  Expect.equal header.Seed 2UL "the seed"
+          }
+
+          test "the scorecard's Difficulty field (#154): the name, omitted for a run without one" {
+              let written (difficulty: StoryDifficulty option) =
+                  use doc =
+                      JsonDocument.Parse(JsonSerializer.Serialize({| Difficulty = difficulty |}, Runner.reportOptions))
+
+                  match doc.RootElement.TryGetProperty "Difficulty" with
+                  | true, value -> Some(value.GetString())
+                  | false, _ -> None
+
+              Expect.equal (written (Some StoryDifficulty.Gentle)) (Some "Gentle") "a name"
+              Expect.equal (written None) None "omitted"
           } ]

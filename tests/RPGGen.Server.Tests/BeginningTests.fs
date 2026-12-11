@@ -66,9 +66,33 @@ let tests =
                       (body
                           { Tale = Some "bell"
                             World = None
-                            Style = None }))
+                            Style = None
+                            Difficulty = None }))
                   (Ok("The Drowned Bell", FromTale "bell"))
                   "the named tale"
+          }
+
+          test "a request's difficulty comes with its beginning; none asked for is None (read as hard) (#154)" {
+              let ask difficulty =
+                  Program.newStoryOf
+                      tales
+                      (body
+                          { Tale = None
+                            World = Some world
+                            Style = None
+                            Difficulty = difficulty })
+                  |> Result.map (fun (_, _, difficulty) -> difficulty)
+
+              Expect.equal (ask (Some StoryDifficulty.Gentle)) (Ok(Some StoryDifficulty.Gentle)) "gentle"
+              Expect.equal (ask (Some StoryDifficulty.Normal)) (Ok(Some StoryDifficulty.Normal)) "normal"
+              Expect.equal (ask None) (Ok None) "none"
+
+              Expect.equal
+                  (Program.newStoryOf tales "{\"Tale\":\"bell\",\"Difficulty\":\"Hard\"}")
+                  (Ok("The Drowned Bell", FromTale "bell", Some StoryDifficulty.Hard))
+                  "a tale too, by name"
+
+              Expect.isError (Program.newStoryOf tales "{\"Difficulty\":\"Brutal\"}") "an unknown difficulty"
           }
 
           test "an unknown tale or unreadable JSON is an error, never the first tale" {
@@ -79,7 +103,8 @@ let tests =
                           (body
                               { Tale = Some "nowhere"
                                 World = None
-                                Style = None }))
+                                Style = None
+                                Difficulty = None }))
                       "unknown key"
                    |> String.concat "; ")
                   "no tale"
@@ -99,7 +124,8 @@ let tests =
                       (body
                           { Tale = None
                             World = Some world
-                            Style = None })
+                            Style = None
+                            Difficulty = None })
               with
               | Ok(title, Written(spec, style)) ->
                   Expect.equal title "Mill Ford" "the world's title"
@@ -120,7 +146,8 @@ let tests =
                       (body
                           { Tale = None
                             World = Some world
-                            Style = Some "watercolour" })
+                            Style = Some "watercolour"
+                            Difficulty = None })
               with
               | Ok(_, (Written(spec, style) as beginning)) ->
                   Expect.equal style (Some "watercolour") "the key"
@@ -135,7 +162,8 @@ let tests =
                       (body
                           { Tale = None
                             World = Some { world with ArtStyle = "" }
-                            Style = Some "gouache" }))
+                            Style = Some "gouache"
+                            Difficulty = None }))
                   "an empty written style with a preset"
 
               Expect.equal (Backend.styleOf (FromTale "compass")) None "a tale draws in its bible's style"
@@ -149,7 +177,8 @@ let tests =
                           (body
                               { Tale = None
                                 World = Some { world with Title = "" }
-                                Style = Some "crayon" }))
+                                Style = Some "crayon"
+                                Difficulty = None }))
                       "refused"
 
               let error = String.concat "; " reasons
@@ -170,7 +199,8 @@ let tests =
                           (body
                               { Tale = None
                                 World = Some bad
-                                Style = None }))
+                                Style = None
+                                Difficulty = None }))
                       "refused"
 
               Expect.isGreaterThanOrEqual reasons.Length 2 "one reason per line"
@@ -184,7 +214,8 @@ let tests =
                   body
                       { Tale = None
                         World = Some world
-                        Style = None }
+                        Style = None
+                        Difficulty = None }
 
               for broken in
                   [ written.Replace("\"Title\":\"Mill Ford\"", "\"Title\":null")

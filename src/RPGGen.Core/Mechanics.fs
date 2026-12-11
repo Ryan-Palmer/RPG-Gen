@@ -325,7 +325,13 @@ let private act (rng: Rng) (outcome: Outcome) (actor: Character) (action: Planne
     | Check(reason, kind, difficulty, advantage) ->
         let roll, inspired = rollCheck rng world actor kind difficulty advantage
         // A Medicine check can stabilise a dying companion (#26).
-        commit outcome roll (inspired @ Decide.stabilise world actor (action.Intent + " " + reason) roll)
+        // A Strength or Dexterity check frees a Grappled or Restrained actor (#138).
+        commit
+            outcome
+            roll
+            (inspired
+             @ Decide.stabilise world actor (action.Intent + " " + reason) roll
+             @ Decide.breakFree actor roll)
     | Contest(kind, opponentId, opposing) ->
         match world.Characters.TryFind opponentId with
         | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->
@@ -441,6 +447,18 @@ let settleTrivial (world: World) (action: PlannedAction) =
     | AbilityOrSkillCheck(reason, _, VeryEasy) ->
         { action with
             Kind = NoRoll $"very easy, no roll needed ({reason})" }
+    | _ -> action
+
+/// The DC bias by the story's difficulty (#154, `StoryDifficulty.biasDc`) on a check the Interpreter chose. The
+/// Engine applies it last, after `settleTrivial` and the roll and rest checks, so a Gentle Easy check is a rolled
+/// DC 5, not a success with no roll, and no model request differs by difficulty. Not the stabilising Medicine check
+/// (code's DC 10, the SRD's, `settleTrivial`). Other DCs are numbers (spell saves, Concentration, morale) and stay.
+let biasDc (difficulty: StoryDifficulty option) (world: World) (action: PlannedAction) =
+    match action.Kind with
+    | Check _ when stabilising world action -> action
+    | Check(reason, kind, dc, advantage) ->
+        { action with
+            Kind = Check(reason, kind, StoryDifficulty.biasDc difficulty dc, advantage) }
     | _ -> action
 
 /// Keep only the actions of characters the player's text names, unless it speaks for the group ("we", "they",

@@ -21,7 +21,8 @@ let private world =
     let ctx: Decide.Ctx =
         { Rng = Rng.fixedRolls [ 4 ]
           AttackedThisPage = Set.empty
-          MayStopFighting = Set.empty }
+          MayStopFighting = Set.empty
+          Budget = Decide.Budget.Unchecked }
 
     let built, _, rejected =
         Decide.applyOps

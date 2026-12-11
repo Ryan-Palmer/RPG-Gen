@@ -165,23 +165,110 @@ let botPrompt (pages: Page list) =
     let latest = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
     Prompts.playerBotUser (named world.Party) people summaries latest
 
+/// A log line for a story run's step (`scenario` and `seed` in front), for the steps below.
+let private log' (scenario: Scenario) (seed: int) (log: string -> unit) (page: int) (message: string) =
+    log $"  {scenario.Name} s{seed} p{page} {message}"
+
+/// `pages` with `seconds` under `stage` on the last page: a step that ran after that page (chronicle, remember,
+/// plot), timed under the stage names the latency report reads (#34; docs/evals.md "Latency"). The page is stored as
+/// it was; this is measurement only.
+let withTiming (stage: string) (seconds: float) (pages: Page list) =
+    match List.rev pages with
+    | last :: earlier ->
+        List.rev (
+            { last with
+                Timings = last.Timings.Add(stage, seconds) }
+            :: earlier
+        )
+    | [] -> pages
+
+/// Seconds since `stopwatch` started, to the 0.01 s the page timings keep.
+let private elapsed (stopwatch: Diagnostics.Stopwatch) = Math.Round(stopwatch.Elapsed.TotalSeconds, 2)
+
+/// The pages with the chronicle entry written after the last of them, when one is due (#29; as the server does,
+/// Chronicles.recorder). A page the chronicler was asked after carries its seconds as "chronicle", whether the entry
+/// was written or not; a failed entry is logged and is due again after the next page. No entry due: the pages as they
+/// were, with no timing.
+let chronicleStep
+    (write: string -> CancellationToken -> Threading.Tasks.Task<Result<Schema.ChronicleReply, string>>)
+    (title: string)
+    (log: int -> string -> unit)
+    (pages: Page list)
+    =
+    task {
+        let stopwatch = Diagnostics.Stopwatch.StartNew()
+
+        let! entry =
+            task {
+                try
+                    return! Pipeline.chronicleEntry write title pages CancellationToken.None
+                with error ->
+                    return Some(Error $"transport: {error.Message}")
+            }
+
+        let seconds = elapsed stopwatch
+
+        match entry, List.rev pages with
+        | Some(Ok written), last :: earlier ->
+            return List.rev ({ last with Chronicle = Some written } :: earlier) |> withTiming "chronicle" seconds
+        | Some(Error error), last :: _ ->
+            log last.Number $"NO CHRONICLE: {error.Split('\n')[0]}"
+            return pages |> withTiming "chronicle" seconds
+        | _ -> return pages
+    }
+
+/// The pages with their new memories embedded (#31; as the server does, Memories.recorder), the step's seconds on
+/// the last page as "remember". A failure is logged; the next turn embeds what is missing, or recalls nothing.
+let rememberStep (recaller: Recall.Recaller) (story: string) (log: int -> string -> unit) (pages: Page list) =
+    task {
+        let stopwatch = Diagnostics.Stopwatch.StartNew()
+        let! result = Recall.remember recaller story pages CancellationToken.None
+        let seconds = elapsed stopwatch
+
+        match result with
+        | Ok _ -> ()
+        | Error error -> log (pages.Length - 1) $"NOT REMEMBERED: {error}"
+
+        return pages |> withTiming "remember" seconds
+    }
+
+/// A run's story header for one scenario and seed. `difficulty` (#154, `run --difficulty`): None unless asked for,
+/// so a plain run plays as before (the budget's High tier, death saves, morale at half HP, DCs as picked).
+let header (difficulty: StoryDifficulty option) (scenario: Scenario) (seed: int) =
+    { LogVersion = Store.currentLogVersion
+      Id = $"{scenario.Name}-s{seed}"
+      Title = Samples.openings[scenario.Opening].Bible.Title
+      Seed = uint64 seed
+      Created = DateTimeOffset.UnixEpoch
+      Parent = None
+      Style = None
+      Difficulty = difficulty }
+
+/// `run --difficulty gentle|normal|hard` (#154), any case; no flag is None. Anything else is an error.
+let difficultyOf (flagValue: string option) =
+    match flagValue |> Option.map _.ToLowerInvariant() with
+    | None -> Ok None
+    | Some "gentle" -> Ok(Some StoryDifficulty.Gentle)
+    | Some "normal" -> Ok(Some StoryDifficulty.Normal)
+    | Some "hard" -> Ok(Some StoryDifficulty.Hard)
+    | Some other -> Error $"unknown difficulty '{other}': gentle, normal or hard"
+
 /// Play one scenario with one seed: its pages, failed turns and transport retries. A story whose opening fails
 /// (after the retry) has no pages, and counts the opening and every turn as failed turns; the run goes on. A
 /// player-bot that gives no input (after runJson's one resample) costs that turn, counted as a failed turn. With
 /// `chronicle` (#29), after each page that makes an entry due the chronicler writes it onto that page, as the server
 /// does (Chronicles.recorder); a failed entry is logged and is due again after the next page.
-let playOne (engine: Pipeline.Engine) (chronicle: bool) (scenario: Scenario) (seed: int) (log: string -> unit) =
+let playOne
+    (engine: Pipeline.Engine)
+    (chronicle: bool)
+    (difficulty: StoryDifficulty option)
+    (scenario: Scenario)
+    (seed: int)
+    (log: string -> unit)
+    =
     task {
         let opening = Samples.openings[scenario.Opening]
-
-        let header =
-            { LogVersion = Store.currentLogVersion
-              Id = $"{scenario.Name}-s{seed}"
-              Title = opening.Bible.Title
-              Seed = uint64 seed
-              Created = DateTimeOffset.UnixEpoch
-              Parent = None
-              Style = None }
+        let header = header difficulty scenario seed
 
         let ignoreEvent (_: Pipeline.TurnEvent) = ()
 
@@ -190,32 +277,10 @@ let playOne (engine: Pipeline.Engine) (chronicle: bool) (scenario: Scenario) (se
 
         // The pages with the chronicle entry written after the last of them, when one is due (#29).
         let chronicled (pages: Page list) =
-            task {
-                if not chronicle then
-                    return pages
-                else
-                    let! entry =
-                        task {
-                            try
-                                return!
-                                    Pipeline.chronicleEntry
-                                        (Pipeline.chronicle engine)
-                                        header.Title
-                                        pages
-                                        CancellationToken.None
-                            with error ->
-                                return Some(Error $"transport: {error.Message}")
-                        }
-
-                    match entry, List.rev pages with
-                    | Some(Ok written), last :: earlier ->
-                        return List.rev ({ last with Chronicle = Some written } :: earlier)
-                    | Some(Error error), last :: _ ->
-                        let first = error.Split('\n')[0]
-                        log $"  {scenario.Name} s{seed} p{last.Number} NO CHRONICLE: {first}"
-                        return pages
-                    | _ -> return pages
-            }
+            if chronicle then
+                chronicleStep (Pipeline.chronicle engine) header.Title (log' scenario seed log) pages
+            else
+                Threading.Tasks.Task.FromResult pages
 
         // The pages with the DM's notebook as the plot step leaves it after the last of them (#30), when the engine's
         // notebook is on: as the server does (Plots.recorder), the opening included. Its seconds go on the page's
@@ -246,17 +311,11 @@ let playOne (engine: Pipeline.Engine) (chronicle: bool) (scenario: Scenario) (se
             }
 
         // The pages' memories embedded after the last of them (#31), when the engine's retrieval is on: as the server
-        // does (Memories.recorder), behind the chronicle entry. A failure is logged; the next turn embeds what is
-        // missing, or recalls nothing.
+        // does (Memories.recorder), behind the chronicle entry.
         let remembered (pages: Page list) =
-            task {
-                match engine.Recall with
-                | None -> ()
-                | Some recaller ->
-                    match! Recall.remember recaller header.Id pages CancellationToken.None with
-                    | Ok _ -> ()
-                    | Error error -> log $"  {scenario.Name} s{seed} p{pages.Length - 1} NOT REMEMBERED: {error}"
-            }
+            match engine.Recall with
+            | None -> Threading.Tasks.Task.FromResult pages
+            | Some recaller -> rememberStep recaller header.Id (log' scenario seed log) pages
 
         let opened () =
             task {
@@ -298,9 +357,9 @@ let playOne (engine: Pipeline.Engine) (chronicle: bool) (scenario: Scenario) (se
             log $"  {scenario.Name} s{seed} OPENING FAILED: {error}"
             return [], 1 + scenario.Player.Turns, (if retried then 1 else 0)
         | Ok first, openingRetried ->
-            do! remembered [ first ]
+            let! rememberedOpening = remembered [ first ]
             // The DM's first plan, written after the opening (#30).
-            let! opened = plotted [ first ]
+            let! opened = plotted rememberedOpening
 
             // One input at a time, in order: each turn sees the pages before it.
             let! story =
@@ -330,7 +389,7 @@ let playOne (engine: Pipeline.Engine) (chronicle: bool) (scenario: Scenario) (se
                                     let total = page.Timings.TryFind "total" |> Option.defaultValue 0.0
                                     log $"  {scenario.Name} s{seed} p{page.Number} {total:F1}s"
                                     let! pages = chronicled (progress.Pages @ [ page ])
-                                    do! remembered pages
+                                    let! pages = remembered pages
                                     let! pages = plotted pages
                                     return { progress with Pages = pages }
                                 | Error error ->
@@ -837,6 +896,8 @@ type Arm =
         /// Retrieval (#31): the Resolver's slice ends with the older records closest to the action. Needs the
         /// embedder loaded in LM Studio.
         Recall: bool
+        /// The story difficulty every story is played at (#154): None unless `--difficulty` is given.
+        Difficulty: StoryDifficulty option
     }
 
 let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
@@ -864,19 +925,26 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
             printfn "%s" line
             File.AppendAllText(logFile, line + "\n")
 
-        do! ModelGuard.ensure ModelGuard.live "before the run"
+        let! mode = ModelGuard.detect "before the run"
+
+        // The mode on disk from the start, so `latency` can tell an unfinished run's mode (#173).
+        File.WriteAllText(
+            Path.Combine(folder, "settings.json"),
+            JsonSerializer.Serialize(ModelGuard.recorded mode, reportOptions)
+        )
 
         if arm.Recall then
             do! ModelGuard.ensureHas Recall.model "before the run"
 
         let! model = loadedModel http
+        let difficultyName = arm.Difficulty |> Option.map string |> Option.defaultValue "none"
 
         log
-            $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; worn note {wornNote}; chronicle {chronicle}; notebook {arm.Notebook}; fail forward {arm.FailForward}; recall {arm.Recall}"
+            $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; mode {ModelGuard.modeName mode}; worn note {wornNote}; chronicle {chronicle}; notebook {arm.Notebook}; fail forward {arm.FailForward}; recall {arm.Recall}; difficulty {difficultyName}"
 
         match model with
-        | Some(_, context) when context > 0 && context < 12288 ->
-            log $"WARNING: Gemma loaded at {context} context, expected 12288"
+        | Some(_, context) when context > 0 && context < (ModelGuard.settings mode).Context ->
+            log $"WARNING: Gemma loaded at {context} context, expected {(ModelGuard.settings mode).Context}"
         | None -> log "WARNING: could not read LM Studio's loaded model"
         | _ -> ()
 
@@ -887,8 +955,8 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
                       for seed in 1..seeds -> scenario, seed ]
             |> TaskSeq.mapAsync (fun (scenario, seed) ->
                 task {
-                    do! ModelGuard.ensure ModelGuard.live $"before {scenario.Name} seed {seed}"
-                    let! pages, failures, retries = playOne engine chronicle scenario seed log
+                    do! ModelGuard.ensure (ModelGuard.live mode) $"before {scenario.Name} seed {seed}"
+                    let! pages, failures, retries = playOne engine chronicle arm.Difficulty scenario seed log
 
                     for page in pages do
                         File.AppendAllText(
@@ -924,10 +992,13 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
                GitDirty = git "status --porcelain" <> ""
                Model = Llm.defaults.Model
                Loaded = model |> Option.map (fun (state, context) -> {| State = state; Context = context |})
+               Settings = ModelGuard.recorded mode
                WornNote = wornNote
                Chronicle = chronicle
                Notebook = arm.Notebook
                FailForward = arm.FailForward
+               // #154: omitted when the run had no `--difficulty`.
+               Difficulty = arm.Difficulty
                Recall =
                 engine.Recall
                 |> Option.map (fun recaller ->

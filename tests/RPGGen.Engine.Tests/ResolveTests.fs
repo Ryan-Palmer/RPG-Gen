@@ -62,7 +62,8 @@ let private world =
 let private context () : Decide.Ctx =
     { Rng = Rng.fixedRolls [ 4 ]
       AttackedThisPage = Set.empty
-      MayStopFighting = Set.empty }
+      MayStopFighting = Set.empty
+      Budget = Decide.Budget.Unchecked }
 
 let private answer ops = { resolution with Ops = ops }
 
@@ -197,6 +198,19 @@ let tests =
 
               let rested = attempt (context ()) world true { answer [] with Time = Hours 8 }
               Expect.isEmpty rested.Events "a rest page keeps the rest's time"
+          }
+
+          test "a round timer carried to the clock at a fight's end is no page fact (#142)" {
+              let mira = CharacterId "mira"
+              let poisoned = Evolve.fold world [ ConditionAdded(mira, Poisoned, None) ]
+
+              let carried =
+                  [ SecondsPassed 12; ConditionTimed(mira, Poisoned, GameTime 1062); FightEnded FightEnd.Won ]
+
+              Expect.equal
+                  (Prompts.facts poisoned (Evolve.fold poisoned carried) carried)
+                  [ "the fight is won" ]
+                  "Mira is not Poisoned again"
           }
 
           test "a kept repair brings its own dropped list" {

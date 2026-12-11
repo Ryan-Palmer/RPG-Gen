@@ -283,13 +283,27 @@ let readable (outcomes: Outcome list) =
        ByClass = summary.ByClass |> List.map (fun (labelClass, ratio) -> $"{labelClass}: {Stats.format ratio}") |}
 
 /// The orders call's code checks that read only the player's words and the state, applied again to a saved answer:
-/// the named-target check (#132, on the slice the run sent). An attack, shove or grapple it refuses becomes Impossible, as
-/// the live call's order would. A run's answers are already after the checks of the build that made it.
+/// the jump check (#129: every order of a member the words make jump past any roll) and the named-target check (#132, on
+/// the slice the run sent: an attack, shove or grapple it refuses). What they refuse becomes Impossible, as the live
+/// call's order would. A run's answers are already after the checks of the build that made it.
 let recheck (item: Item) (answers: Answered list) =
     let world = Fixtures.world item.Fixture
     let story = RPGGen.Engine.Prompts.stateSlice world []
 
+    let jumpers =
+        Jumps.beyondReach world item.Input (answers |> List.map (_.Member >> CharacterId))
+        |> List.map (fst >> Id.character)
+        |> Set.ofList
+
     answers
+    |> List.map (fun answer ->
+        if jumpers.Contains answer.Member && not answer.Refused then
+            { answer with
+                Kind = "impossible"
+                Target = None
+                Checks = [] }
+        else
+            answer)
     |> List.map (fun answer ->
         let shoveOrGrapple = answer.Kind = "contest" && answer.Checks = [ "Athletics" ]
 

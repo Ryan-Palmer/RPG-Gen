@@ -206,6 +206,9 @@ export function createWizard(offer, actions) {
     const style = el("select", { name: "art-style" }, ...offer.Styles.map((preset) => el("option", { value: preset.Key, text: preset.Name })));
     if (offer.Styles.length)
         style.value = offer.Styles[0].Key;
+    // The difficulty (#154): it picks the encounter budget. Normal to begin with; kept when a world is rolled.
+    const difficulty = el("select", { name: "difficulty" }, ...offer.Difficulties.map((choice) => el("option", { value: choice.Key, text: `${choice.Name}: ${choice.About}` })));
+    difficulty.value = offer.Difficulty;
     const hour = el("select", { name: "start-hour" }, ...Array.from({ length: 24 }, (_, value) => el("option", { value: String(value), text: hourName(value) })));
     hour.value = "9";
     const party = el("ol", { class: "party-cards" });
@@ -252,7 +255,7 @@ export function createWizard(offer, actions) {
         StartHour: Number(hour.value),
         Party: characters.map((card) => card.choice()),
     });
-    const current = () => ({ World: currentWorld(), Style: style.value });
+    const current = () => ({ World: currentWorld(), Style: style.value, Difficulty: difficulty.value });
     // "Surprise me" (#42): one line asks for a whole world and party, which fills the form to be changed at will.
     const surpriseLine = line("surprise", offer.MaxLine, "a heist in a city of canals");
     const surpriseButton = el("button", { type: "button", class: "surprise" }, svg(icons.quill, "begin-icon"), "Surprise me");
@@ -303,7 +306,7 @@ export function createWizard(offer, actions) {
     const form = el("form", { class: "wizard", novalidate: true }, el("h2", { class: "panel-title" }, svg(icons.quill, "panel-icon"), el("span", { text: "A Tale of Your Own" })), el("p", {
         class: "wizard-intro",
         text: "Set the scene and make the party. The rules are the SRD's: the Standard Array, a background's +2 and +1, your class's skills and starting kit.",
-    }), el("fieldset", { class: "wizard-section surprise-section" }, el("legend", { text: "Surprise me" }), field("One line", surpriseLine, "A world and party from a line; leave it empty for anything. You can change it all after."), surpriseButton, surpriseStatus), el("fieldset", { class: "wizard-section" }, el("legend", { text: "The world" }), field("Title", world.Title), field("Genre", world.Genre), field("Tone", world.Tone), field("Magic", world.Magic, "How it works and what it costs."), field("Limits", world.Limits, "What never happens in this world."), field("Art style", style, "Every picture of the tale is drawn in this style: portraits, pages and cover.")), el("fieldset", { class: "wizard-section" }, el("legend", { text: "Where it begins" }), field("Place", world.Place), field("Description", world.PlaceDescription, "What the party finds there."), field("Looks", world.PlaceLooks, "For the pictures."), field("Weather", world.Weather), field("Hour", hour)), el("fieldset", { class: "wizard-section" }, el("legend", { text: "The party" }), party, add), errors, el("div", { class: "wizard-actions" }, back, submit));
+    }), el("fieldset", { class: "wizard-section surprise-section" }, el("legend", { text: "Surprise me" }), field("One line", surpriseLine, "A world and party from a line; leave it empty for anything. You can change it all after."), surpriseButton, surpriseStatus), el("fieldset", { class: "wizard-section" }, el("legend", { text: "The world" }), field("Title", world.Title), field("Genre", world.Genre), field("Tone", world.Tone), field("Magic", world.Magic, "How it works and what it costs."), field("Limits", world.Limits, "What never happens in this world."), field("Art style", style, "Every picture of the tale is drawn in this style: portraits, pages and cover."), field("Difficulty", difficulty, "How strong the foes the tale brings on may be.")), el("fieldset", { class: "wizard-section" }, el("legend", { text: "Where it begins" }), field("Place", world.Place), field("Description", world.PlaceDescription, "What the party finds there."), field("Looks", world.PlaceLooks, "For the pictures."), field("Weather", world.Weather), field("Hour", hour)), el("fieldset", { class: "wizard-section" }, el("legend", { text: "The party" }), party, add), errors, el("div", { class: "wizard-actions" }, back, submit));
     // Enter begins the tale only from the last text field (Ryan, 10 Dec, #153); elsewhere it moves to the next one.
     form.addEventListener("keydown", (event) => {
         if (event.key !== "Enter" || event.isComposing)

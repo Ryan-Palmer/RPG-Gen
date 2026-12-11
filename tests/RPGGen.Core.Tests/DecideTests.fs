@@ -205,8 +205,11 @@ let tests =
               Expect.equal after.PartyLocation cave "the party moved"
           }
 
-          test "AddCondition with 0 minutes is still refused, so the repair drops or times it (#131)" {
-              Expect.isError (Decide.decide (ctx [ 1 ]) world (AddCondition(miraId, Frightened, Some 0))) "0 minutes"
+          test "AddCondition with 0 minutes is not refused: code picks the duration (#138)" {
+              Expect.equal
+                  (Decide.decide (ctx [ 1 ]) world (AddCondition(miraId, Frightened, Some 0)))
+                  (Ok [ ConditionAdded(miraId, Frightened, Some(GameTime(World.minutes world.Clock + 1))) ])
+                  "a minute, with no repair"
           }
 
           test "a fall is its own damage: bludgeoning Damage to the one who falls is dropped, other damage kept" {
@@ -591,7 +594,8 @@ let tests =
               let attacked =
                   { ctx [ 5 ] with
                       AttackedThisPage = Set [ CharacterId "wolf" ]
-                      MayStopFighting = Set.empty }
+                      MayStopFighting = Set.empty
+                      Budget = Decide.Budget.Unchecked }
 
               Decide.decide attacked world (Damage(CharacterId "wolf", "rocks", Nuisance, Bludgeoning))
               |> rejectedWith 1

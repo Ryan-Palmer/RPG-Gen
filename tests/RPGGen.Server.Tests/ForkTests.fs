@@ -105,16 +105,18 @@ let tests =
                       Directory.Delete(root, true)
           }
 
-          test "a fork keeps its parent's art style preset, and an old story's none (#10)" {
+          test "a fork keeps its parent's art style preset and difficulty, and an old story's none (#10, #154)" {
               let root = Path.Combine(Path.GetTempPath(), $"rpggen-fork-{Guid.NewGuid():N}")
               let stories = Store.StoriesRoot root
 
               try
-                  for id, style in [ "styled-parent", Some "ink-and-wash"; "plain-parent", None ] do
+                  for id, style, difficulty in
+                      [ "styled-parent", Some "ink-and-wash", Some StoryDifficulty.Gentle; "plain-parent", None, None ] do
                       let header =
                           { Fixture.story.Header with
                               Id = id
-                              Style = style }
+                              Style = style
+                              Difficulty = difficulty }
 
                       Expect.isOk (Store.create stories header) "created"
 
@@ -124,6 +126,7 @@ let tests =
                       let forked = Expect.wantOk (Store.fork stories id 0 2UL DateTimeOffset.UnixEpoch) "forked"
                       Expect.equal forked.Style style $"{id}: the parent's style"
                       Expect.equal (Expect.wantOk (Store.load stories forked.Id) "loaded").Header.Style style "stored"
+                      Expect.equal forked.Difficulty difficulty $"{id}: the parent's difficulty"
               finally
                   if Directory.Exists root then
                       Directory.Delete(root, true)

@@ -49,7 +49,8 @@ let run (mode: Cassette.Mode) (storiesRoot: string) (setup: Op list) (script: st
               Seed = 42UL
               Created = now
               Parent = None
-              Style = None }
+              Style = None
+              Difficulty = None }
 
         match Store.createUnique stories header (Store.newStoryId "smoke" now) with
         | Error error ->

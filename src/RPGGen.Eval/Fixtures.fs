@@ -37,7 +37,8 @@ let private build (opening: Setup.OpeningSpec) (ops: Op list) =
     let context: Decide.Ctx =
         { Rng = Rng.seeded 7UL
           AttackedThisPage = Set.empty
-          MayStopFighting = Set.empty }
+          MayStopFighting = Set.empty
+          Budget = Decide.Budget.Unchecked }
 
     match Decide.applyOps context opened ops with
     | world, _, [] -> world

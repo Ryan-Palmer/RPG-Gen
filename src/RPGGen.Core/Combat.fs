@@ -528,7 +528,10 @@ module Combat =
     /// the fight but in the order, so it counts for the fight's XP, as #101). Returns the saves and the events, in
     /// initiative order. Nothing once the fight has ended this round (the party fled or yielded), and nothing when no
     /// party member stands (#159: the foes have won; `close` ends it PartyFell and stabilises the dying).
-    let morale (streamOf: CharacterId -> Rng) (before: World) (after: World) =
+    /// `moraleWith` the story's difficulty (#154): it sets the share of HP that bloodies (`Tactics.bloodiedAt`).
+    let moraleWith (difficulty: StoryDifficulty option) (streamOf: CharacterId -> Rng) (before: World) (after: World) =
+        let share = Tactics.bloodiedAt difficulty
+
         match before.Combat, after.Combat with
         | Some fight, Some current when not (standingOn after current PartySide).IsEmpty ->
             let boss = leader before fight
@@ -552,7 +555,7 @@ module Combat =
                 (fun (world: World, rolls, events) combatant ->
                     let bloodied =
                         match before.Characters.TryFind combatant.Id, world.Characters.TryFind combatant.Id with
-                        | Some was, Some now -> was.Hp.Current * 2 > was.Hp.Max && now.Hp.Current * 2 <= now.Hp.Max
+                        | Some was, Some now -> Tactics.crossed share now.Hp.Max was.Hp.Current now.Hp.Current
                         | _ -> false
 
                     let temperament = temperamentOf world combatant.Id
@@ -583,6 +586,9 @@ module Combat =
                 (after, [], [])
             |> fun (_, rolls, events) -> rolls, events
         | _ -> [], []
+
+    /// `moraleWith` no difficulty: bloodied at half HP, the rule before #154 (Normal's too).
+    let morale streamOf before after = moraleWith None streamOf before after
 
     // ---------- the round (§6-§8) ----------
 
@@ -865,7 +871,13 @@ module Combat =
         | Check(reason, check, difficulty, advantage) ->
             let roll, inspired = Mechanics.rollCheck rng world actor check difficulty advantage
             // A Medicine check can stabilise a dying companion (#26).
-            add state roll (inspired @ Decide.stabilise world actor (order.Intent + " " + reason) roll)
+            // A Strength or Dexterity check frees a Grappled or Restrained actor (#138): the turn's action.
+            add
+                state
+                roll
+                (inspired
+                 @ Decide.stabilise world actor (order.Intent + " " + reason) roll
+                 @ Decide.breakFree actor roll)
         | Contest(check, opponentId, opposing) ->
             match world.Characters.TryFind opponentId with
             | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->
@@ -1004,7 +1016,8 @@ module Combat =
         if standingOn world (currentCombat attacked start) PartySide |> List.isEmpty then
             attacked
         else
-            let events = [ PartyMoved(toward, world.Party); FightEnded FightEnd.Fled ]
+            // The fight's rounds reach the clock and its timers go with the party (#142).
+            let events = PartyMoved(toward, world.Party) :: Decide.endFight world FightEnd.Fled
 
             { attacked with
                 Outcome =
@@ -1052,7 +1065,27 @@ module Combat =
     /// party yields, the foes accept: their turns are Skipped and the round ends the fight Surrendered (no XP). Every die on a turn comes from the turn-taker's stream (`streamOf`;
     /// `streams` in play, fixed rolls per id in tests). `dodging`: who dodged last round (`lastDodgers`), still
     /// protected until their own turn. Round end is `endRound`.
-    let round (streamOf: CharacterId -> Rng) (dodging: Set<CharacterId>) (world: World) (orders: PlannedAction list) =
+    /// `round` with or without death saves (#154): without them (Gentle), anyone dying is made Stable before each
+    /// turn and at the round's end (`Decide.stabiliseDying`), so a downed party member's turn is Skipped "stable".
+    let roundWith
+        (deathSaves: bool)
+        (streamOf: CharacterId -> Rng)
+        (dodging: Set<CharacterId>)
+        (world: World)
+        (orders: PlannedAction list)
+        =
+        let stabilised (state: State) =
+            if deathSaves then
+                state
+            else
+                let events = Decide.stabiliseDying state.Outcome.World
+
+                { state with
+                    Outcome =
+                        { state.Outcome with
+                            World = Evolve.fold state.Outcome.World events
+                            Events = state.Outcome.Events @ events } }
+
         let empty =
             { Outcome =
                 { World = world
@@ -1114,6 +1147,7 @@ module Combat =
                                         World = Evolve.fold state.Outcome.World ended
                                         Events = state.Outcome.Events @ ended }
                                 Dodgers = state.Dodgers.Remove combatant.Id }
+                            |> stabilised
 
                         let afterTurn =
                             match state.Outcome.World.Characters.TryFind combatant.Id with
@@ -1188,7 +1222,7 @@ module Combat =
                 match leaving, surrender with
                 | Ok toward, _ -> leave streamOf start played toward
                 | _, Ok() ->
-                    let ended = [ FightEnded FightEnd.Surrendered ]
+                    let ended = Decide.endFight played.Outcome.World FightEnd.Surrendered
 
                     { played with
                         Outcome =
@@ -1200,7 +1234,11 @@ module Combat =
             orders
             |> List.filter (fun order -> not (inOrder order.Actor))
             |> List.fold (fun state order -> add state (Refused(order.Actor, "not in the fight")) []) played
+            |> stabilised
             |> _.Outcome
+
+    /// `roundWith` death saves: the SRD's rule, and every difficulty's but Gentle.
+    let round streamOf dodging world orders = roundWith true streamOf dodging world orders
 
     /// The timers that are up when `combat.Round` ends: those ending after this round or earlier (#103). For each,
     /// the condition goes (if the character still has it; a downed character's Unconscious and Prone stay,
@@ -1305,7 +1343,8 @@ module Combat =
     /// Play a round page: on round 1 (`world` has no fight and `foes` is not empty) the fight starts first, with
     /// initiative; then every combatant without an order gets code's default (`withDefaults`; `lastRound` is the
     /// previous round page's Actions) and the round runs. None if there is no fight to play.
-    let playRound
+    let playRoundWith
+        (difficulty: StoryDifficulty option)
         (storySeed: uint64)
         (page: int)
         (world: World)
@@ -1338,8 +1377,9 @@ module Combat =
                 let streamOf = streams storySeed page fight
                 let chosen = foeOrders streamOf begun fight lastRound orders
                 let all, defaulted = withDefaults begun fight lastRound (orders @ chosen)
-                let played = round streamOf (lastDodgers lastRound) begun all
-                let saves, broke = morale streamOf begun played.World
+                let deathSaves = StoryDifficulty.rollsDeathSaves difficulty
+                let played = roundWith deathSaves streamOf (lastDodgers lastRound) begun all
+                let saves, broke = moraleWith difficulty streamOf begun played.World
 
                 let outcome =
                     { played with
@@ -1363,6 +1403,10 @@ module Combat =
                     { outcome with
                         Rolls = initiative @ outcome.Rolls
                         Events = startEvents @ outcome.Events } }))
+
+    /// `playRoundWith` no difficulty (#154): death saves, and morale at half HP (both as Normal).
+    let playRound storySeed page world foes lastRound orders =
+        playRoundWith None storySeed page world foes lastRound orders
 
     /// The Resolver's ops a round page does not take (§7), each dropped and counted, never rejected: Damage to a
     /// combatant (harm in a fight comes from the dice; a Fall stays, for a shove off a ledge) and AwardXp (code awards
@@ -1436,15 +1480,15 @@ module Combat =
             | Some FightEnd.Won ->
                 let defeated = fight.Order |> List.filter (fun combatant -> combatant.Side = FoeSide) |> List.map _.Id
 
-                FightEnded FightEnd.Won :: Decide.awardFightXp world (defeated @ fled)
-            | Some FightEnd.Routed -> FightEnded FightEnd.Routed :: Decide.awardFightXp world fled
+                Decide.endFight world FightEnd.Won @ Decide.awardFightXp world (defeated @ fled)
+            | Some FightEnd.Routed -> Decide.endFight world FightEnd.Routed @ Decide.awardFightXp world fled
             // D3: a beaten party is captured or left for dead, not finished off, so the dying become stable.
             | Some FightEnd.PartyFell ->
                 [ for character in world.Party |> List.choose world.Characters.TryFind do
                       if DeathSaves.rolling character then
                           DeathSaveRolled(character.Id, DeathSaves.stable)
-                  FightEnded FightEnd.PartyFell ]
-            | Some other -> [ FightEnded other ]
+                  yield! Decide.endFight world FightEnd.PartyFell ]
+            | Some other -> Decide.endFight world other
             | None -> endRound world
 
     // ---------- endings the Resolver may ask for (#101, §3.1, §3.2) ----------

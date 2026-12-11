@@ -52,12 +52,12 @@ let tests =
     testList
         "death saves"
         [ test "the tally: 10 or more succeeds, under 10 fails, a 1 is two failures, a 20 wakes" {
-              Expect.equal (DeathSaves.afterRoll 10 DeathSaves.none) (Some(tally 1 0)) "10 succeeds"
-              Expect.equal (DeathSaves.afterRoll 9 DeathSaves.none) (Some(tally 0 1)) "9 fails"
-              Expect.equal (DeathSaves.afterRoll 1 (tally 1 0)) (Some(tally 1 2)) "a 1: two failures"
-              Expect.equal (DeathSaves.afterRoll 1 (tally 0 2)) (Some(tally 0 3)) "failures stop at 3"
-              Expect.equal (DeathSaves.afterRoll 20 (tally 0 2)) None "a 20 wakes"
-              Expect.equal (DeathSaves.afterRoll 15 (tally 2 2)) (Some DeathSaves.stable) "a third success: stable"
+              Expect.equal (DeathSaves.afterRoll 10 10 DeathSaves.none) (Some(tally 1 0)) "10 succeeds"
+              Expect.equal (DeathSaves.afterRoll 9 9 DeathSaves.none) (Some(tally 0 1)) "9 fails"
+              Expect.equal (DeathSaves.afterRoll 1 1 (tally 1 0)) (Some(tally 1 2)) "a 1: two failures"
+              Expect.equal (DeathSaves.afterRoll 1 1 (tally 0 2)) (Some(tally 0 3)) "failures stop at 3"
+              Expect.equal (DeathSaves.afterRoll 20 20 (tally 0 2)) None "a 20 wakes"
+              Expect.equal (DeathSaves.afterRoll 15 15 (tally 2 2)) (Some DeathSaves.stable) "a third success: stable"
               Expect.equal DeathSaves.stable (tally 3 0) "stable resets the failures (SRD)"
           }
 
@@ -68,6 +68,37 @@ let tests =
                   Expect.equal after (tally 1 0) "one success"
                   Expect.equal events [ DeathSaveRolled(miraId, tally 1 0) ] "the tally after"
               | other -> failtestf "%A" other
+          }
+
+          test "a death save is a D20 Test: it takes the Exhaustion penalty, and a 1 or a 20 reads the die (#150)" {
+              let tired = Evolve.fold miraDown [ ExhaustionSet(miraId, 3) ]
+
+              let saved rolls =
+                  match save rolls tired with
+                  | DeathSave(_, roll, after), events -> (roll.Kept, roll.Modifier, roll.Total), after, events
+                  | other -> failtestf "%A" other
+
+              // SRD 5.2.1 Exhaustion: "the roll is reduced by 2 times your Exhaustion level".
+              let roll, after, events = saved [ 12 ]
+              Expect.equal roll (12, -6, 6) "12 - 6 = 6"
+              Expect.equal after (tally 0 1) "a failure"
+              Expect.equal events [ DeathSaveRolled(miraId, tally 0 1) ] "the tally after"
+
+              let _, enough, _ = saved [ 16 ]
+              Expect.equal enough (tally 1 0) "16 - 6 = 10 succeeds"
+              let _, one, _ = saved [ 1 ]
+              Expect.equal one (tally 0 2) "a natural 1 is still two failures"
+              let _, _, woke = saved [ 20 ]
+              Expect.contains woke (LifeChanged(miraId, Alive)) "a natural 20 still wakes her"
+
+              // The dice badge reads the same rule (Server StoryView).
+              Expect.equal
+                  (DeathSaves.succeeds 12 6,
+                   DeathSaves.succeeds 16 10,
+                   DeathSaves.succeeds 20 14,
+                   DeathSaves.succeeds 1 1)
+                  (false, true, true, false)
+                  "success is the total, or a 20 on the die"
           }
 
           test "three successes make her stable: still down, and no more saves" {
@@ -278,6 +309,48 @@ let tests =
               let healed = Evolve.fold miraDown (Decide.heal (mira' miraDown) 2)
               Expect.equal (Decide.pageDeathSaves seed page miraDown healed) ([], []) "healed on the page"
               Expect.equal (Decide.pageDeathSaves seed page world world) ([], []) "nobody dying: no die"
+          }
+
+          test "death saves by difficulty (#154): none at Gentle; Normal, Hard and a story without one keep them" {
+              Expect.isFalse (StoryDifficulty.rollsDeathSaves (Some StoryDifficulty.Gentle)) "gentle"
+              Expect.isTrue (StoryDifficulty.rollsDeathSaves (Some StoryDifficulty.Normal)) "normal"
+              Expect.isTrue (StoryDifficulty.rollsDeathSaves (Some StoryDifficulty.Hard)) "hard"
+              Expect.isTrue (StoryDifficulty.rollsDeathSaves None) "none: the SRD's rule"
+          }
+
+          test "at Gentle the dying are made Stable with no die, and wake as the stable do (#154)" {
+              Expect.equal (Decide.stabiliseDying miraDown) [ DeathSaveRolled(miraId, DeathSaves.stable) ] "Mira"
+              Expect.isEmpty (Decide.stabiliseDying world) "nobody down"
+
+              let stable = Evolve.fold miraDown (Decide.stabiliseDying miraDown)
+              Expect.equal (mira' stable).Life Down "still down"
+              Expect.isFalse (DeathSaves.rolling (mira' stable)) "no saves"
+              Expect.isEmpty (Decide.stabiliseDying stable) "already stable"
+              Expect.equal (Decide.pageDeathSaves 42UL 7 stable stable) ([], []) "no page save"
+
+              let rested = Evolve.fold stable (Decide.rest (Rng.fixedRolls [ 3 ]) stable LongRest)
+              Expect.equal (mira' rested).Life Alive "a rest wakes her"
+          }
+
+          test "in a fight, per difficulty: at Gentle a dying member's turn is Skipped stable; otherwise a save (#154)" {
+              let current = miraDown |> fighting [ partyAt bramId 15; partyAt miraId 10 ]
+
+              for difficulty in
+                  [ Some StoryDifficulty.Gentle; Some StoryDifficulty.Normal; Some StoryDifficulty.Hard; None ] do
+                  let saves = StoryDifficulty.rollsDeathSaves difficulty
+                  // At Gentle her stream has no dice: drawing one fails the test.
+                  let rolls = if saves then [ 12 ] else []
+                  let outcome = Combat.roundWith saves (dice [ miraId, rolls ]) Set.empty current []
+
+                  match difficulty, outcome.Rolls with
+                  | Some StoryDifficulty.Gentle, [ Skipped(_, "no order"); Skipped(who, "stable") ] ->
+                      Expect.equal who miraId "her turn"
+                      Expect.contains outcome.Events (DeathSaveRolled(miraId, DeathSaves.stable)) "made Stable"
+                      Expect.equal (mira' outcome.World).Life Down "still down"
+                  | Some StoryDifficulty.Gentle, other -> failtestf "gentle: %A" other
+                  | _, [ Skipped(_, "no order"); DeathSave(who, roll, after) ] ->
+                      Expect.equal (who, roll.Kept, after) (miraId, 12, tally 1 0) $"{difficulty}: a save"
+                  | _, other -> failtestf "%A: %A" difficulty other
           }
 
           test "the party is dead only when every player character is (#126)" {

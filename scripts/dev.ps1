@@ -13,6 +13,10 @@
     dev.ps1 status [service...]   Health of each service, the PIDs dev.ps1 owns, LM Studio's loaded models, GPU memory
                                   against the 30.5 GB target and 31.5 GB ceiling. Read-only.
     dev.ps1 logs   [service]      Tail a service's log (-Tail N, -Follow). Without a service, list the logs.
+    dev.ps1 mode   play|eval      Reload Gemma in a mode (#170): play is context 12288, parallel 1 (the app, latency);
+                                  eval is context 24576, parallel 2 (two evals side by side). Unloads only Gemma, and
+                                  only when it is the one copy, idle, with nothing queued; then loads it with the
+                                  mode's settings and checks them. Does nothing when Gemma is already in that mode.
 
     Services: lmstudio (1234), comfyui (8188), voice (8766), app (5080). Default: all, started in that order and
     stopped in reverse. -WhatIf shows what up/down would do without starting, stopping or writing anything.
@@ -22,15 +26,16 @@
     pwsh -File scripts/dev.ps1 up voice -WhatIf
     pwsh -File scripts/dev.ps1 status
     pwsh -File scripts/dev.ps1 logs comfyui -Tail 100
+    pwsh -File scripts/dev.ps1 mode eval -WhatIf
 #>
 [CmdletBinding(SupportsShouldProcess)]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('up', 'down', 'status', 'logs')]
+    [ValidateSet('up', 'down', 'status', 'logs', 'mode')]
     [string] $Command = 'status',
 
     [Parameter(Position = 1, ValueFromRemainingArguments)]
-    [ValidateSet('lmstudio', 'comfyui', 'voice', 'app')]
+    [ValidateSet('lmstudio', 'comfyui', 'voice', 'app', 'play', 'eval')]
     [string[]] $Service,
 
     # Lines to show for `logs`.
@@ -54,8 +59,27 @@ $LogDir = Join-Path $RunDir 'logs'
 $PidDir = Join-Path $RunDir 'pids'
 
 $Model = 'google/gemma-4-26b-a4b-qat'
-$ModelContext = 12288
-$ModelParallel = 1
+# The two ways Gemma is loaded (#170; the same pairs as src/RPGGen.Eval/ModelGuard.fs). `up` loads play.
+$Modes = [ordered]@{
+    play = @{ Context = 12288; Parallel = 1 }
+    eval = @{ Context = 24576; Parallel = 2 }
+}
+$ModelContext = $Modes.play.Context
+$ModelParallel = $Modes.play.Parallel
+
+# The mode a loaded instance is in, or $null.
+function Get-ModeOf($Instance) {
+    foreach ($name in $Modes.Keys) {
+        if ($Instance.contextLength -eq $Modes[$name].Context -and $Instance.parallel -eq $Modes[$name].Parallel) { return $name }
+    }
+    $null
+}
+
+$ModeNames = @($Service | Where-Object { $_ -in $Modes.Keys })
+if ($Command -eq 'mode') {
+    if ($ModeNames.Count -ne 1 -or @($Service).Count -ne 1) { Write-Host 'Usage: dev.ps1 mode play|eval [-WhatIf]' -ForegroundColor Red; exit 2 }
+}
+elseif ($ModeNames) { Write-Host "'$($ModeNames -join ', ')' is a mode, not a service: dev.ps1 mode play|eval" -ForegroundColor Red; exit 2 }
 
 # GPU budget in nvidia-smi units (MiB; the card's 32607 MiB is what the docs call 32.6 GB).
 $VramTargetMiB = 30500
@@ -109,7 +133,7 @@ $Services = [ordered]@{
     }
 }
 
-$Selected = if ($Service) { @($Services.Keys | Where-Object { $_ -in $Service }) } else { @($Services.Keys) }
+$Selected = if ($Command -eq 'mode') { @('lmstudio') } elseif ($Service) { @($Services.Keys | Where-Object { $_ -in $Service }) } else { @($Services.Keys) }
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Every side effect goes through here, so -WhatIf covers all of them.
@@ -235,7 +259,8 @@ function Show-Status {
                     Size = '{0:N2} GB' -f ($_.sizeBytes / 1e9)
                     Context = $_.contextLength
                     Parallel = $_.parallel
-                    Expected = if ($_.modelKey -eq $Model) { if ($_.contextLength -eq $ModelContext -and $_.parallel -eq $ModelParallel) { 'yes' } else { "NO (want -c $ModelContext --parallel $ModelParallel)" } } else { 'not ours' }
+                    Queued = $_.queued
+                    Mode = if ($_.modelKey -eq $Model) { $mode = Get-ModeOf $_; if ($mode) { $mode } else { "NONE (play: -c $($Modes.play.Context) --parallel $($Modes.play.Parallel); eval: -c $($Modes.eval.Context) --parallel $($Modes.eval.Parallel))" } } else { 'not ours' }
                 }
             } | Format-Table -AutoSize | Out-String -Width 200 | Write-Host
         }
@@ -338,14 +363,15 @@ function Start-LmStudio {
     }
 
     $instances = @(Get-LoadedModels | Where-Object { $_.modelKey -eq $Model -or $_.identifier -eq $Model })
-    $matching = @($instances | Where-Object { $_.contextLength -eq $ModelContext -and $_.parallel -eq $ModelParallel })
+    $matching = @($instances | Where-Object { Get-ModeOf $_ })
     if ($matching) {
-        Write-Host "  $Model already loaded (context $ModelContext, parallel $ModelParallel)"
+        $mode = Get-ModeOf $matching[0]
+        Write-Host "  $Model already loaded in $mode mode (context $($matching[0].contextLength), parallel $($matching[0].parallel))"
         return $true
     }
     if ($instances) {
         $found = ($instances | ForEach-Object { "context $($_.contextLength), parallel $($_.parallel)" }) -join '; '
-        Write-Host "  $Model is loaded with other settings ($found). Not loading a second copy (VRAM); unload it yourself, then rerun." -ForegroundColor Yellow
+        Write-Host "  $Model is loaded with other settings ($found). Not loading a second copy (VRAM); use dev.ps1 mode play (or unload it yourself), then rerun." -ForegroundColor Yellow
         return $false
     }
     $others = @(Get-LoadedModels)
@@ -466,7 +492,66 @@ function Show-Logs {
     if ($Follow) { Get-Content $log -Tail $Tail -Wait } else { Get-Content $log -Tail $Tail }
 }
 
+# ---------------------------------------------------------------------------------------------------------------------
+# mode
+
+function Set-Mode([string] $Name) {
+    $wanted = $Modes[$Name]
+    $log = Join-Path $LogDir 'lmstudio.log'
+    Write-Host "[lmstudio] $Model to $Name mode (context $($wanted.Context), parallel $($wanted.Parallel))" -ForegroundColor Cyan
+    if (-not (Get-Command lms -ErrorAction SilentlyContinue)) { Write-Host '  lms not found on PATH' -ForegroundColor Red; exit 1 }
+    if (-not (Get-ListenerPids $Services.lmstudio.Port)) { Write-Host '  LM Studio is not listening; run dev.ps1 up lmstudio first' -ForegroundColor Red; exit 1 }
+
+    $instances = @(Get-LoadedModels | Where-Object { $_.modelKey -eq $Model -or $_.identifier -eq $Model })
+    if ($instances.Count -gt 1) {
+        Write-Host "  $($instances.Count) copies of $Model are loaded; not touching them. Unload the extra copies yourself." -ForegroundColor Red
+        exit 1
+    }
+    if ($instances.Count -eq 1) {
+        $instance = $instances[0]
+        if ((Get-ModeOf $instance) -eq $Name) {
+            Write-Host "  already in $Name mode; nothing to do"
+            Write-Gpu
+            return
+        }
+        if ($instance.identifier -ne $Model) { Write-Host "  loaded as '$($instance.identifier)', not '$Model'; not touching it" -ForegroundColor Red; exit 1 }
+        if ($instance.status -ne 'idle' -or $instance.queued -ne 0) {
+            $busy = "  $Model is busy (status $($instance.status), queued $($instance.queued))"
+            if (-not $WhatIfPreference) { Write-Host "$busy; wait for the run to end, then rerun" -ForegroundColor Red; exit 1 }
+            Write-Host "$busy; a real run would stop here" -ForegroundColor Yellow
+        }
+        $unloaded = Invoke-Change 'lmstudio' "lms unload $Model (context $($instance.contextLength), parallel $($instance.parallel))" {
+            foreach ($dir in @($LogDir, $PidDir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
+            lms unload $Model *>> $log
+        }
+        if ($unloaded -and @(Get-LoadedModels | Where-Object { $_.identifier -eq $Model }).Count -ne 0) {
+            Write-Host "  lms unload did not unload $Model" -ForegroundColor Red
+            Show-LogTail 'lmstudio'
+            exit 1
+        }
+    }
+
+    $loaded = Invoke-Change 'lmstudio' "lms load $Model -c $($wanted.Context) --gpu max --parallel $($wanted.Parallel) -y" {
+        foreach ($dir in @($LogDir, $PidDir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
+        lms load $Model -c $wanted.Context --gpu max --parallel $wanted.Parallel -y *>> $log
+        if ($LASTEXITCODE -eq 0) { Set-Content -Path (Get-PidFile 'lmstudio-model') -Value (Get-ListenerPids $Services.lmstudio.Port | Select-Object -First 1) }
+    }
+    if ($loaded) {
+        $now = @(Get-LoadedModels | Where-Object { $_.identifier -eq $Model })
+        if ($now.Count -ne 1 -or (Get-ModeOf $now[0]) -ne $Name) {
+            $found = if ($now) { ($now | ForEach-Object { "context $($_.contextLength), parallel $($_.parallel)" }) -join '; ' } else { 'not loaded' }
+            Write-Host "  after the load $Model is $found, not $Name mode. Load it with dev.ps1 mode play." -ForegroundColor Red
+            Show-LogTail 'lmstudio'
+            exit 1
+        }
+        Write-Host "  $Model loaded in $Name mode" -ForegroundColor Green
+    }
+    Write-Host ''
+    Write-Gpu
+}
+
 switch ($Command) {
+    'mode' { Set-Mode $ModeNames[0] }
     'up' { Invoke-Up }
     'down' { Invoke-Down }
     'status' { Show-Status }

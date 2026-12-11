@@ -31,10 +31,18 @@ let labelled (set: string) (args: string list) =
         let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
         let folder = Path.Combine(repoRoot, "evals", "runs", runId)
         Directory.CreateDirectory folder |> ignore
-        do! ModelGuard.ensure ModelGuard.live "before the run"
+        let! mode = ModelGuard.detect "before the run"
         let! model = Runner.loadedModel http
-        printfn "labelled run %s: %d items x %d repeats; model %A" runId items.Length repeats model
-        let! outcomes = Labelled.run ModelGuard.live engine items repeats (printfn "%s")
+
+        printfn
+            "labelled run %s: %d items x %d repeats; model %A; mode %s"
+            runId
+            items.Length
+            repeats
+            model
+            (ModelGuard.modeName mode)
+
+        let! outcomes = Labelled.run (ModelGuard.live mode) engine items repeats (printfn "%s")
 
         for outcome in outcomes do
             File.AppendAllText(Path.Combine(folder, "outcomes.jsonl"), Json.serialize outcome + "\n")
@@ -45,6 +53,7 @@ let labelled (set: string) (args: string list) =
             {| RunId = runId
                Set = set
                Repeats = repeats
+               Settings = ModelGuard.recorded mode
                Summary = summary
                Readable =
                 {| Accuracy = Stats.format summary.Accuracy
@@ -88,7 +97,7 @@ let fightOrders (set: string) (args: string list) =
             let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
             let folder = Path.Combine(repoRoot, "evals", "runs", runId)
             Directory.CreateDirectory folder |> ignore
-            do! ModelGuard.ensure ModelGuard.live "before the run"
+            let! mode = ModelGuard.detect "before the run"
             let! model = Runner.loadedModel http
             printfn "fight orders run %s: %d items x %d repeats; model %A" runId items.Length repeats model
 
@@ -98,7 +107,7 @@ let fightOrders (set: string) (args: string list) =
                           for item in items -> repeat, item ]
                 |> FSharp.Control.TaskSeq.mapAsync (fun (repeat, item) ->
                     task {
-                        do! ModelGuard.ensure ModelGuard.live $"before item (repeat {repeat}): {item.Input}"
+                        do! ModelGuard.ensure (ModelGuard.live mode) $"before item (repeat {repeat}): {item.Input}"
                         let world = Fixtures.world item.Fixture
 
                         let! answered =
@@ -137,6 +146,7 @@ let fightOrders (set: string) (args: string list) =
                 {| RunId = runId
                    Set = set
                    Repeats = repeats
+                   Settings = ModelGuard.recorded mode
                    Model = model
                    Readable = FightOrders.readable outcomes
                    Misses =
@@ -174,18 +184,18 @@ let askLabelled (args: string list) =
             let engine = Pipeline.create http Llm.defaults
             let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
             let folder = Path.Combine(repoRoot, "evals", "runs", runId)
-            do! ModelGuard.ensure ModelGuard.live "before the run"
+            let! mode = ModelGuard.detect "before the run"
             let! model = Runner.loadedModel http
             printfn "ask run %s: %d items x %d repeats; model %A" runId items.Length repeats model
 
             let ask schema prompt =
                 task {
-                    do! ModelGuard.ensure ModelGuard.live "before a question"
+                    do! ModelGuard.ensure (ModelGuard.live mode) "before a question"
                     return! Pipeline.ask engine schema prompt Threading.CancellationToken.None
                 }
 
             let! outcomes = AskSet.run ask stories items repeats
-            let readable = AskSet.write folder runId repeats model outcomes
+            let readable = AskSet.write folder runId repeats (ModelGuard.recorded mode) model outcomes
             printfn "\n%s" (JsonSerializer.Serialize(readable, Runner.reportOptions))
             printfn "written: %s" folder
             return 0
@@ -202,10 +212,18 @@ let resolverLabelled (set: string) (args: string list) =
         let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
         let folder = Path.Combine(repoRoot, "evals", "runs", runId)
         Directory.CreateDirectory folder |> ignore
-        do! ModelGuard.ensure ModelGuard.live "before the run"
+        let! mode = ModelGuard.detect "before the run"
         let! model = Runner.loadedModel http
-        printfn "resolver labelled run %s: %d items x %d repeats; model %A" runId items.Length repeats model
-        let! outcomes = ResolverSet.run ModelGuard.live engine items repeats (printfn "%s")
+
+        printfn
+            "resolver labelled run %s: %d items x %d repeats; model %A; mode %s"
+            runId
+            items.Length
+            repeats
+            model
+            (ModelGuard.modeName mode)
+
+        let! outcomes = ResolverSet.run (ModelGuard.live mode) engine items repeats (printfn "%s")
 
         for outcome in outcomes do
             File.AppendAllText(Path.Combine(folder, "outcomes.jsonl"), Json.serialize outcome + "\n")
@@ -216,6 +234,7 @@ let resolverLabelled (set: string) (args: string list) =
             {| RunId = runId
                Set = set
                Repeats = repeats
+               Settings = ModelGuard.recorded mode
                Summary = summary
                Readable =
                 {| Accuracy = Stats.format summary.Accuracy
@@ -558,15 +577,22 @@ let main argv =
         // The rolling chronicle (#29) during play, as the server writes it; `--no-chronicle` for the arm without.
         let chronicle = not (rest |> List.contains "--no-chronicle")
         // The DM's notebook and the fail-forward note (#30): off unless asked for, so a plain run is the head arm.
-        let arm: Runner.Arm =
-            { WornNote = worn
-              Chronicle = chronicle
-              Notebook = rest |> List.contains "--notebook"
-              FailForward = rest |> List.contains "--fail-forward"
-              // Retrieval (#31): off unless asked for.
-              Recall = rest |> List.contains "--recall" }
+        match Runner.difficultyOf (flag "--difficulty" rest) with
+        | Error error ->
+            eprintfn "%s" error
+            2
+        | Ok difficulty ->
+            let arm: Runner.Arm =
+                { WornNote = worn
+                  Chronicle = chronicle
+                  Notebook = rest |> List.contains "--notebook"
+                  FailForward = rest |> List.contains "--fail-forward"
+                  // Retrieval (#31): off unless asked for.
+                  Recall = rest |> List.contains "--recall"
+                  // A story difficulty (#154): none unless asked for.
+                  Difficulty = difficulty }
 
-        wait (Runner.run repoRoot set seeds label arm)
+            wait (Runner.run repoRoot set seeds label arm)
     | [ "dump"; folder ] ->
         // The sample world after its opening, its state slice, and the model schemas (for prompt experiments).
         let events =
@@ -602,6 +628,6 @@ let main argv =
         0
     | _ ->
         eprintfn
-            "usage: RPGGen.Eval probe | play [--record <folder> | --script <file> | --skirmish [--record <folder>]] | labelled [--set confirm|owner|fight-orders|fight-orders-blind] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | ask-labelled [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] [--no-chronicle] [--notebook] [--fail-forward] [--recall] | rescore <run> [--out <file>] | latency <run>[,<run>...] [--budgets <file>] | quiz <run> [--label L] [--every N] [--without-chronicle] [--recall] | recall <run> [--lexical] [--floors] [--label L] | judge-story <run> [--repeats N] [--as NAME] [--scenarios a,b] [--seeds 1,2] | voice <story folder> [--out <file>] [--voice <url>] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--style KEY] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] [--sweep | --threshold P] | images label <run> [--all] [--out <file>] [--port N] [--no-open] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
+            "usage: RPGGen.Eval probe | play [--record <folder> | --script <file> | --skirmish [--record <folder>]] | labelled [--set confirm|owner|fight-orders|fight-orders-blind] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | ask-labelled [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] [--no-chronicle] [--notebook] [--fail-forward] [--recall] [--difficulty gentle|normal|hard] | rescore <run> [--out <file>] | latency <run>[,<run>...] [--budgets <file>] | quiz <run> [--label L] [--every N] [--without-chronicle] [--recall] | recall <run> [--lexical] [--floors] [--label L] | judge-story <run> [--repeats N] [--as NAME] [--scenarios a,b] [--seeds 1,2] | voice <story folder> [--out <file>] [--voice <url>] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--style KEY] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] [--sweep | --threshold P] | images label <run> [--all] [--out <file>] [--port N] [--no-open] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
 
         2
