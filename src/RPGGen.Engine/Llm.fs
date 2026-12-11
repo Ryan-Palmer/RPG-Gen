@@ -76,6 +76,16 @@ let private usage (details: UsageDetails | null) =
     | null -> None, None
     | details -> Option.ofNullable details.InputTokenCount, Option.ofNullable details.OutputTokenCount
 
+/// The tokens of several calls added up: None when none of them reported.
+let private totalUsage (calls: (UsageDetails | null) list) =
+    let add (readings: int64 option list) =
+        match List.choose id readings with
+        | [] -> None
+        | counts -> Some(List.sum counts)
+
+    let each = calls |> List.map usage
+    add (each |> List.map fst), add (each |> List.map snd)
+
 /// Output cap for structured replies. The largest real Resolver reply in the baselines was about 1,100 tokens;
 /// a repetition loop (DECISIONS 8 Dec) runs to the end of the context, so the cap ends it early.
 let maxJsonTokens = 3000
@@ -146,12 +156,14 @@ let runJson<'T> (chatAgent: Agent) (schemaName: string) (schemaJson: string) (pr
 
         let! first = once ()
 
-        let! result, text, usageDetails =
-            match first with
-            | Error _, _, _ -> once ()
-            | ok -> Task.FromResult ok
+        let firstResult, _, firstUsage = first
+        let resampled = Result.isError firstResult
 
-        let inputTokens, outputTokens = usage usageDetails
+        let! result, text, usageDetails = if resampled then once () else Task.FromResult first
+
+        // A resample's first call cost tokens too (#153): both attempts count, as the seconds do.
+        let inputTokens, outputTokens =
+            totalUsage (if resampled then [ firstUsage; usageDetails ] else [ usageDetails ])
 
         let record =
             { Agent = chatAgent.Name
@@ -159,7 +171,7 @@ let runJson<'T> (chatAgent: Agent) (schemaName: string) (schemaJson: string) (pr
               FirstTokenSeconds = None
               InputTokens = inputTokens
               OutputTokens = outputTokens
-              Resampled = (let firstResult, _, _ = first in Result.isError firstResult) }
+              Resampled = resampled }
 
         return result, text, record
     }

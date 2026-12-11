@@ -1,7 +1,8 @@
 /// Record and replay model traffic at the HTTP layer, so pipeline tests run without a GPU and give the same
-/// answers every time. A cassette is a folder of <key>.json files, the key a hash of the request body with its line
-/// endings normalised (`key`), so a cassette recorded on Windows replays on Linux. A request sent again with the
-/// same body (a resample) gets its own file per reply, <key>-2.json, <key>-3.json and so on, replayed in order.
+/// answers every time. A cassette is a folder of <key>.json files, the key a hash of the request's endpoint (URL path
+/// and query) and body with its line endings normalised (`key`), so a cassette recorded on Windows replays on Linux.
+/// A request sent again with the same body (a resample) gets its own file per reply, <key>-2.json, <key>-3.json and
+/// so on, replayed in order.
 module RPGGen.Engine.Cassette
 
 open System
@@ -32,9 +33,18 @@ type Entry =
 /// only in its line endings.
 let normalise (body: string) = body.Replace(@"\r\n", @"\n").Replace("\r\n", "\n")
 
-/// The cassette key of a request body: the first 24 hex digits of the SHA-256 of the normalised body.
-let key (body: string) =
-    SHA256.HashData(Encoding.UTF8.GetBytes(normalise body))
+/// The part of a request URL a cassette key hashes: its path and query, so a cassette recorded against one host or
+/// port replays against another, while two endpoints (chat completions, embeddings) never share a key.
+let endpointOf (url: string) =
+    match Uri.TryCreate(url, UriKind.Absolute) with
+    | true, Null -> url
+    | true, NonNull uri -> uri.PathAndQuery
+    | _ -> url
+
+/// The cassette key of a request: the first 24 hex digits of the SHA-256 of its endpoint, a line feed and the
+/// normalised body. The same body sent to a different endpoint keys differently.
+let key (url: string) (body: string) =
+    SHA256.HashData(Encoding.UTF8.GetBytes(endpointOf url + "\n" + normalise body))
     |> Convert.ToHexString
     |> _.Substring(0, 24).ToLowerInvariant()
 
@@ -67,7 +77,7 @@ let rekey (folder: string) : Result<(string * string) list, string> =
                 let name = Path.GetFileName path
 
                 Json.deserialize<Entry>(File.ReadAllText path)
-                |> Result.map (fun entry -> name, fileName (key entry.Request) (indexOf name))
+                |> Result.map (fun entry -> name, fileName (key entry.Url entry.Request) (indexOf name))
                 |> Result.mapError (fun error -> $"{path}: {error}"))
 
         let clashes = names |> List.countBy snd |> List.filter (fun (_, count) -> count > 1)
@@ -130,7 +140,7 @@ type Handler(mode: Mode, inner: HttpMessageHandler) =
             match mode with
             | Live -> return! this.BaseSend(request, ct)
             | Record folder ->
-                let requestKey = key body
+                let requestKey = key url body
                 let index = nextIndex requestKey
                 let! response = this.BaseSend(request, ct)
                 let! text = response.Content.ReadAsStringAsync(ct)
@@ -152,7 +162,7 @@ type Handler(mode: Mode, inner: HttpMessageHandler) =
                 File.WriteAllText(Path.Combine(folder, fileName requestKey index), Json.serialize entry)
                 return respond response.StatusCode text contentType
             | Replay folder ->
-                let requestKey = key body
+                let requestKey = key url body
 
                 match recorded folder requestKey (nextIndex requestKey) with
                 | None -> return failwith $"cassette miss: no recording for this request in {folder}\n{body}"

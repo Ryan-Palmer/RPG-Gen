@@ -149,7 +149,8 @@ let tests =
                                     Initiative = 10
                                     Zone = Some Close } ]
                               Timers = []
-                              StartedOnPage = 1 } ]
+                              StartedOnPage = 1
+                              Fled = None } ]
 
               Expect.isTrue (refused fight "" "Mira attacks Old Tam." greyId) "Old Tam is not in the fight"
               Expect.isFalse (refused fight "" "Mira attacks the wolf." greyId) "the wolf is"

@@ -30,6 +30,8 @@ type Event =
     | TimeAdvanced of minutes: int
     /// Under a minute of game time (#1): added to `World.Seconds`, carrying whole minutes into the clock.
     | SecondsPassed of seconds: int
+    /// The party's long rest ended with the clock at `at` (#158).
+    | LongRestEnded of at: GameTime
     | WeatherSet of weather: string
     | XpGained of who: CharacterId * amount: int
     | LevelGained of who: CharacterId * level: int * hp: Hp // hp after (a downed character gains only maximum)

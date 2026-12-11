@@ -100,7 +100,8 @@ let tests =
                               { Round = 1
                                 Order = []
                                 Timers = []
-                                StartedOnPage = 1 } }
+                                StartedOnPage = 1
+                                Fled = None } }
 
               Expect.isEmpty (Decide.pageTime fighting false (Minutes 5)) "rounds keep the time in a fight"
           }

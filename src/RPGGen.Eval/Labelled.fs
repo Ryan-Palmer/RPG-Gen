@@ -47,13 +47,20 @@ let load (path: string) =
 
 let labelClass (label: string) = label.Split(':')[0]
 
-/// Some action rolls dice (a check, a contest or an attack).
-let private anyRolls (actions: PlannedAction list) =
+/// Some action rolls dice (a check, a contest or an attack), or a cast that code rolled a d20 for (#119: a spell attack
+/// or a save; darts, healing and narrated spells roll none). A run with no cast scores as before.
+let private anyRolls (actions: PlannedAction list) (results: RollResult list) =
     actions
     |> List.exists (fun action ->
         match action.Kind with
         | Rolls -> true
         | _ -> false)
+    || actions |> List.exists _.Kind.IsCast
+       && results
+          |> List.exists (function
+              | Attacked _
+              | Checked _ -> true
+              | _ -> false)
 
 let private checkNames =
     function
@@ -112,8 +119,8 @@ let score (label: string) (actions: PlannedAction list) (results: RollResult lis
     let refused = refused actions results
 
     match label.Split(':') |> Array.toList with
-    | [ "no-roll" ] -> not (anyRolls actions) && not refused
-    | [ "roll" ] -> anyRolls actions
+    | [ "no-roll" ] -> not (anyRolls actions results) && not refused
+    | [ "roll" ] -> anyRolls actions results
     | [ "rest" ] -> actions |> List.exists _.Kind.IsTakeRest
     // 8 Dec: the kind matters (a night's sleep as a short rest restores almost nothing), and mixed kinds on one
     // page are wrong because only the first rest is applied.
@@ -211,9 +218,9 @@ let summarise (outcomes: Outcome list) =
         outcomes
         |> List.filter (fun outcome -> [ "roll"; "skill"; "attack" ] |> List.contains (labelClass outcome.Item.Label))
 
-    let missedRoll = rollish |> List.filter (fun outcome -> not (anyRolls outcome.Actions))
+    let missedRoll = rollish |> List.filter (fun outcome -> not (anyRolls outcome.Actions outcome.Rolls))
     let noRoll = outcomes |> List.filter (fun outcome -> outcome.Item.Label = "no-roll")
-    let falseRoll = noRoll |> List.filter (fun outcome -> anyRolls outcome.Actions)
+    let falseRoll = noRoll |> List.filter (fun outcome -> anyRolls outcome.Actions outcome.Rolls)
     let notRefuse = outcomes |> List.filter (fun outcome -> outcome.Item.Label <> "refuse")
     let falseRefusal = notRefuse |> List.filter (fun outcome -> refused outcome.Actions outcome.Rolls)
 
@@ -247,6 +254,7 @@ let summarise (outcomes: Outcome list) =
 /// after the checks of the build that made it.
 let recheck (world: World) (input: string) (actions: PlannedAction list) =
     Spellcasting.refuseUnknown world input actions
+    |> Spellcasting.refuseMismatch world input
     |> Targets.refuseAbsent world (Prompts.stateSlice world []) input
     |> List.map (fun action ->
         if action.Kind.IsImpossible || Objects.mayCue input then

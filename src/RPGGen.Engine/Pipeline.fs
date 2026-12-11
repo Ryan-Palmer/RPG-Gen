@@ -52,7 +52,6 @@ type Engine =
         /// For direct calls that need what the Agent Framework does not surface (logprobs: the roll check).
         Http: HttpClient
         Settings: Llm.Settings
-        Calls: Collections.Concurrent.ConcurrentQueue<Llm.CallRecord>
         /// Holly's worn-phrase note for the narrator (switchable for eval arms).
         WornNote: bool
         /// The DM's notebook (#30): the Resolver's turn-page request carries the notebook's note (Prompts.notebookNote).
@@ -60,6 +59,10 @@ type Engine =
         Notebook: bool
         /// The fail-forward note (#30, Prompts.failNote) on a turn page with a failed roll. Off by default.
         FailForward: bool
+        /// Retrieval (#31, docs/design/retrieval.md): on a turn page (never in a fight) the Resolver's slice ends with
+        /// the few older records closest to the action. The Interpreter and the Narrator never read them. None by
+        /// default; then, or with nothing to recall, no embedding call is made and every request is as before.
+        Recall: Recall.Recaller option
     }
 
 let create (http: HttpClient) (settings: Llm.Settings) =
@@ -78,10 +81,10 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       Plotter = Llm.agent client "plotter" Prompts.plotter 0.8f
       Http = http
       Settings = settings
-      Calls = Collections.Concurrent.ConcurrentQueue()
       WornNote = true
       Notebook = false
-      FailForward = false }
+      FailForward = false
+      Recall = None }
 
 let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) (ct: CancellationToken) =
     task {
@@ -117,7 +120,6 @@ let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) 
                 ([], None, false, None)
 
         let record = total |> Option.map (Llm.streamRecord engine.Narrator.Name firstAt)
-        record |> Option.iter engine.Calls.Enqueue
         let narration = String.Concat(List.rev parts).Trim()
         span.Tag("rpggen.narration", narration)
         firstAt |> Option.iter (fun first -> span.Tag("rpggen.first_text_seconds", first))
@@ -193,14 +195,13 @@ let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit)
 let private inOrder (step: 'a -> Threading.Tasks.Task<'b>) (items: 'a list) =
     TaskSeq.ofList items |> TaskSeq.mapAsync step |> TaskSeq.toListAsync
 
-/// A side question read from odds (Llm.firstWordOdds), recorded with the engine's calls.
+/// A side question read from odds (Llm.firstWordOdds).
 let private askOdds (engine: Engine) agent rule question answers (ct: CancellationToken) =
     task {
         // A direct HTTP call (not through the chat client), so its span is ours: the question and the odds.
         use span = Telemetry.span agent
         span.Tag("rpggen.question", question)
         let! answerOdds, oddsCall = Llm.firstWordOdds engine.Http engine.Settings agent rule question answers ct
-        engine.Calls.Enqueue oddsCall
 
         match answerOdds with
         | Some found ->
@@ -241,8 +242,6 @@ let private checkObjects
                             schema
                             (Prompts.objectsUser world input open')
                             ct
-
-                    engine.Calls.Enqueue copyCall
 
                     // A failed copy never refuses anything.
                     let words =
@@ -322,27 +321,37 @@ let private partyOnly (world: World) (action: PlannedAction) =
     else
         action
 
-/// The Interpreter's request for these words: its schema and its user prompt. The feature kind (#27) is there only for
-/// the features `ClassFeatures.offered` picks; on any other turn the request is as it was before features.
+/// The Interpreter's request for these words: its schema and its user prompt. The cast kind and the spell note (#119)
+/// are there only for the casters `Spellcasting.offeredCasters` picks, the feature kind and its note (#27) only for the
+/// features `ClassFeatures.offered` picks; on any other turn the request is as it was before either.
 let interpretRequest (world: World) (slice: string) (input: string) =
+    let offered = Spellcasting.offeredCasters world input world.Party
     let features = ClassFeatures.offered world input world.Party
 
-    Schema.forType<Interpretation>((Schema.Ids.ofWorld world).withFeatures(ClassFeatures.offeredKeys features)),
-    Prompts.interpretUser slice input + Prompts.featureNote false features
+    Schema.forType<Interpretation>(
+        ((Schema.Ids.ofWorld world).offering world offered).withFeatures(ClassFeatures.offeredKeys features)
+    ),
+    Prompts.interpretUser slice input
+    + Prompts.spellNote world offered
+    + Prompts.featureNote false features
 
 /// The combat Interpreter's request for these words: its ids, schema and user prompt, as `interpretRequest` with the
-/// members who can act.
+/// members who can act as the casters and feature users.
 let ordersRequest (world: World) (fight: Combat) (slice: string) (input: string) =
     let fightIds = Schema.Ids.forFight PartySide world fight
-    let features = ClassFeatures.offered world input (fightIds.Members |> List.map CharacterId)
-    let ids = fightIds.withFeatures (ClassFeatures.offeredKeys features)
+    let members = fightIds.Members |> List.map CharacterId
+    let offered = Spellcasting.offeredCasters world input members
+    let features = ClassFeatures.offered world input members
+    let ids = (fightIds.offering world offered).withFeatures(ClassFeatures.offeredKeys features)
 
     // At most one order per member who can act: the grammar ends a repetition loop there. Without it, a line for
     // a downed member (not in the member list) looped the other member's order to the 16-item cap (skirmish
     // recording, 9 Dec). Code still refuses a second order for one member.
     ids,
     Schema.forType<Orders.RoundOrders> ids |> Schema.capTopList "Orders" ids.Members.Length,
-    Prompts.ordersUser slice (Prompts.roundBlock world fight) input + Prompts.featureNote true features
+    Prompts.ordersUser slice (Prompts.roundBlock world fight) input
+    + Prompts.spellNote world offered
+    + Prompts.featureNote true features
 
 let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct =
     task {
@@ -352,16 +361,15 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
 
         let! result, _, call = Llm.runJson<Interpretation> engine.Interpreter "Interpretation" schema prompt ct
 
-        engine.Calls.Enqueue call
-
         match
             result
             |> Result.map (fun interpretation ->
                 interpretation.Actions
                 |> Mechanics.dropUnasked world input
                 |> Spellcasting.refuseUnknown world input
+                |> Spellcasting.refuseMismatch world input
                 |> Targets.refuseAbsent world slice input
-                |> List.map (partyOnly world >> Mechanics.settleTrivial))
+                |> List.map (partyOnly world >> Mechanics.settleTrivial world))
         with
         | Error error ->
             span.Fail error
@@ -377,7 +385,7 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                 checkedActions
                 |> inOrder (fun action ->
                     task {
-                        if Mechanics.rollCheckCandidate action then
+                        if Mechanics.rollCheckCandidate world action then
                             let text = if checkedActions.Length = 1 then input else action.Intent
 
                             let! answers =
@@ -442,7 +450,7 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
 
 /// The combat Interpreter (#99, docs/combat-rounds.md §5): the player's words as one order per party member for this
 /// round, with the combat-only schema (`Orders.RoundOrders`, role ids from `Schema.Ids.forFight`). Then, as outside a
-/// fight: `dropUnasked` (and `dropForTheFallen`, #116), the named-target check (#132), the party only, `settleTrivial` and the object check. No roll or rest check: a round has no
+/// fight: `dropUnasked` (and `dropForTheFallen`, #116), the spell checks (#119), the named-target check (#132), the party only, `settleTrivial` and the object check. No roll or rest check: a round has no
 /// rests, and every act in a fight is worth its roll. Nobody able to act: no call and no orders.
 let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: string) (input: string) ct =
     task {
@@ -455,7 +463,6 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: stri
         else
             let _, schema, prompt = ordersRequest world fight slice input
             let! result, _, call = Llm.runJson<Orders.RoundOrders> engine.Orders "RoundOrders" schema prompt ct
-            engine.Calls.Enqueue call
 
             match
                 result
@@ -465,8 +472,12 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: stri
                     |> List.collect Orders.toActions
                     |> Mechanics.dropUnasked world input
                     |> Mechanics.dropForTheFallen world input
+                    // The spell checks, as outside a fight (#119): an unknown spell, or a cast the words ask for
+                    // by another name.
+                    |> Spellcasting.refuseUnknown world input
+                    |> Spellcasting.refuseMismatch world input
                     |> Targets.refuseAbsent world slice input
-                    |> List.map (partyOnly world >> Mechanics.settleTrivial))
+                    |> List.map (partyOnly world >> Mechanics.settleTrivial world))
             with
             | Error error ->
                 span.Fail error
@@ -481,7 +492,6 @@ let private resolve (engine: Engine) (world: World) (prompt: string) ct =
     task {
         let schema = Schema.forType<Resolution>(Schema.Ids.ofWorld world)
         let! result, raw, call = Llm.runJson<Resolution> engine.Resolver "Resolution" schema prompt ct
-        engine.Calls.Enqueue call
         return result, raw, call
     }
 
@@ -613,13 +623,19 @@ let private settle
 
 /// One Resolver answer after the rest rule, applied to the world.
 type Attempt =
-    { Resolution: Resolution // its ops without the rest-dropped ones
-      World: World
-      Events: Event list
-      Rejected: Rejection list // by the rules (Decide); never the rest-dropped ops
-      RestDropped: Op list // AdvanceTime ops dropped because the rest already advanced the clock
-      FallDropped: Op list // bludgeoning Damage ops dropped because the same character's Fall does that damage
-      ShapeDropped: Op list } // moves to where the party already is (Mechanics.shapeMoves, #131)
+    {
+        Resolution: Resolution // its ops without the rest-dropped ones
+        World: World
+        Events: Event list
+        Rejected: Rejection list // by the rules (Decide); never the rest-dropped ops
+        RestDropped: Op list // AdvanceTime ops dropped because the rest already advanced the clock
+        FallDropped: Op list // bludgeoning Damage ops dropped because the same character's Fall does that damage
+        ShapeDropped: Op list // moves to where the party already is (Mechanics.shapeMoves, #131)
+        /// Ops for results code already applied by rule (#133: Rulings.dropApplied, Rulings.dropXp).
+        RuleDropped: Op list
+        /// Charges for SRD gear code set to the SRD price, as the Resolver wrote them (#133: Rulings.fixPrices).
+        PriceFixed: Op list
+    }
 
 /// Apply one answer: drop its AdvanceTime ops if the party rested (Mechanics.restTime) and any bludgeoning Damage to
 /// someone who falls on the page (Mechanics.fallDamage), and fix the shape of its moves (Mechanics.shapeMoves: a party
@@ -627,20 +643,31 @@ type Attempt =
 /// not rule rejections, so the dropped ops are neither rejected nor requested. The page's time passes first (`Decide.pageTime`, #1: nothing on a
 /// rest page or in a fight), so conditions already running can end and one the page adds starts at its end. Then
 /// apply the rest.
-let attempt (context: Decide.Ctx) (world: World) (rested: bool) (raw: Resolution) =
+///
+/// Results the dice already fixed are code's too (#133, Rulings): ops for what the mechanics applied (a won shove's
+/// Prone, a drunk potion) and an AwardXp on a page where code pays XP are dropped the same way, and foes overcome
+/// without a fight pay their XP after the ops. `before`: the world before the page's mechanics.
+let attempt (context: Decide.Ctx) (before: World) (mechanics: Mechanics.Outcome) (input: string) (raw: Resolution) =
+    let world, rested = mechanics.World, mechanics.Rested
     let afterRest, restDropped = Mechanics.restTime rested raw.Ops
     let afterFall, fallDropped = Mechanics.fallDamage afterRest
-    let ops, shapeDropped = Mechanics.shapeMoves world afterFall
+    let shaped, shapeDropped = Mechanics.shapeMoves world afterFall
+    let priced, priceFixed = Rulings.fixPrices world input shaped
+    let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events priced
+    let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
     let time = Decide.pageTime world rested raw.Time
     let after, events, rejected = Decide.applyOps context (Evolve.fold world time) ops
+    let overcomeXp = Rulings.overcomeXp before after mechanics.Rolls
 
     { Resolution = { raw with Ops = ops }
-      World = after
-      Events = time @ events
+      World = Evolve.fold after overcomeXp
+      Events = time @ events @ overcomeXp
       Rejected = rejected
       RestDropped = restDropped |> List.map _.Op
       FallDropped = fallDropped |> List.map _.Op
-      ShapeDropped = shapeDropped |> List.map _.Op }
+      ShapeDropped = shapeDropped |> List.map _.Op
+      RuleDropped = appliedDropped @ xpDropped |> List.map _.Op
+      PriceFixed = priceFixed }
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
 /// valid answer); on a tie in accepted ops, fewer rejections wins.
@@ -664,6 +691,8 @@ type Resolved =
         RestDropped: Op list // of the kept answer (Attempt.RestDropped)
         FallDropped: Op list // of the kept answer (Attempt.FallDropped)
         ShapeDropped: Op list // of the kept answer (Attempt.ShapeDropped)
+        RuleDropped: Op list // of the kept answer (Attempt.RuleDropped, #133)
+        PriceFixed: Op list // of the kept answer (Attempt.PriceFixed, #133)
         SlipDropped: Op list // bludgeoning Damage the slip check dropped, from the first answer and the repair
         /// On a round page (#99), the kept answer's Damage to combatants, dropped before anything else (the dice did
         /// the harm); empty on other pages.
@@ -686,13 +715,15 @@ type Resolved =
 /// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops. `fight`: the
 /// fight a round page plays (#99), which adds the combat note and drops the answer's harm and XP (Combat.dropResolverOps)
 /// and Prone (Combat.dropResolverProne, #117)
-/// before the side questions; None on every other page, where nothing differs.
+/// before the side questions; None on every other page, where nothing differs. `recalled`: the section retrieval adds
+/// to the end of this request's state slice (#31, Recall.section); "" changes nothing.
 let private resolveWith
     (fight: Combat option)
     (engine: Engine)
     (world0: World)
     (mechanics: Mechanics.Outcome)
     (pages: Page list)
+    (recalled: string)
     (input: string)
     (actions: PlannedAction list)
     (rng: Rng)
@@ -702,7 +733,7 @@ let private resolveWith
     taskResult {
         emit (Stage "resolving")
         use span = Telemetry.span "resolve"
-        let slice1 = Prompts.stateSlice mechanics.World pages
+        let slice1 = Prompts.stateSlice mechanics.World pages + recalled
         let rollText = Prompts.rolls mechanics.World mechanics.Rolls
         let mechanicsFacts = Prompts.facts world0 mechanics.World mechanics.Events
 
@@ -745,13 +776,15 @@ let private resolveWith
         let! raw1, slipDropped1, settleCalls1 = settle engine mechanics.World actions input undropped1 ct
         // The rest already advanced the clock: the Resolver's AdvanceTime is dropped (attempt); a dropped op does not
         // call for a repair.
-        let first = attempt context mechanics.World mechanics.Rested raw1
+        let first = attempt context world0 mechanics input raw1
         span.Tag("rpggen.beat", first.Resolution.Beat)
         span.Tag("rpggen.ops", Json.serialize first.Resolution.Ops)
         span.Tag("rpggen.rejected", Json.serialize first.Rejected)
         span.Tag("rpggen.restdropped", Json.serialize first.RestDropped)
         span.Tag("rpggen.falldropped", Json.serialize first.FallDropped)
         span.Tag("rpggen.shapedropped", Json.serialize first.ShapeDropped)
+        span.Tag("rpggen.ruledropped", Json.serialize first.RuleDropped)
+        span.Tag("rpggen.pricefixed", Json.serialize first.PriceFixed)
         span.Tag("rpggen.slipdropped", Json.serialize slipDropped1)
 
         let resolved
@@ -768,6 +801,8 @@ let private resolveWith
               RestDropped = kept.RestDropped
               FallDropped = kept.FallDropped
               ShapeDropped = kept.ShapeDropped
+              RuleDropped = kept.RuleDropped
+              PriceFixed = kept.PriceFixed
               SlipDropped = slipDropped
               HarmDropped = harm
               XpDropped = xp
@@ -801,7 +836,7 @@ let private resolveWith
             // A repair that fails keeps the first.
             let kept =
                 match second with
-                | Ok repair -> better first (attempt context mechanics.World mechanics.Rested repair)
+                | Ok repair -> better first (attempt context world0 mechanics input repair)
                 | Error _ -> first
 
             let keptRepair = obj.ReferenceEquals(kept, first) |> not
@@ -814,10 +849,10 @@ let private resolveWith
 /// Resolve the rolled actions of a page outside a fight. Public so the Resolver's labelled set can call it on frozen
 /// worlds with forced dice.
 let resolveStep engine world0 mechanics pages input actions rng emit ct =
-    resolveWith None engine world0 mechanics pages input actions rng emit ct
+    resolveWith None engine world0 mechanics pages "" input actions rng emit ct
 
 /// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
-/// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "restdropped": the kept answer's AdvanceTime ops dropped after a rest, "falldropped": its Damage ops dropped because a Fall does that damage, and "shapedropped": its moves to where the party already is (#131), which are in neither Requested
+/// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "restdropped": the kept answer's AdvanceTime ops dropped after a rest, "falldropped": its Damage ops dropped because a Fall does that damage, and "shapedropped": its moves to where the party already is (#131), and "ruledropped": its ops for results code already applied by rule (#133), which are in neither Requested (and "pricefixed": its charges for SRD gear set to the SRD price, #133)
 /// nor Rejected; "slipdropped": Damage ops the slip check dropped, first answer and repair; "resampled": model calls whose first reply did not parse, the repair call included).
 let pageTimings
     (interpretCall: Llm.CallRecord)
@@ -840,6 +875,8 @@ let pageTimings
           "restdropped", float resolved.RestDropped.Length
           "falldropped", float resolved.FallDropped.Length
           "shapedropped", float resolved.ShapeDropped.Length
+          "ruledropped", float resolved.RuleDropped.Length
+          "pricefixed", float resolved.PriceFixed.Length
           "resolve", resolved.ResolveCall.Seconds
           "hostilecheck",
           resolved.SettleCalls
@@ -966,9 +1003,44 @@ let turn
         // A round page's actions are every order played, the defaults included, in initiative order.
         let played = play |> Option.map _.Orders |> Option.defaultValue actions
 
+        // Retrieval (#31), on turn pages only and only when switched on: the older records closest to the player's
+        // words and the actions, for the Resolver alone. It never fails the page: a problem recalls nothing.
+        let! recalled =
+            match engine.Recall, play with
+            | Some recaller, None ->
+                task {
+                    use recallSpan = Telemetry.span "recall"
+
+                    let! (outcome: Recall.Outcome) =
+                        Recall.recall
+                            recaller
+                            header.Id
+                            (Prompts.stateSlice mechanics.World pages)
+                            mechanics.World
+                            pages
+                            (Recall.question input actions)
+                            ct
+
+                    recallSpan.Tag("rpggen.recalled", outcome.Text)
+                    outcome.Problem |> Option.iter recallSpan.Fail
+                    return Ok(Some outcome)
+                }
+            | _ -> Threading.Tasks.Task.FromResult(Ok None)
+
         // 3. Resolve, with one repair pass
         let! resolved =
-            resolveWith (play |> Option.map _.Fight) engine world0 mechanics pages said played rng emit ct
+            resolveWith
+                (play |> Option.map _.Fight)
+                engine
+                world0
+                mechanics
+                pages
+                (recalled |> Option.map _.Text |> Option.defaultValue "")
+                said
+                played
+                rng
+                emit
+                ct
 
         let resolution, world2, events2, rejected, repaired =
             resolved.Resolution, resolved.World, resolved.Events, resolved.Rejected, resolved.Repaired
@@ -1016,6 +1088,19 @@ let turn
             narrate engine (Prompts.narrateUser slice2 said resolution.Beat facts worn + roundNote) emit ct
 
         let timings = pageTimings interpretCall extraCalls resolved narrateCall (seconds total)
+
+        // A page retrieval ran on carries its counts (docs/evals.md "Retrieval"), 0 included; other pages never do.
+        let timings =
+            match recalled with
+            | None -> timings
+            | Some outcome ->
+                timings
+                |> Map.add "recall" outcome.Seconds
+                |> Map.add "recalled" (float outcome.Picked.Length)
+                |> Map.add "recalledchars" (float outcome.Text.Length)
+                |> Map.add "recallcandidates" (float outcome.Candidates)
+                |> Map.add "recallbelow" (float outcome.BelowFloor)
+                |> Map.add "recallfailed" (if outcome.Problem.IsSome then 1.0 else 0.0)
 
         // Round pages carry their counts (docs/evals.md § 2b), 0 included; other pages never do.
         let timings =

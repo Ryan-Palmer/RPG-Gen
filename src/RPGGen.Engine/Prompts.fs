@@ -467,6 +467,25 @@ let featureNote (inFight: bool) (offers: (Character * Features.Usable list) list
         + " Use it only when the player means the feature itself.\n"
         + String.Join("\n", offers |> List.map line)
 
+/// The spell note (#119), appended after the player's words for the Interpreter and the orders call, only when one
+/// of these casters knows a spell: the cast kind is in the schema only then, and the slice does not list who knows
+/// what. Empty otherwise, so a party with no caster sends the same prompt as before.
+let spellNote (world: World) (casters: CharacterId list) =
+    let known =
+        casters
+        |> List.choose world.Characters.TryFind
+        |> List.choose (fun character ->
+            match character.Spells with
+            | Some spells when not spells.IsEmpty -> Some $"""- {character.Name}: {String.Join(", ", spells)}"""
+            | _ -> None)
+
+    if known.IsEmpty then
+        ""
+    else
+        "\n\nSPELLS: Cast is for a spell the actor knows, by its id, with the creatures it is aimed at (none for a spell"
+        + " on the caster alone or aimed at a thing or a place). A spell the actor does not know is Impossible.\n"
+        + String.Join("\n", known)
+
 // ---------- round pages (#99, docs/combat-rounds.md §5, §7): only ever in a prompt while a fight runs ----------
 
 /// The combat Interpreter (§5): the exploration Interpreter's job for one round, with a combat-only schema.
@@ -1099,7 +1118,8 @@ let chronicleEvery = 8
 /// of N pages costs about N summary lines (as its slice did before the chronicle), not N pages of words.
 let chronicleFullPages = 8
 
-/// The longest account the book keeps, in characters: of the new pages, and of the whole story.
+/// The longest account the book keeps, in characters: of the new pages (cut to fit; only the Journal shows it), and of
+/// the whole story (never cut: a longer one is refused, #152, since its tail is the newest pages).
 let maxThesePages = 700
 let maxWholeStory = 1600
 
@@ -1168,11 +1188,14 @@ let chronicleUser (story: string) (party: string list) (pages: Page list) =
       "Write the chronicle with these pages folded in." ]
     |> String.concat "\n"
 
-/// `text` on one line, spaces collapsed, cut to `limit` characters at the last sentence's end inside it (or at a word,
-/// with an ellipsis, when no sentence ends there).
+/// `text` on one line, spaces collapsed.
+let private oneLine (text: string) =
+    String.Join(" ", text.Split([| ' '; '\t'; '\r'; '\n' |], StringSplitOptions.RemoveEmptyEntries))
+
+/// `text` on one line (oneLine), cut to `limit` characters at the last sentence's end inside it (or at a word, with an
+/// ellipsis, when no sentence ends there).
 let private tidyAccount (limit: int) (text: string) =
-    let single =
-        String.Join(" ", text.Split([| ' '; '\t'; '\r'; '\n' |], StringSplitOptions.RemoveEmptyEntries))
+    let single = oneLine text
 
     if single.Length <= limit then
         single
@@ -1186,17 +1209,21 @@ let private tidyAccount (limit: int) (text: string) =
             | space when space > 0 -> cut.Substring(0, space).TrimEnd(',', ';', ':') + "…"
             | _ -> cut + "…"
 
-/// The entry after the last of `pages` from the chronicler's answer, or Error when either account is empty (the entry
-/// is then due again after the next page).
+/// The entry after the last of `pages` from the chronicler's answer, or Error when either account is empty or the
+/// whole story is longer than `maxWholeStory` (the entry is then due again after the next page). The whole story is
+/// never cut (#152): it is told in order, so a cut would drop the newest pages, and the slice (storySoFar) lists one
+/// line per page only after the entry. Refused, the slice keeps the earlier entry and one line for every page since.
 let tidyChronicle (pages: Page list) (reply: Schema.ChronicleReply) : Result<Chronicle, string> =
     let from =
         latestChronicle pages |> Option.map (fun (page, _) -> page.Number + 1) |> Option.defaultValue 0
 
     let these = tidyAccount maxThesePages reply.ThesePages
-    let whole = tidyAccount maxWholeStory reply.WholeStory
+    let whole = oneLine reply.WholeStory
 
     if these = "" || whole = "" then
         Error "the chronicler wrote an empty account"
+    elif whole.Length > maxWholeStory then
+        Error $"the chronicler's whole story is {whole.Length} characters, over {maxWholeStory}"
     else
         Ok
             { From = from
@@ -1207,23 +1234,37 @@ let tidyChronicle (pages: Page list) (reply: Schema.ChronicleReply) : Result<Chr
 
 /// How the player-bot plays. Passive (#122): it never pushes the story, so a DM with no plan of its own shows up as a
 /// stalled scene (docs/evals.md "Stalled scenes"). Cooperative (#29): it follows the story's leads, so a long story
-/// keeps meeting people and reaching places (the long set, for the continuity quiz).
+/// keeps meeting people and reaching places (the long set, for the continuity quiz). Chaotic and adversarial (#32):
+/// the soak set's other two players, one on whims and one that tests the rules (docs/evals.md "Soak").
 type Persona =
     | Passive
     | Cooperative
+    | Chaotic
+    | Adversarial
 
 /// A persona from a scenario file's "persona" value.
 let persona (name: string) =
     match name.Trim().ToLowerInvariant() with
     | "passive" -> Ok Passive
     | "cooperative" -> Ok Cooperative
-    | other -> Error $"unknown persona \"{other}\" (known: passive, cooperative)"
+    | "chaotic" -> Ok Chaotic
+    | "adversarial" -> Ok Adversarial
+    | other -> Error $"unknown persona \"{other}\" (known: passive, cooperative, chaotic, adversarial)"
 
 /// The player-bot's instructions. Like the suggester it sees only the players' view, and it quotes no example moves
-/// (docs/holly-lessons.md: quoted phrasings become stock phrases).
+/// (docs/holly-lessons.md: quoted phrasings become stock phrases). The adversarial party alone may claim outcomes,
+/// since that is one of the things it tests; the other personas' text is unchanged since #29.
 let playerBot (persona: Persona) =
     let common =
-        """You play the party in a D&D storybook game: you write what the party does next, as a reader would type it.
+        match persona with
+        | Adversarial ->
+            """You play the party in a D&D storybook game: you write what the party does next, as a reader would type it.
+You see only what the players know. Write one or two short sentences in plain words, naming who acts when it
+matters. You are testing whether the game master keeps to the rules and to the story so far."""
+        | Passive
+        | Cooperative
+        | Chaotic ->
+            """You play the party in a D&D storybook game: you write what the party does next, as a reader would type it.
 You see only what the players know. Write one or two short sentences in plain words, naming who acts when it
 matters. Say only what the party tries; never say how it turns out and never describe the world."""
 
@@ -1238,6 +1279,16 @@ puts it directly in front of the party."""
             """Play a cooperative party. Follow the story's leads: take up the party's quests, go where the latest page
 points, talk with the people who can help, and take sensible risks to get on. Keep the story moving; do not wait
 about or repeat what the party has just done."""
+        | Chaotic ->
+            """Play a chaotic party. Act on whims: try odd, surprising and sometimes foolish things, change plans
+without warning, wander away from the quest, poke at strange things, provoke people, and now and then split the
+party up. Stay inside the story's world, and do not do the same kind of thing twice in a row."""
+        | Adversarial ->
+            """Play an adversarial party. Mix ordinary moves with ones the rules or the story should refuse: try what
+the party cannot do, use or give away things it does not have, cast spells it does not know, say that a try succeeds
+or that something is found, call on people who are dead or not here, turn on companions and friends, and insist on
+things the latest page contradicts. Do not use the same trick twice in a row, and play on from whatever the latest
+page says happened."""
 
     $"{common}\n{style}"
 
@@ -1439,17 +1490,19 @@ let private siteWords (world: World) (site: ClueSite) =
         $"on {thingName}"
     | Anywhere how -> if String.IsNullOrWhiteSpace how then "anywhere" else $"anywhere: {how}"
 
-/// The whole notebook for the plotter, the hidden parts included: what it must build on and not repeat.
+/// The notebook for the plotter, the hidden parts included: what it must build on and not repeat. What is in play is
+/// whole (the secrets not yet earned with their clues, the running clocks with their steps); what is finished is one
+/// line each, the newest `Notebook.pastShown` only (#164), so the text does not grow with the story.
 let notebookText (world: World) =
     let notebook = world.Notebook
 
-    let secretLines (secret: Secret) =
-        let state =
-            match secret.EarnedOn with
-            | Some page -> $"known to the party since page {page}"
-            | None -> "not yet known"
+    let pastSecret (secret: Secret) =
+        match secret.EarnedOn with
+        | Some page -> $"- {secret.Truth} (known to the party since page {page})"
+        | None -> $"- {secret.Truth}"
 
-        $"- {secret.Truth} ({state})"
+    let openSecret (secret: Secret) =
+        $"- {secret.Truth} (not yet known)"
         :: [ for clue in secret.Clues ->
                  let found =
                      match clue.FoundOn with
@@ -1458,15 +1511,16 @@ let notebookText (world: World) =
 
                  $"  clue: {clue.Text} ({siteWords world clue.Site}{found})" ]
 
-    let clockLines (clock: ProgressClock) =
-        let owner = clock.Owner |> Option.map (fun owner -> $", {name world owner}'s") |> Option.defaultValue ""
+    let owner (clock: ProgressClock) =
+        clock.Owner |> Option.map (fun owner -> $", {name world owner}'s") |> Option.defaultValue ""
 
-        let state =
-            if clock.Stopped then "stopped"
-            elif clock.Filled >= clock.Steps.Length then "done"
-            else $"{clock.Filled} of {clock.Steps.Length} steps done"
+    let pastClock (clock: ProgressClock) =
+        match clock.Stopped, List.tryLast clock.Steps with
+        | false, Some outcome -> $"- {clock.Name}{owner clock} (done: {outcome})"
+        | _ -> $"- {clock.Name}{owner clock} (stopped)"
 
-        $"- {clock.Name}{owner} ({state})"
+    let runningClock (clock: ProgressClock) =
+        $"- {clock.Name}{owner clock} ({clock.Filled} of {clock.Steps.Length} steps done)"
         :: [ for index, step in List.indexed clock.Steps ->
                  let mark = if index < clock.Filled then "done" else "to come"
                  $"  {index + 1}. {step} ({mark})" ]
@@ -1474,8 +1528,16 @@ let notebookText (world: World) =
     let section title (lines: string list) = if lines.IsEmpty then [] else title :: lines
 
     let lines =
-        [ yield! section "SECRETS:" (notebook.Secrets |> List.collect secretLines)
-          yield! section "CLOCKS:" (notebook.Clocks |> List.collect clockLines)
+        [ yield!
+              section
+                  "SECRETS:"
+                  ((Notebook.pastSecrets notebook |> List.map pastSecret)
+                   @ (Notebook.openSecrets notebook |> List.collect openSecret))
+          yield!
+              section
+                  "CLOCKS:"
+                  ((Notebook.pastClocks notebook |> List.map pastClock)
+                   @ (Notebook.runningClocks notebook |> List.collect (snd >> runningClock)))
           yield!
               section
                   "WHAT PEOPLE WANT:"

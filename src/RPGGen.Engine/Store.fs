@@ -2,6 +2,7 @@
 /// (one line per drawn page picture, since a page is stored before its picture is drawn) + voice.jsonl (one line per
 /// page read aloud, #14, for the same reason) + asides.jsonl (#120) + chronicle.jsonl (#29, one line per chronicle
 /// entry, written after its page) + notebook.jsonl (#30, the DM's notebook as the plot step left it after a page).
+/// memory.jsonl (#31) is only a memo of text to vector for retrieval: nothing reads it as part of the story.
 /// The world is never stored; it is the fold of the pages' events.
 module RPGGen.Engine.Store
 
@@ -734,3 +735,50 @@ let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset
             discard root header.Id
             return! Error "the story could not be forked"
     }
+
+// ---------- The retrieval memo (#31, docs/design/retrieval.md) ----------
+
+/// One remembered vector: the text's key (Recall.key) and the vector as Recall.encode wrote it.
+type MemoLine = { Key: string; Vector: string }
+
+let private memoPath root id = Path.Combine(folder root id, "memory.jsonl")
+
+/// A last memory.jsonl line with no newline after it is kept if it is a whole line (or blank); otherwise it is torn.
+let private wholeMemo (line: string) = line.Trim() = "" || (Json.deserialize<MemoLine> line).IsOk
+
+/// A story's memo of text to vector: the memory.jsonl lines that read as vectors (a torn or unreadable line is
+/// skipped, and its text is simply embedded again). No file: empty.
+let memo root (id: string) : Map<string, Recall.Vector> =
+    recorded<MemoLine>(memoPath root id)
+    |> List.choose (fun line -> Recall.decode line.Vector |> Option.map (fun vector -> line.Key, vector))
+    |> Map.ofList
+
+/// Add vectors to a story's memo: their lines in one write, flushed to disk (appendLine). The error names no path.
+let appendMemo root (id: string) (learned: (string * Recall.Vector) list) =
+    result {
+        do! requireStory root id
+
+        if not learned.IsEmpty then
+            let text =
+                learned
+                |> List.map (fun (key, vector) ->
+                    Json.serialize
+                        { Key = key
+                          Vector = Recall.encode vector })
+                |> String.concat "\n"
+
+            return!
+                tryRead (appendLine wholeMemo text) (memoPath root id)
+                |> Result.requireSome "the memory could not be recorded"
+    }
+
+/// The stories' memos on disk, as retrieval reads and adds to them. The file is derived (the memories come from the
+/// pages every time), so tear-out leaves it alone and a fork starts without one. A failed write is raised: the step
+/// that learned the vectors reports it, and they are embedded again next time.
+let shelf root : Recall.Shelf =
+    { Known = memo root
+      Learn =
+        fun id learned ->
+            match appendMemo root id learned with
+            | Ok() -> ()
+            | Error error -> failwith error }

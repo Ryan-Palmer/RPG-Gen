@@ -61,7 +61,19 @@ let private body =
           "elbow"
           "palm"
           "mouth"
-          "breath" ]
+          "breath"
+          "hair"
+          "beard"
+          "face"
+          "nose"
+          "neck"
+          "chin"
+          "cheek"
+          "brow"
+          "lip"
+          "wrist"
+          "throat"
+          "thumb" ]
 
 let private stop =
     set
@@ -99,16 +111,31 @@ let private stop =
           "old"
           "null" ]
 
-/// Lower-case content words, each also in a naive singular ("arrows" -> "arrow").
+/// A word in British spelling also in American, and the other way round: "armour" and "armor" (#148).
+let private spellings (word: string) =
+    if word.Length > 4 && word.EndsWith "our" then
+        [ word; word[.. word.Length - 3] + "r" ]
+    elif word.Length > 4 && word.EndsWith "or" && not (word.EndsWith "oor") then
+        [ word; word[.. word.Length - 2] + "ur" ]
+    else
+        [ word ]
+
+/// Lower-case content words, each also in a naive singular ("arrows" -> "arrow") and in its other spelling.
 let words (text: string) =
     Regex.Matches(text.ToLowerInvariant(), "[a-z]+")
     |> Seq.map _.Value
     |> Seq.filter (fun word -> word.Length >= 2 && not (stop.Contains word))
     |> Seq.collect (fun word ->
         if word.EndsWith 's' && word.Length > 3 then [ word; word[.. word.Length - 2] ] else [ word ])
+    |> Seq.collect spellings
     |> Set.ofSeq
 
 let private live (item: Item) = not (item.Tags.Contains "destroyed")
+
+/// Where `thing` stands in `text` as a whole word or phrase (both lower case), or -1: "oil" is not in "soil" (#157).
+let private indexOfWord (text: string) (thing: string) =
+    let found = Regex.Match(text, @"(?<![a-z0-9])" + Regex.Escape thing + @"(?![a-z0-9])")
+    if found.Success then found.Index else -1
 
 /// Every word the check accepts at the party's location: what the party carries, what lies here (and inside
 /// it), the people here and what they carry, and the place itself with its exits.
@@ -140,17 +167,21 @@ let known (world: World) =
 let bare (objectWords: string) =
     Regex.Replace(objectWords.Trim(), @"^(the|a|an|his|her|their|its|my)\s+", "", RegexOptions.IgnoreCase)
 
-/// The player marked the object as the actor's own: "her potion", "with the key", "the horn he carries",
-/// "the antidote from his pouch". Objects named without such a cue are usually what the actor acts on.
-let cued (input: string) (objectWords: string) =
-    let text = input.ToLowerInvariant()
-    let thing = (bare objectWords).ToLowerInvariant()
+/// A possessive at the end of `before` that belongs to someone the actor avoids or acts against: "ducks his", "ducks
+/// under his", "parries its", "slips past her" (#147). What follows is that someone's, not the actor's.
+let private othersPossessive =
+    Regex(
+        @"(\b(duck|dodg|parr|block|avoid|evad|sidestep|deflect|weav|wrest|kick|knock|disarm)\w*\s+((under|beneath|below|past|around|aside)\s+)?|\b(under|beneath|below|past|around)\s+)(his|her|their|its)\s+([a-z'-]+\s+)?$"
+    )
 
-    // "her potion": a possessive is the word just before the object.
+/// The player marked the object at `at` in `text` (both lower case) as the actor's own.
+let private cuedAt (text: string) (thing: string) (at: int) =
+    // "her potion": a possessive is the word just before the object; not "ducks his axe" (#147).
     let (|PossessiveBefore|_|) (before: string) =
         before.Split(' ', StringSplitOptions.RemoveEmptyEntries)
         |> Array.tryLast
         |> Option.exists (fun word -> [ "his"; "her"; "their"; "my"; "its" ] |> List.contains word)
+        && not (othersPossessive.IsMatch before)
 
     // "with the key", "using her rope"; but not bare materials ("with soaked driftwood", story run 8 Dec).
     let (|WithOrUsing|_|) (sentence: string) =
@@ -170,21 +201,44 @@ let cued (input: string) (objectWords: string) =
     // "the antidote from his pouch".
     let (|FromOwnContainer|_|) (after: string) = Regex.IsMatch(after, @"^\s+from\s+(his|her|their|my)\s+\w+")
 
-    match text.IndexOf thing with
+    match text[.. at - 1], text, text[at + thing.Length ..], thing with
+    | PossessiveBefore, _, _, _
+    | _, WithOrUsing, _, _
+    | _, _, CarriedAfter, _
+    | _, _, _, CarriedInCopy
+    | _, _, FromOwnContainer, _ -> true
+    | _ -> false
+
+/// The player marked the object as the actor's own: "her potion", "with the key", "the horn he carries",
+/// "the antidote from his pouch". Objects named without such a cue are usually what the actor acts on.
+let cued (input: string) (objectWords: string) =
+    let text = input.ToLowerInvariant()
+    let thing = (bare objectWords).ToLowerInvariant()
+
+    match indexOfWord text thing with
     | -1 -> false // not copied from the player's words: never refuse on it
     | _ when thing.Length = 0 -> false
-    | at ->
-        match text[.. at - 1], text, text[at + thing.Length ..], thing with
-        | PossessiveBefore, _, _, _
-        | _, WithOrUsing, _, _
-        | _, _, CarriedAfter, _
-        | _, _, _, CarriedInCopy
-        | _, _, FromOwnContainer, _ -> true
-        | _ -> false
+    | at -> cuedAt text thing at
+
+/// Words that are ammunition only when something is shot: a door's bolt, a stone, a sewing needle (#147).
+let private ammunitionOrNot = set [ "bolt"; "stone"; "needle" ]
+
+/// The player's text shoots something: then a bolt is a crossbow's.
+let private shooting =
+    Regex(
+        @"\b(fir(e|es|ed|ing)|shoot\w*|shot|loos(e|es|ed|ing)|nock\w*|load\w*|reload\w*|quivers?|crossbows?|bows?|slings?|blowguns?)\b",
+        RegexOptions.IgnoreCase
+    )
 
 /// Some reason when the action should be refused because the actor lacks the object the player gave them. `cued`
 /// says whether the player marked it as the actor's own (`cued`, or something the action itself shows).
-let private checkCued (isCued: string -> bool) (world: World) (actor: Character) (objectWords: string option) =
+let private checkCued
+    (isCued: string -> bool)
+    (world: World)
+    (actor: Character)
+    (input: string)
+    (objectWords: string option)
+    =
     match objectWords |> Option.map _.Trim() with
     | None -> None
     | Some given when given = "" || given.Equals("null", StringComparison.OrdinalIgnoreCase) -> None
@@ -198,13 +252,15 @@ let private checkCued (isCued: string -> bool) (world: World) (actor: Character)
                 | Weapon key -> Srd.tryWeapon key |> Option.exists _.Ranged
                 | _ -> false)
 
-        // A word matches a known word, or the end of one ("sword" in "Shortsword", "bow" in "Longbow"; but
-        // "crossbow" is not "Longbow").
+        // A word matches a known word, or the end of a compound ("sword" in "Shortsword", "bow" in "Longbow"; but
+        // "crossbow" is not "Longbow"). A short word is no compound end: "oil" is not in "soil" (#157); only the
+        // two three-letter weapon words are.
         let knownWords = known world
 
         let matches (word: string) =
             knownWords.Contains word
-            || (word.Length >= 3 && knownWords |> Set.exists (fun knownWord -> knownWord.EndsWith word))
+            || ((word.Length >= 4 || word = "bow" || word = "axe")
+                && knownWords |> Set.exists (fun knownWord -> knownWord.EndsWith word))
 
         // The categories go by the head noun, the last content word: "two silver" is money, a "silver dagger" is not.
         let head =
@@ -221,7 +277,8 @@ let private checkCued (isCued: string -> bool) (world: World) (actor: Character)
 
             if is everyday || is body then Assumed
             elif is coins then Money
-            elif is ammunition then Ammunition
+            elif is (ammunition - ammunitionOrNot) then Ammunition
+            elif is ammunitionOrNot then (if shooting.IsMatch input then Ammunition else Assumed)
             else Gear
 
         if wordsGiven.IsEmpty || not (isCued given) then
@@ -232,14 +289,12 @@ let private checkCued (isCued: string -> bool) (world: World) (actor: Character)
             match head with
             | Assumed -> None
             | Money -> if actor.Gold > 0 then None else Some $"{actor.Name} has no money"
-            | Ammunition -> if ranged () then None else Some $"{actor.Name} has no weapon that shoots {given}"
-            | Gear ->
-                let shown = Regex.Replace(given, @"^(the|a|an)\s+", "", RegexOptions.IgnoreCase)
-                Some $"{actor.Name} has no {shown}"
+            | Ammunition -> if ranged () then None else Some $"{actor.Name} has no weapon that shoots {bare given}"
+            | Gear -> Some $"{actor.Name} has no {bare given}"
 
 /// Some reason when the action should be refused because the actor lacks the object the player gave them.
 let check (world: World) (actor: Character) (input: string) (objectWords: string option) =
-    checkCued (cued input) world actor objectWords
+    checkCued (cued input) world actor input objectWords
 
 /// SRD gear thrown as an attack (#125): "Pip throws a flask of alchemist's fire" names no possessive, but an attack
 /// with it can only use one the attacker holds, so it is checked without a cue. Not "acid" alone (Acid Splash).
@@ -252,7 +307,7 @@ let gearNamed (input: string) =
 
     thrownGear
     |> List.filter (fun gear -> Regex.IsMatch(text, @"\b" + Regex.Escape gear + @"\b"))
-    |> List.sortBy (fun gear -> text.IndexOf gear)
+    |> List.sortBy (indexOfWord text)
     |> List.tryHead
 
 /// Weapon words from the SRD list ("crossbow" from "Light Crossbow"), plus the common generic names.
@@ -262,20 +317,36 @@ let private weaponWords =
     |> List.append [ "sword"; "axe"; "bow"; "knife" ]
     |> Set.ofList
 
-/// The first weapon the player's text names, if any ("Bram fires his crossbow" -> "crossbow").
-let weaponNamed (input: string) =
-    Regex.Matches(input.ToLowerInvariant(), "[a-z]+")
-    |> Seq.map _.Value
-    |> Seq.tryFind weaponWords.Contains
+/// The first weapon word in the player's text that could be the attacker's: not a foe's weapon they avoid ("ducks
+/// his axe", "parries its sword"; #147), and not behind an "its" (an attacker is never an it).
+let private weaponMatch (input: string) =
+    let text = input.ToLowerInvariant()
+
+    Regex.Matches(text, "[a-z]+")
+    |> Seq.tryFind (fun word ->
+        let before = text.Substring(0, word.Index)
+
+        weaponWords.Contains word.Value
+        && not (othersPossessive.IsMatch before)
+        && not (Regex.IsMatch(before, @"\bits\s+([a-z'-]+\s+)?$")))
+
+/// The first weapon the player's text names that could be the attacker's ("Bram fires his crossbow" -> "crossbow").
+let weaponNamed (input: string) = weaponMatch input |> Option.map _.Value
 
 /// The object check for one planned action, given the words copied for its actor. The model often leaves the
 /// words empty on attacks (confirmation run 8 Dec: "Bram fires his crossbow at the wolf"), so for an attack code
-/// looks for a weapon named in the player's text.
+/// looks for a weapon named in the player's text, cued as the attacker's at the place it is named.
 let checkAction (world: World) (actor: Character) (input: string) (action: PlannedAction) (objectWords: string option) =
     match objectWords, action.Kind with
     | (None | Some ""), Attack _ when (gearNamed input).IsSome ->
-        checkCued (fun _ -> true) world actor (gearNamed input)
-    | (None | Some ""), Attack _ -> check world actor input (weaponNamed input)
+        checkCued (fun _ -> true) world actor input (gearNamed input)
+    | (None | Some ""), Attack _ ->
+        match weaponMatch input with
+        | Some weapon ->
+            let isCued _ = cuedAt (input.ToLowerInvariant()) weapon.Value weapon.Index
+
+            checkCued isCued world actor input (Some weapon.Value)
+        | None -> None
     | copied, _ -> check world actor input copied
 
 /// The player's text could mark an object as someone's own, so the copy call is worth making. Without a cue
@@ -294,7 +365,7 @@ let otherOwnerNamed (world: World) (actor: CharacterId) (input: string) (objectW
 
     // The sentence before a his/her/their/its that sits just ahead of the object words (up to two words between).
     let (|TextBeforePossessive|_|) (sentence: string) =
-        match (if thing = "" then -1 else sentence.IndexOf thing) with
+        match (if thing = "" then -1 else indexOfWord sentence thing) with
         | -1 -> None
         | at ->
             let possessive = Regex.Match(sentence.Substring(0, at), @"\b(his|her|their|its)\s+([a-z'-]+\s+){0,2}$")

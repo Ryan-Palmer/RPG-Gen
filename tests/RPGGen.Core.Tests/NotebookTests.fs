@@ -155,6 +155,136 @@ let tests =
               Expect.isTrue (Notebook.reachable burned (OnThing rope.Id)) "a destroyed thing's clue too"
           }
 
+          test "a clue on a thing in a container is on offer where the outermost holder is (#163)" {
+              let thing name holder : Item =
+                  { Id = ItemId name
+                    Name = name
+                    Kind = Gear
+                    Description = ""
+                    Holder = holder
+                    Quantity = 1
+                    Tags = Set.empty }
+
+              let desk, letter, pack, box, note =
+                  ItemId "desk", ItemId "letter", ItemId "pack", ItemId "box", ItemId "note"
+
+              let furnished =
+                  Evolve.fold
+                      world
+                      [ ItemCreated(thing "desk" (InLocation here))
+                        ItemCreated(thing "letter" (InContainer desk))
+                        ItemCreated(thing "pack" (HeldBy miraId))
+                        ItemCreated(thing "box" (InContainer pack))
+                        ItemCreated(thing "note" (InContainer box)) ]
+
+              Expect.isTrue (Notebook.reachable furnished (OnThing letter)) "the desk is here"
+              Expect.isTrue (Notebook.reachable furnished (OnThing note)) "in a box in the pack Mira carries"
+
+              let moved = Evolve.fold furnished [ ItemTransferred(desk, InLocation cave) ]
+              Expect.isFalse (Notebook.reachable moved (OnThing letter)) "the desk is in the cave"
+
+              let taken = Evolve.fold furnished [ ItemTransferred(pack, HeldBy tam); CharacterMoved(tam, cave) ]
+              Expect.isFalse (Notebook.reachable taken (OnThing note)) "Tam took the pack away"
+
+              let withSecret =
+                  Evolve.fold
+                      furnished
+                      [ NotebookUpdated
+                            { notebook with
+                                Secrets =
+                                    [ { secret with
+                                          Clues = [ clue "a letter in Tam's hand" (OnThing letter) ] } ] } ]
+
+              Expect.equal
+                  (Notebook.cluesOnOffer withSecret |> List.map (snd >> _.Text))
+                  [ "a letter in Tam's hand" ]
+                  "the clue is offered"
+
+              let lost = Evolve.fold world [ ItemCreated(thing "letter" (InContainer(ItemId "no-such-desk"))) ]
+              Expect.isTrue (Notebook.reachable lost (OnThing letter)) "a broken chain: the clue can turn up anywhere"
+
+              let looped =
+                  Evolve.fold
+                      world
+                      [ ItemCreated(thing "box" (InContainer pack)); ItemCreated(thing "pack" (InContainer box)) ]
+
+              Expect.isTrue (Notebook.reachable looped (OnThing box)) "a loop ends, and counts as lost"
+          }
+
+          test "a secret with no clue on offer for strandedAfter turn pages can be found anywhere (#163)" {
+              let far: Secret =
+                  { Truth = "The keeper's hoard lies under the cave floor"
+                    Clues =
+                      [ clue "a loose flagstone" (AtPlace cave); clue "a map scratched on the wall" (AtPlace cave) ]
+                    EarnedOn = None }
+
+              let hidden = { notebook with Secrets = [ far ] }
+              let pages = story hidden (quiet Notebook.strandedAfter)
+
+              Expect.equal (Notebook.stranded pages) [ 0 ] "six turn pages, never at the cave"
+
+              Expect.isEmpty
+                  (Notebook.stranded (List.truncate Notebook.strandedAfter pages))
+                  "one turn page fewer: not yet"
+
+              Expect.isEmpty (Notebook.stranded (story notebook (quiet Notebook.strandedAfter))) "a clue was on offer"
+
+              let after = Notebook.advance pages Notebook.noAnswers
+
+              Expect.equal
+                  (after.Secrets[0].Clues |> List.map _.Site)
+                  [ Anywhere ""; Anywhere "" ]
+                  "both clues can now turn up anywhere"
+
+              let next = Evolve.fold (Evolve.ofPages pages) [ NotebookUpdated after ]
+              Expect.equal (Notebook.cluesOnOffer next |> List.length) 2 "and both are on offer"
+
+              // A visit to the cave on page 3 puts a clue on offer for page 4.
+              let visit =
+                  pages
+                  |> List.map (fun page ->
+                      match page.Number with
+                      | 3 ->
+                          { page with
+                              Events = [ PartyMoved(cave, world.Party) ] }
+                      | 4 ->
+                          { page with
+                              Events = [ PartyMoved(here, world.Party) ] }
+                      | _ -> page)
+
+              Expect.isEmpty (Notebook.stranded visit) "the party went to the cave and came back"
+
+              // A second secret, written after page 5, has been out of reach for one page only.
+              let late =
+                  { far with
+                      Truth = "The wolf guards the keeper's grave" }
+
+              let grown =
+                  pages
+                  |> List.map (fun page ->
+                      if page.Number = 5 then
+                          { page with
+                              Plotted = Some { hidden with Secrets = [ far; late ] } }
+                      else
+                          page)
+
+              Expect.equal (Notebook.stranded grown) [ 0 ] "only the old secret"
+
+              // A found clue keeps its place: it is history.
+              let half =
+                  { hidden with
+                      Secrets =
+                          [ { far with
+                                Clues = [ { far.Clues[0] with FoundOn = Some 0 }; far.Clues[1] ] } ] }
+
+              let halfAfter = Notebook.advance (story half (quiet Notebook.strandedAfter)) Notebook.noAnswers
+
+              Expect.equal
+                  (halfAfter.Secrets[0].Clues |> List.map _.Site)
+                  [ AtPlace cave; Anywhere "" ]
+                  "the found clue stays where it was found"
+          }
+
           test "found clues and earned secrets are no longer on offer" {
               let withNotebook current = Evolve.fold world [ NotebookUpdated current ]
               let offered current = Notebook.cluesOnOffer (withNotebook current) |> List.map (fst >> _.Clue)
@@ -302,6 +432,121 @@ let tests =
 
               let moving = Notebook.advance (story both (quiet 3)) Notebook.noAnswers
               Expect.isEmpty moving.Pending "fresh prose is not a stall"
+          }
+
+          test "a stall is nudged once: the stuck pages after it bring no other complication (#164)" {
+              let slow = { clock with Every = 9 }
+
+              let ahead =
+                  { clock with
+                      Name = "The tide takes the wreck"
+                      Owner = None
+                      Filled = 1
+                      Every = 9 }
+
+              let both =
+                  { notebook with
+                      Clocks = [ slow; ahead ] }
+
+              for stuckPages in [ 3; 4 ] do
+                  let pages = story both [ for _ in 0..stuckPages -> [], loop ]
+                  Expect.equal (Pacing.stuckRun pages) stuckPages "the stall goes on"
+                  let after = Notebook.advance pages Notebook.noAnswers
+                  Expect.isEmpty after.Pending $"no note after {stuckPages} stuck pages"
+                  Expect.equal (after.Clocks |> List.map _.Filled) [ 0; 1 ] "no clock ticked"
+
+              let none = { notebook with Clocks = [] }
+              let bare = Notebook.advance (story none [ for _ in 0..3 -> [], loop ]) Notebook.noAnswers
+              Expect.isEmpty bare.Pending "nor a second complication from the scene"
+
+              // An unstuck page ends the stall; the next one is nudged again.
+              let second = story both [ [], loop; [], loop; [], loop; [], loop; [], fresh[0]; [], loop; [], loop ]
+              Expect.equal (Pacing.stuckRun second) 2 "a new stall, two pages long"
+
+              Expect.equal
+                  (Notebook.advance second Notebook.noAnswers).Pending
+                  [ Complication(Some "the buyer's cart arrives") ]
+                  "its own complication"
+          }
+
+          test "an agenda lasts only while its owner has a running clock (#164)" {
+              let wants = notebook.Agendas
+
+              let waiting = Notebook.advance (story notebook (quiet 1)) Notebook.noAnswers
+              Expect.equal waiting.Agendas wants "Tam's plan is running"
+
+              let nearlyDone =
+                  { notebook with
+                      Clocks = [ { clock with Filled = 2; Waited = 1 } ] }
+
+              let finished = Notebook.advance (story nearlyDone (quiet 1)) Notebook.noAnswers
+              Expect.isFalse (Notebook.running finished.Clocks[0]) "the plan is done"
+              Expect.isEmpty finished.Agendas "so what Tam wanted is over"
+
+              let world = Evolve.fold (Evolve.ofPages (story nearlyDone (quiet 1))) [ NotebookUpdated finished ]
+              Expect.isEmpty (Notebook.agendasHere world) "and the Resolver is no longer told it"
+
+              let killed =
+                  Notebook.advance (story notebook [ [ LifeChanged(tam, Dead) ], fresh[0] ]) Notebook.noAnswers
+
+              Expect.isEmpty killed.Agendas "a stopped clock's agenda goes too"
+
+              let twoPlans =
+                  { notebook with
+                      Clocks =
+                          [ { clock with Filled = 2; Waited = 1 }
+                            { clock with
+                                Name = "Tam buys the reeve's silence"
+                                Every = 9 } ] }
+
+              let oneLeft = Notebook.advance (story twoPlans (quiet 1)) Notebook.noAnswers
+              Expect.equal (oneLeft.Clocks |> List.map Notebook.running) [ false; true ] "one plan done, one running"
+              Expect.equal oneLeft.Agendas wants "Tam still has a plan"
+
+              let stray =
+                  { notebook with
+                      Agendas = wants.Add(CharacterId "wolf", "to be left alone") }
+
+              Expect.equal
+                  (Notebook.advance (story stray (quiet 1)) Notebook.noAnswers).Agendas
+                  wants
+                  "an agenda with no clock behind it is dropped"
+          }
+
+          test "the plotter is shown what is in play and the newest of what is finished (#164)" {
+              let earnedOn page : Secret =
+                  { secret with
+                      Truth = $"truth {page}"
+                      EarnedOn = Some page }
+
+              let finishedClock name : ProgressClock = { clock with Name = name; Filled = 3 }
+
+              let long =
+                  { notebook with
+                      Secrets = [ earnedOn 9; earnedOn 2; secret; earnedOn 30; earnedOn 4; earnedOn 12 ]
+                      Clocks =
+                          [ finishedClock "first"
+                            { clock with
+                                Name = "halted"
+                                Stopped = true }
+                            clock
+                            finishedClock "third"
+                            finishedClock "fourth" ] }
+
+              Expect.equal (Notebook.openSecrets long) [ secret ] "the one not yet earned"
+
+              Expect.equal
+                  (Notebook.pastSecrets long |> List.map _.Truth)
+                  [ "truth 9"; "truth 12"; "truth 30" ]
+                  "the three earned last, the newest last"
+
+              Expect.equal
+                  (Notebook.pastClocks long |> List.map _.Name)
+                  [ "halted"; "third"; "fourth" ]
+                  "the three finished last"
+
+              Expect.equal (Notebook.pastSecrets notebook) [] "none earned yet"
+              Expect.equal (Notebook.pastClocks notebook) [] "none finished yet"
           }
 
           test "an answered scene is closed and the plotter is asked for the next" {
@@ -479,4 +724,4 @@ let tests =
               && after.Secrets[0].Clues.Length = secret.Clues.Length
               && after.Clocks.Length = notebook.Clocks.Length
               && after.Clocks |> List.forall (fun moved -> moved.Filled >= 0 && moved.Filled <= moved.Steps.Length)
-              && after.Agendas = notebook.Agendas ]
+              && after.Agendas = (if Notebook.running after.Clocks[0] then notebook.Agendas else Map.empty) ]

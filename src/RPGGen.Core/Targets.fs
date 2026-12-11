@@ -307,6 +307,11 @@ let aimedAt (kind: ActionKind) =
     // A feature that strikes a foe (#27: Flurry of Blows).
     | UseFeature(_, Some target) when usableOf kind |> Option.exists (fun entry -> entry.Aim = Features.Foe) ->
         Some target
+    // A spell aimed against someone (#119): its first target.
+    | Cast _ ->
+        match harmfulCast kind with
+        | Some(target :: _) -> Some target
+        | _ -> None
     | _ -> None
 
 /// The named-target check on a list of actions: an attack, shove or grapple on someone the words do not name, when

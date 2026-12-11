@@ -39,8 +39,11 @@ let tests =
 
                       Expect.equal
                           (schema, prompt)
-                          (Schema.forType<Interpretation>(Schema.Ids.ofWorld world),
-                           Prompts.interpretUser slice item.Input)
+                          (let casters = Spellcasting.offeredCasters world item.Input world.Party
+
+                           // The request as #119 makes it: casts offered as before, no features.
+                           Schema.forType<Interpretation>((Schema.Ids.ofWorld world).offering world casters),
+                           Prompts.interpretUser slice item.Input + Prompts.spellNote world casters)
                           $"{name}: {item.Input}"
           }
 
@@ -55,8 +58,14 @@ let tests =
 
                       Expect.equal
                           (schema, prompt)
-                          (Schema.forType<Orders.RoundOrders> ids |> Schema.capTopList "Orders" ids.Members.Length,
-                           Prompts.ordersUser slice (Prompts.roundBlock world fight) item.Input)
+                          (let casters =
+                              Spellcasting.offeredCasters world item.Input (ids.Members |> List.map CharacterId)
+
+                           let cast = ids.offering world casters
+
+                           Schema.forType<Orders.RoundOrders> cast |> Schema.capTopList "Orders" ids.Members.Length,
+                           Prompts.ordersUser slice (Prompts.roundBlock world fight) item.Input
+                           + Prompts.spellNote world casters)
                           $"{name}: {item.Input}"
           }
 

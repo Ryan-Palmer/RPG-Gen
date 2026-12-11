@@ -24,6 +24,9 @@ type ActionKind =
     /// it (`Mechanics.useFeature`). The target is whom it is used on; none for the actor's own. Only in the schema
     /// when the player's words name a feature a member has (an empty enum drops it).
     | UseFeature of feature: FeatureId * target: CharacterId option
+    /// A spell the actor knows (#119), at its own level; code checks and rolls it (`Decide.cast`). No targets for a
+    /// spell on the caster alone. Only in the schema when a party member knows a spell (an empty enum drops it).
+    | Cast of spell: SpellId * targets: CharacterId list
     | TakeRest of kind: RestKind
     /// Talking, looking, moving somewhere safe, trivial acts.
     | NoRoll of reason: string
@@ -69,6 +72,13 @@ module ActionKinds =
     let isBonusFeature (kind: ActionKind) =
         usableOf kind |> Option.exists (fun entry -> entry.Timing = Features.BonusAction)
 
+    /// A spell aimed against its targets (`Spells.harms`): Some of its targets. Unknown spells harm
+    /// nobody here (`Decide.cast` refuses them).
+    let harmfulCast (kind: ActionKind) =
+        match kind with
+        | Cast(spell, targets) when Spells.tryFind (Id.spell spell) |> Option.exists Spells.harms -> Some targets
+        | _ -> None
+
 /// Party actions come from the Interpreter; in Phase 5 foes' actions (chosen by the model, rolled by code) use the
 /// same type, so a combat round is just a longer action list, stored in initiative order. The fight's order of battle
 /// (World.Combat) says whose side each actor is on.
@@ -93,6 +103,9 @@ module Orders =
         /// actor's own. Most features are Bonus Actions, and the member still has an action: `attack` is the foe they
         /// also strike this round with `weapon`, so one order per member stays (docs/design/class-features.md section 3).
         | UseFeature of feature: FeatureId * target: FighterId option * attack: TargetId option * weapon: ItemId option
+        /// A spell the actor knows (#119; §8.2), on anyone in the fight (an ally to heal, a foe), or nobody for a
+        /// spell on the caster alone.
+        | Cast of spell: SpellId * targets: FighterId list
         /// No advantage field (#116): the orders call set Disadvantage on all 37 round-page checks of the 9 Dec combat
         /// runs; code rolls them Normal, and conditions add their own (Checks).
         | Check of reason: string * check: CheckKind * difficulty: Difficulty
@@ -135,6 +148,7 @@ module Orders =
             match order.Kind with
             | OrderKind.Attack(target, weapon) -> Attack(Id.ofTarget target, weapon)
             | OrderKind.UseFeature(feature, target, _, _) -> UseFeature(feature, target |> Option.map Id.ofFighter)
+            | OrderKind.Cast(spell, targets) -> Cast(spell, targets |> List.map Id.ofFighter)
             | OrderKind.Check(reason, check, difficulty) -> Check(reason, check, difficulty, Normal)
             | OrderKind.Contest(check, opponent, opposing) -> Contest(check, Id.ofTarget opponent, opposing)
             | OrderKind.Dodge reason -> Dodge reason
