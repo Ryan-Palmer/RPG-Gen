@@ -82,11 +82,12 @@ let left (oneOver: bool) (over: Over) =
     else
         max 0 (over.Budget - over.Spent)
 
-/// A Hostile arrival the budget refused: a creature asked for Hostile with its stat block, or one asked to turn
-/// Hostile, with the attitude it has now.
+/// A Hostile arrival the budget refused: a creature asked for Hostile with its stat block, one asked to turn
+/// Hostile, with the attitude it has now, or a Hostile one asked to move to a place (#171), with the place's name.
 type Refused =
     | Created of name: string * statBlock: string
     | Turned of name: string * attitude: Attitude
+    | Moved of name: string * place: string
 
 /// The stat blocks a refusal offers instead (#169): those that fit in `left` XP, kin of the refused block first (a
 /// bandit for a bandit captain: a shared word in the key), then the strongest; at most four.
@@ -123,11 +124,14 @@ let refusal (oneOver: bool) (refused: Refused) (over: Over) =
                 $"{cannot}. Fix it one of three ways: (1) {indifferent}; or (2) keep Attitude Hostile and set StatBlock to one that fits in {left} XP: {named}; or (3) {leaveOut}"
         | Turned(name, attitude) ->
             $"{name} cannot turn Hostile ({over.Xp} XP): {leftHere}. Leave {name} {attitude}: a fight with them is the party's choice"
+        | Moved(name, place) ->
+            $"{name} cannot come Hostile to {place} ({over.Xp} XP): {leftHere}. Leave {name} where they are"
 
     let name =
         match refused with
         | Created(name, _)
-        | Turned(name, _) -> name
+        | Turned(name, _)
+        | Moved(name, _) -> name
 
     let limit =
         if not oneOver then
@@ -141,18 +145,27 @@ let refusal (oneOver: bool) (refused: Refused) (over: Over) =
       advice
       limit ]
 
-/// The Hostile arrivals on a page that broke the budget, in order, each with how: characters created Hostile, and those the page's
-/// accepted `SetAttitude ... Hostile` ops turned (not code's own: an attack, a fight's start). `before` is the world
-/// before the page.
+/// The Hostile arrivals on a page that broke the budget, in order, each with how: characters created Hostile, those the page's
+/// accepted `SetAttitude ... Hostile` ops turned, and Hostile ones its accepted `MoveCharacter` ops brought to a place
+/// (#171) (not code's own: an attack, a fight's start, a combatant's move). `before` is the world before the page.
 let overBudgetArrivals (tier: XpAward) (before: World) (page: Page) =
     let rejected = page.Rejected |> List.map _.Op
 
+    let accepted = page.Requested |> List.filter (fun op -> not (List.contains op rejected))
+
     let turned =
-        page.Requested
-        |> List.filter (fun op -> not (List.contains op rejected))
+        accepted
         |> List.choose (fun op ->
             match op with
             | SetAttitude(who, Hostile) -> Some who
+            | _ -> None)
+        |> Set.ofList
+
+    let moved =
+        accepted
+        |> List.choose (fun op ->
+            match op with
+            | MoveCharacter(who, _) -> Some who
             | _ -> None)
         |> Set.ofList
 
@@ -165,6 +178,14 @@ let overBudgetArrivals (tier: XpAward) (before: World) (page: Page) =
                     Some character
                 | AttitudeChanged(who, Hostile) when turned.Contains who ->
                     world.Characters.TryFind who |> Option.map (fun character -> { character with Attitude = Hostile })
+                | CharacterMoved(who, toward) when moved.Contains who ->
+                    world.Characters.TryFind who
+                    |> Option.filter (fun character ->
+                        character.Kind = NonPlayer
+                        && character.Attitude = Hostile
+                        && character.Life = Alive
+                        && character.Location <> toward)
+                    |> Option.map (fun character -> { character with Location = toward })
                 | _ -> None
 
             let found =

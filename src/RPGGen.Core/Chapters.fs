@@ -108,21 +108,44 @@ let private step (walk: Walk) (page: Page) : Walk =
         | Some title -> (page.Number, written page title) :: walk.Begun
         | None -> walk.Begun }
 
+let private walk (pages: Page list) =
+    pages
+    |> List.fold
+        step
+        { World = Evolve.empty
+          Visited = Set.empty
+          Previous = []
+          Begun = [] }
+
+/// Whether the page after `pages` begins a chapter, as far as is known before it is written (#171).
+[<RequireQualifiedAccess>]
+type Next =
+    /// It does: it is the opening, or it follows a page on which a fight ended or a quest was completed (rules 2, 3).
+    | Begins
+    /// Only if it brings the party to a place not in `visited` (rule 1).
+    | OnNewPlace of visited: Set<LocationId>
+    /// It does not: the chapter is too short, or a fight runs.
+    | Continues
+
+/// Whether the page after `pages` (the story so far) begins a chapter: the rules of `ofPages`, for a page not yet written.
+let next (pages: Page list) : Next =
+    let walked = walk pages
+
+    match walked.Begun, List.tryLast pages with
+    | [], _
+    | _, None -> Next.Begins
+    | (first, _) :: _, Some last when last.Number + 1 - first >= minPages && walked.World.Combat.IsNone ->
+        match breakTitle walked.World walked.World walked.Visited walked.Previous [] with
+        | Some _ -> Next.Begins
+        | None -> Next.OnNewPlace walked.Visited
+    | _ -> Next.Continues
+
 /// The story's chapters, in order, from its pages (with their events: call before `StoryView.forPlayers`).
 let ofPages (pages: Page list) : ChapterView list =
     match List.tryLast pages with
     | None -> []
     | Some last ->
-        let begun =
-            pages
-            |> List.fold
-                step
-                { World = Evolve.empty
-                  Visited = Set.empty
-                  Previous = []
-                  Begun = [] }
-            |> _.Begun
-            |> List.rev
+        let begun = (walk pages).Begun |> List.rev
 
         let lasts = (begun |> List.tail |> List.map (fun (first, _) -> first - 1)) @ [ last.Number ]
 
