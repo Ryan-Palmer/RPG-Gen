@@ -24,6 +24,7 @@ let private page number (summary: string) (beat: string) events : Page =
       ChapterTitle = None
       Chronicle = None
       Plotted = None
+      Cast = None
       FirstOps = None
       FirstRejected = None
       Events = events

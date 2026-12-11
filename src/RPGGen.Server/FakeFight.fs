@@ -121,6 +121,7 @@ let private page
       ChapterTitle = None
       Chronicle = None
       Plotted = None
+      Cast = None
       FirstOps = None
       FirstRejected = None
       Events = script.Events

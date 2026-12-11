@@ -154,6 +154,7 @@ let tests =
                     ChapterTitle = None
                     Chronicle = None
                     Plotted = None
+                    Cast = None
                     FirstOps = None
                     FirstRejected = None
                     Events = [ RoundBegan 3 ]

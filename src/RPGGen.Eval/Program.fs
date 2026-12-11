@@ -201,10 +201,13 @@ let askLabelled (args: string list) =
             return 0
     }
 
-/// The picture cast set (#183; docs/evals.md "Picture cast"): today's name match, no model.
+/// The picture cast set (#183; docs/evals.md "Picture cast"): today's name match (no model), or with `--ask` the
+/// cast question to the loaded model, `--repeats` times.
 let pictureCast (args: string list) =
     task {
         let label = flag "--label" args |> Option.defaultValue "cast"
+        let ask = List.contains "--ask" args
+        let repeats = if ask then flag "--repeats" args |> Option.map int |> Option.defaultValue 2 else 1
         let items = PictureCast.load (Path.Combine(repoRoot, "evals", "labelled", "cast.json"))
 
         match PictureCast.stories repoRoot items with
@@ -221,9 +224,47 @@ let pictureCast (args: string list) =
 
                 let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
                 let folder = Path.Combine(repoRoot, "evals", "runs", runId)
-                printfn "cast run %s: %d items, name match" runId items.Length
-                let! outcomes = PictureCast.run PictureCast.byName cases 1
-                let summary = PictureCast.write folder runId "name" None None outcomes
+
+                let! summary =
+                    if ask then
+                        task {
+                            use http = Cassette.httpClient Cassette.Live
+                            let engine = Pipeline.create http Llm.defaults
+                            let! mode = ModelGuard.detect "before the run"
+                            let! model = Runner.loadedModel http
+                            let odds = Pipeline.castOdds engine
+
+                            let guarded rule question ct =
+                                task {
+                                    do! ModelGuard.ensure (ModelGuard.live mode) "before a question"
+                                    return! odds rule question ct
+                                }
+
+                            printfn
+                                "cast run %s: %d items x %d repeats, the question; model %A"
+                                runId
+                                items.Length
+                                repeats
+                                model
+
+                            let! outcomes = PictureCast.run (PictureCast.asking guarded) cases repeats
+
+                            return
+                                PictureCast.write
+                                    folder
+                                    runId
+                                    "ask"
+                                    (Some(ModelGuard.recorded mode))
+                                    (Some model)
+                                    outcomes
+                        }
+                    else
+                        task {
+                            printfn "cast run %s: %d items, name match" runId items.Length
+                            let! outcomes = PictureCast.run PictureCast.byName cases 1
+                            return PictureCast.write folder runId "name" None None outcomes
+                        }
+
                 printfn "\n%s" (JsonSerializer.Serialize(summary, Runner.reportOptions))
                 printfn "written: %s" folder
                 return 0

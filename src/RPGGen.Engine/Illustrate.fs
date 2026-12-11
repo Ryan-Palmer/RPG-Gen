@@ -373,12 +373,44 @@ let private presentInOrder (world: World) =
 /// may not show (docs/design/picture-cast.md, #183).
 let outsideParty (world: World) = presentInOrder world |> List.filter (standing world >> not)
 
-/// The page image's cast, in reference order: the people present whom the shot names, then party members present
-/// and able (unnamed), at most `maxCast`. Nobody else: an unnamed bystander or a fallen member is not drawn.
-let cast (world: World) (shot: string) =
-    let named, unnamed = presentInOrder world |> List.partition (namedInShot shot)
-    let standingParty = unnamed |> List.filter (standing world)
-    named @ standingParty |> List.truncate maxCast
+/// The page image's cast, in reference order, at most `maxCast`. `chosen` is the cast question's answer (#183,
+/// `Page.Cast`): with it, the standing party (sheet order) and the chosen people present outside it, who keep their
+/// places when the party would fill them. Without it (older pages, the question off or unanswered), the people
+/// present whom the shot names, then the standing party unnamed. Nobody else: an unnamed bystander or a fallen member
+/// who is neither chosen nor named is not drawn.
+let cast (world: World) (shot: string) (chosen: CharacterId list option) =
+    match chosen with
+    | Some ids ->
+        let others =
+            outsideParty world
+            |> List.filter (fun character -> List.contains character.Id ids)
+            |> List.truncate maxCast
+
+        let party =
+            presentInOrder world |> List.filter (standing world) |> List.truncate (maxCast - others.Length)
+
+        party @ others
+    | None ->
+        let named, unnamed = presentInOrder world |> List.partition (namedInShot shot)
+        let standingParty = unnamed |> List.filter (standing world)
+        named @ standingParty |> List.truncate maxCast
+
+/// The share of YES in one order's odds, over YES and NO, when they hold at least half the mass.
+let private yesShare (answers: Map<string, float>) =
+    let get answer = answers.TryFind answer |> Option.defaultValue 0.0
+    let mass = get "YES" + get "NO"
+    if mass < 0.5 then None else Some(get "YES" / mass)
+
+/// The cast question's answer from each person's odds in every order (#183): a person is chosen when the mean YES
+/// share over the orders is at least 0.5. None when any person's odds are missing in some order: the page keeps the
+/// name match.
+let chosenFrom (odds: (CharacterId * Map<string, float> option list) list) =
+    odds
+    |> List.traverseOptionM (fun (id, answers) ->
+        match answers |> List.map (Option.bind yesShare) |> List.sequenceOptionM with
+        | Some(_ :: _ as shares) -> Some(id, List.average shares >= 0.5)
+        | _ -> None)
+    |> Option.map (List.filter snd >> List.map fst)
 
 /// The page's shot, or for the opening page (which has none) the party arriving at the starting place.
 let shotOf (page: Page) (world: World) =
@@ -633,7 +665,10 @@ let private illustrate client (folder: string) (story: Store.Story) (number: int
         let world = worldAt story.Pages number
         let style = styleFor story.Header.Style world.Bible
         let shot = shotOf page world
-        let! cast, portraitSeconds, references = sit client folder story style number (cast world shot.Shot) ct
+
+        let! cast, portraitSeconds, references =
+            sit client folder story style number (cast world shot.Shot page.Cast) ct
+
         let width, height = pageSize
 
         let picture: Picture =

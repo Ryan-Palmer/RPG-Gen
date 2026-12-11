@@ -126,10 +126,23 @@ type Chooser = World -> string -> Task<Choice>
 let byName: Chooser =
     fun world shot ->
         Task.FromResult
-            { Cast = Illustrate.cast world shot
+            { Cast = Illustrate.cast world shot None
               Asked = false
               Answered = false
               Seconds = 0.0 }
+
+/// The cast question (#183): `odds` asks one yes/no question in both orders (Pipeline.castOdds, or a fake).
+let asking odds : Chooser =
+    fun world shot ->
+        task {
+            let! chosen, seconds = Pipeline.castQuestion odds world shot Threading.CancellationToken.None
+
+            return
+                { Cast = Illustrate.cast world shot chosen
+                  Asked = true
+                  Answered = chosen.IsSome
+                  Seconds = seconds }
+        }
 
 type Outcome =
     { Key: string

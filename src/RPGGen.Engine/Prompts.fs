@@ -1648,6 +1648,24 @@ let hinderQuestion (clock: ProgressClock) (input: string) (beat: string) (order:
         "the plan goes on as before"
         order
 
+/// The cast question (#183, docs/design/picture-cast.md): is this person in the page's picture? Asked after the page,
+/// once for each person present outside the standing party, in both option orders.
+let castRule =
+    "You help illustrate a D&D storybook. You read the illustrator's shot for one picture and say whether one person is in it."
+
+/// `look` is the person's whole text (Illustrate.looks).
+let castQuestion (name: string) (look: string) (shot: string) (order: string list) =
+    let options = Map [ "YES", $"the shot shows {name}"; "NO", $"the shot leaves {name} out" ]
+
+    String.concat
+        "\n"
+        [ yield $"The shot: {shot}"
+          yield $"The person: {name}. {look}"
+          yield
+              $"Is {name} in this picture? They are in it when the shot shows them by name, by role or by description, even small or in the background. They are not in it when the shot leaves them out, or shows only their eyes, a hand or a thing of theirs."
+          yield! optionLines options order
+          yield oneWord order ]
+
 /// The Resolver's note from the DM's notebook, appended after its request on a turn page (never in a fight, never in
 /// the state slice, which the Interpreter and Narrator also read). `world` and `pages`: before the page being written.
 /// Code decides every line: the scene and whether it has run long, the clues whose site is present, the truths
