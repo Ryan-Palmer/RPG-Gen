@@ -505,8 +505,50 @@ let tests =
 
               Expect.equal
                   (crowd |> List.map _.Name)
-                  [ "Sailor1"; "Sailor2"; "Sailor3"; "Sailor4" ]
-                  "the chosen keep their places"
+                  [ "Mira"; "Bram"; "Sailor1"; "Sailor2" ]
+                  "the party first; the chosen fill the places left"
+
+              let fullParty =
+                  { opened with
+                      Party = opened.Party @ [ CharacterId "pip"; CharacterId "hilde" ] }
+                  |> withCharacters
+                      [ { npc "pip" "Pip" "a halfling" with
+                            Kind = PlayerCharacter }
+                        { npc "hilde" "Hilde" "a dwarf" with
+                            Kind = PlayerCharacter }
+                        guard ]
+
+              Expect.equal
+                  (cast fullParty "A burly man bars the way" (Some [ CharacterId "guard" ]) |> List.map _.Name)
+                  [ "Mira"; "Bram"; "Pip"; "Customs Guard" ]
+                  "a party of four keeps one place for the chosen"
+
+              Expect.equal
+                  (cast fullParty "A wide shot" (Some []) |> List.map _.Name)
+                  [ "Mira"; "Bram"; "Pip"; "Hilde" ]
+                  "nobody chosen: the whole party"
+          }
+
+          test "a page's cast answer survives the page log and reaches the picture's cast (#183)" {
+              let guard = npc "guard" "Customs Guard" "a guard"
+              let world = opened |> withCharacters [ guard ]
+
+              let page =
+                  { pageOf 1 [] None with
+                      Cast = Some [ CharacterId "guard" ] }
+
+              let line = Json.serialize page
+              let back = Json.deserialize<Page> line |> Result.defaultWith failwith
+              Expect.equal back.Cast page.Cast "Cast round-trips"
+
+              Expect.equal
+                  (cast world "A burly man bars the way" back.Cast |> List.map _.Name)
+                  [ "Mira"; "Bram"; "Customs Guard" ]
+                  "the stored answer casts the guard"
+
+              let old = Json.deserialize<Page>(Json.serialize (pageOf 1 [] None))
+              Expect.equal (old |> Result.map _.Cast) (Ok None) "a page without it reads None"
+              Expect.isFalse ((Json.serialize (pageOf 1 [] None)).Contains "\"Cast\"") "None is not written"
           }
 
           test "the cast question's answer from odds (#183): mean YES share over the orders, None when any is missing" {

@@ -41,12 +41,17 @@ fallen party member is outside the standing party, so the question decides wheth
 - `Page.Cast: CharacterId list option` (Core). The people outside the standing party whom the question put in
   the picture, in sheet order. `None`: not asked (older pages, the switch off, or a question with no answer).
   Missing reads as None, so every stored page still loads.
-- `Illustrate.cast world shot chosen` (Engine, still pure). With `Some ids`: the chosen people present (at most
-  `maxCast`), then the standing party up to `maxCast`, party first in reference order. With `None`: today's
-  name match. Old pages and the frozen picture set keep their casts.
-  - One small difference: with a party of four and someone else chosen, the last party member in sheet order is
-    left out. Today the last unnamed one is. Every scenario party has two members.
-- `Pipeline.castQuestion` (Engine). It asks the questions, and the turn calls it when the switch is on.
+- `Illustrate.cast world shot chosen` (Engine, still pure). With `Some ids`: the standing party (sheet order),
+  then the chosen people present outside it in the places left, at most `maxCast` (4) in all. At least one chosen
+  person always gets a place, so a party of four then loses its last member. With `None`: today's name match.
+  Old pages and the frozen picture set keep their casts.
+  - Why the party first: in the combat run `20261211-171116-combat27-head`, 33 of 90 turn pages had three or four
+    people outside the party present. Today an unnamed party can be pushed out by four named foes; with this
+    rule the heroes stay in their own picture. Reference order is party first; it is not measured.
+  - Cost: one question in two orders per person outside the party; that run averages 2.1 such people a page
+    (about four one-token calls), the dead included (0.3 a page), since a body can be in a shot.
+- `Pipeline.castQuestion` (Engine). It asks the questions, and the turn calls it when the switch is on. Its
+  seconds go in the page's `cast` timing, which `RPGGen.Eval latency` does not list yet (no budget).
   `Engine.CastQuestion: bool` is off by default, so every request is as before and the compass and skirmish
   cassettes replay. The page gets a `cast` timing (seconds) when the question ran.
 - When nobody outside the standing party is present, nothing is asked and `Page.Cast` is `Some []`.

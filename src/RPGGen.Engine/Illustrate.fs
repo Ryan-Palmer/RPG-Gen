@@ -374,22 +374,19 @@ let private presentInOrder (world: World) =
 let outsideParty (world: World) = presentInOrder world |> List.filter (standing world >> not)
 
 /// The page image's cast, in reference order, at most `maxCast`. `chosen` is the cast question's answer (#183,
-/// `Page.Cast`): with it, the standing party (sheet order) and the chosen people present outside it, who keep their
-/// places when the party would fill them. Without it (older pages, the question off or unanswered), the people
-/// present whom the shot names, then the standing party unnamed. Nobody else: an unnamed bystander or a fallen member
-/// who is neither chosen nor named is not drawn.
+/// `Page.Cast`): with it, the standing party (sheet order), then the chosen people present outside it in the places
+/// left, and always at least one of them when any is chosen (a party of four then loses its last member). Without it
+/// (older pages, the question off or unanswered), the people present whom the shot names, then the standing party
+/// unnamed. Nobody else: an unnamed bystander or a fallen member who is neither chosen nor named is not drawn.
 let cast (world: World) (shot: string) (chosen: CharacterId list option) =
     match chosen with
     | Some ids ->
-        let others =
-            outsideParty world
-            |> List.filter (fun character -> List.contains character.Id ids)
-            |> List.truncate maxCast
+        let party = presentInOrder world |> List.filter (standing world)
 
-        let party =
-            presentInOrder world |> List.filter (standing world) |> List.truncate (maxCast - others.Length)
+        let picked = outsideParty world |> List.filter (fun character -> List.contains character.Id ids)
 
-        party @ others
+        let others = picked |> List.truncate (max (min 1 picked.Length) (maxCast - party.Length))
+        (party |> List.truncate (maxCast - others.Length)) @ others
     | None ->
         let named, unnamed = presentInOrder world |> List.partition (namedInShot shot)
         let standingParty = unnamed |> List.filter (standing world)
