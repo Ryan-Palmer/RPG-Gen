@@ -232,24 +232,43 @@ let rememberStep (recaller: Recall.Recaller) (story: string) (log: int -> string
         return pages |> withTiming "remember" seconds
     }
 
+/// A run's story header for one scenario and seed. `difficulty` (#154, `run --difficulty`): None unless asked for,
+/// so a plain run plays as before (the budget's High tier, death saves, morale at half HP, DCs as picked).
+let header (difficulty: StoryDifficulty option) (scenario: Scenario) (seed: int) =
+    { LogVersion = Store.currentLogVersion
+      Id = $"{scenario.Name}-s{seed}"
+      Title = Samples.openings[scenario.Opening].Bible.Title
+      Seed = uint64 seed
+      Created = DateTimeOffset.UnixEpoch
+      Parent = None
+      Style = None
+      Difficulty = difficulty }
+
+/// `run --difficulty gentle|normal|hard` (#154), any case; no flag is None. Anything else is an error.
+let difficultyOf (flagValue: string option) =
+    match flagValue |> Option.map _.ToLowerInvariant() with
+    | None -> Ok None
+    | Some "gentle" -> Ok(Some StoryDifficulty.Gentle)
+    | Some "normal" -> Ok(Some StoryDifficulty.Normal)
+    | Some "hard" -> Ok(Some StoryDifficulty.Hard)
+    | Some other -> Error $"unknown difficulty '{other}': gentle, normal or hard"
+
 /// Play one scenario with one seed: its pages, failed turns and transport retries. A story whose opening fails
 /// (after the retry) has no pages, and counts the opening and every turn as failed turns; the run goes on. A
 /// player-bot that gives no input (after runJson's one resample) costs that turn, counted as a failed turn. With
 /// `chronicle` (#29), after each page that makes an entry due the chronicler writes it onto that page, as the server
 /// does (Chronicles.recorder); a failed entry is logged and is due again after the next page.
-let playOne (engine: Pipeline.Engine) (chronicle: bool) (scenario: Scenario) (seed: int) (log: string -> unit) =
+let playOne
+    (engine: Pipeline.Engine)
+    (chronicle: bool)
+    (difficulty: StoryDifficulty option)
+    (scenario: Scenario)
+    (seed: int)
+    (log: string -> unit)
+    =
     task {
         let opening = Samples.openings[scenario.Opening]
-
-        let header =
-            { LogVersion = Store.currentLogVersion
-              Id = $"{scenario.Name}-s{seed}"
-              Title = opening.Bible.Title
-              Seed = uint64 seed
-              Created = DateTimeOffset.UnixEpoch
-              Parent = None
-              Style = None
-              Difficulty = None }
+        let header = header difficulty scenario seed
 
         let ignoreEvent (_: Pipeline.TurnEvent) = ()
 
@@ -899,6 +918,8 @@ type Arm =
         /// Retrieval (#31): the Resolver's slice ends with the older records closest to the action. Needs the
         /// embedder loaded in LM Studio.
         Recall: bool
+        /// The story difficulty every story is played at (#154): None unless `--difficulty` is given.
+        Difficulty: StoryDifficulty option
     }
 
 let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
@@ -928,13 +949,20 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
 
         let! mode = ModelGuard.detect "before the run"
 
+        // The mode on disk from the start, so `latency` can tell an unfinished run's mode (#173).
+        File.WriteAllText(
+            Path.Combine(folder, "settings.json"),
+            JsonSerializer.Serialize(ModelGuard.recorded mode, reportOptions)
+        )
+
         if arm.Recall then
             do! ModelGuard.ensureHas Recall.model "before the run"
 
         let! model = loadedModel http
+        let difficultyName = arm.Difficulty |> Option.map string |> Option.defaultValue "none"
 
         log
-            $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; mode {ModelGuard.modeName mode}; worn note {wornNote}; chronicle {chronicle}; notebook {arm.Notebook}; fail forward {arm.FailForward}; recall {arm.Recall}"
+            $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; mode {ModelGuard.modeName mode}; worn note {wornNote}; chronicle {chronicle}; notebook {arm.Notebook}; fail forward {arm.FailForward}; recall {arm.Recall}; difficulty {difficultyName}"
 
         match model with
         | Some(_, context) when context > 0 && context < (ModelGuard.settings mode).Context ->
@@ -950,7 +978,7 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
             |> TaskSeq.mapAsync (fun (scenario, seed) ->
                 task {
                     do! ModelGuard.ensure (ModelGuard.live mode) $"before {scenario.Name} seed {seed}"
-                    let! pages, failures, retries = playOne engine chronicle scenario seed log
+                    let! pages, failures, retries = playOne engine chronicle arm.Difficulty scenario seed log
 
                     for page in pages do
                         File.AppendAllText(
@@ -991,6 +1019,8 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
                Chronicle = chronicle
                Notebook = arm.Notebook
                FailForward = arm.FailForward
+               // #154: omitted when the run had no `--difficulty`.
+               Difficulty = arm.Difficulty
                Recall =
                 engine.Recall
                 |> Option.map (fun recaller ->

@@ -415,6 +415,113 @@ let tests =
               Expect.isFalse (Encounter.allowanceUsed High cave) "a new chapter"
           }
 
+          test "a Hostile foe moved in is an arrival: eight bandits from the cave cannot join eight here (#171)" {
+              // Eight bandits (25 XP each) Hostile at the cave and eight here: 200 XP at each place, the budget.
+              let cave = LocationId "ledge-cave"
+
+              let bandits (place: string) =
+                  [ "Ash"; "Birch"; "Cedar"; "Elm"; "Fir"; "Hazel"; "Oak"; "Yew" ]
+                  |> List.map (fun name ->
+                      match hostile $"{name} of {place}" (Some "bandit") with
+                      | CreateCharacter spec -> CreateCharacter { spec with Place = Place place }
+                      | other -> other)
+
+              let gathered, _, rejected =
+                  Decide.applyOps (budgetCtx (Decide.Budget.Strict High)) world (bandits "ledge-cave" @ bandits "here")
+
+              Expect.isEmpty rejected $"200 XP at each place fits: {rejected}"
+
+              let moves =
+                  gathered.Characters.Values
+                  |> Seq.filter (fun character -> character.Location = cave && character.Attitude = Hostile)
+                  |> Seq.map (fun character -> MoveCharacter(character.Id, Place "here"))
+                  |> Seq.toList
+
+              Expect.equal moves.Length 8 "eight at the cave"
+
+              let moved (budget: Decide.Budget) =
+                  let after, events, rejected = Decide.applyOps (budgetCtx budget) gathered moves
+
+                  let here = Encounter.foesAt after after.PartyLocation |> List.sumBy Encounter.xp
+
+                  events.Length, rejected, here
+
+              let strictMoves, strictRejected, strictHere = moved (Decide.Budget.Strict High)
+              Expect.equal strictMoves 0 "Strict: none comes"
+              Expect.equal strictRejected.Length 8 "each move refused"
+              Expect.equal strictHere 200 "the foes here stay at the budget"
+
+              let partyPlace = gathered.Locations[gathered.PartyLocation].Name
+
+              Expect.stringContains
+                  strictRejected.Head.Errors[1]
+                  $"cannot come Hostile to {partyPlace} (25 XP): 0 XP are left"
+                  "the move's refusal"
+
+              let oneOverMoves, oneOverRejected, oneOverHere = moved (Decide.Budget.OneOver High)
+              Expect.equal oneOverMoves 1 "OneOver: the chapter's one foe over the budget comes"
+              Expect.equal oneOverRejected.Length 7 "the rest are refused"
+              Expect.equal oneOverHere 225 "200 + 25, within the 300 ceiling"
+
+              // A page with that move counts as the chapter's arrival over the budget.
+              let _, moveEvents, _ = Decide.applyOps (ctx [ 4 ]) gathered [ moves.Head ]
+              let movePage = page 1 [ moves.Head ] moveEvents
+
+              Expect.equal
+                  (Encounter.overBudgetArrivals High gathered movePage).Length
+                  1
+                  "the move is found on its page"
+
+              // A move that is not Hostile, or within the budget, is not checked.
+              let quiet, _, _ = Decide.applyOps (ctx [ 4 ]) world [ npc "Pilgrim" (Some "bandit-captain") ]
+
+              let pilgrim = quiet.Characters.Values |> Seq.find (fun character -> character.Name = "Pilgrim") |> _.Id
+
+              Expect.isEmpty
+                  (errorsOf (Decide.Budget.Strict High) quiet (MoveCharacter(pilgrim, Place "ledge-cave")))
+                  "an Indifferent captain may walk anywhere"
+          }
+
+          test "the page that begins a new chapter has its allowance back (#171)" {
+              let opening = [ page 0 [] setupEvents ]
+              let withCaptain = played opening [ hostile "Captain Vell" (Some "bandit-captain") ]
+              let quiet = played (played withCaptain []) []
+
+              // Page 4 climbs to the cave, a place the party has never stood in, then a scout and a brown bear come
+              // Hostile: 300 XP, within the ceiling of chapter II's one foe over the budget.
+              let climb =
+                  [ MoveParty(LocationId "ledge-cave")
+                    hostile "Scout" (Some "scout")
+                    hostile "Brown Bear" (Some "brown-bear") ]
+
+              let budget = Decide.budgetFor High quiet
+              Expect.isTrue budget.IsStrictUntilNewPlace "chapter I's allowance is used, until a new place"
+              let before = quiet |> List.fold (fun current page -> Evolve.fold current page.Events) Evolve.empty
+              let _, _, rejected = Decide.applyOps (budgetCtx budget) before climb
+              Expect.isEmpty rejected "the new place restores the allowance"
+
+              let _, _, strict = Decide.applyOps (budgetCtx (Decide.Budget.Strict High)) before climb
+              Expect.equal strict.Length 1 "Strict alone refuses the bear"
+
+              // Without the climb, the bear is still refused on the same page.
+              let _, _, stay =
+                  Decide.applyOps
+                      (budgetCtx budget)
+                      before
+                      [ hostile "Scout" (Some "scout"); hostile "Brown Bear" (Some "brown-bear") ]
+
+              Expect.isNonEmpty (Encounter.foesAt before before.PartyLocation |> List.map _.Name) "the captain is here"
+              Expect.equal stay.Length 2 "beside the captain neither fits"
+
+              // A chapter that follows a fight's end begins on the page itself (rule 2): the allowance is back.
+              let fought = (played withCaptain []) @ [ page 3 [] [ FightEnded FightEnd.Won ] ]
+              Expect.isTrue (Decide.budgetFor High fought).IsOneOver "after a fight: a new chapter"
+
+              // Too soon for a new chapter (three pages a chapter): Strict.
+              Expect.isTrue (Decide.budgetFor High withCaptain).IsStrict "page 2 is still chapter I"
+              Expect.isTrue (Decide.budgetFor High opening).IsOneOver "nothing used yet"
+          }
+
           test "the scenario's own foes on the opening page do not use the allowance" {
               let _, events, _ = Decide.applyOps (ctx [ 4 ]) world [ hostile "Captain Vell" (Some "bandit-captain") ]
 

@@ -53,7 +53,14 @@ let tests =
     testList
         "skirmish (cassette)"
         [ testTask "a party attack starts a fight that plays to its end" {
-              let! pages = playAll ()
+              let! all = playAll ()
+
+              // The party's fight: up to the page it ends on, and the page after. The script's later lines may meet a
+              // new foe the Resolver brings in (since #27's Sneak Attack the fight ends by round 3, and the 10 Dec
+              // recording's leftover "We keep fighting." met a Shadow Wolf): that is another fight.
+              let ended = all |> List.findIndex (fun page -> page.Events |> List.exists _.IsFightEnded)
+              Expect.isLessThan ended (all.Length - 1) "the fight ends before the script does"
+              let pages = all |> List.take (ended + 2)
               let events = pages |> List.collect _.Events
               let rounds = pages |> List.filter _.Round.IsSome
               Expect.equal (events |> List.filter _.IsFightBegan |> List.length) 1 "one fight began"
@@ -61,8 +68,8 @@ let tests =
               Expect.isGreaterThanOrEqual rounds.Length 2 "at least two round pages"
               Expect.equal pages[1].Round (Some 1) "the attack's page is round 1"
               Expect.equal (rounds |> List.choose _.Round) [ 1 .. rounds.Length ] "rounds in order"
-              Expect.isNone (Evolve.ofPages pages).Combat "no fight runs at the end"
-              Expect.isNone (List.last pages).Round "the last page is after the fight"
+              Expect.isNone (Evolve.ofPages pages).Combat "no fight runs after it"
+              Expect.isNone (List.last pages).Round "the next page is after the fight"
           }
 
           testTask "round pages keep every invariant, carry their counts, and take no harm or XP from the Resolver" {

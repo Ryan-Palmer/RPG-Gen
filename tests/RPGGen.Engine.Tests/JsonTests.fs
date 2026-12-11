@@ -121,6 +121,11 @@ let tests =
 
               pinned (FightEnded FightEnd.Won) """{"FightEnded":{"ending":"Won"}}"""
 
+              // A fight's round timer carried to the clock (#142).
+              pinned
+                  (ConditionTimed(mira, Poisoned, GameTime 1062))
+                  """{"ConditionTimed":{"who":"mira","condition":"Poisoned","until":1062}}"""
+
               let roll =
                   { Faces = [ 9 ]
                     Kept = 9

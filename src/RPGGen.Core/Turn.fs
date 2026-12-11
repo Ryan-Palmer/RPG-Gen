@@ -24,6 +24,10 @@ type ActionKind =
     /// Opposed roll, e.g. Stealth against a guard's Perception, Athletics against Athletics to grapple.
     | Contest of check: CheckKind * opponent: CharacterId * opposing: CheckKind
     | Attack of target: CharacterId * weapon: ItemId option // None = unarmed strike or natural weapon
+    /// A class feature the actor has (#27, docs/design/class-features.md), by its key; code checks the uses and rolls
+    /// it (`Mechanics.useFeature`). The target is whom it is used on; none for the actor's own. Only in the schema
+    /// when the player's words name a feature a member has (an empty enum drops it).
+    | UseFeature of feature: FeatureId * target: CharacterId option
     /// A spell the actor knows (#119), at its own level; code checks and rolls it (`Decide.cast`). No targets for a
     /// spell on the caster alone. Only in the schema when a party member knows a spell (an empty enum drops it).
     | Cast of spell: SpellId * targets: CharacterId list
@@ -62,6 +66,17 @@ module ActionKinds =
         | Attack _ -> true
         | _ -> false
 
+    /// The feature a use asks for (`Features.usable`), if the key is one.
+    let usableOf (kind: ActionKind) =
+        match kind with
+        | UseFeature(feature, _) -> Features.tryUsable (Id.feature feature)
+        | _ -> None
+
+    /// A feature used as a Bonus Action (SRD 5.2.1): in a round it is played beside the member's action, not in its
+    /// place (docs/design/class-features.md section 3).
+    let isBonusFeature (kind: ActionKind) =
+        usableOf kind |> Option.exists (fun entry -> entry.Timing = Features.BonusAction)
+
     /// A spell aimed against its targets (`Spells.harms`): Some of its targets. Unknown spells harm
     /// nobody here (`Decide.cast` refuses them).
     let harmfulCast (kind: ActionKind) =
@@ -89,6 +104,10 @@ module Orders =
     [<RequireQualifiedAccess>]
     type OrderKind =
         | Attack of target: TargetId * weapon: ItemId option
+        /// A class feature the actor has (#27), on anyone in the fight (an ally to heal, a foe), or nobody for the
+        /// actor's own. Most features are Bonus Actions, and the member still has an action: `attack` is the foe they
+        /// also strike this round with `weapon`, so one order per member stays (docs/design/class-features.md section 3).
+        | UseFeature of feature: FeatureId * target: FighterId option * attack: TargetId option * weapon: ItemId option
         /// A spell the actor knows (#119; §8.2), on anyone in the fight (an ally to heal, a foe), or nobody for a
         /// spell on the caster alone.
         | Cast of spell: SpellId * targets: FighterId list
@@ -133,6 +152,7 @@ module Orders =
         let kind =
             match order.Kind with
             | OrderKind.Attack(target, weapon) -> Attack(Id.ofTarget target, weapon)
+            | OrderKind.UseFeature(feature, target, _, _) -> UseFeature(feature, target |> Option.map Id.ofFighter)
             | OrderKind.Cast(spell, targets) -> Cast(spell, targets |> List.map Id.ofFighter)
             | OrderKind.Check(reason, check, difficulty) -> Check(reason, check, difficulty, Normal, None)
             | OrderKind.Contest(check, opponent, opposing) -> Contest(check, Id.ofTarget opponent, opposing)
@@ -145,6 +165,18 @@ module Orders =
         { Actor = Id.ofMember order.Actor
           Intent = order.Intent
           Kind = kind }
+
+    /// The stored actions for a party order: `toAction`, and for a feature order that names a foe to strike as well,
+    /// that attack as a second action (the round plays a Bonus Action feature beside the member's action).
+    let toActions (order: Order) : PlannedAction list =
+        let first = toAction order
+
+        match order.Kind with
+        | OrderKind.UseFeature(_, _, Some attack, weapon) ->
+            [ first
+              { first with
+                  Kind = Attack(Id.ofTarget attack, weapon) } ]
+        | _ -> [ first ]
 
 // ---------- Mechanics (code) ----------
 

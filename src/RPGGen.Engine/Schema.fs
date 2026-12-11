@@ -40,6 +40,9 @@ type Ids =
         /// `ObstacleId` (#135): the things here that the player's words name or that hold a DC (`Obstacles.offered`).
         /// Empty on most turns, and then a field of this type is left out of its object.
         Obstacles: string list
+        /// `FeatureId`: the class features offered this turn (#27; `withFeatures`, from `ClassFeatures.offered`), each
+        /// once, sorted. Empty unless offered, which drops the feature kind and leaves the schema as it was before.
+        Features: string list
     }
 
     static member Empty =
@@ -55,7 +58,8 @@ type Ids =
           Fighters = []
           Spells = []
           Owners = []
-          Obstacles = [] }
+          Obstacles = []
+          Features = [] }
 
     /// The spells these characters know, each once, sorted.
     static member spellsOf (world: World) (casters: CharacterId list) =
@@ -73,6 +77,9 @@ type Ids =
             Items = world.Items.Values |> Seq.filter live |> Seq.map (fun item -> Id.item item.Id) |> Seq.toList
             Locations = world.Locations.Keys |> Seq.map Id.location |> Seq.toList
             Quests = world.Quests.Keys |> Seq.map Id.quest |> Seq.toList }
+
+    /// These ids with these class features offered (#27; the keys from `ClassFeatures.offeredKeys`).
+    member ids.withFeatures(keys: string list) = { ids with Features = keys }
 
     /// These ids with the spells of `casters` offered (#119; the casters from `Spellcasting.offeredCasters`).
     member ids.offering (world: World) (casters: CharacterId list) =
@@ -139,6 +146,7 @@ let private idEnum (ids: Ids) (dataType: Type) =
     elif dataType = typeof<SpellId> then Some ids.Spells
     elif dataType = typeof<OwnerId> then Some(Notebook.nobody :: ids.Owners)
     elif dataType = typeof<ObstacleId> then Some ids.Obstacles
+    elif dataType = typeof<FeatureId> then Some ids.Features
     else None
 
 /// A field left out of its object when its id kind has no ids this turn, where any other field would take the whole

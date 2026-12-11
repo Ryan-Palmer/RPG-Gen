@@ -68,6 +68,12 @@ type AttackName = AttackName of string
 [<Struct>]
 type FighterId = FighterId of string
 
+/// The key of a class feature a party member can ask to use this turn (#27; `Features.usable`, "second-wind"). One
+/// list per call, not per member: a schema gives every field of one id type the same enum; code refuses a feature the
+/// actor does not have.
+[<Struct>]
+type FeatureId = FeatureId of string
+
 /// An SRD spell key ("fire-bolt") that a party member who can act knows (#119). One list per call, not per caster: a
 /// schema gives every field of one id type the same enum; `Decide.cast` refuses a spell the actor does not know.
 [<Struct>]
@@ -139,6 +145,7 @@ module Id =
     let attackName (AttackName name) = name
     let obstacle (ObstacleId id) = id
     let ofFighter (FighterId id) = CharacterId id
+    let feature (FeatureId key) = key
     let spell (SpellId key) = key
 
     let entity =

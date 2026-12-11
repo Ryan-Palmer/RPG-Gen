@@ -305,6 +305,17 @@ let facts (before: World) (after: World) (events: Event list) =
           | FightEnded FightEnd.Surrendered -> "the party surrenders"
           | FightEnded FightEnd.PartyFell -> "the whole party has fallen"
           | FightEnded FightEnd.Routed -> "the foes break off and are gone; the fight is over, but they live"
+          // Class features in effect (#27). A Dodge's end is not news.
+          | FeatureStarted(who, held) ->
+              match held.Feature with
+              | Raging -> $"{characterName who} is in a battle rage"
+              | Inspired(_, from) -> $"{characterName who} is inspired by {characterName from}"
+              | Dodging -> $"{characterName who} is on guard, hard to hit"
+              | InnateSorcery -> $"{characterName who}'s magic flares"
+          | FeatureEnded(who, Raging, why) -> $"{characterName who}'s rage ends ({why})"
+          | FeatureEnded(who, Inspired _, "spent on a failed roll") ->
+              $"{characterName who} draws on the inspiration and it is spent"
+          | FeatureEnded(who, Inspired _, _) -> $"{characterName who}'s inspiration fades"
           | _ -> () ]
     |> List.distinct
 
@@ -407,6 +418,54 @@ characters' looks from earlier pages unless they changed; keep each page fresh.
 End on a moment that invites the next deed, without asking a question."""
 
 let interpretUser (slice: string) (input: string) = $"{slice}\nTHE PLAYER WRITES:\n{input}"
+
+/// What a usable class feature does, in a few plain words for the feature note (no numbers: the code has them).
+let private featureWords (entry: Features.Usable) =
+    match entry.Key with
+    | "rage" -> "a battle rage"
+    | "second-wind" -> "regains some hit points"
+    | "bardic-inspiration" -> "gives another creature a die to add to a failed roll"
+    | "lay-on-hands" -> "heals a creature by touch, or ends its poison"
+    | "divine-spark" -> "heals a friend or sears a foe"
+    | "turn-undead" -> "drives back the undead"
+    | "divine-sense" -> "senses celestials, fiends and undead nearby"
+    | "flurry-of-blows" -> "two unarmed strikes at a foe"
+    | "patient-defense" -> "guards against attacks until the next turn"
+    | "step-of-the-wind" -> "breaks away and dashes"
+    | _ -> entry.Name
+
+/// The feature note (#27, docs/design/class-features.md), appended after the player's words for the Interpreter and
+/// the orders call, only when a feature is offered (`ClassFeatures.offered`): the feature kind is in the schema only
+/// then, and the slice does not list who has what. Empty otherwise, so every other turn sends the prompt it sent
+/// before. `inFight`: the orders call, where a feature order also carries the member's attack.
+let featureNote (inFight: bool) (offers: (Character * Features.Usable list) list) =
+    if offers.IsEmpty then
+        ""
+    else
+        let line (character: Character, entries: Features.Usable list) =
+            let features =
+                entries
+                |> List.map (fun entry ->
+                    let time =
+                        match entry.Timing with
+                        | Features.BonusAction -> "no action"
+                        | Features.FullAction -> "an action"
+
+                    $"{entry.Key} ({featureWords entry}; {time})")
+
+            $"""- {character.Name}: {String.Join(", ", features)}"""
+
+        let beside =
+            if inFight then
+                " A feature that takes no action leaves the member their action: in attack and weapon give the foe they also strike this round, or null."
+            else
+                " A member who uses a feature and also does something else gets two actions, the feature first."
+
+        "\n\nFEATURES: UseFeature is for a class feature the actor has, by its id. The code checks its uses and rolls it."
+        + " Its target is the creature it is used on, or null for the actor's own."
+        + beside
+        + " Use it only when the player means the feature itself.\n"
+        + String.Join("\n", offers |> List.map line)
 
 /// The spell note (#119), appended after the player's words for the Interpreter and the orders call, only when one
 /// of these casters knows a spell: the cast kind is in the schema only then, and the slice does not list who knows

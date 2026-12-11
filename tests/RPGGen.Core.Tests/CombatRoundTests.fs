@@ -834,10 +834,18 @@ let private timerTests =
               Expect.contains ended (RoundTimerCleared(wolfId, Stunned)) "and the clearing"
           }
 
-          test "a condition with no duration, or outside a fight, keeps minutes (unchanged)" {
-              let forever, _ = apply timerFight [ AddCondition(wolfId, Stunned, None) ]
+          test "Petrified has no duration; outside a fight a condition keeps minutes" {
+              let forever, _ = apply timerFight [ AddCondition(wolfId, Petrified, None) ]
               Expect.isEmpty (combatOf forever).Timers "no timer"
-              Expect.isTrue (wolfStunned (endRounds 30 forever)) "until removed"
+
+              Expect.isTrue
+                  ((endRounds 30 forever).Characters[wolfId].Conditions.ContainsKey Petrified)
+                  "until magic removes it"
+
+              // No minutes on any other condition is code's duration (#138): a stun is one round.
+              let momentary, _ = apply timerFight [ AddCondition(wolfId, Stunned, None) ]
+              Expect.isTrue (wolfStunned (endRounds 1 momentary)) "through the next round"
+              Expect.isFalse (wolfStunned (endRounds 2 momentary)) "gone after it"
 
               let outside = stunWolf 5 arena
 
@@ -850,14 +858,20 @@ let private timerTests =
               Expect.equal (Combat.endRound outside) [] "nothing to end"
           }
 
-          test "removing or re-adding a condition supersedes its timer" {
+          test "removing a condition clears its timer; a longer re-add replaces it" {
               let stunned = stunWolf 1 timerFight
               let removed, _ = apply stunned [ RemoveCondition(wolfId, Stunned) ]
               Expect.isEmpty (combatOf removed).Timers "removed: no timer"
 
-              let permanent, _ = apply stunned [ AddCondition(wolfId, Stunned, None) ]
-              Expect.isEmpty (combatOf permanent).Timers "re-added for good: no timer"
-              Expect.isTrue (wolfStunned (endRounds 20 permanent)) "stays"
+              // A re-add with no minutes never removes the end (#138): the running timer is the later one.
+              let again, _ = apply stunned [ AddCondition(wolfId, Stunned, None) ]
+
+              Expect.equal
+                  (combatOf again).Timers
+                  [ { Who = wolfId
+                      Condition = Stunned
+                      EndsAfterRound = 11 } ]
+                  "the timer stays"
 
               let longer = stunWolf 2 stunned
 

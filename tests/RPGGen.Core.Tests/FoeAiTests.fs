@@ -390,7 +390,7 @@ let private moraleTests =
               Expect.isEmpty events "the bandit neither yields nor flees"
 
               match Combat.close after with
-              | [ DeathSaveRolled(who, _); FightEnded FightEnd.PartyFell ] ->
+              | [ DeathSaveRolled(who, _); SecondsPassed _; FightEnded FightEnd.PartyFell ] -> // the round reaches the clock (#142)
                   Expect.equal who miraId "Mira is stabilised"
               | other -> failtestf "PartyFell with Mira stabilised, got %A" other
 
@@ -538,7 +538,7 @@ let private moraleTests =
                        @ Decide.damage before.Characters[captainId] 200 Slashing "a blade")
 
               match Combat.close bothDown with
-              | FightEnded FightEnd.Won :: xp ->
+              | SecondsPassed _ :: FightEnded FightEnd.Won :: xp ->
                   Expect.equal (gained xp |> List.distinct) [ each [ banditId; captainId ] ] "won: both foes"
               | other -> failtestf "Won, got %A" other
 
@@ -553,7 +553,7 @@ let private moraleTests =
               Expect.equal (combatOf allFled).Fled (Some [ banditId; captainId ]) "the record keeps who fled"
 
               match Combat.close allFled with
-              | FightEnded FightEnd.Routed :: xp ->
+              | SecondsPassed _ :: FightEnded FightEnd.Routed :: xp ->
                   Expect.equal (gained xp |> List.distinct) [ each [ banditId; captainId ] ] "routed: the fled foes"
               | other -> failtestf "Routed, got %A" other
 
@@ -566,7 +566,7 @@ let private moraleTests =
                         CharacterMoved(captainId, cave) ]
 
               match Combat.close fledAndMoved with
-              | FightEnded FightEnd.Routed :: xp ->
+              | SecondsPassed _ :: FightEnded FightEnd.Routed :: xp ->
                   Expect.equal (gained xp |> List.distinct) [ each [ banditId ] ] "routed: only the foe that fled"
               | other -> failtestf "Routed, got %A" other
 
@@ -577,7 +577,7 @@ let private moraleTests =
                        @ Decide.damage before.Characters[captainId] 200 Slashing "a blade")
 
               match Combat.close oneFled with
-              | FightEnded FightEnd.Won :: xp ->
+              | SecondsPassed _ :: FightEnded FightEnd.Won :: xp ->
                   Expect.isGreaterThan (each [ banditId; captainId ]) (each [ captainId ]) "the bandit is worth XP"
                   Expect.equal (gained xp |> List.distinct) [ each [ banditId; captainId ] ] "mixed: killed and fled"
               | other -> failtestf "Won, got %A" other

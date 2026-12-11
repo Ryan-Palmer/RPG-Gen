@@ -154,11 +154,54 @@ let tests =
               Expect.equal (parallelOf (Some "nonsense")) 1 "unreadable"
           }
 
-          test "runs not at parallel 1 are split off with their parallel (#170)" {
-              let slots = Map [ "play", 1; "eval", 2; "old", 1 ]
+          test "runs not at parallel 1, or of unknown mode, are split off with the reason (#170, #173)" {
+              let slots = Map [ "play", Ok 1; "eval", Ok 2; "old", Ok 1; "unfinished", Error "not known" ]
 
               Expect.equal
-                  (split (fun folder -> slots[folder]) [ "play"; "eval"; "old" ])
-                  ([ "play"; "old" ], [ "eval", 2 ])
-                  "eval-mode run skipped"
+                  (split (fun folder -> slots[folder]) [ "play"; "eval"; "old"; "unfinished" ])
+                  ([ "play"; "old" ], [ "eval", "it ran at parallel 2 (eval mode)"; "unfinished", "not known" ])
+                  "eval-mode and unknown runs skipped"
+          }
+
+          test
+              "a folder's mode: settings.json first, then the scorecard; an unfinished run without either is unknown (#173)" {
+              let settings mode =
+                  Some(Text.Json.JsonSerializer.Serialize(ModelGuard.recorded mode, Runner.reportOptions))
+
+              let scorecard mode =
+                  Some(
+                      Text.Json.JsonSerializer.Serialize(
+                          {| Settings = ModelGuard.recorded mode |},
+                          Runner.reportOptions
+                      )
+                  )
+
+              let files settingsFile scorecardFile runLog =
+                  { Settings = settingsFile
+                    Scorecard = scorecardFile
+                    RunLog = runLog }
+
+              Expect.equal
+                  (parallelOfFiles (files (settings ModelGuard.Eval) None true))
+                  (Ok 2)
+                  "an unfinished eval-mode run, read from settings.json"
+
+              Expect.equal
+                  (parallelOfFiles (files (settings ModelGuard.Play) None true))
+                  (Ok 1)
+                  "an unfinished play-mode run"
+
+              Expect.equal
+                  (parallelOfFiles (files None (scorecard ModelGuard.Eval) true))
+                  (Ok 2)
+                  "a finished run without settings.json"
+
+              Expect.equal
+                  (parallelOfFiles (files None (Some """{"RunId":"old"}""") true))
+                  (Ok 1)
+                  "a finished run from before 11 Dec"
+
+              Expect.isError (parallelOfFiles (files None None true)) "an unfinished run with no mode record"
+              Expect.equal (parallelOfFiles (files None None false)) (Ok 1) "a story folder from the Server"
+              Expect.isError (parallelOfFiles (files (Some "{}") None true)) "settings.json without Parallel"
           } ]

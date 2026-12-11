@@ -18,6 +18,9 @@ type Budget =
     | OneOver of tier: XpAward
     /// Checked at a tier; no foe over it may come.
     | Strict of tier: XpAward
+    /// Strict, but the page may begin a new chapter (#171): an op that brings the party to a place not in `visited`
+    /// (Chapters rule 1) restores the allowance, so later ops on the page are OneOver.
+    | StrictUntilNewPlace of tier: XpAward * visited: Set<LocationId>
 
 type Ctx =
     {
@@ -29,6 +32,18 @@ type Ctx =
     }
 
 type V<'a> = Validation<'a, string>
+
+/// The budget for the page after `pages` (the story so far; #134, #171): OneOver unless the current chapter has had
+/// its one foe over the budget, and OneOver again if this page begins a new chapter (after a fight or a completed
+/// quest), or once it brings the party to a new place.
+let budgetFor (tier: XpAward) (pages: Page list) =
+    if not (Encounter.allowanceUsed tier pages) then
+        Budget.OneOver tier
+    else
+        match Chapters.next pages with
+        | Chapters.Next.Begins -> Budget.OneOver tier
+        | Chapters.Next.OnNewPlace visited -> Budget.StrictUntilNewPlace(tier, visited)
+        | Chapters.Next.Continues -> Budget.Strict tier
 
 // ---------- lookups ----------
 
@@ -243,13 +258,15 @@ let heal (character: Character) (amount: int) =
           LifeChanged(character.Id, Alive)
           ConditionRemoved(character.Id, Unconscious) ]
 
-/// One death saving throw (SRD 5.2.1, #26): a d20 with no modifier. 10 or more is a success, under 10 a failure, a 1
-/// two failures; three successes make the character stable, three failures kill; a 20 wakes them with 1 HP. The roll
-/// carries the tally after it (0/0 on a 20). No tally event on death or waking: those end it (Evolve).
+/// One death saving throw (SRD 5.2.1, #26): a d20 with no ability modifier. It is a D20 Test, so the Exhaustion
+/// penalty applies ("the roll is reduced by 2 times your Exhaustion level", #150). A total of 10 or more is a
+/// success, under 10 a failure, a 1 on the die two failures; three successes make the character stable, three
+/// failures kill; a 20 on the die wakes them with 1 HP. The roll carries the tally after it (0/0 on a 20). No tally
+/// event on death or waking: those end it (Evolve).
 let deathSave (rng: Rng) (character: Character) =
-    let die = Checks.rollD20 rng Normal 0
+    let die = Checks.rollD20 rng Normal (Checks.exhaustionPenalty character)
 
-    match DeathSaves.afterRoll die.Kept (DeathSaves.ofCharacter character) with
+    match DeathSaves.afterRoll die.Kept die.Total (DeathSaves.ofCharacter character) with
     | None -> DeathSave(character.Id, die, DeathSaves.none), heal character 1
     | Some tally when DeathSaves.isDead tally ->
         DeathSave(character.Id, die, tally), [ LifeChanged(character.Id, Dead) ]
@@ -332,6 +349,138 @@ let passTime (world: World) (seconds: int) =
     @ expiries world (World.minutes world.Clock + (world.Seconds + seconds) / 60)
 
 let advanceTime (world: World) (minutes: int) = passTime world (minutes * 60)
+
+/// The events that end a fight (#142, docs/design/conditions.md §3). The rounds played reach the clock, 6 seconds
+/// each (minute expiries that are due end); a round timer due at this round's end ends its condition; every other
+/// timer becomes a minute expiry, counted from the minute the clock has reached (rounded up, so never early) with
+/// the rounds left rounded up to minutes (`ConditionTimed`: the condition is not new). A downed character's
+/// Unconscious and Prone stay as they are (healing ends them, as in `expiries`). Then `FightEnded`.
+let endFight (world: World) (ending: FightEnd) =
+    match world.Combat with
+    | None -> [ FightEnded ending ]
+    | Some combat ->
+        let time = passTime world (World.secondsPerRound * combat.Round)
+        let after = Evolve.fold world time
+        let reached = World.minutes after.Clock + (if after.Seconds > 0 then 1 else 0)
+
+        let carried =
+            [ for timer in combat.Timers do
+                  let held =
+                      after.Characters.TryFind timer.Who
+                      |> Option.exists (fun character ->
+                          character.Conditions.ContainsKey timer.Condition
+                          && not ((timer.Condition = Unconscious || timer.Condition = Prone) && character.Life = Down))
+
+                  let left = timer.EndsAfterRound - combat.Round
+
+                  if held && left <= 0 then
+                      ConditionRemoved(timer.Who, timer.Condition)
+                  elif held then
+                      ConditionTimed(timer.Who, timer.Condition, GameTime(reached + (left + 9) / 10)) ]
+
+        time @ carried @ [ FightEnded ending ]
+
+/// How long a condition lasts when the model gives no minutes (#138, docs/design/conditions.md §2): the SRD 5.2.1's
+/// most common figure for it. None: no clock (Petrified lasts until magic removes it; Prone ends on the next act,
+/// #87).
+let conditionSpan (condition: Condition) =
+    match condition with
+    | Prone
+    | Petrified -> None
+    // "until the end of its next turn" (Sleep's first save, Stunning Strike): momentary.
+    | Incapacitated
+    | Stunned -> Some(Spells.Rounds 1)
+    // Charm Person and Invisibility last an hour; "the Poisoned condition for 1 hour" (Potion of Poison, poisons).
+    | Charmed
+    | Invisible
+    | Poisoned -> Some(Spells.Hours 1)
+    // "for 1 minute" (Blindness/Deafness, Fear, Hold Person, Sleep, Entangle). For Grappled and Restrained the minute
+    // is the backstop behind the escape check (`breakFree`): ten tries, one a round.
+    | Blinded
+    | Deafened
+    | Frightened
+    | Grappled
+    | Paralyzed
+    | Restrained
+    | Unconscious -> Some(Spells.Minutes 1)
+
+/// The events of the Resolver's AddCondition (#138, docs/design/conditions.md §2): every condition gets an end that
+/// code owns. Positive minutes are kept; with none (null, 0 or less) the condition lasts its `conditionSpan`. In a
+/// fight the duration is a round timer (§8.3, #103: 10 rounds a minute, ending after round `current + rounds`, with
+/// no minute expiry while it runs; `endFight` carries it to the clock); outside one a minute expiry, rounded up part
+/// way through a minute so it never ends early (#1). A re-add keeps the later end: it never shortens a condition
+/// or removes its expiry, and one a Concentration spell holds stays the spell's. Without a clock: Prone (it ends on
+/// the next act, #87; its minutes are ignored, #5), Petrified, and a downed character's Unconscious and Prone (#82,
+/// #94: healing ends those, so a timed one is accepted with no expiry rather than refused).
+let addCondition (world: World) (character: Character) (condition: Condition) (minutes: int option) =
+    let id = character.Id
+    let downed = (condition = Unconscious || condition = Prone) && character.Life = Down
+    let running = character.Conditions.TryFind condition
+
+    let span =
+        match minutes with
+        | Some given when given > 0 && condition <> Prone -> Some(Spells.Minutes given)
+        | _ -> conditionSpan condition
+
+    let timer =
+        world.Combat
+        |> Option.bind (fun combat ->
+            combat.Timers |> List.tryFind (fun timer -> timer.Who = id && timer.Condition = condition))
+
+    let spellHeld =
+        running = Some None
+        && timer.IsNone
+        && world.Characters.Values
+           |> Seq.exists (fun caster ->
+               caster.Concentration
+               |> Option.exists (fun held -> held.Holds |> List.contains { Bearer = id; Effect = condition }))
+
+    let events =
+        match span, world.Combat with
+        | _ when downed -> [ ConditionAdded(id, condition, None) ]
+        | None, _ -> [ ConditionAdded(id, condition, None) ]
+        | Some _, _ when spellHeld -> []
+        | Some span, Some combat ->
+            let ends = combat.Round + Spellcasting.roundsOf span
+
+            match running, timer with
+            | Some _, Some current when current.EndsAfterRound >= ends -> []
+            // A minute expiry from before the fight that is the later end stays.
+            | Some(Some(GameTime at)), None when at >= World.startMinute world + Spellcasting.minutesOf span -> []
+            | _ ->
+                [ ConditionAdded(id, condition, None)
+                  RoundTimerSet
+                      { Who = id
+                        Condition = condition
+                        EndsAfterRound = ends } ]
+        | Some span, None ->
+            let ends = World.startMinute world + Spellcasting.minutesOf span
+
+            match running with
+            | Some(Some(GameTime at)) when at >= ends -> []
+            | _ -> [ ConditionAdded(id, condition, Some(GameTime ends)) ]
+
+    events
+    // SRD 5.2.1 Unconscious: "You have the Incapacitated and Prone conditions"; Prone stays after (#88).
+    @ [ if condition = Unconscious && character.Conditions.TryFind Prone <> Some None then
+            ConditionAdded(id, Prone, None) ]
+
+/// The escape check (#138, docs/design/conditions.md §4). SRD 5.2.1 "Ending a Grapple": "A Grappled creature can use
+/// its action to make a Strength (Athletics) or Dexterity (Acrobatics) check against the grapple's escape DC, ending
+/// the condition on itself on a success"; nets and the spells that restrain say the same of Restrained. A Grappled
+/// or Restrained character who succeeds on their own Strength or Dexterity check is free of both. The DC is the
+/// check's own (the Interpreter's pick): code does not know what holds them.
+let breakFree (actor: Character) (roll: RollResult) =
+    match roll with
+    | Checked(who,
+              (SkillCheck Athletics | SkillCheck Acrobatics | AbilityCheck Strength | AbilityCheck Dexterity),
+              _,
+              _,
+              true) when who = actor.Id ->
+        [ for condition in [ Grappled; Restrained ] do
+              if actor.Conditions.ContainsKey condition then
+                  ConditionRemoved(actor.Id, condition) ]
+    | _ -> []
 
 /// The longest a page may take: 30 days (as AdvanceTime).
 let longestPageMinutes = 60 * 24 * 30
@@ -595,6 +744,7 @@ let private withinBudget (ctx: Ctx) (world: World) (arrival: Character) (refused
         | Budget.Unchecked -> None, false
         | Budget.OneOver tier -> Some tier, true
         | Budget.Strict tier -> Some tier, false
+        | Budget.StrictUntilNewPlace(tier, _) -> Some tier, false
 
     match checkedAt |> Option.bind (fun tier -> Encounter.over tier world arrival) with
     | None -> Ok()
@@ -686,36 +836,10 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
           if equip then
               Equipped(id, item.Id) ]
 
-/// The events for a condition on a living character for `minutes` (None: until removed), once its checks have
-/// passed: the AddCondition op's, and code's own for a won shove or grapple (Rulings, #133).
+/// The events for a condition on a living character, once its checks have passed: the AddCondition op's, and code's
+/// own for a won shove or grapple (Rulings, #133). The duration rules are `addCondition`'s (#138).
 let conditionAdded (world: World) (character: Character) (condition: Condition) (minutes: int option) =
-    // A downed PC is unconscious until healed (#82): a timed Unconscious on them keeps no expiry, or the
-    // clock would wake them at 0 HP. So does a timed Prone (#94: down implies Prone). Accepted rather than
-    // refused, so no repair round for a harmless op.
-    let until =
-        if (condition = Unconscious || condition = Prone) && character.Life = Down then
-            None
-        else
-            // Part way through a minute the expiry rounds up, so a condition never ends early (#1).
-            let started = World.minutes world.Clock + (if world.Seconds > 0 then 1 else 0)
-            minutes |> Option.map (fun duration -> GameTime(started + duration))
-
-    // In a fight a duration counts rounds, not minutes (docs/combat-rounds.md §8.3, #103): 10 rounds a minute,
-    // ending after round `current + 10m`; the condition carries no minute expiry while the timer runs.
-    let roundTimer =
-        match world.Combat, minutes, until with
-        | Some combat, Some duration, Some _ ->
-            Some
-                { Who = character.Id
-                  Condition = condition
-                  EndsAfterRound = combat.Round + 10 * duration }
-        | _ -> None
-
-    [ yield ConditionAdded(character.Id, condition, (if roundTimer.IsSome then None else until))
-      yield! roundTimer |> Option.map RoundTimerSet |> Option.toList
-      // SRD 5.2.1 Unconscious: "You have the Incapacitated and Prone conditions"; Prone stays after (#88).
-      if condition = Unconscious && character.Conditions.TryFind Prone <> Some None then
-          yield ConditionAdded(character.Id, Prone, None) ]
+    addCondition world character condition minutes
 
 // ---------- decide one op ----------
 
@@ -892,6 +1016,18 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                       alive character
                       not (inFight world character.Id), $"{character.Name} is in the fight; code moves combatants (#99)" ]
 
+            // A Hostile foe moved in is an arrival at its new place (#171).
+            do!
+                if character.Attitude = Hostile && character.Life = Alive && character.Location <> destination then
+                    withinBudget
+                        ctx
+                        world
+                        { character with
+                            Location = destination }
+                        (Encounter.Moved(character.Name, placeName world destination))
+                else
+                    Ok()
+
             return [ CharacterMoved(character.Id, destination) ]
         }
 
@@ -1035,19 +1171,9 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
     | AddCondition(who, condition, minutes) ->
         validation {
             let! character = findCharacter world who
-            // Prone has no timer: it ends when the character stands up as part of their next action (#87, Ryan
-            // 9 Dec, as in the rules; Mechanics.standUp). Its minutes are ignored, 0 included, so no repair (#5).
-            // Any other condition still refuses 0 minutes (#131): read as until removed, it left PCs Restrained or
-            // Poisoned to the end of the story (`20261210-174533-131-dev-a`); the repair drops or times them instead.
-            let minutes = if condition = Prone then None else minutes
-
-            do!
-                require
-                    [ alive character
-                      minutes |> Option.forall (fun duration -> duration > 0),
-                      "minutes must be positive (or null for until removed)" ]
-
-            return conditionAdded world character condition minutes
+            // No minutes (null, 0 or less) is never refused: code picks the duration (#138, `addCondition`).
+            do! require [ alive character ]
+            return addCondition world character condition minutes
         }
 
     | RemoveCondition(who, condition) ->
@@ -1252,7 +1378,9 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                       resource.Current >= amount, $"{character.Name} has only {resource.Current} {name}"
                       // A slot is spent by the cast itself (#119), never by an op.
                       not (name = Spellcasting.pactPool || name.StartsWith "spell-slots-"),
-                      "spell slots are spent by casting, not by an op" ]
+                      "spell slots are spent by casting, not by an op"
+                      // A feature's uses are spent by the feature itself (#27, `useFeature`), never by an op.
+                      not (Features.isPool name), "a class feature's uses are spent by using it, not by an op" ]
 
             return [ ResourceSet(character.Id, name, resource.Current - amount) ]
         }
@@ -1317,6 +1445,21 @@ let applyOps (ctx: Ctx) (world: World) (ops: Op list) =
                 world.Characters.TryFind who
                 |> Option.exists (fun character ->
                     (Encounter.over tier world { character with Attitude = Hostile }).IsSome)
+            | CharacterMoved(who, toward) ->
+                world.Characters.TryFind who
+                |> Option.exists (fun character ->
+                    character.Attitude = Hostile
+                    && character.Life = Alive
+                    && character.Location <> toward
+                    && (Encounter.over tier world { character with Location = toward }).IsSome)
+            | _ -> false)
+
+    // An op that brings the party to a new place begins a new chapter: the allowance is back (#171).
+    let newPlace (visited: Set<LocationId>) (decided: Event list) =
+        decided
+        |> List.exists (fun event ->
+            match event with
+            | PartyMoved(toward, _) -> not (visited.Contains toward)
             | _ -> false)
 
     let folder (ctx: Ctx, world, events, rejections) op =
@@ -1325,6 +1468,9 @@ let applyOps (ctx: Ctx) (world: World) (ops: Op list) =
             let ctx =
                 match ctx.Budget with
                 | Budget.OneOver tier when spends tier world decided -> { ctx with Budget = Budget.Strict tier }
+                | Budget.StrictUntilNewPlace(tier, visited) when newPlace visited decided ->
+                    { ctx with
+                        Budget = Budget.OneOver tier }
                 | _ -> ctx
 
             // Concentration ends for anyone the op left unable to act (#24): a condition, a fall to 0 HP.
@@ -1427,7 +1573,7 @@ let private impose (world: World) (spell: Spells.SpellData) (bearer: Character) 
                   ConditionAdded(
                       bearer.Id,
                       condition,
-                      Some(GameTime(World.minutes world.Clock + Spellcasting.minutesOf span))
+                      Some(GameTime(World.startMinute world + Spellcasting.minutesOf span))
                   ) ]
 
     let holds =
@@ -1958,7 +2104,23 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : V<FeatureOutcom
                 | None -> Error [ $"{user.Name} has no pact slots" ]
             | FeatureUse.FavoredEnemy _, Some found -> freeCast "hunters-mark" [ found.Id ]
             | FeatureUse.PaladinsSmite, _ -> freeCast "divine-smite" []
-            | (FeatureUse.ActionSurge | FeatureUse.TurnUndead | FeatureUse.DivineSense | FeatureUse.FlurryOfBlows | FeatureUse.PatientDefense | FeatureUse.StepOfTheWind),
+            // The Dodge lasts until the monk's next turn, which is on the next round page: kept as a feature in effect
+            // (the round ends it when that turn begins; the round after next and a minute are backstops). Outside a
+            // fight there is nobody to dodge.
+            | FeatureUse.PatientDefense, _ ->
+                match world.Combat with
+                | Some combat ->
+                    Ok(
+                        unrolled
+                            [ FeatureStarted(
+                                  user.Id,
+                                  { Feature = Dodging
+                                    Ends = Some(GameTime(World.minutes world.Clock + 1))
+                                    EndsAfterRound = Some(combat.Round + 1) }
+                              ) ]
+                    )
+                | None -> Ok(unrolled [])
+            | (FeatureUse.ActionSurge | FeatureUse.TurnUndead | FeatureUse.DivineSense | FeatureUse.FlurryOfBlows | FeatureUse.StepOfTheWind),
               _ -> Ok(unrolled [])
             | _, None -> Error [ $"{request.Use} needs a target" ]
 
@@ -1971,6 +2133,7 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : V<FeatureOutcom
 /// roll's own Advantage), the extra d6s (doubled on a Critical Hit) of the weapon's damage type, through
 /// `damageRolled`. `world` is the world after the hit's own damage. Returns the extra damage and its events; (0, [])
 /// and no dice drawn when it does not apply. Once per turn: the caller calls it for one attack a turn.
+/// Not what play uses: `Mechanics.strike` adds the same dice to the hit's own damage (one damage, one Resistance).
 let sneakAttack (rng: Rng) (world: World) (attacker: Character) (weapon: ItemId option) (roll: RollResult) =
     let weaponData =
         weapon

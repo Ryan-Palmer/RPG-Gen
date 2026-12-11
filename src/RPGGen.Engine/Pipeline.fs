@@ -321,32 +321,41 @@ let private partyOnly (world: World) (action: PlannedAction) =
     else
         action
 
-/// The Interpreter's request for these words (#119): its schema and its user prompt. The cast kind and the spell note
-/// are there only for the casters `Spellcasting.offeredCasters` picks; on any other turn both are as before casts.
+/// The Interpreter's request for these words: its schema and its user prompt. The cast kind and the spell note (#119)
+/// are there only for the casters `Spellcasting.offeredCasters` picks, the feature kind and its note (#27) only for the
+/// features `ClassFeatures.offered` picks; on any other turn the request is as it was before either.
 /// Sticky DCs (#135): a check may say what it is against, among the things here that the player's words name or that
 /// already hold a DC (`Obstacles.offered`); with none the schema is unchanged.
 let interpretRequest (world: World) (slice: string) (input: string) =
     let offered = Spellcasting.offeredCasters world input world.Party
+    let features = ClassFeatures.offered world input world.Party
 
     let ids =
-        { (Schema.Ids.ofWorld world).offering world offered with
+        { ((Schema.Ids.ofWorld world).offering world offered).withFeatures(ClassFeatures.offeredKeys features) with
             Obstacles = Obstacles.offered world input |> List.map Id.obstacle }
 
-    Schema.forType<Interpretation> ids, Prompts.interpretUser slice input + Prompts.spellNote world offered
+    Schema.forType<Interpretation> ids,
+    Prompts.interpretUser slice input
+    + Prompts.spellNote world offered
+    + Prompts.featureNote false features
 
-/// The combat Interpreter's request for these words (#119): its ids, schema and user prompt, as `interpretRequest`
-/// with the members who can act as the casters.
+/// The combat Interpreter's request for these words: its ids, schema and user prompt, as `interpretRequest` with the
+/// members who can act as the casters and feature users.
 let ordersRequest (world: World) (fight: Combat) (slice: string) (input: string) =
     let fightIds = Schema.Ids.forFight PartySide world fight
-    let offered = Spellcasting.offeredCasters world input (fightIds.Members |> List.map CharacterId)
-    let ids = fightIds.offering world offered
+    let members = fightIds.Members |> List.map CharacterId
+    let offered = Spellcasting.offeredCasters world input members
+    let features = ClassFeatures.offered world input members
+    let ids = (fightIds.offering world offered).withFeatures(ClassFeatures.offeredKeys features)
 
     // At most one order per member who can act: the grammar ends a repetition loop there. Without it, a line for
     // a downed member (not in the member list) looped the other member's order to the 16-item cap (skirmish
     // recording, 9 Dec). Code still refuses a second order for one member.
     ids,
     Schema.forType<Orders.RoundOrders> ids |> Schema.capTopList "Orders" ids.Members.Length,
-    Prompts.ordersUser slice (Prompts.roundBlock world fight) input + Prompts.spellNote world offered
+    Prompts.ordersUser slice (Prompts.roundBlock world fight) input
+    + Prompts.spellNote world offered
+    + Prompts.featureNote true features
 
 let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct =
     task {
@@ -476,15 +485,14 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: stri
             return Ok [], None, []
         else
             let _, schema, prompt = ordersRequest world fight slice input
-
-
             let! result, _, call = Llm.runJson<Orders.RoundOrders> engine.Orders "RoundOrders" schema prompt ct
 
             match
                 result
                 |> Result.map (fun answer ->
                     answer.Orders
-                    |> List.map Orders.toAction
+                    // A feature order that names a foe to strike as well is two actions (#27).
+                    |> List.collect Orders.toActions
                     |> Mechanics.dropUnasked world input
                     |> Mechanics.dropForTheFallen world input
                     // The spell checks, as outside a fight (#119): an unknown spell, or a cast the words ask for
@@ -782,10 +790,9 @@ let private resolveWith
               AttackedThisPage = mechanics.Attacked
               // On a round page, the foes with a cause to stop fighting (§3.2); off one, nobody is a foe.
               MayStopFighting = Combat.stopCauses mechanics.World actions mechanics.Rolls
-              // One Hostile foe over the encounter budget a chapter (#134), counted over the pages already written.
+              // One Hostile foe over the encounter budget a chapter (#134), for the chapter this page is in (#171).
               // The tier is the story's difficulty's (#154).
-              Budget =
-                if Encounter.allowanceUsed tier pages then Decide.Budget.Strict tier else Decide.Budget.OneOver tier }
+              Budget = Decide.budgetFor tier pages }
 
         let dropFight (resolution: Resolution) =
             match fight with
