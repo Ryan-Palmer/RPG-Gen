@@ -277,10 +277,15 @@ type RoundTimer =
 
 /// A fight in progress.
 type Combat =
-    { Round: int // the round the next page plays
-      Order: Combatant list // initiative order, highest first
-      Timers: RoundTimer list
-      StartedOnPage: int }
+    {
+        Round: int // the round the next page plays
+        Order: Combatant list // initiative order, highest first
+        Timers: RoundTimer list
+        StartedOnPage: int
+        /// The foes that fled this fight (`CombatantLeft Fled`, #136): out of the order, but they count for its XP.
+        /// None: nobody yet (and logs from before #136).
+        Fled: CharacterId list option
+    }
 
 /// How a combatant leaves a fight that goes on without them.
 [<RequireQualifiedAccess>]
@@ -289,7 +294,7 @@ type LeftHow =
     | Yielded
 
 /// How a fight ends. Won: every foe is down, dead or no longer hostile. Fled: the party left by a Flee order.
-/// Routed: no foe stands here, but one is still alive and hostile somewhere else (no XP). PartyFell: D3, Ryan's call.
+/// Routed: no foe stands here, but one is still alive and hostile somewhere else (XP only for foes that fled, #136). PartyFell: D3, Ryan's call.
 [<RequireQualifiedAccess>]
 type FightEnd =
     | Won
