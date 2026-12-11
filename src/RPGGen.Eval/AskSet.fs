@@ -308,7 +308,14 @@ let run
 
 /// The run's files in `folder`: outcomes.jsonl (one per item and repeat) and summary.json (the summary, readable
 /// numbers and the misses). Returns the readable numbers.
-let write (folder: string) (runId: string) (repeats: int) (model: 'model) (outcomes: Outcome list) =
+let write
+    (folder: string)
+    (runId: string)
+    (repeats: int)
+    (settings: ModelGuard.Recorded)
+    (model: 'model)
+    (outcomes: Outcome list)
+    =
     Directory.CreateDirectory folder |> ignore
 
     File.WriteAllLines(
@@ -332,6 +339,7 @@ let write (folder: string) (runId: string) (repeats: int) (model: 'model) (outco
     let report =
         {| RunId = runId
            Set = "ask"
+           Settings = settings
            Repeats = repeats
            Model = model
            Summary = summary

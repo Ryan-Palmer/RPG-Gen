@@ -142,4 +142,23 @@ let tests =
                   Expect.equal (budgets (path + ".missing")) Map.empty "missing file: no budgets"
               finally
                   File.Delete path
+          }
+
+          test "a scorecard's recorded parallel is read; none, an old scorecard and junk read as parallel 1 (#170)" {
+              let written settings = Text.Json.JsonSerializer.Serialize {| RunId = "r"; Settings = settings |}
+
+              Expect.equal (parallelOf (Some(written (ModelGuard.recorded ModelGuard.Eval)))) 2 "eval mode"
+              Expect.equal (parallelOf (Some(written (ModelGuard.recorded ModelGuard.Play)))) 1 "play mode"
+              Expect.equal (parallelOf None) 1 "a story folder has no scorecard"
+              Expect.equal (parallelOf (Some """{"RunId":"old"}""")) 1 "before the field"
+              Expect.equal (parallelOf (Some "nonsense")) 1 "unreadable"
+          }
+
+          test "runs not at parallel 1 are split off with their parallel (#170)" {
+              let slots = Map [ "play", 1; "eval", 2; "old", 1 ]
+
+              Expect.equal
+                  (split (fun folder -> slots[folder]) [ "play"; "eval"; "old" ])
+                  ([ "play"; "old" ], [ "eval", 2 ])
+                  "eval-mode run skipped"
           } ]

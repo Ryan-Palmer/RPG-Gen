@@ -904,7 +904,7 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
             printfn "%s" line
             File.AppendAllText(logFile, line + "\n")
 
-        do! ModelGuard.ensure ModelGuard.live "before the run"
+        let! mode = ModelGuard.detect "before the run"
 
         if arm.Recall then
             do! ModelGuard.ensureHas Recall.model "before the run"
@@ -912,11 +912,11 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
         let! model = loadedModel http
 
         log
-            $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; worn note {wornNote}; chronicle {chronicle}; notebook {arm.Notebook}; fail forward {arm.FailForward}; recall {arm.Recall}"
+            $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; mode {ModelGuard.modeName mode}; worn note {wornNote}; chronicle {chronicle}; notebook {arm.Notebook}; fail forward {arm.FailForward}; recall {arm.Recall}"
 
         match model with
-        | Some(_, context) when context > 0 && context < 12288 ->
-            log $"WARNING: Gemma loaded at {context} context, expected 12288"
+        | Some(_, context) when context > 0 && context < (ModelGuard.settings mode).Context ->
+            log $"WARNING: Gemma loaded at {context} context, expected {(ModelGuard.settings mode).Context}"
         | None -> log "WARNING: could not read LM Studio's loaded model"
         | _ -> ()
 
@@ -927,7 +927,7 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
                       for seed in 1..seeds -> scenario, seed ]
             |> TaskSeq.mapAsync (fun (scenario, seed) ->
                 task {
-                    do! ModelGuard.ensure ModelGuard.live $"before {scenario.Name} seed {seed}"
+                    do! ModelGuard.ensure (ModelGuard.live mode) $"before {scenario.Name} seed {seed}"
                     let! pages, failures, retries = playOne engine chronicle scenario seed log
 
                     for page in pages do
@@ -964,6 +964,7 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
                GitDirty = git "status --porcelain" <> ""
                Model = Llm.defaults.Model
                Loaded = model |> Option.map (fun (state, context) -> {| State = state; Context = context |})
+               Settings = ModelGuard.recorded mode
                WornNote = wornNote
                Chronicle = chronicle
                Notebook = arm.Notebook

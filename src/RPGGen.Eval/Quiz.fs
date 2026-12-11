@@ -310,7 +310,7 @@ let run (root: string) (source: string) (label: string) (every: int) (withChroni
             return 2
         | Ok saved ->
             use http = Cassette.httpClient Cassette.Live
-            do! ModelGuard.ensure ModelGuard.live "before the quiz"
+            let! mode = ModelGuard.detect "before the quiz"
 
             if recall then
                 do! ModelGuard.ensureHas Recall.model "before the quiz"
@@ -394,6 +394,7 @@ let run (root: string) (source: string) (label: string) (every: int) (withChroni
                    Source = Path.GetFileName(Path.TrimEndingDirectorySeparator source)
                    Every = every
                    WithChronicle = withChronicle
+                   Settings = ModelGuard.recorded mode
                    // Retrieval (#31): None without `--recall`.
                    Recall =
                     recaller
