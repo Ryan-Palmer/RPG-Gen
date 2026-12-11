@@ -24,7 +24,7 @@ let replay (folder: string) =
     let context: Decide.Ctx =
         { Rng = Rng.fixedRolls [ 10 ]
           AttackedThisPage = Set.empty
-          MayStopFighting = Set.empty }
+          MayStopFighting = Set.empty; Budget = Decide.Budget.Unchecked }
 
     // Per turn page: stored first rejections, replayed ones, and the ops code dropped.
     let rows =

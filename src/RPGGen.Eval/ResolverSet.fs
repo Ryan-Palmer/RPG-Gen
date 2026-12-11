@@ -210,7 +210,9 @@ let rescore (outcomes: Outcome list) =
             let context: Decide.Ctx =
                 { Rng = rng
                   AttackedThisPage = mechanics.Attacked
-                  MayStopFighting = Set.empty }
+                  MayStopFighting = Set.empty
+                  // As the pipeline decides a first page of a chapter: the encounter budget (#134) with its allowance.
+                  Budget = Decide.Budget.OneOver Encounter.defaultTier }
 
             let answer: Resolution =
                 { Beat = outcome.Beat
