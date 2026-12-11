@@ -145,4 +145,7 @@ let tests =
               for key in [ "longsword"; "dagger"; "shortbow"; "leather-armor"; "chain-mail"; "shield" ] do
                   Expect.stringContains Prompts.resolver key key
                   Expect.contains Srd.itemKeys key key
+
+              // The schema is not in the prompt: the model learns "none" for items only from this line.
+              Expect.stringContains Prompts.resolver "SrdKey is none for treasure and for gear" "none for items"
           } ]

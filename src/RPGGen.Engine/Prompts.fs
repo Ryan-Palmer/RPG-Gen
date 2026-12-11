@@ -384,7 +384,8 @@ Op rules:
   climbs ahead), the party has not moved yet; say so in the beat. MoveCharacter is for NPCs only.
 - TransferItem when an existing thing changes hands: its Destination is the receiver's id.
 - CreateItem: Category Gear, Weapon or Armor (with its SRD key, e.g. longsword, dagger, shortbow,
-  leather-armor, chain-mail, shield) or Treasure (with ValueCp).
+  leather-armor, chain-mail, shield) or Treasure (with ValueCp). SrdKey is none for treasure and for gear
+  with no SRD name.
 - Fall when someone really falls (off a cliff, down a shaft, from a window): Feet is how far. Code rolls the
   damage (1d6 per 10 feet, none under 10 feet). A slip, stumble, bump or scrape with no real fall is no op at all.
 - Damage is only for other hazards (traps, fire, poison, freezing water), never for attacks or falls, and only
