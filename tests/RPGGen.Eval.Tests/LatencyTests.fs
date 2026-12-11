@@ -53,6 +53,19 @@ let tests =
               Expect.equal (row "Picture" report).Pages 0 "no picture readings"
           }
 
+          test "recall, chronicle, remember and the notebook are stages, read on the pages that carry them (#34)" {
+              let pages =
+                  [ timed 1 false [ "recall", 0.4; "total", 5.0 ]
+                    timed 2 false [ "recall", 0.6; "total", 5.0; "chronicle", 3.0; "remember", 0.2; "plot", 2.0 ]
+                    timed 3 false [ "total", 5.0 ] ]
+
+              let report = rows Map.empty pages
+
+              for name, count, p50 in [ "Recall", 2, 0.5; "Chronicle", 1, 3.0; "Remember", 1, 0.2; "Notebook", 1, 2.0 ] do
+                  Expect.equal (row name report).Pages count $"{name} pages"
+                  Expect.floatClose Accuracy.high (row name report).P50 p50 $"{name} p50"
+          }
+
           test "a stage is over budget when its p95 is above the budget; no readings or no budget is never over" {
               let pages = [ for seconds in 1.0 .. 10.0 -> timed 1 false [ "interpret", seconds; "resolve", seconds ] ]
               let report = rows (Map [ "Interpret", 9.0; "Resolve", 10.0; "Picture", 1.0 ]) pages

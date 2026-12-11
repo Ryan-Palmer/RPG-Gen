@@ -169,14 +169,22 @@ Book quality comes first; a couple of minutes a turn is fine (Ryan). `RPGGen.Eva
 `voice.jsonl` add the picture's and the voice's timings) and prints p50 / p95 per stage as a Markdown table:
 Interpret, Resolve, Side questions (the side questions' seconds summed per page), Repair (repaired pages only),
 Narrate, First text (`total - narrate + narrate_first`: the turn's start to the first narrated token), Whole page
-(`total`), Chronicle, Notebook (`plot`), Picture, Page then picture (`total + picture`), Voice and First audio
+(`total`), Recall (`recall`), Chronicle, Remember (`remember`), Notebook (`plot`), Picture, Page then picture (`total + picture`), Voice and First audio
 (`voice-first`, from the voice's start). Count keys (`resampled`, `restadded`, ...) are not stages.
 
 Budgets: one p95 ceiling per stage in `evals/latency-budgets.json`, set 10 Dec from the dev runs
 `20261209-124450-falls-story` and `20261209-114132-merged-dev` (576 turn pages) as p95 x 1.5, rounded up to
-0.5 s. A stage whose p95 is above its budget is marked "over budget". Picture, voice, chronicle and notebook have no
-budget until saved runs carry them (one illustrated story has a single picture reading, 13.6 s; the eval Runner does
-not time the chronicle).
+0.5 s. A stage whose p95 is above its budget is marked "over budget". Picture, voice, recall, chronicle, remember and
+notebook have no budget until saved runs carry them (one illustrated story has a single picture reading, 13.6 s).
+
+The eval Runner times the steps that follow a page (as the server's recorders run them), each on the page it follows
+and only where the step ran: `chronicle` (the chronicler's call, on the page an entry was due after, written or
+failed), `remember` (embedding the page's memories, with `--recall`) and `plot` (the notebook's plot step, with
+`--notebook`). `recall` (retrieval for the Resolver) is the turn's own. The names are the server's span names
+(`chronicle`, `plot`, `recall`; the server records no page timings for them, so `remember` is the Runner's own name).
+Timings are measurement only: no prompt, schema or step changed. **No budget for Recall, Chronicle, Remember or
+Notebook yet: no saved run carries a reading** (runs made before this change have none); set them from the first
+runs with `--recall`, `--notebook` and the chronicle (the default) as for the other stages.
 
 ### Repetition (#33; descriptive, no pass mark)
 
