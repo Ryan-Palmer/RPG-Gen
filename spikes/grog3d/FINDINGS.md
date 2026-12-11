@@ -3,9 +3,48 @@
 Question: can `facebook/grog3d` (stills → scene mesh) run on this machine (RTX 5090, 32.6 GB;
 128 GB RAM) in a Linux container, inside 30.5 GB of VRAM, as an overnight job?
 
-## Answer
+## Answer (11 Dec): not on our pictures, and not reliably on this machine yet
 
-Phase B (the GPU run) is pending. See below for what is known so far.
+No mesh came out. There are three findings, in order of importance:
+
+1. **Our pictures do not work as input.** The model's first stage (VGGT-Ω, depth and camera)
+   is not confident on illustrations. grog3d keeps only pixels with confidence above 2.0.
+   - Engraving, our default style: 0 % of pixels in every scene tested. The highest value is 1.13–1.77.
+   - The Space's example photo: 89 % (highest 15).
+   - Painted styles pass in patches (table below). Two of them, gouache and illuminated, got
+     through VGGT, but the sparse-structure flow then produced an empty structure, so no
+     geometry.
+
+   Dioramas from our plates would need a different depth front end, or pictures drawn for it.
+2. **CUDA in the container is unstable on this machine.** After the first four runs, CUDA ops
+   segfault intermittently, even a plain 4096×4096 matmul (2 of 6 tries). The crash happens on
+   the host side, at a different place each time. It persisted after `wsl --shutdown`, and also
+   with `CUDA_LAUNCH_BLOCKING=1`. The Windows System log has corrected CPU machine-check errors
+   (TLB and parity, APIC 32/33) since 9 Dec, one at 14:32 during run 1. Random host-side
+   segfaults fit a flaky core, but this is not proven.
+3. **VRAM is not the problem.**
+   - Weights are 16.6 GB resident (fp32, texture models not loaded).
+   - The example photo got through VGGT, DINOv3, both flows and the sparse-structure decoder
+     with a whole-GPU peak of 24.7 GB (torch 20.4 GB allocated, 21.6 GB reserved). That
+     includes the 1.7 GB desktop baseline.
+   - The last step, mesh decoding, never ran, so the true peak is unknown. It is likely under
+     30.5 GB.
+
+   Model loading took 73–88 s from the I: bind mount. The flows took about 20 s for one image.
+   RAM peak: 11.7 GB (cgroup).
+
+**Cost of the attempt:** each segfault made WSL write a 1.5–5 GB crash dump to
+`%TEMP%\wsl-crashes` on C:. Ten of them filled C: (36 GB) at about 14:50, and Windows dropped
+the C: shadow copies. The dumps are deleted. `run.sh` now passes `--ulimit core=1` and stops a
+run if C: falls below 10 GB.
+
+**Next, if we want this:**
+- (a) Find the crash first: run the matmul loop pinned to CPU sets (`--cpuset-cpus`), or run
+  a CPU stress test. A flaky core would hurt everything, not just this spike.
+- (b) Retry the example photo to get a mesh and a true peak.
+- (c) Only then look at the input: try a painted style, or feed grog3d depth from a model that
+  copes with illustrations. It needs VGGT's points, so that is a code change in its pipeline,
+  not a flag.
 
 ## Phase A: setup (10 Dec)
 
@@ -46,16 +85,39 @@ Phase B (the GPU run) is pending. See below for what is known so far.
 
   It writes `metrics.json` with the stage times, torch peaks, peak RSS and the cgroup memory peak.
 
-## Phase B: run
+## Phase B: runs (11 Dec, 14:30–15:05, GPU freed by unloading Gemma; baseline 1.7 GB)
 
-Not run yet. It waits for the GPU to be free.
+All runs: fp32 as shipped, texture bake off, PyTorch capped at 27.8 GB (30.5 − 1.7 − 1), and a
+host watchdog at 31.2 GB. Whole-GPU peak is from `nvidia-smi` every 0.5 s.
 
-Planned command, one place picture (`stories/20261209-154035-the-lantern-road/pages/0.png`),
-no texture bake:
+| Run | Input | Whole-GPU peak | Result |
+|---|---|---|---|
+| 1 | lantern-road p0 (engraving) | 19.9 GB | VGGT: no pixel above 2.0, so `fit_cube` failed |
+| 2 | illuminated / compass-shore | 22.8 GB | VGGT ok (cube 0.57); sparse structure empty |
+| 3 | gouache / bell-night | 20.6 GB | same as run 2 (cube 0.29) |
+| 4 | Space example (meeting room photo) | 24.7 GB | both flows ok; mesh decode failed: Triton `-lcuda` link (no `libcuda.so` under WSL; fixed in `run_capped.py`) |
+| 5–9 | Space example | ≤ 20 GB | segfault in VGGT (cuBLAS, conv, divide, at random) |
+
+VGGT-only confidence, share of pixels above 2.0. All pictures are page 0 from the 10 Dec style
+evals, plus the lantern-road story; `base` is the engraving style.
+
+| Style | compass-shore | bell-night | greyhollow-descent |
+|---|---|---|---|
+| engraving | 0 % (max 1.13) | 0 % (1.26) | 0 % (1.77) |
+| watercolour | 3.5 % | 0 % | 3.3 % |
+| ink and wash | 13 % | 0 % | 5.3 % |
+| gouache | 21 % | 43 % | 33 % |
+| illuminated | 99.98 % | 0 % | 15.7 % |
+| lantern-road p0 (engraving) | 0 % (1.67) | | |
+| Space example photo | 88.6 % (max 15.0) | | |
+
+`results.html` shows these pictures (thumbnails in `results/`) with their numbers.
+`diag_vggt.py` runs VGGT alone, and `run.sh` runs one capped, watched job.
+
+Command used:
 
 ```
-docker run --rm --gpus all -v I:/.cache/grog3d:/weights:ro -v I:/.cache/grog3d-kernels:/cache \
-  -v I:/.cache/grog3d-work:/work -e GROG3D_VRAM_GB=<30.5 - baseline - 1> rpggen-grog3d:0.1 in/lantern0.png --out out/run1
+bash spikes/grog3d/run.sh run1 27.8 -- in/lantern0.png --out out/run1
 ```
 
-Peak VRAM comes from `nvidia-smi --query-gpu=memory.used -lms 500` on the host.
+The work folder is `I:\.cache\grog3d-work` (inputs, logs, `*.vram.csv`, `out/<run>/metrics.json`).

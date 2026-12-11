@@ -36,6 +36,17 @@ if not os.path.isfile("/cache/flex_gemm/autotune_cache.json") and os.path.isdir(
     with tarfile.open(f"{SEED}/triton.tar.xz") as tar:
         tar.extractall("/cache", filter="data")  # holds triton/
 
+# WSL2: the driver mounts libcuda.so.1 but no libcuda.so, and Triton links with -lcuda.
+if not os.environ.get("TRITON_LIBCUDA_PATH"):
+    import glob
+
+    found = glob.glob("/usr/lib/wsl/drivers/*/libcuda.so.1")
+    if found:
+        os.makedirs("/opt/libcuda", exist_ok=True)
+        if not os.path.exists("/opt/libcuda/libcuda.so"):
+            os.symlink(found[0], "/opt/libcuda/libcuda.so")
+        os.environ["TRITON_LIBCUDA_PATH"] = "/opt/libcuda"
+
 total = torch.cuda.get_device_properties(0).total_memory
 torch.cuda.set_per_process_memory_fraction(min(1.0, CAP_GB * 1024**3 / total), 0)
 
