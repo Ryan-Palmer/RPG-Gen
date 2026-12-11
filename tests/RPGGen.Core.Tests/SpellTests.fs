@@ -1453,7 +1453,8 @@ let castInARound =
                                     Initiative = 4
                                     Zone = Some Near } ]
                               Timers = []
-                              StartedOnPage = 2 } ]
+                              StartedOnPage = 2
+                              Fled = None } ]
 
               let weak =
                   { twoFoes with
