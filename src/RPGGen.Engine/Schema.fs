@@ -37,6 +37,9 @@ type Ids =
         Spells: string list
         /// `OwnerId` (the plotter's clocks, #30): the living non-players; the enum always starts with "nobody".
         Owners: string list
+        /// `FeatureId`: the class features offered this turn (#27; `withFeatures`, from `ClassFeatures.offered`), each
+        /// once, sorted. Empty unless offered, which drops the feature kind and leaves the schema as it was before.
+        Features: string list
     }
 
     static member Empty =
@@ -51,7 +54,8 @@ type Ids =
           Attacks = []
           Fighters = []
           Spells = []
-          Owners = [] }
+          Owners = []
+          Features = [] }
 
     /// The spells these characters know, each once, sorted.
     static member spellsOf (world: World) (casters: CharacterId list) =
@@ -69,6 +73,9 @@ type Ids =
             Items = world.Items.Values |> Seq.filter live |> Seq.map (fun item -> Id.item item.Id) |> Seq.toList
             Locations = world.Locations.Keys |> Seq.map Id.location |> Seq.toList
             Quests = world.Quests.Keys |> Seq.map Id.quest |> Seq.toList }
+
+    /// These ids with these class features offered (#27; the keys from `ClassFeatures.offeredKeys`).
+    member ids.withFeatures(keys: string list) = { ids with Features = keys }
 
     /// These ids with the spells of `casters` offered (#119; the casters from `Spellcasting.offeredCasters`).
     member ids.offering (world: World) (casters: CharacterId list) =
@@ -134,6 +141,7 @@ let private idEnum (ids: Ids) (dataType: Type) =
     elif dataType = typeof<FighterId> then Some ids.Fighters
     elif dataType = typeof<SpellId> then Some ids.Spells
     elif dataType = typeof<OwnerId> then Some(Notebook.nobody :: ids.Owners)
+    elif dataType = typeof<FeatureId> then Some ids.Features
     else None
 
 /// The ids of one call and the union cases it hides on top of the `[<ModelHidden>]` ones (a union type and a case

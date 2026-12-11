@@ -25,10 +25,11 @@ let levelUp (character: Character) (level: int) : Event list =
               | None -> ResourceGranted(character.Id, name, pool) ]
 
 /// A feature in effect from now until `minutes` from now; in a fight, also until 10 rounds a minute from now (the
-/// clock does not move during rounds, so a round end stands in for it, as for conditions' round timers).
+/// clock does not move during rounds, so a round end stands in for it, as for conditions' round timers). The minutes
+/// count from `World.startMinute`, so the end is right once the fight's rounds reach the clock (#142).
 let lasting (world: World) (effect: FeatureEffect) (minutes: int) =
     { Feature = effect
-      Ends = Some(GameTime(World.minutes world.Clock + minutes))
+      Ends = Some(GameTime(World.startMinute world + minutes))
       EndsAfterRound = world.Combat |> Option.map (fun combat -> combat.Round + 10 * minutes) }
 
 /// SRD 5.2.1 Rage: it "ends early if you don Heavy armor or have the Incapacitated condition". A character who
@@ -108,3 +109,44 @@ let sneakAttackApplies
 /// dice twice", and the extra dice are the attack's).
 let sneakAttackDice (attacker: Character) (critical: bool) =
     Dice.d (Features.sneakAttackDice attacker.Level * (if critical then 2 else 1)) 6
+
+// ---------- features the model is offered (#27 wiring; docs/design/class-features.md section 2) ----------
+
+let private cues =
+    Features.usable
+    |> List.map (fun entry ->
+        entry.Key,
+        System.Text.RegularExpressions.Regex(
+            $@"\b(?:{entry.Cue})\b",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase
+            ||| System.Text.RegularExpressions.RegexOptions.CultureInvariant
+        ))
+    |> Map.ofList
+
+/// Whose features the Interpreter is offered this turn, and which: the feature kind and its note are there only when
+/// the player's words name a feature, so every other turn keeps the schema and prompt it had before (#119 measured
+/// what an unasked kind does to the other choices). Of `members` (the party, or in a fight the members who can act),
+/// those the words name, or all of them when the words name none; for each, the usable features of their class and
+/// level whose cue the words contain. Spent uses do not hide a feature: code refuses it with the reason. Quoted lines
+/// are a character speaking, not the player's orders.
+let offered (world: World) (input: string) (members: CharacterId list) : (Character * Features.Usable list) list =
+    let voice = Cues.outsideQuotes input
+    let people = members |> List.choose world.Characters.TryFind
+
+    let named =
+        people
+        |> List.filter (fun character -> Cues.namesSomeone character.Name (Id.character character.Id) voice)
+
+    (if named.IsEmpty then people else named)
+    |> List.choose (fun character ->
+        match
+            Features.usable
+            |> List.filter (fun entry ->
+                Features.canUse character.Class character.Level entry && cues[entry.Key].IsMatch voice)
+        with
+        | [] -> None
+        | entries -> Some(character, entries))
+
+/// The keys of the offered features, each once, sorted (the schema's enum).
+let offeredKeys (offers: (Character * Features.Usable list) list) =
+    offers |> List.collect snd |> List.map _.Key |> List.distinct |> List.sort

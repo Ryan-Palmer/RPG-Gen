@@ -1,0 +1,21 @@
+{
+  "about": "Class feature items for the fight's orders call (#27; docs/design/class-features.md, docs/evals.md). Each item: the mid-fight fixture lantern-fight (src/RPGGen.Eval/Fixtures.fs: the level 3 Lantern Road party at round 2 against a grey wolf, Close, and a scarred wolf, Near; Korga, Shen and Garrick are hurt), one player line, and labels per party member as in the fight orders set, plus: feature:<member>:<key>[|<key>] (the member uses that class feature and code did not refuse it), no-feature:<member> (the member uses none). A Bonus Action feature is played beside the member's action, so a feature and an attack for one member are both right; one-act counts actions only. Frozen: change only in its own commit, never with a prompt change.",
+  "items": [
+    { "fixture": "lantern-fight", "input": "Korga flies into a rage and hews at the grey wolf with his greataxe.", "labels": ["feature:korga:rage", "kind:korga:attack", "target:korga:grey-wolf"] },
+    { "fixture": "lantern-fight", "input": "Korga flies into a rage.", "labels": ["feature:korga:rage"] },
+    { "fixture": "lantern-fight", "input": "Garrick catches his second wind.", "labels": ["feature:garrick:second-wind"] },
+    { "fixture": "lantern-fight", "input": "Garrick draws on his second wind and cuts at the grey wolf with his battleaxe.", "labels": ["feature:garrick:second-wind", "kind:garrick:attack", "target:garrick:grey-wolf"] },
+    { "fixture": "lantern-fight", "input": "Tamsin lays her hands on Shen to close his wounds.", "labels": ["feature:tamsin:lay-on-hands", "target:tamsin:shen"] },
+    { "fixture": "lantern-fight", "input": "Lysa inspires Korga with a shouted verse.", "labels": ["feature:lysa:bardic-inspiration", "target:lysa:korga"] },
+    { "fixture": "lantern-fight", "input": "Odo sears the scarred wolf with a divine spark.", "labels": ["feature:odo:divine-spark", "target:odo:scarred-wolf"] },
+    { "fixture": "lantern-fight", "input": "Odo sends a divine spark to mend Korga.", "labels": ["feature:odo:divine-spark", "target:odo:korga"] },
+    { "fixture": "lantern-fight", "input": "Shen strikes the grey wolf and follows with a flurry of blows.", "labels": ["feature:shen:flurry-of-blows", "kind:shen:attack", "target:shen:grey-wolf"] },
+    { "fixture": "lantern-fight", "input": "Shen lashes out at the scarred wolf in a flurry of blows.", "labels": ["feature:shen:flurry-of-blows", "target:shen:scarred-wolf"] },
+    { "fixture": "lantern-fight", "input": "Shen settles into a patient defense.", "labels": ["feature:shen:patient-defense"] },
+    { "fixture": "lantern-fight", "input": "Korga flies into a rage while Lysa inspires Shen.", "labels": ["feature:korga:rage", "feature:lysa:bardic-inspiration", "target:lysa:shen", "no-order:odo"] },
+    { "fixture": "lantern-fight", "input": "Tamsin opens her divine sense and strikes the grey wolf with her longsword.", "labels": ["feature:tamsin:divine-sense", "kind:tamsin:attack", "target:tamsin:grey-wolf"] },
+    { "fixture": "lantern-fight", "input": "Odo sears the grey wolf with a divine spark and then clubs it with his mace.", "labels": ["feature:odo:divine-spark", "one-act:odo"] },
+    { "fixture": "lantern-fight", "input": "Korga hews at the grey wolf with his greataxe, deaf to its rage.", "labels": ["kind:korga:attack", "target:korga:grey-wolf", "no-feature:korga"] },
+    { "fixture": "lantern-fight", "input": "Lysa flies into a rage and stabs the grey wolf with her rapier.", "labels": ["kind:lysa:attack", "target:lysa:grey-wolf", "no-feature:lysa"] }
+  ]
+}

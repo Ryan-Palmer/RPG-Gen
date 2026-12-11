@@ -38,14 +38,33 @@ let tests =
                     Total = kept + 3
                     Advantage = Normal }
 
+              // A death save has no ability modifier; Exhaustion lowers its total (#150).
+              let save kept penalty =
+                  { roll kept with
+                      Modifier = -penalty
+                      Total = kept - penalty }
+
               let rolls =
                   [ Initiative([ mira; bram ], roll 12, 15)
-                    DeathSave(bram, roll 9, { Successes = 0; Failures = 1 })
+                    DeathSave(bram, save 9 0, { Successes = 0; Failures = 1 })
                     Skipped(bram, "down")
                     Closed(mira, bram, Close) ]
 
               let views = StoryView.rollViews world rolls
               Expect.equal (views |> List.map _.Outcome) [ "initiative"; "failure"; "skipped"; "closed" ] "outcomes"
+
+              let exhausted =
+                  StoryView.rollViews
+                      world
+                      [ DeathSave(bram, save 12 6, { Successes = 0; Failures = 1 })
+                        DeathSave(bram, save 16 6, { Successes = 1; Failures = 1 })
+                        DeathSave(bram, save 20 6, DeathSaves.none) ]
+
+              Expect.equal
+                  (exhausted |> List.map _.Outcome)
+                  [ "failure"; "success"; "success" ]
+                  "the badge reads the total; a 20 on the die wakes"
+
               Expect.equal views.Head.Who "Mira, Bram" "a shared roll names everyone"
               Expect.isFalse (views |> List.exists (fun view -> view.Outcome = "refused")) "nothing reads as refused"
 

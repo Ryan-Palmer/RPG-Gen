@@ -23,6 +23,7 @@
     <Compile Include="Sheet.fs" />
     <Compile Include="Checks.fs" />
     <Compile Include="Spellcasting.fs" />
+    <Compile Include="Jumps.fs" />
     <Compile Include="ClassFeatures.fs" />
     <Compile Include="Decide.fs" />
     <Compile Include="Rulings.fs" />

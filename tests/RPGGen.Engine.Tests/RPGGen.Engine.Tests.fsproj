@@ -11,6 +11,7 @@
     <Compile Include="JsonTests.fs" />
     <Compile Include="SchemaTests.fs" />
     <Compile Include="FightSchemaTests.fs" />
+    <Compile Include="FeatureSchemaTests.fs" />
     <Compile Include="CastSchemaTests.fs" />
     <Compile Include="CassetteTests.fs" />
     <Compile Include="PipelineTests.fs" />

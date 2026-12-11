@@ -33,7 +33,9 @@ let setName (set: string option) =
     | Some "confirm" -> Ok "interpreter-confirm"
     | Some "owner" -> Ok "interpreter-owner"
     | Some "adversarial" -> Ok "interpreter-adversarial"
-    | Some other -> Error $"unknown set '{other}' (use confirm, owner or adversarial, or no --set for the main set)"
+    | Some "features" -> Ok "interpreter-features"
+    | Some other ->
+        Error $"unknown set '{other}' (use confirm, owner, adversarial or features, or no --set for the main set)"
 
 let load (path: string) =
     use doc = JsonDocument.Parse(File.ReadAllText path)
@@ -88,6 +90,29 @@ let refused (actions: PlannedAction list) (results: RollResult list) =
            | Refused _ -> true
            | _ -> false)
 
+let private attacked (target: string) (results: RollResult list) =
+    results
+    |> List.exists (function
+        | Attacked(_, struck, _, _, _, _, _, _) -> Id.character struck = target
+        | _ -> false)
+
+/// Some action uses this class feature, and code's refusal of it (`Mechanics.featureRefusal`) is not in the results.
+let private featureUsed (key: string) (actions: PlannedAction list) (results: RollResult list) =
+    match Features.tryUsable key with
+    | None -> false
+    | Some entry ->
+        actions
+        |> List.exists (fun action ->
+            match action.Kind with
+            | UseFeature(feature, _) -> Id.feature feature = key
+            | _ -> false)
+        && not (
+            results
+            |> List.exists (function
+                | Refused(_, reason) -> reason.StartsWith(Mechanics.featureRefusal entry "")
+                | _ -> false)
+        )
+
 /// Score one interpretation against its label. Mechanics run too, so refusals by the rules count.
 /// A no-roll item must also not be refused (8 Dec: a refusal has no roll, and used to score as right).
 let score (label: string) (actions: PlannedAction list) (results: RollResult list) =
@@ -113,11 +138,13 @@ let score (label: string) (actions: PlannedAction list) (results: RollResult lis
     | [ "skill"; names ] ->
         let wanted = names.Split('|') |> Set.ofArray
         actions |> List.exists (fun action -> usedChecks action |> List.exists wanted.Contains)
-    | [ "attack"; target ] ->
-        results
-        |> List.exists (function
-            | Attacked(_, attacked, _, _, _, _, _, _) -> Id.character attacked = target
-            | _ -> false)
+    | [ "attack"; target ] -> attacked target results
+    // #27: a class feature (`Features.usable`) is used and code did not refuse it; with `attack`, the member also
+    // strikes that target ("flies into a rage and swings at the wolf").
+    | [ "feature"; key ] -> featureUsed key actions results
+    // A guard: the words hold a feature's name but ask for none ("lays her hands on the bridge rail").
+    | [ "no-feature" ] -> not (actions |> List.exists _.Kind.IsUseFeature) && not refused
+    | [ "feature"; key; "attack"; target ] -> featureUsed key actions results && attacked target results
     | _ -> failwith $"unknown label '{label}'"
 
 let run
@@ -222,12 +249,13 @@ let summarise (outcomes: Outcome list) =
        MedianSeconds = Stats.median (outcomes |> List.map _.Seconds) |}
 
 /// The code checks that run on the Interpreter's answer and read only the player's words and the state, applied
-/// again to a saved answer: the spell check, the named-target check (#132, on the slice the run sent), and the object
+/// again to a saved answer: the spell check, the jump check (#129), the named-target check (#132, on the slice the run sent), and the object
 /// check where the live run made no copy call (no ownership cue, so the copy was empty). A run's answers are already
 /// after the checks of the build that made it.
 let recheck (world: World) (input: string) (actions: PlannedAction list) =
     Spellcasting.refuseUnknown world input actions
     |> Spellcasting.refuseMismatch world input
+    |> Jumps.refuseBeyond world input
     |> Targets.refuseAbsent world (Prompts.stateSlice world []) input
     |> List.map (fun action ->
         if action.Kind.IsImpossible || Objects.mayCue input then

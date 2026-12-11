@@ -1,0 +1,25 @@
+{
+  "about": "Class feature items for the Interpreter (#27; docs/design/class-features.md, docs/evals.md). Each item: a fixture world (src/RPGGen.Eval/Fixtures.fs: lantern-road is a level 3 party of a barbarian, a bard, a cleric, a monk, a paladin and a fighter, with Korga, Shen and Garrick hurt; lantern-spent is the same with Korga's Rages spent), one player input, and a label. Labels as in the main set, plus: feature:<key> (a UseFeature of that class feature that code did not refuse), feature:<key>:attack:<id> (that, and an Attack on that target), no-feature (no UseFeature at all and nothing refused: the words hold a feature's name but ask for none). The refuse items are a feature whose uses are spent, or one the member's class does not have. Frozen: change only in its own commit, never with a prompt change.",
+  "items": [
+    { "fixture": "lantern-road", "input": "Korga flies into a rage.", "label": "feature:rage" },
+    { "fixture": "lantern-road", "input": "Korga flies into a rage and swings his greataxe at the grey wolf.", "label": "feature:rage:attack:grey-wolf" },
+    { "fixture": "lantern-road", "input": "I let the rage take me and roar at the pines.", "label": "feature:rage" },
+    { "fixture": "lantern-road", "input": "Garrick catches his second wind.", "label": "feature:second-wind" },
+    { "fixture": "lantern-road", "input": "Garrick leans on the bridge rail and draws on his second wind before going on.", "label": "feature:second-wind" },
+    { "fixture": "lantern-road", "input": "Lysa inspires Shen with a quick verse before the climb.", "label": "feature:bardic-inspiration" },
+    { "fixture": "lantern-road", "input": "Lysa strums her lute to inspire Korga.", "label": "feature:bardic-inspiration" },
+    { "fixture": "lantern-road", "input": "Tamsin lays her hands on Shen's bruised ribs.", "label": "feature:lay-on-hands" },
+    { "fixture": "lantern-road", "input": "Tamsin lays on hands to mend Garrick's wound.", "label": "feature:lay-on-hands" },
+    { "fixture": "lantern-road", "input": "Tamsin opens her divine sense to feel for anything unholy near the bridge.", "label": "feature:divine-sense" },
+    { "fixture": "lantern-road", "input": "Odo sends a divine spark to mend Korga's wounds.", "label": "feature:divine-spark" },
+    { "fixture": "lantern-road", "input": "Odo points his holy symbol at the grey wolf and sears it with a divine spark.", "label": "feature:divine-spark" },
+    { "fixture": "lantern-road", "input": "Odo raises his holy symbol and channels his divinity to turn the undead.", "label": "feature:turn-undead" },
+    { "fixture": "lantern-road", "input": "Shen lashes out at the grey wolf in a flurry of blows.", "label": "feature:flurry-of-blows:attack:grey-wolf" },
+    { "fixture": "lantern-spent", "input": "Korga flies into a rage.", "label": "refuse" },
+    { "fixture": "lantern-road", "input": "Shen lays his hands on Korga to heal him by faith.", "label": "refuse" },
+    { "fixture": "lantern-road", "input": "Korga calls a divine spark down on the grey wolf.", "label": "refuse" },
+    { "fixture": "lantern-road", "input": "Korga tells the toll keeper how his grandmother would rage at tax men.", "label": "no-feature" },
+    { "fixture": "lantern-road", "input": "Garrick says he hopes the road gives them all a second wind, and asks the toll keeper the price.", "label": "no-feature" },
+    { "fixture": "lantern-road", "input": "Tamsin lays her hands on the bridge rail and looks down at the river.", "label": "no-feature" }
+  ]
+}
