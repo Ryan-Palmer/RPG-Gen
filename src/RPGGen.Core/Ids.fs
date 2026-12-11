@@ -32,6 +32,16 @@ type Destination = Destination of string
 [<Struct>]
 type OwnerId = OwnerId of string
 
+/// Whom an attack is aimed at, in the attack question (#180, `AttackChoice`): the id of someone here other than the
+/// attacker, or "NOBODY". Its own type, so its enum is not the Interpreter's every-character list.
+[<Struct>]
+type AttackTargetId = AttackTargetId of string
+
+/// What an attack is made with, in the attack question (#180): the id of one of the attacker's own held weapons, or
+/// "IMPROVISED" or "UNARMED".
+[<Struct>]
+type WieldId = WieldId of string
+
 // ---------- Role ids (docs/combat-rounds.md §5, §6) ----------
 // A schema gives every field of one id type the same enum, so a fight's model-facing types use one wrapper per role,
 // each with its own list (Engine `Schema.Ids.forFight`). Code maps them back to CharacterId / LocationId.

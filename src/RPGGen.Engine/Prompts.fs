@@ -716,6 +716,35 @@ let objectsUser (world: World) (input: string) (actions: PlannedAction list) =
 
     $"THE PLAYER WRITES:\n{input}\nACTORS:\n{actors}"
 
+/// The attack question (#180, docs/design/attack-questions.md): whom a party member's attack is aimed at and what it is
+/// made with, each answered from an enum (`AttackChoice`). It sees the player's words, the attack's intent, who is here
+/// and the attacker's weapons, never the state slice.
+let attacker =
+    """You help run a D&D 5e storybook game. A character attacks. Answer two questions, each from its list.
+Target: the id of the person or creature the attack is aimed at, when they are listed. Answer NOBODY when the attack is
+aimed at something that is not listed: an animal or a thing that is only scenery, the dark, the air.
+Weapon: the id of the attacker's own weapon that the attack uses. Answer IMPROVISED for an object that is not a weapon,
+held or picked up. Answer UNARMED for fists, feet or the attacker's body."""
+
+let attackUser (world: World) (input: string) (action: PlannedAction) =
+    let actor = world.Characters[action.Actor]
+
+    let people =
+        AttackChoice.offeredTargets world actor
+        |> List.map (fun other ->
+            let companion =
+                if other.Kind = PlayerCharacter || List.contains other.Id world.Party then " (a companion)" else ""
+
+            $"- {Id.character other.Id}: {other.Name}{companion}")
+
+    let weapons =
+        AttackChoice.offeredWeapons world actor
+        |> List.map (fun item -> $"- {Id.item item.Id}: {item.Name}")
+
+    let listed lines = if List.isEmpty lines then "(none)" else String.Join("\n", lines)
+
+    $"THE PLAYER WRITES:\n{input}\n\nTHE ATTACK:\n{actor.Name}: {action.Intent}\n\nPEOPLE AND CREATURES HERE:\n{listed people}\n\n{actor.Name.ToUpperInvariant()}'S WEAPONS:\n{listed weapons}\n\nWhom is the attack aimed at, and what is it made with?"
+
 let resolveUser
     (slice: string)
     (input: string)

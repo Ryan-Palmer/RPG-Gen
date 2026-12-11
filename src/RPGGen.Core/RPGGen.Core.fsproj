@@ -15,6 +15,7 @@
     <Compile Include="Cues.fs" />
     <Compile Include="Objects.fs" />
     <Compile Include="Targets.fs" />
+    <Compile Include="AttackChoice.fs" />
     <Compile Include="Evolve.fs" />
     <Compile Include="Chapters.fs" />
     <Compile Include="Encounter.fs" />

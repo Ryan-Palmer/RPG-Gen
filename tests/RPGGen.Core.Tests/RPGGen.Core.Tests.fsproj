@@ -37,6 +37,7 @@
     <Compile Include="NotebookTests.fs" />
     <Compile Include="ConditionTests.fs" />
     <Compile Include="FoeAiTests.fs" />
+    <Compile Include="AttackChoiceTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

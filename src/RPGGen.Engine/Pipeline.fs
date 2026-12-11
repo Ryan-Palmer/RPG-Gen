@@ -29,12 +29,19 @@ type CopiedObject = { Actor: CharacterId; Words: string }
 
 type CopiedObjects = { Objects: CopiedObject list }
 
+/// The attack question's reply (#180, `AttackChoice`): whom, then what with; each an enum.
+type AttackReply =
+    { Target: AttackTargetId
+      Weapon: WieldId }
+
 type Engine =
     {
         Interpreter: Llm.Agent
         /// The combat Interpreter (#99): the same job for one round of a fight, with its own instructions and schema.
         Orders: Llm.Agent
         ObjectCopier: Llm.Agent
+        /// The attack question (#180): whom a party member's attack is aimed at, and what with.
+        Attacker: Llm.Agent
         Resolver: Llm.Agent
         Narrator: Llm.Agent
         /// Three moves for a hesitating reader (#43); never part of a turn.
@@ -71,6 +78,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
     { Interpreter = Llm.agent client "interpreter" Prompts.interpreter 0.2f
       Orders = Llm.agent client "orders" Prompts.orders 0.2f
       ObjectCopier = Llm.agent client "objects" Prompts.objectCopier 0.0f
+      Attacker = Llm.agent client "attacker" Prompts.attacker 0.0f
       Resolver = Llm.agent client "resolver" Prompts.resolver 0.4f
       Narrator = Llm.agent client "narrator" Prompts.narrator 0.9f
       Suggester = Llm.agent client "suggester" Prompts.suggester 0.9f
@@ -321,6 +329,40 @@ let private partyOnly (world: World) (action: PlannedAction) =
     else
         action
 
+/// The attack question (#180, docs/design/attack-questions.md) for one action: for a party member's attack
+/// (`AttackChoice.asks`), whom it is aimed at (the people and creatures here, or NOBODY) and what it is made with (the
+/// attacker's own weapons, IMPROVISED or UNARMED), as one small structured call; `AttackChoice.settle` applies the
+/// answer. Any other action is returned as it is, with no call. A failed call keeps the Interpreter's attack, and
+/// code's guards decide as before #180.
+let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAction) (ct: CancellationToken) =
+    task {
+        if not (AttackChoice.asks world action) then
+            return action, None
+        else
+            use span = Telemetry.span "attacker"
+            let actor = world.Characters[action.Actor]
+
+            let schema =
+                Schema.forType<AttackReply>
+                    { Schema.Ids.Empty with
+                        AttackTargets = AttackChoice.offeredTargets world actor |> List.map (_.Id >> Id.character)
+                        Wielded = AttackChoice.offeredWeapons world actor |> List.map (_.Id >> Id.item) }
+
+            let! result, _, call =
+                Llm.runJson<AttackReply> engine.Attacker "AttackReply" schema (Prompts.attackUser world input action) ct
+
+            match result with
+            | Ok reply ->
+                let (AttackTargetId target) = reply.Target
+                let (WieldId weapon) = reply.Weapon
+                span.Tag("rpggen.attack.target", target)
+                span.Tag("rpggen.attack.weapon", weapon)
+                return AttackChoice.settle world action target weapon, Some call
+            | Error error ->
+                span.Fail error
+                return action, Some call
+    }
+
 /// The Interpreter's request for these words: its schema and its user prompt. The cast kind and the spell note (#119)
 /// are there only for the casters `Spellcasting.offeredCasters` picks, the feature kind and its note (#27) only for the
 /// features `ClassFeatures.offered` picks; on any other turn the request is as it was before either.
@@ -375,8 +417,15 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
         | Error error ->
             span.Fail error
             return Error error, call, []
-        | Ok actions ->
-            span.Tag("rpggen.actions.interpreted", Json.serialize actions)
+        | Ok interpreted ->
+            span.Tag("rpggen.actions.interpreted", Json.serialize interpreted)
+            // The attack question (#180), before the object check: whom and what with, from enums. Then the named-target
+            // check again on the target it chose: the Interpreter's forced self-target passes that check whenever the
+            // words name the attacker ("Mira stabs the goblin lookout", with no lookout here), and the question may move
+            // it onto someone the words do not name.
+            let! asked = interpreted |> inOrder (fun action -> askAttack engine world input action ct)
+            let actions = asked |> List.map fst |> Targets.refuseAbsent world slice input
+            let attackCalls = asked |> List.choose snd
             let! checkedActions, objectCalls = checkObjects engine world input actions ct
             let odds agent rule question answers = askOdds engine agent rule question answers ct
 
@@ -446,7 +495,7 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                     }
 
             span.Tag("rpggen.actions", Json.serialize final)
-            return Ok final, call, (objectCalls @ rollCalls @ restCalls)
+            return Ok final, call, (attackCalls @ objectCalls @ rollCalls @ restCalls)
     }
 
 /// The combat Interpreter (#99, docs/combat-rounds.md §5): the player's words as one order per party member for this
