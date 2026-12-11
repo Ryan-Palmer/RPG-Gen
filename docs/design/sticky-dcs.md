@@ -164,3 +164,18 @@ What to look at:
   both pages of every `DcsChanged`. State marks within noise of head.
 - Then re-record both cassettes with the new build (`play --record .../compass`, `play --skirmish --record
   .../skirmish`, old folders deleted first).
+
+### Gate (written 11 Dec, before any live run)
+
+Eval mode (#170), head = v2 b466d0c and new = this branch (merge 935bf61 plus the skirmish cassette), side by side.
+Eval-mode runs are compared only with each other.
+
+1. Main set, two pairs pooled: new loses no more items than the per-item compare of head-a against head-b, and
+   false refusals do not rise by more than 2 of 360.
+2. Confirm and adversarial sets: no class loses more than 2 items net; adversarial refusals do not fall.
+3. `against` on the main set: on the offered items, at least half of the actions that name a thing carry its id, and
+   no action carries the id of a thing its words do not name (read by hand in `outcomes.jsonl`).
+4. Dev stories (3 seeds each): errors 0 on new; first-attempt op rejections and repair pages inside head's 95%
+   range or better. `Overall.Sticky` is reported, not gated.
+
+A miss on 1, 2 or 4 means no merge; 3 is reported for Ryan.
