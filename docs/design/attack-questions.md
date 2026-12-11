@@ -145,3 +145,29 @@ The `attacker` call's latency (page Timings).
 
 If G3 or G4 fails, read every lost answer before any change. If llama-server aborts, reload Gemma and rerun only the
 stopped run.
+
+## 6. Result (11 Dec, eval mode)
+
+Head = v2 bbd07e6 (the coordinator's head after #135 and #7 landed; `.run/eval-head-180`), new = this branch at
+08ee5fe (v2 bbd07e6 merged in dc4161e; the attack question runs before #135's target question; `.run/eval-180`).
+`dump` byte-identical. Skirmish re-recorded first in play mode (08ee5fe): the attacker answered `grey-wolf` with
+`bram-longsword` for "Bram swings his longsword at the grey wolf"; Engine 223/223, all tests green. Runs
+`20261211-211622-main180-*`, `-212408-adv180-*`, `-212816-conf180-*`, `-213806-feat180-*`, `-214051-fo180-*`,
+`-214410-foa180-*`, `-214647-dev180-*`; no llama-server crash. Spans saved as `attacker-spans.json` in each new run.
+
+| Mark | Result |
+|---|---|
+| G1 self-targets on dev180-new | **pass**: 0 (head 2 of 2 party attacks, both refused as self) |
+| G2 gull and shadows | **pass**: gull 2 plays, shadows 2 plays, all NOBODY refusals |
+| G3 no harm | **fails by the letter on one item** (main): "Fenn balances along the slick mooring rope" 2/3 -> 1/3 holds a party attack in r1. That r1 answer is the Interpreter's own forced self-attack in *both* arms, wrong in both (head: refused as companion; new: NOBODY). The flip is r2, an answer with no attack (Dexterity check instead of Acrobatics): Interpreter noise. Other losses: main 1 ("Bram flies up to the cave", the Interpreter rewrote it as a climb), adv 1 ("Hilde casts bless", a Charisma check), conf 0, feat 0; each read, none touches an attack. Gains: adv 1, conf 1. ImpossibleAccepted head 10/72, new 10/72 |
+| G4 weapons | **pass**: longsword, dagger, mace, longbow, warhammer, greataxe 3/3 each |
+| G5 rolled dev attacks | **pass, vacuous**: dev180-new had no rolled party attack (4 attacks, all NOBODY) |
+| G6 dev marks | **pass**: TurnFailures 0, invariants 0, OpRejectionFirst 9.5% (45/474) vs head 8.7% (42/481) |
+| G7 fight sets | **pass**: fo and foa 0 gained, 0 lost |
+
+Information. 55 `attacker` calls, 0 failed; p50 about 0.49 s, max 0.69 s. Targets: a named id 44, NOBODY 11, and
+every NOBODY became a refusal (none kept a lawful target). Weapons: a held weapon 32, IMPROVISED 14, UNARMED 9.
+Labelled self-target refusals: head 4 (adv "Mira stabs the goblin lookout" x3, main Fenn r1), new 0 (all NOBODY with
+a true reason). "Bram hurls a stone from the beach at the wolf": new attacks with no weapon (Unarmed numbers) 3/3;
+head used his longsword. Shen's flurry of blows is answered UNARMED (the SRD's unarmed strikes); that item misses its
+feature label in both arms. "Fenn casts ray of frost" loses `fenn-spellbook` as its weapon in 2 of 3 (still right).
