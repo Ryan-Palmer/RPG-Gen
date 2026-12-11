@@ -31,6 +31,8 @@ type Outcome =
         Seconds: float
         /// The party-move questions asked (#182), first answer then repair; None in runs made before them.
         MoveChecks: Pipeline.MoveCheck list option
+        /// The kept answer's party move was made by that question (Pipeline.Resolved.MoveMade); None in older runs.
+        MoveMade: bool option
         Error: string option
     }
 
@@ -176,6 +178,7 @@ let run
                       Results = item.Labels |> List.map (fun label -> label, score label all step.Events asked)
                       Seconds = stopwatch.Elapsed.TotalSeconds
                       MoveChecks = Some step.MoveChecks
+                      MoveMade = Some step.MoveMade
                       Error = None }
                 | Error error ->
                     { Item = item
@@ -188,6 +191,7 @@ let run
                       Results = item.Labels |> List.map (fun label -> label, false)
                       Seconds = stopwatch.Elapsed.TotalSeconds
                       MoveChecks = None
+                      MoveMade = None
                       Error = Some error }
 
             for label, ok in outcome.Results do

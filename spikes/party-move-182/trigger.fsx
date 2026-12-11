@@ -52,6 +52,33 @@ for run in runs do
                     questions |> List.choose snd |> List.countBy offered |> List.map (fun (shape, n) -> $"{shape} x{n}")
 
                 printfn "  %d/%d  %s  [%s]" count questions.Length input (String.concat "; " shapes)
+
+        // A run made with #182 wired: every answer whose party move the question made, and the moved label's score.
+        let read = read<ResolverSet.Outcome> outcomes
+
+        let made =
+            read |> List.filter (fun outcome -> outcome.MoveMade = Some true)
+
+        if read |> List.exists _.MoveMade.IsSome then
+            let onMoved =
+                made |> List.filter (fun outcome -> outcome.Item.Labels |> List.contains "moved")
+
+            printfn
+                "  #182 wired: the question moved the party in %d answers (%d on a `moved` item, %d of them scored moved)"
+                made.Length
+                onMoved.Length
+                (onMoved
+                 |> List.filter (fun outcome -> outcome.Results |> List.contains ("moved", true))
+                 |> List.length)
+
+            for outcome in made do
+                let checks =
+                    outcome.MoveChecks
+                    |> Option.defaultValue []
+                    |> List.map (fun check -> String.concat "/" check.Words + " -> " + check.Choice)
+                    |> String.concat "; "
+
+                printfn "  MADE r%d %s [%s] | %s" outcome.Repeat outcome.Item.Input checks outcome.Beat
     else
         let saved = read<Runner.SavedPage> (Path.Combine(run, "pages.jsonl"))
 

@@ -67,6 +67,34 @@ let tests =
                   "at most three places"
           }
 
+          test "a place made and joined somewhere other than here is not offered (its route may fail)" {
+              let joined target =
+                  CreateLocation
+                      { Name = "Upper Ledge"
+                        Description = "a ledge"
+                        Visual = "a ledge"
+                        ConnectTo = target
+                        WayThere = "up"
+                        WayBack = "down"
+                        PartyEntersNow = false }
+
+              let offered target = PartyMove.question world [ joined target ] |> Option.map _.Created
+
+              Expect.isNone (offered (Some(Place "ledge-cave"))) "joined to the cave: not asked"
+              Expect.equal (offered None) (Some [ "ONE", "Upper Ledge" ]) "joined to nothing"
+              Expect.equal (offered (Some(Place "Here"))) (Some [ "ONE", "Upper Ledge" ]) "joined to here"
+
+              Expect.equal
+                  (offered (Some(Place(Id.location beach))))
+                  (Some [ "ONE", "Upper Ledge" ])
+                  "joined to the party's place by id"
+
+              Expect.equal
+                  (PartyMove.question world [ joined (Some(Place "ledge-cave")); MoveParty beach ])
+                  (Some { Here = beach; Created = [] })
+                  "with a dropped move to here: STAY or NEW"
+          }
+
           test "no two answer words share a two-letter prefix" {
               let words = PartyMove.stay :: PartyMove.somewhereNew :: PartyMove.placeWords
               let prefixes = words |> List.map (fun word -> word.Substring(0, 2))

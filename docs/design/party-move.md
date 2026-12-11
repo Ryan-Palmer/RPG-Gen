@@ -26,7 +26,8 @@ on the first answer and on a repair:
 - the answer does not already move the party (after `shapeMoves`, no `MoveParty` to another place and no entering
   `CreateLocation`); and
 - it has a sign of a move: a `MoveParty` that `shapeMoves` drops (to where the party stands), or a `CreateLocation`
-  with `PartyEntersNow` false.
+  with `PartyEntersNow` false joined to here, to the party's place or to nothing. A place joined elsewhere is not
+  offered: entering it could fail `Decide`'s route check.
 
 Every other page asks nothing, so its requests and ops are unchanged. Moves the Resolver already makes stay its own.
 
@@ -55,9 +56,11 @@ nothing: the answer goes on as today (`shapeMoves` drops the move).
 In both cases the answer's `MoveParty` ops and party members' `MoveCharacter` ops are removed: by the trigger, all of
 them were moves to where the party stood, which `shapeMoves` drops anyway.
 
-A code-made place can never cause a repair: `Decide` refuses a `CreateLocation` that enters only for a blank name or
-visual, no connection, a fight, or no route, and code checks or sets each of those. A new name that clashes gets a
-unique id (`Slug.unique`), not a refusal.
+A code-made move can never cause a repair: `Decide` refuses a `CreateLocation` that enters only for a blank name or
+visual, no connection, a fight, or no route. Code checks the name and visual, joins a NEW place to here, offers only
+made places joined to here (or to nothing, which code joins to here), and asks nothing in a fight (no Resolver op
+starts one: fights begin from the Interpreter's actions). A new name that clashes gets a unique id (`Slug.unique`),
+not a refusal.
 
 ## 3. How it fits with the Resolver's `MoveParty`
 
@@ -81,30 +84,40 @@ Declined:
 - The Resolver set's outcomes keep each asked question's words and odds and the choice (`MoveChecks`), so the
   threshold can be read again with no model.
 
-## 5. Gate (written before any run)
+## 5. Gate (written before any run; amended before any run after review, 11 Dec)
 
 Head is v2 at the merge base, new is this branch merged with v2; both in eval mode, side by side, as in
-docs/evals.md "Eval mode". Two runs each of the main set, one each of the confirm set, one dev run each.
+docs/evals.md "Eval mode". Two runs each of the main set (3 repeats: 6 answers per item per arm), one each of the
+confirm set, one dev run each.
 
-Pass, all of:
+Head and new send the same Resolver request, so the question's own effect is read inside the new arm with no
+sampling noise: an answer whose move the question made (`MoveMade`, saved in each outcome) is one whose Resolver
+answer did not move the party. Pass, all of:
 
-1. **Resolver main set `moved`**: pooled new (2 runs, 3 repeats, 24 answers per item) strictly above pooled head
-   on the 4 `moved` items together, and the shore path item at least 12 of 24 (head's rate from saved runs is
-   8 of 18).
-2. **`not-moved`** ("Mira climbs toward the cave mouth"): no answer lost against head (head is 18 of 18 in saved
-   runs).
-3. **Every other Resolver label** (main and confirm sets): no item lost beyond the head pair's spread (the
+1. **Recovered moves (paired, new arm).** On the 4 `moved` items of the main set (24 new-arm answers), the question
+   made the move in at least 2 answers, and every one of those answers scores `moved`.
+2. **`moved` against head.** Pooled over the two runs, new is not below head on the 4 items together (of 24 each),
+   and the shore path item is at least 4 of 6 in new (head's saved rate is 8 of 18).
+3. **`not-moved`** ("Mira climbs toward the cave mouth"): 6 of 6 in new (head is 18 of 18 in saved runs).
+4. **Every other Resolver label** (main and confirm sets): no item lost beyond the head pair's spread (the
    `compare` majority view).
-4. **Dev stories**: TurnFailures 0, no invariant violations; OpRejectionFirst and repair pages no worse than head
-   plus the head pair's spread from saved eval-mode runs.
-5. **Every page where the question moved the party** (`movemade` 1) on the dev run is read: the beat must take the
-   party somewhere. Any wrong move found there is reported with the page; more than one fails the gate.
+5. **Every answer the question changed is read** (main and confirm sets: `trigger.fsx` lists each `MoveMade` answer;
+   dev: each page with `movemade` 1). The beat must take the whole party there. Any wrong move is reported with its
+   answer or page; more than one across the main and confirm sets, or more than one on the dev run, fails the gate.
+   Moves are reported by shape (STAY/NEW or a made place, from the `MoveChecks` words), so one shape can ship if the
+   other fails.
+6. **Dev stories**: TurnFailures 0, no invariant violations; repair rate at most head's plus 4.1 points and first
+   op rejection at most head's plus 1.5 points. Those are the spreads of the only eval-mode dev pair saved
+   (`20261211-183741-dice7-dev-head` vs `-dice7-dev-new`: repair 21.1% / 17.0%, first rejection 11.9% / 10.4%;
+   two builds, a thin basis, and said so with the result).
 
 Report also: how often the question was asked (`movecheck` > 0) per page, its seconds p50 and p95, and the
-`MoveChecks` odds on the main set (STAY against the rest), so a later threshold change can be read offline. The
-threshold is not tuned on the main set; if it ever is, only a new frozen set counts as evidence for it.
+`MoveChecks` odds on the main set, so a later threshold change can be read offline. The threshold is not tuned on
+the main set; if it ever is, only a new frozen set counts as evidence for it.
 
-The confirm set has no `moved` item, so rule 3 is the only confirm-set check.
+The confirm set has no `moved` item, so rules 4 and 5 are its checks. The items the question fires on most with no
+move label ("Fenn pays the gondolier", 12 of 18 saved answers; the chapel knock; the customs guard) carry no
+`no-create:location` label, so a false move there is seen only by rule 5.
 
 ## 6. Offline evidence
 
