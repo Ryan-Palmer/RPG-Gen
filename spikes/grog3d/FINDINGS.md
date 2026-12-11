@@ -16,25 +16,29 @@ No mesh came out. There are three findings, in order of importance:
      geometry.
 
    Dioramas from our plates would need a different depth front end, or pictures drawn for it.
-2. **CUDA under WSL2 crashes in the NVIDIA driver library.** After the first four runs (from
-   about 14:45), CUDA processes in the container segfault, even on a plain 4096×4096 matmul.
-   Diagnosis (11 Dec, 15:10–15:30; see "Crash diagnosis" below):
+2. **CUDA under WSL2 crashes when the driver JIT-compiles PTX; a warm compute cache avoids it.**
+   After the first four runs (from about 14:45), CUDA processes in the container segfault, even
+   on a plain 4096×4096 matmul. Diagnosis (11 Dec, 15:10–15:45; see "Crash diagnosis" below):
    - The fault is a NULL-pointer read (address 0x10 or 0x8) inside `libcuda.so.1.1`, the driver
-     library that WSL maps in from Windows. It happens at a few fixed offsets (0x3eb9ec,
-     0x4da3fd, 0x3e11d5, 0x79bf), on CPUs 7, 8, 15 and 31. This is a driver-side bug, not a bad
-     CPU core.
-   - The state is per container. One container crashes on every process while another
-     crashes on none (8 of 8 fresh containers crashed; 0 of 30 later processes in one good
-     container did).
-   - Disabling or warming NVIDIA's compute cache does not change it. Neither does waiting
-     10 s, `CUDA_LAUNCH_BLOCKING=1` or `wsl --shutdown`.
+     library that WSL maps in from Windows, at a few fixed offsets.
+   - It needs an empty NVIDIA compute cache (`/root/.nv/ComputeCache`, kernels the driver
+     JIT-compiles from PTX). In one container the first 1–4 CUDA processes crash; once one gets
+     through and fills the cache, every later one works. With a filled cache mounted, 12 of 12
+     fresh containers pass. Without it, 12 of 12 crashed.
+   - Ruled out: the image rebuild at 14:44 (yesterday's build crashes too); one CPU half (both
+     `--cpuset-cpus 0-15` and `16-31` crash 12 of 12, while CPU-only float64 matmuls give
+     identical sums on both); a stale WSL state (it survives `wsl --shutdown` and a Windows
+     restart); `CUDA_LAUNCH_BLOCKING=1`.
    - Native Windows CUDA on the same GPU (voice venv, torch 2.11 cu128) passes 10 of 10.
 
-   The same image and driver worked on 10 Dec and in runs 1–4. Something changed around
-   14:45, which is also when C: filled up. Not yet tried: a Windows restart.
+   Still unexplained: why it began at 14:45, and why the crash rate varies (2 of 6 one hour,
+   12 of 12 the next). At 15:04 the WSL kernel also oopsed once in overlayfs permission code,
+   on a bad pointer (0xad), with nothing GPU-related in the trace. The System log has corrected
+   CPU machine-check errors (TLB and parity, APIC 32/33) since 9 Dec. So hardware is not
+   excluded. A memory test and a driver or WSL change are Ryan's call.
 
-   The corrected CPU machine-check errors in the System log (TLB and parity, APIC 32/33,
-   since 9 Dec) look unrelated, but someone should keep an eye on them.
+   Workaround: `run.sh` now mounts `I:\.cache\grog3d-nv` as `/root/.nv`, so JIT results persist
+   between runs. A kernel that has not been cached yet can still crash its first run.
 3. **VRAM is not the problem.**
    - Weights are 16.6 GB resident (fp32, texture models not loaded).
    - The example photo got through VGGT, DINOv3, both flows and the sparse-structure decoder
@@ -52,9 +56,10 @@ the C: shadow copies. The dumps are deleted. `run.sh` now passes `--ulimit core=
 run if C: falls below 10 GB.
 
 **Next, if we want this:**
-- (a) Restart Windows, then rerun the crash check below. If it still crashes, try another
-  NVIDIA driver or WSL version. That needs Ryan, because it changes system software.
-- (b) Retry the example photo to get a mesh and a true peak.
+- (a) Retry the example photo with the persistent cache (a GPU slot; it may take a few crashed
+  runs to warm the cache for grog3d's own kernels) to get a mesh and a true peak.
+- (b) If crashes continue with a warm cache, or the kernel oopses again: a memory test, then
+  another NVIDIA driver or WSL version (Ryan's call).
 - (c) Only then look at the input: try a painted style, or feed grog3d depth from a model that
   copes with illustrations. It needs VGGT's points, so that is a code change in its pipeline,
   not a flag.
@@ -135,7 +140,7 @@ bash spikes/grog3d/run.sh run1 27.8 -- in/lantern0.png --out out/run1
 
 The work folder is `I:\.cache\grog3d-work` (inputs, logs, `*.vram.csv`, `out/<run>/metrics.json`).
 
-## Crash diagnosis (11 Dec, 15:10–15:30)
+## Crash diagnosis (11 Dec, 15:10–15:45)
 
 Versions: NVIDIA driver 621.40 (DriverStore `nv_dispi.inf_amd64_a627cd…`, installed 8 Dec);
 WSL 2.6.1.0, kernel 6.6.87.2-1; Docker Desktop 29.10.1 (reinstalled 10 Dec).
@@ -161,3 +166,20 @@ To read the fault records: `docker run --rm --privileged --entrypoint sh rpggen-
 
 Kernel records: every one is `segfault at 10` (once `at 8`) `in libcuda.so.1.1`, at offsets
 0x3eb9ec (5×), 0x4da3fd (2×), 0x3e11d5 and 0x79bf, on CPUs 7, 8, 15 and 31.
+
+After the Windows restart (15:22), with Gemma loaded, 12 fresh containers each:
+
+| Test | Result (exit codes) |
+|---|---|
+| fresh containers, 8 | 0 0 0 139 139 139 0 139 |
+| yesterday's image build | 0, then 11 × 139 |
+| current image | 12 × 139 |
+| `--cpuset-cpus 0-15` / `16-31` | 12 × 139 / 12 × 139 |
+| CPU only, float64 matmul sums, each CPU half | 12 × 0, all sums identical |
+| one container, 12 `docker exec` runs | 139 139 139 139, then 8 × 0 |
+| filled `ComputeCache` mounted at `/root/.nv` | 12 × 0 |
+
+`docker diff` of that container after it warmed up: the only new user state is
+`/root/.nv/ComputeCache` (6 kernels). The 15:04 kernel oops is in
+`%TEMP%\wsl-crashes\kernel-panic-1797001494-*.txt` (4 KB; `map_id_range_down` via
+`ovl_permission`, CR2 0xad).
