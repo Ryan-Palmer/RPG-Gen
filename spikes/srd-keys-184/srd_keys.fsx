@@ -135,3 +135,32 @@ for run in fsi.CommandLineArgs |> Array.skip 1 do
 
     // First-answer op mix (displacement watch, #137)
     countsOf "first-answer ops by kind" (first |> List.map (case >> fst))
+
+// Purchases (#133 prices; advisor 11 Dec): a first-answer CreateItem given to someone who pays (a negative ChangeGold
+// with the same id) in the same answer. Rulings.fixPrices prices it by its SrdKey before its name, so a stray key there
+// changes the charge with no rejection. Listed per run, for reading.
+for run in fsi.CommandLineArgs |> Array.skip 1 do
+    let pages = pagesOf run
+
+    let bought =
+        pages
+        |> List.collect (fun page ->
+            let ops =
+                match prop "FirstOps" page with
+                | Some _ as first -> items first
+                | None -> items (prop "Requested" page)
+
+            let payers =
+                opsOf "ChangeGold" ops
+                |> List.filter (fun body -> prop "cp" body |> Option.exists (fun cp -> cp.GetInt32() < 0))
+                |> List.map (prop "who" >> text)
+                |> Set.ofList
+
+            opsOf "CreateItem" ops
+            |> List.filter (fun body -> payers.Contains(text (prop "Destination" body))))
+
+    printfn "\n== %s: bought things %d" (Path.GetFileName run) bought.Length
+
+    for body in bought do
+        let field name = prop name body |> text
+        printfn "    %s %s x%s, key %s" (field "Category") (field "Name") (field "Quantity") (field "SrdKey")
