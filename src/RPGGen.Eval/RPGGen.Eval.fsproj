@@ -25,6 +25,7 @@
     <Compile Include="Vision.fs" />
     <Compile Include="ImageSheets.fs" />
     <Compile Include="Images.fs" />
+    <Compile Include="PictureCast.fs" />
     <Compile Include="PortraitLabels.fs" />
     <Compile Include="StoryJudge.fs" />
     <Compile Include="VoiceEval.fs" />

@@ -358,21 +358,26 @@ let private namedInShot (shot: string) (character: Character) =
 
     Cues.namesSomeone (String.concat " " distinctive) (idText character.Id) shot
 
-/// The page image's cast, in reference order: the people present whom the shot names, then party members present
-/// and able (unnamed), at most `maxCast`. Nobody else: an unnamed bystander or a fallen member is not drawn.
-let cast (world: World) (shot: string) =
-    // Party members in sheet order, then everyone else (List.sortBy is stable).
+/// A party member present and able: drawn on every page.
+let private standing (world: World) (character: Character) =
+    List.contains character.Id world.Party && character.Life = Alive
+
+/// The people present, party members first in sheet order, then everyone else (List.sortBy is stable).
+let private presentInOrder (world: World) =
     let sheetOrder (character: Character) =
         world.Party |> List.tryFindIndex ((=) character.Id) |> Option.defaultValue Int32.MaxValue
 
-    let here = World.present world |> List.sortBy sheetOrder
+    World.present world |> List.sortBy sheetOrder
 
-    let named, unnamed = here |> List.partition (namedInShot shot)
+/// The people present outside the standing party (a fallen member included), in sheet order: those a shot may or
+/// may not show (docs/design/picture-cast.md, #183).
+let outsideParty (world: World) = presentInOrder world |> List.filter (standing world >> not)
 
-    let standingParty =
-        unnamed
-        |> List.filter (fun character -> List.contains character.Id world.Party && character.Life = Alive)
-
+/// The page image's cast, in reference order: the people present whom the shot names, then party members present
+/// and able (unnamed), at most `maxCast`. Nobody else: an unnamed bystander or a fallen member is not drawn.
+let cast (world: World) (shot: string) =
+    let named, unnamed = presentInOrder world |> List.partition (namedInShot shot)
+    let standingParty = unnamed |> List.filter (standing world)
     named @ standingParty |> List.truncate maxCast
 
 /// The page's shot, or for the opening page (which has none) the party arriving at the starting place.

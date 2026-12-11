@@ -201,6 +201,34 @@ let askLabelled (args: string list) =
             return 0
     }
 
+/// The picture cast set (#183; docs/evals.md "Picture cast"): today's name match, no model.
+let pictureCast (args: string list) =
+    task {
+        let label = flag "--label" args |> Option.defaultValue "cast"
+        let items = PictureCast.load (Path.Combine(repoRoot, "evals", "labelled", "cast.json"))
+
+        match PictureCast.stories repoRoot items with
+        | Error error ->
+            eprintfn "%s" error
+            return 2
+        | Ok stories ->
+            match items |> List.collect (PictureCast.problems stories) with
+            | _ :: _ as problems ->
+                problems |> List.iter (eprintfn "%s")
+                return 2
+            | [] ->
+                let cases = items |> List.map (PictureCast.case stories >> Result.defaultWith failwith)
+
+                let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
+                let folder = Path.Combine(repoRoot, "evals", "runs", runId)
+                printfn "cast run %s: %d items, name match" runId items.Length
+                let! outcomes = PictureCast.run PictureCast.byName cases 1
+                let summary = PictureCast.write folder runId "name" None None outcomes
+                printfn "\n%s" (JsonSerializer.Serialize(summary, Runner.reportOptions))
+                printfn "written: %s" folder
+                return 0
+    }
+
 /// `set`: the set file's name (ResolverSet.setName).
 let resolverLabelled (set: string) (args: string list) =
     task {
@@ -564,6 +592,7 @@ let main argv =
             eprintfn "%s" error
             2
     | "ask-labelled" :: rest -> wait (askLabelled rest)
+    | "cast" :: rest -> wait (pictureCast rest)
     | "resolver-labelled" :: rest ->
         match ResolverSet.setName (flag "--set" rest) with
         | Ok set -> wait (resolverLabelled set rest)
