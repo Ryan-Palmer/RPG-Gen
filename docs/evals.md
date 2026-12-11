@@ -166,9 +166,11 @@ Metrics:
 
 Book quality comes first; a couple of minutes a turn is fine (Ryan). **Latency comes only from play mode**
 (context 12288, parallel 1; "Eval mode" below): at parallel 2 a page's seconds include waiting on the other run's
-requests. `latency` skips, with a line on stderr, every run whose scorecard records `Settings.Parallel` other than
-1; a run or story folder without the field counts as parallel 1 (all runs before 11 Dec, and the Server's
-stories). `RPGGen.Eval latency <run>[,<run>...]
+requests. A story run writes its mode to `settings.json` when it starts (#173), so an unfinished run has it too.
+`latency` skips, with a line on stderr, every run whose `settings.json` (or, without one, scorecard
+`Settings.Parallel`) is not parallel 1, and an eval run folder (`log.txt`) with neither file, whose mode is not
+known. A finished run without the field (all runs before 11 Dec) and a story folder from the Server count as
+parallel 1. `RPGGen.Eval latency <run>[,<run>...]
 [--budgets <file>]` (no model) reads saved runs' turn pages (or a story folder, whose `pictures.jsonl` and
 `voice.jsonl` add the picture's and the voice's timings) and prints p50 / p95 per stage as a Markdown table:
 Interpret, Resolve, Side questions (the side questions' seconds summed per page), Repair (repaired pages only),
