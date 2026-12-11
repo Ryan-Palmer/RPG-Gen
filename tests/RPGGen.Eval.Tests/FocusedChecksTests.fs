@@ -247,6 +247,58 @@ let tests =
                     Expect.equal report.CallsPerOpenAction.Focused 5.0 "five calls each"
                     Expect.equal report.CallsPerOpenAction.Play 3.0 "the record's play calls"
                 }
+                test "the records a crash recovery meets round-trip too" {
+                    let item: Labelled.Item =
+                        { Fixture = "compass-beach"
+                          Input = "We sleep on the beach."
+                          Label = "rest:long" }
+
+                    let records =
+                        [ { Item = item
+                            Repeat = 2
+                            Error = Some "HTTP 500"
+                            InterpreterSeconds = 0.5
+                            Objected = []
+                            Rest = None
+                            SharedSeconds = 0.0
+                            Play = []
+                            PlayCalls = 0
+                            PlaySeconds = 0.0
+                            Asked = [] }
+                          { Item = item
+                            Repeat = 3
+                            Error = None
+                            InterpreterSeconds = 0.5
+                            Objected = [ act (NoRoll "sleep"); act (Attack(CharacterId "wolf", None)) ]
+                            Rest = Some LongRest
+                            SharedSeconds = 0.3
+                            Play = [ act (NoRoll "sleep"); act (Attack(CharacterId "wolf", None)) ]
+                            PlayCalls = 0
+                            PlaySeconds = 0.0
+                            Asked =
+                              [ { asked with
+                                    RollOdds = [ None; sure ]
+                                    HeldDc = Some VeryHard
+                                    Errors = [ "roll: no odds" ] }
+                                notAsked ] } ]
+
+                    for record in records do
+                        match Json.deserialize<ItemRecord>(Json.serialize record) with
+                        | Ok back -> Expect.equal back record $"repeat {record.Repeat}"
+                        | Error error -> failtest error
+
+                    let path = System.IO.Path.GetTempFileName()
+
+                    try
+                        System.IO.File.WriteAllLines(path, records |> List.map Json.serialize)
+                        Expect.equal (loadRecords path) records "loadRecords"
+                    finally
+                        System.IO.File.Delete path
+
+                    Expect.isFalse (outcome 0.7 Focused records[0]).Correct "an error is wrong"
+                    Expect.isSome (outcome 0.7 Focused records[0]).Error "and kept"
+                    Expect.isTrue (outcome 0.7 Interp records[1]).Correct "the rest verdict adds the long rest"
+                }
                 test "an item is right in more than half its repeats" {
                     let item: Labelled.Item =
                         { Fixture = "compass-beach"

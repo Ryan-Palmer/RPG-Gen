@@ -174,7 +174,11 @@ let focused (set: string) (args: string list) =
     task {
         let repeats = flag "--repeats" args |> Option.map int |> Option.defaultValue 3
         let label = flag "--label" args |> Option.defaultValue "focused"
-        let items = Labelled.load (Path.Combine(repoRoot, "evals", "labelled", set + ".json"))
+        // `--limit N`: the first N items only (a smoke before the full set).
+        let items =
+            Labelled.load (Path.Combine(repoRoot, "evals", "labelled", set + ".json"))
+            |> List.truncate (flag "--limit" args |> Option.map int |> Option.defaultValue Int32.MaxValue)
+
         use http = Cassette.httpClient Cassette.Live
         let engine = Pipeline.create http Llm.defaults
         let agents = FocusedChecks.agents engine
@@ -211,13 +215,18 @@ let focused (set: string) (args: string list) =
                     let mark arm = if right arm then "ok  " else "MISS"
 
                     printfn
-                        "r%d interp %s play %s focused %s %-8s %s"
+                        "r%d interp %s play %s focused %s %-8s %s%s"
                         repeat
                         (mark FocusedChecks.Interp)
                         (mark FocusedChecks.Play)
                         (mark FocusedChecks.Focused)
                         item.Label
                         item.Input
+                        // A failed focused question falls back to the Interpreter's field: show it, never hide it.
+                        (match record.Error, record.Asked |> List.collect _.Errors with
+                         | Some error, _ -> $"  ERROR {error}"
+                         | None, [] -> ""
+                         | None, errors -> $"""  ERRORS {String.Join("; ", errors)}""")
 
                     return record
                 })
@@ -809,6 +818,6 @@ let main argv =
         0
     | _ ->
         eprintfn
-            "usage: RPGGen.Eval probe | play [--record <folder> | --script <file> | --skirmish [--record <folder>]] | labelled [--set confirm|owner|fight-orders|fight-orders-blind] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | ask-labelled [--repeats N] [--label L] | focused [--set confirm|adversarial] [--repeats N] [--label L] | focused-report <run> [--threshold P] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] [--no-chronicle] [--notebook] [--fail-forward] [--recall] [--difficulty gentle|normal|hard] | rescore <run> [--out <file>] | latency <run>[,<run>...] [--budgets <file>] | quiz <run> [--label L] [--every N] [--without-chronicle] [--recall] | recall <run> [--lexical] [--floors] [--label L] | judge-story <run> [--repeats N] [--as NAME] [--scenarios a,b] [--seeds 1,2] | voice <story folder> [--out <file>] [--voice <url>] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--style KEY] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] [--sweep | --threshold P] | images label <run> [--all] [--out <file>] [--port N] [--no-open] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
+            "usage: RPGGen.Eval probe | play [--record <folder> | --script <file> | --skirmish [--record <folder>]] | labelled [--set confirm|owner|fight-orders|fight-orders-blind] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | ask-labelled [--repeats N] [--label L] | focused [--set confirm|adversarial] [--repeats N] [--label L] [--limit N] | focused-report <run> [--threshold P] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] [--no-chronicle] [--notebook] [--fail-forward] [--recall] [--difficulty gentle|normal|hard] | rescore <run> [--out <file>] | latency <run>[,<run>...] [--budgets <file>] | quiz <run> [--label L] [--every N] [--without-chronicle] [--recall] | recall <run> [--lexical] [--floors] [--label L] | judge-story <run> [--repeats N] [--as NAME] [--scenarios a,b] [--seeds 1,2] | voice <story folder> [--out <file>] [--voice <url>] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--style KEY] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] [--sweep | --threshold P] | images label <run> [--all] [--out <file>] [--port N] [--no-open] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
 
         2
