@@ -41,10 +41,8 @@ let tests =
                           (schema, prompt)
                           (let casters = Spellcasting.offeredCasters world item.Input world.Party
 
-                           // The request as #119 and #135 make it: casts and obstacles offered as before, no features.
-                           Schema.forType<Interpretation>
-                               { (Schema.Ids.ofWorld world).offering world casters with
-                                   Obstacles = Obstacles.offered world item.Input |> List.map Id.obstacle },
+                           // The request as #119 makes it: casts offered as before, no features.
+                           Schema.forType<Interpretation>((Schema.Ids.ofWorld world).offering world casters),
                            Prompts.interpretUser slice item.Input + Prompts.spellNote world casters)
                           $"{name}: {item.Input}"
           }

@@ -61,15 +61,11 @@ let private chestLock difficulty =
 let tests =
     testList
         "sticky DCs (#135)"
-        [ test "what is here: people not of the party and not dead, things lying here, visible exits" {
+        [ test "what is here: things lying here and visible exits; no people or creatures" {
               let ids = Obstacles.here scene |> List.map _.Id
-              Expect.equal ids [ theTam; ObstacleId "wolf"; theChest; theCave ] "people, things, exits"
-
-              let dead =
-                  { scene with
-                      Characters = scene.Characters.Change(wolfId, Option.map (fun wolf -> { wolf with Life = Dead })) }
-
-              Expect.isFalse (Obstacles.here dead |> List.exists (fun found -> found.Id = ObstacleId "wolf")) "the dead"
+              Expect.equal ids [ theChest; theCave ] "things, exits"
+              Expect.isFalse (ids |> List.contains theTam) "not Old Tam"
+              Expect.isFalse (ids |> List.contains (ObstacleId "wolf")) "not the wolf"
 
               let carried, _ = apply scene [ TransferItem(chestId, Destination "mira") ]
               Expect.isFalse (Obstacles.here carried |> List.exists (fun found -> found.Id = theChest)) "carried"
@@ -98,46 +94,64 @@ let tests =
               Expect.equal fromBeach.Obstacle fromCave.Obstacle "the same way"
           }
 
-          test "only what the player's words name is offered; most lines offer nothing" {
-              Expect.equal (Obstacles.offered scene "Mira picks the lock of the iron chest.") [ theChest ] "a thing"
-              Expect.equal (Obstacles.offered scene "Bram asks Old Tam about the tide.") [ theTam ] "a person"
-              Expect.equal (Obstacles.offered scene "Mira climbs toward the cave.") [ theCave ] "the place it leads to"
-              Expect.equal (Obstacles.offered scene "Mira tests the slick rock for handholds.") [ theCave ] "the label"
-              Expect.equal (Obstacles.offered scene "Mira looks out to sea.") [] "nothing named"
-              Expect.equal (Obstacles.offered scene "Bram goes up and has a look.") [] "going words name no exit"
-              Expect.equal (Obstacles.offered scene "Mira searches the shingle.") [] "the place itself is no obstacle"
+          test "the target question is asked for skill and ability checks only, and offers everything here" {
+              Expect.equal
+                  (Obstacles.offered scene (picks Medium) |> List.map _.Id)
+                  [ theChest; theCave ]
+                  "a skill check: what is here"
+
+              let forces = check bramId "Bram forces it" (AbilityCheck Strength) Medium None
+              Expect.equal (Obstacles.offered scene forces).Length 2 "an ability check too"
+
+              let save = check miraId "Mira dodges" (SavingThrow Dexterity) Medium None
+              Expect.isEmpty (Obstacles.offered scene save) "no question for a save"
+
+              let talks: PlannedAction =
+                  { Actor = miraId
+                    Intent = "Mira chats"
+                    Kind = NoRoll "talk" }
+
+              Expect.isEmpty (Obstacles.offered scene talks) "no question without a check"
+
+              let label = (Obstacles.here scene |> List.find (fun found -> found.Id = theCave)).Label
+              Expect.stringStarts label "the way to" "an exit is shown as the way to its place"
           }
 
-          test "what already holds a DC here is offered whatever the words name" {
+          test "the answer ties only to an offered id; none and anything else tie to nothing" {
+              let offered = Obstacles.here scene
+              Expect.equal (Obstacles.tie offered "iron-chest") (Some theChest) "an offered thing"
+              Expect.equal (Obstacles.tie offered Obstacles.noTarget) None "none"
+              Expect.equal (Obstacles.tie offered "old-tam") None "a person is never offered"
+              Expect.equal (Obstacles.tie offered "vault") None "not here"
+          }
+
+          test "a DC set on a way stands for the next member, from either end" {
               let climbs =
                   check miraId "Mira climbs the slick rock to the cave" (SkillCheck Athletics) Hard (Some theCave)
 
               let set = (run scene [ climbs ]).World
-              Expect.equal (Obstacles.offered set "Bram climbs up after her using the rope.") [ theCave ] "the way up"
-
-              Expect.equal
-                  (Obstacles.offered set "Bram asks Old Tam for help.")
-                  [ theTam; theCave ]
-                  "with what is named"
 
               let follows =
-                  check bramId "Bram hauls himself up the slick rock" (SkillCheck Athletics) Medium (Some theCave)
+                  check bramId "Bram hauls himself up after her" (SkillCheck Athletics) Medium (Some theCave)
 
-              let settled, kept, changed = Obstacles.settle set "Bram climbs up after her using the rope." [ follows ]
+              let settled, kept, changed = Obstacles.settle set [ follows ]
               Expect.equal (difficultyOf settled.Head) (Hard, Some theCave) "Mira's DC stands for Bram"
               Expect.equal (kept, changed) (1, 1) "kept"
 
-              // Elsewhere the way is not there to be offered.
               let away, _ = apply set [ MoveParty cave ]
-              let back = Obstacles.offered away "Bram looks about."
-              Expect.equal back [ ObstacleId "cliff-foot" ] "the same way, from its other end"
+
+              let down =
+                  check bramId "Bram climbs back down" (SkillCheck Athletics) Easy (Some(ObstacleId "cliff-foot"))
+
+              let back, _, _ = Obstacles.settle away [ down ]
+              Expect.equal (difficultyOf back.Head |> fst) Hard "the same way, from its other end"
           }
 
-          test "against stays only on a skill or ability check for something here that the words name" {
-              let settled actions = Obstacles.settle scene "Mira tries the iron chest." actions
+          test "code refuses a tie to anything not here, to a person and on a save" {
+              let settled actions = Obstacles.settle scene actions
 
               let kept, _, _ = settled [ picks Medium ]
-              Expect.equal (difficultyOf kept.Head) (Medium, Some theChest) "named: kept"
+              Expect.equal (difficultyOf kept.Head) (Medium, Some theChest) "here: kept"
 
               let save, _, _ =
                   settled
@@ -156,11 +170,11 @@ let tests =
 
               Expect.equal (difficultyOf absent.Head) (Medium, None) "not here"
 
-              // Two actions: each must name its own thing in its intent.
-              let two, _, _ =
-                  settled [ picks Medium; check bramId "Bram keeps watch" (SkillCheck Perception) Easy (Some theChest) ]
+              let person, _, _ =
+                  settled [ check bramId "Bram pleads with Old Tam" (SkillCheck Persuasion) Medium (Some theTam) ]
 
-              Expect.equal (two |> List.map (difficultyOf >> snd)) [ Some theChest; None ] "the unnamed one is dropped"
+              Expect.equal (difficultyOf person.Head) (Medium, None) "a person"
+              Expect.isEmpty (run scene person).World.Dcs "and nothing stored for them"
           }
 
           test "the first roll against a thing sets the DC, and a later check of that kind reuses it" {
@@ -170,8 +184,7 @@ let tests =
               Expect.equal first.World.Dcs.Length 1 "one DC"
 
               // The Interpreter now says Easy: the stored Hard stands, before and at the roll.
-              let settled, kept, changed =
-                  Obstacles.settle first.World "Mira tries the iron chest again." [ picks Easy ]
+              let settled, kept, changed = Obstacles.settle first.World [ picks Easy ]
 
               Expect.equal (difficultyOf settled.Head) (Hard, Some theChest) "settled to the stored difficulty"
               Expect.equal (kept, changed) (1, 1) "kept, and it differed"
@@ -180,13 +193,13 @@ let tests =
               Expect.equal (dcOf second) [ 20 ] "the roll uses it even unsettled"
               Expect.isEmpty second.Events "nothing new is stored"
 
-              let _, keptSame, changedSame = Obstacles.settle first.World "Mira tries the iron chest." [ picks Hard ]
+              let _, keptSame, changedSame = Obstacles.settle first.World [ picks Hard ]
               Expect.equal (keptSame, changedSame) (1, 0) "kept, the same"
           }
 
           test "a stored DC is not opened by a later very easy" {
               let first = run scene [ picks Medium ]
-              let settled, _, _ = Obstacles.settle first.World "Mira tries the iron chest." [ picks VeryEasy ]
+              let settled, _, _ = Obstacles.settle first.World [ picks VeryEasy ]
               let trivial = settled |> List.map (Mechanics.settleTrivial first.World)
               Expect.equal (difficultyOf trivial.Head) (Medium, Some theChest) "still a Medium check"
           }
@@ -195,21 +208,21 @@ let tests =
               let gentle = Some StoryDifficulty.Gentle
 
               // As the Engine does it: settle, bias the action, roll at the story's difficulty.
-              let turn current (input: string) actions =
-                  let settled, _, _ = Obstacles.settle current input actions
+              let turn current actions =
+                  let settled, _, _ = Obstacles.settle current actions
 
                   settled
                   |> List.map (Mechanics.biasDc gentle current)
                   |> Mechanics.runWith gentle (Rng.fixedRolls [ 10 ]) current
 
-              let first = turn scene "Mira tries the iron chest." [ picks Hard ]
+              let first = turn scene [ picks Hard ]
               Expect.equal (dcOf first) [ 15 ] "Hard picked, rolled one rung easier"
               Expect.equal first.Events [ chestLock Hard ] "the pick is stored, not the rolled DC"
 
-              let second = turn first.World "Mira tries the iron chest again." [ picks Hard ]
+              let second = turn first.World [ picks Hard ]
               Expect.equal (dcOf second) [ 15 ] "the retry rolls at the same DC"
 
-              let third = turn second.World "Mira tries the iron chest once more." [ picks Easy ]
+              let third = turn second.World [ picks Easy ]
               Expect.equal (dcOf third) [ 15 ] "a lower pick on a retry still meets the stored Hard, biased once"
               Expect.equal third.World.Dcs.Length 1 "still one DC"
 
@@ -220,7 +233,7 @@ let tests =
 
           test "a check on a DC that stands is not a roll-check candidate" {
               let first = run scene [ picks Easy ]
-              let retry, _, _ = Obstacles.settle first.World "Mira tries the iron chest again." [ picks Easy ]
+              let retry, _, _ = Obstacles.settle first.World [ picks Easy ]
 
               Expect.isTrue
                   (Mechanics.rollCheckCandidate first.World retry.Head)
@@ -252,7 +265,7 @@ let tests =
               let bramPicks =
                   check bramId "Bram tries the iron chest's lock" (SkillCheck SleightOfHand) Easy (Some theChest)
 
-              let settled, kept, changed = Obstacles.settle scene "They both try the chest." [ picks Hard; bramPicks ]
+              let settled, kept, changed = Obstacles.settle scene [ picks Hard; bramPicks ]
               Expect.equal (settled |> List.map (difficultyOf >> fst)) [ Hard; Hard ] "the first one's difficulty"
               Expect.equal (kept, changed) (1, 1) "the second kept it"
               Expect.equal (dcOf (run scene settled)) [ 20; 20 ] "both rolls"
@@ -262,7 +275,6 @@ let tests =
               let settled, _, _ =
                   Obstacles.settle
                       scene
-                      "They both try the chest."
                       [ picks VeryEasy
                         check bramId "Bram tries the iron chest's lock" (SkillCheck SleightOfHand) Hard (Some theChest) ]
 
@@ -274,22 +286,13 @@ let tests =
           }
 
           test "a change to the thing forgets its DCs; anything else keeps them" {
-              let talks = check bramId "Bram pleads with Old Tam" (SkillCheck Persuasion) Medium (Some theTam)
-
               let climbs =
                   check miraId "Mira climbs the slick rock to the cave" (SkillCheck Athletics) Hard (Some theCave)
 
-              let set = (run scene [ picks Hard; talks; climbs ]).World
-              Expect.equal set.Dcs.Length 3 "three DCs"
+              let set = (run scene [ picks Hard; climbs ]).World
+              Expect.equal set.Dcs.Length 2 "two DCs"
 
               let forgets events = Obstacles.forgotten set events
-
-              Expect.equal (forgets [ AttitudeChanged(tamId, Hostile) ]) [ DcsForgotten(Person tamId) ] "attitude"
-
-              Expect.equal
-                  (forgets [ ConditionAdded(tamId, Frightened, None) ])
-                  [ DcsForgotten(Person tamId) ]
-                  "condition"
 
               Expect.equal
                   (forgets [ TagSet(Item chestId, "open") ])
@@ -299,24 +302,25 @@ let tests =
               Expect.equal (forgets [ ItemTransferred(chestId, HeldBy bramId) ]) [ DcsForgotten(Thing chestId) ] "taken"
 
               Expect.equal
+                  (forgets [ DescriptionUpdated(Item chestId, "dented now") ])
+                  [ DcsForgotten(Thing chestId) ]
+                  "a new description"
+
+              Expect.equal
                   (forgets [ TagSet(Location cliffFoot, "flooded") ])
                   [ DcsForgotten(Obstacles.way cliffFoot cave) ]
                   "a tag on either end of the way"
 
-              Expect.equal
-                  (forgets [ DescriptionUpdated(Character tamId, "wary now") ])
-                  [ DcsForgotten(Person tamId) ]
-                  "a new description"
-
               Expect.isEmpty
                   (forgets
                       [ TimeAdvanced 10
+                        AttitudeChanged(tamId, Hostile)
                         AttitudeChanged(wolfId, Hostile)
                         FactSet("tide", "rising")
                         Damaged(miraId, 2, Bludgeoning, "a slip", (mira' set).Hp) ])
                   "nothing that touches them"
 
-              let after = Evolve.fold set (forgets [ AttitudeChanged(tamId, Hostile); TagSet(Item chestId, "open") ])
+              let after = Evolve.fold set (forgets [ TagSet(Item chestId, "open") ])
               Expect.equal (after.Dcs |> List.map _.Against) [ Obstacles.way cliffFoot cave ] "only the way is left"
           }
 

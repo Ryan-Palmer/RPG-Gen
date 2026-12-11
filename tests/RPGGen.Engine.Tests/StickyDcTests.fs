@@ -1,4 +1,4 @@
-/// Sticky DCs (#135): the `against` field of a Check in the Interpreter's schema and in stored pages.
+/// Sticky DCs (#135): the `against` field of a Check in the schemas and in stored pages, and the target question.
 module RPGGen.Engine.Tests.StickyDcTests
 
 open System.Text.Json.Nodes
@@ -45,11 +45,79 @@ let private climbs against : PlannedAction =
       Intent = "Mira climbs"
       Kind = Check("slick", SkillCheck Athletics, Medium, Normal, against) }
 
+/// The compass opening with an iron chest on the beach.
+let private scene =
+    let opened =
+        match Setup.opening Samples.compass with
+        | Ok events -> Evolve.fold Evolve.empty events
+        | Error errors -> failwithf "%A" errors
+
+    let ctx: Decide.Ctx =
+        { Rng = Rng.fixedRolls [ 4 ]
+          AttackedThisPage = Set.empty
+          MayStopFighting = Set.empty
+          Budget = Decide.Budget.Unchecked }
+
+    let built, _, rejected =
+        Decide.applyOps
+            ctx
+            opened
+            [ CreateItem
+                  { Name = "Iron Chest"
+                    Description = "a rusted sea chest"
+                    Category = ItemCategory.Gear
+                    SrdKey = None
+                    ValueCp = None
+                    Destination = Destination "here"
+                    Quantity = 1 } ]
+
+    if not rejected.IsEmpty then
+        failwithf "rejected: %A" rejected
+
+    built
+
 [<Tests>]
 let tests =
     testList
         "sticky DCs (#135)"
-        [ test "with nothing offered the Interpreter's schema has no against field" {
+        [ test "the Interpreter is never offered a target: its request names no against, even for a thing here" {
+              let input = "Mira works her tools into the iron chest's lock."
+              let slice = Prompts.stateSlice scene []
+              let schema, _ = Pipeline.interpretRequest scene slice input
+              Expect.isFalse (schema.Contains "against") "no field"
+              Expect.equal schema (Schema.forType<Interpretation>(Schema.Ids.ofWorld scene)) "the request before #135"
+          }
+
+          test "the target question's schema is the things and ways here, then none, and nothing else" {
+              let lock: PlannedAction =
+                  { Actor = CharacterId "mira"
+                    Intent = "Mira picks the iron chest's lock"
+                    Kind = Check("fine work", SkillCheck SleightOfHand, Medium, Normal, None) }
+
+              let offered = Obstacles.offered scene lock
+              let ids = offered |> List.map (_.Id >> Id.obstacle)
+              Expect.contains ids "iron-chest" "the chest"
+              Expect.isFalse (ids |> List.exists (fun id -> id = "mira" || id = "bram")) "no people"
+
+              let schema =
+                  Schema.forType<Pipeline.TargetReply>
+                      { Schema.Ids.Empty with
+                          Obstacles = ids @ [ Obstacles.noTarget ] }
+
+              let target = (SchemaTests.parse schema) |> at [ "properties"; "Target"; "enum" ]
+
+              Expect.equal
+                  (target.AsArray() |> Seq.map string |> Seq.toList)
+                  (ids @ [ Obstacles.noTarget ])
+                  "the ids, then none"
+
+              let prompt = Prompts.targetUser scene "Mira tries the chest." lock offered
+              Expect.stringContains prompt "- iron-chest: Iron Chest: a rusted sea chest" "the chest, shown"
+              Expect.stringContains prompt "SleightOfHand check: fine work" "the check"
+              Expect.stringContains prompt "or none." "and none"
+          }
+
+          test "with nothing offered the Interpreter's schema has no against field" {
               let schema = Schema.forType<Interpretation> ids
               Expect.isFalse (schema.Contains "against") "no field"
 
@@ -118,7 +186,6 @@ let tests =
                         { Against = Way(LocationId "cliff-foot", LocationId "ledge-cave")
                           Check = SkillCheck Athletics
                           Difficulty = Hard }
-                    DcsForgotten(Person(CharacterId "old-tam"))
                     DcsForgotten(Thing(ItemId "iron-chest")) ]
 
               Expect.equal (Json.deserialize<Event list>(Json.serialize events)) (Ok events) "events"

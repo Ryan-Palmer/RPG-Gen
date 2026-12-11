@@ -308,9 +308,8 @@ type FightEnd =
 
 // ---------- Sticky DCs (#135, docs/design/sticky-dcs.md) ----------
 
-/// What a check is made against: something with an id that is where the party is.
+/// What a check is made against: a thing or an exit where the party is (never a person or creature, Ryan 11 Dec).
 type Obstacle =
-    | Person of who: CharacterId
     | Thing of item: ItemId
     /// An exit, by the two places it joins in id order: the same door from both sides.
     | Way of one: LocationId * other: LocationId

@@ -78,12 +78,7 @@ let tests =
         [ test "words that name no feature get the Interpreter's request as it was before features" {
               let schema, prompt = Pipeline.interpretRequest world (slice world) plain
 
-              // Sticky DCs (#135) offer what the words name; no feature is added to that.
-              let before =
-                  { Schema.Ids.ofWorld world with
-                      Obstacles = Obstacles.offered world plain |> List.map Id.obstacle }
-
-              Expect.equal schema (Schema.forType<Interpretation> before) "the same schema text"
+              Expect.equal schema (Schema.forType<Interpretation>(Schema.Ids.ofWorld world)) "the same schema text"
               Expect.equal prompt (Prompts.interpretUser (slice world) plain) "the same prompt"
               Expect.isFalse (schema.Contains "UseFeature") "no feature kind"
           }

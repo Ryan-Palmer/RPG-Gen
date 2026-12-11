@@ -11,10 +11,9 @@ namespace RPGGen.Core
 /// judged risky (Phase 1 interpreter experiment: 0/5 rolls before, 5/5 after).
 type ActionKind =
     /// Field order is the model's reasoning order (thinking is off): why, then what, then how hard. `against` is last
-    /// (#135): what the check is made against, among the things here that the player's words name or that already
-    /// hold a DC. A turn with none has no such field in its schema (Engine `Schema.fs`), and the field reads None
-    /// (as in older logs).
-    /// Code checks it and sets the difficulty a stored DC gives (Obstacles.settle) before any roll decision.
+    /// (#135): the thing or exit the check is made against. The Interpreter never sees it (its schema offers no ids,
+    /// so `Schema.fs` leaves the field out, and it reads None); the target question sets it (Pipeline), and code checks
+    /// it and sets the difficulty a stored DC gives (Obstacles.settle) before any roll decision.
     | Check of
         reason: string *
         check: CheckKind *

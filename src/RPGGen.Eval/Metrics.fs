@@ -102,13 +102,13 @@ type NotebookMarks =
     }
 
 /// Sticky DCs over a story (#135; docs/evals.md "Sticky DCs"), over turn pages. Counts, so stories pool by summing.
-/// All 0 but `OfferedPages` in a story played before #135.
+/// All 0 in a story played before #135.
 type StickyMarks =
     {
-        /// Turn pages whose player's line names something there, or where something there holds a DC: the pages
-        /// whose Interpreter is offered `against` (Obstacles.offered on the world before the page).
-        OfferedPages: int
-        /// Checks that say what they are against, after code's check of it (Obstacles.settle).
+        /// Target questions asked: one per skill or ability check with a thing or exit here (page timing
+        /// "targetasked").
+        TargetQuestions: int
+        /// Checks tied to a thing or exit, after code's check of it (Obstacles.settle).
         AgainstChecks: int
         /// DCs set by a first roll (`DcSet` events).
         DcsSet: int
@@ -839,10 +839,7 @@ let stickyMarks (pages: Page list) (worlds: World list) : StickyMarks =
             (Set.empty, 0)
         |> snd
 
-    { OfferedPages =
-        turns
-        |> List.filter (fun (index, page) -> not (Obstacles.offered worlds[index - 1] page.Input).IsEmpty)
-        |> List.length
+    { TargetQuestions = timing "targetasked"
       AgainstChecks = checks.Length
       DcsSet = events _.IsDcSet
       DcsKept = timing "dckept"

@@ -100,39 +100,39 @@ let private story (later: Page list) =
 let tests =
     testList
         "sticky DC marks (#135)"
-        [ test "a story with no check against anything counts only the pages that would be offered the field" {
+        [ test "a story with no check against anything counts nothing" {
               let marks = story [ blank 2 "Mira looks at the iron chest."; blank 3 "We walk along the beach." ]
 
               Expect.equal
                   marks
-                  { OfferedPages = 1
+                  { TargetQuestions = 0
                     AgainstChecks = 0
                     DcsSet = 0
                     DcsKept = 0
                     DcsChanged = 0
                     DcsForgotten = 0
                     Retries = 0 }
-                  "page 2 names the chest"
+                  "no question, no DC"
           }
 
           test "set, kept, changed, forgotten and retries are counted from the pages" {
               let marks =
                   story
-                      [ picks 2 "Mira picks the lock of the iron chest." miraId 9 [] [ setDc ]
-                        // The chest holds a DC now, so this page is offered the field though it names nothing.
-                        picks 3 "Mira tries again." miraId 12 [ "dckept", 1.0; "dcchanged", 1.0 ] []
+                      [ picks 2 "Mira picks the lock of the iron chest." miraId 9 [ "targetasked", 1.0 ] [ setDc ]
+                        // The chest holds a DC now: the retry keeps it.
+                        picks 3 "Mira tries again." miraId 12 [ "targetasked", 1.0; "dckept", 1.0; "dcchanged", 1.0 ] []
                         picks
                             4
                             "Bram has a go."
                             bramId
                             17
-                            [ "dckept", 1.0; "dcchanged", 0.0 ]
+                            [ "targetasked", 1.0; "dckept", 1.0; "dcchanged", 0.0 ]
                             [ TagSet(Item(ItemId "iron-chest"), "open"); DcsForgotten(Thing(ItemId "iron-chest")) ]
                         blank 5 "We rest a moment." ]
 
               Expect.equal
                   marks
-                  { OfferedPages = 3
+                  { TargetQuestions = 3
                     AgainstChecks = 3
                     DcsSet = 1
                     DcsKept = 2
