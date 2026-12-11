@@ -89,7 +89,10 @@ stored page format, and the guards in `Mechanics.act`, `harmGuard` and `Combat.f
   `20261211-183741-dice7-dev-new` and `-dice7-dev-head` (eval mode, v2 with #7): 8 party attacks, 6 refused as
   self-targets, 8 refused in all; the gull 5 of 5 self-targets.
 
-## 5. The gate (written 11 Dec, before any run)
+## 5. The gate (written 11 Dec before any run; amended that evening, still before any run)
+
+Amended: G3 now counts losses only on answers that hold a party attack, skirmish is recorded first, and the
+`attacker` spans are exported.
 
 Head = v2 914b8a6, built with `dotnet build src/RPGGen.Eval -c Release -o .run/eval-head-180`. New = this branch, built
 to `.run/eval-180`. Before any run: `dump` of the compass opening is byte-identical between the two builds.
