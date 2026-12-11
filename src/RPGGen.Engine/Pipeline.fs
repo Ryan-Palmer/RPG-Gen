@@ -970,7 +970,7 @@ let turn
                 else
                     Combat.partyAttacks header.Seed number world0 actions |> Combat.startingFoes world0
 
-            Combat.playRoundWith deathSaves header.Seed number world0 foes lastRound actions
+            Combat.playRoundWith header.Difficulty header.Seed number world0 foes lastRound actions
 
         // 2. Mechanics: the page's actions in order, or on a round page every combatant's turn in initiative order
         // (each from its own dice stream).

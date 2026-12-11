@@ -411,6 +411,73 @@ let private moraleTests =
               Expect.isEmpty events "nothing"
           }
 
+          test "bloodied by difficulty (#154): Gentle at 3/4 of HP Max, Hard at 1/4, Normal and none at half" {
+              Expect.equal (Tactics.bloodiedAt (Some StoryDifficulty.Gentle)) (3, 4) "gentle"
+              Expect.equal (Tactics.bloodiedAt (Some StoryDifficulty.Normal)) (1, 2) "normal"
+              Expect.equal (Tactics.bloodiedAt (Some StoryDifficulty.Hard)) (1, 4) "hard"
+              Expect.equal (Tactics.bloodiedAt None) (1, 2) "none: the rule before #154"
+
+              // 11 HP Max, which no share divides: the edge is at 8 (3/4), 5 (1/2) and 2 (1/4).
+              let lowest share = [ 0..10 ] |> List.filter (fun now -> Tactics.crossed share 11 11 now) |> List.max
+
+              Expect.equal (lowest (3, 4)) 8 "gentle: 8 of 11 or fewer"
+              Expect.equal (lowest (1, 2)) 5 "normal: 5 of 11 or fewer"
+              Expect.equal (lowest (1, 4)) 2 "hard: 2 of 11 or fewer"
+              Expect.isFalse (Tactics.crossed (1, 2) 11 5 2) "already at or below before the round: no edge"
+              Expect.isTrue (Tactics.crossed (1, 4) 11 5 2) "hard: the same blow crosses its own share"
+          }
+
+          test "a bandit's save by difficulty (#154): who checks at 8, 5 and 2 of 11 HP" {
+              let saves difficulty hp =
+                  let before = bandits Near
+
+                  let rolls, _ =
+                      Combat.moraleWith difficulty (dice [ banditId, [ 20 ] ]) before (before |> hurt banditId hp)
+
+                  rolls.Length
+
+              let gentle, normal, hard =
+                  Some StoryDifficulty.Gentle, Some StoryDifficulty.Normal, Some StoryDifficulty.Hard
+
+              Expect.equal
+                  ([ gentle; normal; None; hard ] |> List.map (fun level -> saves level 8))
+                  [ 1; 0; 0; 0 ]
+                  "at 8"
+
+              Expect.equal
+                  ([ gentle; normal; None; hard ] |> List.map (fun level -> saves level 5))
+                  [ 1; 1; 1; 0 ]
+                  "at 5"
+
+              Expect.equal
+                  ([ gentle; normal; None; hard ] |> List.map (fun level -> saves level 2))
+                  [ 1; 1; 1; 1 ]
+                  "at 2"
+
+              // `morale` is no difficulty: the same as Normal.
+              let before = bandits Near
+              let rolls, _ = Combat.morale (dice [ banditId, [ 20 ] ]) before (before |> hurt banditId 5)
+              Expect.equal rolls.Length 1 "morale: half HP"
+          }
+
+          test "a hard foe bloodied at half before the round still checks when it drops to a quarter (#154)" {
+              let before = bandits Near |> hurt banditId 5
+              let after = before |> hurt banditId 2
+
+              let rolls, events =
+                  Combat.moraleWith (Some StoryDifficulty.Hard) (dice [ banditId, [ 2 ] ]) before after
+
+              match rolls with
+              | [ Checked(who, SavingThrow Wisdom, 10, _, false) ] ->
+                  Expect.equal who banditId "the bandit's save, DC 10"
+              | other -> failtestf "one failed Wisdom save, got %A" other
+
+              Expect.equal events [ CombatantLeft(banditId, LeftHow.Fled); CharacterMoved(banditId, cave) ] "flees"
+
+              let normal, _ = Combat.moraleWith (Some StoryDifficulty.Normal) (fun _ -> noDraw) before after
+              Expect.isEmpty normal "normal: already bloodied before the round, no save"
+          }
+
           test "the leader falls: the bandit and a guard check; the zombie never does" {
               let before =
                   arena

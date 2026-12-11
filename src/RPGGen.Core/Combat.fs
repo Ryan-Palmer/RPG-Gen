@@ -523,7 +523,10 @@ module Combat =
     /// the fight but in the order, so it counts for the fight's XP, as #101). Returns the saves and the events, in
     /// initiative order. Nothing once the fight has ended this round (the party fled or yielded), and nothing when no
     /// party member stands (#159: the foes have won; `close` ends it PartyFell and stabilises the dying).
-    let morale (streamOf: CharacterId -> Rng) (before: World) (after: World) =
+    /// `moraleWith` the story's difficulty (#154): it sets the share of HP that bloodies (`Tactics.bloodiedAt`).
+    let moraleWith (difficulty: StoryDifficulty option) (streamOf: CharacterId -> Rng) (before: World) (after: World) =
+        let share = Tactics.bloodiedAt difficulty
+
         match before.Combat, after.Combat with
         | Some fight, Some current when not (standingOn after current PartySide).IsEmpty ->
             let boss = leader before fight
@@ -547,7 +550,7 @@ module Combat =
                 (fun (world: World, rolls, events) combatant ->
                     let bloodied =
                         match before.Characters.TryFind combatant.Id, world.Characters.TryFind combatant.Id with
-                        | Some was, Some now -> was.Hp.Current * 2 > was.Hp.Max && now.Hp.Current * 2 <= now.Hp.Max
+                        | Some was, Some now -> Tactics.crossed share now.Hp.Max was.Hp.Current now.Hp.Current
                         | _ -> false
 
                     let temperament = temperamentOf world combatant.Id
@@ -578,6 +581,9 @@ module Combat =
                 (after, [], [])
             |> fun (_, rolls, events) -> rolls, events
         | _ -> [], []
+
+    /// `moraleWith` no difficulty: bloodied at half HP, the rule before #154 (Normal's too).
+    let morale streamOf before after = moraleWith None streamOf before after
 
     // ---------- the round (§6-§8) ----------
 
@@ -1168,7 +1174,7 @@ module Combat =
     /// initiative; then every combatant without an order gets code's default (`withDefaults`; `lastRound` is the
     /// previous round page's Actions) and the round runs. None if there is no fight to play.
     let playRoundWith
-        (deathSaves: bool)
+        (difficulty: StoryDifficulty option)
         (storySeed: uint64)
         (page: int)
         (world: World)
@@ -1201,8 +1207,9 @@ module Combat =
                 let streamOf = streams storySeed page fight
                 let chosen = foeOrders streamOf begun fight lastRound orders
                 let all, defaulted = withDefaults begun fight lastRound (orders @ chosen)
+                let deathSaves = StoryDifficulty.rollsDeathSaves difficulty
                 let played = roundWith deathSaves streamOf (lastDodgers lastRound) begun all
-                let saves, broke = morale streamOf begun played.World
+                let saves, broke = moraleWith difficulty streamOf begun played.World
 
                 let outcome =
                     { played with
@@ -1227,9 +1234,9 @@ module Combat =
                         Rolls = initiative @ outcome.Rolls
                         Events = startEvents @ outcome.Events } }))
 
-    /// `playRoundWith` death saves: every difficulty's but Gentle (#154).
+    /// `playRoundWith` no difficulty (#154): death saves, and morale at half HP (both as Normal).
     let playRound storySeed page world foes lastRound orders =
-        playRoundWith true storySeed page world foes lastRound orders
+        playRoundWith None storySeed page world foes lastRound orders
 
     /// The Resolver's ops a round page does not take (§7), each dropped and counted, never rejected: Damage to a
     /// combatant (harm in a fight comes from the dice; a Fall stays, for a shove off a ledge) and AwardXp (code awards

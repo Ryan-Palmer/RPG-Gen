@@ -70,6 +70,21 @@ module Tactics =
     /// The morale save: Wisdom, DC 10 (the DMG's optional morale rule; not in SRD 5.2.1).
     let moraleDc = 10
 
+    /// The share of its HP Max (numerator, denominator) at or below which a foe is bloodied and checks morale, by the
+    /// story's difficulty (#154): Gentle 3/4 (foes break sooner), Hard 1/4 (later), Normal and a story without a
+    /// difficulty 1/2 (the rule before #154). The DC and the leader trigger stay as they are.
+    let bloodiedAt (difficulty: StoryDifficulty option) =
+        match difficulty with
+        | Some StoryDifficulty.Gentle -> 3, 4
+        | Some StoryDifficulty.Hard -> 1, 4
+        | Some StoryDifficulty.Normal
+        | None -> 1, 2
+
+    /// Whether a foe's HP crossed the share (`bloodiedAt`) this round: above it before (`was`), at or below it now.
+    /// An edge, so a foe already at or below it when the round began is not asked again.
+    let crossed (numerator: int, denominator: int) (max: int) (was: int) (now: int) =
+        was * denominator > max * numerator && now * denominator <= max * numerator
+
     /// Whether a foe makes a morale save this round. The triggers happen once each: it dropped to half its HP or
     /// fewer this round (`bloodied`), or its leader fell this round (`leaderFell`). Mindless foes never check;
     /// Disciplined ones only when their leader falls.
