@@ -43,6 +43,12 @@ type Ids =
         /// `FeatureId`: the class features offered this turn (#27; `withFeatures`, from `ClassFeatures.offered`), each
         /// once, sorted. Empty unless offered, which drops the feature kind and leaves the schema as it was before.
         Features: string list
+        /// `AttackTargetId` (the attack question, #180): whom an attack may be aimed at; the enum always ends with
+        /// "NOBODY".
+        AttackTargets: string list
+        /// `WieldId` (the attack question, #180): the attacker's own weapons; the enum always ends with "IMPROVISED"
+        /// and "UNARMED".
+        Wielded: string list
     }
 
     static member Empty =
@@ -59,7 +65,9 @@ type Ids =
           Spells = []
           Owners = []
           Obstacles = []
-          Features = [] }
+          Features = []
+          AttackTargets = []
+          Wielded = [] }
 
     /// The spells these characters know, each once, sorted.
     static member spellsOf (world: World) (casters: CharacterId list) =
@@ -131,23 +139,44 @@ let private isList (dataType: Type) =
     || dataType.IsArray
 
 let private idEnum (ids: Ids) (dataType: Type) =
-    if dataType = typeof<CharacterId> then Some ids.Characters
-    elif dataType = typeof<ItemId> then Some ids.Items
-    elif dataType = typeof<LocationId> then Some ids.Locations
-    elif dataType = typeof<QuestId> then Some ids.Quests
-    elif dataType = typeof<Place> then Some("here" :: ids.Locations)
-    elif dataType = typeof<Destination> then Some("here" :: ids.Locations @ ids.Characters @ ids.Items)
-    elif dataType = typeof<MemberId> then Some ids.Members
-    elif dataType = typeof<FoeId> then Some ids.Foes
-    elif dataType = typeof<TargetId> then Some ids.Targets
-    elif dataType = typeof<ExitId> then Some ids.Exits
-    elif dataType = typeof<AttackName> then Some ids.Attacks
-    elif dataType = typeof<FighterId> then Some ids.Fighters
-    elif dataType = typeof<SpellId> then Some ids.Spells
-    elif dataType = typeof<OwnerId> then Some(Notebook.nobody :: ids.Owners)
-    elif dataType = typeof<ObstacleId> then Some ids.Obstacles
-    elif dataType = typeof<FeatureId> then Some ids.Features
-    else None
+    if dataType = typeof<CharacterId> then
+        Some ids.Characters
+    elif dataType = typeof<ItemId> then
+        Some ids.Items
+    elif dataType = typeof<LocationId> then
+        Some ids.Locations
+    elif dataType = typeof<QuestId> then
+        Some ids.Quests
+    elif dataType = typeof<Place> then
+        Some("here" :: ids.Locations)
+    elif dataType = typeof<Destination> then
+        Some("here" :: ids.Locations @ ids.Characters @ ids.Items)
+    elif dataType = typeof<MemberId> then
+        Some ids.Members
+    elif dataType = typeof<FoeId> then
+        Some ids.Foes
+    elif dataType = typeof<TargetId> then
+        Some ids.Targets
+    elif dataType = typeof<ExitId> then
+        Some ids.Exits
+    elif dataType = typeof<AttackName> then
+        Some ids.Attacks
+    elif dataType = typeof<FighterId> then
+        Some ids.Fighters
+    elif dataType = typeof<SpellId> then
+        Some ids.Spells
+    elif dataType = typeof<OwnerId> then
+        Some(Notebook.nobody :: ids.Owners)
+    elif dataType = typeof<ObstacleId> then
+        Some ids.Obstacles
+    elif dataType = typeof<FeatureId> then
+        Some ids.Features
+    elif dataType = typeof<AttackTargetId> then
+        Some(ids.AttackTargets @ [ AttackChoice.Nobody ])
+    elif dataType = typeof<WieldId> then
+        Some(ids.Wielded @ [ AttackChoice.Improvised; AttackChoice.Unarmed ])
+    else
+        None
 
 /// A field left out of its object when its id kind has no ids this turn, where any other field would take the whole
 /// case with it: an optional `ObstacleId` (#135). The object is then the one it was before the field existed, so the

@@ -369,6 +369,9 @@ let private act
         | None -> refuse outcome actor.Id "no such target"
         | Some target when target.Location <> actor.Location -> refuse outcome actor.Id $"{target.Name} is not here"
         | Some target when target.Life = Dead -> refuse outcome actor.Id $"{target.Name} is already dead"
+        // Nobody attacks themself (#180): the attack question never offers the actor, so this is the Interpreter's
+        // forced id when the question failed, or a non-player's.
+        | Some target when target.Id = actor.Id -> refuse outcome actor.Id $"{actor.Name} has no one here to attack"
         // The id enum forces some id even when the player names a foe that does not exist yet; it then lands
         // on a companion. The party never fights itself.
         | Some target when actor.Kind = PlayerCharacter && target.Kind = PlayerCharacter ->
