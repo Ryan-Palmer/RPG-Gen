@@ -74,6 +74,73 @@ let over (tier: XpAward) (world: World) (arrival: Character) : Over option =
 /// The stat blocks that fit in `left` XP, strongest first.
 let fitting (left: int) = Srd.statBlocks |> List.filter (fun block -> block.Xp <= left) |> List.sortByDescending _.Xp
 
+/// The XP left for Hostile foes at the arrival's place: up to the ceiling while the chapter's one foe over the budget
+/// may still come (`oneOver`) and the foes there fit the budget; otherwise up to the budget. Never below 0.
+let left (oneOver: bool) (over: Over) =
+    if oneOver && over.Spent <= over.Budget then
+        ceiling over.Budget - over.Spent
+    else
+        max 0 (over.Budget - over.Spent)
+
+/// A Hostile arrival the budget refused: a creature asked for Hostile with its stat block, or one asked to turn
+/// Hostile, with the attitude it has now.
+type Refused =
+    | Created of name: string * statBlock: string
+    | Turned of name: string * attitude: Attitude
+
+/// The stat blocks a refusal offers instead (#169): those that fit in `left` XP, kin of the refused block first (a
+/// bandit for a bandit captain: a shared word in the key), then the strongest; at most four.
+let alternatives (refused: string) (left: int) =
+    let words (key: string) = key.Split '-' |> Set.ofArray
+
+    let kin, others =
+        fitting left
+        |> List.filter (fun block -> block.Key <> refused)
+        |> List.partition (fun block -> not (Set.intersect (words block.Key) (words refused)).IsEmpty)
+
+    kin @ others |> List.truncate 4
+
+/// What the Resolver is told when the budget refuses a Hostile arrival (#169): built from the numbers. Line 1 is fixed
+/// (Eval's rejection kinds read it); line 2 names the XP left and each way out as an edit to the op (a stat block that
+/// fits, the same creature not Hostile, or leaving them out of the page and its beat), and says the same op is refused
+/// again; line 3 names the limit at the place.
+let refusal (oneOver: bool) (refused: Refused) (over: Over) =
+    let left = left oneOver over
+    let leftHere = $"{left} XP are left for Hostile foes here, so the same op is refused again"
+
+    let advice =
+        match refused with
+        | Created(name, statBlock) ->
+            let cannot = $"{name} cannot come Hostile as {statBlock} ({over.Xp} XP): {leftHere}"
+            let indifferent = $"keep StatBlock {statBlock} and set Attitude to Indifferent"
+            let leaveOut = $"leave {name} out, and then the beat must not show them"
+
+            match alternatives statBlock left with
+            | [] -> $"{cannot}. Fix it one of two ways: (1) {indifferent}; or (2) {leaveOut}"
+            | blocks ->
+                let named = blocks |> List.map (fun block -> $"{block.Key} ({block.Xp} XP)") |> String.concat ", "
+
+                $"{cannot}. Fix it one of three ways: (1) {indifferent}; or (2) keep Attitude Hostile and set StatBlock to one that fits in {left} XP: {named}; or (3) {leaveOut}"
+        | Turned(name, attitude) ->
+            $"{name} cannot turn Hostile ({over.Xp} XP): {leftHere}. Leave {name} {attitude}: a fight with them is the party's choice"
+
+    let name =
+        match refused with
+        | Created(name, _)
+        | Turned(name, _) -> name
+
+    let limit =
+        if not oneOver then
+            $"this chapter has already had its one foe over the budget, so the foes here may total {over.Budget} XP at most"
+        elif over.Spent > over.Budget then
+            $"the foes here are already over the budget of {over.Budget} XP, so no Hostile foe may join them"
+        else
+            $"the chapter's one foe over the budget may take the foes here to {ceiling over.Budget} XP at most, and with {name} they would total {over.Spent + over.Xp} XP"
+
+    [ $"over the encounter budget: the party's Hostile foes in one place may total {over.Budget} XP, {over.Spent} XP are there already, and this one is {over.Xp} XP"
+      advice
+      limit ]
+
 /// The Hostile arrivals on a page that broke the budget, in order, each with how: characters created Hostile, and those the page's
 /// accepted `SetAttitude ... Hostile` ops turned (not code's own: an attack, a fight's start). `before` is the world
 /// before the page.
