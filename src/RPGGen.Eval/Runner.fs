@@ -906,6 +906,12 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
 
         let! mode = ModelGuard.detect "before the run"
 
+        // The mode on disk from the start, so `latency` can tell an unfinished run's mode (#173).
+        File.WriteAllText(
+            Path.Combine(folder, "settings.json"),
+            JsonSerializer.Serialize(ModelGuard.recorded mode, reportOptions)
+        )
+
         if arm.Recall then
             do! ModelGuard.ensureHas Recall.model "before the run"
 
