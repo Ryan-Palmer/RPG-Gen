@@ -224,13 +224,7 @@ let private askOdds (engine: Engine) agent rule question answers (ct: Cancellati
 /// The object check (Core/Objects.fs): the player gave the actor something nobody has. The words are copied by their
 /// own call; inside the Interpreter the extra field shifted roll choices (DECISIONS 8 Dec). Returns the checked
 /// actions and the calls (the copier, then the owner questions).
-let private checkObjects
-    (engine: Engine)
-    (world: World)
-    (input: string)
-    (actions: PlannedAction list)
-    (ct: CancellationToken)
-    =
+let checkObjects (engine: Engine) (world: World) (input: string) (actions: PlannedAction list) (ct: CancellationToken) =
     task {
         let open' = actions |> List.filter (fun action -> not action.Kind.IsImpossible)
 
@@ -414,15 +408,16 @@ let ordersRequest (world: World) (fight: Combat) (slice: string) (input: string)
     + Prompts.spellNote world offered
     + Prompts.featureNote true features
 
-let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct =
+/// The Interpreter's answer with code's checks on it (`dropUnasked`, the spell checks, the jump check, the
+/// named-target check, the party only), before any side question. A step of its own so the focused-questions spike
+/// (#178) can score other check decisions on the same answer. Returns the actions (or why there are none) and the call.
+let interpretAnswer (engine: Engine) (world: World) (slice: string) (input: string) ct =
     task {
-        use span = Telemetry.span "interpret"
-        span.Tag("rpggen.input", input)
         let schema, prompt = interpretRequest world slice input
 
         let! result, _, call = Llm.runJson<Interpretation> engine.Interpreter "Interpretation" schema prompt ct
 
-        match
+        return
             result
             |> Result.map (fun interpretation ->
                 interpretation.Actions
@@ -431,98 +426,113 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                 |> Spellcasting.refuseMismatch world input
                 |> Jumps.refuseBeyond world input
                 |> Targets.refuseAbsent world slice input
-                |> List.map (partyOnly world))
-        with
+                |> List.map (partyOnly world)),
+            call
+    }
+
+/// The roll question (8 Dec, `Prompts.rollQuestion`) about `text`, in both option orders: each order's (ROLL, NO) odds
+/// (None when that order has no odds) and the calls. A step of its own so the focused-questions spike (#178) asks it
+/// as play does.
+let askRoll (engine: Engine) (text: string) (ct: CancellationToken) =
+    task {
+        let! answers =
+            [ true; false ]
+            |> inOrder (fun rollFirst ->
+                askOdds engine "rollcheck" Prompts.rollRule (Prompts.rollQuestion text rollFirst) [ "ROLL"; "NO" ] ct)
+
+        return
+            answers |> List.map (fst >> Option.map (fun answerOdds -> answerOdds["ROLL"], answerOdds["NO"])),
+            answers |> List.map snd
+    }
+
+/// The rest question (`Prompts.restQuestion`), only when the words could mean a rest (Mechanics.mayRest): the verdict
+/// (Mechanics.restVerdict; None for no rest, no question or any failure) and the calls.
+let askRest (engine: Engine) (input: string) (ct: CancellationToken) =
+    task {
+        if not (Mechanics.mayRest input) then
+            return None, []
+        else
+            let! answers =
+                Prompts.restOrders
+                |> inOrder (fun order ->
+                    askOdds
+                        engine
+                        "restcheck"
+                        Prompts.restRule
+                        (Prompts.restQuestion input order)
+                        [ "LONG"; "SHORT"; "NO" ]
+                        ct)
+
+            return Mechanics.restVerdict (answers |> List.map fst), answers |> List.map snd
+    }
+
+/// A zero-second call record that only marks something in the page timings ("restadded", "dckept", "dcchanged").
+let private marker (agent: string) : Llm.CallRecord =
+    { Agent = agent
+      Seconds = 0.0
+      FirstTokenSeconds = None
+      InputTokens = None
+      OutputTokens = None
+      Resampled = false }
+
+/// The target question (#135), then stored DCs (Obstacles.settle), so the roll decisions after it see the difficulty
+/// that stands; then very easy checks need no roll (settleTrivial). Returns the actions, the target calls, and how
+/// many checks kept a stored DC and how many of those the Interpreter had given another. Public for the
+/// focused-questions spike (#178), whose `play` arm is this step.
+let settleChecks (engine: Engine) (world: World) (input: string) (interpreted: PlannedAction list) ct =
+    task {
+        let! targeted, targetCalls = askTargets engine world input interpreted ct
+        let settledDcs, dcKept, dcChanged = Obstacles.settle world targeted
+        return settledDcs |> List.map (Mechanics.settleTrivial world), targetCalls, dcKept, dcChanged
+    }
+
+/// The roll check (Mechanics.settleByOdds): Easy checks that may need no roll at all. The question sees the player's
+/// words for a single action, otherwise the action's intent (as in the spike). Returns the actions and the calls.
+let rollChecks (engine: Engine) (world: World) (input: string) (actions: PlannedAction list) ct =
+    task {
+        let! rolled =
+            actions
+            |> inOrder (fun action ->
+                task {
+                    // Not for a check on a DC that stands (#135): it always rolls.
+                    if Mechanics.rollCheckCandidate world action && not (Obstacles.holdsDc world action) then
+                        let text = if actions.Length = 1 then input else action.Intent
+                        let! pairs, calls = askRoll engine text ct
+                        return Mechanics.settleByOdds action pairs |> Option.defaultValue action, calls
+                    else
+                        return action, []
+                })
+
+        return rolled |> List.map fst, rolled |> List.collect snd
+    }
+
+let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct =
+    task {
+        use span = Telemetry.span "interpret"
+        span.Tag("rpggen.input", input)
+
+        let! result, call = interpretAnswer engine world slice input ct
+
+        match result with
         | Error error ->
             span.Fail error
             return Error error, call, []
         | Ok interpreted ->
-            // The target question (#135), then stored DCs (Obstacles.settle), so the roll decisions below see the
-            // difficulty that stands; then very easy checks need no roll (settleTrivial).
-            let! targeted, targetCalls = askTargets engine world input interpreted ct
-            let settledDcs, dcKept, dcChanged = Obstacles.settle world targeted
-            let actions = settledDcs |> List.map (Mechanics.settleTrivial world)
+            let! actions, targetCalls, dcKept, dcChanged = settleChecks engine world input interpreted ct
             span.Tag("rpggen.actions.interpreted", Json.serialize actions)
             span.Tag("rpggen.dckept", dcKept)
             span.Tag("rpggen.dcchanged", dcChanged)
             let! checkedActions, objectCalls = checkObjects engine world input actions ct
-            let odds agent rule question answers = askOdds engine agent rule question answers ct
-
-            // The roll check (Mechanics.settleByOdds): Easy checks that may need no roll at all. The question sees
-            // the player's words for a single action, otherwise the action's intent (as in the spike).
-            let! rolled =
-                checkedActions
-                |> inOrder (fun action ->
-                    task {
-                        // Not for a check on a DC that stands (#135): it always rolls.
-                        if Mechanics.rollCheckCandidate world action && not (Obstacles.holdsDc world action) then
-                            let text = if checkedActions.Length = 1 then input else action.Intent
-
-                            let! answers =
-                                [ true; false ]
-                                |> inOrder (fun rollFirst ->
-                                    odds
-                                        "rollcheck"
-                                        Prompts.rollRule
-                                        (Prompts.rollQuestion text rollFirst)
-                                        [ "ROLL"; "NO" ])
-
-                            let pairs =
-                                answers
-                                |> List.map (
-                                    fst >> Option.map (fun answerOdds -> answerOdds["ROLL"], answerOdds["NO"])
-                                )
-
-                            return
-                                Mechanics.settleByOdds action pairs |> Option.defaultValue action,
-                                answers |> List.map snd
-                        else
-                            return action, []
-                    })
-
-            let settled = rolled |> List.map fst
-            let rollCalls = rolled |> List.collect snd
+            let! settled, rollCalls = rollChecks engine world input checkedActions ct
 
             // The rest check (Mechanics.settleRest): when the words could mean a rest, a side question sets the
             // kind, or adds the one rest the Interpreter missed. Never removes a rest; any failure changes nothing.
-            let! final, restCalls =
-                if not (Mechanics.mayRest input) then
-                    Threading.Tasks.Task.FromResult(settled, [])
-                else
-                    task {
-                        let! answers =
-                            Prompts.restOrders
-                            |> inOrder (fun order ->
-                                odds
-                                    "restcheck"
-                                    Prompts.restRule
-                                    (Prompts.restQuestion input order)
-                                    [ "LONG"; "SHORT"; "NO" ])
-
-                        let actions, added =
-                            Mechanics.settleRest world (Mechanics.restVerdict (answers |> List.map fst)) settled
-
-                        // Recorded in the page timings as "restadded" (a marker, like "resampled").
-                        let marker: Llm.CallRecord =
-                            { Agent = "restadded"
-                              Seconds = 0.0
-                              FirstTokenSeconds = None
-                              InputTokens = None
-                              OutputTokens = None
-                              Resampled = false }
-
-                        return actions, (answers |> List.map snd) @ (if added then [ marker ] else [])
-                    }
+            let! verdict, restAsked = askRest engine input ct
+            let final, added = Mechanics.settleRest world verdict settled
+            // Recorded in the page timings as "restadded" (a marker, like "resampled").
+            let restCalls = restAsked @ (if added then [ marker "restadded" ] else [])
 
             // Recorded in the page timings as "dckept" and "dcchanged" (markers, like "restadded").
-            let marker (agent: string) : Llm.CallRecord =
-                { Agent = agent
-                  Seconds = 0.0
-                  FirstTokenSeconds = None
-                  InputTokens = None
-                  OutputTokens = None
-                  Resampled = false }
-
             let dcCalls = List.replicate dcKept (marker "dckept") @ List.replicate dcChanged (marker "dcchanged")
 
             span.Tag("rpggen.actions", Json.serialize final)

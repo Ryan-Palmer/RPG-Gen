@@ -478,6 +478,13 @@ pooled by summing. A story played with the notebook off scores 0 on all of them.
   counted: they are meant to reach the page. Rate over turn pages; page numbers in `Notebook.NoteEchoes`. This is
   the count of what can leak (holly-lessons: instructions placed in data get read out).
 
+### Focused check questions (#178; spike)
+
+`RPGGen.Eval focused [--set confirm|adversarial] --repeats 3 --label <name>` scores three ways of deciding a check
+(the Interpreter's fields, today's play, and focused questions) on one Interpreter answer per item, and writes each
+as a labelled run (`<name>-interp`, `-play`, `-focused`) for `compare`. `focused-report <run> [--threshold P]`
+rebuilds them with no model. Design, arms and the gate: `docs/design/focused-checks.md`.
+
 ### Sticky DCs (#135; written 10 Dec, before any run with them; descriptive, no pass mark)
 
 The same thing keeps its DC (`docs/design/sticky-dcs.md`). These counts say how often that came into play in a story

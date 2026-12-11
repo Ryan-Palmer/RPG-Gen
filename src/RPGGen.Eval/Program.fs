@@ -78,6 +78,155 @@ let labelled (set: string) (args: string list) =
         return 0
     }
 
+/// Spike #178 (docs/design/focused-checks.md): the three arms of saved focused records written as labelled runs
+/// (`<stamp>-<label>-interp`, `-play`, `-focused`: `outcomes.jsonl` and `summary.json` each, so `compare` reads them),
+/// and the spike's report (`report.json` in the focused folder): items right by class, the flips between arms, and the
+/// agreement on the open actions. `settings`: the mode the records were made in (ModelGuard.recorded), as JSON.
+let private writeFocusedArms
+    (stamp: string)
+    (label: string)
+    (set: string)
+    (threshold: float)
+    (settings: JsonElement option)
+    (records: FocusedChecks.ItemRecord list)
+    =
+    let folderOf (arm: FocusedChecks.Arm) =
+        Path.Combine(repoRoot, "evals", "runs", $"{stamp}-{label}-{FocusedChecks.armName arm}")
+
+    let arms = [ FocusedChecks.Interp; FocusedChecks.Play; FocusedChecks.Focused ]
+
+    let outcomes =
+        arms
+        |> List.map (fun arm -> arm, records |> List.map (FocusedChecks.outcome threshold arm))
+        |> Map.ofList
+
+    for arm in arms do
+        let folder = folderOf arm
+        Directory.CreateDirectory folder |> ignore
+        let armOutcomes = outcomes[arm]
+
+        File.WriteAllLines(
+            Path.Combine(folder, "outcomes.jsonl"),
+            armOutcomes |> List.map (fun outcome -> Json.serialize outcome)
+        )
+
+        let summary = Labelled.summarise armOutcomes
+
+        let report =
+            {| RunId = Path.GetFileName folder
+               Set = set
+               Arm = FocusedChecks.armName arm
+               Threshold = threshold
+               Settings = settings
+               Summary = summary
+               Readable =
+                {| Accuracy = Stats.format summary.Accuracy
+                   MissedRoll = Stats.format summary.MissedRoll
+                   FalseRoll = Stats.format summary.FalseRoll
+                   FalseRefusal = Stats.format summary.FalseRefusal
+                   ImpossibleAccepted = Stats.format summary.ImpossibleAccepted |} |}
+
+        File.WriteAllText(Path.Combine(folder, "summary.json"), JsonSerializer.Serialize(report, Runner.reportOptions))
+
+    let tally (arm: FocusedChecks.Arm) =
+        FocusedChecks.classTally outcomes[arm]
+        |> List.map (fun (labelClass, right, items) -> $"{labelClass}: {right}/{items}")
+
+    let flips (base': FocusedChecks.Arm) (next: FocusedChecks.Arm) =
+        FocusedChecks.flips outcomes[base'] outcomes[next]
+        |> List.map (fun (labelClass, gained, lost) -> $"{labelClass}: +{gained} -{lost}")
+
+    let agreement = FocusedChecks.agreement threshold records
+
+    let report =
+        {| Set = set
+           Threshold = threshold
+           Settings = settings
+           Records = records.Length
+           Errors = records |> List.filter _.Error.IsSome |> List.length
+           ItemsRightByClass =
+            {| Interp = tally FocusedChecks.Interp
+               Play = tally FocusedChecks.Play
+               Focused = tally FocusedChecks.Focused |}
+           Flips =
+            {| FocusedAgainstPlay = flips FocusedChecks.Play FocusedChecks.Focused
+               FocusedAgainstInterp = flips FocusedChecks.Interp FocusedChecks.Focused
+               PlayAgainstInterp = flips FocusedChecks.Interp FocusedChecks.Play |}
+           Agreement = agreement
+           Readable =
+            {| RollAgreement = Stats.format agreement.RollAgreement
+               SkillAgreement = Stats.format agreement.SkillAgreement
+               DcExact = Stats.format agreement.DcExact
+               DcWithinOne = Stats.format agreement.DcWithinOne
+               DcStableInterp = Stats.format agreement.DcStableInterp
+               DcStableFocused = Stats.format agreement.DcStableFocused
+               TargetFill = Stats.format agreement.TargetFill |} |}
+
+    let json = JsonSerializer.Serialize(report, Runner.reportOptions)
+    File.WriteAllText(Path.Combine(folderOf FocusedChecks.Focused, "report.json"), json)
+    printfn "\n%s" json
+    printfn "written: %s" (folderOf FocusedChecks.Focused)
+
+/// Spike #178: the focused questions on a labelled Interpreter set, beside the Interpreter's own fields and today's
+/// check step, on one Interpreter answer per item. Records are written as each item finishes (a crash loses only the
+/// item in flight; `focused-report` rebuilds the arms from them).
+let focused (set: string) (args: string list) =
+    task {
+        let repeats = flag "--repeats" args |> Option.map int |> Option.defaultValue 3
+        let label = flag "--label" args |> Option.defaultValue "focused"
+        let items = Labelled.load (Path.Combine(repoRoot, "evals", "labelled", set + ".json"))
+        use http = Cassette.httpClient Cassette.Live
+        let engine = Pipeline.create http Llm.defaults
+        let agents = FocusedChecks.agents engine
+        let stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss")
+        let folder = Path.Combine(repoRoot, "evals", "runs", $"{stamp}-{label}-focused")
+        Directory.CreateDirectory folder |> ignore
+        let! mode = ModelGuard.detect "before the run"
+        let! model = Runner.loadedModel http
+
+        printfn
+            "focused run %s-%s: set %s, %d items x %d repeats; model %A; mode %s"
+            stamp
+            label
+            set
+            items.Length
+            repeats
+            model
+            (ModelGuard.modeName mode)
+
+        let settings = JsonSerializer.SerializeToElement(ModelGuard.recorded mode, Runner.reportOptions)
+        File.WriteAllText(Path.Combine(folder, "settings.json"), settings.GetRawText())
+        File.WriteAllText(Path.Combine(folder, "set.txt"), set)
+
+        let! records =
+            FSharp.Control.TaskSeq.ofList
+                [ for repeat in 1..repeats do
+                      for item in items -> repeat, item ]
+            |> FSharp.Control.TaskSeq.mapAsync (fun (repeat, item) ->
+                task {
+                    do! ModelGuard.ensure (ModelGuard.live mode) $"before item (repeat {repeat}): {item.Input}"
+                    let! record = FocusedChecks.runItem engine agents item repeat Threading.CancellationToken.None
+                    File.AppendAllText(Path.Combine(folder, "focused.jsonl"), Json.serialize record + "\n")
+                    let right arm = (FocusedChecks.outcome FocusedChecks.threshold arm record).Correct
+                    let mark arm = if right arm then "ok  " else "MISS"
+
+                    printfn
+                        "r%d interp %s play %s focused %s %-8s %s"
+                        repeat
+                        (mark FocusedChecks.Interp)
+                        (mark FocusedChecks.Play)
+                        (mark FocusedChecks.Focused)
+                        item.Label
+                        item.Input
+
+                    return record
+                })
+            |> FSharp.Control.TaskSeq.toListAsync
+
+        writeFocusedArms stamp label set FocusedChecks.threshold (Some settings) records
+        return 0
+    }
+
 /// The fight orders set (#105, docs/evals.md § 2b): each item's player line through the combat Interpreter
 /// (`Pipeline.interpretOrders`) on its mid-fight fixture, the orders mapped to `FightOrders.Answered`, then scored.
 /// `set`: the set file's name (FightOrders.setName).
@@ -564,6 +713,38 @@ let main argv =
             eprintfn "%s" error
             2
     | "ask-labelled" :: rest -> wait (askLabelled rest)
+    // Spike #178: the focused check questions on a labelled Interpreter set (main, confirm or adversarial).
+    | "focused" :: rest ->
+        match Labelled.setName (flag "--set" rest) with
+        | Ok set -> wait (focused set rest)
+        | Error error ->
+            eprintfn "%s" error
+            2
+    // Spike #178: a saved focused run's arms and report again (no model), at another roll threshold if given.
+    | "focused-report" :: run :: rest ->
+        let runsDir = Path.Combine(repoRoot, "evals", "runs")
+        let folder = Path.Combine(runsDir, Compare.resolve runsDir run)
+        let records = FocusedChecks.loadRecords (Path.Combine(folder, "focused.jsonl"))
+
+        let threshold =
+            flag "--threshold" rest |> Option.map float |> Option.defaultValue FocusedChecks.threshold
+
+        let label = flag "--label" rest |> Option.defaultValue $"rescored-t{threshold:F2}"
+
+        let settings =
+            let path = Path.Combine(folder, "settings.json")
+
+            if File.Exists path then
+                Some(JsonDocument.Parse(File.ReadAllText path).RootElement.Clone())
+            else
+                None
+
+        let set =
+            let path = Path.Combine(folder, "set.txt")
+            if File.Exists path then File.ReadAllText path else "?"
+
+        writeFocusedArms (DateTime.Now.ToString("yyyyMMdd-HHmmss")) label set threshold settings records
+        0
     | "resolver-labelled" :: rest ->
         match ResolverSet.setName (flag "--set" rest) with
         | Ok set -> wait (resolverLabelled set rest)
@@ -628,6 +809,6 @@ let main argv =
         0
     | _ ->
         eprintfn
-            "usage: RPGGen.Eval probe | play [--record <folder> | --script <file> | --skirmish [--record <folder>]] | labelled [--set confirm|owner|fight-orders|fight-orders-blind] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | ask-labelled [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] [--no-chronicle] [--notebook] [--fail-forward] [--recall] [--difficulty gentle|normal|hard] | rescore <run> [--out <file>] | latency <run>[,<run>...] [--budgets <file>] | quiz <run> [--label L] [--every N] [--without-chronicle] [--recall] | recall <run> [--lexical] [--floors] [--label L] | judge-story <run> [--repeats N] [--as NAME] [--scenarios a,b] [--seeds 1,2] | voice <story folder> [--out <file>] [--voice <url>] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--style KEY] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] [--sweep | --threshold P] | images label <run> [--all] [--out <file>] [--port N] [--no-open] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
+            "usage: RPGGen.Eval probe | play [--record <folder> | --script <file> | --skirmish [--record <folder>]] | labelled [--set confirm|owner|fight-orders|fight-orders-blind] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | ask-labelled [--repeats N] [--label L] | focused [--set confirm|adversarial] [--repeats N] [--label L] | focused-report <run> [--threshold P] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] [--no-chronicle] [--notebook] [--fail-forward] [--recall] [--difficulty gentle|normal|hard] | rescore <run> [--out <file>] | latency <run>[,<run>...] [--budgets <file>] | quiz <run> [--label L] [--every N] [--without-chronicle] [--recall] | recall <run> [--lexical] [--floors] [--label L] | judge-story <run> [--repeats N] [--as NAME] [--scenarios a,b] [--seeds 1,2] | voice <story folder> [--out <file>] [--voice <url>] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--style KEY] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] [--sweep | --threshold P] | images label <run> [--all] [--out <file>] [--port N] [--no-open] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
 
         2
