@@ -108,8 +108,14 @@ type StickyMarks =
         /// Target questions asked: one per skill or ability check with a thing or exit here (page timing
         /// "targetasked").
         TargetQuestions: int
-        /// Checks tied to a thing or exit, after code's check of it (Obstacles.settle).
+        /// Checks tied to something here, after code's check of it (Obstacles.settle).
         AgainstChecks: int
+        /// Of them, by what they are tied to (on the world before the page): things, exits, the place itself, and
+        /// people or creatures (who keep no DC). A tie to something no longer there on that world counts in none.
+        TiedThings: int
+        TiedWays: int
+        TiedPlaces: int
+        TiedPeople: int
         /// DCs set by a first roll (`DcSet` events).
         DcsSet: int
         /// Checks that took a DC already set (page timing "dckept").
@@ -809,7 +815,7 @@ let stickyMarks (pages: Page list) (worlds: World list) : StickyMarks =
         turns |> List.sumBy (fun (_, page) -> page.Events |> List.filter wanted |> List.length)
 
     // Each turn page's checks that say what they are against, with whether the roll failed (None: not rolled).
-    let against (page: Page) =
+    let against (index: int, page: Page) =
         page.Actions
         |> List.choose (fun action ->
             match action.Kind with
@@ -824,7 +830,22 @@ let stickyMarks (pages: Page list) (worlds: World list) : StickyMarks =
                 Some((action.Actor, thing, check), failed)
             | _ -> None)
 
-    let checks = turns |> List.collect (snd >> against)
+    let checks = turns |> List.collect against
+
+    // What each tie is, on the world before its page.
+    let kinds =
+        turns
+        |> List.collect (fun (index, page) ->
+            let here = Obstacles.here worlds[index - 1]
+
+            page.Actions
+            |> List.choose (fun action ->
+                match action.Kind with
+                | Check(_, _, _, _, Some thing) ->
+                    here |> List.tryFind (fun candidate -> candidate.Id = thing) |> Option.map _.Obstacle
+                | _ -> None))
+
+    let tied (wanted: Obstacle -> bool) = kinds |> List.filter wanted |> List.length
 
     // A retry: a rolled check whose key has already failed. The fold carries the keys failed so far.
     let retries =
@@ -841,6 +862,10 @@ let stickyMarks (pages: Page list) (worlds: World list) : StickyMarks =
 
     { TargetQuestions = timing "targetasked"
       AgainstChecks = checks.Length
+      TiedThings = tied _.IsThing
+      TiedWays = tied _.IsWay
+      TiedPlaces = tied _.IsScene
+      TiedPeople = tied _.IsPerson
       DcsSet = events _.IsDcSet
       DcsKept = timing "dckept"
       DcsChanged = timing "dcchanged"

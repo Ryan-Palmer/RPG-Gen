@@ -15,6 +15,7 @@ let private cave = LocationId "ledge-cave"
 let private theChest = ObstacleId "iron-chest"
 let private theTam = ObstacleId "old-tam"
 let private theCave = ObstacleId "ledge-cave"
+let private theBeach = ObstacleId "cliff-foot"
 
 /// The fixture (Old Tam and a wolf at the cliff foot, the cave above) with an iron chest on the shingle.
 let private scene =
@@ -61,11 +62,20 @@ let private chestLock difficulty =
 let tests =
     testList
         "sticky DCs (#135)"
-        [ test "what is here: things lying here and visible exits; no people or creatures" {
-              let ids = Obstacles.here scene |> List.map _.Id
-              Expect.equal ids [ theChest; theCave ] "things, exits"
-              Expect.isFalse (ids |> List.contains theTam) "not Old Tam"
-              Expect.isFalse (ids |> List.contains (ObstacleId "wolf")) "not the wolf"
+        [ test "what is here: things, visible exits, the place itself, and the people and creatures" {
+              let found = Obstacles.here scene
+              let ids = found |> List.map _.Id
+              Expect.equal ids[0..2] [ theChest; theCave; theBeach ] "things, exits, the place"
+
+              Expect.containsAll
+                  ids
+                  [ theTam; ObstacleId "wolf"; ObstacleId "mira"; ObstacleId "bram" ]
+                  "people and creatures, the party too"
+
+              Expect.equal
+                  (found |> List.filter (fun candidate -> Obstacles.keepsDc candidate.Obstacle) |> List.map _.Id)
+                  [ theChest; theCave; theBeach ]
+                  "only things, ways and the place keep a DC"
 
               let carried, _ = apply scene [ TransferItem(chestId, Destination "mira") ]
               Expect.isFalse (Obstacles.here carried |> List.exists (fun found -> found.Id = theChest)) "carried"
@@ -95,13 +105,12 @@ let tests =
           }
 
           test "the target question is asked for skill and ability checks only, and offers everything here" {
-              Expect.equal
-                  (Obstacles.offered scene (picks Medium) |> List.map _.Id)
-                  [ theChest; theCave ]
-                  "a skill check: what is here"
+              let offered = Obstacles.offered scene (picks Medium) |> List.map _.Id
+              Expect.containsAll offered [ theChest; theCave; theBeach; theTam; ObstacleId "bram" ] "everything here"
+              Expect.isFalse (offered |> List.contains (ObstacleId "mira")) "but the actor"
 
               let forces = check bramId "Bram forces it" (AbilityCheck Strength) Medium None
-              Expect.equal (Obstacles.offered scene forces).Length 2 "an ability check too"
+              Expect.isNonEmpty (Obstacles.offered scene forces) "an ability check too"
 
               let save = check miraId "Mira dodges" (SavingThrow Dexterity) Medium None
               Expect.isEmpty (Obstacles.offered scene save) "no question for a save"
@@ -121,7 +130,7 @@ let tests =
               let offered = Obstacles.here scene
               Expect.equal (Obstacles.tie offered "iron-chest") (Some theChest) "an offered thing"
               Expect.equal (Obstacles.tie offered Obstacles.noTarget) None "none"
-              Expect.equal (Obstacles.tie offered "old-tam") None "a person is never offered"
+              Expect.equal (Obstacles.tie offered "old-tam") (Some theTam) "a person"
               Expect.equal (Obstacles.tie offered "vault") None "not here"
           }
 
@@ -147,7 +156,7 @@ let tests =
               Expect.equal (difficultyOf back.Head |> fst) Hard "the same way, from its other end"
           }
 
-          test "code refuses a tie to anything not here, to a person and on a save" {
+          test "code refuses a tie to anything not here and on a save; a person's tie stays but stores nothing" {
               let settled actions = Obstacles.settle scene actions
 
               let kept, _, _ = settled [ picks Medium ]
@@ -173,8 +182,32 @@ let tests =
               let person, _, _ =
                   settled [ check bramId "Bram pleads with Old Tam" (SkillCheck Persuasion) Medium (Some theTam) ]
 
-              Expect.equal (difficultyOf person.Head) (Medium, None) "a person"
+              Expect.equal (difficultyOf person.Head) (Medium, Some theTam) "a person: the tie stays, for the measure"
               Expect.isEmpty (run scene person).World.Dcs "and nothing stored for them"
+
+              let again, kept, _ =
+                  settled [ check bramId "Bram pleads again" (SkillCheck Persuasion) Easy (Some theTam) ]
+
+              Expect.equal (difficultyOf again.Head) (Easy, Some theTam) "a fresh DC every time"
+              Expect.equal kept 0 "nothing kept"
+              Expect.isFalse (Obstacles.holdsDc scene again.Head) "holds no DC"
+          }
+
+          test "the place itself keeps a DC per skill, and a change to it forgets it" {
+              let searches = check miraId "Mira searches the shingle" (SkillCheck Investigation) Hard (Some theBeach)
+
+              let first = run scene [ searches ]
+              Expect.equal first.World.Dcs.Head.Against (Scene cliffFoot) "stored on the place"
+
+              let again = check bramId "Bram searches the shingle too" (SkillCheck Investigation) Easy (Some theBeach)
+              let settled, kept, _ = Obstacles.settle first.World [ again ]
+              Expect.equal (difficultyOf settled.Head |> fst) Hard "kept"
+              Expect.equal kept 1 "one kept"
+
+              Expect.equal
+                  (Obstacles.forgotten first.World [ TagSet(Location cliffFoot, "flooded") ])
+                  [ DcsForgotten(Scene cliffFoot) ]
+                  "a tag on the place"
           }
 
           test "the first roll against a thing sets the DC, and a later check of that kind reuses it" {

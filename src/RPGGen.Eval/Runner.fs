@@ -501,6 +501,10 @@ let overall (runs: StoryRun list) =
        Sticky =
         {| TargetQuestions = total _.Sticky.TargetQuestions
            AgainstChecks = total _.Sticky.AgainstChecks
+           TiedThings = total _.Sticky.TiedThings
+           TiedWays = total _.Sticky.TiedWays
+           TiedPlaces = total _.Sticky.TiedPlaces
+           TiedPeople = total _.Sticky.TiedPeople
            DcsSet = total _.Sticky.DcsSet
            DcsKept = total _.Sticky.DcsKept
            DcsChanged = total _.Sticky.DcsChanged
@@ -823,9 +827,13 @@ let rescore (folder: string) (output: string) =
         let sticky = rescored.Overall.Sticky
 
         printfn
-            "  sticky DCs: target questions %d, %d checks against a thing, DCs set %d, kept %d (changed %d), forgotten %d, retries %d"
+            "  sticky DCs: target questions %d, %d checks tied (things %d, ways %d, the place %d, people and creatures %d), DCs set %d, kept %d (changed %d), forgotten %d, retries %d"
             sticky.TargetQuestions
             sticky.AgainstChecks
+            sticky.TiedThings
+            sticky.TiedWays
+            sticky.TiedPlaces
+            sticky.TiedPeople
             sticky.DcsSet
             sticky.DcsKept
             sticky.DcsChanged
