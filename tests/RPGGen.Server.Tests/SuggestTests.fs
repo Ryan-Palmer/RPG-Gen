@@ -11,6 +11,7 @@ open Expecto
 open Microsoft.AspNetCore.Http
 open Microsoft.Extensions.DependencyInjection
 open Giraffe
+open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Server
 
@@ -104,6 +105,32 @@ let tests =
 
                   let! status, _ = get stories (suggesting calls (Ok FakeEngine.suggestions)) id
                   Expect.equal status 200 "answered once the pen is free"
+              finally
+                  Directory.Delete(root, true)
+          }
+
+          testTask "no model call once the whole party is dead (#153)" {
+              let root = Path.Combine(Path.GetTempPath(), $"rpggen-suggest-{Guid.NewGuid():N}")
+              let stories = Store.StoriesRoot root
+              let id = $"suggest-{Guid.NewGuid():N}"
+              let calls = ref 0
+
+              try
+                  Expect.isOk (Store.create stories { Fixture.story.Header with Id = id }) "created"
+                  let pages = Fixture.story.Pages
+
+                  let avalanche =
+                      match FakeFight.next (Evolve.ofPages pages) pages.Length "The avalanche comes down" with
+                      | Some(Ok page) -> page
+                      | other -> failtestf "no avalanche page: %A" other
+
+                  for page in pages @ [ avalanche ] do
+                      Expect.isOk (Store.append stories id page) $"page {page.Number}"
+
+                  let! status, text = get stories (suggesting calls (Ok FakeEngine.suggestions)) id
+                  Expect.equal status 409 "refused"
+                  Expect.stringContains text "the tale has ended" "with the reason"
+                  Expect.equal calls.Value 0 "no model call"
               finally
                   Directory.Delete(root, true)
           }

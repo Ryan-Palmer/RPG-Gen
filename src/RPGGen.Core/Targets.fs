@@ -304,6 +304,11 @@ let aimedAt (kind: ActionKind) =
     match kind with
     | Attack(target, _)
     | Contest(SkillCheck Athletics, target, _) -> Some target
+    // A spell aimed against someone (#119): its first target.
+    | Cast _ ->
+        match harmfulCast kind with
+        | Some(target :: _) -> Some target
+        | _ -> None
     | _ -> None
 
 /// The named-target check on a list of actions: an attack, shove or grapple on someone the words do not name, when

@@ -37,7 +37,8 @@ let private fightAt zone =
               { Round = 1
                 Order = [ party miraId 20; party bramId 15; foe wolfId 10 zone ]
                 Timers = []
-                StartedOnPage = 3 } ]
+                StartedOnPage = 3
+                Fled = None } ]
 
 let private fight = fightAt Close
 
@@ -144,7 +145,8 @@ let private fightEndTests =
                             { Round = 10
                               Order = [ party miraId 20; party bramId 15; foe wolfId 10 Close ]
                               Timers = []
-                              StartedOnPage = 3 } ]
+                              StartedOnPage = 3
+                              Fled = None } ]
 
               let closing, after = win inFight
               Expect.contains closing (ConditionRemoved(bramId, Frightened)) "ten rounds are a minute"
@@ -352,7 +354,8 @@ let private durationTests =
                             { Round = 1
                               Order = [ party miraId 20; party bramId 15; foe wolfId 10 Close ]
                               Timers = []
-                              StartedOnPage = 3 } ]
+                              StartedOnPage = 3
+                              Fled = None } ]
 
               let readded, _ = apply inFight [ AddCondition(bramId, Poisoned, Some 1) ]
               Expect.equal (expiry bramId Poisoned readded) (Some(Some(GameTime(start + 30)))) "the half hour stays"
@@ -430,7 +433,8 @@ let private escapeTests =
                             { Round = 1
                               Order = [ party miraId 20; party bramId 15; foe wolfId 10 Close ]
                               Timers = []
-                              StartedOnPage = 3 } ]
+                              StartedOnPage = 3
+                              Fled = None } ]
 
               // Only Bram rolls (the others dodge).
               let dice (_: CharacterId) = Rng.fixedRolls [ 15 ]

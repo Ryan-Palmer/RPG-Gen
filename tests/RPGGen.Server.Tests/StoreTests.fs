@@ -684,7 +684,8 @@ let tests =
                               Initiative = 11
                               Zone = Some Far } ]
                         Timers = []
-                        StartedOnPage = 1 }
+                        StartedOnPage = 1
+                        Fled = None }
 
                   let round number events =
                       { page number with

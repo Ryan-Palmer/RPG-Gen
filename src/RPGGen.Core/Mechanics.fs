@@ -66,6 +66,57 @@ let strike
 
         roll, events)
 
+/// A cast (#119), shared by the party's turn and a round page's turns. A spell aimed against its targets
+/// (`harmfulCast`) has an attack's guards: never on a companion (`ally`), and someone not hostile must be named, since
+/// the id enum forces some target even when the words name nobody here. A harmful spell with no target is aimed at a
+/// thing or a place ("burning hands at the crate"): `Decide.castAtThing` spends the slot and rolls nothing. Otherwise
+/// `Decide.cast` checks the spell, the slot and the targets, and rolls. The rolls (an `Unrolled` for a cast that rolls
+/// none: darts, healing, a narrated spell) and events; Error is the refusal reason, which says the spell is not cast
+/// (a refusal about a target alone read as the spell going off elsewhere, dev story 10 Dec).
+let castSpell
+    (rng: Rng)
+    (world: World)
+    (actor: Character)
+    (intent: string)
+    (ally: Character -> bool)
+    (spell: SpellId)
+    (targets: CharacterId list)
+    =
+    let found = targets |> List.choose world.Characters.TryFind
+    let harmful = (harmfulCast (Cast(spell, targets))).IsSome
+
+    let guarded =
+        if not harmful then
+            Ok()
+        else
+            match found |> List.tryFind ally with
+            | Some companion -> Error $"{actor.Name} will not turn a spell on {companion.Name}, a companion"
+            | None ->
+                match
+                    found
+                    |> List.tryFind (fun target ->
+                        target.Attitude <> Hostile && target.Life <> Dead && not (names target intent))
+                with
+                | Some target -> Error $"there is no such foe here ({target.Name} is not hostile)"
+                | None -> Ok()
+
+    let request: Decide.Cast =
+        { Caster = actor.Id
+          Spell = Id.spell spell
+          SlotLevel = None
+          Targets = targets }
+
+    let spellName =
+        Spells.tryFind (Id.spell spell) |> Option.map _.Name |> Option.defaultValue (Id.spell spell)
+
+    guarded
+    |> Result.bind (fun () ->
+        (if harmful && targets.IsEmpty then Decide.castAtThing else Decide.cast) rng world request
+        |> Result.mapError (String.concat "; ")
+        |> Result.map (fun outcome ->
+            (if outcome.Rolls.IsEmpty then [ Unrolled actor.Id ] else outcome.Rolls), outcome.Events))
+    |> Result.mapError (fun reason -> $"no {spellName} is cast: {reason}")
+
 /// A Prone character who can act stands up as part of their next action (#87, Ryan 9 Dec: as in the rules): the
 /// event to emit before the action, so its roll is made standing. Not for a rest (the rest stands them up), an
 /// impossible act, or a fight order outside a fight; a downed character stays Prone (#94).
@@ -76,6 +127,7 @@ let standUp (actor: Character) (kind: ActionKind) =
         | Check _
         | Contest _
         | Attack _
+        | Cast _
         | Dodge _
         | Flee _
         | Yield _ -> true
@@ -89,7 +141,8 @@ let private act (rng: Rng) (outcome: Outcome) (actor: Character) (action: Planne
     let world = outcome.World
 
     match action.Kind with
-    | NoRoll _ -> commit outcome (Unrolled actor.Id) []
+    // A drunk SRD healing potion heals by its dice and is used up (#133).
+    | NoRoll _ -> commit outcome (Unrolled actor.Id) (Rulings.drink rng world actor action.Intent)
     | Impossible reason -> refuse outcome actor.Id reason
     // Fight orders (model-hidden; Combat.round plays them). Outside a fight they mean nothing.
     | Dodge _
@@ -106,7 +159,9 @@ let private act (rng: Rng) (outcome: Outcome) (actor: Character) (action: Planne
     | Contest(kind, opponentId, opposing) ->
         match world.Characters.TryFind opponentId with
         | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->
-            commit outcome (Checks.contest rng world actor kind opponent opposing) []
+            // A won shove knocks the loser Prone, a won grapple holds them (#133).
+            let roll = Checks.contest rng world actor kind opponent opposing
+            commit outcome roll (Rulings.contestWon world action.Intent kind roll)
         | _ -> refuse outcome actor.Id "the opponent is not here"
     | Attack(targetId, weapon) ->
         match world.Characters.TryFind targetId with
@@ -127,12 +182,29 @@ let private act (rng: Rng) (outcome: Outcome) (actor: Character) (action: Planne
             | Ok(roll, events) ->
                 { commit outcome roll events with
                     Attacked = outcome.Attacked.Add target.Id }
-    | TakeRest kind ->
-        // One rest per page covers the whole party, however many members asked for it.
-        let events = if outcome.Rested then [] else Decide.rest rng world kind
+    | Cast(spell, targets) ->
+        let companion (target: Character) = target.Kind = PlayerCharacter || List.contains target.Id world.Party
 
-        { commit outcome (Unrolled actor.Id) events with
-            Rested = true }
+        match castSpell rng world actor action.Intent companion spell targets with
+        | Error reason -> refuse outcome actor.Id reason
+        | Ok(rolls, events) ->
+            // The targets of a harmful cast count as attacked: a Damage op for them is refused (Decide).
+            let harmed = harmfulCast action.Kind |> Option.defaultValue [] |> Set.ofList
+
+            { outcome with
+                World = Evolve.fold outcome.World events
+                Rolls = outcome.Rolls @ rolls
+                Events = outcome.Events @ events
+                Attacked = Set.union outcome.Attacked harmed }
+    | TakeRest kind ->
+        match (if outcome.Rested then None else Decide.restRefusal world kind) with
+        | Some reason -> refuse outcome actor.Id reason
+        | None ->
+            // One rest per page covers the whole party, however many members asked for it.
+            let events = if outcome.Rested then [] else Decide.rest rng world kind
+
+            { commit outcome (Unrolled actor.Id) events with
+                Rested = true }
 
 let private step (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
     match outcome.World.Characters.TryFind action.Actor with

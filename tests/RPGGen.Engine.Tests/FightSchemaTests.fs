@@ -71,7 +71,8 @@ let private fightWorld =
                     combatant bramId PartySide 12 None
                     combatant scoutId FoeSide 9 (Some Far) ]
                 Timers = []
-                StartedOnPage = 1 } ]
+                StartedOnPage = 1
+                Fled = None } ]
 
 let private combat (world: World) = world.Combat |> Option.defaultWith (fun () -> failtest "a fight is in progress")
 

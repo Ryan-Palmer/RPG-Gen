@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <Compile Include="Stats.fs" />
+    <Compile Include="Latency.fs" />
     <Compile Include="Probe.fs" />
     <Compile Include="Play.fs" />
     <Compile Include="Fixtures.fs" />
@@ -16,6 +17,7 @@
     <Compile Include="Metrics.fs" />
     <Compile Include="Runner.fs" />
     <Compile Include="Quiz.fs" />
+    <Compile Include="RecallEval.fs" />
     <Compile Include="Compare.fs" />
     <Compile Include="AskSet.fs" />
     <Compile Include="Illustrations.fs" />

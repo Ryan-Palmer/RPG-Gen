@@ -245,6 +245,19 @@ let playOne (engine: Pipeline.Engine) (chronicle: bool) (scenario: Scenario) (se
                     | [] -> return pages
             }
 
+        // The pages' memories embedded after the last of them (#31), when the engine's retrieval is on: as the server
+        // does (Memories.recorder), behind the chronicle entry. A failure is logged; the next turn embeds what is
+        // missing, or recalls nothing.
+        let remembered (pages: Page list) =
+            task {
+                match engine.Recall with
+                | None -> ()
+                | Some recaller ->
+                    match! Recall.remember recaller header.Id pages CancellationToken.None with
+                    | Ok _ -> ()
+                    | Error error -> log $"  {scenario.Name} s{seed} p{pages.Length - 1} NOT REMEMBERED: {error}"
+            }
+
         let opened () =
             task {
                 let! page = Pipeline.opening engine opening ignoreEvent CancellationToken.None
@@ -285,6 +298,7 @@ let playOne (engine: Pipeline.Engine) (chronicle: bool) (scenario: Scenario) (se
             log $"  {scenario.Name} s{seed} OPENING FAILED: {error}"
             return [], 1 + scenario.Player.Turns, (if retried then 1 else 0)
         | Ok first, openingRetried ->
+            do! remembered [ first ]
             // The DM's first plan, written after the opening (#30).
             let! opened = plotted [ first ]
 
@@ -316,6 +330,7 @@ let playOne (engine: Pipeline.Engine) (chronicle: bool) (scenario: Scenario) (se
                                     let total = page.Timings.TryFind "total" |> Option.defaultValue 0.0
                                     log $"  {scenario.Name} s{seed} p{page.Number} {total:F1}s"
                                     let! pages = chronicled (progress.Pages @ [ page ])
+                                    do! remembered pages
                                     let! pages = plotted pages
                                     return { progress with Pages = pages }
                                 | Error error ->
@@ -397,6 +412,16 @@ let overall (runs: StoryRun list) =
        StalledPages = ratio (total (fun story -> List.sum story.Stalls.Runs)) (total _.Pages)
        LongestStuckRun = metrics |> List.map _.Stalls.LongestRun |> List.fold max 0
        StallStories = metrics |> List.filter (fun story -> not story.Stalls.Runs.IsEmpty) |> List.length
+       // XP (#133; docs/evals.md "XP"): information only.
+       Xp =
+        let perMember (story: Metrics.StoryMetrics) =
+            if story.Xp.Members = 0 then 0.0 else float story.Xp.Gained / float story.Xp.Members
+
+        {| Gained = total _.Xp.Gained
+           FromRounds = total _.Xp.FromRounds
+           PerMemberPerStory = Stats.mean (metrics |> List.map perMember)
+           LevelUps = total _.Xp.LevelUps
+           StoriesWithXp = metrics |> List.filter (fun story -> story.Xp.Gained > 0) |> List.length |}
        // Failed rolls that change nothing (#30, fail forward; docs/evals.md "Failed rolls"): information only.
        FailedStuck = ratio (total _.Stalls.FailedUnchanged) (total _.Stalls.FailedPages)
        // The DM's notebook (#30; docs/evals.md "The DM's notebook"): information only; all 0 with the notebook off.
@@ -413,6 +438,53 @@ let overall (runs: StoryRun list) =
            Secrets = total _.Notebook.Secrets
            SecretLeaks = ratio (total _.Notebook.SecretLeakPages) (total _.Pages)
            NoteEchoes = ratio (total _.Notebook.NoteEchoPages) (total _.Pages) |}
+       // Soak (#32; docs/evals.md "Soak"): information only. Full windows pooled by position; drift = last - first.
+       Soak =
+        (let full =
+            metrics
+            |> List.map (fun story -> story.Soak |> List.filter (fun window -> window.Pages = Metrics.soakWindow))
+
+         let deepest = full |> List.map List.length |> List.fold max 0
+
+         let windows =
+             [ for position in 0 .. deepest - 1 ->
+                   let here = full |> List.choose (List.tryItem position)
+                   let sum (count: Metrics.SoakWindow -> int) = here |> List.sumBy count
+                   let pages = sum _.Pages
+
+                   {| Window = position + 1
+                      FirstPage = position * Metrics.soakWindow + 1
+                      Stories = here.Length
+                      Pages = pages
+                      ViolationsPerPage = float (sum _.Violations) / float pages
+                      Recreations = ratio (sum _.RecreationPages) pages
+                      EchoMean = (here |> List.sumBy _.EchoSum) / float pages
+                      UnknownNames = ratio (sum _.UnknownNamePages) pages
+                      OpRejectionFirst = ratio (sum _.FirstOpsRejected) (sum _.FirstOpsRequested)
+                      LengthOk = ratio (sum _.LengthOkPages) pages |} ]
+
+         {| SoakPages = Metrics.soakPages
+            // Turn and round pages: a fight's turns are round pages.
+            ShortStories =
+             metrics
+             |> List.filter (fun story -> story.Pages + story.RoundMarks.Pages < Metrics.soakPages)
+             |> List.length
+            Windows = windows
+            Drift =
+             match windows with
+             | first :: _ :: _ ->
+                 let last = List.last windows
+
+                 Some
+                     {| From = first.Window
+                        To = last.Window
+                        ViolationsPerPage = last.ViolationsPerPage - first.ViolationsPerPage
+                        Recreations = last.Recreations.Rate - first.Recreations.Rate
+                        EchoMean = last.EchoMean - first.EchoMean
+                        UnknownNames = last.UnknownNames.Rate - first.UnknownNames.Rate
+                        OpRejectionFirst = last.OpRejectionFirst.Rate - first.OpRejectionFirst.Rate
+                        LengthOk = last.LengthOk.Rate - first.LengthOk.Rate |}
+             | _ -> None |})
        UnknownNames = ratio (total _.UnknownNamePages) (total _.Pages)
        UnknownNameSamples =
         metrics
@@ -487,12 +559,39 @@ let overall (runs: StoryRun list) =
            DownedActingBeat = ratio (sum _.DownedActingBeat) (sum _.DownedRoundPages)
            ProneOnStanding = sum _.ProneOnStanding
            ProneDropped = recorded _.ProneDropped |}
+       // Retrieval (#31; docs/evals.md "Retrieval"): information only; all 0 with the switch off.
+       Recall =
+        (let marks = metrics |> List.map (fun story -> Metrics.recallMarks story.Timings)
+         let sum (count: Metrics.RecallMarks -> int) = marks |> List.sumBy count
+
+         {| Pages = sum _.Pages
+            WithCandidates = sum _.WithCandidates
+            // Of the pages with a candidate, as `recall <run>` and the design's mark (retrieval.md section 10) count.
+            Recalled = ratio (sum _.Recalled) (sum _.WithCandidates)
+            Items = sum _.Items
+            Characters = sum _.Characters
+            Candidates = sum _.Candidates
+            BelowFloor = sum _.BelowFloor
+            Failures = sum _.Failures
+            Seconds =
+             (let seconds = marks |> List.collect _.Seconds
+
+              {| P50 = Stats.median seconds
+                 P95 = Stats.percentile 0.95 seconds |}) |})
        Interpret = timing "interpret"
        Resolve = timing "resolve"
        Repair = timing "repair"
        Narrate = timing "narrate"
        NarrateFirst = timing "narrate_first"
        Total = timing "total" |}
+
+/// Retrieval for an eval (#31): the nomic embedder in LM Studio over `http`, or with `lexical` the word-hash stand-in
+/// (no model: the offline baseline), with a memo kept in memory for the run.
+let recaller (http: HttpClient) (lexical: bool) : Recall.Recaller =
+    { Embedder = if lexical then Recall.lexical else Recall.embedder http Llm.defaults Recall.model
+      Model = if lexical then "lexical" else Recall.model
+      Shelf = Recall.inMemory ()
+      Settings = Recall.defaults }
 
 /// One line of a run's pages.jsonl.
 type SavedPage =
@@ -602,6 +701,16 @@ let rescore (folder: string) (output: string) =
             rescored.Overall.LongestStuckRun
             output
 
+        let xp = rescored.Overall.Xp
+
+        printfn
+            "  XP %d (round pages %d), %.0f per member per story, stories with XP %d, level-ups %d"
+            xp.Gained
+            xp.FromRounds
+            xp.PerMemberPerStory
+            xp.StoriesWithXp
+            xp.LevelUps
+
         let first = rescored.Overall.OpRejectionFirst
         let repairs = rescored.Overall.RepairRate
 
@@ -643,6 +752,56 @@ let rescore (folder: string) (output: string) =
             notebook.SecretLeaks.Of
             notebook.NoteEchoes.Hits
 
+        let recall = rescored.Overall.Recall
+
+        printfn
+            "  recall: ran on %d pages (%d with candidates), recalled on %d, %d items, %d characters, %d of %d candidates under the floor, %d failures"
+            recall.Pages
+            recall.WithCandidates
+            recall.Recalled.Hits
+            recall.Items
+            recall.Characters
+            recall.BelowFloor
+            recall.Candidates
+            recall.Failures
+
+        let soak = rescored.Overall.Soak
+
+        printfn
+            "  soak: turn failures %d, invariant violations %d, stories under %d pages %d; by window of %d turn pages (stories, breaks per page, re-creations, echo, unknown names, first rejections, length ok):"
+            rescored.Overall.TurnFailures
+            rescored.Overall.InvariantViolations.Length
+            soak.SoakPages
+            soak.ShortStories
+            Metrics.soakWindow
+
+        for window in soak.Windows do
+            printfn
+                "    pages %3d-%3d  %d  %.2f  %.1f%%  %.1f%%  %.1f%%  %.1f%%  %.1f%%"
+                window.FirstPage
+                (window.FirstPage + Metrics.soakWindow - 1)
+                window.Stories
+                window.ViolationsPerPage
+                (100.0 * window.Recreations.Rate)
+                (100.0 * window.EchoMean)
+                (100.0 * window.UnknownNames.Rate)
+                (100.0 * window.OpRejectionFirst.Rate)
+                (100.0 * window.LengthOk.Rate)
+
+        match soak.Drift with
+        | Some drift ->
+            printfn
+                "    drift (window %d - window %d, points): breaks per page %+.2f, re-creations %+.1f, echo %+.1f, unknown names %+.1f, first rejections %+.1f, length ok %+.1f"
+                drift.To
+                drift.From
+                drift.ViolationsPerPage
+                (100.0 * drift.Recreations)
+                (100.0 * drift.EchoMean)
+                (100.0 * drift.UnknownNames)
+                (100.0 * drift.OpRejectionFirst)
+                (100.0 * drift.LengthOk)
+        | None -> printfn "    drift: fewer than two full windows"
+
         0
 
 let private html (title: string) (scorecardJson: string) (samples: (string * Page list) list) =
@@ -675,6 +834,9 @@ type Arm =
         Notebook: bool
         /// The fail-forward note (#30).
         FailForward: bool
+        /// Retrieval (#31): the Resolver's slice ends with the older records closest to the action. Needs the
+        /// embedder loaded in LM Studio.
+        Recall: bool
     }
 
 let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
@@ -688,7 +850,8 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
             { Pipeline.create http Llm.defaults with
                 WornNote = wornNote
                 Notebook = arm.Notebook
-                FailForward = arm.FailForward }
+                FailForward = arm.FailForward
+                Recall = if arm.Recall then Some(recaller http false) else None }
 
         let stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss")
         let runId = $"{stamp}-{label}"
@@ -702,10 +865,14 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
             File.AppendAllText(logFile, line + "\n")
 
         do! ModelGuard.ensure ModelGuard.live "before the run"
+
+        if arm.Recall then
+            do! ModelGuard.ensureHas Recall.model "before the run"
+
         let! model = loadedModel http
 
         log
-            $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; worn note {wornNote}; chronicle {chronicle}; notebook {arm.Notebook}; fail forward {arm.FailForward}"
+            $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; worn note {wornNote}; chronicle {chronicle}; notebook {arm.Notebook}; fail forward {arm.FailForward}; recall {arm.Recall}"
 
         match model with
         | Some(_, context) when context > 0 && context < 12288 ->
@@ -761,6 +928,11 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
                Chronicle = chronicle
                Notebook = arm.Notebook
                FailForward = arm.FailForward
+               Recall =
+                engine.Recall
+                |> Option.map (fun recaller ->
+                    {| Embedder = recaller.Model
+                       Settings = recaller.Settings |})
                Overall = overall runs
                ByScenario =
                 runs

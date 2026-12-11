@@ -301,7 +301,7 @@ let pools =
           }
 
           test "XP that raises a level brings the pools too" {
-              let after, _ = apply party (List.replicate 3 (AwardXp("deeds", High)))
+              let after, _ = apply party (List.replicate 6 (AwardXp("deeds", Low)))
               let cora = who "cora" after
               Expect.isGreaterThan cora.Level 1 "levelled"
               Expect.equal cora.Resources[Features.Pools.channelDivinity].Max 2 "Channel Divinity"

@@ -10,6 +10,8 @@ open System.Threading.Tasks
 open Expecto
 open RPGGen.Engine
 
+let chatUrl = "http://127.0.0.1:1234/v1/chat/completions"
+
 let compass = Path.Combine(AppContext.BaseDirectory, "cassettes", "compass")
 
 /// A chat request body as System.Text.Json writes it, the prompt's line breaks given as `newline`.
@@ -45,7 +47,7 @@ let sendAll (handler: HttpMessageHandler) (body: string) (times: int) =
                 fun () ->
                     task {
                         use content = new StringContent(body, Encoding.UTF8, "application/json")
-                        let! response = http.PostAsync("http://127.0.0.1:1234/v1/chat/completions", content)
+                        let! response = http.PostAsync(chatUrl, content)
                         return! response.Content.ReadAsStringAsync()
                     })
             |> List.fold
@@ -65,9 +67,66 @@ let tests =
     testList
         "cassette"
         [ test "a request keys the same with CRLF or LF line endings" {
-              Expect.equal (Cassette.key (body "\r\n")) (Cassette.key (body "\n")) "escaped CRLF vs LF"
-              Expect.equal (Cassette.key "a\r\nb") (Cassette.key "a\nb") "raw CRLF vs LF"
-              Expect.notEqual (Cassette.key (body "\n")) (Cassette.key (body " ")) "a different body keys differently"
+              Expect.equal (Cassette.key chatUrl (body "\r\n")) (Cassette.key chatUrl (body "\n")) "escaped CRLF vs LF"
+              Expect.equal (Cassette.key chatUrl "a\r\nb") (Cassette.key chatUrl "a\nb") "raw CRLF vs LF"
+
+              Expect.notEqual
+                  (Cassette.key chatUrl (body "\n"))
+                  (Cassette.key chatUrl (body " "))
+                  "a different body keys differently"
+          }
+
+          test "a request keys by its endpoint as well as its body (#153)" {
+              let embeddings = "http://127.0.0.1:1234/v1/embeddings"
+
+              Expect.notEqual
+                  (Cassette.key chatUrl (body "\n"))
+                  (Cassette.key embeddings (body "\n"))
+                  "the endpoint counts"
+
+              Expect.equal
+                  (Cassette.key chatUrl (body "\n"))
+                  (Cassette.key "http://localhost:9999/v1/chat/completions" (body "\n"))
+                  "the host and port do not"
+          }
+
+          testTask "the same body sent to two endpoints replays each one's own reply (#153)" {
+              let folder = tempFolder ()
+
+              let model =
+                  { new HttpMessageHandler() with
+                      member _.SendAsync(request, _) =
+                          Task.FromResult(
+                              new HttpResponseMessage(
+                                  HttpStatusCode.OK,
+                                  Content =
+                                      new StringContent(
+                                          $"from {Cassette.endpointOf (string request.RequestUri)}",
+                                          Encoding.UTF8,
+                                          "application/json"
+                                      )
+                              )
+                          ) }
+
+              let send (http: HttpClient) (url: string) =
+                  task {
+                      use content = new StringContent(body "\n", Encoding.UTF8, "application/json")
+                      let! response = http.PostAsync(url, content)
+                      return! response.Content.ReadAsStringAsync()
+                  }
+
+              let recorder = new HttpClient(new Cassette.Handler(Cassette.Record folder, model))
+              let! chatRecorded = send recorder chatUrl
+              let! embedRecorded = send recorder "http://127.0.0.1:1234/v1/embeddings"
+              Expect.equal [ chatRecorded; embedRecorded ] [ "from /v1/chat/completions"; "from /v1/embeddings" ] "live"
+              Expect.equal (Directory.GetFiles folder).Length 2 "one file per endpoint"
+
+              let replayer = new HttpClient(new Cassette.Handler(Cassette.Replay folder))
+              let! chatReplayed = send replayer chatUrl
+              let! embedReplayed = send replayer "http://127.0.0.1:1234/v1/embeddings"
+              Expect.equal chatReplayed chatRecorded "chat"
+              Expect.equal embedReplayed embedRecorded "embeddings"
+              Directory.Delete(folder, true)
           }
 
           test "every compass entry is named by the key of its request" {
@@ -77,7 +136,11 @@ let tests =
               for path in files do
                   let entry = Expect.wantOk (Json.deserialize<Cassette.Entry>(File.ReadAllText path)) path
                   let name = Path.GetFileName path
-                  Expect.equal name (Cassette.fileName (Cassette.key entry.Request) (Cassette.indexOf name)) path
+
+                  Expect.equal
+                      name
+                      (Cassette.fileName (Cassette.key entry.Url entry.Request) (Cassette.indexOf name))
+                      path
           }
 
           testTask "a resample's replies are recorded apart and replayed in order" {
@@ -86,7 +149,7 @@ let tests =
               let! recordedReplies = sendAll (new Cassette.Handler(Cassette.Record folder, model)) (body "\r\n") 2
               Expect.equal recordedReplies [ "reply 1"; "reply 2" ] "the model resampled"
 
-              let requestKey = Cassette.key (body "\r\n")
+              let requestKey = Cassette.key chatUrl (body "\r\n")
 
               Expect.equal
                   (Directory.GetFiles folder |> Array.map Path.GetFileName |> Array.sort |> List.ofArray)
@@ -114,7 +177,7 @@ let tests =
 
               let entry reply =
                   Json.serialize
-                      { Cassette.Url = "http://127.0.0.1:1234/v1/chat/completions"
+                      { Cassette.Url = chatUrl
                         Cassette.Request = body "\r\n"
                         Cassette.Status = 200
                         Cassette.ContentType = "application/json"
@@ -124,7 +187,7 @@ let tests =
               File.WriteAllText(Path.Combine(folder, "old-2.json"), entry "second")
               let renames = Expect.wantOk (Cassette.rekey folder) "rekeyed"
               Expect.equal renames.Length 2 "both renamed"
-              let requestKey = Cassette.key (body "\n")
+              let requestKey = Cassette.key chatUrl (body "\n")
 
               for index, reply in [ 0, "first"; 1, "second" ] do
                   let text = File.ReadAllText(Path.Combine(folder, Cassette.fileName requestKey index))

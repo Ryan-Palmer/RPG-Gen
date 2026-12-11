@@ -20,13 +20,17 @@
     <Compile Include="FightMetricsTests.fs" />
     <Compile Include="RepetitionTests.fs" />
     <Compile Include="StallTests.fs" />
+    <Compile Include="SoakTests.fs" />
     <Compile Include="NotebookMetricsTests.fs" />
     <Compile Include="TimingMarksTests.fs" />
     <Compile Include="PlayerBotTests.fs" />
     <Compile Include="AdversarialSetTests.fs" />
     <Compile Include="AdversarialScoreTests.fs" />
+    <Compile Include="CastScoreTests.fs" />
     <Compile Include="QuizTests.fs" />
     <Compile Include="AskSetTests.fs" />
+    <Compile Include="RecallEvalTests.fs" />
+    <Compile Include="LatencyTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

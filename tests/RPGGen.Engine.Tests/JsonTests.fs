@@ -99,7 +99,8 @@ let tests =
                       [ { Who = wolf
                           Condition = Prone
                           EndsAfterRound = 2 } ]
-                    StartedOnPage = 3 }
+                    StartedOnPage = 3
+                    Fled = None }
 
               pinned
                   (FightBegan fight)

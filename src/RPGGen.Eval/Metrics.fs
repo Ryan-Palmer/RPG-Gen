@@ -101,6 +101,33 @@ type NotebookMarks =
         NoteEchoes: int list
     }
 
+/// One window of a long story (#32; docs/evals.md "Soak"): `soakWindow` turn pages in a row, with the round pages that
+/// follow them. Counts, so windows at the same place in different stories pool by summing.
+type SoakWindow =
+    {
+        /// Turn pages in the window (soakWindow, except a story's last window, which may be short).
+        Pages: int
+        /// Invariant breaks that begin on the window's pages, round pages included: a break the page before did not
+        /// show (a lasting one counts once, on the page it began).
+        Violations: int
+        /// Turn pages re-creating a named person still present (`recreations`).
+        RecreationPages: int
+        /// The turn pages' echo rates (`echoRate`, against the 8 pages before), summed: mean = EchoSum / Pages.
+        EchoSum: float
+        UnknownNamePages: int
+        FirstOpsRequested: int
+        FirstOpsRejected: int
+        LengthOkPages: int
+    }
+
+/// XP over a whole story (#133; docs/evals.md "XP"), every page, round pages included. Counts, so stories pool by
+/// summing. Information only.
+type XpMetrics =
+    { Members: int // party members at the story's end
+      Gained: int // XP gained, summed over the members (XpGained events)
+      FromRounds: int // of it, gained on round pages (a fight's XP)
+      LevelUps: int } // LevelGained events
+
 type StoryMetrics =
     {
         Pages: int // turns played (excluding the opening); round pages are counted apart, in RoundMarks
@@ -132,7 +159,10 @@ type StoryMetrics =
         CalmHostilePeople: string list // of them, the ones no monster word names, one per creation
         Repetition: Repetition // docs/evals.md "Repetition": over turn pages, information only
         Stalls: Stalls // docs/evals.md "Stalled scenes": information only
+        Xp: XpMetrics // docs/evals.md "XP": information only
         Notebook: NotebookMarks // docs/evals.md "The DM's notebook": information only
+        /// docs/evals.md "Soak" (#32): the story in windows of soakWindow turn pages, oldest first. Information only.
+        Soak: SoakWindow list
         Timings: Map<string, float list>
         RoundMarks: RoundMarks
         Fight: FightMetrics
@@ -827,6 +857,25 @@ let rejectionKind (world: World) (rejection: Rejection) =
 
     $"{case}: {reason}"
 
+/// Turn pages per soak window (#32; docs/evals.md "Soak").
+let soakWindow = 10
+
+/// A soak story's length goal (#32): stories with fewer turn pages are reported as short.
+let soakPages = 50
+
+/// XP gained and levels reached over a story (#133), from the pages' events; `worlds` holds the world after each page.
+let xpOf (pages: Page list) (worlds: World list) =
+    let gained (page: Page) =
+        page.Events
+        |> List.sumBy (function
+            | XpGained(_, amount) -> amount
+            | _ -> 0)
+
+    { Members = worlds |> List.tryLast |> Option.map _.Party.Length |> Option.defaultValue 0
+      Gained = pages |> List.sumBy gained
+      FromRounds = pages |> List.filter _.Round.IsSome |> List.sumBy gained
+      LevelUps = pages |> List.collect _.Events |> List.filter _.IsLevelGained |> List.length }
+
 let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
     // Round pages are reported apart (RoundMarks), so every Phase 1 mark below is over the other pages only.
     let isTurn index = index > 0 && pages[index].Round.IsNone
@@ -909,6 +958,50 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
             | _ -> false)
         |> List.length
 
+    // Soak windows (#32): turn pages in runs of soakWindow by turn order; a round page rides with the turn page before.
+    let turnIndices =
+        [ for index in 1 .. pages.Length - 1 do
+              if isTurn index then
+                  index ]
+
+    let windowOf index =
+        max 0 ((turnIndices |> List.filter (fun turn -> turn <= index) |> List.length) - 1) / soakWindow
+
+    // The breaks a page shows that the page before it did not: a lasting one counts once, where it began.
+    let breaksAfter index =
+        if index < 1 then
+            Set.empty
+        else
+            Invariants.check worlds[index - 1] worlds[index]
+            @ Invariants.checkPage worlds[index - 1] pages[index]
+            |> Set.ofList
+
+    let pageBreaks index = Set.difference (breaksAfter index) (breaksAfter (index - 1)) |> Set.count
+
+    let soakWindows =
+        let windows = if turnIndices.IsEmpty then 0 else windowOf (List.last turnIndices) + 1
+
+        [ for window in 0 .. windows - 1 ->
+              // (ordinal among turn pages, page index): echo, unknown and recreated are lists over turn pages in order.
+              let rows =
+                  turnIndices |> List.indexed |> List.filter (fun (ordinal, _) -> ordinal / soakWindow = window)
+
+              let windowPages = rows |> List.map (fun (_, index) -> pages[index])
+              let count (marks: string list list) = rows |> List.filter (fun (ordinal, _) -> not marks[ordinal].IsEmpty)
+
+              { Pages = rows.Length
+                Violations =
+                  [ for index in 1 .. pages.Length - 1 do
+                        if windowOf index = window then
+                            pageBreaks index ]
+                  |> List.sum
+                RecreationPages = (count recreated).Length
+                EchoSum = rows |> List.sumBy (fun (ordinal, _) -> echo[ordinal])
+                UnknownNamePages = (count unknown).Length
+                FirstOpsRequested = windowPages |> List.sumBy firstRequested
+                FirstOpsRejected = windowPages |> List.sumBy firstRejected
+                LengthOkPages = windowPages |> List.filter (wordCount >> lengthOk) |> List.length } ]
+
     { Pages = turns.Length
       TurnFailures = turnFailures
       TransportRetries = retries
@@ -937,7 +1030,9 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
       CalmHostilePeople = calmHostile |> List.filter isPerson |> List.map _.Name
       Repetition = repetition narrations isTurn
       Stalls = stalls pages worlds
+      Xp = xpOf pages worlds
       Notebook = notebookMarks pages
+      Soak = soakWindows
       Timings =
         turns
         // "repair" is 0.0 on a page with no repair (Pipeline writes it for every page): that is no reading (#153).
@@ -962,3 +1057,47 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
             |> List.filter (List.isEmpty >> not)
             |> List.length }
       Fight = fightOf pages worlds }
+
+// ---------- Retrieval (#31; docs/evals.md "Retrieval") ----------
+
+/// What retrieval did over a story's turn pages, from the counts each page's Timings carry when the switch is on
+/// (Pipeline.turn: "recall", "recalled", "recalledchars", "recallcandidates", "recallbelow", "recallfailed"). All 0 for
+/// a story played with it off. Counts, so stories pool by summing.
+type RecallMarks =
+    {
+        /// Turn pages on which retrieval ran (the switch on, no fight).
+        Pages: int
+        /// Of them, pages that had anything to recall from (a candidate).
+        WithCandidates: int
+        /// Of them, pages on which at least one item was recalled.
+        Recalled: int
+        Items: int
+        Characters: int
+        Candidates: int
+        /// Candidates that scored under the floor.
+        BelowFloor: int
+        /// Pages on which the embedder failed (the page was written with nothing recalled).
+        Failures: int
+        /// The step's seconds on each page that had a candidate (on a page with none nothing is sent).
+        Seconds: float list
+    }
+
+/// The recall marks from a story's timings (StoryMetrics.Timings: each key's values over the turn pages that carry it).
+let recallMarks (timings: Map<string, float list>) : RecallMarks =
+    let values (key: string) = timings.TryFind key |> Option.defaultValue []
+    let total (key: string) = values key |> List.sumBy (fun value -> int (round value))
+    let positive (key: string) = values key |> List.filter (fun value -> value > 0.0) |> List.length
+
+    { Pages = (values "recall").Length
+      WithCandidates = positive "recallcandidates"
+      Recalled = positive "recalled"
+      Items = total "recalled"
+      Characters = total "recalledchars"
+      Candidates = total "recallcandidates"
+      BelowFloor = total "recallbelow"
+      Failures = total "recallfailed"
+      // "recall" and "recallcandidates" are written together on every page retrieval ran on, so they pair in order.
+      Seconds =
+        List.zip (values "recall") (values "recallcandidates")
+        |> List.filter (fun (_, candidates) -> candidates > 0.0)
+        |> List.map fst }

@@ -207,4 +207,71 @@ let stepTests =
               finally
                   if Directory.Exists root then
                       Directory.Delete(root, true)
+          }
+
+          testTask
+              "on a chronicle page the plot step reads the page with its new entry, as the eval runner's does (#164)" {
+              let root = Path.Combine(Path.GetTempPath(), $"rpggen-plots-{Guid.NewGuid():N}")
+              let stories = Store.StoriesRoot root
+
+              try
+                  Expect.isOk (Store.create stories header) "created"
+                  Expect.isOk (Store.append stories header.Id (page 0)) "the opening"
+
+                  let entry: Chronicle =
+                      { From = 0
+                        ThesePages = "The party came to the cliff foot."
+                        WholeStory = "The party came to the cliff foot." }
+
+                  let chronicler: RPGGen.Server.Chronicles.Chronicler =
+                      fun _ pages ->
+                          let number = (List.last pages).Number
+
+                          System.Threading.Tasks.Task.FromResult(
+                              if number = 1 then
+                                  Some({ Number = number; Chronicle = entry }: Store.ChronicleLine)
+                              else
+                                  None
+                          )
+
+                  let plotted = Collections.Concurrent.ConcurrentQueue<Page list>()
+
+                  let plotter: RPGGen.Server.Plots.Plotter =
+                      fun _ pages ->
+                          plotted.Enqueue pages
+                          task { return () }
+
+                  let engraver =
+                      RPGGen.Server.Pictures.none ()
+                      |> RPGGen.Server.Pictures.withChronicler chronicler
+                      |> RPGGen.Server.Pictures.withPlotter plotter
+
+                  let write (next: Page) (before: Page list) =
+                      let writer (send: RPGGen.Server.Backend.Emit) (_: System.Threading.CancellationToken) =
+                          send (Pipeline.PageReady next)
+                          System.Threading.Tasks.Task.FromResult(Ok next)
+
+                      RPGGen.Server.Pictures.pageThenPicture
+                          engraver
+                          stories
+                          header
+                          before
+                          writer
+                          ignore
+                          ignore
+                          System.Threading.CancellationToken.None
+
+                  let! first = write (page 1) [ page 0 ]
+                  Expect.isOk first "a chronicle page"
+                  let! second = write (page 2) [ page 0; page 1 ]
+                  Expect.isOk second "a page with no entry"
+
+                  match List.ofSeq plotted with
+                  | [ onEntry; after ] ->
+                      Expect.equal (onEntry |> List.map _.Chronicle) [ None; Some entry ] "the new entry is on its page"
+                      Expect.equal (after |> List.map _.Chronicle) [ None; None; None ] "no entry, the pages as given"
+                  | other -> failtest $"two plot steps expected, got {other.Length}"
+              finally
+                  if Directory.Exists root then
+                      Directory.Delete(root, true)
           } ]

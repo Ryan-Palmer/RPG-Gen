@@ -19,3 +19,16 @@ let problem status (message: string) : HttpHandler = setStatusCode status >=> js
 /// scribe is started or a path is built from it.
 let storyId (handler: string -> HttpHandler) (id: string) : HttpHandler =
     if Store.isStoryId id then handler id else problem 404 "no such story"
+
+/// The answer for a scribe's refusal.
+let refused (refusal: Scribe.Refusal) : HttpHandler =
+    match refusal with
+    | Scribe.Busy -> problem 409 "a turn is already being written"
+    | Scribe.NotAnswering -> problem 503 "the story is not answering; try again"
+    | Scribe.Failed message -> problem 400 message
+
+/// Why a turn (or a suggestion) on a story whose whole party is dead is refused (#126).
+let tellEnded = "the tale has ended: the whole party is dead. Tear out a page or fork to go back."
+
+/// The longest turn the quill sends (#153), in characters after trimming: a long paragraph of what the party does.
+let maxInput = 2000
