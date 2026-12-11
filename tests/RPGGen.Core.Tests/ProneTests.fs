@@ -51,7 +51,8 @@ let private fighting zone (current: World) =
                       Initiative = 10
                       Zone = Some zone } ]
                 Timers = []
-                StartedOnPage = 3 } ]
+                StartedOnPage = 3
+                Fled = None } ]
 
 let private dice (rolls: (CharacterId * int list) list) =
     let streams = rolls |> List.map (fun (id, values) -> id, Rng.fixedRolls values) |> Map.ofList

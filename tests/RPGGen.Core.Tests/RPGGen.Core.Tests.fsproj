@@ -10,6 +10,7 @@
     <Compile Include="DecideTests.fs" />
     <Compile Include="PropertyTests.fs" />
     <Compile Include="TimeTests.fs" />
+    <Compile Include="LongRestTests.fs" />
     <Compile Include="ProneTests.fs" />
     <Compile Include="ObjectsTests.fs" />
     <Compile Include="TargetsTests.fs" />
@@ -28,8 +29,10 @@
     <Compile Include="FeatureTests.fs" />
     <Compile Include="RoundPageTests.fs" />
     <Compile Include="DeathSaveTests.fs" />
+    <Compile Include="RulingsTests.fs" />
     <Compile Include="NotebookTests.fs" />
     <Compile Include="ObstaclesTests.fs" />
+    <Compile Include="FoeAiTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

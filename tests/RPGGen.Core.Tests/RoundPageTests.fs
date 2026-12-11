@@ -378,8 +378,10 @@ let fleeTests =
 
                       Expect.equal world.PartyLocation cave "the party is at the cave"
                       Expect.isNone world.Combat "the fight is over"
-                      // The wolf was Close: its own attack, then one as the party leaves its reach.
-                      Expect.equal (attacksBy wolfId) 2 "turn plus opportunity attack"
+                      // The wolf was Close: its own attack, then one as the party leaves its reach. A wolf whose
+                      // morale broke in round 1 (#100: Pack, bloodied) has fled and makes none.
+                      let wolfStayed = play.Fight.Order |> List.exists (fun combatant -> combatant.Id = wolfId)
+                      Expect.equal (attacksBy wolfId) (if wolfStayed then 2 else 0) "turn plus opportunity attack"
                   else
                       Expect.isSome world.Combat "nobody stands to leave: close decides (PartyFell)")
 
@@ -594,6 +596,51 @@ let ambushTests =
               Expect.isEmpty (Invariants.checkPage begun (pageOf 6 one)) "the page is sound"
           } ]
 
+/// A won shove or grapple on a round page (#133): code adds the condition in the contest turn (a grapple with a round
+/// timer), and the Resolver's copy, kept by `dropResolverProne` for a contest loser, is then dropped by
+/// `Rulings.dropApplied`.
+let contestTests =
+    let won (play: RoundPlay) =
+        play.Outcome.Rolls
+        |> List.exists (function
+            | Contested(actor, _, opponent, _, true) -> actor = bramId && opponent = wolfId
+            | _ -> false)
+
+    let plays intent =
+        [ for seed in 1UL .. 40UL ->
+              roundTwo seed [ act bramId intent (Contest(SkillCheck Athletics, wolfId, SkillCheck Athletics)) ] ]
+        |> List.filter won
+
+    testList
+        "a won shove or grapple in a fight (#133)"
+        [ test "a won shove knocks the foe Prone, and the Resolver's Prone is dropped" {
+              let shoves = plays "Bram shoves the wolf"
+              Expect.isNonEmpty shoves "some seed wins the contest"
+
+              for play in shoves do
+                  Expect.contains play.Outcome.Events (ConditionAdded(wolfId, Prone, None)) "Prone by rule"
+                  let prone = AddCondition(wolfId, Prone, None)
+                  let kept, _ = Combat.dropResolverProne play.Fight play.Outcome.Rolls [ prone ]
+                  Expect.equal kept [ prone ] "kept for a contest loser"
+
+                  let unapplied, dropped = Rulings.dropApplied play.Outcome.World play.Outcome.Events kept
+                  Expect.isEmpty unapplied "then dropped: code applied it"
+                  Expect.equal (dropped |> List.map _.Op) [ prone ] ""
+          }
+
+          test "a won grapple holds the foe on a round timer" {
+              let grapples = plays "Bram grapples the wolf"
+              Expect.isNonEmpty grapples "some seed wins the contest"
+
+              for play in grapples do
+                  Expect.isTrue
+                      (play.Outcome.Events
+                       |> List.exists (function
+                           | RoundTimerSet timer -> timer.Who = wolfId && timer.Condition = Grappled
+                           | _ -> false))
+                      "Grappled for 10 rounds"
+          } ]
+
 [<Tests>]
 let tests =
-    testList "round pages" [ startTests; roundTests; endTests; fleeTests; endingTests; ambushTests ]
+    testList "round pages" [ startTests; roundTests; endTests; fleeTests; endingTests; ambushTests; contestTests ]

@@ -62,12 +62,26 @@ let private samples =
     [ "compass", Samples.compass; "bell", Samples.drownedBell; "greyhollow", Samples.greyhollow ]
 
 /// The real pipeline against LM Studio, and its plot step's calls when `pacing` is on (#30: the DM's notebook and the
-/// fail-forward note; off, every request is as before and there is no plot step).
-let liveWith (pacing: bool) =
+/// fail-forward note; off, every request is as before and there is no plot step). `memo`: with retrieval on (#31), the
+/// shelf its vectors are kept on (Store.shelf); None is off, and then no embedding call is made. Also returns the
+/// recaller, for the step that embeds each stored page's memories (Memories.recorder).
+let liveWith (pacing: bool) (memo: Recall.Shelf option) =
+    let http = Cassette.httpClient Cassette.Live
+
+    let recaller =
+        memo
+        |> Option.map (fun shelf ->
+            ({ Embedder = Recall.embedder http Llm.defaults Recall.model
+               Model = Recall.model
+               Shelf = shelf
+               Settings = Recall.defaults }
+            : Recall.Recaller))
+
     let engine =
-        { Pipeline.create (Cassette.httpClient Cassette.Live) Llm.defaults with
+        { Pipeline.create http Llm.defaults with
             Notebook = pacing
-            FailForward = pacing }
+            FailForward = pacing
+            Recall = recaller }
 
     // Each page that begins a chapter is titled by the model (#113); any failure leaves the code-made name.
     let titler = Pipeline.titleChapter engine
@@ -86,7 +100,10 @@ let liveWith (pacing: bool) =
       Ask = Pipeline.ask engine
       RollWorld = Pipeline.rollWorld engine
       Chronicle = Pipeline.chronicle engine },
-    (if pacing then Some(Pipeline.plotter engine) else None)
+    (if pacing then Some(Pipeline.plotter engine) else None),
+    recaller
 
-/// The real pipeline against LM Studio, pacing off.
-let live () = liveWith false |> fst
+/// The real pipeline against LM Studio, pacing and retrieval off.
+let live () =
+    let backend, _, _ = liveWith false None
+    backend

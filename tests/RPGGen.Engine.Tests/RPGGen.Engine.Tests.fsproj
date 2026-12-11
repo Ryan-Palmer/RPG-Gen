@@ -12,6 +12,7 @@
     <Compile Include="SchemaTests.fs" />
     <Compile Include="FightSchemaTests.fs" />
     <Compile Include="StickyDcTests.fs" />
+    <Compile Include="CastSchemaTests.fs" />
     <Compile Include="CassetteTests.fs" />
     <Compile Include="PipelineTests.fs" />
     <Compile Include="SkirmishTests.fs" />
@@ -27,6 +28,8 @@
     <Compile Include="NotebookPromptTests.fs" />
     <Compile Include="NotebookStepTests.fs" />
     <Compile Include="StoreSharingTests.fs" />
+    <Compile Include="RecallTests.fs" />
+    <Compile Include="RecallTurnTests.fs" />
     <None Include="cassettes\**\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="snapshots\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="snapshots\*.txt" CopyToOutputDirectory="PreserveNewest" />

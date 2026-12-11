@@ -42,6 +42,24 @@ let objects =
               allowed "bram" "Bram pays with his silver." "silver"
           }
 
+          test "British spelling and more of the body pass (#148)" {
+              allowed "mira" "Mira tightens her armour." "her armour" // she wears Leather Armor
+              allowed "mira" "Mira tightens the straps of her armour." "armour straps"
+              allowed "mira" "Mira ties back her hair." "her hair"
+              allowed "bram" "Bram strokes his beard." "his beard"
+              allowed "mira" "Mira wipes her face." "her face"
+              // Near misses: still refused, and the refusal shows the thing without the possessive.
+              Expect.equal
+                  (check "mira" "Mira raises her lantern." (Some "her lantern"))
+                  (Some "Mira has no lantern")
+                  "no her"
+
+              Expect.equal
+                  (check "mira" "Mira draws her colourful banner." (Some "her colourful banner"))
+                  (Some "Mira has no colourful banner")
+                  ""
+          }
+
           test "no money when the purse is empty" {
               let broke =
                   { world.Characters[CharacterId "bram"] with
@@ -78,6 +96,44 @@ let objects =
               Expect.isNone (attack "bram" "Bram swings his longsword at the wolf.") "longsword is held"
               Expect.isNone (attack "bram" "Bram attacks the wolf.") "no weapon named"
               Expect.isNone (attack "bram" "Bram grabs a spear from the rack and throws it.") "not his own"
+          }
+
+          test "a foe's weapon the attacker avoids is not the attacker's (#147)" {
+              let attack who input =
+                  let action =
+                      { Actor = CharacterId who
+                        Intent = input
+                        Kind = Attack(CharacterId "wolf", None) }
+
+                  Objects.checkAction world (world.Characters[CharacterId who]) input action None
+
+              Expect.isNone (attack "mira" "Mira ducks his axe and stabs the wolf.") "the foe's axe"
+              Expect.isNone (attack "mira" "Mira ducks under his axe and stabs the wolf.") "under the foe's axe"
+              Expect.isNone (attack "bram" "Bram parries its sword and cuts at the wolf.") "parries its"
+              // Near misses: the attacker's own weapon, which they do not hold, is still refused.
+              Expect.equal (attack "mira" "Mira swings her axe at the wolf.") (Some "Mira has no axe") "her own axe"
+
+              Expect.equal
+                  (attack "mira" "Mira grabs her axe and swings at the wolf.")
+                  (Some "Mira has no axe")
+                  "grabs her own axe"
+
+              Expect.equal
+                  (attack "mira" "Mira ducks his axe and swings her greataxe at the wolf.")
+                  (Some "Mira has no greataxe")
+                  "the next weapon is hers"
+
+              Expect.equal
+                  (attack "bram" "Bram dodges its claws and fires his crossbow at the wolf.")
+                  (Some "Bram has no crossbow")
+                  "dodges, then his own crossbow"
+          }
+
+          test "a bolt with no shooting in the text is not ammunition (#147)" {
+              allowed "bram" "Bram bars the door with the bolt." "the bolt"
+              allowed "mira" "Mira draws the bolt on the gate." "the bolt"
+              refused "bram" "Bram fires his bolts at the wolf." "his bolts"
+              refused "bram" "Bram loads a bolt from his quiver." "his quiver"
           }
 
           test "the copy call is skipped when nothing in the text can mark an object as the actor's own" {
@@ -152,4 +208,48 @@ let thrownGear =
 
               Expect.isNone (attack "bram" "Bram casts acid splash at the wolf.") "a cantrip, not a vial of acid"
               Expect.isNone (Objects.gearNamed "Bram hurls a stone from the beach at the wolf.") "a stone is not gear"
+          } ]
+
+[<Tests>]
+let wholeWordTests =
+    let withPlaceText (text: string) =
+        let place = world.Locations[world.PartyLocation]
+
+        { world with
+            Locations = world.Locations.Add(place.Id, { place with Description = text }) }
+
+    let thrown (current: World) =
+        Objects.checkAction
+            current
+            current.Characters[CharacterId "bram"]
+            "Bram throws a flask of oil at the wolf."
+            { Actor = CharacterId "bram"
+              Intent = "Bram throws a flask of oil"
+              Kind = Attack(CharacterId "wolf", None) }
+            None
+
+    testList
+        "whole words in the object check (#157)"
+        [ test "thrown gear is not found in 'soil'" {
+              Expect.equal
+                  (thrown (withPlaceText "damp soil underfoot"))
+                  (Some "Bram has no flask of oil")
+                  "soil is not oil"
+
+              Expect.equal (thrown (withPlaceText "a coil of wire")) (Some "Bram has no flask of oil") "coil is not oil"
+          }
+
+          test "'oil' as a word in the place text still counts" {
+              Expect.isNone (thrown (withPlaceText "an oil lamp hangs by the cliff")) "an oil lamp"
+              Expect.isNone (thrown (withPlaceText "Oil, spilled on stones")) "Oil, at the start"
+          }
+
+          test "an end-of-word match still holds for compounds: sword in Shortsword" {
+              Expect.isNone (check "mira" "Mira points her sword at the wolf." (Some "sword")) "sword"
+          }
+
+          test "the cue is read at the word, not inside 'soil'" {
+              Expect.isSome
+                  (check "mira" "Mira wipes the soil and pours her oil on the rope." (Some "oil"))
+                  "her oil is Mira's, and she has none"
           } ]

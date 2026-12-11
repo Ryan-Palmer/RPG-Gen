@@ -5,6 +5,7 @@ module RPGGen.Engine.Tests.PipelineTests
 
 open System
 open System.IO
+open System.Net.Http
 open System.Threading
 open Expecto
 open FSharp.Control
@@ -12,6 +13,16 @@ open RPGGen.Core
 open RPGGen.Engine
 
 let cassette = Path.Combine(AppContext.BaseDirectory, "cassettes", "compass")
+
+/// Counts the requests that pass through to `inner` (a test's own sink: the one place a count is kept).
+type CountingHandler(inner: HttpMessageHandler) =
+    inherit DelegatingHandler(inner)
+    let mutable requests = 0
+    member _.Requests = requests
+
+    override this.SendAsync(request, ct) =
+        Interlocked.Increment(&requests) |> ignore
+        base.SendAsync(request, ct)
 
 let header: StoryHeader =
     { LogVersion = Store.currentLogVersion
@@ -116,11 +127,12 @@ let tests =
           }
 
           testTask "a refused slash command fails the turn with its reason and calls no model" {
-              let http = Cassette.httpClient (Cassette.Replay cassette)
+              let counting = new CountingHandler(new Cassette.Handler(Cassette.Replay cassette))
+              let http = new HttpClient(counting)
               let engine = Pipeline.create http Llm.defaults
               let! opening = Pipeline.opening engine Samples.compass ignore CancellationToken.None
               let first = Expect.wantOk opening "the opening replays"
-              let callsBefore = engine.Calls.Count
+              let callsBefore = counting.Requests
               let events = ResizeArray<Pipeline.TurnEvent>()
 
               for input, reason in
@@ -133,7 +145,7 @@ let tests =
                   | Error error -> Expect.stringContains error reason input
                   | Ok _ -> failtestf "%s: expected a refusal" input
 
-              Expect.equal engine.Calls.Count callsBefore "no model call"
+              Expect.equal counting.Requests callsBefore "no model call"
 
               Expect.isFalse
                   (events

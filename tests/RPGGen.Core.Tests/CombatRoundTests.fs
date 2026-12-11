@@ -58,7 +58,8 @@ let private fighting (order: Combatant list) (current: World) =
               { Round = 1
                 Order = order
                 Timers = []
-                StartedOnPage = 3 } ]
+                StartedOnPage = 3
+                Fled = None } ]
 
 let private combatOf (current: World) =
     current.Combat |> Option.defaultWith (fun () -> failtest "a fight is in progress")

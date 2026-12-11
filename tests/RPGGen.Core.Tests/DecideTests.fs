@@ -51,14 +51,14 @@ let tests =
                     Intent = "Mira lights her torch"
                     Kind = Check("lighting a torch", AbilityCheck Dexterity, difficulty, Normal, None) }
 
-              Expect.isTrue (Mechanics.settleTrivial (act VeryEasy)).Kind.IsNoRoll "VeryEasy"
-              Expect.equal (Mechanics.settleTrivial (act Easy)) (act Easy) "Easy"
+              Expect.isTrue (Mechanics.settleTrivial world (act VeryEasy)).Kind.IsNoRoll "VeryEasy"
+              Expect.equal (Mechanics.settleTrivial world (act Easy)) (act Easy) "Easy"
 
               let save =
                   { act VeryEasy with
                       Kind = Check("dodging", SavingThrow Dexterity, VeryEasy, Normal, None) }
 
-              Expect.equal (Mechanics.settleTrivial save) save "a save keeps its roll"
+              Expect.equal (Mechanics.settleTrivial world save) save "a save keeps its roll"
           }
 
           test "the rest verdict needs every order sure and enough mass; settling sets kinds, adds one, never removes" {
@@ -233,11 +233,11 @@ let tests =
                     Intent = "x"
                     Kind = Check("x", check, difficulty, Normal, None) }
 
-              Expect.isTrue (Mechanics.rollCheckCandidate (act (SkillCheck Arcana) Easy)) "Easy Arcana"
-              Expect.isTrue (Mechanics.rollCheckCandidate (act (AbilityCheck Strength) Easy)) "Easy Strength"
-              Expect.isFalse (Mechanics.rollCheckCandidate (act (SkillCheck Stealth) Easy)) "Stealth"
-              Expect.isFalse (Mechanics.rollCheckCandidate (act (SavingThrow Dexterity) Easy)) "save"
-              Expect.isFalse (Mechanics.rollCheckCandidate (act (SkillCheck Arcana) Medium)) "Medium"
+              Expect.isTrue (Mechanics.rollCheckCandidate world (act (SkillCheck Arcana) Easy)) "Easy Arcana"
+              Expect.isTrue (Mechanics.rollCheckCandidate world (act (AbilityCheck Strength) Easy)) "Easy Strength"
+              Expect.isFalse (Mechanics.rollCheckCandidate world (act (SkillCheck Stealth) Easy)) "Stealth"
+              Expect.isFalse (Mechanics.rollCheckCandidate world (act (SavingThrow Dexterity) Easy)) "save"
+              Expect.isFalse (Mechanics.rollCheckCandidate world (act (SkillCheck Arcana) Medium)) "Medium"
           }
 
           test "the roll is dropped only when both orders are sure, and kept on any missing or thin odds" {
@@ -757,7 +757,7 @@ let tests =
           }
 
           test "XP levels the party up with fixed HP" {
-              let levelled, events = apply world [ for _ in 1..3 -> AwardXp("deeds", High) ]
+              let levelled, events = apply world [ for _ in 1..6 -> AwardXp("deeds", Low) ]
               Expect.equal (bram' levelled).Level 2 "300 XP"
               Expect.equal (bram' levelled).Hp.Max 20 "12 + (10/2 + 1 + 2)"
               Expect.contains events (LevelGained(bramId, 2, { Current = 20; Max = 20; Temp = 0 })) ""
@@ -1235,4 +1235,42 @@ let tests =
               match outcome.Rolls with
               | [ Refused _ ] -> Expect.isFalse outcome.Rested ""
               | other -> failtestf "%A" other
+          } ]
+
+[<Tests>]
+let nameCueTests =
+    let names name text = Cues.namesSomeone name (Slug.ofName name) text
+
+    testList
+        "name cues and minted ids (#157)"
+        [ test "a shared common word does not name someone: 'the old tree' is not Old Tam" {
+              Expect.isFalse (names "Old Tam" "Mira climbs the old tree") "old tree"
+              Expect.isFalse (names "Old Tam" "Bram stares at the young oak by the old mill") "old mill"
+              Expect.isFalse (names "Young Pell" "Mira watches the young heron") "young"
+          }
+
+          test "the distinctive word, or the whole name, still names them" {
+              Expect.isTrue (names "Old Tam" "Mira asks Tam about the nets") "Tam"
+              Expect.isTrue (names "Old Tam" "Mira asks Old Tam about the nets") "Old Tam"
+              Expect.isTrue (names "Old Tam" "Mira asks old tam about the nets") "any case"
+              Expect.isTrue (names "Old Tam" "Mira thanks tam's wife") "Tam's is still Tam"
+              Expect.isTrue (names "Old Man Kaelen" "Mira greets Kaelen") "last word"
+              Expect.isTrue (names "The Chapel Keeper" "Ysolde asks the keeper about the bell") "keeper"
+              Expect.isTrue (names "Customs Guard" "We try to calm the guards") "plural"
+          }
+
+          test "a name made only of common words is still named by them" {
+              Expect.isTrue (names "Old One" "Mira bows to the old one") "one name, two words"
+              Expect.isTrue (names "Old" "Mira bows to Old") "a lone common word"
+          }
+
+          test "an entity named Here never gets the id 'here'" {
+              Expect.equal (Slug.unique (fun _ -> false) "here") "here-2" "reserved"
+              Expect.equal (Slug.unique ((=) "here-2") "here") "here-3" "next free"
+              Expect.equal (Slug.unique (fun _ -> false) "heresy") "heresy" "a near miss is free"
+              Expect.equal (Slug.unique (fun _ -> false) "here-be-dragons") "here-be-dragons" "so is a longer name"
+
+              let built, _ = apply world [ npc "Here" None ]
+              Expect.isFalse (built.Characters.ContainsKey(CharacterId "here")) "no character 'here'"
+              Expect.isTrue (built.Characters.ContainsKey(CharacterId "here-2")) "here-2 instead"
           } ]

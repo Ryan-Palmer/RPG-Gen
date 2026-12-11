@@ -58,3 +58,26 @@ let tests =
                   Expect.stringContains message "before item 2" "says where"
                   Expect.stringContains message "context length is 8192" "says what"
           } ]
+
+[<Tests>]
+let running =
+    testList
+        "running a program (#153)"
+        [ testTask "a failed run's reason carries what the program said on its error stream" {
+              // `dotnet` is on every machine that runs these tests; an unknown command exits 1 with a message on stderr.
+              let! result = ModelGuard.runProgram "dotnet" "no-such-command-153"
+              let reason = Expect.wantError result "exits non-zero"
+              Expect.stringContains reason "exited 1: " "the exit code, then what it said"
+              Expect.isFalse (reason.EndsWith ": ") "something follows the colon"
+          }
+
+          testTask "a program that is not there is an Error, not an exception" {
+              let! result = ModelGuard.runProgram "no-such-program-153" ""
+              Expect.isError result "did not start"
+          }
+
+          testTask "a program's output comes back whole" {
+              let! result = ModelGuard.runProgram "dotnet" "--version"
+              let output: string = Expect.wantOk result "ran"
+              Expect.isNotEmpty (output.Trim()) "a version"
+          } ]

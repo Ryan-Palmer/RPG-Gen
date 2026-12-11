@@ -22,6 +22,7 @@ let empty: World =
       Lore = []
       Clock = GameTime 0
       Seconds = 0
+      LastLongRest = None
       Weather = ""
       Notebook = DmNotebook.Empty
       Combat = None
@@ -175,6 +176,7 @@ let evolve (world: World) (event: Event) : World =
         { world with
             Clock = GameTime(World.minutes world.Clock + total / 60)
             Seconds = total % 60 }
+    | LongRestEnded at -> { world with LastLongRest = Some at }
     | WeatherSet weather -> { world with Weather = weather }
     | XpGained(who, amount) ->
         world
@@ -244,11 +246,21 @@ let evolve (world: World) (event: Event) : World =
 
                 { combat with
                     Order = ahead @ [ joiner ] @ behind })
-    | CombatantLeft(who, _) ->
+    | CombatantLeft(who, how) ->
         world
         |> updateCombat (fun combat ->
+            // A foe that runs is kept on the fight's record for its XP (#136).
+            let ran =
+                how = LeftHow.Fled
+                && combat.Order |> List.exists (fun combatant -> combatant.Id = who && combatant.Side = FoeSide)
+
             { combat with
-                Order = combat.Order |> List.filter (fun combatant -> combatant.Id <> who) })
+                Order = combat.Order |> List.filter (fun combatant -> combatant.Id <> who)
+                Fled =
+                    if ran then
+                        Some((combat.Fled |> Option.defaultValue [] |> List.filter ((<>) who)) @ [ who ])
+                    else
+                        combat.Fled })
     | ZoneChanged(who, zone) ->
         world
         |> updateCombat (fun combat ->

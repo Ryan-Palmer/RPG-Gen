@@ -120,7 +120,8 @@ let tests =
                               { Round = 1
                                 Order = []
                                 Timers = []
-                                StartedOnPage = 1 } }
+                                StartedOnPage = 1
+                                Fled = None } }
 
               Expect.equal (Prompts.notebookNote fighting (pages 2)) "" "no note in a fight"
           }
@@ -234,6 +235,71 @@ let tests =
                       None
 
               Expect.stringContains clockOnly "- Secrets: none now (an empty list)." "no secret wanted"
+          }
+
+          test
+              "the plotter's notebook does not grow with the story: finished entries are one line, the newest only (#164)" {
+              let line (label: string) = label.PadRight(Notebook.maxLine, 'x')
+
+              let earnedOn (page: int) : Secret =
+                  { Truth = line $"earned-truth-%04d{page}"
+                    Clues = [ clue (line $"old-clue-%04d{page}") (AtPlace mill) ]
+                    EarnedOn = Some page }
+
+              let openSecret (label: string) : Secret =
+                  { Truth = line $"open-truth-{label}"
+                    Clues =
+                      [ for index in 1 .. Notebook.maxClues -> clue (line $"open-clue-{label}-{index}") (WithPerson tam) ]
+                    EarnedOn = None }
+
+              let clockOf (label: string) (filled: int) : ProgressClock =
+                  { Name = line label
+                    Owner = Some tam
+                    Steps = [ for index in 1 .. Notebook.maxSteps -> line $"{label}-step-{index}" ]
+                    Filled = filled
+                    Every = 3
+                    Waited = 0
+                    Stopped = false }
+
+              let long (finished: int) : DmNotebook =
+                  { notebook with
+                      Secrets = [ for page in 1..finished -> earnedOn page ] @ [ openSecret "a"; openSecret "b" ]
+                      Clocks =
+                          [ for index in 1..finished -> clockOf $"done-clock-%04d{index}" Notebook.maxSteps ]
+                          @ [ { clockOf "stopped-clock" 1 with
+                                  Stopped = true }
+                              clockOf "running-clock-a" 1
+                              clockOf "running-clock-b" 0 ]
+                      Agendas = Map [ tam, line "agenda-of-tam" ]
+                      Scene =
+                          Some
+                              { Question = line "scene-question"
+                                Endings = [ for index in 1 .. Notebook.maxEndings -> line $"ending-{index}" ]
+                                Began = 0 } }
+
+              let text finished = Prompts.notebookText (withNotebook (long finished))
+              let short, grown = text 400, text 900
+
+              Expect.equal grown.Length short.Length "more than twice the history, the same length"
+              Expect.isLessThan grown.Length 12000 "and under 12,000 characters with every line at its longest"
+
+              Expect.stringContains grown "- open-truth-a" "an open secret"
+              Expect.stringContains grown "  clue: open-clue-b-3" "with its clues"
+              Expect.stringContains grown "- running-clock-a" "a running clock"
+              Expect.stringContains grown "  6. running-clock-b-step-6" "with its steps"
+
+              Expect.stringContains grown "- earned-truth-0900" "the newest earned secret"
+              Expect.stringContains grown "- earned-truth-0898" "the third newest"
+              Expect.isFalse (grown.Contains "earned-truth-0897") "not the fourth"
+              Expect.isFalse (grown.Contains "old-clue-") "an earned secret's clues are not repeated"
+              Expect.stringContains grown "(known to the party since page 900)" "when it was earned"
+
+              Expect.stringContains grown "- stopped-clock" "a stopped clock, one line"
+              Expect.stringContains grown ", Old Tam's (stopped)" "marked stopped"
+              Expect.stringContains grown "- done-clock-0900" "the newest done clock"
+              Expect.stringContains grown $"""(done: {line "done-clock-0900-step-6"})""" "with its outcome"
+              Expect.isFalse (grown.Contains "done-clock-0900-step-5") "and no other step"
+              Expect.isFalse (grown.Contains "done-clock-0898") "the stopped clock and two done ones: three"
           }
 
           test "the side questions give the fact, the player's words and the beat, with YES and NO in the order asked" {

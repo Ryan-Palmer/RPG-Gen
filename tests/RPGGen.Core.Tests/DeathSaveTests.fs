@@ -28,7 +28,8 @@ let private fighting (order: Combatant list) (current: World) =
               { Round = 1
                 Order = order
                 Timers = []
-                StartedOnPage = 3 } ]
+                StartedOnPage = 3
+                Fled = None } ]
 
 let private partyAt id initiative =
     { Id = id
@@ -179,6 +180,67 @@ let tests =
                   "stabilised before her turn, she makes no save"
 
               Expect.isEmpty (Decide.stabilise world (bram' world) "" outside.Rolls.Head) "nobody dying: nothing"
+          }
+
+          test
+              "a Medicine check on the dying is rolled at the SRD's DC 10, however easy or hard the model made it (#143)" {
+              let medicineAt difficulty =
+                  { medicine bramId with
+                      Kind = Check("to stop the bleeding", SkillCheck Medicine, difficulty, Normal, None) }
+
+              let settled = Mechanics.settleTrivial miraDown (medicineAt VeryEasy)
+
+              Expect.equal
+                  settled.Kind
+                  (Check("to stop the bleeding", SkillCheck Medicine, Easy, Normal, None))
+                  "VeryEasy: kept as a roll at DC 10"
+
+              let outside = Mechanics.run (Rng.fixedRolls [ 10 ]) miraDown [ settled ]
+              Expect.contains outside.Events (DeathSaveRolled(miraId, DeathSaves.stable)) "a 10 (+0 or more) stabilises"
+
+              let hard = Mechanics.settleTrivial miraDown (medicineAt Hard)
+              Expect.equal hard.Kind settled.Kind "Hard: DC 10 too"
+              Expect.isFalse (Mechanics.rollCheckCandidate miraDown (medicineAt Easy)) "the roll check never drops it"
+
+              let current = miraDown |> fighting [ partyAt bramId 15; partyAt miraId 10 ]
+
+              let inFight =
+                  Combat.round
+                      (dice [ bramId, [ 10 ]; miraId, [] ])
+                      Set.empty
+                      current
+                      [ Mechanics.settleTrivial current (medicineAt VeryEasy) ]
+
+              Expect.equal (inFight.Rolls |> List.last) (Skipped(miraId, "stable")) "in a fight too"
+          }
+
+          test "with nobody dying, or another skill, a very easy check still needs no roll (#143)" {
+              let veryEasy check =
+                  { medicine bramId with
+                      Kind = Check("x", check, VeryEasy, Normal, None) }
+
+              Expect.isTrue
+                  (Mechanics.settleTrivial world (veryEasy (SkillCheck Medicine))).Kind.IsNoRoll
+                  "nobody dying"
+
+              Expect.isTrue
+                  (Mechanics.settleTrivial miraDown (veryEasy (SkillCheck Athletics))).Kind.IsNoRoll
+                  "not Medicine"
+
+              Expect.isTrue
+                  (Mechanics.rollCheckCandidate
+                      world
+                      { medicine bramId with
+                          Kind = Check("x", SkillCheck Medicine, Easy, Normal, None) })
+                  "nobody dying: the roll check may ask"
+
+              let alone =
+                  Mechanics.settleTrivial
+                      miraDown
+                      { veryEasy (SkillCheck Medicine) with
+                          Actor = miraId }
+
+              Expect.isTrue alone.Kind.IsNoRoll "the dying one is not her own healer"
           }
 
           test "a rest wakes the stable, not the dying" {

@@ -187,14 +187,18 @@ let tests =
           test "a stored DC is not opened by a later very easy" {
               let first = run scene [ picks Medium ]
               let settled, _, _ = Obstacles.settle first.World "Mira tries the iron chest." [ picks VeryEasy ]
-              let trivial = settled |> List.map Mechanics.settleTrivial
+              let trivial = settled |> List.map (Mechanics.settleTrivial first.World)
               Expect.equal (difficultyOf trivial.Head) (Medium, Some theChest) "still a Medium check"
           }
 
           test "a check on a DC that stands is not a roll-check candidate" {
               let first = run scene [ picks Easy ]
               let retry, _, _ = Obstacles.settle first.World "Mira tries the iron chest again." [ picks Easy ]
-              Expect.isTrue (Mechanics.rollCheckCandidate retry.Head) "an Easy check, as the roll check sees it"
+
+              Expect.isTrue
+                  (Mechanics.rollCheckCandidate first.World retry.Head)
+                  "an Easy check, as the roll check sees it"
+
               Expect.isTrue (Obstacles.holdsDc first.World retry.Head) "but its DC stands, so it rolls"
               Expect.isFalse (Obstacles.holdsDc scene (picks Easy)) "a first try may still need no roll"
 
