@@ -146,8 +146,21 @@ let tests =
                   Expect.stringContains Prompts.resolver key key
                   Expect.contains Srd.itemKeys key key
 
-              // The schema is not in the prompt: the model learns "none" for items only from this line.
-              Expect.stringContains Prompts.resolver "SrdKey is none for treasure and for gear" "none for items"
+              // The schema is not in the prompt: the model learns gear keys and "none" only from this line. Naming
+              // no gear key made it key every torch "none" (#184 iteration 1).
+              Expect.stringContains Prompts.resolver "take SrdKey none" "none for items"
+
+              let gearNamed =
+                  System.Text.RegularExpressions.Regex
+                      .Match(Prompts.resolver, @"Gear the SRD sells takes its key too\s+\(([^)]*)\)")
+                      .Groups[1].Value.Split(',')
+                  |> Array.map _.Trim()
+                  |> Array.toList
+
+              Expect.isGreaterThan gearNamed.Length 3 "the gear keys were found"
+
+              for key in gearNamed do
+                  Expect.contains Srd.gearKeys key key
           }
 
           test "the attack question offers its own lists, with NOBODY, IMPROVISED and UNARMED last (#180)" {
