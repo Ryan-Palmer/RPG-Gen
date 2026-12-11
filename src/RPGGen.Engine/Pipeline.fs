@@ -759,10 +759,9 @@ let private resolveWith
               AttackedThisPage = mechanics.Attacked
               // On a round page, the foes with a cause to stop fighting (§3.2); off one, nobody is a foe.
               MayStopFighting = Combat.stopCauses mechanics.World actions mechanics.Rolls
-              // One Hostile foe over the encounter budget a chapter (#134), counted over the pages already written.
+              // One Hostile foe over the encounter budget a chapter (#134), for the chapter this page is in (#171).
               // The tier is the story's difficulty's (#154).
-              Budget =
-                if Encounter.allowanceUsed tier pages then Decide.Budget.Strict tier else Decide.Budget.OneOver tier }
+              Budget = Decide.budgetFor tier pages }
 
         let dropFight (resolution: Resolution) =
             match fight with

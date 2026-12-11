@@ -18,6 +18,9 @@ type Budget =
     | OneOver of tier: XpAward
     /// Checked at a tier; no foe over it may come.
     | Strict of tier: XpAward
+    /// Strict, but the page may begin a new chapter (#171): an op that brings the party to a place not in `visited`
+    /// (Chapters rule 1) restores the allowance, so later ops on the page are OneOver.
+    | StrictUntilNewPlace of tier: XpAward * visited: Set<LocationId>
 
 type Ctx =
     {
@@ -29,6 +32,18 @@ type Ctx =
     }
 
 type V<'a> = Validation<'a, string>
+
+/// The budget for the page after `pages` (the story so far; #134, #171): OneOver unless the current chapter has had
+/// its one foe over the budget, and OneOver again if this page begins a new chapter (after a fight or a completed
+/// quest), or once it brings the party to a new place.
+let budgetFor (tier: XpAward) (pages: Page list) =
+    if not (Encounter.allowanceUsed tier pages) then
+        Budget.OneOver tier
+    else
+        match Chapters.next pages with
+        | Chapters.Next.Begins -> Budget.OneOver tier
+        | Chapters.Next.OnNewPlace visited -> Budget.StrictUntilNewPlace(tier, visited)
+        | Chapters.Next.Continues -> Budget.Strict tier
 
 // ---------- lookups ----------
 
@@ -595,6 +610,7 @@ let private withinBudget (ctx: Ctx) (world: World) (arrival: Character) (refused
         | Budget.Unchecked -> None, false
         | Budget.OneOver tier -> Some tier, true
         | Budget.Strict tier -> Some tier, false
+        | Budget.StrictUntilNewPlace(tier, _) -> Some tier, false
 
     match checkedAt |> Option.bind (fun tier -> Encounter.over tier world arrival) with
     | None -> Ok()
@@ -891,6 +907,18 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                       $"{character.Name} is in the party; the party moves together (MoveParty)"
                       alive character
                       not (inFight world character.Id), $"{character.Name} is in the fight; code moves combatants (#99)" ]
+
+            // A Hostile foe moved in is an arrival at its new place (#171).
+            do!
+                if character.Attitude = Hostile && character.Life = Alive && character.Location <> destination then
+                    withinBudget
+                        ctx
+                        world
+                        { character with
+                            Location = destination }
+                        (Encounter.Moved(character.Name, placeName world destination))
+                else
+                    Ok()
 
             return [ CharacterMoved(character.Id, destination) ]
         }
@@ -1317,6 +1345,21 @@ let applyOps (ctx: Ctx) (world: World) (ops: Op list) =
                 world.Characters.TryFind who
                 |> Option.exists (fun character ->
                     (Encounter.over tier world { character with Attitude = Hostile }).IsSome)
+            | CharacterMoved(who, toward) ->
+                world.Characters.TryFind who
+                |> Option.exists (fun character ->
+                    character.Attitude = Hostile
+                    && character.Life = Alive
+                    && character.Location <> toward
+                    && (Encounter.over tier world { character with Location = toward }).IsSome)
+            | _ -> false)
+
+    // An op that brings the party to a new place begins a new chapter: the allowance is back (#171).
+    let newPlace (visited: Set<LocationId>) (decided: Event list) =
+        decided
+        |> List.exists (fun event ->
+            match event with
+            | PartyMoved(toward, _) -> not (visited.Contains toward)
             | _ -> false)
 
     let folder (ctx: Ctx, world, events, rejections) op =
@@ -1325,6 +1368,9 @@ let applyOps (ctx: Ctx) (world: World) (ops: Op list) =
             let ctx =
                 match ctx.Budget with
                 | Budget.OneOver tier when spends tier world decided -> { ctx with Budget = Budget.Strict tier }
+                | Budget.StrictUntilNewPlace(tier, visited) when newPlace visited decided ->
+                    { ctx with
+                        Budget = Budget.OneOver tier }
                 | _ -> ctx
 
             // Concentration ends for anyone the op left unable to act (#24): a condition, a fall to 0 HP.
