@@ -1,3 +1,5 @@
+// NOTE (11 Dec): this spike measures the first #135 design (people included, name-matched offers). It does not
+// compile against the two-step build (Obstacles.offered now takes an action; no Person case): run it against 868a7e1.
 // #135 sticky DCs, offline: how often a saved story run checks "the same thing" twice, and with what DCs.
 // A saved check has no field for the thing it is against, so this uses two stand-ins:
 //   place key: the same story, place and check kind (skill or ability; saves are left out);
