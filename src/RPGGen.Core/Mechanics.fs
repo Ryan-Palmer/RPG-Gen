@@ -141,7 +141,8 @@ let private act (rng: Rng) (outcome: Outcome) (actor: Character) (action: Planne
     let world = outcome.World
 
     match action.Kind with
-    | NoRoll _ -> commit outcome (Unrolled actor.Id) []
+    // A drunk SRD healing potion heals by its dice and is used up (#133).
+    | NoRoll _ -> commit outcome (Unrolled actor.Id) (Rulings.drink rng world actor action.Intent)
     | Impossible reason -> refuse outcome actor.Id reason
     // Fight orders (model-hidden; Combat.round plays them). Outside a fight they mean nothing.
     | Dodge _
@@ -154,7 +155,9 @@ let private act (rng: Rng) (outcome: Outcome) (actor: Character) (action: Planne
     | Contest(kind, opponentId, opposing) ->
         match world.Characters.TryFind opponentId with
         | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->
-            commit outcome (Checks.contest rng world actor kind opponent opposing) []
+            // A won shove knocks the loser Prone, a won grapple holds them (#133).
+            let roll = Checks.contest rng world actor kind opponent opposing
+            commit outcome roll (Rulings.contestWon world action.Intent kind roll)
         | _ -> refuse outcome actor.Id "the opponent is not here"
     | Attack(targetId, weapon) ->
         match world.Characters.TryFind targetId with

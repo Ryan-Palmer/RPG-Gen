@@ -120,6 +120,14 @@ type SoakWindow =
         LengthOkPages: int
     }
 
+/// XP over a whole story (#133; docs/evals.md "XP"), every page, round pages included. Counts, so stories pool by
+/// summing. Information only.
+type XpMetrics =
+    { Members: int // party members at the story's end
+      Gained: int // XP gained, summed over the members (XpGained events)
+      FromRounds: int // of it, gained on round pages (a fight's XP)
+      LevelUps: int } // LevelGained events
+
 type StoryMetrics =
     {
         Pages: int // turns played (excluding the opening); round pages are counted apart, in RoundMarks
@@ -151,6 +159,7 @@ type StoryMetrics =
         CalmHostilePeople: string list // of them, the ones no monster word names, one per creation
         Repetition: Repetition // docs/evals.md "Repetition": over turn pages, information only
         Stalls: Stalls // docs/evals.md "Stalled scenes": information only
+        Xp: XpMetrics // docs/evals.md "XP": information only
         Notebook: NotebookMarks // docs/evals.md "The DM's notebook": information only
         /// docs/evals.md "Soak" (#32): the story in windows of soakWindow turn pages, oldest first. Information only.
         Soak: SoakWindow list
@@ -854,6 +863,19 @@ let soakWindow = 10
 /// A soak story's length goal (#32): stories with fewer turn pages are reported as short.
 let soakPages = 50
 
+/// XP gained and levels reached over a story (#133), from the pages' events; `worlds` holds the world after each page.
+let xpOf (pages: Page list) (worlds: World list) =
+    let gained (page: Page) =
+        page.Events
+        |> List.sumBy (function
+            | XpGained(_, amount) -> amount
+            | _ -> 0)
+
+    { Members = worlds |> List.tryLast |> Option.map _.Party.Length |> Option.defaultValue 0
+      Gained = pages |> List.sumBy gained
+      FromRounds = pages |> List.filter _.Round.IsSome |> List.sumBy gained
+      LevelUps = pages |> List.collect _.Events |> List.filter _.IsLevelGained |> List.length }
+
 let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
     // Round pages are reported apart (RoundMarks), so every Phase 1 mark below is over the other pages only.
     let isTurn index = index > 0 && pages[index].Round.IsNone
@@ -1008,6 +1030,7 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
       CalmHostilePeople = calmHostile |> List.filter isPerson |> List.map _.Name
       Repetition = repetition narrations isTurn
       Stalls = stalls pages worlds
+      Xp = xpOf pages worlds
       Notebook = notebookMarks pages
       Soak = soakWindows
       Timings =

@@ -356,6 +356,42 @@ let main argv =
                 (rest |> List.contains "--lexical")
                 (rest |> List.contains "--floors")
         )
+    | "resolver-rescore" :: run :: _ ->
+        // A saved Resolver run rescored with this build's code (ResolverSet.rescore; no model): saved and rescored
+        // results side by side, by label kind, then every label that flips.
+        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
+
+        let before =
+            File.ReadLines(Path.Combine(folder, "outcomes.jsonl"))
+            |> Seq.filter (String.IsNullOrWhiteSpace >> not)
+            |> Seq.map (fun line ->
+                match Json.deserialize<ResolverSet.Outcome> line with
+                | Ok outcome -> outcome
+                | Error error -> failwith $"bad outcome line: {error}")
+            |> List.ofSeq
+
+        let after = ResolverSet.rescore before
+        let saved, rescored = ResolverSet.summarise before, ResolverSet.summarise after
+        printfn "%s: %d outcomes" (Path.GetFileName(Path.TrimEndingDirectorySeparator folder)) before.Length
+
+        printfn
+            "  accuracy %d/%d -> %d/%d; rejected ops %d -> %d"
+            saved.Accuracy.Hits
+            saved.Accuracy.Of
+            rescored.Accuracy.Hits
+            rescored.Accuracy.Of
+            saved.RejectedOps
+            rescored.RejectedOps
+
+        for (kind, was), (_, now) in List.zip saved.ByLabel rescored.ByLabel do
+            printfn "  %-20s %d/%d -> %d/%d" kind was.Hits was.Of now.Hits now.Of
+
+        for old, fresh in List.zip before after do
+            for (label, was), (_, now) in List.zip old.Results fresh.Results do
+                if was <> now then
+                    printfn "  flip r%d %-22s %b -> %b  %s" old.Repeat label was now old.Item.Input
+
+        0
     | "labelled-rescore" :: run :: _ ->
         // A saved Interpreter run rescored with this build's code checks and rules (Labelled.rescore; no model).
         let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)

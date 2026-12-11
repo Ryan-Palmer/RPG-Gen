@@ -614,13 +614,19 @@ let private settle
 
 /// One Resolver answer after the rest rule, applied to the world.
 type Attempt =
-    { Resolution: Resolution // its ops without the rest-dropped ones
-      World: World
-      Events: Event list
-      Rejected: Rejection list // by the rules (Decide); never the rest-dropped ops
-      RestDropped: Op list // AdvanceTime ops dropped because the rest already advanced the clock
-      FallDropped: Op list // bludgeoning Damage ops dropped because the same character's Fall does that damage
-      ShapeDropped: Op list } // moves to where the party already is (Mechanics.shapeMoves, #131)
+    {
+        Resolution: Resolution // its ops without the rest-dropped ones
+        World: World
+        Events: Event list
+        Rejected: Rejection list // by the rules (Decide); never the rest-dropped ops
+        RestDropped: Op list // AdvanceTime ops dropped because the rest already advanced the clock
+        FallDropped: Op list // bludgeoning Damage ops dropped because the same character's Fall does that damage
+        ShapeDropped: Op list // moves to where the party already is (Mechanics.shapeMoves, #131)
+        /// Ops for results code already applied by rule (#133: Rulings.dropApplied, Rulings.dropXp).
+        RuleDropped: Op list
+        /// Charges for SRD gear code set to the SRD price, as the Resolver wrote them (#133: Rulings.fixPrices).
+        PriceFixed: Op list
+    }
 
 /// Apply one answer: drop its AdvanceTime ops if the party rested (Mechanics.restTime) and any bludgeoning Damage to
 /// someone who falls on the page (Mechanics.fallDamage), and fix the shape of its moves (Mechanics.shapeMoves: a party
@@ -628,20 +634,31 @@ type Attempt =
 /// not rule rejections, so the dropped ops are neither rejected nor requested. The page's time passes first (`Decide.pageTime`, #1: nothing on a
 /// rest page or in a fight), so conditions already running can end and one the page adds starts at its end. Then
 /// apply the rest.
-let attempt (context: Decide.Ctx) (world: World) (rested: bool) (raw: Resolution) =
+///
+/// Results the dice already fixed are code's too (#133, Rulings): ops for what the mechanics applied (a won shove's
+/// Prone, a drunk potion) and an AwardXp on a page where code pays XP are dropped the same way, and foes overcome
+/// without a fight pay their XP after the ops. `before`: the world before the page's mechanics.
+let attempt (context: Decide.Ctx) (before: World) (mechanics: Mechanics.Outcome) (input: string) (raw: Resolution) =
+    let world, rested = mechanics.World, mechanics.Rested
     let afterRest, restDropped = Mechanics.restTime rested raw.Ops
     let afterFall, fallDropped = Mechanics.fallDamage afterRest
-    let ops, shapeDropped = Mechanics.shapeMoves world afterFall
+    let shaped, shapeDropped = Mechanics.shapeMoves world afterFall
+    let priced, priceFixed = Rulings.fixPrices world input shaped
+    let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events priced
+    let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
     let time = Decide.pageTime world rested raw.Time
     let after, events, rejected = Decide.applyOps context (Evolve.fold world time) ops
+    let overcomeXp = Rulings.overcomeXp before after mechanics.Rolls
 
     { Resolution = { raw with Ops = ops }
-      World = after
-      Events = time @ events
+      World = Evolve.fold after overcomeXp
+      Events = time @ events @ overcomeXp
       Rejected = rejected
       RestDropped = restDropped |> List.map _.Op
       FallDropped = fallDropped |> List.map _.Op
-      ShapeDropped = shapeDropped |> List.map _.Op }
+      ShapeDropped = shapeDropped |> List.map _.Op
+      RuleDropped = appliedDropped @ xpDropped |> List.map _.Op
+      PriceFixed = priceFixed }
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
 /// valid answer); on a tie in accepted ops, fewer rejections wins.
@@ -665,6 +682,8 @@ type Resolved =
         RestDropped: Op list // of the kept answer (Attempt.RestDropped)
         FallDropped: Op list // of the kept answer (Attempt.FallDropped)
         ShapeDropped: Op list // of the kept answer (Attempt.ShapeDropped)
+        RuleDropped: Op list // of the kept answer (Attempt.RuleDropped, #133)
+        PriceFixed: Op list // of the kept answer (Attempt.PriceFixed, #133)
         SlipDropped: Op list // bludgeoning Damage the slip check dropped, from the first answer and the repair
         /// On a round page (#99), the kept answer's Damage to combatants, dropped before anything else (the dice did
         /// the harm); empty on other pages.
@@ -748,13 +767,15 @@ let private resolveWith
         let! raw1, slipDropped1, settleCalls1 = settle engine mechanics.World actions input undropped1 ct
         // The rest already advanced the clock: the Resolver's AdvanceTime is dropped (attempt); a dropped op does not
         // call for a repair.
-        let first = attempt context mechanics.World mechanics.Rested raw1
+        let first = attempt context world0 mechanics input raw1
         span.Tag("rpggen.beat", first.Resolution.Beat)
         span.Tag("rpggen.ops", Json.serialize first.Resolution.Ops)
         span.Tag("rpggen.rejected", Json.serialize first.Rejected)
         span.Tag("rpggen.restdropped", Json.serialize first.RestDropped)
         span.Tag("rpggen.falldropped", Json.serialize first.FallDropped)
         span.Tag("rpggen.shapedropped", Json.serialize first.ShapeDropped)
+        span.Tag("rpggen.ruledropped", Json.serialize first.RuleDropped)
+        span.Tag("rpggen.pricefixed", Json.serialize first.PriceFixed)
         span.Tag("rpggen.slipdropped", Json.serialize slipDropped1)
 
         let resolved
@@ -771,6 +792,8 @@ let private resolveWith
               RestDropped = kept.RestDropped
               FallDropped = kept.FallDropped
               ShapeDropped = kept.ShapeDropped
+              RuleDropped = kept.RuleDropped
+              PriceFixed = kept.PriceFixed
               SlipDropped = slipDropped
               HarmDropped = harm
               XpDropped = xp
@@ -804,7 +827,7 @@ let private resolveWith
             // A repair that fails keeps the first.
             let kept =
                 match second with
-                | Ok repair -> better first (attempt context mechanics.World mechanics.Rested repair)
+                | Ok repair -> better first (attempt context world0 mechanics input repair)
                 | Error _ -> first
 
             let keptRepair = obj.ReferenceEquals(kept, first) |> not
@@ -820,7 +843,7 @@ let resolveStep engine world0 mechanics pages input actions rng emit ct =
     resolveWith None engine world0 mechanics pages "" input actions rng emit ct
 
 /// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
-/// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "restdropped": the kept answer's AdvanceTime ops dropped after a rest, "falldropped": its Damage ops dropped because a Fall does that damage, and "shapedropped": its moves to where the party already is (#131), which are in neither Requested
+/// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "restdropped": the kept answer's AdvanceTime ops dropped after a rest, "falldropped": its Damage ops dropped because a Fall does that damage, and "shapedropped": its moves to where the party already is (#131), and "ruledropped": its ops for results code already applied by rule (#133), which are in neither Requested (and "pricefixed": its charges for SRD gear set to the SRD price, #133)
 /// nor Rejected; "slipdropped": Damage ops the slip check dropped, first answer and repair; "resampled": model calls whose first reply did not parse, the repair call included).
 let pageTimings
     (interpretCall: Llm.CallRecord)
@@ -843,6 +866,8 @@ let pageTimings
           "restdropped", float resolved.RestDropped.Length
           "falldropped", float resolved.FallDropped.Length
           "shapedropped", float resolved.ShapeDropped.Length
+          "ruledropped", float resolved.RuleDropped.Length
+          "pricefixed", float resolved.PriceFixed.Length
           "resolve", resolved.ResolveCall.Seconds
           "hostilecheck",
           resolved.SettleCalls
