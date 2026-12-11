@@ -90,7 +90,7 @@ Core rules engine and its tests (7 Dec). Character sheets gained `Expertise`, `H
 
 ## Next step
 
-**A/B for #134, encounter budget soft cap (written 10 Dec before any run; branch `claude/encounter-budget-a164ec`).** Head = v2 775d4f4 (the branch's base); new = the branch head. Code only: no prompt or schema change, so `dump` of the compass opening must be byte-identical between the builds.
+**Done 11 Dec (result in DECISIONS, 11 Dec): run with head = v2 5d3804f and new = 13c2c32 (v2 merged); new stored 0 over-budget foes (head 5), no harm beyond noise, one Resolver item lost to variance (the rule refused nothing on that set).** **A/B for #134, encounter budget soft cap (written 10 Dec before any run; branch `claude/encounter-budget-a164ec`).** Head = v2 775d4f4 (the branch's base); new = the branch head. Code only: no prompt or schema change, so `dump` of the compass opening must be byte-identical between the builds.
 - Builds (done offline 10 Dec, in the worktree `.claude/worktrees/encounter-budget-a164ec`, working directory for every command below): `git worktree add --detach .run/head-134 775d4f4`; `dotnet build .run/head-134/src/RPGGen.Eval -o .run/eval-head-134`; `dotnet build src/RPGGen.Eval -o .run/eval-134`. `.run/eval-head-134/RPGGen.Eval.exe dump .run/dump-head-134` and `.run/eval-134/RPGGen.Eval.exe dump .run/dump-134` are byte-identical (`diff -r`, no GPU). Runs land in this worktree's `evals/runs`.
 - Cassettes: the compass and skirmish cassettes replay on the branch (Engine.Tests 134/134); re-record only if a later merge makes them miss.
 - Runs, one session, in this order:
