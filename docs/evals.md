@@ -484,11 +484,10 @@ The same thing keeps its DC (`docs/design/sticky-dcs.md`). These counts say how 
 run. `Metrics.stickyMarks`, over turn pages; counts, so stories pool by summing. Scorecard: `Overall.Sticky`;
 `rescore` prints them.
 
-- `OfferedPages`: pages whose Interpreter was offered `against` (`Obstacles.offered` on the world before the page: the
-  player's line names something there, or something there holds a DC). Rate over turn pages. This is also the share
-  of Interpreter requests that differ from a build without sticky DCs. It can be read from a run played before #135
-  (name matches only: no DC was held then).
-- `AgainstChecks`: checks that say what they are against, after code's check of it.
+- `TargetQuestions`: target questions asked (page timing `targetasked`): one per skill or ability check with a thing
+  or exit here. Changed 11 Dec for the two-step design (it replaces `OfferedPages`, which counted pages whose
+  Interpreter was offered `against` in the first design); no run before 11 Dec has it.
+- `AgainstChecks`: checks tied to a thing or exit, after code's check of it.
 - `DcsSet`: DCs set by a first roll.
 - `DcsKept`: checks that took a DC already set. `DcsChanged`: of them, the checks the Interpreter had given another
   difficulty. `DcsChanged` is the number of rolls the feature changed.
@@ -496,7 +495,7 @@ run. `Metrics.stickyMarks`, over turn pages; counts, so stories pool by summing.
 - `Retries`: rolled checks with `against` by a member who had failed a check of that kind against that id earlier in
   the story.
 
-All but `OfferedPages` are 0 in a run played before #135. To judge a `DcsChanged` roll, read the two pages: the same
+All are 0 in a run played before #135. To judge a `DcsChanged` roll, read the two pages: the same
 task should keep its DC, and a different task on the same thing should not have been tied to it.
 
 ### The player-bot (#122; 10 Dec)
