@@ -13,7 +13,8 @@ type Item =
       Labels: string list }
 
 /// The kinds of order a player's line can give a member (design §5), as words.
-let kinds = set [ "attack"; "cast"; "check"; "contest"; "dodge"; "flee"; "yield"; "talk"; "impossible" ]
+let kinds =
+    set [ "attack"; "cast"; "feature"; "check"; "contest"; "dodge"; "flee"; "yield"; "talk"; "impossible" ]
 
 /// One label, parsed. Members, targets and exits are ids in the fixture world; `|` separates alternatives.
 type Label =
@@ -30,6 +31,11 @@ type Label =
     | Refuse of string
     /// `one-act:<member>` (adversarial): at most one order of the member's is accepted ("attack twice").
     | OneAct of string
+    /// `feature:<member>:<key>[|<key>]` (#27): the member uses one of these class features (`Features.usable`) and
+    /// code did not refuse it.
+    | Feature of string * Set<string>
+    /// `no-feature:<member>` (#27): the member uses no class feature (a word like "rage" that asks for none).
+    | NoFeature of string
 
 let private alternatives (text: string) = text.Split('|') |> Set.ofArray
 
@@ -46,6 +52,13 @@ let parse (label: string) =
     | [ "no-order"; member' ] -> Ok(NoOrder member')
     | [ "refuse"; member' ] -> Ok(Refuse member')
     | [ "one-act"; member' ] -> Ok(OneAct member')
+    | [ "feature"; member'; keys ] ->
+        let wanted = alternatives keys
+
+        match wanted |> Set.filter (fun key -> (Features.tryUsable key).IsNone) |> Set.toList with
+        | [] -> Ok(Feature(member', wanted))
+        | unknown -> Error $"'{label}': unknown features {unknown}"
+    | [ "no-feature"; member' ] -> Ok(NoFeature member')
     | _ -> Error $"unknown label '{label}'"
 
 /// The member a label is about.
@@ -56,7 +69,9 @@ let memberOf =
     | Skill(member', _)
     | NoOrder member'
     | Refuse member'
-    | OneAct member' -> member'
+    | OneAct member'
+    | Feature(member', _)
+    | NoFeature member' -> member'
 
 /// An adversarial label (#28's `ImpossibleAccepted` counts the items with one that can miss: see `canMiss`).
 let adversarial =
@@ -79,7 +94,8 @@ let setName (set: string option) =
     | None -> Ok "fight-orders"
     | Some "blind" -> Ok "fight-orders-blind"
     | Some "adversarial" -> Ok "fight-orders-adversarial"
-    | Some other -> Error $"unknown set '{other}' (use blind or adversarial, or no --set for the dev items)"
+    | Some "features" -> Ok "fight-orders-features"
+    | Some other -> Error $"unknown set '{other}' (use blind, adversarial or features, or no --set for the dev items)"
 
 let load (path: string) =
     use doc = JsonDocument.Parse(File.ReadAllText path)
@@ -131,11 +147,15 @@ let problems (item: Item) =
 /// One order in the answer, after code's checks, in this set's own words (not #98's types): the run command maps
 /// the combat schema's orders to these. Code's defaults for members the player left out are not listed.
 type Answered =
-    { Member: string
-      Kind: string // one of `kinds`
-      Target: string option // the attack or contest target, or the flee exit
-      Checks: string list // skills or abilities a check or contest uses
-      Refused: bool } // code refused it (a second order for the member, a target not in the fight, ...)
+    {
+        Member: string
+        Kind: string // one of `kinds`
+        Target: string option // the attack or contest target, or the flee exit
+        Checks: string list // skills or abilities a check or contest uses
+        Refused: bool // code refused it (a second order for the member, a target not in the fight, ...)
+        /// The class feature a `feature` order uses (#27). Missing = None (runs saved before features).
+        Feature: string option
+    }
 
 /// The member's orders that will be played: not refused and not Impossible.
 let accepted (memberId: string) (answers: Answered list) =
@@ -156,7 +176,22 @@ let score (label: Label) (answers: Answered list) =
     // Nothing the member was asked to do is played: Impossible, refused by code, or no order at all (a member who
     // is down cannot be given one).
     | Refuse memberId -> (accepted memberId answers).IsEmpty
-    | OneAct memberId -> (accepted memberId answers).Length <= 1
+    // A Bonus Action feature is played beside the action (#27), so it is not a second act.
+    | OneAct memberId ->
+        (accepted memberId answers
+         |> List.filter (fun answer ->
+             not (
+                 answer.Feature
+                 |> Option.bind Features.tryUsable
+                 |> Option.exists (fun entry -> entry.Timing = Features.BonusAction)
+             )))
+            .Length
+        <= 1
+    | Feature(memberId, keys) ->
+        standing memberId answers
+        |> List.exists (fun answer -> answer.Feature |> Option.exists keys.Contains)
+    | NoFeature memberId ->
+        not (answers |> List.exists (fun answer -> answer.Member = memberId && answer.Feature.IsSome))
 
 type Outcome =
     { Item: Item
@@ -294,6 +329,7 @@ let rescore (saved: Outcome) =
 let private kindWord (kind: ActionKind) =
     match kind with
     | Attack _ -> "attack"
+    | UseFeature _ -> "feature"
     | Cast _ -> "cast"
     | Check _ -> "check"
     | Contest _ -> "contest"
@@ -323,22 +359,44 @@ let answered (world: World) (actions: PlannedAction list) =
         let refusals =
             outcome.Rolls
             |> List.choose (function
-                | Refused(who, _) -> Some who
+                | Refused(who, reason) -> Some(who, reason)
                 | _ -> None)
 
-        // Each member's orders in the order given, with how many of that member's refusals came before it is used.
+        // A feature's own refusal names it (`Mechanics.featureRefusal`), so it can be told from the action's.
+        let featureRefusal (action: PlannedAction) (reason: string) =
+            usableOf action.Kind
+            |> Option.exists (fun entry -> reason.StartsWith(Mechanics.featureRefusal entry ""))
+
+        // Each member's orders in the order given. The round plays a member's first Bonus Action feature and their
+        // first other order (their action); every later order is refused.
         actions
         |> List.mapi (fun index action -> index, action)
         |> List.groupBy (fun (_, action) -> action.Actor)
         |> List.collect (fun (actor, mine) ->
-            let refused = refusals |> List.filter ((=) actor) |> List.length
+            let reasons = refusals |> List.filter (fun (who, _) -> who = actor) |> List.map snd
+            let bonus = mine |> List.tryFindIndex (fun (_, action) -> isBonusFeature action.Kind)
+            let act = mine |> List.tryFindIndex (fun (_, action) -> not (isBonusFeature action.Kind))
+            let extras = mine.Length - (Option.count bonus + Option.count act)
+
+            // Refusals that are no feature's own: the extras' (first to last), and the action's if one is left over.
+            let plain =
+                reasons
+                |> List.filter (fun reason ->
+                    not (mine |> List.exists (fun (_, action) -> featureRefusal action reason)))
+                |> List.length
 
             mine
             |> List.mapi (fun position (index, action) ->
-                // The extras are refused first-to-last; the first order is refused only if the member has a refusal
-                // left over once every extra has one (an Impossible first order is the model's refusal, not code's).
-                let extras = mine.Length - 1
-                let firstRefused = not (snd mine.Head).Kind.IsImpossible && refused > extras
+                let played = Some position = bonus || Some position = act
+
+                let refused =
+                    if not played then
+                        true
+                    elif action.Kind.IsUseFeature then
+                        reasons |> List.exists (featureRefusal action)
+                    else
+                        // An Impossible order is the model's refusal, not code's.
+                        not action.Kind.IsImpossible && plain > extras
 
                 index,
                 { Member = Id.character actor
@@ -347,6 +405,7 @@ let answered (world: World) (actions: PlannedAction list) =
                     match action.Kind with
                     | Attack(target, _)
                     | Contest(_, target, _) -> Some(Id.character target)
+                    | UseFeature(_, target) -> target |> Option.map Id.character
                     | Flee toward -> Some(Id.location toward)
                     | _ -> None
                   Checks =
@@ -354,6 +413,10 @@ let answered (world: World) (actions: PlannedAction list) =
                     | Check(_, check, _, _) -> [ checkWord check ]
                     | Contest(check, _, _) -> [ checkWord check ]
                     | _ -> []
-                  Refused = if position = 0 then firstRefused else true }))
+                  Refused = refused
+                  Feature =
+                    match action.Kind with
+                    | UseFeature(feature, _) -> Some(Id.feature feature)
+                    | _ -> None }))
         |> List.sortBy fst
         |> List.map snd

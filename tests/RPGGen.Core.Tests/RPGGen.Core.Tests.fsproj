@@ -29,6 +29,7 @@
     <Compile Include="StatBlockTests.fs" />
     <Compile Include="SpellTests.fs" />
     <Compile Include="FeatureTests.fs" />
+    <Compile Include="FeaturePlayTests.fs" />
     <Compile Include="RoundPageTests.fs" />
     <Compile Include="DeathSaveTests.fs" />
     <Compile Include="DifficultyTests.fs" />

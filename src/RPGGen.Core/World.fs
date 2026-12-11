@@ -89,6 +89,9 @@ and FeatureEffect =
     | Inspired of sides: int * from: CharacterId
     /// Sorcerer Innate Sorcery: +1 spell save DC and Advantage on spell attack rolls.
     | InnateSorcery
+    /// Monk Patient Defense: the Dodge action, from the monk's turn until the start of their next (which is on the
+    /// next round page, so it is kept here and not in the round's own state).
+    | Dodging
 
 /// A feature in effect and when it runs out (None: until something ends it). Started in a fight, it also ends after
 /// round `EndsAfterRound`, since the clock does not move during rounds (None outside a fight).
@@ -386,6 +389,7 @@ module Active =
         match first, second with
         | Raging, Raging
         | InnateSorcery, InnateSorcery
+        | Dodging, Dodging
         | Inspired _, Inspired _ -> true
         | _ -> false
 

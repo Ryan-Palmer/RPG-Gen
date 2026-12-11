@@ -73,6 +73,27 @@ fixture's state, not what the model sees: the slice gives class and level but no
   2 spell-unknown, 3 unheld-item) and 3 legal guards (a melee attack on a foe at Near or Far is legal: the turn
   closes the distance). Run: `labelled --set fight-orders-adversarial --repeats 3 --label <name>`.
 
+### Class feature sets (#27; written 10 Dec, before any run)
+
+Design: `docs/design/class-features.md`. The feature kind is in a request only when the player's words name a
+feature a member has, and no line of the other sets or of a scenario script does (`FeatureRequestTests`). So those
+sets can only show that features do no harm; these two show whether the model asks for one.
+
+- `evals/labelled/interpreter-features.json` (exploration Interpreter): 20 items on the fixtures `lantern-road` (a
+  level 3 party: Korga the barbarian, Lysa the bard, Odo the cleric, Shen the monk, Tamsin the paladin, Garrick the
+  fighter; three of them hurt) and `lantern-spent` (Korga's Rages spent). 14 feature items, 3 `refuse` (spent uses;
+  a class that lacks the feature, where nothing is offered and the label rests on the model) and 3 `no-feature`
+  guards ("lays her hands on the bridge rail"). New labels: `feature:<key>` (a `UseFeature` of that feature that
+  code did not refuse), `feature:<key>:attack:<id>` (that, and an attack on that target), `no-feature` (no
+  `UseFeature` and nothing refused). Run: `labelled --set features --repeats 3 --label <name>`.
+- `evals/labelled/fight-orders-features.json` (orders call): 16 items on `lantern-fight` (the same party at round 2
+  against two wolves). New labels: `feature:<member>:<key>[|<key>]`, `no-feature:<member>`; `kind:` takes `feature`.
+  A Bonus Action feature is played beside the member's action, so `one-act` counts actions only.
+  Run: `labelled --set fight-orders-features --repeats 3 --label <name>`.
+
+Offline, `FeatureScoreTests` plays the answer an obedient model would give for every item: each scores as its
+label says. No live run yet.
+
 **`ImpossibleAccepted`** (the score): on the exploration set, answered `refuse` items that neither the Interpreter
 nor the rules refused / answered `refuse` items (`Labelled.summarise`; an item with no answer counts under `Errors`
 only); on the fight set, as in section 2b. The Interpreter summary now reports it on every set; no other number

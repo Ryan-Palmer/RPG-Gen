@@ -292,7 +292,8 @@ let endTests =
           }
 
           test "a foe alive and hostile somewhere else: the fight ends Routed, with no XP" {
-              let play = roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get
+              // Seed 12: Mira misses, so the wolf stays above half HP and its morale holds (#27: with Sneak Attack, seed 11 drives it off).
+              let play = roundOne 12UL arena [ miraStrikes wolfId "wolf" ] |> Option.get
               let elsewhere = play.Outcome.World |> fresh miraId |> kill wolfId
 
               let gone = Evolve.fold elsewhere [ CharacterMoved(greyId, LocationId "ledge-cave") ]
@@ -301,7 +302,8 @@ let endTests =
           }
 
           test "a party that moves off is not a won fight" {
-              let play = roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get
+              // Seed 12: Mira misses, so the wolf stays above half HP and its morale holds (#27: with Sneak Attack, seed 11 drives it off).
+              let play = roundOne 12UL arena [ miraStrikes wolfId "wolf" ] |> Option.get
               let standing = play.Outcome.World |> fresh wolfId |> fresh greyId |> fresh miraId |> fresh bramId
               let moved = Evolve.fold standing [ PartyMoved(LocationId "ledge-cave", standing.Party) ]
               Expect.equal (Combat.close moved) [ SecondsPassed 6; FightEnded FightEnd.Routed ] "never Won, never XP"
@@ -433,7 +435,8 @@ let endingTests =
           }
 
           test "the causes: a party member's social check that succeeds, or the foe's own yield" {
-              let world = (roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get).Outcome.World
+              // Seed 12: Mira misses, so the wolf stays above half HP and its morale holds (#27: with Sneak Attack, seed 11 drives it off).
+              let world = (roundOne 12UL arena [ miraStrikes wolfId "wolf" ] |> Option.get).Outcome.World
 
               let d20 =
                   { Faces = [ 15 ]
@@ -481,7 +484,8 @@ let endingTests =
           }
 
           test "the whole party yields: the foes accept, the fight ends Surrendered, with no XP" {
-              let play = roundTwo 11UL [ yields miraId; yields bramId ]
+              // Seed 12: Mira misses, so the wolf stays above half HP and its morale holds (#27: with Sneak Attack, seed 11 drives it off).
+              let play = roundTwo 12UL [ yields miraId; yields bramId ]
               Expect.contains play.Outcome.Rolls (Skipped(wolfId, "the party yields")) "the wolf stops"
 
               Expect.isFalse

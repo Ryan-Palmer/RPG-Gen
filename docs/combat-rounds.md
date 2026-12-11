@@ -258,6 +258,13 @@ slice adds the round block: the order of battle, each combatant's state, and the
 Interpreter. Code keeps them as orders and gives the other members their defaults. The player gets a
 combat schema from round 2 on.
 
+**As built (#27, class features; `docs/design/class-features.md`).** `OrderKind.UseFeature` is in the schema only
+when the player's words name a feature a member has. One order per member stays: a feature order also carries
+the foe the member strikes (`attack`, `weapon`), and `Orders.toActions` stores the feature and then a plain
+`Attack`. The round plays a member's Bonus Action feature, then their action, then Flurry of Blows; a second
+action or a second Bonus Action is refused. A member whose only order is a Bonus Action feature gets code's
+default action as well (D1).
+
 ## 6. Foe turns
 
 **Built instead (#100, 10 Dec; Ryan in #130): foe AI in code, no Tactician.** The Tactician below is not built; a

@@ -1378,7 +1378,9 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                       resource.Current >= amount, $"{character.Name} has only {resource.Current} {name}"
                       // A slot is spent by the cast itself (#119), never by an op.
                       not (name = Spellcasting.pactPool || name.StartsWith "spell-slots-"),
-                      "spell slots are spent by casting, not by an op" ]
+                      "spell slots are spent by casting, not by an op"
+                      // A feature's uses are spent by the feature itself (#27, `useFeature`), never by an op.
+                      not (Features.isPool name), "a class feature's uses are spent by using it, not by an op" ]
 
             return [ ResourceSet(character.Id, name, resource.Current - amount) ]
         }
@@ -2102,7 +2104,23 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : V<FeatureOutcom
                 | None -> Error [ $"{user.Name} has no pact slots" ]
             | FeatureUse.FavoredEnemy _, Some found -> freeCast "hunters-mark" [ found.Id ]
             | FeatureUse.PaladinsSmite, _ -> freeCast "divine-smite" []
-            | (FeatureUse.ActionSurge | FeatureUse.TurnUndead | FeatureUse.DivineSense | FeatureUse.FlurryOfBlows | FeatureUse.PatientDefense | FeatureUse.StepOfTheWind),
+            // The Dodge lasts until the monk's next turn, which is on the next round page: kept as a feature in effect
+            // (the round ends it when that turn begins; the round after next and a minute are backstops). Outside a
+            // fight there is nobody to dodge.
+            | FeatureUse.PatientDefense, _ ->
+                match world.Combat with
+                | Some combat ->
+                    Ok(
+                        unrolled
+                            [ FeatureStarted(
+                                  user.Id,
+                                  { Feature = Dodging
+                                    Ends = Some(GameTime(World.minutes world.Clock + 1))
+                                    EndsAfterRound = Some(combat.Round + 1) }
+                              ) ]
+                    )
+                | None -> Ok(unrolled [])
+            | (FeatureUse.ActionSurge | FeatureUse.TurnUndead | FeatureUse.DivineSense | FeatureUse.FlurryOfBlows | FeatureUse.StepOfTheWind),
               _ -> Ok(unrolled [])
             | _, None -> Error [ $"{request.Use} needs a target" ]
 
@@ -2115,6 +2133,7 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : V<FeatureOutcom
 /// roll's own Advantage), the extra d6s (doubled on a Critical Hit) of the weapon's damage type, through
 /// `damageRolled`. `world` is the world after the hit's own damage. Returns the extra damage and its events; (0, [])
 /// and no dice drawn when it does not apply. Once per turn: the caller calls it for one attack a turn.
+/// Not what play uses: `Mechanics.strike` adds the same dice to the hit's own damage (one damage, one Resistance).
 let sneakAttack (rng: Rng) (world: World) (attacker: Character) (weapon: ItemId option) (roll: RollResult) =
     let weaponData =
         weapon
