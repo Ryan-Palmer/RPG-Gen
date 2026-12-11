@@ -1252,6 +1252,56 @@ To measure, on the rebuilt calibrated draw (the judge is repeatable, so one repe
 
 No pass marks are written yet: the first baseline is descriptive.
 
+### Picture cast (#183; written 11 Dec, before any code that scores it and before any run)
+
+Who is drawn on a page (`docs/design/picture-cast.md`). The drawing metrics above score a picture against the
+cast it was given, so they cannot see a wrong cast. This set scores the cast itself. It needs LM Studio only.
+
+**The set** (`evals/labelled/cast.json`, frozen in a commit of its own; it changes only in a commit of its
+own). Each item is one page. Its world is the story's pages up to and including it (`Illustrate.worldAt`).
+- `Source: images`: the 50 turn pages of `evals/images/dev.jsonl` where someone outside the standing party is
+  present.
+- `Source: dev`: the 77 such turn pages of seeds 1 and 2 of `20261211-183741-dice7-dev-head` (v2 b466d0c),
+  frozen as `evals/cast/dev.jsonl`.
+- `Trap: true` (8 items): a real page's world with a shot written by hand in place of the page's own. Five
+  use a name word as a common word ("a nervous young man"), three describe a present person without their
+  name. They test both failure modes of a word match and are reported apart.
+
+Each item labels **every person present outside the standing party** (a fallen party member included), once:
+- `Shown`: the shot shows them, by name, by role ("the officer") or by description ("a man in a dark cloak").
+- `Absent`: the shot does not show them.
+- `Either`: only part of them (eyes, a hand, a limb), only a thing of theirs (a boat, a weapon), or an unnamed
+  silhouette or shadow. Either answer is right.
+
+The labels were written from the shot text alone, before the question existed. The tool refuses an item that
+leaves someone outside the standing party unlabelled, or labels someone who is not there.
+
+**Command**: `RPGGen.Eval cast [--ask] [--repeats N] --label <name>` writes `evals/runs/<stamp>-<label>/`
+(`outcomes.jsonl`, `summary.json`). Without `--ask` the cast is today's name match (no model, one repeat).
+With `--ask` it is the question (`Pipeline.castQuestion`). Both arms go through `Illustrate.cast`.
+
+**Metrics** (per repeat; natural items and traps reported apart):
+- `CastRight`: items where every `Shown` person is cast and no `Absent` person is cast / items.
+- `Missed`: `Shown` people not cast. `Wrong`: `Absent` people cast. `Errors` = Missed + Wrong.
+- `Unanswered`: items where the question gave no answer, so the name match stood in. Counted, never hidden.
+- `Seconds`: per asked item, the questions' wall time (p50, p95). Descriptive.
+- `Flips`: items whose `CastRight` differs between two repeats (the noise).
+
+**Runs**: the baseline is `cast --label 183-base` on this build (deterministic). The new arm is
+`cast --ask --repeats 2 --label 183-ask` with Gemma in play mode (12288 / parallel 1).
+
+**Pass** (all must hold, in each repeat):
+1. Natural `Errors` new ≤ baseline `Errors` (no worse overall).
+2. Natural `Wrong` new ≤ baseline `Wrong` + 1. Drawing someone the shot leaves out is the visible harm.
+3. Traps: at least 6 of 8 right.
+4. `Unanswered` ≤ 2 items.
+5. `Flips` ≤ 4.
+
+It counts as **better** when natural `Errors` new ≤ baseline `Errors` − max(2, Flips) in both repeats. Pass
+alone is enough to merge: the change follows the design principle, and pass means it costs nothing.
+`Seconds` p95 above 2 s goes to Ryan with the result. It is not a fail. Failing items are read one by one and
+listed with the result.
+
 ## 4. Voice (Phase 4; #14; written 10 Dec, before any live audio was scored)
 
 `RPGGen.Eval voice <story folder> [--out <file>] [--voice <url>]` scores the audio a played story saved (`voice/<n>.wav`,
