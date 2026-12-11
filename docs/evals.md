@@ -1266,7 +1266,9 @@ speech-to-text). Live, on the GPU: start the sidecar, play 3 turns at `storybook
 
 ## Eval mode: two runs side by side (#170; Ryan, 11 Dec)
 
-Gemma has two load settings, and every run accepts only these two:
+Gemma has two load settings, and every run that calls Gemma through the guard (the labelled, Resolver, fight
+orders and Ask sets, story runs, the quiz) accepts only these two (`play`, `probe` and `images judge` have no
+guard):
 
 | Mode | Context | Parallel | For |
 |---|---|---|---|
@@ -1285,7 +1287,9 @@ An A/B with head and new side by side, in eval mode (example: the Resolver set):
 
 1. Build each side into its own folder, never with `dotnet run` (two builds of one project at once collide):
    `git worktree add --detach .run/head-<n> <head commit>`, `dotnet build .run/head-<n>/src/RPGGen.Eval -o
-   .run/eval-head-<n>`, `dotnet build src/RPGGen.Eval -o .run/eval-<n>`.
+   .run/eval-head-<n>`, `dotnet build src/RPGGen.Eval -o .run/eval-<n>`. A head from before 2163c88 (#170) knows
+   only play mode and stops before the run in eval mode: cherry-pick 2163c88 into the head worktree before
+   building it (Eval code only, no prompt or schema change), or run that A/B in play mode, one run at a time.
 2. `pwsh -File scripts/dev.ps1 mode eval` (with nothing else using Gemma).
 3. Start both at once, each with its own label (in two shells, or with `Start-Process`):
    `.run/eval-head-<n>/RPGGen.Eval.exe resolver-labelled --repeats 3 --label <n>-res-head` and
