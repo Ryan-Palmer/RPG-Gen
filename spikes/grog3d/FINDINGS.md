@@ -16,12 +16,25 @@ No mesh came out. There are three findings, in order of importance:
      geometry.
 
    Dioramas from our plates would need a different depth front end, or pictures drawn for it.
-2. **CUDA in the container is unstable on this machine.** After the first four runs, CUDA ops
-   segfault intermittently, even a plain 4096×4096 matmul (2 of 6 tries). The crash happens on
-   the host side, at a different place each time. It persisted after `wsl --shutdown`, and also
-   with `CUDA_LAUNCH_BLOCKING=1`. The Windows System log has corrected CPU machine-check errors
-   (TLB and parity, APIC 32/33) since 9 Dec, one at 14:32 during run 1. Random host-side
-   segfaults fit a flaky core, but this is not proven.
+2. **CUDA under WSL2 crashes in the NVIDIA driver library.** After the first four runs (from
+   about 14:45), CUDA processes in the container segfault, even on a plain 4096×4096 matmul.
+   Diagnosis (11 Dec, 15:10–15:30; see "Crash diagnosis" below):
+   - The fault is a NULL-pointer read (address 0x10 or 0x8) inside `libcuda.so.1.1`, the driver
+     library that WSL maps in from Windows. It happens at a few fixed offsets (0x3eb9ec,
+     0x4da3fd, 0x3e11d5, 0x79bf), on CPUs 7, 8, 15 and 31. This is a driver-side bug, not a bad
+     CPU core.
+   - The state is per container. One container crashes on every process while another
+     crashes on none (8 of 8 fresh containers crashed; 0 of 30 later processes in one good
+     container did).
+   - Disabling or warming NVIDIA's compute cache does not change it. Neither does waiting
+     10 s, `CUDA_LAUNCH_BLOCKING=1` or `wsl --shutdown`.
+   - Native Windows CUDA on the same GPU (voice venv, torch 2.11 cu128) passes 10 of 10.
+
+   The same image and driver worked on 10 Dec and in runs 1–4. Something changed around
+   14:45, which is also when C: filled up. Not yet tried: a Windows restart.
+
+   The corrected CPU machine-check errors in the System log (TLB and parity, APIC 32/33,
+   since 9 Dec) look unrelated, but someone should keep an eye on them.
 3. **VRAM is not the problem.**
    - Weights are 16.6 GB resident (fp32, texture models not loaded).
    - The example photo got through VGGT, DINOv3, both flows and the sparse-structure decoder
@@ -39,8 +52,8 @@ the C: shadow copies. The dumps are deleted. `run.sh` now passes `--ulimit core=
 run if C: falls below 10 GB.
 
 **Next, if we want this:**
-- (a) Find the crash first: run the matmul loop pinned to CPU sets (`--cpuset-cpus`), or run
-  a CPU stress test. A flaky core would hurt everything, not just this spike.
+- (a) Restart Windows, then rerun the crash check below. If it still crashes, try another
+  NVIDIA driver or WSL version. That needs Ryan, because it changes system software.
 - (b) Retry the example photo to get a mesh and a true peak.
 - (c) Only then look at the input: try a painted style, or feed grog3d depth from a model that
   copes with illustrations. It needs VGGT's points, so that is a code change in its pipeline,
@@ -121,3 +134,30 @@ bash spikes/grog3d/run.sh run1 27.8 -- in/lantern0.png --out out/run1
 ```
 
 The work folder is `I:\.cache\grog3d-work` (inputs, logs, `*.vram.csv`, `out/<run>/metrics.json`).
+
+## Crash diagnosis (11 Dec, 15:10–15:30)
+
+Versions: NVIDIA driver 621.40 (DriverStore `nv_dispi.inf_amd64_a627cd…`, installed 8 Dec);
+WSL 2.6.1.0, kernel 6.6.87.2-1; Docker Desktop 29.10.1 (reinstalled 10 Dec).
+
+Reproducer (8 fresh containers, one CUDA process each; exit 139 means segfault):
+
+```
+for i in $(seq 8); do docker run --rm --gpus all --ulimit core=1 --entrypoint python rpggen-grog3d:0.1 \
+  -c "import torch; x=torch.randn(4096,4096,device='cuda'); y=x@x; torch.cuda.synchronize()" >/dev/null 2>&1; printf "%s " $?; done
+```
+
+To read the fault records: `docker run --rm --privileged --entrypoint sh rpggen-grog3d:0.1 -c "dmesg | grep segfault"`.
+
+| Test | Result (exit codes) |
+|---|---|
+| 8 fresh containers, one process each | 8 × 139 |
+| 1 container, 30 processes (after 1 crash in an earlier loop) | 30 × 0 |
+| `CUDA_CACHE_DISABLE=1`, 6 containers | 6 × 139 |
+| warm `~/.nv` mounted, 6 containers | 6 × 139 |
+| `sleep 10` before CUDA, 5 containers | 0 139 139 0 0 |
+| 4 containers × 3 processes | 000, 139 139 139, 000, 139 0 0 |
+| Windows native, voice venv torch 2.11 cu128, 10 processes | 10 × 0 |
+
+Kernel records: every one is `segfault at 10` (once `at 8`) `in libcuda.so.1.1`, at offsets
+0x3eb9ec (5×), 0x4da3fd (2×), 0x3e11d5 and 0x79bf, on CPUs 7, 8, 15 and 31.
