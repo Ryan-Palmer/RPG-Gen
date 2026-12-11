@@ -63,6 +63,31 @@ let tests =
               Expect.contains grappled.Events (ConditionAdded(wolfId, Grappled, Some ends)) "Grappled for a minute"
           }
 
+          test "an escape, an arm-wrestle or a shove past gives the loser nothing (#166)" {
+              let condition = Rulings.contestCondition (wolf world)
+              Expect.equal (condition "Bram breaks free of the wolf's grapple") None "an escape"
+              Expect.equal (condition "Bram wrestles free of the wolf") None "wrestles free"
+              Expect.equal (condition "Bram escapes the wolf's jaws") None "escapes"
+              Expect.equal (condition "Bram arm-wrestles the blacksmith") None "a friendly contest"
+              Expect.equal (condition "Bram shoves past the wolf") None "a shove past"
+              Expect.equal (condition "Bram pushes his way through the wolves") None "a push through"
+              Expect.equal (condition "Bram grapples the wolf to free Mira") (Some Grappled) "a rescue is a grapple"
+              Expect.equal (condition "Bram shoves the wolf down by the river") (Some Prone) "a shove down by a place"
+          }
+
+          test "a won escape grapples nobody (#166)" {
+              let held, _ = apply world [ AddCondition(bramId, Grappled, Some 1) ]
+
+              let escaped =
+                  Mechanics.run
+                      (Rng.fixedRolls [ 20; 1 ])
+                      held
+                      [ act bramId "Bram breaks free of the wolf's grapple" (Contest(athletics, wolfId, athletics)) ]
+
+              Expect.isFalse ((wolf escaped.World).Conditions.ContainsKey Grappled) "the wolf is not grappled"
+              Expect.isEmpty escaped.Events "freeing Bram is the Resolver's"
+          }
+
           test "a contest between party members gives no condition" {
               let helped =
                   Mechanics.run
