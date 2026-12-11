@@ -717,16 +717,18 @@ let objectsUser (world: World) (input: string) (actions: PlannedAction list) =
     $"THE PLAYER WRITES:\n{input}\nACTORS:\n{actors}"
 
 /// The target question (#135, Ryan 11 Dec; docs/design/sticky-dcs.md): after the Interpreter, for each skill or
-/// ability check, which of the things and exits here the check is made against, or none. Its answer is an id from a
-/// generated enum (`Pipeline.TargetReply`), so it cannot name a thing that is not here. No people or creatures are
-/// offered. Code then keeps the thing's stored DC, or stores the Interpreter's.
+/// ability check, which of everything here (things, ways, this place, people and creatures) the check is made against,
+/// or none. Its answer is an id from a generated enum (`Pipeline.TargetReply`), so it cannot name anything that is not
+/// here. Code then keeps a thing's, way's or place's stored DC, or stores the Interpreter's; a person's or creature's
+/// DC is never stored.
 let targeter =
     """You help run a D&D 5e storybook game. A character is making an ability check. Say what the check is made
-against: one of the things or ways listed, by its id, or none.
-A check is against a thing or a way when the action works on it directly: picking or forcing its lock, lifting or
-breaking it, climbing it, crossing it, searching or studying it.
-Answer none when the action works on a person or a creature, on the place in general, on the weather, on what the
-character knows or remembers, on the character's own body or mind, or on something that is not listed.
+against: one of the things, ways, places, people or creatures listed, by its id, or none.
+A check is against something when the action works on it directly: picking or forcing a lock, lifting or breaking a
+thing, climbing or crossing a way, searching or studying a thing or a place, persuading, deceiving or calming a person
+or a creature, sneaking past or hiding from one, tracking one.
+Answer none when the action works on the weather, on what the character knows or remembers, on the character's own
+body or mind, or on something that is not listed.
 When in doubt, answer none."""
 
 let targetUser (world: World) (input: string) (action: PlannedAction) (offered: Obstacles.Candidate list) =
@@ -741,7 +743,7 @@ let targetUser (world: World) (input: string) (action: PlannedAction) (offered: 
         |> List.map (fun candidate -> $"- {Id.obstacle candidate.Id}: {candidate.Label}")
         |> fun lines -> String.Join("\n", lines)
 
-    $"THE PLAYER WRITES:\n{input}\n\nTHE CHECK:\n{name world action.Actor}: {action.Intent} ({check})\n\nTHINGS AND WAYS HERE:\n{things}\n\nIs this check made against one of these? Answer with its id, or {Obstacles.noTarget}."
+    $"THE PLAYER WRITES:\n{input}\n\nTHE CHECK:\n{name world action.Actor}: {action.Intent} ({check})\n\nHERE:\n{things}\n\nIs this check made against one of these? Answer with its id, or {Obstacles.noTarget}."
 
 let resolveUser
     (slice: string)

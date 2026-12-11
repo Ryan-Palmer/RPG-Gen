@@ -491,10 +491,12 @@ The same thing keeps its DC (`docs/design/sticky-dcs.md`). These counts say how 
 run. `Metrics.stickyMarks`, over turn pages; counts, so stories pool by summing. Scorecard: `Overall.Sticky`;
 `rescore` prints them.
 
-- `TargetQuestions`: target questions asked (page timing `targetasked`): one per skill or ability check with a thing
-  or exit here. Changed 11 Dec for the two-step design (it replaces `OfferedPages`, which counted pages whose
+- `TargetQuestions`: target questions asked (page timing `targetasked`): one per skill or ability check with
+  anything here but the actor. Changed 11 Dec for the two-step design (it replaces `OfferedPages`, which counted pages whose
   Interpreter was offered `against` in the first design); no run before 11 Dec has it.
-- `AgainstChecks`: checks tied to a thing or exit, after code's check of it.
+- `AgainstChecks`: checks tied to something here, after code's check of it. `TiedThings`, `TiedWays`, `TiedPlaces`,
+  `TiedPeople`: of them, by what they are tied to on the world before the page (people and creatures keep no DC; a
+  tie to something no longer there counts in none). Added 11 Dec with the broad offer.
 - `DcsSet`: DCs set by a first roll.
 - `DcsKept`: checks that took a DC already set. `DcsChanged`: of them, the checks the Interpreter had given another
   difficulty. `DcsChanged` is the number of rolls the feature changed.

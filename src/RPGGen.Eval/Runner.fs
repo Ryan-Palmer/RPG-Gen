@@ -238,7 +238,9 @@ let header (difficulty: StoryDifficulty option) (scenario: Scenario) (seed: int)
     { LogVersion = Store.currentLogVersion
       Id = $"{scenario.Name}-s{seed}"
       Title = Samples.openings[scenario.Opening].Bible.Title
-      Seed = uint64 seed
+      // The dice seed mixes the scenario's name with the seed number (#7), so two scenarios with the same number do
+      // not share dice; scorecards and story ids keep the number.
+      Seed = Rng.scenarioSeed scenario.Name seed
       Created = DateTimeOffset.UnixEpoch
       Parent = None
       Style = None
@@ -501,6 +503,10 @@ let overall (runs: StoryRun list) =
        Sticky =
         {| TargetQuestions = total _.Sticky.TargetQuestions
            AgainstChecks = total _.Sticky.AgainstChecks
+           TiedThings = total _.Sticky.TiedThings
+           TiedWays = total _.Sticky.TiedWays
+           TiedPlaces = total _.Sticky.TiedPlaces
+           TiedPeople = total _.Sticky.TiedPeople
            DcsSet = total _.Sticky.DcsSet
            DcsKept = total _.Sticky.DcsKept
            DcsChanged = total _.Sticky.DcsChanged
@@ -823,9 +829,13 @@ let rescore (folder: string) (output: string) =
         let sticky = rescored.Overall.Sticky
 
         printfn
-            "  sticky DCs: target questions %d, %d checks against a thing, DCs set %d, kept %d (changed %d), forgotten %d, retries %d"
+            "  sticky DCs: target questions %d, %d checks tied (things %d, ways %d, the place %d, people and creatures %d), DCs set %d, kept %d (changed %d), forgotten %d, retries %d"
             sticky.TargetQuestions
             sticky.AgainstChecks
+            sticky.TiedThings
+            sticky.TiedWays
+            sticky.TiedPlaces
+            sticky.TiedPeople
             sticky.DcsSet
             sticky.DcsKept
             sticky.DcsChanged

@@ -88,7 +88,7 @@ let tests =
               Expect.equal schema (Schema.forType<Interpretation>(Schema.Ids.ofWorld scene)) "the request before #135"
           }
 
-          test "the target question's schema is the things and ways here, then none, and nothing else" {
+          test "the target question's schema is everything here but the actor, then none, and nothing else" {
               let lock: PlannedAction =
                   { Actor = CharacterId "mira"
                     Intent = "Mira picks the iron chest's lock"
@@ -97,7 +97,8 @@ let tests =
               let offered = Obstacles.offered scene lock
               let ids = offered |> List.map (_.Id >> Id.obstacle)
               Expect.contains ids "iron-chest" "the chest"
-              Expect.isFalse (ids |> List.exists (fun id -> id = "mira" || id = "bram")) "no people"
+              Expect.contains ids "bram" "people and creatures too"
+              Expect.isFalse (ids |> List.contains "mira") "but not the actor"
 
               let schema =
                   Schema.forType<Pipeline.TargetReply>

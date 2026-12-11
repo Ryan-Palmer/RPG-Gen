@@ -1,9 +1,10 @@
-/// Sticky DCs (#135, docs/design/sticky-dcs.md): the same thing keeps its DC. The first skill or ability check rolled
-/// against a thing or an exit stores its difficulty for that kind of check (`DcSet`); a later check of the kind
-/// against it rolls at the stored difficulty, whatever the Interpreter picks, until the thing changes
-/// (`DcsForgotten`). Code owns the number. What a check is against is a side question after the Interpreter (the
-/// target question, Ryan 11 Dec): its answer is one id of the things and exits here, or "none". Never a person or a
-/// creature: a person's DC is fresh every time, and checks against creatures are mostly contests.
+/// Sticky DCs (#135, docs/design/sticky-dcs.md): the same thing keeps its DC. What a check is against is a side
+/// question after the Interpreter (the target question, Ryan 11 Dec): its answer is one id of everything here (the
+/// things, the exits, the place itself, the people and creatures) or "none". The first skill or ability check rolled
+/// against a thing, an exit or the place stores its difficulty for that skill (`DcSet`); a later check of the skill
+/// against it rolls at the stored difficulty, whatever the Interpreter picks, until it changes (`DcsForgotten`). A
+/// check against a person or a creature stores nothing: its DC is fresh every time (Ryan, 11 Dec), and its tie is
+/// kept on the action only to be measured.
 module RPGGen.Core.Obstacles
 
 /// Something here a check can be made against: the id the target question offers, the key its DCs are stored under,
@@ -20,9 +21,9 @@ let noTarget = "none"
 /// An exit as an obstacle: the two places it joins, in id order.
 let way (first: LocationId) (second: LocationId) = if first <= second then Way(first, second) else Way(second, first)
 
-/// What is here to make a check against: the things lying here and the exits the players can see (by the id of the
-/// place each leads to). Not the place itself: in the saved dev runs the checks of one kind in one place are mostly
-/// against different things (spikes/phase6/sticky_dcs.fsx). Not what someone carries, and no person or creature.
+/// What is here to make a check against: the things lying here, the exits the players can see (by the id of the
+/// place each leads to), the place itself, and the characters here (people and creatures, the party's other members
+/// too). Not what someone carries.
 let here (world: World) : Candidate list =
     let things =
         World.itemsAt world.PartyLocation world
@@ -46,7 +47,33 @@ let here (world: World) : Candidate list =
               Obstacle = way world.PartyLocation exit.To
               Label = $"the way to {place}: {exit.Label}" })
 
-    things @ exits |> List.filter (fun candidate -> Id.obstacle candidate.Id <> noTarget)
+    let place =
+        world.Locations.TryFind world.PartyLocation
+        |> Option.map (fun location ->
+            { Id = ObstacleId(Id.location location.Id)
+              Obstacle = Scene location.Id
+              Label = $"this place, {location.Name}: {location.Description}" })
+        |> Option.toList
+
+    let characters =
+        World.present world
+        |> List.map (fun character ->
+            { Id = ObstacleId(Id.character character.Id)
+              Obstacle = Person character.Id
+              Label = $"{character.Name}: {character.Concept}" })
+
+    things @ exits @ place @ characters
+    |> List.distinctBy _.Id
+    |> List.filter (fun candidate -> Id.obstacle candidate.Id <> noTarget)
+
+/// Does a check against this obstacle keep its DC? A thing, an exit or the place does; a person or a creature does
+/// not (Ryan, 11 Dec).
+let keepsDc (obstacle: Obstacle) =
+    match obstacle with
+    | Person _ -> false
+    | Thing _
+    | Way _
+    | Scene _ -> true
 
 /// The difficulty set for this kind of check against the obstacle, if one is.
 let stored (dcs: SetDc list) (against: Obstacle) (check: CheckKind) =
@@ -54,12 +81,13 @@ let stored (dcs: SetDc list) (against: Obstacle) (check: CheckKind) =
     |> List.tryFind (fun held -> held.Against = against && held.Check = check)
     |> Option.map _.Difficulty
 
-/// The candidates the target question offers for an action: the things and exits here, for a skill or ability check
-/// only (a saving throw resists something that happens to the character; its DC is not the thing's). Empty: no
-/// question.
+/// The candidates the target question offers for an action: everything here but the actor, for a skill or ability
+/// check only (a saving throw resists something that happens to the character; its DC is not the thing's). Empty:
+/// no question.
 let offered (world: World) (action: PlannedAction) =
     match action.Kind with
-    | Check(_, (SkillCheck _ | AbilityCheck _), _, _, _) -> here world
+    | Check(_, (SkillCheck _ | AbilityCheck _), _, _, _) ->
+        here world |> List.filter (fun candidate -> candidate.Obstacle <> Person action.Actor)
     | _ -> []
 
 /// The target question's answer as an `against`: one of the offered ids, or None for "none" or anything else.
@@ -67,18 +95,23 @@ let tie (offered: Candidate list) (answer: string) =
     offered |> List.tryFind (fun candidate -> Id.obstacle candidate.Id = answer) |> Option.map _.Id
 
 /// The obstacle a check's `against` means: something here, for a skill or ability check. Code refuses a tie to
-/// anything else (a thing that is not here, a person, a saving throw).
+/// anything else (something that is not here, a saving throw).
 let private target (world: World) (check: CheckKind) (against: ObstacleId option) =
     match check, against with
     | (SkillCheck _ | AbilityCheck _), Some id -> here world |> List.tryFind (fun candidate -> candidate.Id = id)
     | _ -> None
 
+/// The obstacle a check's `against` means, when it keeps a DC (not a person or a creature).
+let private keeping (world: World) (check: CheckKind) (against: ObstacleId option) =
+    target world check against |> Option.filter (fun candidate -> keepsDc candidate.Obstacle)
+
 /// The actions with `against` checked and stored DCs applied, and how many checks kept a DC already set and how many
 /// of those the Interpreter had given another difficulty. Run after the target question and before any roll decision
 /// (Mechanics.settleTrivial, the roll check), so a lock set at Medium is not opened by a later "very easy".
-/// - `against` stays only on a skill or ability check, for a thing or exit here; otherwise it is dropped.
-/// - The difficulty becomes the one stored for that thing and kind of check, or the one an earlier action on this
-///   page gave it (two members trying the same thing on one page roll against one DC).
+/// - `against` stays only on a skill or ability check, for something here; otherwise it is dropped.
+/// - For a thing, an exit or the place, the difficulty becomes the one stored for it and that skill, or the one an
+///   earlier action on this page gave it (two members trying the same thing on one page roll against one DC). A tie
+///   to a person or a creature stays on the action, and its difficulty is the Interpreter's.
 let settle (world: World) (actions: PlannedAction list) =
     let step (dcs: SetDc list, kept: int, changed: int) (action: PlannedAction) =
         match action.Kind with
@@ -88,6 +121,7 @@ let settle (world: World) (actions: PlannedAction list) =
                 { action with
                     Kind = Check(reason, check, difficulty, advantage, None) },
                 (dcs, kept, changed)
+            | Some candidate when not (keepsDc candidate.Obstacle) -> action, (dcs, kept, changed)
             | Some candidate ->
                 match stored dcs candidate.Obstacle check with
                 | Some held ->
@@ -115,19 +149,19 @@ let settle (world: World) (actions: PlannedAction list) =
 let holdsDc (world: World) (action: PlannedAction) =
     match action.Kind with
     | Check(_, check, _, _, against) ->
-        target world check against
+        keeping world check against
         |> Option.exists (fun candidate -> (stored world.Dcs candidate.Obstacle check).IsSome)
     | _ -> false
 
 /// Does the check stick to something here (a stored DC stands for it, or its roll sets one)? Such a check takes the
 /// story's DC bias (#154) at the roll, on the stored pick, not on the action (`Mechanics.biasDc`).
-let sticks (world: World) (check: CheckKind) (against: ObstacleId option) = (target world check against).IsSome
+let sticks (world: World) (check: CheckKind) (against: ObstacleId option) = (keeping world check against).IsSome
 
 /// The difficulty a check rolls at, and the event that stores it: the stored one for what it is against, or the
 /// asked one, which then stands for later checks. No obstacle (None, a saving throw, an id that is not here): the
-/// asked difficulty and no event.
+/// asked difficulty and no event; so for a person or a creature.
 let rolling (world: World) (check: CheckKind) (asked: Difficulty) (against: ObstacleId option) =
-    match target world check against with
+    match keeping world check against with
     | None -> asked, []
     | Some candidate ->
         match stored world.Dcs candidate.Obstacle check with
@@ -146,6 +180,7 @@ let changes (obstacle: Obstacle) (event: Event) =
         match obstacle, target with
         | Thing item, Item id -> id = item
         | Way(one, other), Location id -> id = one || id = other
+        | Scene place, Location id -> id = place
         | _ -> false
 
     match obstacle, event with

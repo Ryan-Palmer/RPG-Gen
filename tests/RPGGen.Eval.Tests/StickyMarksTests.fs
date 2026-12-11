@@ -107,6 +107,10 @@ let tests =
                   marks
                   { TargetQuestions = 0
                     AgainstChecks = 0
+                    TiedThings = 0
+                    TiedWays = 0
+                    TiedPlaces = 0
+                    TiedPeople = 0
                     DcsSet = 0
                     DcsKept = 0
                     DcsChanged = 0
@@ -134,6 +138,10 @@ let tests =
                   marks
                   { TargetQuestions = 3
                     AgainstChecks = 3
+                    TiedThings = 3
+                    TiedWays = 0
+                    TiedPlaces = 0
+                    TiedPeople = 0
                     DcsSet = 1
                     DcsKept = 2
                     DcsChanged = 1
