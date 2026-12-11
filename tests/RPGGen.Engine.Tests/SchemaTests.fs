@@ -148,4 +148,25 @@ let tests =
 
               // The schema is not in the prompt: the model learns "none" for items only from this line.
               Expect.stringContains Prompts.resolver "SrdKey is none for treasure and for gear" "none for items"
+          }
+
+          test "the attack question offers its own lists, with NOBODY, IMPROVISED and UNARMED last (#180)" {
+              let schema =
+                  Schema.forType<Pipeline.AttackReply>
+                      { Schema.Ids.Empty with
+                          AttackTargets = [ "bram"; "wolf" ]
+                          Wielded = [ "mira-shortsword" ] }
+
+              Expect.stringContains schema """"Target":{"type":"string","enum":["bram","wolf","NOBODY"]}""" schema
+
+              Expect.stringContains
+                  schema
+                  """"Weapon":{"type":"string","enum":["mira-shortsword","IMPROVISED","UNARMED"]}"""
+                  schema
+          }
+
+          test "with nobody else here and no weapons, the attack question still has an answer for each (#180)" {
+              let schema = Schema.forType<Pipeline.AttackReply> Schema.Ids.Empty
+              Expect.stringContains schema """"enum":["NOBODY"]""" schema
+              Expect.stringContains schema """"enum":["IMPROVISED","UNARMED"]""" schema
           } ]

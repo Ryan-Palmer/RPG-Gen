@@ -15,7 +15,7 @@ let private gentle, normal, hard =
 let private checkAt kind difficulty : PlannedAction =
     { Actor = bramId
       Intent = "Bram tries"
-      Kind = Check("a try", kind, difficulty, Advantage) }
+      Kind = Check("a try", kind, difficulty, Advantage, None) }
 
 [<Tests>]
 let tests =
@@ -35,20 +35,20 @@ let tests =
 
           test "a check's DC is biased; its reason, kind and advantage are kept; a save too" {
               let biased = Mechanics.biasDc gentle world (checkAt (SkillCheck Athletics) Medium)
-              Expect.equal biased.Kind (Check("a try", SkillCheck Athletics, Easy, Advantage)) "Medium to Easy"
+              Expect.equal biased.Kind (Check("a try", SkillCheck Athletics, Easy, Advantage, None)) "Medium to Easy"
 
               let save = Mechanics.biasDc gentle world (checkAt (SavingThrow Constitution) Difficulty.Hard)
 
               Expect.equal
                   save.Kind
-                  (Check("a try", SavingThrow Constitution, Medium, Advantage))
+                  (Check("a try", SavingThrow Constitution, Medium, Advantage, None))
                   "a save: Hard to Medium"
 
               let easy = Mechanics.biasDc gentle world (checkAt (AbilityCheck Strength) Easy)
 
               Expect.equal
                   easy.Kind
-                  (Check("a try", AbilityCheck Strength, VeryEasy, Advantage))
+                  (Check("a try", AbilityCheck Strength, VeryEasy, Advantage, None))
                   "Easy to Very easy: still a roll (the bias comes after settleTrivial)"
 
               for difficulty in [ normal; hard; None ] do
@@ -80,6 +80,6 @@ let tests =
 
               Expect.equal
                   (Mechanics.biasDc gentle world (checkAt (SkillCheck Medicine) Medium)).Kind
-                  (Check("a try", SkillCheck Medicine, Easy, Advantage))
+                  (Check("a try", SkillCheck Medicine, Easy, Advantage, None))
                   "nobody dying: an ordinary Medicine check takes the bias"
           } ]

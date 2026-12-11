@@ -267,7 +267,7 @@ let tests =
 
               Expect.equal
                   action.Kind
-                  (Check("the player asked for a Perception check", SkillCheck Perception, Medium, Normal))
+                  (Check("the player asked for a Perception check", SkillCheck Perception, Medium, Normal, None))
                   "kind"
 
               let forBram = only "/check sleight of hand for Bram"
