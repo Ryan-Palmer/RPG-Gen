@@ -587,9 +587,9 @@ let private acAfter (world: World) (character: Character) (events: Event list) =
 
 // ---------- the encounter budget (#134) ----------
 
-/// Whether a Hostile arrival (`arrival` as it would stand, Hostile, at its place) fits the encounter budget. `advice`
-/// says what to do instead, given what is left. The first line's wording stays fixed (Eval's rejection kinds).
-let private withinBudget (ctx: Ctx) (world: World) (arrival: Character) (advice: int -> string) : V<unit> =
+/// Whether a Hostile arrival (`arrival` as it would stand, Hostile, at its place) fits the encounter budget. A refusal
+/// is `Encounter.refusal`: its first line's wording stays fixed (Eval's rejection kinds), the rest names what fits (#169).
+let private withinBudget (ctx: Ctx) (world: World) (arrival: Character) (refused: Encounter.Refused) : V<unit> =
     let checkedAt, oneOver =
         match ctx.Budget with
         | Budget.Unchecked -> None, false
@@ -600,30 +600,7 @@ let private withinBudget (ctx: Ctx) (world: World) (arrival: Character) (advice:
     | None -> Ok()
     // The chapter's one foe over the budget, if the foes already there fit it and with it they fit the ceiling.
     | Some over when oneOver && over.WithinCeiling -> Ok()
-    | Some over ->
-        let ceiling = Encounter.ceiling over.Budget
-        // Under OneOver, what is left is up to the ceiling (a foe that fits it would come); otherwise up to the budget.
-        let left =
-            if oneOver && over.Spent <= over.Budget then
-                ceiling - over.Spent
-            else
-                max 0 (over.Budget - over.Spent)
-
-        Error
-            [ $"over the encounter budget: the party's Hostile foes in one place may total {over.Budget} XP, {over.Spent} XP are there already, and this one is {over.Xp} XP"
-              advice left
-              if oneOver then
-                  $"one foe a chapter may go over the budget, but only up to {ceiling} XP in all"
-              else
-                  "this chapter has already had its one foe over the budget" ]
-
-/// What to make instead of a Hostile creature over the budget: a stat block that fits, or a creature not Hostile.
-let private smallerFoe (left: int) =
-    match Encounter.fitting left with
-    | [] -> "no Hostile creature fits: bring them on Indifferent, or not at all"
-    | blocks ->
-        let named = blocks |> List.map (fun block -> $"{block.Key} ({block.Xp} XP)") |> String.concat ", "
-        $"for a Hostile creature use a stat block that fits in {left} XP: {named}; or bring them on Indifferent"
+    | Some over -> Error(Encounter.refusal oneOver refused over)
 
 // ---------- new things ----------
 
@@ -783,7 +760,12 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                     match event with
                     | CharacterCreated character when character.Attitude = Hostile -> Some character
                     | _ -> None)
-                |> Option.map (fun character -> withinBudget ctx world character smallerFoe)
+                |> Option.map (fun character ->
+                    withinBudget
+                        ctx
+                        world
+                        character
+                        (Encounter.Created(character.Name, defaultArg character.StatBlock Srd.commoner.Key)))
                 |> Option.defaultValue (Ok())
 
             return events
@@ -1117,8 +1099,11 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
             // Turning on the party is a Hostile arrival (#134); an attack still turns anyone Hostile (Mechanics).
             do!
                 if attitude = Hostile && character.Kind = NonPlayer && character.Life = Alive then
-                    withinBudget ctx world { character with Attitude = Hostile } (fun _ ->
-                        $"leave {character.Name} {character.Attitude}: a fight with them is the party's choice")
+                    withinBudget
+                        ctx
+                        world
+                        { character with Attitude = Hostile }
+                        (Encounter.Turned(character.Name, character.Attitude))
                 else
                     Ok()
 
