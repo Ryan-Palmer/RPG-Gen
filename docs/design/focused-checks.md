@@ -3,8 +3,11 @@
 Ryan's idea (11 Dec): take the check decision out of the Interpreter's answer and ask it as small choices. This
 spike measures that on the frozen labelled Interpreter sets. It is an eval path only. Play does not change.
 
-Base: #135's branch (`claude/sticky-dcs-14e51c`), which has the target question (`Pipeline.askTarget`) and stored
-DCs. #135 is not merged yet.
+Base: #135's branch (`claude/sticky-dcs-14e51c`, merged here at b8a80a7 with its no-narrowing change, 14cab95), which
+has the target question (`Pipeline.askTarget`) and stored DCs. The target question offers everything here except the
+actor: things, visible exits, the place itself, and the people and creatures, plus none. Only things, exits and the
+place keep a DC, per thing and kind of check. A check against a person or a creature gets a fresh DC every time, so
+its DC question is always asked. #135 is not merged into v2 yet.
 
 ## 1. The flow under test
 
@@ -16,7 +19,7 @@ ability check, or as NoRoll (an "open" action):
    action), as in play.
 2. **If ROLL, which skill.** A new question. Its answer is one of an enum: the 18 skills and the 6 abilities. There is
    no saving throw. The coverage lines are copied from the Interpreter's prompt. There is no reason field.
-3. **Which thing.** #135's target question, unchanged. Its check line shows the intent as the reason, because a
+3. **Which thing.** #135's target question, unchanged (anything here but the actor, or none). Its check line shows the intent as the reason, because a
    NoRoll that becomes a check has no check reason.
 4. **The DC.** If a DC is stored for that thing and that kind of check, it wins and no question is asked.
    Otherwise a new question asks for one rung of the Interpreter's ladder (VeryEasy 5 to NearlyImpossible 30). It
@@ -46,8 +49,8 @@ Details:
 Code: `src/RPGGen.Eval/FocusedChecks.fs` (the decision is pure; the model calls are thin) and the tests in
 `tests/RPGGen.Eval.Tests/FocusedChecksTests.fs`. The Engine change is a refactor only: `interpret` is split into
 public steps (`interpretAnswer`, `settleChecks`, `checkObjects`, `rollChecks`, `askRoll`, `askRest`), with the same
-calls in the same order (the Engine tests stay at the base's 215/221; the 6 errors are the compass re-record #135
-needs).
+calls in the same order. The Engine tests pass 221/221 on #135's re-recorded cassettes, so play's requests are
+unchanged.
 
 ## 2. The arms (paired)
 
