@@ -245,7 +245,9 @@ let playOne (engine: Pipeline.Engine) (chronicle: bool) (scenario: Scenario) (se
             { LogVersion = Store.currentLogVersion
               Id = $"{scenario.Name}-s{seed}"
               Title = opening.Bible.Title
-              Seed = uint64 seed
+              // The dice seed mixes the scenario's name with the seed number (#7), so two scenarios with the same
+              // number do not share dice; scorecards and story ids keep the number.
+              Seed = Rng.scenarioSeed scenario.Name seed
               Created = DateTimeOffset.UnixEpoch
               Parent = None
               Style = None
