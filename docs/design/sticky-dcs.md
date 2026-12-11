@@ -167,14 +167,24 @@ other. Commands as in the first A/B (`labelled` main twice, `--set confirm`, `--
    18 of the 30 checks (60%; the first design 5 of 30). The items and their things: "Mira works her tools into the
    iron chest's lock." and "Bram puts his shoulder to the iron chest lid to wrench it open." (`iron-chest`),
    "Fenn eases open the seal on the reliquary while the guard isn't looking." (`sealed-reliquary`), "Hilde heaves
-   at the sealed rune door to force it open." and "Hilde reads the runes on the sealed door." (`rune-door`).
+   at the sealed rune door to force it open." and "Hilde reads the runes on the sealed door." (`rune-door`). Reading
+   the door's runes is studying the door, which the question's rule names as a target; it is not recall ("Fenn tries
+   to recall which saint's sigil is carved on the reliquary" is left out for that reason).
 4. **Wrong ties:** every tie on the main (both runs) and confirm sets, read by hand by the question's own rule (the
    action works directly on that thing or way). At most 10% of ties wrong and at most 6 in all (the first design:
    0 of 7 ties to things, but 39 ties to people and creatures, several wrong, which this design cannot make).
 5. **Dev stories, 3 seeds:** errors 0 on new; first-attempt op rejections and repair pages inside head's 95% range
    or better.
+6. **Kept DCs in the dev stories:** every check that kept a stored DC (`dckept` pages), read by hand beside the page
+   that set the DC: is it the same task on the same thing? At most 1 wrong reuse, and at most 20% of the kept DCs.
+   This is where a wrong tie changes a roll (on the labelled sets no DC is held). The first design kept 3, one of them
+   wrong (a cliff check took the ferry landing's DC).
 
 Reported, not gated: the `Overall.Sticky` line (target questions, ties, DCs set, kept, changed, forgotten), and the
 `targets` seconds per page (eval mode: not a latency reading; latency only from play mode, #170).
 
-A miss on 1, 2, 3 or 5 means no merge; 4 above its mark goes to Ryan with the list.
+A miss on 1, 2, 3, 5 or 6 means no merge; 4 above its mark goes to Ryan with the list.
+
+Not offered: the party's place itself (a check on "the shingle" or "the steps" here has no target). Ryan's words
+were "things and places/exits"; the place is left out because the saved runs show checks of one kind in one place
+are mostly different tasks (above). Exits to other places are offered.
