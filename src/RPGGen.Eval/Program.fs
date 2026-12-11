@@ -202,6 +202,59 @@ let askLabelled (args: string list) =
     }
 
 /// `set`: the set file's name (ResolverSet.setName).
+/// The rulings set (#181, docs/design/rulings-questions.md): each item's ruling by its words and by its question
+/// (`Pipeline.askRuling`). `--words`: the words alone, no model (the baseline).
+let rulingsLabelled (args: string list) =
+    task {
+        let repeats = flag "--repeats" args |> Option.map int |> Option.defaultValue 3
+        let label = flag "--label" args |> Option.defaultValue "rulings"
+        let items = RulingsSet.load (Path.Combine(repoRoot, "evals", "labelled", "rulings.json"))
+
+        match RulingsSet.problems items with
+        | _ :: _ as problems ->
+            problems |> List.iter (eprintfn "%s")
+            return 2
+        | [] when List.contains "--words" args ->
+            RulingsSet.lines (RulingsSet.wordsOnly items) |> List.iter (printfn "%s")
+            return 0
+        | [] ->
+            use http = Cassette.httpClient Cassette.Live
+            let engine = Pipeline.create http Llm.defaults
+            let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
+            let folder = Path.Combine(repoRoot, "evals", "runs", runId)
+            Directory.CreateDirectory folder |> ignore
+            let! mode = ModelGuard.detect "before the run"
+            let! model = Runner.loadedModel http
+            printfn "rulings run %s: %d items x %d repeats; model %A" runId items.Length repeats model
+
+            let ask world (action: RPGGen.Core.PlannedAction) =
+                task {
+                    do! ModelGuard.ensure (ModelGuard.live mode) $"before a ruling question: {action.Intent}"
+                    return! Pipeline.askRuling engine world action Threading.CancellationToken.None
+                }
+
+            let! outcomes = RulingsSet.run ask items repeats (printfn "%s")
+
+            for outcome in outcomes do
+                File.AppendAllText(Path.Combine(folder, "outcomes.jsonl"), Json.serialize outcome + "\n")
+
+            let report =
+                {| RunId = runId
+                   Repeats = repeats
+                   Settings = ModelGuard.recorded mode
+                   Summary = RulingsSet.summarise outcomes |}
+
+            File.WriteAllText(
+                Path.Combine(folder, "summary.json"),
+                JsonSerializer.Serialize(report, Runner.reportOptions)
+            )
+
+            printfn ""
+            RulingsSet.lines outcomes |> List.iter (printfn "%s")
+            printfn "written: %s" folder
+            return 0
+    }
+
 let resolverLabelled (set: string) (args: string list) =
     task {
         let repeats = flag "--repeats" args |> Option.map int |> Option.defaultValue 3
@@ -564,6 +617,7 @@ let main argv =
             eprintfn "%s" error
             2
     | "ask-labelled" :: rest -> wait (askLabelled rest)
+    | "rulings" :: rest -> wait (rulingsLabelled rest)
     | "resolver-labelled" :: rest ->
         match ResolverSet.setName (flag "--set" rest) with
         | Ok set -> wait (resolverLabelled set rest)

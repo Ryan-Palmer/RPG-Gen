@@ -33,6 +33,7 @@
     <Compile Include="FeatureScoreTests.fs" />
     <Compile Include="RecallEvalTests.fs" />
     <Compile Include="LatencyTests.fs" />
+    <Compile Include="RulingsSetTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

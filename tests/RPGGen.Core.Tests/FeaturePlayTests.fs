@@ -265,6 +265,37 @@ let pages =
               Expect.equal (uses pell Features.Pools.layOnHands outcome.World) 0 "5 spent"
           }
 
+          test "the cure question's answer decides over the words (#181)" {
+              let poisoned = Evolve.fold (hurt 3 bramId party) [ ConditionAdded(bramId, Poisoned, None) ]
+
+              let touch =
+                  act pell "Pell lays her hands on Bram to purge the toxin" (feature "lay-on-hands" (Some bramId))
+
+              let answered answer = RulingAnswers.none.Add((pell, touch.Intent), CureAnswer answer)
+
+              let cured (outcome: Mechanics.Outcome) = not ((who bramId outcome.World).Conditions.ContainsKey Poisoned)
+
+              Expect.equal
+                  (Rulings.cureAsked poisoned touch |> Option.map (fun (paladin, touched) -> paladin.Id, touched.Id))
+                  (Some(pell, bramId))
+                  "asked: Bram is Poisoned"
+
+              Expect.isNone (Rulings.cureAsked party touch) "not asked: nobody is Poisoned"
+              Expect.isFalse (cured (run [] poisoned [ touch ])) "no poison word: the words heal"
+
+              Expect.isTrue
+                  (cured (Mechanics.runAnswered (answered true) (Rng.fixedRolls []) poisoned [ touch ]))
+                  "CURE"
+
+              let poisonWords =
+                  { touch with
+                      Intent = "Pell lays her hands on the poisoned Bram to heal his bite" }
+
+              let heal = RulingAnswers.none.Add((pell, poisonWords.Intent), CureAnswer false)
+              Expect.isTrue (cured (run [] poisoned [ poisonWords ])) "a poison word: the words cure"
+              Expect.isFalse (cured (Mechanics.runAnswered heal (Rng.fixedRolls []) poisoned [ poisonWords ])) "HEAL"
+          }
+
           test "Bardic Inspiration gives a die, and the holder's failed check spends it" {
               let inspired =
                   run

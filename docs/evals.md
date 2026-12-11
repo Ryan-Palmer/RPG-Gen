@@ -120,6 +120,15 @@ Not covered: acting while down outside a fight (no exploration fixture has a dow
 (every fixture has full slots); each needs a new fixture in its own commit. Noise first: each set twice with
 `--repeats 3` on one build.
 
+### 1b2. Rulings set (#181; written 11 Dec, before any question was worded)
+
+`evals/labelled/rulings.json`: 43 items, one fixed action each, for the four rulings that read the Intent (what a
+won Athletics contest does, a potion drink, which dying ally a Medicine check stabilises, Lay on Hands cure or heal).
+Plain, tricky (#172) and negative phrasings. Two arms per item through the real Core rulings: the words (no answer)
+and the focused question (`Pipeline.askRuling`; the words when its odds are unclear). `RPGGen.Eval rulings --repeats
+3 --label <name>`; `rulings --words` is the word arm alone, no model. Gate and baseline:
+`docs/design/rulings-questions.md`.
+
 ### 1c. Ask the DM set (#124; written 10 Dec, before any asker change)
 
 `evals/labelled/ask.json`: 30 questions for the asker (#120's `/ask`), each on a frozen story cut after a page

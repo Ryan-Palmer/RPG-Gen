@@ -4,6 +4,8 @@
 /// a completed quest's XP is in Decide (CompleteQuest).
 module RPGGen.Core.Rulings
 
+open FsToolkit.ErrorHandling
+
 // ---------- a won shove or grapple ----------
 
 let private grappleWords =
@@ -72,20 +74,50 @@ let grappleMinutes = 1
 /// Athletics or Acrobatics); nothing if the loser is not up or already has the condition, or if both are in the party
 /// (a hand up a cliff is not a grapple: `20261210-154227-long-chron`, compass-long seed 2, page 2). A won escape
 /// grapples nobody (#166); freeing the actor is left to the Resolver.
-let contestWon (world: World) (intent: string) (check: CheckKind) (roll: RollResult) =
+/// The condition a contest effect (the contest question's answer, #181) puts on the loser.
+let effectCondition =
+    function
+    | Grapple -> Some Grappled
+    | ShoveDown -> Some Prone
+    | PushAway
+    | NoHold -> None
+
+/// `contestWon` with the contest question's answer (#181): the answer's effect when there is one, else the words'.
+let contestWonWith (answer: RulingAnswer option) (world: World) (intent: string) (check: CheckKind) (roll: RollResult) =
     match check, roll with
     | SkillCheck Athletics, Contested(actorId, _, loserId, _, true) when
         not (List.contains actorId world.Party && List.contains loserId world.Party)
         ->
         match world.Characters.TryFind loserId with
         | Some loser when loser.Life = Alive ->
-            match contestCondition loser intent with
+            let condition =
+                match answer with
+                | Some(ContestAnswer effect) -> effectCondition effect
+                | _ -> contestCondition loser intent
+
+            match condition with
             | Some condition when not (loser.Conditions.ContainsKey condition) ->
                 let minutes = if condition = Grappled then Some grappleMinutes else None
                 Decide.conditionAdded world loser condition minutes
             | _ -> []
         | _ -> []
     | _ -> []
+
+let contestWon world intent check roll = contestWonWith None world intent check roll
+
+/// Whether the contest question is asked for this action (#181): an Athletics contest (a shove or grapple is Athletics)
+/// against someone here who is up, not between two party members (`contestWon`'s own guards, before the dice). The
+/// actor and the loser to be if the actor wins.
+let contestAsked (world: World) (action: PlannedAction) =
+    match action.Kind with
+    | Contest(SkillCheck Athletics, opponentId, _) when
+        not (List.contains action.Actor world.Party && List.contains opponentId world.Party)
+        ->
+        match world.Characters.TryFind action.Actor, world.Characters.TryFind opponentId with
+        | Some actor, Some opponent when opponent.Life = Alive && opponent.Location = actor.Location ->
+            Some(actor, opponent)
+        | _ -> None
+    | _ -> None
 
 // ---------- a drunk potion ----------
 
@@ -129,7 +161,48 @@ let potionHealing (item: Item) =
 /// Greater potion is chosen when the words say "greater", else a plain one first. A drinker at full HP rolls nothing.
 /// Not when the words name someone else here (a potion given to another to drink), nor when they deny the drink or ask
 /// about it ("he will not drink it yet", "is it safe to drink?", #168).
-let drink (rng: Rng) (world: World) (actor: Character) (intent: string) =
+/// The SRD healing potions the actor holds that code can use up (one item, not a stack), each with its size.
+let healingPotions (world: World) (actor: Character) =
+    world.Items.Values
+    |> Seq.filter (fun item ->
+        item.Holder = HeldBy actor.Id && not (item.Tags.Contains "destroyed") && item.Quantity = 1)
+    |> Seq.choose (fun item -> potionHealing item |> Option.map (fun size -> item, size))
+    |> Seq.toList
+
+/// A word for a potion or a drink in the act (the drink question's pre-filter, #181).
+let private potionCue =
+    Cues.wholeWords
+        [ @"potions?"
+          @"vials?"
+          @"flasks?"
+          @"draughts?"
+          @"elixirs?"
+          @"tonics?"
+          @"drinks?"
+          "drank"
+          "drinking"
+          @"quaff\w*"
+          @"swig\w*"
+          @"gulp\w*"
+          "downs"
+          @"sips?" ]
+
+/// Whether the drink question is asked for this action (#181): a no-roll act by someone who holds an SRD healing
+/// potion code can use up, whose words name a potion or a drink. The actor and the potion it would be.
+let drinkAsked (world: World) (action: PlannedAction) =
+    match action.Kind with
+    | NoRoll _ ->
+        world.Characters.TryFind action.Actor
+        |> Option.filter (fun _ -> potionCue.IsMatch action.Intent)
+        |> Option.bind (fun actor ->
+            healingPotions world actor
+            |> List.sortBy (fun (item, _) -> Id.item item.Id)
+            |> List.tryHead
+            |> Option.map (fun (item, _) -> actor, item))
+    | _ -> None
+
+/// `drink` with the drink question's answer (#181): YES drinks, NO does not; without one, the words decide.
+let drinkWith (answer: RulingAnswer option) (rng: Rng) (world: World) (actor: Character) (intent: string) =
     let wantsGreater = intent.ToLowerInvariant().Contains "greater"
 
     // "Mira helps Bram drink her potion": someone else drinks it; left to the Resolver.
@@ -140,12 +213,14 @@ let drink (rng: Rng) (world: World) (actor: Character) (intent: string) =
             && other.Location = actor.Location
             && Cues.namesSomeone other.Name (Id.character other.Id) intent)
 
+    let drunk =
+        match answer with
+        | Some(DrinkAnswer yes) -> yes
+        | _ -> drinks intent && intent.ToLowerInvariant().Contains "potion" && not forSomeoneElse
+
     let potion =
-        if drinks intent && intent.ToLowerInvariant().Contains "potion" && not forSomeoneElse then
-            world.Items.Values
-            |> Seq.filter (fun item ->
-                item.Holder = HeldBy actor.Id && not (item.Tags.Contains "destroyed") && item.Quantity = 1)
-            |> Seq.choose (fun item -> potionHealing item |> Option.map (fun size -> item, size))
+        if drunk then
+            healingPotions world actor
             |> Seq.sortBy (fun (item, size) -> (size = Greater) <> wantsGreater, Id.item item.Id)
             |> Seq.tryHead
         else
@@ -160,6 +235,110 @@ let drink (rng: Rng) (world: World) (actor: Character) (intent: string) =
             | _ -> []
 
         healing @ [ ItemDestroyed(item.Id, drunkReason) ]
+
+let drink rng world actor intent = drinkWith None rng world actor intent
+
+// ---------- the focused questions' verdicts (#181) ----------
+
+/// How sure every option order must be (normalised over the question's answers) for an answer to count: the roll
+/// check's 0.7 (`Mechanics.rollCheckThreshold`). A drink YES uses an item up, so it needs the rest check's 0.8.
+let answerThreshold = 0.7
+
+let drinkThreshold = 0.8
+
+/// The answer every order gives at least `threshold` of the odds, normalised over `answers` (which must hold at
+/// least half the mass in each order). None on any missing odds, no orders, or no answer clear in all of them.
+let verdict (threshold: float) (answers: string list) (odds: Map<string, float> option list) =
+    let normalise (found: Map<string, float>) =
+        let get answer = found.TryFind answer |> Option.defaultValue 0.0
+        let mass = answers |> List.sumBy get
+        if mass < 0.5 then None else Some(fun answer -> get answer / mass)
+
+    match odds |> List.map (Option.bind normalise) |> List.sequenceOptionM with
+    | Some []
+    | None -> None
+    | Some orders ->
+        answers
+        |> List.tryFind (fun answer -> orders |> List.forall (fun probability -> probability answer >= threshold))
+
+/// The contest question's answer words and what each means.
+let contestWords = [ "GRAPPLE", Grapple; "PRONE", ShoveDown; "PUSH", PushAway; "OTHER", NoHold ]
+
+let contestVerdict (odds: Map<string, float> option list) =
+    verdict answerThreshold (List.map fst contestWords) odds
+    |> Option.bind (fun word -> contestWords |> List.tryFind (fst >> (=) word) |> Option.map snd)
+
+/// YES needs `drinkThreshold` in every order (a drink uses the potion up); NO needs `answerThreshold`.
+let drinkVerdict (odds: Map<string, float> option list) =
+    match verdict drinkThreshold [ "YES"; "NO" ] odds, verdict answerThreshold [ "YES"; "NO" ] odds with
+    | Some "YES", _ -> Some true
+    | _, Some "NO" -> Some false
+    | _ -> None
+
+let cureVerdict (odds: Map<string, float> option list) =
+    match verdict answerThreshold [ "CURE"; "HEAL" ] odds with
+    | Some "CURE" -> Some true
+    | Some "HEAL" -> Some false
+    | _ -> None
+
+/// The tend question's answer words: each dying ally's first name in capitals, then OTHER (no single one of them).
+/// None when two words would read alike in the first-token odds (one starts with another's first two letters, or a
+/// name has anything but letters): then the words decide, as before.
+let tendWords (dying: Character list) =
+    let words =
+        (dying
+         |> List.map (fun character ->
+             (character.Name.Split(' ', System.StringSplitOptions.RemoveEmptyEntries)
+              |> Array.tryHead
+              |> Option.defaultValue ""
+              |> _.ToUpperInvariant()),
+             Some character.Id))
+        @ [ "OTHER", None ]
+
+    let clash (first: string) (second: string) =
+        first.Length < 2 || second.Length < 2 || first.StartsWith(second.Substring(0, 2))
+
+    let alike =
+        words
+        |> List.indexed
+        |> List.exists (fun (index, (word, _)) ->
+            words
+            |> List.indexed
+            |> List.exists (fun (other, (another, _)) -> index <> other && clash word another))
+
+    if alike || words |> List.exists (fun (word, _) -> not (word |> Seq.forall System.Char.IsLetter)) then
+        None
+    else
+        Some words
+
+let tendVerdict (words: (string * CharacterId option) list) (odds: Map<string, float> option list) =
+    verdict answerThreshold (List.map fst words) odds
+    |> Option.bind (fun word -> words |> List.tryFind (fst >> (=) word) |> Option.map snd)
+
+/// Whether the tend question is asked for this action (#181): a Medicine check by someone with two or more dying
+/// allies here (with one, it is that one), whose names read apart (`tendWords`). The actor, the dying and the words.
+let tendAsked (world: World) (action: PlannedAction) =
+    match action.Kind with
+    | Check(_, SkillCheck Medicine, _, _) ->
+        world.Characters.TryFind action.Actor
+        |> Option.bind (fun actor ->
+            match Decide.dyingNear world actor with
+            | dying when dying.Length >= 2 -> tendWords dying |> Option.map (fun words -> actor, dying, words)
+            | _ -> None)
+    | _ -> None
+
+/// Whether the cure question is asked for this action (#181): Lay on Hands on someone Poisoned (the actor when no
+/// target is given). The actor and the one touched.
+let cureAsked (world: World) (action: PlannedAction) =
+    match action.Kind with
+    | UseFeature(feature, target) when Id.feature feature = "lay-on-hands" ->
+        match world.Characters.TryFind action.Actor with
+        | Some actor ->
+            world.Characters.TryFind(target |> Option.defaultValue actor.Id)
+            |> Option.filter (fun touched -> touched.Conditions.ContainsKey Poisoned)
+            |> Option.map (fun touched -> actor, touched)
+        | None -> None
+    | _ -> None
 
 // ---------- SRD gear at its SRD price ----------
 
