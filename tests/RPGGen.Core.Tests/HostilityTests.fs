@@ -24,11 +24,11 @@ let tests =
               Expect.isTrue (Hostility.calm [ act (NoRoll "talking") ]) "no roll"
 
               Expect.isTrue
-                  (Hostility.calm [ act (Check("asks", SkillCheck Persuasion, Medium, Normal)) ])
+                  (Hostility.calm [ act (Check("asks", SkillCheck Persuasion, Medium, Normal, None)) ])
                   "social check"
 
               Expect.isFalse
-                  (Hostility.calm [ act (Check("climbs", SkillCheck Athletics, Medium, Normal)) ])
+                  (Hostility.calm [ act (Check("climbs", SkillCheck Athletics, Medium, Normal, None)) ])
                   "risky check"
 
               Expect.isFalse

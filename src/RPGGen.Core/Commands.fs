@@ -454,7 +454,7 @@ let private check (world: World) (actor: Character) (phrase: string) =
         action
             who.Id
             $"{who.Name} makes a {skillName skill} check"
-            (Check($"the player asked for a {skillName skill} check", SkillCheck skill, Medium, Normal))
+            (Check($"the player asked for a {skillName skill} check", SkillCheck skill, Medium, Normal, None))
 
     let forSomeone =
         firstSplit "for" phrase (fun (skillSaid, whoSaid) ->

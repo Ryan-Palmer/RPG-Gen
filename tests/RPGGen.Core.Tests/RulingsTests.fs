@@ -167,7 +167,7 @@ let tests =
               let intent = "Bram grapples the wolf with his free hand"
               let grapple = act bramId intent (Contest(athletics, wolfId, athletics))
               let answered effect = RulingAnswers.none.Add((bramId, intent), ContestAnswer effect)
-              let play answers = Mechanics.runAnswered answers (Rng.fixedRolls [ 20; 1 ]) world [ grapple ]
+              let play answers = Mechanics.runAnswered None answers (Rng.fixedRolls [ 20; 1 ]) world [ grapple ]
 
               let conditions (outcome: Mechanics.Outcome) =
                   outcome.Events
@@ -181,7 +181,7 @@ let tests =
               Expect.isEmpty (conditions (play (answered PushAway))) "PUSH"
               Expect.isEmpty (conditions (play (answered NoHold))) "OTHER"
 
-              let lost = Mechanics.runAnswered (answered Grapple) (Rng.fixedRolls [ 1; 20 ]) world [ grapple ]
+              let lost = Mechanics.runAnswered None (answered Grapple) (Rng.fixedRolls [ 1; 20 ]) world [ grapple ]
               Expect.isEmpty (conditions lost) "a lost contest does nothing, whatever the answer"
           }
 
@@ -210,7 +210,7 @@ let tests =
               let potion = ItemId "potion-of-healing"
               let far = act miraId "Mira doesn't wait and drinks her potion" (NoRoll "safe")
               let answered yes = RulingAnswers.none.Add((miraId, far.Intent), DrinkAnswer yes)
-              let drunk answers = (Mechanics.runAnswered answers (Rng.fixedRolls [ 3; 4 ]) stocked [ far ]).Events
+              let drunk answers = (Mechanics.runAnswered None answers (Rng.fixedRolls [ 3; 4 ]) stocked [ far ]).Events
 
               Expect.isEmpty (drunk RulingAnswers.none) "the words read a far 'not' (#172)"
               Expect.contains (drunk (answered true)) (ItemDestroyed(potion, Rulings.drunkReason)) "YES"

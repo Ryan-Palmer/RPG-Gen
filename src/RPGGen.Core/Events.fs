@@ -70,3 +70,8 @@ type Event =
     | FeatureEnded of who: CharacterId * effect: FeatureEffect * reason: string
     /// Temporary Hit Points (Wild Shape, #27): the new total replaces a lower one; they never stack.
     | TemporaryHpGained of who: CharacterId * amount: int * hp: Hp // hp after
+    // Sticky DCs (#135, docs/design/sticky-dcs.md).
+    /// A check was rolled against an obstacle that had no DC for this kind of check: this one now stands.
+    | DcSet of SetDc
+    /// The obstacle changed (Obstacles.forgotten decides when): every DC set on it is dropped.
+    | DcsForgotten of against: Obstacle

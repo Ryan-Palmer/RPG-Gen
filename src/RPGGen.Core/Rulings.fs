@@ -319,7 +319,7 @@ let tendVerdict (words: (string * CharacterId option) list) (odds: Map<string, f
 /// allies here (with one, it is that one), whose names read apart (`tendWords`). The actor, the dying and the words.
 let tendAsked (world: World) (action: PlannedAction) =
     match action.Kind with
-    | Check(_, SkillCheck Medicine, _, _) ->
+    | Check(_, SkillCheck Medicine, _, _, _) ->
         world.Characters.TryFind action.Actor
         |> Option.bind (fun actor ->
             match Decide.dyingNear world actor with

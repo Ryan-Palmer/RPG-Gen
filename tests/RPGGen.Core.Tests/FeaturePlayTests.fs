@@ -284,7 +284,7 @@ let pages =
               Expect.isFalse (cured (run [] poisoned [ touch ])) "no poison word: the words heal"
 
               Expect.isTrue
-                  (cured (Mechanics.runAnswered (answered true) (Rng.fixedRolls []) poisoned [ touch ]))
+                  (cured (Mechanics.runAnswered None (answered true) (Rng.fixedRolls []) poisoned [ touch ]))
                   "CURE"
 
               let poisonWords =
@@ -293,7 +293,10 @@ let pages =
 
               let heal = RulingAnswers.none.Add((pell, poisonWords.Intent), CureAnswer false)
               Expect.isTrue (cured (run [] poisoned [ poisonWords ])) "a poison word: the words cure"
-              Expect.isFalse (cured (Mechanics.runAnswered heal (Rng.fixedRolls []) poisoned [ poisonWords ])) "HEAL"
+
+              Expect.isFalse
+                  (cured (Mechanics.runAnswered None heal (Rng.fixedRolls []) poisoned [ poisonWords ]))
+                  "HEAL"
           }
 
           test "Bardic Inspiration gives a die, and the holder's failed check spends it" {
@@ -307,7 +310,7 @@ let pages =
               Expect.isTrue (Active.has (Inspired(0, lyra)) (who miraId inspired.World)) "Mira holds a die"
 
               // d20 2 + Athletics 1 against DC 15 fails; the die (a 6) is added: still short, and spent.
-              let check = Check("a hard climb", SkillCheck Athletics, Medium, Normal)
+              let check = Check("a hard climb", SkillCheck Athletics, Medium, Normal, None)
               let climbed = run [ 2; 6 ] inspired.World [ act miraId "Mira climbs" check ]
 
               match climbed.Rolls with
@@ -680,7 +683,10 @@ let rounds =
                       (dice [ miraId, [ 10; 6 ]; wolfId, [ 2; 2 ] ])
                       Set.empty
                       arena
-                      [ act miraId "Mira vaults the rocks" (Check("a hard vault", SkillCheck Athletics, Medium, Normal))
+                      [ act
+                            miraId
+                            "Mira vaults the rocks"
+                            (Check("a hard vault", SkillCheck Athletics, Medium, Normal, None))
                         wolfBites miraId ]
 
               match outcome.Rolls |> List.head with

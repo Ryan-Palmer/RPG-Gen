@@ -871,7 +871,7 @@ module Combat =
         | NoRoll _ -> add state (Unrolled actor.Id) []
         | Impossible reason -> add state (Refused(actor.Id, reason)) []
         | TakeRest _ -> add state (Refused(actor.Id, "there is no resting in a fight")) []
-        | Check(reason, check, difficulty, advantage) ->
+        | Check(reason, check, difficulty, advantage, _) ->
             let roll, inspired = Mechanics.rollCheck rng world actor check difficulty advantage
             // A Medicine check can stabilise a dying companion (#26).
             // A Strength or Dexterity check frees a Grappled or Restrained actor (#138): the turn's action.

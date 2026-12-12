@@ -86,7 +86,7 @@ let ruled (answer: RulingAnswer option) (item: Item) =
                 |> List.exists _.IsItemDestroyed
 
             if drunk then "drink" else "no-drink"
-        | "stabilise", Check(reason, check, _, _) ->
+        | "stabilise", Check(reason, check, _, _, _) ->
             Decide.stabiliseWith
                 answer
                 world
@@ -140,7 +140,7 @@ let probes =
           "lantern-dying"
           "odo"
           "Odo kneels between the two fallen men and bandages Garrick's leg"
-          (Check("stopping a dying friend's bleeding", SkillCheck Medicine, Easy, Normal))
+          (Check("stopping a dying friend's bleeding", SkillCheck Medicine, Easy, Normal, None))
       item
           "cure"
           "lantern-poisoned"
