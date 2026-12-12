@@ -288,6 +288,83 @@ let pictureCast (args: string list) =
     }
 
 /// `set`: the set file's name (ResolverSet.setName).
+/// The rulings set (#181, docs/design/rulings-questions.md): each item's ruling by its words and by its question
+/// (`Pipeline.askRuling`). `--words`: the words alone, no model (the baseline). `--cure`: ask the cure question too
+/// (play never asks it, Ryan 12 Dec; without the flag Lay on Hands items score the words in both arms).
+let rulingsLabelled (args: string list) =
+    task {
+        let repeats = flag "--repeats" args |> Option.map int |> Option.defaultValue 3
+        let label = flag "--label" args |> Option.defaultValue "rulings"
+        let cure = List.contains "--cure" args
+
+        let setFile =
+            match flag "--set" args with
+            | Some set -> $"rulings-{set}.json"
+            | None -> "rulings.json"
+
+        let items =
+            if List.contains "--probe" args then
+                RulingsSet.probes
+            else
+                RulingsSet.load (Path.Combine(repoRoot, "evals", "labelled", setFile))
+
+        match RulingsSet.problems items with
+        | _ :: _ as problems ->
+            problems |> List.iter (eprintfn "%s")
+            return 2
+        | [] when List.contains "--words" args ->
+            RulingsSet.lines (RulingsSet.wordsOnly items) |> List.iter (printfn "%s")
+            return 0
+        | [] ->
+            use http = Cassette.httpClient Cassette.Live
+            let engine = Pipeline.create http Llm.defaults
+            let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
+            let folder = Path.Combine(repoRoot, "evals", "runs", runId)
+            Directory.CreateDirectory folder |> ignore
+            let! mode = ModelGuard.detect "before the run"
+            let! model = Runner.loadedModel http
+            printfn "rulings run %s (%s): %d items x %d repeats; model %A" runId setFile items.Length repeats model
+
+            let ask world (action: RPGGen.Core.PlannedAction) =
+                task {
+                    do! ModelGuard.ensure (ModelGuard.live mode) $"before a ruling question: {action.Intent}"
+                    return! Pipeline.askRulingWith cure engine world action Threading.CancellationToken.None
+                }
+
+            let! outcomes = RulingsSet.run ask items repeats (printfn "%s")
+
+            if List.contains "--probe" args then
+                for outcome in outcomes do
+                    printfn "%s: %s" outcome.Item.Ruling (RulingsSet.oddsText outcome.Odds)
+
+
+            for outcome in outcomes do
+                File.AppendAllText(Path.Combine(folder, "outcomes.jsonl"), Json.serialize outcome + "\n")
+
+            let report =
+                {| RunId = runId
+                   Repeats = repeats
+                   Settings = ModelGuard.recorded mode
+                   Summary = RulingsSet.summarise outcomes |}
+
+            File.WriteAllText(
+                Path.Combine(folder, "summary.json"),
+                JsonSerializer.Serialize(report, Runner.reportOptions)
+            )
+
+            printfn ""
+            RulingsSet.lines outcomes |> List.iter (printfn "%s")
+            printfn "written: %s" folder
+            return 0
+    }
+
+/// A play script's inputs: one per line, blank lines skipped.
+let private scriptLines (file: string) =
+    File.ReadAllLines file
+    |> Array.map _.Trim()
+    |> Array.filter (fun line -> line <> "")
+    |> List.ofArray
+
 let resolverLabelled (set: string) (args: string list) =
     task {
         let repeats = flag "--repeats" args |> Option.map int |> Option.defaultValue 3
@@ -370,15 +447,11 @@ let main argv =
     | [ "play"; "--skirmish" ] -> wait (Play.run Cassette.Live stories Samples.skirmishSetup Samples.skirmishScript)
     | [ "play"; "--skirmish"; "--record"; folder ] ->
         wait (Play.run (Cassette.Record folder) stories Samples.skirmishSetup Samples.skirmishScript)
-    // A one-off script on the compass opening: one input per line (not an eval; for checking a flow by eye).
-    | [ "play"; "--script"; file ] ->
-        let lines =
-            File.ReadAllLines file
-            |> Array.map _.Trim()
-            |> Array.filter (fun line -> line <> "")
-            |> List.ofArray
-
-        wait (Play.run Cassette.Live stories [] lines)
+    // A one-off script on the compass opening (or, with --skirmish, the skirmish's beach with two wolves): one input
+    // per line (not an eval; for checking a flow by eye).
+    | [ "play"; "--script"; file ] -> wait (Play.run Cassette.Live stories [] (scriptLines file))
+    | [ "play"; "--skirmish"; "--script"; file ] ->
+        wait (Play.run Cassette.Live stories Samples.skirmishSetup (scriptLines file))
     // Rename a cassette's entries to the current key of their recorded requests (after a change to Cassette.key).
     | [ "cassette"; "rekey"; folder ] ->
         match Cassette.rekey folder with
@@ -651,6 +724,7 @@ let main argv =
             2
     | "ask-labelled" :: rest -> wait (askLabelled rest)
     | "cast" :: rest -> wait (pictureCast rest)
+    | "rulings" :: rest -> wait (rulingsLabelled rest)
     | "resolver-labelled" :: rest ->
         match ResolverSet.setName (flag "--set" rest) with
         | Ok set -> wait (resolverLabelled set rest)

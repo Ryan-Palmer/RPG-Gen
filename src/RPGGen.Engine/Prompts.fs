@@ -632,6 +632,70 @@ let ownerQuestion (actor: string) (thing: string) (input: string) (order: string
     let words = String.Join(", ", order)
     $"Sentence: {input}\nWhose is the {thing} in this sentence?\n{lines}\nAnswer with one word: {words}."
 
+// ---------- The rulings' focused questions (#181, docs/design/rulings-questions.md) ----------
+// Each sees one action's Intent (what the ruling reads) and a few facts code knows, never the state slice. Asked in
+// two option orders (forward and reversed); odds from logprobs (Llm.firstWordOdds), verdicts in Core/Rulings.fs.
+// Worded after the frozen set evals/labelled/rulings.json was written.
+
+/// The options in this order: "WORD: meaning" lines and the "A, B or C" list.
+let private rulingLines (order: (string * string) list) =
+    let lines = order |> List.map (fun (word, meaning) -> $"{word}: {meaning}") |> String.concat "\n"
+    lines, order |> List.map fst |> String.concat ", "
+
+/// The two orders a ruling question is asked in.
+let rulingOrders (options: (string * string) list) = [ options; List.rev options ]
+
+let contestRule =
+    "You help run a D&D 5e storybook game. When a character wins a contest of Athletics against a creature, the rules let them grapple it (hold it so it cannot move away), shove it to the ground (it falls prone), or shove it about five feet away. Many Athletics contests do none of these: a race, a climb, a tug of war over a thing, breaking free of a hold, pushing past someone, a friendly match."
+
+/// What a won Athletics contest does to its loser: GRAPPLE, PRONE, PUSH or OTHER (Rulings.contestWords).
+let contestOptions (actor: string) (loser: string) =
+    [ "GRAPPLE", $"{actor} grabs and holds {loser}"
+      "PRONE", $"{loser} ends up down on the ground"
+      "PUSH", $"{loser} is pushed away but stays on its feet"
+      "OTHER", "none of these" ]
+
+let contestQuestion (intent: string) (actor: string) (loser: string) (order: (string * string) list) =
+    let lines, words = rulingLines order
+    $"Action: {intent}\nIf {actor} wins, what does this action do to {loser}?\n{lines}\nAnswer with one word: {words}."
+
+let drinkRule =
+    "You help run a D&D 5e storybook game. You read one action and say whether the character drinks a potion during that action itself."
+
+let drinkOptions (actor: string) (potion: string) =
+    [ "YES", $"{actor} drinks the {potion} in this action"
+      "NO", $"{actor} does not drink it in this action" ]
+
+let drinkQuestion (intent: string) (actor: string) (potion: string) (order: (string * string) list) =
+    let lines, words = rulingLines order
+    $"Action: {intent}\n{actor} carries a {potion}. Does {actor} drink it now?\n{lines}\nAnswer with one word: {words}."
+
+let tendRule =
+    "You help run a D&D 5e storybook game. A Medicine check can stop one dying creature from dying. You read one action and say which dying character the healer tends."
+
+/// The dying (each by its tend word, Rulings.tendWords, with its name and concept), then OTHER.
+let tendOptions (dying: Character list) (words: (string * CharacterId option) list) =
+    words
+    |> List.map (fun (word, id) ->
+        match id |> Option.bind (fun id -> dying |> List.tryFind (fun character -> character.Id = id)) with
+        | Some character -> word, $"{character.Name}, {character.Concept}"
+        | None -> word, "nobody in particular, several at once, or someone else")
+
+let tendQuestion (intent: string) (healer: string) (order: (string * string) list) =
+    let lines, words = rulingLines order
+    $"Action: {intent}\nWhom does {healer} tend in this action?\n{lines}\nAnswer with one word: {words}."
+
+let cureRule =
+    "You help run a D&D 5e storybook game. A paladin's Lay on Hands either restores hit points or, instead, ends the Poisoned condition. You read one action and say which the paladin means to do."
+
+let cureOptions (touched: string) =
+    [ "POISON", $"end {touched}'s poisoning"; "HEAL", $"restore {touched}'s hit points" ]
+
+let cureQuestion (intent: string) (paladin: string) (touched: string) (hurt: bool) (order: (string * string) list) =
+    let lines, words = rulingLines order
+    let state = if hurt then "poisoned and hurt" else "poisoned"
+    $"Action: {intent}\n{touched} is {state}. What does {paladin}'s Lay on Hands do?\n{lines}\nAnswer with one word: {words}."
+
 /// The hostile question (9 Dec, spikes/phase1/hostile_odds.fsx): on a calm page (talk or no-roll acts) the
 /// Resolver often brings on everyday people as Hostile (the Chapel Keeper answering his door). Asked about each
 /// non-player it creates Hostile on such a page, from the page's beat only. Two orders.

@@ -35,6 +35,7 @@
     <Compile Include="RecallEvalTests.fs" />
     <Compile Include="LatencyTests.fs" />
     <Compile Include="PictureCastTests.fs" />
+    <Compile Include="RulingsSetTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 
