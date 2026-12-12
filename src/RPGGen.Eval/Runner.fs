@@ -450,6 +450,8 @@ let overall (runs: StoryRun list) =
         ratio
             (total (fun story -> story.Repetition.RepeatedAcross))
             (total (fun story -> story.Repetition.PhrasesAcross))
+       // Far reuse (#31; docs/evals.md "Repetition"): phrases found on pages more than Metrics.farGap back.
+       FarReuse = ratio (total (fun story -> story.FarReuse.Reused)) (total (fun story -> story.FarReuse.Phrases))
        RepetitionWithin =
         ratio
             (total (fun story -> story.Repetition.RepeatedWithin))

@@ -184,7 +184,7 @@ Metrics:
   a number plus "damage", armour class, "level 3", natural 1/20). Ordinary words like "roll" don't count.
 - `LengthOk`: pages of 90–160 words; `WordsMedian`.
 - `EchoMean`: mean share of a page's 4-word phrases already used in the previous 8 pages.
-- `RepetitionAcross`, `RepetitionWithin`, `RepetitionTop` (#33): see "Repetition" below. Information only.
+- `RepetitionAcross`, `RepetitionWithin`, `FarReuse`, `RepetitionTop` (#33, #31): see "Repetition" below. Information only.
 - `Stalls`, `StalledPages`, `StuckPages` and friends (#122): see "Stalled scenes" below. Information only.
 - Story-quality judge scores (#33), added to the scorecard by `judge-story`: see "Story-quality judge" below.
   Information only.
@@ -234,6 +234,10 @@ counts as already read.
   (`EchoMean` looks back 8 pages only). Pooled over stories as repeated / phrases.
 - `RepetitionWithin`: of the phrase occurrences on a scored page, the share that are a second or later use on that
   same page.
+- `FarReuse` (#31, 12 Dec): of the distinct phrases on each scored page that has a page more than 3 pages back
+  (`Metrics.farGap`), the share found in the beat or narration of any such page: old prose coming back. Nearer pages
+  are left out because the slice still shows their lines. It is the mark retrieval must not raise (#31's first gate
+  failed on the same reuse, measured then by a throwaway script). Pooled as reused / phrases.
 - `RepetitionTop`: up to 10 phrases used on the most scored pages (summed over stories, with `Stories` = how many
   stories used it), pages-then-alphabetical. Per story, the same list is in `Metrics.Repetition.Top`.
 

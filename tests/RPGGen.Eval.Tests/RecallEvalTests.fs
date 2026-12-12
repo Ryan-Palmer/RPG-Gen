@@ -178,6 +178,35 @@ let tests =
               Expect.floatClose Accuracy.high recall.Seconds.P50 0.025 "the page with no candidate is not timed"
           }
 
+          test "far reuse: a phrase from a page more than 3 back counts, from a nearer page it does not" {
+              let told (number: int) (beat: string) (narration: string) =
+                  { page number "" beat [] with
+                      Narration = narration }
+
+              let echo = "the brass compass spun wildly"
+
+              let pages =
+                  [ told 0 "" "The story began on the beach."
+                    told 1 $"Mira found {echo}." "Mira searched the wreck."
+                    told 2 "" "Rain fell on the grey harbour."
+                    told 3 "" "A gull cried over the quay."
+                    told 4 "" "The ferry bell rang twice."
+                    told 5 "" $"Again {echo} in her hand."
+                    told 6 "" $"Bram watched as {echo} once more." ]
+
+              let turns index = index > 0
+              let result = Metrics.farReuse pages turns
+              let alone = Metrics.farReuse (pages |> List.truncate 5) turns
+
+              Expect.equal alone.Reused 0 "nothing on pages 1 to 4 comes from more than 3 pages back"
+              Expect.isGreaterThan result.Reused 0 "page 5 echoes page 1's beat"
+
+              let onlySix = Metrics.farReuse pages (fun index -> index = 6)
+              let onlyFive = Metrics.farReuse pages (fun index -> index = 5)
+              Expect.equal onlySix.Reused onlyFive.Reused "page 6 is 5 pages after page 1, page 5 four: both far"
+              Expect.equal (result.Reused) (onlyFive.Reused + onlySix.Reused) "pages 1 to 4 add nothing"
+          }
+
           test "a question's query: its text, and for a choice the two names in alphabetical order" {
               Expect.equal
                   (Quiz.queryOf (
