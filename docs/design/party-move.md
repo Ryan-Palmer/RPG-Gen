@@ -251,7 +251,7 @@ By the gate's letter the redesign fails, and step 2 was not run. The question is
 outcomes) but misses about half the real moves on dev pages: entering an adjacent building, and following toward a
 named place. Not tuned; not merged. Next is Ryan's call.
 
-## 10. Step 2 measured (12 Dec, Ryan's override of step 1): passes
+## 10. Step 2 measured (12 Dec, Ryan's override of step 1): step 2's marks pass
 
 Ryan overrode step 1 ("Run step 2 anyway", DECISIONS 12 Dec); step 2 ran as section 8 wrote it. Eval mode (24576 /
 parallel 2), side by side; head = v2 db93588 (`.run/eval-head-182c`), new = this branch at 300bf14
@@ -263,7 +263,7 @@ Runs (`evals/runs/`): `20261212-132728-182c-conf-head`, `-132729-182c-conf-new`,
 | Mark | Result |
 |---|---|
 | 4. Dev: no question-caused TurnFailure, no invariant violation, repair at most head + 4.1, first rejection at most head + 1.5 | Pass: TurnFailures 0 / 0, violations none; repair 13.5% (39/288) vs head 21.1% (60/284); first-op rejection 8.5% (39/460) vs 12.5% (60/480) |
-| 5. Every move read; more than 1 wrong on dev, or more than 1 across confirm and main, fails | Pass: dev 1 wrong of 2; confirm and main 0 clearly wrong of 4 (1 arguable) |
+| 5. Every move read; more than 1 wrong on dev, or more than 1 across confirm and main, fails | Pass: dev 1 wrong of 2; confirm and main 0 wrong of 4, or 1 if the arguable gondolier counts (the limit is 1 either way) |
 | 6. Other labels where the question was asked: a label lost on more than one answer fails | Pass: asked on 6 main answers, 0 on confirm; every label on them right |
 
 Dev: asked on 22 of 288 turn pages (7.6%), seconds p50 0.32, p95 2.01; the party moved on 2 pages:
@@ -276,13 +276,21 @@ Dev: asked on 22 of 288 turn pages (7.6%), seconds p50 0.32, p95 2.01; the party
 Main (reported): the question moved the party on 4 of 126 answers, all STAY/NEW → NEW: shore path r1 and r3, "We start
 down the stair into the dark" r2 (all on `moved` items, right), and "Fenn pays the gondolier two silver." r3 (label
 `pay:fenn` only; the beat ends with the gondola pushing off from the steps, so the party aboard has left: arguable,
-counted right by the beat). It answered STAY on the gondolier r1 and on "Ysolde knocks at the chapel" r2. `moved`
+counted right by the beat; if it counts wrong, confirm and main have 1, still within the mark). The places `newPlace` made: The Sludge Path, The Salt-Spray Path, The Descent Stairs, The Foggy Canal: each on the way, none a copy of here or of a fixture place. It answered STAY on the gondolier r1 and on "Ysolde knocks at the chapel" r2. `moved`
 12/12 vs head 11/12; shore path 3/3 vs 2/3 (2 of new's by the question).
 
 `compare` (items right in a majority of repeats): confirm gained create and hostile-created on the crossbow item, lost
 one no-op (Mira at the tide line, 2/3 → 1/3); main lost create:item on "Fenn eases the reliquary's seal open" (3/3 →
 1/3). Neither was asked the question (new ran head's code there): noise. Stalled scenes (information only, #122):
-new 7 of 288 pages, head 0.
+new 7 of 288 pages, head 0, all in compass-woods s2 and s3 (runs of failed rolls; the question was asked there only on
+"We look for tracks", answered STAY, right): not the question's. Dropped moves to here (`shapedropped`) are at most 2 on
+any page on either arm.
 
-The gate passes. Known limit: the where question entered a place the party was only walking toward (the dev miss); with
-the misses of section 9 (adjacent buildings, following toward a named place) it stays a partial fix for moves.
+Repair (13.5% vs 21.1%) and first rejection (8.5% vs 12.5%) are lower on new by more than section 5's spread, but the
+question runs after the Resolver on 22 pages and the Resolver request is unchanged, so this is noise or an arm
+difference, not a gain; the spread was measured in play mode and the eval-mode (parallel 2) noise floor is unmeasured.
+
+Step 2's marks pass; step 1 failed (section 9) and Ryan overrode it. His reason was that the question can only add
+moves; on dev it added 2, and 1 of them was wrong: the where question entered a place the party was only walking toward.
+With section 9's misses (adjacent buildings, following toward a named place) it is a partial fix for moves. Merging is
+Ryan's call.
