@@ -94,7 +94,7 @@ let tests =
               check (Schema.forType<Interpretation> ids |> parse)
           }
 
-          test "a new character's stat block and a new item's SRD key are enums from the SRD, with none (#184)" {
+          test "a new character's stat block is an enum from the SRD, with none; a new item's SRD key stays free (#184)" {
               let resolution = Schema.forType<Resolution> ids |> parse
 
               // The op case's body: the object under the case name (`{"CreateItem": {...}}`).
@@ -120,9 +120,9 @@ let tests =
               let srdKey = field "CreateItem" "SrdKey"
               Expect.equal ((nonNull statBlock["type"]).GetValue<string>()) "string" "a plain string enum"
               Expect.equal (enumValues statBlock) (Srd.statBlockKeys @ [ "none" ]) "every stat block, then none"
-              Expect.equal (enumValues srdKey) (Srd.itemKeys @ [ "none" ]) "weapons, armour, priced gear, then none"
               Expect.isFalse (statBlock.ToJsonString().Contains "null") "no null for the stat block"
-              Expect.isFalse (srdKey.ToJsonString().Contains "null") "no null for the key"
+              // Ryan, 12 Dec: StatBlock list only (an SrdKey enum moved gear onto "none" and lost #133's pricing).
+              Expect.isFalse (srdKey.ToJsonString().Contains "\"enum\"") "the item key is not an enum"
           }
 
           test "every stat-block key the Resolver prompt names is in the enum (#184)" {
@@ -142,25 +142,7 @@ let tests =
               for key in named do
                   Expect.contains (Srd.statBlockKeys @ [ Srd.noKey ]) key key
 
-              for key in [ "longsword"; "dagger"; "shortbow"; "leather-armor"; "chain-mail"; "shield" ] do
-                  Expect.stringContains Prompts.resolver key key
-                  Expect.contains Srd.itemKeys key key
-
-              // The schema is not in the prompt: the model learns gear keys and "none" only from this line. Naming
-              // no gear key made it key every torch "none" (#184 iteration 1).
-              Expect.stringContains Prompts.resolver "take SrdKey none" "none for items"
-
-              let gearNamed =
-                  System.Text.RegularExpressions.Regex
-                      .Match(Prompts.resolver, @"Gear the SRD sells takes its key too\s+\(([^)]*)\)")
-                      .Groups[1].Value.Split(',')
-                  |> Array.map _.Trim()
-                  |> Array.toList
-
-              Expect.isGreaterThan gearNamed.Length 3 "the gear keys were found"
-
-              for key in gearNamed do
-                  Expect.contains Srd.gearKeys key key
+              Expect.isFalse (Prompts.resolver.Contains "SrdKey none") "the item line is v2's"
           }
 
           test "the attack question offers its own lists, with NOBODY, IMPROVISED and UNARMED last (#180)" {

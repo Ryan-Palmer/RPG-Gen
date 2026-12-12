@@ -37,7 +37,7 @@ type NewItem =
     { Name: string
       Description: string
       Category: ItemCategory
-      SrdKey: string option // a weapon's, armour's or priced gear's SRD key, or "none" (`Srd.itemKeys`, #184)
+      SrdKey: string option // for a weapon or armour: its SRD key ("longsword", "chain-mail", "shield")
       ValueCp: int option // for treasure
       Destination: Destination
       Quantity: int }

@@ -19,7 +19,7 @@ let private madeAs (events: Event list) =
         | CharacterCreated character -> character.StatBlock
         | _ -> None)
 
-/// The Resolver's key enums (#184): the lists the schema offers, and how code reads what it writes.
+/// The Resolver's stat-block enum (#184): the list the schema offers, and how code reads what it writes.
 [<Tests>]
 let tests =
     testList
@@ -30,37 +30,7 @@ let tests =
               Expect.isFalse (Srd.statBlockKeys |> List.contains Srd.noKey) "none is not a key"
           }
 
-          test "the item keys are weapons, armour and priced gear, once, and none is not one" {
-              Expect.equal (Srd.itemKeys |> List.distinct) Srd.itemKeys "no repeats"
-              Expect.isFalse (Srd.itemKeys |> List.contains Srd.noKey) "none is not a key"
-
-              for weapon in Srd.weapons do
-                  Expect.contains Srd.itemKeys weapon.Key weapon.Key
-
-              for armour in Srd.armor do
-                  Expect.contains Srd.itemKeys armour.Key armour.Key
-
-              for key in [ "torch"; "rope"; "rations"; "hooded-lantern"; "backpack"; "iron-spikes"; "alchemist's-fire" ] do
-                  Expect.contains Srd.gearKeys key key
-
-              for key in [ "longsword"; "light-crossbow"; "chain-mail"; "shield" ] do
-                  Expect.isFalse (Srd.gearKeys |> List.contains key) $"{key} is not gear"
-          }
-
-          test "every gear key reads back as its price, and iron spikes as a bundle" {
-              for key in Srd.gearKeys do
-                  Expect.isSome (Srd.priceOfKey key) key
-
-              for key in Srd.itemKeys do
-                  Expect.isSome (Srd.priceOfKey key) $"{key} has a price"
-
-              Expect.equal (Srd.bundleOf "iron-spikes") 10 "ten to a bundle"
-          }
-
-          test "the keys the Resolver failed with in the #179 runs are in neither list" {
-              for key in [ "null"; "thug"; "giant-crab"; "crossbow"; "commoner"; "none" ] do
-                  Expect.isFalse (Srd.itemKeys |> List.contains key) $"item {key}"
-
+          test "the keys the Resolver failed with in the #179 runs are not stat blocks" {
               for key in [ "null"; "thug"; "giant-crab"; "none" ] do
                   Expect.isFalse (Srd.statBlockKeys |> List.contains key) $"stat block {key}"
           }
@@ -80,40 +50,4 @@ let tests =
               Expect.isError
                   (Decide.decide (ctx [ 4 ]) world (CreateItem(item ItemCategory.Weapon (Some "crossbow"))))
                   "crossbow"
-          }
-
-          test "an item with none: gear and treasure are made; a weapon or armour still needs a key" {
-              Expect.isOk (Decide.decide (ctx [ 4 ]) world (CreateItem(item ItemCategory.Gear (Some Srd.noKey)))) "gear"
-
-              Expect.isOk
-                  (Decide.decide (ctx [ 4 ]) world (CreateItem(item ItemCategory.Treasure (Some Srd.noKey))))
-                  "treasure"
-
-              Expect.isError
-                  (Decide.decide (ctx [ 4 ]) world (CreateItem(item ItemCategory.Weapon (Some Srd.noKey))))
-                  "weapon"
-
-              Expect.isError
-                  (Decide.decide (ctx [ 4 ]) world (CreateItem(item ItemCategory.Armor (Some Srd.noKey))))
-                  "armour"
-
-              Expect.isOk
-                  (Decide.decide (ctx [ 4 ]) world (CreateItem(item ItemCategory.Weapon (Some "light-crossbow"))))
-                  "a real key"
-          }
-
-          test "a bought thing keyed none is priced by its name" {
-              let torches =
-                  { item ItemCategory.Gear (Some Srd.noKey) with
-                      Name = "Torch"
-                      Destination = Destination "mira"
-                      Quantity = 6 }
-
-              let ops, _ =
-                  Rulings.fixPrices
-                      world
-                      "Mira buys torches"
-                      [ CreateItem torches; ChangeGold(CharacterId "mira", -100) ]
-
-              Expect.equal ops [ CreateItem torches; ChangeGold(CharacterId "mira", -6) ] "6 torches at 1 CP"
           } ]

@@ -197,9 +197,9 @@ let private visible (scope: Scope) (unionCase: UnionCaseInfo) =
 /// Free-string fields the grammar keeps to SRD data (#184), by record type and field name: the keys, then the none
 /// word (`Srd.noKey`; no JSON null, since given a free string the Resolver wrote the string "null"). The F# field stays
 /// `string option`, so stored answers read as before and code still checks the key (`Srd.chosen` reads the word).
+/// Only the stat block (Ryan, 12 Dec): an `SrdKey` enum moved gear and treasure onto "none" and lost #133's pricing.
 let private keyFields: ((Type * string) * string list) list =
-    [ (typeof<NewCharacter>, "StatBlock"), Srd.statBlockKeys @ [ Srd.noKey ]
-      (typeof<NewItem>, "SrdKey"), Srd.itemKeys @ [ Srd.noKey ] ]
+    [ (typeof<NewCharacter>, "StatBlock"), Srd.statBlockKeys @ [ Srd.noKey ] ]
 
 let private keyField (field: Reflection.PropertyInfo) =
     match field.DeclaringType with
