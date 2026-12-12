@@ -113,6 +113,31 @@ let tests =
               Expect.equal after.Scene notebook.Scene "the scene is still open"
           }
 
+          test "a plan is set back only at the hinder question's own threshold" {
+              let sure share = Some(Map [ "YES", share; "NO", 1.0 - share ])
+
+              let waitedAfter share =
+                  let model = fake (fun agent _ -> if agent = "hindercheck" then sure share else no) (Ok plan)
+                  let result = step model (story (Some notebook) [ "We watch Tam.", "Tam goes about his day." ])
+                  (Expect.wantSome result.Notebook "a change").Clocks[0].Waited
+
+              Expect.equal (waitedAfter 0.9) 1 "0.9 is not enough: the clock waits on"
+              Expect.equal (waitedAfter 0.97) 0 "0.97 is: its wait starts again"
+
+              let found =
+                  fake
+                      (fun agent text ->
+                          if agent = "cluecheck" && text.Contains "clue-tam-carries" then sure 0.9 else no)
+                      (Ok plan)
+
+              let after = step found (story (Some notebook) [ "We ask Tam.", "Tam lets his purse slip." ])
+
+              Expect.equal
+                  ((Expect.wantSome after.Notebook "a change").Secrets[0].Clues |> List.map _.FoundOn)
+                  [ None; None; Some 1 ]
+                  "a clue is still found at 0.9"
+          }
+
           test "a clue the page gave is marked found; the plotter is not asked while nothing is missing" {
               let model =
                   fake

@@ -187,19 +187,30 @@ module Notebook =
 
     // ---------- The side questions' answers ----------
 
+    /// The scene and clue questions' threshold.
     let threshold = 0.8
 
-    /// YES in every order, by at least the threshold (normalised over YES and NO, which must hold at least half the
+    /// The hinder question's own threshold (spike, 12 Dec, DECISIONS): at 0.8 it took 2 of 7 pages that set no plan
+    /// back for a YES (YES shares 0.93 and 0.94); at 0.95 none, with the same 3 of 5 true ones accepted.
+    let hinderThreshold = 0.95
+
+    /// YES in every order, by at least `atLeast` (normalised over YES and NO, which must hold at least half the
     /// mass). Any missing odds mean no (nothing changes).
-    let yes (odds: Map<string, float> option list) =
+    let yesAt (atLeast: float) (odds: Map<string, float> option list) =
         let yesShare (answers: Map<string, float>) =
             let get answer = answers.TryFind answer |> Option.defaultValue 0.0
             let mass = get "YES" + get "NO"
             if mass < 0.5 then None else Some(get "YES" / mass)
 
         match odds |> List.map (Option.bind yesShare) |> List.sequenceOptionM with
-        | Some(_ :: _ as shares) -> shares |> List.forall (fun share -> share >= threshold)
+        | Some(_ :: _ as shares) -> shares |> List.forall (fun share -> share >= atLeast)
         | _ -> false
+
+    /// The scene is answered, or the clue found: YES at `threshold`.
+    let yes (odds: Map<string, float> option list) = yesAt threshold odds
+
+    /// The plan is set back: YES at `hinderThreshold`.
+    let hindered (odds: Map<string, float> option list) = yesAt hinderThreshold odds
 
     /// What the page just written did, as far as the side questions could tell.
     type Answers =
