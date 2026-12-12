@@ -112,6 +112,14 @@ Core rules engine and its tests (7 Dec). Character sheets gained `Expertise`, `H
 
 ## Next step
 
+**#184 confirm re-run result (12 Dec): gate passed (DECISIONS 12 Dec).** Head v2 db93588, new dee2bcc, eval mode. Runs: `20261212-142942-184f-conf-{head,new}-a`, `20261212-143358-184f-conf-{head,new}-b`.
+- Mark 4 passes: the tinker torches were charged 6 cp in 2 of 3 repeats on new-a and on new-b. The same was true of head-a and head-b. The other repeat failed the same way on both arms:
+  - a -60/+60 refund pair, which is left as written by design (#133);
+  - "Bundle of Torches" with Quantity 1, charged 1 cp.
+  - Every torch item on both arms was keyed `torch`, so the new by-name path (a "none" key, #186) was not exercised by the tinker item in these runs. The unit tests cover it.
+- Mark 5 passes: pooled LOST 0, GAINED the wreckers (2/6 to 4/6). The crossbow item went 3/6 to 2/6: per repeat, head 1/3 and 2/3, new 2/3 and 0/3. Head was not right on both repeats, so the rule does not count it lost. Prospector 6/6 to 5/6; tinker 5/6 to 6/6.
+- Cassettes compass and skirmish were re-recorded in play mode (compass 37 files, skirmish 90; `scripts/test.ps1`: Core 662, Engine 232/232, Eval 256, Server 246, Fantomas pass).
+
 **#184 confirm re-run gate (written 12 Dec before any run; Ryan chose option (a): "Yes, fix and rerun"; needs "GPU is yours").** The fix: Decide and `fixPrices` read SrdKey "none" in any case as no key (`Srd.chosen`), and `Srd.lookup` prices names with a bundle word ("Bundle of Torches", "Torch Bundle"; #186). Merge v2 first if it has moved. Head = that v2 commit, new = the branch on the same base. Only the confirmation set: eval mode, side by side from their own build folders (`.run/eval-head-184`, `.run/eval-new-184`, rebuilt), `resolver-labelled --set confirm --repeats 3 --label 184f-conf-head-a` / `184f-conf-new-a`, then `-b`; `compare` the pooled pair; `mode play` after.
 - **Marks (pass = all):**
   4. *Tinker item:* on each new run the final charge for the torches is 6 cp in at least 2 of 3 repeats. The key (`torch` or "none") is information only now: either prices.
