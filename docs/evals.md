@@ -1324,6 +1324,35 @@ alone is enough to merge: the change follows the design principle, and pass mean
 `Seconds` p95 above 2 s goes to Ryan with the result. It is not a fail. Failing items are read one by one and
 listed with the result.
 
+#### Tiebreaker (#183; written 12 Dec, after the question's run and before any tiebreaker code or run)
+
+Ryan asked whether to run both the name match and the question, with a tiebreaker where they disagree. The
+offline count is in `spikes/cast-combine-183/combine.fsx` (no model; same rows in both repeats). The design is
+in `docs/design/picture-cast.md` section 6. The two agree on 116 of 145 people. They disagree on 29 people on
+28 pages: 21 natural pages and 7 traps. 14 of the 29 are labelled Either, so any answer is right; 7 natural and
+8 trap people decide the score. A perfect tiebreaker would score natural 127/127 and traps 7/8.
+
+**Arm:** `cast --ask --tiebreak --repeats 2 --label 183-tie` (name match + question + tiebreaker on the
+disagreed people only), in play mode. Its tally is scored like the two arms above.
+
+**Pass** (each repeat, against the name-match baseline of natural Errors 3 and Wrong 2, traps 0/8):
+1. natural `Errors` ≤ 2: it must beat both arms, so the tiebreaker is right on at least 5 of the 7 natural
+   people that decide the score. This line is what the intersection (draw a person only if both arms say yes)
+   already scores with no third call; a tiebreaker that always says NO passes it. The tiebreaker must earn the
+   trap line, where the intersection gets 4/8;
+2. natural `Wrong` ≤ 2;
+3. traps ≥ 6 of 8 right;
+4. `Unanswered` ≤ 2;
+5. `Flips` ≤ 2;
+6. on the **confirmation set**, natural `Errors` ≤ the name match's.
+
+Why a confirmation set: the 29 disagreements were read before the tiebreaker was written, so a pass on the
+frozen set alone may be fitted to it. The confirmation set is the seed 3 pages of the same dev run
+(`dice7-dev-head`), plus `dice7-dev-new` seeds 1-2. It is frozen as `evals/labelled/cast-confirm.json` and
+labelled blind (shot and people only, no arm's answer), in its own commit before any tiebreaker run.
+`Seconds` p95 above 2.5 s per page goes to Ryan; it is not a fail. Every disagreed person is listed with the
+result.
+
 ## 4. Voice (Phase 4; #14; written 10 Dec, before any live audio was scored)
 
 `RPGGen.Eval voice <story folder> [--out <file>] [--voice <url>]` scores the audio a played story saved (`voice/<n>.wav`,

@@ -69,6 +69,54 @@ The image eval (§ 3) is not the gate. `CastAccurate` and `CastCount` score the 
 chosen, so they cannot see a wrong cast. A changed cast also changes their slots. Drawing the same cast is
 unchanged code, so the image eval would add ComfyUI time and no evidence about the choice.
 
+## 6. Both, with a tiebreaker (12 Dec, offline, after the question failed its gate by one)
+
+Ryan asked whether to run both the name match and the question, with a tiebreaker where they disagree. From
+the saved runs (`20261212-025757-183-ask`, `20261212-030108-183-base-merged`;
+`spikes/cast-combine-183/combine.fsx`), each rule's answer is put through `Illustrate.cast` and scored. Both
+repeats give the same rows.
+
+| Rule | Natural right | Missed | Wrong | Errors | Traps right |
+|---|---|---|---|---|---|
+| Name match (today) | 124/127 | 1 | 2 | 3 | 0/8 |
+| Question | 123/127 | 1 | 3 | 4 | 7/8 |
+| 1. Intersection (drawn only if both say yes) | 125/127 | 2 | 0 | 2 | 4/8 |
+| 2. Union | 122/127 | 0 | 5 | 5 | 3/8 |
+| 3. Agree, else question | = Question | | | | |
+| 4. Agree, else name | = Name match | | | | |
+| Perfect tiebreaker (upper bound) | 127/127 | 0 | 0 | 0 | 7/8 |
+
+Rules 3 and 4 are the arms themselves. Where the two agree, either answer gives the same cast; where they
+disagree, the rule takes one side.
+
+**Disagreements:** 29 people on 28 pages (21 natural, 7 traps), out of 145 people on 135 pages. 14 are
+labelled Either, where any answer is right; most of them are silhouettes the question calls in. Of the 7
+natural people that decide the score, the question is right on 3 and the name match on 4. The question is
+right on all 8 decisive trap people. The one trap neither fixes ("a nervous young man") is one where both say
+yes.
+
+The question's errors are mostly **role confusion**. A cloaked man who is the nervous man is taken for the
+customs officer. "The silhouette of the gondolier" is taken as the skiff passenger. "The dark cave mouth" is
+taken as the cave-dweller. The question sees one person at a time, so it cannot tell that the shot means
+someone else.
+
+**Proposed tiebreaker:** for each disagreed person only, a yes/no question in both orders that lists everyone
+present outside the party with their looks. It asks whether the shot shows this person, and not one of the
+others or only their place or shadow ("Is {name} in this picture? Other people here: ... Answer YES only if
+the shot shows {name} and not one of the others."). A person is drawn when the mean YES share is ≥ 0.5, as
+today. If it gives no answer, the question's answer stands.
+
+**Cost:** on natural pages, 21 disagreed people on 127 pages, about 0.17 a page, at 2 calls each (about
+0.55 s a person). That adds about 0.1 s per page on average, and about 0.6 s on the one page in six with a
+disagreement. That is on top of the
+question, which takes 0.60 s per page (p95 1.17 s).
+
+**Gate:** docs/evals.md "Tiebreaker". Natural Errors ≤ 2 is a strict win over both arms. Traps ≥ 6/8. A
+blind confirmation set is required, because these disagreements were read before the tiebreaker was written.
+The intersection alone needs no extra call and makes the fewest natural errors (2), but it gets only 4/8
+traps, so it fails the trap line. Checked: the 3 pages where the union fills all 4 places have only 2 people outside the party, so no arm's
+choice was cut by the cap and the rows are exact.
+
 ## 5. Not in scope
 
 - Party members the shot leaves out are still drawn (the party fill). That is a separate question for Ryan.
