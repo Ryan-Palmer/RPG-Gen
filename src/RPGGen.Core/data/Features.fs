@@ -202,3 +202,97 @@ let pools (classKey: string) (level: int) (abilities: AbilityScores) : Map<strin
         | Some name, Some resource -> Some(name, resource)
         | _ -> None)
     |> Map.ofList
+
+// ---------- features a player can ask for (#27; docs/design/class-features.md) ----------
+
+/// When in a turn a feature is used (SRD 5.2.1).
+type Timing =
+    /// A Bonus Action: played beside the member's action in a round.
+    | BonusAction
+    /// An action (Divine Spark and Turn Undead are Magic actions): it is the member's action that round.
+    | FullAction
+
+/// Whom a use is aimed at.
+type Aim =
+    /// Nobody: the user's own.
+    | Self
+    /// Another creature (Bardic Inspiration, Divine Spark).
+    | Another
+    /// A creature, the user when none is given (Lay on Hands).
+    | Anyone
+    /// A foe to strike (Flurry of Blows).
+    | Foe
+
+/// A way of using a feature that the model may ask for by `Key`. `Cue` is a regular expression for the player's words
+/// that name it (lower case, whole words); `Classes` narrows a feature two classes share (Channel Divinity).
+type Usable =
+    { Key: string
+      Name: string
+      Feature: Feature
+      Classes: string list
+      Timing: Timing
+      Aim: Aim
+      Cue: string }
+
+let private channelCue = @"channel(?:s|ing)?\s+(?:\w+\s+)?divinity"
+
+/// The features the model may ask for: the seven of #27 that are used, with Channel Divinity's and Monk's Focus's
+/// options (Sneak Attack is applied by code). Bonus Action or action from each feature's SRD 5.2.1 text.
+let usable: Usable list =
+    let entry key name feature classes timing aim cue =
+        { Key = key
+          Name = name
+          Feature = feature
+          Classes = classes
+          Timing = timing
+          Aim = aim
+          Cue = cue }
+
+    [ entry "rage" "Rage" Rage [] BonusAction Self @"rages?|raging|enrage[sd]?"
+      entry "second-wind" "Second Wind" SecondWind [] BonusAction Self @"second\s+wind"
+      entry
+          "bardic-inspiration"
+          "Bardic Inspiration"
+          BardicInspiration
+          []
+          BonusAction
+          Another
+          @"bardic|inspir(?:e|es|ed|ing|ation)"
+      entry
+          "lay-on-hands"
+          "Lay on Hands"
+          LayOnHands
+          []
+          BonusAction
+          Anyone
+          @"lay(?:s|ing)?\s+(?:on\s+(?:of\s+)?hands|(?:\w+\s+)?hands?\s+(?:on|upon))"
+      entry
+          "divine-spark"
+          "Divine Spark"
+          ChannelDivinity
+          [ "cleric" ]
+          FullAction
+          Another
+          $@"divine\s+spark|{channelCue}"
+      entry
+          "turn-undead"
+          "Turn Undead"
+          ChannelDivinity
+          [ "cleric" ]
+          FullAction
+          Self
+          $@"turn(?:s|ing)?\s+(?:back\s+)?(?:the\s+)?undead|{channelCue}"
+      entry "divine-sense" "Divine Sense" ChannelDivinity [ "paladin" ] BonusAction Self $@"divine\s+sense|{channelCue}"
+      entry "flurry-of-blows" "Flurry of Blows" MonksFocus [] BonusAction Foe @"flurry"
+      entry "patient-defense" "Patient Defense" MonksFocus [] BonusAction Self @"patient\s+defen[cs]e"
+      entry "step-of-the-wind" "Step of the Wind" MonksFocus [] BonusAction Self @"step\s+of\s+the\s+wind" ]
+
+let tryUsable (key: string) = usable |> List.tryFind (fun entry -> entry.Key = key)
+
+/// Whether a class at a level can use this (the class has the feature, and it is that class's option).
+let canUse (classKey: string option) (level: int) (entry: Usable) =
+    has classKey level entry.Feature
+    && (entry.Classes.IsEmpty || classKey |> Option.exists (fun key -> List.contains key entry.Classes))
+
+/// Whether a Resource name is a feature-use pool (spent by using the feature, never by an op).
+let isPool (name: string) = gained |> List.exists (fun (_, _, feature) -> poolName feature = Some name)

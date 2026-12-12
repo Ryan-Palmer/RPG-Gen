@@ -29,11 +29,16 @@
     <Compile Include="StatBlockTests.fs" />
     <Compile Include="SpellTests.fs" />
     <Compile Include="FeatureTests.fs" />
+    <Compile Include="FeaturePlayTests.fs" />
     <Compile Include="RoundPageTests.fs" />
     <Compile Include="DeathSaveTests.fs" />
+    <Compile Include="DifficultyTests.fs" />
     <Compile Include="RulingsTests.fs" />
     <Compile Include="NotebookTests.fs" />
+    <Compile Include="ObstaclesTests.fs" />
+    <Compile Include="ConditionTests.fs" />
     <Compile Include="FoeAiTests.fs" />
+    <Compile Include="AttackChoiceTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

@@ -25,7 +25,8 @@ let empty: World =
       LastLongRest = None
       Weather = ""
       Notebook = DmNotebook.Empty
-      Combat = None }
+      Combat = None
+      Dcs = [] }
 
 let private updateCharacter id update (world: World) =
     match world.Characters.TryFind id with
@@ -143,6 +144,18 @@ let evolve (world: World) (event: Event) : World =
         |> updateCharacter who (fun character ->
             { character with
                 Conditions = character.Conditions.Remove condition })
+        |> updateCombat (fun combat ->
+            { combat with
+                Timers = combat.Timers |> List.filter (not << sameTimer who condition) })
+    // A fight's round timer carried to the clock (#142): only a condition the character still has.
+    | ConditionTimed(who, condition, until) ->
+        world
+        |> updateCharacter who (fun character ->
+            if character.Conditions.ContainsKey condition then
+                { character with
+                    Conditions = character.Conditions.Add(condition, Some until) }
+            else
+                character)
         |> updateCombat (fun combat ->
             { combat with
                 Timers = combat.Timers |> List.filter (not << sameTimer who condition) })
@@ -310,6 +323,14 @@ let evolve (world: World) (event: Event) : World =
         |> updateCharacter who (fun character ->
             { character with
                 Active = Some(Active.without effect character) })
+    | DcSet set ->
+        let others =
+            world.Dcs |> List.filter (fun held -> not (held.Against = set.Against && held.Check = set.Check))
+
+        { world with Dcs = others @ [ set ] }
+    | DcsForgotten against ->
+        { world with
+            Dcs = world.Dcs |> List.filter (fun held -> held.Against <> against) }
 
 let fold (world: World) (events: Event seq) = Seq.fold evolve world events
 

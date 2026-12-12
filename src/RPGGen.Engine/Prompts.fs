@@ -305,6 +305,17 @@ let facts (before: World) (after: World) (events: Event list) =
           | FightEnded FightEnd.Surrendered -> "the party surrenders"
           | FightEnded FightEnd.PartyFell -> "the whole party has fallen"
           | FightEnded FightEnd.Routed -> "the foes break off and are gone; the fight is over, but they live"
+          // Class features in effect (#27). A Dodge's end is not news.
+          | FeatureStarted(who, held) ->
+              match held.Feature with
+              | Raging -> $"{characterName who} is in a battle rage"
+              | Inspired(_, from) -> $"{characterName who} is inspired by {characterName from}"
+              | Dodging -> $"{characterName who} is on guard, hard to hit"
+              | InnateSorcery -> $"{characterName who}'s magic flares"
+          | FeatureEnded(who, Raging, why) -> $"{characterName who}'s rage ends ({why})"
+          | FeatureEnded(who, Inspired _, "spent on a failed roll") ->
+              $"{characterName who} draws on the inspiration and it is spent"
+          | FeatureEnded(who, Inspired _, _) -> $"{characterName who}'s inspiration fades"
           | _ -> () ]
     |> List.distinct
 
@@ -409,6 +420,54 @@ characters' looks from earlier pages unless they changed; keep each page fresh.
 End on a moment that invites the next deed, without asking a question."""
 
 let interpretUser (slice: string) (input: string) = $"{slice}\nTHE PLAYER WRITES:\n{input}"
+
+/// What a usable class feature does, in a few plain words for the feature note (no numbers: the code has them).
+let private featureWords (entry: Features.Usable) =
+    match entry.Key with
+    | "rage" -> "a battle rage"
+    | "second-wind" -> "regains some hit points"
+    | "bardic-inspiration" -> "gives another creature a die to add to a failed roll"
+    | "lay-on-hands" -> "heals a creature by touch, or ends its poison"
+    | "divine-spark" -> "heals a friend or sears a foe"
+    | "turn-undead" -> "drives back the undead"
+    | "divine-sense" -> "senses celestials, fiends and undead nearby"
+    | "flurry-of-blows" -> "two unarmed strikes at a foe"
+    | "patient-defense" -> "guards against attacks until the next turn"
+    | "step-of-the-wind" -> "breaks away and dashes"
+    | _ -> entry.Name
+
+/// The feature note (#27, docs/design/class-features.md), appended after the player's words for the Interpreter and
+/// the orders call, only when a feature is offered (`ClassFeatures.offered`): the feature kind is in the schema only
+/// then, and the slice does not list who has what. Empty otherwise, so every other turn sends the prompt it sent
+/// before. `inFight`: the orders call, where a feature order also carries the member's attack.
+let featureNote (inFight: bool) (offers: (Character * Features.Usable list) list) =
+    if offers.IsEmpty then
+        ""
+    else
+        let line (character: Character, entries: Features.Usable list) =
+            let features =
+                entries
+                |> List.map (fun entry ->
+                    let time =
+                        match entry.Timing with
+                        | Features.BonusAction -> "no action"
+                        | Features.FullAction -> "an action"
+
+                    $"{entry.Key} ({featureWords entry}; {time})")
+
+            $"""- {character.Name}: {String.Join(", ", features)}"""
+
+        let beside =
+            if inFight then
+                " A feature that takes no action leaves the member their action: in attack and weapon give the foe they also strike this round, or null."
+            else
+                " A member who uses a feature and also does something else gets two actions, the feature first."
+
+        "\n\nFEATURES: UseFeature is for a class feature the actor has, by its id. The code checks its uses and rolls it."
+        + " Its target is the creature it is used on, or null for the actor's own."
+        + beside
+        + " Use it only when the player means the feature itself.\n"
+        + String.Join("\n", offers |> List.map line)
 
 /// The spell note (#119), appended after the player's words for the Interpreter and the orders call, only when one
 /// of these casters knows a spell: the cast kind is in the schema only then, and the slice does not list who knows
@@ -658,6 +717,64 @@ let objectsUser (world: World) (input: string) (actions: PlannedAction list) =
         |> fun lines -> String.Join("\n", lines)
 
     $"THE PLAYER WRITES:\n{input}\nACTORS:\n{actors}"
+
+/// The attack question (#180, docs/design/attack-questions.md): whom a party member's attack is aimed at and what it is
+/// made with, each answered from an enum (`AttackChoice`). It sees the player's words, the attack's intent, who is here
+/// and the attacker's weapons, never the state slice.
+let attacker =
+    """You help run a D&D 5e storybook game. A character attacks. Answer two questions, each from its list.
+Target: the id of the person or creature the attack is aimed at, when they are listed. Answer NOBODY when the attack is
+aimed at something that is not listed: an animal or a thing that is only scenery, the dark, the air.
+Weapon: the id of the attacker's own weapon that the attack uses. Answer IMPROVISED for an object that is not a weapon,
+held or picked up. Answer UNARMED for fists, feet or the attacker's body."""
+
+let attackUser (world: World) (input: string) (action: PlannedAction) =
+    let actor = world.Characters[action.Actor]
+
+    let people =
+        AttackChoice.offeredTargets world actor
+        |> List.map (fun other ->
+            let companion =
+                if other.Kind = PlayerCharacter || List.contains other.Id world.Party then " (a companion)" else ""
+
+            $"- {Id.character other.Id}: {other.Name}{companion}")
+
+    let weapons =
+        AttackChoice.offeredWeapons world actor
+        |> List.map (fun item -> $"- {Id.item item.Id}: {item.Name}")
+
+    let listed lines = if List.isEmpty lines then "(none)" else String.Join("\n", lines)
+
+    $"THE PLAYER WRITES:\n{input}\n\nTHE ATTACK:\n{actor.Name}: {action.Intent}\n\nPEOPLE AND CREATURES HERE:\n{listed people}\n\n{actor.Name.ToUpperInvariant()}'S WEAPONS:\n{listed weapons}\n\nWhom is the attack aimed at, and what is it made with?"
+
+/// The target question (#135, Ryan 11 Dec; docs/design/sticky-dcs.md): after the Interpreter, for each skill or
+/// ability check, which of everything here (things, ways, this place, people and creatures) the check is made against,
+/// or none. Its answer is an id from a generated enum (`Pipeline.TargetReply`), so it cannot name anything that is not
+/// here. Code then keeps a thing's, way's or place's stored DC, or stores the Interpreter's; a person's or creature's
+/// DC is never stored.
+let targeter =
+    """You help run a D&D 5e storybook game. A character is making an ability check. Say what the check is made
+against: one of the things, ways, places, people or creatures listed, by its id, or none.
+A check is against something when the action works on it directly: picking or forcing a lock, lifting or breaking a
+thing, climbing or crossing a way, searching or studying a thing or a place, persuading, deceiving or calming a person
+or a creature, sneaking past or hiding from one, tracking one.
+Answer none when the action works on the weather, on what the character knows or remembers, on the character's own
+body or mind, or on something that is not listed.
+When in doubt, answer none."""
+
+let targetUser (world: World) (input: string) (action: PlannedAction) (offered: Obstacles.Candidate list) =
+    let check =
+        match action.Kind with
+        | Check(reason, SkillCheck skill, _, _, _) -> $"{skill} check: {reason}"
+        | Check(reason, AbilityCheck ability, _, _, _) -> $"{ability} check: {reason}"
+        | _ -> ""
+
+    let things =
+        offered
+        |> List.map (fun candidate -> $"- {Id.obstacle candidate.Id}: {candidate.Label}")
+        |> fun lines -> String.Join("\n", lines)
+
+    $"THE PLAYER WRITES:\n{input}\n\nTHE CHECK:\n{name world action.Actor}: {action.Intent} ({check})\n\nHERE:\n{things}\n\nIs this check made against one of these? Answer with its id, or {Obstacles.noTarget}."
 
 let resolveUser
     (slice: string)

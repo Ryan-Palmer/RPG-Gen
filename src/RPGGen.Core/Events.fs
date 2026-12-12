@@ -18,6 +18,9 @@ type Event =
     | LifeChanged of who: CharacterId * life: Life
     | ConditionAdded of who: CharacterId * condition: Condition * until: GameTime option
     | ConditionRemoved of who: CharacterId * condition: Condition
+    /// A condition the character already has gets a minute expiry (#142): a fight's round timer, carried to the clock
+    /// when the fight ends. Not a new condition, so no page fact says "is now ..." again.
+    | ConditionTimed of who: CharacterId * condition: Condition * until: GameTime
     | ExhaustionSet of who: CharacterId * level: int
     | AttitudeChanged of who: CharacterId * attitude: Attitude
     | TagSet of target: EntityRef * tag: string
@@ -67,3 +70,8 @@ type Event =
     | FeatureEnded of who: CharacterId * effect: FeatureEffect * reason: string
     /// Temporary Hit Points (Wild Shape, #27): the new total replaces a lower one; they never stack.
     | TemporaryHpGained of who: CharacterId * amount: int * hp: Hp // hp after
+    // Sticky DCs (#135, docs/design/sticky-dcs.md).
+    /// A check was rolled against an obstacle that had no DC for this kind of check: this one now stands.
+    | DcSet of SetDc
+    /// The obstacle changed (Obstacles.forgotten decides when): every DC set on it is dropped.
+    | DcsForgotten of against: Obstacle

@@ -65,7 +65,7 @@ let tests =
               let! pages, failures, retries =
                   task {
                       use http = new HttpClient(handler)
-                      return! Runner.playOne (Pipeline.create http Llm.defaults) true scenario 1 ignore
+                      return! Runner.playOne (Pipeline.create http Llm.defaults) true None scenario 1 ignore
                   }
 
               Expect.isEmpty pages "no pages"
@@ -345,4 +345,39 @@ let tests =
                       "in ByScenario, in the scorecard's order"
               finally
                   Directory.Delete(folder, true)
+          }
+
+          test "run --difficulty (#154): gentle, normal or hard in any case; none without the flag; else an error" {
+              Expect.equal (Runner.difficultyOf None) (Ok None) "no flag: none"
+              Expect.equal (Runner.difficultyOf (Some "gentle")) (Ok(Some StoryDifficulty.Gentle)) "gentle"
+              Expect.equal (Runner.difficultyOf (Some "Normal")) (Ok(Some StoryDifficulty.Normal)) "Normal"
+              Expect.equal (Runner.difficultyOf (Some "HARD")) (Ok(Some StoryDifficulty.Hard)) "HARD"
+              Expect.isError (Runner.difficultyOf (Some "easy")) "easy is not a difficulty"
+          }
+
+          test "a run's story header carries the run's difficulty (#154); none by default" {
+              Expect.isNone (Runner.header None scenario 2).Difficulty "a plain run: none, as before"
+
+              for difficulty in [ StoryDifficulty.Gentle; StoryDifficulty.Normal; StoryDifficulty.Hard ] do
+                  let header = Runner.header (Some difficulty) scenario 2
+                  Expect.equal header.Difficulty (Some difficulty) $"{difficulty}"
+                  Expect.equal header.Id "unreachable-s2" "the id is the scenario and seed"
+
+                  Expect.equal
+                      header.Seed
+                      (Rng.scenarioSeed "unreachable" 2)
+                      "the dice seed mixes scenario and number (#7)"
+          }
+
+          test "the scorecard's Difficulty field (#154): the name, omitted for a run without one" {
+              let written (difficulty: StoryDifficulty option) =
+                  use doc =
+                      JsonDocument.Parse(JsonSerializer.Serialize({| Difficulty = difficulty |}, Runner.reportOptions))
+
+                  match doc.RootElement.TryGetProperty "Difficulty" with
+                  | true, value -> Some(value.GetString())
+                  | false, _ -> None
+
+              Expect.equal (written (Some StoryDifficulty.Gentle)) (Some "Gentle") "a name"
+              Expect.equal (written None) None "omitted"
           } ]

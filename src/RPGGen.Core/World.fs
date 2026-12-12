@@ -89,6 +89,9 @@ and FeatureEffect =
     | Inspired of sides: int * from: CharacterId
     /// Sorcerer Innate Sorcery: +1 spell save DC and Advantage on spell attack rolls.
     | InnateSorcery
+    /// Monk Patient Defense: the Dodge action, from the monk's turn until the start of their next (which is on the
+    /// next round page, so it is kept here and not in the round's own state).
+    | Dodging
 
 /// A feature in effect and when it runs out (None: until something ends it). Started in a fight, it also ends after
 /// round `EndsAfterRound`, since the clock does not move during rounds (None outside a fight).
@@ -303,6 +306,25 @@ type FightEnd =
     | PartyFell
     | Routed
 
+// ---------- Sticky DCs (#135, docs/design/sticky-dcs.md) ----------
+
+/// What a check is made against: something where the party is. Things, exits and the place keep a DC; a person or a
+/// creature never does (Ryan, 11 Dec: their DC is fresh every time), but a tie to one is recorded.
+type Obstacle =
+    | Person of who: CharacterId
+    | Thing of item: ItemId
+    /// The party's place itself (the shingle, the steps): a check on the place in general.
+    | Scene of place: LocationId
+    /// An exit, by the two places it joins in id order: the same door from both sides.
+    | Way of one: LocationId * other: LocationId
+
+/// The difficulty a kind of check against an obstacle was first rolled at. Later checks of that kind against it reuse
+/// it until the obstacle changes (Obstacles.forgotten).
+type SetDc =
+    { Against: Obstacle
+      Check: CheckKind
+      Difficulty: Difficulty }
+
 type World =
     {
         Bible: WorldBible
@@ -323,10 +345,26 @@ type World =
         Weather: string
         Notebook: DmNotebook
         Combat: Combat option
+        /// The DCs set so far (#135): at most one for an obstacle and a kind of check.
+        Dcs: SetDc list
     }
 
 module World =
     let minutes (GameTime elapsed) = elapsed
+
+    /// A round of a fight in seconds (SRD 5.2.1: "A round represents about 6 seconds in the game world").
+    let secondsPerRound = 6
+
+    /// The minute a duration that starts now counts from. Part way through a minute it rounds up, so nothing ends
+    /// early (#1). In a fight the rounds already played count too: they reach the clock only when the fight ends
+    /// (#142, docs/design/conditions.md §3).
+    let startMinute (world: World) =
+        let played =
+            world.Combat
+            |> Option.map (fun combat -> secondsPerRound * (combat.Round - 1))
+            |> Option.defaultValue 0
+
+        minutes world.Clock + (world.Seconds + played + 59) / 60
 
     let tryCharacter id (world: World) = world.Characters |> Map.tryFind id
     let tryItem id (world: World) = world.Items |> Map.tryFind id
@@ -372,6 +410,7 @@ module Active =
         match first, second with
         | Raging, Raging
         | InnateSorcery, InnateSorcery
+        | Dodging, Dodging
         | Inspired _, Inspired _ -> true
         | _ -> false
 
@@ -406,12 +445,18 @@ module DeathSaves =
     let rolling (character: Character) =
         character.Kind = PlayerCharacter && character.Life = Down && not (isStable (ofCharacter character))
 
-    /// The tally after a save whose natural die is `natural`: 10 or more is a success, under 10 a failure, a 1 two
-    /// failures. Three successes is `stable`; failures stop at 3 (dead). None on a 20: the character wakes with 1 HP.
-    let afterRoll (natural: int) (tally: DeathSaves) =
+    /// Whether a save succeeds: its total (the die less any Exhaustion penalty, #150) is 10 or more, or the die is a
+    /// 20 (which wakes the character whatever the total).
+    let succeeds (natural: int) (total: int) = natural >= 20 || (natural > 1 && total >= 10)
+
+    /// The tally after a save whose die shows `natural` and whose total is `total` (a death save is a D20 Test, so
+    /// the Exhaustion penalty is in the total, #150): a total of 10 or more is a success, under 10 a failure, a 1 on
+    /// the die two failures. Three successes is `stable`; failures stop at 3 (dead). None on a 20 on the die: the
+    /// character wakes with 1 HP.
+    let afterRoll (natural: int) (total: int) (tally: DeathSaves) =
         if natural >= 20 then
             None
-        elif natural >= 10 then
+        elif succeeds natural total then
             Some(
                 if tally.Successes + 1 >= 3 then
                     stable

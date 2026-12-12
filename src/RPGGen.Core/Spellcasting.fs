@@ -111,10 +111,11 @@ let roundsOf (span: Spells.Span) =
     | Spells.Rounds rounds -> rounds
     | other -> 10 * minutesOf other
 
-/// When a duration cast now runs out; None for an instant or a spell lasting until dispelled.
+/// When a duration cast now runs out; None for an instant or a spell lasting until dispelled. Counted from
+/// `World.startMinute`: part way through a minute, or rounds into a fight, it rounds up and never ends early (#142).
 let until (world: World) (duration: Spells.Duration) =
     match duration with
-    | Spells.For span -> Some(GameTime(World.minutes world.Clock + minutesOf span))
+    | Spells.For span -> Some(GameTime(World.startMinute world + minutesOf span))
     | Spells.Instantaneous
     | Spells.UntilDispelled -> None
 

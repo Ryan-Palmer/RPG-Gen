@@ -29,12 +29,25 @@ type CopiedObject = { Actor: CharacterId; Words: string }
 
 type CopiedObjects = { Objects: CopiedObject list }
 
+/// The attack question's reply (#180, `AttackChoice`): whom, then what with; each an enum.
+type AttackReply =
+    { Target: AttackTargetId
+      Weapon: WieldId }
+
+/// The target question's answer (#135): one id of everything here, or "none" (the enum is
+/// `Obstacles.offered` plus `Obstacles.noTarget`).
+type TargetReply = { Target: ObstacleId }
+
 type Engine =
     {
         Interpreter: Llm.Agent
         /// The combat Interpreter (#99): the same job for one round of a fight, with its own instructions and schema.
         Orders: Llm.Agent
         ObjectCopier: Llm.Agent
+        /// The attack question (#180): whom a party member's attack is aimed at, and what with.
+        Attacker: Llm.Agent
+        /// The target question (#135): what a check is made against, among the things and exits here.
+        Targeter: Llm.Agent
         Resolver: Llm.Agent
         Narrator: Llm.Agent
         /// Three moves for a hesitating reader (#43); never part of a turn.
@@ -71,6 +84,8 @@ let create (http: HttpClient) (settings: Llm.Settings) =
     { Interpreter = Llm.agent client "interpreter" Prompts.interpreter 0.2f
       Orders = Llm.agent client "orders" Prompts.orders 0.2f
       ObjectCopier = Llm.agent client "objects" Prompts.objectCopier 0.0f
+      Attacker = Llm.agent client "attacker" Prompts.attacker 0.0f
+      Targeter = Llm.agent client "targets" Prompts.targeter 0.0f
       Resolver = Llm.agent client "resolver" Prompts.resolver 0.4f
       Narrator = Llm.agent client "narrator" Prompts.narrator 0.9f
       Suggester = Llm.agent client "suggester" Prompts.suggester 0.9f
@@ -313,6 +328,60 @@ let private checkObjects
         return checkedActions, Option.toList objectsCall @ ownerCalls
     }
 
+/// The target question (#135, docs/design/sticky-dcs.md) for one action: for a skill or ability check, which of the
+/// things and exits here it is made against, or none, as the check's `against`; any other action, or nothing here,
+/// is returned as it is with no call. A failed call leaves the check with no target, as before #135. A step of its
+/// own (with `Obstacles.settle` and `Obstacles.rolling` for the DC store), so another flow can reuse it (#178).
+let askTarget (engine: Engine) (world: World) (input: string) (action: PlannedAction) (ct: CancellationToken) =
+    task {
+        match Obstacles.offered world action, action.Kind with
+        | [], _ -> return action, None
+        | offered, Check(reason, check, difficulty, advantage, _) ->
+            use span = Telemetry.span "targets"
+            let ids = offered |> List.map (_.Id >> Id.obstacle)
+
+            let schema =
+                Schema.forType<TargetReply>
+                    { Schema.Ids.Empty with
+                        Obstacles = ids @ [ Obstacles.noTarget ] }
+
+            let! result, _, call =
+                Llm.runJson<TargetReply>
+                    engine.Targeter
+                    "TargetReply"
+                    schema
+                    (Prompts.targetUser world input action offered)
+                    ct
+
+            let against =
+                match result with
+                | Ok reply -> Obstacles.tie offered (Id.obstacle reply.Target)
+                | Error error ->
+                    span.Fail error
+                    None
+
+            span.Tag("rpggen.target", against |> Option.map Id.obstacle |> Option.defaultValue Obstacles.noTarget)
+
+            return
+                { action with
+                    Kind = Check(reason, check, difficulty, advantage, against) },
+                Some call
+        | _ -> return action, None
+    }
+
+/// `askTarget` for each action in order. Returns the actions and the calls.
+let private askTargets
+    (engine: Engine)
+    (world: World)
+    (input: string)
+    (actions: PlannedAction list)
+    (ct: CancellationToken)
+    =
+    task {
+        let! answered = actions |> inOrder (fun action -> askTarget engine world input action ct)
+        return answered |> List.map fst, answered |> List.choose snd
+    }
+
 /// Only party members act on the player's word (foes act on code's orders in a round).
 let private partyOnly (world: World) (action: PlannedAction) =
     if not (world.Party |> List.contains action.Actor) then
@@ -321,27 +390,71 @@ let private partyOnly (world: World) (action: PlannedAction) =
     else
         action
 
-/// The Interpreter's request for these words (#119): its schema and its user prompt. The cast kind and the spell note
-/// are there only for the casters `Spellcasting.offeredCasters` picks; on any other turn both are as before casts.
+/// The attack question (#180, docs/design/attack-questions.md) for one action: for a party member's attack
+/// (`AttackChoice.asks`), whom it is aimed at (the people and creatures here, or NOBODY) and what it is made with (the
+/// attacker's own weapons, IMPROVISED or UNARMED), as one small structured call; `AttackChoice.settle` applies the
+/// answer. Any other action is returned as it is, with no call. A failed call keeps the Interpreter's attack, and
+/// code's guards decide as before #180.
+let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAction) (ct: CancellationToken) =
+    task {
+        if not (AttackChoice.asks world action) then
+            return action, None
+        else
+            use span = Telemetry.span "attacker"
+            let actor = world.Characters[action.Actor]
+
+            let schema =
+                Schema.forType<AttackReply>
+                    { Schema.Ids.Empty with
+                        AttackTargets = AttackChoice.offeredTargets world actor |> List.map (_.Id >> Id.character)
+                        Wielded = AttackChoice.offeredWeapons world actor |> List.map (_.Id >> Id.item) }
+
+            let! result, _, call =
+                Llm.runJson<AttackReply> engine.Attacker "AttackReply" schema (Prompts.attackUser world input action) ct
+
+            match result with
+            | Ok reply ->
+                let (AttackTargetId target) = reply.Target
+                let (WieldId weapon) = reply.Weapon
+                span.Tag("rpggen.attack.target", target)
+                span.Tag("rpggen.attack.weapon", weapon)
+                return AttackChoice.settle world action target weapon, Some call
+            | Error error ->
+                span.Fail error
+                return action, Some call
+    }
+
+/// The Interpreter's request for these words: its schema and its user prompt. The cast kind and the spell note (#119)
+/// are there only for the casters `Spellcasting.offeredCasters` picks, the feature kind and its note (#27) only for the
+/// features `ClassFeatures.offered` picks; on any other turn the request is as it was before either.
 let interpretRequest (world: World) (slice: string) (input: string) =
     let offered = Spellcasting.offeredCasters world input world.Party
+    let features = ClassFeatures.offered world input world.Party
 
-    Schema.forType<Interpretation>((Schema.Ids.ofWorld world).offering world offered),
-    Prompts.interpretUser slice input + Prompts.spellNote world offered
+    Schema.forType<Interpretation>(
+        ((Schema.Ids.ofWorld world).offering world offered).withFeatures(ClassFeatures.offeredKeys features)
+    ),
+    Prompts.interpretUser slice input
+    + Prompts.spellNote world offered
+    + Prompts.featureNote false features
 
-/// The combat Interpreter's request for these words (#119): its ids, schema and user prompt, as `interpretRequest`
-/// with the members who can act as the casters.
+/// The combat Interpreter's request for these words: its ids, schema and user prompt, as `interpretRequest` with the
+/// members who can act as the casters and feature users.
 let ordersRequest (world: World) (fight: Combat) (slice: string) (input: string) =
     let fightIds = Schema.Ids.forFight PartySide world fight
-    let offered = Spellcasting.offeredCasters world input (fightIds.Members |> List.map CharacterId)
-    let ids = fightIds.offering world offered
+    let members = fightIds.Members |> List.map CharacterId
+    let offered = Spellcasting.offeredCasters world input members
+    let features = ClassFeatures.offered world input members
+    let ids = (fightIds.offering world offered).withFeatures(ClassFeatures.offeredKeys features)
 
     // At most one order per member who can act: the grammar ends a repetition loop there. Without it, a line for
     // a downed member (not in the member list) looped the other member's order to the 16-item cap (skirmish
     // recording, 9 Dec). Code still refuses a second order for one member.
     ids,
     Schema.forType<Orders.RoundOrders> ids |> Schema.capTopList "Orders" ids.Members.Length,
-    Prompts.ordersUser slice (Prompts.roundBlock world fight) input + Prompts.spellNote world offered
+    Prompts.ordersUser slice (Prompts.roundBlock world fight) input
+    + Prompts.spellNote world offered
+    + Prompts.featureNote true features
 
 let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct =
     task {
@@ -360,13 +473,27 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                 |> Spellcasting.refuseMismatch world input
                 |> Jumps.refuseBeyond world input
                 |> Targets.refuseAbsent world slice input
-                |> List.map (partyOnly world >> Mechanics.settleTrivial world))
+                |> List.map (partyOnly world))
         with
         | Error error ->
             span.Fail error
             return Error error, call, []
-        | Ok actions ->
+        | Ok interpreted ->
+            // The attack question (#180), first: whom and what with, from enums. Then the named-target check again on the
+            // target it chose: the Interpreter's forced self-target passes that check whenever the words name the attacker
+            // ("Mira stabs the goblin lookout", with no lookout here), and the question may move it onto someone the words
+            // do not name.
+            let! asked = interpreted |> inOrder (fun action -> askAttack engine world input action ct)
+            let attacked = asked |> List.map fst |> Targets.refuseAbsent world slice input
+            let attackCalls = asked |> List.choose snd
+            // The target question (#135), then stored DCs (Obstacles.settle), so the roll decisions below see the
+            // difficulty that stands; then very easy checks need no roll (settleTrivial).
+            let! targeted, targetCalls = askTargets engine world input attacked ct
+            let settledDcs, dcKept, dcChanged = Obstacles.settle world targeted
+            let actions = settledDcs |> List.map (Mechanics.settleTrivial world)
             span.Tag("rpggen.actions.interpreted", Json.serialize actions)
+            span.Tag("rpggen.dckept", dcKept)
+            span.Tag("rpggen.dcchanged", dcChanged)
             let! checkedActions, objectCalls = checkObjects engine world input actions ct
             let odds agent rule question answers = askOdds engine agent rule question answers ct
 
@@ -376,7 +503,8 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                 checkedActions
                 |> inOrder (fun action ->
                     task {
-                        if Mechanics.rollCheckCandidate world action then
+                        // Not for a check on a DC that stands (#135): it always rolls.
+                        if Mechanics.rollCheckCandidate world action && not (Obstacles.holdsDc world action) then
                             let text = if checkedActions.Length = 1 then input else action.Intent
 
                             let! answers =
@@ -435,8 +563,19 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                         return actions, (answers |> List.map snd) @ (if added then [ marker ] else [])
                     }
 
+            // Recorded in the page timings as "dckept" and "dcchanged" (markers, like "restadded").
+            let marker (agent: string) : Llm.CallRecord =
+                { Agent = agent
+                  Seconds = 0.0
+                  FirstTokenSeconds = None
+                  InputTokens = None
+                  OutputTokens = None
+                  Resampled = false }
+
+            let dcCalls = List.replicate dcKept (marker "dckept") @ List.replicate dcChanged (marker "dcchanged")
+
             span.Tag("rpggen.actions", Json.serialize final)
-            return Ok final, call, (objectCalls @ rollCalls @ restCalls)
+            return Ok final, call, (attackCalls @ targetCalls @ objectCalls @ rollCalls @ restCalls @ dcCalls)
     }
 
 /// The combat Interpreter (#99, docs/combat-rounds.md §5): the player's words as one order per party member for this
@@ -453,15 +592,14 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: stri
             return Ok [], None, []
         else
             let _, schema, prompt = ordersRequest world fight slice input
-
-
             let! result, _, call = Llm.runJson<Orders.RoundOrders> engine.Orders "RoundOrders" schema prompt ct
 
             match
                 result
                 |> Result.map (fun answer ->
                     answer.Orders
-                    |> List.map Orders.toAction
+                    // A feature order that names a foe to strike as well is two actions (#27).
+                    |> List.collect Orders.toActions
                     |> Mechanics.dropUnasked world input
                     |> Mechanics.dropForTheFallen world input
                     // The spell checks, as outside a fight (#119): an unknown spell, or a cast the words ask for
@@ -759,10 +897,9 @@ let private resolveWith
               AttackedThisPage = mechanics.Attacked
               // On a round page, the foes with a cause to stop fighting (§3.2); off one, nobody is a foe.
               MayStopFighting = Combat.stopCauses mechanics.World actions mechanics.Rolls
-              // One Hostile foe over the encounter budget a chapter (#134), counted over the pages already written.
+              // One Hostile foe over the encounter budget a chapter (#134), for the chapter this page is in (#171).
               // The tier is the story's difficulty's (#154).
-              Budget =
-                if Encounter.allowanceUsed tier pages then Decide.Budget.Strict tier else Decide.Budget.OneOver tier }
+              Budget = Decide.budgetFor tier pages }
 
         let dropFight (resolution: Resolution) =
             match fight with
@@ -869,10 +1006,14 @@ let pageTimings
     Map
         [ "interpret", interpretCall.Seconds
           "objects", secondsOf "objects"
+          "targets", secondsOf "targets"
+          "targetasked", float (byAgent "targets").Length
           "ownercheck", secondsOf "ownercheck"
           "rollcheck", secondsOf "rollcheck"
           "restcheck", secondsOf "restcheck"
           "restadded", float (byAgent "restadded").Length
+          "dckept", float (byAgent "dckept").Length
+          "dcchanged", float (byAgent "dcchanged").Length
           "restdropped", float resolved.RestDropped.Length
           "falldropped", float resolved.FallDropped.Length
           "shapedropped", float resolved.ShapeDropped.Length
@@ -919,7 +1060,7 @@ let turn
         span.Tag("rpggen.story", header.Id)
         span.Tag("rpggen.page", number)
         span.Tag("rpggen.input", input)
-        let rng = Rng.forPage header.Seed number
+        let rng = Rng.forPageMixed header.Seed number
         // Death saves are rolled at every difficulty but Gentle (#154).
         let deathSaves = StoryDifficulty.rollsDeathSaves header.Difficulty
         let world0 = Evolve.ofPages pages
@@ -929,6 +1070,9 @@ let turn
         // command that does not fit the world fails the turn with its reason. The Resolver and Narrator read a
         // command as its actions' intents; the page keeps what was typed. While a fight runs (#99), the player's
         // words are this round's orders (the combat Interpreter); a command line is parsed as a fight line.
+        // The Interpreter's DCs then take the story's bias (#154, `Mechanics.biasDc`); a command's fixed Medium is kept.
+        let biased = List.map (Mechanics.biasDc header.Difficulty world0)
+
         let! actions, interpretCall, extraCalls, said =
             match Commands.ofInput world0 input, world0.Combat with
             | None, None ->
@@ -939,7 +1083,7 @@ let turn
                     return
                         interpreted
                         |> withExtras
-                        |> Result.map (fun (actions, call, extra) -> actions, call, extra, input)
+                        |> Result.map (fun (actions, call, extra) -> biased actions, call, extra, input)
                 }
             | None, Some fight ->
                 task {
@@ -948,7 +1092,8 @@ let turn
 
                     return
                         result
-                        |> Result.map (fun actions -> actions, call |> Option.defaultValue commandCall, extra, input)
+                        |> Result.map (fun actions ->
+                            biased actions, call |> Option.defaultValue commandCall, extra, input)
                 }
             | Some parsed, _ ->
                 span.Tag("rpggen.command", parsed |> Result.either Json.serialize id)
@@ -972,7 +1117,7 @@ let turn
                 else
                     Combat.partyAttacks header.Seed number world0 actions |> Combat.startingFoes world0
 
-            Combat.playRoundWith deathSaves header.Seed number world0 foes lastRound actions
+            Combat.playRoundWith header.Difficulty header.Seed number world0 foes lastRound actions
 
         // 2. Mechanics: the page's actions in order, or on a round page every combatant's turn in initiative order
         // (each from its own dice stream).
@@ -983,7 +1128,7 @@ let turn
 
             let mechanics =
                 match play with
-                | None -> Mechanics.run rng world0 actions
+                | None -> Mechanics.runWith header.Difficulty rng world0 actions
                 | Some play ->
                     { World = play.Outcome.World
                       Rolls = play.Outcome.Rolls
@@ -1074,6 +1219,12 @@ let turn
                 let saveRolls, saves = Decide.pageDeathSaves header.Seed number world0 (Evolve.fold world2 closing)
 
                 closing @ saves, ambushRolls @ saveRolls
+
+        // Sticky DCs (#135): whatever the page changed forgets the DCs set on it (the guard is alerted, the door is
+        // barred). Nothing on a page that changes nothing with a DC.
+        let closing =
+            let events = mechanics.Events @ events2 @ closing
+            closing @ Obstacles.forgotten (Evolve.fold world2 closing) events
 
         let world3 = Evolve.fold world2 closing
 

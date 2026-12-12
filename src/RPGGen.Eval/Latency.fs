@@ -16,7 +16,14 @@ type Timed =
 
 /// The side questions asked on a turn (seconds, 0.0 when not asked); summed into one row.
 let sideQuestions =
-    [ "objects"; "ownercheck"; "rollcheck"; "restcheck"; "hostilecheck"; "questcheck"; "slipcheck" ]
+    [ "objects"
+      "ownercheck"
+      "rollcheck"
+      "restcheck"
+      "hostilecheck"
+      "questcheck"
+      "slipcheck"
+      "targets" ]
 
 /// Seconds from the turn's start to its first narrated text: everything before the narrate call, then the narrate
 /// call's first token (Pipeline writes "narrate_first" from the start of that call; 0.0 when it was not measured).
@@ -211,37 +218,71 @@ let table (runs: string list) (rows: Row list) =
           yield $"| {row.Stage} | {row.Pages} | {seconds row.P50} | {seconds row.P95} | {budget} | {mark} |" ]
     |> String.concat "\n"
 
-/// The parallel a run's scorecard records as `Settings.Parallel` (#170). 1 when there is no scorecard (a story folder
-/// from the Server, which plays one request at a time) or it predates the field (every run before 11 Dec).
+/// A whole number at `names` inside a JSON document; None when the document does not parse or lacks it.
+let private numberAt (names: string list) (json: string) =
+    try
+        use document = JsonDocument.Parse json
+
+        names
+        |> List.fold (fun found name -> found |> Option.bind (property name)) (Some document.RootElement)
+        |> Option.filter (fun value -> value.ValueKind = JsonValueKind.Number)
+        |> Option.map _.GetInt32()
+    with _ ->
+        None
+
+/// The parallel a run's scorecard records as `Settings.Parallel` (#170). 1 when there is no scorecard or it predates
+/// the field (every run before 11 Dec) or does not read.
 let parallelOf (scorecard: string option) =
-    scorecard
-    |> Option.bind (fun json ->
-        try
-            use document = JsonDocument.Parse json
+    scorecard |> Option.bind (numberAt [ "Settings"; "Parallel" ]) |> Option.defaultValue 1
 
-            document.RootElement
-            |> property "Settings"
-            |> Option.bind (property "Parallel")
-            |> Option.filter (fun value -> value.ValueKind = JsonValueKind.Number)
-            |> Option.map _.GetInt32()
-        with _ ->
-            None)
-    |> Option.defaultValue 1
+/// What a folder holds that tells the mode it ran in (#173).
+type ModeFiles =
+    {
+        /// `settings.json`, written by a story run when it starts (`ModelGuard.Recorded`), so an unfinished run has it.
+        Settings: string option
+        /// `scorecard.json`, written when a story run ends.
+        Scorecard: string option
+        /// `log.txt`: the folder is an eval story run (a story folder from the Server has none).
+        RunLog: bool
+    }
 
-/// A folder's scorecard.json, if it has one.
-let private scorecardOf (folder: string) =
-    let path = Path.Combine(folder, "scorecard.json")
-    if File.Exists path then Some(File.ReadAllText path) else None
+/// The parallel a folder ran at, or why it is not known. `settings.json` first; then the scorecard (an old finished
+/// run without the field ran at parallel 1); an eval run with neither (unfinished, from before settings.json) is not
+/// known, since from 11 Dec it may have run in eval mode; a story folder from the Server plays at parallel 1.
+let parallelOfFiles (files: ModeFiles) : Result<int, string> =
+    match files.Settings, files.Scorecard with
+    | Some settings, _ ->
+        numberAt [ "Parallel" ] settings
+        |> Option.map Ok
+        |> Option.defaultValue (Error "its settings.json has no Parallel")
+    | None, Some scorecard -> Ok(parallelOf (Some scorecard))
+    | None, None when files.RunLog ->
+        Error "it has no settings.json or scorecard.json (unfinished), so its mode is not known"
+    | None, None -> Ok 1
 
-/// The runs whose pages may feed latency (parallel 1, play mode) and the rest with their parallel: a page's seconds
-/// at parallel 2 include waiting on the other run's requests, so budgets come only from play mode.
-let split (parallelOfFolder: string -> int) (folders: string list) =
+let private modeFilesOf (folder: string) =
+    let text name =
+        let path = Path.Combine(folder, name)
+        if File.Exists path then Some(File.ReadAllText path) else None
+
+    { Settings = text "settings.json"
+      Scorecard = text "scorecard.json"
+      RunLog = File.Exists(Path.Combine(folder, "log.txt")) }
+
+/// The runs whose pages may feed latency (parallel 1, play mode) and the rest with the reason: a page's seconds at
+/// parallel 2 include waiting on the other run's requests, so budgets come only from play mode.
+let split (parallelOfFolder: string -> Result<int, string>) (folders: string list) =
     let kept, skipped =
         folders
         |> List.map (fun folder -> folder, parallelOfFolder folder)
-        |> List.partition (fun (_, slots) -> slots = 1)
+        |> List.partition (fun (_, slots) -> slots = Ok 1)
 
-    kept |> List.map fst, skipped
+    kept |> List.map fst,
+    skipped
+    |> List.map (fun (folder, slots) ->
+        match slots with
+        | Ok slots -> folder, $"it ran at parallel {slots} (eval mode)"
+        | Error reason -> folder, reason)
 
 /// `latency <run>[,<run>...] [--budgets <file>]`: each a folder name under evals/runs or a path (a story folder too).
 let run (runsFolder: string) (budgetsPath: string) (runs: string) =
@@ -254,13 +295,10 @@ let run (runsFolder: string) (budgetsPath: string) (runs: string) =
     | [] ->
         let nameOf (folder: string) = Path.GetFileName(Path.TrimEndingDirectorySeparator folder)
 
-        let kept, skipped = split (scorecardOf >> parallelOf) folders
+        let kept, skipped = split (modeFilesOf >> parallelOfFiles) folders
 
-        for folder, slots in skipped do
-            eprintfn
-                "latency: skipped %s: it ran at parallel %d (eval mode); latency comes only from play mode (parallel 1)"
-                (nameOf folder)
-                slots
+        for folder, reason in skipped do
+            eprintfn "latency: skipped %s: %s; latency comes only from play mode (parallel 1)" (nameOf folder) reason
 
         match kept with
         | [] ->

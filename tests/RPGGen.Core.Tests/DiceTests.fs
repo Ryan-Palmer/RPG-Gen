@@ -30,6 +30,48 @@ let tests =
               Expect.isEmpty mixed $"no overlap: %A{mixed |> List.truncate 5}"
           }
 
+          test "eval stories no longer share dice: scenarios x seeds 1..3 x pages 0..30 (#7)" {
+              let names = [ "compass-beach"; "bell-steps"; "greyhollow-gate"; "tam-nets" ]
+
+              let streams (storySeed: string -> int -> uint64) (forPage: uint64 -> int -> Rng) =
+                  [ for name in names do
+                        for number in 1..3 do
+                            for page in 0..30 ->
+                                (storySeed name number, page), draws (forPage (storySeed name number) page) ]
+
+              // Before #7 the Runner's story seed was the bare seed number, read by `forPage`: every scenario with seed
+              // 1 rolled the same dice, and each page's were the page before shifted by a draw.
+              let before = streams (fun _ number -> uint64 number) Rng.forPage
+              Expect.equal (snd before[0]) (snd before[3 * 31]) "compass-beach s1 p0 = bell-steps s1 p0 before #7"
+              Expect.isNonEmpty (overlaps before) "the old streams overlap"
+              let after = overlaps (streams Rng.scenarioSeed Rng.forPageMixed)
+              Expect.isEmpty after $"no overlap: %A{after |> List.truncate 5}"
+          }
+
+          test "forKey streams do not overlap across keys, seeds and pages (#7)" {
+              let keys = [ "initiative:party"; "initiative:foes"; "combatant:mira"; "death-save:mira" ]
+
+              let streams =
+                  [ for key in keys do
+                        for seed in 1UL .. 10UL do
+                            for page in 0..20 -> (Rng.hashText key ^^^ seed, page), draws (Rng.forKey seed page key) ]
+
+              let found = overlaps streams
+              Expect.isEmpty found $"no overlap: %A{found |> List.truncate 5}"
+          }
+
+          test "the same story seed and page replay the same rolls; pinned values (#7)" {
+              let seed = Rng.scenarioSeed "compass-beach" 1
+              Expect.equal (draws (Rng.forPageMixed seed 4)) (draws (Rng.forPageMixed seed 4)) "page replays"
+              Expect.equal (draws (Rng.forKey seed 4 "x")) (draws (Rng.forKey seed 4 "x")) "key replays"
+              Expect.notEqual (draws (Rng.forPageMixed seed 4)) (draws (Rng.forPageMixed seed 5)) "pages differ"
+              // Pinned: SplitMix64 and the mixes are fixed, so these never change between processes or builds.
+              let paged = Rng.forPageMixed 1UL 0
+              Expect.equal (List.init 5 (fun _ -> paged.Next 20)) [ 6; 15; 16; 19; 4 ] "forPageMixed 1 0"
+              let keyed = Rng.forKey 1UL 0 "death-save:mira"
+              Expect.equal (List.init 5 (fun _ -> keyed.Next 20)) [ 15; 16; 16; 6; 8 ] "forKey 1 0"
+          }
+
           test "fixedRolls cycles its values; an empty list builds, and only a draw from it fails, clearly" {
               let rng = Rng.fixedRolls [ 3; 5 ]
               Expect.equal (List.init 5 (fun _ -> rng.Next 20)) [ 3; 5; 3; 5; 3 ] "cycling"

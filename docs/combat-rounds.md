@@ -258,6 +258,13 @@ slice adds the round block: the order of battle, each combatant's state, and the
 Interpreter. Code keeps them as orders and gives the other members their defaults. The player gets a
 combat schema from round 2 on.
 
+**As built (#27, class features; `docs/design/class-features.md`).** `OrderKind.UseFeature` is in the schema only
+when the player's words name a feature a member has. One order per member stays: a feature order also carries
+the foe the member strikes (`attack`, `weapon`), and `Orders.toActions` stores the feature and then a plain
+`Attack`. The round plays a member's Bonus Action feature, then their action, then Flurry of Blows; a second
+action or a second Bonus Action is refused. A member whose only order is a Bonus Action feature gets code's
+default action as well (D1).
+
 ## 6. Foe turns
 
 **Built instead (#100, 10 Dec; Ryan in #130): foe AI in code, no Tactician.** The Tactician below is not built; a
@@ -274,7 +281,7 @@ model call may be trialled later. Code (`Core/Tactics.fs`, `Combat.foeOrders`, `
 - **The pick** is weighted and seeded: one draw from the foe's own stream for the page, before its turn, and only when
   there is a real choice. Same seed and page: the same fight. Another page: maybe another choice.
 - **Morale** (the DMG's optional rule, not in SRD 5.2.1): at the round's end, a DC 10 Wisdom save from the foe's
-  stream when it dropped to half its HP or fewer this round, or its leader fell this round. Each trigger happens once,
+  stream when it dropped to half its HP or fewer this round (#154: 3/4 at Gentle, 1/4 at Hard), or its leader fell this round. Each trigger happens once,
   so no state is stored. The leader is the foe with strictly the most stat-block XP (a captain among bandits).
 - **Running:** `CombatantLeft Fled`, then `CharacterMoved` through the first unlocked way out (hidden ones too). No
   opportunity attack on a fleeing foe (a cut). **Yielding:** `AttitudeChanged Indifferent`; it stays in the order and
@@ -448,9 +455,11 @@ Advantage. Code keeps no state: it reads last round's Dodge from the previous ro
 the earlier "whole round" cut is gone).
 
 At each round's end, `Decide` emits `ConditionRemoved` and `RoundTimerCleared` for timers that are up.
-When the fight ends:
-- the clock advances by ceil(rounds / 10) minutes, at least 1;
-- each remaining timer becomes a minute expiry (`ConditionAdded` with `until = now + ceil(left / 10)`).
+When the fight ends (#142; the rule and its reasons are in docs/design/conditions.md §3):
+- the clock advances 6 seconds for each round played (the clock has had seconds since #1; the first draft's
+  "ceil(rounds / 10) minutes, at least 1" would end every 1-minute spell at the end of a two-round fight);
+- each remaining timer becomes a minute expiry (`ConditionTimed` with `until` = the minute reached, rounded up,
+  plus ceil(left / 10)).
 
 This holds whichever way Ryan decides #1. If he chooses "each page advances a minute or two", round pages
 are exempt: a round is 6 seconds, and the fight-end advance covers their time. #1 should still be decided

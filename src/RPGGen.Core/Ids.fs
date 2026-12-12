@@ -32,6 +32,23 @@ type Destination = Destination of string
 [<Struct>]
 type OwnerId = OwnerId of string
 
+/// Whom an attack is aimed at, in the attack question (#180, `AttackChoice`): the id of someone here other than the
+/// attacker, or "NOBODY". Its own type, so its enum is not the Interpreter's every-character list.
+[<Struct>]
+type AttackTargetId = AttackTargetId of string
+
+/// What an attack is made with, in the attack question (#180): the id of one of the attacker's own held weapons, or
+/// "IMPROVISED" or "UNARMED".
+[<Struct>]
+type WieldId = WieldId of string
+
+/// What a check is made against, as the Interpreter writes it (#135, docs/design/sticky-dcs.md): the id of a person or
+/// a thing that is here, or of the place an exit leads to. Its own id type with its own list (Engine `Schema.Ids`):
+/// only what the player's words name or what already holds a DC, so most turns have none and their schema has no
+/// such field.
+[<Struct>]
+type ObstacleId = ObstacleId of string
+
 // ---------- Role ids (docs/combat-rounds.md §5, §6) ----------
 // A schema gives every field of one id type the same enum, so a fight's model-facing types use one wrapper per role,
 // each with its own list (Engine `Schema.Ids.forFight`). Code maps them back to CharacterId / LocationId.
@@ -60,6 +77,12 @@ type AttackName = AttackName of string
 /// to heal, the caster).
 [<Struct>]
 type FighterId = FighterId of string
+
+/// The key of a class feature a party member can ask to use this turn (#27; `Features.usable`, "second-wind"). One
+/// list per call, not per member: a schema gives every field of one id type the same enum; code refuses a feature the
+/// actor does not have.
+[<Struct>]
+type FeatureId = FeatureId of string
 
 /// An SRD spell key ("fire-bolt") that a party member who can act knows (#119). One list per call, not per caster: a
 /// schema gives every field of one id type the same enum; `Decide.cast` refuses a spell the actor does not know.
@@ -130,7 +153,9 @@ module Id =
     let ofTarget (TargetId id) = CharacterId id
     let ofExit (ExitId id) = LocationId id
     let attackName (AttackName name) = name
+    let obstacle (ObstacleId id) = id
     let ofFighter (FighterId id) = CharacterId id
+    let feature (FeatureId key) = key
     let spell (SpellId key) = key
 
     let entity =

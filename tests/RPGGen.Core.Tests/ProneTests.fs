@@ -61,7 +61,7 @@ let private dice (rolls: (CharacterId * int list) list) =
 let private genKind (current: World) =
     Gen.elements
         [ NoRoll "looks about"
-          Check("climbs", SkillCheck Athletics, Medium, Normal)
+          Check("climbs", SkillCheck Athletics, Medium, Normal, None)
           Contest(SkillCheck Athletics, wolfId, SkillCheck Athletics)
           Attack(wolfId, Some(shortsword current))
           Attack(CharacterId "nobody", None)
@@ -125,8 +125,11 @@ let tests =
                       (Ok [ ConditionAdded(miraId, Prone, None) ])
                       $"minutes {minutes}"
 
-              // Other conditions still need positive minutes.
-              Expect.isError (decide (AddCondition(miraId, Poisoned, Some 0))) "Poisoned for 0 minutes"
+              // Other conditions get code's duration when no minutes are given (#138).
+              Expect.equal
+                  (decide (AddCondition(miraId, Poisoned, Some 0)))
+                  (Ok [ ConditionAdded(miraId, Poisoned, Some(GameTime(World.minutes world.Clock + 60))) ])
+                  "Poisoned for 0 minutes: an hour"
 
               let inFight = fighting Near world
               let after, _ = apply inFight [ AddCondition(wolfId, Prone, Some 1) ]

@@ -25,10 +25,17 @@ let private commit (outcome: Outcome) roll events =
 let private names (character: Character) (text: string) =
     Cues.namesSomeone character.Name (Id.character character.Id) text
 
+/// How a hit that carried Sneak Attack is named in its damage's reason (the Resolver and Narrator read it).
+let private sneakMark = ", a Sneak Attack"
+
 /// An attack whose target has passed its guards: the weapon (if any) must be held and not destroyed; then the roll,
 /// the damage on a hit, and an NPC target turns Hostile. Shared by the party's turn and a round page's turns, with
 /// `sources` for advantage from outside both sheets (a Dodge, a zone). Error is the refusal reason.
-let strike
+/// `sneak`: whether this attack may carry Sneak Attack (#27, SRD 5.2.1: once per turn). On a hit that qualifies
+/// (`ClassFeatures.sneakAttackApplies`, with the roll's own Advantage) the Rogue's extra d6s, doubled on a Critical
+/// Hit, are rolled and added to the hit: one damage of the weapon's type, and the roll shows the total.
+let strikeWith
+    (sneak: bool)
     (rng: Rng)
     (world: World)
     (actor: Character)
@@ -52,19 +59,185 @@ let strike
     |> Result.map (fun () ->
         let roll, damageType = Checks.attackWithSources rng world actor target weapon sources
 
-        let events =
-            match roll with
-            | Attacked(_, _, name, _, _, true, critical, amount) ->
-                [ yield! Decide.damageRolled rng world critical target amount damageType $"{actor.Name}'s {name}"
-                  if target.Kind = NonPlayer && target.Attitude <> Hostile then
-                      AttitudeChanged(target.Id, Hostile) ]
-            | _ ->
-                if target.Kind = NonPlayer && target.Attitude <> Hostile then
-                    [ AttitudeChanged(target.Id, Hostile) ]
-                else
-                    []
+        let angered =
+            if target.Kind = NonPlayer && target.Attitude <> Hostile then
+                [ AttitudeChanged(target.Id, Hostile) ]
+            else
+                []
 
-        roll, events)
+        match roll with
+        | Attacked(attacker, struck, name, d20, armorClass, true, critical, amount) ->
+            let weaponData =
+                weapon
+                |> Option.bind world.Items.TryFind
+                |> Option.bind (fun item ->
+                    match item.Kind with
+                    | Weapon key -> Srd.tryWeapon key
+                    | _ -> None)
+
+            let extra =
+                if sneak && ClassFeatures.sneakAttackApplies world actor target weaponData d20.Advantage then
+                    snd (Rng.roll rng (ClassFeatures.sneakAttackDice actor critical))
+                else
+                    0
+
+            let reason = $"{actor.Name}'s {name}" + (if extra > 0 then sneakMark else "")
+
+            Attacked(attacker, struck, name, d20, armorClass, true, critical, amount + extra),
+            Decide.damageRolled rng world critical target (amount + extra) damageType reason @ angered
+        | _ -> roll, angered)
+
+/// `strikeWith` for a turn's one attack: Sneak Attack applies if it qualifies (a round's turn has one attack roll with
+/// a weapon; Flurry of Blows' Unarmed Strikes never qualify).
+let strike (rng: Rng) (world: World) (actor: Character) (target: Character) (weapon: ItemId option) sources =
+    strikeWith true rng world actor target weapon sources
+
+/// A check, with a held Bardic Inspiration die (#27): the holder's failed check or saving throw rolls the die and adds
+/// it (`Decide.inspire`; code spends it on the first failure, docs/rules-cuts.md). The roll as it stands after the
+/// die, and the die's end. No die held, or a success: the plain roll, no event, and no extra dice drawn. Shared by the
+/// party's turn and a round page's turns.
+let rollCheck (rng: Rng) (world: World) (actor: Character) (kind: CheckKind) (difficulty: Difficulty) advantage =
+    let roll = Checks.check rng world actor kind difficulty advantage
+
+    match Decide.inspire rng world roll with
+    | Some(raised, events) -> raised, events
+    | None -> roll, []
+
+/// What a feature use did: its rolls (an `Unrolled` for a use that rolls no d20), its events, and whom it harmed (they
+/// count as attacked on the page).
+type FeaturePlay =
+    { Rolls: RollResult list
+      Events: Event list
+      Harmed: CharacterId list }
+
+/// A refused feature use says the feature is not used (#119 found a refusal that gives only the reason told as done).
+let featureRefusal (entry: Features.Usable) (reason: string) = $"no {entry.Name} is used: {reason}"
+
+/// Whether the actor has this feature and a use of it left, in plain words when not.
+let featureReady (actor: Character) (entry: Features.Usable) =
+    let left =
+        Features.poolName entry.Feature
+        |> Option.bind actor.Resources.TryFind
+        |> Option.map _.Current
+        |> Option.defaultValue 0
+
+    if not (Features.canUse actor.Class actor.Level entry) then
+        Error $"{actor.Name} has no {entry.Name}"
+    elif left <= 0 then
+        Error $"{actor.Name} has none left"
+    else
+        Ok()
+
+/// The guards of an attack, for a feature that harms: here, not dead, never a companion (`ally`), and someone not
+/// hostile must be named, since the id enum forces some target even when the words name nobody here.
+let private harmGuard (actor: Character) (intent: string) (ally: Character -> bool) (target: Character) =
+    if target.Location <> actor.Location then
+        Error $"{target.Name} is not here"
+    elif target.Life = Dead then
+        Error $"{target.Name} is already dead"
+    elif ally target then
+        Error $"{actor.Name} will not attack {target.Name}, a companion"
+    elif target.Attitude <> Hostile && not (names target intent) then
+        Error $"there is no such foe here ({target.Name} is not hostile)"
+    else
+        Ok()
+
+/// A class feature used (#27, docs/design/class-features.md), shared by the party's turn and a round page's turns
+/// (Flurry of Blows in a fight goes through the round's zone rules instead: `Combat`). Code picks what the SRD leaves
+/// to the player: Lay on Hands heals what the target is missing as far as the pool goes, or ends Poisoned when the
+/// intent says poison and the target is Poisoned; Divine Spark harms a Hostile creature and heals anyone else. Then
+/// `Decide.useFeature` checks the feature, the uses and the target, spends the use and rolls. Error is the refusal
+/// reason; a refused use draws no dice and changes nothing.
+let useFeature
+    (rng: Rng)
+    (world: World)
+    (actor: Character)
+    (intent: string)
+    (ally: Character -> bool)
+    (feature: FeatureId)
+    (target: CharacterId option)
+    : Result<FeaturePlay, string> =
+    let key = Id.feature feature
+
+    match Features.tryUsable key with
+    | None -> Error $"there is no feature '{key}'"
+    | Some entry ->
+        let found = target |> Option.bind world.Characters.TryFind
+
+        let run (use': Decide.FeatureUse) (harmed: CharacterId list) =
+            Decide.useFeature rng world { User = actor.Id; Use = use' }
+            |> Result.mapError (String.concat "; ")
+            |> Result.map (fun outcome ->
+                { Rolls = (if outcome.Rolls.IsEmpty then [ Unrolled actor.Id ] else outcome.Rolls)
+                  Events = outcome.Events
+                  Harmed = harmed })
+
+        let left =
+            Features.poolName entry.Feature
+            |> Option.bind actor.Resources.TryFind
+            |> Option.map _.Current
+            |> Option.defaultValue 0
+
+        let played =
+            result {
+                do! featureReady actor entry
+
+                match key, target, found with
+                | "rage", _, _ -> return! run Decide.FeatureUse.Rage []
+                | "second-wind", _, _ -> return! run Decide.FeatureUse.SecondWind []
+                | "bardic-inspiration", Some id, _ -> return! run (Decide.FeatureUse.BardicInspiration id) []
+                | "bardic-inspiration", None, _ -> return! Error "nobody is named to inspire"
+                | "lay-on-hands", _, _ ->
+                    let who = target |> Option.defaultValue actor.Id
+
+                    let poisoned =
+                        world.Characters.TryFind who
+                        |> Option.exists (fun touched -> touched.Conditions.ContainsKey Poisoned)
+
+                    if poisoned && Cues.poison.IsMatch intent then
+                        return! run (Decide.FeatureUse.LayOnHandsCure who) []
+                    else
+                        return! run (Decide.FeatureUse.LayOnHands(who, left)) []
+                | "divine-spark", Some id, _ ->
+                    let harm =
+                        found
+                        |> Option.exists (fun aimed ->
+                            aimed.Kind = NonPlayer && aimed.Attitude = Hostile && not (ally aimed))
+
+                    return! run (Decide.FeatureUse.DivineSpark(id, harm)) (if harm then [ id ] else [])
+                | "divine-spark", None, _ -> return! Error "nobody is named for the spark"
+                | "turn-undead", _, _ -> return! run Decide.FeatureUse.TurnUndead []
+                | "divine-sense", _, _ -> return! run Decide.FeatureUse.DivineSense []
+                | ("patient-defense" | "step-of-the-wind"), _, _ when world.Combat.IsNone ->
+                    return! Error "there is no fight"
+                | "patient-defense", _, _ -> return! run Decide.FeatureUse.PatientDefense []
+                | "step-of-the-wind", _, _ -> return! run Decide.FeatureUse.StepOfTheWind []
+                | "flurry-of-blows", _, None -> return! Error "no foe is named"
+                | "flurry-of-blows", _, Some foe ->
+                    do! harmGuard actor intent ally foe
+                    let! spent = run Decide.FeatureUse.FlurryOfBlows [ foe.Id ]
+
+                    // Two Unarmed Strikes, the second against the world the first left (none at a foe it killed).
+                    let blow (after: World, rolls: RollResult list, events: Event list) =
+                        let struck = after.Characters[foe.Id]
+
+                        if struck.Life = Dead then
+                            after, rolls, events
+                        else
+                            match strike rng after after.Characters[actor.Id] struck None [] with
+                            | Ok(roll, hurt) -> Evolve.fold after hurt, rolls @ [ roll ], events @ hurt
+                            | Error _ -> after, rolls, events
+
+                    let _, rolls, events = (Evolve.fold world spent.Events, [], spent.Events) |> blow |> blow
+
+                    return
+                        { spent with
+                            Rolls = (if rolls.IsEmpty then spent.Rolls else rolls)
+                            Events = events }
+                | _ -> return! Error $"there is no feature '{key}'"
+            }
+
+        played |> Result.mapError (featureRefusal entry)
 
 /// A cast (#119), shared by the party's turn and a round page's turns. A spell aimed against its targets
 /// (`harmfulCast`) has an attack's guards: never on a companion (`ally`), and someone not hostile must be named, since
@@ -127,6 +300,7 @@ let standUp (actor: Character) (kind: ActionKind) =
         | Check _
         | Contest _
         | Attack _
+        | UseFeature _
         | Cast _
         | Dodge _
         | Flee _
@@ -137,7 +311,13 @@ let standUp (actor: Character) (kind: ActionKind) =
     [ if acts && actor.Life = Alive && Sheet.canAct actor && actor.Conditions.ContainsKey Prone then
           ConditionRemoved(actor.Id, Prone) ]
 
-let private act (rng: Rng) (outcome: Outcome) (actor: Character) (action: PlannedAction) =
+let private act
+    (story: StoryDifficulty option)
+    (rng: Rng)
+    (outcome: Outcome)
+    (actor: Character)
+    (action: PlannedAction)
+    =
     let world = outcome.World
 
     match action.Kind with
@@ -148,10 +328,23 @@ let private act (rng: Rng) (outcome: Outcome) (actor: Character) (action: Planne
     | Dodge _
     | Flee _
     | Yield _ -> refuse outcome actor.Id "there is no fight"
-    | Check(reason, kind, difficulty, advantage) ->
-        let roll = Checks.check rng world actor kind difficulty advantage
+    | Check(reason, kind, asked, advantage, against) ->
+        // Sticky DCs (#135): a DC already set on what the check is against stands; otherwise this roll sets it.
+        // The store keeps the Interpreter's pick; the story's bias (#154) is applied here, at the roll, so a Gentle
+        // retry rolls one rung easier than the pick each time, not one rung easier than the last roll.
+        let pick, setting = Obstacles.rolling world kind asked against
+
+        let difficulty = if Obstacles.sticks world kind against then StoryDifficulty.biasDc story pick else pick
+        let roll, inspired = rollCheck rng world actor kind difficulty advantage
         // A Medicine check can stabilise a dying companion (#26).
-        commit outcome roll (Decide.stabilise world actor (action.Intent + " " + reason) roll)
+        // A Strength or Dexterity check frees a Grappled or Restrained actor (#138).
+        commit
+            outcome
+            roll
+            (setting
+             @ inspired
+             @ Decide.stabilise world actor (action.Intent + " " + reason) roll
+             @ Decide.breakFree actor roll)
     | Contest(kind, opponentId, opposing) ->
         match world.Characters.TryFind opponentId with
         | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->
@@ -159,11 +352,26 @@ let private act (rng: Rng) (outcome: Outcome) (actor: Character) (action: Planne
             let roll = Checks.contest rng world actor kind opponent opposing
             commit outcome roll (Rulings.contestWon world action.Intent kind roll)
         | _ -> refuse outcome actor.Id "the opponent is not here"
+    | UseFeature(feature, target) ->
+        let companion (other: Character) = other.Kind = PlayerCharacter || List.contains other.Id world.Party
+
+        match useFeature rng world actor action.Intent companion feature target with
+        | Error reason -> refuse outcome actor.Id reason
+        | Ok play ->
+            // Whoever a feature harmed counts as attacked: a Damage op for them is refused (Decide).
+            { outcome with
+                World = Evolve.fold outcome.World play.Events
+                Rolls = outcome.Rolls @ play.Rolls
+                Events = outcome.Events @ play.Events
+                Attacked = Set.union outcome.Attacked (Set.ofList play.Harmed) }
     | Attack(targetId, weapon) ->
         match world.Characters.TryFind targetId with
         | None -> refuse outcome actor.Id "no such target"
         | Some target when target.Location <> actor.Location -> refuse outcome actor.Id $"{target.Name} is not here"
         | Some target when target.Life = Dead -> refuse outcome actor.Id $"{target.Name} is already dead"
+        // Nobody attacks themself (#180): the attack question never offers the actor, so this is the Interpreter's
+        // forced id when the question failed, or a non-player's.
+        | Some target when target.Id = actor.Id -> refuse outcome actor.Id $"{actor.Name} has no one here to attack"
         // The id enum forces some id even when the player names a foe that does not exist yet; it then lands
         // on a companion. The party never fights itself.
         | Some target when actor.Kind = PlayerCharacter && target.Kind = PlayerCharacter ->
@@ -173,7 +381,14 @@ let private act (rng: Rng) (outcome: Outcome) (actor: Character) (action: Planne
         | Some target when target.Attitude <> Hostile && not (names target action.Intent) ->
             refuse outcome actor.Id $"there is no such foe here ({target.Name} is not hostile)"
         | Some target ->
-            match strike rng world actor target weapon [] with
+            // Outside a fight a page may hold two attacks by one member: Sneak Attack is for the first that earns it.
+            let sneaked =
+                outcome.Events
+                |> List.exists (function
+                    | Damaged(_, _, _, reason, _) -> reason.StartsWith $"{actor.Name}'s " && reason.EndsWith sneakMark
+                    | _ -> false)
+
+            match strikeWith (not sneaked) rng world actor target weapon [] with
             | Error reason -> refuse outcome actor.Id reason
             | Ok(roll, events) ->
                 { commit outcome roll events with
@@ -202,7 +417,7 @@ let private act (rng: Rng) (outcome: Outcome) (actor: Character) (action: Planne
             { commit outcome (Unrolled actor.Id) events with
                 Rested = true }
 
-let private step (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
+let private step (story: StoryDifficulty option) (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
     match outcome.World.Characters.TryFind action.Actor with
     | None -> refuse outcome action.Actor $"no character '{Id.character action.Actor}'"
     // A rest covers the whole party and needs nobody to act: the downed or sleeping rest too (Decide.rest wakes
@@ -211,7 +426,7 @@ let private step (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
         refuse outcome action.Actor $"{actor.Name} cannot act right now"
     | Some actor ->
         match standUp actor action.Kind with
-        | [] -> act rng outcome actor action
+        | [] -> act story rng outcome actor action
         | standing ->
             // Up first, then the act. An act the guards refuse (no dice rolled yet) leaves them where they were.
             let stood =
@@ -219,7 +434,7 @@ let private step (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
                     World = Evolve.fold outcome.World standing
                     Events = outcome.Events @ standing }
 
-            let acted = act rng stood stood.World.Characters[actor.Id] action
+            let acted = act story rng stood stood.World.Characters[actor.Id] action
 
             match List.tryLast acted.Rolls with
             | Some(Refused(_, reason)) -> refuse outcome actor.Id reason
@@ -228,7 +443,7 @@ let private step (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
 /// A Medicine check by someone with a dying party member here (`Decide.dyingNear`): a check to stabilise (#143).
 let stabilising (world: World) (action: PlannedAction) =
     match action.Kind with
-    | Check(_, SkillCheck Medicine, _, _) ->
+    | Check(_, SkillCheck Medicine, _, _, _) ->
         world.Characters.TryFind action.Actor
         |> Option.exists (fun actor -> not (Decide.dyingNear world actor).IsEmpty)
     | _ -> false
@@ -242,12 +457,27 @@ let stabilising (world: World) (action: PlannedAction) =
 /// DC 10 (Easy) whatever the model chose, and keeps the roll (`Decide.stabilise` needs a rolled success).
 let settleTrivial (world: World) (action: PlannedAction) =
     match action.Kind with
-    | Check(reason, SkillCheck Medicine, _, advantage) when stabilising world action ->
+    | Check(reason, SkillCheck Medicine, _, advantage, _) when stabilising world action ->
         { action with
-            Kind = Check(reason, SkillCheck Medicine, Easy, advantage) }
+            Kind = Check(reason, SkillCheck Medicine, Easy, advantage, None) }
     | AbilityOrSkillCheck(reason, _, VeryEasy) ->
         { action with
             Kind = NoRoll $"very easy, no roll needed ({reason})" }
+    | _ -> action
+
+/// The DC bias by the story's difficulty (#154, `StoryDifficulty.biasDc`) on a check the Interpreter chose. The
+/// Engine applies it last, after `settleTrivial` and the roll and rest checks, so a Gentle Easy check is a rolled
+/// DC 5, not a success with no roll, and no model request differs by difficulty. Not the stabilising Medicine check
+/// (code's DC 10, the SRD's, `settleTrivial`). Other DCs are numbers (spell saves, Concentration, morale) and stay.
+/// Not a check against something that holds or sets a DC (#135, `Obstacles.sticks`): the store keeps the pick, and
+/// `runWith` biases it at the roll, so a Gentle retry does not drop a rung each time.
+let biasDc (difficulty: StoryDifficulty option) (world: World) (action: PlannedAction) =
+    match action.Kind with
+    | Check _ when stabilising world action -> action
+    | Check(_, kind, _, _, against) when Obstacles.sticks world kind against -> action
+    | Check(reason, kind, dc, advantage, against) ->
+        { action with
+            Kind = Check(reason, kind, StoryDifficulty.biasDc difficulty dc, advantage, against) }
     | _ -> action
 
 /// Keep only the actions of characters the player's text names, unless it speaks for the group ("we", "they",
@@ -369,7 +599,7 @@ let settleByOdds (action: PlannedAction) (odds: (float * float) option list) =
 
     // Every order must have odds; Some only then.
     match action.Kind, List.sequenceOptionM noRollByOrder with
-    | Check(reason, _, _, _), Some(_ :: _ as noRoll) when
+    | Check(reason, _, _, _, _), Some(_ :: _ as noRoll) when
         noRoll |> List.forall (fun probability -> probability >= rollCheckThreshold)
         ->
         Some
@@ -536,13 +766,17 @@ let fallDamage (ops: Op list) =
         { Op = op
           Errors = [ "the fall already does this damage" ] })
 
-/// Roll every planned action in order, each against the world the previous ones left.
-let run (rng: Rng) (world: World) (actions: PlannedAction list) =
+/// Roll every planned action in order, each against the world the previous ones left, at the story's difficulty
+/// (#154: a check against something that holds a DC takes its bias here, `Obstacles.sticks`).
+let runWith (story: StoryDifficulty option) (rng: Rng) (world: World) (actions: PlannedAction list) =
     actions
     |> List.fold
-        (step rng)
+        (step story rng)
         { World = world
           Rolls = []
           Events = []
           Attacked = Set.empty
           Rested = false }
+
+/// `runWith` with no story difficulty (the evals and the rules tests): the SRD's DCs as picked.
+let run (rng: Rng) (world: World) (actions: PlannedAction list) = runWith None rng world actions

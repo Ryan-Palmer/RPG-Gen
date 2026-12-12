@@ -6,20 +6,27 @@ namespace RPGGen.Core
 
 // ---------- Interpreter output (model) ----------
 
-type CheckKind =
-    | SkillCheck of skill: Skill
-    | AbilityCheck of ability: Ability // a raw check with no skill, e.g. Strength to force a door
-    | SavingThrow of ability: Ability
-
 /// Every case carries fields, so every choice is a JSON object. With a bare "NoRoll" string among object cases,
 /// Gemma (which likes to write the kind as a string) was forced into NoRoll for every action, even ones it
 /// judged risky (Phase 1 interpreter experiment: 0/5 rolls before, 5/5 after).
 type ActionKind =
-    /// Field order is the model's reasoning order (thinking is off): why, then what, then how hard.
-    | Check of reason: string * check: CheckKind * difficulty: Difficulty * advantage: Advantage
+    /// Field order is the model's reasoning order (thinking is off): why, then what, then how hard. `against` is last
+    /// (#135): the thing or exit the check is made against. The Interpreter never sees it (its schema offers no ids,
+    /// so `Schema.fs` leaves the field out, and it reads None); the target question sets it (Pipeline), and code checks
+    /// it and sets the difficulty a stored DC gives (Obstacles.settle) before any roll decision.
+    | Check of
+        reason: string *
+        check: CheckKind *
+        difficulty: Difficulty *
+        advantage: Advantage *
+        against: ObstacleId option
     /// Opposed roll, e.g. Stealth against a guard's Perception, Athletics against Athletics to grapple.
     | Contest of check: CheckKind * opponent: CharacterId * opposing: CheckKind
     | Attack of target: CharacterId * weapon: ItemId option // None = unarmed strike or natural weapon
+    /// A class feature the actor has (#27, docs/design/class-features.md), by its key; code checks the uses and rolls
+    /// it (`Mechanics.useFeature`). The target is whom it is used on; none for the actor's own. Only in the schema
+    /// when the player's words name a feature a member has (an empty enum drops it).
+    | UseFeature of feature: FeatureId * target: CharacterId option
     /// A spell the actor knows (#119), at its own level; code checks and rolls it (`Decide.cast`). No targets for a
     /// spell on the caster alone. Only in the schema when a party member knows a spell (an empty enum drops it).
     | Cast of spell: SpellId * targets: CharacterId list
@@ -46,7 +53,8 @@ module ActionKinds =
     [<return: Struct>]
     let (|AbilityOrSkillCheck|_|) (kind: ActionKind) =
         match kind with
-        | Check(reason, (SkillCheck _ | AbilityCheck _ as check), difficulty, _) -> ValueSome(reason, check, difficulty)
+        | Check(reason, (SkillCheck _ | AbilityCheck _ as check), difficulty, _, _) ->
+            ValueSome(reason, check, difficulty)
         | _ -> ValueNone
 
     /// The action rolls dice: a check, a contest or an attack.
@@ -56,6 +64,17 @@ module ActionKinds =
         | Contest _
         | Attack _ -> true
         | _ -> false
+
+    /// The feature a use asks for (`Features.usable`), if the key is one.
+    let usableOf (kind: ActionKind) =
+        match kind with
+        | UseFeature(feature, _) -> Features.tryUsable (Id.feature feature)
+        | _ -> None
+
+    /// A feature used as a Bonus Action (SRD 5.2.1): in a round it is played beside the member's action, not in its
+    /// place (docs/design/class-features.md section 3).
+    let isBonusFeature (kind: ActionKind) =
+        usableOf kind |> Option.exists (fun entry -> entry.Timing = Features.BonusAction)
 
     /// A spell aimed against its targets (`Spells.harms`): Some of its targets. Unknown spells harm
     /// nobody here (`Decide.cast` refuses them).
@@ -84,6 +103,10 @@ module Orders =
     [<RequireQualifiedAccess>]
     type OrderKind =
         | Attack of target: TargetId * weapon: ItemId option
+        /// A class feature the actor has (#27), on anyone in the fight (an ally to heal, a foe), or nobody for the
+        /// actor's own. Most features are Bonus Actions, and the member still has an action: `attack` is the foe they
+        /// also strike this round with `weapon`, so one order per member stays (docs/design/class-features.md section 3).
+        | UseFeature of feature: FeatureId * target: FighterId option * attack: TargetId option * weapon: ItemId option
         /// A spell the actor knows (#119; §8.2), on anyone in the fight (an ally to heal, a foe), or nobody for a
         /// spell on the caster alone.
         | Cast of spell: SpellId * targets: FighterId list
@@ -128,8 +151,9 @@ module Orders =
         let kind =
             match order.Kind with
             | OrderKind.Attack(target, weapon) -> Attack(Id.ofTarget target, weapon)
+            | OrderKind.UseFeature(feature, target, _, _) -> UseFeature(feature, target |> Option.map Id.ofFighter)
             | OrderKind.Cast(spell, targets) -> Cast(spell, targets |> List.map Id.ofFighter)
-            | OrderKind.Check(reason, check, difficulty) -> Check(reason, check, difficulty, Normal)
+            | OrderKind.Check(reason, check, difficulty) -> Check(reason, check, difficulty, Normal, None)
             | OrderKind.Contest(check, opponent, opposing) -> Contest(check, Id.ofTarget opponent, opposing)
             | OrderKind.Dodge reason -> Dodge reason
             | OrderKind.Flee toward -> Flee(Id.ofExit toward)
@@ -140,6 +164,18 @@ module Orders =
         { Actor = Id.ofMember order.Actor
           Intent = order.Intent
           Kind = kind }
+
+    /// The stored actions for a party order: `toAction`, and for a feature order that names a foe to strike as well,
+    /// that attack as a second action (the round plays a Bonus Action feature beside the member's action).
+    let toActions (order: Order) : PlannedAction list =
+        let first = toAction order
+
+        match order.Kind with
+        | OrderKind.UseFeature(_, _, Some attack, weapon) ->
+            [ first
+              { first with
+                  Kind = Attack(Id.ofTarget attack, weapon) } ]
+        | _ -> [ first ]
 
 // ---------- Mechanics (code) ----------
 

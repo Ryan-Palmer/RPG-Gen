@@ -304,6 +304,9 @@ let aimedAt (kind: ActionKind) =
     match kind with
     | Attack(target, _)
     | Contest(SkillCheck Athletics, target, _) -> Some target
+    // A feature that strikes a foe (#27: Flurry of Blows).
+    | UseFeature(_, Some target) when usableOf kind |> Option.exists (fun entry -> entry.Aim = Features.Foe) ->
+        Some target
     // A spell aimed against someone (#119): its first target.
     | Cast _ ->
         match harmfulCast kind with

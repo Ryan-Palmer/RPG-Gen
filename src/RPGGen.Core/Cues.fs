@@ -135,3 +135,7 @@ let namesSomeone (name: string) (id: string) (text: string) =
     Regex.IsMatch(text.ToLowerInvariant(), @"(?<![a-z0-9-])" + Regex.Escape id + @"(?![a-z0-9-])")
     || (if distinctive.IsEmpty then nameWords else distinctive)
        |> Set.exists (fun word -> found.Contains word || found.Contains(word + "s") || found.Contains(word + "es"))
+
+/// Words about poison ("draws the poison out", "the poisoned guard"): Lay on Hands then ends the Poisoned condition
+/// rather than healing (#27).
+let poison = Regex(@"\b(?:poison|venom)", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)

@@ -45,19 +45,19 @@ let private dice (rolls: (CharacterId * int list) list) =
 let private medicine actor : PlannedAction =
     { Actor = actor
       Intent = "Bram presses a cloth to the wound"
-      Kind = Check("to stop the bleeding", SkillCheck Medicine, Easy, Normal) }
+      Kind = Check("to stop the bleeding", SkillCheck Medicine, Easy, Normal, None) }
 
 [<Tests>]
 let tests =
     testList
         "death saves"
         [ test "the tally: 10 or more succeeds, under 10 fails, a 1 is two failures, a 20 wakes" {
-              Expect.equal (DeathSaves.afterRoll 10 DeathSaves.none) (Some(tally 1 0)) "10 succeeds"
-              Expect.equal (DeathSaves.afterRoll 9 DeathSaves.none) (Some(tally 0 1)) "9 fails"
-              Expect.equal (DeathSaves.afterRoll 1 (tally 1 0)) (Some(tally 1 2)) "a 1: two failures"
-              Expect.equal (DeathSaves.afterRoll 1 (tally 0 2)) (Some(tally 0 3)) "failures stop at 3"
-              Expect.equal (DeathSaves.afterRoll 20 (tally 0 2)) None "a 20 wakes"
-              Expect.equal (DeathSaves.afterRoll 15 (tally 2 2)) (Some DeathSaves.stable) "a third success: stable"
+              Expect.equal (DeathSaves.afterRoll 10 10 DeathSaves.none) (Some(tally 1 0)) "10 succeeds"
+              Expect.equal (DeathSaves.afterRoll 9 9 DeathSaves.none) (Some(tally 0 1)) "9 fails"
+              Expect.equal (DeathSaves.afterRoll 1 1 (tally 1 0)) (Some(tally 1 2)) "a 1: two failures"
+              Expect.equal (DeathSaves.afterRoll 1 1 (tally 0 2)) (Some(tally 0 3)) "failures stop at 3"
+              Expect.equal (DeathSaves.afterRoll 20 20 (tally 0 2)) None "a 20 wakes"
+              Expect.equal (DeathSaves.afterRoll 15 15 (tally 2 2)) (Some DeathSaves.stable) "a third success: stable"
               Expect.equal DeathSaves.stable (tally 3 0) "stable resets the failures (SRD)"
           }
 
@@ -68,6 +68,37 @@ let tests =
                   Expect.equal after (tally 1 0) "one success"
                   Expect.equal events [ DeathSaveRolled(miraId, tally 1 0) ] "the tally after"
               | other -> failtestf "%A" other
+          }
+
+          test "a death save is a D20 Test: it takes the Exhaustion penalty, and a 1 or a 20 reads the die (#150)" {
+              let tired = Evolve.fold miraDown [ ExhaustionSet(miraId, 3) ]
+
+              let saved rolls =
+                  match save rolls tired with
+                  | DeathSave(_, roll, after), events -> (roll.Kept, roll.Modifier, roll.Total), after, events
+                  | other -> failtestf "%A" other
+
+              // SRD 5.2.1 Exhaustion: "the roll is reduced by 2 times your Exhaustion level".
+              let roll, after, events = saved [ 12 ]
+              Expect.equal roll (12, -6, 6) "12 - 6 = 6"
+              Expect.equal after (tally 0 1) "a failure"
+              Expect.equal events [ DeathSaveRolled(miraId, tally 0 1) ] "the tally after"
+
+              let _, enough, _ = saved [ 16 ]
+              Expect.equal enough (tally 1 0) "16 - 6 = 10 succeeds"
+              let _, one, _ = saved [ 1 ]
+              Expect.equal one (tally 0 2) "a natural 1 is still two failures"
+              let _, _, woke = saved [ 20 ]
+              Expect.contains woke (LifeChanged(miraId, Alive)) "a natural 20 still wakes her"
+
+              // The dice badge reads the same rule (Server StoryView).
+              Expect.equal
+                  (DeathSaves.succeeds 12 6,
+                   DeathSaves.succeeds 16 10,
+                   DeathSaves.succeeds 20 14,
+                   DeathSaves.succeeds 1 1)
+                  (false, true, true, false)
+                  "success is the total, or a 20 on the die"
           }
 
           test "three successes make her stable: still down, and no more saves" {
@@ -186,13 +217,13 @@ let tests =
               "a Medicine check on the dying is rolled at the SRD's DC 10, however easy or hard the model made it (#143)" {
               let medicineAt difficulty =
                   { medicine bramId with
-                      Kind = Check("to stop the bleeding", SkillCheck Medicine, difficulty, Normal) }
+                      Kind = Check("to stop the bleeding", SkillCheck Medicine, difficulty, Normal, None) }
 
               let settled = Mechanics.settleTrivial miraDown (medicineAt VeryEasy)
 
               Expect.equal
                   settled.Kind
-                  (Check("to stop the bleeding", SkillCheck Medicine, Easy, Normal))
+                  (Check("to stop the bleeding", SkillCheck Medicine, Easy, Normal, None))
                   "VeryEasy: kept as a roll at DC 10"
 
               let outside = Mechanics.run (Rng.fixedRolls [ 10 ]) miraDown [ settled ]
@@ -217,7 +248,7 @@ let tests =
           test "with nobody dying, or another skill, a very easy check still needs no roll (#143)" {
               let veryEasy check =
                   { medicine bramId with
-                      Kind = Check("x", check, VeryEasy, Normal) }
+                      Kind = Check("x", check, VeryEasy, Normal, None) }
 
               Expect.isTrue
                   (Mechanics.settleTrivial world (veryEasy (SkillCheck Medicine))).Kind.IsNoRoll
@@ -231,7 +262,7 @@ let tests =
                   (Mechanics.rollCheckCandidate
                       world
                       { medicine bramId with
-                          Kind = Check("x", SkillCheck Medicine, Easy, Normal) })
+                          Kind = Check("x", SkillCheck Medicine, Easy, Normal, None) })
                   "nobody dying: the roll check may ask"
 
               let alone =
