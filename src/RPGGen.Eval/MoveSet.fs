@@ -127,8 +127,14 @@ type Summary =
         /// The same by the every-order rule (reported only).
         LeftRecallEveryOrder: Stats.Ratio
         FalseMovesEveryOrder: Stats.Ratio
-        /// new and enter outcomes that left: destination right.
+        /// new and enter outcomes on which the where question was asked (a place was made and the answer was YES):
+        /// destination right. Outcomes with no place made go NEW without asking and are not counted.
         Destination: Stats.Ratio
+        /// Per item, by the majority of its repeats (the repeats of one logprob question are near-identical, so the
+        /// gate counts items): stay items moved, move items left, and asked destination items right.
+        FalseMoveItems: Stats.Ratio
+        LeftRecallItems: Stats.Ratio
+        DestinationItems: Stats.Ratio
         /// First-question order flips, and second-question flips where asked.
         LeftFlips: Stats.Ratio
         WhereFlips: Stats.Ratio
@@ -143,7 +149,19 @@ let summarise (outcomes: Outcome list) =
     let stays = outcomes |> List.filter (fun outcome -> outcome.Item.Label = "stay")
     let moves = outcomes |> List.filter (fun outcome -> outcome.Item.Label <> "stay")
 
-    let destined = moves |> List.filter (fun outcome -> outcome.Item.Label <> "moved" && outcome.Left)
+    let destined =
+        moves
+        |> List.filter (fun outcome -> outcome.Item.Label <> "moved" && outcome.Check.WhereOdds.IsSome)
+
+    // Items whose repeats mostly satisfy `hit`, of the items in `chosen`.
+    let byItem (chosen: Outcome list) (hit: Outcome -> bool) =
+        let items = chosen |> List.groupBy _.Item.Id
+
+        let mostly =
+            items
+            |> List.filter (fun (_, repeats) -> 2 * (repeats |> List.filter hit |> List.length) > repeats.Length)
+
+        Stats.ratio mostly.Length items.Length
 
     let asked = outcomes |> List.filter (fun outcome -> outcome.Check.WhereOdds.IsSome)
 
@@ -158,6 +176,9 @@ let summarise (outcomes: Outcome list) =
       LeftRecallEveryOrder = ratio moves _.LeftEveryOrder
       FalseMovesEveryOrder = ratio stays _.LeftEveryOrder
       Destination = ratio destined _.Right
+      FalseMoveItems = byItem stays (fun outcome -> outcome.Check.Choice <> "STAY")
+      LeftRecallItems = byItem moves _.Left
+      DestinationItems = byItem destined _.Right
       LeftFlips = ratio outcomes (fun outcome -> flipped outcome.Check.Words outcome.Check.Odds)
       WhereFlips =
         ratio asked (fun outcome ->
@@ -217,12 +238,17 @@ let run
 /// One probe line: both questions asked regardless of the first answer (the second only when the item made places),
 /// with each order's raw odds.
 type ProbeLine =
-    { Item: Item
-      Question: string
-      Words: string list
-      Odds: Map<string, float> option list
-      LeastMass: float
-      Flipped: bool }
+    {
+        Item: Item
+        Question: string
+        Words: string list
+        Odds: Map<string, float> option list
+        LeastMass: float
+        Flipped: bool
+        /// Whether the stop rule reads this line's mass: always for the first question; for the second only when the
+        /// first answered YES by the rule (on a stay page its premise is false).
+        Counted: bool
+    }
 
 let probe (engine: Pipeline.Engine) (items: Item list) (log: string -> unit) =
     items
@@ -251,6 +277,8 @@ let probe (engine: Pipeline.Engine) (items: Item list) (log: string -> unit) =
                         (Prompts.whereQuestion item.Here item.Input item.Beat question)
                         ct
 
+            let hasLeft = PartyMove.left (leftAnswers |> List.map fst)
+
             let line name words (answers: (Map<string, float> option * _) list) =
                 let odds = answers |> List.map fst
 
@@ -259,7 +287,8 @@ let probe (engine: Pipeline.Engine) (items: Item list) (log: string -> unit) =
                   Words = words
                   Odds = odds
                   LeastMass = leastMass words odds
-                  Flipped = flipped words odds }
+                  Flipped = flipped words odds
+                  Counted = name = "left" || hasLeft }
 
             let lines =
                 [ yield line "left" PartyMove.leftWords leftAnswers

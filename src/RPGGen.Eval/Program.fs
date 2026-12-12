@@ -245,7 +245,10 @@ let movesLabelled (args: string list) =
                     for line in lines do
                         File.AppendAllText(Path.Combine(folder, "probe.jsonl"), Json.serialize line + "\n")
 
-                    let low = lines |> List.filter (fun line -> line.LeastMass < RPGGen.Core.PartyMove.leastMass)
+                    let low =
+                        lines
+                        |> List.filter (fun line -> line.Counted && line.LeastMass < RPGGen.Core.PartyMove.leastMass)
+
                     let flips = lines |> List.filter _.Flipped
 
                     printfn
@@ -284,6 +287,9 @@ let movesLabelled (args: string list) =
                                FalseMoves = Stats.format summary.FalseMoves
                                LeftRecall = Stats.format summary.LeftRecall
                                Destination = Stats.format summary.Destination
+                               FalseMoveItems = Stats.format summary.FalseMoveItems
+                               LeftRecallItems = Stats.format summary.LeftRecallItems
+                               DestinationItems = Stats.format summary.DestinationItems
                                EveryOrderRule =
                                 $"recall {Stats.format summary.LeftRecallEveryOrder}, false left {Stats.format summary.FalseMovesEveryOrder}"
                                LeftFlips = Stats.format summary.LeftFlips
