@@ -202,11 +202,16 @@ let askLabelled (args: string list) =
     }
 
 /// The picture cast set (#183; docs/evals.md "Picture cast"): today's name match (no model), or with `--ask` the
-/// cast question to the loaded model, `--repeats` times.
+/// cast question to the loaded model, `--repeats` times: the question alone, or with `--both` only those the question
+/// and the name match both choose (the play default).
 let pictureCast (args: string list) =
     task {
         let label = flag "--label" args |> Option.defaultValue "cast"
         let ask = List.contains "--ask" args
+
+        let rule, arm =
+            if List.contains "--both" args then Pipeline.Both, "both" else Pipeline.QuestionOnly, "ask"
+
         let repeats = if ask then flag "--repeats" args |> Option.map int |> Option.defaultValue 2 else 1
         let items = PictureCast.load (Path.Combine(repoRoot, "evals", "labelled", "cast.json"))
 
@@ -241,19 +246,20 @@ let pictureCast (args: string list) =
                                 }
 
                             printfn
-                                "cast run %s: %d items x %d repeats, the question; model %A"
+                                "cast run %s: %d items x %d repeats, arm %s; model %A"
                                 runId
                                 items.Length
                                 repeats
+                                arm
                                 model
 
-                            let! outcomes = PictureCast.run (PictureCast.asking guarded) cases repeats
+                            let! outcomes = PictureCast.run (PictureCast.asking rule guarded) cases repeats
 
                             return
                                 PictureCast.write
                                     folder
                                     runId
-                                    "ask"
+                                    arm
                                     (Some(ModelGuard.recorded mode))
                                     (Some model)
                                     outcomes

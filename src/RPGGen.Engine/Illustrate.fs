@@ -373,6 +373,10 @@ let private presentInOrder (world: World) =
 /// may not show (docs/design/picture-cast.md, #183).
 let outsideParty (world: World) = presentInOrder world |> List.filter (standing world >> not)
 
+/// The people outside the standing party whom the shot names: the name match's choice among them (#183), in sheet
+/// order.
+let namedOutside (world: World) (shot: string) = outsideParty world |> List.filter (namedInShot shot) |> List.map _.Id
+
 /// The page image's cast, in reference order, at most `maxCast`. `chosen` is the cast question's answer (#183,
 /// `Page.Cast`): with it, the standing party (sheet order), then the chosen people present outside it in the places
 /// left, and always at least one of them when any is chosen (a party of four then loses its last member). Without it

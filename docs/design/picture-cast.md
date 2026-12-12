@@ -52,8 +52,8 @@ fallen party member is outside the standing party, so the question decides wheth
     (about four one-token calls), the dead included (0.3 a page), since a body can be in a shot.
 - `Pipeline.castQuestion` (Engine). It asks the questions, and the turn calls it when the switch is on. Its
   seconds go in the page's `cast` timing, which `RPGGen.Eval latency` does not list yet (no budget).
-  `Engine.CastQuestion: bool` is off by default, so every request is as before and the compass and skirmish
-  cassettes replay. The page gets a `cast` timing (seconds) when the question ran.
+  The page gets a `cast` timing (seconds) when the question ran. The switch, first `Engine.CastQuestion`
+  (off), is now `Engine.PictureCast: CastRule option`, `Some Both` by default since 12 Dec (section 6).
 - When nobody outside the standing party is present, nothing is asked and `Page.Cast` is `Some []`.
 
 After the gate passes (section 4), the switch's default turns on in its own commit, and the compass and
@@ -117,6 +117,12 @@ The intersection alone needs no extra call and makes the fewest natural errors (
 traps, so it fails the trap line. Checked: the 3 pages where the union fills all 4 places have only 2 people outside the party, so no arm's
 choice was cut by the cap and the rows are exact.
 
+
+**Decision (Ryan, 12 Dec: "Both: now, then tiebreak").** Play uses the intersection now
+(`CastRule.Both`, `Pipeline.castChoice`): a person outside the party is drawn only when the question and the
+name match both choose them. From the table: natural Errors 2 against 3, traps 4/8 against 0/8, and no extra
+call beyond the question. The tiebreaker follows behind its own switch, which is off, and is gated as in
+docs/evals.md "Tiebreaker".
 ## 5. Not in scope
 
 - Party members the shot leaves out are still drawn (the party fill). That is a separate question for Ryan.

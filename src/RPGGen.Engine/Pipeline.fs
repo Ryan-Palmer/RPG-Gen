@@ -38,6 +38,14 @@ type AttackReply =
 /// `Obstacles.offered` plus `Obstacles.noTarget`).
 type TargetReply = { Target: ObstacleId }
 
+/// How a page's picture cast is chosen (#183, docs/design/picture-cast.md): from the cast question's answer about each
+/// person present outside the standing party, and the shot's names.
+type CastRule =
+    /// The question's answer alone (the run of 12 Dec, `20261212-025757-183-ask`).
+    | QuestionOnly
+    /// Drawn only when the question and the name match both say so (Ryan, 12 Dec: the play default).
+    | Both
+
 type Engine =
     {
         Interpreter: Llm.Agent
@@ -76,10 +84,11 @@ type Engine =
         /// the few older records closest to the action. The Interpreter and the Narrator never read them. None by
         /// default; then, or with nothing to recall, no embedding call is made and every request is as before.
         Recall: Recall.Recaller option
-        /// The cast question (#183, docs/design/picture-cast.md): after a page, ask who among the people present outside
-        /// the standing party its picture's shot shows, and keep the answer on the page (`Page.Cast`). Off by default;
-        /// with it off no question is asked, `Page.Cast` is None and the picture keeps the name match.
-        CastQuestion: bool
+        /// The picture cast (#183, docs/design/picture-cast.md): after a page, ask the cast question about each person
+        /// present outside the standing party, combine it with the name match by this rule (castChoice) and keep the
+        /// choice on the page (`Page.Cast`). `Some Both` by default (Ryan, 12 Dec); None asks nothing, `Page.Cast` is
+        /// None and the picture keeps the name match.
+        PictureCast: CastRule option
     }
 
 let create (http: HttpClient) (settings: Llm.Settings) =
@@ -104,7 +113,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       Notebook = false
       FailForward = false
       Recall = None
-      CastQuestion = false }
+      PictureCast = Some Both }
 
 let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) (ct: CancellationToken) =
     task {
@@ -284,6 +293,23 @@ let castQuestion
 
 /// The cast question against the engine's model.
 let castOdds (engine: Engine) = fun rule question ct -> yesNoOdds engine "castcheck" rule question ct
+
+/// The picture's cast choice (#183): the cast question, then `rule` with the name match (Illustrate.namedOutside).
+/// None when the question gave no answer: the page keeps the name match. The seconds taken.
+let castChoice rule odds (world: World) (shot: string) (ct: CancellationToken) =
+    task {
+        let! asked, seconds = castQuestion odds world shot ct
+        let named = Illustrate.namedOutside world shot
+
+        let chosen =
+            asked
+            |> Option.map (fun ids ->
+                match rule with
+                | QuestionOnly -> ids
+                | Both -> ids |> List.filter (fun id -> List.contains id named))
+
+        return chosen, seconds
+    }
 
 /// The object check (Core/Objects.fs): the player gave the actor something nobody has. The words are copied by their
 /// own call; inside the Interpreter the extra field shifted roll choices (DECISIONS 8 Dec). Returns the checked
@@ -1300,15 +1326,16 @@ let turn
         let! narration, narrateCall =
             narrate engine (Prompts.narrateUser slice2 said resolution.Beat facts worn + roundNote) emit ct
 
-        // The cast question (#183), when on: who the picture's shot shows, kept on the page.
+        // The picture cast (#183), when on: who the picture's shot shows, kept on the page.
         let! chosen, castSeconds =
-            if engine.CastQuestion then
+            match engine.PictureCast with
+            | Some rule ->
                 task {
-                    let! chosen, castSeconds = castQuestion (castOdds engine) world3 resolution.Illustration.Shot ct
+                    let! chosen, castSeconds = castChoice rule (castOdds engine) world3 resolution.Illustration.Shot ct
+
                     return chosen, Some castSeconds
                 }
-            else
-                Threading.Tasks.Task.FromResult(None, None)
+            | None -> Threading.Tasks.Task.FromResult(None, None)
 
         let timings = pageTimings interpretCall extraCalls resolved narrateCall (seconds total)
 
