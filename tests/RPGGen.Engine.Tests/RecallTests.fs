@@ -29,7 +29,8 @@ let page number (summary: string) (beat: string) : Page =
         Summary = summary
         Beat = beat }
 
-/// A story of ten pages after the opening, each about its own thing, with a chronicle entry on page 8.
+/// A story of ten pages after the opening, each about its own thing, with chronicle entries on pages 8 and 10 (the
+/// latest covers pages 9 and 10, so pages 0 to 8 and the first entry may be recalled).
 let story: Page list =
     [ { blank 0 with
           Events = setupEvents
@@ -44,7 +45,8 @@ let story: Page list =
       { page 8 "They walked back to the shore." "At the shore the tide had taken the wreck of the Gull." with
           Chronicle = Some(entry 0 "The party found a compass in a wreck, met a ferryman and searched a mill cellar.") }
       page 9 "A rider came from the harbour." "A rider in the reeve's colours asked who had been in the mill."
-      page 10 "They hid the ledger." "Mira hid the smuggler's ledger under the ferry bench." ]
+      { page 10 "They hid the ledger." "Mira hid the smuggler's ledger under the ferry bench." with
+          Chronicle = Some(entry 9 "A rider asked about the mill and Mira hid the ledger.") } ]
 
 let private worldOf (pages: Page list) = Evolve.ofPages pages
 let private sliceOf (pages: Page list) = Prompts.stateSlice (worldOf pages) pages
@@ -81,7 +83,12 @@ let recallerOver (embedder: Recall.Embedder) : Recall.Recaller =
     { Embedder = embedder
       Model = "test-embedder"
       Shelf = Recall.inMemory ()
-      Settings = { Recall.defaults with Floor = 0.2 } }
+      // No relative floor here, so the word-hash scores' spread does not decide what the older tests see.
+      Settings =
+        { Recall.defaults with
+            Floor = 0.2
+            Margin = 1.0 }
+      Recent = Recall.inMemoryRecent () }
 
 let private scored (memory: Recall.Memory) (score: float) : Recall.Scored = { Memory = memory; Score = score }
 
@@ -222,15 +229,24 @@ let tests =
                   "pages 0 to 7: every line is in the slice"
           }
 
-          test "after an entry, the pages it covers and the entry itself may be recalled; later pages may not" {
+          test "pages the latest entry covers are not recalled, nor that entry; earlier pages and entries may be" {
+              let oneEntry = story |> List.truncate 10
+
+              Expect.isEmpty
+                  (Recall.candidates (sliceOf oneEntry) (worldOf oneEntry) oneEntry)
+                  "one entry, over pages 0 to 8: the slice's story so far tells them all (#31 retry)"
+
               let candidates = Recall.candidates (sliceOf story) (worldOf story) story
 
               Expect.equal
                   (candidates |> List.filter _.Source.IsOfPage |> List.map _.Page)
                   [ 0..8 ]
-                  "pages up to the entry's page"
+                  "the pages before the latest entry's (9 and 10)"
 
-              Expect.equal (candidates |> List.filter _.Source.IsOfEntry |> List.map _.Page) [ 8 ] "the entry"
+              Expect.equal
+                  (candidates |> List.filter _.Source.IsOfEntry |> List.map _.Page)
+                  [ 8 ]
+                  "the earlier entry, not the latest"
           }
 
           test "a fact or lore line the slice shows is not recalled; one it does not show is" {
@@ -325,7 +341,7 @@ let tests =
                     scored (memoryOf Recall.OfPage 3 "page three") 0.6
                     scored (memoryOf Recall.OfPage 1 "page one") 0.4 ]
 
-              let picked = Recall.pick Recall.defaults ranked
+              let picked = Recall.pick { Recall.defaults with Margin = 1.0 } ranked
 
               Expect.equal
                   (picked |> List.map _.Memory.Text)
@@ -335,6 +351,27 @@ let tests =
               Expect.isEmpty
                   (Recall.pick Recall.defaults [ scored (memoryOf Recall.OfPage 1 "page one") 0.49 ])
                   "under the floor"
+          }
+
+          test "the relative floor: a memory more than the margin under the closest is not recalled (#31 retry)" {
+              let ranked =
+                  [ scored (memoryOf Recall.OfPage 7 "page seven") 0.93
+                    scored (memoryOf Recall.OfPage 5 "page five") 0.90
+                    scored (memoryOf Recall.OfPage 2 "page two") 0.88
+                    scored (memoryOf Recall.OfPage 0 "the story began") 0.75 ]
+
+              Expect.equal
+                  (Recall.pick Recall.defaults ranked |> List.map _.Memory.Page)
+                  [ 2; 5; 7 ]
+                  "0.75 is more than 0.05 under 0.93; 0.88 is not"
+
+              Expect.floatClose Accuracy.high (Recall.floorOf Recall.defaults ranked) 0.88 "best less the margin"
+              Expect.equal (Recall.floorOf Recall.defaults []) Recall.defaults.Floor "nothing ranked: the fixed floor"
+
+              Expect.equal
+                  (Recall.floorOf Recall.defaults [ scored (memoryOf Recall.OfPage 1 "low") 0.52 ])
+                  Recall.defaults.Floor
+                  "the fixed floor when it is higher"
           }
 
           test "the budget: an item is cut at a sentence and the section stays within its characters" {
@@ -446,7 +483,7 @@ let tests =
               let recaller = recallerOver embedder
               let! first = Recall.remember recaller "story" story none
 
-              Expect.equal first (Ok 12) "11 pages and one chronicle entry"
+              Expect.equal first (Ok 13) "11 pages and two chronicle entries"
               Expect.equal requests.Count 11 "one request a page"
 
               Expect.equal
@@ -576,6 +613,37 @@ let tests =
               Expect.equal outcome.Problem None ""
           }
 
+          testTask "a turn does not recall what the last turn did; a question neither rests nor notes (#31 retry)" {
+              let embedder, _ = listening ()
+              let recaller = recallerOver embedder
+              let query = "Mira looks again at the iron padlock on the cellar door"
+
+              let turnAfter (pages: Page list) =
+                  Recall.recallTurn recaller "story" (sliceOf pages) (worldOf pages) pages query none
+
+              let pagesOf (outcome: Recall.Outcome) = outcome.Picked |> List.map _.Memory.Page |> Set.ofList
+
+              let! (asked: Recall.Outcome) =
+                  Recall.recall recaller "story" (sliceOf story) (worldOf story) story query none
+
+              let! (first: Recall.Outcome) = turnAfter story
+              Expect.equal (pagesOf first) (pagesOf asked) "the question before it noted nothing"
+              Expect.contains (pagesOf first) 4 "the padlock's page"
+
+              let next = story @ [ page 11 "They wait." "The party waited by the ferry." ]
+              let! (second: Recall.Outcome) = turnAfter next
+              Expect.isNonEmpty second.Picked "other pages are recalled"
+              Expect.isEmpty (Set.intersect (pagesOf first) (pagesOf second)) "none of the last turn's pages"
+
+              let further = next @ [ page 12 "They wait on." "The party waited on." ]
+              let! (third: Recall.Outcome) = turnAfter further
+              Expect.contains (pagesOf third) 4 "two turns on, the padlock's page may come back (Rest = 1)"
+
+              // Page 13 written again (tear-out): only the turns before it rest, never its own earlier note.
+              let! (again: Recall.Outcome) = turnAfter further
+              Expect.equal (pagesOf again) (pagesOf third) "the same page, the same picks"
+          }
+
           testTask "recall: a cold memo is filled first (an old story, a fork), then the query" {
               let embedder, requests = listening ()
 
@@ -620,8 +688,8 @@ let tests =
                       Shelf = Store.shelf stories }
 
               let! learned = Recall.remember recaller PipelineTests.header.Id story none
-              Expect.equal learned (Ok 12) ""
-              Expect.equal (Store.memo stories PipelineTests.header.Id).Count 12 "twelve vectors on disk"
+              Expect.equal learned (Ok 13) ""
+              Expect.equal (Store.memo stories PipelineTests.header.Id).Count 13 "thirteen vectors on disk"
 
               let vector = Recall.lexicalVector (Recall.document (Recall.batch story.[3]).Head)
 
@@ -634,7 +702,7 @@ let tests =
               // A write cut short: the half line is skipped, and the next append cuts it off.
               let path = Path.Combine(Store.folder stories PipelineTests.header.Id, "memory.jsonl")
               File.AppendAllText(path, """{"Key":"torn","Vec""")
-              Expect.equal (Store.memo stories PipelineTests.header.Id).Count 12 "the torn line is not a vector"
+              Expect.equal (Store.memo stories PipelineTests.header.Id).Count 13 "the torn line is not a vector"
               Expect.wantOk (Store.appendMemo stories PipelineTests.header.Id [ "extra", [| 1.0f; 2.0f |] ]) "appended"
               Expect.equal ((Store.memo stories PipelineTests.header.Id).TryFind "extra") (Some [| 1.0f; 2.0f |]) ""
               Expect.isFalse ((File.ReadAllText path).Contains "torn") "the torn line is gone"
@@ -679,7 +747,7 @@ let tests =
                   }
 
               let! learned, (recorded: Recall.Outcome) = play (new Cassette.Handler(Cassette.Record folder, live))
-              Expect.equal learned (Ok 12) "embedded through the OpenAI client"
+              Expect.equal learned (Ok 13) "embedded through the OpenAI client"
               Expect.equal live.Calls 12 "eleven pages and the query"
               Expect.equal (Directory.GetFiles(folder, "*.json").Length) 12 "one recording a request"
               Expect.isNonEmpty recorded.Picked "something was recalled"
@@ -687,7 +755,7 @@ let tests =
               let! relearned, (replayed: Recall.Outcome) =
                   play (new Cassette.Handler(Cassette.Replay folder, new Unreachable()))
 
-              Expect.equal relearned (Ok 12) "the replay embeds the same"
+              Expect.equal relearned (Ok 13) "the replay embeds the same"
               Expect.equal replayed.Text recorded.Text "the same section"
               Expect.equal (replayed.Picked |> List.map _.Score) (recorded.Picked |> List.map _.Score) "the same scores"
 

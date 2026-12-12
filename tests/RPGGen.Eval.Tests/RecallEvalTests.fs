@@ -95,6 +95,18 @@ let private story =
           page 10 "A bell is lost." "The chapel's bell was gone." [ quest "bell" "The Lost Bell" ]
           page 11 "They rest." "The party rested." [] ]
 
+/// The story with a second chronicle entry on page 12 (over pages 8 to 12), so pages 0 to 7 and the first entry may
+/// be recalled.
+let private longer =
+    lazy
+        (story.Value
+         @ [ { page 12 "They rest again." "The party rested again." [] with
+                 Chronicle =
+                     Some
+                         { From = 8
+                           ThesePages = "Brother Ivo showed the chapel; its bell was lost."
+                           WholeStory = "The party met Old Tam, mended the nets and lost the chapel's bell." } } ])
+
 let private question kind text form : Quiz.Question =
     { Kind = kind
       Text = text
@@ -104,7 +116,8 @@ let private lexical () : Recall.Recaller =
     { Embedder = Recall.lexical
       Model = "lexical"
       Shelf = Recall.inMemory ()
-      Settings = { Recall.defaults with Floor = 0.2 } }
+      Settings = { Recall.defaults with Floor = 0.2 }
+      Recent = Recall.inMemoryRecent () }
 
 let private asked lost ranked : RecallEval.EvidenceAsked =
     { Scenario = "s"
@@ -309,7 +322,9 @@ let tests =
                       member _.Dispose() = () }
 
               let recaller = { lexical () with Embedder = slow }
-              let! (outcome: Recall.Outcome) = RecallEval.recallAfter recaller "story" story.Value "Old Tam's boat"
+
+              let! (outcome: Recall.Outcome) =
+                  RecallEval.recallAfter true recaller "story" longer.Value "Old Tam's boat"
 
               Expect.isGreaterThan outcome.Candidates 0 "there was something to recall"
               Expect.isNone outcome.Problem ""
@@ -354,7 +369,7 @@ let tests =
           }
 
           testTask "the quiz's recall arm adds the recalled section to the story-so-far lines" {
-              let pages = story.Value
+              let pages = longer.Value
               let lines = Prompts.storySoFar pages |> String.concat "\n"
               let asking = question Quiz.Visited "Has the party been to The Old Mill?" (Quiz.YesNo true)
 

@@ -168,13 +168,15 @@ let evidenceAt (settings: Recall.Settings) (floor: float) (asked: EvidenceAsked 
 
 /// One timed recall for the page written after `before`, as the server does it: the earlier pages are embedded first
 /// and untimed (the server embeds each page after it is written, `Memories.recorder`), so the outcome's seconds and
-/// any failure are the turn's own step.
-let recallAfter (recaller: Recall.Recaller) (story: string) (before: Page list) (query: string) =
+/// any failure are the turn's own step. `asTurn`: as a turn page (`Recall.recallTurn`: last turn's pages rest, and
+/// this one's are noted; call it in page order), otherwise as a question (`Recall.recall`).
+let recallAfter (asTurn: bool) (recaller: Recall.Recaller) (story: string) (before: Page list) (query: string) =
     task {
         let! _ = Recall.remember recaller story before CancellationToken.None
         let world = Evolve.ofPages before
+        let recalling = if asTurn then Recall.recallTurn else Recall.recall
 
-        return! Recall.recall recaller story (Prompts.stateSlice world before) world before query CancellationToken.None
+        return! recalling recaller story (Prompts.stateSlice world before) world before query CancellationToken.None
     }
 
 /// The floors the table shows.
@@ -217,10 +219,10 @@ let run (root: string) (source: string) (label: string) (lexical: bool) (withFlo
                 |> List.map (fun (key, lines) -> key, lines |> List.map _.Page |> List.sortBy _.Number)
 
             printfn
-                $"recall {runId}: {stories.Length} stories from {source}; embedder {recaller.Model}; floor {settings.Floor}"
+                $"recall {runId}: {stories.Length} stories from {source}; embedder {recaller.Model}; floor {settings.Floor}; margin {settings.Margin}; rest {settings.Rest}"
 
-            let recallFor (scenario: string) (seed: int) (before: Page list) (query: string) =
-                recallAfter recaller $"{scenario}-s{seed}" before query
+            let recallFor (asTurn: bool) (scenario: string) (seed: int) (before: Page list) (query: string) =
+                recallAfter asTurn recaller $"{scenario}-s{seed}" before query
 
             // Every turn page outside a fight, as its turn would have asked.
             let! pages =
@@ -232,7 +234,7 @@ let run (root: string) (source: string) (label: string) (lexical: bool) (withFlo
                 |> TaskSeq.mapAsync (fun (scenario, seed, before, page) ->
                     task {
                         let query = Recall.question page.Input page.Actions
-                        let! (outcome: Recall.Outcome) = recallFor scenario seed before query
+                        let! (outcome: Recall.Outcome) = recallFor true scenario seed before query
 
                         return
                             { Scenario = scenario
@@ -265,7 +267,7 @@ let run (root: string) (source: string) (label: string) (lexical: bool) (withFlo
                                   | lost -> scenario, seed, checkpoint, before, question, lost ]
                 |> TaskSeq.mapAsync (fun (scenario, seed, checkpoint, before, question, lost) ->
                     task {
-                        let! (outcome: Recall.Outcome) = recallFor scenario seed before (Quiz.queryOf question)
+                        let! (outcome: Recall.Outcome) = recallFor false scenario seed before (Quiz.queryOf question)
 
                         return
                             { Scenario = scenario

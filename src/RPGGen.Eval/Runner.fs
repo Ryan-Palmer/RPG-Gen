@@ -667,7 +667,8 @@ let recaller (http: HttpClient) (lexical: bool) : Recall.Recaller =
     { Embedder = if lexical then Recall.lexical else Recall.embedder http Llm.defaults Recall.model
       Model = if lexical then "lexical" else Recall.model
       Shelf = Recall.inMemory ()
-      Settings = Recall.defaults }
+      Settings = Recall.defaults
+      Recent = Recall.inMemoryRecent () }
 
 /// One line of a run's pages.jsonl.
 type SavedPage =

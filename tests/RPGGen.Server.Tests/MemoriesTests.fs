@@ -34,7 +34,8 @@ let private recaller (embedder: Recall.Embedder) (stories: Store.StoriesRoot) : 
     { Embedder = embedder
       Model = "test-embedder"
       Shelf = Store.shelf stories
-      Settings = Recall.defaults }
+      Settings = Recall.defaults
+      Recent = Recall.inMemoryRecent () }
 
 /// Write `next` after `before` through the server's page step: the fake chronicler, then the rememberer.
 let private written

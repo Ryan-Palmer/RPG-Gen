@@ -74,7 +74,8 @@ let liveWith (pacing: bool) (memo: Recall.Shelf option) =
             ({ Embedder = Recall.embedder http Llm.defaults Recall.model
                Model = Recall.model
                Shelf = shelf
-               Settings = Recall.defaults }
+               Settings = Recall.defaults
+               Recent = Recall.inMemoryRecent () }
             : Recall.Recaller))
 
     let engine =

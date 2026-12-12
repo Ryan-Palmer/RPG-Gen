@@ -86,19 +86,20 @@ let batch (page: Page) : Memory list =
     |> List.distinctBy _.Text
 
 /// What may be recalled for the page written after `pages`: only what `slice` (the Resolver's state slice over
-/// `world` and `pages`) no longer shows. A page whose summary line has left the slice (at or before the latest
-/// chronicle entry); every chronicle entry's account of its own pages; a fact or lore line the world still holds
-/// that the slice does not print (today it prints them all, so none). A text recorded twice keeps its latest page.
-/// None before the first chronicle entry.
+/// `world` and `pages`) no longer shows, and not what the latest chronicle entry already tells it. A page before the
+/// latest entry's own pages (their summary lines have left the slice, and the entry does not retell them); every
+/// earlier chronicle entry's account of its own pages; a fact or lore line the world still holds that the slice does
+/// not print (today it prints them all, so none). A text recorded twice keeps its latest page. None before the second
+/// chronicle entry (the retry, 12 Dec: the first gate recalled mostly the pages the latest entry covers).
 let candidates (slice: string) (world: World) (pages: Page list) : Memory list =
-    let chronicled = Prompts.latestChronicle pages |> Option.map (fun (page, _) -> page.Number)
+    let latest = Prompts.latestChronicle pages |> Option.map (fun (page, entry) -> entry.From, page.Number)
 
     pages
     |> List.collect batch
     |> List.filter (fun memory ->
         match memory.Source with
-        | OfPage -> chronicled |> Option.exists (fun last -> memory.Page <= last)
-        | OfEntry _ -> true
+        | OfPage -> latest |> Option.exists (fun (from, _) -> memory.Page < from)
+        | OfEntry _ -> latest |> Option.exists (fun (_, last) -> memory.Page < last)
         | OfFact(key, value) -> world.Facts.TryFind key = Some value && not (slice.Contains $"- {key} = {value}")
         | OfLore -> List.contains memory.Text world.Lore && not (slice.Contains $"- {memory.Text}"))
     |> List.rev
@@ -158,10 +159,17 @@ type Settings =
         /// The longest item, and the longest section, in characters (about 4 to a token).
         ItemCharacters: int
         Characters: int
+        /// A floor relative to the closest memory: one scoring under the best score less this is not recalled. nomic's
+        /// scores sit between 0.70 and 0.94 (the first gate, 12 Dec), so the fixed floor alone drops nothing.
+        Margin: float
+        /// On a turn page, the pages recalled on this many of the latest earlier turns are not recalled again.
+        Rest: int
     }
 
 let defaults =
     { Floor = 0.5
+      Margin = 0.05
+      Rest = 1
       Items = 4
       Entries = 1
       ItemCharacters = 420
@@ -221,13 +229,22 @@ let private rankOfSource (source: Source) =
 /// instructions placed in data get read out).
 let heading = "EARLIER IN THE STORY (older pages closest to this action):"
 
-/// The ranked memories that are recalled: at or above the floor, the closest first, while the limits on items,
+/// The floor a ranked list is held to: the fixed one, or the best score less the margin when that is higher.
+let floorOf (settings: Settings) (ranked: Scored list) =
+    match ranked with
+    | best :: _ -> max settings.Floor (best.Score - settings.Margin)
+    | [] -> settings.Floor
+
+/// The ranked memories that are recalled: at or above the floor (the fixed one, or the best score less the margin when
+/// that is higher), the closest first, while the limits on items,
 /// chronicle entries and characters hold (one that does not fit is passed over, and a shorter one after it may still
 /// fit). The characters are the whole section's (`section`): the blank line, the heading and each line with its line
 /// end. Returned in page order.
 let pick (settings: Settings) (ranked: Scored list) : Scored list =
+    let floor = floorOf settings ranked
+
     ranked
-    |> List.filter (fun scored -> scored.Score >= settings.Floor)
+    |> List.filter (fun scored -> scored.Score >= floor)
     |> List.fold
         (fun (kept: Scored list, entries: int, characters: int) scored ->
             let isEntry = scored.Memory.Source.IsOfEntry
@@ -409,6 +426,26 @@ let inMemory () : Shelf =
             stories.AddOrUpdate(story, (fun _ -> add Map.empty learned), (fun _ known -> add known learned))
             |> ignore }
 
+/// Each story's turn pages and the pages recalled for them, so a turn does not recall what the last one did. Kept in
+/// memory: after a restart the first turn may repeat. A page written again (tear-out) is noted again.
+type Recent =
+    { Notes: string -> Map<int, int list>
+      Note: string -> int -> int list -> unit }
+
+/// Recent turns kept in memory. A shared concurrent sink: stories may be written at once.
+let inMemoryRecent () : Recent =
+    let stories = ConcurrentDictionary<string, Map<int, int list>>()
+
+    { Notes =
+        fun story ->
+            match stories.TryGetValue story with
+            | true, notes -> notes
+            | _ -> Map.empty
+      Note =
+        fun story page recalled ->
+            stories.AddOrUpdate(story, (fun _ -> Map [ page, recalled ]), (fun _ notes -> Map.add page recalled notes))
+            |> ignore }
+
 type Recaller =
     {
         Embedder: Embedder
@@ -416,6 +453,7 @@ type Recaller =
         Model: string
         Shelf: Shelf
         Settings: Settings
+        Recent: Recent
     }
 
 /// Embed every memory of `pages` that has no vector yet, or (given `dimensions`) only a vector of another length (one
@@ -485,7 +523,7 @@ type Outcome =
         Picked: Scored list
         /// Every candidate that has a vector, the closest first (what `pick` chose from).
         Ranked: Scored list
-        /// How many memories could have been recalled, and how many of them scored under the floor.
+        /// How many memories could have been recalled, and how many of them scored under the floor (`floorOf`).
         Candidates: int
         BelowFloor: int
         Seconds: float
@@ -493,11 +531,12 @@ type Outcome =
         Problem: string option
     }
 
-/// The closest memories to `query` for the page written after `pages`, whose Resolver reads `slice` over `world`.
-/// With no candidate or no query nothing is sent. Otherwise any memory without a vector is embedded first
-/// (`remember`), then the query alone in one request. It never fails: a problem leaves the section empty and is
-/// named in the outcome. Only the caller's own cancellation is raised.
-let recall
+/// The closest memories to `query` for the page written after `pages`, whose Resolver reads `slice` over `world`,
+/// leaving out memories on the pages in `leaveOut`. With no candidate or no query nothing is sent. Otherwise any
+/// memory without a vector is embedded first (`remember`), then the query alone in one request. It never fails: a
+/// problem leaves the section empty and is named in the outcome. Only the caller's own cancellation is raised.
+let private recallWith
+    (leaveOut: Set<int>)
     (recaller: Recaller)
     (story: string)
     (slice: string)
@@ -508,7 +547,9 @@ let recall
     : Task<Outcome> =
     task {
         let stopwatch = Stopwatch.StartNew()
-        let memories = candidates slice world pages
+
+        let memories =
+            candidates slice world pages |> List.filter (fun memory -> not (leaveOut.Contains memory.Page))
 
         let outcome (ranked: Scored list) (problem: string option) =
             let picked = pick recaller.Settings ranked
@@ -517,7 +558,8 @@ let recall
               Picked = picked
               Ranked = ranked
               Candidates = memories.Length
-              BelowFloor = ranked |> List.filter (fun scored -> scored.Score < recaller.Settings.Floor) |> List.length
+              BelowFloor =
+                ranked |> List.filter (fun scored -> scored.Score < floorOf recaller.Settings ranked) |> List.length
               Seconds = Math.Round(stopwatch.Elapsed.TotalSeconds, 3)
               Problem = problem }
 
@@ -555,4 +597,48 @@ let recall
             match ranked with
             | Error problem -> return outcome [] (Some problem)
             | Ok ranked -> return outcome ranked None
+    }
+
+/// What a question recalls (the continuity quiz, `recall <run>`'s evidence): `recallWith`, nothing left out, nothing
+/// noted.
+let recall
+    (recaller: Recaller)
+    (story: string)
+    (slice: string)
+    (world: World)
+    (pages: Page list)
+    (query: string)
+    (ct: CancellationToken)
+    : Task<Outcome> =
+    recallWith Set.empty recaller story slice world pages query ct
+
+/// What a turn page recalls: `recallWith`, leaving out the pages recalled on the latest `Settings.Rest` earlier turns,
+/// then noting what this page recalled (an entry is noted by its page, so that page's own record rests too).
+let recallTurn
+    (recaller: Recaller)
+    (story: string)
+    (slice: string)
+    (world: World)
+    (pages: Page list)
+    (query: string)
+    (ct: CancellationToken)
+    : Task<Outcome> =
+    task {
+        let page = (pages |> List.tryLast |> Option.map _.Number |> Option.defaultValue -1) + 1
+
+        let leaveOut =
+            recaller.Recent.Notes story
+            |> Map.toList
+            |> List.filter (fun (earlier, _) -> earlier < page)
+            |> List.sortByDescending fst
+            |> List.truncate recaller.Settings.Rest
+            |> List.collect snd
+            |> Set.ofList
+
+        let! outcome = recallWith leaveOut recaller story slice world pages query ct
+
+        if outcome.Problem.IsNone then
+            recaller.Recent.Note story page (outcome.Picked |> List.map _.Memory.Page |> List.distinct)
+
+        return outcome
     }

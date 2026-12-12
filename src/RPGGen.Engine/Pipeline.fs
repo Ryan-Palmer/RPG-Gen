@@ -1521,7 +1521,7 @@ let turn
                     use recallSpan = Telemetry.span "recall"
 
                     let! (outcome: Recall.Outcome) =
-                        Recall.recall
+                        Recall.recallTurn
                             recaller
                             header.Id
                             (Prompts.stateSlice mechanics.World pages)

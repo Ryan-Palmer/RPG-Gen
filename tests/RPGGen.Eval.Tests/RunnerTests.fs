@@ -137,7 +137,8 @@ let tests =
                   { Embedder = Recall.lexical
                     Model = "test-embedder"
                     Shelf = Recall.inMemory ()
-                    Settings = Recall.defaults }
+                    Settings = Recall.defaults
+                    Recent = Recall.inMemoryRecent () }
 
               let pages =
                   [ { opening [] with

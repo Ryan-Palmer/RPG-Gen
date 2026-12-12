@@ -155,8 +155,10 @@ let tests =
           testTask "only the Resolver reads what is recalled; the Interpreter's and Narrator's requests do not change" {
               let! played, _ = PipelineTests.playAll ()
 
-              // The story so far, with a chronicle entry on page 4 (so pages 0 to 4 may be recalled) and the DM's
-              // notebook, secrets and all, as the plot step would have left it.
+              // The story so far, with chronicle entries on page 4 and on the last page (so pages 0 to 4 and the
+              // first entry may be recalled) and the DM's notebook, secrets and all, as the plot step would have left it.
+              let last = (List.last played).Number
+
               let pages =
                   played
                   |> List.map (fun page ->
@@ -167,6 +169,11 @@ let tests =
                                       { From = 0
                                         ThesePages = "The party searched the shore and found a compass."
                                         WholeStory = "The party searched the shore and found a compass." }
+                              elif page.Number = last then
+                                  Some
+                                      { From = 5
+                                        ThesePages = "The party went on."
+                                        WholeStory = "The party searched the shore, found a compass and went on." }
                               else
                                   None
                           Plotted = Some NotebookPromptTests.notebook })
@@ -230,6 +237,7 @@ let tests =
 
           testTask "an embedder that is away costs the turn nothing but the section" {
               let! played, _ = PipelineTests.playAll ()
+              let last = (List.last played).Number
 
               let pages =
                   played
@@ -241,6 +249,13 @@ let tests =
                                       { From = 0
                                         ThesePages = "The party searched the shore."
                                         WholeStory = "The party searched the shore." } }
+                      elif page.Number = last then
+                          { page with
+                              Chronicle =
+                                  Some
+                                      { From = 5
+                                        ThesePages = "The party went on."
+                                        WholeStory = "The party searched the shore and went on." } }
                       else
                           page)
 
