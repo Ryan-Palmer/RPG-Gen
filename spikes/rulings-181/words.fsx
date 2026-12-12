@@ -33,19 +33,19 @@ let tend intent (korga, garrick, other) =
     [ korga, "Korga, a blunt hill barbarian"; garrick, "Garrick, a hired sword, a steady fighter"
       other, "nobody in particular, several at once, or someone else" ]
 
-// for intent in [ "Odo kneels between the two fallen men and bandages Garrick's leg"
-//                 "Odo presses a cloth to the barbarian's wound" ] do
-//     printfn "== tend: %s" intent
-//     show "upper" Prompts.tendRule (tendHead intent) (tend intent ("KORGA", "GARRICK", "OTHER"))
-//     show "title" Prompts.tendRule (tendHead intent) (tend intent ("Korga", "Garrick", "Other"))
-//     show "lower" Prompts.tendRule (tendHead intent) (tend intent ("korga", "garrick", "other"))
-// 
-// let cureHead intent = $"Action: {intent}\nShen is poisoned and hurt. What does Tamsin's Lay on Hands do?"
-// for intent in [ "Tamsin places her palm on Shen's chest"; "Tamsin draws the venom out of Shen"; "Tamsin closes Shen's wounds" ] do
-//     printfn "== cure: %s" intent
-//     for cure, heal in [ "CURE", "HEAL"; "Cure", "Heal"; "POISON", "HEAL"; "PURGE", "HEAL"; "Purge", "Heal"; "Poison", "Wounds" ] do
-//         show $"{cure}/{heal}" Prompts.cureRule (cureHead intent)
-//             [ cure, "end Shen's poisoning"; heal, "restore Shen's hit points" ]
+for intent in [ "Odo kneels between the two fallen men and bandages Garrick's leg"
+                "Odo presses a cloth to the barbarian's wound" ] do
+    printfn "== tend: %s" intent
+    show "upper" Prompts.tendRule (tendHead intent) (tend intent ("KORGA", "GARRICK", "OTHER"))
+    show "title" Prompts.tendRule (tendHead intent) (tend intent ("Korga", "Garrick", "Other"))
+    show "lower" Prompts.tendRule (tendHead intent) (tend intent ("korga", "garrick", "other"))
+
+let cureHead intent = $"Action: {intent}\nShen is poisoned and hurt. What does Tamsin's Lay on Hands do?"
+for intent in [ "Tamsin places her palm on Shen's chest"; "Tamsin draws the venom out of Shen"; "Tamsin closes Shen's wounds" ] do
+    printfn "== cure: %s" intent
+    for cure, heal in [ "CURE", "HEAL"; "Cure", "Heal"; "POISON", "HEAL"; "PURGE", "HEAL"; "Purge", "Heal"; "Poison", "Wounds" ] do
+        show $"{cure}/{heal}" Prompts.cureRule (cureHead intent)
+            [ cure, "end Shen's poisoning"; heal, "restore Shen's hit points" ]
 
 printfn "== tend labels (off-set lines only)"
 for intent in [ "Odo kneels between the two fallen men and bandages Garrick's leg"

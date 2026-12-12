@@ -14,8 +14,8 @@ travel as `RulingAnswers` (by actor and Intent) into `Mechanics.runAnswered` and
 |---|---|---|
 | `Rulings.contestWonWith` | an Athletics contest against someone here who is up, not party against party | GRAPPLE, PRONE, PUSH, OTHER |
 | `Rulings.drinkWith` | a NoRoll act by someone holding an SRD healing potion (one item), whose words name a potion, vial, flask, draught, elixir, tonic or a drink | YES, NO |
-| `Decide.stabiliseWith` | a Medicine check with two or more dying allies here (one: it is that one, as before) | each dying ally's first name, then OTHER |
-| `Mechanics.useFeatureWith` | Lay on Hands on someone Poisoned | CURE, HEAL |
+| `Decide.stabiliseWith` | a Medicine check with two or more dying allies here (one: it is that one, as before) | a number for each dying ally (1, 2, ...; its line gives the name), then OTHER (first names until the probe, section 5) |
+| `Mechanics.useFeatureWith` | Lay on Hands on someone Poisoned | POISON, HEAL (CURE, HEAL until the probe) |
 
 - The question sees the action's Intent (what the ruling reads), the names, and for the tend question each dying
   ally's concept ("Korga, a blunt hill barbarian"). Never the state slice.
@@ -113,14 +113,20 @@ and a won contest gets the answer's condition (the dice decide whether Bram wins
 
 **Verdict: the gate fails by its letter. Nothing is merged; the result goes to Ryan.** Marks 3 (contest) and 5 (cure)
 fail; with both questions off, mark 2 reads 99/129 against 110. Drink and stabilise were right on every item, in both
-sets.
+sets. The branch tip still asks all four questions: the switch-off was computed from the records, not made
+in code. Do not merge the tip as it stands.
 
 **Step 0, probe.** `20261212-023901-181-probe`: contest and drink held ≥ 0.998 of the mass in both orders; tend held
 ~0 (the first token of GARRICK is `G`, in upper, title and lower case) and cure 0.11 / 0.03 (CURE starts with `C`).
-Stopped, as written. New answer words tried on off-set lines only (`spikes/rulings-181/words.fsx`; the gated lines
+Stopped, as written. New answer words tried on off-set lines (`spikes/rulings-181/words.fsx`; the gated lines
 were not used): tend by number (`1`, `2`, ..., then OTHER), each line still naming the ally; cure as POISON / HEAL.
 Commit 9a4d968. Probe again, `20261212-024443-181-probe2`: every question ≥ 0.98
-in both orders. The gated runs followed with no other change.
+in both orders. The gated runs followed with no other change. Disclosure: besides the two probe lines, the spike used five
+invented lines, chosen only by answer mass (label words, not rule text), and some echo gated items: "draws the venom
+out of Shen" is nearly a blind tricky item, "closes Shen's wounds" is close to a main plain and a blind item, and the tend
+lines ("presses a cloth to the barbarian's wound", "checks on both of them", "tends the sellsword") echo main and blind
+stabilise items. The gate said probe lines only; stabilise's clean score (option a below) should be read with that in
+mind.
 
 **Main set** `20261212-024451-181-rulings` (43 items × 3, temperature 0; the 3 repeats agreed on every item):
 
@@ -165,6 +171,11 @@ main 27 + 33 + 24 + 15 = **99/129, mark 2 fails** (≥ 110); blind 12 + 18 + 18 
 `stories/20261212-024843-smoke`): page 1, a grapple outside the fight, `rulingcheck` 0.2 s, Bram lost the dice; page 3,
 the tackle as a fight order ("Bram lunges to pin the grey wolf to the shingle"), `rulingcheck` 0.2 s, Bram won and the
 wolf went Prone (the same pin-as-PRONE reading as the main-set miss).
+
+**Cassettes.** A cassette miss on a ruling question would be swallowed (the call fails, the words decide), so green
+Engine tests alone do not prove no call is missing. Checked directly: the compass and skirmish cassettes' plans hold
+only Attack, Check (Athletics, Investigation, Perception, Sleight of Hand), Dodge and NoRoll, and nobody holds a
+potion, so no ruling question can be asked on replay. No re-record.
 
 **Cost.** Per asked action (two calls): p50 0.16 s, p95 0.17 to 0.19 s, max 0.21 s. No call failed; no LM Studio crash.
 
