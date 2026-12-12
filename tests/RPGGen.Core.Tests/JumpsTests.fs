@@ -1,5 +1,5 @@
-/// The jump check (#129): a jump the words put past twice the SRD distance for the jumper's Strength is refused.
-/// Mira has Strength 8 (long 16 ft, high 2 x 2 + 9 = 13 ft), Bram Strength 16 (long 32 ft, high 2 x 6 + 9 = 21 ft).
+/// The jump check (#129): a jump the words put past the SRD distance for the jumper's Strength is refused (Ryan, 12 Dec).
+/// Mira has Strength 8 (long 8 ft, high 2 + 9 = 11 ft), Bram Strength 16 (long 16 ft, high 6 + 9 = 15 ft).
 module RPGGen.Core.Tests.JumpsTests
 
 open Expecto
@@ -25,11 +25,11 @@ let private refused input actors = refusedIn world input actors
 let tests =
     testList
         "the jump check (#129)"
-        [ test "the SRD limits, doubled, from Strength" {
-              Expect.equal (Jumps.limit (mira' world) false) 16 "Mira, long"
-              Expect.equal (Jumps.limit (mira' world) true) 13 "Mira, high"
-              Expect.equal (Jumps.limit (bram' world) false) 32 "Bram, long"
-              Expect.equal (Jumps.limit (bram' world) true) 21 "Bram, high"
+        [ test "the SRD limits from Strength, with a 9 ft reach on a high jump" {
+              Expect.equal (Jumps.limit (mira' world) false) 8 "Mira, long"
+              Expect.equal (Jumps.limit (mira' world) true) 11 "Mira, high"
+              Expect.equal (Jumps.limit (bram' world) false) 16 "Bram, long"
+              Expect.equal (Jumps.limit (bram' world) true) 15 "Bram, high"
           }
 
           test "a high jump past the limit is refused, in figures or in words" {
@@ -43,10 +43,15 @@ let tests =
               Expect.equal (refused "Bram vaults a hundred feet over the ditch." [ bramId ]) [ bramId ] "a hundred"
           }
 
-          test "a jump within reach of a roll passes" {
+          test "a jump just past the SRD distance is refused: no roll stretches it (Ryan, 12 Dec)" {
+              Expect.equal (refused "Bram jumps across the 20 ft gap." [ bramId ]) [ bramId ] "long, 20 ft > 16"
+              Expect.equal (refused "Bram leaps up to the twenty-foot branch." [ bramId ]) [ bramId ] "high, 20 ft > 15"
+          }
+
+          test "a jump within the SRD distance passes" {
               Expect.isEmpty (refused "Bram jumps across the ten-foot gap." [ bramId ]) "short"
-              Expect.isEmpty (refused "Bram jumps the 30 ft gap." [ bramId ]) "long but stretchable"
-              Expect.isEmpty (refused "Bram leaps up to the twenty-foot branch." [ bramId ]) "high but stretchable"
+              Expect.isEmpty (refused "Bram jumps the 16 ft gap." [ bramId ]) "long, at the limit"
+              Expect.isEmpty (refused "Bram leaps up to the fifteen-foot branch." [ bramId ]) "high, at the limit"
               Expect.isEmpty (refused "Mira jumps across the gap in the stair." [ miraId ]) "no distance"
           }
 
