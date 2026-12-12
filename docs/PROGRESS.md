@@ -121,6 +121,10 @@ Core rules engine and its tests (7 Dec). Character sheets gained `Expertise`, `H
   1. `dotnet fsi spikes/resolver-loop-187/repeat.fsx <182-dev-new folder> 20 <out>` (20 tries of s2 p9, the same dice): failed 0. Reported: salvaged (head fails these), resampled. If salvaged + failed is 0, the loop did not reproduce: mark 1 is inconclusive, not passed.
   2. Dev pair, head v2 4442257 vs new, `run dev --seeds 3`, side by side: new has no turn failure from a list at the cap; TurnFailures new ≤ head; Inv none; OpRejectionFirst, GameWords and LengthOk within the noise floor (docs/evals.md). Salvaged count reported.
   3. `scripts/test.ps1` green with the cassettes as they are.
+- **Result (12 Dec, eval mode, back in play mode after): marks 2 and 3 pass; mark 1 inconclusive.**
+  1. `20261212-174438-187-repeat`: clean 19, resampled 1, salvaged 0, failed 0 of 20. The loop did not reproduce: 18 of 20 tries made the ledge without entering it and had Bram's move shape-dropped, but no sample looped twice. The fix stands on the offline fixtures.
+  2. `20261212-174659-187-dev-head` (binary from 4442257; the scorecard's GitCommit reads the worktree, 9930378) vs `20261212-174702-187-dev-new`: TurnFailures 0 / 0; Inv none / none; GameWords 0/288 / 0/277; LengthOk 97.6% / 97.5%; OpRejectionFirst 11.1% (54/487) / 9.1% (40/440); OpRejectionFinal 0.6% / 1.1%. Salvaged 0 on new: the guard did not fire.
+  3. `scripts/test.ps1`: Core 670, Engine 248, Eval 260, Server 246, Fantomas pass; cassettes unchanged.
 
 **#184 confirm re-run result (12 Dec): gate passed (DECISIONS 12 Dec).** Head v2 db93588, new dee2bcc, eval mode. Runs: `20261212-142942-184f-conf-{head,new}-a`, `20261212-143358-184f-conf-{head,new}-b`.
 - Mark 4 passes: the tinker torches were charged 6 cp in 2 of 3 repeats on new-a and on new-b. The same was true of head-a and head-b. The other repeat failed the same way on both arms:
