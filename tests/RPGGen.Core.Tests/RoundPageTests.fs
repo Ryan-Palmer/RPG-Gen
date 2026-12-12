@@ -157,7 +157,36 @@ let startTests =
 let roundTests =
     testList
         "a round page"
-        [ test "round 1: the fight begins, initiative first, every combatant in initiative order" {
+        [ test "a ruling's answer reaches a round's turn by actor and Intent (#181)" {
+              let intent = "Bram grapples the grey wolf with his free hand"
+              let grab = act bramId intent (Contest(SkillCheck Athletics, greyId, SkillCheck Athletics))
+              let orders = [ miraStrikes wolfId "wolf"; grab ]
+              let answers = RulingAnswers.none.Add((bramId, intent), ContestAnswer Grapple)
+
+              let play answered seed =
+                  let foes = Combat.partyAttacks seed 3 arena orders |> Combat.startingFoes arena
+                  Combat.playRoundAnswered answered None seed 3 arena foes [] orders |> Option.get
+
+              let won (round: RoundPlay) =
+                  round.Outcome.Rolls
+                  |> List.exists (function
+                      | Contested(actor, _, opponent, _, true) -> actor = bramId && opponent = greyId
+                      | _ -> false)
+
+              let grappled (round: RoundPlay) =
+                  round.Outcome.Events
+                  |> List.exists (function
+                      | ConditionAdded(who, Grappled, _) -> who = greyId
+                      | _ -> false)
+
+              // The first seed where Bram wins; the answer moves no die, so both rounds roll alike.
+              let seed = [ 1UL .. 200UL ] |> List.find (play answers >> won)
+              Expect.isTrue (won (play RulingAnswers.none seed)) "the same dice without the answer"
+              Expect.isTrue (grappled (play answers seed)) "the answer grapples"
+              Expect.isFalse (grappled (play RulingAnswers.none seed)) "the words read an escape (#172)"
+          }
+
+          test "round 1: the fight begins, initiative first, every combatant in initiative order" {
               let play = roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get
               Expect.equal play.Round 1 "round 1"
               Expect.isTrue (play.Outcome.Events.Head.IsFightBegan) "FightBegan first"

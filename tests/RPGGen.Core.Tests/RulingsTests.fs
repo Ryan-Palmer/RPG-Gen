@@ -163,6 +163,136 @@ let tests =
               Expect.equal (dropped |> List.map _.Op) (List.take 2 ops) "the heal and the destroy are dropped"
           }
 
+          test "the contest question's answer decides over the words (#181)" {
+              let intent = "Bram grapples the wolf with his free hand"
+              let grapple = act bramId intent (Contest(athletics, wolfId, athletics))
+              let answered effect = RulingAnswers.none.Add((bramId, intent), ContestAnswer effect)
+              let play answers = Mechanics.runAnswered None answers (Rng.fixedRolls [ 20; 1 ]) world [ grapple ]
+
+              let conditions (outcome: Mechanics.Outcome) =
+                  outcome.Events
+                  |> List.choose (function
+                      | ConditionAdded(who, condition, _) when who = wolfId -> Some condition
+                      | _ -> None)
+
+              Expect.isEmpty (conditions (play RulingAnswers.none)) "the words read an escape (#172)"
+              Expect.equal (conditions (play (answered Grapple))) [ Grappled ] "GRAPPLE"
+              Expect.equal (conditions (play (answered ShoveDown))) [ Prone ] "PRONE"
+              Expect.isEmpty (conditions (play (answered PushAway))) "PUSH"
+              Expect.isEmpty (conditions (play (answered NoHold))) "OTHER"
+
+              let lost = Mechanics.runAnswered None (answered Grapple) (Rng.fixedRolls [ 1; 20 ]) world [ grapple ]
+              Expect.isEmpty (conditions lost) "a lost contest does nothing, whatever the answer"
+          }
+
+          test "the contest question is asked on an Athletics contest against someone here, not between the party" {
+              let asked kind = Rulings.contestAsked world (act bramId "Bram tries" kind)
+              Expect.isSome (asked (Contest(athletics, wolfId, athletics))) "Athletics against the wolf"
+              Expect.isSome (asked (Contest(athletics, wolfId, SkillCheck Acrobatics))) "against Acrobatics too"
+              Expect.isNone (asked (Contest(SkillCheck Stealth, wolfId, SkillCheck Perception))) "not Stealth"
+              Expect.isNone (asked (Contest(athletics, miraId, athletics))) "not between the party"
+              Expect.isNone (asked (NoRoll "safe")) "not a contest"
+          }
+
+          test "the drink question's answer decides over the words, and is asked only for a potion held (#181)" {
+              let stocked, _ =
+                  apply
+                      world
+                      [ CreateItem
+                            { Name = "Potion of Healing"
+                              Description = "red and bright"
+                              Category = ItemCategory.Gear
+                              SrdKey = None
+                              ValueCp = None
+                              Destination = Destination "mira"
+                              Quantity = 1 } ]
+
+              let potion = ItemId "potion-of-healing"
+              let far = act miraId "Mira doesn't wait and drinks her potion" (NoRoll "safe")
+              let answered yes = RulingAnswers.none.Add((miraId, far.Intent), DrinkAnswer yes)
+              let drunk answers = (Mechanics.runAnswered None answers (Rng.fixedRolls [ 3; 4 ]) stocked [ far ]).Events
+
+              Expect.isEmpty (drunk RulingAnswers.none) "the words read a far 'not' (#172)"
+              Expect.contains (drunk (answered true)) (ItemDestroyed(potion, Rulings.drunkReason)) "YES"
+              Expect.isEmpty (drunk (answered false)) "NO"
+
+              Expect.equal
+                  (Rulings.drinkAsked stocked far |> Option.map (fun (actor, item) -> actor.Id, item.Id))
+                  (Some(miraId, potion))
+                  "asked"
+
+              Expect.isNone (Rulings.drinkAsked world far) "no potion held: not asked"
+
+              Expect.isNone
+                  (Rulings.drinkAsked stocked (act miraId "Mira talks to Bram" (NoRoll "safe")))
+                  "no potion or drink word"
+
+              Expect.isNone
+                  (Rulings.drinkAsked stocked (act bramId "Bram drinks from the stream" (NoRoll "safe")))
+                  "Bram holds none"
+          }
+
+          test "a verdict needs the answer clear in every order (#181)" {
+              let odds pairs = Some(Map.ofList pairs)
+
+              Expect.equal
+                  (Rulings.contestVerdict
+                      [ odds [ "GRAPPLE", 0.9; "OTHER", 0.05 ]; odds [ "GRAPPLE", 0.8; "PUSH", 0.1 ] ])
+                  (Some Grapple)
+                  "clear in both"
+
+              Expect.isNone
+                  (Rulings.contestVerdict [ odds [ "GRAPPLE", 0.9 ]; odds [ "GRAPPLE", 0.5; "PRONE", 0.4 ] ])
+                  "one order unsure"
+
+              Expect.isNone (Rulings.contestVerdict [ odds [ "GRAPPLE", 0.9 ]; None ]) "one order without odds"
+
+              Expect.isNone
+                  (Rulings.contestVerdict [ odds [ "GRAPPLE", 0.3 ]; odds [ "GRAPPLE", 0.3 ] ])
+                  "too little mass on the answers"
+
+              Expect.isNone (Rulings.contestVerdict []) "no orders"
+
+              Expect.equal
+                  (Rulings.drinkVerdict [ odds [ "YES", 0.85; "NO", 0.15 ]; odds [ "YES", 0.9; "NO", 0.1 ] ])
+                  (Some true)
+                  "YES at 0.8"
+
+              Expect.isNone
+                  (Rulings.drinkVerdict [ odds [ "YES", 0.75; "NO", 0.25 ]; odds [ "YES", 0.9; "NO", 0.1 ] ])
+                  "YES under 0.8: the words"
+
+              Expect.equal
+                  (Rulings.drinkVerdict [ odds [ "YES", 0.25; "NO", 0.75 ]; odds [ "YES", 0.2; "NO", 0.8 ] ])
+                  (Some false)
+                  "NO at 0.7"
+
+              Expect.equal
+                  (Rulings.cureVerdict [ odds [ "POISON", 0.1; "HEAL", 0.9 ]; odds [ "HEAL", 0.95 ] ])
+                  (Some false)
+                  "HEAL"
+          }
+
+          test "the tend words are the dying's first names, and none when two read alike (#181)" {
+              let named (names: string list) =
+                  names
+                  |> List.mapi (fun index name ->
+                      { mira' world with
+                          Id = CharacterId $"c{index}"
+                          Name = name })
+
+              let words names = Rulings.tendWords (named names) |> Option.map (List.map fst)
+              Expect.equal (words [ "Korga"; "Garrick" ]) (Some [ "1"; "2"; "OTHER" ]) "a number each, then OTHER"
+              Expect.equal (words [ "Mira"; "Mirren"; "Jo-Ann" ]) (Some [ "1"; "2"; "3"; "OTHER" ]) "any names"
+              Expect.isNone (words [ for index in 1..10 -> $"Ally {index}" ]) "ten dying: the words"
+
+              let pairs = Rulings.tendWords (named [ "Korga"; "Garrick" ]) |> Option.get
+              let odds = Some(Map.ofList [ "2", 0.9; "1", 0.05 ])
+              Expect.equal (Rulings.tendVerdict pairs [ odds; odds ]) (Some(Some(CharacterId "c1"))) "2: Garrick"
+              let other = Some(Map.ofList [ "OTHER", 0.9 ])
+              Expect.equal (Rulings.tendVerdict pairs [ other; other ]) (Some None) "OTHER: no single one"
+          }
+
           test "the Resolver's Prone after a won shove is dropped; others stay" {
               let shoved = contest "Bram shoves the wolf" [ 20; 1 ]
               let prone = AddCondition(wolfId, Prone, None)

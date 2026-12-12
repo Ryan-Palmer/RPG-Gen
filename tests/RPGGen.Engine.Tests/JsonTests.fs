@@ -14,6 +14,8 @@ let tests =
     testList
         "json"
         [ roundTrips<Op> "every Op round-trips"
+          roundTrips<RulingAnswer> "every ruling answer round-trips (#181)"
+          roundTrips<((CharacterId * string) * RulingAnswer) list> "the rulings span tag's answers round-trip (#181)"
           roundTrips<Event> "every Event round-trips"
           roundTrips<Page> "a Page round-trips"
           roundTrips<StoryHeader> "the story header round-trips (uint64 seed)"
