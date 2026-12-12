@@ -142,3 +142,61 @@ Asked on 7 of 318 labelled answers and on 13 of 287 dev pages (4.5%); seconds p5
 Why it fails: the two option orders disagree. Shore path odds by order (STAY first, then NEW first): 0.53/0.47 then 0.04/0.96; 0.82 then 0.94 STAY; 0.32/0.68 then 0.52/0.48. Gemma leans to the option it reads first, so the both-orders rule falls back to Stay. On dev, the question said Stay on 12 of 13 pages, mostly correctly (a place made nearby, the party still here). Dropped moves to here that were not asked remain ("We follow the widest passage.", "Bram leads the way deeper in"): 6 pages, not explained yet.
 
 Not tuned on the main set. Not merged.
+
+## 8. Redesign: has the party left, then where (Ryan, 12 Dec: "Redesign: yes/no first")
+
+**What changed.** The trigger (`PartyMove.question`) and the op rewrite are unchanged. The one STAY / NEW / places
+question becomes two (`Pipeline.askMove`, agent `movecheck` for both):
+
+1. `Prompts.leftQuestion`: "By the end of this, has the whole party left {here}?" YES / NO. The rule now says leaving
+   counts even before arriving anywhere; looking, getting ready, talking about going, failing to get there or one member
+   going ahead alone is not leaving. (Section 7's beats, "the party trudges along the shore path", never arrive; the old
+   "arrives" rule made STAY the fair answer.)
+2. Only on YES and only when the answer made places: `Prompts.whereQuestion`, the places made (ONE, TWO, THREE) then
+   NEW ("somewhere else: on the way, or a place not named here"). On YES with no place made: NEW, not asked.
+
+**Combining the two orders.** `PartyMove.left`: YES when the mean over both orders of YES's share of the two words is
+at least 0.7 (the slip and object checks' 0.7), with at least half the mass in every order. The mean, not every order:
+section 7's odds flipped by order, and the every-order rule turned flips into STAY. The where question takes the top
+mean share (half the mass in every order, else Stay). Fixed now, not tuned on any set; the every-order rule is
+reported beside it (`moves` summary) and never used.
+
+**Sets (frozen, b9d8e18, before any question run).** Main was used to diagnose, so it is reported, not gated.
+- `evals/labelled/moves.json`: 49 pages of six saved dev runs (cond-dev-a/b, dev135-head/new, dev180-head/new) on which
+  the question is asked, harvested by `spikes/party-move-182/harvest.fsx`, labelled by hand from input and beat before
+  any run: 42 stay, 6 moved (any destination), 1 enter. 9 ambiguous pages dropped (listed in the file); repeated stays
+  capped at two per input.
+- `evals/labelled/moves-blind.json`: 32 items written by a subagent that never opened the repository: 16 stay (10 with
+  a place made nearby), 10 new (4 past a place made), 6 enter.
+- `evals/labelled/moves-probe.json`: the 26 pages of the 182 dev runs on which the question was asked plus one
+  shore-path answer, all already read; unlabelled, not gated.
+
+`RPGGen.Eval moves [--set blind] [--repeats 3] --label L` runs a set through `Pipeline.askMove` (the app's own
+prompts, odds and rule); `moves --probe` prints both questions' raw odds in both orders (the where question asked
+whenever places were made), the least mass and the flips.
+
+### Gate (written 12 Dec, before any run)
+
+**Step 0, probe** (`moves --probe`, play or eval mode). If any line holds under half the mass in any order of either
+question, stop: report it, run nothing gated. Report the flips (not gated: the mean is meant to absorb them). Any change
+to the words or wording is tried on probe lines only; the gated runs then follow unchanged.
+
+**Step 1, the question sets** (3 repeats each):
+1. False moves (a stay item moved; with no place made it invents one): harvested at most 2 of 126, blind at most 2 of 48.
+2. Left recall (a move item answered YES): harvested at least 15 of 21, blind at least 36 of 48.
+3. Destination (blind new and enter outcomes that left: the place right): at least 80%.
+Report the every-order rule's recall and false moves, the flips, the least mass, seconds p50 and p95.
+
+**Step 2, end to end, only if step 1 passes** (eval mode, head = v2 tip, new = this branch, side by side):
+`resolver-labelled --set confirm`, `run dev --seeds 3`, and one `resolver-labelled` main pair (reported only).
+4. Dev: no TurnFailure from a `movecheck` or `newplace` call (a Resolver failure before the question is reported, not
+   counted); no invariant violations; repair rate at most head + 4.1 points, first-op rejection at most head + 1.5
+   points (the spreads of section 5).
+5. Every page and answer the questions moved is read: more than 1 wrong move on dev, or more than 1 across confirm and
+   main, fails. Report by shape (STAY/NEW, places made).
+6. Confirm and main: other labels judged only on answers where the question was asked (elsewhere new runs head's
+   code); a label lost there on more than one answer fails. Report main `moved` (shore path above all), not gated.
+
+Later (not in this gate): the trigger misses a member's dropped `MoveCharacter` to here ("We follow the widest
+passage.", "Bram leads the way deeper in": 6 dev pages in section 7). Widening it raises false-move exposure; measure it
+on its own.
