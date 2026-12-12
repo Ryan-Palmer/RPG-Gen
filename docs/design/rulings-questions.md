@@ -15,7 +15,7 @@ travel as `RulingAnswers` (by actor and Intent) into `Mechanics.runAnswered` and
 | `Rulings.contestWonWith` | an Athletics contest against someone here who is up, not party against party | GRAPPLE, PRONE, PUSH, OTHER |
 | `Rulings.drinkWith` | a NoRoll act by someone holding an SRD healing potion (one item), whose words name a potion, vial, flask, draught, elixir, tonic or a drink | YES, NO |
 | `Decide.stabiliseWith` | a Medicine check with two or more dying allies here (one: it is that one, as before) | a number for each dying ally (1, 2, ...; its line gives the name), then OTHER (first names until the probe, section 5) |
-| `Mechanics.useFeatureWith` | Lay on Hands on someone Poisoned | POISON, HEAL (CURE, HEAL until the probe) |
+| `Mechanics.useFeatureWith` | Lay on Hands on someone Poisoned | POISON, HEAL (CURE, HEAL until the probe); **not asked in play** (Ryan, 12 Dec, section 6): the words decide; `rulings --cure` still asks it |
 
 - The question sees the action's Intent (what the ruling reads), the names, and for the tend question each dying
   ally's concept ("Korga, a blunt hill barbarian"). Never the state slice.
@@ -114,7 +114,7 @@ and a won contest gets the answer's condition (the dice decide whether Bram wins
 **Verdict: the gate fails by its letter. Nothing is merged; the result goes to Ryan.** Marks 3 (contest) and 5 (cure)
 fail; with both questions off, mark 2 reads 99/129 against 110. Drink and stabilise were right on every item, in both
 sets. The branch tip still asks all four questions: the switch-off was computed from the records, not made
-in code. Do not merge the tip as it stands.
+in code. (Superseded by section 6: cure is off in code since Ryan's decision.)
 
 **Step 0, probe.** `20261212-023901-181-probe`: contest and drink held ≥ 0.998 of the mass in both orders; tend held
 ~0 (the first token of GARRICK is `G`, in upper, title and lower case) and cure 0.11 / 0.03 (CURE starts with `C`).
@@ -182,3 +182,24 @@ potion, so no ruling question can be asked on replay. No re-record.
 **Options for Ryan.** (a) Keep drink and stabilise only (contest and cure `...Asked` return None; both clean on 57 + 36
 outcomes), with the gate's mark 2 read over kept rulings; (b) merge nothing; (c) reword contest (pin = GRAPPLE) and
 cure (say HEAL is the default) and measure on fresh lines in a new set, never these.
+
+## 6. Decision (Ryan, 12 Dec: "Contest, drink, stabilise")
+
+Merge the contest, drink and stabilise questions; Lay on Hands stays on its words. Ryan weighed the contest gain (main
+42/48 vs words 27/48, blind 18/18 vs 12/18) against its one plain miss (the pin read as Prone), and knew stabilise's
+clean score is flattered by the tuning lines that echo its items (section 5). In code: `Pipeline.rulingQuestion` (play)
+never asks cure; `rulingQuestionWith true` and `RPGGen.Eval rulings --cure` still do, for a reworded measure later.
+
+The gate re-read from the same records with the three kept questions and cure on its words (no model run; the records
+are those of section 5):
+
+| | Kept arm | Words | Mark | |
+|---|---|---|---|---|
+| main, all (mark 2) | 114/129 | 72/129 | ≥ 110 | pass |
+| main, plain (mark 3) | 33/36 | 36/36 | 36/36 | fail (the contest pin; accepted by Ryan) |
+| main, wrong drinks (mark 4) | 0 | 3 | 0 | pass |
+| blind, all (mark 6) | 69/72 | 54/72 | ≥ 61 | pass |
+| blind, plain | 24/24 | | | |
+| blind, wrong drinks (mark 7) | 0 | 0 | 0 | pass |
+
+Marks 1 and 5 for the kept rulings pass as in section 5; cure scores its words in both arms (main 15/24, blind 15/18).

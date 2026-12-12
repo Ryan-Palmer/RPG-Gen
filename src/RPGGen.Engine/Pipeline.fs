@@ -233,12 +233,14 @@ let private askOdds (engine: Engine) agent rule question answers (ct: Cancellati
 /// Athletics contest, a no-roll act by someone holding a healing potion whose words name a potion or a drink, a
 /// Medicine check with two or more dying here, Lay on Hands on someone Poisoned. Its rule, its options, its wording
 /// for an option order, and how its odds (one per order) read as an answer.
-let rulingQuestion (world: World) (action: PlannedAction) =
+/// `cure`: whether Lay on Hands is asked too. Play never asks it (Ryan, 12 Dec): the cure question failed the blind
+/// set, so the words decide cure or heal as before; `RPGGen.Eval rulings --cure` still measures it.
+let rulingQuestionWith (cure: bool) (world: World) (action: PlannedAction) =
     match
         Rulings.contestAsked world action,
         Rulings.drinkAsked world action,
         Rulings.tendAsked world action,
-        Rulings.cureAsked world action
+        (if cure then Rulings.cureAsked world action else None)
     with
     | Some(actor, loser), _, _, _ ->
         Some(
@@ -270,12 +272,15 @@ let rulingQuestion (world: World) (action: PlannedAction) =
         )
     | _ -> None
 
+/// The ruling question play asks: contest, drink and stabilise; never cure (`rulingQuestionWith`).
+let rulingQuestion (world: World) (action: PlannedAction) = rulingQuestionWith false world action
+
 
 /// One ruling question asked (#181): the odds in each option order ("rulingcheck", Rulings verdicts), the answer if
 /// they are clear in both, and the calls. None when no ruling reads this action.
-let askRuling (engine: Engine) (world: World) (action: PlannedAction) (ct: CancellationToken) =
+let askRulingWith (cure: bool) (engine: Engine) (world: World) (action: PlannedAction) (ct: CancellationToken) =
     task {
-        match rulingQuestion world action with
+        match rulingQuestionWith cure world action with
         | None -> return None
         | Some(rule, options, wording, read) ->
             let! answers =
@@ -285,6 +290,10 @@ let askRuling (engine: Engine) (world: World) (action: PlannedAction) (ct: Cance
             let odds = answers |> List.map fst
             return Some(odds, read odds, answers |> List.map snd)
     }
+
+/// `askRulingWith` as play asks it: never cure.
+let askRuling (engine: Engine) (world: World) (action: PlannedAction) (ct: CancellationToken) =
+    askRulingWith false engine world action ct
 
 /// The rulings' focused questions for a page's actions (#181), asked before the dice. An answer is kept only when
 /// its odds are clear in both orders; otherwise the ruling's words decide, as before (any failure keeps the words).

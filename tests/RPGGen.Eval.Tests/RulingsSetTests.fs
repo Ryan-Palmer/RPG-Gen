@@ -29,6 +29,17 @@ let tests =
               Expect.equal items.Value.Length 43 "43 items"
           }
 
+          test "play asks contest, drink and stabilise, never cure (Ryan, 12 Dec)" {
+              for item in items.Value do
+                  let world = Fixtures.world item.Fixture
+                  let asked = (RPGGen.Engine.Pipeline.rulingQuestion world item.Action).IsSome
+                  Expect.equal asked (item.Ruling <> "cure") item.Action.Intent
+
+                  Expect.isTrue
+                      (RPGGen.Engine.Pipeline.rulingQuestionWith true world item.Action).IsSome
+                      $"--cure asks it: {item.Action.Intent}"
+          }
+
           test "the label's answer reaches the label on every item" {
               for item in items.Value do
                   Expect.equal (RulingsSet.ruled (Some(answerFor item)) item) item.Label item.Action.Intent

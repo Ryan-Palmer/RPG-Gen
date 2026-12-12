@@ -203,11 +203,13 @@ let askLabelled (args: string list) =
 
 /// `set`: the set file's name (ResolverSet.setName).
 /// The rulings set (#181, docs/design/rulings-questions.md): each item's ruling by its words and by its question
-/// (`Pipeline.askRuling`). `--words`: the words alone, no model (the baseline).
+/// (`Pipeline.askRuling`). `--words`: the words alone, no model (the baseline). `--cure`: ask the cure question too
+/// (play never asks it, Ryan 12 Dec; without the flag Lay on Hands items score the words in both arms).
 let rulingsLabelled (args: string list) =
     task {
         let repeats = flag "--repeats" args |> Option.map int |> Option.defaultValue 3
         let label = flag "--label" args |> Option.defaultValue "rulings"
+        let cure = List.contains "--cure" args
 
         let setFile =
             match flag "--set" args with
@@ -240,7 +242,7 @@ let rulingsLabelled (args: string list) =
             let ask world (action: RPGGen.Core.PlannedAction) =
                 task {
                     do! ModelGuard.ensure (ModelGuard.live mode) $"before a ruling question: {action.Intent}"
-                    return! Pipeline.askRuling engine world action Threading.CancellationToken.None
+                    return! Pipeline.askRulingWith cure engine world action Threading.CancellationToken.None
                 }
 
             let! outcomes = RulingsSet.run ask items repeats (printfn "%s")

@@ -158,7 +158,8 @@ let oddsText (odds: Map<string, float> option list) =
     )
     |> String.concat " | "
 
-/// Problems with the set itself: an unscored item, or one whose question would not be asked.
+/// Problems with the set itself: an unscored item, or one whose question would not be asked (cure counts as asked:
+/// `rulings --cure` asks it).
 let problems (items: Item list) =
     items
     |> List.collect (fun item ->
@@ -167,7 +168,7 @@ let problems (items: Item list) =
         [ match ruled None item with
           | words when words.StartsWith "unscored" -> $"{item.Input}: {words}"
           | _ -> ()
-          if (Pipeline.rulingQuestion world item.Action).IsNone then
+          if (Pipeline.rulingQuestionWith true world item.Action).IsNone then
               $"{item.Input}: no question is asked" ])
 
 /// Every item, `repeats` times, in order (one model, parallel 1). `ask` is `Pipeline.askRuling` (or a stand-in).

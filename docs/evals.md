@@ -126,7 +126,7 @@ Not covered: acting while down outside a fight (no exploration fixture has a dow
 won Athletics contest does, a potion drink, which dying ally a Medicine check stabilises, Lay on Hands cure or heal).
 Plain, tricky (#172) and negative phrasings. Two arms per item through the real Core rulings: the words (no answer)
 and the focused question (`Pipeline.askRuling`; the words when its odds are unclear). `RPGGen.Eval rulings --repeats
-3 --label <name>`; `rulings --words` is the word arm alone, no model. Gate and baseline:
+3 --label <name>`; `rulings --words` is the word arm alone, no model; `--cure` asks the cure question too (play never asks it, Ryan 12 Dec). Gate and baseline:
 `docs/design/rulings-questions.md`.
 
 ### 1c. Ask the DM set (#124; written 10 Dec, before any asker change)
