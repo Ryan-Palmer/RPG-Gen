@@ -218,6 +218,36 @@ E judge-story <nb-long-new>
   of 16 items (a repetition loop)`). Such failures are reported for each arm and left out of the `TurnFailures`
   mark; any other failed turn counts.
 
+**Results (12 Dec; build cf34005, play mode; DECISIONS 12 Dec has every number and run id).**
+
+| Mark | Head | New | Result |
+|---|---|---|---|
+| Passive `StuckPages` | 29.6%, 31.0% | 5.9% | pass |
+| `FailedStuck`, `nb-ff` | 73.4%, 59.4% | 22.0% | pass; 18 of 20 pages read change the story |
+| `SecretLeaks` | 0 | 1 of 118 (passive), 0 (long, dev) | the hit is not a leak (a clue shares five words with its truth) |
+| `NoteEchoes` | 0 | 0 on three runs | pass |
+| `TurnFailures`, invariants, #187 loops | 0 | 0 | pass on all ten runs |
+| Long quiz from page 8 | 87% | 88% | pass |
+| Dev `OpRejectionFirst` | 7.6% | 11.0% | at the edge of the known 3.4-point spread |
+| Dev `RepairRate` (not a named mark) | 12.7% | 26.2% | worse: more ops on each page |
+| Turn p50, dev and long | 5.0 s | 5.6 s | not met (p95 9.2 s, inside the 10.5 s budget) |
+| Plot step | - | p50 0.7 s, p95 2.6 s | reported |
+| Judge Agency (information) | 3.64 | 3.69 | no difference |
+
+Thresholds from the spike (`spikes/phase6/notebook_odds_20261212.txt`): clue 0.8, scene 0.8, hinder 0.95.
+
+The notebook does what it was built for: stuck pages fall on every set and a failed roll changes the story. It
+costs about 0.6 s on each page and doubles the repair rate, because the Resolver writes more ops. Pacing stays off
+by default (Ryan's call 3). Faults read in the pages, none fixed here:
+
+- **Secrets are earned too fast.** Passive: 14 of 21 within two pages of being written, 10 with two or more clues
+  found on one page. Every clue at the party's place is on offer on every page (note 6 below).
+- **The scene question is seldom answered** (passive 0 pages, long 4, dev 14). The spike shows the same: its wording
+  misses 4 of 7 YES cases at every threshold.
+- **Fail forward alone sends a threat** on 15 of the 18 pages read, and doubles the fights of a passive story (12
+  against 5 and 7; 5 PC deaths against 0 and 2). With the notebook on, fights are at head's level.
+- **`FailedStuck` undercounts:** 4 of the 18 pages that change the story are counted as changing nothing.
+
 No cassette needs a new recording: with the switches off every request is unchanged, and compass and skirmish replay.
 
 **First readings, offline (10 Dec, saved runs rescored, no model).** `FailedStuck`: passive 42/62 (68%) and 49/71
