@@ -203,7 +203,8 @@ let askLabelled (args: string list) =
 
 /// The picture cast set (#183; docs/evals.md "Picture cast"): today's name match (no model), or with `--ask` the
 /// cast question to the loaded model, `--repeats` times: the question alone, or with `--both` only those the question
-/// and the name match both choose (the play default).
+/// and the name match both choose (the play default), or with `--tiebreak` that and the tiebreak question where they
+/// disagree. `--set confirm`: the blind confirmation set.
 let pictureCast (args: string list) =
     task {
         let label = flag "--label" args |> Option.defaultValue "cast"
@@ -211,7 +212,9 @@ let pictureCast (args: string list) =
         let ask = List.contains "--ask" args
 
         let rule, arm =
-            if List.contains "--both" args then Pipeline.Both, "both" else Pipeline.QuestionOnly, "ask"
+            if List.contains "--tiebreak" args then Pipeline.Tiebreak, "tiebreak"
+            elif List.contains "--both" args then Pipeline.Both, "both"
+            else Pipeline.QuestionOnly, "ask"
 
         let repeats = if ask then flag "--repeats" args |> Option.map int |> Option.defaultValue 2 else 1
         // `--set confirm`: the blind confirmation set (docs/evals.md "Tiebreaker").

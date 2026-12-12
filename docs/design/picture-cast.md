@@ -101,7 +101,8 @@ taken as the cave-dweller. The question sees one person at a time, so it cannot 
 someone else.
 
 **Proposed tiebreaker:** for each disagreed person only, a yes/no question in both orders that lists everyone
-present outside the party with their looks. It asks whether the shot shows this person, and not one of the
+else present, the party included, with their looks (built 12 Dec: `CastRule.Tiebreak`,
+`Prompts.castTiebreakQuestion`, off). It asks whether the shot shows this person, and not one of the
 others or only their place or shadow ("Is {name} in this picture? Other people here: ... Answer YES only if
 the shot shows {name} and not one of the others."). A person is drawn when the mean YES share is ≥ 0.5, as
 today. If it gives no answer, the question's answer stands.

@@ -45,6 +45,9 @@ type CastRule =
     | QuestionOnly
     /// Drawn only when the question and the name match both say so (Ryan, 12 Dec: the play default).
     | Both
+    /// Both, and where the two disagree on a person, the tiebreak question decides (Prompts.castTiebreakQuestion;
+    /// docs/design/picture-cast.md section 6). Off until its gate passes (docs/evals.md "Tiebreaker").
+    | Tiebreak
 
 type Engine =
     {
@@ -294,21 +297,65 @@ let castQuestion
 /// The cast question against the engine's model.
 let castOdds (engine: Engine) = fun rule question ct -> yesNoOdds engine "castcheck" rule question ct
 
+/// The tiebreak (#183): for each person the question and the name match disagree on, the tiebreak question in both
+/// orders, with everyone else present listed. A person is chosen on a mean YES share of at least 0.5; with no answer
+/// the question's answer stands.
+let private tiebreak odds (world: World) (shot: string) (asked: CharacterId list) (disputed: Character list) ct =
+    disputed
+    |> inOrder (fun (character: Character) ->
+        task {
+            let others =
+                World.present world
+                |> List.filter (fun other -> other.Id <> character.Id)
+                |> List.map (fun other -> other.Name, Illustrate.looks other)
+
+            let! answers =
+                odds
+                    Prompts.castTiebreakRule
+                    (Prompts.castTiebreakQuestion character.Name (Illustrate.looks character) others shot)
+                    ct
+
+            return
+                match Illustrate.chosenFrom [ character.Id, answers ] with
+                | Some chosen -> character.Id, not chosen.IsEmpty
+                | None -> character.Id, List.contains character.Id asked
+        })
+
 /// The picture's cast choice (#183): the cast question, then `rule` with the name match (Illustrate.namedOutside).
-/// None when the question gave no answer: the page keeps the name match. The seconds taken.
+/// None when the question gave no answer: the page keeps the name match. The seconds taken, the tiebreak included.
 let castChoice rule odds (world: World) (shot: string) (ct: CancellationToken) =
     task {
-        let! asked, seconds = castQuestion odds world shot ct
+        let clock = Diagnostics.Stopwatch.StartNew()
+        let! asked, _ = castQuestion odds world shot ct
         let named = Illustrate.namedOutside world shot
 
-        let chosen =
-            asked
-            |> Option.map (fun ids ->
-                match rule with
-                | QuestionOnly -> ids
-                | Both -> ids |> List.filter (fun id -> List.contains id named))
+        let! chosen =
+            match asked with
+            | None -> Threading.Tasks.Task.FromResult None
+            | Some ids ->
+                let agreed = ids |> List.filter (fun id -> List.contains id named)
 
-        return chosen, seconds
+                match rule with
+                | QuestionOnly -> Threading.Tasks.Task.FromResult(Some ids)
+                | Both -> Threading.Tasks.Task.FromResult(Some agreed)
+                | Tiebreak ->
+                    task {
+                        let disputed =
+                            Illustrate.outsideParty world
+                            |> List.filter (fun character ->
+                                List.contains character.Id ids <> List.contains character.Id named)
+
+                        let! decided = tiebreak odds world shot ids disputed ct
+                        let kept = decided |> List.filter snd |> List.map fst
+
+                        return
+                            Illustrate.outsideParty world
+                            |> List.map _.Id
+                            |> List.filter (fun id -> List.contains id agreed || List.contains id kept)
+                            |> Some
+                    }
+
+        return chosen, clock.Elapsed.TotalSeconds
     }
 
 /// The object check (Core/Objects.fs): the player gave the actor something nobody has. The words are copied by their

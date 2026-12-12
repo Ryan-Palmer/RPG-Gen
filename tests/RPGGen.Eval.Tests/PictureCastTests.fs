@@ -190,6 +190,87 @@ let tests =
                   Expect.equal chosen (Some []) (PictureCast.key case.Item)
           }
 
+          testTask "tiebreak: asked only about disagreed people, with everyone else listed; its answer decides them" {
+              let cases = items.Value |> List.map caseOf
+              let tiebreaks = System.Collections.Concurrent.ConcurrentQueue<string>()
+              let isTiebreak (text: string) = text.Contains "better than anyone else here"
+
+              // The question says yes to everyone; the tiebreak says yes only to labelled Shown people.
+              let oddsFor (case: PictureCast.Case) (_: string) (question: string list -> string) _ =
+                  task {
+                      let text = question [ "YES"; "NO" ]
+
+                      let yes =
+                          if isTiebreak text then
+                              tiebreaks.Enqueue text
+
+                              PictureCast.shown case.Item
+                              |> List.exists (fun id ->
+                                  text.Contains $"Is {case.World.Characters[id].Name} in this picture?")
+                          else
+                              true
+
+                      return [ Some(Map [ "YES", (if yes then 0.9 else 0.1); "NO", (if yes then 0.1 else 0.9) ]) ]
+                  }
+
+              for case in cases do
+                  let named = Illustrate.namedOutside case.World case.Shot
+                  let before = tiebreaks.Count
+
+                  let! chosen, _ =
+                      Pipeline.castChoice
+                          Pipeline.Tiebreak
+                          (oddsFor case)
+                          case.World
+                          case.Shot
+                          System.Threading.CancellationToken.None
+
+                  let disputed = case.Outside |> List.filter (fun character -> not (List.contains character.Id named))
+
+                  Expect.equal
+                      (tiebreaks.Count - before)
+                      disputed.Length
+                      $"{PictureCast.key case.Item}: one tiebreak per disagreed person"
+
+                  let expected =
+                      case.Outside
+                      |> List.map _.Id
+                      |> List.filter (fun id ->
+                          List.contains id named || List.contains id (PictureCast.shown case.Item))
+
+                  Expect.equal chosen (Some expected) (PictureCast.key case.Item)
+
+              Expect.isTrue
+                  (tiebreaks
+                   |> Seq.forall (fun text -> text.Contains "Also here:" || text.Contains "Nobody else is here."))
+                  "every tiebreak lists the others"
+          }
+
+          testTask "tiebreak: with no tiebreak answer the question's answer stands" {
+              let cases = items.Value |> List.map caseOf
+
+              let odds (_: string) (question: string list -> string) _ =
+                  task {
+                      let text = question [ "YES"; "NO" ]
+
+                      if text.Contains "better than anyone else here" then
+                          return [ None; None ]
+                      else
+                          return [ Some(Map [ "YES", 0.9; "NO", 0.1 ]) ]
+                  }
+
+              for case in cases do
+                  let! chosen, _ =
+                      Pipeline.castChoice
+                          Pipeline.Tiebreak
+                          odds
+                          case.World
+                          case.Shot
+                          System.Threading.CancellationToken.None
+
+                  Expect.equal chosen (Some(case.Outside |> List.map _.Id)) (PictureCast.key case.Item)
+          }
+
           testTask "no odds: the page is unanswered and keeps the name match" {
               let cases = items.Value |> List.filter (PictureCast.isTrap >> not) |> List.map caseOf
               let odds (_: string) (_: string list -> string) _ = task { return [ None; None ] }

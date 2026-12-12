@@ -1333,7 +1333,12 @@ in `docs/design/picture-cast.md` section 6. The two agree on 116 of 145 people. 
 8 trap people decide the score. A perfect tiebreaker would score natural 127/127 and traps 7/8.
 
 **Arm:** `cast --ask --tiebreak --repeats 2 --label 183-tie` (name match + question + tiebreaker on the
-disagreed people only), in play mode. Its tally is scored like the two arms above.
+disagreed people only, `CastRule.Tiebreak`), in play mode. Its tally is scored like the two arms above.
+
+**Runs** (play mode, one build): on the frozen set, `cast --ask --both --repeats 2 --label 183-both` (the play
+default, never run live before; reported, not gated) and the arm above. On the confirmation set,
+`cast --set confirm --ask --tiebreak --repeats 2 --label 183-tie-confirm`, plus `--both` and the question alone
+(`--ask`) for the table, each with `--set confirm`.
 
 **Pass** (each repeat, against the name-match baseline of natural Errors 3 and Wrong 2, traps 0/8):
 1. natural `Errors` ≤ 2: it must beat both arms, so the tiebreaker is right on at least 5 of the 7 natural

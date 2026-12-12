@@ -1724,6 +1724,39 @@ let castQuestion (name: string) (look: string) (shot: string) (order: string lis
           yield! optionLines options order
           yield oneWord order ]
 
+/// The cast tiebreak (#183, docs/design/picture-cast.md section 6): asked only about a person the cast question and
+/// the shot's names disagree on, with everyone else present listed, so a figure the shot describes can be matched to
+/// the right one of them.
+let castTiebreakRule =
+    "You help illustrate a D&D storybook. You read the illustrator's shot for one picture and say whether it shows one particular person, not someone else who is there."
+
+/// `look` and each of `others`' looks are their whole text (Illustrate.looks).
+let castTiebreakQuestion
+    (name: string)
+    (look: string)
+    (others: (string * string) list)
+    (shot: string)
+    (order: string list)
+    =
+    let options =
+        Map
+            [ "YES", $"the shot shows {name}"
+              "NO", $"the shot shows someone else there, or nobody, in their place" ]
+
+    String.concat
+        "\n"
+        [ yield $"The shot: {shot}"
+          yield $"The person: {name}. {look}"
+          match others with
+          | [] -> yield "Nobody else is here."
+          | _ ->
+              yield "Also here:"
+              yield! others |> List.map (fun (other, otherLook) -> $"- {other}. {otherLook}")
+          yield
+              $"Is {name} in this picture? Answer YES only when the shot shows {name}, by name, by role or by description, even small, in shadow or in the background, and the figure it shows fits {name} better than anyone else here. Answer NO when the figure fits someone else here better, or the shot shows only a place, a shadow, eyes, a hand or a thing of theirs."
+          yield! optionLines options order
+          yield oneWord order ]
+
 /// The Resolver's note from the DM's notebook, appended after its request on a turn page (never in a fight, never in
 /// the state slice, which the Interpreter and Narrator also read). `world` and `pages`: before the page being written.
 /// Code decides every line: the scene and whether it has run long, the clues whose site is present, the truths
