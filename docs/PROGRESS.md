@@ -112,6 +112,14 @@ Core rules engine and its tests (7 Dec). Character sheets gained `Expertise`, `H
 
 ## Next step
 
+**#184 confirm re-run gate (written 12 Dec before any run; Ryan chose option (a): "Yes, fix and rerun"; needs "GPU is yours").** The fix: Decide and `fixPrices` read SrdKey "none" in any case as no key (`Srd.chosen`), and `Srd.lookup` prices names with a bundle word ("Bundle of Torches", "Torch Bundle"; #186). Merge v2 first if it has moved. Head = that v2 commit, new = the branch on the same base. Only the confirmation set: eval mode, side by side from their own build folders (`.run/eval-head-184`, `.run/eval-new-184`, rebuilt), `resolver-labelled --set confirm --repeats 3 --label 184f-conf-head-a` / `184f-conf-new-a`, then `-b`; `compare` the pooled pair; `mode play` after.
+- **Marks (pass = all):**
+  4. *Tinker item:* on each new run the final charge for the torches is 6 cp in at least 2 of 3 repeats. The key (`torch` or "none") is information only now: either prices.
+  5. *Confirm set:* no item right in 2 of 3 on both head repeats is wrong in 2 of 3 on both new repeats. The crossbow, tinker, wreckers and dwarf-prospector items are not lost.
+- Offline estimate (not evidence): on the saved `184s-conf-new-b` the 600 cp repeat (torches keyed "none") now prices by name. The -60/+60 repeat stays as written by design (#133: a refund on the page).
+- **Cassettes:** only if both marks pass. Delete and re-record compass and skirmish in play mode, then `scripts/test.ps1`.
+- **Estimate:** about 15 minutes of GPU (builds 3, two pairs of 4, mode switches).
+
 **#184 re-run result (12 Dec): gate failed on mark 4; branch not merged (DECISIONS 12 Dec).** Head v2 55a364f, new fe7833a (StatBlock enum only), eval mode. Runs: `20261212-113715-184s-res-head-a`, `-113714-184s-res-new-a`, `-114936-184s-res-{head,new}-b`, `-114506-184s-conf-{head,new}-a`, `-115722-184s-conf-{head,new}-b`, `-120133-184s-dev-{head,new}-a`, `-124100-184s-dev-{head,new}-b`; counts in `.run/logs184s/srd_keys.txt`. No #187 loops on any run, so no story is left out.
 - Mark 1 passes, at the floor: unknown stat block 0 and 0 on new; never made new 0 and 1 (head 3 and 4); people made new 28 and 38 (head 38 and 31, floor 28). new-a only asked for 28.
 - Mark 2 passes: budget first rejections new 1 and 3 (head 2 and 8).

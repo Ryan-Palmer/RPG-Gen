@@ -909,7 +909,7 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
             and! newHolder = holder world None spec.Destination
 
             and! kind =
-                let key = spec.SrdKey |> Option.map Slug.ofName
+                let key = Srd.chosen spec.SrdKey |> Option.map Slug.ofName
 
                 match spec.Category with
                 | ItemCategory.Gear -> Ok Gear

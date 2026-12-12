@@ -50,4 +50,29 @@ let tests =
               Expect.isError
                   (Decide.decide (ctx [ 4 ]) world (CreateItem(item ItemCategory.Weapon (Some "crossbow"))))
                   "crossbow"
+          }
+
+          test "none in any case is no key, for a stat block and an item" {
+              for key in [ "none"; "None"; " NONE " ] do
+                  Expect.equal (Srd.chosen (Some key)) None key
+
+              Expect.equal (Srd.chosen (Some "torch")) (Some "torch") "a key"
+              Expect.equal (Srd.chosen None) None "no key"
+              let _, events = apply world [ npc "Fisher" (Some "None") ]
+              Expect.equal (madeAs events) Srd.commoner.Key "None makes a commoner"
+          }
+
+          test "an item keyed none is made as unkeyed gear, and a weapon keyed none is refused (#184)" {
+              Expect.isOk (Decide.decide (ctx [ 4 ]) world (CreateItem(item ItemCategory.Gear (Some "none")))) "gear"
+
+              Expect.isOk
+                  (Decide.decide (ctx [ 4 ]) world (CreateItem(item ItemCategory.Treasure (Some "None"))))
+                  "treasure"
+
+              match Decide.decide (ctx [ 4 ]) world (CreateItem(item ItemCategory.Weapon (Some "none"))) with
+              | Error messages ->
+                  Expect.isTrue
+                      (messages |> List.exists (fun message -> message.Contains "a weapon needs an SRD key"))
+                      "the needs-a-key message"
+              | Ok _ -> failtest "a weapon keyed none was made"
           } ]
