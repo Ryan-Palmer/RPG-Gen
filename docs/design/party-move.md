@@ -217,3 +217,36 @@ Report the every-order rule's recall and false moves, the flips, the least mass,
 Later (not in this gate): the trigger misses a member's dropped `MoveCharacter` to here ("We follow the widest
 passage.", "Bram leads the way deeper in": 6 dev pages in section 7). Widening it raises false-move exposure; measure it
 on its own.
+
+## 9. Redesign measured (12 Dec): step 1 fails on harvested recall; step 2 not run
+
+Play mode, build of this branch at 4dca94d (v2 55a364f merged; tests pass, cassettes replay). Runs (`evals/runs/`):
+`20261212-113126-182b-probe`, `20261212-113144-182b-moves`, `20261212-113346-182b-blind`.
+
+**Step 0, probe: passes.** 67 lines; least mass 0.99 in every order of both questions. The first question flipped on
+1 of 41 lines (pd02, 0.57 then 0.19 YES); the where question flipped on 15 of 26, all on stay pages where its premise is
+false and its mass is not read. The shore-path line: YES 0.99 and 0.97.
+
+| Mark | Result |
+|---|---|
+| 1. False moves: harvested at most 2/72, blind at most 1/16 | Pass: 0/72, 0/16 (0 of 264 outcomes) |
+| 2. Left recall: harvested at least 7/9, blind at least 12/16 | **Harvested 3/9: fail.** Blind 14/16: pass |
+| 3. Destination: at least 80% of asked items, asked on at least 7/10 | Pass: 8/8, asked on 8 |
+
+Seconds p50 0.19, p95 0.22 (harvested) and 0.38 (blind). The every-order rule would have recalled 3/27 and 42/48 outcomes
+(the mean rule 9/27 and 42/48), with no false move either way.
+
+Misses (YES share in the two orders):
+- Entering a building next to here: b24 "We duck into the chapel" 0.28 / 0.03; b26 "We knock at the woodcutter's hut
+  and go in" 0.03 / 0.00. Gemma reads stepping into a nearby building as still being at here.
+- Following toward a place: h30 0.72 / 0.36 and h43 0.29 / 0.90 ("We follow the name we learned to the fish market"):
+  the orders still split, and the means (0.54, 0.59) fall under 0.7.
+- Firm NO: d092 "We follow the widest passage" 0.001 / 0.001; d030, d031 "Bram follows her up" (the saved place, Old
+  Ferry Landing, disagrees with the beat's cliff ledge, so `here` may mislead); d052 "We jump from the steps into the
+  canal" 0.37 / 0.07 (its twin d062 moved).
+- Moved: both shore-path items (h52 0.97 / 0.69, h78 0.97 / 0.83), the main set's fault, and every blind path, stair,
+  road and boat item.
+
+By the gate's letter the redesign fails, and step 2 was not run. The question is safe (no false move in 264 stay
+outcomes) but misses about half the real moves on dev pages: entering an adjacent building, and following toward a
+named place. Not tuned; not merged. Next is Ryan's call.
