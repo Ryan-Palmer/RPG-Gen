@@ -1283,6 +1283,53 @@ To measure, on the rebuilt calibrated draw (the judge is repeatable, so one repe
 
 No pass marks are written yet: the first baseline is descriptive.
 
+### Planted faults (#114; written 12 Dec, before any fault portrait was drawn or judged; Ryan chose this, 12 Dec)
+
+Why: Ryan's labels give the judge 85% agreement, but only 5 of them are "no", so false yes (the judge says a wrong
+picture is right) is unmeasured, and always-yes scores 96%. Here the wrong pictures are made on purpose.
+
+**The set** (`evals/images/faults.json`, frozen in a commit of its own; made by `spikes/phase3/faults_set.fsx` from
+the frozen dev set). 21 planted portraits of 10 dev characters. Each changes **one** checklist attribute in the
+character's `Visual` text, so the portrait prompt draws something else (a far colour, an item removed or swapped,
+the other sex, a clean-shaven face, clear eyes). The judge is then asked the **original** checklist. Kinds: colour 8,
+item removed 4, item swapped 3, sex 3, face 2, clothing 1. Only attributes the judge passed on the clean base-a
+portrait (`20261209-161932-img-base-a`, P(yes) >= 0.87; Ysolde's "woman" was asked there as "tall woman") and Ryan labelled yes are planted, so a "no" on the fault
+is informative. Each planted portrait has a **clean twin**: the same character with the original text, drawn with the
+same seed (`Illustrate.portraitSeed <scenario> <character>`, the base draw's seed), so twin and fault differ only by
+the planted words (18 twins: some characters carry two faults). The file holds, per portrait, the story folder, the
+faulted `Visual`, the full prompt and the seed; the draw uses the prompt and seed as written, so a later prompt change
+cannot alter the set.
+
+**Commands** (the tooling is in commits after this text):
+- `images faults draw --label <name>` (ComfyUI): one story folder per portrait (`<scenario>-fNN` planted,
+  `<scenario>-<character>-clean` twin) holding that scenario's frozen pages and only that portrait, so `images judge`,
+  `images sheets` and the label page work unchanged. Copies `faults.json` into the run folder; frees ComfyUI at the end.
+- `images judge <run>` (unchanged): every Shown question of the original checklist on every portrait.
+- `images label <run> --faults` (no model): on each planted portrait the planted question plus 2 other attributes of
+  the same character (fixed hash), shuffled within the portrait; twins are not shown. 63 questions. Ryan answers
+  blind: the page does not say which question is planted.
+- `images calibrate <run> --sweep`: the usual sweep, then the fault lines below.
+
+**Measures** (descriptive; at 0.50 and over the threshold grid):
+1. `FaultFalseYes`: planted questions Ryan answered "no" (the fault shows) where the judge passes / planted questions
+   Ryan answered "no". Wilson 95% interval.
+2. `FaultNotDrawn`: planted questions Ryan answered "yes" (FLUX ignored the fault) and "unsure": out of the
+   denominator, counted.
+3. `TwinPass`: the planted attribute passes on the clean twin / twins asked. `FaultFalseYes` is also reported on the
+   faults whose twin passes (where the judge's "no" means something).
+4. Fillers: agreement and false no on Ryan's answers to the other attributes (the existing calibration numbers).
+
+**Gate** (one judge repeat; the judge was repeatable on base-a):
+- Fewer than 15 planted questions answered "no" by Ryan: **still unmeasured**. The remedy is a new fault set (its own
+  commit), not relabelling.
+- 15 or more: false yes at 0.50 of **at most 1** -> "the judge catches a wrong picture" (0 of 15 bounds the rate below
+  about 20%, Wilson); **3 or more** -> "the judge cannot gate on its own"; exactly 2 -> unclear, reported as such.
+- Nothing is adopted by this result: the checklist stays report-only, and `Vision.passes` keeps 0.50. It is evidence
+  for whether a pass mark may later be set on the checklist.
+
+Known limits: one draw, one judge repeat; the planted attributes are the judge's easiest (it already passed them), so
+a low false yes here is for clear, large faults, not small ones; the planted kinds were chosen by hand.
+
 ### Picture cast (#183; written 11 Dec, before any code that scores it and before any run)
 
 Who is drawn on a page (`docs/design/picture-cast.md`). The drawing metrics above score a picture against the
