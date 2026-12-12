@@ -1942,11 +1942,30 @@ let notebookNote (world: World) (pages: Page list) =
             "\n\nDM NOTES (your own plan, hidden from the players: use it to decide what happens, never quote it):\n"
             + String.concat "\n" lines
 
+/// What one kind of cost is, and the ops that record it (the fail-forward note's middle).
+let failCostWords (cost: Pacing.FailCost) =
+    match cost with
+    | Pacing.Trouble ->
+        "TROUBLE. The failure makes a new problem that is not a fight: a way closes, someone turns against the party, an alarm is raised or a secret gets out. Record it with SetFact or SetAttitude."
+    | Pacing.Position ->
+        "POSITION. Whoever failed ends up worse placed: fallen, stuck, exposed, shaken or cut off from the others. Record it with AddCondition on them, or with SetFact when no condition fits."
+    | Pacing.Time ->
+        "TIME. The attempt takes much longer than it should, and the delay matters: the hour grows late, a chance passes or someone gets ahead of the party. Give the page a longer time and record what the delay changed with SetFact."
+    | Pacing.Gear ->
+        "GEAR. Something the party carries is lost, broken, spoiled or used up. Record it with DestroyItem, TransferItem or SetTag on the item."
+    | Pacing.Threat ->
+        "DANGER. A danger shows itself or comes closer, and the party must now deal with it. Record it with CreateCharacter for a creature, or with SetFact."
+
 /// The fail-forward note (#30), appended after the Resolver's request on a turn page where a party member failed a
 /// check or lost a contest (Pacing.failed). A short per-request note naming the drift (holly-lessons): on the passive
-/// set 68% of such pages changed nothing (docs/evals.md "Failed rolls"). Empty otherwise.
-let failNote (party: CharacterId list) (rolls: RollResult list) =
+/// set 68% of such pages changed nothing (docs/evals.md "Failed rolls"). Code names the kind of cost
+/// (Pacing.failCost over `pages`, the pages before this one), so that the costs are spread and a new enemy comes on
+/// one failure in five (12 Dec). Empty otherwise.
+let failNote (party: CharacterId list) (pages: Page list) (rolls: RollResult list) =
     if Pacing.failed party rolls then
-        "\n\nA ROLL FAILED. The failure stands. It must also change the situation: a cost, a complication or a new danger that the party now has to deal with. Do not leave things as they were, and do not close the way forward. Record what changed with ops."
+        let cost = Pacing.failCost party pages
+        let calm = if cost = Pacing.Threat then "" else " This failure does not bring a new enemy."
+
+        $"\n\nA ROLL FAILED. The failure stands, and it costs the party this: {failCostWords cost}{calm} Do not leave things as they were, and do not close the way forward."
     else
         ""

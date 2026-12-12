@@ -1209,7 +1209,7 @@ let private resolveWith
             | Some _ -> ""
             | None ->
                 (if engine.Notebook then Prompts.notebookNote world0 pages else "")
-                + (if engine.FailForward then Prompts.failNote world0.Party mechanics.Rolls else "")
+                + (if engine.FailForward then Prompts.failNote world0.Party pages mechanics.Rolls else "")
 
         let prompt =
             Prompts.resolveUser slice1 input actions rollText mechanicsFacts
