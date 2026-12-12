@@ -317,3 +317,48 @@ marble" beats are followed by more slipping, which fits the repetition rise.
 **Verdict: the switch stays off.** Retrieval finds the evidence (41/50) but does not help the quiz, and on the long
 set it raises reuse of old prose. Candidate next steps, each its own A/B: a floor near 0.85 (or relative to the best
 score), leaving out pages the latest entry covers, or a diversity rule against recalling the same pages each turn.
+
+## 15. The retry (Ryan, 12 Dec: "Yes, try again"); arms and marks written before any run
+
+**What changes** (all behind `--recall`; off changes nothing):
+
+1. **Not what the latest chronicle entry tells.** `candidates` leaves out the pages the latest entry covers (its
+   `From` to its page) and that entry's own account. Earlier pages and earlier entries stay. So nothing is recalled
+   before the second entry: on the long set from about page 17, and on dev (one entry) almost never.
+2. **Not what the last turn recalled.** `recallTurn` leaves out the pages recalled on the latest `Rest` earlier turns
+   (1), and notes what this turn recalled (`Recent`, kept in memory per story; an entry is noted by its page, so that
+   page's record rests too). Questions (the quiz, `recall <run>`'s evidence) use `recall`: nothing rests or is noted.
+3. **A floor relative to the closest.** `Margin` 0.05: a memory more than 0.05 under the best score is not recalled
+   (the fixed floor 0.5 stays under it). Section 14: nomic's top four sit between 0.70 and 0.94, so the fixed floor
+   dropped nothing; the hand read saw the 0.73 to 0.76 "The story began" line picked beside 0.93s.
+
+**The mark to beat is reuse of old prose.** It is measured by `FarReuse` (new, own commit 2c65858: phrases found on
+pages more than 3 back) and `RepetitionAcross`. `rescore` of the saved runs gives the band (only three head runs):
+
+| Long runs (chronicle on) | FarReuse | RepetitionAcross |
+|---|---|---|
+| `20261210-154227-long-chron` | 2.53% | 3.17% |
+| `20261212-182756-nb-long-head` | 2.72% | 3.24% |
+| `20261212-203346-rc-long-head` | 2.53% | 3.17% |
+| `20261212-205009-rc-long-new` (first recall arm, failed) | 3.10% | 3.99% |
+
+Dev: head 1.24% / 1.71%, the first recall arm 1.20% / 1.62%.
+
+**Arms:** head (switch off) against new (`--recall`), one build, interleaved as in section 11: `run long --seeds 2`
+both arms, `quiz <new long> ` plain and `--recall`, `recall <new long> --label rc2-read`, then `run dev --seeds 3`
+both arms. Embedder loaded `--gpu off` as before.
+
+**Marks:**
+
+- **Reuse (pass/fail).** Long: `FarReuse` new at most head + 0.3 points and at most 2.8%; `RepetitionAcross` new at
+  most head + 0.3 points and at most 3.5%. Dev: both at most head + 0.3 points.
+- **Guards.** `TurnFailures` 0 and no invariant violations; `OpRejectionFirst`, `RepairRate`, `GameWords`,
+  `LengthOk` inside head's interval; `Recreations` no higher; long `Stalls` at most 4 (head runs 2 to 4).
+- **It acts.** Long: `Recalled` at least a third of `WithCandidates`, `Failures` 0. If long `WithCandidates` is
+  under 15 pages, the arm acted too rarely to give a verdict on reuse, and that is the result.
+- **Quiz** on the new long run, from page 8, `--recall` against plain: within 5 points.
+- **Hand read** of the first 20 recalled sections (`rc2-read`): no page recalled on two turns running; each item
+  about the action; does the page keep to it or contradict it.
+- **Report only:** turn p50 (Ryan, 12 Dec: a few seconds do not matter), `recall` seconds, `EvidenceRecalled`
+  (expected to fall: evidence under the latest entry is no longer a candidate by design; the table ignores the
+  margin and the rest, so it stays an upper bound).
