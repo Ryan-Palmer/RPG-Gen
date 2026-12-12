@@ -568,5 +568,5 @@ let calibrateLines (repoRoot: string) (folder: string) (judgedName: string optio
         let! items = Images.readCalibration repoRoot
 
         return
-            reportLines faults (items |> List.filter (fun item -> item.Run = source.RunId)) (Vision.majorities judged)
+            reportLines faults (items |> List.filter (fun item -> item.Run = source.RunId)) (majoritiesByStory judged)
     }

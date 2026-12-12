@@ -115,4 +115,14 @@ let tests =
                   (answers |> List.map (fun (question, answer) -> question.Story, answer.P))
                   [ "s-f01", Some 0.1; "s-mira-clean", Some 0.9 ]
                   "two answers"
+          }
+          test "calibrateLines reads answers per story folder (a planted portrait is not merged with its twin)" {
+              let source =
+                  System.IO.File.ReadAllText(
+                      System.IO.Path.Combine(Program.repoRoot, "src", "RPGGen.Eval", "Faults.fs")
+                  )
+
+              let body = source.Substring(source.IndexOf "let calibrateLines")
+              Expect.stringContains body "majoritiesByStory judged" "per story folder"
+              Expect.isFalse (body.Contains "Vision.majorities") "not the cross-draw key"
           } ]
