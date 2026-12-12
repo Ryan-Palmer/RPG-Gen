@@ -188,6 +188,46 @@ let tests =
               Expect.equal stalls.FailedUnchanged 1 "page 2 set a fact"
           }
 
+          test "a failed check that costs the party is not counted as changing nothing" {
+              let party = (Evolve.ofPages [ opening.Value ]).Party
+              let mira = party |> List.head
+              let stranger = CharacterId "stranger"
+
+              let roll =
+                  Checked(
+                      mira,
+                      SkillCheck Athletics,
+                      15,
+                      { Faces = [ 7 ]
+                        Kept = 7
+                        Modifier = 2
+                        Total = 9
+                        Advantage = Normal },
+                      false
+                  )
+
+              let failedWith number events =
+                  { page number events loop with
+                      Rolls = [ roll ] }
+
+              let pages =
+                  opening.Value
+                  :: [ failedWith 1 [ ConditionAdded(mira, Prone, None) ]
+                       failedWith 2 [ GoldChanged(mira, -50) ]
+                       failedWith 3 [ TagSet(Item(ItemId "rope"), "frayed") ]
+                       failedWith 4 [ ExhaustionSet(mira, 1) ]
+                       // Not costs: someone else's condition, coins gained, a tag on the place, the clock.
+                       failedWith 5 [ ConditionAdded(stranger, Prone, None) ]
+                       failedWith 6 [ GoldChanged(mira, 50) ]
+                       failedWith 7 [ TagSet(Location(LocationId "cliff-foot"), "misty") ]
+                       failedWith 8 [ time ] ]
+
+              let stalls = (Metrics.ofStory pages 0 0).Stalls
+              Expect.equal stalls.FailedPages 8 "every page has a failed check"
+              Expect.equal stalls.FailedUnchanged 4 "pages 5 to 8"
+              Expect.equal stalls.NoNewsPages 8 "a cost is not news: the stuck test is as before"
+          }
+
           test "runs are split by any page that is not stuck" {
               Expect.equal
                   (Metrics.stuckRuns
