@@ -478,6 +478,28 @@ pooled by summing. A story played with the notebook off scores 0 on all of them.
   counted: they are meant to reach the page. Rate over turn pages; page numbers in `Notebook.NoteEchoes`. This is
   the count of what can leak (holly-lessons: instructions placed in data get read out).
 
+### Sticky DCs (#135; written 10 Dec, before any run with them; descriptive, no pass mark)
+
+The same thing keeps its DC (`docs/design/sticky-dcs.md`). These counts say how often that came into play in a story
+run. `Metrics.stickyMarks`, over turn pages; counts, so stories pool by summing. Scorecard: `Overall.Sticky`;
+`rescore` prints them.
+
+- `TargetQuestions`: target questions asked (page timing `targetasked`): one per skill or ability check with
+  anything here but the actor. Changed 11 Dec for the two-step design (it replaces `OfferedPages`, which counted pages whose
+  Interpreter was offered `against` in the first design); no run before 11 Dec has it.
+- `AgainstChecks`: checks tied to something here, after code's check of it. `TiedThings`, `TiedWays`, `TiedPlaces`,
+  `TiedPeople`: of them, by what they are tied to on the world before the page (people and creatures keep no DC; a
+  tie to something no longer there counts in none). Added 11 Dec with the broad offer.
+- `DcsSet`: DCs set by a first roll.
+- `DcsKept`: checks that took a DC already set. `DcsChanged`: of them, the checks the Interpreter had given another
+  difficulty. `DcsChanged` is the number of rolls the feature changed.
+- `DcsForgotten`: things whose DCs a page dropped because it changed them.
+- `Retries`: rolled checks with `against` by a member who had failed a check of that kind against that id earlier in
+  the story.
+
+All are 0 in a run played before #135. To judge a `DcsChanged` roll, read the two pages: the same
+task should keep its DC, and a different task on the same thing should not have been tied to it.
+
 ### The player-bot (#122; 10 Dec)
 
 A scenario file has either `"script"` (a list of inputs) or `"persona"` and `"turns"`: then the player-bot writes

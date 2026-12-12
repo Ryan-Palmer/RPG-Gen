@@ -1,0 +1,119 @@
+/// The attack question (#180, docs/design/attack-questions.md): after the exploration Interpreter, a party member's
+/// attack is asked again as two choices from enums: whom (the people and creatures here, or NOBODY) and what with (the
+/// attacker's own weapons, IMPROVISED or UNARMED). The Interpreter's target enum holds every character in the world and
+/// has no "nobody", so an attack at something that is not a character ("a stone at the nearest gull") landed on the
+/// attacker 11 of 15 times and code refused it (#179). This module is the pure half: what is offered, and how an
+/// answer becomes the attack. The call is `Pipeline.askAttack`.
+module RPGGen.Core.AttackChoice
+
+/// The target answer for an attack at no one listed: scenery, a thing, the dark.
+[<Literal>]
+let Nobody = "NOBODY"
+
+/// The weapon answer for fists, feet or a head-butt (an Unarmed Strike, SRD 5.2.1).
+[<Literal>]
+let Unarmed = "UNARMED"
+
+/// The weapon answer for an object that is not a weapon: a stone, a chair, a bottle (SRD 5.2.1 "Improvised Weapons").
+[<Literal>]
+let Improvised = "IMPROVISED"
+
+/// The people and creatures the question offers: everyone at the actor's place who is not dead or hidden, except the
+/// actor, sorted by id. Companions stay in, so "Mira stabs Bram" can still be answered as asked and refused by code.
+let offeredTargets (world: World) (actor: Character) =
+    world.Characters.Values
+    |> Seq.filter (fun other ->
+        other.Id <> actor.Id
+        && other.Location = actor.Location
+        && other.Life <> Dead
+        && not (other.Tags.Contains "hidden"))
+    |> Seq.sortBy (fun other -> Id.character other.Id)
+    |> Seq.toList
+
+/// The weapons the question offers: the actor's own held weapon items that are not destroyed, sorted by id.
+let offeredWeapons (world: World) (actor: Character) =
+    world.Items.Values
+    |> Seq.filter (fun item ->
+        item.Holder = HeldBy actor.Id && item.Kind.IsWeapon && not (item.Tags.Contains "destroyed"))
+    |> Seq.sortBy (fun item -> Id.item item.Id)
+    |> Seq.toList
+
+/// The question is asked for an attack by a party member who is in the world. Everything else is left as it is.
+let asks (world: World) (action: PlannedAction) =
+    action.Kind.IsAttack
+    && List.contains action.Actor world.Party
+    && world.Characters.ContainsKey action.Actor
+
+/// A companion: a player character or a party member. The party never fights itself (`Mechanics.act`).
+let private companion (world: World) (character: Character) =
+    character.Kind = PlayerCharacter || List.contains character.Id world.Party
+
+/// An attack on this target passes the exploration guards in `Mechanics.act`: here, alive, not the actor, not a
+/// companion, and hostile or named in the intent.
+let private lawful (world: World) (actor: Character) (intent: string) (target: Character) =
+    target.Id <> actor.Id
+    && target.Location = actor.Location
+    && target.Life <> Dead
+    && not (companion world target)
+    && (target.Attitude = Hostile || Cues.namesSomeone target.Name (Id.character target.Id) intent)
+
+/// The start of the reason for an attack aimed at nobody here (counters read it).
+[<Literal>]
+let NobodyMark = "no attack is made: nobody here is its target"
+
+/// The refusal for an attack aimed at nobody here. It says no attack is made: a bare reason was once told as done
+/// (`Mechanics.featureRefusal`, #119).
+let nobodyReason (intent: string) = $"{NobodyMark} ({intent})"
+
+/// The weapon answer as the attack's weapon. A held weapon offered is used; UNARMED is none. IMPROVISED keeps the
+/// Interpreter's item when the actor holds it and it is not a weapon (`Sheet.attackWith` improvises with it: 1d4, no
+/// proficiency); otherwise it is none, an Unarmed Strike, because a stone picked up is no item (its numbers then differ
+/// from the SRD's: 1 + Strength with proficiency, not 1d4 + Strength without). Any other answer keeps the Interpreter's.
+let private weaponOf (world: World) (actor: Character) (asked: ItemId option) (answer: string) =
+    if answer = Unarmed then
+        None
+    elif answer = Improvised then
+        asked
+        |> Option.filter (fun id ->
+            world.Items.TryFind id
+            |> Option.exists (fun item -> item.Holder = HeldBy actor.Id && not item.Kind.IsWeapon))
+    else
+        match offeredWeapons world actor |> List.tryFind (fun item -> Id.item item.Id = answer) with
+        | Some item -> Some item.Id
+        | None -> asked
+
+/// The answer applied to one action (`asks` must hold; any other action is returned as it is).
+/// - A target offered: the attack is on them, unless code would refuse them (a companion, or someone not hostile and
+///   not named) while the Interpreter's own target is lawful: then the Interpreter's stays. Code never turns a lawful
+///   attack into a refused one on the question's word.
+/// - NOBODY: when the Interpreter's target is here and alive but code would refuse them (the attacker, a companion, or
+///   someone not hostile and not named), the id enum forced it: the act is refused with a true reason (Impossible,
+///   `nobodyReason`), as code refused it before with a false one. Not NoRoll: the same NOBODY comes for "attacks the
+///   bell thief" (labelled refuse, the Interpreter forced onto Fenn or the customs guard) as for "a stone at the gull",
+///   and only another question could tell scenery from someone absent. Otherwise the Interpreter's
+///   target stays, and code's guards decide as before (someone elsewhere or dead is refused; a lawful target is struck).
+/// - Any other answer keeps the Interpreter's target.
+/// The weapon answer is applied in every case that stays an attack (`weaponOf`).
+let settle (world: World) (action: PlannedAction) (target: string) (weapon: string) =
+    match action.Kind, world.Characters.TryFind action.Actor with
+    | Attack(asked, held), Some actor when asks world action ->
+        let attack targetId =
+            { action with
+                Kind = Attack(targetId, weaponOf world actor held weapon) }
+
+        let isLawful = lawful world actor action.Intent
+        let interpreters = world.Characters.TryFind asked
+
+        if target = Nobody then
+            match interpreters with
+            | Some other when other.Location = actor.Location && other.Life <> Dead && not (isLawful other) ->
+                { action with
+                    Kind = Impossible(nobodyReason action.Intent) }
+            | _ -> attack asked
+        else
+            match offeredTargets world actor |> List.tryFind (fun other -> Id.character other.Id = target) with
+            | Some chosen when isLawful chosen -> attack chosen.Id
+            | Some _ when interpreters |> Option.exists isLawful -> attack asked
+            | Some chosen -> attack chosen.Id
+            | None -> attack asked
+    | _ -> action

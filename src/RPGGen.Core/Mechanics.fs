@@ -311,7 +311,13 @@ let standUp (actor: Character) (kind: ActionKind) =
     [ if acts && actor.Life = Alive && Sheet.canAct actor && actor.Conditions.ContainsKey Prone then
           ConditionRemoved(actor.Id, Prone) ]
 
-let private act (rng: Rng) (outcome: Outcome) (actor: Character) (action: PlannedAction) =
+let private act
+    (story: StoryDifficulty option)
+    (rng: Rng)
+    (outcome: Outcome)
+    (actor: Character)
+    (action: PlannedAction)
+    =
     let world = outcome.World
 
     match action.Kind with
@@ -322,14 +328,21 @@ let private act (rng: Rng) (outcome: Outcome) (actor: Character) (action: Planne
     | Dodge _
     | Flee _
     | Yield _ -> refuse outcome actor.Id "there is no fight"
-    | Check(reason, kind, difficulty, advantage) ->
+    | Check(reason, kind, asked, advantage, against) ->
+        // Sticky DCs (#135): a DC already set on what the check is against stands; otherwise this roll sets it.
+        // The store keeps the Interpreter's pick; the story's bias (#154) is applied here, at the roll, so a Gentle
+        // retry rolls one rung easier than the pick each time, not one rung easier than the last roll.
+        let pick, setting = Obstacles.rolling world kind asked against
+
+        let difficulty = if Obstacles.sticks world kind against then StoryDifficulty.biasDc story pick else pick
         let roll, inspired = rollCheck rng world actor kind difficulty advantage
         // A Medicine check can stabilise a dying companion (#26).
         // A Strength or Dexterity check frees a Grappled or Restrained actor (#138).
         commit
             outcome
             roll
-            (inspired
+            (setting
+             @ inspired
              @ Decide.stabilise world actor (action.Intent + " " + reason) roll
              @ Decide.breakFree actor roll)
     | Contest(kind, opponentId, opposing) ->
@@ -356,6 +369,9 @@ let private act (rng: Rng) (outcome: Outcome) (actor: Character) (action: Planne
         | None -> refuse outcome actor.Id "no such target"
         | Some target when target.Location <> actor.Location -> refuse outcome actor.Id $"{target.Name} is not here"
         | Some target when target.Life = Dead -> refuse outcome actor.Id $"{target.Name} is already dead"
+        // Nobody attacks themself (#180): the attack question never offers the actor, so this is the Interpreter's
+        // forced id when the question failed, or a non-player's.
+        | Some target when target.Id = actor.Id -> refuse outcome actor.Id $"{actor.Name} has no one here to attack"
         // The id enum forces some id even when the player names a foe that does not exist yet; it then lands
         // on a companion. The party never fights itself.
         | Some target when actor.Kind = PlayerCharacter && target.Kind = PlayerCharacter ->
@@ -401,7 +417,7 @@ let private act (rng: Rng) (outcome: Outcome) (actor: Character) (action: Planne
             { commit outcome (Unrolled actor.Id) events with
                 Rested = true }
 
-let private step (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
+let private step (story: StoryDifficulty option) (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
     match outcome.World.Characters.TryFind action.Actor with
     | None -> refuse outcome action.Actor $"no character '{Id.character action.Actor}'"
     // A rest covers the whole party and needs nobody to act: the downed or sleeping rest too (Decide.rest wakes
@@ -410,7 +426,7 @@ let private step (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
         refuse outcome action.Actor $"{actor.Name} cannot act right now"
     | Some actor ->
         match standUp actor action.Kind with
-        | [] -> act rng outcome actor action
+        | [] -> act story rng outcome actor action
         | standing ->
             // Up first, then the act. An act the guards refuse (no dice rolled yet) leaves them where they were.
             let stood =
@@ -418,7 +434,7 @@ let private step (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
                     World = Evolve.fold outcome.World standing
                     Events = outcome.Events @ standing }
 
-            let acted = act rng stood stood.World.Characters[actor.Id] action
+            let acted = act story rng stood stood.World.Characters[actor.Id] action
 
             match List.tryLast acted.Rolls with
             | Some(Refused(_, reason)) -> refuse outcome actor.Id reason
@@ -427,7 +443,7 @@ let private step (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
 /// A Medicine check by someone with a dying party member here (`Decide.dyingNear`): a check to stabilise (#143).
 let stabilising (world: World) (action: PlannedAction) =
     match action.Kind with
-    | Check(_, SkillCheck Medicine, _, _) ->
+    | Check(_, SkillCheck Medicine, _, _, _) ->
         world.Characters.TryFind action.Actor
         |> Option.exists (fun actor -> not (Decide.dyingNear world actor).IsEmpty)
     | _ -> false
@@ -441,9 +457,9 @@ let stabilising (world: World) (action: PlannedAction) =
 /// DC 10 (Easy) whatever the model chose, and keeps the roll (`Decide.stabilise` needs a rolled success).
 let settleTrivial (world: World) (action: PlannedAction) =
     match action.Kind with
-    | Check(reason, SkillCheck Medicine, _, advantage) when stabilising world action ->
+    | Check(reason, SkillCheck Medicine, _, advantage, _) when stabilising world action ->
         { action with
-            Kind = Check(reason, SkillCheck Medicine, Easy, advantage) }
+            Kind = Check(reason, SkillCheck Medicine, Easy, advantage, None) }
     | AbilityOrSkillCheck(reason, _, VeryEasy) ->
         { action with
             Kind = NoRoll $"very easy, no roll needed ({reason})" }
@@ -453,12 +469,15 @@ let settleTrivial (world: World) (action: PlannedAction) =
 /// Engine applies it last, after `settleTrivial` and the roll and rest checks, so a Gentle Easy check is a rolled
 /// DC 5, not a success with no roll, and no model request differs by difficulty. Not the stabilising Medicine check
 /// (code's DC 10, the SRD's, `settleTrivial`). Other DCs are numbers (spell saves, Concentration, morale) and stay.
+/// Not a check against something that holds or sets a DC (#135, `Obstacles.sticks`): the store keeps the pick, and
+/// `runWith` biases it at the roll, so a Gentle retry does not drop a rung each time.
 let biasDc (difficulty: StoryDifficulty option) (world: World) (action: PlannedAction) =
     match action.Kind with
     | Check _ when stabilising world action -> action
-    | Check(reason, kind, dc, advantage) ->
+    | Check(_, kind, _, _, against) when Obstacles.sticks world kind against -> action
+    | Check(reason, kind, dc, advantage, against) ->
         { action with
-            Kind = Check(reason, kind, StoryDifficulty.biasDc difficulty dc, advantage) }
+            Kind = Check(reason, kind, StoryDifficulty.biasDc difficulty dc, advantage, against) }
     | _ -> action
 
 /// Keep only the actions of characters the player's text names, unless it speaks for the group ("we", "they",
@@ -580,7 +599,7 @@ let settleByOdds (action: PlannedAction) (odds: (float * float) option list) =
 
     // Every order must have odds; Some only then.
     match action.Kind, List.sequenceOptionM noRollByOrder with
-    | Check(reason, _, _, _), Some(_ :: _ as noRoll) when
+    | Check(reason, _, _, _, _), Some(_ :: _ as noRoll) when
         noRoll |> List.forall (fun probability -> probability >= rollCheckThreshold)
         ->
         Some
@@ -747,13 +766,17 @@ let fallDamage (ops: Op list) =
         { Op = op
           Errors = [ "the fall already does this damage" ] })
 
-/// Roll every planned action in order, each against the world the previous ones left.
-let run (rng: Rng) (world: World) (actions: PlannedAction list) =
+/// Roll every planned action in order, each against the world the previous ones left, at the story's difficulty
+/// (#154: a check against something that holds a DC takes its bias here, `Obstacles.sticks`).
+let runWith (story: StoryDifficulty option) (rng: Rng) (world: World) (actions: PlannedAction list) =
     actions
     |> List.fold
-        (step rng)
+        (step story rng)
         { World = world
           Rolls = []
           Events = []
           Attacked = Set.empty
           Rested = false }
+
+/// `runWith` with no story difficulty (the evals and the rules tests): the SRD's DCs as picked.
+let run (rng: Rng) (world: World) (actions: PlannedAction list) = runWith None rng world actions

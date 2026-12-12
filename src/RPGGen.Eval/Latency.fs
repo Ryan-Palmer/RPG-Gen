@@ -16,7 +16,14 @@ type Timed =
 
 /// The side questions asked on a turn (seconds, 0.0 when not asked); summed into one row.
 let sideQuestions =
-    [ "objects"; "ownercheck"; "rollcheck"; "restcheck"; "hostilecheck"; "questcheck"; "slipcheck" ]
+    [ "objects"
+      "ownercheck"
+      "rollcheck"
+      "restcheck"
+      "hostilecheck"
+      "questcheck"
+      "slipcheck"
+      "targets" ]
 
 /// Seconds from the turn's start to its first narrated text: everything before the narrate call, then the narrate
 /// call's first token (Pipeline writes "narrate_first" from the start of that call; 0.0 when it was not measured).

@@ -92,4 +92,25 @@ let tests =
 
               check (Schema.forType<Resolution> ids |> parse)
               check (Schema.forType<Interpretation> ids |> parse)
+          }
+
+          test "the attack question offers its own lists, with NOBODY, IMPROVISED and UNARMED last (#180)" {
+              let schema =
+                  Schema.forType<Pipeline.AttackReply>
+                      { Schema.Ids.Empty with
+                          AttackTargets = [ "bram"; "wolf" ]
+                          Wielded = [ "mira-shortsword" ] }
+
+              Expect.stringContains schema """"Target":{"type":"string","enum":["bram","wolf","NOBODY"]}""" schema
+
+              Expect.stringContains
+                  schema
+                  """"Weapon":{"type":"string","enum":["mira-shortsword","IMPROVISED","UNARMED"]}"""
+                  schema
+          }
+
+          test "with nobody else here and no weapons, the attack question still has an answer for each (#180)" {
+              let schema = Schema.forType<Pipeline.AttackReply> Schema.Ids.Empty
+              Expect.stringContains schema """"enum":["NOBODY"]""" schema
+              Expect.stringContains schema """"enum":["IMPROVISED","UNARMED"]""" schema
           } ]
