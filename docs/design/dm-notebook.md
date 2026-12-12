@@ -205,6 +205,52 @@ E judge-story <nb-long-new>
 - Information: the notebook counts, judge Agency, and a hand read of every `Complication` page and every
   earned secret in `nb-new`.
 
+**Added 12 Dec, before any run** (v2 fd202c6; no model call made yet):
+
+- **Mode.** Every run is in play mode (context 12288, parallel 1), one at a time: the latency mark reads only
+  play-mode runs (docs/evals.md "Eval mode"), and story noise at parallel 2 is not measured. Order: a one-seed
+  smoke of the new arm (`nb-smoke`, not counted), then head-a, new, head-b, ff, then long, then dev.
+- **Threshold rule.** `Notebook.threshold` stays 0.8 unless, on the spike's cases, a NO-labelled case is accepted
+  (a false YES earns a secret, closes a scene or delays a clock) or more than half of the YES-labelled cases of
+  a question are refused. UNCLEAR cases are not counted. A lower threshold is chosen only if it accepts no NO.
+- **#187 pages are counted apart.** v2 has an open fault: the Resolver sometimes repeats one op to the 16-op cap
+  and the turn fails (log: `TURN FAILED: the resolver's answer could not be read`, then `a list reached the cap
+  of 16 items (a repetition loop)`). Such failures are reported for each arm and left out of the `TurnFailures`
+  mark; any other failed turn counts.
+
+**Results (12 Dec; build cf34005, play mode; DECISIONS 12 Dec has every number and run id).**
+
+| Mark | Head | New | Result |
+|---|---|---|---|
+| Passive `StuckPages` | 29.6%, 31.0% | 5.9% | pass |
+| `FailedStuck`, `nb-ff` | 73.4%, 59.4% | 22.0% | pass; 18 of 20 pages read change the story |
+| `SecretLeaks` | 0 | 1 of 118 (passive), 0 (long, dev) | the hit is not a leak (a clue shares five words with its truth) |
+| `NoteEchoes` | 0 | 0 on three runs | pass |
+| `TurnFailures`, invariants, #187 loops | 0 | 0 | pass on all ten runs |
+| Long quiz from page 8 | 87% | 88% | pass |
+| Dev `OpRejectionFirst` | 7.6% | 11.0% | at the edge of the known 3.4-point spread |
+| Dev `RepairRate` (a finding, not a mark) | 12.7% | 26.2% | worse: more ops on each page |
+| Turn p50, dev and long | 5.0 s | 5.6 s | not met (p95 9.2 s, inside the 10.5 s budget) |
+| Plot step | - | p50 0.7 s, p95 2.6 s | reported |
+| Judge Agency (information) | 3.64 | 3.69 | no difference |
+
+Thresholds from the spike (`spikes/phase6/notebook_odds_20261212.txt`): clue 0.8, scene 0.8, hinder 0.95.
+
+The notebook does what it was built for: stuck pages fall on every set and a failed roll changes the story. The
+fall does not rest on clues found: with a `LoreAdded` event not counted as news, new still has 11.0% stuck pages
+on passive and 6.7% on dev. The two switches together cost about 0.6 s on each page and double the dev repair
+rate, because the Resolver writes more ops. On the passive set fail forward alone brings most of that (`nb-ff`:
+p50 6.1 s, repairs 31.0%; head 5.5 s, 25.9% and 23.9%; new 6.3 s, 28.8%). No arm ran the notebook alone. Pacing
+stays off by default (Ryan's call 3). Faults read in the pages, none fixed here:
+
+- **Secrets are earned too fast.** Passive: 14 of 21 within two pages of being written, 10 with two or more clues
+  found on one page. Every clue at the party's place is on offer on every page (note 6 below).
+- **The scene question is seldom answered** (passive 0 pages, long 4, dev 14). The spike shows the same: its wording
+  misses 4 of 7 YES cases at every threshold.
+- **Fail forward alone sends a threat** on 15 of the 18 pages read, and doubles the fights of a passive story (12
+  against 5 and 7; 5 PC deaths against 0 and 2). With the notebook on, fights are at head's level.
+- **`FailedStuck` undercounts:** 4 of the 18 pages that change the story are counted as changing nothing.
+
 No cassette needs a new recording: with the switches off every request is unchanged, and compass and skirmish replay.
 
 **First readings, offline (10 Dec, saved runs rescored, no model).** `FailedStuck`: passive 42/62 (68%) and 49/71

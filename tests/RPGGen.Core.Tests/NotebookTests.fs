@@ -138,6 +138,13 @@ let tests =
               Expect.isFalse (Notebook.yes []) "no orders"
           }
 
+          test "the hinder question needs more: 0.95 in every order" {
+              Expect.isTrue (Notebook.yes [ odds 0.93 0.07; odds 0.94 0.06 ]) "enough for a scene or a clue"
+              Expect.isFalse (Notebook.hindered [ odds 0.93 0.07; odds 0.99 0.01 ]) "not for a plan set back"
+              Expect.isTrue (Notebook.hindered [ odds 0.95 0.05; odds 1.0 0.0 ]) "0.95 in both orders is"
+              Expect.isFalse (Notebook.hindered [ odds 1.0 0.0; None ]) "a missing order changes nothing"
+          }
+
           test "a clue is on offer only where its site is" {
               let rope = world.Items.Values |> Seq.find (fun item -> item.Name = "Rope")
               Expect.isTrue (Notebook.reachable world (AtPlace here)) "the party's place"

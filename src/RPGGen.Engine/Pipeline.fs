@@ -1834,7 +1834,7 @@ type PlotStep =
 /// The plot step after the last of `pages` (#30): the DM's notebook moved on by one page.
 /// 1. After a turn page with a notebook in play, three narrow questions about the page (the scene answered, each clue
 ///    that was on offer found, each running clock's plan hindered); YES needs both option orders (Notebook.yes), and
-///    any failure answers no.
+///    any failure answers no. The hinder question has its own, higher threshold (Notebook.hindered).
 /// 2. Code moves the notebook (Notebook.advance): no model, no dice.
 /// 3. If something is now missing (Notebook.needs: on the opening page, everything), the plotter writes it and code
 ///    keeps what it asked for (Notebook.merge). A plotter that fails costs nothing but its words: the notebook as code
@@ -1848,11 +1848,11 @@ let plotStep (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
             let world = Evolve.ofPages pages
             let before = world.Notebook
 
-            let ask agent rule question =
+            let ask accepted agent rule question =
                 task {
                     try
                         let! odds = calls.Odds agent rule question ct
-                        return Notebook.yes odds
+                        return accepted odds
                     with
                     | :? OperationCanceledException -> return raise (OperationCanceledException ct)
                     | _ -> return false
@@ -1869,7 +1869,11 @@ let plotStep (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
                         let! sceneAnswered =
                             match before.Scene with
                             | Some scene ->
-                                ask "scenecheck" Prompts.sceneRule (Prompts.sceneQuestion scene last.Input last.Beat)
+                                ask
+                                    Notebook.yes
+                                    "scenecheck"
+                                    Prompts.sceneRule
+                                    (Prompts.sceneQuestion scene last.Input last.Beat)
                             | None -> Threading.Tasks.Task.FromResult false
 
                         let! found =
@@ -1878,6 +1882,7 @@ let plotStep (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
                                 task {
                                     let! got =
                                         ask
+                                            Notebook.yes
                                             "cluecheck"
                                             Prompts.clueRule
                                             (Prompts.clueQuestion clue last.Input last.Beat)
@@ -1891,6 +1896,7 @@ let plotStep (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
                                 task {
                                     let! setBack =
                                         ask
+                                            Notebook.hindered
                                             "hindercheck"
                                             Prompts.hinderRule
                                             (Prompts.hinderQuestion clock last.Input last.Beat)
