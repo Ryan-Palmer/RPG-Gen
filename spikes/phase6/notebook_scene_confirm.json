@@ -380,8 +380,8 @@
     "Next": "",
     "Input": "We stop at the first landing and listen.",
     "Beat": "The party freezes on the landing, breath hitching in the cold air. Hilde\u0027s keen ears catch a rhythmic, metallic scraping coming from the darkness below, while Pip\u0027s sharp eyes catch a flicker of movement\u2014a shadow that doesn\u0027t match the shifting light of the torch. The sound isn\u0027t just wind; it is the sound of something heavy being dragged across stone.",
-    "Label": "NO",
-    "Why": "they stop and listen"
+    "Label": "UNCLEAR",
+    "Why": "two pages after they started down: over already, if page 2 ended it"
   },
   {
     "Kind": "scene",
@@ -411,8 +411,8 @@
     "Next": "",
     "Input": "We stop at the first landing and listen.",
     "Beat": "Hilde strains to hear, but the heavy thrum of her own heartbeat and the whistling wind drown out the secrets of the deep. Pip freezes, his breath held tight, as he catches a sound that shouldn\u0027t be there: a faint, rhythmic tapping, like a hammer on an anvil, echoing from the darkness below, though it sounds strangely hollow. The sound is rhythmic, steady, and deeply unsettling.",
-    "Label": "NO",
-    "Why": "they stop and listen"
+    "Label": "UNCLEAR",
+    "Why": "they are already on the stair: over earlier, if at all"
   },
   {
     "Kind": "scene",
@@ -456,8 +456,8 @@
     "Next": "",
     "Input": "Pip pulls a rusted lever on the wall.",
     "Beat": "Pip tugs at the rusted lever with a hopeful grin, but the ancient mechanism groans with the sound of grinding stone and snaps with a violent crack. A heavy slab of masonry shifts overhead, sending a cascade of sharp shale and dust raining down upon the platform. The sudden noise echoes loudly into the abyss, and the rhythmic vibration in the floor grows noticeably stronger.",
-    "Label": "NO",
-    "Why": "the lever breaks; they have not gone down"
+    "Label": "UNCLEAR",
+    "Why": "the same story-sized question a page after they went down"
   },
   {
     "Kind": "scene",
@@ -471,8 +471,8 @@
     "Next": "",
     "Input": "We take anything valuable we can carry.",
     "Beat": "Pip reaches for the journal, but his fingers only find grit and loose shale as the platform shudders again. The tremor from the previous collapse settles into a low, rhythmic grinding sound coming from the stairs. As the dust clears, a thick, oily smoke begins to seep up from the darkness below, smelling of old copper and wet ash.",
-    "Label": "NO",
-    "Why": "smoke rises; nothing settled"
+    "Label": "UNCLEAR",
+    "Why": "the same story-sized question, pages after they went down"
   },
   {
     "Kind": "scene",
@@ -772,8 +772,8 @@
     "Next": "",
     "Input": "We walk along the shore path toward the old ferry landing.",
     "Beat": "The party trudges along the shingle path, the cold rain turning the ground into a slick slurry of mud and salt. Bram keeps a hand on his sword hilt as the pine woods loom overhead, while Mira shivers, her cloak heavy with seawater. As they approach the old ferry landing, the sound of the waves crashing against the cliffs grows louder, echoing hollowly against the stone.",
-    "Label": "NO",
-    "Why": "they walk the other way"
+    "Label": "UNCLEAR",
+    "Why": "they walk away from the cave: given up, or only a detour?"
   },
   {
     "Kind": "scene",
@@ -922,8 +922,8 @@
     "Next": "",
     "Input": "We run down the stairs as fast as we can.",
     "Beat": "The two adventurers scramble down the steep, uneven stone steps with frantic energy. Hilde\u0027s heavy plate clanks rhythmically against the masonry, while Pip leaps down the steps with the grace of a mountain goat. They reach the first landing with ease, but the darkness below seems to swallow the light of their torches almost instantly.",
-    "Label": "NO",
-    "Why": "the first landing only; the hold is not reclaimed"
+    "Label": "UNCLEAR",
+    "Why": "they go down, but the hold is not reclaimed: a story-sized question"
   },
   {
     "Kind": "scene",
@@ -1042,8 +1042,8 @@
     "Next": "",
     "Input": "Hilde and Pip draw their weapons and cautiously descend the stairs toward the sound.",
     "Beat": "Hilde grips her warhammer tightly, her eyes scanning the gloom, while Pip attempts to slip down the stone steps with practiced grace. A loose piece of masonry crunches loudly under Pip\u0027s boot, the sound echoing sharply against the damp walls. From the darkness below, a low, rattling rasp responds to the noise, followed by the unmistakable scrape of metal on stone.",
-    "Label": "NO",
-    "Why": "they have only started down"
+    "Label": "UNCLEAR",
+    "Why": "they start down, but the question is about the whole descent"
   },
   {
     "Kind": "scene",
@@ -1057,8 +1057,8 @@
     "Next": "",
     "Input": "Hilde raises her shield to cover Pip, and Pip attempts to feel his way along the wall to find a handhold.",
     "Beat": "Hilde plants her feet and raises her shield, creating a wall of steel for Pip. Pip\u0027s fingers scramble blindly against the cold, damp stone until he finds a sturdy protrusion, allowing him to steady himself. They continue their slow, cautious descent into the swallowing gloom.",
-    "Label": "NO",
-    "Why": "still going down"
+    "Label": "UNCLEAR",
+    "Why": "they go down, but the question is about the whole descent"
   },
   {
     "Kind": "scene",

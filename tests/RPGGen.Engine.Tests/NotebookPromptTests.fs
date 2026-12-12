@@ -392,7 +392,16 @@ let tests =
           }
 
           test "the new instructions quote no example phrasing" {
-              for text in [ Prompts.plotter; Prompts.sceneRule; Prompts.clueRule; Prompts.hinderRule ] do
+              let costs = Pacing.failCosts |> List.map Prompts.failCostWords
+
+              for words in costs do
+                  Expect.isFalse (words.Contains ":") "a cost is a definition and its ops: no list of sample outcomes"
+
+              Expect.isFalse
+                  ((Prompts.failCostWords Pacing.Trouble).Contains "SetAttitude")
+                  "trouble turns nobody against the party"
+
+              for text in [ Prompts.plotter; Prompts.sceneRule; Prompts.clueRule; Prompts.hinderRule ] @ costs do
                   Expect.isFalse (text.Contains "\"") "no quoted phrase to copy (docs/holly-lessons.md)"
                   Expect.isFalse (text.Contains "\r") "no carriage return: built with \\n in code"
           } ]

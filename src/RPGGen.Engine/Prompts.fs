@@ -1952,17 +1952,20 @@ let notebookNote (world: World) (pages: Page list) =
             "\n\nDM NOTES (your own plan, hidden from the players: use it to decide what happens, never quote it):\n"
             + String.concat "\n" lines
 
-/// What one kind of cost is, and the ops that record it (the fail-forward note's middle).
+/// What one kind of cost is, and the ops that record it (the fail-forward note's middle). Each is a definition and its
+/// ops, with no sample outcomes: an example in a rule becomes a stock phrase (docs/holly-lessons.md), and the first
+/// failure of every story is Trouble. Trouble names no person turning on the party and no SetAttitude: a Hostile
+/// person present invites a fight, which is what the spread is meant to make rare.
 let failCostWords (cost: Pacing.FailCost) =
     match cost with
     | Pacing.Trouble ->
-        "TROUBLE. The failure makes a new problem that is not a fight: a way closes, someone turns against the party, an alarm is raised or a secret gets out. Record it with SetFact or SetAttitude."
+        "TROUBLE. The failure makes a new problem for the party that is not a fight and not an enemy. Record it with SetFact."
     | Pacing.Position ->
-        "POSITION. Whoever failed ends up worse placed: fallen, stuck, exposed, shaken or cut off from the others. Record it with AddCondition on them, or with SetFact when no condition fits."
+        "POSITION. Whoever failed ends up in a worse position than before. Record it with AddCondition on them, or with SetFact when no condition fits."
     | Pacing.Time ->
-        "TIME. The attempt takes much longer than it should, and the delay matters: the hour grows late, a chance passes or someone gets ahead of the party. Give the page a longer time and record what the delay changed with SetFact."
+        "TIME. The attempt takes much longer than it should, and the delay changes something for the party. Give the page a longer time and record what the delay changed with SetFact."
     | Pacing.Gear ->
-        "GEAR. Something the party carries is lost, broken, spoiled or used up. Record it with DestroyItem, TransferItem or SetTag on the item."
+        "GEAR. Something the party carries is lost, broken or used up. Record it with DestroyItem, TransferItem or SetTag on the item."
     | Pacing.Threat ->
         "DANGER. A danger shows itself or comes closer, and the party must now deal with it. Record it with CreateCharacter for a creature, or with SetFact."
 

@@ -277,10 +277,11 @@ call (commits 31189df to d1e2ad3 on v2 2daf20d):
 dotnet build RPGGen.slnx
 dotnet fsi spikes/phase6/notebook_odds.fsx scene                # tuning set, new wording
 dotnet fsi spikes/phase6/notebook_odds.fsx scene old
-dotnet fsi spikes/phase6/notebook_odds.fsx scene confirm        # blind set, 71 pages
+dotnet fsi spikes/phase6/notebook_odds.fsx scene confirm        # confirmation set, 71 pages
 dotnet fsi spikes/phase6/notebook_odds.fsx scene confirm old
 
 dotnet build src/RPGGen.Eval -o .run/eval-notebook2
+E run passive --seeds 1 --label r2-smoke --notebook --fail-forward   # not counted; read before the rest
 E run passive --seeds 3 --label r2-head-a
 E run passive --seeds 3 --label r2-new  --notebook --fail-forward
 E run passive --seeds 3 --label r2-nb   --notebook
@@ -290,22 +291,32 @@ E run dev     --seeds 3 --label r2-dev-head
 E run dev     --seeds 3 --label r2-dev-new --notebook --fail-forward
 ```
 
-`r2-ff` is not in the request; without it the fights mark cannot be read (the 12 fights were on `nb-ff`).
+`r2-ff` is not in the request; without it the fights mark cannot be read (the 12 fights were on `nb-ff`). The
+smoke run is read before the counted runs: the fail note names different costs, a clue is offered, found, rested
+and then earns, the plotter's scene questions are scene-sized, and at least one scene closes. A fault found there
+is fixed in its own commit before `r2-head-a`.
 
 **Marks.**
 
-1. *Scene check, on the blind set at 0.8:* the new wording accepts at most 3 of the 52 NO pages and at least 5 of
-   the 10 YES pages, and more YES pages than the old wording. If it does not: one revision, made on the 17 tuning
-   cases only, and the blind set once more (then no longer blind: said in the result). If that fails too, the old
-   wording of the check goes back in its own commit and the runs use it. The plotter's scene line stays either way.
+1. *Scene check, on the confirmation set at 0.8:* the new wording accepts at most 3 of the 44 NO pages and at
+   least 5 of the 10 YES pages, and more YES pages than the old wording. The set is not blind: its pages were
+   labelled before any model run, but the wording was written by the same hand after reading them, and 8 pages
+   whose label was open to argument were then set to UNCLEAR (not scored). Its scene questions are the old,
+   story-sized kind; the smoke run and mark 7 show the check on the new kind. If the mark is not met: one revision,
+   made on the 17 tuning cases only, and the set once more. If that fails too, the old wording of the check goes
+   back in its own commit and the runs use it. The plotter's scene line stays either way.
 2. *Stuck pages:* passive `StuckPages` on `r2-new` below both head runs by more than their gap.
 3. *Fights:* passive `FightsStarted` on `r2-ff` and on `r2-new`, each no more than the higher head run plus 2
-   (12 Dec: head 5 and 7, fail forward alone 12, both switches 6). PC deaths reported.
+   (12 Dec: head 5 and 7, fail forward alone 12, both switches 6). PC deaths reported. `StuckPages` on `r2-ff` is
+   reported beside it: a position or gear cost is not news to the stuck test, so fail forward alone may now leave
+   more stuck pages than on 12 Dec (25.3%).
 4. *Costs, by hand:* the first 20 failed-roll pages of `r2-ff` (by scenario, seed and page): at least 16 change the
    story, and at most 8 bring a new enemy or an attack (12 Dec: 15 of the 18 that changed anything). Whether each
-   cost is of the kind code named is reported.
+   cost is of the kind code named, and any device that comes back on 4 or more of the 20, are reported. This hand
+   read is the gate for fail forward: mark 5 is near its floor.
 5. *`FailedStuck`* (costs counted) on `r2-ff` below both head runs by more than their gap (12 Dec rescored: head
-   40.6% and 30.4%, `nb-ff` 2.4%).
+   40.6% and 30.4%, `nb-ff` 2.4%). A condition on a party member, which the position cost asks for, is what the
+   metric counts, so this mark is easy to meet.
 6. *Secrets,* passive `r2-new`: none earned within two pages of being written (the rule's own check; 12 Dec: 14 of
    21), and at least 4 of the 9 stories earn a secret (12 Dec: 6), so that the rule has not put secrets out of
    reach. Every earned secret read by hand.

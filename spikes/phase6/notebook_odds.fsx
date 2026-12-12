@@ -15,7 +15,8 @@
 //     kind     only that kind's cases
 //     confirm  the scene confirmation set (12 Dec): notebook_scene_confirm.json, 71 real pages of
 //              20261212-192721-nb-dev-new and 20261212-184303-nb-long-new with the scene the plotter wrote for them
-//              and its endings, labelled by hand before any run of the reworded scene check. 41 are pages 4 and 9 of
+//              and its endings, labelled by hand before any model run (not blind: the new wording was written by the
+//              same hand after reading these pages; 8 debatable pages were then set to UNCLEAR). 41 are pages 4 and 9 of
 //              seeds 2 and 3 (dev) and pages 6, 12, 18, 24 of seed 2 (long); 30 are pages on which the party moved
 //              while a scene was open (chosen to find finished scenes). The 17 scene cases of notebook_cases.json
 //              are the tuning set from now on.
