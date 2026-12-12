@@ -109,6 +109,65 @@ no re-record is needed. On the GPU: `play --skirmish --script evals/play/rulings
 fight, a fight started, a #172 tackle as a fight order) to check `rulingcheck` runs in `Pipeline.turn` on both paths
 and a won contest gets the answer's condition (the dice decide whether Bram wins).
 
-## 5. Results
+## 5. Results (12 Dec, Gemma in play mode; branch at v2 1b55cef merged)
 
-(After the GPU turn.)
+**Verdict: the gate fails by its letter. Nothing is merged; the result goes to Ryan.** Marks 3 (contest) and 5 (cure)
+fail; with both questions off, mark 2 reads 99/129 against 110. Drink and stabilise were right on every item, in both
+sets.
+
+**Step 0, probe.** `20261212-023901-181-probe`: contest and drink held ≥ 0.998 of the mass in both orders; tend held
+~0 (the first token of GARRICK is `G`, in upper, title and lower case) and cure 0.11 / 0.03 (CURE starts with `C`).
+Stopped, as written. New answer words tried on off-set lines only (`spikes/rulings-181/words.fsx`; the gated lines
+were not used): tend by number (`1`, `2`, ..., then OTHER), each line still naming the ally; cure as POISON / HEAL.
+Commit 9a4d968. Probe again, `20261212-024443-181-probe2`: every question ≥ 0.98
+in both orders. The gated runs followed with no other change.
+
+**Main set** `20261212-024451-181-rulings` (43 items × 3, temperature 0; the 3 repeats agreed on every item):
+
+| Ruling | Words | Question | Mark | |
+|---|---|---|---|---|
+| contest | 27/48 | 42/48 | ≥ 27 | pass |
+| drink | 18/33 | 33/33 | ≥ 18 | pass |
+| stabilise | 12/24 | 24/24 | ≥ 12 | pass |
+| cure | 15/24 | 21/24 | ≥ 15 | pass |
+| all (mark 2) | 72/129 | 120/129 | ≥ 110 | pass |
+| plain (mark 3) | 36/36 | 33/36 | 36/36 | **fail** (contest) |
+| wrong drinks (mark 4) | 3 | 0 | 0 | pass |
+
+Misses (each 3/3): "Bram pins the wolf under his knee" (plain, Grappled) → PRONE 0.999 in both orders; "Bram tackles
+the wolf so it cannot slip away" (tricky, #172, labelled Prone) → GRAPPLE, a fair reading of "cannot slip away" that the
+label did not allow; cure "Tamsin lays hands on the poisoned monk to heal his bite" (tricky, heal) → HEAL 0.74 forward,
+POISON 0.69 reversed: unclear, so the words decided (cure, wrong). Unclear (the words decided): 12,
+stabilise 6 ("keep both of them alive at once", 3/3, and "looks over the toll keeper's sprained wrist", both right by
+the words), cure 6.
+
+**Blind set** `20261212-024746-181-blind` (24 items × 3):
+
+| Ruling | Words | Question | Mark | |
+|---|---|---|---|---|
+| contest | 12/18 | 18/18 | ≥ 12 | pass |
+| drink | 15/18 | 18/18 | ≥ 15 | pass |
+| stabilise | 12/18 | 18/18 | ≥ 12 | pass |
+| cure | 15/18 | 12/18 | ≥ 15 | **fail** |
+| all (mark 6) | 54/72 | 66/72 | ≥ 61 | pass |
+| wrong drinks (mark 7) | 0 | 0 | 0 | pass |
+
+Cure misses: "Lay on Hands on Shen" (negative, heal) → POISON 0.84 / 0.98; "Tamsin lays hands on the poisoned monk to
+close up the wounds" (tricky, heal) → HEAL 0.95 forward, POISON 0.85 reversed: unclear, and the words say cure. The
+cure question leans to POISON whenever the line does not say which, against the label (heal is the default reading).
+
+**Consequences, as written.** Contest (mark 3) and cure (mark 5) switched off and re-scored from the same records:
+main 27 + 33 + 24 + 15 = **99/129, mark 2 fails** (≥ 110); blind 12 + 18 + 18 + 15 = 63/72, mark 6 passes. Mark 2's
+110 was sized for all four questions; read over the two kept rulings only, the questions are 57/57 (main) and 36/36
+(blind) against words 30/57 and 27/36. That reading is not the one written, so it is Ryan's call.
+
+**Live glue** (report only; `play --skirmish --script evals/play/rulings-181.txt`, story
+`stories/20261212-024843-smoke`): page 1, a grapple outside the fight, `rulingcheck` 0.2 s, Bram lost the dice; page 3,
+the tackle as a fight order ("Bram lunges to pin the grey wolf to the shingle"), `rulingcheck` 0.2 s, Bram won and the
+wolf went Prone (the same pin-as-PRONE reading as the main-set miss).
+
+**Cost.** Per asked action (two calls): p50 0.16 s, p95 0.17 to 0.19 s, max 0.21 s. No call failed; no LM Studio crash.
+
+**Options for Ryan.** (a) Keep drink and stabilise only (contest and cure `...Asked` return None; both clean on 57 + 36
+outcomes), with the gate's mark 2 read over kept rulings; (b) merge nothing; (c) reword contest (pin = GRAPPLE) and
+cure (say HEAL is the default) and measure on fresh lines in a new set, never these.
