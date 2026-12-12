@@ -782,13 +782,49 @@ let main argv =
         Images.sheets folder (flag "--as" rest)
     | "images" :: "compare" :: baseRuns :: newRun :: rest -> Images.compare repoRoot baseRuns newRun (flag "--as" rest)
     | "images" :: "calibrate" :: run :: rest when (List.contains "--sweep" rest || (flag "--threshold" rest).IsSome) ->
-        Images.calibrationReport
-            repoRoot
-            run
-            (flag "--as" rest)
-            (flag "--threshold" rest
-             |> Option.map (fun text -> Double.Parse(text, Globalization.CultureInfo.InvariantCulture)))
+        let code =
+            Images.calibrationReport
+                repoRoot
+                run
+                (flag "--as" rest)
+                (flag "--threshold" rest
+                 |> Option.map (fun text -> Double.Parse(text, Globalization.CultureInfo.InvariantCulture)))
+
+        // A planted-fault run (#114, docs/evals.md "Planted faults"): the fault measures and the gate's verdict.
+        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
+
+        if code = 0 && File.Exists(Faults.runSetFile folder) then
+            let lines = Faults.calibrateLines repoRoot folder (flag "--as" rest)
+
+            match lines with
+            | Ok lines ->
+                lines |> List.iter (printfn "%s")
+                0
+            | Error error ->
+                eprintfn "%s" error
+                2
+        else
+            code
     | "images" :: "calibrate" :: run :: rest -> Images.calibrate repoRoot run (flag "--as" rest)
+    // Planted faults (#114; docs/evals.md "Planted faults"): draw evals/images/faults.json through ComfyUI.
+    | "images" :: "faults" :: "draw" :: rest ->
+        wait (Faults.draw repoRoot (flag "--label" rest |> Option.defaultValue "faults"))
+    // The label page for a planted-fault run: no "no" target is shown.
+    | "images" :: "label" :: run :: rest when List.contains "--faults" rest ->
+        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
+
+        match Images.source folder with
+        | Ok source ->
+            wait (
+                Faults.label
+                    source
+                    (flag "--out" rest |> Option.defaultValue (Images.portraitLabelsFile repoRoot))
+                    (flag "--port" rest |> Option.map int |> Option.defaultValue PortraitLabels.defaultPort)
+                    (not (List.contains "--no-open" rest))
+            )
+        | Error error ->
+            eprintfn "%s" error
+            2
     // Ryan's portrait labels (#114): a page on 127.0.0.1 that saves to evals/images/calibration-portraits.json.
     | "images" :: "label" :: run :: rest ->
         let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)

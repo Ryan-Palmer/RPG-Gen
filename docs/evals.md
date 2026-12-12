@@ -1306,7 +1306,7 @@ cannot alter the set.
   `images sheets` and the label page work unchanged. Copies `faults.json` into the run folder; frees ComfyUI at the end.
 - `images judge <run>` (unchanged): every Shown question of the original checklist on every portrait.
 - `images label <run> --faults` (no model): on each planted portrait the planted question plus 2 other attributes of
-  the same character (fixed hash), shuffled within the portrait; twins are not shown. 63 questions. Ryan answers
+  the same character (fixed hash; 1 where the character has only 2), shuffled within the portrait; twins are not shown. 61 questions. Ryan answers
   blind: the page does not say which question is planted.
 - `images calibrate <run> --sweep`: the usual sweep, then the fault lines below.
 

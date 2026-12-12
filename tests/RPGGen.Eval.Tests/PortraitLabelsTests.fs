@@ -100,7 +100,9 @@ let tests =
                   @ [ { Item = item "</script><b>" ""
                         Owner = "Mira" } ]
 
-              let html = page "Portrait labels: run-1" "C:/x/labels.json" asked (fun index -> $"/image/{index}")
+              let html =
+                  page "Portrait labels: run-1" "C:/x/labels.json" (Some(pageNoTarget asked)) asked (fun index ->
+                      $"/image/{index}")
 
               for question in asked do
                   if not (question.Item.Attribute.Contains "<") then
@@ -161,7 +163,7 @@ let tests =
               let asked = labelQuestions "run-1" false questions []
               Expect.equal (pageNoTarget asked) 16 "15 and the one control"
 
-              let html = page "t" "f" asked (fun index -> $"/image/{index}")
+              let html = page "t" "f" (Some(pageNoTarget asked)) asked (fun index -> $"/image/{index}")
               Expect.stringContains html "\"NoTarget\":16" "on the page, without saying which is the control"
 
               match applyAnswers asked (asked |> List.map (fun _ -> "no")) with
@@ -185,7 +187,16 @@ let tests =
                   match listen defaultPort with
                   | Error error -> failwith error
                   | Ok(listener, port) ->
-                      let serving = serve listener "Portrait labels: run-1" file "run-1" asked (fun _ -> picture)
+                      let serving =
+                          serve
+                              listener
+                              "Portrait labels: run-1"
+                              file
+                              "run-1"
+                              (Some(pageNoTarget asked))
+                              asked
+                              (fun _ -> picture)
+
                       let http = new HttpClient(BaseAddress = Uri $"http://127.0.0.1:{port}/")
 
                       let! html = http.GetStringAsync "/"
