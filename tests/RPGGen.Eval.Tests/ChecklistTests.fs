@@ -60,7 +60,6 @@ let frozen =
       [ "woman"
         "close-cropped black hair"
         "sea-grey robes"
-        "chain shirt"
         "silver anchor pendant"
         "mace at her hip" ] ]
 
@@ -114,6 +113,35 @@ let tests =
                   Expect.equal found expected $"{name}: the portrait-only attributes"
                   // A page still asks something about every character (Recognisable counts page attributes).
                   Expect.isGreaterThan (attributes.Length - found.Length) 0 $"{name}: a page attribute is left"
+          }
+
+          test "rule 10: what a long outer garment covers is not asked; a shorter garment keeps it (#114)" {
+              Expect.equal
+                  (Checklist.attributes "sea-grey robes over a chain shirt, a mace at her hip")
+                  [ "sea-grey robes"; "mace at her hip" ]
+                  "under robes: hidden"
+
+              Expect.equal
+                  (Checklist.attributes
+                      "tall broad man in his forties, dented steel breastplate over a blue tunic, round wooden shield")
+                  [ "broad man in his forties"; "dented steel breastplate"; "blue tunic"; "round wooden shield" ]
+                  "Bram's blue tunic stays: a breastplate does not cover it"
+
+              for garment in [ "robe"; "cloak"; "long coat"; "silk gown"; "black cassock"; "grey habit" ] do
+                  Expect.equal
+                      (Checklist.attributes $"{garment} over an iron shirt")
+                      [ garment ]
+                      $"{garment} hides what is under it"
+
+              Expect.equal
+                  (Checklist.attributes "green cloak over a leather jerkin with a hood")
+                  [ "green cloak"; "hood" ]
+                  "only the covered piece goes; what follows is split as before"
+
+              Expect.equal
+                  (Checklist.attributes "a lantern held over a map")
+                  [ "lantern held"; "map" ]
+                  "over after something that is not a garment: unchanged"
           }
 
           test "portrait-only: whole words, body and clothing stay on pages" {
