@@ -283,3 +283,37 @@ very next turn. That is by the rule (its summary line has left the slice), and t
   nothing about where nomic's floor should be.
 - **Not measured:** everything that needs the embedder or Gemma. The floor (0.5), the section's wording, the effect
   on the quiz and on stories, the embedder's seconds per call and its effect on Gemma's speed are all unmeasured.
+
+## 14. The GPU gate (12 Dec, v2 ba00d1f, one build `.run/eval-recall`)
+
+Step 0. `lms ps --json` reports the embedder's identifier as `text-embedding-nomic-embed-text-v1.5` (matches
+`Recall.model`; loaded `--gpu off`, 0.08 GB, context 2048). LM Studio accepts the client's `encoding_format`. VRAM
+21.6 GB with Gemma (play mode) and the embedder. Gemma's page seconds are the same with the embedder loaded
+(`play`: 8.9, 5.9, 4.4, 4.6, 5.3 s) and unloaded (6.5, 5.8, 4.8, 6.8, 4.6 s).
+
+| Mark (section 10) | Head | Recall | Verdict |
+|---|---|---|---|
+| `EvidenceRecalled` All (`20261212-203116-rc-floors`; word-hash `-203145-rc-floors-lexical`) | word-hash 27/50 | nomic 41/50 (Any 47/50) | pass |
+| Quiz from page 8, saved stories (`-203319-rc-quiz-plain`, `-203331-rc-quiz-recall`) | 40/50 | 38/50 | pass (within 5 points) |
+| Quiz from page 8, new long run (`-210554`, `-210605`) | 36/49 | 35/49 | pass |
+| Long `TurnFailures`, invariants (`-203346-rc-long-head`, `-205009-rc-long-new`) | 0, none | 0, none | pass |
+| Long `OpRejectionFirst`, `RepairRate` | 39/204, 37/126 | 24/165, 24/112 | pass |
+| Long `GameWords`, `LengthOk`, `Recreations` | 0, 124/126, 0 | 0, 109/112, 0 | pass |
+| Long `StuckPages`, `Stalls` | 36/126, 2 | 39/112, 5 | borderline (head runs 2 to 4 stalls) |
+| Long `RepetitionAcross` | 3.2% | 4.0% | **fail** (other chronicle-arm head runs 3.2%, 3.2%) |
+| Long narration 4-grams found in pages more than 3 back (hand script) | 3.0% | 4.1% | **fail** (head band 3.0 to 3.6%; 5 of 6 paired stories higher) |
+| Dev (`-210624-rc-dev-head`, `-213308-rc-dev-new`): failures, invariants, rejection, repair, stuck, stalls, repetition | 0, none, 39/455, 39/287, 33, 2, 1.7% | 0, none, 46/485, 46/287, 33, 0, 1.6% | pass |
+| Recall counts (long): `Recalled` of `WithCandidates`, `Failures` | | 74/74, 0 (dev 119/119, 0) | pass |
+| Turn p50 at most 0.3 s above head | long 5.91 s, dev 5.04 s | long 5.56 s, dev 5.38 s | dev +0.34 s: **marginal fail** (Resolve p50 +0.10 s; `recall` p50 0.007 s, p95 0.010 s) |
+
+**The floor is inert for nomic.** Every turn query's top four score 0.70 to 0.94 (median 0.88), so floor 0.5 drops
+nothing and the four-item budget decides. Evidence is flat from floor 0.3 to 0.55. `Recall.defaults.Floor` stays 0.5.
+
+**Hand read** (first 20 sections of `-210622-rc-read`). Every item is about the scene, and no page contradicts one.
+But the picks are mostly the pages just dropped from the slice, which the latest chronicle entry already covers, and
+the same three or four come back turn after turn. In bell-long s2 (pages 8 to 13) the recalled "slipped on the wet
+marble" beats are followed by more slipping, which fits the repetition rise.
+
+**Verdict: the switch stays off.** Retrieval finds the evidence (41/50) but does not help the quiz, and on the long
+set it raises reuse of old prose. Candidate next steps, each its own A/B: a floor near 0.85 (or relative to the best
+score), leaving out pages the latest entry covers, or a diversity rule against recalling the same pages each turn.
