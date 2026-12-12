@@ -1,32 +1,29 @@
-/// Party movement as a focused question (#182, docs/design/party-move.md). On the Resolver main set `moved` was right
+/// Party movement as focused questions (#182, docs/design/party-move.md). On the Resolver main set `moved` was right
 /// 61 of 72 times: 8 of the 11 misses were a lone MoveParty to where the party already stood (it can only name places
 /// that exist, and Mechanics.shapeMoves drops it), 2 made the place without entering it. When an answer shows such a
-/// move that does not land, a side question (Prompts.moveQuestion) asks where the party is at the end of the page:
-/// STAY, a place the answer made (ONE, TWO, THREE), or NEW. Code then makes the move. Moves that land are the
-/// Resolver's own and are never asked about.
+/// move that does not land, a yes/no question asks whether the whole party has left its place (Prompts.leftQuestion);
+/// only on YES, and only when the answer made places, a second asks where it is now (Prompts.whereQuestion): one of
+/// those places (ONE, TWO, THREE) or NEW. Code then makes the move. Moves that land are the Resolver's own and are never
+/// asked about. (The first design asked STAY / NEW / the places in one question; its A/B failed, 12 Dec.)
 module RPGGen.Core.PartyMove
 
-/// The answer words. No two share a two-letter prefix (Llm.parseOdds counts a token of two letters or more for every
-/// answer it starts).
-let stay = "STAY"
+/// The answer words. No two in one question share a two-letter prefix (Llm.parseOdds counts a token of two letters or
+/// more for every answer it starts).
+let yes = "YES"
 
+let no = "NO"
+let leftWords = [ yes; no ]
 let somewhereNew = "NEW"
 let placeWords = [ "ONE"; "TWO"; "THREE" ]
 
-/// What the question offers: the party's place, and the places the answer made and did not enter (each with its
-/// answer word and name, at most three). With none, NEW is offered.
+/// What the questions offer: the party's place, and the places the answer made and did not enter (each with its
+/// answer word and name, at most three).
 type Question =
     { Here: LocationId
       Created: (string * string) list }
 
-    member question.Words =
-        stay :: (if question.Created.IsEmpty then [ somewhereNew ] else question.Created |> List.map fst)
-
-type Choice =
-    | Stay
-    | GoNew
-    /// Enter the place the answer made with this name (its CreateLocation, the first with that name).
-    | Enter of name: string
+    /// The second question's words: the places made, then NEW. Asked only when there is a place made.
+    member question.WhereWords = (question.Created |> List.map fst) @ [ somewhereNew ]
 
 /// A new place for NEW, from its own small call (Pipeline.newPlace). Code adds the connection and the entering.
 type Sketch =
@@ -80,37 +77,74 @@ let question (world: World) (ops: Op list) =
             { Here = world.PartyLocation
               Created = List.zip (List.truncate created.Length placeWords) created }
 
-/// The least share of the offered words' mass the top answer needs in every order.
-let threshold = 0.5
+type Choice =
+    | Stay
+    | GoNew
+    /// Enter the place the answer made with this name (its CreateLocation, the first with that name).
+    | Enter of name: string
 
-/// The choice from the odds in each option order: a word other than STAY that is the top answer in every order with
-/// at least the threshold (normalised over the offered words, which must hold at least half the mass). Anything else,
-/// missing odds included, is Stay: the answer goes on as it was.
-let choose (question: Question) (odds: Map<string, float> option list) =
-    let words = question.Words
+/// The least share of YES the first question needs, as the mean over the option orders of YES's share of the two
+/// words (0.7, as the slip and object checks). The mean, not every order: the first design's both-orders rule turned
+/// Gemma's order flips into STAY (12 Dec, docs/design/party-move.md section 7).
+let threshold = 0.7
 
-    let top (found: Map<string, float>) =
+/// The least mass the offered words must hold in every order for an answer to count.
+let leastMass = 0.5
+
+/// Each order's shares of the offered words (normalised over them); None when any order has no odds or too little mass.
+let private shares (words: string list) (odds: Map<string, float> option list) =
+    let normalise (found: Map<string, float>) =
         let get word = found.TryFind word |> Option.defaultValue 0.0
         let mass = words |> List.sumBy get
 
-        if mass < 0.5 then
+        if mass < leastMass then
             None
         else
-            let word = words |> List.maxBy get
-            if get word / mass >= threshold then Some word else None
+            Some(words |> List.map (fun word -> word, get word / mass) |> Map.ofList)
 
-    let tops = odds |> List.map (Option.bind top)
+    match odds with
+    | [] -> None
+    | _ ->
+        odds
+        |> List.map (Option.bind normalise)
+        |> List.fold (Option.map2 (fun all one -> one :: all)) (Some [])
 
-    match tops with
-    | Some word :: rest when word <> stay && rest |> List.forall ((=) (Some word)) ->
+/// Each word's mean share over the orders; None as above.
+let meanShares (words: string list) (odds: Map<string, float> option list) =
+    shares words odds
+    |> Option.map (fun orders ->
+        words
+        |> List.map (fun word -> word, orders |> List.averageBy (fun order -> order[word]))
+        |> Map.ofList)
+
+/// The first question: has the whole party left its place? YES when YES's mean share is at least the threshold.
+let left (odds: Map<string, float> option list) =
+    meanShares leftWords odds |> Option.exists (fun mean -> mean[yes] >= threshold)
+
+/// The first question by the older rule, every order at least the threshold (reported beside `left`, never used).
+let leftEveryOrder (odds: Map<string, float> option list) =
+    shares leftWords odds |> Option.exists (List.forall (fun order -> order[yes] >= threshold))
+
+/// The second question's answer: the word with the highest mean share (None as above).
+let where (question: Question) (odds: Map<string, float> option list) =
+    meanShares question.WhereWords odds
+    |> Option.map (fun mean ->
+        let word = question.WhereWords |> List.maxBy (fun word -> mean[word])
+
         if word = somewhereNew then
             GoNew
         else
             question.Created
             |> List.tryFind (fun (answer, _) -> answer = word)
             |> Option.map (snd >> Enter)
-            |> Option.defaultValue Stay
-    | _ -> Stay
+            |> Option.defaultValue GoNew)
+
+/// The choice: Stay unless the party has left; then NEW when the answer made no place, else the second answer (Stay
+/// when it is unclear).
+let choose (question: Question) (hasLeft: bool) (whereOdds: Map<string, float> option list) =
+    if not hasLeft then Stay
+    elif question.Created.IsEmpty then GoNew
+    else where question whereOdds |> Option.defaultValue Stay
 
 /// The sketch as a CreateLocation that enters, joined to the party's place; None when Decide would refuse it (a
 /// blank name or visual, or a name that gives no id), so a code-made place never causes a repair.

@@ -735,11 +735,14 @@ let private settleSlips (engine: Engine) (world: World) (input: string) (resolut
         return { resolution with Ops = ops kept }, ops dropped, settled |> List.collect (fun (_, _, calls) -> calls)
     }
 
-/// One party-move question as asked (#182): the words offered, the odds in each order (Prompts.moveOrders; None where
-/// there were none), what code chose ("STAY", "NEW" or "ENTER <name>") and whether the answer's ops changed.
+/// The party-move questions as asked (#182): the first question's words and odds in each order (Prompts.moveOrders;
+/// None where there were none), the second's when it was asked, what code chose ("STAY", "NEW" or "ENTER <name>")
+/// and whether the answer's ops changed. Runs saved before the redesign hold the one-question words in Words.
 type MoveCheck =
     { Words: string list
       Odds: Map<string, float> option list
+      WhereWords: string list option
+      WhereOdds: Map<string, float> option list option
       Choice: string
       Moved: bool }
 
@@ -762,9 +765,50 @@ let private newPlace (engine: Engine) (here: Location) (input: string) (beat: st
         | _ -> return None, []
     }
 
-/// The party-move check (Core/PartyMove.fs, #182): when the answer shows a move that does not land, ask where the
-/// party is at the end of the page; code makes the move. Returns the answer (changed only when the party moves), the
-/// question as asked (None when not asked) and the calls. Any failure changes nothing.
+/// One party-move question in both option orders (Prompts.moveOrders): each order's odds and call. Public for the move
+/// set's probe.
+let moveOdds (engine: Engine) agent (words: string list) (prompt: string list -> string) ct =
+    Prompts.moveOrders words
+    |> inOrder (fun order -> askOdds engine agent Prompts.moveRule (prompt order) words ct)
+
+/// The party-move questions for an asked Question (Core/PartyMove.fs, #182): has the whole party left `hereName`,
+/// then, on YES with places made, where is it now. Returns the choice, the check (Moved false: the caller sets it) and
+/// the calls. Public for the move set (Eval MoveSet), so it measures this code.
+let askMove (engine: Engine) (hereName: string) (input: string) (beat: string) (question: PartyMove.Question) ct =
+    task {
+        let ask agent words prompt = moveOdds engine agent words prompt ct
+
+        let! leftAnswers = ask "movecheck" PartyMove.leftWords (Prompts.leftQuestion hereName input beat)
+        let leftOdds = leftAnswers |> List.map fst
+        let hasLeft = PartyMove.left leftOdds
+
+        let! whereAnswers =
+            if hasLeft && not question.Created.IsEmpty then
+                ask "movecheck" question.WhereWords (Prompts.whereQuestion hereName input beat question)
+            else
+                Threading.Tasks.Task.FromResult []
+
+        let whereOdds = whereAnswers |> List.map fst
+        let choice = PartyMove.choose question hasLeft whereOdds
+
+        let check =
+            { Words = PartyMove.leftWords
+              Odds = leftOdds
+              WhereWords = if whereAnswers.IsEmpty then None else Some question.WhereWords
+              WhereOdds = if whereAnswers.IsEmpty then None else Some whereOdds
+              Choice =
+                match choice with
+                | PartyMove.Stay -> "STAY"
+                | PartyMove.GoNew -> PartyMove.somewhereNew
+                | PartyMove.Enter name -> $"ENTER {name}"
+              Moved = false }
+
+        return choice, check, (leftAnswers |> List.map snd) @ (whereAnswers |> List.map snd)
+    }
+
+/// The party-move check (Core/PartyMove.fs, #182): when the answer shows a move that does not land, ask whether the
+/// party has left and where it is; code makes the move. Returns the answer (changed only when the party moves), the
+/// check as asked (None when not asked) and the calls. Any failure changes nothing.
 let private settleMove (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
     task {
         match PartyMove.question world resolution.Ops with
@@ -772,20 +816,7 @@ let private settleMove (engine: Engine) (world: World) (input: string) (resoluti
         | Some question ->
             let here = world.Locations.TryFind question.Here
             let hereName = here |> Option.map _.Name |> Option.defaultValue (Id.location question.Here)
-
-            let! answers =
-                Prompts.moveOrders question
-                |> inOrder (fun order ->
-                    askOdds
-                        engine
-                        "movecheck"
-                        Prompts.moveRule
-                        (Prompts.moveQuestion hereName input resolution.Beat question order)
-                        question.Words
-                        ct)
-
-            let odds = answers |> List.map fst
-            let choice = PartyMove.choose question odds
+            let! choice, check, calls = askMove engine hereName input resolution.Beat question ct
 
             let! made, placeCalls =
                 match choice, here with
@@ -794,22 +825,12 @@ let private settleMove (engine: Engine) (world: World) (input: string) (resoluti
 
             let rewritten = PartyMove.rewrite world resolution.Ops choice made
 
-            let check =
-                { Words = question.Words
-                  Odds = odds
-                  Choice =
-                    match choice with
-                    | PartyMove.Stay -> PartyMove.stay
-                    | PartyMove.GoNew -> PartyMove.somewhereNew
-                    | PartyMove.Enter name -> $"ENTER {name}"
-                  Moved = rewritten.IsSome }
-
             return
                 (match rewritten with
                  | Some ops -> { resolution with Ops = ops }
                  | None -> resolution),
-                Some check,
-                (answers |> List.map snd) @ placeCalls
+                Some { check with Moved = rewritten.IsSome },
+                calls @ placeCalls
     }
 
 /// The side questions on a Resolver answer, in order: the hostile check, the quest check, the slip check, then the

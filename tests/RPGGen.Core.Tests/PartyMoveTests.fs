@@ -43,11 +43,11 @@ let tests =
               Expect.equal
                   (asked [ MoveParty beach ])
                   (Some { Here = beach; Created = [] })
-                  "a MoveParty to where the party stands: STAY or NEW"
+                  "a MoveParty to where the party stands"
 
               Expect.equal
-                  (asked [ MoveParty beach ] |> Option.map _.Words)
-                  (Some [ "STAY"; "NEW" ])
+                  (asked [ MoveParty beach ] |> Option.map _.WhereWords)
+                  (Some [ "NEW" ])
                   "the words with no place made"
 
               let made = asked [ seen "Old Ferry" false; MoveParty beach; seen "Pine Woods" false ]
@@ -57,7 +57,7 @@ let tests =
                   (Some [ "ONE", "Old Ferry"; "TWO", "Pine Woods" ])
                   "places made and not entered, by word"
 
-              Expect.equal (made |> Option.map _.Words) (Some [ "STAY"; "ONE"; "TWO" ]) "NEW is not offered then"
+              Expect.equal (made |> Option.map _.WhereWords) (Some [ "ONE"; "TWO"; "NEW" ]) "the places, then NEW"
 
               let four = [ "A"; "B"; "C"; "D" ] |> List.map (fun name -> seen name false)
 
@@ -95,48 +95,69 @@ let tests =
                   "with a dropped move to here: STAY or NEW"
           }
 
-          test "no two answer words share a two-letter prefix" {
-              let words = PartyMove.stay :: PartyMove.somewhereNew :: PartyMove.placeWords
-              let prefixes = words |> List.map (fun word -> word.Substring(0, 2))
-              Expect.equal (List.distinct prefixes) prefixes "distinct prefixes"
+          test "no two words of one question share a two-letter prefix" {
+              for words in [ PartyMove.leftWords; PartyMove.somewhereNew :: PartyMove.placeWords ] do
+                  let prefixes = words |> List.map (fun word -> word.Substring(0, 2))
+                  Expect.equal (List.distinct prefixes) prefixes "distinct prefixes"
           }
 
-          test "the choice needs one word, not STAY, on top in every order with half the mass" {
+          test "left: YES's mean share over the orders at least 0.7, half the mass in every order" {
+              Expect.isTrue
+                  (PartyMove.left [ odds [ "YES", 0.9; "NO", 0.1 ]; odds [ "YES", 0.6; "NO", 0.4 ] ])
+                  "mean 0.75"
+
+              Expect.isTrue
+                  (PartyMove.left [ odds [ "YES", 0.47; "NO", 0.53 ]; odds [ "YES", 0.96; "NO", 0.04 ] ])
+                  "an order flip with mean 0.715 leaves"
+
+              Expect.isFalse
+                  (PartyMove.leftEveryOrder [ odds [ "YES", 0.47; "NO", 0.53 ]; odds [ "YES", 0.96; "NO", 0.04 ] ])
+                  "the every-order rule stays on the same odds"
+
+              Expect.isFalse
+                  (PartyMove.left [ odds [ "YES", 0.8; "NO", 0.2 ]; odds [ "YES", 0.5; "NO", 0.5 ] ])
+                  "mean 0.65"
+
+              Expect.isTrue
+                  (PartyMove.left [ odds [ "YES", 0.4; "NO", 0.1 ]; odds [ "YES", 0.4; "NO", 0.1 ] ])
+                  "normalised: 0.8"
+
+              Expect.isFalse
+                  (PartyMove.left [ odds [ "YES", 0.3 ]; odds [ "YES", 0.9 ] ])
+                  "under half the mass in one order"
+
+              Expect.isFalse (PartyMove.left [ odds [ "YES", 0.9 ]; None ]) "missing odds"
+              Expect.isFalse (PartyMove.left []) "no odds at all"
+          }
+
+          test "the choice: Stay unless left; NEW with no place made; else the top mean word" {
               let shore = PartyMove.question world [ MoveParty beach ] |> Option.get
-              let choose = PartyMove.choose shore
-
-              Expect.equal
-                  (choose [ odds [ "NEW", 0.8; "STAY", 0.2 ]; odds [ "NEW", 0.6; "STAY", 0.3 ] ])
-                  PartyMove.GoNew
-                  "NEW twice"
-
-              Expect.equal
-                  (choose [ odds [ "NEW", 0.8; "STAY", 0.2 ]; odds [ "NEW", 0.3; "STAY", 0.6 ] ])
-                  PartyMove.Stay
-                  "orders disagree"
-
-              Expect.equal
-                  (choose [ odds [ "STAY", 0.9; "NEW", 0.1 ]; odds [ "STAY", 0.9; "NEW", 0.1 ] ])
-                  PartyMove.Stay
-                  "STAY"
-
-              Expect.equal (choose [ odds [ "NEW", 0.3 ]; odds [ "NEW", 0.3 ] ]) PartyMove.Stay "under half the mass"
-              Expect.equal (choose [ odds [ "NEW", 0.8; "STAY", 0.2 ]; None ]) PartyMove.Stay "missing odds"
-              Expect.equal (choose []) PartyMove.Stay "no odds at all"
-
               let made = PartyMove.question world [ seen "Old Ferry" false; seen "Pine Woods" false ] |> Option.get
-              let three = [ "STAY", 0.25; "ONE", 0.4; "TWO", 0.35 ]
-              Expect.equal (PartyMove.choose made [ odds three; odds three ]) PartyMove.Stay "top under the threshold"
+              Expect.equal made.WhereWords [ "ONE"; "TWO"; "NEW" ] "places, then NEW"
+
+              Expect.equal (PartyMove.choose shore false []) PartyMove.Stay "not left"
+              Expect.equal (PartyMove.choose shore true []) PartyMove.GoNew "left, nothing made: NEW without asking"
+              Expect.equal (PartyMove.choose made false []) PartyMove.Stay "not left, places made"
 
               Expect.equal
-                  (PartyMove.choose made [ odds [ "TWO", 0.7; "STAY", 0.3 ]; odds [ "TWO", 0.9 ] ])
+                  (PartyMove.choose
+                      made
+                      true
+                      [ odds [ "TWO", 0.5; "ONE", 0.3; "NEW", 0.2 ]; odds [ "ONE", 0.5; "TWO", 0.4; "NEW", 0.1 ] ])
                   (PartyMove.Enter "Pine Woods")
-                  "a place made, by its word"
+                  "the top mean word (TWO 0.45 over ONE 0.4)"
 
               Expect.equal
-                  (PartyMove.choose made [ odds [ "NEW", 0.9 ]; odds [ "NEW", 0.9 ] ])
+                  (PartyMove.choose made true [ odds [ "NEW", 0.9; "ONE", 0.1 ]; odds [ "NEW", 0.6; "TWO", 0.3 ] ])
+                  PartyMove.GoNew
+                  "NEW"
+
+              Expect.equal
+                  (PartyMove.choose made true [ odds [ "NEW", 0.9 ]; None ])
                   PartyMove.Stay
-                  "a word not offered counts for nothing"
+                  "missing where odds"
+
+              Expect.equal (PartyMove.choose made true []) PartyMove.Stay "where not answered"
           }
 
           test "NEW: the new place goes where the move to here stood; the moves go" {
