@@ -257,6 +257,71 @@ stays off by default (Ryan's call 3). Faults read in the pages, none fixed here:
   against 5 and 7; 5 PC deaths against 0 and 2). With the notebook on, fights are at head's level.
 - **`FailedStuck` undercounts:** 4 of the 18 pages that change the story are counted as changing nothing.
 
+### Round 2 (12 Dec): the faults fixed, marks written before any run
+
+Ryan read the results and decided (12 Dec, relayed by the coordinating session): pacing on by default in play; fix
+the fail-forward costs, the secrets and the scene question; latency is reported, not a mark. Built with no model
+call (commits 31189df to d1e2ad3 on v2 2daf20d):
+
+- **Fail forward.** Code names the cost of each failed roll, in turn: trouble, position, time, gear, threat
+  (`Pacing.failCost`, counted by the story's earlier failed pages). A new enemy comes on one failure in five.
+- **Secrets.** One clue of a secret on offer at a time, and none on the page after a find (`Notebook.clueRest`).
+- **Scene.** The check asks whether the scene is over (answered good or bad, an ending come, the story past it) and
+  shows the endings. The plotter is asked for a scene-sized question: read in the saved runs, its questions were
+  story-sized ("Will the party find the bell before..."), which no page answers.
+- **`FailedStuck`** counts a cost to the party as a change (docs/evals.md "Failed rolls"; its own commit).
+
+**Commands** (play mode, one run at a time, one build at the branch tip; arms by flag):
+
+```
+dotnet build RPGGen.slnx
+dotnet fsi spikes/phase6/notebook_odds.fsx scene                # tuning set, new wording
+dotnet fsi spikes/phase6/notebook_odds.fsx scene old
+dotnet fsi spikes/phase6/notebook_odds.fsx scene confirm        # blind set, 71 pages
+dotnet fsi spikes/phase6/notebook_odds.fsx scene confirm old
+
+dotnet build src/RPGGen.Eval -o .run/eval-notebook2
+E run passive --seeds 3 --label r2-head-a
+E run passive --seeds 3 --label r2-new  --notebook --fail-forward
+E run passive --seeds 3 --label r2-nb   --notebook
+E run passive --seeds 3 --label r2-ff   --fail-forward
+E run passive --seeds 3 --label r2-head-b
+E run dev     --seeds 3 --label r2-dev-head
+E run dev     --seeds 3 --label r2-dev-new --notebook --fail-forward
+```
+
+`r2-ff` is not in the request; without it the fights mark cannot be read (the 12 fights were on `nb-ff`).
+
+**Marks.**
+
+1. *Scene check, on the blind set at 0.8:* the new wording accepts at most 3 of the 52 NO pages and at least 5 of
+   the 10 YES pages, and more YES pages than the old wording. If it does not: one revision, made on the 17 tuning
+   cases only, and the blind set once more (then no longer blind: said in the result). If that fails too, the old
+   wording of the check goes back in its own commit and the runs use it. The plotter's scene line stays either way.
+2. *Stuck pages:* passive `StuckPages` on `r2-new` below both head runs by more than their gap.
+3. *Fights:* passive `FightsStarted` on `r2-ff` and on `r2-new`, each no more than the higher head run plus 2
+   (12 Dec: head 5 and 7, fail forward alone 12, both switches 6). PC deaths reported.
+4. *Costs, by hand:* the first 20 failed-roll pages of `r2-ff` (by scenario, seed and page): at least 16 change the
+   story, and at most 8 bring a new enemy or an attack (12 Dec: 15 of the 18 that changed anything). Whether each
+   cost is of the kind code named is reported.
+5. *`FailedStuck`* (costs counted) on `r2-ff` below both head runs by more than their gap (12 Dec rescored: head
+   40.6% and 30.4%, `nb-ff` 2.4%).
+6. *Secrets,* passive `r2-new`: none earned within two pages of being written (the rule's own check; 12 Dec: 14 of
+   21), and at least 4 of the 9 stories earn a secret (12 Dec: 6), so that the rule has not put secrets out of
+   reach. Every earned secret read by hand.
+7. *Scenes in play:* every page of `r2-dev-new` whose scene the check closed (the first 20) read by hand: at least
+   16 of 20 (or 80%) are over. `ScenesAnswered` and the pages a scene lasts are reported; passive is reported only
+   (a party that decides nothing ends few scenes).
+8. *Health:* `TurnFailures` 0 and no invariant violation on every run; every `SecretLeaks` and `NoteEchoes` hit
+   read by hand. Dev: `GameWords` at most 5%, `LengthOk` at least 80%, `OpRejectionFirst` at most 25% (the Phase 1
+   marks).
+9. *Reported, not marks:* dev `OpRejectionFirst` and `RepairRate` against head (12 Dec: repairs doubled);
+   whole-page and plot-step p50 and p95 (Ryan: a few seconds of turn time do not matter); `r2-nb` against
+   `r2-new` and `r2-ff` for which switch does what; the notebook counts.
+
+Noise: the passive head pair of this round. Dev has one head run; 12 Dec's `-190206-nb-dev-head` is the second
+reference (an older build).
+
 No cassette needs a new recording: with the switches off every request is unchanged, and compass and skirmish replay.
 
 **First readings, offline (10 Dec, saved runs rescored, no model).** `FailedStuck`: passive 42/62 (68%) and 49/71
