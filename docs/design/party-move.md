@@ -123,3 +123,22 @@ move label ("Fenn pays the gondolier", 12 of 18 saved answers; the chapel knock;
 
 See the "Offline" section of DECISIONS 11 Dec for #182 (trigger counts over saved runs, tests, which cassette
 pages miss).
+
+## 7. Live A/B (12 Dec): the gate fails
+
+Eval mode, side by side. Head = v2 1b55cef (`.run/eval-head-182`), new = this branch at 3af206d (v2 merged; cassettes replay unchanged). Runs (`evals/runs/`): `20261212-013403-182-res-a-{head,new}`, `20261212-014153-182-res-b-{head,new}`, `20261212-015026-182-conf-{head,new}`, `20261212-015437-182-dev-{head,new}`.
+
+| Rule | Result |
+|---|---|
+| 1. MoveMade on the 4 `moved` items, at least 2 | **Fail: 0.** Asked on 3 of 6 shore-path answers, all Stay. |
+| 2. Pooled `moved` not below head; shore path at least 4/6 | Pooled 21/24 both; **shore path 3/6: fail.** |
+| 3. `not-moved` 6/6 | Pass (6/6). |
+| 4. Other labels within the head pair's spread | Main: `subdued:wolf` 5/6 → 2/6 and `subdued:goblin-lookout` 5/6 → 1/6, beyond the head pair (3/3 vs 2/3, 2/3 vs 3/3). The question was never asked on those items, so new ran head's code path there: read as sampling noise, but it is outside the spread. Confirm: 5 gained, 1 lost (shepherd `create:character` 2/3 → 0/3, also never asked). |
+| 5. Wrong moves | 0 on main and confirm (no move made). Dev: 1 move made ("We jump from the steps into the canal." → The Black Canal), read as right. |
+| 6. Dev | TurnFailures 1 (compass-trouble s2 p9, "We try to climb the cliff without the rope": the Resolver's own answer hit the 16-item list cap, before the question; the same page #184 reported). Repair 16.4% (head 16.5%), first-op rejection 9.9% (head 9.8%), no invariant violations. |
+
+Asked on 7 of 318 labelled answers and on 13 of 287 dev pages (4.5%); seconds p50 0.27, p95 1.69.
+
+Why it fails: the two option orders disagree. Shore path odds by order (STAY first, then NEW first): 0.53/0.47 then 0.04/0.96; 0.82 then 0.94 STAY; 0.32/0.68 then 0.52/0.48. Gemma leans to the option it reads first, so the both-orders rule falls back to Stay. On dev, the question said Stay on 12 of 13 pages, mostly correctly (a place made nearby, the party still here). Dropped moves to here that were not asked remain ("We follow the widest passage.", "Bram leads the way deeper in"): 6 pages, not explained yet.
+
+Not tuned on the main set. Not merged.
