@@ -97,6 +97,21 @@ let tests =
               Expect.stringContains prompt "YOUR NOTEBOOK:\n(empty)" "the plotter was shown an empty notebook"
           }
 
+          test "a story begun without a notebook gets its plan after the next turn page, with no question asked" {
+              // Pacing is on by default (12 Dec): a story saved before that has no notebook.jsonl line.
+              let model = fake (fun _ _ -> yes) (Ok plan)
+
+              let result =
+                  step model (story None [ "We walk on.", "They walk on."; "We rest.", "They rest by the path." ])
+
+              Expect.equal (agents model) [ "plan" ] "one call: the plan (nothing to ask about yet)"
+              let written = Expect.wantSome result.Notebook "a notebook to record"
+              Expect.equal (written.Secrets |> List.map _.Truth) [ "planned-truth" ] "the secret"
+              Expect.equal (written.Scene |> Option.map _.Began) (Some 2) "the scene begins after page 2"
+              Expect.isEmpty written.Pending "nothing is pending from pages played without a notebook"
+              Expect.isNone result.Problem "no problem"
+          }
+
           test "after a turn page: the scene, each clue on offer and each running clock are asked about" {
               let model = fake (fun _ _ -> no) (Ok plan)
               let result = step model (story (Some notebook) [ "We search the beach.", "They find nothing." ])

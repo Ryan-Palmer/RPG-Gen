@@ -127,11 +127,14 @@ from the notebook.
 
 ## 5. Switches
 
-`Engine.Notebook` and `Engine.FailForward`, both off by default. With both off, or with an empty notebook and no
+`Engine.Notebook` and `Engine.FailForward`, both off by default in the Engine (so `play`, the cassettes and every
+eval arm without the flags are unchanged). With both off, or with an empty notebook and no
 failed roll, every request is byte-identical to today's: the compass and skirmish cassettes replay.
 
 - Eval: `run <set> ... --notebook --fail-forward`.
-- Server: `--pacing on` (`RPGGEN_PACING=on`) turns both on. The fake engine has a canned plot step.
+- Server: both are on by default (Ryan, 12 Dec, after the A/B); `--pacing off` (`RPGGEN_PACING=off`) turns both
+  off. The fake engine has a canned plot step. A story saved without a notebook gets its plan after its next
+  turn page.
 
 ## 6. The chronicle and the stall metric
 
@@ -279,6 +282,8 @@ longest stuck run 6 and 6 (`-113627-passive-a`, `-115111-passive-b`, one commit:
 2. **Clocks tick by turn pages only, for now.** Pages are the reader's pace; game time per page varies from seconds
    to days. A deadline in game time ("at midnight") is not built.
 3. **Pacing stays off by default** until the A/B passes; only then does `--pacing on` become the default.
+   **12 Dec:** Ryan turned it on by default in play after reading the A/B (section 7); a few seconds of turn time
+   do not matter to him. Eval arms keep their explicit flags.
 4. **The nudge comes after 2 stuck pages** (`Notebook.nudgeAfter`), one short of the 3 that the stall metric counts,
    so that it acts before a stall forms. One nudge for each stall (#164). If the plot step is missed on that one
    page (its deadline, a crash), that stall gets no nudge: no state is kept for it.

@@ -491,8 +491,8 @@ type Settings =
         /// When a page is read: `draw-first` (after its picture, the default; Ryan, 10 Dec) or `speak-first` (as its
         /// narration streams).
         VoiceOrder: Voice.Order
-        /// The DM's notebook and the fail-forward note (#30, docs/design/dm-notebook.md): `--pacing on`. Off by default
-        /// until its A/B passes; off, every model request is as before and no plot step runs.
+        /// The DM's notebook and the fail-forward note (#30, docs/design/dm-notebook.md). On by default (Ryan, 12 Dec);
+        /// `--pacing off` turns both off: every model request is then as before and no plot step runs.
         Pacing: bool
         /// Retrieval (#31, docs/design/retrieval.md): `--recall on`. Off by default until its A/B passes; off, every
         /// model request is as before and nothing is embedded. Needs the nomic embedder loaded in LM Studio.
@@ -562,8 +562,8 @@ let settings (args: string array) (configuration: IConfiguration) =
         | Some other -> failwith $"voice-order: '{other}' is not speak-first or draw-first"
       Pacing =
         match setting "pacing" "RPGGEN_PACING" |> Option.map _.Trim().ToLowerInvariant() with
-        | None
         | Some "off" -> false
+        | None
         | Some "on" -> true
         | Some other -> failwith $"pacing: '{other}' is not on or off"
       Recall =

@@ -102,8 +102,8 @@ let tests =
 let pacingTests =
     testList
         "settings: pacing"
-        [ test "pacing is off unless asked for, and only on or off is accepted" {
-              Expect.isFalse (Program.settings [||] (configuration [])).Pacing "off by default"
+        [ test "pacing is on unless turned off, and only on or off is accepted" {
+              Expect.isTrue (Program.settings [||] (configuration [])).Pacing "on by default (Ryan, 12 Dec)"
               Expect.isTrue (Program.settings [||] (configuration [ "pacing", "on" ])).Pacing "on"
               Expect.isFalse (Program.settings [||] (configuration [ "pacing", "OFF" ])).Pacing "off, in any case"
 
