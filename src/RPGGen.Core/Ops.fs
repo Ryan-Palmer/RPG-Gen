@@ -18,7 +18,8 @@ type NewCharacter =
         Concept: string
         Visual: string
         Description: string
-        /// SRD stat-block key for NPCs ("bandit", "wolf") when one fits; None = a commoner.
+        /// SRD stat-block key for NPCs ("bandit", "wolf") when one fits; None or "none" (`Srd.noKey`) = a commoner. The
+        /// schema offers only `Srd.statBlockKeys` and "none" (#184); stored answers may hold anything.
         StatBlock: string option
         Attitude: Attitude
         Place: Place

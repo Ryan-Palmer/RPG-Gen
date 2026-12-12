@@ -539,16 +539,19 @@ let private priceTable = Map.ofList prices
 /// Ball Bearings and Caltrops are priced by the pouch or bag, with no count, so a quantity of them counts bags.
 let private bundleTable = Map.ofList [ "iron spikes", 10 ]
 
-/// A table's entry for a thing by its name: exact, without a leading article or count, or singular.
+/// A table's entry for a thing by its name: exact, without a leading article or count, without a bundle word
+/// ("Bundle of Torches", "Torch Bundle", "a pack of candles": #186; the Resolver writes the count as the quantity),
+/// or singular.
 let private lookup (table: Map<string, int>) (name: string) =
-    let plain =
-        System.Text.RegularExpressions.Regex.Replace(
-            name.Trim().ToLowerInvariant().Replace('’', '\''),
-            @"^(?:a|an|the|some|\d+)\s+",
-            ""
-        )
+    let replace (pattern: string) (text: string) = System.Text.RegularExpressions.Regex.Replace(text, pattern, "")
 
-    let singulars =
+    let whole = name.Trim().ToLowerInvariant().Replace('’', '\'') |> replace @"^(?:a|an|the|some|\d+)\s+"
+
+    // The whole name first, so a name that holds a bundle word itself still matches.
+    let bare =
+        whole |> replace @"^(?:bundle|pack|bunch|set)\s+of\s+" |> replace @"\s+(?:bundle|pack|bunch|set)$"
+
+    let forms (plain: string) =
         [ plain
           if plain.EndsWith "es" then
               plain[.. plain.Length - 3]
@@ -560,6 +563,8 @@ let private lookup (table: Map<string, int>) (name: string) =
               plain.Substring 7
           if plain.StartsWith "bottle of " then
               plain.Substring 10 ]
+
+    let singulars = forms whole @ forms bare
 
     singulars |> List.tryPick table.TryFind
 
@@ -906,6 +911,21 @@ let temperament (key: string option) =
 
 /// The default for a person with no stat block of their own.
 let commoner = statBlocks |> List.find (fun block -> block.Key = "commoner")
+
+// ---------- keys the Resolver may write (#184) ----------
+
+/// The word for no stat block in the Resolver's `StatBlock` enum (#184): a person made as a commoner. A word, not JSON
+/// null: given a free string, the Resolver wrote the string "null" (DECISIONS 11 Dec).
+let noKey = "none"
+
+/// The stat-block keys a new character may be made from, in data order (the Resolver's `StatBlock` enum, then `noKey`).
+let statBlockKeys = statBlocks |> List.map _.Key
+
+/// A key the Resolver wrote, with `noKey` read as None in any case (the one place the word is read): the stat block,
+/// and the free-text item `SrdKey`, which the Resolver also writes as "none" since the StatBlock line says it (#184).
+let chosen (key: string option) =
+    key
+    |> Option.filter (fun key -> not (key.Trim().Equals(noKey, System.StringComparison.OrdinalIgnoreCase)))
 
 /// The SRD's fixed-value average: dice average rounded down, plus the bonus (2d8+2 -> 11).
 let average (dice: Dice) = dice.Count * (dice.Sides + 1) / 2 + dice.Bonus

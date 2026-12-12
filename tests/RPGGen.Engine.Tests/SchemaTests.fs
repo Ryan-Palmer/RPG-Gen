@@ -94,6 +94,57 @@ let tests =
               check (Schema.forType<Interpretation> ids |> parse)
           }
 
+          test "a new character's stat block is an enum from the SRD, with none; a new item's SRD key stays free (#184)" {
+              let resolution = Schema.forType<Resolution> ids |> parse
+
+              // The op case's body: the object under the case name (`{"CreateItem": {...}}`).
+              let caseBody (name: string) : JsonNode =
+                  descendants resolution
+                  |> Seq.pick (fun node ->
+                      match node with
+                      | :? JsonObject as jsonObject when jsonObject.ContainsKey "properties" ->
+                          let properties = (nonNull jsonObject["properties"]).AsObject()
+                          if properties.ContainsKey name then Option.ofObj properties[name] else None
+                      | _ -> None)
+
+              let field (case: string) (name: string) : JsonNode =
+                  let body = caseBody case
+                  nonNull (nonNull body["properties"]).[name]
+
+              let enumValues (node: JsonNode) =
+                  (nonNull node["enum"]).AsArray()
+                  |> Seq.map (fun value -> (nonNull value).GetValue<string>())
+                  |> Seq.toList
+
+              let statBlock = field "CreateCharacter" "StatBlock"
+              let srdKey = field "CreateItem" "SrdKey"
+              Expect.equal ((nonNull statBlock["type"]).GetValue<string>()) "string" "a plain string enum"
+              Expect.equal (enumValues statBlock) (Srd.statBlockKeys @ [ "none" ]) "every stat block, then none"
+              Expect.isFalse (statBlock.ToJsonString().Contains "null") "no null for the stat block"
+              // Ryan, 12 Dec: StatBlock list only (an SrdKey enum moved gear onto "none" and lost #133's pricing).
+              Expect.isFalse (srdKey.ToJsonString().Contains "\"enum\"") "the item key is not an enum"
+          }
+
+          test "every stat-block key the Resolver prompt names is in the enum (#184)" {
+              let named =
+                  System.Text.RegularExpressions.Regex
+                      .Match(Prompts.resolver, @"StatBlock: an SRD key such as ([^)]*)\)")
+                      .Groups[1].Value.Replace("\r\n", " ")
+                      .Replace("\n", " ")
+                      .Split(',')
+                  |> Array.map _.Trim()
+                  |> Array.map (fun word -> word.Replace("or ", ""))
+                  |> Array.filter ((<>) "")
+                  |> Array.toList
+
+              Expect.isGreaterThan named.Length 10 "the list was found"
+
+              for key in named do
+                  Expect.contains (Srd.statBlockKeys @ [ Srd.noKey ]) key key
+
+              Expect.isFalse (Prompts.resolver.Contains "SrdKey none") "the item line is v2's"
+          }
+
           test "the attack question offers its own lists, with NOBODY, IMPROVISED and UNARMED last (#180)" {
               let schema =
                   Schema.forType<Pipeline.AttackReply>

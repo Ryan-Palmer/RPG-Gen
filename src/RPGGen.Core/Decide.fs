@@ -774,7 +774,8 @@ let private gearItem (world: World) (taken: string -> bool) (owner: CharacterId)
 
 /// A new NPC from an SRD stat block (or a commoner), with the stat block's gear equipped and their own extras.
 let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: CharacterId) =
-    let statBlock = spec.StatBlock |> Option.bind Srd.tryStatBlock |> Option.defaultValue Srd.commoner
+    let statBlock =
+        Srd.chosen spec.StatBlock |> Option.bind Srd.tryStatBlock |> Option.defaultValue Srd.commoner
 
     let hp = Srd.average statBlock.Hp
 
@@ -861,8 +862,8 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
                 require
                     [ notBlank "Name" spec.Name
                       notBlank "Visual" spec.Visual
-                      (spec.StatBlock |> Option.forall (Srd.tryStatBlock >> Option.isSome)),
-                      $"""unknown stat block; use one of: {Srd.statBlocks |> List.map _.Key |> String.concat ", "}, or null"""
+                      (Srd.chosen spec.StatBlock |> Option.forall (Srd.tryStatBlock >> Option.isSome)),
+                      $"""unknown stat block; use one of: {Srd.statBlockKeys |> String.concat ", "}, or {Srd.noKey}"""
                       // Each carried thing becomes an item with an id from its name.
                       for name in spec.Carrying do
                           Slug.ofName name <> "", $"Carrying: '{name}' is not a name (it gives an empty id)" ]
@@ -908,7 +909,7 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
             and! newHolder = holder world None spec.Destination
 
             and! kind =
-                let key = spec.SrdKey |> Option.map Slug.ofName
+                let key = Srd.chosen spec.SrdKey |> Option.map Slug.ofName
 
                 match spec.Category with
                 | ItemCategory.Gear -> Ok Gear

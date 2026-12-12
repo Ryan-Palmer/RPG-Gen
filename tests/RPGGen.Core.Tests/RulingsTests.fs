@@ -456,6 +456,39 @@ let tests =
               Expect.equal (Srd.priceOf "Weathered Nautical Supplies") None "not in the tables"
           }
 
+          test "a bundle word does not hide an SRD name (#186)" {
+              Expect.equal (Srd.priceOf "Bundle of Torches") (Some 1) "bundle of"
+              Expect.equal (Srd.priceOf "Torch Bundle") (Some 1) "a trailing bundle"
+              Expect.equal (Srd.priceOf "a pack of torches") (Some 1) "article and pack of"
+              Expect.equal (Srd.bundleOf "Bundle of Iron Spikes") 10 "the SRD bundle still counts ten"
+              Expect.equal (Srd.priceOf "Bundle of Weathered Rags") None "not in the tables"
+          }
+
+          test "an SrdKey of none prices the purchase by its name (#184, #186)" {
+              let torches: NewItem =
+                  { Name = "Bundle of Torches"
+                    Description = "pitch-soaked"
+                    Category = ItemCategory.Gear
+                    SrdKey = Some "none"
+                    ValueCp = None
+                    Destination = Destination "mira"
+                    Quantity = 6 }
+
+              for key in [ Some "none"; Some "None"; None ] do
+                  let item = CreateItem { torches with SrdKey = key }
+                  let ops, _ = Rulings.fixPrices world "Mira buys torches" [ item; ChangeGold(miraId, -60) ]
+                  Expect.equal ops [ item; ChangeGold(miraId, -6) ] $"{key}: 6 torches at 1 CP"
+
+              let bundle =
+                  CreateItem
+                      { torches with
+                          Name = "Torch Bundle"
+                          SrdKey = Some "none" }
+
+              let ops, _ = Rulings.fixPrices world "Mira buys torches" [ bundle; ChangeGold(miraId, -600) ]
+              Expect.equal ops [ bundle; ChangeGold(miraId, -6) ] "Torch Bundle"
+          }
+
           test "a charge for SRD gear becomes its SRD price, unless the words name a sum" {
               let torches: NewItem =
                   { Name = "Torch"

@@ -355,10 +355,11 @@ let private acquired (world: World) (ops: Op list) =
             |> Option.map (fun buyer ->
                 // The Resolver gives gear an SRD key too ("Bundle of Torches", key "torch", quantity 6, in the
                 // confirmation set's tinker item): the key first, then the name.
-                let each = spec.SrdKey |> Option.bind Srd.priceOfKey |> Option.orElse (Srd.priceOf spec.Name)
+                // "none" is no key (#184).
+                let key = Srd.chosen spec.SrdKey
+                let each = key |> Option.bind Srd.priceOfKey |> Option.orElse (Srd.priceOf spec.Name)
                 // Ten Iron Spikes are one bundle at 1 GP (#168).
-                let bundle =
-                    max (spec.SrdKey |> Option.map Srd.bundleOf |> Option.defaultValue 1) (Srd.bundleOf spec.Name)
+                let bundle = max (key |> Option.map Srd.bundleOf |> Option.defaultValue 1) (Srd.bundleOf spec.Name)
 
                 buyer, each |> Option.map (Srd.lotPrice bundle spec.Quantity))
         | TransferItem(id, toward) ->
