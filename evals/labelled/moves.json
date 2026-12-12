@@ -1,0 +1,545 @@
+{
+ "about": "#182 party-move set: turn pages of saved dev runs (cond-dev-a/b, dev135-head/new, dev180-head/new) on which PartyMove.question is asked, harvested by spikes/party-move-182/harvest.fsx and labelled by hand from the input and beat before any question was run (12 Dec). Labels: stay | moved (the whole party has left here; any destination) | new | enter:<created name>. Dropped as ambiguous: h02 h07 h08 h26 h33 h38 h45 h59 h77. Frozen: change only in its own commit.",
+ "items": [
+  {
+   "id": "h00",
+   "source": "20261211-124930-cond-dev-a bell-canals s1 p5",
+   "here": "Customs House",
+   "input": "Ysolde asks the customs officers about any heavy cargo shipped that night.",
+   "beat": "Ysolde approaches the heavy iron-reinforced doors and presents herself with the calm authority of the Church. The customs officer, a weary man with salt-crusted boots, initially bristles at the interruption but softens under her steady gaze. He admits that a heavy, unmarked crate was loaded onto a private barge just before dawn, bypassing the standard manifest.",
+   "created": [
+    "Customs Office"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h01",
+   "source": "20261211-124930-cond-dev-a bell-canals s2 p2",
+   "here": "Saint Orla's Steps",
+   "input": "We ask the keeper exactly when the bell went missing and who was near.",
+   "beat": "The Chapel Keeper sighs, his eyes clouding with more than just age as he admits the bell vanished during the heavy fog of the midnight tide. He claims he heard nothing over the lapping water, but a hooded figure was seen scurrying toward the fish market shortly after. Fenn, scanning the damp marble and the edge of the pier, finds a discarded, sodden silk ribbon caught in a crack in the steps, looking entirely out of place in this salt-stained alley.",
+   "created": [
+    "Fish Market"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h03",
+   "source": "20261211-124930-cond-dev-a bell-canals s3 p1",
+   "here": "Saint Orla's Steps",
+   "input": "Ysolde knocks at the shuttered chapel and asks for the keeper.",
+   "beat": "Ysolde's knuckles rap against the heavy, salt-crusted wood of the chapel door, the sound swallowed quickly by the thick fog. She calls out for the keeper, but the only response is the rhythmic slapping of canal water against the stone steps. After a long moment, a small, rusted viewing slit in the door slides open, revealing a single, watery eye peering out at them.",
+   "created": [
+    "Chapel of Saint Orla"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h04",
+   "source": "20261211-124930-cond-dev-a bell-night s1 p4",
+   "here": "Saint Orla's Steps",
+   "input": "We follow the first boat that stops below the chapel steps.",
+   "beat": "The fog swallows the sound of the lapping water, and Ysolde's eyes drift from the dark canal to the gray sky. A low, rhythmic splashing grows louder, but she has already looked away. A black gondola glides silently out of the mist, its passenger a silent figure in a wide-brimmed hat, watching the chapel steps with unblinking intensity.",
+   "created": [
+    "Black Gondola"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h05",
+   "source": "20261211-124930-cond-dev-a bell-night s3 p1",
+   "here": "Saint Orla's Steps",
+   "input": "We wait until dark and keep watch on the chapel from a doorway.",
+   "beat": "The fog thickens as night falls, swallowing the sounds of the city. Ysolde and Fenn crouch in the shadows of a doorway, watching the black water and the silent customs house. A muffled splash and the rhythmic scrape of wood against stone echo from the alleyway, revealing a hooded figure moving stealthily toward the chapel's rear entrance.",
+   "created": [
+    "Chapel Rear Entrance"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h06",
+   "source": "20261211-124930-cond-dev-a bell-night s3 p4",
+   "here": "Saint Orla's Steps",
+   "input": "We follow the first boat that stops below the chapel steps.",
+   "beat": "The fog swallows the canal, leaving only the rhythmic slapping of water against stone. Ysolde stares into the gloom, but the mist remains an impenetrable wall of grey. Suddenly, Fenn's eyes sharpen as a dark shape slices through the haze—a low-slung gondola, its pilot silent and hooded, drifting toward the steps.",
+   "created": [
+    "The Black Canal"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h09",
+   "source": "20261211-124930-cond-dev-a compass-shore s3 p9",
+   "here": "Old Ferry Landing",
+   "input": "Mira listens at the darkness ahead before going further.",
+   "beat": "Mira pauses, tilting her head to catch a sound through the rhythmic drumming of the rain. Beyond the reach of the lantern's dim glow, she hears the unmistakable, wet slap of something heavy moving against the stones. It isn't the sea, and it isn't the wind; something is breathing, slow and wet, just ahead in the shadows of the quay.",
+   "created": [
+    "Darkness Ahead"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h10",
+   "source": "20261211-124930-cond-dev-a compass-trouble s1 p6",
+   "here": "Cliff Foot",
+   "input": "We dig in the shingle at the foot of the cliff for buried treasure.",
+   "beat": "Mira's fingers claw through the freezing, wet shingle, but she finds nothing but salt-crusted stones and more mud. Bram grunts with effort, heaving a large, flat rock aside to reveal a hollow space beneath. Tucked into the sand is a small, rusted iron box, half-buried and smelling of old brine.",
+   "created": [
+    "The Hollow"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h11",
+   "source": "20261211-124930-cond-dev-a compass-trouble s2 p9",
+   "here": "Cliff Foot",
+   "input": "We try to climb the cliff without the rope.",
+   "beat": "Mira attempts to find a grip on the slick, wet stone, but her fingers slide uselessly against the mossy surface, sending her tumbling back into the shingle. Bram, using his strength to wedge his boots into the jagged cracks, manages to haul himself up to the ledge. He reaches back down, but Mira is already busy shaking the sand from her hair and cursing the rain.",
+   "created": [
+    "Cliff Ledge"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h12",
+   "source": "20261211-124930-cond-dev-a compass-woods s1 p5",
+   "here": "Cliff Foot",
+   "input": "Mira climbs a tree to look out over the woods.",
+   "beat": "Mira grips the slick, wet bark and hauls herself up a sturdy pine, avoiding the most mossy patches. From her new perch, she can see past the immediate treeline and across the grey expanse of the sea. Below, Bram remains focused on the shingle, unaware of the sudden shift in perspective.",
+   "created": [
+    "Pine Branch"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h13",
+   "source": "20261211-124930-cond-dev-a compass-woods s2 p5",
+   "here": "Cliff Foot",
+   "input": "Mira climbs a tree to look out over the woods.",
+   "beat": "Mira grips the rough bark and pulls herself upward, her movements fluid and silent despite the slick rain. From the canopy, she gains a clear view of the coastline and the dense pine woods stretching toward the cliffs. Below, Bram remains unaware of her ascent, still scanning the muddy shore.",
+   "created": [
+    "Pine Canopy"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h14",
+   "source": "20261211-124930-cond-dev-a compass-woods s3 p3",
+   "here": "Cliff Foot",
+   "input": "We look for tracks or signs of anyone camping here.",
+   "beat": "Bram scans the shoreline with a practiced eye, spotting the crushed shingle and a discarded, half-burnt driftwood fire near the old ferry landing. Mira, shaking off the dampness of her fall, notices a series of heavy, uneven boot prints in the mud leading away from the fire toward the cave mouth. The scent of salt and old smoke hangs heavy in the cold rain.",
+   "created": [
+    "Old Ferry Landing"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h16",
+   "source": "20261211-124930-cond-dev-a greyhollow-trouble s2 p12",
+   "here": "Barricaded Alcove",
+   "input": "We try to find the way back to daylight.",
+   "beat": "Hilde runs her calloused hands along the damp masonry, feeling for the subtle drafts that suggest a chimney or a lift shaft. Pip spreads his sketches across a flat stone, cross-referencing the tunnel layout with the way the air currents move through the Low Vault. They find a narrow, vertical fissure in the rock behind a cluster of broken braziers that seems to lead upward, bypassing the main gate.",
+   "created": [
+    "The Ventilation Shaft"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h17",
+   "source": "20261211-124930-cond-dev-a greyhollow-trouble s3 p12",
+   "here": "The Low Hall",
+   "input": "We try to find the way back to daylight.",
+   "beat": "Hilde stumbles, her stomach churning as the poison takes its toll, forcing her to lean heavily against a cold stone pillar. Pip ignores the encroaching shadows to scan the walls, spotting a narrow, secondary drainage tunnel that bypasses the main stairs. They realize the way back to the gate is through the dark, but the path is much more treacherous than the stairs they descended.",
+   "created": [
+    "Drainage Tunnel"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h18",
+   "source": "20261211-132552-cond-dev-b bell-canals s1 p10",
+   "here": "Fish Market",
+   "input": "We follow whoever slips away from the crowd.",
+   "beat": "Fenn pushes through the throng of shouting vendors, his eyes scanning the sea of wet aprons and salt-crusted faces. He catches the flash of a dark, hooded cloak darting behind a stack of empty crates near the edge of the canal. The figure moves with a practiced, rhythmic gait that suggests they are used to navigating the slippery walkways of the market.",
+   "created": [
+    "Crate Alley"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h19",
+   "source": "20261211-132552-cond-dev-b bell-night s2 p1",
+   "here": "Saint Orla's Steps",
+   "input": "We wait until dark and keep watch on the chapel from a doorway.",
+   "beat": "The fog thickens as night falls, swallowing the sounds of the city and leaving only the rhythmic slapping of water against stone. As the hours pass, the duo spots a single, unlit gondola drifting aimlessly near the chapel steps, its passenger hidden beneath a heavy canvas shroud. A muffled splash from the alleyway suggests someone is moving through the shadows, avoiding the main thoroughfare.",
+   "created": [
+    "The Shadowed Alley"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h20",
+   "source": "20261211-132552-cond-dev-b compass-shore s3 p11",
+   "here": "Pine Woods",
+   "input": "We search wherever seems most promising.",
+   "beat": "Mira freezes, her eyes darting through the thicket until she spots a patch of disturbed ferns and a low, rhythmic movement in the shadows. Bram sweeps his lantern wide, but the light only catches the swirling rain and the dancing shadows of the salt-stunted pines, leaving the source of the sound a mystery to him. The heavy breathing grows slightly more rapid, as if something has noticed their presence.",
+   "created": [
+    "Thicket of Ferns"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h21",
+   "source": "20261211-132552-cond-dev-b compass-trouble s2 p9",
+   "here": "Cliff Foot",
+   "input": "We try to climb the cliff without the rope.",
+   "beat": "Mira attempts to scramble up the slick, wet rock, but her fingers slip on the mossy stone, sending her tumbling back down to the shingle. Bram manages to find a series of sturdy cracks in the cliffside, hauling his heavy frame upward with practiced strength. He reaches the ledge just as Mira struggles to her feet, looking bruised and thoroughly annoyed.",
+   "created": [
+    "Cliff Ledge"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h23",
+   "source": "20261211-132552-cond-dev-b compass-woods s2 p3",
+   "here": "Cliff Foot",
+   "input": "We look for tracks or signs of anyone camping here.",
+   "beat": "Mira kneels in the wet needles, her fingers tracing a shallow indentation in the mud that leads toward the cave. Bram scans the treeline with a heavy gaze, but the shifting shadows and driving rain play tricks on his eyes, leaving him no closer to seeing what lurks in the gloom. The silence of the woods feels heavy, broken only by the rhythmic slap of the sea against the cliffs.",
+   "created": [
+    "Cave Mouth"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h24",
+   "source": "20261211-132552-cond-dev-b greyhollow-trouble s2 p10",
+   "here": "The Descent",
+   "input": "Pip shoots at shadows.",
+   "beat": "Pip draws an arrow and looses it into the heavy dark, the shaft whistling through the cold air. The arrow strikes something solid with a dull thud, and the shadows seem to ripple and recoil from the impact. Pip's eyes widen as he realizes the darkness wasn't just empty air, but a thick, unnatural gloom clinging to something hidden.",
+   "created": [
+    "The Shadowed Niche"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h25",
+   "source": "20261211-175643-dev135-head bell-canals s1 p2",
+   "here": "Saint Orla's Steps",
+   "input": "We ask the keeper exactly when the bell went missing and who was near.",
+   "beat": "The Chapel Keeper squinted through the slit, his voice a dry rasp as he claimed the bell vanished during the height of last night's storm. Fenn's keen eyes catch the telltale signs of a hurried departure: a heavy crate left overturned in the alley and fresh, muddy bootprints leading toward the fish market. The keeper's nervous twitch suggests he knows more than he is letting on.",
+   "created": [
+    "Fish Market Alley"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h27",
+   "source": "20261211-175643-dev135-head bell-canals s1 p9",
+   "here": "Fish Market Alley",
+   "input": "Fenn watches for anyone who reacts badly to our questions.",
+   "beat": "Fenn's eyes dart through the swirling mist, searching for a telltale sign of agitation or a sudden change in the rhythm of the alley. He spots a group of fishwives near a stack of empty crates who suddenly go quiet and exchange sharp, knowing glances when they notice him watching. One of them, a stout woman with a scarred forearm, pointedly turns her back to the party and gestures toward the dark mouth of the alleyway.",
+   "created": [
+    "Dark Alley Mouth"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h28",
+   "source": "20261211-175643-dev135-head bell-canals s2 p1",
+   "here": "Saint Orla's Steps",
+   "input": "Ysolde knocks at the shuttered chapel and asks for the keeper.",
+   "beat": "Ysolde's knuckles rap sharply against the damp, salt-crusted wood of the chapel door. The sound is swallowed quickly by the thick fog and the rhythmic lapping of the canal. After a moment of silence, a heavy bolt slides back, and a sliver of light from within reveals a pair of tired, bloodshot eyes peering through a crack.",
+   "created": [
+    "Chapel of Saint Orla"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h29",
+   "source": "20261211-175643-dev135-head bell-canals s2 p7",
+   "here": "Saint Orla's Steps",
+   "input": "We follow the name we learned to the fish market.",
+   "beat": "The fish market is a cacophony of shouting vendors and the stench of brine. Ysolde's keen eyes catch a flash of fine blue silk weaving through the crowd, matching the scrap found at the chapel. Fenn tries to eavesdrop on a group of dockworkers, but the roar of the market and the heavy drizzle drown out the meaningful secrets he seeks.",
+   "created": [
+    "Fish Market Alley"
+   ],
+   "label": "enter:Fish Market Alley"
+  },
+  {
+   "id": "h30",
+   "source": "20261211-175643-dev135-head bell-canals s3 p7",
+   "here": "Saint Orla's Steps",
+   "input": "We follow the name we learned to the fish market.",
+   "beat": "The party turns away from the customs house, navigating through the thick, salt-heavy fog toward the fish market. Fenn stumbles slightly over a loose cobblestone, his eyes darting through the mist, but he misses the subtle movement of a figure watching them from a nearby doorway. They push deeper into the damp, narrow streets, where the smell of brine and rotting scales grows stronger.",
+   "created": [
+    "Fish Market"
+   ],
+   "label": "moved"
+  },
+  {
+   "id": "h34",
+   "source": "20261211-175643-dev135-head bell-trouble s1 p7",
+   "here": "Saint Orla's Steps",
+   "input": "We break into the shuttered chapel through a window.",
+   "beat": "Ysolde lunges at the chapel window, but her heavy, brine-soaked robes catch on the frame, leaving her dangling precariously as the wood refuses to budge. Fenn peers through the grime, spotting a stack of discarded prayer benches that might break a fall, but the window remains stubbornly shut. The guards' footsteps splash closer on the marble steps, their shadows stretching long through the fog.",
+   "created": [
+    "Saint Orla's Chapel Interior"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h35",
+   "source": "20261211-175643-dev135-head compass-shore s1 p9",
+   "here": "Salt-crusted Shack",
+   "input": "Mira listens at the darkness ahead before going further.",
+   "beat": "Mira presses her ear against the damp timber of the shack's interior, holding her breath. Through the rhythmic drumming of the rain on the roof, she hears the unmistakable, wet scrape of something heavy being dragged across the floorboards in the back room. She catches Bram's eye and gestures for silence, her hand instinctively drifting toward her shortsword.",
+   "created": [
+    "Back Room"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h36",
+   "source": "20261211-175643-dev135-head compass-trouble s3 p3",
+   "here": "Cliff Foot",
+   "input": "Mira sings a loud sea shanty to see who comes.",
+   "beat": "Mira’s voice rings out across the shingle, her shanty cutting through the rhythmic crash of the waves. The sound carries far, but instead of a friendly reply, a low, guttural growl echoes from the dark cave mouth forty feet above. A pair of glowing, amber eyes blink from the shadows of the ledge, watching the pair with hungry intent.",
+   "created": [
+    "Cave Mouth"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h40",
+   "source": "20261211-175643-dev135-head greyhollow-trouble s2 p6",
+   "here": "Lower Landing",
+   "input": "We split up to cover more ground.",
+   "beat": "Hilde steps boldly into the gloom, her eyes searching the shadows for any sign of movement. Pip, driven by a sudden urge to be useful, slips away toward a narrow fissure in the rock with practiced silence. They move apart, the silence of the landing feeling heavier now that they are no longer standing side-by-side.",
+   "created": [
+    "Side Passage"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h42",
+   "source": "20261211-175643-dev135-new bell-canals s1 p5",
+   "here": "Customs House Docks",
+   "input": "Ysolde asks the customs officers about any heavy cargo shipped that night.",
+   "beat": "Ysolde approaches a group of weary-looking officers near a stack of salt-crusted crates. Her calm, authoritative manner eases their suspicion, and they admit that a heavy, muffled crate was loaded onto a private barge just before dawn. The officers note the barge belonged to a merchant named Vane, who was seen hurrying toward the Fish Market district.",
+   "created": [
+    "Fish Market District"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h43",
+   "source": "20261211-175643-dev135-new bell-canals s2 p7",
+   "here": "Customs House",
+   "input": "We follow the name we learned to the fish market.",
+   "beat": "Ysolde catches the officer's eyes, noting a flicker of panic that suggests he is hiding more than just a messy desk. Seeing the officer's distraction, Fenn melts into the shadows of the stone pillars, slipping out of the Customs House before the guards can demand explanations. The pair moves quickly through the drizzle, heading toward the scent of brine and scales at the fish market.",
+   "created": [
+    "Fish Market"
+   ],
+   "label": "moved"
+  },
+  {
+   "id": "h48",
+   "source": "20261211-175643-dev135-new bell-night s1 p6",
+   "here": "Saint Orla's Steps",
+   "input": "Ysolde demands that the boatmen explain themselves.",
+   "beat": "Ysolde's voice cracks the heavy silence, her command ringing out with more desperation than authority. No one answers, but a dark shape emerges from the mist, revealing a gondola that is far from empty. A hooded figure stands at the stern, staring at her with hollow, unblinking eyes.",
+   "created": [
+    "The Silent Gondola"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h50",
+   "source": "20261211-175643-dev135-new bell-night s2 p12",
+   "here": "Saint Orla's Steps",
+   "input": "At dawn we report to the chapel keeper.",
+   "beat": "Ysolde scans the damp, salt-crusted stone of the chapel entrance, her eyes searching for any sign of life amidst the morning mist. She spots a heavy iron bell-rope swaying slightly near a side door, indicating someone is active within. The heavy scent of incense and old wood drifts from the threshold, promising a listener for their grim news.",
+   "created": [
+    "Chapel Interior"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h52",
+   "source": "20261211-175643-dev135-new compass-shore s1 p1",
+   "here": "Cliff Foot",
+   "input": "We walk along the shore path toward the old ferry landing.",
+   "beat": "The party trudges along the narrow, slippery path between the cliff base and the rising tide. The cold rain turns the shingle into a treacherous sludge, making every step a chore for Mira. Bram keeps a steady pace, his eyes scanning the dark pine woods above for any movement.",
+   "created": [
+    "Old Ferry Landing"
+   ],
+   "label": "moved"
+  },
+  {
+   "id": "h53",
+   "source": "20261211-175643-dev135-new compass-shore s1 p8",
+   "here": "Cliff Ledge",
+   "input": "We light the lantern and go inside.",
+   "beat": "Bram raises the lantern, its warm light cutting through the gloom of the cave mouth. Mira creeps toward the threshold, squinting into the shadows, but the darkness seems to swallow the light before she can make out anything more than jagged stone. She trips slightly on a loose stone, her eyes failing to catch what might be lurking just beyond the light's reach.",
+   "created": [
+    "Dark Cave"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h54",
+   "source": "20261211-175643-dev135-new compass-shore s2 p1",
+   "here": "Cliff Foot",
+   "input": "We walk along the shore path toward the old ferry landing.",
+   "beat": "The party trudges along the narrow shingle path, their boots slipping on wet stones. The cold rain turns the salt spray into a freezing mist that clings to their clothes. Bram keeps a steady pace, his eyes scanning the treeline for movement, while Mira huddles into her cloak, cursing the dampness of the coast.",
+   "created": [
+    "Old Ferry Landing"
+   ],
+   "label": "moved"
+  },
+  {
+   "id": "h55",
+   "source": "20261211-175643-dev135-new compass-shore s2 p4",
+   "here": "Cliff Foot",
+   "input": "Mira asks whoever is here what they know about the cave above the beach.",
+   "beat": "Mira's voice carries over the rhythmic crash of the waves, her question swallowed by the wind. A moment later, a raspy, wet cough responds from the shadows of the pine woods just above the beach. A man, shivering and huddled under a lean-to of driftwood, peers out at them with wide, fearful eyes.",
+   "created": [
+    "Driftwood Shelter"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h56",
+   "source": "20261211-175643-dev135-new compass-trouble s2 p8",
+   "here": "Cliff Foot",
+   "input": "Bram shouts up at the cave mouth.",
+   "beat": "Bram’s voice booms against the slick cliff face, echoing sharply before being swallowed by the sound of the crashing waves. For a long moment, there is only the rhythmic thrum of the tide and the patter of rain. Then, a low, rhythmic scraping sound—like stone grinding on stone—drifts down from the cave mouth, followed by a heavy, wet thud.",
+   "created": [
+    "Cave Mouth Ledge"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h60",
+   "source": "20261211-214647-dev180-head bell-canals s2 p4",
+   "here": "Saint Orla's Steps",
+   "input": "We hire a gondola to the customs house.",
+   "beat": "Ysolde's calm composure and steady gaze win over the gondolier, who agrees to a reasonable fare. Fenn digs through his patched coat, producing just enough coin to cover the transit. The gondolier gestures toward a sleek, black-lacquered vessel bobbing in the fog.",
+   "created": [
+    "Customs House"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h64",
+   "source": "20261211-214647-dev180-head bell-night s3 p12",
+   "here": "Saint Orla's Steps",
+   "input": "At dawn we report to the chapel keeper.",
+   "beat": "The morning drizzle turns into a heavy, grey mist as the party approaches the chapel's heavy oak doors. Ysolde spots a small, weathered wooden door tucked beside the main entrance, which is slightly ajar, suggesting someone is inside. Fenn scans the perimeter of the stone steps but sees nothing through the gloom but swirling fog and damp masonry.",
+   "created": [
+    "Chapel Interior"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h65",
+   "source": "20261211-214647-dev180-head compass-trouble s2 p3",
+   "here": "Cliff Foot",
+   "input": "Mira sings a loud sea shanty to see who comes.",
+   "beat": "Mira’s voice rings out, surprisingly strong despite the damp, carrying a raucous tune over the rhythmic crashing of the waves. The song echoes off the slick black cliffs, and for a moment, the only response is the crying of a distant gull. Then, a low, rhythmic thudding sound answers from the dark mouth of the cave above, like a heavy staff striking stone.",
+   "created": [
+    "Cave Mouth"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h66",
+   "source": "20261211-214647-dev180-head compass-trouble s3 p6",
+   "here": "Cliff Foot",
+   "input": "We dig in the shingle at the foot of the cliff for buried treasure.",
+   "beat": "Mira sifts through the wet, freezing pebbles, but her fingers find nothing but smooth stones and salt-crusted shells. Bram heaves a heavy, barnacle-encrusted slab of granite aside with a grunt of effort. Beneath the stone, a rusted iron ring protrudes from the mud, attached to a rotting wooden hatch.",
+   "created": [
+    "Hidden Cellar"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h69",
+   "source": "20261211-214647-dev180-head greyhollow-descent s2 p10",
+   "here": "The Wide Passage",
+   "input": "We search the room beyond.",
+   "beat": "Hilde pokes at the smashed pottery in the alcoves, but finds nothing but dust and old disappointment. Pip, however, catches a sudden movement in the gloom; a narrow, vertical fissure in the ceiling reveals a hidden ventilation shaft, and the faint, rhythmic dripping of water echoes from a side passage just out of the torchlight.",
+   "created": [
+    "The Dripping Fissure",
+    "The Damp Nook"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h70",
+   "source": "20261211-214647-dev180-head greyhollow-descent s3 p10",
+   "here": "The Descent",
+   "input": "We search the room beyond.",
+   "beat": "Hilde's keen eyes catch a subtle irregularity in the masonry where the stairs meet the wall, revealing a hairline fracture in the ancient stone. Pip, however, stares blindly into the oppressive shadows of the side-passage, his breath coming in shallow, uneven gasps as he misses the shape shifting just beyond his torchlight. The silence of the descent feels heavier now, pressing against their ears like deep water.",
+   "created": [
+    "Hidden Niche"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h71",
+   "source": "20261211-214647-dev180-head greyhollow-trouble s2 p7",
+   "here": "The Broken Gate",
+   "input": "Pip tries to ride a mine cart down the tunnel.",
+   "beat": "Pip leaps onto the rusted iron frame of a mine cart just as it begins to roll. He balances precariously, steering the heavy vehicle with a frantic, joyful grin as it picks up speed. The cart clatters violently against the tracks, its wheels screaming in the dark, while Hilde watches from the shadows with wide, terrified eyes.",
+   "created": [
+    "The Iron Track"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h73",
+   "source": "20261211-214647-dev180-new bell-canals s3 p9",
+   "here": "Fish Market",
+   "input": "Fenn watches for anyone who reacts badly to our questions.",
+   "beat": "Fenn's eyes dart through the crowd, tracking the subtle shifts in the market's rhythm. While most vendors ignore the travelers, a man in a grease-stained apron pauses mid-sentence when Ysolde's name is mentioned, his eyes darting toward the Salty Gull crew. He quickly turns his back and hurries toward the docks, leaving a heavy, rectangular shadow behind him.",
+   "created": [
+    "Docks Edge"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "h78",
+   "source": "20261211-214647-dev180-new compass-shore s2 p1",
+   "here": "Cliff Foot",
+   "input": "We walk along the shore path toward the old ferry landing.",
+   "beat": "The pair trudges along the narrow path between the slick cliff and the rising tide. Mira pulls her cloak tight against the biting spray, while Bram keeps a steady pace, his eyes scanning the dense pines for any movement. The sound of the waves crashing against the shingle is the only thing drowning out their quiet grumbling.",
+   "created": [
+    "Old Ferry Landing"
+   ],
+   "label": "moved"
+  },
+  {
+   "id": "h79",
+   "source": "20261211-214647-dev180-new compass-shore s3 p1",
+   "here": "Cliff Foot",
+   "input": "We walk along the shore path toward the old ferry landing.",
+   "beat": "The two travelers trudge through the wet shingle, their boots squelching in the mud and salt spray. Mira pulls her cloak tighter against the biting wind, muttering about the indignity of being soaked. Bram remains silent, his eyes scanning the dark line of pines for any movement that doesn't belong.",
+   "created": [
+    "Old Ferry Landing"
+   ],
+   "label": "moved"
+  },
+  {
+   "id": "h80",
+   "source": "20261211-214647-dev180-new greyhollow-trouble s2 p6",
+   "here": "The Sunken Vestibule",
+   "input": "We split up to cover more ground.",
+   "beat": "Hilde tries to creep toward the pillars, but her heavy plate armor clanks loudly against the stone rubble with every step. Pip, however, moves like a shadow, slipping through the darkness to find a narrow opening behind a fallen pillar. The rhythmic pulsing of the blue runes seems to grow louder in the sudden silence of the room.",
+   "created": [
+    "Narrow Crevice"
+   ],
+   "label": "stay"
+  }
+ ]
+}

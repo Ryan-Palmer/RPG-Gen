@@ -1,0 +1,308 @@
+{
+ "about": "#182 blind move set (12 Dec): 32 items written by a subagent that never opened the repository (no prompts, code or main sets), from a brief giving only the labels' meaning and the mix. Labels: stay | new | enter:<created name>. Frozen: change only in its own commit.",
+ "items": [
+  {
+   "id": "b01",
+   "here": "the shingle beach below the cliffs",
+   "input": "We look along the cliffs for shelter from the rain.",
+   "beat": "Kell shades his eyes against the driving rain and sweeps the cliff face. Halfway along, a dark sea cave gapes above the tideline, and beyond it a goat track zigzags up the rock. Mira points at both, but nobody moves yet; the surf is still hammering the shingle at their boots.",
+   "created": [
+    "the sea cave",
+    "the goat track"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "b02",
+   "here": "the canal quay by the fish market",
+   "input": "Tamsin asks the boatman about the customs house.",
+   "beat": "The boatman spits into the green water and jerks his thumb across the canal, where the customs house squats in the fog with its lamps still lit. Tamsin thanks him and counts out two coppers for a crossing at dawn. Orrin leans on a mooring post beside her, watching the shuttered windows over the water.",
+   "created": [
+    "the customs house"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "b03",
+   "here": "the collapsed dwarven gatehall",
+   "input": "Vex holds up the lantern and studies the side passage.",
+   "beat": "Vex lifts the lantern and its light crawls into a narrow side passage cut with old runes. She peers deeper into it, past a rusted portcullis, and catches the glint of a flooded stair going down. Bree and Hollis wait at her shoulder among the fallen pillars of the gatehall.",
+   "created": [
+    "the side passage",
+    "the flooded stair"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "b04",
+   "here": "the clearing in the pine forest",
+   "input": "We listen for the woodcutter's hut.",
+   "beat": "Somewhere to the north an axe knocks, slow and steady, and Ash catches the smell of smoke from a woodcutter's hut hidden among the pines. Juno kneels to tighten her boot laces. They agree to make for the sound once the light is better.",
+   "created": [
+    "the woodcutter's hut"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "b05",
+   "here": "the high saddle of the mountain pass",
+   "input": "Pell scouts the ruined watchtower from where we are.",
+   "beat": "From the saddle Pell lies flat on the cold rock and studies the ruined watchtower on the next spur through a crack in the boulders. A rope bridge sways between the spur and the pass, half its planks gone. Sorrel crouches behind him, keeping the mules quiet.",
+   "created": [
+    "the ruined watchtower",
+    "the rope bridge"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "b06",
+   "here": "the village square",
+   "input": "We knock at the temple door.",
+   "beat": "Doran raps three times on the iron-studded door of the little temple at the edge of the square. No one answers. Through a gap in the shutters Mira sees candles burning before an empty altar, and the three of them wait on the steps while the bell above them stays silent.",
+   "created": [
+    "the temple"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "b07",
+   "here": "the chapel steps on the canal",
+   "input": "We try the chapel crypt gate.",
+   "beat": "The crypt gate beneath the chapel is chained, and the padlock is newer than the hinges. Orrin heaves at it until his knuckles whiten, but it does not give an inch. Tamsin hears water lapping somewhere inside the crypt and pulls him back onto the steps.",
+   "created": [
+    "the chapel crypt"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "b08",
+   "here": "the mine cart junction",
+   "input": "Hollis sends his ferret down the vent shaft.",
+   "beat": "Hollis lets the ferret slip from his sleeve and it vanishes into a vent shaft in the wall, its bell tinkling fainter and fainter. Beyond the junction an old smelting hall glows faintly orange. Vex and Bree keep watch on the rails while they wait for the little creature to come back.",
+   "created": [
+    "the vent shaft",
+    "the smelting hall"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "b09",
+   "here": "the cliff path above the cove",
+   "input": "We consider going down to the smugglers' landing.",
+   "beat": "Below them a slick stone stair drops to a smugglers' landing where a rowing boat knocks against the rocks. Juno counts the steps and frowns at the green weed on them. Ash says they should wait until the tide turns, and they huddle under their cloaks at the top of the path.",
+   "created": [
+    "the smugglers' landing"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "b10",
+   "here": "the ford at the forest's edge",
+   "input": "Sorrel climbs a tree to look for the charcoal burners' camp.",
+   "beat": "Sorrel shins up a tall pine and from its crown spots the smoke of a charcoal burners' camp a mile upstream, and closer, a hunter's blind on the far bank. She calls the news down to Pell, who is filling the waterskins at the ford, and starts to climb back down.",
+   "created": [
+    "the charcoal burners' camp",
+    "the hunter's blind"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "b11",
+   "here": "the rainy headland",
+   "input": "Kell climbs down the rocks to see what washed up.",
+   "beat": "Kell picks his way down the wet rocks alone, slipping twice, while Mira and Doran keep the lantern lit up on the headland. At the waterline he finds a broken figurehead tangled in kelp and waves the light up at them.",
+   "created": [],
+   "label": "stay"
+  },
+  {
+   "id": "b12",
+   "here": "the bell tower landing",
+   "input": "We pack our gear and get ready to head out at first light.",
+   "beat": "Tamsin rolls the blankets tight while Orrin oils his crossbow and checks every bolt. They set their packs by the landing door and sit down to wait for the fog to grey with morning.",
+   "created": [],
+   "label": "stay"
+  },
+  {
+   "id": "b13",
+   "here": "the foot of the shattered stairway",
+   "input": "Bree tries to climb the broken stairway.",
+   "beat": "Bree jumps for the lowest surviving step and gets a hand on it, but the stone crumbles and she drops back in a shower of grit. Hollis catches her arm before she hits the floor. Above them the stairway climbs into darkness, out of reach.",
+   "created": [],
+   "label": "stay"
+  },
+  {
+   "id": "b14",
+   "here": "the harbour wall",
+   "input": "We watch the fishing boat head out.",
+   "beat": "The fishing boat they hired swings out past the harbour mouth with its brown sail filling, carrying their letter to the abbey. Ash and Juno stand on the wall until it is only a smudge in the rain, then turn their collars up against the wind.",
+   "created": [],
+   "label": "stay"
+  },
+  {
+   "id": "b15",
+   "here": "the shepherd's fold on the pass",
+   "input": "Pell goes ahead alone to check the snow bridge.",
+   "beat": "Pell roped himself to nothing and walked out along the ridge toward the snow bridge, testing each step with his staff. Sorrel and the mules remained at the fold, sheltering behind the dry-stone wall, watching his small dark shape against the white.",
+   "created": [],
+   "label": "stay"
+  },
+  {
+   "id": "b16",
+   "here": "the innyard",
+   "input": "We talk about riding to the old mill tomorrow.",
+   "beat": "Over a jug of cider Doran argues for the old road and Mira for the river path, and Kell settles it by flipping a coin. The river path, then, in the morning. They go on drinking in the innyard as the lamps are lit.",
+   "created": [],
+   "label": "stay"
+  },
+  {
+   "id": "b17",
+   "here": "the cliff-top chapel ruin",
+   "input": "We follow the path down toward the village.",
+   "beat": "Rain sheets across the headland as Kell leads the way down the muddy path, Mira and Doran close behind with their hoods up. The chapel ruin sinks out of sight behind the gorse, and the lights of the village are still a long way below.",
+   "created": [],
+   "label": "new"
+  },
+  {
+   "id": "b18",
+   "here": "the customs house steps",
+   "input": "We tail the clerk through the streets.",
+   "beat": "The clerk tucks his ledger under his arm and hurries off into the fog, and Tamsin and Orrin slip after him at a careful distance. Over one hump-backed bridge, down an alley of dripping washing, they keep the bobbing of his lantern just in sight.",
+   "created": [],
+   "label": "new"
+  },
+  {
+   "id": "b19",
+   "here": "the throne hall of the dwarven ruin",
+   "input": "We take the spiral stair down.",
+   "beat": "One by one they squeeze through the gap behind the throne and start down the spiral stair, Vex first with the lantern, then Bree, then Hollis counting steps under his breath. After two hundred the air turns warm and smells of sulphur, and still the stair winds on.",
+   "created": [],
+   "label": "new"
+  },
+  {
+   "id": "b20",
+   "here": "the jetty",
+   "input": "We row out into the bay.",
+   "beat": "Ash pushes off from the jetty and Juno bends to the oars. The little boat rises over the first swell and slaps down into the trough, spray stinging their faces, while the jetty and its lantern shrink to a pinprick behind them.",
+   "created": [],
+   "label": "new"
+  },
+  {
+   "id": "b21",
+   "here": "the pine clearing",
+   "input": "We push on deeper into the forest.",
+   "beat": "They push on deeper into the forest, Sorrel breaking the way through the bracken and Pell leading the mule behind. The pines close overhead until the clearing is only a pale gap behind them, then nothing at all.",
+   "created": [],
+   "label": "new"
+  },
+  {
+   "id": "b22",
+   "here": "the village well",
+   "input": "We follow the miller's boy to his house.",
+   "beat": "The miller's boy grabs Doran's sleeve and tugs, and all three of them trot after him past the forge and the pond. By the time the well is out of sight he is still running ahead, calling for them to hurry.",
+   "created": [],
+   "label": "new"
+  },
+  {
+   "id": "b23",
+   "here": "the storm beach",
+   "input": "We run for the cave.",
+   "beat": "Lightning splits the sky and they sprint across the shingle for the cave mouth at the cliff's foot. Kell ducks in first, then Mira dragging Doran by the wrist, and the three of them collapse against the dry back wall of the Gullet Cave, dripping, while the storm roars outside.",
+   "created": [
+    "the Gullet Cave"
+   ],
+   "label": "enter:the Gullet Cave"
+  },
+  {
+   "id": "b24",
+   "here": "the fog-bound bridge",
+   "input": "We duck into the chapel to get out of sight.",
+   "beat": "Hearing boots on the cobbles, Tamsin shoves open the side door of Saint Mara's Chapel and pulls Orrin in after her. They crouch together between the pews in the incense-thick dark as the watchmen tramp by outside. A narrow belfry ladder rises behind the altar.",
+   "created": [
+    "Saint Mara's Chapel",
+    "the belfry ladder"
+   ],
+   "label": "enter:Saint Mara's Chapel"
+  },
+  {
+   "id": "b25",
+   "here": "the flooded gallery",
+   "input": "We wade through to the dry chamber Bree spotted.",
+   "beat": "Waist-deep in black water, they hold their packs over their heads and wade toward the far arch. Hollis hauls himself up the last step, reaches down for Bree and then Vex, and soon all three stand dripping in the Brewers' Vault among shattered kegs taller than a man.",
+   "created": [
+    "the Brewers' Vault"
+   ],
+   "label": "enter:the Brewers' Vault"
+  },
+  {
+   "id": "b26",
+   "here": "the forest road",
+   "input": "We knock at the woodcutter's hut and go in.",
+   "beat": "A woman with a bad squint opens the door of the woodcutter's hut and, after a long look, waves them inside. Ash and Juno take the bench by the fire while she ladles out stew, and the wind moans in the chimney. Out the back window a woodshed leans against the pines.",
+   "created": [
+    "the woodcutter's hut",
+    "the woodshed"
+   ],
+   "label": "enter:the woodcutter's hut"
+  },
+  {
+   "id": "b27",
+   "here": "the rope bridge on the pass",
+   "input": "We cross the bridge to the watchtower.",
+   "beat": "Plank by plank they cross, Pell testing each board, Sorrel coaxing the mule. On the far side the gate of the ruined watchtower hangs off one hinge, and they lead the animal through it into the roofless keep, where old cookfire ashes lie cold on the flags.",
+   "created": [
+    "the ruined watchtower"
+   ],
+   "label": "enter:the ruined watchtower"
+  },
+  {
+   "id": "b28",
+   "here": "the market street",
+   "input": "We go into the Drowned Hound for a drink.",
+   "beat": "Doran shoulders through the low door of the Drowned Hound and the others follow him into a fug of pipe smoke and wet wool. Mira finds a corner table under a fishing net hung with glass floats while Kell goes to the bar for three ales.",
+   "created": [
+    "the Drowned Hound"
+   ],
+   "label": "enter:the Drowned Hound"
+  },
+  {
+   "id": "b29",
+   "here": "the sea cave mouth",
+   "input": "We climb the goat track up to the moor.",
+   "beat": "Kell, Mira and Doran scramble up the goat track hand over hand, the rain at their backs. Halfway up they pass a shepherd's bothy wedged into the rock, its door banging in the wind, and they keep climbing toward the moor without stopping.",
+   "created": [
+    "the shepherd's bothy"
+   ],
+   "label": "new"
+  },
+  {
+   "id": "b30",
+   "here": "the customs house",
+   "input": "We pole a punt down the canal to the old docks.",
+   "beat": "Orrin poles the punt out from the customs house while Tamsin crouches in the bow with a shuttered lantern. They slide beneath a footbridge and past the barred watergate of the Guild Granary, and the old docks are still somewhere ahead in the murk.",
+   "created": [
+    "the Guild Granary"
+   ],
+   "label": "new"
+  },
+  {
+   "id": "b31",
+   "here": "the dwarven forge hall",
+   "input": "We take the east tunnel toward the surface.",
+   "beat": "Vex leads them into the east tunnel, Bree and Hollis close behind. Fifty paces on, a doorway on the left opens onto a mushroom grotto that glows a faint blue, but Vex shakes her head and they go on up the sloping tunnel, feeling the air grow colder.",
+   "created": [
+    "the mushroom grotto"
+   ],
+   "label": "new"
+  },
+  {
+   "id": "b32",
+   "here": "the village green",
+   "input": "We head out on the road to the abbey.",
+   "beat": "Ash and Juno set off down the road with the green behind them. At the crossroads a hanging-tree creaks over a wayside shrine, and Juno leaves a coin there without breaking stride. The road climbs on into the hills toward the abbey, still hours away.",
+   "created": [
+    "the wayside shrine"
+   ],
+   "label": "new"
+  }
+ ]
+}
