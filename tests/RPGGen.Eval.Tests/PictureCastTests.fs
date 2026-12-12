@@ -94,6 +94,22 @@ let tests =
               Expect.equal (repeat.Traps.Right, repeat.Traps.Missed, repeat.Traps.Wrong) (0, 3, 6) "traps"
           }
 
+          testTask "the confirmation set (blind labels) loads, and the name match scores 88 of 99 on it" {
+              let confirm =
+                  PictureCast.load (Path.Combine(Program.repoRoot, "evals", "labelled", "cast-confirm.json"))
+
+              let confirmStories = PictureCast.stories Program.repoRoot confirm |> Result.defaultWith failwith
+
+              Expect.isEmpty (confirm |> List.collect (PictureCast.problems confirmStories)) "problems"
+              Expect.hasLength confirm 99 "items"
+
+              let cases = confirm |> List.map (PictureCast.case confirmStories >> Result.defaultWith failwith)
+
+              let! outcomes = PictureCast.run PictureCast.byName cases 1
+              let natural = (PictureCast.summarise outcomes).Repeats.Head.Natural
+              Expect.equal (natural.Right, natural.Missed, natural.Wrong) (88, 10, 1) "right, missed, wrong"
+          }
+
           testTask "the question arm runs on the whole set with a canned model: one question per person, both orders" {
               let cases = items.Value |> List.map caseOf
 

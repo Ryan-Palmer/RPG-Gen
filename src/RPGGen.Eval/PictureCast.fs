@@ -50,6 +50,7 @@ let sourceFile (repoRoot: string) (source: string) =
     match source with
     | "images" -> Ok(Path.Combine(repoRoot, "evals", "images", "dev.jsonl"))
     | "dev" -> Ok(Path.Combine(repoRoot, "evals", "cast", "dev.jsonl"))
+    | "confirm" -> Ok(Path.Combine(repoRoot, "evals", "cast", "confirm.jsonl"))
     | other -> Error $"unknown source '{other}'"
 
 /// Every source's stories: (source, scenario, seed) -> pages in order.
@@ -258,6 +259,7 @@ let summarise (outcomes: Outcome list) =
 let write
     (folder: string)
     (runId: string)
+    (set: string)
     (arm: string)
     (settings: 'settings)
     (model: 'model)
@@ -274,7 +276,7 @@ let write
 
     let report =
         {| RunId = runId
-           Set = "cast"
+           Set = set
            Arm = arm
            Settings = settings
            Model = model

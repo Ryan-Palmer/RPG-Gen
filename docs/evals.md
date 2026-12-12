@@ -1347,9 +1347,15 @@ disagreed people only), in play mode. Its tally is scored like the two arms abov
 6. on the **confirmation set**, natural `Errors` ≤ the name match's.
 
 Why a confirmation set: the 29 disagreements were read before the tiebreaker was written, so a pass on the
-frozen set alone may be fitted to it. The confirmation set is the seed 3 pages of the same dev run
-(`dice7-dev-head`), plus `dice7-dev-new` seeds 1-2. It is frozen as `evals/labelled/cast-confirm.json` and
-labelled blind (shot and people only, no arm's answer), in its own commit before any tiebreaker run.
+frozen set alone may be fitted to it. The confirmation set is frozen as `evals/labelled/cast-confirm.json` and
+labelled blind (shot and people only, no arm's answer), in its own commit before any tiebreaker run. Its
+source changed before any labelling (12 Dec): the dice7 runs named first were deleted with their worktree. It
+is now the 99 turn pages with someone outside the standing party in seeds 1-2 of `20261211-214647-dev180-head`
+(v2 bbd07e6), frozen as `evals/cast/confirm.jsonl` (`Source: confirm`), 110 people. One blind labeller (Opus)
+wrote every label, and none was changed (Shown 34, Absent 52, Either 24). Run it with `cast --set confirm`.
+The name match there, `20261212-110440-183-confirm-base`: 88/99 right, Missed 10, Wrong 1, Errors 11. Most
+misses are people the shot describes without naming them ("a shambling, pale zombie"), so the set is harder for
+the name match than the frozen set is.
 `Seconds` p95 above 2.5 s per page goes to Ryan; it is not a fail. Every disagreed person is listed with the
 result.
 

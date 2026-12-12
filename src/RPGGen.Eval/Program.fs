@@ -207,13 +207,20 @@ let askLabelled (args: string list) =
 let pictureCast (args: string list) =
     task {
         let label = flag "--label" args |> Option.defaultValue "cast"
+        let set = flag "--set" args |> Option.defaultValue "cast"
         let ask = List.contains "--ask" args
 
         let rule, arm =
             if List.contains "--both" args then Pipeline.Both, "both" else Pipeline.QuestionOnly, "ask"
 
         let repeats = if ask then flag "--repeats" args |> Option.map int |> Option.defaultValue 2 else 1
-        let items = PictureCast.load (Path.Combine(repoRoot, "evals", "labelled", "cast.json"))
+        // `--set confirm`: the blind confirmation set (docs/evals.md "Tiebreaker").
+        let setFile =
+            match flag "--set" args with
+            | Some "confirm" -> "cast-confirm.json"
+            | _ -> "cast.json"
+
+        let items = PictureCast.load (Path.Combine(repoRoot, "evals", "labelled", setFile))
 
         match PictureCast.stories repoRoot items with
         | Error error ->
@@ -259,6 +266,7 @@ let pictureCast (args: string list) =
                                 PictureCast.write
                                     folder
                                     runId
+                                    set
                                     arm
                                     (Some(ModelGuard.recorded mode))
                                     (Some model)
@@ -268,7 +276,7 @@ let pictureCast (args: string list) =
                         task {
                             printfn "cast run %s: %d items, name match" runId items.Length
                             let! outcomes = PictureCast.run PictureCast.byName cases 1
-                            return PictureCast.write folder runId "name" None None outcomes
+                            return PictureCast.write folder runId set "name" None None outcomes
                         }
 
                 printfn "\n%s" (JsonSerializer.Serialize(summary, Runner.reportOptions))
