@@ -1648,7 +1648,7 @@ let plotter =
       ""
       "- A secret is a truth about this world that the players do not know yet and that would change what they do. Truth: one plain sentence. Clues: two or three different ways to learn of it. A clue is one sentence saying what the party would see, hear, find or be told; it points toward the truth and never states it. Where: the place, person or thing in the state that holds the clue (AtPlace, WithPerson or OnThing, by id), or Anywhere with how it reaches the party. Put the clues of one secret in different spots, at least one of them where the party is now or will soon be. Never on a party member."
       "- A clock is someone's plan, or a danger, that moves on by itself while the party does other things. Name: a few words. Owner: the id of the non-player whose plan it is, or nobody for a danger that is no one's plan. Wants: what the owner is after, in one sentence. Steps: three to five things that happen in order if nobody stops them, one sentence each, each leaving signs the party could later come upon; the last step is the outcome the party would want to prevent. Pace: Fast, Steady or Slow."
-      "- The scene is the question that the party's present situation raises: one sentence ending in a question mark, which play can settle within a few pages. Endings: two to four different ways it could be settled, a few words each, at least one of them bad for the party."
+      "- The scene is what the party is in the middle of right now, in the place where they are: one question about the next few minutes of the story, ending in a question mark. It is not the quest and not the whole adventure: whatever the party does, it has its answer within three or four pages. Endings: two to four different ways it could be settled, a few words each, at least one of them bad for the party."
       ""
       "Use only people, places and things that are in the state, by the ids in [brackets]. Build on what has already happened and never contradict it. Keep to the world's tone and limits. Do not repeat anything already in your notebook." ]
     |> String.concat "\n"
@@ -1780,17 +1780,26 @@ let private pageQuestion
           yield! lines
           yield $"Answer with one word: {words}." ]
 
-/// The scene check: is the scene's question settled by the page? Asked after each turn page while a scene is open.
+/// The scene check: is the scene over after the page? Asked after each turn page while a scene is open. Reworded on
+/// 12 Dec: the first wording ("answered only when the story plainly settles it") missed 4 of 7 finished scenes at
+/// every threshold (spikes/phase6/notebook_odds_20261212.txt) and answered on 0 of 118 passive pages. It missed
+/// scenes settled badly, settled by a choice, or left behind. The scene's endings are now shown too.
 let sceneRule =
-    "You help run a D&D storybook game. A scene's question is answered only when the story plainly settles it, one way or the other; progress, plans and hints are not an answer."
+    "You help run a D&D storybook game. A scene is over when its question has its answer, good or bad: the party did the thing or chose the other way, one of the scene's endings has come, or the story has moved past the question. A step toward an answer, a plan or a hint is not an answer."
 
 let sceneQuestion (scene: Scene) (input: string) (beat: string) (order: string list) =
+    // The plotter often ends an ending with a full stop: none inside the list.
+    let endings =
+        match scene.Endings |> List.map _.TrimEnd('.', ' ') |> List.filter ((<>) "") with
+        | [] -> ""
+        | ways -> " It can end: " + String.concat "; " ways + "."
+
     pageQuestion
-        $"Scene question: {scene.Question}"
+        $"Scene question: {scene.Question}{endings}"
         input
         beat
-        "Is the scene's question answered now?"
-        "what happened plainly settles the question"
+        "Is this scene over now?"
+        "the question has its answer, or the story has moved past it"
         "the question is still open"
         order
 

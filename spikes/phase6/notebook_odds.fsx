@@ -10,9 +10,16 @@
 // YES share reaches the threshold): YES accepted is right, NO accepted is wrong. Notebook.threshold is 0.8 until this
 // run says otherwise.
 // Build first (dotnet build RPGGen.slnx), then:
-//   dotnet fsi spikes/phase6/notebook_odds.fsx [dry] [scene|clue|hinder]
-//     dry    load the cases and print counts and each question once; no model calls
-//     kind   only that kind's cases
+//   dotnet fsi spikes/phase6/notebook_odds.fsx [dry] [scene|clue|hinder] [confirm] [old]
+//     dry      load the cases and print counts and each question once; no model calls
+//     kind     only that kind's cases
+//     confirm  the scene confirmation set (12 Dec): notebook_scene_confirm.json, 71 real pages of
+//              20261212-192721-nb-dev-new and 20261212-184303-nb-long-new with the scene the plotter wrote for them
+//              and its endings, labelled by hand before any run of the reworded scene check. 41 are pages 4 and 9 of
+//              seeds 2 and 3 (dev) and pages 6, 12, 18, 24 of seed 2 (long); 30 are pages on which the party moved
+//              while a scene was open (chosen to find finished scenes). The 17 scene cases of notebook_cases.json
+//              are the tuning set from now on.
+//     old      the scene check as it was until 12 Dec (kept below), for a comparison on the same cases
 #load "../refs.fsx"
 
 open System
@@ -25,6 +32,8 @@ open RPGGen.Engine
 
 let arguments = fsi.CommandLineArgs |> Array.toList |> List.tail
 let dry = arguments |> List.contains "dry"
+let confirm = arguments |> List.contains "confirm"
+let old = arguments |> List.contains "old"
 let kinds = [ "scene"; "clue"; "hinder" ]
 
 let wanted =
@@ -36,6 +45,8 @@ type Case =
     { Kind: string
       Source: string
       Fact: string
+      /// A scene's endings (the confirmation set); absent in notebook_cases.json.
+      Endings: string list
       Next: string
       Input: string
       Beat: string
@@ -44,18 +55,44 @@ type Case =
 
 let cases =
     JsonSerializer.Deserialize<Case list>(
-        File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, "notebook_cases.json")),
+        File.ReadAllText(
+            Path.Combine(
+                __SOURCE_DIRECTORY__,
+                (if confirm then "notebook_scene_confirm.json" else "notebook_cases.json")
+            )
+        ),
         JsonSerializerOptions(PropertyNameCaseInsensitive = true)
     )
     |> List.filter (fun case -> List.contains case.Kind wanted)
 
+/// A missing Endings field reads as null: an empty list.
+let endingsOf (case: Case) = case.Endings |> box |> Option.ofObj |> Option.map unbox<string list> |> Option.defaultValue []
+
+/// The scene check as it was until 12 Dec (Prompts.sceneRule and sceneQuestion at cf34005), for `old`.
+let oldSceneRule =
+    "You help run a D&D storybook game. A scene's question is answered only when the story plainly settles it, one way or the other; progress, plans and hints are not an answer."
+
+let oldSceneQuestion (question: string) (input: string) (beat: string) (order: string list) =
+    let options =
+        Map [ "YES", "what happened plainly settles the question"; "NO", "the question is still open" ]
+
+    String.concat
+        "\n"
+        [ yield $"Scene question: {question}"
+          yield $"The player wrote: {input}"
+          yield $"What happened: {beat}"
+          yield "Is the scene's question answered now?"
+          yield! order |> List.map (fun word -> $"{word}: {options[word]}")
+          yield $"""Answer with one word: {String.Join(", ", order)}.""" ]
+
 /// The agent's name, the rule and the question for an option order, built by the app's own functions.
 let asked (case: Case) =
     match case.Kind with
+    | "scene" when old -> "scenecheck", oldSceneRule, oldSceneQuestion case.Fact case.Input case.Beat
     | "scene" ->
         let scene: Scene =
             { Question = case.Fact
-              Endings = []
+              Endings = endingsOf case
               Began = 0 }
 
         "scenecheck", Prompts.sceneRule, Prompts.sceneQuestion scene case.Input case.Beat
