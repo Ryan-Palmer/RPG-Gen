@@ -499,6 +499,19 @@ let overall (runs: StoryRun list) =
            Secrets = total _.Notebook.Secrets
            SecretLeaks = ratio (total _.Notebook.SecretLeakPages) (total _.Pages)
            NoteEchoes = ratio (total _.Notebook.NoteEchoPages) (total _.Pages) |}
+       // Sticky DCs (#135; docs/evals.md "Sticky DCs"): information only; all 0 before #135.
+       Sticky =
+        {| TargetQuestions = total _.Sticky.TargetQuestions
+           AgainstChecks = total _.Sticky.AgainstChecks
+           TiedThings = total _.Sticky.TiedThings
+           TiedWays = total _.Sticky.TiedWays
+           TiedPlaces = total _.Sticky.TiedPlaces
+           TiedPeople = total _.Sticky.TiedPeople
+           DcsSet = total _.Sticky.DcsSet
+           DcsKept = total _.Sticky.DcsKept
+           DcsChanged = total _.Sticky.DcsChanged
+           DcsForgotten = total _.Sticky.DcsForgotten
+           Retries = total _.Sticky.Retries |}
        // Soak (#32; docs/evals.md "Soak"): information only. Full windows pooled by position; drift = last - first.
        Soak =
         (let full =
@@ -812,6 +825,22 @@ let rescore (folder: string) (output: string) =
             notebook.SecretLeaks.Hits
             notebook.SecretLeaks.Of
             notebook.NoteEchoes.Hits
+
+        let sticky = rescored.Overall.Sticky
+
+        printfn
+            "  sticky DCs: target questions %d, %d checks tied (things %d, ways %d, the place %d, people and creatures %d), DCs set %d, kept %d (changed %d), forgotten %d, retries %d"
+            sticky.TargetQuestions
+            sticky.AgainstChecks
+            sticky.TiedThings
+            sticky.TiedWays
+            sticky.TiedPlaces
+            sticky.TiedPeople
+            sticky.DcsSet
+            sticky.DcsKept
+            sticky.DcsChanged
+            sticky.DcsForgotten
+            sticky.Retries
 
         let recall = rescored.Overall.Recall
 
