@@ -281,20 +281,27 @@ let dyingNear (world: World) (actor: Character) =
     |> List.filter (fun character ->
         character.Id <> actor.Id && character.Location = actor.Location && DeathSaves.rolling character)
 
-let stabilise (world: World) (actor: Character) (words: string) (roll: RollResult) =
+/// `answer` is the tend question's answer (#181, asked when two or more are dying here): the one it names, or nobody
+/// for no single one. Without it, the one the words name.
+let stabiliseWith (answer: RulingAnswer option) (world: World) (actor: Character) (words: string) (roll: RollResult) =
     match roll with
     | Checked(_, SkillCheck Medicine, _, _, true) ->
         let dying = dyingNear world actor
 
         let named =
-            dying
-            |> List.filter (fun character -> Cues.namesSomeone character.Name (Id.character character.Id) words)
+            match answer with
+            | Some(TendAnswer tended) -> dying |> List.filter (fun character -> Some character.Id = tended)
+            | _ ->
+                dying
+                |> List.filter (fun character -> Cues.namesSomeone character.Name (Id.character character.Id) words)
 
-        match named, dying with
-        | [ one ], _
-        | [], [ one ] -> [ DeathSaveRolled(one.Id, DeathSaves.stable) ]
+        match answer, named, dying with
+        | _, [ one ], _
+        | None, [], [ one ] -> [ DeathSaveRolled(one.Id, DeathSaves.stable) ]
         | _ -> []
     | _ -> []
+
+let stabilise world actor words roll = stabiliseWith None world actor words roll
 
 /// Gentle difficulty (#154): every party member dying in `world` (Down, not Stable) becomes Stable, with no die. A
 /// Stable member wakes as the rules allow (healing, a rest); damage while Down still counts as for anyone Stable.

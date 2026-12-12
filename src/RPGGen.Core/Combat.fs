@@ -611,6 +611,8 @@ module Combat =
             Dodgers: Set<CharacterId>
             /// Who stood up from Prone at the start of their turn this round (#87): half their movement is spent.
             Stood: Set<CharacterId>
+            /// The rulings' focused questions' answers for this round's orders (#181).
+            Answers: RulingAnswers
         }
 
     let private add (state: State) roll events =
@@ -835,6 +837,7 @@ module Combat =
         let world = state.Outcome.World
         let actor = world.Characters[attacker.Id]
         let rng = streamOf attacker.Id
+        let answer = RulingAnswers.tryFind state.Answers order
 
         match order.Kind with
         // A flee spends the turn heading for the exit; the party leaves at the round's end (`leave`).
@@ -876,7 +879,7 @@ module Combat =
                 state
                 roll
                 (inspired
-                 @ Decide.stabilise world actor (order.Intent + " " + reason) roll
+                 @ Decide.stabiliseWith answer world actor (order.Intent + " " + reason) roll
                  @ Decide.breakFree actor roll)
         | Contest(check, opponentId, opposing) ->
             match world.Characters.TryFind opponentId with
@@ -891,7 +894,7 @@ module Combat =
                         Normal
 
                 let roll = Checks.contestWith rng world actor check opponent opposing asked
-                add state roll (Rulings.contestWon world order.Intent check roll)
+                add state roll (Rulings.contestWonWith answer world order.Intent check roll)
             | _ -> add state (Refused(actor.Id, "the opponent is not here")) []
         | Attack(targetId, weapon) ->
             attackTurn rng start standingAtStart state attacker actor order.Intent targetId weapon
@@ -907,7 +910,7 @@ module Combat =
             match Features.tryUsable (Id.feature feature) with
             | Some entry when entry.Aim = Features.Foe -> flurry rng start state attacker actor entry target
             | _ ->
-                match Mechanics.useFeature rng world actor order.Intent ally feature target with
+                match Mechanics.useFeatureWith answer rng world actor order.Intent ally feature target with
                 | Error reason -> add state (Refused(actor.Id, reason)) []
                 | Ok played ->
                     // The events with the first roll; a use always has one (`Mechanics.useFeature`).
@@ -1067,7 +1070,8 @@ module Combat =
     /// protected until their own turn. Round end is `endRound`.
     /// `round` with or without death saves (#154): without them (Gentle), anyone dying is made Stable before each
     /// turn and at the round's end (`Decide.stabiliseDying`), so a downed party member's turn is Skipped "stable".
-    let roundWith
+    let roundAnswered
+        (answers: RulingAnswers)
         (deathSaves: bool)
         (streamOf: CharacterId -> Rng)
         (dodging: Set<CharacterId>)
@@ -1093,7 +1097,8 @@ module Combat =
                   Events = []
                   Fallbacks = [] }
               Dodgers = Set.empty
-              Stood = Set.empty }
+              Stood = Set.empty
+              Answers = answers }
 
         match world.Combat with
         | None ->
@@ -1238,6 +1243,9 @@ module Combat =
             |> _.Outcome
 
     /// `roundWith` death saves: the SRD's rule, and every difficulty's but Gentle.
+    let roundWith deathSaves streamOf dodging world orders =
+        roundAnswered RulingAnswers.none deathSaves streamOf dodging world orders
+
     let round streamOf dodging world orders = roundWith true streamOf dodging world orders
 
     /// The timers that are up when `combat.Round` ends: those ending after this round or earlier (#103). For each,
@@ -1343,7 +1351,8 @@ module Combat =
     /// Play a round page: on round 1 (`world` has no fight and `foes` is not empty) the fight starts first, with
     /// initiative; then every combatant without an order gets code's default (`withDefaults`; `lastRound` is the
     /// previous round page's Actions) and the round runs. None if there is no fight to play.
-    let playRoundWith
+    let playRoundAnswered
+        (answers: RulingAnswers)
         (difficulty: StoryDifficulty option)
         (storySeed: uint64)
         (page: int)
@@ -1378,7 +1387,7 @@ module Combat =
                 let chosen = foeOrders streamOf begun fight lastRound orders
                 let all, defaulted = withDefaults begun fight lastRound (orders @ chosen)
                 let deathSaves = StoryDifficulty.rollsDeathSaves difficulty
-                let played = roundWith deathSaves streamOf (lastDodgers lastRound) begun all
+                let played = roundAnswered answers deathSaves streamOf (lastDodgers lastRound) begun all
                 let saves, broke = moraleWith difficulty streamOf begun played.World
 
                 let outcome =
@@ -1403,6 +1412,10 @@ module Combat =
                     { outcome with
                         Rolls = initiative @ outcome.Rolls
                         Events = startEvents @ outcome.Events } }))
+
+    /// `playRoundAnswered` with no answers: the rulings' words decide (#181).
+    let playRoundWith difficulty storySeed page world foes lastRound orders =
+        playRoundAnswered RulingAnswers.none difficulty storySeed page world foes lastRound orders
 
     /// `playRoundWith` no difficulty (#154): death saves, and morale at half HP (both as Normal).
     let playRound storySeed page world foes lastRound orders =

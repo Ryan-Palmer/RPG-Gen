@@ -20,6 +20,7 @@ let sideQuestions =
       "ownercheck"
       "rollcheck"
       "restcheck"
+      "rulingcheck"
       "hostilecheck"
       "questcheck"
       "slipcheck"
