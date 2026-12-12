@@ -55,6 +55,7 @@ let nextPage (canned: Page list) (pages: Page list) (input: string) : Page =
                 ChapterTitle = None
                 Chronicle = None
                 Plotted = None
+                Cast = None
                 FirstOps = None
                 FirstRejected = None
                 Events = [] }

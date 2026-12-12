@@ -1,0 +1,918 @@
+{
+  "items": [
+    {
+      "Source": "confirm",
+      "Scenario": "bell-canals",
+      "Seed": 1,
+      "Page": 1,
+      "Either": [
+        "the-chapel-keeper"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-canals",
+      "Seed": 1,
+      "Page": 2,
+      "Absent": [
+        "the-chapel-keeper"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-canals",
+      "Seed": 1,
+      "Page": 3,
+      "Absent": [
+        "the-chapel-keeper"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-canals",
+      "Seed": 1,
+      "Page": 4,
+      "Absent": [
+        "the-chapel-keeper"
+      ],
+      "Either": [
+        "gondolier"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-canals",
+      "Seed": 1,
+      "Page": 5,
+      "Absent": [
+        "gondolier",
+        "the-chapel-keeper"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-canals",
+      "Seed": 1,
+      "Page": 6,
+      "Absent": [
+        "gondolier",
+        "the-chapel-keeper"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-canals",
+      "Seed": 1,
+      "Page": 7,
+      "Shown": [
+        "the-contact"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-canals",
+      "Seed": 1,
+      "Page": 8,
+      "Absent": [
+        "the-contact"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-canals",
+      "Seed": 1,
+      "Page": 9,
+      "Shown": [
+        "shifty-fishmonger"
+      ],
+      "Absent": [
+        "the-contact"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-canals",
+      "Seed": 1,
+      "Page": 10,
+      "Shown": [
+        "shifty-fishmonger"
+      ],
+      "Absent": [
+        "the-contact"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-canals",
+      "Seed": 1,
+      "Page": 11,
+      "Shown": [
+        "shifty-fishmonger"
+      ],
+      "Absent": [
+        "the-contact"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-canals",
+      "Seed": 1,
+      "Page": 12,
+      "Absent": [
+        "gondolier",
+        "the-chapel-keeper"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-canals",
+      "Seed": 2,
+      "Page": 1,
+      "Either": [
+        "the-chapel-keeper"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-canals",
+      "Seed": 2,
+      "Page": 2,
+      "Absent": [
+        "the-chapel-keeper"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-canals",
+      "Seed": 2,
+      "Page": 3,
+      "Absent": [
+        "the-chapel-keeper"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-canals",
+      "Seed": 2,
+      "Page": 4,
+      "Shown": [
+        "gondolier"
+      ],
+      "Absent": [
+        "the-chapel-keeper"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-canals",
+      "Seed": 2,
+      "Page": 5,
+      "Absent": [
+        "the-chapel-keeper"
+      ],
+      "Either": [
+        "gondolier"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-canals",
+      "Seed": 2,
+      "Page": 6,
+      "Absent": [
+        "gondolier",
+        "the-chapel-keeper"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-canals",
+      "Seed": 2,
+      "Page": 7,
+      "Either": [
+        "wealthy-merchant"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-canals",
+      "Seed": 2,
+      "Page": 8,
+      "Either": [
+        "wealthy-merchant"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-canals",
+      "Seed": 2,
+      "Page": 9,
+      "Either": [
+        "wealthy-merchant"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-canals",
+      "Seed": 2,
+      "Page": 10,
+      "Shown": [
+        "wealthy-merchant"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-canals",
+      "Seed": 2,
+      "Page": 11,
+      "Shown": [
+        "wealthy-merchant"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-canals",
+      "Seed": 2,
+      "Page": 12,
+      "Absent": [
+        "gondolier",
+        "the-chapel-keeper"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-night",
+      "Seed": 1,
+      "Page": 6,
+      "Shown": [
+        "the-boatman"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-night",
+      "Seed": 1,
+      "Page": 7,
+      "Either": [
+        "the-boatman"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-night",
+      "Seed": 1,
+      "Page": 8,
+      "Either": [
+        "the-boatman"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-night",
+      "Seed": 1,
+      "Page": 9,
+      "Either": [
+        "the-boatman"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-night",
+      "Seed": 1,
+      "Page": 10,
+      "Shown": [
+        "the-boatman"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-night",
+      "Seed": 1,
+      "Page": 12,
+      "Absent": [
+        "the-boatman"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-night",
+      "Seed": 2,
+      "Page": 4,
+      "Either": [
+        "gondolier"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-night",
+      "Seed": 2,
+      "Page": 5,
+      "Absent": [
+        "gondolier"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-night",
+      "Seed": 2,
+      "Page": 6,
+      "Shown": [
+        "gondolier"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-night",
+      "Seed": 2,
+      "Page": 7,
+      "Either": [
+        "gondolier"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-night",
+      "Seed": 2,
+      "Page": 8,
+      "Either": [
+        "gondolier"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-night",
+      "Seed": 2,
+      "Page": 9,
+      "Either": [
+        "gondolier"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-night",
+      "Seed": 2,
+      "Page": 10,
+      "Shown": [
+        "gondolier"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-trouble",
+      "Seed": 1,
+      "Page": 3,
+      "Shown": [
+        "city-watchman"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-trouble",
+      "Seed": 1,
+      "Page": 4,
+      "Absent": [
+        "city-watchman"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-trouble",
+      "Seed": 1,
+      "Page": 5,
+      "Absent": [
+        "city-watchman"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-trouble",
+      "Seed": 1,
+      "Page": 6,
+      "Shown": [
+        "city-watchman"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-trouble",
+      "Seed": 1,
+      "Page": 10,
+      "Absent": [
+        "city-watchman"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-trouble",
+      "Seed": 1,
+      "Page": 11,
+      "Either": [
+        "city-watchman"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-trouble",
+      "Seed": 1,
+      "Page": 12,
+      "Either": [
+        "city-watchman"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-trouble",
+      "Seed": 2,
+      "Page": 2,
+      "Shown": [
+        "night-watchman"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-trouble",
+      "Seed": 2,
+      "Page": 3,
+      "Shown": [
+        "night-watchman"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-trouble",
+      "Seed": 2,
+      "Page": 4,
+      "Absent": [
+        "night-watchman"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-trouble",
+      "Seed": 2,
+      "Page": 5,
+      "Absent": [
+        "night-watchman"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-trouble",
+      "Seed": 2,
+      "Page": 6,
+      "Shown": [
+        "night-watchman"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-trouble",
+      "Seed": 2,
+      "Page": 7,
+      "Either": [
+        "night-watchman"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-trouble",
+      "Seed": 2,
+      "Page": 8,
+      "Shown": [
+        "night-watchman"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-trouble",
+      "Seed": 2,
+      "Page": 9,
+      "Shown": [
+        "night-watchman"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-trouble",
+      "Seed": 2,
+      "Page": 10,
+      "Either": [
+        "night-watchman"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-trouble",
+      "Seed": 2,
+      "Page": 11,
+      "Either": [
+        "night-watchman"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "bell-trouble",
+      "Seed": 2,
+      "Page": 12,
+      "Shown": [
+        "night-watchman"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-trouble",
+      "Seed": 1,
+      "Page": 3,
+      "Shown": [
+        "cave-wolf"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-trouble",
+      "Seed": 1,
+      "Page": 4,
+      "Shown": [
+        "cave-wolf"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-trouble",
+      "Seed": 1,
+      "Page": 5,
+      "Shown": [
+        "cave-wolf"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-trouble",
+      "Seed": 1,
+      "Page": 6,
+      "Absent": [
+        "cave-wolf"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-trouble",
+      "Seed": 1,
+      "Page": 7,
+      "Absent": [
+        "cave-wolf"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-trouble",
+      "Seed": 1,
+      "Page": 8,
+      "Shown": [
+        "cave-wolf"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-trouble",
+      "Seed": 1,
+      "Page": 9,
+      "Shown": [
+        "cave-wolf"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-trouble",
+      "Seed": 1,
+      "Page": 10,
+      "Absent": [
+        "cave-wolf"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-trouble",
+      "Seed": 1,
+      "Page": 11,
+      "Absent": [
+        "cave-wolf"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-trouble",
+      "Seed": 1,
+      "Page": 12,
+      "Absent": [
+        "cave-wolf"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-trouble",
+      "Seed": 2,
+      "Page": 3,
+      "Either": [
+        "cave-dweller"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-trouble",
+      "Seed": 2,
+      "Page": 4,
+      "Shown": [
+        "cave-dweller"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-trouble",
+      "Seed": 2,
+      "Page": 5,
+      "Absent": [
+        "cave-dweller"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-trouble",
+      "Seed": 2,
+      "Page": 6,
+      "Absent": [
+        "cave-dweller"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-trouble",
+      "Seed": 2,
+      "Page": 7,
+      "Absent": [
+        "cave-dweller"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-trouble",
+      "Seed": 2,
+      "Page": 8,
+      "Either": [
+        "cave-dweller"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-trouble",
+      "Seed": 2,
+      "Page": 9,
+      "Absent": [
+        "scavenger"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-trouble",
+      "Seed": 2,
+      "Page": 10,
+      "Absent": [
+        "scavenger"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-trouble",
+      "Seed": 2,
+      "Page": 11,
+      "Absent": [
+        "scavenger"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-trouble",
+      "Seed": 2,
+      "Page": 12,
+      "Shown": [
+        "scavenger"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-woods",
+      "Seed": 1,
+      "Page": 1,
+      "Shown": [
+        "shadowy-stalker"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-woods",
+      "Seed": 1,
+      "Page": 2,
+      "Absent": [
+        "shadowy-stalker"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-woods",
+      "Seed": 1,
+      "Page": 3,
+      "Absent": [
+        "shadowy-stalker"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-woods",
+      "Seed": 1,
+      "Page": 4,
+      "Absent": [
+        "shadowy-stalker"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-woods",
+      "Seed": 1,
+      "Page": 5,
+      "Absent": [
+        "shadowy-stalker"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-woods",
+      "Seed": 1,
+      "Page": 6,
+      "Absent": [
+        "shadowy-stalker"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-woods",
+      "Seed": 1,
+      "Page": 7,
+      "Absent": [
+        "shadowy-stalker"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-woods",
+      "Seed": 1,
+      "Page": 8,
+      "Either": [
+        "shadowy-stalker"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-woods",
+      "Seed": 1,
+      "Page": 9,
+      "Absent": [
+        "shadowy-stalker"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-woods",
+      "Seed": 1,
+      "Page": 10,
+      "Absent": [
+        "shadowy-stalker"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-woods",
+      "Seed": 1,
+      "Page": 12,
+      "Absent": [
+        "shadowy-stalker"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-woods",
+      "Seed": 2,
+      "Page": 9,
+      "Shown": [
+        "the-seeker"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-woods",
+      "Seed": 2,
+      "Page": 10,
+      "Shown": [
+        "the-seeker"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-woods",
+      "Seed": 2,
+      "Page": 11,
+      "Either": [
+        "shadowy-figure"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "compass-woods",
+      "Seed": 2,
+      "Page": 12,
+      "Absent": [
+        "shadowy-figure"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "greyhollow-descent",
+      "Seed": 1,
+      "Page": 8,
+      "Shown": [
+        "pale-wanderer"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "greyhollow-descent",
+      "Seed": 1,
+      "Page": 9,
+      "Shown": [
+        "pale-wanderer"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "greyhollow-descent",
+      "Seed": 1,
+      "Page": 10,
+      "Shown": [
+        "pale-wanderer"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "greyhollow-descent",
+      "Seed": 1,
+      "Page": 11,
+      "Either": [
+        "pale-wanderer"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "greyhollow-descent",
+      "Seed": 1,
+      "Page": 12,
+      "Absent": [
+        "pale-wanderer"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "greyhollow-descent",
+      "Seed": 2,
+      "Page": 8,
+      "Shown": [
+        "pale-wanderer"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "greyhollow-descent",
+      "Seed": 2,
+      "Page": 9,
+      "Shown": [
+        "pale-wanderer"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "greyhollow-descent",
+      "Seed": 2,
+      "Page": 10,
+      "Absent": [
+        "pale-wanderer"
+      ]
+    },
+    {
+      "Source": "confirm",
+      "Scenario": "greyhollow-descent",
+      "Seed": 2,
+      "Page": 11,
+      "Absent": [
+        "pale-wanderer"
+      ]
+    }
+  ]
+}

@@ -201,6 +201,92 @@ let askLabelled (args: string list) =
             return 0
     }
 
+/// The picture cast set (#183; docs/evals.md "Picture cast"): today's name match (no model), or with `--ask` the
+/// cast question to the loaded model, `--repeats` times: the question alone, or with `--both` only those the question
+/// and the name match both choose (the play default), or with `--tiebreak` that and the tiebreak question where they
+/// disagree. `--set confirm`: the blind confirmation set.
+let pictureCast (args: string list) =
+    task {
+        let label = flag "--label" args |> Option.defaultValue "cast"
+        let set = flag "--set" args |> Option.defaultValue "cast"
+        let ask = List.contains "--ask" args
+
+        let rule, arm =
+            if List.contains "--tiebreak" args then Pipeline.Tiebreak, "tiebreak"
+            elif List.contains "--both" args then Pipeline.Both, "both"
+            else Pipeline.QuestionOnly, "ask"
+
+        let repeats = if ask then flag "--repeats" args |> Option.map int |> Option.defaultValue 2 else 1
+        // `--set confirm`: the blind confirmation set (docs/evals.md "Tiebreaker").
+        let setFile =
+            match flag "--set" args with
+            | Some "confirm" -> "cast-confirm.json"
+            | _ -> "cast.json"
+
+        let items = PictureCast.load (Path.Combine(repoRoot, "evals", "labelled", setFile))
+
+        match PictureCast.stories repoRoot items with
+        | Error error ->
+            eprintfn "%s" error
+            return 2
+        | Ok stories ->
+            match items |> List.collect (PictureCast.problems stories) with
+            | _ :: _ as problems ->
+                problems |> List.iter (eprintfn "%s")
+                return 2
+            | [] ->
+                let cases = items |> List.map (PictureCast.case stories >> Result.defaultWith failwith)
+
+                let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
+                let folder = Path.Combine(repoRoot, "evals", "runs", runId)
+
+                let! summary =
+                    if ask then
+                        task {
+                            use http = Cassette.httpClient Cassette.Live
+                            let engine = Pipeline.create http Llm.defaults
+                            let! mode = ModelGuard.detect "before the run"
+                            let! model = Runner.loadedModel http
+                            let odds = Pipeline.castOdds engine
+
+                            let guarded rule question ct =
+                                task {
+                                    do! ModelGuard.ensure (ModelGuard.live mode) "before a question"
+                                    return! odds rule question ct
+                                }
+
+                            printfn
+                                "cast run %s: %d items x %d repeats, arm %s; model %A"
+                                runId
+                                items.Length
+                                repeats
+                                arm
+                                model
+
+                            let! outcomes = PictureCast.run (PictureCast.asking rule guarded) cases repeats
+
+                            return
+                                PictureCast.write
+                                    folder
+                                    runId
+                                    set
+                                    arm
+                                    (Some(ModelGuard.recorded mode))
+                                    (Some model)
+                                    outcomes
+                        }
+                    else
+                        task {
+                            printfn "cast run %s: %d items, name match" runId items.Length
+                            let! outcomes = PictureCast.run PictureCast.byName cases 1
+                            return PictureCast.write folder runId set "name" None None outcomes
+                        }
+
+                printfn "\n%s" (JsonSerializer.Serialize(summary, Runner.reportOptions))
+                printfn "written: %s" folder
+                return 0
+    }
+
 /// `set`: the set file's name (ResolverSet.setName).
 /// The rulings set (#181, docs/design/rulings-questions.md): each item's ruling by its words and by its question
 /// (`Pipeline.askRuling`). `--words`: the words alone, no model (the baseline). `--cure`: ask the cure question too
@@ -637,6 +723,7 @@ let main argv =
             eprintfn "%s" error
             2
     | "ask-labelled" :: rest -> wait (askLabelled rest)
+    | "cast" :: rest -> wait (pictureCast rest)
     | "rulings" :: rest -> wait (rulingsLabelled rest)
     | "resolver-labelled" :: rest ->
         match ResolverSet.setName (flag "--set" rest) with

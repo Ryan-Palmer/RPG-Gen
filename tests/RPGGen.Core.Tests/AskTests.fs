@@ -277,6 +277,7 @@ let private blank: Page =
       ChapterTitle = None
       Chronicle = None
       Plotted = None
+      Cast = None
       FirstOps = None
       FirstRejected = None
       Events = []

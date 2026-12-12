@@ -1283,6 +1283,96 @@ To measure, on the rebuilt calibrated draw (the judge is repeatable, so one repe
 
 No pass marks are written yet: the first baseline is descriptive.
 
+### Picture cast (#183; written 11 Dec, before any code that scores it and before any run)
+
+Who is drawn on a page (`docs/design/picture-cast.md`). The drawing metrics above score a picture against the
+cast it was given, so they cannot see a wrong cast. This set scores the cast itself. It needs LM Studio only.
+
+**The set** (`evals/labelled/cast.json`, frozen in a commit of its own; it changes only in a commit of its
+own). Each item is one page. Its world is the story's pages up to and including it (`Illustrate.worldAt`).
+- `Source: images`: the 50 turn pages of `evals/images/dev.jsonl` where someone outside the standing party is
+  present.
+- `Source: dev`: the 77 such turn pages of seeds 1 and 2 of `20261211-183741-dice7-dev-head` (v2 b466d0c),
+  frozen as `evals/cast/dev.jsonl`.
+- `Trap: true` (8 items): a real page's world with a shot written by hand in place of the page's own. Five
+  use a name word as a common word ("a nervous young man"), three describe a present person without their
+  name. They test both failure modes of a word match and are reported apart.
+
+Each item labels **every person present outside the standing party** (a fallen party member included), once:
+- `Shown`: the shot shows them, by name, by role ("the officer") or by description ("a man in a dark cloak").
+- `Absent`: the shot does not show them.
+- `Either`: only part of them (eyes, a hand, a limb), only a thing of theirs (a boat, a weapon), or an unnamed
+  silhouette or shadow. Either answer is right.
+
+One reader wrote the labels from dumps that also showed the name match's cast, before the question existed. A blind second labeller (shots and people only) agreed on 136 of 145; the 9 disagreements are Either (2 labels moved, 11 Dec). The tool refuses an item that
+leaves someone outside the standing party unlabelled, or labels someone who is not there.
+
+**Command**: `RPGGen.Eval cast [--ask] [--repeats N] --label <name>` writes `evals/runs/<stamp>-<label>/`
+(`outcomes.jsonl`, `summary.json`). Without `--ask` the cast is today's name match (no model, one repeat).
+With `--ask` it is the question (`Pipeline.castQuestion`). Both arms go through `Illustrate.cast`.
+
+**Metrics** (per repeat; natural items and traps reported apart):
+- `CastRight`: items where every `Shown` person is cast and no `Absent` person is cast / items.
+- `Missed`: `Shown` people not cast. `Wrong`: `Absent` people cast. `Errors` = Missed + Wrong.
+- `Unanswered`: items where the question gave no answer, so the name match stood in. Counted, never hidden.
+- `Seconds`: per asked item, the questions' wall time (p50, p95). Descriptive.
+- `Flips`: items whose `CastRight` differs between two repeats (the noise).
+
+**Runs**: the baseline is `cast --label 183-base` on this build (deterministic). The new arm is
+`cast --ask --repeats 2 --label 183-ask` with Gemma in play mode (12288 / parallel 1).
+
+**Pass** (all must hold, in each repeat):
+1. Natural `Errors` new ≤ baseline `Errors` (no worse overall).
+2. Natural `Wrong` new ≤ baseline `Wrong` + 1. Drawing someone the shot leaves out is the visible harm.
+3. Traps: at least 6 of 8 right.
+4. `Unanswered` ≤ 2 items.
+5. `Flips` ≤ 4.
+
+It counts as **better** when natural `Errors` new ≤ baseline `Errors` − max(2, Flips) in both repeats. Pass
+alone is enough to merge: the change follows the design principle, and pass means it costs nothing.
+`Seconds` p95 above 2 s goes to Ryan with the result. It is not a fail. Failing items are read one by one and
+listed with the result.
+
+#### Tiebreaker (#183; written 12 Dec, after the question's run and before any tiebreaker code or run)
+
+Ryan asked whether to run both the name match and the question, with a tiebreaker where they disagree. The
+offline count is in `spikes/cast-combine-183/combine.fsx` (no model; same rows in both repeats). The design is
+in `docs/design/picture-cast.md` section 6. The two agree on 116 of 145 people. They disagree on 29 people on
+28 pages: 21 natural pages and 7 traps. 14 of the 29 are labelled Either, so any answer is right; 7 natural and
+8 trap people decide the score. A perfect tiebreaker would score natural 127/127 and traps 7/8.
+
+**Arm:** `cast --ask --tiebreak --repeats 2 --label 183-tie` (name match + question + tiebreaker on the
+disagreed people only, `CastRule.Tiebreak`), in play mode. Its tally is scored like the two arms above.
+
+**Runs** (play mode, one build): on the frozen set, `cast --ask --both --repeats 2 --label 183-both` (the play
+default, never run live before; reported, not gated) and the arm above. On the confirmation set,
+`cast --set confirm --ask --tiebreak --repeats 2 --label 183-tie-confirm`, plus `--both` and the question alone
+(`--ask`) for the table, each with `--set confirm`.
+
+**Pass** (each repeat, against the name-match baseline of natural Errors 3 and Wrong 2, traps 0/8):
+1. natural `Errors` ≤ 2: it must beat both arms, so the tiebreaker is right on at least 5 of the 7 natural
+   people that decide the score. This line is what the intersection (draw a person only if both arms say yes)
+   already scores with no third call; a tiebreaker that always says NO passes it. The tiebreaker must earn the
+   trap line, where the intersection gets 4/8;
+2. natural `Wrong` ≤ 2;
+3. traps ≥ 6 of 8 right;
+4. `Unanswered` ≤ 2;
+5. `Flips` ≤ 2;
+6. on the **confirmation set**, natural `Errors` ≤ the name match's.
+
+Why a confirmation set: the 29 disagreements were read before the tiebreaker was written, so a pass on the
+frozen set alone may be fitted to it. The confirmation set is frozen as `evals/labelled/cast-confirm.json` and
+labelled blind (shot and people only, no arm's answer), in its own commit before any tiebreaker run. Its
+source changed before any labelling (12 Dec): the dice7 runs named first were deleted with their worktree. It
+is now the 99 turn pages with someone outside the standing party in seeds 1-2 of `20261211-214647-dev180-head`
+(v2 bbd07e6), frozen as `evals/cast/confirm.jsonl` (`Source: confirm`), 110 people. One blind labeller (Opus)
+wrote every label, and none was changed (Shown 34, Absent 52, Either 24). Run it with `cast --set confirm`.
+The name match there, `20261212-110440-183-confirm-base`: 88/99 right, Missed 10, Wrong 1, Errors 11. Most
+misses are people the shot describes without naming them ("a shambling, pale zombie"), so the set is harder for
+the name match than the frozen set is.
+`Seconds` p95 above 2.5 s per page goes to Ryan; it is not a fail. Every disagreed person is listed with the
+result.
+
 ## 4. Voice (Phase 4; #14; written 10 Dec, before any live audio was scored)
 
 `RPGGen.Eval voice <story folder> [--out <file>] [--voice <url>]` scores the audio a played story saved (`voice/<n>.wav`,
