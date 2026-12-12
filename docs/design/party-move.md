@@ -161,30 +161,47 @@ section 7's odds flipped by order, and the every-order rule turned flips into ST
 mean share (half the mass in every order, else Stay). Fixed now, not tuned on any set; the every-order rule is
 reported beside it (`moves` summary) and never used.
 
-**Sets (frozen, b9d8e18, before any question run).** Main was used to diagnose, so it is reported, not gated.
-- `evals/labelled/moves.json`: 49 pages of six saved dev runs (cond-dev-a/b, dev135-head/new, dev180-head/new) on which
-  the question is asked, harvested by `spikes/party-move-182/harvest.fsx`, labelled by hand from input and beat before
-  any run: 42 stay, 6 moved (any destination), 1 enter. 9 ambiguous pages dropped (listed in the file); repeated stays
-  capped at two per input.
+**Sets (frozen before any question run; first cut b9d8e18, amended the same day after review, still before any run).**
+Main was used to diagnose, so it is reported, not gated.
+- `evals/labelled/moves.json`, 81 items, labelled by hand from input and beat:
+  - h-items: pages of six saved dev runs (cond-dev-a/b, dev135-head/new, dev180-head/new) on which the question is asked
+    (`spikes/party-move-182/harvest.fsx`): every one has a place made, since saved ops are after `shapeMoves`.
+  - d-items: the no-place-made shape (`harvest.fsx --dropped`): pages where `shapeMoves` dropped a move to here (in these
+    runs a member's `MoveCharacter`, which the trigger does not ask about in play) and the party did not move, from those
+    runs plus 184-dev-head-a/b, 134-dev-head-a/b, dev119-head and dev119r3-head. They test the question alone.
+  - At most two items per input (stays and moves alike). Ambiguous pages, and pages whose saved place disagrees with the
+    beat, were dropped.
+  - A second labeller (a subagent given only the label definitions and the items) relabelled all 86 candidates before any
+    run: two it marked unclear were dropped (d003, d009), and h29, where the place disagreed, became `moved`.
+  - Result: 72 stay, 9 moves (4 `moved`, any destination; 5 `new`) across 5 inputs. No harvested `enter` item survived:
+    the destination is gated on the blind set only.
 - `evals/labelled/moves-blind.json`: 32 items written by a subagent that never opened the repository: 16 stay (10 with
-  a place made nearby), 10 new (4 past a place made), 6 enter.
-- `evals/labelled/moves-probe.json`: the 26 pages of the 182 dev runs on which the question was asked plus one
-  shore-path answer, all already read; unlabelled, not gated.
+  a place made nearby), 10 new (4 past a place made), 6 enter. **Not independent of the rule's wording**: its brief's label
+  definitions (getting ready, talking about going, a failed attempt, one member going ahead, leaving before arriving) are
+  the ones `moveRule` uses, so it favours the rule. The harvested marks carry the weight.
+- `evals/labelled/moves-probe.json`: the 26 pages of the 182 dev runs on which the question was asked, one shore-path
+  answer, and the 14 dropped-move pages of the 182 dev runs; all already read; unlabelled, not gated.
 
 `RPGGen.Eval moves [--set blind] [--repeats 3] --label L` runs a set through `Pipeline.askMove` (the app's own
 prompts, odds and rule); `moves --probe` prints both questions' raw odds in both orders (the where question asked
 whenever places were made), the least mass and the flips.
 
-### Gate (written 12 Dec, before any run)
+### Gate (written 12 Dec, before any run; marks restated per item after review, still before any run)
 
-**Step 0, probe** (`moves --probe`, play or eval mode). If any line holds under half the mass in any order of either
-question, stop: report it, run nothing gated. Report the flips (not gated: the mean is meant to absorb them). Any change
-to the words or wording is tried on probe lines only; the gated runs then follow unchanged.
+The repeats of one logprob question are near-identical, so marks count items, each by the majority of its 3 repeats;
+outcome counts are reported beside them. Steps 0 and 1 run in the same mode (play).
 
-**Step 1, the question sets** (3 repeats each):
-1. False moves (a stay item moved; with no place made it invents one): harvested at most 2 of 126, blind at most 2 of 48.
-2. Left recall (a move item answered YES): harvested at least 15 of 21, blind at least 36 of 48.
-3. Destination (blind new and enter outcomes that left: the place right): at least 80%.
+**Step 0, probe** (`moves --probe`). If any line holds under half the mass in any order of the first question, or of the
+where question on a line whose first answer was YES by the rule, stop: report it, run nothing gated (the where question
+on a stay page has a false premise; its mass is printed, not read). Report the flips (not gated: the mean is meant to
+absorb them). Any change to the words or wording is tried on probe lines only; the gated runs then follow unchanged.
+
+**Step 1, the question sets** (`moves --repeats 3`, `moves --set blind --repeats 3`):
+1. False moves (a stay item moved; with no place made it invents one): harvested at most 2 of 72 items, blind at most
+   1 of 16.
+2. Left recall (a move item answered YES): harvested at least 7 of 9 items, blind at least 12 of 16.
+3. Destination (blind new and enter items on which the where question was asked, that is a place made and YES): at
+   least 80% of those items right, and the question asked on at least 7 of the 10.
 Report the every-order rule's recall and false moves, the flips, the least mass, seconds p50 and p95.
 
 **Step 2, end to end, only if step 1 passes** (eval mode, head = v2 tip, new = this branch, side by side):
