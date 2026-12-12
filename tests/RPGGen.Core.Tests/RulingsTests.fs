@@ -268,7 +268,7 @@ let tests =
                   "NO at 0.7"
 
               Expect.equal
-                  (Rulings.cureVerdict [ odds [ "CURE", 0.1; "HEAL", 0.9 ]; odds [ "HEAL", 0.95 ] ])
+                  (Rulings.cureVerdict [ odds [ "POISON", 0.1; "HEAL", 0.9 ]; odds [ "HEAL", 0.95 ] ])
                   (Some false)
                   "HEAL"
           }
@@ -282,15 +282,13 @@ let tests =
                           Name = name })
 
               let words names = Rulings.tendWords (named names) |> Option.map (List.map fst)
-              Expect.equal (words [ "Korga"; "Garrick" ]) (Some [ "KORGA"; "GARRICK"; "OTHER" ]) "two names, then OTHER"
-              Expect.equal (words [ "Brother Aldous"; "Mira" ]) (Some [ "BROTHER"; "MIRA"; "OTHER" ]) "first names"
-              Expect.isNone (words [ "Mira"; "Mirren" ]) "MI and MI"
-              Expect.isNone (words [ "Otto"; "Mira" ]) "OT reads as OTHER"
-              Expect.isNone (words [ "Jo-Ann"; "Mira" ]) "not only letters"
+              Expect.equal (words [ "Korga"; "Garrick" ]) (Some [ "1"; "2"; "OTHER" ]) "a number each, then OTHER"
+              Expect.equal (words [ "Mira"; "Mirren"; "Jo-Ann" ]) (Some [ "1"; "2"; "3"; "OTHER" ]) "any names"
+              Expect.isNone (words [ for index in 1..10 -> $"Ally {index}" ]) "ten dying: the words"
 
               let pairs = Rulings.tendWords (named [ "Korga"; "Garrick" ]) |> Option.get
-              let odds = Some(Map.ofList [ "GARRICK", 0.9; "KORGA", 0.05 ])
-              Expect.equal (Rulings.tendVerdict pairs [ odds; odds ]) (Some(Some(CharacterId "c1"))) "GARRICK"
+              let odds = Some(Map.ofList [ "2", 0.9; "1", 0.05 ])
+              Expect.equal (Rulings.tendVerdict pairs [ odds; odds ]) (Some(Some(CharacterId "c1"))) "2: Garrick"
               let other = Some(Map.ofList [ "OTHER", 0.9 ])
               Expect.equal (Rulings.tendVerdict pairs [ other; other ]) (Some None) "OTHER: no single one"
           }

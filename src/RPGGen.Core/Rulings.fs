@@ -276,47 +276,29 @@ let drinkVerdict (odds: Map<string, float> option list) =
     | _ -> None
 
 let cureVerdict (odds: Map<string, float> option list) =
-    match verdict answerThreshold [ "CURE"; "HEAL" ] odds with
-    | Some "CURE" -> Some true
+    match verdict answerThreshold [ "POISON"; "HEAL" ] odds with
+    | Some "POISON" -> Some true
     | Some "HEAL" -> Some false
     | _ -> None
 
-/// The tend question's answer words: each dying ally's first name in capitals, then OTHER (no single one of them).
-/// None when two words would read alike in the first-token odds (one starts with another's first two letters, or a
-/// name has anything but letters): then the words decide, as before.
+/// The tend question's answer words: a number for each dying ally (1, 2, ...), then OTHER (no single one of them).
+/// Not names: Gemma's first token of a name is often one letter ("G" of GARRICK, in any case), which the odds cannot
+/// read (the probe, docs/design/rulings-questions.md section 4). None past nine dying: then the words decide.
 let tendWords (dying: Character list) =
-    let words =
-        (dying
-         |> List.map (fun character ->
-             (character.Name.Split(' ', System.StringSplitOptions.RemoveEmptyEntries)
-              |> Array.tryHead
-              |> Option.defaultValue ""
-              |> _.ToUpperInvariant()),
-             Some character.Id))
-        @ [ "OTHER", None ]
-
-    let clash (first: string) (second: string) =
-        first.Length < 2 || second.Length < 2 || first.StartsWith(second.Substring(0, 2))
-
-    let alike =
-        words
-        |> List.indexed
-        |> List.exists (fun (index, (word, _)) ->
-            words
-            |> List.indexed
-            |> List.exists (fun (other, (another, _)) -> index <> other && clash word another))
-
-    if alike || words |> List.exists (fun (word, _) -> not (word |> Seq.forall System.Char.IsLetter)) then
+    if dying.Length > 9 then
         None
     else
-        Some words
+        Some(
+            (dying |> List.mapi (fun index character -> string (index + 1), Some character.Id))
+            @ [ "OTHER", None ]
+        )
 
 let tendVerdict (words: (string * CharacterId option) list) (odds: Map<string, float> option list) =
     verdict answerThreshold (List.map fst words) odds
     |> Option.bind (fun word -> words |> List.tryFind (fst >> (=) word) |> Option.map snd)
 
 /// Whether the tend question is asked for this action (#181): a Medicine check by someone with two or more dying
-/// allies here (with one, it is that one), whose names read apart (`tendWords`). The actor, the dying and the words.
+/// allies here (with one, it is that one), nine at most (`tendWords`). The actor, the dying and the words.
 let tendAsked (world: World) (action: PlannedAction) =
     match action.Kind with
     | Check(_, SkillCheck Medicine, _, _, _) ->

@@ -285,7 +285,7 @@ let pages =
 
               Expect.isTrue
                   (cured (Mechanics.runAnswered None (answered true) (Rng.fixedRolls []) poisoned [ touch ]))
-                  "CURE"
+                  "POISON"
 
               let poisonWords =
                   { touch with
