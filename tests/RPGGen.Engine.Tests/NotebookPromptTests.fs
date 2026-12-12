@@ -372,16 +372,10 @@ let tests =
 
               Expect.equal
                   asked
-                  ("Scene question: scene-question? It can end: ending-good; ending-bad.\n"
-                   + "The player wrote: We open the door.\nWhat happened: The door swings wide.\n"
-                   + "Is this scene over now?\nNO: the question is still open\n"
-                   + "YES: the question has its answer, or the story has moved past it\nAnswer with one word: NO, YES.")
-                  "the scene check, with the scene's endings"
-
-              Expect.stringStarts
-                  (Prompts.sceneQuestion { scene with Endings = [] } "in" "beat" [ "YES"; "NO" ])
-                  "Scene question: scene-question?\nThe player wrote: in\n"
-                  "a scene with no endings has no such line"
+                  ("Scene question: scene-question?\nThe player wrote: We open the door.\nWhat happened: The door swings wide.\n"
+                   + "Is the scene's question answered now?\nNO: the question is still open\n"
+                   + "YES: what happened plainly settles the question\nAnswer with one word: NO, YES.")
+                  "the scene check (its endings are not shown: measured worse, 12 Dec)"
 
               let clueAsked = Prompts.clueQuestion notebook.Secrets.Head.Clues.Head "in" "beat" [ "YES"; "NO" ]
               Expect.stringStarts clueAsked "Clue: clue-on-the-beach\n" "the clue check names the clue"

@@ -20,7 +20,8 @@
 //              seeds 2 and 3 (dev) and pages 6, 12, 18, 24 of seed 2 (long); 30 are pages on which the party moved
 //              while a scene was open (chosen to find finished scenes). The 17 scene cases of notebook_cases.json
 //              are the tuning set from now on.
-//     old      the scene check as it was until 12 Dec (kept below), for a comparison on the same cases
+//     old      the scene check as it was until 12 Dec (kept below), for a comparison on the same cases. Since the
+//              rewording lost (notebook_scene_odds_20261212.txt) the app asks this wording again
 #load "../refs.fsx"
 
 open System

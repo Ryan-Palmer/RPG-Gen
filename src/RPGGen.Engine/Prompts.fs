@@ -1780,26 +1780,23 @@ let private pageQuestion
           yield! lines
           yield $"Answer with one word: {words}." ]
 
-/// The scene check: is the scene over after the page? Asked after each turn page while a scene is open. Reworded on
-/// 12 Dec: the first wording ("answered only when the story plainly settles it") missed 4 of 7 finished scenes at
-/// every threshold (spikes/phase6/notebook_odds_20261212.txt) and answered on 0 of 118 passive pages. It missed
-/// scenes settled badly, settled by a choice, or left behind. The scene's endings are now shown too.
+/// The scene check: is the scene's question settled by the page? Asked after each turn page while a scene is open.
+/// Three rewordings were tried on 12 Dec and all lost to this one on 71 real scene pages
+/// (spikes/phase6/notebook_scene_odds_20261212.txt): this wording accepts 6 of 10 finished scenes and 0 of 44
+/// unfinished ones; "Is this scene over now?" with the endings shown, 1 of 10 (the model waits for the action to
+/// stop); this wording with the endings shown, 3 of 10 (it looks for a listed ending); without "plainly", 2 of 8
+/// unfinished tuning pages. So the scene's endings are not shown here. The scenes that never ended had story-sized
+/// questions: that is the plotter's line to fix, not this one.
 let sceneRule =
-    "You help run a D&D storybook game. A scene is over when its question has its answer, good or bad: the party did the thing or chose the other way, one of the scene's endings has come, or the story has moved past the question. A step toward an answer, a plan or a hint is not an answer."
+    "You help run a D&D storybook game. A scene's question is answered only when the story plainly settles it, one way or the other; progress, plans and hints are not an answer."
 
 let sceneQuestion (scene: Scene) (input: string) (beat: string) (order: string list) =
-    // The plotter often ends an ending with a full stop: none inside the list.
-    let endings =
-        match scene.Endings |> List.map _.TrimEnd('.', ' ') |> List.filter ((<>) "") with
-        | [] -> ""
-        | ways -> " It can end: " + String.concat "; " ways + "."
-
     pageQuestion
-        $"Scene question: {scene.Question}{endings}"
+        $"Scene question: {scene.Question}"
         input
         beat
-        "Is this scene over now?"
-        "the question has its answer, or the story has moved past it"
+        "Is the scene's question answered now?"
+        "what happened plainly settles the question"
         "the question is still open"
         order
 
