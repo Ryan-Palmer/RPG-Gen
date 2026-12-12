@@ -34,6 +34,7 @@ let private page (number: int) : Page =
       ChapterTitle = None
       Chronicle = None
       Plotted = None
+      Cast = None
       FirstOps = None
       FirstRejected = None
       Events = []

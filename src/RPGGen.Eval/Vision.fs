@@ -217,7 +217,7 @@ let castOf (pages: Page list) (number: int) =
 
     pages
     |> List.tryFind (fun page -> page.Number = number)
-    |> Option.map (fun page -> Illustrate.cast world (Illustrate.shotOf page world).Shot)
+    |> Option.map (fun page -> Illustrate.cast world (Illustrate.shotOf page world).Shot page.Cast)
     |> Option.defaultValue []
 
 /// Every question about a drawn story, grouped by image (portraits in id order, then pages in order).

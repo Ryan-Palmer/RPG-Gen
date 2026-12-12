@@ -52,7 +52,16 @@ let private roundKeys = [ "foefallbacks"; "harmdropped"; "xpdropped"; "pronedrop
 let tests =
     testList
         "skirmish (cassette)"
-        [ testTask "a party attack starts a fight that plays to its end" {
+        [ testTask "every turn page carries the picture cast choice (#183: the cast question replays)" {
+              // A cassette miss reads as "no odds" (Llm.firstWordOdds), which would leave Cast None silently.
+              let! (all: Page list) = playAll ()
+
+              Expect.isTrue
+                  (all |> List.skip 1 |> List.forall _.Cast.IsSome)
+                  "Cast is Some on every turn page: re-record skirmish after a cast prompt change"
+          }
+
+          testTask "a party attack starts a fight that plays to its end" {
               let! all = playAll ()
 
               // The party's fight: up to the page it ends on, and the page after. The script's later lines may meet a

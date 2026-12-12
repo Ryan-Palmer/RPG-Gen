@@ -61,6 +61,7 @@ let pageOf number events shot : Page =
       ChapterTitle = None
       Chronicle = None
       Plotted = None
+      Cast = None
       FirstOps = None
       FirstRejected = None
       Events = events
@@ -402,7 +403,7 @@ let tests =
 
               let guard = npc "guard" "Customs Guard" "a guard"
               let world = opened |> withCharacters [ tam; elsewhere; guard ]
-              let castOf shot = cast world shot |> List.map _.Name
+              let castOf shot = cast world shot None |> List.map _.Name
 
               Expect.equal
                   (castOf "Old Tam waves at Bram")
@@ -418,7 +419,7 @@ let tests =
                       [ 1..4 ] |> List.map (fun index -> npc $"sailor-{index}" $"Sailor{index}" "a sailor")
                   )
 
-              let crowd = cast many "Sailor1, Sailor2, Sailor3 and Sailor4 haul on the rope beside Mira and Bram"
+              let crowd = cast many "Sailor1, Sailor2, Sailor3 and Sailor4 haul on the rope beside Mira and Bram" None
               Expect.equal crowd.Length maxCast "capped at four"
               Expect.equal (crowd |> List.take 2 |> List.map _.Name) [ "Mira"; "Bram" ] "party first among the named"
           }
@@ -426,7 +427,7 @@ let tests =
           test "cast: a common word of a name does not name the person (#153)" {
               let guard = npc "guard" "Customs Guard" "a guard"
               let world = opened |> withCharacters [ tam; guard ]
-              let castOf shot = cast world shot |> List.map _.Name
+              let castOf shot = cast world shot None |> List.map _.Name
 
               Expect.equal
                   (castOf "Mira and Bram row past an old jetty")
@@ -448,11 +449,120 @@ let tests =
               let world = opened |> withCharacters [ { bram with Life = Down } ]
 
               Expect.equal
-                  (cast world "Mira looks out to sea" |> List.map _.Name)
+                  (cast world "Mira looks out to sea" None |> List.map _.Name)
                   [ "Mira" ]
                   "unnamed and down: left out"
 
-              Expect.equal (cast world "Mira kneels over Bram" |> List.map _.Name) [ "Mira"; "Bram" ] "named: drawn"
+              Expect.equal
+                  (cast world "Mira kneels over Bram" None |> List.map _.Name)
+                  [ "Mira"; "Bram" ]
+                  "named: drawn"
+          }
+
+          test "cast with the question's answer (#183): the standing party, then the chosen; names in the shot ignored" {
+              let guard = npc "guard" "Customs Guard" "a guard"
+              let world = opened |> withCharacters [ tam; guard ]
+              let castOf shot chosen = cast world shot (Some chosen) |> List.map _.Name
+
+              Expect.equal (castOf "Mira and Bram row past an old jetty" []) [ "Mira"; "Bram" ] "nobody chosen"
+
+              Expect.equal
+                  (castOf "A burly man bars the way" [ CharacterId "guard" ])
+                  [ "Mira"; "Bram"; "Customs Guard" ]
+                  "described, not named, and chosen"
+
+              Expect.equal
+                  (castOf "Old Tam waves at Bram" [ CharacterId "guard" ])
+                  [ "Mira"; "Bram"; "Customs Guard" ]
+                  "a name in the shot is not read"
+
+              Expect.equal
+                  (castOf "A wide shot" [ CharacterId "hermit"; CharacterId "mira" ])
+                  [ "Mira"; "Bram" ]
+                  "an id not present outside the party is ignored"
+
+              let down = opened |> withCharacters [ { bram with Life = Down } ]
+
+              Expect.equal
+                  (cast down "Mira kneels" (Some [ CharacterId "bram" ]) |> List.map _.Name)
+                  [ "Mira"; "Bram" ]
+                  "a fallen member chosen"
+
+              Expect.equal
+                  (cast down "Mira kneels over Bram" (Some []) |> List.map _.Name)
+                  [ "Mira" ]
+                  "a fallen member not chosen"
+
+              let many =
+                  opened
+                  |> withCharacters (
+                      [ 1..4 ] |> List.map (fun index -> npc $"sailor-{index}" $"Sailor{index}" "a sailor")
+                  )
+
+              let all = [ 1..4 ] |> List.map (fun index -> CharacterId $"sailor-{index}")
+              let crowd = cast many "Sailors haul" (Some all)
+              Expect.equal crowd.Length maxCast "capped at four"
+
+              Expect.equal
+                  (crowd |> List.map _.Name)
+                  [ "Mira"; "Bram"; "Sailor1"; "Sailor2" ]
+                  "the party first; the chosen fill the places left"
+
+              let fullParty =
+                  { opened with
+                      Party = opened.Party @ [ CharacterId "pip"; CharacterId "hilde" ] }
+                  |> withCharacters
+                      [ { npc "pip" "Pip" "a halfling" with
+                            Kind = PlayerCharacter }
+                        { npc "hilde" "Hilde" "a dwarf" with
+                            Kind = PlayerCharacter }
+                        guard ]
+
+              Expect.equal
+                  (cast fullParty "A burly man bars the way" (Some [ CharacterId "guard" ]) |> List.map _.Name)
+                  [ "Mira"; "Bram"; "Pip"; "Customs Guard" ]
+                  "a party of four keeps one place for the chosen"
+
+              Expect.equal
+                  (cast fullParty "A wide shot" (Some []) |> List.map _.Name)
+                  [ "Mira"; "Bram"; "Pip"; "Hilde" ]
+                  "nobody chosen: the whole party"
+          }
+
+          test "a page's cast answer survives the page log and reaches the picture's cast (#183)" {
+              let guard = npc "guard" "Customs Guard" "a guard"
+              let world = opened |> withCharacters [ guard ]
+
+              let page =
+                  { pageOf 1 [] None with
+                      Cast = Some [ CharacterId "guard" ] }
+
+              let line = Json.serialize page
+              let back = Json.deserialize<Page> line |> Result.defaultWith failwith
+              Expect.equal back.Cast page.Cast "Cast round-trips"
+
+              Expect.equal
+                  (cast world "A burly man bars the way" back.Cast |> List.map _.Name)
+                  [ "Mira"; "Bram"; "Customs Guard" ]
+                  "the stored answer casts the guard"
+
+              let old = Json.deserialize<Page>(Json.serialize (pageOf 1 [] None))
+              Expect.equal (old |> Result.map _.Cast) (Ok None) "a page without it reads None"
+              Expect.isFalse ((Json.serialize (pageOf 1 [] None)).Contains "\"Cast\"") "None is not written"
+          }
+
+          test "the cast question's answer from odds (#183): mean YES share over the orders, None when any is missing" {
+              let odds yes no = Some(Map [ "YES", yes; "NO", no ])
+              let guard, tamId = CharacterId "guard", CharacterId "tam"
+
+              Expect.equal
+                  (chosenFrom [ guard, [ odds 0.9 0.1; odds 0.3 0.7 ]; tamId, [ odds 0.1 0.9; odds 0.2 0.8 ] ])
+                  (Some [ guard ])
+                  "the guard's mean is 0.6, Tam's 0.15"
+
+              Expect.equal (chosenFrom []) (Some []) "nobody to ask"
+              Expect.equal (chosenFrom [ guard, [ odds 0.9 0.1; None ] ]) None "an order with no odds"
+              Expect.equal (chosenFrom [ guard, [ odds 0.2 0.1; odds 0.9 0.1 ] ]) None "YES and NO under half the mass"
           }
 
           test "opening page: no shot, so the party arrives at the start" {

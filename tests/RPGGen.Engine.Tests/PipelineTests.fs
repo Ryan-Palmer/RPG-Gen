@@ -63,7 +63,16 @@ let playAll () : Threading.Tasks.Task<Page list * Pipeline.TurnEvent list> =
 let tests =
     testList
         "pipeline (cassette)"
-        [ testTask "the recorded story replays page for page" {
+        [ testTask "every turn page carries the picture cast choice (#183: the cast question replays)" {
+              // A cassette miss reads as "no odds" (Llm.firstWordOdds), which would leave Cast None silently.
+              let! (pages: Page list), _ = playAll ()
+
+              Expect.isTrue
+                  (pages |> List.skip 1 |> List.forall _.Cast.IsSome)
+                  "Cast is Some on every turn page: re-record compass after a cast prompt change"
+          }
+
+          testTask "the recorded story replays page for page" {
               let! (pages: Page list), events = playAll ()
               Expect.equal pages.Length 6 "opening + 5 turns"
               Expect.isTrue (pages |> List.forall (fun page -> page.Narration.Length > 200)) "every page is narrated"
