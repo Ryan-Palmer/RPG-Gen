@@ -947,6 +947,12 @@ word followed by a noun is an adjective; see the DECISIONS entry):
    that describes a body: `tall woman` -> `woman`, `massive hunched silhouette` -> `hunched silhouette`, `tall broad
    man in his forties` -> `broad man in his forties`. An attribute left with nothing is dropped.
 
+10. (#114, 12 Dec; Ryan's call, "Skip it in checklist"; see "Hidden under" below.) At rule 5's split at " over a(n) ",
+   when the last word before it is a long outer garment (robe, robes, cloak, cloaks, coat, coats, gown, gowns, cassock,
+   cassocks, habit, habits), the piece after it is dropped: it is worn under that garment and cannot be seen.
+   `sea-grey robes over a chain shirt` -> `sea-grey robes`. A shorter garment keeps it: `dented steel breastplate over
+   a blue tunic` -> both. What follows the hidden piece is split as before.
+
 An -ing word is a word of six or more letters ending in "ing" that is not a noun on a fixed list (clothing,
 earring, string, carving, painting, binding, lining, padding, stocking, building, ceiling, morning, evening). It
 is a verb when nothing follows it, or a preposition, "a", "an", "the", "his", "her", "its", "their", "very" or an
@@ -1018,6 +1024,32 @@ silhouette" (1, portrait). On the other 113: agreement at 0.50 89% (101/113) aga
 <run> --sweep` on the saved run still prints the old numbers: it scores the questions the run asked, with the text they
 had. Reproduce: `dotnet fsi spikes/phase3/size_labels.fsx <run>`. The new questions ("woman", "halfling woman", "broad man in his forties") have no labels until the set is redrawn
 and Ryan labels them.
+
+### Hidden under (#114; rule 10, written 12 Dec; Ryan's call)
+
+Why: Ysolde's text says "sea-grey robes over a chain shirt", so the shirt is under the robes. FLUX never draws it and
+Ryan cannot see it (his note on #114, 12 Dec). Ryan answered "no" 6 times and "yes" once on it; the judge passed it 0 of
+47 times (base-a 42, the fault run 5). A rule for every "X over a Y" would be wrong: Bram's "blue tunic" (under a
+breastplate) shows, Ryan yes 4 of 4, judge 42 of 42. So only long outer garments hide what is under them.
+
+The rule is rule 10 of the checklist (code, `Checklist.attributes`; a metric change, its own commit). In the frozen dev
+set it removes only Ysolde's "chain shirt".
+
+Effects, written now:
+- Every Shown question about Ysolde changes its `{others}` wording (the chain shirt leaves it), so `PageChecklist`,
+  `PortraitChecklist` and `Recognisable` are not comparable across this change, as with the size words. The control
+  questions that asked her chain shirt on other portraits are gone.
+- Ryan's 7 chain-shirt labels (base-a 5, fault run 2) no longer match a question and leave the calibration sample.
+  4 of them were 4 of the 5 scored "no" answers in the base-a sweep, so its "false yes 0/5" was mostly an item nobody
+  can see.
+- The planted-fault result is unchanged: chain shirt was only a filler there (f01, f03), never planted. Its fillers
+  go from 36/40 agreement to 34/38.
+
+Result (12 Dec, offline, no model; `dotnet fsi spikes/phase3/size_labels.fsx <base-a run>`, which scores the labels
+today's checklist still asks): on base-a, at 0.50, agreement 90% (97/108), false no 10% (11/107), false yes 0/1, control
+false yes 0/110; always-yes scores 99% (107/108). Before this rule (size words only): 89% (101/113), false yes 0/5. The
+rise is the removed items, **not a better judge**, and only 1 scored "no" is left in base-a's sample. False yes is
+measured on the planted faults instead (2/19, "Planted faults").
 
 ### Portrait-only attributes (#114; rule written 10 Dec, before it was run on any answer)
 

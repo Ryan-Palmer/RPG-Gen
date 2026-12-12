@@ -148,10 +148,44 @@ let private splitAnd (piece: string) =
         []
     |> List.rev
 
+/// Long outer garments (rule 10, #114): what is worn under one of them is hidden.
+let private longGarments =
+    set
+        [ "robe"
+          "robes"
+          "cloak"
+          "cloaks"
+          "coat"
+          "coats"
+          "gown"
+          "gowns"
+          "cassock"
+          "cassocks"
+          "habit"
+          "habits" ]
+
+let private overDelimiter = Regex(@"^\s+over\s+an?\s+$", RegexOptions.IgnoreCase)
+
+let private lastWord (text: string) = wordsOf text |> List.tryLast |> Option.map bare |> Option.defaultValue ""
+
+/// Rule 10 (#114): the piece after "X over a(n)" is dropped when X ends in a long outer garment ("sea-grey robes over a
+/// chain shirt" -> "sea-grey robes"); a shorter garment keeps it ("breastplate over a blue tunic" -> both).
+/// `parts` alternates piece, delimiter, piece, ... as `Regex.Split` with a captured delimiter gives them.
+[<TailCall>]
+let rec private withoutHidden (kept: string list) (parts: string list) =
+    match parts with
+    | piece :: delimiter :: _ :: rest when overDelimiter.IsMatch delimiter && longGarments.Contains(lastWord piece) ->
+        // The hidden piece goes; the garment stays, and whatever follows is split as before.
+        withoutHidden kept (piece :: rest)
+    | piece :: _ :: rest -> withoutHidden (piece :: kept) rest
+    | [ piece ] -> List.rev (piece :: kept)
+    | [] -> List.rev kept
+
 /// Rule 4: split at " with ", " in a(n) ", " over a(n) ", then at " and ".
 let private splitPieces (piece: string) =
-    Regex.Split(piece, @"\s+(?:with|in an?|over an?)\s+", RegexOptions.IgnoreCase)
+    Regex.Split(piece, @"(\s+(?:with|in an?|over an?)\s+)", RegexOptions.IgnoreCase)
     |> List.ofArray
+    |> withoutHidden []
     |> List.collect splitAnd
 
 /// Rule 8: no leading article or possessive.
@@ -282,7 +316,7 @@ let portraitOnly (attribute: string) =
     let words = Regex.Split(attribute.ToLowerInvariant(), @"[^a-z]+")
     words |> Array.exists detailWords.Contains || position.IsMatch attribute
 
-/// The attributes of a character's text, in text order (docs/evals.md § 3, rules 1-9).
+/// The attributes of a character's text, in text order (docs/evals.md § 3, rules 1-10).
 let attributes (text: string) : string list =
     Regex.Split(text, @"[.;!?]")
     |> List.ofArray
