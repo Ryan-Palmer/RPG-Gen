@@ -22,6 +22,7 @@
     <Compile Include="IllustrateTests.fs" />
     <Compile Include="ResolveTests.fs" />
     <Compile Include="NarrationTests.fs" />
+    <Compile Include="LoopTests.fs" />
     <Compile Include="SuggestTests.fs" />
     <Compile Include="ChapterTitleTests.fs" />
     <Compile Include="WorldRollTests.fs" />
@@ -34,6 +35,7 @@
     <Compile Include="RecallTurnTests.fs" />
     <None Include="cassettes\**\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="snapshots\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="loops\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="snapshots\*.txt" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="Main.fs" />
   </ItemGroup>

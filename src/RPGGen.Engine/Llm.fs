@@ -6,7 +6,10 @@ module RPGGen.Engine.Llm
 open System
 open System.Diagnostics
 open System.Net.Http
+open System.Collections.Generic
+open System.Text
 open System.Text.Json
+open System.Text.Json.Nodes
 open System.Threading
 open System.Threading.Tasks
 open System.ClientModel
@@ -34,6 +37,8 @@ type CallRecord =
         OutputTokens: int64 option
         /// The first reply did not parse and was resampled (counted by the evals).
         Resampled: bool
+        /// Both replies were repetition loops, and the kept one is the second with its repeats dropped (#187).
+        Salvaged: bool
     }
 
 let chatClient (http: HttpClient) (settings: Settings) : IChatClient =
@@ -118,8 +123,63 @@ let private loopCheck (text: string) value =
     else
         Ok value
 
+/// A reply with every list at the cap cut to its first copy of each item, so that only repeats go (#187).
+let rec private dropRepeats (element: JsonElement) : JsonNode | null =
+    match element.ValueKind with
+    | JsonValueKind.Array ->
+        let items = element.EnumerateArray() |> Seq.toList
+
+        let kept =
+            if items.Length < Schema.maxItems then
+                items
+            else
+                items
+                |> List.fold
+                    (fun kept item ->
+                        if kept |> List.exists (fun earlier -> JsonElement.DeepEquals(earlier, item)) then
+                            kept
+                        else
+                            item :: kept)
+                    []
+                |> List.rev
+
+        JsonArray(kept |> List.map dropRepeats |> List.toArray)
+    | JsonValueKind.Object ->
+        JsonObject(
+            element.EnumerateObject()
+            |> Seq.map (fun property -> KeyValuePair(property.Name, dropRepeats property.Value))
+        )
+    | _ -> JsonSerializer.SerializeToNode element
+
+let private salvageOptions =
+    JsonSerializerOptions(WriteIndented = true, Encoder = Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping)
+
+/// A repetition loop's reply without the repeats (#187), or None. A reply whose list reached the cap and whose
+/// repeats (items equal to an earlier item in the same list) bring every list back under the cap. Gemma's loops repeat
+/// one op exactly (compass-trouble s2 p9: `MoveCharacter bram` to where the party stands, 14 times after the ops the
+/// beat needs), and the rest of such a reply is whole: the grammar closes the list at the cap and the fields after it
+/// follow. None for a reply that does not parse, has no list at the cap, or is still at the cap without its repeats.
+let salvageLoop (text: string) : string option =
+    try
+        use document = JsonDocument.Parse text
+
+        if longestList document.RootElement < Schema.maxItems then
+            None
+        else
+            match dropRepeats document.RootElement with
+            | null -> None
+            | node ->
+                let salvaged = node.ToJsonString salvageOptions
+                use again = JsonDocument.Parse salvaged
+
+                if longestList again.RootElement < Schema.maxItems then Some salvaged else None
+    with :? JsonException ->
+        None
+
 /// Structured output: the reply is grammar-constrained to `schemaJson`, then deserialised with Json.options.
 /// A reply that does not parse, or has a list at the cap (in practice a repetition loop either way), is resampled once.
+/// If the second reply fails too, a loop in either reply is kept without its repeats when that is enough
+/// (`salvageLoop`, #187: both samples looped on the same page in three saved dev runs, failing the turn).
 /// Returns the value, the raw text (for logs and repair prompts) and the call record (both attempts' time).
 let runJson<'T> (chatAgent: Agent) (schemaName: string) (schemaJson: string) (prompt: string) (ct: CancellationToken) =
     task {
@@ -132,6 +192,7 @@ let runJson<'T> (chatAgent: Agent) (schemaName: string) (schemaJson: string) (pr
             )
 
         let stopwatch = Stopwatch.StartNew()
+        let read text = Json.deserialize<'T> text |> Result.bind (loopCheck text)
 
         let once () =
             task {
@@ -145,8 +206,7 @@ let runJson<'T> (chatAgent: Agent) (schemaName: string) (schemaJson: string) (pr
                 let text = response.Text
 
                 let parsed =
-                    Json.deserialize<'T> text
-                    |> Result.bind (loopCheck text)
+                    read text
                     // The first line is for the reader (the server shows them only that); the rest for the logs.
                     |> Result.mapError (fun error ->
                         $"the {chatAgent.Name}'s answer could not be read\n{error}\n{text}")
@@ -156,10 +216,24 @@ let runJson<'T> (chatAgent: Agent) (schemaName: string) (schemaJson: string) (pr
 
         let! first = once ()
 
-        let firstResult, _, firstUsage = first
+        let firstResult, firstText, firstUsage = first
         let resampled = Result.isError firstResult
 
-        let! result, text, usageDetails = if resampled then once () else Task.FromResult first
+        let! secondResult, secondText, usageDetails = if resampled then once () else Task.FromResult first
+
+        let salvaged =
+            match secondResult with
+            | Ok _ -> None
+            | Error _ ->
+                [ secondText; firstText ]
+                |> List.tryPick (fun reply ->
+                    salvageLoop reply
+                    |> Option.bind (fun kept -> read kept |> Result.toOption |> Option.map (fun value -> value, kept)))
+
+        let result, text =
+            match salvaged with
+            | Some(value, kept) -> Ok value, kept
+            | None -> secondResult, secondText
 
         // A resample's first call cost tokens too (#153): both attempts count, as the seconds do.
         let inputTokens, outputTokens =
@@ -171,7 +245,8 @@ let runJson<'T> (chatAgent: Agent) (schemaName: string) (schemaJson: string) (pr
               FirstTokenSeconds = None
               InputTokens = inputTokens
               OutputTokens = outputTokens
-              Resampled = resampled }
+              Resampled = resampled
+              Salvaged = salvaged.IsSome }
 
         return result, text, record
     }
@@ -257,7 +332,8 @@ let private oddsOfFirstWord
               FirstTokenSeconds = None
               InputTokens = None
               OutputTokens = None
-              Resampled = false }
+              Resampled = false
+              Salvaged = false }
 
         return odds, record
     }
@@ -464,4 +540,5 @@ let streamRecord (agentName: string) (firstTokenSeconds: float option) (seconds:
       FirstTokenSeconds = firstTokenSeconds
       InputTokens = None
       OutputTokens = None
-      Resampled = false }
+      Resampled = false
+      Salvaged = false }
