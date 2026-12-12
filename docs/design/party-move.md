@@ -250,3 +250,39 @@ Misses (YES share in the two orders):
 By the gate's letter the redesign fails, and step 2 was not run. The question is safe (no false move in 264 stay
 outcomes) but misses about half the real moves on dev pages: entering an adjacent building, and following toward a
 named place. Not tuned; not merged. Next is Ryan's call.
+
+## 10. Step 2 measured (12 Dec, Ryan's override of step 1): passes
+
+Ryan overrode step 1 ("Run step 2 anyway", DECISIONS 12 Dec); step 2 ran as section 8 wrote it. Eval mode (24576 /
+parallel 2), side by side; head = v2 db93588 (`.run/eval-head-182c`), new = this branch at 300bf14
+(`.run/eval-new-182c`). Both scorecards say 300bf14 (the folder they ran from); head's binaries were built from db93588.
+Runs (`evals/runs/`): `20261212-132728-182c-conf-head`, `-132729-182c-conf-new`, `-133212-182c-dev-head`,
+`-133212-182c-dev-new`, `-141650-182c-res-head`, `-141650-182c-res-new`. No #187 loop page on either arm (no page with
+16 ops or 6 MoveCharacters); no llama-server crash.
+
+| Mark | Result |
+|---|---|
+| 4. Dev: no question-caused TurnFailure, no invariant violation, repair at most head + 4.1, first rejection at most head + 1.5 | Pass: TurnFailures 0 / 0, violations none; repair 13.5% (39/288) vs head 21.1% (60/284); first-op rejection 8.5% (39/460) vs 12.5% (60/480) |
+| 5. Every move read; more than 1 wrong on dev, or more than 1 across confirm and main, fails | Pass: dev 1 wrong of 2; confirm and main 0 clearly wrong of 4 (1 arguable) |
+| 6. Other labels where the question was asked: a label lost on more than one answer fails | Pass: asked on 6 main answers, 0 on confirm; every label on them right |
+
+Dev: asked on 22 of 288 turn pages (7.6%), seconds p50 0.32, p95 2.01; the party moved on 2 pages:
+- bell-trouble s1 p4 "We jump from the steps into the canal.": the Resolver made The Black Canal, not entered; the
+  question entered it. Right.
+- compass-shore s1 p1 "We walk along the shore path toward the old ferry landing.": the Resolver made the landing twice
+  (Old Ferry Landing, The Old Ferry Landing), neither entered; the question entered the second. **Wrong**: the beat
+  ends on the path ("the trek toward the old ferry landing"), so NEW (on the way) was right. Shape: places made.
+
+Main (reported): the question moved the party on 4 of 126 answers, all STAY/NEW → NEW: shore path r1 and r3, "We start
+down the stair into the dark" r2 (all on `moved` items, right), and "Fenn pays the gondolier two silver." r3 (label
+`pay:fenn` only; the beat ends with the gondola pushing off from the steps, so the party aboard has left: arguable,
+counted right by the beat). It answered STAY on the gondolier r1 and on "Ysolde knocks at the chapel" r2. `moved`
+12/12 vs head 11/12; shore path 3/3 vs 2/3 (2 of new's by the question).
+
+`compare` (items right in a majority of repeats): confirm gained create and hostile-created on the crossbow item, lost
+one no-op (Mira at the tide line, 2/3 → 1/3); main lost create:item on "Fenn eases the reliquary's seal open" (3/3 →
+1/3). Neither was asked the question (new ran head's code there): noise. Stalled scenes (information only, #122):
+new 7 of 288 pages, head 0.
+
+The gate passes. Known limit: the where question entered a place the party was only walking toward (the dev miss); with
+the misses of section 9 (adjacent buildings, following toward a named place) it stays a partial fix for moves.
