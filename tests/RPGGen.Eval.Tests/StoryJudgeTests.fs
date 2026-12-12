@@ -33,6 +33,7 @@ let private page number (input: string) (summary: string) (narration: string) : 
       ChapterTitle = None
       Chronicle = None
       Plotted = None
+      Cast = None
       FirstOps = None
       FirstRejected = None
       Events = []

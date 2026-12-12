@@ -38,6 +38,18 @@ type AttackReply =
 /// `Obstacles.offered` plus `Obstacles.noTarget`).
 type TargetReply = { Target: ObstacleId }
 
+/// How a page's picture cast is chosen (#183, docs/design/picture-cast.md): from the cast question's answer about each
+/// person present outside the standing party, and the shot's names.
+type CastRule =
+    /// The question's answer alone (the run of 12 Dec, `20261212-025757-183-ask`).
+    | QuestionOnly
+    /// Drawn only when the question and the name match both say so (Ryan, 12 Dec: the play default until the tiebreak passed).
+    | Both
+    /// Both, and where the two disagree on a person, the tiebreak question decides (Prompts.castTiebreakQuestion;
+    /// docs/design/picture-cast.md section 6). The play default since its gate passed (docs/evals.md "Tiebreaker",
+    /// `20261212-111859-183-tie`, `20261212-112508-183-tie-confirm`).
+    | Tiebreak
+
 type Engine =
     {
         Interpreter: Llm.Agent
@@ -76,6 +88,11 @@ type Engine =
         /// the few older records closest to the action. The Interpreter and the Narrator never read them. None by
         /// default; then, or with nothing to recall, no embedding call is made and every request is as before.
         Recall: Recall.Recaller option
+        /// The picture cast (#183, docs/design/picture-cast.md): after a page, ask the cast question about each person
+        /// present outside the standing party, combine it with the name match by this rule (castChoice) and keep the
+        /// choice on the page (`Page.Cast`). `Some Tiebreak` by default (its gate passed, 12 Dec); None asks nothing,
+        /// `Page.Cast` is None and the picture keeps the name match.
+        PictureCast: CastRule option
     }
 
 let create (http: HttpClient) (settings: Llm.Settings) =
@@ -99,7 +116,8 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       WornNote = true
       Notebook = false
       FailForward = false
-      Recall = None }
+      Recall = None
+      PictureCast = Some Tiebreak }
 
 let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) (ct: CancellationToken) =
     task {
@@ -185,6 +203,7 @@ let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit)
               ChapterTitle = None
               Chronicle = None
               Plotted = None
+              Cast = None
               FirstOps = None
               FirstRejected = None
               Events = events
@@ -227,6 +246,117 @@ let private askOdds (engine: Engine) agent rule question answers (ct: Cancellati
         | None -> span.Fail "no odds"
 
         return answerOdds, oddsCall
+    }
+
+/// A yes/no side question in both option orders (Prompts.yesNoOrders), read from odds: the odds in each order, None
+/// where there were none.
+let private yesNoOdds (engine: Engine) agent rule (question: string list -> string) (ct: CancellationToken) =
+    Prompts.yesNoOrders
+    |> inOrder (fun order ->
+        task {
+            use span = Telemetry.span agent
+            let asked = question order
+            span.Tag("rpggen.question", asked)
+            let! odds, _ = Llm.firstWordOdds engine.Http engine.Settings agent rule asked [ "YES"; "NO" ] ct
+
+            if odds.IsNone then
+                span.Fail "no odds"
+
+            return odds
+        })
+
+/// The cast question (#183, docs/design/picture-cast.md): for each person present outside the standing party (sheet
+/// order), "is this person in the picture?" in both orders. `odds` asks one question (yesNoOdds, or a fake in tests).
+/// The chosen ids (Illustrate.chosenFrom; None when some odds are missing) and the seconds taken. Nobody to ask: no
+/// call, Some [].
+let castQuestion
+    (odds:
+        string -> (string list -> string) -> CancellationToken -> Threading.Tasks.Task<Map<string, float> option list>)
+    (world: World)
+    (shot: string)
+    (ct: CancellationToken)
+    =
+    task {
+        let clock = Diagnostics.Stopwatch.StartNew()
+
+        let! answers =
+            Illustrate.outsideParty world
+            |> inOrder (fun character ->
+                task {
+                    let! answers =
+                        odds
+                            Prompts.castRule
+                            (Prompts.castQuestion character.Name (Illustrate.looks character) shot)
+                            ct
+
+                    return character.Id, answers
+                })
+
+        return Illustrate.chosenFrom answers, clock.Elapsed.TotalSeconds
+    }
+
+/// The cast question against the engine's model.
+let castOdds (engine: Engine) = fun rule question ct -> yesNoOdds engine "castcheck" rule question ct
+
+/// The tiebreak (#183): for each person the question and the name match disagree on, the tiebreak question in both
+/// orders, with everyone else present listed. A person is chosen on a mean YES share of at least 0.5; with no answer
+/// the question's answer stands.
+let private tiebreak odds (world: World) (shot: string) (asked: CharacterId list) (disputed: Character list) ct =
+    disputed
+    |> inOrder (fun (character: Character) ->
+        task {
+            let others =
+                World.present world
+                |> List.filter (fun other -> other.Id <> character.Id)
+                |> List.map (fun other -> other.Name, Illustrate.looks other)
+
+            let! answers =
+                odds
+                    Prompts.castTiebreakRule
+                    (Prompts.castTiebreakQuestion character.Name (Illustrate.looks character) others shot)
+                    ct
+
+            return
+                match Illustrate.chosenFrom [ character.Id, answers ] with
+                | Some chosen -> character.Id, not chosen.IsEmpty
+                | None -> character.Id, List.contains character.Id asked
+        })
+
+/// The picture's cast choice (#183): the cast question, then `rule` with the name match (Illustrate.namedOutside).
+/// None when the question gave no answer: the page keeps the name match. The seconds taken, the tiebreak included.
+let castChoice rule odds (world: World) (shot: string) (ct: CancellationToken) =
+    task {
+        let clock = Diagnostics.Stopwatch.StartNew()
+        let! asked, _ = castQuestion odds world shot ct
+        let named = Illustrate.namedOutside world shot
+
+        let! chosen =
+            match asked with
+            | None -> Threading.Tasks.Task.FromResult None
+            | Some ids ->
+                let agreed = ids |> List.filter (fun id -> List.contains id named)
+
+                match rule with
+                | QuestionOnly -> Threading.Tasks.Task.FromResult(Some ids)
+                | Both -> Threading.Tasks.Task.FromResult(Some agreed)
+                | Tiebreak ->
+                    task {
+                        let disputed =
+                            Illustrate.outsideParty world
+                            |> List.filter (fun character ->
+                                List.contains character.Id ids <> List.contains character.Id named)
+
+                        let! decided = tiebreak odds world shot ids disputed ct
+                        let kept = decided |> List.filter snd |> List.map fst
+
+                        return
+                            Illustrate.outsideParty world
+                            |> List.map _.Id
+                            |> List.filter (fun id -> List.contains id agreed || List.contains id kept)
+                            |> Some
+                    }
+
+        return chosen, clock.Elapsed.TotalSeconds
     }
 
 /// The ruling question for one action (#181, docs/design/rulings-questions.md), if a ruling may read it: an
@@ -1345,7 +1475,23 @@ let turn
         let! narration, narrateCall =
             narrate engine (Prompts.narrateUser slice2 said resolution.Beat facts worn + roundNote) emit ct
 
+        // The picture cast (#183), when on: who the picture's shot shows, kept on the page.
+        let! chosen, castSeconds =
+            match engine.PictureCast with
+            | Some rule ->
+                task {
+                    let! chosen, castSeconds = castChoice rule (castOdds engine) world3 resolution.Illustration.Shot ct
+
+                    return chosen, Some castSeconds
+                }
+            | None -> Threading.Tasks.Task.FromResult(None, None)
+
         let timings = pageTimings interpretCall extraCalls resolved narrateCall (seconds total)
+
+        let timings =
+            match castSeconds with
+            | Some castSeconds -> timings |> Map.add "cast" castSeconds
+            | None -> timings
 
         // A page retrieval ran on carries its counts (docs/evals.md "Retrieval"), 0 included; other pages never do.
         let timings =
@@ -1385,6 +1531,7 @@ let turn
               ChapterTitle = None
               Chronicle = None
               Plotted = None
+              Cast = chosen
               FirstOps = if repaired then Some first else None
               FirstRejected = if repaired then Some rejected1 else None
               Events = allEvents
@@ -1529,21 +1676,7 @@ type Plotter =
 let plotter (engine: Engine) : Plotter =
     let firstLine (error: string) = error.Split('\n')[0]
 
-    { Odds =
-        fun agent rule question ct ->
-            Prompts.yesNoOrders
-            |> inOrder (fun order ->
-                task {
-                    use span = Telemetry.span agent
-                    let asked = question order
-                    span.Tag("rpggen.question", asked)
-                    let! odds, _ = Llm.firstWordOdds engine.Http engine.Settings agent rule asked [ "YES"; "NO" ] ct
-
-                    if odds.IsNone then
-                        span.Fail "no odds"
-
-                    return odds
-                })
+    { Odds = fun agent rule question ct -> yesNoOdds engine agent rule question ct
       Plan =
         fun world prompt ct ->
             task {

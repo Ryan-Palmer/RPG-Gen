@@ -599,6 +599,7 @@ let private pageOf (number: int) (play: RoundPlay) : Page =
       ChapterTitle = None
       Chronicle = None
       Plotted = None
+      Cast = None
       FirstOps = None
       FirstRejected = None
       Events = play.Outcome.Events

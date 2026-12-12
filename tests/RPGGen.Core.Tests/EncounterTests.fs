@@ -44,6 +44,7 @@ let private page number requested events : Page =
       ChapterTitle = None
       Chronicle = None
       Plotted = None
+      Cast = None
       FirstOps = None
       FirstRejected = None
       Events = events
