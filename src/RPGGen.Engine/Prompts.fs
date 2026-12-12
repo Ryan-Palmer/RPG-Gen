@@ -327,7 +327,7 @@ you only classify. Write one action per party member who does something (usually
 your reasoning order: actor, a one-line present-tense intent, then the kind.
 
 Ask of each action: is the character trying something that could fail in an interesting way? If so it is a
-Check (or a Contest or an Attack), never NoRoll. Rolls make the story; when in doubt whether it works, roll.
+Check (or a Contest or an Attack), never NoRoll. Rolls make the story; when in doubt, roll.
 What each check covers (SRD):
   Athletics: climbing, swimming, jumping, grappling, shoving. Acrobatics: balance, tumbling, slipping free.
   SleightOfHand: fine handiwork such as lockwork, disarming small traps, palming, picking pockets.
@@ -352,9 +352,7 @@ Kinds:
 - TakeRest: ShortRest (one hour) or LongRest (eight hours).
 - NoRoll: only for talking, asking, looking around, easy or safe actions, walking along a known exit.
 - Impossible: the world rules or the sheet forbid it (using an item nobody holds, going somewhere unknown
-  without exploring, magic the character does not have). What the world's Never line names cannot happen,
-  however it is tried. A roll is only for what could work: a deed no mortal body could do on any roll is
-  Impossible too. Say why.
+  without exploring, magic the character does not have). Say why.
 Use only ids that exist in the state. The party moves together; nobody splits off."""
 
 let resolver =
