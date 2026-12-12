@@ -205,6 +205,19 @@ E judge-story <nb-long-new>
 - Information: the notebook counts, judge Agency, and a hand read of every `Complication` page and every
   earned secret in `nb-new`.
 
+**Added 12 Dec, before any run** (v2 fd202c6; no model call made yet):
+
+- **Mode.** Every run is in play mode (context 12288, parallel 1), one at a time: the latency mark reads only
+  play-mode runs (docs/evals.md "Eval mode"), and story noise at parallel 2 is not measured. Order: a one-seed
+  smoke of the new arm (`nb-smoke`, not counted), then head-a, new, head-b, ff, then long, then dev.
+- **Threshold rule.** `Notebook.threshold` stays 0.8 unless, on the spike's cases, a NO-labelled case is accepted
+  (a false YES earns a secret, closes a scene or delays a clock) or more than half of the YES-labelled cases of
+  a question are refused. UNCLEAR cases are not counted. A lower threshold is chosen only if it accepts no NO.
+- **#187 pages are counted apart.** v2 has an open fault: the Resolver sometimes repeats one op to the 16-op cap
+  and the turn fails (log: `TURN FAILED: the resolver's answer could not be read`, then `a list reached the cap
+  of 16 items (a repetition loop)`). Such failures are reported for each arm and left out of the `TurnFailures`
+  mark; any other failed turn counts.
+
 No cassette needs a new recording: with the switches off every request is unchanged, and compass and skirmish replay.
 
 **First readings, offline (10 Dec, saved runs rescored, no model).** `FailedStuck`: passive 42/62 (68%) and 49/71
