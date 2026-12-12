@@ -1086,5 +1086,615 @@
     "Name": "Pip",
     "Attribute": "map case",
     "Answer": "unsure"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "compass-shore",
+    "Story": "compass-shore-f12",
+    "Image": "portraits/mira.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "brown leather jerkin",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "compass-shore",
+    "Story": "compass-shore-f12",
+    "Image": "portraits/mira.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "green hooded cloak",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "compass-shore",
+    "Story": "compass-shore-f12",
+    "Image": "portraits/mira.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "dagger at her belt",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "greyhollow-trouble",
+    "Story": "greyhollow-trouble-f19",
+    "Image": "portraits/pip.png",
+    "Character": "pip",
+    "Name": "Pip",
+    "Attribute": "shock of brown hair",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "greyhollow-trouble",
+    "Story": "greyhollow-trouble-f19",
+    "Image": "portraits/pip.png",
+    "Character": "pip",
+    "Name": "Pip",
+    "Attribute": "green hooded jerkin",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "greyhollow-trouble",
+    "Story": "greyhollow-trouble-f19",
+    "Image": "portraits/pip.png",
+    "Character": "pip",
+    "Name": "Pip",
+    "Attribute": "wiry young man",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "compass-woods",
+    "Story": "compass-woods-f13",
+    "Image": "portraits/mira.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "green hooded cloak",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "compass-woods",
+    "Story": "compass-woods-f13",
+    "Image": "portraits/mira.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "halfling woman",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "compass-woods",
+    "Story": "compass-woods-f13",
+    "Image": "portraits/mira.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "short copper-red hair",
+    "Answer": "no"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "bell-canals",
+    "Story": "bell-canals-f08",
+    "Image": "portraits/chapel-keeper.png",
+    "Character": "chapel-keeper",
+    "Name": "Chapel Keeper",
+    "Attribute": "hunched back",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "bell-canals",
+    "Story": "bell-canals-f08",
+    "Image": "portraits/chapel-keeper.png",
+    "Character": "chapel-keeper",
+    "Name": "Chapel Keeper",
+    "Attribute": "eyes clouded by cataracts",
+    "Answer": "no"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "bell-canals",
+    "Story": "bell-canals-f08",
+    "Image": "portraits/chapel-keeper.png",
+    "Character": "chapel-keeper",
+    "Name": "Chapel Keeper",
+    "Attribute": "man",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "compass-shore",
+    "Story": "compass-shore-f09",
+    "Image": "portraits/bram.png",
+    "Character": "bram",
+    "Name": "Bram",
+    "Attribute": "close-cropped grey beard",
+    "Answer": "no"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "compass-shore",
+    "Story": "compass-shore-f09",
+    "Image": "portraits/bram.png",
+    "Character": "bram",
+    "Name": "Bram",
+    "Attribute": "round wooden shield",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "compass-shore",
+    "Story": "compass-shore-f09",
+    "Image": "portraits/bram.png",
+    "Character": "bram",
+    "Name": "Bram",
+    "Attribute": "dented steel breastplate",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "compass-woods",
+    "Story": "compass-woods-f20",
+    "Image": "portraits/fisherman.png",
+    "Character": "fisherman",
+    "Name": "Fisherman",
+    "Attribute": "heavy oilskin coat",
+    "Answer": "no"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "compass-woods",
+    "Story": "compass-woods-f20",
+    "Image": "portraits/fisherman.png",
+    "Character": "fisherman",
+    "Name": "Fisherman",
+    "Attribute": "weathered man",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "bell-trouble",
+    "Story": "bell-trouble-f06",
+    "Image": "portraits/fenn.png",
+    "Character": "fenn",
+    "Name": "Fenn",
+    "Attribute": "leather satchel of books",
+    "Answer": "no"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "bell-trouble",
+    "Story": "bell-trouble-f06",
+    "Image": "portraits/fenn.png",
+    "Character": "fenn",
+    "Name": "Fenn",
+    "Attribute": "messy braid",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "bell-trouble",
+    "Story": "bell-trouble-f06",
+    "Image": "portraits/fenn.png",
+    "Character": "fenn",
+    "Name": "Fenn",
+    "Attribute": "patched blue coat",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "compass-trouble",
+    "Story": "compass-trouble-f14",
+    "Image": "portraits/mira.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "green hooded cloak",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "compass-trouble",
+    "Story": "compass-trouble-f14",
+    "Image": "portraits/mira.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "halfling woman",
+    "Answer": "no"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "compass-trouble",
+    "Story": "compass-trouble-f14",
+    "Image": "portraits/mira.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "freckles",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "greyhollow-trouble",
+    "Story": "greyhollow-trouble-f17",
+    "Image": "portraits/hilde.png",
+    "Character": "hilde",
+    "Name": "Hilde",
+    "Attribute": "battered plate-and-mail",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "greyhollow-trouble",
+    "Story": "greyhollow-trouble-f17",
+    "Image": "portraits/hilde.png",
+    "Character": "hilde",
+    "Name": "Hilde",
+    "Attribute": "round shield bearing an anvil",
+    "Answer": "no"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "greyhollow-trouble",
+    "Story": "greyhollow-trouble-f17",
+    "Image": "portraits/hilde.png",
+    "Character": "hilde",
+    "Name": "Hilde",
+    "Attribute": "braided auburn beard-locks",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "bell-canals",
+    "Story": "bell-canals-f21",
+    "Image": "portraits/hooded-figure.png",
+    "Character": "hooded-figure",
+    "Name": "Hooded Figure",
+    "Attribute": "dark cloak",
+    "Answer": "no"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "bell-canals",
+    "Story": "bell-canals-f21",
+    "Image": "portraits/hooded-figure.png",
+    "Character": "hooded-figure",
+    "Name": "Hooded Figure",
+    "Attribute": "silhouette",
+    "Answer": "no"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "bell-night",
+    "Story": "bell-night-f05",
+    "Image": "portraits/fenn.png",
+    "Character": "fenn",
+    "Name": "Fenn",
+    "Attribute": "ink-stained fingers",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "bell-night",
+    "Story": "bell-night-f05",
+    "Image": "portraits/fenn.png",
+    "Character": "fenn",
+    "Name": "Fenn",
+    "Attribute": "long silver-blond hair",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "bell-night",
+    "Story": "bell-night-f05",
+    "Image": "portraits/fenn.png",
+    "Character": "fenn",
+    "Name": "Fenn",
+    "Attribute": "patched blue coat",
+    "Answer": "no"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "compass-woods",
+    "Story": "compass-woods-f15",
+    "Image": "portraits/mira.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "freckles",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "compass-woods",
+    "Story": "compass-woods-f15",
+    "Image": "portraits/mira.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "dagger at her belt",
+    "Answer": "no"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "compass-woods",
+    "Story": "compass-woods-f15",
+    "Image": "portraits/mira.png",
+    "Character": "mira",
+    "Name": "Mira",
+    "Attribute": "green hooded cloak",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "greyhollow-descent",
+    "Story": "greyhollow-descent-f16",
+    "Image": "portraits/hilde.png",
+    "Character": "hilde",
+    "Name": "Hilde",
+    "Attribute": "battered plate-and-mail",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "greyhollow-descent",
+    "Story": "greyhollow-descent-f16",
+    "Image": "portraits/hilde.png",
+    "Character": "hilde",
+    "Name": "Hilde",
+    "Attribute": "braided auburn beard-locks",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "greyhollow-descent",
+    "Story": "greyhollow-descent-f16",
+    "Image": "portraits/hilde.png",
+    "Character": "hilde",
+    "Name": "Hilde",
+    "Attribute": "warhammer",
+    "Answer": "no"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "bell-trouble",
+    "Story": "bell-trouble-f02",
+    "Image": "portraits/ysolde.png",
+    "Character": "ysolde",
+    "Name": "Ysolde",
+    "Attribute": "woman",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "bell-trouble",
+    "Story": "bell-trouble-f02",
+    "Image": "portraits/ysolde.png",
+    "Character": "ysolde",
+    "Name": "Ysolde",
+    "Attribute": "mace at her hip",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "bell-trouble",
+    "Story": "bell-trouble-f02",
+    "Image": "portraits/ysolde.png",
+    "Character": "ysolde",
+    "Name": "Ysolde",
+    "Attribute": "silver anchor pendant",
+    "Answer": "no"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "bell-canals",
+    "Story": "bell-canals-f04",
+    "Image": "portraits/fenn.png",
+    "Character": "fenn",
+    "Name": "Fenn",
+    "Attribute": "leather satchel of books",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "bell-canals",
+    "Story": "bell-canals-f04",
+    "Image": "portraits/fenn.png",
+    "Character": "fenn",
+    "Name": "Fenn",
+    "Attribute": "slender elf",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "bell-canals",
+    "Story": "bell-canals-f04",
+    "Image": "portraits/fenn.png",
+    "Character": "fenn",
+    "Name": "Fenn",
+    "Attribute": "long silver-blond hair",
+    "Answer": "no"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "bell-night",
+    "Story": "bell-night-f01",
+    "Image": "portraits/ysolde.png",
+    "Character": "ysolde",
+    "Name": "Ysolde",
+    "Attribute": "mace at her hip",
+    "Answer": "no"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "bell-night",
+    "Story": "bell-night-f01",
+    "Image": "portraits/ysolde.png",
+    "Character": "ysolde",
+    "Name": "Ysolde",
+    "Attribute": "sea-grey robes",
+    "Answer": "no"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "bell-night",
+    "Story": "bell-night-f01",
+    "Image": "portraits/ysolde.png",
+    "Character": "ysolde",
+    "Name": "Ysolde",
+    "Attribute": "chain shirt",
+    "Answer": "no"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "compass-shore",
+    "Story": "compass-shore-f11",
+    "Image": "portraits/bram.png",
+    "Character": "bram",
+    "Name": "Bram",
+    "Attribute": "close-cropped grey beard",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "compass-shore",
+    "Story": "compass-shore-f11",
+    "Image": "portraits/bram.png",
+    "Character": "bram",
+    "Name": "Bram",
+    "Attribute": "round wooden shield",
+    "Answer": "no"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "compass-shore",
+    "Story": "compass-shore-f11",
+    "Image": "portraits/bram.png",
+    "Character": "bram",
+    "Name": "Bram",
+    "Attribute": "scar across his left eyebrow",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "compass-woods",
+    "Story": "compass-woods-f10",
+    "Image": "portraits/bram.png",
+    "Character": "bram",
+    "Name": "Bram",
+    "Attribute": "blue tunic",
+    "Answer": "no"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "compass-woods",
+    "Story": "compass-woods-f10",
+    "Image": "portraits/bram.png",
+    "Character": "bram",
+    "Name": "Bram",
+    "Attribute": "broad man in his forties",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "compass-woods",
+    "Story": "compass-woods-f10",
+    "Image": "portraits/bram.png",
+    "Character": "bram",
+    "Name": "Bram",
+    "Attribute": "round wooden shield",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "bell-night",
+    "Story": "bell-night-f03",
+    "Image": "portraits/ysolde.png",
+    "Character": "ysolde",
+    "Name": "Ysolde",
+    "Attribute": "chain shirt",
+    "Answer": "no"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "bell-night",
+    "Story": "bell-night-f03",
+    "Image": "portraits/ysolde.png",
+    "Character": "ysolde",
+    "Name": "Ysolde",
+    "Attribute": "woman",
+    "Answer": "no"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "bell-night",
+    "Story": "bell-night-f03",
+    "Image": "portraits/ysolde.png",
+    "Character": "ysolde",
+    "Name": "Ysolde",
+    "Attribute": "silver anchor pendant",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "bell-trouble",
+    "Story": "bell-trouble-f07",
+    "Image": "portraits/gondolier.png",
+    "Character": "gondolier",
+    "Name": "Gondolier",
+    "Attribute": "holding a heavy oar",
+    "Answer": "no"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "bell-trouble",
+    "Story": "bell-trouble-f07",
+    "Image": "portraits/gondolier.png",
+    "Character": "gondolier",
+    "Name": "Gondolier",
+    "Attribute": "large imposing man",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "bell-trouble",
+    "Story": "bell-trouble-f07",
+    "Image": "portraits/gondolier.png",
+    "Character": "gondolier",
+    "Name": "Gondolier",
+    "Attribute": "soaked wool vest",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "greyhollow-descent",
+    "Story": "greyhollow-descent-f18",
+    "Image": "portraits/pip.png",
+    "Character": "pip",
+    "Name": "Pip",
+    "Attribute": "longbow across his back",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "greyhollow-descent",
+    "Story": "greyhollow-descent-f18",
+    "Image": "portraits/pip.png",
+    "Character": "pip",
+    "Name": "Pip",
+    "Attribute": "short sword",
+    "Answer": "yes"
+  },
+  {
+    "Run": "20261212-173515-faults-a",
+    "Scenario": "greyhollow-descent",
+    "Story": "greyhollow-descent-f18",
+    "Image": "portraits/pip.png",
+    "Character": "pip",
+    "Name": "Pip",
+    "Attribute": "green hooded jerkin",
+    "Answer": "no"
   }
 ]

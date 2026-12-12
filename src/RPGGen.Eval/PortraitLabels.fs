@@ -186,14 +186,21 @@ let private scriptJson (value: 'T) = JsonSerializer.Serialize(value, Json.option
 
 /// The label page: one question at a time on its portrait; Yes (Y), No (N), Can't tell (C), Back (B or Left), Skip
 /// (Right); progress and the running count of "no" answers; every click is posted to /answers. The judge's answers
-/// and which questions are controls are not on it. `imageUrl` gives the n-th image's address.
-let page (title: string) (target: string) (questions: LabelQuestion list) (imageUrl: int -> string) =
+/// and which questions are controls are not on it. `imageUrl` gives the n-th image's address. `noTarget` is the "no"
+/// count to aim for; None hides the count (planted faults: the labeller must not be steered towards "no").
+let page
+    (title: string)
+    (target: string)
+    (noTarget: int option)
+    (questions: LabelQuestion list)
+    (imageUrl: int -> string)
+    =
     let images = imagesOf questions
 
     let data =
         {| Title = title
            Target = target
-           NoTarget = pageNoTarget questions
+           NoTarget = noTarget
            Images = images |> List.mapi (fun index _ -> imageUrl index)
            Questions =
             questions
@@ -270,7 +277,7 @@ let page (title: string) (target: string) (questions: LabelQuestion list) (image
     <div class="bar"><div id="bar"></div></div>
     <div class="counts">
       <span>Answered</span><strong id="answered"></strong>
-      <span>"No" answers</span><strong id="noes"></strong>
+      <span id="noes-label">"No" answers</span><strong id="noes"></strong>
       <span>Can't tell</span><strong id="unsure"></strong>
     </div>
     <div class="status" id="status"></div>
@@ -306,6 +313,7 @@ function render() {
   $("answered").textContent = `${answered} / ${answers.length}`;
   const noes = answers.filter(a => a === "no").length;
   $("noes").textContent = `${noes} (aim for ${data.NoTarget})`;
+  if (data.NoTarget === undefined || data.NoTarget === null) { $("noes").hidden = true; $("noes-label").hidden = true; }
   $("unsure").textContent = answers.filter(a => a === "unsure").length;
   $("bar").style.width = `${answers.length ? 100 * answered / answers.length : 0}%`;
   const next = data.Questions[current + 1];
@@ -445,6 +453,7 @@ let serve
     (title: string)
     (file: string)
     (run: string)
+    (noTarget: int option)
     (questions: LabelQuestion list)
     (imageFile: string * string -> string)
     =
@@ -466,7 +475,7 @@ let serve
                 | "GET", "/" ->
                     match current () with
                     | Ok(_, shown) ->
-                        let html = page title file shown (fun index -> $"/image/{index}")
+                        let html = page title file noTarget shown (fun index -> $"/image/{index}")
                         do! respond context 200 "text/html; charset=utf-8" (Encoding.UTF8.GetBytes html)
                     | Error error -> do! text context 500 error
                 | "GET", image when image.StartsWith "/image/" ->
@@ -588,5 +597,13 @@ let run
             let imageFile (story: string, image: string) =
                 Path.Combine(Store.folder source.Root story, image.Replace('/', Path.DirectorySeparatorChar))
 
-            return! serve listener $"Portrait labels: {source.RunId}" file source.RunId questions imageFile
+            return!
+                serve
+                    listener
+                    $"Portrait labels: {source.RunId}"
+                    file
+                    source.RunId
+                    (Some(pageNoTarget questions))
+                    questions
+                    imageFile
     }

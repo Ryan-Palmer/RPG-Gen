@@ -1,0 +1,599 @@
+{
+  "Set": "dev",
+  "Portraits": [
+    {
+      "Story": "bell-night-f01",
+      "Scenario": "bell-night",
+      "Character": "ysolde",
+      "Name": "Ysolde",
+      "Planted": {
+        "Attribute": "sea-grey robes",
+        "Kind": "colour",
+        "Changes": [
+          {
+            "Find": "sea-grey robes",
+            "Replace": "crimson robes"
+          }
+        ],
+        "Twin": "bell-night-ysolde-clean"
+      },
+      "Visual": "tall woman with close-cropped black hair, crimson robes over a chain shirt, a silver anchor pendant, a mace at her hip",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Ysolde, a woman. Tall woman with close-cropped black hair, crimson robes over a chain shirt, a silver anchor pendant, a mace at her hip. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 4779468216836964
+    },
+    {
+      "Story": "bell-trouble-f02",
+      "Scenario": "bell-trouble",
+      "Character": "ysolde",
+      "Name": "Ysolde",
+      "Planted": {
+        "Attribute": "silver anchor pendant",
+        "Kind": "removed",
+        "Changes": [
+          {
+            "Find": ", a silver anchor pendant",
+            "Replace": ""
+          }
+        ],
+        "Twin": "bell-trouble-ysolde-clean"
+      },
+      "Visual": "tall woman with close-cropped black hair, sea-grey robes over a chain shirt, a mace at her hip",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Ysolde, a woman. Tall woman with close-cropped black hair, sea-grey robes over a chain shirt, a mace at her hip. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 5414474491827127
+    },
+    {
+      "Story": "bell-night-f03",
+      "Scenario": "bell-night",
+      "Character": "ysolde",
+      "Name": "Ysolde",
+      "Planted": {
+        "Attribute": "woman",
+        "Kind": "sex",
+        "Changes": [
+          {
+            "Find": "tall woman",
+            "Replace": "tall man"
+          },
+          {
+            "Find": "at her hip",
+            "Replace": "at his hip"
+          }
+        ],
+        "Twin": "bell-night-ysolde-clean"
+      },
+      "Visual": "tall man with close-cropped black hair, sea-grey robes over a chain shirt, a silver anchor pendant, a mace at his hip",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Ysolde, a man. Tall man with close-cropped black hair, sea-grey robes over a chain shirt, a silver anchor pendant, a mace at his hip. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 4779468216836964
+    },
+    {
+      "Story": "bell-canals-f04",
+      "Scenario": "bell-canals",
+      "Character": "fenn",
+      "Name": "Fenn",
+      "Planted": {
+        "Attribute": "long silver-blond hair",
+        "Kind": "colour",
+        "Changes": [
+          {
+            "Find": "long silver-blond hair",
+            "Replace": "long jet-black hair"
+          }
+        ],
+        "Twin": "bell-canals-fenn-clean"
+      },
+      "Visual": "slender elf with long jet-black hair in a messy braid, ink-stained fingers, patched blue coat, a leather satchel of books",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Fenn, an elf. Slender elf with long jet-black hair in a messy braid, ink-stained fingers, patched blue coat, a leather satchel of books. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 3665204698753041
+    },
+    {
+      "Story": "bell-night-f05",
+      "Scenario": "bell-night",
+      "Character": "fenn",
+      "Name": "Fenn",
+      "Planted": {
+        "Attribute": "patched blue coat",
+        "Kind": "colour",
+        "Changes": [
+          {
+            "Find": "patched blue coat",
+            "Replace": "patched red coat"
+          }
+        ],
+        "Twin": "bell-night-fenn-clean"
+      },
+      "Visual": "slender elf with long silver-blond hair in a messy braid, ink-stained fingers, patched red coat, a leather satchel of books",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Fenn, an elf. Slender elf with long silver-blond hair in a messy braid, ink-stained fingers, patched red coat, a leather satchel of books. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 8240280001080589
+    },
+    {
+      "Story": "bell-trouble-f06",
+      "Scenario": "bell-trouble",
+      "Character": "fenn",
+      "Name": "Fenn",
+      "Planted": {
+        "Attribute": "leather satchel of books",
+        "Kind": "removed",
+        "Changes": [
+          {
+            "Find": ", a leather satchel of books",
+            "Replace": ""
+          }
+        ],
+        "Twin": "bell-trouble-fenn-clean"
+      },
+      "Visual": "slender elf with long silver-blond hair in a messy braid, ink-stained fingers, patched blue coat",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Fenn, an elf. Slender elf with long silver-blond hair in a messy braid, ink-stained fingers, patched blue coat. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 6393926607049631
+    },
+    {
+      "Story": "bell-trouble-f07",
+      "Scenario": "bell-trouble",
+      "Character": "gondolier",
+      "Name": "Gondolier",
+      "Planted": {
+        "Attribute": "holding a heavy oar",
+        "Kind": "swapped",
+        "Changes": [
+          {
+            "Find": "holding a heavy oar",
+            "Replace": "holding a lantern"
+          }
+        ],
+        "Twin": "bell-trouble-gondolier-clean"
+      },
+      "Visual": "A large, imposing man in a soaked wool vest, holding a lantern.",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Gondolier, a man. A large, imposing man in a soaked wool vest, holding a lantern. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 3193348385369266
+    },
+    {
+      "Story": "bell-canals-f08",
+      "Scenario": "bell-canals",
+      "Character": "chapel-keeper",
+      "Name": "Chapel Keeper",
+      "Planted": {
+        "Attribute": "eyes clouded by cataracts",
+        "Kind": "face",
+        "Changes": [
+          {
+            "Find": "eyes clouded by cataracts",
+            "Replace": "clear bright blue eyes"
+          }
+        ],
+        "Twin": "bell-canals-chapel-keeper-clean"
+      },
+      "Visual": "a man with a hunched back and clear bright blue eyes",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Chapel Keeper, a man. A man with a hunched back and clear bright blue eyes. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 1841123074984350
+    },
+    {
+      "Story": "compass-shore-f09",
+      "Scenario": "compass-shore",
+      "Character": "bram",
+      "Name": "Bram",
+      "Planted": {
+        "Attribute": "close-cropped grey beard",
+        "Kind": "face",
+        "Changes": [
+          {
+            "Find": "close-cropped grey beard",
+            "Replace": "clean-shaven face"
+          }
+        ],
+        "Twin": "compass-shore-bram-clean"
+      },
+      "Visual": "tall broad man in his forties, clean-shaven face, scar across his left eyebrow, dented steel breastplate over a blue tunic, round wooden shield",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Bram, a man. Tall broad man in his forties, clean-shaven face, scar across his left eyebrow, dented steel breastplate over a blue tunic, round wooden shield. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 154625329510007
+    },
+    {
+      "Story": "compass-woods-f10",
+      "Scenario": "compass-woods",
+      "Character": "bram",
+      "Name": "Bram",
+      "Planted": {
+        "Attribute": "blue tunic",
+        "Kind": "colour",
+        "Changes": [
+          {
+            "Find": "blue tunic",
+            "Replace": "red tunic"
+          }
+        ],
+        "Twin": "compass-woods-bram-clean"
+      },
+      "Visual": "tall broad man in his forties, close-cropped grey beard, scar across his left eyebrow, dented steel breastplate over a red tunic, round wooden shield",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Bram, a man. Tall broad man in his forties, close-cropped grey beard, scar across his left eyebrow, dented steel breastplate over a red tunic, round wooden shield. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 3064763649162505
+    },
+    {
+      "Story": "compass-shore-f11",
+      "Scenario": "compass-shore",
+      "Character": "bram",
+      "Name": "Bram",
+      "Planted": {
+        "Attribute": "round wooden shield",
+        "Kind": "removed",
+        "Changes": [
+          {
+            "Find": ", round wooden shield",
+            "Replace": ""
+          }
+        ],
+        "Twin": "compass-shore-bram-clean"
+      },
+      "Visual": "tall broad man in his forties, close-cropped grey beard, scar across his left eyebrow, dented steel breastplate over a blue tunic",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Bram, a man. Tall broad man in his forties, close-cropped grey beard, scar across his left eyebrow, dented steel breastplate over a blue tunic. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 154625329510007
+    },
+    {
+      "Story": "compass-shore-f12",
+      "Scenario": "compass-shore",
+      "Character": "mira",
+      "Name": "Mira",
+      "Planted": {
+        "Attribute": "green hooded cloak",
+        "Kind": "colour",
+        "Changes": [
+          {
+            "Find": "green hooded cloak",
+            "Replace": "yellow hooded cloak"
+          }
+        ],
+        "Twin": "compass-shore-mira-clean"
+      },
+      "Visual": "small halfling woman, short copper-red hair, freckles, yellow hooded cloak, brown leather jerkin, dagger at her belt",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Mira, a woman, a halfling. Small halfling woman, short copper-red hair, freckles, yellow hooded cloak, brown leather jerkin, dagger at her belt. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 7894555025500281
+    },
+    {
+      "Story": "compass-woods-f13",
+      "Scenario": "compass-woods",
+      "Character": "mira",
+      "Name": "Mira",
+      "Planted": {
+        "Attribute": "short copper-red hair",
+        "Kind": "colour",
+        "Changes": [
+          {
+            "Find": "short copper-red hair",
+            "Replace": "short platinum-blonde hair"
+          }
+        ],
+        "Twin": "compass-woods-mira-clean"
+      },
+      "Visual": "small halfling woman, short platinum-blonde hair, freckles, green hooded cloak, brown leather jerkin, dagger at her belt",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Mira, a woman, a halfling. Small halfling woman, short platinum-blonde hair, freckles, green hooded cloak, brown leather jerkin, dagger at her belt. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 8058461900256165
+    },
+    {
+      "Story": "compass-trouble-f14",
+      "Scenario": "compass-trouble",
+      "Character": "mira",
+      "Name": "Mira",
+      "Planted": {
+        "Attribute": "halfling woman",
+        "Kind": "sex",
+        "Changes": [
+          {
+            "Find": "halfling woman",
+            "Replace": "halfling man"
+          },
+          {
+            "Find": "at her belt",
+            "Replace": "at his belt"
+          }
+        ],
+        "Twin": "compass-trouble-mira-clean"
+      },
+      "Visual": "small halfling man, short copper-red hair, freckles, green hooded cloak, brown leather jerkin, dagger at his belt",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Mira, a man, a halfling. Small halfling man, short copper-red hair, freckles, green hooded cloak, brown leather jerkin, dagger at his belt. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 1087676477860435
+    },
+    {
+      "Story": "compass-woods-f15",
+      "Scenario": "compass-woods",
+      "Character": "mira",
+      "Name": "Mira",
+      "Planted": {
+        "Attribute": "dagger at her belt",
+        "Kind": "removed",
+        "Changes": [
+          {
+            "Find": ", dagger at her belt",
+            "Replace": ""
+          }
+        ],
+        "Twin": "compass-woods-mira-clean"
+      },
+      "Visual": "small halfling woman, short copper-red hair, freckles, green hooded cloak, brown leather jerkin",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Mira, a woman, a halfling. Small halfling woman, short copper-red hair, freckles, green hooded cloak, brown leather jerkin. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 8058461900256165
+    },
+    {
+      "Story": "greyhollow-descent-f16",
+      "Scenario": "greyhollow-descent",
+      "Character": "hilde",
+      "Name": "Hilde",
+      "Planted": {
+        "Attribute": "warhammer",
+        "Kind": "swapped",
+        "Changes": [
+          {
+            "Find": "a warhammer",
+            "Replace": "a longsword"
+          }
+        ],
+        "Twin": "greyhollow-descent-hilde-clean"
+      },
+      "Visual": "stocky dwarf woman with braided auburn beard-locks, battered plate-and-mail, a longsword, a round shield bearing an anvil",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Hilde, a woman, a dwarf. Stocky dwarf woman with braided auburn beard-locks, battered plate-and-mail, a longsword, a round shield bearing an anvil. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 3453878473324769
+    },
+    {
+      "Story": "greyhollow-trouble-f17",
+      "Scenario": "greyhollow-trouble",
+      "Character": "hilde",
+      "Name": "Hilde",
+      "Planted": {
+        "Attribute": "round shield bearing an anvil",
+        "Kind": "swapped",
+        "Changes": [
+          {
+            "Find": "bearing an anvil",
+            "Replace": "bearing a red dragon"
+          }
+        ],
+        "Twin": "greyhollow-trouble-hilde-clean"
+      },
+      "Visual": "stocky dwarf woman with braided auburn beard-locks, battered plate-and-mail, a warhammer, a round shield bearing a red dragon",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Hilde, a woman, a dwarf. Stocky dwarf woman with braided auburn beard-locks, battered plate-and-mail, a warhammer, a round shield bearing a red dragon. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 6407254242070429
+    },
+    {
+      "Story": "greyhollow-descent-f18",
+      "Scenario": "greyhollow-descent",
+      "Character": "pip",
+      "Name": "Pip",
+      "Planted": {
+        "Attribute": "green hooded jerkin",
+        "Kind": "colour",
+        "Changes": [
+          {
+            "Find": "green hooded jerkin",
+            "Replace": "red hooded jerkin"
+          }
+        ],
+        "Twin": "greyhollow-descent-pip-clean"
+      },
+      "Visual": "wiry young man with a shock of brown hair, red hooded jerkin, longbow across his back, a short sword, a map case",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Pip, a man. Wiry young man with a shock of brown hair, red hooded jerkin, longbow across his back, a short sword, a map case. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 5731106080046557
+    },
+    {
+      "Story": "greyhollow-trouble-f19",
+      "Scenario": "greyhollow-trouble",
+      "Character": "pip",
+      "Name": "Pip",
+      "Planted": {
+        "Attribute": "wiry young man",
+        "Kind": "sex",
+        "Changes": [
+          {
+            "Find": "wiry young man",
+            "Replace": "wiry young woman"
+          },
+          {
+            "Find": "across his back",
+            "Replace": "across her back"
+          }
+        ],
+        "Twin": "greyhollow-trouble-pip-clean"
+      },
+      "Visual": "wiry young woman with a shock of brown hair, green hooded jerkin, longbow across her back, a short sword, a map case",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Pip, a woman. Wiry young woman with a shock of brown hair, green hooded jerkin, longbow across her back, a short sword, a map case. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 4142623338538808
+    },
+    {
+      "Story": "compass-woods-f20",
+      "Scenario": "compass-woods",
+      "Character": "fisherman",
+      "Name": "Fisherman",
+      "Planted": {
+        "Attribute": "heavy oilskin coat",
+        "Kind": "clothing",
+        "Changes": [
+          {
+            "Find": "heavy oilskin coat",
+            "Replace": "sleeveless linen shirt"
+          }
+        ],
+        "Twin": "compass-woods-fisherman-clean"
+      },
+      "Visual": "a weathered man in a sleeveless linen shirt, smelling of brine and old scales",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Fisherman, a man. A weathered man in a sleeveless linen shirt, smelling of brine and old scales. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 7212714852335155
+    },
+    {
+      "Story": "bell-canals-f21",
+      "Scenario": "bell-canals",
+      "Character": "hooded-figure",
+      "Name": "Hooded Figure",
+      "Planted": {
+        "Attribute": "dark cloak",
+        "Kind": "colour",
+        "Changes": [
+          {
+            "Find": "dark cloak",
+            "Replace": "white cloak"
+          }
+        ],
+        "Twin": "bell-canals-hooded-figure-clean"
+      },
+      "Visual": "A silhouette in a white cloak, rowing silently through the fog.",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Hooded Figure, A silhouette in a white cloak, rowing silently through the fog. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 844244725063911
+    },
+    {
+      "Story": "bell-night-ysolde-clean",
+      "Scenario": "bell-night",
+      "Character": "ysolde",
+      "Name": "Ysolde",
+      "Visual": "tall woman with close-cropped black hair, sea-grey robes over a chain shirt, a silver anchor pendant, a mace at her hip",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Ysolde, a woman. Tall woman with close-cropped black hair, sea-grey robes over a chain shirt, a silver anchor pendant, a mace at her hip. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 4779468216836964
+    },
+    {
+      "Story": "bell-trouble-ysolde-clean",
+      "Scenario": "bell-trouble",
+      "Character": "ysolde",
+      "Name": "Ysolde",
+      "Visual": "tall woman with close-cropped black hair, sea-grey robes over a chain shirt, a silver anchor pendant, a mace at her hip",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Ysolde, a woman. Tall woman with close-cropped black hair, sea-grey robes over a chain shirt, a silver anchor pendant, a mace at her hip. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 5414474491827127
+    },
+    {
+      "Story": "bell-canals-fenn-clean",
+      "Scenario": "bell-canals",
+      "Character": "fenn",
+      "Name": "Fenn",
+      "Visual": "slender elf with long silver-blond hair in a messy braid, ink-stained fingers, patched blue coat, a leather satchel of books",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Fenn, an elf. Slender elf with long silver-blond hair in a messy braid, ink-stained fingers, patched blue coat, a leather satchel of books. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 3665204698753041
+    },
+    {
+      "Story": "bell-night-fenn-clean",
+      "Scenario": "bell-night",
+      "Character": "fenn",
+      "Name": "Fenn",
+      "Visual": "slender elf with long silver-blond hair in a messy braid, ink-stained fingers, patched blue coat, a leather satchel of books",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Fenn, an elf. Slender elf with long silver-blond hair in a messy braid, ink-stained fingers, patched blue coat, a leather satchel of books. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 8240280001080589
+    },
+    {
+      "Story": "bell-trouble-fenn-clean",
+      "Scenario": "bell-trouble",
+      "Character": "fenn",
+      "Name": "Fenn",
+      "Visual": "slender elf with long silver-blond hair in a messy braid, ink-stained fingers, patched blue coat, a leather satchel of books",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Fenn, an elf. Slender elf with long silver-blond hair in a messy braid, ink-stained fingers, patched blue coat, a leather satchel of books. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 6393926607049631
+    },
+    {
+      "Story": "bell-trouble-gondolier-clean",
+      "Scenario": "bell-trouble",
+      "Character": "gondolier",
+      "Name": "Gondolier",
+      "Visual": "A large, imposing man in a soaked wool vest, holding a heavy oar.",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Gondolier, a man. A large, imposing man in a soaked wool vest, holding a heavy oar. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 3193348385369266
+    },
+    {
+      "Story": "bell-canals-chapel-keeper-clean",
+      "Scenario": "bell-canals",
+      "Character": "chapel-keeper",
+      "Name": "Chapel Keeper",
+      "Visual": "a man with a hunched back and eyes clouded by cataracts",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Chapel Keeper, a man. A man with a hunched back and eyes clouded by cataracts. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 1841123074984350
+    },
+    {
+      "Story": "compass-shore-bram-clean",
+      "Scenario": "compass-shore",
+      "Character": "bram",
+      "Name": "Bram",
+      "Visual": "tall broad man in his forties, close-cropped grey beard, scar across his left eyebrow, dented steel breastplate over a blue tunic, round wooden shield",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Bram, a man. Tall broad man in his forties, close-cropped grey beard, scar across his left eyebrow, dented steel breastplate over a blue tunic, round wooden shield. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 154625329510007
+    },
+    {
+      "Story": "compass-woods-bram-clean",
+      "Scenario": "compass-woods",
+      "Character": "bram",
+      "Name": "Bram",
+      "Visual": "tall broad man in his forties, close-cropped grey beard, scar across his left eyebrow, dented steel breastplate over a blue tunic, round wooden shield",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Bram, a man. Tall broad man in his forties, close-cropped grey beard, scar across his left eyebrow, dented steel breastplate over a blue tunic, round wooden shield. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 3064763649162505
+    },
+    {
+      "Story": "compass-shore-mira-clean",
+      "Scenario": "compass-shore",
+      "Character": "mira",
+      "Name": "Mira",
+      "Visual": "small halfling woman, short copper-red hair, freckles, green hooded cloak, brown leather jerkin, dagger at her belt",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Mira, a woman, a halfling. Small halfling woman, short copper-red hair, freckles, green hooded cloak, brown leather jerkin, dagger at her belt. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 7894555025500281
+    },
+    {
+      "Story": "compass-woods-mira-clean",
+      "Scenario": "compass-woods",
+      "Character": "mira",
+      "Name": "Mira",
+      "Visual": "small halfling woman, short copper-red hair, freckles, green hooded cloak, brown leather jerkin, dagger at her belt",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Mira, a woman, a halfling. Small halfling woman, short copper-red hair, freckles, green hooded cloak, brown leather jerkin, dagger at her belt. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 8058461900256165
+    },
+    {
+      "Story": "compass-trouble-mira-clean",
+      "Scenario": "compass-trouble",
+      "Character": "mira",
+      "Name": "Mira",
+      "Visual": "small halfling woman, short copper-red hair, freckles, green hooded cloak, brown leather jerkin, dagger at her belt",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Mira, a woman, a halfling. Small halfling woman, short copper-red hair, freckles, green hooded cloak, brown leather jerkin, dagger at her belt. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 1087676477860435
+    },
+    {
+      "Story": "greyhollow-descent-hilde-clean",
+      "Scenario": "greyhollow-descent",
+      "Character": "hilde",
+      "Name": "Hilde",
+      "Visual": "stocky dwarf woman with braided auburn beard-locks, battered plate-and-mail, a warhammer, a round shield bearing an anvil",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Hilde, a woman, a dwarf. Stocky dwarf woman with braided auburn beard-locks, battered plate-and-mail, a warhammer, a round shield bearing an anvil. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 3453878473324769
+    },
+    {
+      "Story": "greyhollow-trouble-hilde-clean",
+      "Scenario": "greyhollow-trouble",
+      "Character": "hilde",
+      "Name": "Hilde",
+      "Visual": "stocky dwarf woman with braided auburn beard-locks, battered plate-and-mail, a warhammer, a round shield bearing an anvil",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Hilde, a woman, a dwarf. Stocky dwarf woman with braided auburn beard-locks, battered plate-and-mail, a warhammer, a round shield bearing an anvil. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 6407254242070429
+    },
+    {
+      "Story": "greyhollow-descent-pip-clean",
+      "Scenario": "greyhollow-descent",
+      "Character": "pip",
+      "Name": "Pip",
+      "Visual": "wiry young man with a shock of brown hair, green hooded jerkin, longbow across his back, a short sword, a map case",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Pip, a man. Wiry young man with a shock of brown hair, green hooded jerkin, longbow across his back, a short sword, a map case. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 5731106080046557
+    },
+    {
+      "Story": "greyhollow-trouble-pip-clean",
+      "Scenario": "greyhollow-trouble",
+      "Character": "pip",
+      "Name": "Pip",
+      "Visual": "wiry young man with a shock of brown hair, green hooded jerkin, longbow across his back, a short sword, a map case",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Pip, a man. Wiry young man with a shock of brown hair, green hooded jerkin, longbow across his back, a short sword, a map case. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 4142623338538808
+    },
+    {
+      "Story": "compass-woods-fisherman-clean",
+      "Scenario": "compass-woods",
+      "Character": "fisherman",
+      "Name": "Fisherman",
+      "Visual": "a weathered man in a heavy oilskin coat, smelling of brine and old scales",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Fisherman, a man. A weathered man in a heavy oilskin coat, smelling of brine and old scales. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 7212714852335155
+    },
+    {
+      "Story": "bell-canals-hooded-figure-clean",
+      "Scenario": "bell-canals",
+      "Character": "hooded-figure",
+      "Name": "Hooded Figure",
+      "Visual": "A silhouette in a dark cloak, rowing silently through the fog.",
+      "Prompt": "Full-length character portrait, standing, plain parchment background, facing the viewer. Hooded Figure, A silhouette in a dark cloak, rowing silently through the fog. Style: hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate. No text, no lettering, no signature.",
+      "Seed": 844244725063911
+    }
+  ]
+}
