@@ -1878,7 +1878,7 @@ let plotStep (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
                             | None -> Threading.Tasks.Task.FromResult false
 
                         let! found =
-                            Notebook.cluesOnOffer shown
+                            Notebook.cluesOnOffer shown last.Number
                             |> inOrder (fun (place, clue) ->
                                 task {
                                     let! got =

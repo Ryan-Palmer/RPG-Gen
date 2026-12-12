@@ -1877,7 +1877,8 @@ let castTiebreakQuestion
 
 /// The Resolver's note from the DM's notebook, appended after its request on a turn page (never in a fight, never in
 /// the state slice, which the Interpreter and Narrator also read). `world` and `pages`: before the page being written.
-/// Code decides every line: the scene and whether it has run long, the clues whose site is present, the truths
+/// Code decides every line: the scene and whether it has run long, the clues on offer (Notebook.cluesOnOffer: one for
+/// each open secret, its site present, none on the page after a find), the truths
 /// already earned (an unearned truth is in no prompt but the plotter's, so the Resolver cannot tell it), what the
 /// people present want, and what the step after the last page left pending. Empty with an empty notebook: the request
 /// is then byte-identical.
@@ -1916,7 +1917,7 @@ let notebookNote (world: World) (pages: Page list) =
                     "COMPLICATION: the scene has stalled. Something happens now that the party must answer: a new danger, an arrival or a turn for the worse that bears on the scene question.")
 
         let clues =
-            match Notebook.cluesOnOffer world with
+            match Notebook.cluesOnOffer world number with
             | [] -> []
             | offered ->
                 "CLUES THE PARTY CAN FIND HERE (give one only when the action earns it: a search, a question, a success; on a failed roll a clue can still come, at a cost. When you give one, say plainly in the beat what the party learns):"

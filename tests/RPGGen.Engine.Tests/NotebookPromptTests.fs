@@ -127,7 +127,7 @@ let tests =
               Expect.equal (Prompts.notebookNote fighting (pages 2)) "" "no note in a fight"
           }
 
-          test "the note holds the scene, the clues here and what the people here want; never an unearned truth" {
+          test "the note holds the scene, one clue here and what the people here want; never an unearned truth" {
               let note = Prompts.notebookNote (withNotebook notebook) (pages 2)
               Expect.stringStarts note "\n\nDM NOTES" "a per-request note after the request"
 
@@ -137,13 +137,32 @@ let tests =
                   "the scene and its endings"
 
               Expect.stringContains note "- clue-on-the-beach (at Cliff Foot)" "the clue at the party's place"
-              Expect.stringContains note "- clue-tam-carries (with Old Tam)" "the clue with a person present"
+              Expect.isFalse (note.Contains "clue-tam-carries") "one clue of a secret at a time"
               Expect.isFalse (note.Contains "clue-in-the-mill") "a clue somewhere else is not on offer"
               Expect.stringContains note "- Old Tam [old-tam]: agenda-of-tam" "what Tam wants"
               Expect.isFalse (note.Contains "agenda-of-the-absent") "an absent person's agenda is not shown"
               Expect.isFalse (note.Contains "hidden-truth-of-the-ferry") "the truth is withheld until it is earned"
               Expect.isFalse (note.Contains "step-") "a clock's steps to come are not shown"
               Expect.isFalse (note.Contains "has run") "a young scene gets no push"
+          }
+
+          test "after a find the secret rests for a page, then offers its next clue within reach" {
+              let found =
+                  { notebook with
+                      Secrets =
+                          [ { notebook.Secrets.Head with
+                                Clues =
+                                    { notebook.Secrets.Head.Clues.Head with
+                                        FoundOn = Some 2 }
+                                    :: notebook.Secrets.Head.Clues.Tail } ] }
+
+              // `pages 3` are pages 0 to 2: the note is for page 3, the page after the find.
+              let resting = Prompts.notebookNote (withNotebook found) (pages 3)
+              Expect.isFalse (resting.Contains "CLUES THE PARTY CAN FIND") "no clue on the page after a find"
+              let next = Prompts.notebookNote (withNotebook found) (pages 4)
+              Expect.stringContains next "- clue-tam-carries (with Old Tam)" "then the clue with a person present"
+              Expect.isFalse (next.Contains "clue-on-the-beach") "the found clue is not offered again"
+              Expect.isFalse (next.Contains "clue-in-the-mill") "nor the one out of reach"
           }
 
           test "an earned truth is in the note for three pages, and its clues are no longer offered" {
