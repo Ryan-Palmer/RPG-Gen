@@ -98,4 +98,21 @@ let tests =
               Expect.equal (faultVerdict (Stats.ratio 1 15)) Catches "at most 1"
               Expect.equal (faultVerdict (Stats.ratio 2 15)) Unclear "2"
               Expect.equal (faultVerdict (Stats.ratio 3 20)) CannotGate "3 or more"
+          }
+          test "answers are kept apart per story folder" {
+              let line (story: string) (p: float) =
+                  { Repeat = 1
+                    Question = shown story "green hooded cloak" false
+                    P = Some p
+                    Count = None
+                    Odds = []
+                    Errors = []
+                    Seconds = 0.0 }
+
+              let answers = majoritiesByStory [ line "s-f01" 0.1; line "s-mira-clean" 0.9 ]
+
+              Expect.equal
+                  (answers |> List.map (fun (question, answer) -> question.Story, answer.P))
+                  [ "s-f01", Some 0.1; "s-mira-clean", Some 0.9 ]
+                  "two answers"
           } ]

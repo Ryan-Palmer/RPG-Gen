@@ -551,6 +551,14 @@ let reportLines (faults: FaultSet) (items: CalibrationItem list) (answers: (Ques
            $"  {row.Portrait.Story, -24} {row.Planted.Kind, -8} {row.Planted.Attribute, -30} Ryan {ryan, -6} fault {p row.Judge}  twin {p row.Twin}"))
     @ [ $"Verdict: {verdict}." ]
 
+/// One answer per question and story folder. `Vision.majorities` keys questions without the story folder (so draws
+/// pair up across reseeds); a fault run holds one scenario's portrait of a character in several folders (planted
+/// portraits and their twin), which that key would merge.
+let majoritiesByStory (judged: Judged list) =
+    judged
+    |> List.groupBy (fun line -> line.Question.Story, keyOf line.Question)
+    |> List.map (fun (_, lines) -> (List.head lines).Question, majority (lines |> List.map answerOf))
+
 /// The fault lines for a run folder holding a planted-fault set, against Ryan's answers for that run.
 let calibrateLines (repoRoot: string) (folder: string) (judgedName: string option) =
     result {

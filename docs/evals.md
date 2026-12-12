@@ -1308,7 +1308,9 @@ cannot alter the set.
 - `images label <run> --faults` (no model): on each planted portrait the planted question plus 2 other attributes of
   the same character (fixed hash; 1 where the character has only 2), shuffled within the portrait; twins are not shown. 61 questions. Ryan answers
   blind: the page does not say which question is planted.
-- `images calibrate <run> --sweep`: the usual sweep, then the fault lines below.
+- `images calibrate <run> --sweep`: on a fault run, only the fault lines below. (Fixed 12 Dec after the judge run and
+  before any answer was read: `Vision.majorities` keys a question without its story folder, so the usual sweep, and
+  the run's `images.json`, merge a planted portrait with its twin; the fault lines keep each folder apart.)
 
 **Measures** (descriptive; at 0.50 and over the threshold grid):
 1. `FaultFalseYes`: planted questions Ryan answered "no" (the fault shows) where the judge passes / planted questions

@@ -781,30 +781,30 @@ let main argv =
         let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
         Images.sheets folder (flag "--as" rest)
     | "images" :: "compare" :: baseRuns :: newRun :: rest -> Images.compare repoRoot baseRuns newRun (flag "--as" rest)
-    | "images" :: "calibrate" :: run :: rest when (List.contains "--sweep" rest || (flag "--threshold" rest).IsSome) ->
-        let code =
-            Images.calibrationReport
-                repoRoot
-                run
-                (flag "--as" rest)
-                (flag "--threshold" rest
-                 |> Option.map (fun text -> Double.Parse(text, Globalization.CultureInfo.InvariantCulture)))
-
-        // A planted-fault run (#114, docs/evals.md "Planted faults"): the fault measures and the gate's verdict.
+    | "images" :: "calibrate" :: run :: rest when
+        (List.contains "--sweep" rest || (flag "--threshold" rest).IsSome)
+        && File.Exists(
+            Faults.runSetFile (if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run))
+        )
+        ->
+        // A planted-fault run (#114, docs/evals.md "Planted faults"): only the fault lines, which keep each story
+        // folder apart (the usual sweep's answers merge a planted portrait with its twin).
         let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
 
-        if code = 0 && File.Exists(Faults.runSetFile folder) then
-            let lines = Faults.calibrateLines repoRoot folder (flag "--as" rest)
-
-            match lines with
-            | Ok lines ->
-                lines |> List.iter (printfn "%s")
-                0
-            | Error error ->
-                eprintfn "%s" error
-                2
-        else
-            code
+        match Faults.calibrateLines repoRoot folder (flag "--as" rest) with
+        | Ok lines ->
+            lines |> List.iter (printfn "%s")
+            0
+        | Error error ->
+            eprintfn "%s" error
+            2
+    | "images" :: "calibrate" :: run :: rest when (List.contains "--sweep" rest || (flag "--threshold" rest).IsSome) ->
+        Images.calibrationReport
+            repoRoot
+            run
+            (flag "--as" rest)
+            (flag "--threshold" rest
+             |> Option.map (fun text -> Double.Parse(text, Globalization.CultureInfo.InvariantCulture)))
     | "images" :: "calibrate" :: run :: rest -> Images.calibrate repoRoot run (flag "--as" rest)
     // Planted faults (#114; docs/evals.md "Planted faults"): draw evals/images/faults.json through ComfyUI.
     | "images" :: "faults" :: "draw" :: rest ->
