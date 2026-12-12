@@ -15,6 +15,7 @@
     <Compile Include="ResolverSet.fs" />
     <Compile Include="MoveSet.fs" />
     <Compile Include="FightOrders.fs" />
+    <Compile Include="RulingsSet.fs" />
     <Compile Include="Metrics.fs" />
     <Compile Include="Runner.fs" />
     <Compile Include="Quiz.fs" />

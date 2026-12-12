@@ -229,6 +229,94 @@ let private askOdds (engine: Engine) agent rule question answers (ct: Cancellati
         return answerOdds, oddsCall
     }
 
+/// The ruling question for one action (#181, docs/design/rulings-questions.md), if a ruling may read it: an
+/// Athletics contest, a no-roll act by someone holding a healing potion whose words name a potion or a drink, a
+/// Medicine check with two or more dying here, Lay on Hands on someone Poisoned. Its rule, its options, its wording
+/// for an option order, and how its odds (one per order) read as an answer.
+/// `cure`: whether Lay on Hands is asked too. Play never asks it (Ryan, 12 Dec): the cure question failed the blind
+/// set, so the words decide cure or heal as before; `RPGGen.Eval rulings --cure` still measures it.
+let rulingQuestionWith (cure: bool) (world: World) (action: PlannedAction) =
+    match
+        Rulings.contestAsked world action,
+        Rulings.drinkAsked world action,
+        Rulings.tendAsked world action,
+        (if cure then Rulings.cureAsked world action else None)
+    with
+    | Some(actor, loser), _, _, _ ->
+        Some(
+            Prompts.contestRule,
+            Prompts.contestOptions actor.Name loser.Name,
+            Prompts.contestQuestion action.Intent actor.Name loser.Name,
+            Rulings.contestVerdict >> Option.map ContestAnswer
+        )
+    | _, Some(actor, potion), _, _ ->
+        Some(
+            Prompts.drinkRule,
+            Prompts.drinkOptions actor.Name potion.Name,
+            Prompts.drinkQuestion action.Intent actor.Name potion.Name,
+            Rulings.drinkVerdict >> Option.map DrinkAnswer
+        )
+    | _, _, Some(healer, dying, words), _ ->
+        Some(
+            Prompts.tendRule,
+            Prompts.tendOptions dying words,
+            Prompts.tendQuestion action.Intent healer.Name,
+            Rulings.tendVerdict words >> Option.map TendAnswer
+        )
+    | _, _, _, Some(paladin, touched) ->
+        Some(
+            Prompts.cureRule,
+            Prompts.cureOptions touched.Name,
+            Prompts.cureQuestion action.Intent paladin.Name touched.Name (touched.Hp.Current < touched.Hp.Max),
+            Rulings.cureVerdict >> Option.map CureAnswer
+        )
+    | _ -> None
+
+/// The ruling question play asks: contest, drink and stabilise; never cure (`rulingQuestionWith`).
+let rulingQuestion (world: World) (action: PlannedAction) = rulingQuestionWith false world action
+
+
+/// One ruling question asked (#181): the odds in each option order ("rulingcheck", Rulings verdicts), the answer if
+/// they are clear in both, and the calls. None when no ruling reads this action.
+let askRulingWith (cure: bool) (engine: Engine) (world: World) (action: PlannedAction) (ct: CancellationToken) =
+    task {
+        match rulingQuestionWith cure world action with
+        | None -> return None
+        | Some(rule, options, wording, read) ->
+            let! answers =
+                Prompts.rulingOrders options
+                |> inOrder (fun order -> askOdds engine "rulingcheck" rule (wording order) (List.map fst options) ct)
+
+            let odds = answers |> List.map fst
+            return Some(odds, read odds, answers |> List.map snd)
+    }
+
+/// `askRulingWith` as play asks it: never cure.
+let askRuling (engine: Engine) (world: World) (action: PlannedAction) (ct: CancellationToken) =
+    askRulingWith false engine world action ct
+
+/// The rulings' focused questions for a page's actions (#181), asked before the dice. An answer is kept only when
+/// its odds are clear in both orders; otherwise the ruling's words decide, as before (any failure keeps the words).
+/// Returns the answers and the calls.
+let askRulings (engine: Engine) (world: World) (actions: PlannedAction list) (ct: CancellationToken) =
+    task {
+        let! asked =
+            actions
+            |> inOrder (fun action ->
+                task {
+                    let! found = askRuling engine world action ct
+
+                    return
+                        match found with
+                        | None -> None, []
+                        | Some(_, answer, calls) ->
+                            answer |> Option.map (fun answer -> (action.Actor, action.Intent), answer), calls
+                })
+
+        let answers: RulingAnswers = asked |> List.choose fst |> Map.ofList
+        return answers, asked |> List.collect snd
+    }
+
 /// The object check (Core/Objects.fs): the player gave the actor something nobody has. The words are copied by their
 /// own call; inside the Interpreter the extra field shifted roll choices (DECISIONS 8 Dec). Returns the checked
 /// actions and the calls (the copier, then the owner questions).
@@ -1132,6 +1220,7 @@ let pageTimings
           "ownercheck", secondsOf "ownercheck"
           "rollcheck", secondsOf "rollcheck"
           "restcheck", secondsOf "restcheck"
+          "rulingcheck", secondsOf "rulingcheck"
           "restadded", float (byAgent "restadded").Length
           "dckept", float (byAgent "dckept").Length
           "dcchanged", float (byAgent "dcchanged").Length
@@ -1228,6 +1317,18 @@ let turn
                 |> Result.map (fun actions -> actions, commandCall, [], Commands.said actions)
                 |> Threading.Tasks.Task.FromResult
 
+        // The rulings' focused questions (#181), on the model's actions only: a command's are code's own words.
+        let! answers, rulingCalls =
+            task {
+                if (Commands.ofInput world0 input).IsSome then
+                    return Ok(RulingAnswers.none, [])
+                else
+                    let! asked = askRulings engine world0 actions ct
+                    return Ok asked
+            }
+
+        let extraCalls = extraCalls @ rulingCalls
+        span.Tag("rpggen.rulings", Json.serialize (Map.toList answers))
         emit (Interpreted actions)
 
         // A round page (#99): the fight runs, or a party attack that passes every guard starts one (round 1).
@@ -1243,7 +1344,7 @@ let turn
                 else
                     Combat.partyAttacks header.Seed number world0 actions |> Combat.startingFoes world0
 
-            Combat.playRoundWith header.Difficulty header.Seed number world0 foes lastRound actions
+            Combat.playRoundAnswered answers header.Difficulty header.Seed number world0 foes lastRound actions
 
         // 2. Mechanics: the page's actions in order, or on a round page every combatant's turn in initiative order
         // (each from its own dice stream).
@@ -1254,7 +1355,7 @@ let turn
 
             let mechanics =
                 match play with
-                | None -> Mechanics.runWith header.Difficulty rng world0 actions
+                | None -> Mechanics.runAnswered header.Difficulty answers rng world0 actions
                 | Some play ->
                     { World = play.Outcome.World
                       Rolls = play.Outcome.Rolls

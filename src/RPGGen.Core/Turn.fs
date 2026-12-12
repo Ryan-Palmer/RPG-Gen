@@ -94,6 +94,35 @@ type PlannedAction =
 /// One typed message can drive several party members; usually it is one action.
 type Interpretation = { Actions: PlannedAction list }
 
+/// What a won Athletics contest does to its loser (#181): the SRD's grapple, a shove that knocks it Prone, a shove
+/// that pushes it away, or none of these (a race, an escape, a friendly match).
+type ContestEffect =
+    | Grapple
+    | ShoveDown
+    | PushAway
+    | NoHold
+
+/// The answer to a ruling's focused question (#181, docs/design/rulings-questions.md). The Engine asks before the
+/// dice, from the action's Intent; code's rulings read it. No answer (not asked, or odds not clear): the ruling's
+/// word check decides, as before.
+type RulingAnswer =
+    /// What a won Athletics contest does to its loser (`Rulings.contestWon`).
+    | ContestAnswer of ContestEffect
+    /// Whether a no-roll act drinks the actor's healing potion (`Rulings.drink`).
+    | DrinkAnswer of bool
+    /// Which dying ally a won Medicine check stabilises; None for no single one (`Decide.stabilise`).
+    | TendAnswer of CharacterId option
+    /// Whether Lay on Hands on a Poisoned ally ends the poison (true) or heals (`Mechanics.useFeature`).
+    | CureAnswer of bool
+
+/// The rulings' answers for a page's actions, by actor and Intent.
+type RulingAnswers = Map<CharacterId * string, RulingAnswer>
+
+module RulingAnswers =
+    let none: RulingAnswers = Map.empty
+
+    let tryFind (answers: RulingAnswers) (action: PlannedAction) = answers.TryFind(action.Actor, action.Intent)
+
 /// Model-facing types for a fight's round (docs/combat-rounds.md §5, §6). A module of their own, not opened, with
 /// qualified cases: their case and field names repeat ActionKind's and PlannedAction's, and must not capture them.
 /// Every case has a field (a bare string among objects is always chosen) and every id is a role id, so each list is

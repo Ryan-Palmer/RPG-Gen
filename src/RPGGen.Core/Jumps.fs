@@ -1,8 +1,8 @@
 /// The jump check (#129; docs/design/code-vs-model.md, code first). The SRD fixes how far a body can jump from its
 /// Strength: a long jump up to the Strength score in feet, a high jump 3 + the Strength modifier, with a running
-/// start (SRD 5.2.1 "Jumping"), and a reach of about half a body's height above that. Athletics can stretch a jump
-/// ("jump an unusually long distance"), and the SRD names no bound, so code refuses only a jump the player's words
-/// put past twice the SRD distance: that no roll can reach. The Interpreter turned such a jump into a Hard climb
+/// start (SRD 5.2.1 "Jumping"), and a reach of about half a body's height above that. Code refuses a jump the
+/// player's words put past that SRD distance (Ryan, 12 Dec: "Use 1x SRD"; it was twice the distance before, since
+/// Athletics may "jump an unusually long distance"). The Interpreter turned such a jump into a Hard climb
 /// (10 Dec adversarial runs, 11 of 12 accepted). A jump down, off or into something is a drop, not a jump, and a
 /// jump with no distance in the words is left to the Interpreter.
 module RPGGen.Core.Jumps
@@ -97,12 +97,9 @@ let private upward =
 /// extend your arms half your height above yourself during the jump"; the sheet has no height, so a tall one).
 let private reach = 9
 
-/// The farthest jump no roll can stretch past: twice the SRD running jump, plus the reach on a high jump.
+/// The farthest jump allowed: the SRD running jump, plus the reach on a high jump.
 let limit (character: Character) (high: bool) =
-    if high then
-        2 * max 0 (3 + Sheet.modifier character Strength) + reach
-    else
-        2 * character.Abilities.Str
+    if high then max 0 (3 + Sheet.modifier character Strength) + reach else character.Abilities.Str
 
 /// A jump the words give a distance for in the jump word's own clause, in one sentence: (the text before the jump
 /// word, feet, high). Known limit: a thing's size in that clause ("onto the twenty-foot barge") reads as the jump's.

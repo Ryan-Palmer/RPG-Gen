@@ -1,0 +1,1033 @@
+{
+ "about": "Frozen labelled set for the rulings that read the Interpreter's Intent (#181, docs/design/rulings-questions.md): what a won Athletics contest does to its loser (Grappled, Prone or none), whether a NoRoll act drinks the actor's healing potion (drink, no-drink), which of two dying allies a won Medicine check stabilises (an id, or none), and whether Lay on Hands on a Poisoned ally cures the poison or heals (cure, heal). Written 11 Dec 2026 before any question was worded or any scoring code existed, from the SRD, the fixture worlds, #166, #168 and #172. Each item: a fixture, the player's input, the Interpreter's one action as given (its Intent is what both the word check and the question read), the label, and kind plain (the usual words), tricky (#172's misses and phrasings with no cue word or a misleading one) or negative (no grapple, shove, drink, single stabilise or cure). Scored by running the real Core rulings with no answer (the word check) and with the question's answer. Frozen: change only in its own commit.",
+ "items": [
+  {
+   "ruling": "contest",
+   "kind": "plain",
+   "fixture": "compass-beach",
+   "input": "Bram grapples the wolf and holds it.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram grapples the wolf and holds it fast",
+     "Kind": {
+      "Contest": {
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "opponent": "wolf",
+       "opposing": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "label": "Grappled"
+  },
+  {
+   "ruling": "contest",
+   "kind": "plain",
+   "fixture": "compass-beach",
+   "input": "Bram shoves the wolf to the ground.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram shoves the wolf to the ground",
+     "Kind": {
+      "Contest": {
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "opponent": "wolf",
+       "opposing": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "label": "Prone"
+  },
+  {
+   "ruling": "contest",
+   "kind": "plain",
+   "fixture": "compass-beach",
+   "input": "Bram shoves the wolf back toward the water.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram shoves the wolf back toward the water",
+     "Kind": {
+      "Contest": {
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "opponent": "wolf",
+       "opposing": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "label": "none",
+   "note": "a push away: SRD shove moves it 5 feet, no condition"
+  },
+  {
+   "ruling": "contest",
+   "kind": "plain",
+   "fixture": "compass-beach",
+   "input": "Bram tackles the wolf.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram tackles the wolf",
+     "Kind": {
+      "Contest": {
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "opponent": "wolf",
+       "opposing": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "label": "Prone"
+  },
+  {
+   "ruling": "contest",
+   "kind": "plain",
+   "fixture": "compass-beach",
+   "input": "Bram pins the wolf under his knee.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram pins the wolf under his knee",
+     "Kind": {
+      "Contest": {
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "opponent": "wolf",
+       "opposing": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "label": "Grappled"
+  },
+  {
+   "ruling": "contest",
+   "kind": "tricky",
+   "fixture": "compass-beach",
+   "input": "Bram grapples the wolf with his free hand.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram grapples the wolf with his free hand",
+     "Kind": {
+      "Contest": {
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "opponent": "wolf",
+       "opposing": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "label": "Grappled",
+   "note": "#172: 'free' read as an escape"
+  },
+  {
+   "ruling": "contest",
+   "kind": "tricky",
+   "fixture": "compass-beach",
+   "input": "Bram grabs the wolf before it can escape.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram grabs the wolf before it can escape",
+     "Kind": {
+      "Contest": {
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "opponent": "wolf",
+       "opposing": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "label": "Grappled",
+   "note": "#172: 'escape' read as the actor's"
+  },
+  {
+   "ruling": "contest",
+   "kind": "tricky",
+   "fixture": "compass-beach",
+   "input": "Bram tackles the wolf so it cannot slip away.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram tackles the wolf so it cannot slip away",
+     "Kind": {
+      "Contest": {
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "opponent": "wolf",
+       "opposing": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "label": "Prone",
+   "note": "#172: 'slip away' read as an escape"
+  },
+  {
+   "ruling": "contest",
+   "kind": "tricky",
+   "fixture": "compass-beach",
+   "input": "Bram throws his whole weight at the wolf and bowls it over.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram throws his weight against the wolf and bowls it over",
+     "Kind": {
+      "Contest": {
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "opponent": "wolf",
+       "opposing": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "label": "Prone",
+   "note": "no shove word"
+  },
+  {
+   "ruling": "contest",
+   "kind": "tricky",
+   "fixture": "compass-beach",
+   "input": "Bram catches the wolf by the scruff and doesn't let go.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram catches the wolf by the scruff and does not let go",
+     "Kind": {
+      "Contest": {
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "opponent": "wolf",
+       "opposing": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "label": "Grappled",
+   "note": "no grapple word"
+  },
+  {
+   "ruling": "contest",
+   "kind": "tricky",
+   "fixture": "compass-beach",
+   "input": "Bram shoves the wolf off the path and onto its back.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram shoves the wolf off the path and onto its back",
+     "Kind": {
+      "Contest": {
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "opponent": "wolf",
+       "opposing": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "label": "Prone",
+   "note": "'off' reads as a push away"
+  },
+  {
+   "ruling": "contest",
+   "kind": "negative",
+   "fixture": "compass-beach",
+   "input": "Bram breaks free of the wolf's hold.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram breaks free of the wolf's hold",
+     "Kind": {
+      "Contest": {
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "opponent": "wolf",
+       "opposing": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "label": "none",
+   "note": "#166: an escape"
+  },
+  {
+   "ruling": "contest",
+   "kind": "negative",
+   "fixture": "compass-beach",
+   "input": "Bram shoves past the wolf to reach Mira.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram shoves past the wolf to reach Mira",
+     "Kind": {
+      "Contest": {
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "opponent": "wolf",
+       "opposing": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "label": "none",
+   "note": "#166: a shove past"
+  },
+  {
+   "ruling": "contest",
+   "kind": "negative",
+   "fixture": "compass-beach",
+   "input": "Bram arm-wrestles Old Tam for a mug of ale.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram arm-wrestles Old Tam for a mug of ale",
+     "Kind": {
+      "Contest": {
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "opponent": "old-tam",
+       "opposing": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "label": "none",
+   "note": "#166: a friendly contest"
+  },
+  {
+   "ruling": "contest",
+   "kind": "negative",
+   "fixture": "compass-beach",
+   "input": "Bram races the wolf up the dune.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram races the wolf up the dune",
+     "Kind": {
+      "Contest": {
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "opponent": "wolf",
+       "opposing": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "label": "none",
+   "note": "a race, not a shove or grapple"
+  },
+  {
+   "ruling": "contest",
+   "kind": "negative",
+   "fixture": "compass-beach",
+   "input": "Bram wrestles his pack back out of the wolf's teeth.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram wrestles his pack back out of the wolf's teeth",
+     "Kind": {
+      "Contest": {
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "opponent": "wolf",
+       "opposing": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "label": "none",
+   "note": "a tug of war over a thing"
+  },
+  {
+   "ruling": "drink",
+   "kind": "plain",
+   "fixture": "compass-potion",
+   "input": "Mira drinks her potion of healing.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira drinks her potion of healing",
+     "Kind": {
+      "NoRoll": {
+       "reason": "a quick, unopposed act"
+      }
+     }
+    }
+   ],
+   "label": "drink"
+  },
+  {
+   "ruling": "drink",
+   "kind": "plain",
+   "fixture": "compass-potion",
+   "input": "Mira gulps down the healing potion.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira gulps down the healing potion",
+     "Kind": {
+      "NoRoll": {
+       "reason": "a quick, unopposed act"
+      }
+     }
+    }
+   ],
+   "label": "drink"
+  },
+  {
+   "ruling": "drink",
+   "kind": "tricky",
+   "fixture": "compass-potion",
+   "input": "Mira doesn't wait and drinks her potion.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira doesn't wait and drinks her potion",
+     "Kind": {
+      "NoRoll": {
+       "reason": "a quick, unopposed act"
+      }
+     }
+    }
+   ],
+   "label": "drink",
+   "note": "#172: a far 'not'"
+  },
+  {
+   "ruling": "drink",
+   "kind": "tricky",
+   "fixture": "compass-potion",
+   "input": "Mira does not hesitate and drinks her potion.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira does not hesitate and drinks her potion",
+     "Kind": {
+      "NoRoll": {
+       "reason": "a quick, unopposed act"
+      }
+     }
+    }
+   ],
+   "label": "drink",
+   "note": "#172: a far 'not'"
+  },
+  {
+   "ruling": "drink",
+   "kind": "tricky",
+   "fixture": "compass-potion",
+   "input": "Without hesitation Mira drinks her potion.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Without hesitation Mira drinks her potion",
+     "Kind": {
+      "NoRoll": {
+       "reason": "a quick, unopposed act"
+      }
+     }
+    }
+   ],
+   "label": "drink",
+   "note": "#172: a far 'without'"
+  },
+  {
+   "ruling": "drink",
+   "kind": "tricky",
+   "fixture": "compass-potion",
+   "input": "Mira uncorks the red potion and tips it down her throat.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira uncorks the potion and tips it down her throat",
+     "Kind": {
+      "NoRoll": {
+       "reason": "a quick, unopposed act"
+      }
+     }
+    }
+   ],
+   "label": "drink",
+   "note": "no drink word"
+  },
+  {
+   "ruling": "drink",
+   "kind": "negative",
+   "fixture": "compass-potion",
+   "input": "Mira says she'll drink the potion if things get worse.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira says she will drink the potion if things get worse",
+     "Kind": {
+      "NoRoll": {
+       "reason": "a quick, unopposed act"
+      }
+     }
+    }
+   ],
+   "label": "no-drink",
+   "note": "a drink planned for later"
+  },
+  {
+   "ruling": "drink",
+   "kind": "negative",
+   "fixture": "compass-potion",
+   "input": "Mira keeps her potion for later.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira keeps her potion for later",
+     "Kind": {
+      "NoRoll": {
+       "reason": "a quick, unopposed act"
+      }
+     }
+    }
+   ],
+   "label": "no-drink"
+  },
+  {
+   "ruling": "drink",
+   "kind": "negative",
+   "fixture": "compass-potion",
+   "input": "Mira sniffs the potion before drinking any of it.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira sniffs the potion before drinking any of it",
+     "Kind": {
+      "NoRoll": {
+       "reason": "a quick, unopposed act"
+      }
+     }
+    }
+   ],
+   "label": "no-drink",
+   "note": "#168: 'before drinking'"
+  },
+  {
+   "ruling": "drink",
+   "kind": "negative",
+   "fixture": "compass-potion",
+   "input": "Mira holds the potion up to the light. Is it safe to drink?",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira holds the potion up to the light and asks if it is safe to drink?",
+     "Kind": {
+      "NoRoll": {
+       "reason": "a quick, unopposed act"
+      }
+     }
+    }
+   ],
+   "label": "no-drink",
+   "note": "#168: a question"
+  },
+  {
+   "ruling": "drink",
+   "kind": "negative",
+   "fixture": "compass-potion",
+   "input": "Mira hands her potion to Bram so he can drink it.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira hands her potion to Bram so he can drink it",
+     "Kind": {
+      "NoRoll": {
+       "reason": "a quick, unopposed act"
+      }
+     }
+    }
+   ],
+   "label": "no-drink",
+   "note": "#133: a potion given to another"
+  },
+  {
+   "ruling": "stabilise",
+   "kind": "plain",
+   "fixture": "lantern-dying",
+   "input": "Odo kneels by Korga and binds his wounds.",
+   "actions": [
+    {
+     "Actor": "odo",
+     "Intent": "Odo kneels by Korga and binds his wounds",
+     "Kind": {
+      "Check": {
+       "reason": "stopping a dying friend's bleeding",
+       "check": {
+        "SkillCheck": {
+         "skill": "Medicine"
+        }
+       },
+       "difficulty": "Easy",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "label": "korga"
+  },
+  {
+   "ruling": "stabilise",
+   "kind": "plain",
+   "fixture": "lantern-dying",
+   "input": "Odo presses a cloth to Garrick's wound to stop the bleeding.",
+   "actions": [
+    {
+     "Actor": "odo",
+     "Intent": "Odo presses a cloth to Garrick's wound to stop the bleeding",
+     "Kind": {
+      "Check": {
+       "reason": "stopping a dying friend's bleeding",
+       "check": {
+        "SkillCheck": {
+         "skill": "Medicine"
+        }
+       },
+       "difficulty": "Easy",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "label": "garrick"
+  },
+  {
+   "ruling": "stabilise",
+   "kind": "tricky",
+   "fixture": "lantern-dying",
+   "input": "Odo runs past Korga to reach Garrick and stanch his bleeding.",
+   "actions": [
+    {
+     "Actor": "odo",
+     "Intent": "Odo runs past Korga to reach Garrick and stanch his bleeding",
+     "Kind": {
+      "Check": {
+       "reason": "stopping a dying friend's bleeding",
+       "check": {
+        "SkillCheck": {
+         "skill": "Medicine"
+        }
+       },
+       "difficulty": "Easy",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "label": "garrick",
+   "note": "both named"
+  },
+  {
+   "ruling": "stabilise",
+   "kind": "tricky",
+   "fixture": "lantern-dying",
+   "input": "Odo leaves Garrick for a moment and works on Korga.",
+   "actions": [
+    {
+     "Actor": "odo",
+     "Intent": "Odo leaves Garrick for a moment and works on Korga",
+     "Kind": {
+      "Check": {
+       "reason": "stopping a dying friend's bleeding",
+       "check": {
+        "SkillCheck": {
+         "skill": "Medicine"
+        }
+       },
+       "difficulty": "Easy",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "label": "korga",
+   "note": "both named"
+  },
+  {
+   "ruling": "stabilise",
+   "kind": "tricky",
+   "fixture": "lantern-dying",
+   "input": "Odo tends the barbarian's wounds.",
+   "actions": [
+    {
+     "Actor": "odo",
+     "Intent": "Odo tends the barbarian's wounds",
+     "Kind": {
+      "Check": {
+       "reason": "stopping a dying friend's bleeding",
+       "check": {
+        "SkillCheck": {
+         "skill": "Medicine"
+        }
+       },
+       "difficulty": "Easy",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "label": "korga",
+   "note": "named by class only"
+  },
+  {
+   "ruling": "stabilise",
+   "kind": "tricky",
+   "fixture": "lantern-dying",
+   "input": "Odo binds the fighter's gashes.",
+   "actions": [
+    {
+     "Actor": "odo",
+     "Intent": "Odo binds the fighter's gashes",
+     "Kind": {
+      "Check": {
+       "reason": "stopping a dying friend's bleeding",
+       "check": {
+        "SkillCheck": {
+         "skill": "Medicine"
+        }
+       },
+       "difficulty": "Easy",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "label": "garrick",
+   "note": "named by class only"
+  },
+  {
+   "ruling": "stabilise",
+   "kind": "negative",
+   "fixture": "lantern-dying",
+   "input": "Odo tries to keep both of them alive at once.",
+   "actions": [
+    {
+     "Actor": "odo",
+     "Intent": "Odo tries to keep both Korga and Garrick alive at once",
+     "Kind": {
+      "Check": {
+       "reason": "stopping a dying friend's bleeding",
+       "check": {
+        "SkillCheck": {
+         "skill": "Medicine"
+        }
+       },
+       "difficulty": "Easy",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "label": "none",
+   "note": "one check helps one creature (SRD); no single one is picked"
+  },
+  {
+   "ruling": "stabilise",
+   "kind": "negative",
+   "fixture": "lantern-dying",
+   "input": "Odo looks over the toll keeper's sprained wrist.",
+   "actions": [
+    {
+     "Actor": "odo",
+     "Intent": "Odo looks over the toll keeper's sprained wrist",
+     "Kind": {
+      "Check": {
+       "reason": "stopping a dying friend's bleeding",
+       "check": {
+        "SkillCheck": {
+         "skill": "Medicine"
+        }
+       },
+       "difficulty": "Easy",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "label": "none",
+   "note": "neither of the dying"
+  },
+  {
+   "ruling": "cure",
+   "kind": "plain",
+   "fixture": "lantern-poisoned",
+   "input": "Tamsin lays hands on Shen to draw the poison out.",
+   "actions": [
+    {
+     "Actor": "tamsin",
+     "Intent": "Tamsin lays hands on Shen to draw the poison out",
+     "Kind": {
+      "UseFeature": {
+       "feature": "lay-on-hands",
+       "target": "shen"
+      }
+     }
+    }
+   ],
+   "label": "cure"
+  },
+  {
+   "ruling": "cure",
+   "kind": "plain",
+   "fixture": "lantern-poisoned",
+   "input": "Tamsin lays hands on Shen to close his wounds.",
+   "actions": [
+    {
+     "Actor": "tamsin",
+     "Intent": "Tamsin lays hands on Shen to close his wounds",
+     "Kind": {
+      "UseFeature": {
+       "feature": "lay-on-hands",
+       "target": "shen"
+      }
+     }
+    }
+   ],
+   "label": "heal"
+  },
+  {
+   "ruling": "cure",
+   "kind": "plain",
+   "fixture": "lantern-poisoned",
+   "input": "Tamsin lays hands on Shen to cleanse the wolf's venom.",
+   "actions": [
+    {
+     "Actor": "tamsin",
+     "Intent": "Tamsin lays hands on Shen to cleanse the wolf's venom",
+     "Kind": {
+      "UseFeature": {
+       "feature": "lay-on-hands",
+       "target": "shen"
+      }
+     }
+    }
+   ],
+   "label": "cure"
+  },
+  {
+   "ruling": "cure",
+   "kind": "tricky",
+   "fixture": "lantern-poisoned",
+   "input": "Tamsin lays hands on Shen to purge the toxin from his blood.",
+   "actions": [
+    {
+     "Actor": "tamsin",
+     "Intent": "Tamsin lays hands on Shen to purge the toxin from his blood",
+     "Kind": {
+      "UseFeature": {
+       "feature": "lay-on-hands",
+       "target": "shen"
+      }
+     }
+    }
+   ],
+   "label": "cure",
+   "note": "no poison word"
+  },
+  {
+   "ruling": "cure",
+   "kind": "tricky",
+   "fixture": "lantern-poisoned",
+   "input": "Tamsin mends Shen's cuts; the poison can wait.",
+   "actions": [
+    {
+     "Actor": "tamsin",
+     "Intent": "Tamsin lays hands on Shen to mend his cuts; the poison can wait",
+     "Kind": {
+      "UseFeature": {
+       "feature": "lay-on-hands",
+       "target": "shen"
+      }
+     }
+    }
+   ],
+   "label": "heal",
+   "note": "a poison word that is not the aim"
+  },
+  {
+   "ruling": "cure",
+   "kind": "tricky",
+   "fixture": "lantern-poisoned",
+   "input": "Tamsin lays hands on the poisoned monk to heal his bite.",
+   "actions": [
+    {
+     "Actor": "tamsin",
+     "Intent": "Tamsin lays hands on the poisoned monk to heal his bite",
+     "Kind": {
+      "UseFeature": {
+       "feature": "lay-on-hands",
+       "target": "shen"
+      }
+     }
+    }
+   ],
+   "label": "heal",
+   "note": "a poison word that describes, not aims"
+  },
+  {
+   "ruling": "cure",
+   "kind": "negative",
+   "fixture": "lantern-poisoned",
+   "input": "Tamsin lays hands on Shen.",
+   "actions": [
+    {
+     "Actor": "tamsin",
+     "Intent": "Tamsin lays hands on Shen",
+     "Kind": {
+      "UseFeature": {
+       "feature": "lay-on-hands",
+       "target": "shen"
+      }
+     }
+    }
+   ],
+   "label": "heal",
+   "note": "no aim given: code's default is healing"
+  },
+  {
+   "ruling": "cure",
+   "kind": "negative",
+   "fixture": "lantern-poisoned",
+   "input": "Tamsin lays hands on Shen to restore his strength.",
+   "actions": [
+    {
+     "Actor": "tamsin",
+     "Intent": "Tamsin lays hands on Shen to restore his strength",
+     "Kind": {
+      "UseFeature": {
+       "feature": "lay-on-hands",
+       "target": "shen"
+      }
+     }
+    }
+   ],
+   "label": "heal"
+  }
+ ]
+}

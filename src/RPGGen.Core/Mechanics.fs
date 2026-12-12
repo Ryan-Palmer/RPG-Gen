@@ -148,7 +148,10 @@ let private harmGuard (actor: Character) (intent: string) (ally: Character -> bo
 /// intent says poison and the target is Poisoned; Divine Spark harms a Hostile creature and heals anyone else. Then
 /// `Decide.useFeature` checks the feature, the uses and the target, spends the use and rolls. Error is the refusal
 /// reason; a refused use draws no dice and changes nothing.
-let useFeature
+/// `answer`: the cure question's answer (#181), asked when Lay on Hands touches someone Poisoned; without it, the
+/// words decide (poison or venom).
+let useFeatureWith
+    (answer: RulingAnswer option)
     (rng: Rng)
     (world: World)
     (actor: Character)
@@ -194,7 +197,12 @@ let useFeature
                         world.Characters.TryFind who
                         |> Option.exists (fun touched -> touched.Conditions.ContainsKey Poisoned)
 
-                    if poisoned && Cues.poison.IsMatch intent then
+                    let cure =
+                        match answer with
+                        | Some(CureAnswer cure) -> cure
+                        | _ -> Cues.poison.IsMatch intent
+
+                    if poisoned && cure then
                         return! run (Decide.FeatureUse.LayOnHandsCure who) []
                     else
                         return! run (Decide.FeatureUse.LayOnHands(who, left)) []
@@ -246,6 +254,9 @@ let useFeature
 /// `Decide.cast` checks the spell, the slot and the targets, and rolls. The rolls (an `Unrolled` for a cast that rolls
 /// none: darts, healing, a narrated spell) and events; Error is the refusal reason, which says the spell is not cast
 /// (a refusal about a target alone read as the spell going off elsewhere, dev story 10 Dec).
+let useFeature rng world actor intent ally feature target =
+    useFeatureWith None rng world actor intent ally feature target
+
 let castSpell
     (rng: Rng)
     (world: World)
@@ -313,16 +324,19 @@ let standUp (actor: Character) (kind: ActionKind) =
 
 let private act
     (story: StoryDifficulty option)
+    (answers: RulingAnswers)
     (rng: Rng)
     (outcome: Outcome)
     (actor: Character)
     (action: PlannedAction)
     =
     let world = outcome.World
+    // The rulings' focused questions (#181): asked by the Engine before the dice.
+    let answer = RulingAnswers.tryFind answers action
 
     match action.Kind with
     // A drunk SRD healing potion heals by its dice and is used up (#133).
-    | NoRoll _ -> commit outcome (Unrolled actor.Id) (Rulings.drink rng world actor action.Intent)
+    | NoRoll _ -> commit outcome (Unrolled actor.Id) (Rulings.drinkWith answer rng world actor action.Intent)
     | Impossible reason -> refuse outcome actor.Id reason
     // Fight orders (model-hidden; Combat.round plays them). Outside a fight they mean nothing.
     | Dodge _
@@ -343,19 +357,19 @@ let private act
             roll
             (setting
              @ inspired
-             @ Decide.stabilise world actor (action.Intent + " " + reason) roll
+             @ Decide.stabiliseWith answer world actor (action.Intent + " " + reason) roll
              @ Decide.breakFree actor roll)
     | Contest(kind, opponentId, opposing) ->
         match world.Characters.TryFind opponentId with
         | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->
             // A won shove knocks the loser Prone, a won grapple holds them (#133).
             let roll = Checks.contest rng world actor kind opponent opposing
-            commit outcome roll (Rulings.contestWon world action.Intent kind roll)
+            commit outcome roll (Rulings.contestWonWith answer world action.Intent kind roll)
         | _ -> refuse outcome actor.Id "the opponent is not here"
     | UseFeature(feature, target) ->
         let companion (other: Character) = other.Kind = PlayerCharacter || List.contains other.Id world.Party
 
-        match useFeature rng world actor action.Intent companion feature target with
+        match useFeatureWith answer rng world actor action.Intent companion feature target with
         | Error reason -> refuse outcome actor.Id reason
         | Ok play ->
             // Whoever a feature harmed counts as attacked: a Damage op for them is refused (Decide).
@@ -417,7 +431,13 @@ let private act
             { commit outcome (Unrolled actor.Id) events with
                 Rested = true }
 
-let private step (story: StoryDifficulty option) (rng: Rng) (outcome: Outcome) (action: PlannedAction) =
+let private step
+    (story: StoryDifficulty option)
+    (answers: RulingAnswers)
+    (rng: Rng)
+    (outcome: Outcome)
+    (action: PlannedAction)
+    =
     match outcome.World.Characters.TryFind action.Actor with
     | None -> refuse outcome action.Actor $"no character '{Id.character action.Actor}'"
     // A rest covers the whole party and needs nobody to act: the downed or sleeping rest too (Decide.rest wakes
@@ -426,7 +446,7 @@ let private step (story: StoryDifficulty option) (rng: Rng) (outcome: Outcome) (
         refuse outcome action.Actor $"{actor.Name} cannot act right now"
     | Some actor ->
         match standUp actor action.Kind with
-        | [] -> act story rng outcome actor action
+        | [] -> act story answers rng outcome actor action
         | standing ->
             // Up first, then the act. An act the guards refuse (no dice rolled yet) leaves them where they were.
             let stood =
@@ -434,7 +454,7 @@ let private step (story: StoryDifficulty option) (rng: Rng) (outcome: Outcome) (
                     World = Evolve.fold outcome.World standing
                     Events = outcome.Events @ standing }
 
-            let acted = act story rng stood stood.World.Characters[actor.Id] action
+            let acted = act story answers rng stood stood.World.Characters[actor.Id] action
 
             match List.tryLast acted.Rolls with
             | Some(Refused(_, reason)) -> refuse outcome actor.Id reason
@@ -767,16 +787,27 @@ let fallDamage (ops: Op list) =
           Errors = [ "the fall already does this damage" ] })
 
 /// Roll every planned action in order, each against the world the previous ones left, at the story's difficulty
-/// (#154: a check against something that holds a DC takes its bias here, `Obstacles.sticks`).
-let runWith (story: StoryDifficulty option) (rng: Rng) (world: World) (actions: PlannedAction list) =
+/// (#154: a check against something that holds a DC takes its bias here, `Obstacles.sticks`). `answers`: the
+/// rulings' focused questions (#181); with none, the words decide.
+let runAnswered
+    (story: StoryDifficulty option)
+    (answers: RulingAnswers)
+    (rng: Rng)
+    (world: World)
+    (actions: PlannedAction list)
+    =
     actions
     |> List.fold
-        (step story rng)
+        (step story answers rng)
         { World = world
           Rolls = []
           Events = []
           Attacked = Set.empty
           Rested = false }
+
+/// `runAnswered` with no ruling answers.
+let runWith (story: StoryDifficulty option) (rng: Rng) (world: World) (actions: PlannedAction list) =
+    runAnswered story RulingAnswers.none rng world actions
 
 /// `runWith` with no story difficulty (the evals and the rules tests): the SRD's DCs as picked.
 let run (rng: Rng) (world: World) (actions: PlannedAction list) = runWith None rng world actions
