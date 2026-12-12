@@ -124,6 +124,19 @@ choice was cut by the cap and the rows are exact.
 name match both choose them. From the table: natural Errors 2 against 3, traps 4/8 against 0/8, and no extra
 call beyond the question. The tiebreaker follows behind its own switch, which is off, and is gated as in
 docs/evals.md "Tiebreaker".
+
+**Result (12 Dec, play mode, v2 8460e4d merged; both repeats identical, Flips 0, Unanswered 0):**
+
+| Arm | Frozen natural | Traps | Confirmation set | p95 s/page |
+|---|---|---|---|---|
+| Name match | 124/127 (E3) | 0/8 | 88/99 (E11) | 0 |
+| Question alone | 123/127 (E4) | 7/8 | 95/99 (E4) | 0.91 |
+| Both (intersection) | 125/127 (E2) | 4/8 | 89/99 (E10) | 0.90 |
+| **Tiebreak** | **127/127 (E0)** | **7/8** | **96/99 (E3)** | 0.97 |
+
+The tiebreak passes every gate line. It is the play default (`Some Tiebreak`), and skirmish has been re-recorded
+with it. The intersection's gain on the frozen set did not carry over to the confirmation set, where most
+errors are described people it cannot add.
 ## 5. Not in scope
 
 - Party members the shot leaves out are still drawn (the party fill). That is a separate question for Ryan.

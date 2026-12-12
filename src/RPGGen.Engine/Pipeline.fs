@@ -43,10 +43,11 @@ type TargetReply = { Target: ObstacleId }
 type CastRule =
     /// The question's answer alone (the run of 12 Dec, `20261212-025757-183-ask`).
     | QuestionOnly
-    /// Drawn only when the question and the name match both say so (Ryan, 12 Dec: the play default).
+    /// Drawn only when the question and the name match both say so (Ryan, 12 Dec: the play default until the tiebreak passed).
     | Both
     /// Both, and where the two disagree on a person, the tiebreak question decides (Prompts.castTiebreakQuestion;
-    /// docs/design/picture-cast.md section 6). Off until its gate passes (docs/evals.md "Tiebreaker").
+    /// docs/design/picture-cast.md section 6). The play default since its gate passed (docs/evals.md "Tiebreaker",
+    /// `20261212-111859-183-tie`, `20261212-112508-183-tie-confirm`).
     | Tiebreak
 
 type Engine =
@@ -89,8 +90,8 @@ type Engine =
         Recall: Recall.Recaller option
         /// The picture cast (#183, docs/design/picture-cast.md): after a page, ask the cast question about each person
         /// present outside the standing party, combine it with the name match by this rule (castChoice) and keep the
-        /// choice on the page (`Page.Cast`). `Some Both` by default (Ryan, 12 Dec); None asks nothing, `Page.Cast` is
-        /// None and the picture keeps the name match.
+        /// choice on the page (`Page.Cast`). `Some Tiebreak` by default (its gate passed, 12 Dec); None asks nothing,
+        /// `Page.Cast` is None and the picture keeps the name match.
         PictureCast: CastRule option
     }
 
@@ -116,7 +117,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       Notebook = false
       FailForward = false
       Recall = None
-      PictureCast = Some Both }
+      PictureCast = Some Tiebreak }
 
 let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) (ct: CancellationToken) =
     task {
