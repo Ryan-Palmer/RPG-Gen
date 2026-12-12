@@ -953,8 +953,107 @@ let private settleSlips (engine: Engine) (world: World) (input: string) (resolut
         return { resolution with Ops = ops kept }, ops dropped, settled |> List.collect (fun (_, _, calls) -> calls)
     }
 
-/// The side questions on a Resolver answer, in order: the hostile check, the quest check, then the slip check.
-/// Returns the settled answer, the ops the slip check dropped, and the side questions' calls.
+/// The party-move questions as asked (#182): the first question's words and odds in each order (Prompts.moveOrders;
+/// None where there were none), the second's when it was asked, what code chose ("STAY", "NEW" or "ENTER <name>")
+/// and whether the answer's ops changed. Runs saved before the redesign hold the one-question words in Words.
+type MoveCheck =
+    { Words: string list
+      Odds: Map<string, float> option list
+      WhereWords: string list option
+      WhereOdds: Map<string, float> option list option
+      Choice: string
+      Moved: bool }
+
+/// The new place for a NEW answer (#182): one small JSON call on the Resolver's agent, made a CreateLocation that
+/// enters by code (PartyMove.newPlace). None when the call fails or the sketch would be refused.
+let private newPlace (engine: Engine) (here: Location) (input: string) (beat: string) ct =
+    task {
+        try
+            let! result, _, call =
+                Llm.runJson<PartyMove.Sketch>
+                    engine.Resolver
+                    "newplace"
+                    Schema.newPlace
+                    (Prompts.newPlaceUser here input beat)
+                    ct
+
+            return result |> Result.toOption |> Option.bind PartyMove.newPlace, [ { call with Agent = "newplace" } ]
+        with
+        | :? OperationCanceledException when ct.IsCancellationRequested -> return raise (OperationCanceledException ct)
+        | _ -> return None, []
+    }
+
+/// One party-move question in both option orders (Prompts.moveOrders): each order's odds and call. Public for the move
+/// set's probe.
+let moveOdds (engine: Engine) agent (words: string list) (prompt: string list -> string) ct =
+    Prompts.moveOrders words
+    |> inOrder (fun order -> askOdds engine agent Prompts.moveRule (prompt order) words ct)
+
+/// The party-move questions for an asked Question (Core/PartyMove.fs, #182): has the whole party left `hereName`,
+/// then, on YES with places made, where is it now. Returns the choice, the check (Moved false: the caller sets it) and
+/// the calls. Public for the move set (Eval MoveSet), so it measures this code.
+let askMove (engine: Engine) (hereName: string) (input: string) (beat: string) (question: PartyMove.Question) ct =
+    task {
+        let ask agent words prompt = moveOdds engine agent words prompt ct
+
+        let! leftAnswers = ask "movecheck" PartyMove.leftWords (Prompts.leftQuestion hereName input beat)
+        let leftOdds = leftAnswers |> List.map fst
+        let hasLeft = PartyMove.left leftOdds
+
+        let! whereAnswers =
+            if hasLeft && not question.Created.IsEmpty then
+                ask "movecheck" question.WhereWords (Prompts.whereQuestion hereName input beat question)
+            else
+                Threading.Tasks.Task.FromResult []
+
+        let whereOdds = whereAnswers |> List.map fst
+        let choice = PartyMove.choose question hasLeft whereOdds
+
+        let check =
+            { Words = PartyMove.leftWords
+              Odds = leftOdds
+              WhereWords = if whereAnswers.IsEmpty then None else Some question.WhereWords
+              WhereOdds = if whereAnswers.IsEmpty then None else Some whereOdds
+              Choice =
+                match choice with
+                | PartyMove.Stay -> "STAY"
+                | PartyMove.GoNew -> PartyMove.somewhereNew
+                | PartyMove.Enter name -> $"ENTER {name}"
+              Moved = false }
+
+        return choice, check, (leftAnswers |> List.map snd) @ (whereAnswers |> List.map snd)
+    }
+
+/// The party-move check (Core/PartyMove.fs, #182): when the answer shows a move that does not land, ask whether the
+/// party has left and where it is; code makes the move. Returns the answer (changed only when the party moves), the
+/// check as asked (None when not asked) and the calls. Any failure changes nothing.
+let private settleMove (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
+    task {
+        match PartyMove.question world resolution.Ops with
+        | None -> return resolution, None, []
+        | Some question ->
+            let here = world.Locations.TryFind question.Here
+            let hereName = here |> Option.map _.Name |> Option.defaultValue (Id.location question.Here)
+            let! choice, check, calls = askMove engine hereName input resolution.Beat question ct
+
+            let! made, placeCalls =
+                match choice, here with
+                | PartyMove.GoNew, Some place -> newPlace engine place input resolution.Beat ct
+                | _ -> Threading.Tasks.Task.FromResult(None, [])
+
+            let rewritten = PartyMove.rewrite world resolution.Ops choice made
+
+            return
+                (match rewritten with
+                 | Some ops -> { resolution with Ops = ops }
+                 | None -> resolution),
+                Some { check with Moved = rewritten.IsSome },
+                calls @ placeCalls
+    }
+
+/// The side questions on a Resolver answer, in order: the hostile check, the quest check, the slip check, then the
+/// party-move check (#182). Returns the settled answer, the ops the slip check dropped, the move question as asked,
+/// and the side questions' calls.
 let private settle
     (engine: Engine)
     (world: World)
@@ -967,7 +1066,8 @@ let private settle
         let! afterHostile, hostileCalls = settleHostile engine actions resolution ct
         let! afterQuests, questCalls = settleQuests engine world input afterHostile ct
         let! afterSlips, slipDropped, slipCalls = settleSlips engine world input afterQuests ct
-        return afterSlips, slipDropped, hostileCalls @ questCalls @ slipCalls
+        let! afterMove, moveCheck, moveCalls = settleMove engine world input afterSlips ct
+        return afterMove, slipDropped, moveCheck, hostileCalls @ questCalls @ slipCalls @ moveCalls
     }
 
 /// One Resolver answer after the rest rule, applied to the world.
@@ -1060,8 +1160,12 @@ type Resolved =
         ResolveCall: Llm.CallRecord
         RepairCall: Llm.CallRecord option // the repair call, if there was one (kept or not)
         RepairSeconds: float
-        /// The side questions' calls (hostile check, quest check, slip check), first answer and repair.
+        /// The side questions' calls (hostile check, quest check, slip check, move check), first answer and repair.
         SettleCalls: Llm.CallRecord list
+        /// The party-move questions asked (#182), on the first answer and the repair, in that order.
+        MoveChecks: MoveCheck list
+        /// The kept answer's party move was made by the move question (#182).
+        MoveMade: bool
     }
 
 /// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops. `fight`: the
@@ -1129,7 +1233,9 @@ let private resolveWith
 
         let! unsettled, _, resolveCall = resolve engine mechanics.World prompt ct |> Task.map withExtras
         let undropped1, drops1 = dropFight unsettled
-        let! raw1, slipDropped1, settleCalls1 = settle engine mechanics.World actions input undropped1 ct
+
+        let! raw1, slipDropped1, moveCheck1, settleCalls1 =
+            settle engine mechanics.World actions input undropped1 ct
         // The rest already advanced the clock: the Resolver's AdvanceTime is dropped (attempt); a dropped op does not
         // call for a repair.
         let first = attempt context world0 mechanics input raw1
@@ -1148,6 +1254,7 @@ let private resolveWith
             (repairCall: Llm.CallRecord option)
             (slipDropped: Op list)
             (settleCalls: Llm.CallRecord list)
+            (moveChecks: MoveCheck list, moveMade: bool)
             (harm, xp, prone)
             =
             { Resolution = kept.Resolution
@@ -1169,10 +1276,14 @@ let private resolveWith
               ResolveCall = resolveCall
               RepairCall = repairCall
               RepairSeconds = repairCall |> Option.map (fun call -> max call.Seconds 0.001) |> Option.defaultValue 0.0
-              SettleCalls = settleCalls }
+              SettleCalls = settleCalls
+              MoveChecks = moveChecks
+              MoveMade = moveMade }
+
+        let moved (check: MoveCheck option) = check |> Option.exists _.Moved
 
         if first.Rejected.IsEmpty then
-            return resolved first None slipDropped1 settleCalls1 drops1
+            return resolved first None slipDropped1 settleCalls1 (Option.toList moveCheck1, moved moveCheck1) drops1
         else
             emit (Stage "repairing")
             use repairSpan = Telemetry.span "repair"
@@ -1180,14 +1291,15 @@ let private resolveWith
             let! unsettledRepair, _, repairCall =
                 resolve engine mechanics.World (Prompts.repairUser prompt first.Rejected) ct
 
-            let! second, slipDropped2, settleCalls2, drops2 =
+            let! second, slipDropped2, moveCheck2, settleCalls2, drops2 =
                 match unsettledRepair with
                 | Ok repair ->
                     let undropped, drops = dropFight repair
 
                     settle engine mechanics.World actions input undropped ct
-                    |> Task.map (fun (settled, dropped, calls) -> Ok settled, dropped, calls, drops)
-                | Error error -> Threading.Tasks.Task.FromResult(Error error, [], [], ([], [], []))
+                    |> Task.map (fun (settled, dropped, moveCheck, calls) ->
+                        Ok settled, dropped, moveCheck, calls, drops)
+                | Error error -> Threading.Tasks.Task.FromResult(Error error, [], None, [], ([], [], []))
 
             // A repair that fails keeps the first.
             let kept =
@@ -1199,7 +1311,16 @@ let private resolveWith
             repairSpan.Tag("rpggen.repair.kept", keptRepair)
             repairSpan.Tag("rpggen.rejected", Json.serialize kept.Rejected)
             let drops = if keptRepair then drops2 else drops1
-            return resolved kept (Some repairCall) (slipDropped1 @ slipDropped2) (settleCalls1 @ settleCalls2) drops
+            let moveMade = moved (if keptRepair then moveCheck2 else moveCheck1)
+
+            return
+                resolved
+                    kept
+                    (Some repairCall)
+                    (slipDropped1 @ slipDropped2)
+                    (settleCalls1 @ settleCalls2)
+                    (Option.toList moveCheck1 @ Option.toList moveCheck2, moveMade)
+                    drops
     }
 
 /// Resolve the rolled actions of a page outside a fight. Public so the Resolver's labelled set can call it on frozen
@@ -1209,7 +1330,7 @@ let resolveStep engine world0 mechanics pages input actions rng emit ct =
 
 /// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
 /// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "restdropped": the kept answer's AdvanceTime ops dropped after a rest, "falldropped": its Damage ops dropped because a Fall does that damage, and "shapedropped": its moves to where the party already is (#131), and "ruledropped": its ops for results code already applied by rule (#133), which are in neither Requested (and "pricefixed": its charges for SRD gear set to the SRD price, #133)
-/// nor Rejected; "slipdropped": Damage ops the slip check dropped, first answer and repair; "resampled": model calls whose first reply did not parse, the repair call included).
+/// nor Rejected; "slipdropped": Damage ops the slip check dropped, first answer and repair; "movecheck": seconds of the party-move question and its new-place call, "movemade": 1 when that question made the kept answer's party move (#182); "resampled": model calls whose first reply did not parse, the repair call included).
 let pageTimings
     (interpretCall: Llm.CallRecord)
     (extraCalls: Llm.CallRecord list)
@@ -1248,6 +1369,11 @@ let pageTimings
           "slipcheck",
           resolved.SettleCalls |> List.filter (fun call -> call.Agent = "slipcheck") |> List.sumBy _.Seconds
           "slipdropped", float resolved.SlipDropped.Length
+          "movecheck",
+          resolved.SettleCalls
+          |> List.filter (fun call -> call.Agent = "movecheck" || call.Agent = "newplace")
+          |> List.sumBy _.Seconds
+          "movemade", (if resolved.MoveMade then 1.0 else 0.0)
           "repair", resolved.RepairSeconds
           "narrate", narrateCall |> Option.map _.Seconds |> Option.defaultValue 0.0
           "narrate_first", narrateCall |> Option.bind _.FirstTokenSeconds |> Option.defaultValue 0.0

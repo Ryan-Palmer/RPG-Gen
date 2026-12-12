@@ -17,6 +17,7 @@
     <Compile Include="CassetteTests.fs" />
     <Compile Include="PipelineTests.fs" />
     <Compile Include="SkirmishTests.fs" />
+    <Compile Include="PartyMovePromptTests.fs" />
     <Compile Include="ComfyTests.fs" />
     <Compile Include="IllustrateTests.fs" />
     <Compile Include="ResolveTests.fs" />

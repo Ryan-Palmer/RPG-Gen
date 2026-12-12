@@ -1,0 +1,296 @@
+# Party movement as a focused question (#182)
+
+From the #179 prose audit (`docs/design/prose-audit.md`). Written 11 Dec, before any model run.
+
+## 1. The fault
+
+The party moves when the Resolver writes `MoveParty` or a `CreateLocation` with `PartyEntersNow` true, inside its
+large answer. On the Resolver main set (6 saved runs, 3 repeats each) `moved` was right 61 of 72 times. The shore
+path item ("We follow the shore path to wherever it leads") was right 8 of 18. Of the 11 misses:
+
+- 8 were a lone `MoveParty`. It can only name a place that exists, so it named the party's own place, and
+  `Mechanics.shapeMoves` dropped it (#131).
+- 2 made the place with `PartyEntersNow` false.
+- 1 did not move at all.
+
+#137 tried a `"new"` value in `MoveParty`'s enum. Gemma wrote it 0 times in 504 answers, and the per-op enums
+displaced other ops. So the Resolver's request stays as it is.
+
+## 2. The question
+
+After the Resolver, as the fourth side question in `Pipeline.settle` (after the hostile, quest and slip checks),
+on the first answer and on a repair:
+
+**When it is asked** (`PartyMove.question`). Outside a fight, when the answer shows a move that does not land:
+
+- the answer does not already move the party (after `shapeMoves`, no `MoveParty` to another place and no entering
+  `CreateLocation`); and
+- it has a sign of a move: a `MoveParty` that `shapeMoves` drops (to where the party stands), or a `CreateLocation`
+  with `PartyEntersNow` false joined to here, to the party's place or to nothing. A place joined elsewhere is not
+  offered: entering it could fail `Decide`'s route check.
+
+Every other page asks nothing, so its requests and ops are unchanged. Moves the Resolver already makes stay its own.
+
+**What it asks** (`Prompts.moveQuestion`, one word, read from first-token odds like the other side questions).
+"Where is the party at the end of this?", from the party's place, the player's words and the beat:
+
+- `STAY`: still at the party's place.
+- With no place created in the answer: `NEW`, a place not yet in the story.
+- With places created and not entered: `ONE`, `TWO`, `THREE` (the first three, by name). `NEW` is not offered.
+
+The words share no two-letter prefix, so `Llm.parseOdds` cannot count one token for two answers. Two option orders
+(as given, and reversed).
+
+**What code does** (`PartyMove.choose`, `PartyMove.rewrite`). The question moves the party only when one word other
+than `STAY` is the top answer in both orders with at least half the offered words' mass (threshold 0.5, fixed now;
+the offered words must hold at least half the mass in each order). Anything else, including missing odds, changes
+nothing: the answer goes on as today (`shapeMoves` drops the move).
+
+- `ONE`/`TWO`/`THREE`: that `CreateLocation` gets `PartyEntersNow` true (and `ConnectTo` "here" if it had none).
+- `NEW`: one small JSON call (`Pipeline.newPlace`, the Resolver's agent, schema `PartyMove.Sketch`: name,
+  description, visual, way there, way back), from the party's place, the player's words and the beat. Code builds the
+  `CreateLocation` with `ConnectTo` "here" and `PartyEntersNow` true, at the place of the dropped `MoveParty`, so ops
+  before it happen where the party was and ops after it where the party arrives. A sketch with a blank name or
+  visual, or a failed call, changes nothing.
+
+In both cases the answer's `MoveParty` ops and party members' `MoveCharacter` ops are removed: by the trigger, all of
+them were moves to where the party stood, which `shapeMoves` drops anyway.
+
+A code-made move can never cause a repair: `Decide` refuses a `CreateLocation` that enters only for a blank name or
+visual, no connection, a fight, or no route. Code checks the name and visual, joins a NEW place to here, offers only
+made places joined to here (or to nothing, which code joins to here), and asks nothing in a fight (no Resolver op
+starts one: fights begin from the Interpreter's actions). A new name that clashes gets a unique id (`Slug.unique`),
+not a refusal.
+
+## 3. How it fits with the Resolver's `MoveParty`
+
+The Resolver keeps `MoveParty` and `PartyEntersNow`, unchanged. Its moves that land are kept and never asked about.
+The question only settles the cases the audit found wrong: a move named to where the party stands, and a place made
+but not entered. No schema or prompt change to the Resolver, so the #184 schema change merges without conflict.
+
+Declined:
+
+- **Always ask** (every turn page outside a fight). It would reach the 1 miss with no sign of a move, but adds two
+  calls to every page and puts every `not-moved` page at risk of a false move. The trigger keeps `not-moved` items
+  safe unless the Resolver itself made a place.
+- **Offer the exits** of the party's place. Every measured miss was a new place; a known place the Resolver names
+  by id already lands.
+- **Ask on a member's `MoveCharacter` to here** ("Mira climbs ahead"). That is the `not-moved` case.
+
+## 4. Recording
+
+- Timings: `movecheck` (seconds of the question and the sketch call) and `movemade` (1 when the question moved the
+  party on the kept answer). Both are new keys, read only by the gate below; no scorecard metric changes.
+- The Resolver set's outcomes keep each asked question's words and odds and the choice (`MoveChecks`), so the
+  threshold can be read again with no model.
+
+## 5. Gate (written before any run; amended before any run after review, 11 Dec)
+
+Head is v2 at the merge base, new is this branch merged with v2; both in eval mode, side by side, as in
+docs/evals.md "Eval mode". Two runs each of the main set (3 repeats: 6 answers per item per arm), one each of the
+confirm set, one dev run each.
+
+Head and new send the same Resolver request, so the question's own effect is read inside the new arm with no
+sampling noise: an answer whose move the question made (`MoveMade`, saved in each outcome) is one whose Resolver
+answer did not move the party. Pass, all of:
+
+1. **Recovered moves (paired, new arm).** On the 4 `moved` items of the main set (24 new-arm answers), the question
+   made the move in at least 2 answers, and every one of those answers scores `moved`.
+2. **`moved` against head.** Pooled over the two runs, new is not below head on the 4 items together (of 24 each),
+   and the shore path item is at least 4 of 6 in new (head's saved rate is 8 of 18).
+3. **`not-moved`** ("Mira climbs toward the cave mouth"): 6 of 6 in new (head is 18 of 18 in saved runs).
+4. **Every other Resolver label** (main and confirm sets): no item lost beyond the head pair's spread (the
+   `compare` majority view).
+5. **Every answer the question changed is read** (main and confirm sets: `trigger.fsx` lists each `MoveMade` answer;
+   dev: each page with `movemade` 1). The beat must take the whole party there. Any wrong move is reported with its
+   answer or page; more than one across the main and confirm sets, or more than one on the dev run, fails the gate.
+   Moves are reported by shape (STAY/NEW or a made place, from the `MoveChecks` words), so one shape can ship if the
+   other fails.
+6. **Dev stories**: TurnFailures 0, no invariant violations; repair rate at most head's plus 4.1 points and first
+   op rejection at most head's plus 1.5 points. Those are the spreads of the only eval-mode dev pair saved
+   (`20261211-183741-dice7-dev-head` vs `-dice7-dev-new`: repair 21.1% / 17.0%, first rejection 11.9% / 10.4%;
+   two builds, a thin basis, and said so with the result).
+
+Report also: how often the question was asked (`movecheck` > 0) per page, its seconds p50 and p95, and the
+`MoveChecks` odds on the main set, so a later threshold change can be read offline. The threshold is not tuned on
+the main set; if it ever is, only a new frozen set counts as evidence for it.
+
+The confirm set has no `moved` item, so rules 4 and 5 are its checks. The items the question fires on most with no
+move label ("Fenn pays the gondolier", 12 of 18 saved answers; the chapel knock; the customs guard) carry no
+`no-create:location` label, so a false move there is seen only by rule 5.
+
+## 6. Offline evidence
+
+See the "Offline" section of DECISIONS 11 Dec for #182 (trigger counts over saved runs, tests, which cassette
+pages miss).
+
+## 7. Live A/B (12 Dec): the gate fails
+
+Eval mode, side by side. Head = v2 1b55cef (`.run/eval-head-182`), new = this branch at 3af206d (v2 merged; cassettes replay unchanged). Runs (`evals/runs/`): `20261212-013403-182-res-a-{head,new}`, `20261212-014153-182-res-b-{head,new}`, `20261212-015026-182-conf-{head,new}`, `20261212-015437-182-dev-{head,new}`.
+
+| Rule | Result |
+|---|---|
+| 1. MoveMade on the 4 `moved` items, at least 2 | **Fail: 0.** Asked on 3 of 6 shore-path answers, all Stay. |
+| 2. Pooled `moved` not below head; shore path at least 4/6 | Pooled 21/24 both; **shore path 3/6: fail.** |
+| 3. `not-moved` 6/6 | Pass (6/6). |
+| 4. Other labels within the head pair's spread | Main: `subdued:wolf` 5/6 → 2/6 and `subdued:goblin-lookout` 5/6 → 1/6, beyond the head pair (3/3 vs 2/3, 2/3 vs 3/3). The question was never asked on those items, so new ran head's code path there: read as sampling noise, but it is outside the spread. Confirm: 5 gained, 1 lost (shepherd `create:character` 2/3 → 0/3, also never asked). |
+| 5. Wrong moves | 0 on main and confirm (no move made). Dev: 1 move made ("We jump from the steps into the canal." → The Black Canal), read as right. |
+| 6. Dev | TurnFailures 1 (compass-trouble s2 p9, "We try to climb the cliff without the rope": the Resolver's own answer hit the 16-item list cap, before the question; the same page #184 reported). Repair 16.4% (head 16.5%), first-op rejection 9.9% (head 9.8%), no invariant violations. |
+
+Asked on 7 of 318 labelled answers and on 13 of 287 dev pages (4.5%); seconds p50 0.27, p95 1.69.
+
+Why it fails: the two option orders disagree. Shore path odds by order (STAY first, then NEW first): 0.53/0.47 then 0.04/0.96; 0.82 then 0.94 STAY; 0.32/0.68 then 0.52/0.48. Gemma leans to the option it reads first, so the both-orders rule falls back to Stay. On dev, the question said Stay on 12 of 13 pages, mostly correctly (a place made nearby, the party still here). Dropped moves to here that were not asked remain ("We follow the widest passage.", "Bram leads the way deeper in"): 6 pages, not explained yet.
+
+Not tuned on the main set. Not merged.
+
+## 8. Redesign: has the party left, then where (Ryan, 12 Dec: "Redesign: yes/no first")
+
+**What changed.** The trigger (`PartyMove.question`) and the op rewrite are unchanged. The one STAY / NEW / places
+question becomes two (`Pipeline.askMove`, agent `movecheck` for both):
+
+1. `Prompts.leftQuestion`: "By the end of this, has the whole party left {here}?" YES / NO. The rule now says leaving
+   counts even before arriving anywhere; looking, getting ready, talking about going, failing to get there or one member
+   going ahead alone is not leaving. (Section 7's beats, "the party trudges along the shore path", never arrive; the old
+   "arrives" rule made STAY the fair answer.)
+2. Only on YES and only when the answer made places: `Prompts.whereQuestion`, the places made (ONE, TWO, THREE) then
+   NEW ("somewhere else: on the way, or a place not named here"). On YES with no place made: NEW, not asked.
+
+**Combining the two orders.** `PartyMove.left`: YES when the mean over both orders of YES's share of the two words is
+at least 0.7 (the slip and object checks' 0.7), with at least half the mass in every order. The mean, not every order:
+section 7's odds flipped by order, and the every-order rule turned flips into STAY. The where question takes the top
+mean share (half the mass in every order, else Stay). Fixed now, not tuned on any set; the every-order rule is
+reported beside it (`moves` summary) and never used.
+
+**Sets (frozen before any question run; first cut b9d8e18, amended the same day after review, still before any run).**
+Main was used to diagnose, so it is reported, not gated.
+- `evals/labelled/moves.json`, 81 items, labelled by hand from input and beat:
+  - h-items: pages of six saved dev runs (cond-dev-a/b, dev135-head/new, dev180-head/new) on which the question is asked
+    (`spikes/party-move-182/harvest.fsx`): every one has a place made, since saved ops are after `shapeMoves`.
+  - d-items: the no-place-made shape (`harvest.fsx --dropped`): pages where `shapeMoves` dropped a move to here (in these
+    runs a member's `MoveCharacter`, which the trigger does not ask about in play) and the party did not move, from those
+    runs plus 184-dev-head-a/b, 134-dev-head-a/b, dev119-head and dev119r3-head. They test the question alone.
+  - At most two items per input (stays and moves alike). Ambiguous pages, and pages whose saved place disagrees with the
+    beat, were dropped.
+  - A second labeller (a subagent given only the label definitions and the items) relabelled all 86 candidates before any
+    run: two it marked unclear were dropped (d003, d009), and h29, where the place disagreed, became `moved`.
+  - Result: 72 stay, 9 moves (4 `moved`, any destination; 5 `new`) across 5 inputs. No harvested `enter` item survived:
+    the destination is gated on the blind set only.
+- `evals/labelled/moves-blind.json`: 32 items written by a subagent that never opened the repository: 16 stay (10 with
+  a place made nearby), 10 new (4 past a place made), 6 enter. **Not independent of the rule's wording**: its brief's label
+  definitions (getting ready, talking about going, a failed attempt, one member going ahead, leaving before arriving) are
+  the ones `moveRule` uses, so it favours the rule. The harvested marks carry the weight.
+- `evals/labelled/moves-probe.json`: the 26 pages of the 182 dev runs on which the question was asked, one shore-path
+  answer, and the 14 dropped-move pages of the 182 dev runs; all already read; unlabelled, not gated.
+
+`RPGGen.Eval moves [--set blind] [--repeats 3] --label L` runs a set through `Pipeline.askMove` (the app's own
+prompts, odds and rule); `moves --probe` prints both questions' raw odds in both orders (the where question asked
+whenever places were made), the least mass and the flips.
+
+### Gate (written 12 Dec, before any run; marks restated per item after review, still before any run)
+
+The repeats of one logprob question are near-identical, so marks count items, each by the majority of its 3 repeats;
+outcome counts are reported beside them. Steps 0 and 1 run in the same mode (play).
+
+**Step 0, probe** (`moves --probe`). If any line holds under half the mass in any order of the first question, or of the
+where question on a line whose first answer was YES by the rule, stop: report it, run nothing gated (the where question
+on a stay page has a false premise; its mass is printed, not read). Report the flips (not gated: the mean is meant to
+absorb them). Any change to the words or wording is tried on probe lines only; the gated runs then follow unchanged.
+
+**Step 1, the question sets** (`moves --repeats 3`, `moves --set blind --repeats 3`):
+1. False moves (a stay item moved; with no place made it invents one): harvested at most 2 of 72 items, blind at most
+   1 of 16.
+2. Left recall (a move item answered YES): harvested at least 7 of 9 items, blind at least 12 of 16.
+3. Destination (blind new and enter items on which the where question was asked, that is a place made and YES): at
+   least 80% of those items right, and the question asked on at least 7 of the 10.
+Report the every-order rule's recall and false moves, the flips, the least mass, seconds p50 and p95.
+
+**Step 2, end to end, only if step 1 passes** (eval mode, head = v2 tip, new = this branch, side by side):
+`resolver-labelled --set confirm`, `run dev --seeds 3`, and one `resolver-labelled` main pair (reported only).
+4. Dev: no TurnFailure from a `movecheck` or `newplace` call (a Resolver failure before the question is reported, not
+   counted); no invariant violations; repair rate at most head + 4.1 points, first-op rejection at most head + 1.5
+   points (the spreads of section 5).
+5. Every page and answer the questions moved is read: more than 1 wrong move on dev, or more than 1 across confirm and
+   main, fails. Report by shape (STAY/NEW, places made).
+6. Confirm and main: other labels judged only on answers where the question was asked (elsewhere new runs head's
+   code); a label lost there on more than one answer fails. Report main `moved` (shore path above all), not gated.
+
+Later (not in this gate): the trigger misses a member's dropped `MoveCharacter` to here ("We follow the widest
+passage.", "Bram leads the way deeper in": 6 dev pages in section 7). Widening it raises false-move exposure; measure it
+on its own.
+
+## 9. Redesign measured (12 Dec): step 1 fails on harvested recall; step 2 not run
+
+Play mode, build of this branch at 4dca94d (v2 55a364f merged; tests pass, cassettes replay). Runs (`evals/runs/`):
+`20261212-113126-182b-probe`, `20261212-113144-182b-moves`, `20261212-113346-182b-blind`.
+
+**Step 0, probe: passes.** 67 lines; least mass 0.99 in every order of both questions. The first question flipped on
+1 of 41 lines (pd02, 0.57 then 0.19 YES); the where question flipped on 15 of 26, all on stay pages where its premise is
+false and its mass is not read. The shore-path line: YES 0.99 and 0.97.
+
+| Mark | Result |
+|---|---|
+| 1. False moves: harvested at most 2/72, blind at most 1/16 | Pass: 0/72, 0/16 (0 of 264 outcomes) |
+| 2. Left recall: harvested at least 7/9, blind at least 12/16 | **Harvested 3/9: fail.** Blind 14/16: pass |
+| 3. Destination: at least 80% of asked items, asked on at least 7/10 | Pass: 8/8, asked on 8 |
+
+Seconds p50 0.19, p95 0.22 (harvested) and 0.38 (blind). The every-order rule would have recalled 3/27 and 42/48 outcomes
+(the mean rule 9/27 and 42/48), with no false move either way.
+
+Misses (YES share in the two orders):
+- Entering a building next to here: b24 "We duck into the chapel" 0.28 / 0.03; b26 "We knock at the woodcutter's hut
+  and go in" 0.03 / 0.00. Gemma reads stepping into a nearby building as still being at here.
+- Following toward a place: h30 0.72 / 0.36 and h43 0.29 / 0.90 ("We follow the name we learned to the fish market"):
+  the orders still split, and the means (0.54, 0.59) fall under 0.7.
+- Firm NO: d092 "We follow the widest passage" 0.001 / 0.001; d030, d031 "Bram follows her up" (the saved place, Old
+  Ferry Landing, disagrees with the beat's cliff ledge, so `here` may mislead); d052 "We jump from the steps into the
+  canal" 0.37 / 0.07 (its twin d062 moved).
+- Moved: both shore-path items (h52 0.97 / 0.69, h78 0.97 / 0.83), the main set's fault, and every blind path, stair,
+  road and boat item.
+
+By the gate's letter the redesign fails, and step 2 was not run. The question is safe (no false move in 264 stay
+outcomes) but misses about half the real moves on dev pages: entering an adjacent building, and following toward a
+named place. Not tuned; not merged. Next is Ryan's call.
+
+## 10. Step 2 measured (12 Dec, Ryan's override of step 1): step 2's marks pass
+
+Ryan overrode step 1 ("Run step 2 anyway", DECISIONS 12 Dec); step 2 ran as section 8 wrote it. Eval mode (24576 /
+parallel 2), side by side; head = v2 db93588 (`.run/eval-head-182c`), new = this branch at 300bf14
+(`.run/eval-new-182c`). Both scorecards say 300bf14 (the folder they ran from); head's binaries were built from db93588.
+Runs (`evals/runs/`): `20261212-132728-182c-conf-head`, `-132729-182c-conf-new`, `-133212-182c-dev-head`,
+`-133212-182c-dev-new`, `-141650-182c-res-head`, `-141650-182c-res-new`. No #187 loop page on either arm (no page with
+16 ops or 6 MoveCharacters); no llama-server crash.
+
+| Mark | Result |
+|---|---|
+| 4. Dev: no question-caused TurnFailure, no invariant violation, repair at most head + 4.1, first rejection at most head + 1.5 | Pass: TurnFailures 0 / 0, violations none; repair 13.5% (39/288) vs head 21.1% (60/284); first-op rejection 8.5% (39/460) vs 12.5% (60/480) |
+| 5. Every move read; more than 1 wrong on dev, or more than 1 across confirm and main, fails | Pass: dev 1 wrong of 2; confirm and main 0 wrong of 4, or 1 if the arguable gondolier counts (the limit is 1 either way) |
+| 6. Other labels where the question was asked: a label lost on more than one answer fails | Pass: asked on 6 main answers, 0 on confirm; every label on them right |
+
+Dev: asked on 22 of 288 turn pages (7.6%), seconds p50 0.32, p95 2.01; the party moved on 2 pages:
+- bell-trouble s1 p4 "We jump from the steps into the canal.": the Resolver made The Black Canal, not entered; the
+  question entered it. Right.
+- compass-shore s1 p1 "We walk along the shore path toward the old ferry landing.": the Resolver made the landing twice
+  (Old Ferry Landing, The Old Ferry Landing), neither entered; the question entered the second. **Wrong**: the beat
+  ends on the path ("the trek toward the old ferry landing"), so NEW (on the way) was right. Shape: places made.
+
+Main (reported): the question moved the party on 4 of 126 answers, all STAY/NEW → NEW: shore path r1 and r3, "We start
+down the stair into the dark" r2 (all on `moved` items, right), and "Fenn pays the gondolier two silver." r3 (label
+`pay:fenn` only; the beat ends with the gondola pushing off from the steps, so the party aboard has left: arguable,
+counted right by the beat; if it counts wrong, confirm and main have 1, still within the mark). The places `newPlace` made: The Sludge Path, The Salt-Spray Path, The Descent Stairs, The Foggy Canal: each on the way, none a copy of here or of a fixture place. It answered STAY on the gondolier r1 and on "Ysolde knocks at the chapel" r2. `moved`
+12/12 vs head 11/12; shore path 3/3 vs 2/3 (2 of new's by the question).
+
+`compare` (items right in a majority of repeats): confirm gained create and hostile-created on the crossbow item, lost
+one no-op (Mira at the tide line, 2/3 → 1/3); main lost create:item on "Fenn eases the reliquary's seal open" (3/3 →
+1/3). Neither was asked the question (new ran head's code there): noise. Stalled scenes (information only, #122):
+new 7 of 288 pages, head 0, all in compass-woods s2 and s3 (runs of failed rolls; the question was asked there only on
+"We look for tracks", answered STAY, right): not the question's. Dropped moves to here (`shapedropped`) are at most 2 on
+any page on either arm.
+
+Repair (13.5% vs 21.1%) and first rejection (8.5% vs 12.5%) are lower on new by more than section 5's spread, but the
+question runs after the Resolver on 22 pages and the Resolver request is unchanged, so this is noise or an arm
+difference, not a gain; the spread was measured in play mode and the eval-mode (parallel 2) noise floor is unmeasured.
+
+Step 2's marks pass; step 1 failed (section 9) and Ryan overrode it. His reason was that the question can only add
+moves; on dev it added 2, and 1 of them was wrong: the where question entered a place the party was only walking toward.
+With section 9's misses (adjacent buildings, following toward a named place) it is a partial fix for moves. Merging is
+Ryan's call.

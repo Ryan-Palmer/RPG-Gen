@@ -33,6 +33,7 @@
     <Compile Include="Hostility.fs" />
     <Compile Include="Completion.fs" />
     <Compile Include="Slips.fs" />
+    <Compile Include="PartyMove.fs" />
     <Compile Include="Commands.fs" />
     <Compile Include="Ask.fs" />
     <Compile Include="Setup.fs" />

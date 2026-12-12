@@ -772,6 +772,60 @@ let slipQuestion (name: string) (input: string option) (beat: string) (order: st
           yield $"Answer with one word: {words}." ]
     )
 
+/// The party-move questions (#182, docs/design/party-move.md): first whether the whole party has left its place
+/// (YES / NO), then, only on YES and only when the answer made places, where it is now (those places or NEW). Leaving
+/// is asked, not arriving: the first design's "arrives" rule read "the party trudges along the shore path" as STAY.
+let moveRule =
+    "You help run a D&D storybook game. The party always moves together. The whole party has left a place when all of them have set off from it, even if they have not arrived anywhere yet. Looking at a place, getting ready to go, talking about going, failing to get there, or one member going ahead alone is not leaving."
+
+/// Each question in two option orders, as the other side questions.
+let moveOrders (words: string list) = [ words; List.rev words ]
+
+let private answerLine (order: string list) =
+    let words = String.Join(", ", order)
+    $"Answer with one word: {words}."
+
+let leftQuestion (here: string) (input: string) (beat: string) (order: string list) =
+    let options =
+        Map [ PartyMove.yes, $"the whole party has left {here}"; PartyMove.no, $"the party is still at {here}" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The party was at: {here}"
+          yield $"The player wrote: {input}"
+          yield $"What happened: {beat}"
+          yield $"By the end of this, has the whole party left {here}?"
+          yield! order |> List.map (fun word -> $"{word}: {options[word]}")
+          yield answerLine order ]
+    )
+
+let whereQuestion (here: string) (input: string) (beat: string) (question: PartyMove.Question) (order: string list) =
+    let options =
+        Map
+            [ PartyMove.somewhereNew, "somewhere else: on the way, or a place not named here"
+              yield! question.Created |> List.map (fun (word, name) -> word, $"in or at {name}") ]
+
+    String.Join(
+        "\n",
+        [ yield $"The party was at: {here}"
+          yield $"The player wrote: {input}"
+          yield $"What happened: {beat}"
+          yield $"The whole party has left {here}. Where is it at the end of this?"
+          yield! order |> List.map (fun word -> $"{word}: {options[word]}")
+          yield answerLine order ]
+    )
+
+/// The new place's request (#182): the party has left `here` for a place not yet in the story (the move question
+/// answered NEW). Code joins it to here and enters it (PartyMove.newPlace).
+let newPlaceUser (here: Location) (input: string) (beat: string) =
+    String.Join(
+        "\n",
+        [ $"THE PARTY WAS AT: {here.Name}. {here.Description}"
+          $"THE PLAYER WRITES:\n{input}"
+          $"WHAT HAPPENED:\n{beat}"
+          $"The whole party has left {here.Name} for a place not yet in the story. Give the place where the party is at the end of this (if it is still on the way, the path, road or water it is on): Name (a display name as people would say it), Description (one or two sentences), Visual (what an illustrator would draw there), WayThere (how one goes from {here.Name} to it) and WayBack (how one returns)." ]
+    )
+
 let objectsUser (world: World) (input: string) (actions: PlannedAction list) =
     let actors =
         actions
