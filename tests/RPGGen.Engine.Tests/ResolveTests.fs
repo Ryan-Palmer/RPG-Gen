@@ -11,7 +11,8 @@ let private call agent resampled : Llm.CallRecord =
       FirstTokenSeconds = None
       InputTokens = None
       OutputTokens = None
-      Resampled = resampled }
+      Resampled = resampled
+      Salvaged = false }
 
 let private resolution: Resolution =
     { Beat = "beat"
@@ -105,6 +106,23 @@ let tests =
 
               Expect.equal timings["resampled"] 3.0 "interpret, resolve, objects"
               Expect.equal timings["restadded"] 1.0 "the marker"
+          }
+
+          test "salvaged counts the structured calls whose loop was salvaged (#187)" {
+              let salvaged agent = { call agent true with Salvaged = true }
+
+              let timings repairCall =
+                  Pipeline.pageTimings
+                      (call "interpret" false)
+                      [ call "objects" true ]
+                      { resolved repairCall with
+                          ResolveCall = salvaged "resolve" }
+                      None
+                      3.0
+
+              Expect.equal (timings None).["salvaged"] 1.0 "the Resolver's answer"
+              Expect.equal (timings (Some(salvaged "repair"))).["salvaged"] 2.0 "and its repair"
+              Expect.equal (timings None).["resampled"] 2.0 "a salvaged call was resampled too"
           }
 
           test

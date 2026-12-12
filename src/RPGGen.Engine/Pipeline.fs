@@ -776,7 +776,8 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                               FirstTokenSeconds = None
                               InputTokens = None
                               OutputTokens = None
-                              Resampled = false }
+                              Resampled = false
+                              Salvaged = false }
 
                         return actions, (answers |> List.map snd) @ (if added then [ marker ] else [])
                     }
@@ -788,7 +789,8 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                   FirstTokenSeconds = None
                   InputTokens = None
                   OutputTokens = None
-                  Resampled = false }
+                  Resampled = false
+                  Salvaged = false }
 
             let dcCalls = List.replicate dcKept (marker "dckept") @ List.replicate dcChanged (marker "dcchanged")
 
@@ -1330,7 +1332,7 @@ let resolveStep engine world0 mechanics pages input actions rng emit ct =
 
 /// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
 /// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "restdropped": the kept answer's AdvanceTime ops dropped after a rest, "falldropped": its Damage ops dropped because a Fall does that damage, and "shapedropped": its moves to where the party already is (#131), and "ruledropped": its ops for results code already applied by rule (#133), which are in neither Requested (and "pricefixed": its charges for SRD gear set to the SRD price, #133)
-/// nor Rejected; "slipdropped": Damage ops the slip check dropped, first answer and repair; "movecheck": seconds of the party-move question and its new-place call, "movemade": 1 when that question made the kept answer's party move (#182); "resampled": model calls whose first reply did not parse, the repair call included).
+/// nor Rejected; "slipdropped": Damage ops the slip check dropped, first answer and repair; "movecheck": seconds of the party-move question and its new-place call, "movemade": 1 when that question made the kept answer's party move (#182); "resampled": model calls whose first reply did not parse, the repair call included; "salvaged": of those, the ones whose two replies were repetition loops and whose second was kept with its repeats dropped, #187).
 let pageTimings
     (interpretCall: Llm.CallRecord)
     (extraCalls: Llm.CallRecord list)
@@ -1378,6 +1380,7 @@ let pageTimings
           "narrate", narrateCall |> Option.map _.Seconds |> Option.defaultValue 0.0
           "narrate_first", narrateCall |> Option.bind _.FirstTokenSeconds |> Option.defaultValue 0.0
           "resampled", structured |> List.filter _.Resampled |> List.length |> float
+          "salvaged", structured |> List.filter _.Salvaged |> List.length |> float
           "total", totalSeconds ]
 
 /// The Interpreter's place in a command turn's timings: no call, no seconds.
@@ -1387,7 +1390,8 @@ let private commandCall: Llm.CallRecord =
       FirstTokenSeconds = None
       InputTokens = None
       OutputTokens = None
-      Resampled = false }
+      Resampled = false
+      Salvaged = false }
 
 /// Take a turn on a story. Returns the finished page (not yet stored).
 let turn

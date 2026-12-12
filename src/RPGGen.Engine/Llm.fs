@@ -34,6 +34,8 @@ type CallRecord =
         OutputTokens: int64 option
         /// The first reply did not parse and was resampled (counted by the evals).
         Resampled: bool
+        /// Both replies were repetition loops, and the kept one is the second with its repeats dropped (#187).
+        Salvaged: bool
     }
 
 let chatClient (http: HttpClient) (settings: Settings) : IChatClient =
@@ -171,7 +173,8 @@ let runJson<'T> (chatAgent: Agent) (schemaName: string) (schemaJson: string) (pr
               FirstTokenSeconds = None
               InputTokens = inputTokens
               OutputTokens = outputTokens
-              Resampled = resampled }
+              Resampled = resampled
+              Salvaged = false }
 
         return result, text, record
     }
@@ -257,7 +260,8 @@ let private oddsOfFirstWord
               FirstTokenSeconds = None
               InputTokens = None
               OutputTokens = None
-              Resampled = false }
+              Resampled = false
+              Salvaged = false }
 
         return odds, record
     }
@@ -464,4 +468,5 @@ let streamRecord (agentName: string) (firstTokenSeconds: float option) (seconds:
       FirstTokenSeconds = firstTokenSeconds
       InputTokens = None
       OutputTokens = None
-      Resampled = false }
+      Resampled = false
+      Salvaged = false }
