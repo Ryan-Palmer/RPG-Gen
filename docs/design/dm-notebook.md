@@ -229,16 +229,19 @@ E judge-story <nb-long-new>
 | `TurnFailures`, invariants, #187 loops | 0 | 0 | pass on all ten runs |
 | Long quiz from page 8 | 87% | 88% | pass |
 | Dev `OpRejectionFirst` | 7.6% | 11.0% | at the edge of the known 3.4-point spread |
-| Dev `RepairRate` (not a named mark) | 12.7% | 26.2% | worse: more ops on each page |
+| Dev `RepairRate` (a finding, not a mark) | 12.7% | 26.2% | worse: more ops on each page |
 | Turn p50, dev and long | 5.0 s | 5.6 s | not met (p95 9.2 s, inside the 10.5 s budget) |
 | Plot step | - | p50 0.7 s, p95 2.6 s | reported |
 | Judge Agency (information) | 3.64 | 3.69 | no difference |
 
 Thresholds from the spike (`spikes/phase6/notebook_odds_20261212.txt`): clue 0.8, scene 0.8, hinder 0.95.
 
-The notebook does what it was built for: stuck pages fall on every set and a failed roll changes the story. It
-costs about 0.6 s on each page and doubles the repair rate, because the Resolver writes more ops. Pacing stays off
-by default (Ryan's call 3). Faults read in the pages, none fixed here:
+The notebook does what it was built for: stuck pages fall on every set and a failed roll changes the story. The
+fall does not rest on clues found: with a `LoreAdded` event not counted as news, new still has 11.0% stuck pages
+on passive and 6.7% on dev. The two switches together cost about 0.6 s on each page and double the dev repair
+rate, because the Resolver writes more ops. On the passive set fail forward alone brings most of that (`nb-ff`:
+p50 6.1 s, repairs 31.0%; head 5.5 s, 25.9% and 23.9%; new 6.3 s, 28.8%). No arm ran the notebook alone. Pacing
+stays off by default (Ryan's call 3). Faults read in the pages, none fixed here:
 
 - **Secrets are earned too fast.** Passive: 14 of 21 within two pages of being written, 10 with two or more clues
   found on one page. Every clue at the party's place is on offer on every page (note 6 below).
