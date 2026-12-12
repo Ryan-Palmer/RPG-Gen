@@ -113,6 +113,15 @@ Core rules engine and its tests (7 Dec). Character sheets gained `Expertise`, `H
 
 ## Next step
 
+**#187 Resolver loop to the op cap (branch `claude/resolver-loop-187`; DECISIONS 12 Dec). Gate written before any GPU run.**
+- Cause (offline, from the three saved failures `20261212-015437-182-dev-new`, `20261211-230947-184-dev-new-a`, `20261212-004502-184-dev-new2-b`, all compass-trouble s2 p9): the beat puts Bram on a ledge the same answer creates. A new place has no id, so the answer writes `MoveCharacter bram → cliff-foot` (where the party stands) and repeats it to the cap. Both samples looped, so `loopCheck` failed the turn. No repair message is involved: the answer never reaches Decide.
+- Fix (code, no prompt or schema change): `Llm.salvageLoop`. When both samples fail, a reply whose list reached the cap is kept with the repeated items dropped, if that brings it under the cap. A first sample that loops is still resampled as before, so every page that passes today is unchanged and the cassettes stay. Metric `salvaged` in page timings (its own commit, 8e4946a).
+- Offline marks (passed): `LoopTests` 10/10 (the three saved answers salvage to their distinct ops; beat, time, picture and summary unchanged). `spikes/resolver-loop-187/attempt.fsx` on `182-dev-new` pages 0-8: 0 rejected, Bram's move shape-dropped, and #182's party-move question asked (STAY / Cliff Ledge).
+- GPU marks, eval mode, new build only for mark 1:
+  1. `dotnet fsi spikes/resolver-loop-187/repeat.fsx <182-dev-new folder> 20 <out>` (20 tries of s2 p9, the same dice): failed 0. Reported: salvaged (head fails these), resampled. If salvaged + failed is 0, the loop did not reproduce: mark 1 is inconclusive, not passed.
+  2. Dev pair, head v2 4442257 vs new, `run dev --seeds 3`, side by side: new has no turn failure from a list at the cap; TurnFailures new ≤ head; Inv none; OpRejectionFirst, GameWords and LengthOk within the noise floor (docs/evals.md). Salvaged count reported.
+  3. `scripts/test.ps1` green with the cassettes as they are.
+
 **#184 confirm re-run result (12 Dec): gate passed (DECISIONS 12 Dec).** Head v2 db93588, new dee2bcc, eval mode. Runs: `20261212-142942-184f-conf-{head,new}-a`, `20261212-143358-184f-conf-{head,new}-b`.
 - Mark 4 passes: the tinker torches were charged 6 cp in 2 of 3 repeats on new-a and on new-b. The same was true of head-a and head-b. The other repeat failed the same way on both arms:
   - a -60/+60 refund pair, which is left as written by design (#133);

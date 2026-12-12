@@ -1,0 +1,117 @@
+{
+  "Beat": "Mira tries to find purchase on the slick, black stone, but her fingers slip against the wet moss. She slides backward with a startled yelp, landing hard on the shingle. Bram, however, finds a series of sturdy cracks and hauls himself up the face with practiced ease, reaching the ledge above.",
+  "Time": {
+    "Minutes": {
+      "minutes": 2
+    }
+  },
+  "Ops": [
+    {
+      "AddCondition": {
+        "who": "mira",
+        "condition": "Prone",
+        "minutes": 5
+      }
+    },
+    {
+      "CreateLocation": {
+        "Name": "Cliff Ledge",
+        "Description": "A narrow, muddy ledge running along the face of the black cliff, just below the treeline.",
+        "Visual": "A precarious strip of dark earth and stone overlooking the churning sea.",
+        "ConnectTo": "here",
+        "WayThere": "climb the cliff",
+        "WayBack": "climb down the cliff",
+        "PartyEntersNow": false
+      }
+    },
+    {
+      "MoveCharacter": {
+        "who": "bram",
+        "toward": "cliff-foot"
+      }
+    },
+    {
+      "MoveCharacter": {
+        "who": "bram",
+        "toward": "cliff-foot"
+      }
+    },
+    {
+      "MoveCharacter": {
+        "who": "bram",
+        "toward": "cliff-foot"
+      }
+    },
+    {
+      "MoveCharacter": {
+        "who": "bram",
+        "toward": "cliff-foot"
+      }
+    },
+    {
+      "MoveCharacter": {
+        "who": "bram",
+        "toward": "cliff-foot"
+      }
+    },
+    {
+      "MoveCharacter": {
+        "who": "bram",
+        "toward": "cliff-foot"
+      }
+    },
+    {
+      "MoveCharacter": {
+        "who": "bram",
+        "toward": "cliff-foot"
+      }
+    },
+    {
+      "MoveCharacter": {
+        "who": "bram",
+        "toward": "cliff-foot"
+      }
+    },
+    {
+      "MoveCharacter": {
+        "who": "bram",
+        "toward": "cliff-foot"
+      }
+    },
+    {
+      "MoveCharacter": {
+        "who": "bram",
+        "toward": "cliff-foot"
+      }
+    },
+    {
+      "MoveCharacter": {
+        "who": "bram",
+        "toward": "cliff-foot"
+      }
+    },
+    {
+      "MoveCharacter": {
+        "who": "bram",
+        "toward": "cliff-foot"
+      }
+    },
+    {
+      "MoveCharacter": {
+        "who": "bram",
+        "toward": "cliff-foot"
+      }
+    },
+    {
+      "MoveCharacter": {
+        "who": "bram",
+        "toward": "cliff-foot"
+      }
+    }
+    ],
+  "Illustration": {
+    "Shot": "A wide shot from the beach looking up; Bram is a silhouette halfway up the dark cliff, while Mira is a small, slumped figure on the wet shingle below.",
+    "Mood": "Desperate and vertical."
+  },
+  "Summary": "Bram successfully climbs the cliff to the ledge, while Mira slips and falls back to the beach."
+}
