@@ -500,6 +500,81 @@ the page, and the plot step filled that clock by one. A fault found there is fix
 Noise: the passive `nb` pair of this round. Fail forward passes when marks 1 to 6 are met; turning it on by default
 is then Ryan's call. No cassette needs a new recording: with the switches off every request is unchanged.
 
+### Round 3 results (13 Dec): mark 2 is not met; fail forward stays off
+
+Build fd21cbf, play mode (12288 / parallel 1), one run at a time, GPU at 19.5 GB before the runs. `TurnFailures` 0
+and no invariant violation on all seven runs. The smoke run `20261213-124422-r3-smoke` held 11 step pages; each
+recorded cost matched the rule and each clock rose by one (`.run/r3.fsx check`), so nothing was fixed before the
+arms. The hand reads, page by page: `spikes/phase6/notebook_round3_reads_20261213.txt`.
+
+| Passive, 9 stories | `-125034-r3-nb-a` | `-130652-r3-new` | `-132252-r3-nb-b` | `-144238-r3-ff` |
+|---|---|---|---|---|
+| Arm | notebook | notebook, fail forward | notebook | fail forward |
+| Pages | 121 | 135 | 133 | 135 |
+| `StuckPages` | 13 (10.7%) | 1 (0.7%) | 10 (7.5%) | 10 (7.4%) |
+| `FailedStuck` | 15/89 (16.9%) | 0/102 | 19/105 (18.1%) | 1/94 (1.1%) |
+| Fights started / `PartyFell` | 4 / 0 | 0 / 0 | 1 / 0 | 0 / 0 |
+| Costs: step, position, gear | - | 26, 40, 36 | - | 0, 50, 44 |
+| `ClockSteps` / `ClocksFilled` | 34 / 5 | 45 / 7 | 35 / 7 | - |
+| `SecretLeaks` / `NoteEchoes` | 1 / 1 | 0 / 1 | 0 / 0 | - |
+| `OpRejectionFirst` | 11.5% | 5.3% | 11.7% | 10.7% |
+| `RepairRate` | 20.7% | 12.6% | 22.6% | 24.4% |
+| Whole page p50 / p95 (s) | 5.3 / 7.9 | 5.3 / 7.6 | 5.5 / 8.5 | 5.7 / 8.7 |
+
+| Dev, 24 stories | `-134008-r3-dev-nb` (notebook) | `-141100-r3-dev-new` (notebook, fail forward) |
+|---|---|---|
+| `StuckPages` | 19/288 (6.6%) | 6/288 (2.1%) |
+| `FailedStuck` | 26/141 (18.4%) | 0/148 |
+| Fights started | 0 | 0 |
+| PC downs / deaths | 1 / 1 | 0 / 0 |
+| Costs: step, position, gear | - | 45, 55, 48 |
+| `ClockSteps` / `ClocksFilled` | 74 / 7 | 89 / 12 |
+| `OpRejectionFirst` / final | 10.5% / 1.7% | 9.0% / 1.1% |
+| `RepairRate` | 19.1% | 18.1% |
+| `GameWords` / `LengthOk` | 0% / 98.3% | 0% / 98.3% |
+| Whole page p50 / p95 (s) | 5.0 / 7.8 | 5.1 / 7.9 |
+| Plot step p50 / p95 (s) | 0.6 / 2.3 | 0.6 / 2.4 |
+
+| Mark | Result | |
+|---|---|---|
+| 1. Costs by hand (20 pages; at least 16 change the story, at most 4 bring an enemy) | 17 yes, 3 borderline, 0 no; 1 enemy | met |
+| 2. Step pages by hand (all 26; 3 in 4 show the step and change the story) | shown 26; change the story 12 (46%), borderline 14, no 0 | **not met** |
+| 3. Fights (`r3-new` at most the higher `nb` + 2) | 0 against 4 and 1 | met |
+| 4. Clocks filled (`r3-new` at most the higher `nb` + 2) | 7 against 5 and 7 | met |
+| 5. Stuck (`FailedStuck` below both by more than their 1.2-point gap; `StuckPages` no higher) | 0% against 16.9% and 18.1%; 0.7% against 10.7% and 7.5% | met |
+| 6. Health (failures, invariants, hits read, dev limits) | 0 failures; the 2 leak hits and 6 echo hits are not leaks; dev 0%, 98.3%, 9.0% | met |
+
+**By the rule written before the runs, fail forward does not pass: mark 2.** It stays off by default.
+
+- **What works.** No failed roll changes nothing (0 of 102 and 0 of 148, against 17% to 18% with the notebook
+  alone). No fight starts from a cost in any arm, with or without the notebook: round 2's fights were the threat
+  cost's (`r2-ff` 7 fights and 6 lost; `r3-ff` none). Position and gear change the story on 12 of 12 pages read.
+  No page of the 38 read is a plain "no" (round 2: 11 of 33).
+- **What does not.** A step is on the page every time, but 14 of 26 are omens: a sound, a light, a smell, worse
+  weather. The plotter writes a clock's first steps that way, and the cost never fills the last step, which is
+  the one that bites. First steps change the story on 3 of 13 pages, later steps on 9 of 13. Of the 12 that do, 5
+  do it by a condition or a lost thing that the Resolver added, not by the step.
+- **Also seen.** Position repeats one condition (Prone on 4 of the 20 pages, Blinded and Frightened twice each).
+  Gear took a mace and a holy symbol. One position page did 9 damage with no enemy. On dev the clocks fill more
+  often with the cost on (12 against 7 in 24 stories; one run each, so no noise for it).
+- **The hits (mark 6).** `r3-nb-a` greyhollow s1 p5 names an item that the truth also names; `r3-dev-nb`
+  compass-shore s1 p4 shows a clue that the plotter put on offer (a purse with the guild's seal). Neither tells
+  the truth, and both are in the notebook-alone arm. The echoes share a stock phrase with a scene question ("of
+  the fish market alley").
+- **The death** in `r3-dev-nb` (greyhollow-trouble s1) is the notebook alone, with no fight: Pip fell, failed
+  three death saves and died. It is play's default arm, not this round's change.
+
+**What a next round could change (not built; Ryan's call).** In order of size:
+
+1. The step note asks for a price: the step happens *and* takes something from the party or puts something in
+   their way. 5 of the 12 good step pages already work like that.
+2. The cost skips a clock's first step (a clock moves by a cost only when it is under way): 9 of 13 by this read,
+   still short of 3 in 4 by itself.
+3. The plotter writes each step as a change that the party can meet (a thing, a person, a place closed or opened),
+   not a sign. This changes the notebook-alone arm too, so it needs its own A/B.
+4. Fail forward without the step: position and gear only, as `r3-ff` ran. It passes the stuck and fight marks,
+   and both kinds passed the read; the repeated condition is then on every second failed page.
+
 ## 8. As built (10 Dec)
 
 | Part | Where |

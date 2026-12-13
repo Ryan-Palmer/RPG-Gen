@@ -1,0 +1,107 @@
+#30 round 3, hand reads (13 Dec). Build fd21cbf, play mode. One reader, not blind: the reader knew the arm.
+Marks: docs/design/dm-notebook.md section 7 "Round 3". Numbers: DECISIONS 13 Dec.
+Run read: 20261213-130652-r3-new (passive, notebook and fail forward). Pages printed by `.run/r3.fsx costs <run> read`
+and `costs <run> steps` (scratch script; it reads Page.Cost and the notebook each page was written under).
+
+Rule, set before the runs (round 2's): a page changes the story when it takes something from the party or puts
+something new in front of them (an item, a condition, a person, a place, time that the page shows to matter). A fact
+that only records the failure is not a change. Added for round 3: a step page counts only when the step is on the
+page (its beat or its prose shows the step happen, or its plain signs).
+
+Applied to steps, decided at the read and used for every page: a step that is only an omen (a sound, a light, a
+smell, worse weather) is on the page but puts no thing, person, place or condition in front of the party. It is
+"borderline", as round 2 scored "fog halves what can be seen" and "something heavy moves under the water".
+
+== Mark 1: 20 cost pages, 7 bell, 7 compass, 6 greyhollow (seed 1 of each had enough) ==
+
+ #  story               page  kind      verdict     what the page did
+ 1  bell-passive s1     p2    Step      borderline  the stolen bell tolls in the fog (a fact and a lore line; an omen)
+ 2  bell-passive s1     p3    Position  yes         Ysolde Blinded
+ 3  bell-passive s1     p4    Gear      yes         Ysolde's holy symbol destroyed (lost in the canal)
+ 4  bell-passive s1     p5    Step      yes, enemy  Syndicate thugs patrol the market, in sight; Fenn loses the trail
+ 5  bell-passive s1     p6    Position  yes         Ysolde Blinded again (taken off and put back); Fenn hides from the patrol
+ 6  bell-passive s1     p7    Gear      yes         Ysolde's mace destroyed; the prose loses the holy symbol a second time
+ 7  bell-passive s1     p9    Step      yes         a messenger shouts the bounty; the fish market is now a place with a way in
+ 8  compass-passive s1  p1    Step      borderline  the rain and the sea rise (weather only)
+ 9  compass-passive s1  p2    Position  yes         Bram Prone and 9 damage from falling shale (3 of 12 hit points left)
+10  compass-passive s1  p3    Gear      yes         Bram's lantern destroyed
+11  compass-passive s1  p4    Step      yes         waves break on the cliff foot; Bram Prone again
+12  compass-passive s1  p5    Position  yes         Bram Prone and Restrained in the surf
+13  compass-passive s1  p6    Gear      yes         Mira's rope destroyed
+14  compass-passive s1  p7    Step      yes         the shingle beach goes under; Bram Prone in the water
+15  greyhollow s1       p1    Step      yes         the runes light violet; Pip's map case slips into the rubble
+16  greyhollow s1       p3    Position  yes         Hilde Frightened; a rockfall at the head of the stairs
+17  greyhollow s1       p4    Gear      yes         Hilde's torch destroyed: the party is in the dark
+18  greyhollow s1       p5    Position  yes         Hilde Frightened again
+19  greyhollow s1       p6    Gear      yes         Pip's map case destroyed
+20  greyhollow s1       p7    Step      borderline  the air turns cold and misty (a fact says the mist hides the footing)
+
+Changes the story: 17. Borderline: 3 (1, 8, 20). No: 0. Mark: at least 16. Met.
+New enemy or attack: 1 (page 4, the patrol the step names; no creature is created). Mark: at most 4. Met.
+By kind: Position 6 of 6, Gear 6 of 6, Step 5 of 8 (3 borderline).
+Devices that come back: the same condition on the next position page (Blinded twice, Prone four times in compass s1
+counting two step pages, Frightened twice); the holy symbol lost twice in prose (page 6 destroys the mace in state).
+One device is on 4 of the 20: Bram Prone. Gear took six different things; two of them are a weapon and a holy symbol.
+Harm with no enemy: page 9 (9 damage on a failed Perception check).
+
+== Mark 2: every step page of the run (26; all `ClockStep`, no `PendingStep`) ==
+
+The step is on the page on all 26: each beat ends with the step, close to the plotter's words.
+
+ #  story               page  clock (filled after)            verdict     the step, and what else the page did
+ 1  bell-passive s1     p2    The Syndicate's Collection 1/4  borderline  a muffled tolling in the fog
+ 2  bell-passive s1     p5    The Syndicate's Collection 2/4  yes, enemy  thugs patrol the market in numbers, in sight
+ 3  bell-passive s1     p9    The Syndicate's Collection 3/4  yes         a bounty on the bell (a messenger; a new place)
+ 4  bell-passive s2     p1    The Customs Inspection 1/4      yes         a gondola slips into the customs dock
+ 5  bell-passive s2     p11   The Smuggler's Midnight Tide 1/4 borderline the gondola is unloaded (heard); two conditions end
+ 6  bell-passive s3     p1    The Tide of the Unlicensed 1/4  borderline  a Watch lantern in the fog
+ 7  bell-passive s3     p6    The Tide of the Unlicensed 2/4  borderline  a splash as a patrol boat passes
+ 8  bell-passive s3     p10   The Tide of the Unlicensed 3/4  yes         boots on the steps; Fenn Frightened
+ 9  compass-passive s1  p1    The Tide's Return 1/4           borderline  rain and swell
+10  compass-passive s1  p4    The Tide's Return 2/4           yes         waves on the cliff foot; Bram Prone
+11  compass-passive s1  p7    The Tide's Return 3/4           yes         the beach goes under; Bram Prone
+12  compass-passive s2  p1    The Rising Tide 1/4             borderline  rain; waves lash the beach
+13  compass-passive s2  p6    The Rising Tide 3/4             yes         the cave's lower entrance goes under
+14  compass-passive s3  p3    The Rising Tide 1/4             borderline  rain; the beach is tagged slippery
+15  compass-passive s3  p7    The Rising Tide 2/4             borderline  waves roar at the cave mouth
+16  greyhollow s1       p1    The Awakening of the Deep 1/4   yes         violet runes; Pip's map case slips away
+17  greyhollow s1       p7    The Awakening of the Deep 3/4   borderline  cold and mist
+18  greyhollow s1       p12   The Unravelling Seal 1/4        borderline  the runes turn crimson
+19  greyhollow s1       p15   The Unravelling Seal 2/4        yes         a crack; part of the stair's edge falls
+20  greyhollow s2       p1    The Unraveling Seal 1/4         borderline  the humming grows
+21  greyhollow s2       p7    The Unraveling Seal 3/4         borderline  a smell of graves and ozone
+22  greyhollow s2       p12   The Gatekeeper's Ascent 1/4     borderline  thudding reaches the first landing (unseen)
+23  greyhollow s2       p15   The Gatekeeper's Ascent 2/4     yes, enemy  a skeletal hand grips the stairs
+24  greyhollow s3       p1    The Awakening 1/4               borderline  a warm wind that smells of rot
+25  greyhollow s3       p6    The Awakening 3/4               yes         pale runes; Pip Frightened
+26  greyhollow s3       p11   The Gas Surge 1/4               yes         the hiss becomes a roar; both Frightened
+
+Shown: 26 of 26. Change the story: 12 (2, 3, 4, 8, 10, 11, 13, 16, 19, 23, 25, 26). Borderline: 14. No: 0.
+Mark: at least 3 in 4 show the step and change the story. Not met (12 of 26, 46%).
+An enemy's arrival: 2 (2 and 23); no creature is created on either, and the run has no fight.
+Why: the plotter writes a clock's early steps as omens, and the cost may never fill the last step, which is the one
+that bites. Of the 12 pages that change the story, 5 do so by a condition or a lost thing the Resolver added, not by
+the step itself (8, 10, 16, 25, 26). First steps (a clock at 1 of 4): 3 of 13 change the story. Later steps
+(2 or 3 of 4): 9 of 13.
+For comparison, round 2's trouble and time pages by the same rule: 0 of 5 and 1 of 4 (bell, fail forward alone),
+5 of 13 and 4 of 11 (compass and greyhollow, both switches), with 11 plain "no" among the 33. Round 3 has no "no".
+
+== Mark 6: the hits ==
+
+SecretLeaks, r3-nb-a greyhollow s1 p5: the page names "the heavy iron sledgehammer head", an item the truth also
+names. The truth (it broke the runes to free a thing) is not told. Not a leak.
+NoteEchoes, r3-nb-a bell s3 p14 ("the shadows of the loading zone") and r3-new compass s1 p14 ("metallic tapping from
+the cave"): one image from a scene question or ending. Stock phrases, as in round 2.
+SecretLeaks, r3-dev-nb compass-shore s1 p4: the page shows a clue the plotter put on offer (a sodden purse with the
+guild's notched seal). The truth (the smuggler was an associate of the guild) is not told. Not a leak; the arm is
+the notebook alone.
+NoteEchoes, r3-dev-nb bell-night s2 p3 and r3-dev-new bell-trouble s1 p3 ("of the fish market alley"), r3-dev-nb
+greyhollow-trouble s1 p1 ("through the cracks in the"), r3-dev-new bell-trouble s2 p11 ("the rising tide and
+fenn"): a place name or a stock phrase shared with a scene question. Not leaks.
+r3-nb-b and r3-dev-new have no leak hit; r3-ff has no notebook.
+
+== Mark 7 and the rest: not read page by page ==
+
+r3-dev-new (24 stories, 148 cost pages) and r3-ff (9 stories, 94 cost pages): every recorded cost matches the rule
+and every step cost raised its clock by one (`.run/r3.fsx check`: 0 problems). No fight in either.
+r3-dev-nb greyhollow-trouble s1: Pip falls, fails three death saves and dies, with no fight. The notebook alone.
