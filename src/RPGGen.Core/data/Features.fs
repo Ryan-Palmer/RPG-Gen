@@ -244,6 +244,16 @@ let private channelCue = @"channel(?:s|ing)?\s+(?:\w+\s+)?divinity"
 /// (`channelCue`) is unchanged, so no request changes.
 let private channelUsed = @"channel(?:s|ed|led|ing|ling)?\s+(?:\w+\s+)?divinity"
 
+/// A verb that uses a feature, then up to three words ("calls a divine spark", "sends his holy divine spark", "opens
+/// her divine sense"): "sees a divine spark in the child's eyes" and "has a divine sense that" are not uses.
+let private useVerb =
+    @"(?:call(?:s|ed|ing)?|send(?:s|ing)?|sent|us(?:e|es|ed|ing)|channel(?:s|ed|led|ing|ling)?|invok(?:e|es|ed|ing)"
+    + @"|summon(?:s|ed|ing)?|hurl(?:s|ed|ing)?|open(?:s|ed|ing)?)\s+(?:\w+\s+){0,3}?"
+
+/// Turn Undead with its user as the subject: "turns undead", "turned undead", or "turn undead" after "I", "we" or "to"
+/// ("tries to turn undead"). Not after a modal ("fears Bram will turn undead").
+let private turningUndead = @"(?:turns|turning|turned|(?<=\b(?:I|we|to)\s+)turn)\s+undead"
+
 /// The words a clause break starts with: a lazy run of words may not cross one.
 let private inClause = @"(?:(?!\b(?:and|then|while|but|as)\b)[^,.!?;:])*?"
 
@@ -295,7 +305,7 @@ let usable: Usable list =
           FullAction
           Another
           $@"divine\s+spark|{channelCue}"
-          (Some $@"divine\s+spark(?!\s+of\b)|{channelUsed}")
+          (Some $@"{useVerb}divine\s+spark(?!\s+of\b)|{channelUsed}")
       entry
           "turn-undead"
           "Turn Undead"
@@ -304,7 +314,7 @@ let usable: Usable list =
           FullAction
           Self
           $@"turn(?:s|ing)?\s+(?:back\s+)?(?:the\s+)?undead|{channelCue}"
-          (Some $@"turn(?:s|ing)?\s+undead|{channelUsed}")
+          (Some $@"{turningUndead}|{channelUsed}")
       entry
           "divine-sense"
           "Divine Sense"
@@ -313,7 +323,7 @@ let usable: Usable list =
           BonusAction
           Self
           $@"divine\s+sense|{channelCue}"
-          (Some $@"divine\s+sense|{channelUsed}")
+          (Some $@"{useVerb}divine\s+sense|{channelUsed}")
       entry "flurry-of-blows" "Flurry of Blows" MonksFocus [] BonusAction Foe @"flurry" None
       entry
           "patient-defense"

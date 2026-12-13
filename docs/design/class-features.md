@@ -173,14 +173,17 @@ picks `UseFeature`.
   member's actions into a refusal ("no Lay on Hands is used: Shen has no Lay on Hands"), shaped like
   `Spellcasting.refuseUnknown`. Only a feature's unmistakable names count (`Features.Usable.Unmistakable`): "bardic
   inspiration", "lays on hands" (any tense, not "on hands and knees") or hands laid on someone "by faith" in one
-  clause, "divine spark" (not "a divine spark of"), "turn undead", "divine sense", "channels divinity" (any tense),
+  clause, "divine spark" and "divine sense" only after a use verb ("calls", "sends", "uses", "channels", "opens"; not "sees a
+  divine spark", "has a divine sense that"), "turns undead" or "turned undead" with the member as subject (bare "turn
+  undead" only after "I", "we" or "to", never after a modal), "channels divinity" (any tense),
   "patient defense", "step of the wind". The user is the member named first in the clause before the name, else in
   the sentence, else the only actor (in a first-person clause, only that actor, if the sentence does not name them).
   Nobody is refused when someone else may be the user: the sentence names a party member who has the feature
   (Channel Divinity's options pooled per member, so a paladin's "channels divinity to turn undead" is Divine Sense),
   someone here before the name or anyone here not Hostile; the clause asks for it ("asks the priest to"), has a noun
-  phrase ("watches the bandit turn undead") or a pronoun ("as they turn undead") of its own; or the member holds a
-  Bardic die. Rage, Second Wind, "inspires", "a flurry of blows" and hands laid on "to heal" are plain English and stay
+  phrase ("watches the bandit turn undead") or a pronoun ("as they turn undead") of its own; the sentence reports
+  it before the name ("Kai fears Bram will turn undead"); or the member holds a Bardic die. A class that gains the
+  feature later is told "not yet" with the level ("Kai has no Patient Defense yet (a level 2 monk feature)"). Rage, Second Wind, "inspires", "a flurry of blows" and hands laid on "to heal" are plain English and stay
   with the Interpreter: `fight-orders-features` item 19 keeps a bard's "flies into a rage and stabs the wolf" as an
   attack. A sweep (`FeatureRequestTests`) shows no line of any frozen set or scenario script trips it except the
   feature set's two items of a class that lacks the feature. For Ryan: a cleric's "lays her hands on Bram to heal him

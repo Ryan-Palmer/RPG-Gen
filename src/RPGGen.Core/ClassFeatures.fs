@@ -179,6 +179,12 @@ let private ownDeterminer = wordsMatching @"\b(?:the|a|an|his|her|their|its|my|y
 /// feature's subject.
 let private nounPhrase = wordsMatching @"\b(?:the|a|an|this|that|these|those|some)\s+\w+"
 
+/// A reported clause: what the member fears, says, sees or thinks happens is not their own act ("Kai fears Bram will
+/// turn undead").
+let private reported =
+    wordsMatching
+        @"\b(?:fears?|feared|says?|said|thinks?|thought|worr(?:y|ies|ied)|knows?|knew|believes?|believed|hopes?|hoped|sees?|saw|watch(?:es|ed)?|wonders?|wondered|dreams?|dreamt|imagines?|imagined|claims?|claimed)\b"
+
 /// Pronouns for someone other than a party member the words name ("as they turn undead").
 let private otherPronoun = wordsMatching @"\b(?:it|they|them|someone|somebody|everyone)\b"
 
@@ -206,6 +212,7 @@ let private spaced (feature: Features.Feature) =
 ///   by Kai, then lays on hands"; a Hostile foe is a target, "a divine spark down on the grey wolf");
 /// - the clause asks for it ("asks the priest to"), has a noun phrase of its own ("watches the bandit turn undead"),
 ///   or a pronoun for someone else ("as they turn undead");
+/// - the sentence reports it before the name ("Kai fears Bram will turn undead", "sees a divine spark");
 /// - the member holds a Bardic Inspiration die (they received it: "uses the bardic inspiration Lyra gave him").
 /// Quoted lines are a character speaking, not the player's orders.
 let lacking (world: World) (input: string) (actors: CharacterId list) =
@@ -238,6 +245,7 @@ let lacking (world: World) (input: string) (actors: CharacterId list) =
                 || request.IsMatch clause
                 || nounPhrase.IsMatch(ownDeterminer.Replace(clause, ""))
                 || otherPronoun.IsMatch clause
+                || reported.IsMatch before
 
             if someoneElse then None
             elif Cues.firstPerson.IsMatch clause then soleActor |> Option.filter (not << named sentence)
@@ -270,7 +278,12 @@ let lacking (world: World) (input: string) (actors: CharacterId list) =
                     | [ one ] -> one
                     | _ -> spaced entries.Head.Feature
 
-                Some(user, name)))
+                // A class that gains it later: "not yet", and the level.
+                let later =
+                    [ user.Level + 1 .. 20 ]
+                    |> List.tryFind (fun level -> entries |> List.exists (Features.canUse user.Class level))
+
+                Some(user, name, later)))
 
 /// The feature check (#177): a party member the player's words make use a class feature their class lacks ("Shen
 /// lays his hands on Korga to heal him", from a monk) has their actions refused, as a spent feature is
@@ -281,7 +294,13 @@ let refuseLacking (world: World) (input: string) (actions: PlannedAction list) =
     let refusals =
         lacking world input (actions |> List.map _.Actor)
         |> List.rev
-        |> List.map (fun (user, name) -> user.Id, $"no {name} is used: {user.Name} has no {name}")
+        |> List.map (fun (user, name, later) ->
+            let lacks =
+                match later, user.Class with
+                | Some level, Some classKey -> $"{user.Name} has no {name} yet (a level {level} {classKey} feature)"
+                | _ -> $"{user.Name} has no {name}"
+
+            user.Id, $"no {name} is used: {lacks}")
         |> Map.ofList // the first reason for a member wins
 
     actions

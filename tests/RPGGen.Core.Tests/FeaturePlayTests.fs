@@ -231,7 +231,8 @@ let lacking =
 
               Expect.equal
                   (lackingChecked party words pellPrays)
-                  [ "pell", Some "no Channel Divinity is used: Pell has no Channel Divinity" ]
+                  [ "pell",
+                    Some "no Channel Divinity is used: Pell has no Channel Divinity yet (a level 3 paladin feature)" ]
                   "Paladin 1: none yet; the shared name is the feature's"
 
               Expect.equal (lackingChecked level3 words pellPrays) [ "pell", None ] "Paladin 3: Divine Sense"
@@ -372,6 +373,11 @@ let lacking =
               kept "Kai watches the bandit turn undead." [ act kai "watch" persuade ]
               kept "Kai watches as they turn undead." [ act kai "watch" persuade ]
               kept "Mira feels a divine spark of hope." [ act miraId "hope" persuade ]
+              // 6, re-review: no use verb, a reported clause, a modal.
+              kept "Mira sees a divine spark in the child's eyes." [ act miraId "look" persuade ]
+              kept "Mira has a divine sense that the shrine is cursed." [ act miraId "sense" persuade ]
+              kept "Kai fears Bram will turn undead." [ act kai "fear" persuade; act bramId "wait" persuade ]
+              kept "Kai will turn undead if he falls." [ act kai "wait" persuade ]
               // 7. Channel Divinity's options together.
               kept "Pell channels divinity to turn undead." [ act pell "pray" religion ]
           }
@@ -396,6 +402,26 @@ let lacking =
                   (lackingChecked level3 "Kai turns undead." [ act kai "pray" religion ])
                   [ "kai", Some "no Turn Undead is used: Kai has no Turn Undead" ]
                   "a monk's Turn Undead"
+
+              Expect.equal
+                  (lackingChecked level3 "Kai turned undead back from the gate." [ act kai "pray" religion ])
+                  [ "kai", Some "no Turn Undead is used: Kai has no Turn Undead" ]
+                  "turned undead"
+
+              Expect.equal
+                  (lackingChecked level3 "Kai tries to turn undead." [ act kai "pray" religion ])
+                  [ "kai", Some "no Turn Undead is used: Kai has no Turn Undead" ]
+                  "to turn undead"
+
+              Expect.equal
+                  (lackingChecked level3 "Bram uses his divine sense." [ act bramId "sense" persuade ])
+                  [ "bram", Some "no Divine Sense is used: Bram has no Divine Sense" ]
+                  "a use verb before Divine Sense"
+
+              Expect.equal
+                  (lackingChecked party "Kai settles into a patient defense." [ act kai "wait" persuade ])
+                  [ "kai", Some "no Patient Defense is used: Kai has no Patient Defense yet (a level 2 monk feature)" ]
+                  "a Monk 1: not yet"
           }
 
           test "a quoted line is a character speaking, and an action already refused keeps its reason" {
