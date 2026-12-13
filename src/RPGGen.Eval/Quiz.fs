@@ -343,8 +343,8 @@ let run (root: string) (source: string) (label: string) (every: int) (withChroni
                    Every = every
                    WithChronicle = withChronicle
                    Settings = ModelGuard.recorded mode
-                   GitCommit = Runner.git "rev-parse --short HEAD"
-                   GitDirty = Runner.git "status --porcelain" <> ""
+                   GitCommit = BuildStamp.current.Commit
+                   GitDirty = BuildStamp.current.Dirty
                    Model = Llm.defaults.Model
                    Overall = tally asked
                    ByKind =
