@@ -1,5 +1,9 @@
 # Retrieval (#31)
 
+> **Deleted 13 Dec after two failed gates (Ryan); see section 16.** Bring it back from git if needed: `f1e0c2b` (the
+> code as first gated, with this record) or `79c10fb` on branch `claude/retrieval-5a1121` (the retry: latest entry's
+> pages left out, rest, margin). `FarReuse` stays (docs/evals.md "Repetition").
+
 10 Dec. The slice forgets detail as a story grows. Retrieval brings back the few older records that are
 closest to the player's action, for the Resolver only. It is off by default.
 
@@ -317,3 +321,100 @@ marble" beats are followed by more slipping, which fits the repetition rise.
 **Verdict: the switch stays off.** Retrieval finds the evidence (41/50) but does not help the quiz, and on the long
 set it raises reuse of old prose. Candidate next steps, each its own A/B: a floor near 0.85 (or relative to the best
 score), leaving out pages the latest entry covers, or a diversity rule against recalling the same pages each turn.
+
+## 15. The retry (Ryan, 12 Dec: "Yes, try again"); arms and marks written before any run
+
+**What changes** (all behind `--recall`; off changes nothing):
+
+1. **Not what the latest chronicle entry tells.** `candidates` leaves out the pages the latest entry covers (its
+   `From` to its page) and that entry's own account. Earlier pages and earlier entries stay. So nothing is recalled
+   before the second entry: on the long set from about page 17, and on dev (one entry) almost never.
+2. **Not what the last turn recalled.** `recallTurn` leaves out the pages recalled on the latest `Rest` earlier turns
+   (1), and notes what this turn recalled (`Recent`, kept in memory per story; an entry is noted by its page, so that
+   page's record rests too). Questions (the quiz, `recall <run>`'s evidence) use `recall`: nothing rests or is noted.
+3. **A floor relative to the closest.** `Margin` 0.05: a memory more than 0.05 under the best score is not recalled
+   (the fixed floor 0.5 stays under it). Section 14: nomic's top four sit between 0.70 and 0.94, so the fixed floor
+   dropped nothing; the hand read saw the 0.73 to 0.76 "The story began" line picked beside 0.93s.
+
+**The mark to beat is reuse of old prose.** It is measured by `FarReuse` (new, own commit 2c65858, on v2 0270c9f: phrases found on
+pages more than 3 back) and `RepetitionAcross`. `rescore` of the saved runs gives the band (only three head runs):
+
+| Long runs (chronicle on) | FarReuse | RepetitionAcross |
+|---|---|---|
+| `20261210-154227-long-chron` | 2.53% | 3.17% |
+| `20261212-182756-nb-long-head` | 2.72% | 3.24% |
+| `20261212-203346-rc-long-head` | 2.53% | 3.17% |
+| `20261212-205009-rc-long-new` (first recall arm, failed) | 3.10% | 3.99% |
+
+Dev: head 1.24% / 1.71%, the first recall arm 1.20% / 1.62%.
+
+**Arms:** head (switch off) against new (`--recall`), one build, interleaved as in section 11: `run long --seeds 2`
+both arms, `quiz <new long> ` plain and `--recall`, `recall <new long> --label rc2-read`, then `run dev --seeds 3`
+both arms. Embedder loaded `--gpu off` as before.
+
+**Marks:**
+
+- **Reuse (pass/fail).** Long: `FarReuse` new at most head + 0.3 points and at most 2.8%; `RepetitionAcross` new at
+  most head + 0.3 points and at most 3.5%. Dev: both at most head + 0.3 points.
+- **Guards.** `TurnFailures` 0 and no invariant violations; `OpRejectionFirst`, `RepairRate`, `GameWords`,
+  `LengthOk` inside head's interval; `Recreations` no higher; long `Stalls` at most 4 (head runs 2 to 4).
+- **It acts.** Long: `Recalled` at least a third of `WithCandidates`, `Failures` 0. If long `WithCandidates` is
+  under 15 pages, the arm acted too rarely to give a verdict on reuse, and that is the result.
+- **Quiz** on the new long run, from page 8, `--recall` against plain: within 5 points.
+- **Hand read** of the first 20 recalled sections (`rc2-read`): no page recalled on two turns running; each item
+  about the action; does the page keep to it or contradict it.
+- **Report only:** turn p50 (Ryan, 12 Dec: a few seconds do not matter), `recall` seconds, `EvidenceRecalled`
+  (expected to fall: evidence under the latest entry is no longer a candidate by design; the table ignores the
+  margin and the rest, so it stays an upper bound).
+
+## 16. The retry's gate (13 Dec, branch 2acc8a0 on v2 6ed3779, one build `.run/eval-rc2`)
+
+Gemma in play mode (12288 / parallel 1) and the embedder `--gpu off`, 19.3 GB. A first attempt stopped when the
+machine was shut down overnight; its partial head folder is renamed `20261213-004701-rc2-long-head-PARTIAL-shutdown`
+and not counted. Runs: long `20261213-105811-rc2-long-head` / `-111436-rc2-long-new`, quiz `-113120-rc2-quiz-plain`
+/ `-113132-rc2-quiz-recall`, hand read `-113146-rc2-read`, dev `-113148-rc2-dev-head` / `-115821-rc2-dev-new`.
+
+| Mark (section 15) | Head | Recall | Verdict |
+|---|---|---|---|
+| Long `FarReuse` (at most head + 0.3 points and at most 2.8%) | 2.78% (351/12608) | 2.82% (448/15891) | **fail on the cap** by 0.02 points; +0.04 points on head passes |
+| Long `RepetitionAcross` (at most head + 0.3 points and at most 3.5%) | 3.52% (537/15240) | 3.54% (654/18487) | **fail on the cap** by 0.04 points; +0.01 points on head passes |
+| Dev `FarReuse`, `RepetitionAcross` (at most head + 0.3 points) | 1.31%, 1.84% | 1.40%, 1.91% | pass, but nothing was recalled on dev (below) |
+| Long `TurnFailures`, invariants | 0, none | 0, none | pass |
+| Long `OpRejectionFirst` (inside head's interval) | 28/190 = 14.7% (10.4-20.5%) | 53/207 = 25.6% | **fail** (first gate the other way: 19% head, 15% recall) |
+| Long `RepairRate` (inside head's interval) | 28/108 = 25.9% (18.6-34.9%) | 46/129 = 35.7% | **fail** (just outside) |
+| Long `GameWords`, `LengthOk`, `Recreations` | 0, 105/108, 0 | 0, 124/129, 0 | pass |
+| Long `Stalls` (at most 4) | 2 | 5 | **fail** (5 again, as in the first gate) |
+| Dev guards: failures, invariants, rejection, repair, length, stalls | 0, none, 52/476, 51/288, 277/288, 0 | 0, none, 47/481, 47/280, 274/280, 0 | pass (`LengthOk` 0.97857 is a hair over head's upper bound 0.97854, on the good side) |
+| It acts (long): `Recalled` of `WithCandidates`, `Failures` | | 48/48 of 129 turn pages, 0 | pass (48 at least 15) |
+| Quiz from page 8, new long run (within 5 points) | 43/48 | 43/48 | pass (overall 48/53 both) |
+| Hand read: no page recalled on two turns running | | 0 of 48 sections | pass, but see below |
+| Report only: whole-page p50 | long 5.7 s, dev 5.1 s | long 5.9 s, dev 4.9 s | |
+| Report only: `recall` seconds; `EvidenceRecalled` All | | p50 0.007 s, p95 0.009 s; 20/48 (was 41/50) | |
+
+**This head sits above the band section 15 measured** (2.53 to 2.72% and 3.17 to 3.24%): head is just under the
+`FarReuse` cap (2.78%) and over the `RepetitionAcross` cap (3.52%). Recall's rise over its paired head is now small (+0.04 and +0.01 points, against +1.1 and +0.8 in the first
+gate), but per story it is still higher in 4 of 6 (bell s1 head is a short story: 553 phrases). As written, the
+reuse mark fails, and three guards fail. Rejection and repair moved the other way in the first gate, so they may be
+noise, but the marks do not allow for that. A noise figure: dev recalled nothing (below), so dev new against dev head
+is head against head, and it moved +0.09 points on `FarReuse` and +0.07 on `RepetitionAcross`, more than the long
+arm's recall delta.
+
+**Dev did not exercise recall at all:** `WithCandidates` 0 on 280 turn pages. Dev stories hold one chronicle entry,
+and the latest entry's pages are now left out, so dev is a second head arm here.
+
+**Hand read.** Pick lists of all 48 sections (a script over `rc2-read/recall.jsonl`): the rest works as built, and
+no page comes back on the next turn. But with `Rest` 1 the picks alternate between two sets, turn after turn: 32 of
+48 sections share a page with the section two turns back (compass-long s1 pages 16 to 23: pages 1-4, then 5-7, then
+1-4 ...). The candidates are only the first entry's eight pages until a third entry exists, so the pool is small and
+the query barely steers it. The first 20 sections (bell-long s1 p21-24, s2 p16-24, compass-long s1 p16-23) read
+against the pages `-111436-rc2-long-new` wrote: 1 is about the action (bell s1 p24: the mace and the butcher's first
+blows, recalled as the fight resumes); 8 are close in kind (compass s1: Mira slipping on wet shale and Bram's rope,
+recalled while he holds her above the sludge); 11 are not (the canal-steps pages beside a fight with the Slasher or
+the shadow, or a search of the Fisherman's Hearth; bell s1 p23 recalls pages 2, 5 and 6 at 0.69 to 0.70). No page
+contradicts an item, and none brings a recalled scene back (no canal or bell words on bell s2 pages 20 to 24).
+
+**Verdict: the switch stays off.** As written, the gate fails: both reuse caps, by 0.02 and 0.04 points (head is
+over one of them too), and three long guards (rejection, repair, stalls). Against its paired head, reuse no longer
+rises. Over two gates, retrieval finds the evidence but does not move the quiz (equal both times). With the latest
+entry's pages left out, what is left to recall in a 24-turn story is the opening pages, and most of them are not
+about the action.

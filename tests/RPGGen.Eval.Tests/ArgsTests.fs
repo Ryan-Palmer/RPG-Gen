@@ -64,7 +64,6 @@ let documented =
       "run passive --seeds 3 --label passive --notebook --fail-forward"
       "run combat --seeds 3"
       "run soak --seeds 2 --label soak-base"
-      "run dev --recall"
       "run dev --difficulty gentle"
       "run dev --difficulty normal"
       "run dev --difficulty hard"
@@ -79,9 +78,6 @@ let documented =
       "quiz 20261209-run --label quiz"
       "quiz 20261209-run --label quiz --every 4"
       "quiz 20261209-run --without-chronicle"
-      "quiz 20261209-run --recall"
-      "recall 20261209-run"
-      "recall 20261209-run --lexical --floors --label recall"
       "judge-story 20261209-run"
       "judge-story 20261209-run --repeats 3 --as qwen --scenarios a,b --seeds 1,2"
       "voice stories/story"
@@ -165,7 +161,7 @@ let tests =
           }
 
           test "a flag takes its value, never the next flag" {
-              refused "labelled --label --recall" "--label needs a value"
+              refused "labelled --label --repeats 3" "--label needs a value"
               refused "run dev --label" "--label needs a value"
           }
 
@@ -222,7 +218,7 @@ let tests =
               | Ok parsed ->
                   Expect.equal (Args.number "--seeds" parsed) (Some 2) "count"
                   Expect.isTrue (Args.has "--notebook" parsed) "switch"
-                  Expect.isFalse (Args.has "--recall" parsed) "switch not given"
+                  Expect.isFalse (Args.has "--fail-forward" parsed) "switch not given"
               | Error failure -> failtest failure.Problem
           }
 

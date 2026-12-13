@@ -2,10 +2,39 @@
 module RPGGen.Eval.Tests.RepetitionTests
 
 open Expecto
+open RPGGen.Core
 open RPGGen.Eval
 
 let private everyPage _ = true
 let private afterOpening index = index > 0
+
+/// A turn page with only a number, a beat and narration set (for far reuse).
+let private farPage number (beat: string) : Page =
+    { Number = number
+      Input = if number = 0 then "" else "We go on."
+      Actions = []
+      Rolls = []
+      Round = None
+      Defaulted = None
+      Requested = []
+      Rejected = []
+      Repaired = false
+      Asides = None
+      ChapterTitle = None
+      Chronicle = None
+      Plotted = None
+      Cast = None
+      FirstOps = None
+      FirstRejected = None
+      Events = []
+      Beat = beat
+      Summary = ""
+      Narration = ""
+      Shot = None
+      ImagePrompt = None
+      Image = None
+      Audio = None
+      Timings = Map.empty }
 
 [<Tests>]
 let tests =
@@ -95,4 +124,33 @@ let tests =
               let result = Metrics.repetition [] everyPage
               Expect.equal result.PhrasesAcross 0 "none"
               Expect.isEmpty result.Top "none"
+          }
+
+          test "far reuse: a phrase from a page more than 3 back counts, from a nearer page it does not" {
+              let told (number: int) (beat: string) (narration: string) =
+                  { farPage number beat with
+                      Narration = narration }
+
+              let echo = "the brass compass spun wildly"
+
+              let pages =
+                  [ told 0 "" "The story began on the beach."
+                    told 1 $"Mira found {echo}." "Mira searched the wreck."
+                    told 2 "" "Rain fell on the grey harbour."
+                    told 3 "" "A gull cried over the quay."
+                    told 4 "" "The ferry bell rang twice."
+                    told 5 "" $"Again {echo} in her hand."
+                    told 6 "" $"Bram watched as {echo} once more." ]
+
+              let turns index = index > 0
+              let result = Metrics.farReuse pages turns
+              let alone = Metrics.farReuse (pages |> List.truncate 5) turns
+
+              Expect.equal alone.Reused 0 "nothing on pages 1 to 4 comes from more than 3 pages back"
+              Expect.isGreaterThan result.Reused 0 "page 5 echoes page 1's beat"
+
+              let onlySix = Metrics.farReuse pages (fun index -> index = 6)
+              let onlyFive = Metrics.farReuse pages (fun index -> index = 5)
+              Expect.equal onlySix.Reused onlyFive.Reused "page 6 is 5 pages after page 1, page 5 four: both far"
+              Expect.equal (result.Reused) (onlyFive.Reused + onlySix.Reused) "pages 1 to 4 add nothing"
           } ]

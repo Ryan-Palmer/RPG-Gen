@@ -96,9 +96,8 @@ let commands =
             "--no-chronicle", Switch
             "--notebook", Switch
             "--fail-forward", Switch
-            "--recall", Switch
             "--difficulty", Text ]
-          "[--seeds N] [--label L] [--no-worn-note] [--no-chronicle] [--notebook] [--fail-forward] [--recall] [--difficulty gentle|normal|hard]"
+          "[--seeds N] [--label L] [--no-worn-note] [--no-chronicle] [--notebook] [--fail-forward] [--difficulty gentle|normal|hard]"
       spec [ "rescore" ] [ "<run>" ] [ out ] "[--out <file>]"
       spec [ "fight-orders-rescore" ] [ "<run>" ] [ out ] "[--out <file>]"
       spec [ "labelled-rescore" ] [ "<run>" ] [] ""
@@ -107,13 +106,8 @@ let commands =
       spec
           [ "quiz" ]
           [ "<run>" ]
-          [ label; "--every", Count; "--without-chronicle", Switch; "--recall", Switch ]
-          "[--label L] [--every N] [--without-chronicle] [--recall]"
-      spec
-          [ "recall" ]
-          [ "<run>" ]
-          [ "--lexical", Switch; "--floors", Switch; label ]
-          "[--lexical] [--floors] [--label L]"
+          [ label; "--every", Count; "--without-chronicle", Switch ]
+          "[--label L] [--every N] [--without-chronicle]"
       spec
           [ "judge-story" ]
           [ "<run>" ]

@@ -791,13 +791,11 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         |> Result.map (fun difficulty ->
             let arm: Runner.Arm =
                 // The rolling chronicle (#29) during play, as the server writes it; `--no-chronicle` for the arm
-                // without. The DM's notebook and the fail-forward note (#30), retrieval (#31) and a story difficulty
-                // (#154): off unless asked for, so a plain run is the head arm.
+                // without. The DM's notebook and the fail-forward note (#30) and a story difficulty (#154): off unless asked for, so a plain run is the head arm.
                 { WornNote = not (has "--no-worn-note")
                   Chronicle = not (has "--no-chronicle")
                   Notebook = has "--notebook"
                   FailForward = has "--fail-forward"
-                  Recall = has "--recall"
                   Difficulty = difficulty }
 
             let seeds = count "--seeds" 3
@@ -821,18 +819,11 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         Ok(fun () -> Latency.run (Path.Combine(repoRoot, "evals", "runs")) budgets runs)
     | [ "quiz" ], [ run ] ->
         // The continuity quiz (#29, docs/evals.md) over a saved run's stories; needs LM Studio. `--without-chronicle`:
-        // every page's line, as if no entry had been written (the paired arm). `--recall` (#31): each question is
-        // asked with the section retrieval would add for it (needs the embedder).
+        // every page's line, as if no entry had been written (the paired arm).
         let label = text "--label" |> Option.defaultValue "quiz"
         let every = count "--every" Quiz.defaultEvery
         let withChronicle = not (has "--without-chronicle")
-        let recall = has "--recall"
-        Ok(fun () -> wait (Quiz.run repoRoot (runFolder run) label every withChronicle recall))
-    | [ "recall" ], [ run ] ->
-        // Retrieval alone over a saved run (#31, docs/evals.md "Retrieval"): the embedder only, or none (`--lexical`).
-        let label = text "--label" |> Option.defaultValue "recall"
-        let lexical, floors = has "--lexical", has "--floors"
-        Ok(fun () -> wait (RecallEval.run repoRoot (runFolder run) label lexical floors))
+        Ok(fun () -> wait (Quiz.run repoRoot (runFolder run) label every withChronicle))
     | [ "judge-story" ], [ run ] ->
         // The story-quality judge (docs/evals.md "Story-quality judge"): needs qwen/qwen3.8-27b loaded alone.
         let repeats = count "--repeats" 1
