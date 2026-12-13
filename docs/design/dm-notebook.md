@@ -659,6 +659,10 @@ carried thing, so the refusal never fired; 5 things dropped, none a weapon or ar
   conditions in a run of position pages (Poisoned and Stunned for a coughing fit). This is not counted by a
   mark; the fresh reader's pages will show it, and it is reported.
 - A second smoke run follows this revision. The marks, the rule for the read and the arms are unchanged.
+- **Second smoke run** `20261213-153526-r4-smoke2` (build 6020e29; 3 stories, 30 cost pages; not counted): no turn
+  failure, no fault, every recorded cost the rule's. All 12 step pages show the step and record a condition.
+  Nothing destroyed, 4 things dropped, 2 at most in a story; 5 of 33 conditions repeat. One fight, won. No
+  further revision: the counted arms run on 6020e29.
 
 **The hand reads.**
 
@@ -718,6 +722,51 @@ carried thing, so the refusal never fired; 5 things dropped, none a weapon or ar
 **The rule.** Fail forward passes round 4 when marks 1 to 9 are all met. If one is not met it does not pass.
 Noise: the passive `nb` pair of this round. No cassette needs a new recording: with the switches off every
 request is unchanged.
+
+### Round 4 counted runs (13 Dec): the code-measured marks; hand reads pending
+
+Ryan paused the heavy work after the counted runs (usage budget, 13 Dec). **Not done:** the hand reads (marks 1
+and 2) and the reads of the leak and echo hits (part of mark 6). All six runs: build 6020e29
+(`.run/eval-notebook4`), play mode (12288 / parallel 1), `TurnFailures` 0, no invariant violation, no PC death.
+
+| Run | Arm | Pages | StuckPages | FailedStuck | Fights | Clocks filled | Costs: step / position / gear |
+|---|---|---|---|---|---|---|---|
+| `20261213-154135-r4-nb-a` | passive, notebook | 127 | 17 (13.4%) | 21/97 (21.6%) | 3 | 5 | none |
+| `20261213-155846-r4-new` | passive, notebook + fail forward | 135 | 5 (3.7%) | 0/90 | 0 | 8 | 32 / 45 / 13 |
+| `20261213-161531-r4-nb-b` | passive, notebook | 128 | 5 (3.9%) | 10/88 (11.4%) | 3 | 6 | none |
+| `20261213-163238-r4-dev-nb` | dev, notebook | 288 | 20 (6.9%) | 24/143 (16.8%) | 0 | 11 | none |
+| `20261213-170416-r4-dev-new` | dev, notebook + fail forward | 288 | 8 (2.8%) | 0/159 | 0 | 18 | 56 / 76 / 27 |
+| `20261213-173638-r4-ff` | passive, fail forward alone | 119 | 19 (16.0%) | 0/72 | 3 | no clocks | 0 / 60 / 12 |
+
+`CostHarms` (what the pages with a cost took):
+
+| Run | Destroyed | Dropped | MostLost | KitLost | Conditions | Repeats | DamagePages | Downs |
+|---|---|---|---|---|---|---|---|---|
+| `r4-new` | 0 | 13 | 2 | 0 | 97 | 21 (21.6%) | 0 | 0 |
+| `r4-dev-new` | 0 | 27 | 2 | 0 | 161 | 22 (13.7%) | 0 | 0 |
+| `r4-ff` | 0 | 12 | 2 | 0 | 80 | 15 (18.8%) | 1 | 0 |
+
+| Mark | Result | Numbers |
+|---|---|---|
+| 1 costs, by hand | **pending** | not read |
+| 2 step pages, by hand | **pending** | not read (32 step pages in `r4-new`) |
+| 3 fights | met | 0 against 3 and 3 (limit 5) |
+| 4 clocks | met, at the limit | 8 against 5 and 6 (limit 8) |
+| 5 stuck | met | `FailedStuck` 0% against 21.6% and 11.4% (gap 10.2 points); `StuckPages` 3.7% against 13.4% |
+| 6 health | counted parts met; hit reads **pending** | dev `GameWords` 0%, `LengthOk` 97.2%, `OpRejectionFirst` 8.9%; hits not read: `SecretLeaks` 1 (`r4-new`), `NoteEchoes` 1, 1, 3, 4 (`r4-nb-a`, `r4-nb-b`, `r4-dev-nb`, `r4-dev-new`) |
+| 7 gear lost | met | destroyed 0 (round 3: 34 and 44); `MostLost` 2; `KitLost` 0 (round 3: 32) |
+| 8 repeated conditions | **not met** | 21 of 97 = 21.6% against 20% (19 or fewer meets it; round 3: 40%); dev 13.7% |
+| 9 harm | met | no death, `Downs` 0 on both runs |
+
+**Where the gate stands.** Mark 8 is not met, by 2 repeats. By the rule one unmet mark means that fail forward
+does not pass round 4, and the pending hand reads cannot change that. They would still show what marks 1 and 2
+say. Fail forward stays off; the notebook alone stays on.
+
+Reported, not marks: dev `OpRejectionFirst` 12.3% (notebook) against 8.9%, `RepairRate` 21.5% against 19.4%,
+`ClocksFilled` 11 against 18, whole-page p50 4.98 s against 5.06 s and p95 7.87 s against 8.04 s. `r4-ff`: 2
+stalls (longest 6 pages), one of its 3 fights ended with the party fallen, 3 PC downs. PC downs in `r4-nb-a`: 2.
+Not checked: whether those downs were in fights; how often a cost has the same kind as the cost before; position
+pages that record only a fact.
 
 ## 8. As built (10 Dec)
 
