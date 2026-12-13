@@ -164,7 +164,9 @@ picks `UseFeature`.
 
 - Action Surge (needs a second action in a round), Wild Shape, Innate Sorcery, Magical Cunning, Favored Enemy and
   Paladin's Smite (free casts, after #119): `Decide.useFeature` has them; none is offered to the model yet.
-- Tactical Mind and Uncanny Metabolism: pure hooks, not wired.
+- Tactical Mind and Uncanny Metabolism were wired on 13 Dec (#190): Tactical Mind in `Mechanics.rollCheck`, Uncanny
+  Metabolism as initiative is rolled (`Combat.atInitiative`). The page text does not name either yet (only the heal
+  and the turned check show).
 - Slash commands for features; uses on the character sheet in the web page.
 - A code refusal for a feature named by a member who lacks it ("Mira uses her second wind"). The words are also
   plain English, so this needs an adversarial set first.

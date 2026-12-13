@@ -357,6 +357,7 @@ let pages =
               | other -> failtestf "expected the failure turned, got %A" other
 
               Expect.equal (secondWind turned.World) (secondWind level2 - 1) "one use spent"
+              Expect.isEmpty (Invariants.check level2 turned.World) "the world's invariants hold"
 
               // d20 1 with a d10 1 still fails: the roll stands as rolled and the use is kept.
               let short = climb [ 1 ] level2
@@ -384,6 +385,25 @@ let pages =
               let fresh, _ = ambush level2
               Expect.equal fresh.Length 1 "no Focus spent: only the FightBegan"
               Expect.isTrue (events.Length > 1) "the heal follows the FightBegan"
+
+              // The usual start: a round page's first round, with initiative rolled on the page.
+              let page = Combat.playRoundWith None 11UL 5 spent [ wolfId, Near ] [] [] |> Option.get
+
+              Expect.contains
+                  page.Outcome.Events
+                  (ResourceSet(kai, Features.Pools.focusPoints, focus level2))
+                  "Focus back on round 1"
+
+              Expect.isTrue
+                  (page.Outcome.Events
+                   |> List.exists (function
+                       | Healed(who', _, _) -> who' = kai
+                       | _ -> false))
+                  "and Kai healed"
+
+              Expect.equal (uses kai Features.Pools.uncannyMetabolism page.Outcome.World) 0 "the use spent"
+              Expect.isEmpty (Invariants.check spent page.Outcome.World) "the world's invariants hold"
+              Expect.isEmpty (Invariants.check spent begun) "on the ambush too"
           }
 
           test "Divine Spark heals a companion and harms a foe, by code's choice" {
