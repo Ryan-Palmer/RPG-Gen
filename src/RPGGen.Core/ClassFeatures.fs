@@ -188,14 +188,15 @@ let private spaced (feature: Features.Feature) =
 /// Each party member the player's words make use a feature their class lacks, with the feature's name: the member
 /// named first in the clause before the feature's name, else in the sentence before it, else the only party member
 /// with an action. Only the names that cannot be plain English count (`Features.Usable.Unmistakable`). Left out (the
-/// Interpreter decides): a name someone else here is given in that clause ("Mira asks Old Tam to channel divinity"),
-/// and any where the member can use one of the options the words name (a paladin's "channels divinity" is Divine
-/// Sense). Quoted lines are a character speaking, not the player's orders.
+/// Interpreter decides): a name given in a clause that names someone else here ("Mira asks Old Tam to channel
+/// divinity") or a party member who can use it ("Kai asks Pell to lay on hands"), and any where the member can use one
+/// of the options the words name (a paladin's "channels divinity" is Divine Sense). Quoted lines are a character
+/// speaking, not the player's orders.
 let lacking (world: World) (input: string) (actors: CharacterId list) =
     let party = world.Party |> List.choose world.Characters.TryFind
 
-    let others =
-        World.present world |> List.filter (fun character -> not (List.contains character.Id world.Party))
+    let here = World.present world
+    let others = here |> List.filter (fun character -> not (List.contains character.Id world.Party))
 
     let soleActor =
         match actors |> List.filter (fun actor -> List.contains actor world.Party) |> List.distinct with
@@ -207,7 +208,15 @@ let lacking (world: World) (input: string) (actors: CharacterId list) =
     |> List.collect (fun sentence ->
         unmistakable
         |> List.collect (fun (entry, cue) ->
-            cue.Matches sentence |> Seq.map (fun found -> found.Index, entry) |> Seq.toList)
+            cue.Matches sentence
+            |> Seq.filter (fun found ->
+                // Hands laid on with healing count only on someone here (`Features` layingOnCue).
+                let touched = found.Groups["touched"]
+
+                not touched.Success
+                || here |> List.exists (fun character -> (Spellcasting.namedAt character touched.Value).IsSome))
+            |> Seq.map (fun found -> found.Index, entry)
+            |> Seq.toList)
         |> List.groupBy fst
         |> List.sortBy fst
         |> List.choose (fun (at, matched) ->
@@ -219,7 +228,15 @@ let lacking (world: World) (input: string) (actors: CharacterId list) =
                 | Some last -> before.Substring(last.Index + last.Length)
                 | None -> before
 
-            if others |> List.exists (fun character -> (Spellcasting.namedAt character clause).IsSome) then
+            let namedInClause = List.filter (fun character -> (Spellcasting.namedAt character clause).IsSome)
+
+            let aUser =
+                party
+                |> namedInClause
+                |> List.exists (fun character ->
+                    entries |> List.exists (Features.canUse character.Class character.Level))
+
+            if aUser || not (namedInClause others).IsEmpty then
                 None
             else
                 firstNamed party clause

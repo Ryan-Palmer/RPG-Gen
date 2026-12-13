@@ -241,10 +241,12 @@ type Usable =
 let private channelCue = @"channel(?:s|ing)?\s+(?:\w+\s+)?divinity"
 
 /// Hands laid on with healing in mind, as Lay on Hands is used: the SRD's own words, or both hands on someone "to
-/// heal", "to mend" or "by faith" in the same sentence. Not "lays her hands on the bridge rail", nor one hand ("lays a
-/// hand on Mira and casts cure wounds" is a spell; "cure" is left out for that reason too).
+/// heal", "to mend" or "by faith" in the same sentence. The words between "on" and the healing are the `touched` group:
+/// `ClassFeatures.lacking` counts the second form only when they name someone here ("lays his hands on the cart wheel
+/// to mend it" is not). Not one hand ("lays a hand on Mira and casts cure wounds" is a spell; "cure" is left out for
+/// that reason too).
 let private layingOnCue =
-    @"lay(?:s|ing)?\s+on\s+(?:of\s+)?hands|lay(?:s|ing)?\s+(?:\w+\s+)?hands\s+(?:on|upon)\b[^.!?;]*?\b(?:heal\w*|mend\w*|by\s+faith)"
+    @"lay(?:s|ing)?\s+on\s+(?:of\s+)?hands|lay(?:s|ing)?\s+(?:\w+\s+)?hands\s+(?:on|upon)\b(?<touched>[^.!?;]*?)\b(?:heal\w*|mend\w*|by\s+faith)"
 
 /// The features the model may ask for: the seven of #27 that are used, with Channel Divinity's and Monk's Focus's
 /// options (Sneak Attack is applied by code). Bonus Action or action from each feature's SRD 5.2.1 text.
@@ -269,7 +271,7 @@ let usable: Usable list =
           BonusAction
           Another
           @"bardic|inspir(?:e|es|ed|ing|ation)"
-          (Some @"bardic")
+          (Some @"bardic\s+inspiration")
       entry
           "lay-on-hands"
           "Lay on Hands"

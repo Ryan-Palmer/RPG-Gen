@@ -171,10 +171,11 @@ picks `UseFeature`.
 - Slash commands for features; uses on the character sheet in the web page.
 - A feature named by a member who lacks it (#177, 13 Dec, Core only): `ClassFeatures.refuseLacking` turns that
   member's actions into a refusal ("no Lay on Hands is used: Shen has no Lay on Hands"), shaped like
-  `Spellcasting.refuseUnknown`. Only a feature's unmistakable names count (`Features.Usable.Unmistakable`): "bardic",
-  "lays on hands" or both hands laid on someone to heal, mend or by faith, "divine spark", "turn undead", "divine
+  `Spellcasting.refuseUnknown`. Only a feature's unmistakable names count (`Features.Usable.Unmistakable`): "bardic
+  inspiration", "lays on hands" or both hands laid on someone here to heal, mend or by faith, "divine spark", "turn undead", "divine
   sense", "channels divinity", "patient defense", "step of the wind". The member is the one named first in the clause
-  before the name, else in the sentence, else the only actor; nobody when someone else here is named in that clause.
+  before the name, else in the sentence, else the only actor; nobody when someone else here, or a party member who has the feature, is named in that clause ("Kai asks Pell to
+  lay on hands").
   Channel Divinity is refused only when the member has none of the options the words name. Rage, Second Wind,
   "inspires" and "a flurry of blows" are plain English and stay with the Interpreter: `fight-orders-features` item 19
   keeps a bard's "flies into a rage and stabs the wolf" as an attack. A sweep (`FeatureRequestTests`) shows that no

@@ -215,9 +215,14 @@ let lacking =
                   "a rogue's Patient Defense"
 
               Expect.equal
-                  (lackingChecked party "Lyra sings of the step of the wind." [ act lyra "sing" persuade ])
+                  (lackingChecked party "Lyra uses step of the wind to dash past the wolf." [ act lyra "dash" persuade ])
                   [ "lyra", Some "no Step of the Wind is used: Lyra has no Step of the Wind" ]
-                  "the names that can only mean the feature count wherever they stand in the clause"
+                  "a bard's Step of the Wind"
+
+              Expect.equal
+                  (lackingChecked party "Mira gives Bram a bardic inspiration." [ act miraId "rally" persuade ])
+                  [ "mira", Some "no Bardic Inspiration is used: Mira has no Bardic Inspiration" ]
+                  "a rogue's Bardic Inspiration"
           }
 
           test "the class level counts, and Channel Divinity is refused only when no option it names is the member's" {
@@ -259,6 +264,9 @@ let lacking =
               kept "Kai lays his hands on the door and listens." [ act kai "listen" persuade ]
               kept "Kai lays a hand on Bram's shoulder to steady him." [ act kai "steady" persuade ]
               kept "Bram lays a hand on Mira's cut to heal it." [ act bramId "tend" persuade ]
+              kept "Bram lays his hands on the cart wheel to mend it." [ act bramId "mend" persuade ]
+              kept "Kai lays his hands on the altar and prays to be healed." [ act kai "pray" religion ]
+              kept "Mira hums a bardic tune by the fire." [ act miraId "hum" persuade ]
           }
 
           test "who uses it: the clause's member, else the sentence's, else the only actor; never someone else asked" {
@@ -292,6 +300,22 @@ let lacking =
                   (lackingChecked level3 "Mira asks Old Tam to lay on hands." [ act miraId "ask" persuade ])
                   [ "mira", None ]
                   "someone else is asked"
+
+              Expect.equal
+                  (lackingChecked
+                      level3
+                      "Kai asks Pell to lay on hands."
+                      [ act kai "ask" persuade; act pell "heal" religion ])
+                  [ "kai", None; "pell", None ]
+                  "a member who has it is named in the clause"
+
+              Expect.equal
+                  (lackingChecked
+                      level3
+                      "Una asks Cora for a divine spark."
+                      [ act una "ask" persuade; act cora "spark" religion ])
+                  [ "una", None; "cora", None ]
+                  "the cleric is named in the clause"
 
               Expect.equal
                   (lackingChecked level3 "Pell lays on hands while Kai watches." [ act pell "heal" religion ])
