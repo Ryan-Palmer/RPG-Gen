@@ -116,7 +116,9 @@ appended after its request like the quest note:
 
 **Fail forward.** A separate per-request note, only on a turn page with a failed check or lost contest: the
 failure stands, and the situation must change because of it. It has its own switch, so the A/B can tell it
-from the notebook.
+from the notebook. Code names what the failure costs (`Notebook.failCost`): a notebook clock's next step, a worse
+position, or gear, in turn (section 7, round 3). The page keeps the cost (`Page.Cost`), and the plot step after
+the page fills the step a cost named.
 
 ## 4. What is stored
 
@@ -127,6 +129,8 @@ from the notebook.
   ops for it on a later page, and `Decide` checks them. So `page.Events` holds only what happened on the page,
   and the stall metric's "no news" test is not moved by construction.
 - `StoryView` and `Bound` never read `Page.Notebook` (leak tests).
+- The cost a fail-forward note named is on its page in `pages.jsonl` (`Page.Cost`, round 3): a kind and, for a
+  clock's step, the clock's place. Never the step's words. `StoryView.forPlayers` drops it.
 
 ## 5. Switches
 
@@ -404,6 +408,98 @@ The notebook alone gives most of the gain and brings no fights. Fail forward fai
 (69%); dev 90/143 (63%) and 88/143 (62%); long 44/88 (50%). Passive stalls 4 and 3, stuck pages 35/102 and 33/105,
 longest stuck run 6 and 6 (`-113627-passive-a`, `-115111-passive-b`, one commit: the head noise).
 
+### Round 3 (13 Dec): a clock's step as the cost; marks written before any run
+
+Ryan asked for one more fail-forward round (13 Dec, relayed by the coordinating session): the proposal of the same
+day, built as written. Built with no model call on v2 7dd8085 (commits b496c51 the change, 2cffce0 the counts).
+
+**What round 2 left.** Two marks failed. The hand read: trouble 0 of 5 and time 1 of 4 changed the story (bell,
+fail forward alone); with the notebook on, read offline on 13 Dec, trouble 5 of 13 and time 4 of 11 (compass and
+greyhollow; every time page that worked is in compass, where the tide is a clock). The fights: all 6 of `r2-new`
+followed a threat page.
+
+**What changed.**
+
+- **The kinds.** `FailCost` (Core `World.fs`) is now `ClockStep`, `PendingStep`, `WorsePosition`, `LostGear`.
+  Trouble, time and threat are gone. The page keeps the cost its note named (`Page.Cost`, in `pages.jsonl`; None
+  without the note), so the rotation, the plot step and the counts read it and never work it out again.
+- **The choice** (`Notebook.failCost`, no dice): a step, position, gear, in turn after the last cost a page
+  recorded. With no step to give (the notebook off, or no clock that may move), position and gear take turns.
+- **The step.** The next step of a running notebook clock happens on the page: the note gives the Resolver the
+  step's own words (`Notebook.costStep`, `Prompts.failCostWords`). The plotter wrote the step for this story, so it
+  cannot restate the failure.
+- **Limits, by code.**
+  - The cost never fills a clock's last step. That is the clock's outcome, and it comes by time or a stall alone.
+  - A clock that the last plot step moved (its newest step is among the pending notes) is not moved again.
+  - Of several clocks the one with the most steps left, the first of equals.
+  - When the stall nudge left a complication for this page, that step is the cost (`PendingStep`): its clock
+    was already filled, so nothing more is.
+  - `Notebook.advance` fills the step after the page with no note (it happened on the page). That clock gets no
+    timed tick and no nudge from the same page; a nudge then goes to another clock.
+- **The words.** Position and gear keep round 2's, byte for byte (4 of 4 each in round 2's read). The step note
+  says "Add no enemy that it does not name" where they say "This failure does not bring a new enemy".
+- **Not built:** code choosing the gear item, and a position condition that lasts (the proposal's item 5).
+
+One loss is accepted: when the plot step after a step page fails or times out, the step is not filled, and a later
+cost names it again. `Costs.Steps` against `Costs.StepsFilled` counts those pages.
+
+**Offline estimate (13 Dec, `.run/r3.fsx replay`, no model).** The rule replayed over round 2's saved passive
+stories, with the notebooks they were written under: `r2-new` 74 failed pages give 21 steps, 29 position, 24 gear,
+no pending step; `r2-nb` 82 give 22, 31 and 29. So a step is about 2.4 pages a story and 28% of the costs, and
+about 5 or 6 of a 20-page read. The estimate is rough: a saved notebook does not hold the steps the rule would
+have filled. Clocks filled over the 9 stories: `r2-nb` 8, `r2-new` 3.
+
+**Commands** (play mode, one run at a time, one build of the branch tip; arms by flag):
+
+```
+dotnet build src/RPGGen.Eval -o .run/eval-notebook3
+E run passive --seeds 1 --label r3-smoke   --notebook --fail-forward   # not counted; read before the rest
+E run passive --seeds 3 --label r3-nb-a    --notebook
+E run passive --seeds 3 --label r3-new     --notebook --fail-forward
+E run passive --seeds 3 --label r3-nb-b    --notebook
+E run dev     --seeds 3 --label r3-dev-nb  --notebook
+E run dev     --seeds 3 --label r3-dev-new --notebook --fail-forward
+E run passive --seeds 3 --label r3-ff      --fail-forward              # reported only; not in the proposal
+```
+
+The base is the notebook alone, play's default since 13 Dec. Every arm is the same build, so #190's wiring is in
+all of them. The smoke run must hold a step page: its note is rebuilt from the saved state and read, the step is on
+the page, and the plot step filled that clock by one. A fault found there is fixed in its own commit before
+`r3-nb-a`. `r3-ff` is added to the proposal's arms, last: fail forward alone is a setting the Server allows
+(position and gear only), and round 2 does not say whether its fights were the threat cost's.
+
+**Marks.**
+
+1. *Costs, by hand (the gate):* 20 pages of passive `r3-new` that carry a cost: 7 from bell, 7 from compass, 6 from
+   greyhollow, each from seed 1 in page order, going on to seed 2 and then seed 3 of that scenario when seed 1 has
+   too few. At least 16 change the story, by round 2's rule (the page takes something from the party or puts
+   something new in front of them: an item, a condition, a person, a place, time that the page shows to matter; a
+   fact that only records the failure is not a change). A step page counts only when the step is on the page: its
+   beat or its prose shows the step happen, or its plain signs. A step that was named and is not on the page is
+   "not shown", and is a no. At most 4 of the 20 bring a new enemy or an attack (round 2: 3, all threat pages).
+   The estimate above says the 20 hold about 5 step pages, so this mark mostly reads position and gear again,
+   on three scenarios where round 2 read one.
+2. *Step pages, by hand:* every step page of `r3-new` (about 20): at least 3 in 4 show the step and change the
+   story. This is the mark for what the round changed. Reported beside it: the pages on which the step is an
+   enemy's arrival or attack.
+3. *Fights:* passive `FightsStarted` on `r3-new` no more than the higher of `r3-nb-a` and `r3-nb-b` plus 2. Fights
+   the party lost (`PartyFell`) and PC deaths are reported, and for every fight of `r3-new` the page that made the
+   foe and that page's cost.
+4. *Clocks:* `ClocksFilled` on `r3-new` no more than the higher `nb` run plus 2, over the 9 stories. `ClockSteps`
+   and `Costs.Steps` are reported.
+5. *Stuck:* `FailedStuck` on `r3-new` below both `nb` runs by more than their gap, and `StuckPages` no higher than
+   the higher `nb` run. The position note asks for a condition and the step note for ops, which is what
+   `FailedStuck` counts, so that half is easy to meet (round 2: 0 of 49 and 1 of 74). Marks 1 and 2 are the gate.
+6. *Health:* `TurnFailures` 0 and no invariant violation on every run; every `SecretLeaks` and `NoteEchoes` hit
+   read by hand; on `r3-dev-new` `GameWords` at most 5%, `LengthOk` at least 80%, `OpRejectionFirst` at most 25%.
+7. *Reported, not marks:* dev has one run for each arm, so no noise: `StuckPages`, `FailedStuck`, fights and
+   fights lost, `OpRejectionFirst`, `RepairRate`, whole-page and plot-step p50 and p95 of `r3-dev-new` against
+   `r3-dev-nb` (round 2's dev pair is the older reference). `r3-dev-nb` is the first dev run of play's default.
+   `r3-ff` against `r2-ff` (7 fights, 6 lost) and round 2's heads (1 and 3 fights), which are an older build.
+
+Noise: the passive `nb` pair of this round. Fail forward passes when marks 1 to 6 are met; turning it on by default
+is then Ryan's call. No cassette needs a new recording: with the switches off every request is unchanged.
+
 ## 8. As built (10 Dec)
 
 | Part | Where |
@@ -414,7 +510,7 @@ longest stuck run 6 and 6 (`-113627-passive-a`, `-115111-passive-b`, one commit:
 | Prompts | `Engine/Prompts.fs` (`plotter`, `plotUser`, the three questions, `notebookNote`, `failNote`) |
 | The step | `Engine/Pipeline.fs` (`plotStep`, `plotter`, `Engine.Notebook`, `Engine.FailForward`), `Engine/Schema.fs` (`plan`) |
 | Server | `Server/Plots.fs`, `Pictures.withPlotter`, `--pacing` (on by default), `--fail-forward on`; the fake engine's `FakeEngine.plotter` |
-| Eval | `run ... --notebook --fail-forward`; `Metrics.notebookMarks`, `FailedStuck`; `spikes/phase6/notebook_odds.fsx` |
+| Eval | `run ... --notebook --fail-forward`; `Metrics.notebookMarks`, `Metrics.costMarks`, `FailedStuck`; `spikes/phase6/notebook_odds.fsx` |
 | Leak tests | `PlayersViewTests`, `StoryViewTests`, `BoundTests`, `NotebookStoreTests` (the stream), `NotebookPromptTests` (the note) |
 
 ## 9. Decided, and what is left

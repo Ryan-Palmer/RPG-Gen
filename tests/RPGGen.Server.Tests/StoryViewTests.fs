@@ -178,6 +178,10 @@ let tests =
 
               for line in lines do
                   Expect.isFalse (text.Contains line) $"'{line}' is not in the JSON"
+
+              // The cost a fail-forward note named (#30) is the DM's too: a page for the players has none.
+              let costly = { last with Cost = Some(ClockStep 0) }
+              Expect.isNone (StoryView.forPlayers costly).Cost "the cost is dropped"
           }
 
           test "the journal has every page with its number, and dice have names and outcomes" {
