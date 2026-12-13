@@ -210,9 +210,20 @@ let lacking =
                   "a barbarian's Divine Spark, written as an attack"
 
               Expect.equal
-                  (lackingChecked level3 "Mira settles into a patient defense." [ act miraId "wait" (Dodge "waits") ])
+                  (lackingChecked level3 "Mira uses patient defense." [ act miraId "wait" (Dodge "waits") ])
                   [ "mira", Some "no Patient Defense is used: Mira has no Patient Defense" ]
-                  "a rogue's Patient Defense"
+                  "a rogue's Patient Defense, used"
+
+              Expect.equal
+                  (lackingChecked level3 "Mira spends focus on patient defense." [ act miraId "wait" (Dodge "waits") ])
+                  [ "mira", Some "no Patient Defense is used: Mira has no Patient Defense" ]
+                  "spent on"
+
+              // Ryan, 13 Dec: settling into a patient defense is a stance anyone may take.
+              Expect.equal
+                  (lackingChecked level3 "Mira settles into a patient defense." [ act miraId "wait" (Dodge "waits") ])
+                  [ "mira", None ]
+                  "a rogue's stance is the Interpreter's"
 
               Expect.equal
                   (lackingChecked party "Lyra uses step of the wind to dash past the wolf." [ act lyra "dash" persuade ])
@@ -426,7 +437,7 @@ let lacking =
                   "a use verb before Divine Sense"
 
               Expect.equal
-                  (lackingChecked party "Kai settles into a patient defense." [ act kai "wait" persuade ])
+                  (lackingChecked party "Kai uses patient defense." [ act kai "wait" persuade ])
                   [ "kai", Some "no Patient Defense is used: Kai has no Patient Defense yet (a level 2 monk feature)" ]
                   "a Monk 1: not yet"
           }

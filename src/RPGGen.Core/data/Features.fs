@@ -254,6 +254,12 @@ let private useVerb =
 /// ("tries to turn undead"). Not after a modal ("fears Bram will turn undead").
 let private turningUndead = @"(?:turns|turning|turned|(?<=\b(?:I|we|to)\s+)turn)\s+undead"
 
+/// Patient Defense as a use: after "uses", "spends (focus on)", "takes" or "falls back on", up to three words between.
+/// "Settles into a patient defense" is a stance anyone may take (Ryan, 13 Dec: a rogue's is the Interpreter's).
+let private patientDefenseUsed =
+    @"(?:us(?:e|es|ed|ing)|spend(?:s|ing)?|spent|tak(?:e|es|ing)|took|fall(?:s|ing)?\s+back\s+on|fell\s+back\s+on)"
+    + @"\s+(?:\w+\s+){0,3}?patient\s+defen[cs]e"
+
 /// The words a clause break starts with: a lazy run of words may not cross one.
 let private inClause = @"(?:(?!\b(?:and|then|while|but|as)\b)[^,.!?;:])*?"
 
@@ -334,7 +340,7 @@ let usable: Usable list =
           BonusAction
           Self
           @"patient\s+defen[cs]e"
-          (Some @"patient\s+defen[cs]e")
+          (Some patientDefenseUsed)
       entry
           "step-of-the-wind"
           "Step of the Wind"
