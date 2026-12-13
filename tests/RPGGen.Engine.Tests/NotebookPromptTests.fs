@@ -127,7 +127,7 @@ let tests =
               Expect.equal (Prompts.notebookNote fighting (pages 2)) "" "no note in a fight"
           }
 
-          test "the note holds the scene, the clues here and what the people here want; never an unearned truth" {
+          test "the note holds the scene, one clue here and what the people here want; never an unearned truth" {
               let note = Prompts.notebookNote (withNotebook notebook) (pages 2)
               Expect.stringStarts note "\n\nDM NOTES" "a per-request note after the request"
 
@@ -137,13 +137,32 @@ let tests =
                   "the scene and its endings"
 
               Expect.stringContains note "- clue-on-the-beach (at Cliff Foot)" "the clue at the party's place"
-              Expect.stringContains note "- clue-tam-carries (with Old Tam)" "the clue with a person present"
+              Expect.isFalse (note.Contains "clue-tam-carries") "one clue of a secret at a time"
               Expect.isFalse (note.Contains "clue-in-the-mill") "a clue somewhere else is not on offer"
               Expect.stringContains note "- Old Tam [old-tam]: agenda-of-tam" "what Tam wants"
               Expect.isFalse (note.Contains "agenda-of-the-absent") "an absent person's agenda is not shown"
               Expect.isFalse (note.Contains "hidden-truth-of-the-ferry") "the truth is withheld until it is earned"
               Expect.isFalse (note.Contains "step-") "a clock's steps to come are not shown"
               Expect.isFalse (note.Contains "has run") "a young scene gets no push"
+          }
+
+          test "after a find the secret rests for a page, then offers its next clue within reach" {
+              let found =
+                  { notebook with
+                      Secrets =
+                          [ { notebook.Secrets.Head with
+                                Clues =
+                                    { notebook.Secrets.Head.Clues.Head with
+                                        FoundOn = Some 2 }
+                                    :: notebook.Secrets.Head.Clues.Tail } ] }
+
+              // `pages 3` are pages 0 to 2: the note is for page 3, the page after the find.
+              let resting = Prompts.notebookNote (withNotebook found) (pages 3)
+              Expect.isFalse (resting.Contains "CLUES THE PARTY CAN FIND") "no clue on the page after a find"
+              let next = Prompts.notebookNote (withNotebook found) (pages 4)
+              Expect.stringContains next "- clue-tam-carries (with Old Tam)" "then the clue with a person present"
+              Expect.isFalse (next.Contains "clue-on-the-beach") "the found clue is not offered again"
+              Expect.isFalse (next.Contains "clue-in-the-mill") "nor the one out of reach"
           }
 
           test "an earned truth is in the note for three pages, and its clues are no longer offered" {
@@ -185,13 +204,57 @@ let tests =
 
           test "the fail-forward note is added only when a party member failed a roll" {
               Expect.stringStarts
-                  (Prompts.failNote world.Party [ roll mira false ])
+                  (Prompts.failNote world.Party [] [ roll mira false ])
                   "\n\nA ROLL FAILED."
                   "a failed check"
 
-              Expect.equal (Prompts.failNote world.Party [ roll mira true ]) "" "a pass"
-              Expect.equal (Prompts.failNote world.Party [ roll tam false ]) "" "someone else's failure"
-              Expect.equal (Prompts.failNote world.Party []) "" "no roll"
+              Expect.equal (Prompts.failNote world.Party [] [ roll mira true ]) "" "a pass"
+              Expect.equal (Prompts.failNote world.Party [] [ roll tam false ]) "" "someone else's failure"
+              Expect.equal (Prompts.failNote world.Party [] []) "" "no roll"
+          }
+
+          test "the fail-forward note names the cost code picked, and a new enemy only on the fifth failure" {
+              // Earlier pages: `failures` turn pages with a failed roll, a pass, someone else's failure and a
+              // failed roll on a round page, which do not count.
+              let earlier failures =
+                  [ for number in 1..failures ->
+                        { blank number with
+                            Rolls = [ roll mira false ] } ]
+                  @ [ { blank 90 with
+                          Rolls = [ roll mira true ] }
+                      { blank 91 with
+                          Rolls = [ roll tam false ] }
+                      { blank 92 with
+                          Rolls = [ roll mira false ]
+                          Round = Some 1 } ]
+
+              let note failures = Prompts.failNote world.Party (earlier failures) [ roll mira false ]
+
+              let named =
+                  [ for failures in 0..5 ->
+                        Pacing.failCosts
+                        |> List.filter (fun cost -> (note failures).Contains(Prompts.failCostWords cost)) ]
+
+              Expect.equal
+                  named
+                  [ [ Pacing.Trouble ]
+                    [ Pacing.Position ]
+                    [ Pacing.Time ]
+                    [ Pacing.Gear ]
+                    [ Pacing.Threat ]
+                    [ Pacing.Trouble ] ]
+                  "one cost for each failure, in order, then round again"
+
+              for failures in 0..5 do
+                  Expect.equal
+                      ((note failures).Contains "does not bring a new enemy")
+                      (failures <> 4)
+                      $"after {failures} failures"
+
+              Expect.equal
+                  (Pacing.failCosts |> List.map Prompts.failCostWords |> List.distinct |> List.length)
+                  5
+                  "five costs, each with its own words"
           }
 
           test "the plotter reads the state and its whole notebook, and is told what to write" {
@@ -312,7 +375,7 @@ let tests =
                   ("Scene question: scene-question?\nThe player wrote: We open the door.\nWhat happened: The door swings wide.\n"
                    + "Is the scene's question answered now?\nNO: the question is still open\n"
                    + "YES: what happened plainly settles the question\nAnswer with one word: NO, YES.")
-                  "the scene check"
+                  "the scene check (its endings are not shown: measured worse, 12 Dec)"
 
               let clueAsked = Prompts.clueQuestion notebook.Secrets.Head.Clues.Head "in" "beat" [ "YES"; "NO" ]
               Expect.stringStarts clueAsked "Clue: clue-on-the-beach\n" "the clue check names the clue"
@@ -323,7 +386,16 @@ let tests =
           }
 
           test "the new instructions quote no example phrasing" {
-              for text in [ Prompts.plotter; Prompts.sceneRule; Prompts.clueRule; Prompts.hinderRule ] do
+              let costs = Pacing.failCosts |> List.map Prompts.failCostWords
+
+              for words in costs do
+                  Expect.isFalse (words.Contains ":") "a cost is a definition and its ops: no list of sample outcomes"
+
+              Expect.isFalse
+                  ((Prompts.failCostWords Pacing.Trouble).Contains "SetAttitude")
+                  "trouble turns nobody against the party"
+
+              for text in [ Prompts.plotter; Prompts.sceneRule; Prompts.clueRule; Prompts.hinderRule ] @ costs do
                   Expect.isFalse (text.Contains "\"") "no quoted phrase to copy (docs/holly-lessons.md)"
                   Expect.isFalse (text.Contains "\r") "no carriage return: built with \\n in code"
           } ]

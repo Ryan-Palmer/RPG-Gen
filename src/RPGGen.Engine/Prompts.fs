@@ -1648,7 +1648,7 @@ let plotter =
       ""
       "- A secret is a truth about this world that the players do not know yet and that would change what they do. Truth: one plain sentence. Clues: two or three different ways to learn of it. A clue is one sentence saying what the party would see, hear, find or be told; it points toward the truth and never states it. Where: the place, person or thing in the state that holds the clue (AtPlace, WithPerson or OnThing, by id), or Anywhere with how it reaches the party. Put the clues of one secret in different spots, at least one of them where the party is now or will soon be. Never on a party member."
       "- A clock is someone's plan, or a danger, that moves on by itself while the party does other things. Name: a few words. Owner: the id of the non-player whose plan it is, or nobody for a danger that is no one's plan. Wants: what the owner is after, in one sentence. Steps: three to five things that happen in order if nobody stops them, one sentence each, each leaving signs the party could later come upon; the last step is the outcome the party would want to prevent. Pace: Fast, Steady or Slow."
-      "- The scene is the question that the party's present situation raises: one sentence ending in a question mark, which play can settle within a few pages. Endings: two to four different ways it could be settled, a few words each, at least one of them bad for the party."
+      "- The scene is what the party is in the middle of right now, in the place where they are: one question about the next few minutes of the story, ending in a question mark. It is not the quest and not the whole adventure: whatever the party does, it has its answer within three or four pages. Endings: two to four different ways it could be settled, a few words each, at least one of them bad for the party."
       ""
       "Use only people, places and things that are in the state, by the ids in [brackets]. Build on what has already happened and never contradict it. Keep to the world's tone and limits. Do not repeat anything already in your notebook." ]
     |> String.concat "\n"
@@ -1781,6 +1781,12 @@ let private pageQuestion
           yield $"Answer with one word: {words}." ]
 
 /// The scene check: is the scene's question settled by the page? Asked after each turn page while a scene is open.
+/// Three rewordings were tried on 12 Dec and all lost to this one on 71 real scene pages
+/// (spikes/phase6/notebook_scene_odds_20261212.txt): this wording accepts 6 of 10 finished scenes and 0 of 44
+/// unfinished ones; "Is this scene over now?" with the endings shown, 1 of 10 (the model waits for the action to
+/// stop); this wording with the endings shown, 3 of 10 (it looks for a listed ending); without "plainly", 2 of 8
+/// unfinished tuning pages. So the scene's endings are not shown here. The scenes that never ended had story-sized
+/// questions: that is the plotter's line to fix, not this one.
 let sceneRule =
     "You help run a D&D storybook game. A scene's question is answered only when the story plainly settles it, one way or the other; progress, plans and hints are not an answer."
 
@@ -1877,7 +1883,8 @@ let castTiebreakQuestion
 
 /// The Resolver's note from the DM's notebook, appended after its request on a turn page (never in a fight, never in
 /// the state slice, which the Interpreter and Narrator also read). `world` and `pages`: before the page being written.
-/// Code decides every line: the scene and whether it has run long, the clues whose site is present, the truths
+/// Code decides every line: the scene and whether it has run long, the clues on offer (Notebook.cluesOnOffer: one for
+/// each open secret, its site present, none on the page after a find), the truths
 /// already earned (an unearned truth is in no prompt but the plotter's, so the Resolver cannot tell it), what the
 /// people present want, and what the step after the last page left pending. Empty with an empty notebook: the request
 /// is then byte-identical.
@@ -1916,7 +1923,7 @@ let notebookNote (world: World) (pages: Page list) =
                     "COMPLICATION: the scene has stalled. Something happens now that the party must answer: a new danger, an arrival or a turn for the worse that bears on the scene question.")
 
         let clues =
-            match Notebook.cluesOnOffer world with
+            match Notebook.cluesOnOffer world number with
             | [] -> []
             | offered ->
                 "CLUES THE PARTY CAN FIND HERE (give one only when the action earns it: a search, a question, a success; on a failed roll a clue can still come, at a cost. When you give one, say plainly in the beat what the party learns):"
@@ -1942,11 +1949,33 @@ let notebookNote (world: World) (pages: Page list) =
             "\n\nDM NOTES (your own plan, hidden from the players: use it to decide what happens, never quote it):\n"
             + String.concat "\n" lines
 
+/// What one kind of cost is, and the ops that record it (the fail-forward note's middle). Each is a definition and its
+/// ops, with no sample outcomes: an example in a rule becomes a stock phrase (docs/holly-lessons.md), and the first
+/// failure of every story is Trouble. Trouble names no person turning on the party and no SetAttitude: a Hostile
+/// person present invites a fight, which is what the spread is meant to make rare.
+let failCostWords (cost: Pacing.FailCost) =
+    match cost with
+    | Pacing.Trouble ->
+        "TROUBLE. The failure makes a new problem for the party that is not a fight and not an enemy. Record it with SetFact."
+    | Pacing.Position ->
+        "POSITION. Whoever failed ends up in a worse position than before. Record it with AddCondition on them, or with SetFact when no condition fits."
+    | Pacing.Time ->
+        "TIME. The attempt takes much longer than it should, and the delay changes something for the party. Give the page a longer time and record what the delay changed with SetFact."
+    | Pacing.Gear ->
+        "GEAR. Something the party carries is lost, broken or used up. Record it with DestroyItem, TransferItem or SetTag on the item."
+    | Pacing.Threat ->
+        "DANGER. A danger shows itself or comes closer, and the party must now deal with it. Record it with CreateCharacter for a creature, or with SetFact."
+
 /// The fail-forward note (#30), appended after the Resolver's request on a turn page where a party member failed a
 /// check or lost a contest (Pacing.failed). A short per-request note naming the drift (holly-lessons): on the passive
-/// set 68% of such pages changed nothing (docs/evals.md "Failed rolls"). Empty otherwise.
-let failNote (party: CharacterId list) (rolls: RollResult list) =
+/// set 68% of such pages changed nothing (docs/evals.md "Failed rolls"). Code names the kind of cost
+/// (Pacing.failCost over `pages`, the pages before this one), so that the costs are spread and a new enemy comes on
+/// one failure in five (12 Dec). Empty otherwise.
+let failNote (party: CharacterId list) (pages: Page list) (rolls: RollResult list) =
     if Pacing.failed party rolls then
-        "\n\nA ROLL FAILED. The failure stands. It must also change the situation: a cost, a complication or a new danger that the party now has to deal with. Do not leave things as they were, and do not close the way forward. Record what changed with ops."
+        let cost = Pacing.failCost party pages
+        let calm = if cost = Pacing.Threat then "" else " This failure does not bring a new enemy."
+
+        $"\n\nA ROLL FAILED. The failure stands, and it costs the party this: {failCostWords cost}{calm} Do not leave things as they were, and do not close the way forward."
     else
         ""

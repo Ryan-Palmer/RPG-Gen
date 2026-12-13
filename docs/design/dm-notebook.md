@@ -80,7 +80,8 @@ the server as in the eval runner (#164).
    - plan hindered? (one per running clock).
    A change needs YES in both option orders at the threshold. Any failure changes nothing.
 2. **Code** (`Core/Notebook.fs`, pure, no dice):
-   - a found clue is marked; a secret with 2 found clues is earned;
+   - a found clue is marked; a secret with 2 found clues is earned (only the clue that was on offer is asked
+     about, so one clue of a secret at most on a page);
    - a stranded secret (not earned, and none of its unfound clues on offer for 6 turn pages in a row,
      `Notebook.strandedAfter`) has those clues moved to `Anywhere`, so one secret out of reach cannot hold back
      every later secret (#163);
@@ -105,7 +106,9 @@ appended after its request like the quest note:
 
 - the scene question and its endings; after 6 turn pages, a line to bring it to an ending;
 - the clues on offer here (site present: the party's place, a person present, a thing here or carried, in a
-  container or not, or anywhere), with the rule that a clue is given only when the action earns it;
+  container or not, or anywhere), with the rule that a clue is given only when the action earns it. One clue of a
+  secret at a time (its first unfound clue within reach), and none on the page after one of its clues was found
+  (`Notebook.clueRest`, 12 Dec), so a secret takes at least three pages to earn;
 - a secret's truth, only for 3 pages after it is earned. **An unearned truth is never in any prompt but the
   plotter's.** This is how code owns reveal legality: the Resolver cannot tell what it was not shown;
 - what each person present wants (their agenda);
@@ -127,11 +130,16 @@ from the notebook.
 
 ## 5. Switches
 
-`Engine.Notebook` and `Engine.FailForward`, both off by default. With both off, or with an empty notebook and no
+`Engine.Notebook` and `Engine.FailForward`, both off by default in the Engine (so `play`, the cassettes and every
+eval arm without the flags are unchanged). With both off, or with an empty notebook and no
 failed roll, every request is byte-identical to today's: the compass and skirmish cassettes replay.
 
 - Eval: `run <set> ... --notebook --fail-forward`.
-- Server: `--pacing on` (`RPGGEN_PACING=on`) turns both on. The fake engine has a canned plot step.
+- Server: two switches (Ryan, 13 Dec, after round 2). The notebook is on by default; `--pacing off`
+  (`RPGGEN_PACING=off`) turns it off. Fail forward is off by default; `--fail-forward on`
+  (`RPGGEN_FAIL_FORWARD=on`) turns it on, with or without the notebook. It stays off until its costs pass their
+  gate (section 7, round 2: `r2-ff` against `r2-nb`). The fake engine has a canned plot step and no fail-forward
+  note (it builds no prompt). A story saved without a notebook gets its plan after its next turn page.
 
 ## 6. The chronicle and the stall metric
 
@@ -251,7 +259,146 @@ stays off by default (Ryan's call 3). Faults read in the pages, none fixed here:
   against 5 and 7; 5 PC deaths against 0 and 2). With the notebook on, fights are at head's level.
 - **`FailedStuck` undercounts:** 4 of the 18 pages that change the story are counted as changing nothing.
 
+### Round 2 (12 Dec): the faults fixed, marks written before any run
+
+Ryan read the results and decided (12 Dec, relayed by the coordinating session): pacing on by default in play; fix
+the fail-forward costs, the secrets and the scene question; latency is reported, not a mark. Built with no model
+call (commits 31189df to d1e2ad3 on v2 2daf20d):
+
+- **Fail forward.** Code names the cost of each failed roll, in turn: trouble, position, time, gear, threat
+  (`Pacing.failCost`, counted by the story's earlier failed pages). A new enemy comes on one failure in five.
+- **Secrets.** One clue of a secret on offer at a time, and none on the page after a find (`Notebook.clueRest`).
+- **Scene.** The check asks whether the scene is over (answered good or bad, an ending come, the story past it) and
+  shows the endings. The plotter is asked for a scene-sized question: read in the saved runs, its questions were
+  story-sized ("Will the party find the bell before..."), which no page answers.
+- **`FailedStuck`** counts a cost to the party as a change (docs/evals.md "Failed rolls"; its own commit).
+
+**Commands** (play mode, one run at a time, one build at the branch tip; arms by flag):
+
+```
+dotnet build RPGGen.slnx
+dotnet fsi spikes/phase6/notebook_odds.fsx scene                # tuning set, new wording
+dotnet fsi spikes/phase6/notebook_odds.fsx scene old
+dotnet fsi spikes/phase6/notebook_odds.fsx scene confirm        # confirmation set, 71 pages
+dotnet fsi spikes/phase6/notebook_odds.fsx scene confirm old
+
+dotnet build src/RPGGen.Eval -o .run/eval-notebook2
+E run passive --seeds 1 --label r2-smoke --notebook --fail-forward   # not counted; read before the rest
+E run passive --seeds 3 --label r2-head-a
+E run passive --seeds 3 --label r2-new  --notebook --fail-forward
+E run passive --seeds 3 --label r2-nb   --notebook
+E run passive --seeds 3 --label r2-ff   --fail-forward
+E run passive --seeds 3 --label r2-head-b
+E run dev     --seeds 3 --label r2-dev-head
+E run dev     --seeds 3 --label r2-dev-new --notebook --fail-forward
+```
+
+`r2-ff` is not in the request; without it the fights mark cannot be read (the 12 fights were on `nb-ff`). The
+smoke run is read before the counted runs: the fail note names different costs, a clue is offered, found, rested
+and then earns, the plotter's scene questions are scene-sized, and at least one scene closes. A fault found there
+is fixed in its own commit before `r2-head-a`.
+
+**Marks.**
+
+1. *Scene check, on the confirmation set at 0.8:* the new wording accepts at most 3 of the 44 NO pages and at
+   least 5 of the 10 YES pages, and more YES pages than the old wording. The set is not blind: its pages were
+   labelled before any model run, but the wording was written by the same hand after reading them, and 8 pages
+   whose label was open to argument were then set to UNCLEAR (not scored). Its scene questions are the old,
+   story-sized kind; the smoke run and mark 7 show the check on the new kind. If the mark is not met: one revision,
+   made on the 17 tuning cases only, and the set once more. If that fails too, the old wording of the check goes
+   back in its own commit and the runs use it. The plotter's scene line stays either way.
+2. *Stuck pages:* passive `StuckPages` on `r2-new` below both head runs by more than their gap.
+3. *Fights:* passive `FightsStarted` on `r2-ff` and on `r2-new`, each no more than the higher head run plus 2
+   (12 Dec: head 5 and 7, fail forward alone 12, both switches 6). PC deaths reported. `StuckPages` on `r2-ff` is
+   reported beside it: a position or gear cost is not news to the stuck test, so fail forward alone may now leave
+   more stuck pages than on 12 Dec (25.3%).
+4. *Costs, by hand:* the first 20 failed-roll pages of `r2-ff` (by scenario, seed and page): at least 16 change the
+   story, and at most 8 bring a new enemy or an attack (12 Dec: 15 of the 18 that changed anything). Whether each
+   cost is of the kind code named, and any device that comes back on 4 or more of the 20, are reported. This hand
+   read is the gate for fail forward: mark 5 is near its floor.
+5. *`FailedStuck`* (costs counted) on `r2-ff` below both head runs by more than their gap (12 Dec rescored: head
+   40.6% and 30.4%, `nb-ff` 2.4%). A condition on a party member, which the position cost asks for, is what the
+   metric counts, so this mark is easy to meet.
+6. *Secrets,* passive `r2-new`: none earned within two pages of being written (the rule's own check; 12 Dec: 14 of
+   21), and at least 4 of the 9 stories earn a secret (12 Dec: 6), so that the rule has not put secrets out of
+   reach. Every earned secret read by hand.
+7. *Scenes in play:* every page of `r2-dev-new` whose scene the check closed (the first 20) read by hand: at least
+   16 of 20 (or 80%) are over. `ScenesAnswered` and the pages a scene lasts are reported; passive is reported only
+   (a party that decides nothing ends few scenes).
+8. *Health:* `TurnFailures` 0 and no invariant violation on every run; every `SecretLeaks` and `NoteEchoes` hit
+   read by hand. Dev: `GameWords` at most 5%, `LengthOk` at least 80%, `OpRejectionFirst` at most 25% (the Phase 1
+   marks).
+9. *Reported, not marks:* dev `OpRejectionFirst` and `RepairRate` against head (12 Dec: repairs doubled);
+   whole-page and plot-step p50 and p95 (Ryan: a few seconds of turn time do not matter); `r2-nb` against
+   `r2-new` and `r2-ff` for which switch does what; the notebook counts.
+
+Noise: the passive head pair of this round. Dev has one head run; 12 Dec's `-190206-nb-dev-head` is the second
+reference (an older build).
+
 No cassette needs a new recording: with the switches off every request is unchanged, and compass and skirmish replay.
+
+**Round 2 results (13 Dec; build 279f8fe, play mode, runs `20261212-22*` to `-235958-r2-*`; DECISIONS 13 Dec).**
+
+| Mark | Head | New | Result |
+|---|---|---|---|
+| 1. Scene check, confirmation set | old wording: YES 6/10, NO 0/44 | rewording: YES 1/10, NO 0/44 | not met; the old wording went back (279f8fe) |
+| 2. Passive `StuckPages` | 26.1%, 26.6% | `r2-new` 3.5% | met |
+| 3. Passive fights | 1, 3 (limit 5) | `r2-ff` 7, `r2-new` 6 | **not met**; the party fell in 6 of 7 and 2 of 6 fights, never on head |
+| 4. Costs by hand, `r2-ff` | - | 12 of 20 change the story, 3 borderline, 5 do not; 3 bring an enemy or attack | **not met** (16 needed); the enemy part is met |
+| 5. `FailedStuck`, `r2-ff` | 39.5%, 33.3% | 0 of 49 | met |
+| 6. Secrets, `r2-new` | - | none within two pages; 6 of 9 stories earn one | met |
+| 7. Scenes closed, `r2-dev-new` | - | 13 of 20 plainly over, 4 borderline, 3 not | not met plainly (16 needed) |
+| 8. Health | 0 | 0 turn failures, invariants and #187 loops on 8 runs; dev `GameWords` 0%, `LengthOk` 97.5%, `OpRejectionFirst` 5.8% | met; the one `SecretLeaks` hit is not a leak |
+| 9. Dev cost (reported) | rejected 7.5%, repairs 12.2%, page 5.0 / 7.8 s | 5.8%, 12.2%, 5.2 / 7.6 s; plot step 0.6 / 2.4 s | no cost seen (12 Dec: repairs doubled) |
+
+Which switch does what (passive, 9 stories each):
+
+| | head-a | head-b | notebook (`r2-nb`) | fail forward (`r2-ff`) | both (`r2-new`) |
+|---|---|---|---|---|---|
+| `StuckPages` | 26.1% | 26.6% | 7.6% | 18.0% | 3.5% |
+| `FailedStuck` | 39.5% | 33.3% | 9.8% | 0.0% | 1.4% |
+| Fights | 1 | 3 | 1 | 7 | 6 |
+| Fights the party lost | 0 | 0 | 0 | 6 | 2 |
+| PC deaths | 0 | 0 | 0 | 0 | 1 |
+| Turn pages | 134 | 128 | 131 | 100 | 113 |
+| Page p50 | 5.3 s | 5.7 s | 5.6 s | 5.9 s | 5.9 s |
+
+The notebook alone gives most of the gain and brings no fights. Fail forward fails its gate (marks 3 and 4).
+
+- **Fights.** A threat page creates a creature on 5 of 7 (`r2-ff`) and 7 of 12 (`r2-new`); the other four kinds
+  on 3 of 42 and 2 of 62 (head: 12 of 159 failed pages), so the "no new enemy" line holds. Every story's fifth
+  failed roll is a threat, and a passive story fails five rolls or more. All 6 fights of `r2-new` begin within
+  four pages of such a threat page, and 3 of the 7 of `r2-ff`; of its other 4, the foe came on a position or time
+  page where the partner's check passed (2) or on a page with no failed roll (2). **Why the party lost is not
+  known.** Every party began its fight at full hit points. The foe was one creature of 11 to 16 hit points in 4 of
+  the 6 fights lost on `r2-ff` (an ogre and a gang of four in the other 2), the size head and `r2-nb` beat. A
+  party member began Frightened in 5 of the 7 fights of `r2-ff` (head: 1 of 4). Seven fights are few.
+- **Hand read of 20 (`r2-ff`; all bell-passive, seeds 1 to 3).** Rule: a page changes the story when it takes
+  something from the party or puts something new in front of them; a fact that only records the failure, or
+  thicker fog, is not a change. No cost is of another kind than code named. Gear 4 of 4 and position 4 of 4 change
+  the story, threat 3 of 3, time 1 of 4 (2 borderline), **trouble 0 of 5** (1 borderline): a trouble page shows
+  no cost; it says the roll failed and a fact records it. The time page that follows a position page took the
+  condition off again, 4 times of 4. Position costs can be large for the failure: Unconscious and Prone for a failed
+  Investigation (the page says only "exposed"), Frightened on both, Incapacitated. Gear takes the same item in
+  each scenario: Fenn's spellbook in 5 of the 6 bell stories of the two arms, Pip's map case in 4 of 6, Bram's
+  lantern in 4; in one story the satchel lost on page 4 is lost again on page 12. That device is on 3 of the 20
+  pages.
+- **Scenes.** The scene check closed 28 scenes on dev (12 Dec: 14) and 7 on passive (0). Rule for the read: a scene
+  is over when the party has plainly taken one side of the question, or an ending has come. The plotter's
+  questions are now "will the party do A or B?", so the next input answers them: a closed scene lasted 1 to 11
+  pages, median 4. Not over: 3 of 20 (the party did something else, or the page does not show the choice). After 3
+  of the 28 closes the plotter wrote the same question again, and nearly the same after 2 more.
+- **Secrets.** The wait from written to earned is 3 to 10 pages, median 4 (dev: 3 to 9); the floor of 3 is the
+  rest rule's own. 20 of the 25 clues of `r2-new` were found on a page where the party only watched, listened or
+  waited; the passive player does little else, so this set cannot show whether a secret is earned by deeds. Some clue sites are the party's own gear (a hum in the steps "on" a holy
+  symbol), so that clue is always in reach.
+- **Leak.** The one `SecretLeaks` hit (`r2-dev-new` compass-woods seed 1 page 11) is not a leak: the plotter
+  wrote one secret twice, and the page tells its truth a page after the first copy was earned. The fault is the
+  second copy (`Notebook.merge` keeps a secret whose truth is already there). The metric finds only a five-word
+  copy of a truth, so a truth told in other words is not counted. `NoteEchoes`: 7 hits, 4 are stock
+  phrases; one image went from a scene question into the next two pages, and one page made a scene ending happen
+  in the ending's own words.
+- **Smoke run** `20261212-220819-r2-smoke` (1 seed, not counted): no turn failure, no fault that needed a fix.
 
 **First readings, offline (10 Dec, saved runs rescored, no model).** `FailedStuck`: passive 42/62 (68%) and 49/71
 (69%); dev 90/143 (63%) and 88/143 (62%); long 44/88 (50%). Passive stalls 4 and 3, stuck pages 35/102 and 33/105,
@@ -266,7 +413,7 @@ longest stuck run 6 and 6 (`-113627-passive-a`, `-115111-passive-b`, one commit:
 | Storage | `Engine/Store.fs` (`appendNotebook`, `notebook.jsonl`), `Core/Evolve.fs` (`pageEvents`) |
 | Prompts | `Engine/Prompts.fs` (`plotter`, `plotUser`, the three questions, `notebookNote`, `failNote`) |
 | The step | `Engine/Pipeline.fs` (`plotStep`, `plotter`, `Engine.Notebook`, `Engine.FailForward`), `Engine/Schema.fs` (`plan`) |
-| Server | `Server/Plots.fs`, `Pictures.withPlotter`, `--pacing on`; the fake engine's `FakeEngine.plotter` |
+| Server | `Server/Plots.fs`, `Pictures.withPlotter`, `--pacing` (on by default), `--fail-forward on`; the fake engine's `FakeEngine.plotter` |
 | Eval | `run ... --notebook --fail-forward`; `Metrics.notebookMarks`, `FailedStuck`; `spikes/phase6/notebook_odds.fsx` |
 | Leak tests | `PlayersViewTests`, `StoryViewTests`, `BoundTests`, `NotebookStoreTests` (the stream), `NotebookPromptTests` (the note) |
 
@@ -279,6 +426,10 @@ longest stuck run 6 and 6 (`-113627-passive-a`, `-115111-passive-b`, one commit:
 2. **Clocks tick by turn pages only, for now.** Pages are the reader's pace; game time per page varies from seconds
    to days. A deadline in game time ("at midnight") is not built.
 3. **Pacing stays off by default** until the A/B passes; only then does `--pacing on` become the default.
+   **12 Dec:** Ryan turned it on by default in play after reading the A/B (section 7); a few seconds of turn time
+   do not matter to him. Eval arms keep their explicit flags.
+   **13 Dec:** after round 2 Ryan chose "Notebook only on": the notebook stays on by default, and fail forward
+   has its own switch, off by default (section 5).
 4. **The nudge comes after 2 stuck pages** (`Notebook.nudgeAfter`), one short of the 3 that the stall metric counts,
    so that it acts before a stall forms. One nudge for each stall (#164). If the plot step is missed on that one
    page (its deadline, a crash), that stall gets no nudge: no state is kept for it.

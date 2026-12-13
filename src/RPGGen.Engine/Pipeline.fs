@@ -80,9 +80,11 @@ type Engine =
         /// Holly's worn-phrase note for the narrator (switchable for eval arms).
         WornNote: bool
         /// The DM's notebook (#30): the Resolver's turn-page request carries the notebook's note (Prompts.notebookNote).
-        /// Off by default; with it off, or with an empty notebook, every request is as before.
+        /// Off by default here (the Server turns it on unless `--pacing off`; Eval by `--notebook`); with it off, or
+        /// with an empty notebook, every request is as before.
         Notebook: bool
-        /// The fail-forward note (#30, Prompts.failNote) on a turn page with a failed roll. Off by default.
+        /// The fail-forward note (#30, Prompts.failNote) on a turn page with a failed roll. Off by default here and in
+        /// the Server (`--fail-forward on`; Eval by `--fail-forward`).
         FailForward: bool
         /// Retrieval (#31, docs/design/retrieval.md): on a turn page (never in a fight) the Resolver's slice ends with
         /// the few older records closest to the action. The Interpreter and the Narrator never read them. None by
@@ -1208,7 +1210,7 @@ let private resolveWith
             | Some _ -> ""
             | None ->
                 (if engine.Notebook then Prompts.notebookNote world0 pages else "")
-                + (if engine.FailForward then Prompts.failNote world0.Party mechanics.Rolls else "")
+                + (if engine.FailForward then Prompts.failNote world0.Party pages mechanics.Rolls else "")
 
         let prompt =
             Prompts.resolveUser slice1 input actions rollText mechanicsFacts
@@ -1877,7 +1879,7 @@ let plotStep (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
                             | None -> Threading.Tasks.Task.FromResult false
 
                         let! found =
-                            Notebook.cluesOnOffer shown
+                            Notebook.cluesOnOffer shown last.Number
                             |> inOrder (fun (place, clue) ->
                                 task {
                                     let! got =

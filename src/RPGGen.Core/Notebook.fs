@@ -75,6 +75,11 @@ module Notebook =
     /// after it, for the rest of the story.
     let strandedAfter = 6
 
+    /// Pages after a clue is found on which its secret offers no other (12 Dec). With one clue of a secret on offer
+    /// at a time, a secret takes at least three pages to earn: on the passive set 14 of 21 earned secrets came
+    /// within two pages of being written, 10 of them with two clues found on one page (DECISIONS 12 Dec).
+    let clueRest = 1
+
     /// Pages for which an earned truth stays in the Resolver's note.
     let earnedShown = 3
 
@@ -143,15 +148,25 @@ module Notebook =
     /// A clue by its place in the notebook.
     type ClueRef = { Secret: int; Clue: int }
 
-    /// The clues on offer: not yet found, of secrets not yet earned, reachable now.
-    let cluesOnOffer (world: World) : (ClueRef * Clue) list =
+    /// The clues on offer on page `number` (the page being written; `world` is the state before it): for each secret
+    /// not yet earned, the first of its clues that is not yet found and is reachable now. One at a time, and none
+    /// while the secret rests after a find (`clueRest`), so a secret is earned over several pages.
+    let cluesOnOffer (world: World) (number: int) : (ClueRef * Clue) list =
         [ for secretIndex, secret in List.indexed world.Notebook.Secrets do
-              if not (earned secret) then
-                  for clueIndex, clue in List.indexed secret.Clues do
-                      if clue.FoundOn.IsNone && reachable world clue.Site then
+              let resting =
+                  secret.Clues
+                  |> List.exists (fun clue -> clue.FoundOn |> Option.exists (fun found -> number - found <= clueRest))
+
+              if not (earned secret) && not resting then
+                  yield!
+                      secret.Clues
+                      |> List.indexed
+                      |> List.filter (fun (_, clue) -> clue.FoundOn.IsNone && reachable world clue.Site)
+                      |> List.truncate 1
+                      |> List.map (fun (clueIndex, clue) ->
                           { Secret = secretIndex
                             Clue = clueIndex },
-                          clue ]
+                          clue) ]
 
     /// Truths earned in the last `earnedShown` pages before page `number`: they may now be told.
     let recentlyEarned (number: int) (notebook: DmNotebook) =

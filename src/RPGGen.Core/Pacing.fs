@@ -151,6 +151,31 @@ let failed (party: CharacterId list) (rolls: RollResult list) =
 /// A party member failed a check or lost a contest on the page (`failed`).
 let failedRoll (party: CharacterId list) (page: Page) = failed party page.Rolls
 
+/// What a failed roll costs the party (#30, 12 Dec). Code picks the kind and the Resolver writes what it is: left to
+/// choose, it sent a threat on 15 of 18 failed pages read, and a passive story's fights doubled.
+type FailCost =
+    /// A new problem that is not a fight.
+    | Trouble
+    /// Whoever failed ends up worse placed.
+    | Position
+    /// The attempt takes much longer, and the delay matters.
+    | Time
+    /// Something the party carries is lost or spoiled.
+    | Gear
+    /// A danger shows itself or comes closer.
+    | Threat
+
+/// The costs in the order they come round: a threat is one failure in five.
+let failCosts = [ Trouble; Position; Time; Gear; Threat ]
+
+/// The cost of a failed roll on the page after `pages`: the next in `failCosts`, counted by the earlier turn pages on
+/// which a member of `party` failed a roll. No dice: a story's costs depend only on its pages.
+let failCost (party: CharacterId list) (pages: Page list) =
+    let earlier =
+        pages |> List.filter (fun page -> page.Round.IsNone && failedRoll party page) |> List.length
+
+    failCosts[earlier % failCosts.Length]
+
 /// One turn page's three tests.
 type TurnFlags =
     { SamePlace: bool // the party is where it was before the page

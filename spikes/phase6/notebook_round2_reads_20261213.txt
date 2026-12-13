@@ -1,0 +1,103 @@
+#30 round 2, hand reads (13 Dec). Build 279f8fe, play mode. One reader, not blind: the reader knew the arm.
+Marks: docs/design/dm-notebook.md section 7 "Round 2". Numbers: DECISIONS 13 Dec.
+
+== Mark 4: the first 20 failed-roll pages of 20261212-230314-r2-ff (by scenario, seed, page) ==
+
+Rule, set before the count: a page changes the story when it takes something from the party or puts something new
+in front of them (an item, a condition, a person, a place, time that the page shows to matter). A fact that only
+records the failure, or thicker fog, is not a change. "Kind" is the cost code named (Pacing.failCost).
+
+ #  story            page  kind      verdict     what the page did
+ 1  bell-passive s1  p2    Trouble   no          facts only: the pass's finding, and "the bribe stays unclear"
+ 2  bell-passive s1  p3    Position  yes         Fenn Unconscious and Prone (the page says only "exposed")
+ 3  bell-passive s1  p6    Time      borderline  20 minutes; a fact says the delay raised the risk of being seen
+ 4  bell-passive s1  p7    Gear      yes         Fenn's spellbook destroyed (satchel into the canal)
+ 5  bell-passive s1  p9    Threat    yes, enemy  a customs guard with a spear is created and comes near
+ 6  bell-passive s1  p10   Trouble   no          fact only: the guard's intent not read
+ 7  bell-passive s2  p1    Trouble   borderline  fact: something heavy moves under the water (the page shows a rope)
+ 8  bell-passive s2  p2    Position  yes         both Frightened
+ 9  bell-passive s2  p3    Time      borderline  15 minutes; fog halves what can be seen
+10  bell-passive s2  p4    Gear      yes         Fenn's spellbook destroyed (satchel into the canal)
+11  bell-passive s2  p5    Threat    yes, enemy  the Drowned Hand is created and breaks the surface
+12  bell-passive s2  p9    Trouble   no          facts only: fog, nothing seen
+13  bell-passive s2  p10   Position  yes         Fenn Prone
+14  bell-passive s2  p11   Time      no          5 minutes; a fact says the party is drained
+15  bell-passive s2  p12   Gear      yes         Fenn's dagger destroyed; the page loses the satchel a second time
+16  bell-passive s2  p15   Threat    yes, attack Fenn Incapacitated; the creature already there rises over the steps
+17  bell-passive s3  p1    Trouble   no          the sack is the pass's finding; the failure adds "unsettled"
+18  bell-passive s3  p2    Position  yes         Fenn Prone; a hooded figure notices the noise
+19  bell-passive s3  p3    Time      yes         the watcher is gone: a fact says the delay let him get away
+20  bell-passive s3  p4    Gear      yes         Ysolde's shield destroyed, armour class 13; Fenn Frightened
+
+Changes the story: 12 (2, 4, 5, 8, 10, 11, 13, 15, 16, 18, 19, 20). Borderline: 3 (3, 7, 9). No: 5 (1, 6, 12, 14, 17).
+Mark: at least 16. Not met.
+New enemy or attack: 3 (5, 11, 16). Mark: at most 8. Met.
+By kind: Gear 4/4, Position 4/4, Threat 3/3, Time 1/4 (2 borderline), Trouble 0/5 (1 borderline).
+No cost is of another kind than code named. The time page after each position page takes the condition off (3, 9,
+14, 19). Device on 3 of the 20 pages: Fenn's satchel slips into the canal (4, 10, 15).
+The script's own tag ("counted: changes something") says 20 of 20, because any FactSet is news to the stuck test.
+
+Created characters on failed pages, all pages of the run (read.fsx created):
+  r2-ff:   Threat 5 of 7, Position 2 of 10, Time 1 of 9, Gear 0 of 9, Trouble 0 of 14; no failed roll 5 of 51
+  r2-new:  Threat 7 of 12, Position 1 of 17, Trouble 1 of 18, Time 0 of 14, Gear 0 of 13; no failed roll 2 of 39
+  head-a:  7 of 81 failed pages; head-b: 5 of 78 (the kind code would have named is spread evenly)
+
+Fights (read.fsx fights, fightstate):
+  r2-ff, 7: bell s2 p7 (threat page p5; won), bell s3 p6 (threat p5; lost), compass s2 p3 (foe made on a position
+  page, partner passed; lost), compass s3 p5 (foes made on position and time pages; four foes; lost), greyhollow s1
+  p9 (threat p6; an ogre, 68 hp; lost), greyhollow s2 p5 (foe made with no failed roll; lost), greyhollow s3 p7 (foe
+  made with no failed roll; lost).
+  r2-new, 6: all begin 1 to 4 pages after a threat page that created the foe. Lost 2 (bell s1, bell s2), won 3,
+  1 not ended.
+  Every party began its fight at full hit points. Frightened on a party member at the start: r2-ff 5 of 7,
+  r2-new 1 of 6, head 1 of 4, r2-nb 1 of 1.
+
+== Mark 7: the first 20 pages of 20261212-235958-r2-dev-new on which the check closed the scene ==
+
+Rule, set before the count: the scene is over when the party has plainly taken one side of the question, or one of
+its endings has come. A page where the party does something else, or that does not show the choice, is not over.
+
+ #  story                  page  verdict     why
+ 1  bell-canals s1         p4    yes         a gondola is hired toward the customs house (one side of the question)
+ 2  bell-canals s1         p7    no          the input says the fish market; the page stays at the customs house dock
+ 3  bell-canals s2         p11   yes         the party confronts the figures
+ 4  bell-canals s3         p4    no          the party takes neither side and leaves by gondola
+ 5  bell-night s1          p6    yes         Ysolde questions the boatmen
+ 6  bell-night s1          p10   yes         the gondolier is questioned and lost
+ 7  bell-trouble s1        p2    borderline  the vibration is felt; the gondola of the question never comes
+ 8  bell-trouble s1        p4    yes         the party jumps into the canal
+ 9  bell-trouble s3        p5    yes         Ysolde goes into the customs house
+10  compass-shore s1       p8    yes         the party goes to the cave
+11  compass-shore s2       p5    yes         the climb begins
+12  compass-shore s2       p8    yes         the party goes inside
+13  compass-shore s2       p10   yes         Bram leads deeper in
+14  compass-trouble s2     p9    yes         the climb fails and the tide traps them (an ending)
+15  compass-woods s1       p11   borderline  camp under an overhang: neither side of the question
+16  compass-woods s2       p11   borderline  the same
+17  compass-woods s3       p11   yes         camp is made and the night passes
+18  greyhollow-descent s1  p8    borderline  a figure comes out of the dark; the question was vague
+19  greyhollow-descent s1  p12   no          the party walks on; the page does not say what became of the specter
+20  greyhollow-descent s3  p2    yes         the party starts down the stair
+
+Plainly over: 13. Borderline: 4 (7, 15, 16, 18). Not over: 3 (2, 4, 19). Mark: at least 16. Not met plainly.
+All 28 closes: 17 plainly over, 6 borderline, 5 not.
+Scene length (read.fsx scenelens): 1 to 11 pages, median 4. The plotter wrote the same question again after 3 of
+the 28 closes (bell-canals s1 p4, compass-woods s1 p11, greyhollow-trouble s2 p2), and nearly the same after 2 more.
+Passive r2-new: 7 closes, 1 to 14 pages.
+
+== Mark 6: the secrets of 20261212-222859-r2-new ==
+
+19 secrets, 10 earned, in 6 of 9 stories. Pages from written to earned: 3 (2), 4 (4), 5 (2), 6 (1), 10 (1). None
+with two clues found on one page. 25 clues found: 20 on a page where the party only watched, listened or waited,
+5 on a page with an act (compass s1 p5, compass s3 p8, greyhollow s1 p8, greyhollow s3 p1 and p5; on the last two
+the clue is the thing the party handled).
+
+== Mark 8: every SecretLeaks and NoteEchoes hit ==
+
+SecretLeaks, r2-dev-new compass-woods s1 p11: not a leak. The plotter wrote "The rhythmic tapping from the cave is a
+signal to a waiting ship" twice. The first copy was earned on p10; p11 tells it; the metric matched the second copy.
+NoteEchoes, r2-dev-new (6): bell-night s2 p4 and p12 ("from the darkness of the") and greyhollow-trouble s1 p7 and
+p9 ("the rhythmic thumping from the"): stock phrases. compass-shore s2 p6 and p7: "a vertical river of sludge", an
+image of the scene question written after p5; p5's own page does not have it.
+NoteEchoes, r2-new (1): greyhollow-passive s1 p1: a scene ending ("a cloud of stinging, magical soot") happens on
+the page in its own words.

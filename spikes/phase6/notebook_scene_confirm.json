@@ -1,0 +1,1078 @@
+[
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new bell-canals seed 2 page 4",
+    "Fact": "Will the party track the thief through the fog-slicked alleys or confront the shadows moving near the customs house?",
+    "Endings": [
+      "A confrontation in the fish market alley.",
+      "A chase through the rising canal waters.",
+      "A quiet, failed negotiation with a customs official.",
+      "A sudden, violent ambush by unlicensed magic."
+    ],
+    "Next": "",
+    "Input": "We hire a gondola to the customs house.",
+    "Beat": "A gondolier with a weathered face and a sodden hat pulls his vessel alongside the steps. Fenn counts out a few coins to secure the ride, though his hands tremble slightly from the damp chill. As the gondola pushes off into the thick fog, the rhythmic slapping of water against wood is the only sound until a low, muffled tolling vibrates through the hull, seemingly coming from deep beneath the canal\u0027s surface.",
+    "Label": "NO",
+    "Why": "they are on the way there"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new bell-canals seed 2 page 9",
+    "Fact": "Will the party track the thief through the fog-slicked alleys or confront the shadows moving near the customs house?",
+    "Endings": [
+      "A confrontation in the fish market alley.",
+      "A chase through the rising canal waters.",
+      "A quiet, failed negotiation with a customs official.",
+      "A sudden, violent ambush by unlicensed magic."
+    ],
+    "Next": "",
+    "Input": "Fenn watches for anyone who reacts badly to our questions.",
+    "Beat": "Fenn scans the bustling, damp crowd, but the swirling fog and the rhythmic slapping of the rising tide mask the subtle shifts in the crowd\u0027s mood. Instead of a suspicious face, Fenn only catches the cold, indifferent stares of fishwives returning to their stalls. However, the distraction of the crowd means they miss the sudden, heavy splash of something large hitting the water just behind them in the shadows.",
+    "Label": "NO",
+    "Why": "still watching the crowd"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new bell-canals seed 3 page 4",
+    "Fact": "Will the pair find a lead on the bell before the city watch tightens its grip on the district?",
+    "Endings": [
+      "The bell\u0027s origin is traced to a black market smith.",
+      "The party is caught in a web of debt and legal trouble.",
+      "A violent confrontation occurs in the dark alleyway."
+    ],
+    "Next": "",
+    "Input": "We hire a gondola to the customs house.",
+    "Beat": "A gondolier pulls his vessel alongside the steps, the wood creaking against the stone. Fenn counts out the coins for the fare while Ysolde gestures toward the imposing customs house across the canal. The boatman says nothing, merely nodding as the fog swallows the edges of the vessel.",
+    "Label": "NO",
+    "Why": "they are on the way there"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new bell-canals seed 3 page 9",
+    "Fact": "Will the pair discover who moved the heavy crate before the Doge\u0027s law closes in on the Customs House?",
+    "Endings": [
+      "The party intercepts the smugglers in the alleyway.",
+      "The party is arrested by the City Watch for trespassing.",
+      "The party loses the trail as the crate is moved into a secure vault."
+    ],
+    "Next": "",
+    "Input": "Fenn watches for anyone who reacts badly to our questions.",
+    "Beat": "Fenn\u0027s eyes dart nervously through the thick fog, but the swirling mist and the chaotic movement of fishwives only serve to blur the faces of the crowd. Instead of catching a suspicious glance, Fenn only notices the heavy, rhythmic thud of boots on wet cobblestones nearby. A City Watch patrol is closing in on their position from the direction of the Customs House.",
+    "Label": "NO",
+    "Why": "the watch is closing in; nothing found yet"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new bell-night seed 2 page 4",
+    "Fact": "Will the party intercept the thieves before the stolen bell is used for its dark purpose?",
+    "Endings": [
+      "The thieves are caught and the bell is returned safely.",
+      "A confrontation erupts, leading to a chase through the fish market.",
+      "The ritual succeeds, causing a spiritual catastrophe in the canal.",
+      "The party is caught by the Doge\u0027s law for interfering with a high-stakes smuggling operation."
+    ],
+    "Next": "",
+    "Input": "We follow the first boat that stops below the chapel steps.",
+    "Beat": "A low, black gondola glides silently out of the fog, its hull cutting through the water with unnatural smoothness. As it pulls alongside the steps, a faint, rhythmic pulsing of blue light leaks through the seams of a heavy cloth-wrapped crate being shifted on the deck. The air around the vessel turns unnaturally cold, leaving a bitter taste of ancient salt on the tongue.",
+    "Label": "NO",
+    "Why": "the boat has only arrived"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new bell-night seed 2 page 9",
+    "Fact": "Will the party intercept the thieves before the stolen bell is used for its dark purpose?",
+    "Endings": [
+      "The thieves are caught and the bell is returned safely.",
+      "A confrontation erupts, leading to a chase through the fish market.",
+      "The ritual succeeds, causing a spiritual catastrophe in the canal.",
+      "The party is caught by the Doge\u0027s law for interfering with a high-stakes smuggling operation."
+    ],
+    "Next": "",
+    "Input": "We search their boat.",
+    "Beat": "Ysolde kneels by the gondola, her fingers tracing the damp wood before finding a hidden compartment containing a heavy, water-logged pouch of silver. Nearby, Fenn ignores the sludge to focus on the crate and the ledger, his eyes widening as he detects the unmistakable, jagged residue of unlicensed summoning magic bleeding from the wood. The air grows colder as the rhythmic thrumming from the stone intensifies, signaling the ritual is reaching its crescendo.",
+    "Label": "NO",
+    "Why": "they search the boat; the ritual still goes on"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new bell-night seed 3 page 4",
+    "Fact": "Will the party find the bell before it is silenced by the state?",
+    "Endings": [
+      "Recovering the bell and exposing the Customs House corruption.",
+      "The bell is lost to the Doge\u0027s law, leaving the chapel cursed.",
+      "Fenn is arrested for unlicensed research while searching for clues."
+    ],
+    "Next": "",
+    "Input": "We follow the first boat that stops below the chapel steps.",
+    "Beat": "A heavy, black-lacquered gondola glides silently into the shadow of the chapel steps, its oars cutting through the water without a sound. Ysolde spots a pair of armored figures standing in the stern, their faces obscured by deep hoods, clutching heavy iron chains. Fenn tries to make sense of the markings on the vessel, but the thick fog and the boat\u0027s strange, unnatural wake leave him grasping at shadows and nonsense. As the boat settles, a low, rhythmic thrumming vibrates through the wooden pier beneath their feet, pulsing like a dying heart.",
+    "Label": "NO",
+    "Why": "the boat has only arrived"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new bell-night seed 3 page 9",
+    "Fact": "Will the party find the bell before it is silenced by the state?",
+    "Endings": [
+      "Recovering the bell and exposing the Customs House corruption.",
+      "The bell is lost to the Doge\u0027s law, leaving the chapel cursed.",
+      "Fenn is arrested for unlicensed research while searching for clues."
+    ],
+    "Next": "",
+    "Input": "We search their boat.",
+    "Beat": "Ysolde leans over the edge of the pier, peering into the black gondola, but the swirling, oily wake obscures everything beneath the surface. Fenn reaches toward the water to examine the residue, but the liquid clings to his fingers like thick grease, resisting his touch and smelling of ancient, stagnant rot. As they struggle with the sludge, the Customs Guard\u0027s heavy footsteps echo on the wet marble, and his halberd tip scrapes against the stone, signaling his approach.",
+    "Label": "NO",
+    "Why": "nothing found; a guard comes"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new bell-trouble seed 2 page 4",
+    "Fact": "Will the duo find the thief before the bell is lost to the deep, or will the city\u0027s laws catch them first?",
+    "Endings": [
+      "Recovering the bell and returning it to the chapel.",
+      "The bell is lost to the canal, leaving the party hunted by the Doge\u0027s Guard.",
+      "Fenn is arrested for unlicensed magic while searching the crime scene."
+    ],
+    "Next": "",
+    "Input": "We jump from the steps into the canal.",
+    "Beat": "Ysolde plunges into the freezing, brackish water with practiced grace, while Fenn follows with a frantic, splashing descent. The murky depths swallow their cries, leaving only the rhythmic slapping of canal water against the stone steps. Beneath the surface, the silt swirls around them, obscuring everything but the faint, ghostly outlines of submerged wreckage.",
+    "Label": "NO",
+    "Why": "they are in the water, nothing found"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new bell-trouble seed 2 page 9",
+    "Fact": "Will the duo find the thief before the bell is lost to the deep, or will the city\u0027s laws catch them first?",
+    "Endings": [
+      "Recovering the bell and returning it to the chapel.",
+      "The bell is lost to the canal, leaving the party hunted by the Doge\u0027s Guard.",
+      "Fenn is arrested for unlicensed magic while searching the crime scene."
+    ],
+    "Next": "",
+    "Input": "Ysolde tells the crowd that Fenn is a wanted criminal.",
+    "Beat": "Ysolde\u0027s desperate shout rings hollow in the damp air, her voice cracking with a fear she cannot hide. The Customs Guard narrows his eyes, seeing through the lie to the trembling cleric and the disoriented wizard. Instead of turning the guard\u0027s wrath on Fenn, Ysolde\u0027s failed deception only confirms their guilt in the eyes of the law. The guard raises his spear, signaling for backup from the docks.",
+    "Label": "UNCLEAR",
+    "Why": "the guard calls for backup: caught, or not yet?"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new bell-trouble seed 3 page 4",
+    "Fact": "Will the party find the thief before the bell\u0027s essence is lost to the forge?",
+    "Endings": [
+      "Recover the bell intact and return it to the chapel.",
+      "Confront the illegal caster and seize the bell, but face the Doge\u0027s law.",
+      "The bell is melted down, leaving the district haunted by its ghost.",
+      "The party is caught in the crossfire of a magical surge."
+    ],
+    "Next": "",
+    "Input": "We jump from the steps into the canal.",
+    "Beat": "The leap is a desperate, uncoordinated splash that turns into a frantic struggle. Instead of a clean dive, Ysolde hits the water with a heavy, choking thud, and Fenn follows, his heavy books dragging him down like an anchor. The freezing canal water bites at their skin, and the sudden commotion sends ripples through the fog, drawing the Customs Guard\u0027s eyes toward the churning black surface.",
+    "Label": "NO",
+    "Why": "they are in the water, nothing found"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new bell-trouble seed 3 page 9",
+    "Fact": "Will the party find the thief before the bell\u0027s essence is lost to the forge?",
+    "Endings": [
+      "Recover the bell intact and return it to the chapel.",
+      "Confront the illegal caster and seize the bell, but face the Doge\u0027s law.",
+      "The bell is melted down, leaving the district haunted by its ghost.",
+      "The party is caught in the crossfire of a magical surge."
+    ],
+    "Next": "",
+    "Input": "Ysolde tells the crowd that Fenn is a wanted criminal.",
+    "Beat": "Ysolde\u0027s frantic attempt to cast Fenn as a wanted man falls flat; her voice trembles with more guilt than conviction, and the shadowy figure sees right through the lie. The figure steps forward, revealing a notched club and a sneer, clearly unimpressed by the cleric\u0027s desperate deflection. Instead of fleeing, the figure makes a move to cut off their escape toward the rear exit.",
+    "Label": "NO",
+    "Why": "a figure blocks the way; the thief is not found"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new compass-shore seed 2 page 4",
+    "Fact": "Will the party find shelter before the storm worsens and the tide rises?",
+    "Endings": [
+      "They find shelter in the cave and discover the cache.",
+      "They retreat to the ferry landing but lose their gear to the wind.",
+      "They are trapped on the beach by the rising tide and the storm.",
+      "They are ambushed by those hiding in the cave."
+    ],
+    "Next": "",
+    "Input": "Mira asks whoever is here what they know about the cave above the beach.",
+    "Beat": "Mira\u0027s voice is swallowed by the roar of the wind and the crashing surf, leaving no answer but the spray of salt water. As the rain intensifies, the tide begins to surge, sending cold, foamy waves licking at the edges of the shingle beach. The path back toward the ferry landing is quickly becoming a treacherous slurry of mud and rising seawater.",
+    "Label": "NO",
+    "Why": "no shelter yet; the tide rises"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new compass-shore seed 2 page 9",
+    "Fact": "Will the party find shelter before the storm worsens and the tide rises?",
+    "Endings": [
+      "They find shelter in the cave and discover the cache.",
+      "They retreat to the ferry landing but lose their gear to the wind.",
+      "They are trapped on the beach by the rising tide and the storm.",
+      "They are ambushed by those hiding in the cave."
+    ],
+    "Next": "",
+    "Input": "Mira listens at the darkness ahead before going further.",
+    "Beat": "Mira presses her ear to the damp stone, straining to make sense of the rhythmic coughing, but the sound of the crashing waves and the driving rain drowns out any meaningful detail. She catches only a sense of heavy, wet breathing that seems to shift just out of reach. A sudden, sharp crack of a breaking branch from the darkness makes her jump, and she realizes she has lost her sense of direction in the gloom.",
+    "Label": "UNCLEAR",
+    "Why": "they seem to be inside the cave, which may count as shelter"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new compass-shore seed 3 page 4",
+    "Fact": "Will the party find shelter from the freezing rain before the tide claims the shore or their strength fails them?",
+    "Endings": [
+      "The party finds a dry, safe camp in the pine woods.",
+      "The party is forced to take shelter in the cave, stumbling into a smuggler\u0027s trap.",
+      "The party is caught in the open by the rising tide and must fight the elements."
+    ],
+    "Next": "",
+    "Input": "Mira asks whoever is here what they know about the cave above the beach.",
+    "Beat": "Mira\u0027s voice is swallowed by the wind, but a moment later, a muffled, gravelly shout drifts down from the heights. A man, sounding both annoyed and cautious, tells them to shut their mouths if they don\u0027t want the sea to hear them too. He warns that the cave isn\u0027t as empty as it looks.",
+    "Label": "NO",
+    "Why": "a voice warns them; no shelter yet"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new compass-shore seed 3 page 9",
+    "Fact": "Will the party find shelter from the freezing rain before the tide claims the shore or their strength fails them?",
+    "Endings": [
+      "The party finds a dry, safe camp in the pine woods.",
+      "The party is forced to take shelter in the cave, stumbling into a smuggler\u0027s trap.",
+      "The party is caught in the open by the rising tide and must fight the elements."
+    ],
+    "Next": "",
+    "Input": "Mira listens at the darkness ahead before going further.",
+    "Beat": "Mira leans her head toward the darkness, straining to catch the rhythm of that metallic clinking. Instead of clarity, the sound is swallowed by a sudden, heavy thud from deep within the cavern, followed by the unmistakable scrape of stone on stone. The sound is too heavy to be a mere trinket, and the sudden shift in acoustics makes the air feel thick and wrong.",
+    "Label": "UNCLEAR",
+    "Why": "they seem to be inside the cave, which may count as shelter"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new compass-trouble seed 2 page 4",
+    "Fact": "Will the party brave the slick climb to the cave or seek shelter in the pine woods before the storm worsens?",
+    "Endings": [
+      "They find a hidden stash in the cave.",
+      "They are caught in the open by the rising tide.",
+      "They encounter a territorial predator in the woods."
+    ],
+    "Next": "",
+    "Input": "Bram draws his sword and challenges the woods to show themselves.",
+    "Beat": "Bram\u0027s voice echoes off the slick black cliffs, but the only response is the rhythmic slap of waves and the hiss of rain on shingle. The treeline remains still, shadows dancing between the salt-crusted pines, offering no sign of life. However, the shifting tide is beginning to lick at the edges of the beach, creeping closer to their feet with every surge.",
+    "Label": "NO",
+    "Why": "they have chosen neither"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new compass-trouble seed 2 page 9",
+    "Fact": "Will the party brave the slick climb to the cave or seek shelter in the pine woods before the storm worsens?",
+    "Endings": [
+      "They find a hidden stash in the cave.",
+      "They are caught in the open by the rising tide.",
+      "They encounter a territorial predator in the woods."
+    ],
+    "Next": "",
+    "Input": "We try to climb the cliff without the rope.",
+    "Beat": "The slick, notched rock offers no purchase against the driving rain and the surging tide. Mira tries to find a handhold, but her fingers slip on the wet stone, leaving her dangling precariously above the churning surf. Bram reaches for her, but the shifting shingle beneath his boots gives way, and both are forced to retreat as a heavy swell sweeps over the lower ledge. They are trapped between the rising, freezing sea and the sheer, unscalable cliff.",
+    "Label": "YES",
+    "Why": "they tried the climb, failed and are trapped by the tide: an ending"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new compass-trouble seed 3 page 4",
+    "Fact": "Will the party find shelter in the cave or the ferry landing before the storm worsens and the tide rises?",
+    "Endings": [
+      "They find safety in the cave but stumble upon the guild\u0027s stolen loot.",
+      "They reach the ferry landing just as the wind turns violent.",
+      "The tide rises too quickly, forcing them to retreat into the woods without shelter."
+    ],
+    "Next": "",
+    "Input": "Bram draws his sword and challenges the woods to show themselves.",
+    "Beat": "Bram\u2019s voice rings out, a soldier\u0027s roar that cuts through the roar of the surf. The woods do not answer with a challenge, but the silence that follows feels heavy and expectant. As the rain lashes down, a series of fresh, heavy bootprints emerge from the mud near the cave mouth, leading toward the treeline before being smeared by the downpour.",
+    "Label": "NO",
+    "Why": "no shelter yet"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new compass-trouble seed 3 page 9",
+    "Fact": "Will the party find shelter in the cave or the ferry landing before the storm worsens and the tide rises?",
+    "Endings": [
+      "They find safety in the cave but stumble upon the guild\u0027s stolen loot.",
+      "They reach the ferry landing just as the wind turns violent.",
+      "The tide rises too quickly, forcing them to retreat into the woods without shelter."
+    ],
+    "Next": "",
+    "Input": "We try to climb the cliff without the rope.",
+    "Beat": "Mira scrambles up the slick rock with desperate agility, finding a handhold just as the sleet turns to ice. Bram, however, loses his grip on a mossy ledge and slides backward, his heavy armor clattering loudly against the stone as he lands hard in the freezing shingle below. The sound echoes up toward the cave, momentarily drowning out the rhythmic drumming.",
+    "Label": "NO",
+    "Why": "Mira is up, Bram is back on the shingle"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new compass-woods seed 2 page 4",
+    "Fact": "Will the party find shelter and information in the cave, or will they be intercepted by whatever is hiding in the dark?",
+    "Endings": [
+      "A tense confrontation with smugglers.",
+      "A quiet discovery of the cache and a narrow escape.",
+      "The party is caught in a violent coastal storm, forced to retreat.",
+      "An ambush by guild enforcers arriving via the sea."
+    ],
+    "Next": "",
+    "Input": "Bram follows whatever trail we find.",
+    "Beat": "Bram steps carefully toward the cave mouth, but his heavy boots slip on the slick, wet shingle. He stumbles, his shield clattering loudly against the stones, the sound echoing sharply against the cliff face. The sudden noise causes a heavy, disciplined footstep to echo from deep within the cave, followed by a rhythmic splashing sound from the darkness.",
+    "Label": "NO",
+    "Why": "they are only at the cave mouth"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new compass-woods seed 2 page 9",
+    "Fact": "Can the party overcome the looming shadow of the bandit-captain before the smuggler\u0027s skiff vanishes into the storm?",
+    "Endings": [
+      "Defeating the captain and securing the manifest",
+      "A bloody skirmish ending in a narrow retreat",
+      "The smuggler\u0027s skiff escapes into the night, leaving the party empty-handed"
+    ],
+    "Next": "",
+    "Input": "We ask about the silver compass and anyone who has been looking for it.",
+    "Beat": "Mira sifts through the sodden papers of the discarded manifest, her eyes catching a name repeated in the margins: the Silver Compass. Bram scans the treeline and the shoreline, but the driving rain and the shadows of the cliffs play tricks on his eyes, leaving him no clearer on who might be watching. As the wind howls, a sudden splash from the surf reveals a small skiff cutting through the waves, heading away from the shore into the darkness.",
+    "Label": "UNCLEAR",
+    "Why": "a skiff leaves, but is it the smuggler\u0027s, and the captain is not met"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new compass-woods seed 3 page 4",
+    "Fact": "Will the party seek shelter in the cave or attempt to find a path upward before the storm worsens?",
+    "Endings": [
+      "Finding the smuggler\u0027s hoard",
+      "Getting trapped by the rising tide",
+      "An unexpected confrontation with guild members"
+    ],
+    "Next": "",
+    "Input": "Bram follows whatever trail we find.",
+    "Beat": "Bram scans the slick, rain-washed shingle, but the heavy sleet and the chaotic wash of the tide have scrubbed the ground clean of any meaningful tracks. His eyes find only shifting stones and swirling grey mist, leaving the path forward a guessing game. As he sighs in frustration, a muffled, wet cough drifts from the cave mouth, sounding far too human to be the wind.",
+    "Label": "NO",
+    "Why": "they have chosen neither"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new compass-woods seed 3 page 9",
+    "Fact": "Will the party seek shelter in the cave or attempt to find a path upward before the storm worsens?",
+    "Endings": [
+      "Finding the smuggler\u0027s hoard",
+      "Getting trapped by the rising tide",
+      "An unexpected confrontation with guild members"
+    ],
+    "Next": "",
+    "Input": "We ask about the silver compass and anyone who has been looking for it.",
+    "Beat": "Mira and Bram scour their memories, but the name of the Silver Compass remains a blank space in their minds, lost to the roar of the sleet. As they stand there, frustrated and shivering, Bram\u0027s boot kicks something hard in the wet shingle. A heavy, ornate signet ring with a broken seal lies partially buried in the mud near the cave entrance. The sudden movement draws a sharp, suspicious whistle from the cave mouth, and the sound of heavy footsteps begins to approach the cliff edge.",
+    "Label": "NO",
+    "Why": "they have chosen neither"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new greyhollow-descent seed 2 page 4",
+    "Fact": "Will the party descend into the darkness of the hold or find a safer way to bypass the gate?",
+    "Endings": [
+      "A direct descent into a skirmish with restless shades.",
+      "A careful, slow mapping of the stairs that avoids immediate conflict.",
+      "A frantic retreat as the gate\u0027s runes flicker and die."
+    ],
+    "Next": "",
+    "Input": "We stop at the first landing and listen.",
+    "Beat": "The party freezes on the landing, breath hitching in the cold air. Hilde\u0027s keen ears catch a rhythmic, metallic scraping coming from the darkness below, while Pip\u0027s sharp eyes catch a flicker of movement\u2014a shadow that doesn\u0027t match the shifting light of the torch. The sound isn\u0027t just wind; it is the sound of something heavy being dragged across stone.",
+    "Label": "UNCLEAR",
+    "Why": "two pages after they started down: over already, if page 2 ended it"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new greyhollow-descent seed 2 page 9",
+    "Fact": "Can Hilde and Pip repel the Shadow Skulker before it\u0027s joined by more from the darkness below?",
+    "Endings": [
+      "The party fends off the skeleton and descends cautiously.",
+      "The party is overwhelmed by a tide of restless dead.",
+      "The party flees back toward the surface in terror."
+    ],
+    "Next": "",
+    "Input": "We deal with whatever we meet, carefully.",
+    "Beat": "Hilde plants her feet and raises her shield just as the Shadow Skulker lunges from the gloom. Pip draws his shortsword with a practiced motion, stepping close to his companion\u0027s flank. The skeleton\u0027s rusted blade clangs sharply against Hilde\u0027s shield, but her solid stance holds the line. The creature\u0027s movements are jerky and unnatural, driven by a mindless, hollow hunger.",
+    "Label": "NO",
+    "Why": "the fight has only begun"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new greyhollow-descent seed 3 page 4",
+    "Fact": "Will the party descend into the darkness of the hold, or will they find a way to seal the breach before the mountain\u0027s secrets escape?",
+    "Endings": [
+      "Seal the gate with blood and ancient song.",
+      "Descend into the depths to find the source of the breach.",
+      "Flee back to the surface as the dead begin to climb.",
+      "The dead overwhelm the gate and spill into the world above."
+    ],
+    "Next": "",
+    "Input": "We stop at the first landing and listen.",
+    "Beat": "Hilde strains to hear, but the heavy thrum of her own heartbeat and the whistling wind drown out the secrets of the deep. Pip freezes, his breath held tight, as he catches a sound that shouldn\u0027t be there: a faint, rhythmic tapping, like a hammer on an anvil, echoing from the darkness below, though it sounds strangely hollow. The sound is rhythmic, steady, and deeply unsettling.",
+    "Label": "UNCLEAR",
+    "Why": "they are already on the stair: over earlier, if at all"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new greyhollow-trouble seed 2 page 4",
+    "Fact": "Can the party navigate the steep, winding stairs without losing their footing or their nerve in the oppressive dark?",
+    "Endings": [
+      "Success: A swift, coordinated descent leads them to a stable landing.",
+      "Failure: A stumble in the dark leads to a tumble down the stone steps.",
+      "Complication: A sudden, unnatural chill causes a torch to flicker and die."
+    ],
+    "Next": "",
+    "Input": "Pip pulls a rusted lever on the wall.",
+    "Beat": "Pip tugs at the rusted lever, but it refuses to budge, letting out a harsh, grinding screech that echoes too long in the silence. The vibration rattles the loose masonry, sending a cascade of grit and stone tumbling down the stairs. A sudden, unnatural chill sweeps up from the depths, causing Hilde\u0027s torch to sputter and die, leaving them in a thick, oppressive gloom.",
+    "Label": "UNCLEAR",
+    "Why": "one listed ending happens (the torch dies), but they are still on the stairs"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new greyhollow-trouble seed 2 page 9",
+    "Fact": "Will the party find a way to relight their light and regroup before the scraping noises in the dark find them?",
+    "Endings": [
+      "Finding a way to strike a light and regroup safely",
+      "Being ambushed by a shadow while separated in the dark",
+      "Falling further into the darkness during a panicked scramble"
+    ],
+    "Next": "",
+    "Input": "We take anything valuable we can carry.",
+    "Beat": "Hilde fumbles through the thick dust of the loading area, her hands brushing against nothing but greasy grit and cold stone. Pip, however, spots a glint of metal wedged beneath a rusted track. As he reaches for it, a heavy, rhythmic scraping sound echoes from the darkness just beyond the loading area, growing louder and more insistent.",
+    "Label": "NO",
+    "Why": "no light yet; the scraping comes nearer"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new greyhollow-trouble seed 3 page 4",
+    "Fact": "Will the party descend into the dark to reclaim the hold before the seal fails completely?",
+    "Endings": [
+      "They secure the gate runes, stabilizing the mountain but sealing themselves in.",
+      "They find the source of the breach and destroy it, but lose their path back.",
+      "The breach erupts, forcing a frantic, bloody retreat to the surface."
+    ],
+    "Next": "",
+    "Input": "Pip pulls a rusted lever on the wall.",
+    "Beat": "Pip tugs at the rusted lever with a hopeful grin, but the ancient mechanism groans with the sound of grinding stone and snaps with a violent crack. A heavy slab of masonry shifts overhead, sending a cascade of sharp shale and dust raining down upon the platform. The sudden noise echoes loudly into the abyss, and the rhythmic vibration in the floor grows noticeably stronger.",
+    "Label": "UNCLEAR",
+    "Why": "the same story-sized question a page after they went down"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new greyhollow-trouble seed 3 page 9",
+    "Fact": "Will the party descend into the dark to reclaim the hold before the seal fails completely?",
+    "Endings": [
+      "They secure the gate runes, stabilizing the mountain but sealing themselves in.",
+      "They find the source of the breach and destroy it, but lose their path back.",
+      "The breach erupts, forcing a frantic, bloody retreat to the surface."
+    ],
+    "Next": "",
+    "Input": "We take anything valuable we can carry.",
+    "Beat": "Pip reaches for the journal, but his fingers only find grit and loose shale as the platform shudders again. The tremor from the previous collapse settles into a low, rhythmic grinding sound coming from the stairs. As the dust clears, a thick, oily smoke begins to seep up from the darkness below, smelling of old copper and wet ash.",
+    "Label": "UNCLEAR",
+    "Why": "the same story-sized question, pages after they went down"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-184303-nb-long-new bell-long seed 2 page 6",
+    "Fact": "Will the party find the bell before its sanctified metal is corrupted by the forge?",
+    "Endings": [
+      "Recover the bell intact and return it to the chapel.",
+      "Intercept the thieves but lose the bell to the molten vat.",
+      "The bell is destroyed, leaving the chapel cursed and the party hunted for failure."
+    ],
+    "Next": "",
+    "Input": "Ysolde signals Fenn to stay perfectly still while she reaches for her own weapon. Fenn attempts to quietly search the immediate area for his missing dagger before the figure rounds the corner.",
+    "Beat": "Ysolde\u0027s heavy boots scuff loudly against the wet stone as she shifts her weight, and Fenn\u0027s frantic hands slap clumsily against the muck. A shadow rounds the corner of the alley, illuminated by a flickering lantern. A man in a stained leather apron stops dead, eyes widening as he spots the two intruders.",
+    "Label": "NO",
+    "Why": "a man finds them; the bell is not found"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-184303-nb-long-new bell-long seed 2 page 12",
+    "Fact": "Will the party find the bell before its sanctified metal is corrupted by the forge?",
+    "Endings": [
+      "Recover the bell intact and return it to the chapel.",
+      "Intercept the thieves but lose the bell to the molten vat.",
+      "The bell is destroyed, leaving the chapel cursed and the party hunted for failure."
+    ],
+    "Next": "",
+    "Input": "Fenn scrambles to his feet to defend Ysolde while she tends to her shoulder wound. The party prepares to face the remaining thug.",
+    "Beat": "Fenn scrambles upward, his breath coming in ragged gasps as he grips his quarterstaff. Ysolde ignores the sting in her shoulder, her eyes fixed on the remaining thug who looms in the fog. The man, seeing his companion down, hesitates, his eyes darting toward the dark mouth of the alley.",
+    "Label": "NO",
+    "Why": "a fight goes on"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-184303-nb-long-new bell-long seed 2 page 18",
+    "Fact": "Will the party find the bell before its sanctified metal is corrupted by the forge?",
+    "Endings": [
+      "Recover the bell intact and return it to the chapel.",
+      "Intercept the thieves but lose the bell to the molten vat.",
+      "The bell is destroyed, leaving the chapel cursed and the party hunted for failure."
+    ],
+    "Next": "",
+    "Input": "Ysolde attempts to slip through the ajar iron door to continue her pursuit. Fenn tries to scramble up from the puddle and explain the situation to the watchman.",
+    "Beat": "Ysolde slips through the heavy iron door with practiced grace, vanishing into the darkness of the building. Fenn, however, struggles to find his footing in the muck and falls back into the puddle with a heavy splash. His frantic, stuttering explanations to the Watchman sound more like the ramblings of a guilty thief than a man in distress, and the Watchman narrows his eyes, reaching for his baton.",
+    "Label": "NO",
+    "Why": "a chase goes on"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-184303-nb-long-new bell-long seed 2 page 24",
+    "Fact": "Will the party find the bell before its sanctified metal is corrupted by the forge?",
+    "Endings": [
+      "Recover the bell intact and return it to the chapel.",
+      "Intercept the thieves but lose the bell to the molten vat.",
+      "The bell is destroyed, leaving the chapel cursed and the party hunted for failure."
+    ],
+    "Next": "",
+    "Input": "Fenn scans the misty horizon for the source of the rhythmic ringing, while Ysolde attempts to wade into the steaming water to recover her lost mace.",
+    "Beat": "Fenn peers through the swirling grey mist and spots a rhythmic, unnatural pulsing of light deep within the Fish Market Alley. Meanwhile, Ysolde plunges her hands into the scalding, oily sludge, but her fingers grasp only slippery silt and nothing more. The heat of the water sears her skin, leaving her hands trembling and numb.",
+    "Label": "NO",
+    "Why": "the bell is not found"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-184303-nb-long-new compass-long seed 2 page 6",
+    "Fact": "Will the party engage the startled smugglers in the dark, or use the chaos to slip away before more arrive?",
+    "Endings": [
+      "A bloody skirmish in the rain",
+      "A tense negotiation for information",
+      "A frantic chase through the mud and rocks"
+    ],
+    "Next": "",
+    "Input": "Mira attempts to disarm or intercept the smuggler before he can aim his crossbow, while Bram steps forward to block the man\u0027s path.",
+    "Beat": "Mira moves with sudden, fluid grace, catching the smuggler\u0027s arm just as he begins to draw the light crossbow. Bram steps into the gap, his heavy shield and broad frame cutting off the man\u0027s retreat into the shadows. The smuggler stumbles back, his weapon clattering against the wet stone, looking more terrified of the sudden intervention than the storm.",
+    "Label": "YES",
+    "Why": "they engage the smuggler"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-184303-nb-long-new compass-long seed 2 page 18",
+    "Fact": "Will the party subdue the panicked smugglers or find a way to slip past them toward the upper cave?",
+    "Endings": [
+      "Victory through combat, leaving the smugglers dead or captured.",
+      "A narrow escape, losing the trail as the smugglers call for reinforcements.",
+      "A disastrous confrontation where the smugglers\u0027 allies descend from the upper cave."
+    ],
+    "Next": "",
+    "Input": "Mira pursues the fleeing smuggler into the darkness of the upper cave mouth while Bram stays behind to guard the ledge and watch the path behind them.",
+    "Beat": "Mira slips into the shadows of the upper cave mouth, her movements as silent as the falling rain. Behind her, Bram stands firm on the ledge, but his eyes fail him in the gloom; he misses the subtle movement of a shadow detaching itself from the cliff wall. A heavy, wet thud echoes from the darkness ahead as the smuggler trips over a protruding root, but Bram\u0027s distracted gaze is caught by the sudden, rhythmic drumming of something larger approaching from the path behind the cave.",
+    "Label": "UNCLEAR",
+    "Why": "one smuggler flees and Mira follows: neither subdued nor passed"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-184303-nb-long-new compass-long seed 2 page 24",
+    "Fact": "Will the party subdue the panicked smugglers or find a way to slip past them toward the upper cave?",
+    "Endings": [
+      "Victory through combat, leaving the smugglers dead or captured.",
+      "A narrow escape, losing the trail as the smugglers call for reinforcements.",
+      "A disastrous confrontation where the smugglers\u0027 allies descend from the upper cave."
+    ],
+    "Next": "",
+    "Input": "Mira and Bram struggle to regain consciousness and attempt to reach for their weapons as the scraping sounds draw closer.",
+    "Beat": "The darkness clings to them like the cold rain, and neither Mira nor Bram can find the strength to move. Their eyes flutter open to the sound of heavy, rhythmic scraping and the wet thud of boots, but their limbs feel like leaden weights. As the shadowy figure retreats into the gloom, the heavy footsteps of more men approach from the ledge above, their voices hushed and urgent.",
+    "Label": "YES",
+    "Why": "settled, badly: they cannot move and the smugglers\u0027 allies arrive"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-184303-nb-long-new greyhollow-long seed 2 page 6",
+    "Fact": "Can the party descend safely into the dark before the mountain\u0027s ancient silence is broken?",
+    "Endings": [
+      "They reach a secure landing and find a map of the first level.",
+      "They are ambushed by something that was meant to stay buried.",
+      "The descent is cut short by a cave-in triggered by the shifting runes."
+    ],
+    "Next": "",
+    "Input": "Hilde searches through the rising dust for a way to clear the debris, while Pip attempts to find a safe handhold to stabilize himself near the edge.",
+    "Beat": "Hilde claws at the heavy stones, but the rubble shifts and slides under her weight, only burying her hands in choking grey dust. Pip manages to find a sturdy notch in the stone, steadying himself just as a fresh tremor shakes the archway. As the gate pulses with sickly violet light, a piece of the ceiling breaks loose and clatters loudly into the abyss below.",
+    "Label": "NO",
+    "Why": "they are still at the rockfall"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-184303-nb-long-new greyhollow-long seed 2 page 12",
+    "Fact": "Can the party descend safely into the dark before the mountain\u0027s ancient silence is broken?",
+    "Endings": [
+      "They reach a secure landing and find a map of the first level.",
+      "They are ambushed by something that was meant to stay buried.",
+      "The descent is cut short by a cave-in triggered by the shifting runes."
+    ],
+    "Next": "",
+    "Input": "Hilde inspects the rockfall for any small gaps or loose stones while Pip examines the mechanism near the descent to see if the cog can be used to trigger a way out.",
+    "Beat": "Hilde carefully probes the rubble, finding a narrow, stable fissure that allows for a slow, careful descent. Pip, however, attempts to jam the brass cog into the shifting mechanism, but the metal only screeches against the ancient stone. The sudden friction causes a heavy slab to slide loose, partially sealing the path behind them and sending a shower of sparks into the dark.",
+    "Label": "NO",
+    "Why": "a way down is found, not yet taken"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-184303-nb-long-new greyhollow-long seed 2 page 18",
+    "Fact": "Can the party descend safely into the dark before the mountain\u0027s ancient silence is broken?",
+    "Endings": [
+      "They reach a secure landing and find a map of the first level.",
+      "They are ambushed by something that was meant to stay buried.",
+      "The descent is cut short by a cave-in triggered by the shifting runes."
+    ],
+    "Next": "",
+    "Input": "Hilde reaches out to find Pip\u0027s hand in the dark, and Pip attempts to use a light spell to illuminate their immediate surroundings.",
+    "Beat": "Hilde\u0027s hand grasps only cold, empty air as she fumbles blindly through the thick amethyst haze. Pip\u0027s attempt to conjure light fizzles into a pathetic spark that dies before it can pierce the violet gloom. In the sudden, crushing silence of their failure, a heavy, wet scraping sound echoes from the darkness just beyond the ledge.",
+    "Label": "NO",
+    "Why": "lost in the dark"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new bell-canals seed 1 page 4",
+    "Fact": "Will the pair track the thief through the foggy market district before the bell is used for its dark purpose?",
+    "Endings": [
+      "The bell is recovered and the ritual is disrupted.",
+      "The bell is used, causing a localized flood in the district.",
+      "The party is arrested by the Doge\u0027s law for interfering with a high-stakes crime."
+    ],
+    "Next": "",
+    "Input": "We hire a gondola to the customs house.",
+    "Beat": "A gondolier in a weathered, dark-wood boat pulls alongside the steps, his face obscured by a wide-brimmed hat. Fenn fishes out several copper coins to pay for the short crossing, while Ysolde steps carefully into the swaying vessel. They drift away from the quiet chapel, cutting through the thick fog toward the looming silhouette of the Customs House.",
+    "Label": "NO",
+    "Why": "they are on the way there"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new bell-canals seed 1 page 7",
+    "Fact": "Will the pair track the thief through the foggy market district before the bell is used for its dark purpose?",
+    "Endings": [
+      "The bell is recovered and the ritual is disrupted.",
+      "The bell is used, causing a localized flood in the district.",
+      "The party is arrested by the Doge\u0027s law for interfering with a high-stakes crime."
+    ],
+    "Next": "",
+    "Input": "We follow the name we learned to the fish market.",
+    "Beat": "The party navigates the labyrinthine alleys, their boots splashing through shallow puddles of brine and street-slop. The smell of rotting scales and wet wood grows overpowering as they approach the warehouse district. They find the Fish Market Warehouse, but the heavy doors are slightly ajar, and a rhythmic, low-frequency vibration rattles the loose cobblestones beneath their feet.",
+    "Label": "NO",
+    "Why": "they reach the warehouse; the thief is not found"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new bell-canals seed 3 page 7",
+    "Fact": "Will the pair discover who moved the heavy crate before the Doge\u0027s law closes in on the Customs House?",
+    "Endings": [
+      "The party intercepts the smugglers in the alleyway.",
+      "The party is arrested by the City Watch for trespassing.",
+      "The party loses the trail as the crate is moved into a secure vault."
+    ],
+    "Next": "",
+    "Input": "We follow the name we learned to the fish market.",
+    "Beat": "Ysolde scans the bustling, damp market stalls, but the crowd is a chaotic blur of wet wool and shouting vendors that offers no clue to the crate\u0027s destination. Fenn slips into the grey veil of the fog, moving like a shadow between crates and barrels to avoid the approaching patrol. However, as Ysolde turns to signal Fenn, she accidentally bumps into a heavy porter, drawing a sharp, suspicious glare from a passing Watchman.",
+    "Label": "NO",
+    "Why": "nothing found at the market"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new bell-canals seed 3 page 12",
+    "Fact": "Will the pair discover who moved the heavy crate before the Doge\u0027s law closes in on the Customs House?",
+    "Endings": [
+      "The party intercepts the smugglers in the alleyway.",
+      "The party is arrested by the City Watch for trespassing.",
+      "The party loses the trail as the crate is moved into a secure vault."
+    ],
+    "Next": "",
+    "Input": "We take what we learned back to the chapel.",
+    "Beat": "Ysolde pulls a trembling Fenn toward the exit, but the elf\u0027s legs buckle under the weight of his panic and exhaustion. He stumbles heavily against a stack of wooden crates, making a loud, splintering crash that echoes through the fog. The sound draws a sharp whistle from a nearby Watchman, and the heavy rhythm of boots accelerates toward their position.",
+    "Label": "NO",
+    "Why": "they flee; the watch comes"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new bell-night seed 1 page 12",
+    "Fact": "Will the party find the bell\u0027s thief before the bell is used to signal the awakening?",
+    "Endings": [
+      "Intercept the cultists at the fish market.",
+      "Recover the bell through scholarly ritual.",
+      "Fail to act, and the city is flooded by the saint\u0027s wrath."
+    ],
+    "Next": "",
+    "Input": "At dawn we report to the chapel keeper.",
+    "Beat": "The party treks through the rising morning mist toward the chapel, but the city feels unnervingly quiet. As they approach the chapel\u0027s heavy oak doors, a low, muffled tolling echoes from deep within the fog, vibrating in the very stones beneath their feet. They reach the chapel keeper\u0027s residence, only to find the door ajar and the interior smelling of salt and old incense.",
+    "Label": "NO",
+    "Why": "the thief is not found"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new bell-trouble seed 1 page 7",
+    "Fact": "Will the duo locate the stolen bell before the smugglers vanish into the fog?",
+    "Endings": [
+      "The bell is recovered, but the thieves escape into the labyrinthine canals.",
+      "The party intercepts the smugglers, but faces the wrath of the Doge\u0027s law for interfering.",
+      "The bell is lost to the deep canal, leaving the chapel\u0027s sanctity broken forever."
+    ],
+    "Next": "",
+    "Input": "We break into the shuttered chapel through a window.",
+    "Beat": "Ysolde scrambles through the narrow window with practiced grace, landing silently on the stone floor. Fenn, however, catches his foot on the sill and tumbles heavily into the dark chapel, his gear clattering loudly against the floorboards. The sudden noise echoes through the hollow building, and the muffled tolling from the fish market seems to grow louder in response.",
+    "Label": "NO",
+    "Why": "they are inside the chapel; the bell is not found"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new bell-trouble seed 2 page 7",
+    "Fact": "Will the duo find the thief before the bell is lost to the deep, or will the city\u0027s laws catch them first?",
+    "Endings": [
+      "Recovering the bell and returning it to the chapel.",
+      "The bell is lost to the canal, leaving the party hunted by the Doge\u0027s Guard.",
+      "Fenn is arrested for unlicensed magic while searching the crime scene."
+    ],
+    "Next": "",
+    "Input": "We break into the shuttered chapel through a window.",
+    "Beat": "Ysolde heaves against the wooden frame, forcing the shuttered window open with a heavy groan of protesting wood. Fenn tries to follow her into the dark, but his foot catches on the stone sill, sending him crashing loudly against the frame. The noise echoes through the quiet chapel like a gunshot, and the heavy boots of the Customs Guard can be heard sprinting toward the chapel\u0027s side entrance.",
+    "Label": "NO",
+    "Why": "the guard runs toward them; not caught yet"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new bell-trouble seed 2 page 10",
+    "Fact": "Will the duo find the thief before the bell is lost to the deep, or will the city\u0027s laws catch them first?",
+    "Endings": [
+      "Recovering the bell and returning it to the chapel.",
+      "The bell is lost to the canal, leaving the party hunted by the Doge\u0027s Guard.",
+      "Fenn is arrested for unlicensed magic while searching the crime scene."
+    ],
+    "Next": "",
+    "Input": "We run away from whatever happens next.",
+    "Beat": "Ysolde scrambles through the window, her boots catching on the stone sill as she lands heavily on the wet marble of the steps. Fenn tries to follow, but his foot slips on the damp floor, sending him crashing back against a wooden pew with a loud, hollow thud. The guards\u0027 heavy footsteps approach the window, their lanterns casting long, flickering shadows through the glass.",
+    "Label": "NO",
+    "Why": "still fleeing"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new bell-trouble seed 3 page 7",
+    "Fact": "Will the party find the thief before the bell\u0027s essence is lost to the forge?",
+    "Endings": [
+      "Recover the bell intact and return it to the chapel.",
+      "Confront the illegal caster and seize the bell, but face the Doge\u0027s law.",
+      "The bell is melted down, leaving the district haunted by its ghost.",
+      "The party is caught in the crossfire of a magical surge."
+    ],
+    "Next": "",
+    "Input": "We break into the shuttered chapel through a window.",
+    "Beat": "The two fugitives scramble toward the shuttered chapel, slipping on the wet marble. Ysolde heaves against a heavy wooden window frame, forcing it up with a groan of protesting wood, while Fenn squeezes through the opening just as the guards\u0027 boots thunder on the steps. They tumble into the dark, salt-scented air of the chapel interior, breathing heavily in the sudden silence.",
+    "Label": "NO",
+    "Why": "they hide in the chapel; the thief is not found"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new compass-shore seed 1 page 1",
+    "Fact": "Will the party find a way to reach the cave mouth before the storm worsens or the tide comes in?",
+    "Endings": [
+      "The party climbs the cliff and discovers the smugglers.",
+      "The tide traps them on the shore, forcing a desperate standoff.",
+      "A sudden landslide blocks their path, leaving them stranded in the rain."
+    ],
+    "Next": "",
+    "Input": "We walk along the shore path toward the old ferry landing.",
+    "Beat": "The party trudges along the shingle path, the cold rain turning the ground into a slick slurry of mud and salt. Bram keeps a hand on his sword hilt as the pine woods loom overhead, while Mira shivers, her cloak heavy with seawater. As they approach the old ferry landing, the sound of the waves crashing against the cliffs grows louder, echoing hollowly against the stone.",
+    "Label": "UNCLEAR",
+    "Why": "they walk away from the cave: given up, or only a detour?"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new compass-shore seed 1 page 5",
+    "Fact": "Will the party find a way to reach the cave mouth before the storm worsens or the tide comes in?",
+    "Endings": [
+      "The party climbs the cliff and discovers the smugglers.",
+      "The tide traps them on the shore, forcing a desperate standoff.",
+      "A sudden landslide blocks their path, leaving them stranded in the rain."
+    ],
+    "Next": "",
+    "Input": "We head back to the cliff and look for a safe way up.",
+    "Beat": "Mira squinted through the driving rain, searching the dark stone for a handhold or a hidden path, but the slick, grey rock offered nothing but shadows. Bram grunted as he pushed himself up from the wet pier, his joints stiff from the fall. The storm shows no sign of relenting, and the rising tide is beginning to spray aggressively against the stone ramp.",
+    "Label": "NO",
+    "Why": "no way up found"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new compass-shore seed 3 page 1",
+    "Fact": "Will the party find shelter from the freezing rain before the tide claims the shore or their strength fails them?",
+    "Endings": [
+      "The party finds a dry, safe camp in the pine woods.",
+      "The party is forced to take shelter in the cave, stumbling into a smuggler\u0027s trap.",
+      "The party is caught in the open by the rising tide and must fight the elements."
+    ],
+    "Next": "",
+    "Input": "We walk along the shore path toward the old ferry landing.",
+    "Beat": "The path is slick with wet shingle and salt spray, making every step a careful negotiation with the mud. Bram keeps a steady pace, his eyes scanning the treeline, while Mira huddles deeper into her soaked cloak. As they approach the old ferry landing, the wind howls through the rotting wooden pilings, momentarily drowning out the sound of the waves.",
+    "Label": "NO",
+    "Why": "no shelter yet"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new compass-woods seed 2 page 11",
+    "Fact": "Can the party overcome the looming shadow of the bandit-captain before the smuggler\u0027s skiff vanishes into the storm?",
+    "Endings": [
+      "Defeating the captain and securing the manifest",
+      "A bloody skirmish ending in a narrow retreat",
+      "The smuggler\u0027s skiff escapes into the night, leaving the party empty-handed"
+    ],
+    "Next": "",
+    "Input": "We make camp for the night in a sheltered spot.",
+    "Beat": "The tension of the standoff breaks as the party retreats from the immediate threat of the bandit-captain, seeking refuge from the biting rain. They find a shallow overhang beneath the cliffs that offers some respite from the spray. As the fire crackles, Mira keeps a wary eye on the dark cave mouth, while Bram maintains a vigilant watch over the treeline. They sleep fitfully, the sound of the crashing waves lulling them into a restless rest.",
+    "Label": "YES",
+    "Why": "they give it up, withdraw and camp for the night"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new greyhollow-descent seed 2 page 2",
+    "Fact": "Will the party descend into the darkness of the hold or find a safer way to bypass the gate?",
+    "Endings": [
+      "A direct descent into a skirmish with restless shades.",
+      "A careful, slow mapping of the stairs that avoids immediate conflict.",
+      "A frantic retreat as the gate\u0027s runes flicker and die."
+    ],
+    "Next": "",
+    "Input": "We light a torch and start down the stair.",
+    "Beat": "Hilde strikes flint to steel, and the torch flares to life, casting long, dancing shadows against the damp stone. Pip grips his bow, his eyes darting between the flickering light and the yawning blackness of the stairwell. As they step onto the first stone step, the rhythmic tapping from below grows louder, sounding less like a tool and more like a finger bone striking rock.",
+    "Label": "YES",
+    "Why": "they start down the stair"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new greyhollow-trouble seed 1 page 3",
+    "Fact": "Will the party descend into the darkness of the dwarf-hold or find a safer way to bypass the broken gate?",
+    "Endings": [
+      "A swift descent into the tunnels.",
+      "A cautious, time-consuming search for an alternative entrance.",
+      "An accidental triggering of the seal that releases a swarm of shadows."
+    ],
+    "Next": "",
+    "Input": "We run down the stairs as fast as we can.",
+    "Beat": "The descent is far from graceful. Hilde\u0027s heavy plate armor shifts violently as her boot slips on loose shale, sending her stumbling sideways against the cold stone. Pip, trying to keep pace, loses his footing as well, his boots skidding on the steep, uneven steps. Both adventurers tumble several feet down the stairs, landing hard in the growing gloom below.",
+    "Label": "YES",
+    "Why": "they go down, badly"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new greyhollow-trouble seed 1 page 5",
+    "Fact": "Can the party recover their footing and find a way forward before the vibrations from below grow into something more tangible?",
+    "Endings": [
+      "Climb the stairs to the gate, battered but ready",
+      "Find a hidden, narrow fissure to bypass the ledge",
+      "Suffer a fall into the dark void below"
+    ],
+    "Next": "",
+    "Input": "Hilde smashes the nearest carved rune with her hammer.",
+    "Beat": "Hilde brings her warhammer down hard against the glowing rune, expecting a crack, but the stone yields with a resonant, musical hum. Instead of breaking, the rune flares with a sudden, brilliant azure light that pulses in time with the thrumming from below. The sudden light reveals a narrow, jagged fissure in the wall just past the ledge, leading into a side passage that bypasses the main stairs. Pip shields his eyes, staring at the new opening in awe and terror.",
+    "Label": "YES",
+    "Why": "a fissure opens: one of the endings"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new greyhollow-trouble seed 2 page 3",
+    "Fact": "Will the party descend into the darkness of the hold or find a way to stabilize the crumbling runes first?",
+    "Endings": [
+      "Descend into the dark and face the horrors within.",
+      "Repair the runes to seal the corruption, risking a cave-in.",
+      "Retreat to the surface, leaving the hold to its doom."
+    ],
+    "Next": "",
+    "Input": "We run down the stairs as fast as we can.",
+    "Beat": "Hilde\u0027s heavy plate armor clanks loudly against the stone as she descends, her footsteps echoing like hammer blows in the gloom. Pip manages to keep his footing despite the uneven, debris-strewn steps, his eyes darting through the dark to find the bottom. The stairs wind steeply downward, leading the pair away from the mountain\u0027s entrance and into the suffocating blackness of the hold.",
+    "Label": "YES",
+    "Why": "they go down into the hold"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new greyhollow-trouble seed 2 page 6",
+    "Fact": "Can the party navigate the steep, winding stairs without losing their footing or their nerve in the oppressive dark?",
+    "Endings": [
+      "Success: A swift, coordinated descent leads them to a stable landing.",
+      "Failure: A stumble in the dark leads to a tumble down the stone steps.",
+      "Complication: A sudden, unnatural chill causes a torch to flicker and die."
+    ],
+    "Next": "",
+    "Input": "We split up to cover more ground.",
+    "Beat": "Hilde\u0027s hand brushes a damp, mossy edge where she expected solid stone, and her boot loses its grip on the slick stairs. She lets out a sharp gasp as she tumbles backward into the void, her heavy plate armor clattering loudly against the masonry. Pip, hearing the crash, freezes and scans the darkness, catching the faint, rhythmic scraping of something heavy moving in the shadows below.",
+    "Label": "YES",
+    "Why": "Hilde loses her footing and falls: the bad ending"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new greyhollow-trouble seed 2 page 7",
+    "Fact": "Can the party navigate the steep, winding stairs without losing their footing or their nerve in the oppressive dark?",
+    "Endings": [
+      "Success: A swift, coordinated descent leads them to a stable landing.",
+      "Failure: A stumble in the dark leads to a tumble down the stone steps.",
+      "Complication: A sudden, unnatural chill causes a torch to flicker and die."
+    ],
+    "Next": "",
+    "Input": "Pip tries to ride a mine cart down the tunnel.",
+    "Beat": "Pip leaps with practiced grace onto the rusted iron frame of a mine cart, bracing his feet against the floorboards. The cart shrieks as it begins to pick up speed, rattling violently against the stone rails as it hurtles down the incline. Hilde watches from the ledge, her eyes wide in the dark, as the cart\u0027s momentum carries Pip safely through the winding descent toward a lower level.",
+    "Label": "UNCLEAR",
+    "Why": "the same scene a page after Hilde\u0027s fall"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-192721-nb-dev-new greyhollow-trouble seed 3 page 3",
+    "Fact": "Will the party descend into the dark to reclaim the hold before the seal fails completely?",
+    "Endings": [
+      "They secure the gate runes, stabilizing the mountain but sealing themselves in.",
+      "They find the source of the breach and destroy it, but lose their path back.",
+      "The breach erupts, forcing a frantic, bloody retreat to the surface."
+    ],
+    "Next": "",
+    "Input": "We run down the stairs as fast as we can.",
+    "Beat": "The two adventurers scramble down the steep, uneven stone steps with frantic energy. Hilde\u0027s heavy plate clanks rhythmically against the masonry, while Pip leaps down the steps with the grace of a mountain goat. They reach the first landing with ease, but the darkness below seems to swallow the light of their torches almost instantly.",
+    "Label": "UNCLEAR",
+    "Why": "they go down, but the hold is not reclaimed: a story-sized question"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-184303-nb-long-new bell-long seed 1 page 22",
+    "Fact": "Will the party find the thief before the bell\u0027s stolen resonance draws the eyes of the Doge\u0027s Guard?",
+    "Endings": [
+      "Recovering the bell peacefully through diplomacy or stealth.",
+      "A violent confrontation with the thief in the narrow fish market alleys.",
+      "The bell is lost to the depths, leaving a permanent spiritual scar on the city."
+    ],
+    "Next": "",
+    "Input": "Ysolde gathers her things and begins to make her way out of the alleyway toward the main street.",
+    "Beat": "Ysolde leaves the body of her companion behind, her boots splashing in the shallow, oily water of the canal. She turns her back on the silent steps and moves into the narrow, stinking passage of the Fish Market Alley. The fog here is thicker, tasting of salt and rotting scales.",
+    "Label": "NO",
+    "Why": "the thief is not found"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-184303-nb-long-new bell-long seed 2 page 7",
+    "Fact": "Will the party find the bell before its sanctified metal is corrupted by the forge?",
+    "Endings": [
+      "Recover the bell intact and return it to the chapel.",
+      "Intercept the thieves but lose the bell to the molten vat.",
+      "The bell is destroyed, leaving the chapel cursed and the party hunted for failure."
+    ],
+    "Next": "",
+    "Input": "Fenn attempts to surreptitiously search the muck for his dagger while Ysolde prepares to intercept the man if he attacks.",
+    "Beat": "Fenn frantically claws through the oily sludge of the alley, but his fingers find only cold slime and rotting fish scales. The rhythmic ringing from below grows louder, accompanied by a heavy, impatient tread. A shadow looms over the grate as the thug rounds the corner, his silhouette cutting through the fog.",
+    "Label": "NO",
+    "Why": "the bell is not found"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-184303-nb-long-new bell-long seed 2 page 14",
+    "Fact": "Will the party find the bell before its sanctified metal is corrupted by the forge?",
+    "Endings": [
+      "Recover the bell intact and return it to the chapel.",
+      "Intercept the thieves but lose the bell to the molten vat.",
+      "The bell is destroyed, leaving the chapel cursed and the party hunted for failure."
+    ],
+    "Next": "",
+    "Input": "Fenn attempts to scramble to his feet to give chase, while Ysolde tries to quickly recover from the crates to pursue the thief.",
+    "Beat": "Fenn lunges forward, his boots slipping on the wet cobblestones as he scrambles toward the retreating thief. Ysolde pushes herself up from the crates with a grunt of effort, her eyes fixed on the shadow darting toward the mouth of the alley. They both realize the thief is heading straight for the main thoroughfare, where the crowd and the Doge\u0027s watchmen are much harder to avoid.",
+    "Label": "NO",
+    "Why": "a chase goes on"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-184303-nb-long-new bell-long seed 2 page 19",
+    "Fact": "Will the party find the bell before its sanctified metal is corrupted by the forge?",
+    "Endings": [
+      "Recover the bell intact and return it to the chapel.",
+      "Intercept the thieves but lose the bell to the molten vat.",
+      "The bell is destroyed, leaving the chapel cursed and the party hunted for failure."
+    ],
+    "Next": "",
+    "Input": "Fenn tries to de-escalate the Watchman with a convincing lie about his clumsiness, while Ysolde searches for the thief in the dark building.",
+    "Beat": "Fenn stumbles over his words, but his frantic, wide-eyed charm works; the Watchman sighs, convinced the elf is merely a drunken mess rather than a criminal. Meanwhile, Ysolde slips through the heavy iron door into the darkness of the building, but her frantic search is hampered by the gloom and her own haste. Instead of finding the thief, she trips over a heavy, discarded crate, the crash echoing loudly through the hollow structure.",
+    "Label": "NO",
+    "Why": "the bell is not found"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-184303-nb-long-new bell-long seed 2 page 21",
+    "Fact": "Will the party find the bell before its sanctified metal is corrupted by the forge?",
+    "Endings": [
+      "Recover the bell intact and return it to the chapel.",
+      "Intercept the thieves but lose the bell to the molten vat.",
+      "The bell is destroyed, leaving the chapel cursed and the party hunted for failure."
+    ],
+    "Next": "",
+    "Input": "Ysolde rushes toward the sound of the splashing, while Fenn sprints toward the warehouse door to find her.",
+    "Beat": "Ysolde moves with surprising grace through the darkness, avoiding the heavy crates that caused her earlier stumble. Fenn sprints through the doorway, his boots slapping wet cobblestones as he pushes into the fog. They converge near the edge of the canal, where the heavy splashing sound is joined by the rhythmic, muffled tolling of something being struck deep underwater.",
+    "Label": "NO",
+    "Why": "the bell is not found"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-184303-nb-long-new compass-long seed 2 page 1",
+    "Fact": "Will the party find shelter in the cave or face the elements on the exposed shore?",
+    "Endings": [
+      "They find a safe, dry place to camp inside the cave.",
+      "They encounter a group of armed smugglers in the dark.",
+      "They are caught in the open by the rising tide and heavy rain."
+    ],
+    "Next": "",
+    "Input": "Mira and Bram decide to seek shelter from the freezing rain within the dark cave mouth on the ledge.",
+    "Beat": "Mira scuttles up the slick rocks to the ledge, finding a small, relatively dry alcove tucked behind a protruding stone. Bram stands guard at the cave\u0027s mouth, his eyes scanning the grey curtain of rain, but the heavy downpour and the crashing surf mask everything; he sees nothing but salt and shadow. As they settle in, the wind howls through the cave mouth, carrying the faint, rhythmic sound of voices shouting from somewhere further along the cliffside.",
+    "Label": "YES",
+    "Why": "they find a dry alcove in the cave"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-184303-nb-long-new compass-long seed 2 page 17",
+    "Fact": "Will the party subdue the panicked smugglers or find a way to slip past them toward the upper cave?",
+    "Endings": [
+      "Victory through combat, leaving the smugglers dead or captured.",
+      "A narrow escape, losing the trail as the smugglers call for reinforcements.",
+      "A disastrous confrontation where the smugglers\u0027 allies descend from the upper cave."
+    ],
+    "Next": "",
+    "Input": "Mira calls out to Bram to stay alert while she follows the fleeing smuggler toward the upper cave mouth.",
+    "Beat": "Mira whispers a sharp warning to Bram before slipping into the shadows of the cave\u0027s rear. She moves with practiced silence toward the upper opening, her eyes fixed on the silhouette of the fleeing man. Bram remains rooted by the ledge, his shield raised and eyes scanning the dark, his breath heavy in the damp air.",
+    "Label": "UNCLEAR",
+    "Why": "one smuggler flees and Mira follows"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-184303-nb-long-new greyhollow-long seed 1 page 2",
+    "Fact": "Will the party descend into the darkness of the hold before the broken runes fail them entirely?",
+    "Endings": [
+      "They reach the lower sanctum and restore the seals.",
+      "They are overwhelmed by a sudden tide of ancient, restless spirits.",
+      "They find a way to seal the gate from the inside, trapping themselves below."
+    ],
+    "Next": "",
+    "Input": "Hilde and Pip draw their weapons and cautiously descend the stairs toward the sound.",
+    "Beat": "Hilde grips her warhammer tightly, her eyes scanning the gloom, while Pip attempts to slip down the stone steps with practiced grace. A loose piece of masonry crunches loudly under Pip\u0027s boot, the sound echoing sharply against the damp walls. From the darkness below, a low, rattling rasp responds to the noise, followed by the unmistakable scrape of metal on stone.",
+    "Label": "UNCLEAR",
+    "Why": "they start down, but the question is about the whole descent"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-184303-nb-long-new greyhollow-long seed 1 page 4",
+    "Fact": "Will the party descend into the darkness of the hold before the broken runes fail them entirely?",
+    "Endings": [
+      "They reach the lower sanctum and restore the seals.",
+      "They are overwhelmed by a sudden tide of ancient, restless spirits.",
+      "They find a way to seal the gate from the inside, trapping themselves below."
+    ],
+    "Next": "",
+    "Input": "Hilde raises her shield to cover Pip, and Pip attempts to feel his way along the wall to find a handhold.",
+    "Beat": "Hilde plants her feet and raises her shield, creating a wall of steel for Pip. Pip\u0027s fingers scramble blindly against the cold, damp stone until he finds a sturdy protrusion, allowing him to steady himself. They continue their slow, cautious descent into the swallowing gloom.",
+    "Label": "UNCLEAR",
+    "Why": "they go down, but the question is about the whole descent"
+  },
+  {
+    "Kind": "scene",
+    "Source": "20261212-184303-nb-long-new greyhollow-long seed 1 page 23",
+    "Fact": "Will the party descend into the darkness of the hold before the broken runes fail them entirely?",
+    "Endings": [
+      "They reach the lower sanctum and restore the seals.",
+      "They are overwhelmed by a sudden tide of ancient, restless spirits.",
+      "They find a way to seal the gate from the inside, trapping themselves below."
+    ],
+    "Next": "",
+    "Input": "Pip tries to crawl toward the spilled potion and Hilde as the floor tilts.",
+    "Beat": "The floor of the Echoing Hall buckles as a massive slab of granite crashes down, severing the connection between the stairs and the chamber. Pip\u0027s fingers brush the glass of the spilled potion, but a sudden tremor sends him sliding into a widening fissure. The violet light of the failing runes flares into a blinding, screaming brilliance before the ceiling finally gives way.",
+    "Label": "UNCLEAR",
+    "Why": "the ceiling falls: an end, but none of the endings listed"
+  }
+]

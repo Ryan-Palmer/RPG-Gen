@@ -474,7 +474,7 @@ type VoiceSource =
 
 /// Settings from the command line (`--urls http://127.0.0.1:5081`, `--fake`, `--comfy off`, `--voice off`) or the
 /// environment (RPGGEN_URLS, RPGGEN_STORIES, RPGGEN_FAKE_ENGINE=1, RPGGEN_FAKE_STORY, RPGGEN_FAKE_PACE, RPGGEN_COMFY,
-/// RPGGEN_VOICE, RPGGEN_VOICE_ORDER, RPGGEN_PACING).
+/// RPGGEN_VOICE, RPGGEN_VOICE_ORDER, RPGGEN_PACING, RPGGEN_FAIL_FORWARD).
 type Settings =
     {
         Urls: string
@@ -491,9 +491,12 @@ type Settings =
         /// When a page is read: `draw-first` (after its picture, the default; Ryan, 10 Dec) or `speak-first` (as its
         /// narration streams).
         VoiceOrder: Voice.Order
-        /// The DM's notebook and the fail-forward note (#30, docs/design/dm-notebook.md): `--pacing on`. Off by default
-        /// until its A/B passes; off, every model request is as before and no plot step runs.
+        /// The DM's notebook (#30, docs/design/dm-notebook.md). On by default (Ryan, 12 Dec); `--pacing off` turns it
+        /// off: with fail forward off too, every model request is then as before, and no plot step runs.
         Pacing: bool
+        /// The fail-forward note on a failed roll (#30): `--fail-forward on`. Off by default (Ryan, 13 Dec) until its
+        /// costs pass their gate: in round 2 it brought fights a passive party lost (DECISIONS 13 Dec).
+        FailForward: bool
         /// Retrieval (#31, docs/design/retrieval.md): `--recall on`. Off by default until its A/B passes; off, every
         /// model request is as before and nothing is embedded. Needs the nomic embedder loaded in LM Studio.
         Recall: bool
@@ -562,10 +565,16 @@ let settings (args: string array) (configuration: IConfiguration) =
         | Some other -> failwith $"voice-order: '{other}' is not speak-first or draw-first"
       Pacing =
         match setting "pacing" "RPGGEN_PACING" |> Option.map _.Trim().ToLowerInvariant() with
+        | Some "off" -> false
+        | None
+        | Some "on" -> true
+        | Some other -> failwith $"pacing: '{other}' is not on or off"
+      FailForward =
+        match setting "fail-forward" "RPGGEN_FAIL_FORWARD" |> Option.map _.Trim().ToLowerInvariant() with
         | None
         | Some "off" -> false
         | Some "on" -> true
-        | Some other -> failwith $"pacing: '{other}' is not on or off"
+        | Some other -> failwith $"fail-forward: '{other}' is not on or off"
       Recall =
         match setting "recall" "RPGGEN_RECALL" |> Option.map _.Trim().ToLowerInvariant() with
         | None
@@ -592,7 +601,14 @@ let main args =
     // The backend, the plot step's calls when pacing is on (#30) and the recaller when retrieval is on (#31).
     let written, plotter, recaller =
         match settings.Fake with
-        | None -> Backend.liveWith settings.Pacing (if settings.Recall then Some(Store.shelf stories) else None)
+        | None ->
+            if settings.FailForward then
+                printfn "Fail forward: on (a failed roll must change the situation; the code names the cost)."
+
+            Backend.liveWith
+                settings.Pacing
+                settings.FailForward
+                (if settings.Recall then Some(Store.shelf stories) else None)
         | Some folder ->
             match FakeEngine.load folder with
             | Ok canned ->
@@ -600,6 +616,9 @@ let main args =
 
                 if settings.Recall then
                     printfn "Recall: ignored (the fake engine builds no prompt, so there is nothing to recall into)."
+
+                if settings.FailForward then
+                    printfn "Fail forward: ignored (the fake engine builds no prompt, so there is no note to add)."
 
                 FakeEngine.create canned.Header.Title canned.Pages settings.FakePace,
                 (if settings.Pacing then Some FakeEngine.plotter else None),
@@ -643,7 +662,7 @@ let main args =
     let pictures =
         match plotter with
         | Some calls ->
-            printfn "Pacing: on (the DM's notebook moves after each page; a failed roll must change the situation)."
+            printfn "Pacing: on (the DM's notebook moves after each page)."
             pictures |> Pictures.withPlotter (Plots.recorder calls stories (eprintfn "Notebook: %s"))
         | None -> pictures
 

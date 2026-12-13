@@ -204,7 +204,7 @@ let tests =
                                           Clues = [ clue "a letter in Tam's hand" (OnThing letter) ] } ] } ]
 
               Expect.equal
-                  (Notebook.cluesOnOffer withSecret |> List.map (snd >> _.Text))
+                  (Notebook.cluesOnOffer withSecret 1 |> List.map (snd >> _.Text))
                   [ "a letter in Tam's hand" ]
                   "the clue is offered"
 
@@ -245,7 +245,7 @@ let tests =
                   "both clues can now turn up anywhere"
 
               let next = Evolve.fold (Evolve.ofPages pages) [ NotebookUpdated after ]
-              Expect.equal (Notebook.cluesOnOffer next |> List.length) 2 "and both are on offer"
+              Expect.equal (Notebook.cluesOnOffer next 99 |> List.length) 1 "and the first is on offer"
 
               // A visit to the cave on page 3 puts a clue on offer for page 4.
               let visit =
@@ -295,8 +295,12 @@ let tests =
 
           test "found clues and earned secrets are no longer on offer" {
               let withNotebook current = Evolve.fold world [ NotebookUpdated current ]
-              let offered current = Notebook.cluesOnOffer (withNotebook current) |> List.map (fst >> _.Clue)
-              Expect.equal (offered notebook) [ 0; 1 ] "the keel and the purse; the writ is in the cave"
+
+              let offeredOn number current =
+                  Notebook.cluesOnOffer (withNotebook current) number |> List.map (fst >> _.Clue)
+
+              let offered = offeredOn 9
+              Expect.equal (offered notebook) [ 0 ] "the keel: one clue of a secret at a time (the purse is next)"
 
               let oneFound =
                   { notebook with
@@ -308,6 +312,8 @@ let tests =
                                     :: secret.Clues.Tail } ] }
 
               Expect.equal (offered oneFound) [ 1 ] "the found clue is not offered again"
+              Expect.isEmpty (offeredOn 2 oneFound) "nor any other on the page after it was found (page 1)"
+              Expect.equal (offeredOn 3 oneFound) [ 1 ] "the page after that, the next one"
 
               let earned =
                   { notebook with

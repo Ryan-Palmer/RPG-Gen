@@ -750,16 +750,28 @@ let stuckRuns (stuck: bool option list) = Pacing.stuckRuns stuck
 /// A party member failed a check or lost a contest on the page (`Pacing.failedRoll`).
 let failedRoll (party: CharacterId list) (page: Page) = Pacing.failedRoll party page
 
+/// A cost a page leaves on the party that is not news (`substantive`): a condition or a level of exhaustion on a party
+/// member, coins one of them lost, or a tag set on a thing (broken, soaked). Read only by `FailedStuck` (12 Dec): the
+/// stuck test and the notebook's nudge keep to `substantive`.
+let cost (party: CharacterId list) (event: Event) =
+    match event with
+    | ConditionAdded(who, _, _) -> List.contains who party
+    | ExhaustionSet(who, level) -> level > 0 && List.contains who party
+    | GoldChanged(who, cp) -> cp < 0 && List.contains who party
+    | TagSet(Item _, _) -> true
+    | _ -> false
+
 /// Stalled scenes over `pages` (the opening first); `worlds[index]` is the state after page `index`.
 let stalls (pages: Page list) (worlds: World list) =
     let narrations = pages |> List.map _.Narration
 
-    // Each turn page with a failed roll: did it leave the party in place with no news?
+    // Each turn page with a failed roll: did it leave the party in place with no news and no cost?
     let failed =
         [ for index in 1 .. pages.Length - 1 do
               if pages[index].Round.IsNone && failedRoll worlds[index - 1].Party pages[index] then
                   worlds[index - 1].PartyLocation = worlds[index].PartyLocation
-                  && not (pages[index].Events |> List.exists substantive) ]
+                  && not (pages[index].Events |> List.exists substantive)
+                  && not (pages[index].Events |> List.exists (cost worlds[index - 1].Party)) ]
 
     // Per turn page: same place, no news, repeated prose. None for round pages (they end a run).
     let flags =

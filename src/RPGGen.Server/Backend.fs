@@ -61,11 +61,12 @@ let tale (key: string) (spec: Setup.OpeningSpec) =
 let private samples =
     [ "compass", Samples.compass; "bell", Samples.drownedBell; "greyhollow", Samples.greyhollow ]
 
-/// The real pipeline against LM Studio, and its plot step's calls when `pacing` is on (#30: the DM's notebook and the
-/// fail-forward note; off, every request is as before and there is no plot step). `memo`: with retrieval on (#31), the
-/// shelf its vectors are kept on (Store.shelf); None is off, and then no embedding call is made. Also returns the
-/// recaller, for the step that embeds each stored page's memories (Memories.recorder).
-let liveWith (pacing: bool) (memo: Recall.Shelf option) =
+/// The real pipeline against LM Studio, and its plot step's calls when `pacing` is on (#30: the DM's notebook; off,
+/// there is no plot step). `failForward` adds the fail-forward note on a failed roll, with or without the notebook;
+/// with both off every request is as before. `memo`: with retrieval on (#31), the shelf its vectors are kept on
+/// (Store.shelf); None is off, and then no embedding call is made. Also returns the recaller, for the step that
+/// embeds each stored page's memories (Memories.recorder).
+let liveWith (pacing: bool) (failForward: bool) (memo: Recall.Shelf option) =
     let http = Cassette.httpClient Cassette.Live
 
     let recaller =
@@ -80,7 +81,7 @@ let liveWith (pacing: bool) (memo: Recall.Shelf option) =
     let engine =
         { Pipeline.create http Llm.defaults with
             Notebook = pacing
-            FailForward = pacing
+            FailForward = failForward
             Recall = recaller }
 
     // Each page that begins a chapter is titled by the model (#113); any failure leaves the code-made name.
@@ -103,7 +104,7 @@ let liveWith (pacing: bool) (memo: Recall.Shelf option) =
     (if pacing then Some(Pipeline.plotter engine) else None),
     recaller
 
-/// The real pipeline against LM Studio, pacing and retrieval off.
+/// The real pipeline against LM Studio; pacing, fail forward and retrieval off.
 let live () =
-    let backend, _, _ = liveWith false None
+    let backend, _, _ = liveWith false false None
     backend

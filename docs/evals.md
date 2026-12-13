@@ -448,14 +448,26 @@ did not (`Metrics.failedRoll`, in `Stalls.FailedPages` and `Stalls.FailedUnchang
 
 - **Failed page:** a turn page on which a party member failed a check or saving throw, or lost a contest. A missed
   attack is not counted (the fight goes on), and nor is a round page.
-- **Unchanged:** the party is in the same place after the page and none of its events is substantive (the two
-  tests of "Stalled scenes"; prose is not looked at).
+- **Unchanged:** the party is in the same place after the page, none of its events is substantive (the two
+  tests of "Stalled scenes"; prose is not looked at) and none is a cost to the party (`Metrics.cost`, added
+  12 Dec): a condition or a level of exhaustion on a party member, coins one of them lost, or a tag set on a thing.
+  The stuck test does not read costs.
 - `FailedStuck` = unchanged / failed pages, pooled by summing. `rescore` prints it.
 
 First readings, saved runs rescored on 10 Dec (no model): passive set `-113627-passive-a` 42/62 (68%) and
 `-115111-passive-b` 49/71 (69%), the same commit, so the noise there is about 1 point; dev set
 `-162243-v2head-dev` 90/143 (63%), `-155735-chronicle-dev` 88/143 (62%); long set `-152731-long-base` 44/88 (50%).
 The same two passive runs give the stall noise: 4 and 3 stalls, 35/102 and 33/105 stuck pages, longest run 6 and 6.
+
+**Costs added (12 Dec; its own commit, no model).** The hand read of 20 failed-roll pages of `20261212-171832-nb-ff`
+found 18 that change the story; the metric counted 4 of them as unchanged. Three of the four leave a condition on a
+party member (Blinded, Poisoned, Frightened) and nothing else, so a cost now counts as a change. Against the 20 hand
+labels: of the 18 pages that change the story the metric counts 17 (before: 14); of the 2 that do not it counts
+neither (before: 1). So it agrees on 17 of 20 (before: 15), and it now errs toward "changed": a condition that
+only the log shows (bell-passive s1 p4) passes. The saved runs of 12 Dec rescored, before and after: passive head
+47/64 and 41/69, now 26/64 (40.6%) and 21/69 (30.4%), so the head gap there is 10 points; `nb-ff` 9/41, now 1/41;
+`nb-new` 17/91, now 2/91; long head 21/43, now 7/43; long new 3/53, now 1/53; dev head 91/146, now 46/146 (31.5%);
+dev new 51/157, now 7/157. Numbers before 12 Dec in DECISIONS and above use the old test.
 
 ### The DM's notebook (#30; written 10 Dec, before the plot step; descriptive, no pass mark)
 

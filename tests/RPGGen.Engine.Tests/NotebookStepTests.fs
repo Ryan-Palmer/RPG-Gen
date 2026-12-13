@@ -97,13 +97,28 @@ let tests =
               Expect.stringContains prompt "YOUR NOTEBOOK:\n(empty)" "the plotter was shown an empty notebook"
           }
 
-          test "after a turn page: the scene, each clue on offer and each running clock are asked about" {
+          test "a story begun without a notebook gets its plan after the next turn page, with no question asked" {
+              // Pacing is on by default (12 Dec): a story saved before that has no notebook.jsonl line.
+              let model = fake (fun _ _ -> yes) (Ok plan)
+
+              let result =
+                  step model (story None [ "We walk on.", "They walk on."; "We rest.", "They rest by the path." ])
+
+              Expect.equal (agents model) [ "plan" ] "one call: the plan (nothing to ask about yet)"
+              let written = Expect.wantSome result.Notebook "a notebook to record"
+              Expect.equal (written.Secrets |> List.map _.Truth) [ "planned-truth" ] "the secret"
+              Expect.equal (written.Scene |> Option.map _.Began) (Some 2) "the scene begins after page 2"
+              Expect.isEmpty written.Pending "nothing is pending from pages played without a notebook"
+              Expect.isNone result.Problem "no problem"
+          }
+
+          test "after a turn page: the scene, the clue on offer and each running clock are asked about" {
               let model = fake (fun _ _ -> no) (Ok plan)
               let result = step model (story (Some notebook) [ "We search the beach.", "They find nothing." ])
-              Expect.equal (agents model) [ "scenecheck"; "cluecheck"; "cluecheck"; "hindercheck" ] "in this order"
+              Expect.equal (agents model) [ "scenecheck"; "cluecheck"; "hindercheck" ] "in this order"
               let asked = model.Asked |> Seq.map snd |> Seq.toList
               Expect.stringContains asked[1] "Clue: clue-on-the-beach" "the clue at the party's place"
-              Expect.stringContains asked[2] "Clue: clue-tam-carries" "the clue with Tam, who is here"
+              Expect.isFalse (asked |> List.exists _.Contains("clue-tam-carries")) "one clue of a secret at a time"
               Expect.isFalse (asked |> List.exists _.Contains("clue-in-the-mill")) "never the clue in the mill"
               Expect.stringContains asked[0] "The player wrote: We search the beach." "the player's words"
               Expect.stringContains asked[0] "What happened: They find nothing." "and the beat"
@@ -127,28 +142,68 @@ let tests =
               let found =
                   fake
                       (fun agent text ->
-                          if agent = "cluecheck" && text.Contains "clue-tam-carries" then sure 0.9 else no)
+                          if agent = "cluecheck" && text.Contains "clue-on-the-beach" then sure 0.9 else no)
                       (Ok plan)
 
-              let after = step found (story (Some notebook) [ "We ask Tam.", "Tam lets his purse slip." ])
+              let after = step found (story (Some notebook) [ "We search the sand.", "They dig up a keel." ])
 
               Expect.equal
                   ((Expect.wantSome after.Notebook "a change").Secrets[0].Clues |> List.map _.FoundOn)
-                  [ None; None; Some 1 ]
+                  [ Some 1; None; None ]
                   "a clue is still found at 0.9"
           }
 
           test "a clue the page gave is marked found; the plotter is not asked while nothing is missing" {
               let model =
                   fake
-                      (fun agent text -> if agent = "cluecheck" && text.Contains "clue-tam-carries" then yes else no)
+                      (fun agent text -> if agent = "cluecheck" && text.Contains "clue-on-the-beach" then yes else no)
                       (Ok plan)
 
-              let result = step model (story (Some notebook) [ "We ask Tam.", "Tam lets his purse slip." ])
+              let result = step model (story (Some notebook) [ "We search the sand.", "They dig up a keel." ])
               let after = Expect.wantSome result.Notebook "a change"
-              Expect.equal (after.Secrets[0].Clues |> List.map _.FoundOn) [ None; None; Some 1 ] "Tam's clue, on page 1"
+
+              Expect.equal
+                  (after.Secrets[0].Clues |> List.map _.FoundOn)
+                  [ Some 1; None; None ]
+                  "the beach clue, on page 1"
+
               Expect.isFalse (agents model |> List.contains "plan") "no plan"
               Expect.isFalse (agents model |> List.contains "scene") "no scene"
+          }
+
+          test "the page after a clue is found its secret is not asked about; the page after that, its next clue is" {
+              let found =
+                  { notebook with
+                      Secrets =
+                          [ { notebook.Secrets.Head with
+                                Clues =
+                                    { notebook.Secrets.Head.Clues.Head with
+                                        FoundOn = Some 1 }
+                                    :: notebook.Secrets.Head.Clues.Tail } ] }
+
+              let turns count = [ for _ in 1..count -> "We wait.", "They wait on the beach." ]
+              let model = fake (fun _ _ -> no) (Ok plan)
+
+              // The notebook as it stood after page 1; page 2 is the page just written.
+              let afterPageOne count =
+                  story (Some notebook) (turns count)
+                  |> List.map (fun page -> if page.Number = 1 then { page with Plotted = Some found } else page)
+
+              step model (afterPageOne 2) |> ignore
+              Expect.isFalse (agents model |> List.contains "cluecheck") "page 2: the secret rests"
+
+              let later = fake (fun _ _ -> no) (Ok plan)
+              step later (afterPageOne 3) |> ignore
+
+              let asked =
+                  later.Asked |> Seq.filter (fun (agent, _) -> agent = "cluecheck") |> Seq.map snd |> Seq.toList
+
+              Expect.equal asked.Length 1 "page 3: one clue again"
+
+              Expect.stringContains
+                  asked.Head
+                  "Clue: clue-tam-carries"
+                  "the next one within reach (the mill is elsewhere)"
           }
 
           test "an answered scene is closed and the plotter writes only the next one" {
