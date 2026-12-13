@@ -75,6 +75,26 @@ let tests =
               Expect.equal (condition "Bram shoves the wolf down by the river") (Some Prone) "a shove down by a place"
           }
 
+          test "an escape word that is not the actor's escape does not stop a grapple or shove (#172)" {
+              let condition = Rulings.contestCondition (wolf world)
+              Expect.equal (condition "Bram grapples the wolf with his free hand") (Some Grappled) "his free hand"
+              Expect.equal (condition "Bram grabs the wolf before it can escape") (Some Grappled) "its escape"
+              Expect.equal (condition "Bram tackles the wolf so it cannot slip away") (Some Prone) "it cannot slip away"
+              Expect.equal (condition "Bram grabs the wolf before the wolf can escape") (Some Grappled) "can escape"
+              Expect.equal (condition "Bram pins the wolf to keep it from wriggling free") (Some Grappled) "it, free"
+              Expect.equal (condition "Bram grapples the guard to set Mira free") (Some Grappled) "set Mira free"
+              Expect.equal (condition "Bram seizes the wolf by a loose fold of skin") (Some Grappled) "a loose fold"
+          }
+
+          test "the actor's own escape still gives the loser nothing (#172 near misses)" {
+              let condition = Rulings.contestCondition (wolf world)
+              Expect.equal (condition "Bram twists in its grip and breaks free") None "breaks free after 'its'"
+              Expect.equal (condition "Bram tries to escape the wolf") None "tries to escape"
+              Expect.equal (condition "Bram slips out of the wolf's jaws") None "slips out"
+              Expect.equal (condition "Bram pulls loose from its teeth") None "pulls loose"
+              Expect.equal (condition "The wolf holds him, but Bram wrestles free") None "not across 'but'"
+          }
+
           test "a won escape grapples nobody (#166)" {
               let held, _ = apply world [ AddCondition(bramId, Grappled, Some 1) ]
 
@@ -164,7 +184,7 @@ let tests =
           }
 
           test "the contest question's answer decides over the words (#181)" {
-              let intent = "Bram grapples the wolf with his free hand"
+              let intent = "Bram catches the wolf by the scruff and does not let go"
               let grapple = act bramId intent (Contest(athletics, wolfId, athletics))
               let answered effect = RulingAnswers.none.Add((bramId, intent), ContestAnswer effect)
               let play answers = Mechanics.runAnswered None answers (Rng.fixedRolls [ 20; 1 ]) world [ grapple ]
@@ -175,7 +195,7 @@ let tests =
                       | ConditionAdded(who, condition, _) when who = wolfId -> Some condition
                       | _ -> None)
 
-              Expect.isEmpty (conditions (play RulingAnswers.none)) "the words read an escape (#172)"
+              Expect.isEmpty (conditions (play RulingAnswers.none)) "the words find no grapple word"
               Expect.equal (conditions (play (answered Grapple))) [ Grappled ] "GRAPPLE"
               Expect.equal (conditions (play (answered ShoveDown))) [ Prone ] "PRONE"
               Expect.isEmpty (conditions (play (answered PushAway))) "PUSH"
@@ -208,20 +228,22 @@ let tests =
                               Quantity = 1 } ]
 
               let potion = ItemId "potion-of-healing"
-              let far = act miraId "Mira doesn't wait and drinks her potion" (NoRoll "safe")
-              let answered yes = RulingAnswers.none.Add((miraId, far.Intent), DrinkAnswer yes)
-              let drunk answers = (Mechanics.runAnswered None answers (Rng.fixedRolls [ 3; 4 ]) stocked [ far ]).Events
+              let tipped = act miraId "Mira uncorks the potion and tips it down her throat" (NoRoll "safe")
+              let answered yes = RulingAnswers.none.Add((miraId, tipped.Intent), DrinkAnswer yes)
 
-              Expect.isEmpty (drunk RulingAnswers.none) "the words read a far 'not' (#172)"
+              let drunk answers =
+                  (Mechanics.runAnswered None answers (Rng.fixedRolls [ 3; 4 ]) stocked [ tipped ]).Events
+
+              Expect.isEmpty (drunk RulingAnswers.none) "the words find no drink word"
               Expect.contains (drunk (answered true)) (ItemDestroyed(potion, Rulings.drunkReason)) "YES"
               Expect.isEmpty (drunk (answered false)) "NO"
 
               Expect.equal
-                  (Rulings.drinkAsked stocked far |> Option.map (fun (actor, item) -> actor.Id, item.Id))
+                  (Rulings.drinkAsked stocked tipped |> Option.map (fun (actor, item) -> actor.Id, item.Id))
                   (Some(miraId, potion))
                   "asked"
 
-              Expect.isNone (Rulings.drinkAsked world far) "no potion held: not asked"
+              Expect.isNone (Rulings.drinkAsked world tipped) "no potion held: not asked"
 
               Expect.isNone
                   (Rulings.drinkAsked stocked (act miraId "Mira talks to Bram" (NoRoll "safe")))
@@ -455,10 +477,40 @@ let tests =
               Expect.isEmpty (run "Bram sniffs the potion. Is it safe to drink?") "a question"
               Expect.isEmpty (run "Bram binds his arm instead of drinking the potion") "instead of"
 
+              Expect.isEmpty (run "Bram does not want to drink the potion") "not want to"
+              Expect.isEmpty (run "Bram will not yet drink the potion") "an adverb between"
+              Expect.isEmpty (run "Bram never drinks the potion") "never"
+              Expect.isEmpty (run "Bram pockets the potion without drinking it") "without drinking"
+              Expect.isEmpty (run "Bram tests the potion before drinking it") "before drinking"
+
               Expect.contains
                   (run "Bram does not wait: he drinks the potion")
                   (ItemDestroyed(ItemId "potion-of-healing", Rulings.drunkReason))
                   "a denial elsewhere does not count"
+          }
+
+          test "a denial that does not govern the drink word does not stop the drink (#172)" {
+              let stocked, _ =
+                  apply
+                      world
+                      [ CreateItem
+                            { Name = "Potion of Healing"
+                              Description = "red and bright"
+                              Category = ItemCategory.Gear
+                              SrdKey = None
+                              ValueCp = None
+                              Destination = Destination "bram"
+                              Quantity = 1 } ]
+
+              let drunk intent =
+                  (Mechanics.run (Rng.fixedRolls [ 3; 4 ]) stocked [ act bramId intent (NoRoll "safe") ]).Events
+                  |> List.contains (ItemDestroyed(ItemId "potion-of-healing", Rulings.drunkReason))
+
+              Expect.isTrue (drunk "Bram doesn't wait and drinks his potion") "doesn't wait and drinks"
+              Expect.isTrue (drunk "Bram does not hesitate and drinks his potion") "does not hesitate and drinks"
+              Expect.isTrue (drunk "Without hesitation Bram drinks his potion") "without hesitation"
+              Expect.isTrue (drunk "Bram, not waiting, drinks his potion") "not across a comma"
+              Expect.isFalse (drunk "Bram doesn't drink his potion") "a near miss: doesn't drink"
           }
 
           test "SRD prices, from the 5.2.1 tables" {
