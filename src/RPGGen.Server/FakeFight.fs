@@ -137,8 +137,8 @@ let private page
       Audio = None
       Timings = Map [ "fake", 1.0 ] }
 
-/// Round 1: two wolves come out of the dusk; initiative; the leader strikes the grey wolf, which bites the next
-/// member; the scarred wolf spends its turn closing in; the next member, given no order, keeps on guard.
+/// Round 1: two wolves come out of the dusk; initiative; the leader strikes the grey wolf (close), which bites the next
+/// member; the scarred wolf (far off) spends its turn closing to a move away; the next member, given no order, keeps on guard.
 let private roundOne (world: World) (number: int) (input: string) =
     match standing world with
     | leader :: rest ->
@@ -170,7 +170,7 @@ let private roundOne (world: World) (number: int) (input: string) =
               { Id = scarredWolf
                 Side = FoeSide
                 Initiative = wolvesRoll.Total
-                Zone = Some Near }
+                Zone = Some Far }
               match guardRoll with
               | Some(character, die) ->
                   { Id = character.Id
@@ -206,8 +206,8 @@ let private roundOne (world: World) (number: int) (input: string) =
             |> strike leader.Id greyWolf 14 6
             |> strike greyWolf bitten.Id 13 (min 4 (bitten.Hp.Current - 1))
             |> act scarredWolf $"Scarred Wolf closes on {bitten.Name}" (Attack(bitten.Id, None))
-            |> roll (Closed(scarredWolf, bitten.Id, Close))
-            |> apply [ ZoneChanged(scarredWolf, Close) ]
+            |> roll (Closed(scarredWolf, bitten.Id, Near))
+            |> apply [ ZoneChanged(scarredWolf, Near) ]
             |> fun script ->
                 match guard with
                 | Some character ->
@@ -225,7 +225,7 @@ let private roundOne (world: World) (number: int) (input: string) =
                 (guard |> Option.map _.Id |> Option.toList)
                 script
                 "Two wolves come out of the dusk and the fight begins."
-                $"Two wolves slid out of the dusk, a grey one in front and a scarred one circling wide. {leader.Name} was quickest: steel flashed and the grey wolf yelped, but it lunged past and its teeth found {bitten.Name}. The scarred wolf loped in close, and the pack's breath steamed in the cold."
+                $"Two wolves slid out of the dusk, a grey one in front and a scarred one circling wide. {leader.Name} was quickest: steel flashed and the grey wolf yelped, but it lunged past and its teeth found {bitten.Name}. The scarred wolf loped nearer, and the pack's breath steamed in the cold."
                 $"{leader.Name} strikes at a grey wolf while a scarred wolf circles in"
         )
     | [] -> Error "nobody in the party can fight"
@@ -253,8 +253,9 @@ let private roundTwo (world: World) (combat: Combat) (number: int) (input: strin
             |> roll (Skipped(greyWolf, "dead"))
             |> fun script ->
                 // With nobody else to bite, the wolf only grazes the leader, who must stand for round 3.
+                // It closes the last of the distance as it strikes (Near to Close, as Combat does).
                 let amount = if bitten.Id = leader.Id then 1 else script.World.Characters[bitten.Id].Hp.Current
-                script |> strike scarredWolf bitten.Id 17 amount
+                script |> apply [ ZoneChanged(scarredWolf, Close) ] |> strike scarredWolf bitten.Id 17 amount
             |> fun script ->
                 // The bitten member's turn comes after the wolves': a death save by Core's rules (#26), a 13.
                 if bitten.Id <> leader.Id && script.World.Characters[bitten.Id].Life = Down then
