@@ -338,6 +338,36 @@ let pages =
                   "it needs someone"
           }
 
+          test "Tactical Mind: a Fighter 2's failed check adds 1d10, spending Second Wind only if it then succeeds" {
+              let check = Check("a hard climb", SkillCheck Athletics, Medium, Normal, None)
+              let climb rolls current = run rolls current [ act bramId "Bram climbs" check ]
+              let secondWind = uses bramId Features.Pools.secondWind
+              let plain = climb [ 5 ] party
+
+              let total =
+                  match plain.Rolls with
+                  | [ Checked(_, _, 15, roll, false) ] -> roll.Total
+                  | other -> failtestf "level 1, no Tactical Mind: one failed check, got %A" other
+
+              // d20 5 fails; the d10's 10 turns it, and a use of Second Wind is spent.
+              let turned = climb [ 5; 10 ] level2
+
+              match turned.Rolls with
+              | [ Checked(_, _, 15, roll, true) ] -> Expect.equal roll.Total (total + 10) "the d10 added"
+              | other -> failtestf "expected the failure turned, got %A" other
+
+              Expect.equal (secondWind turned.World) (secondWind level2 - 1) "one use spent"
+
+              // d20 1 with a d10 1 still fails: the roll stands as rolled and the use is kept.
+              let short = climb [ 1 ] level2
+
+              match short.Rolls with
+              | [ Checked(_, _, 15, roll, false) ] -> Expect.equal roll.Total (total - 4) "no boosted total shown"
+              | other -> failtestf "expected one failed check, got %A" other
+
+              Expect.equal (secondWind short.World) (secondWind level2) "kept"
+          }
+
           test "Divine Spark heals a companion and harms a foe, by code's choice" {
               let hurtBram = hurt 6 bramId level2
 

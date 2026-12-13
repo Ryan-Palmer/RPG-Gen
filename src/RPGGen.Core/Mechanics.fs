@@ -82,14 +82,20 @@ let strike (rng: Rng) (world: World) (actor: Character) (target: Character) (wea
 
 /// A check, with a held Bardic Inspiration die (#27): the holder's failed check or saving throw rolls the die and adds
 /// it (`Decide.inspire`; code spends it on the first failure, docs/rules-cuts.md). The roll as it stands after the
-/// die, and the die's end. No die held, or a success: the plain roll, no event, and no extra dice drawn. Shared by the
-/// party's turn and a round page's turns.
+/// die, and the die's end. No die held, or a success: the plain roll, no event, and no extra dice drawn. Then a
+/// Fighter's Tactical Mind (#190, `Decide.tacticalMind`): an ability check that still fails adds 1d10, and spends a
+/// Second Wind use only if it then succeeds. Shared by the party's turn and a round page's turns.
 let rollCheck (rng: Rng) (world: World) (actor: Character) (kind: CheckKind) (difficulty: Difficulty) advantage =
     let roll = Checks.check rng world actor kind difficulty advantage
 
-    match Decide.inspire rng world roll with
-    | Some(raised, events) -> raised, events
-    | None -> roll, []
+    let inspired, spent =
+        match Decide.inspire rng world roll with
+        | Some(raised, events) -> raised, events
+        | None -> roll, []
+
+    match Decide.tacticalMind rng world inspired with
+    | Some(raised, events) -> raised, spent @ events
+    | None -> inspired, spent
 
 /// What a feature use did: its rolls (an `Unrolled` for a use that rolls no d20), its events, and whom it harmed (they
 /// count as attacked on the page).
