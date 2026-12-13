@@ -1949,31 +1949,70 @@ let notebookNote (world: World) (pages: Page list) =
             "\n\nDM NOTES (your own plan, hidden from the players: use it to decide what happens, never quote it):\n"
             + String.concat "\n" lines
 
+/// "a", "a or b", "a, b or c".
+let private anyOf (words: string list) =
+    match List.rev words with
+    | [] -> ""
+    | [ only ] -> only
+    | last :: rest -> String.concat ", " (List.rev rest) + " or " + last
+
 /// What one kind of cost is, and the ops that record it (the fail-forward note's middle). Each is a definition and its
-/// ops, with no sample outcomes: an example in a rule becomes a stock phrase (docs/holly-lessons.md). A step cost
-/// gives the step's own words from the notebook (`step`, Notebook.costStep): the plotter wrote them for this story,
-/// so they cannot restate the failure, which is what the trouble and time costs of round 2 mostly did. The position
-/// and gear words are round 2's, unchanged. A step cost always has its step (Notebook.failCost).
-let failCostWords (step: string option) (cost: FailCost) =
-    match cost, step with
-    | (ClockStep _ | PendingStep), Some step ->
+/// ops, with no sample outcomes: an example in a rule becomes a stock phrase (docs/holly-lessons.md).
+/// - A step cost gives the step's own words from the notebook (`step`, Notebook.costStep): the plotter wrote them
+///   for this story, so they cannot restate the failure. Round 4: the step also has a price, and code names its
+///   kind, the place. In round 3 half of the step pages were omens (a sound, a light, weather) that took nothing.
+///   A step cost always has its step (Notebook.failCost).
+/// - Position is round 2's, word for word, when `worn` is empty. `worn` (Notebook.costConditions) are the
+///   conditions that the last cost pages gave: naming what was repeated stops the repeat (holly-lessons).
+/// - Gear names the things it may take (`things`, from Notebook.costItems, each with its id) and asks for a drop
+///   or a mark, never a loss for good: Rulings.costLimits refuses a DestroyItem on such a page. With nothing to
+///   name (never from Notebook.failCost) the cost is position.
+let failCostWords (step: string option) (things: string list) (worn: Condition list) (cost: FailCost) =
+    let position =
+        let another =
+            match worn |> List.map (fun condition -> $"{condition}") with
+            | [] -> ""
+            | [ only ] -> $" Choose a condition other than {only}, which an earlier failure gave."
+            | several -> $" Choose a condition other than {anyOf several}, which earlier failures gave."
+
+        $"POSITION. Whoever failed ends up in a worse position than before. Record it with AddCondition on them, or with SetFact when no condition fits.{another} This failure does not bring a new enemy."
+
+    match cost, step, things with
+    | (ClockStep _ | PendingStep), Some step, _ ->
         // The plotter's steps are lines, not always sentences: end it, so that the rule after it reads apart.
         let ended = if step.EndsWith '.' || step.EndsWith '!' || step.EndsWith '?' then step else step + "."
 
-        $"SOMETHING ELSE MOVES. While the party fails, this happens: {ended} It happens on this page, where the party sees it or cannot miss its signs. Record what it changes with the ops that fit, and with SetFact when none fits. Add no enemy that it does not name."
-    | LostGear, _ ->
-        "GEAR. Something the party carries is lost, broken or used up. Record it with DestroyItem, TransferItem or SetTag on the item. This failure does not bring a new enemy."
-    | WorsePosition, _
-    | ClockStep _, None
-    | PendingStep, None ->
-        "POSITION. Whoever failed ends up in a worse position than before. Record it with AddCondition on them, or with SetFact when no condition fits. This failure does not bring a new enemy."
+        $"SOMETHING ELSE MOVES. While the party fails, this happens: {ended} It happens on this page, in front of the party, and it makes this place worse for them. Something here that they were using or could fall back on is gone, shut or harder to reach. Record that with SetTag on this place, or with MoveParty when it drives them out, and record the step itself with SetFact when no other op holds it. Add no enemy that it does not name."
+    | LostGear, _, _ :: _ ->
+        $"GEAR. The party drops or damages one thing that it carries, and the thing is {anyOf things}. It is not destroyed. A dropped thing is recorded with TransferItem to here, where it lies until someone picks it up. A damaged thing is recorded with SetTag on the item. This failure does not bring a new enemy."
+    | LostGear, _, []
+    | WorsePosition, _, _
+    | ClockStep _, None, _
+    | PendingStep, None, _ -> position
 
 /// The fail-forward note (#30), appended after the Resolver's request on a turn page where a party member failed a
 /// check or lost a contest. A short per-request note naming the drift (holly-lessons): on the passive set 68% of such
 /// pages changed nothing (docs/evals.md "Failed rolls"). Code names the kind of cost (`cost`, from Notebook.failCost
-/// over the state before the page), so that the costs are spread; `notebook` is that state's. Empty with no cost.
-let failNote (notebook: DmNotebook) (cost: FailCost option) =
+/// over `world`, the state before the page, the story's `pages` and the page's `rolls`), so that the costs are
+/// spread, and what the note may name: the step, the things, the worn conditions. Empty with no cost.
+let failNote (world: World) (pages: Page list) (rolls: RollResult list) (cost: FailCost option) =
     match cost with
     | Some cost ->
-        $"\n\nA ROLL FAILED. The failure stands, and it costs the party this: {failCostWords (Notebook.costStep notebook cost) cost} Do not leave things as they were, and do not close the way forward."
+        let step = Notebook.costStep world.Notebook cost
+
+        let things =
+            Notebook.costItems world pages rolls
+            |> List.map (fun item ->
+                let owner =
+                    match item.Holder with
+                    | HeldBy who ->
+                        world.Characters.TryFind who |> Option.map (fun character -> $"{character.Name}'s ")
+                    | InLocation _
+                    | InContainer _ -> None
+
+                $"""{owner |> Option.defaultValue ""}{item.Name} [{Id.item item.Id}]""")
+
+        let worn = Notebook.costConditions world pages
+
+        $"\n\nA ROLL FAILED. The failure stands, and it costs the party this: {failCostWords step things worn cost} Do not leave things as they were, and do not close the way forward."
     | None -> ""

@@ -290,12 +290,86 @@ module Notebook =
         | WorsePosition
         | LostGear -> None
 
+    /// A gear cost comes only when none of this many costs before it was one (#30 round 4): in a story of 15 pages
+    /// that is two at most. Round 3 took a thing on every third failed roll, about four a story.
+    let gearGap = 6
+
+    /// A condition is not asked for again while one of this many cost pages before gave it (#30 round 4).
+    let conditionGap = 3
+
+    /// The pages that recorded a cost, oldest first.
+    let private costPages (pages: Page list) = pages |> List.filter _.Cost.IsSome
+
+    /// The party members who failed a check or lost a contest among `rolls`, in roll order.
+    let private failers (world: World) (rolls: RollResult list) =
+        rolls
+        |> List.choose (fun roll ->
+            match roll with
+            | Checked(actor, _, _, _, false)
+            | Contested(actor, _, _, _, false) when List.contains actor world.Party -> Some actor
+            | _ -> None)
+        |> List.distinct
+
+    /// The things a gear cost may take on the page after `pages` (#30 round 4), three at most: plain gear in a party
+    /// member's own hands, never a weapon, armour or treasure (a fight needs the first two), and never a thing that
+    /// a cost page already dropped, marked or destroyed, so that no thing is taken twice. Those of whoever failed
+    /// come first. Code names them, and the note offers no other.
+    let costItems (world: World) (pages: Page list) (rolls: RollResult list) : Item list =
+        let taken =
+            costPages pages
+            |> List.collect _.Events
+            |> List.choose (fun event ->
+                match event with
+                | ItemTransferred(id, _)
+                | ItemDestroyed(id, _)
+                | TagSet(Item id, _) -> Some id
+                | _ -> None)
+            |> Set.ofList
+
+        let failed = failers world rolls
+
+        let rank (item: Item) =
+            match item.Holder with
+            | HeldBy who when List.contains who failed -> 0
+            | _ -> 1
+
+        world.Items.Values
+        |> Seq.filter (fun item ->
+            item.Kind.IsGear
+            && not (item.Tags.Contains "destroyed")
+            && not (taken.Contains item.Id)
+            && (match item.Holder with
+                | HeldBy who -> List.contains who world.Party
+                | InLocation _
+                | InContainer _ -> false))
+        |> Seq.sortBy (fun item -> rank item, item.Id)
+        |> Seq.truncate 3
+        |> Seq.toList
+
+    /// The conditions that the last `conditionGap` cost pages put on party members (#30 round 4), in the order of
+    /// the Condition type: the position note asks for another one. Round 3 gave one member Prone on four of twenty
+    /// cost pages.
+    let costConditions (world: World) (pages: Page list) : Condition list =
+        costPages pages
+        |> List.rev
+        |> List.truncate conditionGap
+        |> List.collect _.Events
+        |> List.choose (fun event ->
+            match event with
+            | ConditionAdded(who, condition, _) when List.contains who world.Party -> Some condition
+            | _ -> None)
+        |> List.distinct
+        |> List.sort
+
     /// What a failed roll on the page after `pages` costs the party (#30); `world` is the state before that page and
     /// `rolls` are the page's. None when no party member failed a check or lost a contest (Pacing.failed), and in a
-    /// fight. The kinds come round in order, after the last cost a page recorded (Page.Cost): a step, position, gear.
-    /// The step is the pending complication when the stall nudge left one (its step is already filled, so no clock
-    /// moves twice), else the next step of `costClock`. With no step to give (no notebook, or no clock that may
-    /// move), position and gear take turns. No dice: a story's costs depend only on its pages.
+    /// fight. The kinds come round in order, after the last cost a page recorded (Page.Cost): a step, position, and
+    /// then gear when a gear cost is due, else the step again.
+    /// - The step is the pending complication when the stall nudge left one (its step is already filled, so no clock
+    ///   moves twice), else the next step of `costClock`.
+    /// - Gear is due when none of the last `gearGap` costs was gear and `costItems` has a thing to offer.
+    /// - With no step to give (no notebook, or no clock that may move), the cost is position, and gear when due.
+    /// No dice: a story's costs depend only on its pages.
     let failCost (world: World) (pages: Page list) (rolls: RollResult list) : FailCost option =
         if world.Combat.IsSome || not (Pacing.failed world.Party rolls) then
             None
@@ -305,12 +379,18 @@ module Notebook =
                 | Some _ -> Some PendingStep
                 | None -> costClock world.Notebook |> Option.map ClockStep
 
-            match pages |> List.choose _.Cost |> List.tryLast, step with
-            | Some WorsePosition, _ -> Some LostGear
+            let costs = pages |> List.choose _.Cost
+
+            let gearDue =
+                not (costs |> List.rev |> List.truncate gearGap |> List.contains LostGear)
+                && not (costItems world pages rolls).IsEmpty
+
+            match List.tryLast costs, step with
+            | Some WorsePosition, _ when gearDue -> Some LostGear
             | Some(ClockStep _), _
             | Some PendingStep, _ -> Some WorsePosition
-            | (None | Some LostGear), Some step -> Some step
-            | (None | Some LostGear), None -> Some WorsePosition
+            | (None | Some LostGear | Some WorsePosition), Some step -> Some step
+            | (None | Some LostGear | Some WorsePosition), None -> Some WorsePosition
 
     // ---------- After a page ----------
 

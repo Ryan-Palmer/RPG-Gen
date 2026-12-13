@@ -497,6 +497,35 @@ let dropApplied (world: World) (mechanics: Event list) (ops: Op list) =
     let drop, keep = ops |> List.partition (reason >> Option.isSome)
     keep, drop |> List.map (fun op -> dropped (reason op |> Option.defaultValue "") op)
 
+/// A party member holds the thing, in hand or in something they carry. `seen` stops a loop of containers.
+let rec private partyHolds (world: World) (seen: Set<ItemId>) (holder: Holder) =
+    match holder with
+    | HeldBy who -> List.contains who world.Party
+    | InLocation _ -> false
+    | InContainer container when seen.Contains container -> false
+    | InContainer container ->
+        match world.Items.TryFind container with
+        | Some item -> partyHolds world (seen.Add container) item.Holder
+        | None -> false
+
+/// The reason on a DestroyItem that `costLimits` refuses.
+let costDestroyReason =
+    "a failed roll does not destroy what the party carries: drop it (TransferItem to \"here\") or damage it (SetTag on the item)"
+
+/// What a failed roll's cost may not do (#30 round 4), on a page with a cost (`cost`, Notebook.failCost): it never
+/// destroys a thing the party carries. Round 3's cost pages destroyed about four things a story, more than half of
+/// them weapons and armour. Returns the ops to apply and the refused ones as rejections, so that the repair pass
+/// writes the page again with the thing dropped or damaged. With no cost every op is kept.
+let costLimits (world: World) (cost: FailCost option) (ops: Op list) =
+    let refused op =
+        match cost, op with
+        | Some _, DestroyItem(id, _) ->
+            world.Items.TryFind id |> Option.exists (fun item -> partyHolds world Set.empty item.Holder)
+        | _ -> false
+
+    let refuse, keep = ops |> List.partition refused
+    keep, refuse |> List.map (dropped costDestroyReason)
+
 /// The Resolver's AwardXp on a page where code pays XP by rule (#133): a foe overcome without a fight (by the dice
 /// already, or by a SetAttitude in these ops after a party success). The award would pay twice, so it is dropped. A
 /// completed quest is seen only after the ops (`applyPaying`, #193): the rules may refuse its CompleteQuest.

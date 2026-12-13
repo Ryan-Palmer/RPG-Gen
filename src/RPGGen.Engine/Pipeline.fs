@@ -1101,7 +1101,17 @@ type Attempt =
 /// Results the dice already fixed are code's too (#133, Rulings): ops for what the mechanics applied (a won shove's
 /// Prone, a drunk potion) and an AwardXp on a page where code pays XP are dropped the same way, and foes overcome
 /// without a fight pay their XP after the ops. `before`: the world before the page's mechanics.
-let attempt (context: Decide.Ctx) (before: World) (mechanics: Mechanics.Outcome) (input: string) (raw: Resolution) =
+///
+/// `cost`: what a failed roll on this page costs (#30, Notebook.failCost; None with fail forward off). What a cost may
+/// not do (Rulings.costLimits) is a rule's refusal, so those ops are rejections and call for a repair.
+let attempt
+    (context: Decide.Ctx)
+    (before: World)
+    (mechanics: Mechanics.Outcome)
+    (cost: FailCost option)
+    (input: string)
+    (raw: Resolution)
+    =
     let world, rested = mechanics.World, mechanics.Rested
     let afterRest, restDropped = Mechanics.restTime rested raw.Ops
     let afterFall, fallDropped = Mechanics.fallDamage afterRest
@@ -1110,7 +1120,8 @@ let attempt (context: Decide.Ctx) (before: World) (mechanics: Mechanics.Outcome)
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events priced
     let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
     let time = Decide.pageTime world rested raw.Time
-    let paid = Rulings.applyPaying context before (Evolve.fold world time) mechanics.Rolls ops
+    let allowed, costRefused = Rulings.costLimits world cost ops
+    let paid = Rulings.applyPaying context before (Evolve.fold world time) mechanics.Rolls allowed
     let lateDropped = paid.XpDropped |> List.map _.Op
     let xpDropped = xpDropped @ paid.XpDropped
 
@@ -1119,7 +1130,7 @@ let attempt (context: Decide.Ctx) (before: World) (mechanics: Mechanics.Outcome)
             Ops = ops |> List.filter (fun op -> not (List.contains op lateDropped)) }
       World = paid.World
       Events = time @ paid.Events @ paid.OvercomeXp
-      Rejected = paid.Rejected
+      Rejected = costRefused @ paid.Rejected
       RestDropped = restDropped |> List.map _.Op
       FallDropped = fallDropped |> List.map _.Op
       ShapeDropped = shapeDropped |> List.map _.Op
@@ -1219,7 +1230,7 @@ let private resolveWith
             | Some _ -> ""
             | None ->
                 (if engine.Notebook then Prompts.notebookNote world0 pages else "")
-                + Prompts.failNote world0.Notebook cost
+                + Prompts.failNote world0 pages mechanics.Rolls cost
 
         let prompt =
             Prompts.resolveUser slice1 input actions rollText mechanicsFacts
@@ -1251,7 +1262,7 @@ let private resolveWith
             settle engine mechanics.World actions input undropped1 ct
         // The rest already advanced the clock: the Resolver's AdvanceTime is dropped (attempt); a dropped op does not
         // call for a repair.
-        let first = attempt context world0 mechanics input raw1
+        let first = attempt context world0 mechanics cost input raw1
         span.Tag("rpggen.beat", first.Resolution.Beat)
         span.Tag("rpggen.ops", Json.serialize first.Resolution.Ops)
         span.Tag("rpggen.rejected", Json.serialize first.Rejected)
@@ -1318,7 +1329,7 @@ let private resolveWith
             // A repair that fails keeps the first.
             let kept =
                 match second with
-                | Ok repair -> better first (attempt context world0 mechanics input repair)
+                | Ok repair -> better first (attempt context world0 mechanics cost input repair)
                 | Error _ -> first
 
             let keptRepair = obj.ReferenceEquals(kept, first) |> not

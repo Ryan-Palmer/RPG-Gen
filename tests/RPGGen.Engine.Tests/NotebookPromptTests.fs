@@ -204,30 +204,41 @@ let tests =
           }
 
           test "the fail-forward note is added only when code named a cost" {
-              Expect.equal (Prompts.failNote notebook None) "" "no cost: the request is byte-identical"
+              let state = withNotebook notebook
+              let failure = [ roll mira false ]
+              Expect.equal (Prompts.failNote state (pages 1) failure None) "" "no cost: the request is byte-identical"
 
               Expect.equal
-                  (Prompts.failNote notebook (Some WorsePosition))
+                  (Prompts.failNote state (pages 1) failure (Some WorsePosition))
                   "\n\nA ROLL FAILED. The failure stands, and it costs the party this: POSITION. Whoever failed ends up in a worse position than before. Record it with AddCondition on them, or with SetFact when no condition fits. This failure does not bring a new enemy. Do not leave things as they were, and do not close the way forward."
                   "the position note, word for word as in round 2"
 
               // The cost the pipeline hands over is the one Core names from the state before the page.
               let failed = Notebook.failCost (withNotebook notebook) (pages 1) [ roll mira false ]
               Expect.equal failed (Some(ClockStep 0)) "the first failure moves the clock"
-              Expect.stringContains (Prompts.failNote notebook failed) "this happens: step-two." "and its note names it"
+
+              Expect.stringContains
+                  (Prompts.failNote state (pages 1) failure failed)
+                  "this happens: step-two."
+                  "and its note names it"
+
               Expect.equal (Notebook.failCost (withNotebook notebook) (pages 1) [ roll mira true ]) None "a pass"
               Expect.equal (Notebook.failCost (withNotebook notebook) (pages 1) [ roll tam false ]) None "not the party"
           }
 
           test "the fail-forward note gives a step its own words, and position and gear their ops" {
-              let step = Prompts.failNote notebook (Some(ClockStep 0))
+              let state = withNotebook notebook
+              let failure = [ roll mira false ]
+              let note = Prompts.failNote state (pages 1) failure
+              let step = note (Some(ClockStep 0))
               Expect.stringContains step "SOMETHING ELSE MOVES." "the step cost"
 
               Expect.stringContains
                   step
-                  "this happens: step-two. It happens on this page"
-                  "the clock's next step, ended"
+                  "this happens: step-two. It happens on this page, in front of the party, and it makes this place worse for them."
+                  "the clock's next step, ended, and its price: the place (round 4)"
 
+              Expect.stringContains step "Record that with SetTag on this place" "the price has its op"
               Expect.stringContains step "Add no enemy that it does not name." "the step may name one; nothing else"
               Expect.isFalse (step.Contains "does not bring a new enemy") "which the calm line would contradict"
               Expect.isFalse (step.Contains "step-three") "never the clock's last step, nor any other"
@@ -238,14 +249,25 @@ let tests =
                       Pending = [ Complication(Some "stalled-step!") ] }
 
               Expect.stringContains
-                  (Prompts.failNote stalled (Some PendingStep))
+                  (Prompts.failNote (withNotebook stalled) (pages 1) failure (Some PendingStep))
                   "this happens: stalled-step! It happens"
                   "the pending complication's step, which ends itself"
 
-              let position = Prompts.failNote notebook (Some WorsePosition)
-              let gear = Prompts.failNote notebook (Some LostGear)
+              let position = note (Some WorsePosition)
+              let gear = note (Some LostGear)
               Expect.stringContains position "POSITION." "position"
               Expect.stringContains gear "GEAR." "gear"
+
+              // The things a gear cost may take are code's choice, each with its owner and its id.
+              let offered = Notebook.costItems state (pages 1) failure
+              Expect.isNonEmpty offered "the compass party carries plain gear"
+
+              for item in offered do
+                  Expect.stringContains gear $"{item.Name} [{Id.item item.Id}]" "each thing on offer, with its id"
+
+              Expect.stringContains gear "It is not destroyed." "a drop or a mark, never a loss for good"
+              Expect.isFalse (gear.Contains "DestroyItem") "the op that round 3 used is not named"
+              Expect.isFalse (position.Contains "Choose a condition other than") "no cost page yet: nothing is worn"
 
               for calm in [ position; gear ] do
                   Expect.stringContains calm "This failure does not bring a new enemy." "no enemy on these"
@@ -384,11 +406,32 @@ let tests =
           }
 
           test "the new instructions quote no example phrasing" {
-              let fixed' = [ WorsePosition; LostGear ] |> List.map (Prompts.failCostWords None)
-              let step = Prompts.failCostWords (Some "step-words") (ClockStep 0)
+              let fixed' =
+                  [ Prompts.failCostWords None [] [] WorsePosition
+                    Prompts.failCostWords None [] [ Prone; Frightened ] WorsePosition
+                    Prompts.failCostWords None [ "thing-one [id-one]"; "thing-two [id-two]" ] [] LostGear ]
+
+              let step = Prompts.failCostWords (Some "step-words") [] [] (ClockStep 0)
 
               for words in fixed' do
                   Expect.isFalse (words.Contains ":") "a cost is a definition and its ops: no list of sample outcomes"
+
+              Expect.stringContains
+                  fixed'[1]
+                  "when no condition fits. Choose a condition other than Prone or Frightened, which earlier failures gave. This failure"
+                  "the worn conditions are named, in the order given"
+
+              Expect.stringContains
+                  (Prompts.failCostWords None [] [ Prone ] WorsePosition)
+                  "Choose a condition other than Prone, which an earlier failure gave."
+                  "one worn condition"
+
+              Expect.stringContains fixed'[2] "the thing is thing-one [id-one] or thing-two [id-two]." "the things"
+
+              Expect.equal
+                  (Prompts.failCostWords None [] [] LostGear)
+                  fixed'[0]
+                  "gear with nothing to name is position (Notebook.failCost never asks for it)"
 
               Expect.equal
                   (step.Replace("this happens: step-words.", "").Contains ":")
@@ -396,7 +439,7 @@ let tests =
                   "the step cost's one colon brings the step, which the plotter wrote for this story"
 
               let costs = step :: fixed'
-              Expect.equal (List.distinct costs).Length 3 "three costs, each with its own words"
+              Expect.equal (List.distinct costs).Length 4 "each cost with its own words"
 
               for text in [ Prompts.plotter; Prompts.sceneRule; Prompts.clueRule; Prompts.hinderRule ] @ costs do
                   Expect.isFalse (text.Contains "\"") "no quoted phrase to copy (docs/holly-lessons.md)"

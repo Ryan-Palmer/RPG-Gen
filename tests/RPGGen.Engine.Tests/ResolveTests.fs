@@ -80,7 +80,7 @@ let private attempt context (world: World) (rested: bool) raw =
           Attacked = Set.empty
           Rested = rested }
 
-    Pipeline.attempt context world mechanics "" raw
+    Pipeline.attempt context world mechanics None "" raw
 
 [<Tests>]
 let tests =
@@ -148,6 +148,31 @@ let tests =
                       1.0
 
               Expect.equal timings["falldropped"] 1.0 "the count marker"
+          }
+
+          test "on a page with a cost a DestroyItem of carried gear is rejected, so the repair pass rewrites it (#30)" {
+              let mira = CharacterId "mira"
+              let carried = world.Items.Values |> Seq.find (fun item -> item.Holder = HeldBy mira)
+              let destroy = DestroyItem(carried.Id, "lost to the tide")
+              let fact = SetFact("tide", "in")
+
+              let mechanics: Mechanics.Outcome =
+                  { World = world
+                    Rolls = []
+                    Events = []
+                    Attacked = Set.empty
+                    Rested = false }
+
+              let costly = Pipeline.attempt (context ()) world mechanics (Some LostGear) "" (answer [ destroy; fact ])
+
+              Expect.equal costly.Resolution.Ops [ destroy; fact ] "both were requested"
+              Expect.equal (costly.Rejected |> List.map _.Op) [ destroy ] "the destroy is a rejection: a repair follows"
+              Expect.isFalse (costly.Events |> List.exists _.IsItemDestroyed) "and nothing is destroyed"
+              Expect.isTrue (costly.Events |> List.exists _.IsFactSet) "the rest is applied"
+
+              let free = Pipeline.attempt (context ()) world mechanics None "" (answer [ destroy; fact ])
+              Expect.isEmpty free.Rejected "with no cost the op is the Resolver's to make"
+              Expect.isTrue (free.Events |> List.exists _.IsItemDestroyed) "and it is applied"
           }
 
           test "a MoveParty to where the party is is dropped: neither requested nor rejected, counted as shapedropped" {

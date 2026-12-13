@@ -817,6 +817,179 @@ let tests =
               Expect.equal (Notebook.failCost world pages [ check tam false ]) None "someone else's failure"
           }
 
+          test "gear comes only when it is due: after gearGap other costs, and with a thing to take (round 4)" {
+              let failure = [ check miraId false ]
+
+              // Each earlier turn page: the cost it recorded and its events.
+              let costOn (plotted: DmNotebook) (earlier: (FailCost * Event list) list) =
+                  let pages =
+                      story
+                          plotted
+                          [ for index, (_, events) in List.indexed earlier -> events, $"Page {index} of its own." ]
+                      |> List.mapi (fun index page ->
+                          if index = 0 then
+                              page
+                          else
+                              { page with
+                                  Cost = Some(fst earlier[index - 1]) })
+
+                  Notebook.failCost (Evolve.ofPages pages) pages failure
+
+              let plain (costs: FailCost list) = costs |> List.map (fun cost -> cost, [])
+              let step = ClockStep 0
+              let opened = [ step; WorsePosition; LostGear ]
+
+              Expect.equal
+                  (costOn notebook (plain (opened @ [ step; WorsePosition ])))
+                  (Some step)
+                  "gear is not due after position: the step again"
+
+              Expect.equal
+                  (costOn notebook (plain (opened @ [ step; WorsePosition; step; WorsePosition ])))
+                  (Some step)
+                  "nor four costs on"
+
+              Expect.equal
+                  (costOn notebook (plain (opened @ [ step; WorsePosition; step; WorsePosition; step; WorsePosition ])))
+                  (Some LostGear)
+                  "gearGap costs on, after position: gear"
+
+              let bare = DmNotebook.Empty
+
+              Expect.equal
+                  (costOn bare (plain [ WorsePosition; LostGear; WorsePosition ]))
+                  (Some WorsePosition)
+                  "no step and no gear due: position again (its note asks for another condition)"
+
+              Expect.equal
+                  (costOn bare (plain ([ WorsePosition; LostGear ] @ List.replicate Notebook.gearGap WorsePosition)))
+                  (Some LostGear)
+                  "then gear"
+
+              // Nothing to take: every plain thing the party carries was already marked by a cost page.
+              let world = Evolve.fold Evolve.empty setupEvents
+
+              let marked =
+                  world.Items.Values
+                  |> Seq.filter (fun item -> item.Kind.IsGear)
+                  |> Seq.map (fun item -> TagSet(Item item.Id, "wet"))
+                  |> Seq.toList
+
+              Expect.isNonEmpty marked "the party carries plain gear"
+              Expect.equal (costOn notebook [ WorsePosition, marked ]) (Some step) "nothing to take: the step"
+              Expect.equal (costOn bare [ WorsePosition, marked ]) (Some WorsePosition) "nothing to take, no step"
+          }
+
+          test "the things a gear cost may take: plain gear in the party's hands, never one taken before (round 4)" {
+              let world = Evolve.fold Evolve.empty setupEvents
+              let opening = story notebook []
+              let offered = Notebook.costItems world opening [ check miraId false ]
+              Expect.isNonEmpty offered "something to offer"
+              Expect.isLessThanOrEqual offered.Length 3 "three at most"
+
+              for item in offered do
+                  Expect.isTrue item.Kind.IsGear "never a weapon, armour or treasure"
+
+                  Expect.isTrue
+                      (match item.Holder with
+                       | HeldBy who -> List.contains who world.Party
+                       | InLocation _
+                       | InContainer _ -> false)
+                      "in a party member's own hands"
+
+              let own (who: CharacterId) (item: Item) = item.Holder = HeldBy who
+
+              for who in world.Party do
+                  let first = Notebook.costItems world opening [ check who false ]
+
+                  if first |> List.exists (own who) then
+                      Expect.isTrue (own who first.Head) "the things of whoever failed come first"
+
+              // A thing that a cost page dropped is not offered again, even when it is back in hand.
+              let dropped = offered.Head
+
+              let later =
+                  story notebook [ [ ItemTransferred(dropped.Id, InLocation world.PartyLocation) ], "It falls." ]
+                  |> List.mapi (fun index page -> if index = 1 then { page with Cost = Some LostGear } else page)
+
+              let again = Notebook.costItems world later [ check miraId false ]
+              Expect.isFalse (again |> List.exists (fun item -> item.Id = dropped.Id)) "no thing is taken twice"
+
+              // The same event on a page with no cost is the party's own doing.
+              let own' =
+                  story notebook [ [ ItemTransferred(dropped.Id, InLocation world.PartyLocation) ], "It falls." ]
+
+              Expect.equal
+                  (Notebook.costItems world own' [ check miraId false ])
+                  offered
+                  "not a cost page: still offered"
+          }
+
+          test "the conditions the last cost pages gave are named, and no older ones (round 4)" {
+              let world = Evolve.fold Evolve.empty setupEvents
+
+              let pagesOf (turns: (FailCost option * Event list) list) =
+                  story notebook [ for index, (_, events) in List.indexed turns -> events, $"Page {index} of its own." ]
+                  |> List.mapi (fun index page ->
+                      if index = 0 then
+                          page
+                      else
+                          { page with
+                              Cost = fst turns[index - 1] })
+
+              let prone = [ ConditionAdded(miraId, Prone, None) ]
+              let frightened = [ ConditionAdded(miraId, Frightened, None) ]
+
+              Expect.equal (Notebook.costConditions world (pagesOf [])) [] "no cost page yet"
+
+              Expect.equal
+                  (Notebook.costConditions world (pagesOf [ Some WorsePosition, prone; None, frightened ]))
+                  [ Prone ]
+                  "a cost page's condition; a page with no cost gives none"
+
+              Expect.equal
+                  (Notebook.costConditions
+                      world
+                      (pagesOf [ Some WorsePosition, prone; Some(ClockStep 0), frightened; Some LostGear, [] ]))
+                  [ Frightened; Prone ]
+                  "the last conditionGap cost pages, in the type's order"
+
+              Expect.equal
+                  (Notebook.costConditions
+                      world
+                      (pagesOf
+                          [ Some WorsePosition, prone
+                            Some(ClockStep 0), frightened
+                            Some LostGear, []
+                            Some WorsePosition, [ ConditionAdded(tam, Restrained, None) ] ]))
+                  [ Frightened ]
+                  "Prone is four cost pages back: free again; someone else's condition is not the party's"
+          }
+
+          test "a failed roll's cost never destroys what the party carries (round 4)" {
+              let world = Evolve.fold Evolve.empty setupEvents
+              let carried = world.Items.Values |> Seq.find (fun item -> item.Holder = HeldBy miraId)
+              let destroy = DestroyItem(carried.Id, "swept away")
+              let other = SetFact("tide", "in")
+
+              let kept, refused = Rulings.costLimits world (Some LostGear) [ destroy; other ]
+              Expect.equal kept [ other ] "the other op is applied"
+              Expect.equal (refused |> List.map _.Op) [ destroy ] "the destroy is refused"
+              Expect.equal (refused |> List.collect _.Errors) [ Rulings.costDestroyReason ] "with the way out"
+
+              for cost in [ ClockStep 0; PendingStep; WorsePosition ] do
+                  Expect.equal (Rulings.costLimits world (Some cost) [ destroy ] |> fst) [] "on every kind of cost page"
+
+              Expect.equal
+                  (Rulings.costLimits world None [ destroy; other ])
+                  ([ destroy; other ], [])
+                  "no cost: untouched"
+
+              // A thing that lies in the place is not the party's.
+              let lying = Evolve.fold world [ ItemTransferred(carried.Id, InLocation world.PartyLocation) ]
+              Expect.equal (Rulings.costLimits lying (Some LostGear) [ destroy ] |> fst) [ destroy ] "not carried: kept"
+          }
+
           test "a cost that names a step always has its words, and they are the step the plot step fills" {
               let stalled =
                   { notebook with
