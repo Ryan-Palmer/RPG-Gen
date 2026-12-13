@@ -69,11 +69,6 @@ let contestCondition (loser: Character) (intent: string) =
 /// the target escapes" (docs/rules-cuts.md). Untimed, it would stay to the end of the story (#131).
 let grappleMinutes = 1
 
-/// Code's events for a contest the actor won (#133): the loser of a won shove falls Prone, the loser of a won grapple
-/// is Grappled for `grappleMinutes`. Only an Athletics contest counts (a shove or grapple is Athletics against
-/// Athletics or Acrobatics); nothing if the loser is not up or already has the condition, or if both are in the party
-/// (a hand up a cliff is not a grapple: `20261210-154227-long-chron`, compass-long seed 2, page 2). A won escape
-/// grapples nobody (#166); freeing the actor is left to the Resolver.
 /// The condition a contest effect (the contest question's answer, #181) puts on the loser.
 let effectCondition =
     function
@@ -82,7 +77,12 @@ let effectCondition =
     | PushAway
     | NoHold -> None
 
-/// `contestWon` with the contest question's answer (#181): the answer's effect when there is one, else the words'.
+/// Code's events for a contest the actor won (#133): the loser of a won shove falls Prone, the loser of a won grapple
+/// is Grappled for `grappleMinutes`. Only an Athletics contest counts (a shove or grapple is Athletics against
+/// Athletics or Acrobatics); nothing if the loser is not up or already has the condition, or if both are in the party
+/// (a hand up a cliff is not a grapple: `20261210-154227-long-chron`, compass-long seed 2, page 2). A won escape
+/// grapples nobody (#166); freeing the actor is left to the Resolver. With the contest question's answer (#181), the
+/// answer's effect when there is one, else the words'.
 let contestWonWith (answer: RulingAnswer option) (world: World) (intent: string) (check: CheckKind) (roll: RollResult) =
     match check, roll with
     | SkillCheck Athletics, Contested(actorId, _, loserId, _, true) when
@@ -103,10 +103,8 @@ let contestWonWith (answer: RulingAnswer option) (world: World) (intent: string)
         | _ -> []
     | _ -> []
 
-let contestWon world intent check roll = contestWonWith None world intent check roll
-
 /// Whether the contest question is asked for this action (#181): an Athletics contest (a shove or grapple is Athletics)
-/// against someone here who is up, not between two party members (`contestWon`'s own guards, before the dice). The
+/// against someone here who is up, not between two party members (`contestWonWith`'s own guards, before the dice). The
 /// actor and the loser to be if the actor wins.
 let contestAsked (world: World) (action: PlannedAction) =
     match action.Kind with
@@ -156,11 +154,6 @@ let potionHealing (item: Item) =
     elif name.Contains "greater" then Some Greater
     else Some Light
 
-/// A drunk healing potion (#133): when the act's words drink a potion and the actor holds an SRD healing potion (one
-/// item, not a stack: there is no event for a smaller stack), code heals the actor by its dice and uses it up. A
-/// Greater potion is chosen when the words say "greater", else a plain one first. A drinker at full HP rolls nothing.
-/// Not when the words name someone else here (a potion given to another to drink), nor when they deny the drink or ask
-/// about it ("he will not drink it yet", "is it safe to drink?", #168).
 /// The SRD healing potions the actor holds that code can use up (one item, not a stack), each with its size.
 let healingPotions (world: World) (actor: Character) =
     world.Items.Values
@@ -201,7 +194,12 @@ let drinkAsked (world: World) (action: PlannedAction) =
             |> Option.map (fun (item, _) -> actor, item))
     | _ -> None
 
-/// `drink` with the drink question's answer (#181): YES drinks, NO does not; without one, the words decide.
+/// A drunk healing potion (#133): when the act's words drink a potion and the actor holds an SRD healing potion (one
+/// item, not a stack: there is no event for a smaller stack), code heals the actor by its dice and uses it up. A
+/// Greater potion is chosen when the words say "greater", else a plain one first. A drinker at full HP rolls nothing.
+/// Not when the words name someone else here (a potion given to another to drink), nor when they deny the drink or ask
+/// about it ("he will not drink it yet", "is it safe to drink?", #168). With the drink question's answer (#181): YES
+/// drinks, NO does not; without one, the words decide.
 let drinkWith (answer: RulingAnswer option) (rng: Rng) (world: World) (actor: Character) (intent: string) =
     let wantsGreater = intent.ToLowerInvariant().Contains "greater"
 
@@ -235,8 +233,6 @@ let drinkWith (answer: RulingAnswer option) (rng: Rng) (world: World) (actor: Ch
             | _ -> []
 
         healing @ [ ItemDestroyed(item.Id, drunkReason) ]
-
-let drink rng world actor intent = drinkWith None rng world actor intent
 
 // ---------- the focused questions' verdicts (#181) ----------
 

@@ -57,10 +57,6 @@ type ObstacleId = ObstacleId of string
 [<Struct>]
 type MemberId = MemberId of string
 
-/// A foe in the fight who can act this round.
-[<Struct>]
-type FoeId = FoeId of string
-
 /// A combatant on the other side from whoever gives the order, still standing in the fight.
 [<Struct>]
 type TargetId = TargetId of string
@@ -68,10 +64,6 @@ type TargetId = TargetId of string
 /// An exit from the party's place, as the players see it (never a hidden one): the id of the place it leads to.
 [<Struct>]
 type ExitId = ExitId of string
-
-/// The name of one of this fight's foes' stat-block attack lines ("Bite", "Scimitar").
-[<Struct>]
-type AttackName = AttackName of string
 
 /// Anyone in the fight's order who is here and not dead, on either side: whom a spell may be aimed at (a foe, an ally
 /// to heal, the caster).
@@ -149,18 +141,9 @@ module Id =
     let location (LocationId id) = id
     let quest (QuestId id) = id
     let ofMember (MemberId id) = CharacterId id
-    let ofFoe (FoeId id) = CharacterId id
     let ofTarget (TargetId id) = CharacterId id
     let ofExit (ExitId id) = LocationId id
-    let attackName (AttackName name) = name
     let obstacle (ObstacleId id) = id
     let ofFighter (FighterId id) = CharacterId id
     let feature (FeatureId key) = key
     let spell (SpellId key) = key
-
-    let entity =
-        function
-        | Character(CharacterId id)
-        | Item(ItemId id)
-        | Location(LocationId id)
-        | Quest(QuestId id) -> id

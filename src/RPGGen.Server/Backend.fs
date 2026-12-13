@@ -103,8 +103,3 @@ let liveWith (pacing: bool) (failForward: bool) (memo: Recall.Shelf option) =
       Chronicle = Pipeline.chronicle engine },
     (if pacing then Some(Pipeline.plotter engine) else None),
     recaller
-
-/// The real pipeline against LM Studio; pacing, fail forward and retrieval off.
-let live () =
-    let backend, _, _ = liveWith false false None
-    backend

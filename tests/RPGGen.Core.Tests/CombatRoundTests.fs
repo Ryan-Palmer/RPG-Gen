@@ -666,11 +666,6 @@ let private roundTests =
                   (Combat.targets current combat FoeSide)
                   [ miraId ]
                   "the downed are no target while Mira stands (D2)"
-
-              Expect.equal
-                  (Combat.attackNames current combat)
-                  [ "Bite"; "Shortsword"; "Longbow" ]
-                  "the wolves share Bite"
           }
 
           property "one combatant's extra d20 moves nobody else's dice" genSeed

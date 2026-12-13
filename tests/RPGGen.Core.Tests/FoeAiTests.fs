@@ -85,7 +85,7 @@ let private dice (rolls: (CharacterId * int list) list) =
 /// A stream that fails if it is drawn from.
 let private noDraw: Rng = { Next = fun _ -> failtest "no draw expected" }
 
-/// The page's real streams, as `playRound` builds them.
+/// The page's real streams, as `playRoundWith` builds them.
 let private seeded (seed: uint64) (current: World) = Combat.streams seed 4 (combatOf current)
 
 let private targetOf (order: PlannedAction) =
@@ -356,7 +356,7 @@ let private moraleTests =
               let before = bandits Near
               let after = before |> hurt banditId 5 // 11 HP: half or fewer
 
-              let rolls, events = Combat.morale (dice [ banditId, [ 2 ] ]) before after
+              let rolls, events = Combat.moraleWith None (dice [ banditId, [ 2 ] ]) before after
 
               match rolls with
               | [ Checked(who, SavingThrow Wisdom, 10, _, false) ] -> Expect.equal who banditId "the bandit's save"
@@ -373,10 +373,10 @@ let private moraleTests =
               let before = bandits Close
               let after = before |> hurt banditId 5
 
-              let _, yielded = Combat.morale (dice [ banditId, [ 2; 1 ] ]) before after
+              let _, yielded = Combat.moraleWith None (dice [ banditId, [ 2; 1 ] ]) before after
               Expect.equal yielded [ AttitudeChanged(banditId, Indifferent) ] "a 1 or 2 of 3: yields"
 
-              let _, ran = Combat.morale (dice [ banditId, [ 2; 3 ] ]) before after
+              let _, ran = Combat.moraleWith None (dice [ banditId, [ 2; 3 ] ]) before after
               Expect.equal ran [ CombatantLeft(banditId, LeftHow.Fled); CharacterMoved(banditId, cave) ] "a 3: runs"
           }
 
@@ -385,7 +385,7 @@ let private moraleTests =
               let before = arena |> fighting [ party miraId 20; foe banditId 10 Close ] |> hurt banditId 7
               let after = before |> hurt banditId 4 |> downed miraId
 
-              let rolls, events = Combat.morale (fun _ -> noDraw) before after
+              let rolls, events = Combat.moraleWith None (fun _ -> noDraw) before after
               Expect.isEmpty rolls "no save"
               Expect.isEmpty events "the bandit neither yields nor flees"
 
@@ -394,7 +394,7 @@ let private moraleTests =
                   Expect.equal who miraId "Mira is stabilised"
               | other -> failtestf "PartyFell with Mira stabilised, got %A" other
 
-              let rolls, _ = Combat.morale (dice [ banditId, [ 2; 1 ] ]) before (before |> hurt banditId 4)
+              let rolls, _ = Combat.moraleWith None (dice [ banditId, [ 2; 1 ] ]) before (before |> hurt banditId 4)
               Expect.equal rolls.Length 1 "with Mira standing, the same blow still asks for a save"
           }
 
@@ -402,11 +402,11 @@ let private moraleTests =
               let before = bandits Near
               let after = before |> hurt banditId 5
 
-              let rolls, events = Combat.morale (dice [ banditId, [ 20 ] ]) before after
+              let rolls, events = Combat.moraleWith None (dice [ banditId, [ 20 ] ]) before after
               Expect.equal rolls.Length 1 "one save"
               Expect.isEmpty events "it holds"
 
-              let rolls, events = Combat.morale (dice [ banditId, [ 1 ] ]) after (after |> hurt banditId 4)
+              let rolls, events = Combat.moraleWith None (dice [ banditId, [ 1 ] ]) after (after |> hurt banditId 4)
               Expect.isEmpty rolls "no trigger this round: no save"
               Expect.isEmpty events "nothing"
           }
@@ -456,7 +456,7 @@ let private moraleTests =
 
               // `morale` is no difficulty: the same as Normal.
               let before = bandits Near
-              let rolls, _ = Combat.morale (dice [ banditId, [ 20 ] ]) before (before |> hurt banditId 5)
+              let rolls, _ = Combat.moraleWith None (dice [ banditId, [ 20 ] ]) before (before |> hurt banditId 5)
               Expect.equal rolls.Length 1 "morale: half HP"
           }
 
@@ -490,7 +490,7 @@ let private moraleTests =
 
               let after = Evolve.fold before (Decide.damage before.Characters[captainId] 200 Slashing "a blade")
 
-              let rolls, events = Combat.morale (dice [ banditId, [ 20 ]; guardId, [ 1 ] ]) before after
+              let rolls, events = Combat.moraleWith None (dice [ banditId, [ 20 ]; guardId, [ 1 ] ]) before after
 
               Expect.equal
                   (rolls
@@ -515,7 +515,7 @@ let private moraleTests =
               let before = shut |> fighting [ party miraId 20; foe wolfId 10 Close ]
               let after = before |> hurt wolfId 3
 
-              let rolls, events = Combat.morale (dice [ wolfId, [ 1 ] ]) before after
+              let rolls, events = Combat.moraleWith None (dice [ wolfId, [ 1 ] ]) before after
               Expect.equal rolls.Length 1 "it checks"
               Expect.isEmpty events "and stays"
           }
@@ -612,7 +612,7 @@ let private pageOf (number: int) (play: RoundPlay) : Page =
       Audio = None
       Timings = Map.empty }
 
-/// The record of one fight played by `playRound` and `close` alone: each page's broken invariants, every event, and
+/// The record of one fight played by `playRoundWith` and `close` alone: each page's broken invariants, every event, and
 /// the ending (None if it ran past 12 rounds).
 type private Fought =
     { Broken: string list
@@ -647,7 +647,7 @@ let rec private fight seed (page: int) (current: World) (foes: (CharacterId * Zo
                     ) })
         | None -> []
 
-    match Combat.playRound seed page current foes lastRound strikes with
+    match Combat.playRoundWith None seed page current foes lastRound strikes with
     | None -> fought
     | Some play ->
         let record = pageOf page play
@@ -743,7 +743,7 @@ let private determinismTests =
                         foe ogreId 9 Close
                         foe zombieId 8 Close ]
 
-              let play seed = Combat.playRound seed 4 current [] [] [] |> Option.get
+              let play seed = Combat.playRoundWith None seed 4 current [] [] [] |> Option.get
 
               let first = play 7UL
               Expect.equal (play 7UL) first "a replay is identical"

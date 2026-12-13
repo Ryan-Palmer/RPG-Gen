@@ -619,7 +619,6 @@ let overall (runs: StoryRun list) =
            Defaulted = ratio (sum _.Defaulted) (sum _.PartyTurns)
            FoeTurns = sum _.FoeTurns
            FoeFallbacks = recorded _.FoeFallbacks |> Option.map (fun hits -> ratio hits (sum _.FoeTurns))
-           TacticianFailures = recorded _.TacticianFailures |> Option.map (fun hits -> ratio hits (sum _.RoundPages))
            HarmDropped =
             recorded _.HarmDropped |> Option.map (fun count -> float count / float (max 1 (sum _.RoundPages)))
            XpDropped = recorded _.XpDropped |> Option.map (fun count -> float count / float (max 1 (sum _.RoundPages)))

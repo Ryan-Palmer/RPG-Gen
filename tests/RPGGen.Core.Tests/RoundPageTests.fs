@@ -58,7 +58,7 @@ let private pageOf (number: int) (play: RoundPlay) : Page =
 
 let private roundOne (seed: uint64) (current: World) (actions: PlannedAction list) =
     let foes = Combat.partyAttacks seed 3 current actions |> Combat.startingFoes current
-    Combat.playRound seed 3 current foes [] actions
+    Combat.playRoundWith None seed 3 current foes [] actions
 
 let private kill id (current: World) =
     { current with
@@ -152,7 +152,9 @@ let startTests =
           }
 
           test "no fight and no foes: no round to play" {
-              Expect.isNone (Combat.playRound 7UL 3 arena [] [] [ miraStrikes wolfId "wolf" ]) "nothing to play"
+              Expect.isNone
+                  (Combat.playRoundWith None 7UL 3 arena [] [] [ miraStrikes wolfId "wolf" ])
+                  "nothing to play"
           } ]
 
 let roundTests =
@@ -211,7 +213,7 @@ let roundTests =
 
               match after.Combat with
               | Some fight when fight.Round = 2 ->
-                  let two = Combat.playRound 11UL 4 after [] one.Orders [] |> Option.get
+                  let two = Combat.playRoundWith None 11UL 4 after [] one.Orders [] |> Option.get
                   Expect.equal two.Round 2 "round 2"
                   Expect.isFalse (two.Outcome.Events |> List.exists _.IsFightBegan) "no second start"
 
@@ -366,7 +368,7 @@ let private roundTwo (seed: uint64) (orders: PlannedAction list) =
         |> List.fold (fun current id -> current |> fresh id |> rested id) first.Outcome.World
 
     let next = Evolve.fold ready [ RoundBegan 2 ]
-    Combat.playRound seed 4 next [] first.Orders orders |> Option.get
+    Combat.playRoundWith None seed 4 next [] first.Orders orders |> Option.get
 
 let private flees actor = act actor "runs for the cave" (Flee cave)
 
@@ -495,13 +497,13 @@ let endingTests =
                       (one.Outcome.World |> fresh miraId |> fresh bramId |> fresh wolfId |> fresh greyId)
                       [ AttitudeChanged(greyId, Indifferent); RoundBegan 2 ]
 
-              let two = Combat.playRound 11UL 4 ready [] [] [] |> Option.get
+              let two = Combat.playRoundWith None 11UL 4 ready [] [] [] |> Option.get
               Expect.contains two.Outcome.Rolls (Skipped(greyId, "yielded")) "no turn"
               Expect.isFalse (two.Orders |> List.exists (fun order -> order.Actor = greyId)) "no default order"
               Expect.isFalse (Combat.targets ready (two.Fight) PartySide |> List.contains greyId) "no target"
 
               let lastRound = [ act miraId "Mira stabs the Grey Wolf" (Attack(greyId, swordOf miraId arena)) ]
-              let again = Combat.playRound 11UL 4 ready [] lastRound [] |> Option.get
+              let again = Combat.playRoundWith None 11UL 4 ready [] lastRound [] |> Option.get
 
               Expect.isFalse
                   (again.Orders |> List.exists (fun order -> order.Kind = Attack(greyId, swordOf miraId arena)))
@@ -626,7 +628,7 @@ let ambushTests =
           test "the next page plays round 1 of the ambush" {
               let events, _ = Combat.ambush 11UL 5 arena [ StartFight([ wolfId; greyId ], true, "ambush") ]
               let begun = Evolve.fold arena events
-              let one = Combat.playRound 11UL 6 begun [] [] [] |> Option.get
+              let one = Combat.playRoundWith None 11UL 6 begun [] [] [] |> Option.get
               Expect.equal one.Round 1 "round 1"
               Expect.isFalse (one.Outcome.Events |> List.exists _.IsFightBegan) "no second start"
               Expect.isEmpty (Invariants.checkPage begun (pageOf 6 one)) "the page is sound"

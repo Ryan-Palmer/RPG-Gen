@@ -828,28 +828,22 @@ let hooks =
                   (ClassFeatures.sneakAttackApplies alone (who "mira" stunned) (who "wolf" stunned) swordData Advantage)
                   "Advantage with no Disadvantage anywhere"
 
-              let extra, events = Decide.sneakAttack (Rng.fixedRolls [ 3 ]) world mira (Some sword) (hit Normal false)
-              Expect.equal extra 3 "1d6"
+              Expect.equal
+                  (Decide.sneakAttack (Rng.fixedRolls [ 3 ]) world mira (Some sword) (hit Normal false))
+                  3
+                  "1d6"
 
-              Expect.isTrue
-                  (events
-                   |> List.exists (function
-                       | Damaged(target, 3, Piercing, _, _) -> target = wolf.Id
-                       | _ -> false))
-                  "piercing, like the sword"
-
-              let critical, _ = Decide.sneakAttack (Rng.fixedRolls [ 3 ]) world mira (Some sword) (hit Normal true)
-              Expect.equal critical 6 "2d6 on a Critical Hit"
+              Expect.equal
+                  (Decide.sneakAttack (Rng.fixedRolls [ 3 ]) world mira (Some sword) (hit Normal true))
+                  6
+                  "2d6 on a Critical Hit"
 
               Expect.equal
                   (Decide.sneakAttack (Rng.fixedRolls []) alone mira (Some sword) (hit Normal false))
-                  (0, [])
+                  0
                   "no dice when it does not apply"
 
-              Expect.equal
-                  (Decide.sneakAttack (Rng.fixedRolls []) world mira None (hit Normal false))
-                  (0, [])
-                  "nor unarmed"
+              Expect.equal (Decide.sneakAttack (Rng.fixedRolls []) world mira None (hit Normal false)) 0 "nor unarmed"
           }
 
           test "Tactical Mind adds 1d10 to a failed ability check, spending Second Wind only if it then succeeds" {

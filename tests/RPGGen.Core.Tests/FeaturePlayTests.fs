@@ -338,6 +338,74 @@ let pages =
                   "it needs someone"
           }
 
+          test "Tactical Mind: a Fighter 2's failed check adds 1d10, spending Second Wind only if it then succeeds" {
+              let check = Check("a hard climb", SkillCheck Athletics, Medium, Normal, None)
+              let climb rolls current = run rolls current [ act bramId "Bram climbs" check ]
+              let secondWind = uses bramId Features.Pools.secondWind
+              let plain = climb [ 5 ] party
+
+              let total =
+                  match plain.Rolls with
+                  | [ Checked(_, _, 15, roll, false) ] -> roll.Total
+                  | other -> failtestf "level 1, no Tactical Mind: one failed check, got %A" other
+
+              // d20 5 fails; the d10's 10 turns it, and a use of Second Wind is spent.
+              let turned = climb [ 5; 10 ] level2
+
+              match turned.Rolls with
+              | [ Checked(_, _, 15, roll, true) ] -> Expect.equal roll.Total (total + 10) "the d10 added"
+              | other -> failtestf "expected the failure turned, got %A" other
+
+              Expect.equal (secondWind turned.World) (secondWind level2 - 1) "one use spent"
+              Expect.isEmpty (Invariants.check level2 turned.World) "the world's invariants hold"
+
+              // d20 1 with a d10 1 still fails: the roll stands as rolled and the use is kept.
+              let short = climb [ 1 ] level2
+
+              match short.Rolls with
+              | [ Checked(_, _, 15, roll, false) ] -> Expect.equal roll.Total (total - 4) "no boosted total shown"
+              | other -> failtestf "expected one failed check, got %A" other
+
+              Expect.equal (secondWind short.World) (secondWind level2) "kept"
+          }
+
+          test "Uncanny Metabolism: a Monk 2 who spent Focus regains it and heals as a fight begins" {
+              let ambush current =
+                  let events, _ = Combat.ambush 11UL 5 current [ StartFight([ wolfId ], false, "the wolf leaps") ]
+                  events, Evolve.fold current events
+
+              let focus = uses kai Features.Pools.focusPoints
+              let spent = hurt 5 kai (Evolve.fold level2 [ ResourceSet(kai, Features.Pools.focusPoints, 0) ])
+              let events, begun = ambush spent
+              Expect.isTrue begun.Combat.IsSome "the fight began"
+              Expect.equal (focus begun) (focus level2) "Focus back"
+              Expect.isGreaterThan (who kai begun).Hp.Current (who kai spent).Hp.Current "healed"
+              Expect.equal (uses kai Features.Pools.uncannyMetabolism begun) 0 "once per Long Rest"
+
+              let fresh, _ = ambush level2
+              Expect.equal fresh.Length 1 "no Focus spent: only the FightBegan"
+              Expect.isTrue (events.Length > 1) "the heal follows the FightBegan"
+
+              // The usual start: a round page's first round, with initiative rolled on the page.
+              let page = Combat.playRoundWith None 11UL 5 spent [ wolfId, Near ] [] [] |> Option.get
+
+              Expect.contains
+                  page.Outcome.Events
+                  (ResourceSet(kai, Features.Pools.focusPoints, focus level2))
+                  "Focus back on round 1"
+
+              Expect.isTrue
+                  (page.Outcome.Events
+                   |> List.exists (function
+                       | Healed(who', _, _) -> who' = kai
+                       | _ -> false))
+                  "and Kai healed"
+
+              Expect.equal (uses kai Features.Pools.uncannyMetabolism page.Outcome.World) 0 "the use spent"
+              Expect.isEmpty (Invariants.check spent page.Outcome.World) "the world's invariants hold"
+              Expect.isEmpty (Invariants.check spent begun) "on the ambush too"
+          }
+
           test "Divine Spark heals a companion and harms a foe, by code's choice" {
               let hurtBram = hurt 6 bramId level2
 

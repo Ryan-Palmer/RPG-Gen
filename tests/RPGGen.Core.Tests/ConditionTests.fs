@@ -194,7 +194,8 @@ let private fightEndTests =
               let poisoned, _ = apply (fightAt Far) [ AddCondition(miraId, Poisoned, Some 1) ]
 
               let play =
-                  Combat.playRound
+                  Combat.playRoundWith
+                      None
                       11UL
                       4
                       (poisoned |> onRound 2)
@@ -214,7 +215,8 @@ let private fightEndTests =
               let poisoned, _ = apply fight [ AddCondition(miraId, Poisoned, Some 1) ]
 
               let play =
-                  Combat.playRound
+                  Combat.playRoundWith
+                      None
                       11UL
                       4
                       (poisoned |> onRound 2)

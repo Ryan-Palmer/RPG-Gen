@@ -210,7 +210,9 @@ let tests =
                   (Skipped(miraId, "stable"))
                   "stabilised before her turn, she makes no save"
 
-              Expect.isEmpty (Decide.stabilise world (bram' world) "" outside.Rolls.Head) "nobody dying: nothing"
+              Expect.isEmpty
+                  (Decide.stabiliseWith None world (bram' world) "" outside.Rolls.Head)
+                  "nobody dying: nothing"
           }
 
           test
