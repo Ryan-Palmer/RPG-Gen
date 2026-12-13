@@ -21,7 +21,7 @@ type RoundMarks =
 
 /// Fight metrics (#105; docs/evals.md "Fights"), from the page records' combat fields (#95). Descriptive until the
 /// noise runs on evals/scenarios/combat are done. A count that is an option is read from a page's Timings key that
-/// ticket 5a or 5b writes: None means no page recorded it (not zero).
+/// ticket 5a writes: None means no page recorded it (not zero).
 type FightMetrics =
     { RoundPages: int
       FightsStarted: int // FightBegan events
@@ -32,7 +32,6 @@ type FightMetrics =
       Defaulted: int // of them, members whose order came from code (Page.Defaulted)
       FoeTurns: int // foe combatants on round pages
       FoeFallbacks: int option // "foefallbacks": foe orders code changed (bad line, bad target, missing)
-      TacticianFailures: int option // "tacticianfailures": rounds whose foe orders could not be parsed (5b)
       HarmDropped: int option // "harmdropped": Resolver Damage dropped on round pages
       XpDropped: int option // "xpdropped": Resolver AwardXp dropped where code awards fight XP
       FoeAttackAsHazard: int // non-round pages: accepted weapon-type Damage ops while a Hostile NPC is present
@@ -698,7 +697,6 @@ let fightOf (pages: Page list) (worlds: World list) =
         |> List.sumBy (fun (_, page) -> page.Defaulted |> Option.map List.length |> Option.defaultValue 0)
       FoeTurns = sides FoeSide
       FoeFallbacks = recorded "foefallbacks" (List.map snd roundPages)
-      TacticianFailures = recorded "tacticianfailures" (List.map snd roundPages)
       HarmDropped = recorded "harmdropped" (List.map snd roundPages)
       XpDropped = recorded "xpdropped" (List.map snd indexed)
       FoeAttackAsHazard =

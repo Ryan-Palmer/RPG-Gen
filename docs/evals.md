@@ -805,7 +805,8 @@ dice, no defaults): a member's first order is played, any later one is refused, 
 (a target not in the fight) is refused too. A Talk order and a very easy check (`settleTrivial`) both read as `talk`.
 Output in `evals/runs/<stamp>-<label>/` (`outcomes.jsonl`, `summary.json` with the misses).
 
-Not built yet: the tactics set (needs the Tactician, 5b) and the Resolver fight items (need `StartFight`, ticket 6).
+Not built yet: the Resolver fight items (need `StartFight`, ticket 6). The tactics set was for the Tactician (5b), which
+foe AI in code (#100) replaced; its metric `TacticianFailures` was removed (#190).
 
 ### Fight scenarios (stories)
 
@@ -828,7 +829,6 @@ per-scenario numbers.
 - Counts a later ticket writes into a round page's `Timings` (the `falldropped` pattern). Until then they are
   left out of the scorecard (not recorded), never 0:
   - `foefallbacks` (5a: `RoundOutcome.Fallbacks`), reported per foe turn;
-  - `tacticianfailures` (5b), per round page;
   - `harmdropped` (5a: Resolver Damage dropped on round pages), per round page;
   - `xpdropped` (5a: Resolver AwardXp dropped where code awards fight XP), per round page.
 - `FoeAttackAsHazard`: on pages that are not round pages, accepted `Damage` ops of a weapon type (piercing,

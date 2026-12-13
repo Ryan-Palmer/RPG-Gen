@@ -131,7 +131,6 @@ let private metricTests =
               Expect.equal fight.FoeAttackAsHazard 1 "the accepted piercing bite, not the fall or the refused one"
               Expect.equal fight.FoeFallbacks (Some 1) "recorded by a page"
               Expect.equal fight.HarmDropped (Some 2) "recorded by a page"
-              Expect.equal fight.TacticianFailures None "no page recorded it: not zero"
               Expect.equal fight.XpDropped None "no page recorded it: not zero"
               Expect.equal fight.RoundOrderNarration.Length 2 "both rounds name at least two combatants"
               Expect.all fight.RoundOrderNarration (fun tau -> tau >= -1.0 && tau <= 1.0) "tau is in [-1, 1]"
