@@ -168,10 +168,16 @@ let evidenceAt (settings: Recall.Settings) (floor: float) (asked: EvidenceAsked 
 
 /// One timed recall for the page written after `before`, as the server does it: the earlier pages are embedded first
 /// and untimed (the server embeds each page after it is written, `Memories.recorder`), so the outcome's seconds and
-/// any failure are the turn's own step.
+/// any failure are the turn's own step. A failed untimed embedding is logged (#193): `Recall.recall` embeds those pages
+/// again inside its timed step, and names the failure in its Problem if it fails again.
 let recallAfter (recaller: Recall.Recaller) (story: string) (before: Page list) (query: string) =
     task {
-        let! _ = Recall.remember recaller story before CancellationToken.None
+        match! Recall.remember recaller story before CancellationToken.None with
+        | Ok _ -> ()
+        | Error error ->
+            eprintfn
+                $"recall: {story}, the earlier pages could not be embedded first (the timed step embeds them): {error}"
+
         let world = Evolve.ofPages before
 
         return! Recall.recall recaller story (Prompts.stateSlice world before) world before query CancellationToken.None

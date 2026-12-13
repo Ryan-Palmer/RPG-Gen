@@ -838,13 +838,14 @@ let calibrationReport (repoRoot: string) (run: string) (judgedName: string optio
             let pick = Vision.pickThreshold rows
             let noCount = Vision.noAnswers items answers
 
-            match Vision.verdict noCount always pick with
-            | Vision.NoPick -> printfn "\nNo pick: no threshold keeps the control false yes at 5%% or less."
-            | Vision.DoesNotWork why ->
-                printfn "\nPick %.2f. The threshold alone does not work: %s." pick.Value.Threshold why
-            | Vision.ReportOnly unmet ->
-                printfn "\nPick %.2f, reported not adopted: %s." pick.Value.Threshold (String.concat "; " unmet)
-            | Vision.Adopt -> printfn "\nPick %.2f meets the adoption conditions." pick.Value.Threshold
+            match pick, Vision.verdict noCount always pick with
+            | None, _
+            | _, Vision.NoPick -> printfn "\nNo pick: no threshold keeps the control false yes at 5%% or less."
+            | Some row, Vision.DoesNotWork why ->
+                printfn "\nPick %.2f. The threshold alone does not work: %s." row.Threshold why
+            | Some row, Vision.ReportOnly unmet ->
+                printfn "\nPick %.2f, reported not adopted: %s." row.Threshold (String.concat "; " unmet)
+            | Some row, Vision.Adopt -> printfn "\nPick %.2f meets the adoption conditions." row.Threshold
 
             worst "Per attribute at 0.50" 0.5
             pick |> Option.iter (fun row -> worst "Per attribute at the pick" row.Threshold)

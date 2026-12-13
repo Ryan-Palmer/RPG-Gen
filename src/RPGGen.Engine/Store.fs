@@ -541,22 +541,27 @@ type private Rewrite =
       Failure: string }
 
 /// Rewrite the files in order. If one cannot be rewritten, the ones already rewritten get their text back (best
-/// effort, each tried as replaceText tries), so a tear-out that fails part-way leaves the story as it was (#141).
+/// effort, each tried as replaceText tries), so a tear-out that fails part-way leaves the story as it was (#141). A
+/// file that cannot be put back is logged (#193).
 [<TailCall>]
-let rec private rewriteAll (rewritten: Rewrite list) (pending: Rewrite list) =
+let rec private rewriteAll (log: string -> unit) (rewritten: Rewrite list) (pending: Rewrite list) =
     match pending with
     | [] -> Ok()
     | rewrite :: rest ->
         match tryRead (replaceLines rewrite.After) rewrite.Path with
-        | Some() -> rewriteAll (rewrite :: rewritten) rest
+        | Some() -> rewriteAll log (rewrite :: rewritten) rest
         | None ->
-            rewritten |> List.iter (fun earlier -> tryRead (replaceText earlier.Before) earlier.Path |> ignore)
+            rewritten
+            |> List.iter (fun earlier ->
+                if (tryRead (replaceText earlier.Before) earlier.Path).IsNone then
+                    log $"{earlier.Path} could not be put back after a failed tear-out ({rewrite.Failure})")
 
             Error rewrite.Failure
 
 /// Tear out the last page (never the opening page). Its assets stay on disk.
-/// Only a story with a story.json: never a folder of something else. Errors name no path.
-let tearOut root (id: string) =
+/// Only a story with a story.json: never a folder of something else. Errors name no path; `log` hears a file a failed
+/// tear-out could not put back (with its path: a log, not a reply).
+let tearOutWith (log: string -> unit) root (id: string) =
     result {
         do! requireStory root id
         let! pagesText = tryReadText (pagesPath root id) |> Result.requireSome "pages.jsonl cannot be read"
@@ -608,8 +613,12 @@ let tearOut root (id: string) =
               After = List.take torn lines
               Failure = "the page could not be torn out" }
 
-        return! rewriteAll [] (Option.toList asides @ Option.toList chronicles @ Option.toList notebooks @ [ pages ])
+        return!
+            rewriteAll log [] (Option.toList asides @ Option.toList chronicles @ Option.toList notebooks @ [ pages ])
     }
+
+/// Tear out the last page (`tearOutWith`), logging to stderr.
+let tearOut root (id: string) = tearOutWith (eprintfn "Store: %s") root id
 
 /// After a tear-out: keep only the recorded pictures of pages up to `lastPage`, so a page written again under a
 /// torn-out number never shows the torn page's picture. Unreadable lines go too. The file is replaced in one move

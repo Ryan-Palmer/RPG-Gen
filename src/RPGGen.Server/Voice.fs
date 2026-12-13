@@ -297,11 +297,25 @@ let private work (voice: Voice) (speaker: Speech.Speaker) (root: Store.StoriesRo
             })
         Map.empty
 
+/// The worker's task, watched: a fault outside a job (each job has its own try/with) is logged, never lost (#193). The
+/// task it gives never faults.
+let watch (log: string -> unit) (worker: Task<'result>) : Task =
+    task {
+        try
+            let! _ = worker
+            ()
+        with error ->
+            try
+                log $"the voice's worker stopped: {error.Message}; pages are no longer read aloud"
+            with _ ->
+                eprintfn $"Voice: the voice's worker stopped: {error.Message}"
+    }
+
 /// A voice speaking with `speaker`, in `order`, saving into `root`; `log` hears why a page was left silent. Its one
-/// worker runs for the server's life.
+/// worker runs for the server's life (`watch`ed).
 let start (speaker: Speech.Speaker) (order: Order) (root: Store.StoriesRoot) (log: string -> unit) =
     let voice = newVoice (Some speaker) order (relay ())
-    work voice speaker root log |> ignore
+    work voice speaker root log |> watch log |> ignore
     voice
 
 /// The voice with another limit on each park (30 s unless set; a park takes about half a second).

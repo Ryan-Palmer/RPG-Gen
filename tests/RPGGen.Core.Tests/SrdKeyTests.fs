@@ -40,6 +40,7 @@ let tests =
               Expect.equal (madeAs events) Srd.commoner.Key "a commoner"
               let _, plain = apply world [ npc "Fisher" None ]
               Expect.equal (madeAs plain) Srd.commoner.Key "the same as None"
+              Expect.equal Srd.commoner.Key "commoner" "the default person's block is in the data (#193)"
           }
 
           test "free strings in stored answers are still refused, as before" {

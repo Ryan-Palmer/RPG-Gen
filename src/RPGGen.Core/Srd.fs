@@ -910,7 +910,10 @@ let temperament (key: string option) =
     key |> Option.bind tryStatBlock |> Option.map _.Temperament |> Option.defaultValue Disciplined
 
 /// The default for a person with no stat block of their own.
-let commoner = statBlocks |> List.find (fun block -> block.Key = "commoner")
+let commoner =
+    match tryStatBlock "commoner" with
+    | Some block -> block
+    | None -> failwith "Srd.statBlocks has no \"commoner\" stat block: every person without one is made from it"
 
 // ---------- keys the Resolver may write (#184) ----------
 

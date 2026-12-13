@@ -3,6 +3,7 @@
 module RPGGen.Eval.Tests.VisionTests
 
 open System
+open System.Collections.Concurrent
 open System.IO
 open System.Net
 open System.Net.Http
@@ -83,8 +84,8 @@ let private pinned (prompt: string) = prompt.Replace("\n", " / ")
 /// A fake LM Studio: records each request body and answers with the given first-token logprobs.
 type private FakeVision(logprobs: string -> (string * float) list) =
     inherit HttpMessageHandler()
-    let mutable bodies: string list = []
-    member _.Bodies = List.rev bodies
+    let bodies = ConcurrentQueue<string>()
+    member _.Bodies = List.ofSeq bodies
 
     override _.SendAsync(request: HttpRequestMessage, ct: CancellationToken) =
         let body =
@@ -92,7 +93,7 @@ type private FakeVision(logprobs: string -> (string * float) list) =
             | null -> ""
             | content -> content.ReadAsStringAsync(ct).Result
 
-        bodies <- body :: bodies
+        bodies.Enqueue body
 
         let tops =
             logprobs body

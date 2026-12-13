@@ -241,6 +241,18 @@ let tests =
                       })
           }
 
+          testTask "a worker that faults outside a job is logged (#193)" {
+              let logged = ConcurrentQueue<string>()
+              do! Voice.watch logged.Enqueue (Task.FromException<int>(exn "the queue broke"))
+              Expect.exists logged (fun line -> line.Contains "the queue broke") "the fault is logged"
+
+              let quiet = ConcurrentQueue<string>()
+              do! Voice.watch quiet.Enqueue (Task.FromResult 3)
+              Expect.isEmpty quiet "a worker that ends cleanly logs nothing"
+
+              do! Voice.watch (fun _ -> failwith "the log broke") (Task.FromException<int>(exn "the queue broke"))
+          }
+
           testTask "a page dropped mid-reading is not read to its end" {
               let asked = ConcurrentQueue<string>()
 

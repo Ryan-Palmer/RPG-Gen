@@ -78,9 +78,9 @@ let tests =
               let! (lines: Judged list), stopped =
                   judgeAll
                       (fun repeat question ->
-                          asked.Value <- asked.Value + 1
+                          Interlocked.Increment &asked.contents |> ignore
                           Task.FromResult(answered repeat question None [ "HTTP 400: image input not supported" ]))
-                      (fun _ _ -> recorded.Value <- recorded.Value + 1)
+                      (fun _ _ -> Interlocked.Increment &recorded.contents |> ignore)
                       3
                       [ present 1; present 2 ]
 
@@ -100,7 +100,7 @@ let tests =
                           // The probe (repeat 0) and the first five answer; then nothing.
                           let p = if repeat = 0 || question.Page.Value <= 5 then Some 0.9 else None
                           Task.FromResult(answered repeat question p [ "connection refused" ]))
-                      (fun _ _ -> recorded.Value <- recorded.Value + 1)
+                      (fun _ _ -> Interlocked.Increment &recorded.contents |> ignore)
                       2
                       questions
 
