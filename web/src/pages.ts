@@ -177,7 +177,8 @@ function roundDice(rolls: RollView[]): HTMLElement {
   );
 }
 
-/** "Round 2" and the order of battle: each combatant in initiative order with a word for how they stand. */
+/** "Round 2" and the order of battle: each combatant in initiative order with a word for how they stand, and each
+ *  foe's distance from the party (#198). */
 function orderOfBattle(round: number, order: CombatantView[]): HTMLElement {
   return el(
     "div",
@@ -192,10 +193,11 @@ function orderOfBattle(round: number, order: CombatantView[]): HTMLElement {
           {
             class: `combatant side-${combatant.Side} health-${combatant.Health}${combatant.Defaulted ? " defaulted" : ""}`,
             "data-id": combatant.Id,
-            title: `${combatant.Name}: ${combatant.Health}${combatant.Defaulted ? "; no order given, so kept on guard" : ""}`,
+            title: `${combatant.Name}: ${combatant.Health}${combatant.Zone ? `, ${combatant.Zone}` : ""}${combatant.Defaulted ? "; no order given, so kept on guard" : ""}`,
           },
           el("span", { class: "combatant-name", text: combatant.Name }),
           el("span", { class: "combatant-health", text: combatant.Health }),
+          combatant.Zone ? el("span", { class: "combatant-zone", text: combatant.Zone }) : null,
           combatant.Defaulted ? el("span", { class: "combatant-default", text: "on guard" }) : null,
         ),
       ),

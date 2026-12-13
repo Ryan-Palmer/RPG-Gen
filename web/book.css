@@ -481,6 +481,8 @@ button { font: inherit; color: inherit; }
 .side-foe .combatant-name { color: var(--leather); font-weight: 600; }
 .combatant-health { font-style: italic; color: var(--faded); }
 .health-bloodied .combatant-health { color: var(--vermilion); }
+.combatant-zone { color: var(--woad); }
+.combatant-zone::before { content: "· "; color: var(--faded); }
 .health-down .combatant-health, .health-dead .combatant-health { color: var(--ink); font-weight: 600; }
 .health-dead .combatant-name { text-decoration: line-through; color: var(--faded); }
 .combatant-default {

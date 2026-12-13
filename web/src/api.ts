@@ -200,6 +200,8 @@ export interface CombatantView {
   Name: string;
   Side: SideWord;
   Health: "unhurt" | "hurt" | "bloodied" | "down" | "dead";
+  /** A foe's distance from the party as the page ends (#198); absent for party members, the dead and older fights. */
+  Zone?: "close" | "a move away" | "far off";
   Defaulted: boolean; // a party member given no order this round
 }
 

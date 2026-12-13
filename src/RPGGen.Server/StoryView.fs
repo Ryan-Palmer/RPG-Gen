@@ -142,6 +142,9 @@ type CombatantView =
         Side: string
         /// unhurt | hurt | bloodied (half or less) | down | dead, as the page ends
         Health: string
+        /// A foe's distance from the party as the page ends (#198): close | a move away | far off. None for party
+        /// members, the dead, and fights saved before zones.
+        Zone: string option
         /// A party member whose order this round came from code, not the player.
         Defaulted: bool
     }
@@ -503,6 +506,7 @@ let pageDice (world: World) (before: World) (page: Page) : PageDice =
                   Name = character.Name
                   Side = sideWord combatant.Side
                   Health = healthWord character
+                  Zone = combatant.Zone |> Option.filter (fun _ -> character.Life <> Dead) |> Option.map Zone.words
                   Defaulted = List.contains combatant.Id defaulted })
 
         { Number = page.Number
