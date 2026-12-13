@@ -474,6 +474,18 @@ only the log shows (bell-passive s1 p4) passes. The saved runs of 12 Dec rescore
 `nb-new` 17/91, now 2/91; long head 21/43, now 7/43; long new 3/53, now 1/53; dev head 91/146, now 46/146 (31.5%);
 dev new 51/157, now 7/157. Numbers before 12 Dec in DECISIONS and above use the old test.
 
+**The kinds of cost (13 Dec, round 3; its own commit, before any run with them; information only).** A page keeps
+the cost its fail-forward note named (`Page.Cost`, from `Notebook.failCost`), so the kinds are counted and not
+worked out again. `Metrics.costMarks`, pooled by summing, all 0 without the note:
+
+- `Steps`: pages whose cost was a notebook clock's next step. `StepsFilled`: of them, the pages after which the
+  plot step recorded that clock at least one step fuller. The two differ only when a plot step failed or timed out.
+- `PendingSteps`: pages whose cost was the stall complication's step (no clock moves for it).
+- `Positions`, `Gear`: the other two kinds.
+
+`rescore` prints them. `FailedStuck` does not read them: a clock step is not an event, so a step page counts as
+changed only by the ops the Resolver recorded for it.
+
 ### The DM's notebook (#30; written 10 Dec, before the plot step; descriptive, no pass mark)
 
 **Arms.** `RPGGen.Eval run <set> ... --notebook` plays with the plot step after each page (the opening included)

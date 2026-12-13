@@ -71,6 +71,20 @@ type Stalls =
         FailedUnchanged: int
     }
 
+/// What failed rolls cost over a story (#30 round 3; docs/evals.md "Failed rolls"), from each page's `Cost`: the kind
+/// the fail-forward note named. Counts, so stories pool by summing. All 0 in a story played without the note.
+type CostMarks =
+    {
+        /// Pages whose cost was a clock's next step (`ClockStep`).
+        Steps: int
+        /// Of them, pages after which the plot step recorded that clock one step fuller or more.
+        StepsFilled: int
+        /// Pages whose cost was the stall complication's step (`PendingStep`): no clock moves for it.
+        PendingSteps: int
+        Positions: int
+        Gear: int
+    }
+
 /// The DM's notebook over a story (#30; docs/evals.md "The DM's notebook"), from each page's `Plotted`. Counts, so
 /// stories pool by summing. All 0 in a story played with the notebook off.
 type NotebookMarks =
@@ -188,6 +202,7 @@ type StoryMetrics =
         Stalls: Stalls // docs/evals.md "Stalled scenes": information only
         Xp: XpMetrics // docs/evals.md "XP": information only
         Notebook: NotebookMarks // docs/evals.md "The DM's notebook": information only
+        Costs: CostMarks // docs/evals.md "Failed rolls", "The kinds of cost": information only
         Sticky: StickyMarks // docs/evals.md "Sticky DCs": information only
         /// docs/evals.md "Soak" (#32): the story in windows of soakWindow turn pages, oldest first. Information only.
         Soak: SoakWindow list
@@ -882,6 +897,31 @@ let stickyMarks (pages: Page list) (worlds: World list) : StickyMarks =
       DcsForgotten = events _.IsDcsForgotten
       Retries = retries }
 
+/// The costs the story's pages recorded (`Page.Cost`).
+let costMarks (pages: Page list) : CostMarks =
+    // before[index]: the notebook as it stood when page `index` was written.
+    let before =
+        pages
+        |> List.scan (fun notebook page -> page.Plotted |> Option.defaultValue notebook) DmNotebook.Empty
+
+    let count (wanted: FailCost -> bool) =
+        pages |> List.filter (fun page -> page.Cost |> Option.exists wanted) |> List.length
+
+    let filled =
+        [ for index, page in List.indexed pages do
+              match page.Cost, page.Plotted with
+              | Some(ClockStep clock), Some after ->
+                  match List.tryItem clock before[index].Clocks, List.tryItem clock after.Clocks with
+                  | Some was, Some now when now.Filled > was.Filled -> page.Number
+                  | _ -> ()
+              | _ -> () ]
+
+    { Steps = count _.IsClockStep
+      StepsFilled = filled.Length
+      PendingSteps = count _.IsPendingStep
+      Positions = count _.IsWorsePosition
+      Gear = count _.IsLostGear }
+
 let notebookMarks (pages: Page list) : NotebookMarks =
     // before[index]: the notebook as it stood when page `index` was written.
     let before =
@@ -1139,6 +1179,7 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
       Stalls = stalls pages worlds
       Xp = xpOf pages worlds
       Notebook = notebookMarks pages
+      Costs = costMarks pages
       Sticky = stickyMarks pages worlds
       Soak = soakWindows
       Timings =

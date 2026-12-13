@@ -178,4 +178,56 @@ let tests =
                   "the scene question, the agenda and the meanwhile step; not the complication, the clue or a round page"
 
               Expect.equal marks.NoteEchoPages 3 "three pages"
+          }
+
+          test "the costs of failed rolls are counted by kind, and a clock step by whether it was filled" {
+              let tide: ProgressClock =
+                  { Name = "The tide takes the wreck"
+                    Owner = None
+                    Steps = [ "the hull shifts"; "the mast goes under"; "the wreck is gone" ]
+                    Filled = 0
+                    Every = 9
+                    Waited = 0
+                    Stopped = false }
+
+              let start =
+                  { DmNotebook.Empty with
+                      Clocks = [ tide ] }
+
+              let moved =
+                  { start with
+                      Clocks = [ { tide with Filled = 1 } ] }
+
+              let pages =
+                  [ opening (Some start)
+                    { page 1 "The hull shifts." (Some moved) with
+                        Cost = Some(ClockStep 0) }
+                    // The step after this page was not recorded: named, not filled.
+                    { page 2 "The mast leans." None with
+                        Cost = Some(ClockStep 0) }
+                    { page 3 "Mira slips." None with
+                        Cost = Some WorsePosition }
+                    { page 4 "The rope parts." None with
+                        Cost = Some LostGear }
+                    { page 5 "A cart arrives." None with
+                        Cost = Some PendingStep }
+                    page 6 "A quiet page." None ]
+
+              let expected: Metrics.CostMarks =
+                  { Steps = 2
+                    StepsFilled = 1
+                    PendingSteps = 1
+                    Positions = 1
+                    Gear = 1 }
+
+              Expect.equal (Metrics.costMarks pages) expected "one of each, and two clock steps"
+
+              let none: Metrics.CostMarks =
+                  { Steps = 0
+                    StepsFilled = 0
+                    PendingSteps = 0
+                    Positions = 0
+                    Gear = 0 }
+
+              Expect.equal (Metrics.costMarks [ opening None; page 1 "A quiet page." None ]) none "no note, no cost"
           } ]

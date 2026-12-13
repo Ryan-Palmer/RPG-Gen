@@ -485,6 +485,13 @@ let overall (runs: StoryRun list) =
            StoriesWithXp = metrics |> List.filter (fun story -> story.Xp.Gained > 0) |> List.length |}
        // Failed rolls that change nothing (#30, fail forward; docs/evals.md "Failed rolls"): information only.
        FailedStuck = ratio (total _.Stalls.FailedUnchanged) (total _.Stalls.FailedPages)
+       // The costs the fail-forward note named (#30 round 3; docs/evals.md "Failed rolls"): information only.
+       Costs =
+        {| Steps = total _.Costs.Steps
+           StepsFilled = total _.Costs.StepsFilled
+           PendingSteps = total _.Costs.PendingSteps
+           Positions = total _.Costs.Positions
+           Gear = total _.Costs.Gear |}
        // The DM's notebook (#30; docs/evals.md "The DM's notebook"): information only; all 0 with the notebook off.
        Notebook =
         {| PlotSteps = total _.Notebook.PlotSteps
@@ -806,6 +813,16 @@ let rescore (folder: string) (output: string) =
             failedStuck.Hits
             failedStuck.Of
             (100.0 * failedStuck.Rate)
+
+        let costs = rescored.Overall.Costs
+
+        printfn
+            "  failed-roll costs named: clock steps %d (filled after the page %d), pending steps %d, position %d, gear %d"
+            costs.Steps
+            costs.StepsFilled
+            costs.PendingSteps
+            costs.Positions
+            costs.Gear
 
         let notebook = rescored.Overall.Notebook
 
