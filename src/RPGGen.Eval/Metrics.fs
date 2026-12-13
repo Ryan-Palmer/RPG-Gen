@@ -56,6 +56,11 @@ type Repetition =
       RepeatedWithin: int // of them, occurrences beyond the first on the same page
       Top: PhraseCount list } // phrases on two or more scored pages, most pages first
 
+/// Far reuse (#31; docs/evals.md "Repetition"): old prose coming back. Counts, so stories pool by summing.
+type FarReuse =
+    { Phrases: int // distinct 4-word phrases per scored page, summed
+      Reused: int } // of them, phrases found in the beat or narration of a page more than `farGap` pages earlier
+
 /// Stalled scenes (#122; docs/evals.md "Stalled scenes"), over turn pages. Counts, so stories pool by summing.
 type Stalls =
     {
@@ -185,6 +190,7 @@ type StoryMetrics =
         CalmHostileCreated: int // Hostile NonPlayers created on calm pages
         CalmHostilePeople: string list // of them, the ones no monster word names, one per creation
         Repetition: Repetition // docs/evals.md "Repetition": over turn pages, information only
+        FarReuse: FarReuse // docs/evals.md "Repetition": over turn pages, information only
         Stalls: Stalls // docs/evals.md "Stalled scenes": information only
         Xp: XpMetrics // docs/evals.md "XP": information only
         Notebook: NotebookMarks // docs/evals.md "The DM's notebook": information only
@@ -255,6 +261,32 @@ let repetition (narrations: string list) (scored: int -> bool) =
         |> List.sortBy (fun (phrase, pages) -> -pages, phrase)
         |> List.truncate 10
         |> List.map (fun (phrase, pages) -> { Phrase = phrase; PagesUsed = pages }) }
+
+/// Pages nearer than this are not "far": the slice still shows their lines, so echoing them is ordinary continuity.
+let farGap = 3
+
+/// Far reuse over `pages` (the opening first): for each page where `scored index` holds and that has a page more than
+/// `farGap` pages earlier, its narration's distinct phrases (`repetition`'s) and how many of them appear in the beat
+/// or narration of any such page.
+let farReuse (pages: Page list) (scored: int -> bool) : FarReuse =
+    let phrasesOf (text: string) = Set.ofArray (fourGramOccurrences text)
+
+    // readBefore[index]: the phrases in the beats and narrations of the pages before `index`.
+    let readBefore =
+        pages
+        |> List.scan (fun seen page -> Set.unionMany [ seen; phrasesOf page.Beat; phrasesOf page.Narration ]) Set.empty
+        |> List.toArray
+
+    let rows =
+        pages
+        |> List.indexed
+        |> List.filter (fun (index, _) -> index > farGap && scored index)
+        |> List.map (fun (index, page) ->
+            let mine = phrasesOf page.Narration
+            mine.Count, (Set.intersect mine readBefore[index - farGap]).Count)
+
+    { Phrases = rows |> List.sumBy fst
+      Reused = rows |> List.sumBy snd }
 
 let private allow =
     set
@@ -1136,6 +1168,7 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
       CalmHostileCreated = calmHostile.Length
       CalmHostilePeople = calmHostile |> List.filter isPerson |> List.map _.Name
       Repetition = repetition narrations isTurn
+      FarReuse = farReuse pages isTurn
       Stalls = stalls pages worlds
       Xp = xpOf pages worlds
       Notebook = notebookMarks pages
