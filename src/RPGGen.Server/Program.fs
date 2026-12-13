@@ -497,9 +497,6 @@ type Settings =
         /// The fail-forward note on a failed roll (#30): `--fail-forward on`. Off by default (Ryan, 13 Dec) until its
         /// costs pass their gate: in round 2 it brought fights a passive party lost (DECISIONS 13 Dec).
         FailForward: bool
-        /// Retrieval (#31, docs/design/retrieval.md): `--recall on`. Off by default until its A/B passes; off, every
-        /// model request is as before and nothing is embedded. Needs the nomic embedder loaded in LM Studio.
-        Recall: bool
     }
 
 let private environment (name: string) =
@@ -574,13 +571,7 @@ let settings (args: string array) (configuration: IConfiguration) =
         | None
         | Some "off" -> false
         | Some "on" -> true
-        | Some other -> failwith $"fail-forward: '{other}' is not on or off"
-      Recall =
-        match setting "recall" "RPGGEN_RECALL" |> Option.map _.Trim().ToLowerInvariant() with
-        | None
-        | Some "off" -> false
-        | Some "on" -> true
-        | Some other -> failwith $"recall: '{other}' is not on or off" }
+        | Some other -> failwith $"fail-forward: '{other}' is not on or off" }
 
 [<EntryPoint>]
 let main args =
@@ -598,31 +589,24 @@ let main args =
     Directory.CreateDirectory settings.StoriesFolder |> ignore
     let stories = Store.StoriesRoot settings.StoriesFolder
 
-    // The backend, the plot step's calls when pacing is on (#30) and the recaller when retrieval is on (#31).
-    let written, plotter, recaller =
+    // The backend and the plot step's calls when pacing is on (#30).
+    let written, plotter =
         match settings.Fake with
         | None ->
             if settings.FailForward then
                 printfn "Fail forward: on (a failed roll must change the situation; the code names the cost)."
 
-            Backend.liveWith
-                settings.Pacing
-                settings.FailForward
-                (if settings.Recall then Some(Store.shelf stories) else None)
+            Backend.liveWith settings.Pacing settings.FailForward
         | Some folder ->
             match FakeEngine.load folder with
             | Ok canned ->
                 printfn $"Fake engine: canned pages from {folder} (pace {settings.FakePace}); no model calls."
 
-                if settings.Recall then
-                    printfn "Recall: ignored (the fake engine builds no prompt, so there is nothing to recall into)."
-
                 if settings.FailForward then
                     printfn "Fail forward: ignored (the fake engine builds no prompt, so there is no note to add)."
 
                 FakeEngine.create canned.Header.Title canned.Pages settings.FakePace,
-                (if settings.Pacing then Some FakeEngine.plotter else None),
-                None
+                (if settings.Pacing then Some FakeEngine.plotter else None)
             | Error error -> failwith $"fake engine: {error}"
 
     let pictures =
@@ -647,16 +631,6 @@ let main args =
     let pictures =
         pictures
         |> Pictures.withChronicler (Chronicles.recorder written.Chronicle stories (eprintfn "Chronicle: %s"))
-
-    // Retrieval (#31): each stored page's memories are embedded behind its chronicle entry, when recall is on.
-    let pictures =
-        match recaller with
-        | Some recaller ->
-            printfn
-                $"Recall: on (the Resolver reads the older pages closest to each action; embedder {recaller.Model}, which must be loaded in LM Studio)."
-
-            pictures |> Pictures.withRememberer (Memories.recorder recaller (eprintfn "Recall: %s"))
-        | None -> pictures
 
     // The DM's notebook (#30): after each stored page, last of all, when pacing is on.
     let pictures =

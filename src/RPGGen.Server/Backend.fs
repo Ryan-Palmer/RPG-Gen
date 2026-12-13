@@ -63,26 +63,14 @@ let private samples =
 
 /// The real pipeline against LM Studio, and its plot step's calls when `pacing` is on (#30: the DM's notebook; off,
 /// there is no plot step). `failForward` adds the fail-forward note on a failed roll, with or without the notebook;
-/// with both off every request is as before. `memo`: with retrieval on (#31), the shelf its vectors are kept on
-/// (Store.shelf); None is off, and then no embedding call is made. Also returns the recaller, for the step that
-/// embeds each stored page's memories (Memories.recorder).
-let liveWith (pacing: bool) (failForward: bool) (memo: Recall.Shelf option) =
+/// with both off every request is as before.
+let liveWith (pacing: bool) (failForward: bool) =
     let http = Cassette.httpClient Cassette.Live
-
-    let recaller =
-        memo
-        |> Option.map (fun shelf ->
-            ({ Embedder = Recall.embedder http Llm.defaults Recall.model
-               Model = Recall.model
-               Shelf = shelf
-               Settings = Recall.defaults }
-            : Recall.Recaller))
 
     let engine =
         { Pipeline.create http Llm.defaults with
             Notebook = pacing
-            FailForward = failForward
-            Recall = recaller }
+            FailForward = failForward }
 
     // Each page that begins a chapter is titled by the model (#113); any failure leaves the code-made name.
     let titler = Pipeline.titleChapter engine
@@ -101,5 +89,4 @@ let liveWith (pacing: bool) (failForward: bool) (memo: Recall.Shelf option) =
       Ask = Pipeline.ask engine
       RollWorld = Pipeline.rollWorld engine
       Chronicle = Pipeline.chronicle engine },
-    (if pacing then Some(Pipeline.plotter engine) else None),
-    recaller
+    (if pacing then Some(Pipeline.plotter engine) else None)

@@ -86,10 +86,6 @@ type Engine =
         /// The fail-forward note (#30, Prompts.failNote) on a turn page with a failed roll. Off by default here and in
         /// the Server (`--fail-forward on`; Eval by `--fail-forward`).
         FailForward: bool
-        /// Retrieval (#31, docs/design/retrieval.md): on a turn page (never in a fight) the Resolver's slice ends with
-        /// the few older records closest to the action. The Interpreter and the Narrator never read them. None by
-        /// default; then, or with nothing to recall, no embedding call is made and every request is as before.
-        Recall: Recall.Recaller option
         /// The picture cast (#183, docs/design/picture-cast.md): after a page, ask the cast question about each person
         /// present outside the standing party, combine it with the name match by this rule (castChoice) and keep the
         /// choice on the page (`Page.Cast`). `Some Tiebreak` by default (its gate passed, 12 Dec); None asks nothing,
@@ -118,7 +114,6 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       WornNote = true
       Notebook = false
       FailForward = false
-      Recall = None
       PictureCast = Some Tiebreak }
 
 let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) (ct: CancellationToken) =
@@ -1175,8 +1170,7 @@ type Resolved =
 /// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops. `fight`: the
 /// fight a round page plays (#99), which adds the combat note and drops the answer's harm and XP (Combat.dropResolverOps)
 /// and Prone (Combat.dropResolverProne, #117)
-/// before the side questions; None on every other page, where nothing differs. `recalled`: the section retrieval adds
-/// to the end of this request's state slice (#31, Recall.section); "" changes nothing.
+/// before the side questions; None on every other page, where nothing differs.
 let private resolveWith
     (fight: Combat option)
     (tier: XpAward)
@@ -1184,7 +1178,6 @@ let private resolveWith
     (world0: World)
     (mechanics: Mechanics.Outcome)
     (pages: Page list)
-    (recalled: string)
     (input: string)
     (actions: PlannedAction list)
     (rng: Rng)
@@ -1194,7 +1187,7 @@ let private resolveWith
     taskResult {
         emit (Stage "resolving")
         use span = Telemetry.span "resolve"
-        let slice1 = Prompts.stateSlice mechanics.World pages + recalled
+        let slice1 = Prompts.stateSlice mechanics.World pages
         let rollText = Prompts.rolls mechanics.World mechanics.Rolls
         let mechanicsFacts = Prompts.facts world0 mechanics.World mechanics.Events
 
@@ -1330,7 +1323,7 @@ let private resolveWith
 /// Resolve the rolled actions of a page outside a fight. Public so the Resolver's labelled set can call it on frozen
 /// worlds with forced dice.
 let resolveStep engine world0 mechanics pages input actions rng emit ct =
-    resolveWith None Encounter.defaultTier engine world0 mechanics pages "" input actions rng emit ct
+    resolveWith None Encounter.defaultTier engine world0 mechanics pages input actions rng emit ct
 
 /// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
 /// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "restdropped": the kept answer's AdvanceTime ops dropped after a rest, "falldropped": its Damage ops dropped because a Fall does that damage, and "shapedropped": its moves to where the party already is (#131), and "ruledropped": its ops for results code already applied by rule (#133), which are in neither Requested (and "pricefixed": its charges for SRD gear set to the SRD price, #133)
@@ -1514,30 +1507,6 @@ let turn
         // A round page's actions are every order played, the defaults included, in initiative order.
         let played = play |> Option.map _.Orders |> Option.defaultValue actions
 
-        // Retrieval (#31), on turn pages only and only when switched on: the older records closest to the player's
-        // words and the actions, for the Resolver alone. It never fails the page: a problem recalls nothing.
-        let! recalled =
-            match engine.Recall, play with
-            | Some recaller, None ->
-                task {
-                    use recallSpan = Telemetry.span "recall"
-
-                    let! (outcome: Recall.Outcome) =
-                        Recall.recall
-                            recaller
-                            header.Id
-                            (Prompts.stateSlice mechanics.World pages)
-                            mechanics.World
-                            pages
-                            (Recall.question input actions)
-                            ct
-
-                    recallSpan.Tag("rpggen.recalled", outcome.Text)
-                    outcome.Problem |> Option.iter recallSpan.Fail
-                    return Ok(Some outcome)
-                }
-            | _ -> Threading.Tasks.Task.FromResult(Ok None)
-
         // 3. Resolve, with one repair pass
         let! resolved =
             resolveWith
@@ -1547,7 +1516,6 @@ let turn
                 world0
                 mechanics
                 pages
-                (recalled |> Option.map _.Text |> Option.defaultValue "")
                 said
                 played
                 rng
@@ -1624,19 +1592,6 @@ let turn
             match castSeconds with
             | Some castSeconds -> timings |> Map.add "cast" castSeconds
             | None -> timings
-
-        // A page retrieval ran on carries its counts (docs/evals.md "Retrieval"), 0 included; other pages never do.
-        let timings =
-            match recalled with
-            | None -> timings
-            | Some outcome ->
-                timings
-                |> Map.add "recall" outcome.Seconds
-                |> Map.add "recalled" (float outcome.Picked.Length)
-                |> Map.add "recalledchars" (float outcome.Text.Length)
-                |> Map.add "recallcandidates" (float outcome.Candidates)
-                |> Map.add "recallbelow" (float outcome.BelowFloor)
-                |> Map.add "recallfailed" (if outcome.Problem.IsSome then 1.0 else 0.0)
 
         // Round pages carry their counts (docs/evals.md § 2b), 0 included; other pages never do.
         let timings =

@@ -210,22 +210,21 @@ parallel 1. `RPGGen.Eval latency <run>[,<run>...]
 `voice.jsonl` add the picture's and the voice's timings) and prints p50 / p95 per stage as a Markdown table:
 Interpret, Resolve, Side questions (the side questions' seconds summed per page), Repair (repaired pages only),
 Narrate, First text (`total - narrate + narrate_first`: the turn's start to the first narrated token), Whole page
-(`total`), Recall (`recall`), Chronicle, Remember (`remember`), Notebook (`plot`), Picture, Page then picture (`total + picture`), Voice and First audio
+(`total`), Chronicle, Notebook (`plot`), Picture, Page then picture (`total + picture`), Voice and First audio
 (`voice-first`, from the voice's start). Count keys (`resampled`, `restadded`, ...) are not stages.
 
 Budgets: one p95 ceiling per stage in `evals/latency-budgets.json`, set 10 Dec from the dev runs
 `20261209-124450-falls-story` and `20261209-114132-merged-dev` (576 turn pages) as p95 x 1.5, rounded up to
-0.5 s. A stage whose p95 is above its budget is marked "over budget". Picture, voice, recall, chronicle, remember and
+0.5 s. A stage whose p95 is above its budget is marked "over budget". Picture, voice, chronicle and
 notebook have no budget until saved runs carry them (one illustrated story has a single picture reading, 13.6 s).
 
 The eval Runner times the steps that follow a page (as the server's recorders run them), each on the page it follows
 and only where the step ran: `chronicle` (the chronicler's call, on the page an entry was due after, written or
-failed), `remember` (embedding the page's memories, with `--recall`) and `plot` (the notebook's plot step, with
-`--notebook`). `recall` (retrieval for the Resolver) is the turn's own. The names are the server's span names
-(`chronicle`, `plot`, `recall`; the server records no page timings for them, so `remember` is the Runner's own name).
-Timings are measurement only: no prompt, schema or step changed. **No budget for Recall, Chronicle, Remember or
-Notebook yet: no saved run carries a reading** (runs made before this change have none); set them from the first
-runs with `--recall`, `--notebook` and the chronicle (the default) as for the other stages.
+failed) and `plot` (the notebook's plot step, with `--notebook`). The names are the server's span names (`chronicle`,
+`plot`; the server records no page timings for them). Timings are measurement only: no prompt, schema or step
+changed. **No budget for Chronicle or Notebook yet: no saved run carries a reading** (runs made before this change
+have none); set them from the first runs with `--notebook` and the chronicle (the default) as for the other stages.
+(Retrieval's `recall` and `remember` stages went with it, 13 Dec.)
 
 ### Repetition (#33; descriptive, no pass mark)
 
@@ -569,7 +568,7 @@ turns each, no setup. 60 rather than 50 leaves room for failed turns (a failed t
 are round pages, so a story's turn pages can be well under 60 (the long-chron run below: 37 of 144 pages were round
 pages).
 
-**Overnight command** (the plain head arm: chronicle on, notebook, fail forward and recall off; Gemma loaded as
+**Overnight command** (the plain head arm: chronicle on, notebook and fail forward off; Gemma loaded as
 `scripts/dev.ps1 up lmstudio` loads it; nothing else on the GPU):
 
 ```
@@ -647,38 +646,11 @@ Arms for the chronicle (#29, added with it): `run` writes chronicle entries duri
 (`--no-chronicle` for a run without); `quiz <run> --without-chronicle` asks from every page's line on the same stories
 (the paired arm). Neither changes the questions or the scoring.
 
-### Retrieval (#31; written 10 Dec, before any run)
+### Retrieval (#31; deleted 13 Dec)
 
-Design and marks: `docs/design/retrieval.md` (section 10). Retrieval adds the few older records closest to the action
-to the Resolver's request. Three instruments, none of which changes a question or a score:
-
-- **`quiz <run> --recall`.** Each question is asked from the story-so-far lines plus the section retrieval would add
-  for it (`Quiz.storyFor`: the code a turn uses, the question as the query, the two names of a choice in alphabetical
-  order). `StoryLength` counts both; `quiz.jsonl` gains `Recalled` (items for the question) and `quiz.json` a `Recall`
-  block (questions with something recalled, items, failures). A quiz question names its subject, so it is a better
-  query than a player's action: the arm is an upper bound on what a turn recalls. Needs Gemma and the embedder loaded.
-- **Scorecard `Recall`** (`run`, `rescore`): from each turn page's `Timings` (`Metrics.recallMarks`): pages retrieval
-  ran on, pages with a candidate, pages with something recalled (as a share of the pages with a candidate, like
-  `recall <run>`; #165), items, characters, candidates, candidates under the floor, failures, and `recall` seconds
-  (p50, p95) over the pages with a candidate. All 0 with the switch off. Information only: an arm that is on
-  but recalls nothing must not be read as "no effect".
-- **`recall <run> [--lexical] [--floors] [--label <name>]`.** Retrieval alone over a saved run, no Gemma. Writes
-  `recall.txt` (each turn page's query and recalled lines with their scores, for reading by hand), `recall.jsonl` and
-  `recall.json`. `EvidenceRecalled`: of the quiz's questions (every checkpoint) whose evidence page has left the slice
-  (it is at or before the latest chronicle entry), the share where retrieval recalls the evidence: the page itself, or a
-  chronicle entry whose pages include it. Evidence (`RecallEval.evidence`): where each named non-player came in;
-  where the party first reached each named place (or, for a place never reached, where it was made); where the
-  quest began and ended. `All`: every lost evidence page of the question is recalled; `Any`: at least one.
-  `--lexical`: the word-hash stand-in embedder (`Recall.lexical`; no LM Studio), the offline baseline. `--floors`: the
-  same counts at each floor from 0.30 to 0.80, to pick `Recall.defaults.Floor`. The evidence table counts items and
-  entries against their limits, not characters, so it can be one item above what a turn would show.
-
-Pass marks are in the design (written before any run): the quiz from page 8 with `--recall` right within 5 points of
-the plain quiz on the same stories, `Visited` NO reported apart; the story marks inside head's band; failures 0.
-
-First offline reading (10 Dec, `--lexical`, `20261210-154227-long-chron`, six stories of 25 pages; word-hash scores
-are not nomic's, so its floors say nothing about nomic's): 107 turn pages, 67 with a candidate; `EvidenceRecalled` at
-floor 0.5 27/50 (54%), at 0.3 32/50 (64%); `Visited` 27/42, `AppearedFirst` 0/4, `ReachedFirst` 0/4.
+Retrieval (older records recalled into the Resolver's request) failed two GPU gates and was deleted with its
+instruments (`quiz --recall`, the scorecard's `Recall` block, `recall <run>`), Ryan, 13 Dec. Design, marks and both
+gates: `docs/design/retrieval.md` (sections 14 to 16). `FarReuse` (Repetition, above) stays.
 
 ### Proposed: `Recreations` (same-name re-creation; 8 Dec, descriptive only, no pass mark)
 

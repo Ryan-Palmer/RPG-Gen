@@ -1,5 +1,9 @@
 # Retrieval (#31)
 
+> **Deleted 13 Dec after two failed gates (Ryan); see section 16.** Bring it back from git if needed: `f1e0c2b` (the
+> code as first gated, with this record) or `79c10fb` on branch `claude/retrieval-5a1121` (the retry: latest entry's
+> pages left out, rest, margin). `FarReuse` stays (docs/evals.md "Repetition").
+
 10 Dec. The slice forgets detail as a story grows. Retrieval brings back the few older records that are
 closest to the player's action, for the Resolver only. It is off by default.
 
