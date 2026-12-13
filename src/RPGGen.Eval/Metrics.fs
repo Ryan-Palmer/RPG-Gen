@@ -85,6 +85,27 @@ type CostMarks =
         Gear: int
     }
 
+/// What the pages with a cost took from the party (#30 round 4; docs/evals.md "Failed rolls", "What the costs took"),
+/// from their events and the world before each, whatever kind of cost the page named. Counts, so stories pool by
+/// summing. All 0 in a story played without the note.
+type CostHarms =
+    {
+        /// Things the party carried that a cost page destroyed (a potion that code used up is not one).
+        ItemsDestroyed: int
+        /// Things the party carried that a cost page moved out of the party's hands and did not destroy.
+        ItemsDropped: int
+        /// Of both, the weapons and the armour.
+        KitLost: int
+        /// Conditions that cost pages put on party members: one for each member and condition on a page.
+        Conditions: int
+        /// Of them, the ones that one of the `repeatWindow` cost pages before also put on that member.
+        ConditionRepeats: int
+        /// Cost pages on which a party member took damage.
+        DamagePages: int
+        /// Party members who went down or died on a cost page.
+        Downs: int
+    }
+
 /// The DM's notebook over a story (#30; docs/evals.md "The DM's notebook"), from each page's `Plotted`. Counts, so
 /// stories pool by summing. All 0 in a story played with the notebook off.
 type NotebookMarks =
@@ -203,6 +224,7 @@ type StoryMetrics =
         Xp: XpMetrics // docs/evals.md "XP": information only
         Notebook: NotebookMarks // docs/evals.md "The DM's notebook": information only
         Costs: CostMarks // docs/evals.md "Failed rolls", "The kinds of cost": information only
+        CostHarms: CostHarms // docs/evals.md "Failed rolls", "What the costs took": information only
         Sticky: StickyMarks // docs/evals.md "Sticky DCs": information only
         /// docs/evals.md "Soak" (#32): the story in windows of soakWindow turn pages, oldest first. Information only.
         Soak: SoakWindow list
@@ -922,6 +944,92 @@ let costMarks (pages: Page list) : CostMarks =
       Positions = count _.IsWorsePosition
       Gear = count _.IsLostGear }
 
+/// A condition is a repeat when one of this many cost pages before put it on the same member (`CostHarms`).
+let repeatWindow = 3
+
+/// A party member holds the thing, in hand or in something they carry. `seen` stops a loop of containers.
+let rec private partyHolds (world: World) (seen: Set<ItemId>) (holder: Holder) =
+    match holder with
+    | HeldBy who -> List.contains who world.Party
+    | InLocation _ -> false
+    | InContainer container when seen.Contains container -> false
+    | InContainer container ->
+        match world.Items.TryFind container with
+        | Some item -> partyHolds world (seen.Add container) item.Holder
+        | None -> false
+
+/// What the story's pages with a cost took from the party; `worlds[index]` is the state after page `index`.
+let costHarms (pages: Page list) (worlds: World list) : CostHarms =
+    // (the world before the page, the page), for each page with a cost, in order.
+    let costPages =
+        [ for index in 1 .. pages.Length - 1 do
+              if pages[index].Cost.IsSome then
+                  worlds[index - 1], pages[index] ]
+
+    let carried (world: World) (id: ItemId) =
+        world.Items.TryFind id |> Option.filter (fun item -> partyHolds world Set.empty item.Holder)
+
+    let destroyed (world: World, page: Page) =
+        page.Events
+        |> List.choose (function
+            | ItemDestroyed(id, reason) when reason <> Rulings.drunkReason -> carried world id
+            | _ -> None)
+
+    let dropped (world: World, page: Page) =
+        let gone = destroyed (world, page) |> List.map _.Id
+
+        page.Events
+        |> List.choose (function
+            | ItemTransferred(id, toward) when not (partyHolds world Set.empty toward) && not (List.contains id gone) ->
+                carried world id
+            | _ -> None)
+        |> List.distinct
+
+    let isKit (item: Item) =
+        match item.Kind with
+        | Weapon _
+        | Armor _ -> true
+        | Gear
+        | Treasure _ -> false
+
+    let conditions (world: World, page: Page) =
+        page.Events
+        |> List.choose (function
+            | ConditionAdded(who, condition, _) when List.contains who world.Party -> Some(who, condition)
+            | _ -> None)
+        |> Set.ofList
+
+    let hurt (world: World, page: Page) =
+        page.Events
+        |> List.exists (function
+            | Damaged(who, _, _, _, _) -> List.contains who world.Party
+            | _ -> false)
+
+    let downs (world: World, page: Page) =
+        page.Events
+        |> List.choose (function
+            | LifeChanged(who, (Down | Dead)) when List.contains who world.Party -> Some who
+            | _ -> None)
+        |> List.distinct
+        |> List.length
+
+    let given = costPages |> List.map conditions
+
+    { ItemsDestroyed = costPages |> List.sumBy (destroyed >> List.length)
+      ItemsDropped = costPages |> List.sumBy (dropped >> List.length)
+      KitLost =
+        costPages
+        |> List.sumBy (fun costPage -> destroyed costPage @ dropped costPage |> List.filter isKit |> List.length)
+      Conditions = given |> List.sumBy Set.count
+      ConditionRepeats =
+        given
+        |> List.mapi (fun index now ->
+            let before = given[max 0 (index - repeatWindow) .. index - 1] |> Set.unionMany
+            Set.intersect before now |> Set.count)
+        |> List.sum
+      DamagePages = costPages |> List.filter hurt |> List.length
+      Downs = costPages |> List.sumBy downs }
+
 let notebookMarks (pages: Page list) : NotebookMarks =
     // before[index]: the notebook as it stood when page `index` was written.
     let before =
@@ -1180,6 +1288,7 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
       Xp = xpOf pages worlds
       Notebook = notebookMarks pages
       Costs = costMarks pages
+      CostHarms = costHarms pages worlds
       Sticky = stickyMarks pages worlds
       Soak = soakWindows
       Timings =

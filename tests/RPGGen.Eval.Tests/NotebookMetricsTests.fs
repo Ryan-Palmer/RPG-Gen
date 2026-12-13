@@ -230,4 +230,48 @@ let tests =
                     Gear = 0 }
 
               Expect.equal (Metrics.costMarks [ opening None; page 1 "A quiet page." None ]) none "no note, no cost"
+          }
+
+          test "what the cost pages took: things, conditions, damage; a page with no cost is not counted" {
+              let start = opening None
+              let world = Evolve.fold Evolve.empty start.Events
+              let who = world.Party.Head
+              let carried = world.Items.Values |> Seq.filter (fun item -> item.Holder = HeldBy who) |> Seq.toList
+              let thing = carried |> List.find _.Kind.IsGear
+              let weapon = carried |> List.find _.Kind.IsWeapon
+              let hp = world.Characters[who].Hp
+
+              let pages =
+                  [ start
+                    { page 1 "The lantern breaks and the blade falls." None with
+                        Cost = Some LostGear
+                        Events =
+                            [ ItemDestroyed(thing.Id, "smashed on the rocks")
+                              ItemTransferred(weapon.Id, InLocation world.PartyLocation) ] }
+                    { page 2 "A slip." None with
+                        Cost = Some WorsePosition
+                        Events = [ ConditionAdded(who, Prone, None) ] }
+                    // No cost on this page: what it does is not the note's doing.
+                    { page 3 "A fright." None with
+                        Events = [ ConditionAdded(who, Frightened, None) ] }
+                    { page 4 "The tide takes the path." None with
+                        Cost = Some(ClockStep 0)
+                        Events =
+                            [ ConditionAdded(who, Prone, None)
+                              Damaged(who, 3, Bludgeoning, "the rocks", hp)
+                              LifeChanged(who, Down) ] } ]
+
+              let worlds =
+                  pages |> List.scan (fun world page -> Evolve.fold world page.Events) Evolve.empty |> List.tail
+
+              let expected: Metrics.CostHarms =
+                  { ItemsDestroyed = 1
+                    ItemsDropped = 1
+                    KitLost = 1
+                    Conditions = 2
+                    ConditionRepeats = 1
+                    DamagePages = 1
+                    Downs = 1 }
+
+              Expect.equal (Metrics.costHarms pages worlds) expected "one of each; Prone twice within the window"
           } ]

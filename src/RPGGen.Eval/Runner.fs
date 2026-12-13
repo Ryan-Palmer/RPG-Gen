@@ -492,6 +492,21 @@ let overall (runs: StoryRun list) =
            PendingSteps = total _.Costs.PendingSteps
            Positions = total _.Costs.Positions
            Gear = total _.Costs.Gear |}
+       // What the pages with a cost took from the party (#30 round 4; docs/evals.md "Failed rolls"): information
+       // only. The two `Most` values are the most in one story.
+       CostHarms =
+        {| ItemsDestroyed = total _.CostHarms.ItemsDestroyed
+           ItemsDropped = total _.CostHarms.ItemsDropped
+           KitLost = total _.CostHarms.KitLost
+           Conditions = total _.CostHarms.Conditions
+           ConditionRepeats = total _.CostHarms.ConditionRepeats
+           DamagePages = total _.CostHarms.DamagePages
+           Downs = total _.CostHarms.Downs
+           MostDestroyed = metrics |> List.map _.CostHarms.ItemsDestroyed |> List.fold max 0
+           MostLost =
+            metrics
+            |> List.map (fun story -> story.CostHarms.ItemsDestroyed + story.CostHarms.ItemsDropped)
+            |> List.fold max 0 |}
        // The DM's notebook (#30; docs/evals.md "The DM's notebook"): information only; all 0 with the notebook off.
        Notebook =
         {| PlotSteps = total _.Notebook.PlotSteps
@@ -823,6 +838,20 @@ let rescore (folder: string) (output: string) =
             costs.PendingSteps
             costs.Positions
             costs.Gear
+
+        let harms = rescored.Overall.CostHarms
+
+        printfn
+            "  failed-roll costs took: items destroyed %d (most in a story %d), dropped %d (most lost in a story %d), weapons and armour %d, conditions %d (repeated %d), damage on %d pages, downs %d"
+            harms.ItemsDestroyed
+            harms.MostDestroyed
+            harms.ItemsDropped
+            harms.MostLost
+            harms.KitLost
+            harms.Conditions
+            harms.ConditionRepeats
+            harms.DamagePages
+            harms.Downs
 
         let notebook = rescored.Overall.Notebook
 

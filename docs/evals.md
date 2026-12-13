@@ -483,6 +483,17 @@ worked out again. `Metrics.costMarks`, pooled by summing, all 0 without the note
 - `PendingSteps`: pages whose cost was the stall complication's step (no clock moves for it).
 - `Positions`, `Gear`: the other two kinds.
 
+**What the costs took (13 Dec, round 4; its own commit, before any change that it scores; information only).**
+`Metrics.costHarms`, from the events of every page with a cost (whatever its kind) and the world before it; pooled
+by summing, all 0 without the note:
+
+- `ItemsDestroyed`: things the party carried that the page destroyed (a potion that code used up is not one).
+  `ItemsDropped`: things that left the party's hands and were not destroyed. `KitLost`: of both, the weapons and
+  the armour. The scorecard adds `MostDestroyed` and `MostLost` (destroyed and dropped): the most in one story.
+- `Conditions`: conditions put on party members, one for each member and condition on a page. `ConditionRepeats`:
+  of them, the ones that one of the 3 cost pages before (`Metrics.repeatWindow`) also put on that member.
+- `DamagePages`: cost pages on which a party member took damage. `Downs`: members who went down or died on one.
+
 `rescore` prints them. `FailedStuck` does not read them: a clock step is not an event, so a step page counts as
 changed only by the ops the Resolver recorded for it.
 
