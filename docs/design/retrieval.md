@@ -362,3 +362,47 @@ both arms. Embedder loaded `--gpu off` as before.
 - **Report only:** turn p50 (Ryan, 12 Dec: a few seconds do not matter), `recall` seconds, `EvidenceRecalled`
   (expected to fall: evidence under the latest entry is no longer a candidate by design; the table ignores the
   margin and the rest, so it stays an upper bound).
+
+## 16. The retry's gate (13 Dec, branch 2acc8a0 on v2 6ed3779, one build `.run/eval-rc2`)
+
+Gemma in play mode (12288 / parallel 1) and the embedder `--gpu off`, 19.3 GB. A first attempt stopped when the
+machine was shut down overnight; its partial head folder is renamed `20261213-004701-rc2-long-head-PARTIAL-shutdown`
+and not counted. Runs: long `20261213-105811-rc2-long-head` / `-111436-rc2-long-new`, quiz `-113120-rc2-quiz-plain`
+/ `-113132-rc2-quiz-recall`, hand read `-113146-rc2-read`, dev `-113148-rc2-dev-head` / `-115821-rc2-dev-new`.
+
+| Mark (section 15) | Head | Recall | Verdict |
+|---|---|---|---|
+| Long `FarReuse` (at most head + 0.3 points and at most 2.8%) | 2.78% (351/12608) | 2.82% (448/15891) | **fail on the cap** by 0.02 points; +0.04 points on head passes |
+| Long `RepetitionAcross` (at most head + 0.3 points and at most 3.5%) | 3.52% (537/15240) | 3.54% (654/18487) | **fail on the cap** by 0.04 points; +0.01 points on head passes |
+| Dev `FarReuse`, `RepetitionAcross` (at most head + 0.3 points) | 1.31%, 1.84% | 1.40%, 1.91% | pass, but nothing was recalled on dev (below) |
+| Long `TurnFailures`, invariants | 0, none | 0, none | pass |
+| Long `OpRejectionFirst` (inside head's interval) | 28/190 = 14.7% (10.4-20.5%) | 53/207 = 25.6% | **fail** (first gate the other way: 19% head, 15% recall) |
+| Long `RepairRate` (inside head's interval) | 28/108 = 25.9% (18.6-34.9%) | 46/129 = 35.7% | **fail** (just outside) |
+| Long `GameWords`, `LengthOk`, `Recreations` | 0, 105/108, 0 | 0, 124/129, 0 | pass |
+| Long `Stalls` (at most 4) | 2 | 5 | **fail** (5 again, as in the first gate) |
+| Dev guards: failures, invariants, rejection, repair, length, stalls | 0, none, 52/476, 51/288, 277/288, 0 | 0, none, 47/481, 47/280, 274/280, 0 | pass |
+| It acts (long): `Recalled` of `WithCandidates`, `Failures` | | 48/48 of 129 turn pages, 0 | pass (48 at least 15) |
+| Quiz from page 8, new long run (within 5 points) | 43/48 | 43/48 | pass (overall 48/53 both) |
+| Hand read: no page recalled on two turns running | | 0 of 48 sections | pass, but see below |
+| Report only: whole-page p50 | long 5.7 s, dev 5.1 s | long 5.9 s, dev 4.9 s | |
+| Report only: `recall` seconds; `EvidenceRecalled` All | | p50 0.007 s, p95 0.009 s; 20/48 (was 41/50) | |
+
+**This head sits above the band section 15 measured** (2.53 to 2.72% and 3.17 to 3.24%): head itself misses both
+caps. Recall's rise over its paired head is now small (+0.04 and +0.01 points, against +1.1 and +0.8 in the first
+gate), but per story it is still higher in 4 of 6 (bell s1 head is a short story: 553 phrases). As written, the
+reuse mark fails, and three guards fail. Rejection and repair moved the other way in the first gate, so they may be
+noise, but the marks do not allow for that.
+
+**Dev did not exercise recall at all:** `WithCandidates` 0 on 280 turn pages. Dev stories hold one chronicle entry,
+and the latest entry's pages are now left out, so dev is a second head arm here.
+
+**Hand read** (`rc2-read`, all 48 sections). The rest works as built: no page comes back on the next turn. But with
+`Rest` 1 the picks alternate between two sets, turn after turn: 32 of 48 sections share a page with the section two
+turns back (compass-long s1 pages 16 to 23: pages 1-4, then 5-7, then 1-4 ...). The candidates are only the first
+entry's eight pages until a third entry exists, so the pool is small and the query barely steers it: bell-long s1
+p23 ("The Slasher swings his blade down toward the unconscious adventurers") recalls the canal-steps pages 2, 5 and
+6 at 0.69 to 0.70. No page contradicts an item, but most items are not about the action.
+
+**Verdict: the switch stays off.** Two gates: retrieval finds the evidence but does not move the quiz (equal both
+times), and on the long set it does not lower reuse of old prose. With the latest entry's pages left out, what is
+left to recall in a 24-turn story is the opening, and Gemma does not need it.
