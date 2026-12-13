@@ -104,4 +104,4 @@ r3-nb-b and r3-dev-new have no leak hit; r3-ff has no notebook.
 
 r3-dev-new (24 stories, 148 cost pages) and r3-ff (9 stories, 94 cost pages): every recorded cost matches the rule
 and every step cost raised its clock by one (`.run/r3.fsx check`: 0 problems). No fight in either.
-r3-dev-nb greyhollow-trouble s1: Pip falls, fails three death saves and dies, with no fight. The notebook alone.
+r3-dev-nb greyhollow-trouble s1: Pip is down, fails three death saves and dies, with no fight (what took his last hit points was not read). The notebook alone.

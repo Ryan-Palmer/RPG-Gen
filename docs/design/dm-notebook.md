@@ -538,7 +538,7 @@ arms. The hand reads, page by page: `spikes/phase6/notebook_round3_reads_2026121
 | Mark | Result | |
 |---|---|---|
 | 1. Costs by hand (20 pages; at least 16 change the story, at most 4 bring an enemy) | 17 yes, 3 borderline, 0 no; 1 enemy | met |
-| 2. Step pages by hand (all 26; 3 in 4 show the step and change the story) | shown 26; change the story 12 (46%), borderline 14, no 0 | **not met** |
+| 2. Step pages by hand (all 26; 3 in 4 show the step and change the story) | shown 26; change the story 12 (46%), borderline 14, no 0. Borderline is counted as not a change (see below) | **not met** |
 | 3. Fights (`r3-new` at most the higher `nb` + 2) | 0 against 4 and 1 | met |
 | 4. Clocks filled (`r3-new` at most the higher `nb` + 2) | 7 against 5 and 7 | met |
 | 5. Stuck (`FailedStuck` below both by more than their 1.2-point gap; `StuckPages` no higher) | 0% against 16.9% and 18.1%; 0.7% against 10.7% and 7.5% | met |
@@ -547,9 +547,15 @@ arms. The hand reads, page by page: `spikes/phase6/notebook_round3_reads_2026121
 **By the rule written before the runs, fail forward does not pass: mark 2.** It stays off by default.
 
 - **What works.** No failed roll changes nothing (0 of 102 and 0 of 148, against 17% to 18% with the notebook
-  alone). No fight starts from a cost in any arm, with or without the notebook: round 2's fights were the threat
-  cost's (`r2-ff` 7 fights and 6 lost; `r3-ff` none). Position and gear change the story on 12 of 12 pages read.
+  alone). No fight starts in any fail-forward arm, with or without the notebook. That is consistent with round
+  2's fights being the threat cost's (all 6 of `r2-new` followed a threat page; `r2-ff` 7 fights, `r3-ff` none),
+  but `r3-ff` is one run of 9 stories on a newer build, and the marks only cap fights from above. Position and
+  gear change the story on 12 of 12 pages read.
   No page of the 38 read is a plain "no" (round 2: 11 of 33).
+- **What mark 2 hangs on.** The 14 borderline pages are counted as not a change. That reading was fixed at the
+  read, by one reader who knew the arm; it is round 2's scoring of the same kind of page ("fog halves what can be
+  seen"). Counted as changes they would make the mark 26 of 26. The reads file lists every page, so the call can
+  be checked on a sample: the borderline step pages are 1, 5, 6, 7, 9, 12, 14, 15, 17, 18, 20, 21, 22 and 24.
 - **What does not.** A step is on the page every time, but 14 of 26 are omens: a sound, a light, a smell, worse
   weather. The plotter writes a clock's first steps that way, and the cost never fills the last step, which is
   the one that bites. First steps change the story on 3 of 13 pages, later steps on 9 of 13. Of the 12 that do, 5
@@ -561,8 +567,8 @@ arms. The hand reads, page by page: `spikes/phase6/notebook_round3_reads_2026121
   compass-shore s1 p4 shows a clue that the plotter put on offer (a purse with the guild's seal). Neither tells
   the truth, and both are in the notebook-alone arm. The echoes share a stock phrase with a scene question ("of
   the fish market alley").
-- **The death** in `r3-dev-nb` (greyhollow-trouble s1) is the notebook alone, with no fight: Pip fell, failed
-  three death saves and died. It is play's default arm, not this round's change.
+- **The death** in `r3-dev-nb` (greyhollow-trouble s1) is the notebook alone, with no fight: Pip went down,
+  failed three death saves and died (what took his last hit points was not read). It is play's default arm, not this round's change.
 
 **What a next round could change (not built; Ryan's call).** In order of size:
 
@@ -572,8 +578,9 @@ arms. The hand reads, page by page: `spikes/phase6/notebook_round3_reads_2026121
    still short of 3 in 4 by itself.
 3. The plotter writes each step as a change that the party can meet (a thing, a person, a place closed or opened),
    not a sign. This changes the notebook-alone arm too, so it needs its own A/B.
-4. Fail forward without the step: position and gear only, as `r3-ff` ran. It passes the stuck and fight marks,
-   and both kinds passed the read; the repeated condition is then on every second failed page.
+4. Fail forward without the step: position and gear only. With the notebook on, this arm was not run. Its
+   evidence comes from two arms: the counts from `r3-ff` (notebook off: `FailedStuck` 1/94, no fight) and the read
+   from `r3-new` (position and gear 12 of 12). The repeated condition is then on every second failed page.
 
 ## 8. As built (10 Dec)
 
