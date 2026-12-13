@@ -32,8 +32,8 @@ let private sneakMark = ", a Sneak Attack"
 /// the damage on a hit, and an NPC target turns Hostile. Shared by the party's turn and a round page's turns, with
 /// `sources` for advantage from outside both sheets (a Dodge, a zone). Error is the refusal reason.
 /// `sneak`: whether this attack may carry Sneak Attack (#27, SRD 5.2.1: once per turn). On a hit that qualifies
-/// (`ClassFeatures.sneakAttackApplies`, with the roll's own Advantage) the Rogue's extra d6s, doubled on a Critical
-/// Hit, are rolled and added to the hit: one damage of the weapon's type, and the roll shows the total.
+/// (`Decide.sneakAttack`) the Rogue's extra d6s, doubled on a Critical Hit, are rolled and added to the hit: one
+/// damage of the weapon's type, and the roll shows the total.
 let strikeWith
     (sneak: bool)
     (rng: Rng)
@@ -67,19 +67,7 @@ let strikeWith
 
         match roll with
         | Attacked(attacker, struck, name, d20, armorClass, true, critical, amount) ->
-            let weaponData =
-                weapon
-                |> Option.bind world.Items.TryFind
-                |> Option.bind (fun item ->
-                    match item.Kind with
-                    | Weapon key -> Srd.tryWeapon key
-                    | _ -> None)
-
-            let extra =
-                if sneak && ClassFeatures.sneakAttackApplies world actor target weaponData d20.Advantage then
-                    snd (Rng.roll rng (ClassFeatures.sneakAttackDice actor critical))
-                else
-                    0
+            let extra = if sneak then Decide.sneakAttack rng world actor weapon roll else 0
 
             let reason = $"{actor.Name}'s {name}" + (if extra > 0 then sneakMark else "")
 

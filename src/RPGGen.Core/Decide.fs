@@ -2136,10 +2136,10 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : V<FeatureOutcom
 // ---------- hooks for the strike and round paths (#27; only `inspire` is wired, in `Mechanics.rollCheck`) ----------
 
 /// Sneak Attack (Rogue 1) after an attack roll: on a hit that qualifies (`ClassFeatures.sneakAttackApplies`, with the
-/// roll's own Advantage), the extra d6s (doubled on a Critical Hit) of the weapon's damage type, through
-/// `damageRolled`. `world` is the world after the hit's own damage. Returns the extra damage and its events; (0, [])
-/// and no dice drawn when it does not apply. Once per turn: the caller calls it for one attack a turn.
-/// Not what play uses: `Mechanics.strike` adds the same dice to the hit's own damage (one damage, one Resistance).
+/// roll's own Advantage), the extra d6s, doubled on a Critical Hit. `world` is the world before the hit's damage.
+/// Returns the extra damage; 0, and no dice drawn, when it does not apply. `Mechanics.strikeWith` adds it to the
+/// hit's own damage (one damage of the weapon's type, one Resistance). Once per turn: the caller asks for one attack
+/// a turn.
 let sneakAttack (rng: Rng) (world: World) (attacker: Character) (weapon: ItemId option) (roll: RollResult) =
     let weaponData =
         weapon
@@ -2150,17 +2150,16 @@ let sneakAttack (rng: Rng) (world: World) (attacker: Character) (weapon: ItemId 
             | Weapon key -> Srd.tryWeapon key
             | _ -> None)
 
-    match roll, weaponData with
-    | Attacked(_, targetId, _, d20, _, true, critical, _), Some data ->
+    match roll with
+    | Attacked(_, targetId, _, d20, _, true, critical, _) ->
         match world.Characters.TryFind targetId with
         | Some target when
             target.Life <> Dead
             && ClassFeatures.sneakAttackApplies world attacker target weaponData d20.Advantage
             ->
-            let _, extra = Rng.roll rng (ClassFeatures.sneakAttackDice attacker critical)
-            extra, damageRolled rng world critical target extra data.DamageType $"{attacker.Name}'s Sneak Attack"
-        | _ -> 0, []
-    | _ -> 0, []
+            snd (Rng.roll rng (ClassFeatures.sneakAttackDice attacker critical))
+        | _ -> 0
+    | _ -> 0
 
 /// The d20 of a failed check with `bonus` added, and whether it now succeeds (an automatic failure stays failed).
 let private boosted (world: World) (roll: RollResult) (bonus: int) =
