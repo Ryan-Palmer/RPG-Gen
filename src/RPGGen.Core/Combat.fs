@@ -165,6 +165,15 @@ module Combat =
               Fled = None },
         rolls
 
+    /// What the party's features do as initiative is rolled (#190): a Monk 2's Uncanny Metabolism
+    /// (`Decide.uncannyMetabolism`) regains spent Focus and heals, once per Long Rest. Each member draws from its own
+    /// stream, so nobody else's dice move. `world` is the world before the fight began.
+    let atInitiative (storySeed: uint64) (page: int) (world: World) =
+        partyEntrants world
+        |> List.collect (fun entrant ->
+            let rng = Rng.forKey storySeed page ("uncanny-metabolism:" + Id.character entrant.Id)
+            Decide.uncannyMetabolism rng world entrant.Id)
+
     /// A newcomer joins a running fight with its own roll (Evolve places it after everyone with the same or a higher
     /// total). None if it is already in the order or does not exist.
     let join (storySeed: uint64) (page: int) (world: World) (combat: Combat) (entrant: Entrant) =
@@ -1362,8 +1371,9 @@ module Combat =
                     |> List.filter (fun foe -> foe.Kind = NonPlayer && foe.Attitude <> Hostile)
                     |> List.map (fun foe -> AttitudeChanged(foe.Id, Hostile))
 
-                let began, rolls = start storySeed page (Evolve.fold world hostile) false foes
-                Some(hostile @ [ began ], rolls)
+                let angered = Evolve.fold world hostile
+                let began, rolls = start storySeed page angered false foes
+                Some(hostile @ began :: atInitiative storySeed page angered, rolls)
 
         started
         |> Option.bind (fun (startEvents, initiative) ->
@@ -1530,8 +1540,8 @@ module Combat =
 
     /// A fight the Resolver starts on a page that has none (§3.1, `StartFight`, accepted ops only): the foes it names
     /// that are still present, alive, Hostile NPCs after the page's ops, Near, cut to `maxCombatants` with the party;
-    /// the party is surprised if any StartFight says so. The FightBegan event and the initiative rolls, rolled at
-    /// commit; round 1 is the next page. Nothing when a fight runs or no foe qualifies.
+    /// the party is surprised if any StartFight says so. The FightBegan event (then `atInitiative`'s) and the initiative
+    /// rolls, rolled at commit; round 1 is the next page. Nothing when a fight runs or no foe qualifies.
     let ambush (storySeed: uint64) (page: int) (world: World) (ops: Op list) =
         let starts =
             ops
@@ -1560,4 +1570,4 @@ module Combat =
             let began, rolls =
                 start storySeed page world (starts |> List.exists snd) (foes |> List.map (fun id -> id, Near))
 
-            [ began ], rolls
+            began :: atInitiative storySeed page world, rolls

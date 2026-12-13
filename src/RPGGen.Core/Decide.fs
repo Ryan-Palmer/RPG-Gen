@@ -2133,7 +2133,7 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : V<FeatureOutcom
         return outcome
     }
 
-// ---------- hooks for the strike and round paths (#27; only `inspire` is wired, in `Mechanics.rollCheck`) ----------
+// ---------- feature hooks: strike, check, initiative (#27, #190; called by `Mechanics` and `Combat`) ----------
 
 /// Sneak Attack (Rogue 1) after an attack roll: on a hit that qualifies (`ClassFeatures.sneakAttackApplies`, with the
 /// roll's own Advantage), the extra d6s, doubled on a Critical Hit. `world` is the world before the hit's damage.
@@ -2198,7 +2198,8 @@ let inspire (rng: Rng) (world: World) (roll: RollResult) =
 
 /// Tactical Mind (Fighter 2): "When you fail an ability check, you can expend a use of your Second Wind ... roll 1d10
 /// and add the number rolled to the ability check ... If the check still fails, this use of Second Wind isn't
-/// expended." Code uses it on any failed ability check while a use is left. None, with no dice drawn, otherwise.
+/// expended." Code uses it on any failed ability check while a use is left (`Mechanics.rollCheck`). None, with no
+/// dice drawn, otherwise.
 let tacticalMind (rng: Rng) (world: World) (roll: RollResult) =
     match roll with
     | Checked(actor, (SkillCheck _ | AbilityCheck _), _, _, false) ->
@@ -2221,7 +2222,7 @@ let tacticalMind (rng: Rng) (world: World) (roll: RollResult) =
 
 /// Uncanny Metabolism (Monk 2), when the Monk rolls Initiative: "regain all expended Focus Points ... roll your Martial
 /// Arts die, and regain a number of Hit Points equal to your Monk level plus the number rolled", once per Long Rest.
-/// Code uses it when a Focus Point is spent. No events, and no dice drawn, otherwise.
+/// Code uses it when a Focus Point is spent (`Combat.atInitiative`). No events, and no dice drawn, otherwise.
 let uncannyMetabolism (rng: Rng) (world: World) (who: CharacterId) =
     match world.Characters.TryFind who with
     | Some monk when Sheet.hasFeature monk Features.UncannyMetabolism && Sheet.canAct monk ->

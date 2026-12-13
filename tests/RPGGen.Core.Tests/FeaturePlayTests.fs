@@ -368,6 +368,24 @@ let pages =
               Expect.equal (secondWind short.World) (secondWind level2) "kept"
           }
 
+          test "Uncanny Metabolism: a Monk 2 who spent Focus regains it and heals as a fight begins" {
+              let ambush current =
+                  let events, _ = Combat.ambush 11UL 5 current [ StartFight([ wolfId ], false, "the wolf leaps") ]
+                  events, Evolve.fold current events
+
+              let focus = uses kai Features.Pools.focusPoints
+              let spent = hurt 5 kai (Evolve.fold level2 [ ResourceSet(kai, Features.Pools.focusPoints, 0) ])
+              let events, begun = ambush spent
+              Expect.isTrue begun.Combat.IsSome "the fight began"
+              Expect.equal (focus begun) (focus level2) "Focus back"
+              Expect.isGreaterThan (who kai begun).Hp.Current (who kai spent).Hp.Current "healed"
+              Expect.equal (uses kai Features.Pools.uncannyMetabolism begun) 0 "once per Long Rest"
+
+              let fresh, _ = ambush level2
+              Expect.equal fresh.Length 1 "no Focus spent: only the FightBegan"
+              Expect.isTrue (events.Length > 1) "the heal follows the FightBegan"
+          }
+
           test "Divine Spark heals a companion and harms a foe, by code's choice" {
               let hurtBram = hurt 6 bramId level2
 
