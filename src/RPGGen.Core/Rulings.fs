@@ -43,16 +43,17 @@ let private awayWords = Cues.wholeWords [ @"push\w*"; "back"; "away"; "aside"; "
 /// free hand" or "a loose rope" (#172): "free" and "loose" after a determiner describe a thing.
 let private escapeWords =
     Cues.wholeWords
-        [ @"(?<!\b(?:to|his|her|their|my|its|our|your|a|an|the|one)\s)(?<!\bset\s(?:\w+\s){1,2})(?:free|loose)"
+        [ @"(?<!\b(?:to|his|her|their|my|its|our|your|a|an|the|one)\s)(?<!\b(?:set|sets|setting)\s(?:\w+\s){1,2})(?:free|loose)"
           @"escap(?:e|es|ed|ing)"
           @"slip\w*\s+(?:out|away)" ]
 
 /// Words just before an escape word that make it someone else's (#172): "before it can escape", "so it cannot slip
 /// away", "to keep it from wriggling free". A third-person pronoun up to three words back (not across "and", "then",
-/// "but" or punctuation), or a modal just before it ("before the wolf can escape").
+/// "but" or punctuation), or a modal just before it ("before the wolf can escape"). Not a pronoun that starts the act
+/// or a sentence: that is the actor ("He wrestles free of the wolf"; intents usually start with the actor's name).
 let private othersEscape =
     System.Text.RegularExpressions.Regex(
-        @"(?:\b(?:it|he|she|they|him|them)\b(?:\s+(?!(?:and|then|but)\b)\w+){0,3}|\b(?:can|cannot|could|might|may|will|would|won['’]t|can['’]t|couldn['’]t))\s+$",
+        @"(?:(?<!(?:^|[.;:!?])\s*)\b(?:it|he|she|they|him|them)\b(?:\s+(?!(?:and|then|but)\b)\w+){0,3}|\b(?:can|cannot|could|might|may|will|would|won['’]t|can['’]t|couldn['’]t))\s+$",
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 

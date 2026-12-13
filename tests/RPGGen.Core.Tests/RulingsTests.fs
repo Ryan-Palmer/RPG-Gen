@@ -83,6 +83,7 @@ let tests =
               Expect.equal (condition "Bram grabs the wolf before the wolf can escape") (Some Grappled) "can escape"
               Expect.equal (condition "Bram pins the wolf to keep it from wriggling free") (Some Grappled) "it, free"
               Expect.equal (condition "Bram grapples the guard to set Mira free") (Some Grappled) "set Mira free"
+              Expect.equal (condition "Bram grapples the guard and sets Mira free") (Some Grappled) "sets Mira free"
               Expect.equal (condition "Bram seizes the wolf by a loose fold of skin") (Some Grappled) "a loose fold"
           }
 
@@ -93,6 +94,9 @@ let tests =
               Expect.equal (condition "Bram slips out of the wolf's jaws") None "slips out"
               Expect.equal (condition "Bram pulls loose from its teeth") None "pulls loose"
               Expect.equal (condition "The wolf holds him, but Bram wrestles free") None "not across 'but'"
+              Expect.equal (condition "He wrestles free of the wolf") None "a pronoun actor"
+              Expect.equal (condition "She breaks free") None "a pronoun actor"
+              Expect.equal (condition "The wolf bites. He twists free") None "a pronoun actor after a full stop"
           }
 
           test "a won escape grapples nobody (#166)" {
