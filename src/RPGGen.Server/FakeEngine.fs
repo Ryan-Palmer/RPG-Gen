@@ -345,7 +345,8 @@ let plan: Plot.Plan =
           Endings = [ "they reach it"; "night catches them on the cliff" ] } }
 
 /// The fake plot step's calls (#30, `--fake`; `--pacing off` leaves it out): no side question is ever answered (so nothing is
-/// found, hindered or closed), and the plotter always writes `plan`. Clocks still tick by code.
+/// found, hindered or closed), and the plotter always writes `plan`. Clocks still tick by code. There is no fake
+/// fail-forward note (`--fail-forward on` is ignored with `--fake`: the fake engine builds no prompt).
 let plotter: Pipeline.Plotter =
     { Odds = fun _ _ _ _ -> Task.FromResult [ None; None ]
       Plan = fun _ _ _ -> Task.FromResult(Ok plan)

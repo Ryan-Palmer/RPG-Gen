@@ -135,9 +135,11 @@ eval arm without the flags are unchanged). With both off, or with an empty noteb
 failed roll, every request is byte-identical to today's: the compass and skirmish cassettes replay.
 
 - Eval: `run <set> ... --notebook --fail-forward`.
-- Server: both are on by default (Ryan, 12 Dec, after the A/B); `--pacing off` (`RPGGEN_PACING=off`) turns both
-  off. The fake engine has a canned plot step. A story saved without a notebook gets its plan after its next
-  turn page.
+- Server: two switches (Ryan, 13 Dec, after round 2). The notebook is on by default; `--pacing off`
+  (`RPGGEN_PACING=off`) turns it off. Fail forward is off by default; `--fail-forward on`
+  (`RPGGEN_FAIL_FORWARD=on`) turns it on, with or without the notebook. It stays off until its costs pass their
+  gate (section 7, round 2: `r2-ff` against `r2-nb`). The fake engine has a canned plot step and no fail-forward
+  note (it builds no prompt). A story saved without a notebook gets its plan after its next turn page.
 
 ## 6. The chronicle and the stall metric
 
@@ -411,7 +413,7 @@ longest stuck run 6 and 6 (`-113627-passive-a`, `-115111-passive-b`, one commit:
 | Storage | `Engine/Store.fs` (`appendNotebook`, `notebook.jsonl`), `Core/Evolve.fs` (`pageEvents`) |
 | Prompts | `Engine/Prompts.fs` (`plotter`, `plotUser`, the three questions, `notebookNote`, `failNote`) |
 | The step | `Engine/Pipeline.fs` (`plotStep`, `plotter`, `Engine.Notebook`, `Engine.FailForward`), `Engine/Schema.fs` (`plan`) |
-| Server | `Server/Plots.fs`, `Pictures.withPlotter`, `--pacing on`; the fake engine's `FakeEngine.plotter` |
+| Server | `Server/Plots.fs`, `Pictures.withPlotter`, `--pacing` (on by default), `--fail-forward on`; the fake engine's `FakeEngine.plotter` |
 | Eval | `run ... --notebook --fail-forward`; `Metrics.notebookMarks`, `FailedStuck`; `spikes/phase6/notebook_odds.fsx` |
 | Leak tests | `PlayersViewTests`, `StoryViewTests`, `BoundTests`, `NotebookStoreTests` (the stream), `NotebookPromptTests` (the note) |
 
@@ -426,6 +428,8 @@ longest stuck run 6 and 6 (`-113627-passive-a`, `-115111-passive-b`, one commit:
 3. **Pacing stays off by default** until the A/B passes; only then does `--pacing on` become the default.
    **12 Dec:** Ryan turned it on by default in play after reading the A/B (section 7); a few seconds of turn time
    do not matter to him. Eval arms keep their explicit flags.
+   **13 Dec:** after round 2 Ryan chose "Notebook only on": the notebook stays on by default, and fail forward
+   has its own switch, off by default (section 5).
 4. **The nudge comes after 2 stuck pages** (`Notebook.nudgeAfter`), one short of the 3 that the stall metric counts,
    so that it acts before a stall forms. One nudge for each stall (#164). If the plot step is missed on that one
    page (its deadline, a crash), that stall gets no nudge: no state is kept for it.

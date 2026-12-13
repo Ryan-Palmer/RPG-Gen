@@ -83,7 +83,8 @@ type Engine =
         /// Off by default here (the Server turns it on unless `--pacing off`; Eval by `--notebook`); with it off, or
         /// with an empty notebook, every request is as before.
         Notebook: bool
-        /// The fail-forward note (#30, Prompts.failNote) on a turn page with a failed roll. Off by default here, as above.
+        /// The fail-forward note (#30, Prompts.failNote) on a turn page with a failed roll. Off by default here and in
+        /// the Server (`--fail-forward on`; Eval by `--fail-forward`).
         FailForward: bool
         /// Retrieval (#31, docs/design/retrieval.md): on a turn page (never in a fight) the Resolver's slice ends with
         /// the few older records closest to the action. The Interpreter and the Narrator never read them. None by
