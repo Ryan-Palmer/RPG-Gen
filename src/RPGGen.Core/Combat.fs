@@ -4,7 +4,7 @@ namespace RPGGen.Core
 // initiative order. Nothing in the Engine calls it yet (ticket 5a wires it into the turn pipeline). Orders are
 // stored actions (`PlannedAction`); a Dodge is `ActionKind.Dodge`, hidden from the model's exploration schema (#98).
 // Foes act with `Attack(target, None)`, which uses their first stat-block line, until `Strike` arrives. Code picks the
-// foes' targets and their morale by temperament (#100, `foeOrders`, `morale`); no model call.
+// foes' targets and their morale by temperament (#100, `foeOrders`, `moraleWith`); no model call.
 
 /// Someone entering a fight, before initiative is rolled.
 type Entrant =
@@ -225,14 +225,6 @@ module Combat =
             world.Characters.TryFind combatant.Id
             |> Option.exists (fun character -> character.Life <> Dead && character.Location = world.PartyLocation))
         |> List.map _.Id
-
-    /// The names of the attack lines of every foe in the fight, in initiative order, each once.
-    let attackNames (world: World) (combat: Combat) =
-        combat.Order
-        |> List.filter (fun combatant -> combatant.Side = FoeSide)
-        |> List.choose (fun combatant -> world.Characters.TryFind combatant.Id)
-        |> List.collect (fun character -> character.Attacks |> List.map _.Name)
-        |> List.distinct
 
     /// A foe's default target:the standing party member with the lowest current HP; ties go to the earlier in the
     /// initiative order (§6; the downed are left out while anyone stands, as D2 proposes).
@@ -586,9 +578,6 @@ module Combat =
                 (after, [], [])
             |> fun (_, rolls, events) -> rolls, events
         | _ -> [], []
-
-    /// `moraleWith` no difficulty: bloodied at half HP, the rule before #154 (Normal's too).
-    let morale streamOf before after = moraleWith None streamOf before after
 
     // ---------- the round (§6-§8) ----------
 
@@ -1416,10 +1405,6 @@ module Combat =
     /// `playRoundAnswered` with no answers: the rulings' words decide (#181).
     let playRoundWith difficulty storySeed page world foes lastRound orders =
         playRoundAnswered RulingAnswers.none difficulty storySeed page world foes lastRound orders
-
-    /// `playRoundWith` no difficulty (#154): death saves, and morale at half HP (both as Normal).
-    let playRound storySeed page world foes lastRound orders =
-        playRoundWith None storySeed page world foes lastRound orders
 
     /// The Resolver's ops a round page does not take (§7), each dropped and counted, never rejected: Damage to a
     /// combatant (harm in a fight comes from the dice; a Fall stays, for a shove off a ledge) and AwardXp (code awards

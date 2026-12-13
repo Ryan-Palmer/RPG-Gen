@@ -301,8 +301,6 @@ let stabiliseWith (answer: RulingAnswer option) (world: World) (actor: Character
         | _ -> []
     | _ -> []
 
-let stabilise world actor words roll = stabiliseWith None world actor words roll
-
 /// Gentle difficulty (#154): every party member dying in `world` (Down, not Stable) becomes Stable, with no die. A
 /// Stable member wakes as the rules allow (healing, a rest); damage while Down still counts as for anyone Stable.
 let stabiliseDying (world: World) =
@@ -2135,7 +2133,7 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : V<FeatureOutcom
         return outcome
     }
 
-// ---------- hooks for the strike and round paths (#27; not wired yet) ----------
+// ---------- hooks for the strike and round paths (#27; only `inspire` is wired, in `Mechanics.rollCheck`) ----------
 
 /// Sneak Attack (Rogue 1) after an attack roll: on a hit that qualifies (`ClassFeatures.sneakAttackApplies`, with the
 /// roll's own Advantage), the extra d6s (doubled on a Critical Hit) of the weapon's damage type, through

@@ -22,14 +22,10 @@ type Ids =
         Quests: string list
         /// `MemberId`: party members in the fight who can act.
         Members: string list
-        /// `FoeId`: foes in the fight who can act.
-        Foes: string list
         /// `TargetId`: the standing combatants on the other side from whoever gives the orders.
         Targets: string list
         /// `ExitId`: the places the party's visible exits lead to.
         Exits: string list
-        /// `AttackName`: the fight's foes' attack lines.
-        Attacks: string list
         /// `FighterId`: anyone in the fight here and not dead, on either side (a spell's targets).
         Fighters: string list
         /// `SpellId`: the spells offered this turn (#119; `offering`, from `Spellcasting.offeredCasters`), each once,
@@ -57,10 +53,8 @@ type Ids =
           Locations = []
           Quests = []
           Members = []
-          Foes = []
           Targets = []
           Exits = []
-          Attacks = []
           Fighters = []
           Spells = []
           Owners = []
@@ -95,16 +89,14 @@ type Ids =
             Spells = Ids.spellsOf world casters }
 
     /// The ids for one call in a fight: the world's, plus the role lists. `side` is whoever gives the orders
-    /// (PartySide for the combat Interpreter, FoeSide for the Tactician); their targets are the other side's.
+    /// (PartySide for the combat Interpreter); their targets are the other side's.
     static member forFight (side: Side) (world: World) (combat: Combat) =
         let characters = List.map Id.character
 
         { Ids.ofWorld world with
             Members = Combat.actors world combat PartySide |> characters
-            Foes = Combat.actors world combat FoeSide |> characters
             Targets = Combat.targets world combat side |> characters
             Exits = Commands.exits world |> List.map (fun exit -> Id.location exit.To) |> List.distinct
-            Attacks = Combat.attackNames world combat
             Fighters = Combat.fighters world combat |> characters }
 
 /// A JSON object with its properties in this order (the order is part of the schema text, and so of the cassette).
@@ -153,14 +145,10 @@ let private idEnum (ids: Ids) (dataType: Type) =
         Some("here" :: ids.Locations @ ids.Characters @ ids.Items)
     elif dataType = typeof<MemberId> then
         Some ids.Members
-    elif dataType = typeof<FoeId> then
-        Some ids.Foes
     elif dataType = typeof<TargetId> then
         Some ids.Targets
     elif dataType = typeof<ExitId> then
         Some ids.Exits
-    elif dataType = typeof<AttackName> then
-        Some ids.Attacks
     elif dataType = typeof<FighterId> then
         Some ids.Fighters
     elif dataType = typeof<SpellId> then

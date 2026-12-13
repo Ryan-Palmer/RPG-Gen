@@ -106,11 +106,11 @@ type ContestEffect =
 /// dice, from the action's Intent; code's rulings read it. No answer (not asked, or odds not clear): the ruling's
 /// word check decides, as before.
 type RulingAnswer =
-    /// What a won Athletics contest does to its loser (`Rulings.contestWon`).
+    /// What a won Athletics contest does to its loser (`Rulings.contestWonWith`).
     | ContestAnswer of ContestEffect
-    /// Whether a no-roll act drinks the actor's healing potion (`Rulings.drink`).
+    /// Whether a no-roll act drinks the actor's healing potion (`Rulings.drinkWith`).
     | DrinkAnswer of bool
-    /// Which dying ally a won Medicine check stabilises; None for no single one (`Decide.stabilise`).
+    /// Which dying ally a won Medicine check stabilises; None for no single one (`Decide.stabiliseWith`).
     | TendAnswer of CharacterId option
     /// Whether Lay on Hands on a Poisoned ally ends the poison (true) or heals (`Mechanics.useFeature`).
     | CureAnswer of bool
@@ -157,23 +157,6 @@ module Orders =
 
     /// The combat Interpreter's output: one order per party member the player gives one to (code refuses a second).
     type RoundOrders = { Orders: Order list }
-
-    /// One foe's act this round, from the Tactician (ticket 5b).
-    [<RequireQualifiedAccess>]
-    type FoeKind =
-        | Strike of target: TargetId * attack: AttackName
-        | Dodge of reason: string
-        | Flee of reason: string
-        | Yield of reason: string
-        /// Shouts, holds, threatens: no roll.
-        | Other of reason: string
-
-    type FoeOrder =
-        { Foe: FoeId
-          Intent: string
-          Kind: FoeKind }
-
-    type FoeOrders = { Orders: FoeOrder list }
 
     /// The stored action for a party order: role ids back to world ids; a talk is an act with no roll.
     let toAction (order: Order) : PlannedAction =

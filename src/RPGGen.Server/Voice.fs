@@ -129,7 +129,6 @@ let silent () = newVoice None SpeakFirst (relay ())
 
 let isOn (voice: Voice) = voice.Speaker.IsSome
 let order (voice: Voice) = voice.Order
-let relayOf (voice: Voice) = voice.Relay
 
 /// Speak one sentence into the page's recording, sending its sound to the listeners as it comes.
 let private say

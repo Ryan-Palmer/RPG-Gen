@@ -119,10 +119,8 @@ let tests =
               let world = fightWorld
               let party = Schema.Ids.forFight PartySide world (combat world)
               Expect.equal party.Members [ "mira"; "bram" ] "members"
-              Expect.equal party.Foes [ "wolf"; "scout" ] "foes"
               Expect.equal party.Targets [ "wolf"; "scout" ] "the party's targets are the foes"
               Expect.equal party.Exits [ "ledge-cave" ] "the visible exit"
-              Expect.equal party.Attacks [ "Bite"; "Shortsword"; "Longbow" ] "every foe's lines, once each"
               Expect.equal party.Characters (Schema.Ids.ofWorld world).Characters "the world's ids stay"
               let foes = Schema.Ids.forFight FoeSide world (combat world)
               Expect.equal foes.Targets [ "mira"; "bram" ] "the foes' targets are the party"
@@ -143,11 +141,6 @@ let tests =
           test "the round orders schema (snapshot)" {
               let ids = Schema.Ids.forFight PartySide fightWorld (combat fightWorld)
               snapshot "fight-round-orders.schema.json" (Schema.forType<Orders.RoundOrders> ids)
-          }
-
-          test "the foe orders schema (snapshot)" {
-              let ids = Schema.Ids.forFight FoeSide fightWorld (combat fightWorld)
-              snapshot "fight-foe-orders.schema.json" (Schema.forType<Orders.FoeOrders> ids)
           }
 
           test "no exit drops Flee; nobody able to act has no schema" {
@@ -222,17 +215,4 @@ let tests =
               Expect.equal (Prompts.downNote wolfDown wolfDown fight) "" "a slain foe is not named"
               Expect.stringEnds (Prompts.roundNote 2 note) note "the narrator's note carries it"
               Expect.stringEnds (Prompts.combatNote 2 note) note "so does the Resolver's"
-          }
-
-          test "a reply in the foe orders shape parses" {
-              let reply =
-                  """{"Orders":[{"Foe":"wolf","Intent":"The wolf lunges at Mira","Kind":{"Strike":{"target":"mira","attack":"Bite"}}},
-                       {"Foe":"scout","Intent":"The scout backs away","Kind":{"Flee":{"reason":"outmatched"}}}]}"""
-
-              let orders = Expect.wantOk (Json.deserialize<Orders.FoeOrders> reply) "parses"
-
-              Expect.equal
-                  (orders.Orders |> List.map _.Kind)
-                  [ Orders.FoeKind.Strike(TargetId "mira", AttackName "Bite"); Orders.FoeKind.Flee "outmatched" ]
-                  "kinds"
           } ]

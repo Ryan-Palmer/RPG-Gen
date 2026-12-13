@@ -474,7 +474,7 @@ let stabilising (world: World) (action: PlannedAction) =
 /// resists something that happens to the character, which is not a trivial act.
 ///
 /// A Medicine check while a party member here is dying is an attempt to stabilise them (#143): code sets the SRD's
-/// DC 10 (Easy) whatever the model chose, and keeps the roll (`Decide.stabilise` needs a rolled success).
+/// DC 10 (Easy) whatever the model chose, and keeps the roll (`Decide.stabiliseWith` needs a rolled success).
 let settleTrivial (world: World) (action: PlannedAction) =
     match action.Kind with
     | Check(reason, SkillCheck Medicine, _, advantage, _) when stabilising world action ->

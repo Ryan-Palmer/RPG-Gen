@@ -330,9 +330,6 @@ let private weaponMatch (input: string) =
         && not (othersPossessive.IsMatch before)
         && not (Regex.IsMatch(before, @"\bits\s+([a-z'-]+\s+)?$")))
 
-/// The first weapon the player's text names that could be the attacker's ("Bram fires his crossbow" -> "crossbow").
-let weaponNamed (input: string) = weaponMatch input |> Option.map _.Value
-
 /// The object check for one planned action, given the words copied for its actor. The model often leaves the
 /// words empty on attacks (confirmation run 8 Dec: "Bram fires his crossbow at the wolf"), so for an attack code
 /// looks for a weapon named in the player's text, cued as the attacker's at the place it is named.
