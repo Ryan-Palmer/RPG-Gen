@@ -728,25 +728,27 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         | None, None -> Ok(fun () -> wait (Play.run Cassette.Live stories setup script))
     | [ "labelled" ], [] ->
         let repeats = count "--repeats" 3
+        let label = text "--label"
 
         match text "--set" with
         // `--set fight-orders` (dev items), or `--set fight-orders-blind` and the like.
         | Some set when set.StartsWith "fight-orders" ->
             FightOrders.setName (Some(set.Substring("fight-orders".Length).TrimStart('-')) |> Option.filter ((<>) ""))
-            |> Result.map (fun set ->
-                fun () -> wait (fightOrders set repeats (text "--label" |> Option.defaultValue set)))
+            |> Result.map (fun set -> fun () -> wait (fightOrders set repeats (label |> Option.defaultValue set)))
         // An unknown --set is an error, never a silent run of the main set.
         | set ->
             Labelled.setName set
-            |> Result.map (fun set ->
-                fun () -> wait (labelled set repeats (text "--label" |> Option.defaultValue "labelled")))
+            |> Result.map (fun set -> fun () -> wait (labelled set repeats (label |> Option.defaultValue "labelled")))
     | [ "resolver-labelled" ], [] ->
+        let repeats = count "--repeats" 3
+        let label = text "--label" |> Option.defaultValue "resolver"
+
         ResolverSet.setName (text "--set")
-        |> Result.map (fun set ->
-            fun () ->
-                wait (resolverLabelled set (count "--repeats" 3) (text "--label" |> Option.defaultValue "resolver")))
+        |> Result.map (fun set -> fun () -> wait (resolverLabelled set repeats label))
     | [ "ask-labelled" ], [] ->
-        Ok(fun () -> wait (askLabelled (count "--repeats" 3) (text "--label" |> Option.defaultValue "ask")))
+        let repeats = count "--repeats" 3
+        let label = text "--label" |> Option.defaultValue "ask"
+        Ok(fun () -> wait (askLabelled repeats label))
     | [ "moves" ], [] ->
         // `--probe`: the probe lines' raw odds in both orders (it says STOP when any answer mass is under half).
         let probing = has "--probe"
@@ -781,9 +783,9 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             | None -> "rulings.json"
 
         let label = text "--label" |> Option.defaultValue "rulings"
-
-        Ok(fun () ->
-            wait (rulingsLabelled setFile (has "--probe") (has "--words") (has "--cure") (count "--repeats" 3) label))
+        let probe, words, cure = has "--probe", has "--words", has "--cure"
+        let repeats = count "--repeats" 3
+        Ok(fun () -> wait (rulingsLabelled setFile probe words cure repeats label))
     | [ "run" ], [ set ] ->
         Runner.difficultyOf (text "--difficulty")
         |> Result.map (fun difficulty ->

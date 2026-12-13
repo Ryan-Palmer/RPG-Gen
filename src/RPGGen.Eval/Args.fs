@@ -12,6 +12,8 @@ type Kind =
     | Switch
     /// Any value that does not start with "--".
     | Text
+    /// Numbers and ranges, such as "0,2,5-6" (pages or seeds; Illustrations.parsePages). Read as its text.
+    | Numbers
     /// A whole number, 1 or more.
     | Count
     /// A TCP port, 1 to 65535.
@@ -57,7 +59,7 @@ let private set = "--set", Text
 let private out = "--out", Text
 let private judged = "--as", Text
 let private scenarios = "--scenarios", Text
-let private pages = "--pages", Text
+let private pages = "--pages", Numbers
 
 /// Every command, in the order of the usage text.
 let commands =
@@ -115,7 +117,7 @@ let commands =
       spec
           [ "judge-story" ]
           [ "<run>" ]
-          [ repeats; judged; scenarios; "--seeds", Text ]
+          [ repeats; judged; scenarios; "--seeds", Numbers ]
           "[--repeats N] [--as NAME] [--scenarios a,b] [--seeds 1,2]"
       spec [ "voice" ] [ "<story folder>" ] [ out; "--voice", Address ] "[--out <file>] [--voice <url>]"
       spec [ "dump" ] [ "<folder>" ] [] ""
@@ -166,6 +168,10 @@ let private read (name: string) (kind: Kind) (text: string) =
     match kind with
     | Switch
     | Text -> Ok(Word text)
+    | Numbers ->
+        Illustrations.parsePages text
+        |> Result.map (fun _ -> Word text)
+        |> Result.mapError (fun problem -> $"{name} takes numbers and ranges, such as 0,2,5-6 ({problem})")
     | Count ->
         match Int32.TryParse(text, NumberStyles.None, invariant) with
         | true, number when number >= 1 -> Ok(Whole number)
@@ -272,9 +278,9 @@ let has (name: string) (parsed: Parsed) =
     declared parsed name _.IsSwitch
     parsed.Switches.Contains name
 
-/// A text flag's value.
+/// A text or numbers flag's value.
 let text (name: string) (parsed: Parsed) =
-    declared parsed name _.IsText
+    declared parsed name (fun kind -> kind.IsText || kind.IsNumbers)
 
     match parsed.Values.TryFind name with
     | Some(Word value) -> Some value

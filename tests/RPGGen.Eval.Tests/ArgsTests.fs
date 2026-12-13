@@ -159,6 +159,9 @@ let tests =
               refused "images calibrate run --threshold 1.5" "--threshold takes a number from 0 to 1"
               refused "images calibrate run --threshold 0,65" "--threshold takes a number from 0 to 1"
               refused "voice stories/story --voice 127.0.0.1:8766" "--voice takes an http address"
+              refused "illustrate stories/story --pages x" "--pages takes numbers and ranges"
+              refused "images judge run --pages 3-1" "--pages takes numbers and ranges"
+              refused "judge-story run --seeds a,b" "--seeds takes numbers and ranges"
           }
 
           test "a flag takes its value, never the next flag" {
