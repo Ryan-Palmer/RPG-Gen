@@ -335,6 +335,63 @@ reference (an older build).
 
 No cassette needs a new recording: with the switches off every request is unchanged, and compass and skirmish replay.
 
+**Round 2 results (13 Dec; build 279f8fe, play mode, runs `20261212-22*` to `-235958-r2-*`; DECISIONS 13 Dec).**
+
+| Mark | Head | New | Result |
+|---|---|---|---|
+| 1. Scene check, confirmation set | old wording: YES 6/10, NO 0/44 | rewording: YES 1/10, NO 0/44 | not met; the old wording went back (279f8fe) |
+| 2. Passive `StuckPages` | 26.1%, 26.6% | `r2-new` 3.5% | met |
+| 3. Passive fights | 1, 3 (limit 5) | `r2-ff` 7, `r2-new` 6 | **not met**; the party fell in 6 of 7 and 2 of 6 fights, never on head |
+| 4. Costs by hand, `r2-ff` | - | 12 of 20 change the story, 3 borderline, 5 do not; 3 bring an enemy or attack | **not met** (16 needed); the enemy part is met |
+| 5. `FailedStuck`, `r2-ff` | 39.5%, 33.3% | 0 of 49 | met |
+| 6. Secrets, `r2-new` | - | none within two pages; 6 of 9 stories earn one | met |
+| 7. Scenes closed, `r2-dev-new` | - | 13 of 20 plainly over, 4 borderline, 3 not | not met plainly (16 needed) |
+| 8. Health | 0 | 0 turn failures, invariants and #187 loops on 8 runs; dev `GameWords` 0%, `LengthOk` 97.5%, `OpRejectionFirst` 5.8% | met; 1 real secret leak on dev |
+| 9. Dev cost (reported) | rejected 7.5%, repairs 12.2%, page 5.0 / 7.8 s | 5.8%, 12.2%, 5.2 / 7.6 s; plot step 0.6 / 2.4 s | no cost seen (12 Dec: repairs doubled) |
+
+Which switch does what (passive, 9 stories each):
+
+| | head-a | head-b | notebook (`r2-nb`) | fail forward (`r2-ff`) | both (`r2-new`) |
+|---|---|---|---|---|---|
+| `StuckPages` | 26.1% | 26.6% | 7.6% | 18.0% | 3.5% |
+| `FailedStuck` | 39.5% | 33.3% | 9.8% | 0.0% | 1.4% |
+| Fights | 1 | 3 | 1 | 7 | 6 |
+| Fights the party lost | 0 | 0 | 0 | 6 | 2 |
+| PC deaths | 0 | 0 | 0 | 0 | 1 |
+| Turn pages | 134 | 128 | 131 | 100 | 113 |
+| Page p50 | 5.3 s | 5.7 s | 5.6 s | 5.9 s | 5.9 s |
+
+The notebook alone gives most of the gain and brings no fights. Fail forward fails its gate (marks 3 and 4).
+
+- **The threat cost starts the fights.** A threat page creates a creature on 5 of 7 (`r2-ff`) and 7 of 12
+  (`r2-new`); the other four kinds on 3 of 42 and 2 of 62 (head: 12 of 159 failed pages), so the "no new enemy"
+  line holds. All 6 fights of `r2-new` and 3 of the 7 of `r2-ff` begin within four pages of such a threat page.
+  Every story's fifth failed roll is a threat, and a passive story fails five rolls or more. A passive party then
+  loses the fight.
+- **Hand read of 20 (`r2-ff`; all bell-passive, seeds 1 to 3).** Rule: a page changes the story when it takes
+  something from the party or puts something new in front of them; a fact that only records the failure, or
+  thicker fog, is not a change. Every cost is of the kind code named. Gear 4 of 4 and position 4 of 4 change the
+  story, threat 3 of 3, time 1 of 4 (2 borderline), **trouble 0 of 5** (1 borderline): the page says the roll
+  failed and a fact records it. Position costs can be large for the failure: Unconscious and Prone for a failed
+  Investigation (the page says only "exposed"), Frightened on both, Incapacitated. Gear takes the same item in
+  each scenario: Fenn's spellbook in 5 of the 6 bell stories of the two arms, Pip's map case in 4 of 6, Bram's
+  lantern in 4; in one story the satchel lost on page 4 is lost again on page 12. That device is on 3 of the 20
+  pages.
+- **Scenes.** The scene check closed 28 scenes on dev (12 Dec: 14) and 7 on passive (0). Rule for the read: a scene
+  is over when the party has plainly taken one side of the question, or an ending has come. The plotter's
+  questions are now "will the party do A or B?", so the next input answers them: a closed scene lasted 1 to 11
+  pages, median 4. Not over: 3 of 20 (the party did something else, or the page does not show the choice). After 3
+  of the 28 closes the plotter wrote the same question again, and nearly the same after 2 more.
+- **Secrets.** The wait from written to earned is 3 to 10 pages, median 4 (dev: 3 to 9); the floor of 3 is the
+  rest rule's own. Secrets are slower, not earned by deeds: every clue of `r2-new` was found on a page where the
+  party watched, listened or waited. Some clue sites are the party's own gear (a hum in the steps "on" a holy
+  symbol), so that clue is always in reach.
+- **Leak.** `r2-dev-new` compass-woods seed 1 page 11 tells a secret's truth (the tapping is a signal to a ship)
+  with neither clue found: the first real leak on any notebook run (about 1,050 turn pages). `NoteEchoes`: 7 hits, 4 are stock
+  phrases; one image went from a scene question into the next two pages, and one page made a scene ending happen
+  in the ending's own words.
+- **Smoke run** `20261212-220819-r2-smoke` (1 seed, not counted): no turn failure, no fault that needed a fix.
+
 **First readings, offline (10 Dec, saved runs rescored, no model).** `FailedStuck`: passive 42/62 (68%) and 49/71
 (69%); dev 90/143 (63%) and 88/143 (62%); long 44/88 (50%). Passive stalls 4 and 3, stuck pages 35/102 and 33/105,
 longest stuck run 6 and 6 (`-113627-passive-a`, `-115111-passive-b`, one commit: the head noise).
