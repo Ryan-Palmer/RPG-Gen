@@ -161,7 +161,7 @@ let roundTests =
     testList
         "a round page"
         [ test "a ruling's answer reaches a round's turn by actor and Intent (#181)" {
-              let intent = "Bram grapples the grey wolf with his free hand"
+              let intent = "Bram catches the grey wolf by the scruff and does not let go"
               let grab = act bramId intent (Contest(SkillCheck Athletics, greyId, SkillCheck Athletics))
               let orders = [ miraStrikes wolfId "wolf"; grab ]
               let answers = RulingAnswers.none.Add((bramId, intent), ContestAnswer Grapple)
@@ -186,7 +186,7 @@ let roundTests =
               let seed = [ 1UL .. 200UL ] |> List.find (play answers >> won)
               Expect.isTrue (won (play RulingAnswers.none seed)) "the same dice without the answer"
               Expect.isTrue (grappled (play answers seed)) "the answer grapples"
-              Expect.isFalse (grappled (play RulingAnswers.none seed)) "the words read an escape (#172)"
+              Expect.isFalse (grappled (play RulingAnswers.none seed)) "the words find no grapple word"
           }
 
           test "round 1: the fight begins, initiative first, every combatant in initiative order" {

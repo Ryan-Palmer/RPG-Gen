@@ -73,6 +73,10 @@ Command: `RPGGen.Eval rulings [--set blind] --repeats 3 --label <name>`; `--word
 The words miss every tricky item by construction, and two negatives: "wrestles his pack back out of the wolf's teeth"
 (Grappled) and "says she will drink the potion if things get worse" (drunk).
 
+After #172 (13 Dec: an escape word counts only when it is the actor's, a denial only when it governs the drink word),
+the words get the six #172 tricky items right: all 30/43 (contest 12/16, drink 9/11; tricky 6/17), stabilise and cure
+unchanged, wrong drinks still 1. The blind set stays 18/24.
+
 ## 4. Gate (written 11 Dec, before any run; amended the same evening, still before any run)
 
 **Step 0, probe (not gated).** `rulings --probe --repeats 1 --label 181-probe`: one off-set line per question

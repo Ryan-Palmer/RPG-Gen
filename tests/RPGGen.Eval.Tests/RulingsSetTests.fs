@@ -45,13 +45,26 @@ let tests =
                   Expect.equal (RulingsSet.ruled (Some(answerFor item)) item) item.Label item.Action.Intent
           }
 
-          test "the words' baseline: every plain item right, every tricky one wrong" {
+          test "the words' baseline: every plain item right, every tricky one wrong but #172's six" {
+              // The six tricky items #172 fixed in the words (docs/design/rulings-questions.md section 3).
+              let fixed172 =
+                  set
+                      [ "Bram grapples the wolf with his free hand."
+                        "Bram grabs the wolf before it can escape."
+                        "Bram tackles the wolf so it cannot slip away."
+                        "Mira doesn't wait and drinks her potion."
+                        "Mira does not hesitate and drinks her potion."
+                        "Without hesitation Mira drinks her potion." ]
+
               let outcomes = RulingsSet.wordsOnly items.Value
               let right (outcome: RulingsSet.Outcome) = outcome.Words = outcome.Item.Label
               let ofKind kind = outcomes |> List.filter (fun outcome -> outcome.Item.Kind = kind)
               Expect.allEqual (ofKind "plain" |> List.map right) true "plain"
-              Expect.allEqual (ofKind "tricky" |> List.map right) false "tricky"
-              Expect.equal (RulingsSet.summarise outcomes).All.Words 24 "24 of 43 (docs/design/rulings-questions.md)"
+
+              for outcome in ofKind "tricky" do
+                  Expect.equal (right outcome) (fixed172.Contains outcome.Item.Input) outcome.Item.Input
+
+              Expect.equal (RulingsSet.summarise outcomes).All.Words 30 "30 of 43 (docs/design/rulings-questions.md)"
           }
 
           test "an unclear answer falls back to the words" {
