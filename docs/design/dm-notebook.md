@@ -118,7 +118,9 @@ appended after its request like the quest note:
 failure stands, and the situation must change because of it. It has its own switch, so the A/B can tell it
 from the notebook. Code names what the failure costs (`Notebook.failCost`): a notebook clock's next step, a worse
 position, or gear, in turn (section 7, round 3). The page keeps the cost (`Page.Cost`), and the plot step after
-the page fills the step a cost named.
+the page fills the step a cost named. Since round 4 (section 7) the step has a price, the place; gear comes at
+most once in 7 costs, names the things it may take and never destroys one (`Rulings.costLimits`); and the
+position note names the conditions already used.
 
 ## 4. What is stored
 
@@ -582,12 +584,128 @@ arms. The hand reads, page by page: `spikes/phase6/notebook_round3_reads_2026121
    evidence comes from two arms: the counts from `r3-ff` (notebook off: `FailedStuck` 1/94, no fight) and the read
    from `r3-new` (position and gear 12 of 12). The repeated condition is then on every second failed page.
 
+### Round 4 (13 Dec): the step takes a price, gear is spaced and never destroyed; marks written before any run
+
+Ryan's ruling on round 3 (13 Dec, relayed by the coordinating session): "One more round". Asked for: the step note
+asks for a price; fewer destroyed things and no repeated Prone; the marks committed before any counted run, with
+"borderline" defined before the read and a limit on gear lost in a story. Built with no model call (831e169 the
+change, dbad59b the counts, each its own commit).
+
+**What round 3 left, counted** (`Metrics.costHarms`, round 3's runs rescored): on passive `r3-new` the cost pages
+destroyed 34 things in 9 stories (the most in one story 5), 19 of them weapons and armour; 25 of the 63 conditions
+they gave were repeats (the same member and condition as one of the 3 cost pages before). Dev `r3-dev-new`: 44
+destroyed in 24 stories (most 4), 13 weapons and armour, 23 repeats of 92.
+
+**What changed.**
+
+- **The step's price.** Code names its kind, as it names the kind of cost: the place. The note keeps the step's
+  own words and adds that it makes this place worse for the party: something here that they were using or could
+  fall back on is gone, shut or harder to reach, recorded with `SetTag` on the place or with `MoveParty`. A free
+  choice of price would be a condition or a lost thing, which are the two harms.
+- **Gear, by code.**
+  - A gear cost comes only when none of the last 6 costs was one (`Notebook.gearGap`): two at most in a story of
+    15 pages.
+  - Code names the things it may take (`Notebook.costItems`, three at most): plain gear in a party member's own
+    hands, never a weapon, armour or treasure, and never a thing that a cost page already took. With nothing to
+    name there is no gear cost.
+  - The note asks for a drop (`TransferItem` to here, where it can be picked up) or a mark (`SetTag`).
+  - On any page with a cost, a `DestroyItem` of a thing the party carries is refused (`Rulings.costLimits`), on
+    the first answer and on the repair. A refusal is a rejection, so the repair pass writes the page again.
+- **Position.** Its note names the conditions that the last 3 cost pages gave (`Notebook.costConditions`) and asks
+  for another one. With none to name it is round 2's note, word for word.
+- **The rotation:** a step, position, then gear when it is due, else the step again. With no step to give (the
+  notebook off, or no clock that may move) position follows position; its note then asks for another condition.
+  A fourth kind was not added.
+- **Not changed:** the plotter (so the notebook-alone arm is the same), which clock a step comes from, and that a
+  cost never fills a last step. Damage is not named as a price and not forbidden; it is counted.
+
+**Offline estimate (`.run/r4.fsx replay`, no model).** The rule over round 3's saved stories: `r3-new` 102 failed
+pages give 32 steps, 59 position, 11 gear; `r3-dev-new` 148 give 50, 74 and 24. Gear is under-counted, because
+those stories had already destroyed what the party carried.
+
+**Commands** (play mode, one run at a time, one build of the branch tip in one folder; arms by flag):
+
+```
+dotnet build src/RPGGen.Eval -o .run/eval-notebook4
+E run passive --seeds 1 --label r4-smoke   --notebook --fail-forward   # not counted
+E run passive --seeds 3 --label r4-nb-a    --notebook
+E run passive --seeds 3 --label r4-new     --notebook --fail-forward
+E run passive --seeds 3 --label r4-nb-b    --notebook
+E run dev     --seeds 3 --label r4-dev-nb  --notebook
+E run dev     --seeds 3 --label r4-dev-new --notebook --fail-forward
+E run passive --seeds 3 --label r4-ff      --fail-forward              # reported only
+```
+
+**The smoke run** looks for faults: a crash, a recorded cost that is not the rule's, a note that does not read as
+written here, a refusal that leaves a page with nothing applied. A fault is fixed in its own commit. The wording
+of the notes may be revised once after the smoke run, in its own commit, with a second smoke run after it; then
+no more. Any revision is recorded in the results.
+
+**The hand reads.**
+
+- **Two verdicts: yes and no.** There is no "borderline". A page is **yes** when both of these hold:
+  1. On a step page, the step that the note named happens on the page: the beat or the prose shows it happen, or
+     its plain signs.
+  2. The page takes something from the party or puts something in their way, **and its events record it**. One of
+     these is in the page's events, and the prose agrees with it:
+     - a condition put on a party member;
+     - a thing that leaves a party member's hands, or a mark on a thing that the party carries;
+     - the party moved where the player did not choose to go;
+     - a tag on the party's place, or a fact, for something of the place that the prose shows gone, shut or
+       harder to reach: something the party could do before the page and cannot do after it, or only at a cost;
+     - a person or a creature that was not in front of the party and now is, or someone here turned against
+       them;
+     - damage to a party member.
+- **No**, in every other case. In particular: a sign only (a sound, a light, a smell, weather, a feeling, a
+  rumour), whether the page records it as a fact, lore or a tag; a fact that only records the failure; a step
+  that was named and is not on the page.
+- A step that is only a sign, on a page that also takes one of the things in 2, is yes (round 3 scored it so).
+- **The reader** is a fresh agent that is given this rule and the pages (input, the step named, events, beat,
+  prose) and nothing else: not the earlier rounds' results and not what the gate decides. **Its verdicts are the
+  gate.** The session that built the round reads the same pages; where the two differ, both are reported and the
+  fresh reader's verdict stands.
+- **Which pages (mark 1):** 20 pages of passive `r4-new` that carry a cost: 7 from bell, 7 from compass, 6 from
+  greyhollow. Within a scenario the seeds take turns (seed 1's first cost page, seed 2's first, seed 3's first,
+  seed 1's second, and so on), so that no one story fills the read.
+
+**Marks.**
+
+1. *Costs, by hand:* of the 20 pages, at least 16 are yes. At most 4 bring a new enemy or an attack.
+2. *Step pages, by hand:* of every step page of `r4-new`, at least 3 in 4 are yes. The counts of each kind of
+   event on the step pages are reported beside it.
+3. *Fights:* passive `FightsStarted` on `r4-new` no more than the higher of `r4-nb-a` and `r4-nb-b` plus 2.
+4. *Clocks:* `ClocksFilled` on `r4-new` no more than the higher `nb` run plus 2.
+5. *Stuck:* `FailedStuck` on `r4-new` below both `nb` runs by more than their gap, and `StuckPages` no higher than
+   the higher `nb` run.
+6. *Health:* `TurnFailures` 0 and no invariant violation on every run; every `SecretLeaks` and `NoteEchoes` hit
+   read by hand; on `r4-dev-new` `GameWords` at most 5%, `LengthOk` at least 80%, `OpRejectionFirst` at most 25%.
+7. *Gear lost in a story* (`CostHarms`, on `r4-new` and on `r4-dev-new`): `ItemsDestroyed` 0; `MostLost` (things
+   destroyed or dropped in one story, a recoverable drop included) at most 2; `KitLost` (weapons and armour) at
+   most 3 over the two runs together (round 3: 32).
+8. *Repeated conditions:* on `r4-new`, `ConditionRepeats` at most 20% of `Conditions` (round 3: 40%). The dev
+   figure is reported.
+9. *Harm:* over `r4-new` and `r4-dev-new` together no party member dies on a cost page, and at most one goes
+   down (`Downs`). `DamagePages` is reported.
+
+**Reported, not marks.**
+
+- Dev has one run for each arm, so no noise: `StuckPages`, `FailedStuck`, fights, `OpRejectionFirst`,
+  `RepairRate`, whole-page and plot-step p50 and p95, and `ClocksFilled` (round 3: 12 against 7; not a mark,
+  because nothing measures its noise on dev).
+- PC downs and deaths outside a fight in the notebook-alone arms (round 3: one death in `r3-dev-nb`).
+- `r4-ff`: the same counts with the notebook off, where position follows position.
+- How often a cost has the same kind as the cost before it, and position pages that record only a fact.
+
+**The rule.** Fail forward passes round 4 when marks 1 to 9 are all met. If one is not met it does not pass.
+Noise: the passive `nb` pair of this round. No cassette needs a new recording: with the switches off every
+request is unchanged.
+
 ## 8. As built (10 Dec)
 
 | Part | Where |
 |---|---|
 | Types | `Core/World.fs` (notebook), `Core/Ids.fs` (`OwnerId`), `Core/Turn.fs` (`Page.Plotted`) |
-| Rules | `Core/Notebook.fs` (`advance`, `needs`, `merge`, `cluesOnOffer`, `yes`), `Core/Pacing.fs` (the stuck test) |
+| Rules | `Core/Notebook.fs` (`advance`, `needs`, `merge`, `cluesOnOffer`, `yes`; the costs: `failCost`, `costClock`, `costItems`, `costConditions`), `Core/Rulings.fs` (`costLimits`), `Core/Pacing.fs` (the stuck test) |
 | Storage | `Engine/Store.fs` (`appendNotebook`, `notebook.jsonl`), `Core/Evolve.fs` (`pageEvents`) |
 | Prompts | `Engine/Prompts.fs` (`plotter`, `plotUser`, the three questions, `notebookNote`, `failNote`) |
 | The step | `Engine/Pipeline.fs` (`plotStep`, `plotter`, `Engine.Notebook`, `Engine.FailForward`), `Engine/Schema.fs` (`plan`) |
