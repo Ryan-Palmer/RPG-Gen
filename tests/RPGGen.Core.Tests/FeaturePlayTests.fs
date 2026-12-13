@@ -323,6 +323,81 @@ let lacking =
                   "the paladin has it"
           }
 
+          test "coordinator review (#177): someone else may be the user, so nobody is refused" {
+              let kept input actions =
+                  Expect.isTrue
+                      (lackingChecked level3 input actions |> List.forall (snd >> Option.isNone))
+                      $"kept: {input}"
+
+              let kaiHeals = [ act kai "heal" religion ]
+              // 1. The sentence names a member who has it, or someone else here, outside the clause.
+              kept "Kai turns to Pell and asks her to lay on hands." kaiHeals
+              kept "Old Tam kneels by Kai, then lays on hands." kaiHeals
+              kept "Pell kneels, and with Kai's help lays on hands on Bram." kaiHeals
+              // 2. Names after the feature, receiving it, and someone asked who is not here.
+              kept "Kai asks for a bardic inspiration from Lyra." kaiHeals
+              kept "Mira asks the priest to lay on hands on Bram." [ act miraId "ask" persuade ]
+
+              let inspired =
+                  Evolve.fold level3 [ FeatureStarted(bramId, ClassFeatures.lasting level3 (Inspired(6, lyra)) 60) ]
+
+              Expect.equal
+                  (lackingChecked
+                      inspired
+                      "Bram uses the bardic inspiration to steady his climb."
+                      [ act bramId "climb" persuade ])
+                  [ "bram", None ]
+                  "Bram holds a die he was given"
+
+              Expect.equal
+                  (lackingChecked
+                      level3
+                      "Bram uses the bardic inspiration to steady his climb."
+                      [ act bramId "climb" persuade ])
+                  [ "bram", Some "no Bardic Inspiration is used: Bram has no Bardic Inspiration" ]
+                  "without a die, Bram's own is refused"
+              // 3. Lie, not lay.
+              kept "Mira is laying on hands and knees under the cart." [ act miraId "crawl" persuade ]
+              // 4. Hands laid on: only the SRD's words or "by faith" in the same clause.
+              kept
+                  "Kai lays his hands on Bram to hold him still while Pell mends the wound by faith."
+                  [ act kai "hold" persuade ]
+
+              kept "Bram lays both hands on Mira's wound to heal it." [ act bramId "tend" persuade ]
+              kept "Kai lays his hands on the old cart wheel to mend it." kaiHeals
+              kept "Kai lays his hands on Bram to see if he is healthy." kaiHeals
+              // 5. The first person, with another member named.
+              kept "Bram holds the wolf off while I lay on hands on him." [ act bramId "hold" persuade ]
+              // 6. Plain-English uses of the names.
+              kept "Kai watches the bandit turn undead." [ act kai "watch" persuade ]
+              kept "Kai watches as they turn undead." [ act kai "watch" persuade ]
+              kept "Mira feels a divine spark of hope." [ act miraId "hope" persuade ]
+              // 7. Channel Divinity's options together.
+              kept "Pell channels divinity to turn undead." [ act pell "pray" religion ]
+          }
+
+          test "coordinator review (#177): the use is still refused in other tenses and in the first person" {
+              Expect.equal
+                  (lackingChecked level3 "Kai laid on hands." [ act kai "heal" religion ])
+                  [ "kai", Some "no Lay on Hands is used: Kai has no Lay on Hands" ]
+                  "laid on hands"
+
+              Expect.equal
+                  (lackingChecked level3 "Bram channeled his divinity." [ act bramId "pray" religion ])
+                  [ "bram", Some "no Channel Divinity is used: Bram has no Channel Divinity" ]
+                  "channeled divinity"
+
+              Expect.equal
+                  (lackingChecked level3 "I lay on hands while the wolf circles." [ act kai "heal" religion ])
+                  [ "kai", Some "no Lay on Hands is used: Kai has no Lay on Hands" ]
+                  "the first person, the only actor, unnamed"
+
+              Expect.equal
+                  (lackingChecked level3 "Kai turns undead." [ act kai "pray" religion ])
+                  [ "kai", Some "no Turn Undead is used: Kai has no Turn Undead" ]
+                  "a monk's Turn Undead"
+          }
+
           test "a quoted line is a character speaking, and an action already refused keeps its reason" {
               Expect.equal
                   (lackingChecked level3 "Kai says \"I wish I could lay on hands\"." [ act kai "talk" persuade ])

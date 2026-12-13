@@ -240,13 +240,19 @@ type Usable =
 
 let private channelCue = @"channel(?:s|ing)?\s+(?:\w+\s+)?divinity"
 
-/// Hands laid on with healing in mind, as Lay on Hands is used: the SRD's own words, or both hands on someone "to
-/// heal", "to mend" or "by faith" in the same sentence. The words between "on" and the healing are the `touched` group:
-/// `ClassFeatures.lacking` counts the second form only when they name someone here ("lays his hands on the cart wheel
-/// to mend it" is not). Not one hand ("lays a hand on Mira and casts cure wounds" is a spell; "cure" is left out for
-/// that reason too).
+/// Channel Divinity as a use, in any tense ("channeled", "channelling"), for the feature check alone: the model's cue
+/// (`channelCue`) is unchanged, so no request changes.
+let private channelUsed = @"channel(?:s|ed|led|ing|ling)?\s+(?:\w+\s+)?divinity"
+
+/// The words a clause break starts with: a lazy run of words may not cross one.
+let private inClause = @"(?:(?!\b(?:and|then|while|but|as)\b)[^,.!?;:])*?"
+
+/// Lay on Hands, for the feature check: the SRD's own words in any tense ("laid on hands"; not "laying on hands and
+/// knees"), or both hands laid on someone "by faith" in the same clause. Hands laid on "to heal" or "to mend" are first
+/// aid as often ("lays both hands on Mira's wound to heal it"), so they are left to the Interpreter.
 let private layingOnCue =
-    @"lay(?:s|ing)?\s+on\s+(?:of\s+)?hands|lay(?:s|ing)?\s+(?:\w+\s+)?hands\s+(?:on|upon)\b(?<touched>[^.!?;]*?)\b(?:heal\w*|mend\w*|by\s+faith)"
+    @"(?:lay(?:s|ing)?|laid)\s+on\s+(?:of\s+)?hands(?!\s+and\s+(?:knees|feet))"
+    + $@"|(?:lay(?:s|ing)?|laid)\s+(?:\w+\s+)?hands\s+(?:on|upon)\b{inClause}\bby\s+faith"
 
 /// The features the model may ask for: the seven of #27 that are used, with Channel Divinity's and Monk's Focus's
 /// options (Sneak Attack is applied by code). Bonus Action or action from each feature's SRD 5.2.1 text.
@@ -289,7 +295,7 @@ let usable: Usable list =
           FullAction
           Another
           $@"divine\s+spark|{channelCue}"
-          (Some $@"divine\s+spark|{channelCue}")
+          (Some $@"divine\s+spark(?!\s+of\b)|{channelUsed}")
       entry
           "turn-undead"
           "Turn Undead"
@@ -298,7 +304,7 @@ let usable: Usable list =
           FullAction
           Self
           $@"turn(?:s|ing)?\s+(?:back\s+)?(?:the\s+)?undead|{channelCue}"
-          (Some $@"turn(?:s|ing)?\s+undead|{channelCue}")
+          (Some $@"turn(?:s|ing)?\s+undead|{channelUsed}")
       entry
           "divine-sense"
           "Divine Sense"
@@ -307,7 +313,7 @@ let usable: Usable list =
           BonusAction
           Self
           $@"divine\s+sense|{channelCue}"
-          (Some $@"divine\s+sense|{channelCue}")
+          (Some $@"divine\s+sense|{channelUsed}")
       entry "flurry-of-blows" "Flurry of Blows" MonksFocus [] BonusAction Foe @"flurry" None
       entry
           "patient-defense"

@@ -172,15 +172,21 @@ picks `UseFeature`.
 - A feature named by a member who lacks it (#177, 13 Dec, Core only): `ClassFeatures.refuseLacking` turns that
   member's actions into a refusal ("no Lay on Hands is used: Shen has no Lay on Hands"), shaped like
   `Spellcasting.refuseUnknown`. Only a feature's unmistakable names count (`Features.Usable.Unmistakable`): "bardic
-  inspiration", "lays on hands" or both hands laid on someone here to heal, mend or by faith, "divine spark", "turn undead", "divine
-  sense", "channels divinity", "patient defense", "step of the wind". The member is the one named first in the clause
-  before the name, else in the sentence, else the only actor; nobody when someone else here, or a party member who has the feature, is named in that clause ("Kai asks Pell to
-  lay on hands").
-  Channel Divinity is refused only when the member has none of the options the words name. Rage, Second Wind,
-  "inspires" and "a flurry of blows" are plain English and stay with the Interpreter: `fight-orders-features` item 19
-  keeps a bard's "flies into a rage and stabs the wolf" as an attack. A sweep (`FeatureRequestTests`) shows that no
-  line of any frozen set or scenario script trips it except the feature set's two items of a class that lacks the
-  feature (a monk's Lay on Hands, a barbarian's Divine Spark).
+  inspiration", "lays on hands" (any tense, not "on hands and knees") or hands laid on someone "by faith" in one
+  clause, "divine spark" (not "a divine spark of"), "turn undead", "divine sense", "channels divinity" (any tense),
+  "patient defense", "step of the wind". The user is the member named first in the clause before the name, else in
+  the sentence, else the only actor (in a first-person clause, only that actor, if the sentence does not name them).
+  Nobody is refused when someone else may be the user: the sentence names a party member who has the feature
+  (Channel Divinity's options pooled per member, so a paladin's "channels divinity to turn undead" is Divine Sense),
+  someone here before the name or anyone here not Hostile; the clause asks for it ("asks the priest to"), has a noun
+  phrase ("watches the bandit turn undead") or a pronoun ("as they turn undead") of its own; or the member holds a
+  Bardic die. Rage, Second Wind, "inspires", "a flurry of blows" and hands laid on "to heal" are plain English and stay
+  with the Interpreter: `fight-orders-features` item 19 keeps a bard's "flies into a rage and stabs the wolf" as an
+  attack. A sweep (`FeatureRequestTests`) shows no line of any frozen set or scenario script trips it except the
+  feature set's two items of a class that lacks the feature. For Ryan: a cleric's "lays her hands on Bram to heal him
+  by faith" reads as a touch spell but is refused as Lay on Hands; a rogue's "settles into a patient defense" is now
+  refused. `Spellcasting.castsNamed` has the first-person hole fixed here ("Bram holds the door while I cast bless"
+  takes Bram), not changed since it is live in play.
   **Not live yet:** it must be called in `Pipeline.interpret` and the orders path, next to
   `Spellcasting.refuseUnknown`, and in `Labelled.recheck`. Pipeline.fs was held by #30. Then the feature set's two
   refuse items are code's, and the live sets need a run: `labelled --set features --repeats 3` and
