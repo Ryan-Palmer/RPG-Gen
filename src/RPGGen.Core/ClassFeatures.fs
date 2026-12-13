@@ -196,6 +196,15 @@ let private firstNamed (people: Character list) (text: string) =
     |> List.tryHead
     |> Option.map snd
 
+/// Whether a member's class can heal by a spell (its spell list has a healing spell: Cure Wounds, Healing Word): their
+/// hands laid on someone "by faith" may be that spell (Ryan, 13 Dec: "Cora lays her hands on Bram to heal him by
+/// faith" is the cleric's to decide).
+let private healsBySpell (character: Character) =
+    character.Class
+    |> Option.exists (fun classKey ->
+        Spells.spells
+        |> List.exists (fun spell -> spell.Effect.IsHealing && List.contains classKey spell.Classes))
+
 /// "Channel Divinity" from `ChannelDivinity`: a feature's name, for a cue several of its options share.
 let private spaced (feature: Features.Feature) =
     System.Text.RegularExpressions.Regex.Replace(string feature, "(?<=[a-z])(?=[A-Z])", " ")
@@ -213,6 +222,7 @@ let private spaced (feature: Features.Feature) =
 /// - the clause asks for it ("asks the priest to"), has a noun phrase of its own ("watches the bandit turn undead"),
 ///   or a pronoun for someone else ("as they turn undead");
 /// - the sentence reports it before the name ("Kai fears Bram will turn undead", "sees a divine spark");
+/// - hands laid on someone "by faith" by a member whose class heals by a spell (it may be the spell);
 /// - the member holds a Bardic Inspiration die (they received it: "uses the bardic inspiration Lyra gave him").
 /// Quoted lines are a character speaking, not the player's orders.
 let lacking (world: World) (input: string) (actors: CharacterId list) =
@@ -257,7 +267,10 @@ let lacking (world: World) (input: string) (actors: CharacterId list) =
         |> List.collect (fun (entry, cue) ->
             cue.Matches sentence
             |> Seq.toList
-            |> List.choose (fun found -> userAt found.Index |> Option.map (fun user -> user, entry)))
+            |> List.choose (fun found ->
+                userAt found.Index
+                |> Option.filter (fun user -> not (found.Groups["faith"].Success && healsBySpell user))
+                |> Option.map (fun user -> user, entry)))
         |> List.groupBy (fun (user, entry) -> user.Id, entry.Feature)
         |> List.choose (fun (_, uses) ->
             let user = fst uses.Head

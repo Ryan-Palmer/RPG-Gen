@@ -254,15 +254,22 @@ let private useVerb =
 /// ("tries to turn undead"). Not after a modal ("fears Bram will turn undead").
 let private turningUndead = @"(?:turns|turning|turned|(?<=\b(?:I|we|to)\s+)turn)\s+undead"
 
+/// Patient Defense as a use: after "uses", "spends (focus on)", "takes" or "falls back on", up to three words between.
+/// "Settles into a patient defense" is a stance anyone may take (Ryan, 13 Dec: a rogue's is the Interpreter's).
+let private patientDefenseUsed =
+    @"(?:us(?:e|es|ed|ing)|spend(?:s|ing)?|spent|tak(?:e|es|ing)|took|fall(?:s|ing)?\s+back\s+on|fell\s+back\s+on)"
+    + @"\s+(?:\w+\s+){0,3}?patient\s+defen[cs]e"
+
 /// The words a clause break starts with: a lazy run of words may not cross one.
 let private inClause = @"(?:(?!\b(?:and|then|while|but|as)\b)[^,.!?;:])*?"
 
 /// Lay on Hands, for the feature check: the SRD's own words in any tense ("laid on hands"; not "laying on hands and
-/// knees"), or both hands laid on someone "by faith" in the same clause. Hands laid on "to heal" or "to mend" are first
-/// aid as often ("lays both hands on Mira's wound to heal it"), so they are left to the Interpreter.
+/// knees"), or both hands laid on someone "by faith" in the same clause (the `faith` group: `ClassFeatures.lacking`
+/// leaves it to the Interpreter for a member who can heal by a spell, Ryan 13 Dec). Hands laid on "to heal" or "to
+/// mend" are first aid as often ("lays both hands on Mira's wound to heal it"), so they are left to the Interpreter.
 let private layingOnCue =
     @"(?:lay(?:s|ing)?|laid)\s+on\s+(?:of\s+)?hands(?!\s+and\s+(?:knees|feet))"
-    + $@"|(?:lay(?:s|ing)?|laid)\s+(?:\w+\s+)?hands\s+(?:on|upon)\b{inClause}\bby\s+faith"
+    + $@"|(?<faith>(?:lay(?:s|ing)?|laid)\s+(?:\w+\s+)?hands\s+(?:on|upon)\b{inClause}\bby\s+faith)"
 
 /// The features the model may ask for: the seven of #27 that are used, with Channel Divinity's and Monk's Focus's
 /// options (Sneak Attack is applied by code). Bonus Action or action from each feature's SRD 5.2.1 text.
@@ -333,7 +340,7 @@ let usable: Usable list =
           BonusAction
           Self
           @"patient\s+defen[cs]e"
-          (Some @"patient\s+defen[cs]e")
+          (Some patientDefenseUsed)
       entry
           "step-of-the-wind"
           "Step of the Wind"

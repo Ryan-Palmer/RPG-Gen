@@ -176,7 +176,8 @@ picks `UseFeature`.
   clause, "divine spark" and "divine sense" only after a use verb ("calls", "sends", "uses", "channels", "opens"; not "sees a
   divine spark", "has a divine sense that"), "turns undead" or "turned undead" with the member as subject (bare "turn
   undead" only after "I", "we" or "to", never after a modal), "channels divinity" (any tense),
-  "patient defense", "step of the wind". The user is the member named first in the clause before the name, else in
+  "patient defense" only after a use verb ("uses", "spends focus on", "takes", "falls back on"), "step of the
+  wind". The user is the member named first in the clause before the name, else in
   the sentence, else the only actor (in a first-person clause, only that actor, if the sentence does not name them).
   Nobody is refused when someone else may be the user: the sentence names a party member who has the feature
   (Channel Divinity's options pooled per member, so a paladin's "channels divinity to turn undead" is Divine Sense),
@@ -186,9 +187,10 @@ picks `UseFeature`.
   feature later is told "not yet" with the level ("Kai has no Patient Defense yet (a level 2 monk feature)"). Rage, Second Wind, "inspires", "a flurry of blows" and hands laid on "to heal" are plain English and stay
   with the Interpreter: `fight-orders-features` item 19 keeps a bard's "flies into a rage and stabs the wolf" as an
   attack. A sweep (`FeatureRequestTests`) shows no line of any frozen set or scenario script trips it except the
-  feature set's two items of a class that lacks the feature. For Ryan: a cleric's "lays her hands on Bram to heal him
-  by faith" reads as a touch spell but is refused as Lay on Hands; a rogue's "settles into a patient defense" is now
-  refused. `Spellcasting.castsNamed` still has the first-person hole this check closes ("Bram holds the door while I
+  feature set's two items of a class that lacks the feature. Ryan, 13 Dec: a cleric's "lays her hands on Bram to heal
+  him by faith" is left to the Interpreter (it may be a healing spell): the "by faith" form refuses nobody whose class
+  spell list has a healing spell; the SRD's "lays on hands" still does. Ryan, 13 Dec: a rogue's "settles into a patient
+  defense" is a stance, left to the Interpreter. `Spellcasting.castsNamed` still has the first-person hole this check closes ("Bram holds the door while I
   cast bless" takes Bram as the caster); it is left as it is, since it is live in play.
   **Not live yet:** it must be called in `Pipeline.interpret` and the orders path, next to
   `Spellcasting.refuseUnknown`, and in `Labelled.recheck`. Pipeline.fs was held by #30. Then the feature set's two
