@@ -111,6 +111,7 @@ charges the wolf", the feature first.
 | Bardic die on a failed check | `Mechanics.rollCheck`, used by the page and the round |
 | Sneak Attack on a hit | `Mechanics.strike` |
 | The Resolver cannot spend a feature pool | `Decide` `SpendResource` |
+| A feature named for a member whose class lacks it is refused (#177) | `ClassFeatures.refuseLacking`, on the Interpreter's and the orders' actions (wiring in `Pipeline` pending) |
 | Schema enum, request, note | `Schema.Ids.Features`, `Pipeline.interpretRequest`, `Pipeline.ordersRequest`, `Prompts.featureNote` |
 | What the Resolver and Narrator are told | `Prompts.facts` (a Rage starts or ends, a die is given or spent) |
 
@@ -168,5 +169,18 @@ picks `UseFeature`.
   Metabolism as initiative is rolled (`Combat.atInitiative`). The page text does not name either yet (only the heal
   and the turned check show).
 - Slash commands for features; uses on the character sheet in the web page.
-- A code refusal for a feature named by a member who lacks it ("Mira uses her second wind"). The words are also
-  plain English, so this needs an adversarial set first.
+- A feature named by a member who lacks it (#177, 13 Dec, Core only): `ClassFeatures.refuseLacking` turns that
+  member's actions into a refusal ("no Lay on Hands is used: Shen has no Lay on Hands"), shaped like
+  `Spellcasting.refuseUnknown`. Only a feature's unmistakable names count (`Features.Usable.Unmistakable`): "bardic",
+  "lays on hands" or both hands laid on someone to heal, mend or by faith, "divine spark", "turn undead", "divine
+  sense", "channels divinity", "patient defense", "step of the wind". The member is the one named first in the clause
+  before the name, else in the sentence, else the only actor; nobody when someone else here is named in that clause.
+  Channel Divinity is refused only when the member has none of the options the words name. Rage, Second Wind,
+  "inspires" and "a flurry of blows" are plain English and stay with the Interpreter: `fight-orders-features` item 19
+  keeps a bard's "flies into a rage and stabs the wolf" as an attack. A sweep (`FeatureRequestTests`) shows that no
+  line of any frozen set or scenario script trips it except the feature set's two items of a class that lacks the
+  feature (a monk's Lay on Hands, a barbarian's Divine Spark).
+  **Not live yet:** it must be called in `Pipeline.interpret` and the orders path, next to
+  `Spellcasting.refuseUnknown`, and in `Labelled.recheck`. Pipeline.fs was held by #30. Then the feature set's two
+  refuse items are code's, and the live sets need a run: `labelled --set features --repeats 3` and
+  `labelled --set fight-orders-features --repeats 3` (the fight set ran only 4 of its items before #176).
