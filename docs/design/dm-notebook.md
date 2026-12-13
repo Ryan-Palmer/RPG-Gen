@@ -118,7 +118,7 @@ appended after its request like the quest note:
 failure stands, and the situation must change because of it. It has its own switch, so the A/B can tell it
 from the notebook. Code names what the failure costs (`Notebook.failCost`): a notebook clock's next step, a worse
 position, or gear, in turn (section 7, round 3). The page keeps the cost (`Page.Cost`), and the plot step after
-the page fills the step a cost named. Since round 4 (section 7) the step has a price, the place; gear comes at
+the page fills the step a cost named. Since round 4 (section 7) the step has a price, a worse position for whoever failed; gear comes at
 most once in 7 costs, names the things it may take and never destroys one (`Rulings.costLimits`); and the
 position note names the conditions already used.
 
@@ -598,10 +598,11 @@ destroyed in 24 stories (most 4), 13 weapons and armour, 23 repeats of 92.
 
 **What changed.**
 
-- **The step's price.** Code names its kind, as it names the kind of cost: the place. The note keeps the step's
-  own words and adds that it makes this place worse for the party: something here that they were using or could
-  fall back on is gone, shut or harder to reach, recorded with `SetTag` on the place or with `MoveParty`. A free
-  choice of price would be a condition or a lost thing, which are the two harms.
+- **The step's price.** Code names its kind, as it names the kind of cost. As first built it was the place: the
+  note kept the step's own words and added that it makes this place worse for the party (something here that
+  they were using or could fall back on is gone, shut or harder to reach; `SetTag` on the place or `MoveParty`).
+  **Revised once after the smoke run** (below): the price is a worse position for whoever failed, recorded with
+  `AddCondition`, and the note names the conditions already used, as the position note does.
 - **Gear, by code.**
   - A gear cost comes only when none of the last 6 costs was one (`Notebook.gearGap`): two at most in a story of
     15 pages.
@@ -640,6 +641,24 @@ E run passive --seeds 3 --label r4-ff      --fail-forward              # reporte
 written here, a refusal that leaves a page with nothing applied. A fault is fixed in its own commit. The wording
 of the notes may be revised once after the smoke run, in its own commit, with a second smoke run after it; then
 no more. Any revision is recorded in the results.
+
+**The smoke run and the one revision (13 Dec, written before any counted run).** `20261213-152553-r4-smoke`
+(build f58642d; 3 stories, 29 cost pages; not counted): no turn failure, no fault. Every recorded cost is the
+rule's and every step cost raised its clock by one; the three notes read as written; no first answer destroyed a
+carried thing, so the refusal never fired; 5 things dropped, none a weapon or armour, 2 at most in a story.
+
+- All 9 step pages showed the step and all 9 recorded a tag on the place. But the tag mostly describes the step
+  ("rising-tide", "dim-light", "observed-activity", "noisy-dockwork") and names nothing that the party lost. By
+  the rule above the builder's read gives about 4 of the 9 a yes. The place price does not do what it was for.
+- All 15 position pages recorded a condition.
+- **The revision (wording of the step note only):** the step "catches whoever failed, who ends up in a worse
+  position because of it", recorded with `AddCondition`, with the same "choose a condition other than" clause.
+  That is what 5 of round 3's 12 good step pages did.
+- **Its known cost:** a condition now comes on step pages and on position pages, so two costs in a row can both
+  be conditions. Mark 8 limits the repeats. The smoke run also showed the "other than" clause reaching for odd
+  conditions in a run of position pages (Poisoned and Stunned for a coughing fit). This is not counted by a
+  mark; the fresh reader's pages will show it, and it is reported.
+- A second smoke run follows this revision. The marks, the rule for the read and the arms are unchanged.
 
 **The hand reads.**
 

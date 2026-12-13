@@ -235,10 +235,10 @@ let tests =
 
               Expect.stringContains
                   step
-                  "this happens: step-two. It happens on this page, in front of the party, and it makes this place worse for them."
-                  "the clock's next step, ended, and its price: the place (round 4)"
+                  "this happens: step-two. It happens on this page, in front of the party, and it catches whoever failed, who ends up in a worse position because of it."
+                  "the clock's next step, ended, and its price (round 4)"
 
-              Expect.stringContains step "Record that with SetTag on this place" "the price has its op"
+              Expect.stringContains step "Record that with AddCondition on them" "the price has its op"
               Expect.stringContains step "Add no enemy that it does not name." "the step may name one; nothing else"
               Expect.isFalse (step.Contains "does not bring a new enemy") "which the calm line would contradict"
               Expect.isFalse (step.Contains "step-three") "never the clock's last step, nor any other"

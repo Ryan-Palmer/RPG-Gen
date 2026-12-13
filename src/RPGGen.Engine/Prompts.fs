@@ -1960,21 +1960,24 @@ let private anyOf (words: string list) =
 /// ops, with no sample outcomes: an example in a rule becomes a stock phrase (docs/holly-lessons.md).
 /// - A step cost gives the step's own words from the notebook (`step`, Notebook.costStep): the plotter wrote them
 ///   for this story, so they cannot restate the failure. Round 4: the step also has a price, and code names its
-///   kind, the place. In round 3 half of the step pages were omens (a sound, a light, weather) that took nothing.
-///   A step cost always has its step (Notebook.failCost).
+///   kind. In round 3 half of the step pages were omens (a sound, a light, weather) that took nothing. The price
+///   is a worse position for whoever failed, as on a position page. The first wording named the place; the smoke
+///   run recorded that as a tag that describes the step on about half of its pages, so it was revised once
+///   (docs/design/dm-notebook.md, "Round 4"). A step cost always has its step (Notebook.failCost).
 /// - Position is round 2's, word for word, when `worn` is empty. `worn` (Notebook.costConditions) are the
-///   conditions that the last cost pages gave: naming what was repeated stops the repeat (holly-lessons).
+///   conditions that the last cost pages gave: naming what was repeated stops the repeat (holly-lessons). The
+///   step note names them too.
 /// - Gear names the things it may take (`things`, from Notebook.costItems, each with its id) and asks for a drop
 ///   or a mark, never a loss for good: Rulings.costLimits refuses a DestroyItem on such a page. With nothing to
 ///   name (never from Notebook.failCost) the cost is position.
 let failCostWords (step: string option) (things: string list) (worn: Condition list) (cost: FailCost) =
-    let position =
-        let another =
-            match worn |> List.map (fun condition -> $"{condition}") with
-            | [] -> ""
-            | [ only ] -> $" Choose a condition other than {only}, which an earlier failure gave."
-            | several -> $" Choose a condition other than {anyOf several}, which earlier failures gave."
+    let another =
+        match worn |> List.map (fun condition -> $"{condition}") with
+        | [] -> ""
+        | [ only ] -> $" Choose a condition other than {only}, which an earlier failure gave."
+        | several -> $" Choose a condition other than {anyOf several}, which earlier failures gave."
 
+    let position =
         $"POSITION. Whoever failed ends up in a worse position than before. Record it with AddCondition on them, or with SetFact when no condition fits.{another} This failure does not bring a new enemy."
 
     match cost, step, things with
@@ -1982,7 +1985,7 @@ let failCostWords (step: string option) (things: string list) (worn: Condition l
         // The plotter's steps are lines, not always sentences: end it, so that the rule after it reads apart.
         let ended = if step.EndsWith '.' || step.EndsWith '!' || step.EndsWith '?' then step else step + "."
 
-        $"SOMETHING ELSE MOVES. While the party fails, this happens: {ended} It happens on this page, in front of the party, and it makes this place worse for them. Something here that they were using or could fall back on is gone, shut or harder to reach. Record that with SetTag on this place, or with MoveParty when it drives them out, and record the step itself with SetFact when no other op holds it. Add no enemy that it does not name."
+        $"SOMETHING ELSE MOVES. While the party fails, this happens: {ended} It happens on this page, in front of the party, and it catches whoever failed, who ends up in a worse position because of it. Record that with AddCondition on them, and record the step itself with SetFact when no other op holds it.{another} Add no enemy that it does not name."
     | LostGear, _, _ :: _ ->
         $"GEAR. The party drops or damages one thing that it carries, and the thing is {anyOf things}. It is not destroyed. A dropped thing is recorded with TransferItem to here, where it lies until someone picks it up. A damaged thing is recorded with SetTag on the item. This failure does not bring a new enemy."
     | LostGear, _, []
