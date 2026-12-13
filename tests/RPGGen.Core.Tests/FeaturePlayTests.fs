@@ -378,11 +378,18 @@ let lacking =
               kept "Mira has a divine sense that the shrine is cursed." [ act miraId "sense" persuade ]
               kept "Kai fears Bram will turn undead." [ act kai "fear" persuade; act bramId "wait" persuade ]
               kept "Kai will turn undead if he falls." [ act kai "wait" persuade ]
+              // Ryan, 13 Dec: a cleric's hands laid on "by faith" may be a healing spell.
+              kept "Cora lays her hands on Bram to heal him by faith." [ act cora "heal" religion ]
               // 7. Channel Divinity's options together.
               kept "Pell channels divinity to turn undead." [ act pell "pray" religion ]
           }
 
           test "coordinator review (#177): the use is still refused in other tenses and in the first person" {
+              Expect.equal
+                  (lackingChecked level3 "Cora lays on hands." [ act cora "heal" religion ])
+                  [ "cora", Some "no Lay on Hands is used: Cora has no Lay on Hands" ]
+                  "the SRD's name refuses a cleric still"
+
               Expect.equal
                   (lackingChecked level3 "Kai laid on hands." [ act kai "heal" religion ])
                   [ "kai", Some "no Lay on Hands is used: Kai has no Lay on Hands" ]

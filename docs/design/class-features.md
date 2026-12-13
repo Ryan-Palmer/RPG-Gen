@@ -186,9 +186,10 @@ picks `UseFeature`.
   feature later is told "not yet" with the level ("Kai has no Patient Defense yet (a level 2 monk feature)"). Rage, Second Wind, "inspires", "a flurry of blows" and hands laid on "to heal" are plain English and stay
   with the Interpreter: `fight-orders-features` item 19 keeps a bard's "flies into a rage and stabs the wolf" as an
   attack. A sweep (`FeatureRequestTests`) shows no line of any frozen set or scenario script trips it except the
-  feature set's two items of a class that lacks the feature. For Ryan: a cleric's "lays her hands on Bram to heal him
-  by faith" reads as a touch spell but is refused as Lay on Hands; a rogue's "settles into a patient defense" is now
-  refused. `Spellcasting.castsNamed` still has the first-person hole this check closes ("Bram holds the door while I
+  feature set's two items of a class that lacks the feature. Ryan, 13 Dec: a cleric's "lays her hands on Bram to heal
+  him by faith" is left to the Interpreter (it may be a healing spell): the "by faith" form refuses nobody whose class
+  spell list has a healing spell; the SRD's "lays on hands" still does. For Ryan: a rogue's "settles into a patient
+  defense" is now refused. `Spellcasting.castsNamed` still has the first-person hole this check closes ("Bram holds the door while I
   cast bless" takes Bram as the caster); it is left as it is, since it is live in play.
   **Not live yet:** it must be called in `Pipeline.interpret` and the orders path, next to
   `Spellcasting.refuseUnknown`, and in `Labelled.recheck`. Pipeline.fs was held by #30. Then the feature set's two
