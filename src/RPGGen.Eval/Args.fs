@@ -1,0 +1,305 @@
+/// The Eval tool's command lines (#192). Each command lists its own flags and what each takes. An unknown flag, a
+/// flag without its value, a flag given twice, a stray or missing argument, or a number that does not parse stops the
+/// command with its usage line before it touches a model. Pure: no IO.
+module RPGGen.Eval.Args
+
+open System
+open System.Globalization
+
+/// What a flag takes.
+type Kind =
+    /// Present or not.
+    | Switch
+    /// Any value that does not start with "--".
+    | Text
+    /// A whole number, 1 or more.
+    | Count
+    /// A TCP port, 1 to 65535.
+    | Port
+    /// A number from 0 to 1 (invariant culture: "0.65").
+    | Probability
+    /// An absolute http or https address.
+    | Address
+
+/// A flag's value, as its kind reads it.
+type Value =
+    | Word of string
+    | Whole of int
+    | Real of float
+    | Link of Uri
+
+/// One command: its words, its arguments (names, for the usage line), its flags and the flags part of its usage line.
+type Spec =
+    { Words: string list
+      Arguments: string list
+      Flags: (string * Kind) list
+      Options: string }
+
+/// A command line that parsed against its command's spec.
+type Parsed =
+    { Spec: Spec
+      Arguments: string list
+      Values: Map<string, Value>
+      Switches: Set<string> }
+
+/// Why a command line was refused, and the usage line to print with it.
+type Failure = { Problem: string; Usage: string }
+
+let private spec words arguments flags options =
+    { Words = words
+      Arguments = arguments
+      Flags = flags
+      Options = options }
+
+let private repeats = "--repeats", Count
+let private label = "--label", Text
+let private set = "--set", Text
+let private out = "--out", Text
+let private judged = "--as", Text
+let private scenarios = "--scenarios", Text
+let private pages = "--pages", Text
+
+/// Every command, in the order of the usage text.
+let commands =
+    [ spec [ "probe" ] [] [] ""
+      spec
+          [ "play" ]
+          []
+          [ "--skirmish", Switch; "--record", Text; "--script", Text ]
+          "[--skirmish] [--record <folder> | --script <file>]"
+      spec
+          [ "labelled" ]
+          []
+          [ set; repeats; label ]
+          "[--set confirm|owner|adversarial|features|fight-orders[-blind|-adversarial|-features]] [--repeats N] [--label L]"
+      spec [ "resolver-labelled" ] [] [ set; repeats; label ] "[--set confirm|falls] [--repeats N] [--label L]"
+      spec [ "ask-labelled" ] [] [ repeats; label ] "[--repeats N] [--label L]"
+      spec [ "moves" ] [] [ set; "--probe", Switch; repeats; label ] "[--set blind] [--probe] [--repeats N] [--label L]"
+      spec
+          [ "cast" ]
+          []
+          [ set; "--ask", Switch; "--both", Switch; "--tiebreak", Switch; repeats; label ]
+          "[--set confirm] [--ask [--both | --tiebreak] [--repeats N]] [--label L]"
+      spec
+          [ "rulings" ]
+          []
+          [ set; "--words", Switch; "--cure", Switch; "--probe", Switch; repeats; label ]
+          "[--set blind] [--words] [--cure] [--probe] [--repeats N] [--label L]"
+      spec
+          [ "run" ]
+          [ "<set>" ]
+          [ "--seeds", Count
+            label
+            "--no-worn-note", Switch
+            "--no-chronicle", Switch
+            "--notebook", Switch
+            "--fail-forward", Switch
+            "--recall", Switch
+            "--difficulty", Text ]
+          "[--seeds N] [--label L] [--no-worn-note] [--no-chronicle] [--notebook] [--fail-forward] [--recall] [--difficulty gentle|normal|hard]"
+      spec [ "rescore" ] [ "<run>" ] [ out ] "[--out <file>]"
+      spec [ "fight-orders-rescore" ] [ "<run>" ] [ out ] "[--out <file>]"
+      spec [ "labelled-rescore" ] [ "<run>" ] [] ""
+      spec [ "resolver-rescore" ] [ "<run>" ] [] ""
+      spec [ "latency" ] [ "<run>[,<run>...]" ] [ "--budgets", Text ] "[--budgets <file>]"
+      spec
+          [ "quiz" ]
+          [ "<run>" ]
+          [ label; "--every", Count; "--without-chronicle", Switch; "--recall", Switch ]
+          "[--label L] [--every N] [--without-chronicle] [--recall]"
+      spec
+          [ "recall" ]
+          [ "<run>" ]
+          [ "--lexical", Switch; "--floors", Switch; label ]
+          "[--lexical] [--floors] [--label L]"
+      spec
+          [ "judge-story" ]
+          [ "<run>" ]
+          [ repeats; judged; scenarios; "--seeds", Text ]
+          "[--repeats N] [--as NAME] [--scenarios a,b] [--seeds 1,2]"
+      spec [ "voice" ] [ "<story folder>" ] [ out; "--voice", Address ] "[--out <file>] [--voice <url>]"
+      spec [ "dump" ] [ "<folder>" ] [] ""
+      spec [ "cassette"; "rekey" ] [ "<folder>" ] [] ""
+      spec [ "illustrate" ] [ "<story folder>" ] [ pages ] "[--pages 0,2,5-6]"
+      spec
+          [ "images"; "draw" ]
+          []
+          [ set; "--from", Text; "--seed", Count; label; "--reseed", Text; "--style", Text; scenarios; pages ]
+          "[--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--style KEY] [--scenarios a,b] [--pages 0-3]"
+      spec
+          [ "images"; "judge" ]
+          [ "<run>" ]
+          [ repeats; judged; scenarios; pages ]
+          "[--repeats N] [--as NAME] [--scenarios a,b] [--pages 1]"
+      spec [ "images"; "sheets" ] [ "<run or story folder>" ] [ judged ] "[--as NAME]"
+      spec [ "images"; "compare" ] [ "<base>[,<base>]"; "<new>" ] [ judged ] "[--as NAME]"
+      spec
+          [ "images"; "calibrate" ]
+          [ "<run>" ]
+          [ judged; "--sweep", Switch; "--threshold", Probability ]
+          "[--as NAME] [--sweep | --threshold P]"
+      spec [ "images"; "faults"; "draw" ] [] [ label ] "[--label L]"
+      spec
+          [ "images"; "label" ]
+          [ "<run>" ]
+          [ "--faults", Switch; "--all", Switch; out; "--port", Port; "--no-open", Switch ]
+          "[--faults | --all] [--out <file>] [--port N] [--no-open]"
+      spec [ "compare" ] [ "<base>[,<base>...]"; "<new>[,<new>...]" ] [ "--all", Switch ] "[--all]" ]
+
+/// One command's usage line.
+let usageOf (command: Spec) =
+    [ "RPGGen.Eval" ] @ command.Words @ command.Arguments @ [ command.Options ]
+    |> List.filter (fun part -> part <> "")
+    |> String.concat " "
+
+/// Every command's usage line.
+let usage = commands |> List.map (usageOf >> sprintf "  %s") |> String.concat "\n"
+
+/// A command's words, as typed: "images draw".
+let nameOf (command: Spec) = String.concat " " command.Words
+
+let private isFlag (token: string) = token.StartsWith "--"
+
+let private read (name: string) (kind: Kind) (text: string) =
+    let invariant = CultureInfo.InvariantCulture
+
+    match kind with
+    | Switch
+    | Text -> Ok(Word text)
+    | Count ->
+        match Int32.TryParse(text, NumberStyles.None, invariant) with
+        | true, number when number >= 1 -> Ok(Whole number)
+        | _ -> Error $"{name} takes a whole number, 1 or more (got '{text}')"
+    | Port ->
+        match Int32.TryParse(text, NumberStyles.None, invariant) with
+        | true, number when number >= 1 && number <= 65535 -> Ok(Whole number)
+        | _ -> Error $"{name} takes a port from 1 to 65535 (got '{text}')"
+    | Probability ->
+        match Double.TryParse(text, NumberStyles.AllowDecimalPoint, invariant) with
+        | true, number when number >= 0.0 && number <= 1.0 -> Ok(Real number)
+        | _ -> Error $"{name} takes a number from 0 to 1, such as 0.65 (got '{text}')"
+    | Address ->
+        match Uri.TryCreate(text, UriKind.Absolute) with
+        | true, NonNull address when address.Scheme = Uri.UriSchemeHttp || address.Scheme = Uri.UriSchemeHttps ->
+            Ok(Link address)
+        | _ -> Error $"{name} takes an http address, such as http://127.0.0.1:8766 (got '{text}')"
+
+/// The tokens after a command's words, read left to right against its flags.
+[<TailCall>]
+let rec private readTokens (command: Spec) (parsed: Parsed) (tokens: string list) =
+    match tokens with
+    | [] ->
+        Ok
+            { parsed with
+                Arguments = List.rev parsed.Arguments }
+    | token :: rest when isFlag token ->
+        match command.Flags |> List.tryFind (fun (name, _) -> name = token) with
+        | None -> Error $"unknown flag {token} for '{nameOf command}'"
+        | Some _ when parsed.Values.ContainsKey token || parsed.Switches.Contains token -> Error $"{token} given twice"
+        | Some(_, Switch) ->
+            readTokens
+                command
+                { parsed with
+                    Switches = parsed.Switches.Add token }
+                rest
+        | Some(_, kind) ->
+            match rest with
+            | value :: after when not (isFlag value) ->
+                match read token kind value with
+                | Ok read ->
+                    readTokens
+                        command
+                        { parsed with
+                            Values = parsed.Values.Add(token, read) }
+                        after
+                | Error problem -> Error problem
+            | _ -> Error $"{token} needs a value"
+    | argument :: rest ->
+        readTokens
+            command
+            { parsed with
+                Arguments = argument :: parsed.Arguments }
+            rest
+
+/// The command a line names: the spec with the longest words that start it.
+let private find (args: string list) =
+    commands
+    |> List.filter (fun command ->
+        command.Words.Length <= args.Length && List.take command.Words.Length args = command.Words)
+    |> List.sortByDescending _.Words.Length
+    |> List.tryHead
+
+/// A command line read against its command's spec.
+let parse (args: string list) : Result<Parsed, Failure> =
+    match find args with
+    | None ->
+        let problem =
+            match args with
+            | [] -> "no command given"
+            | first :: _ -> $"unknown command '{first}'"
+
+        Error { Problem = problem; Usage = usage }
+    | Some command ->
+        let refuse problem =
+            { Problem = problem
+              Usage = usageOf command }
+
+        readTokens
+            command
+            { Spec = command
+              Arguments = []
+              Values = Map.empty
+              Switches = Set.empty }
+            (List.skip command.Words.Length args)
+        |> Result.mapError refuse
+        |> Result.bind (fun parsed ->
+            let expected = command.Arguments.Length
+
+            match parsed.Arguments.Length with
+            | given when given < expected ->
+                Error(refuse $"""missing {String.concat " " (List.skip given command.Arguments)}""")
+            | given when given > expected ->
+                Error(refuse $"unexpected argument '{List.item expected parsed.Arguments}'")
+            | _ -> Ok parsed)
+
+let private declared (parsed: Parsed) (name: string) (fits: Kind -> bool) =
+    match parsed.Spec.Flags |> List.tryFind (fun (flag, _) -> flag = name) with
+    | Some(_, kind) when fits kind -> ()
+    | _ -> invalidArg name $"'{nameOf parsed.Spec}' does not declare {name} of this kind"
+
+/// Whether a switch was given.
+let has (name: string) (parsed: Parsed) =
+    declared parsed name _.IsSwitch
+    parsed.Switches.Contains name
+
+/// A text flag's value.
+let text (name: string) (parsed: Parsed) =
+    declared parsed name _.IsText
+
+    match parsed.Values.TryFind name with
+    | Some(Word value) -> Some value
+    | _ -> None
+
+/// A count or port flag's value.
+let number (name: string) (parsed: Parsed) =
+    declared parsed name (fun kind -> kind.IsCount || kind.IsPort)
+
+    match parsed.Values.TryFind name with
+    | Some(Whole value) -> Some value
+    | _ -> None
+
+/// A probability flag's value.
+let fraction (name: string) (parsed: Parsed) =
+    declared parsed name _.IsProbability
+
+    match parsed.Values.TryFind name with
+    | Some(Real value) -> Some value
+    | _ -> None
+
+/// An address flag's value.
+let address (name: string) (parsed: Parsed) =
+    declared parsed name _.IsAddress
+
+    match parsed.Values.TryFind name with
+    | Some(Link value) -> Some value
+    | _ -> None
