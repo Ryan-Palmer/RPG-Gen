@@ -185,8 +185,8 @@ picks `UseFeature`.
   attack. A sweep (`FeatureRequestTests`) shows no line of any frozen set or scenario script trips it except the
   feature set's two items of a class that lacks the feature. For Ryan: a cleric's "lays her hands on Bram to heal him
   by faith" reads as a touch spell but is refused as Lay on Hands; a rogue's "settles into a patient defense" is now
-  refused. `Spellcasting.castsNamed` has the first-person hole fixed here ("Bram holds the door while I cast bless"
-  takes Bram), not changed since it is live in play.
+  refused. `Spellcasting.castsNamed` still has the first-person hole this check closes ("Bram holds the door while I
+  cast bless" takes Bram as the caster); it is left as it is, since it is live in play.
   **Not live yet:** it must be called in `Pipeline.interpret` and the orders path, next to
   `Spellcasting.refuseUnknown`, and in `Labelled.recheck`. Pipeline.fs was held by #30. Then the feature set's two
   refuse items are code's, and the live sets need a run: `labelled --set features --repeats 3` and
