@@ -727,7 +727,7 @@ let run
                     {| RunId = runId
                        Judging = judgingName name
                        Judged = DateTime.Now.ToString("yyyyMMdd-HHmmss")
-                       GitCommit = Runner.git "rev-parse --short HEAD"
+                       GitCommit = BuildStamp.current.Commit
                        Model = judgeModel
                        RubricHash = rubricHash
                        Repeats = repeats

@@ -281,7 +281,7 @@ let draw
                   Label = label
                   Reseed = reseed
                   Style = style
-                  GitCommit = Runner.git "rev-parse --short HEAD"
+                  GitCommit = BuildStamp.current.Commit
                   Created = DateTime.Now.ToString("s")
                   Stories =
                     stories
@@ -457,7 +457,7 @@ let report
 
     {| RunId = source.RunId
        Judged = judgedName |> Option.defaultValue "judged"
-       GitCommit = Runner.git "rev-parse --short HEAD"
+       GitCommit = BuildStamp.current.Commit
        Model = model
        Repeats = repeats.Length
        QuestionsPerRepeat = answers.Length

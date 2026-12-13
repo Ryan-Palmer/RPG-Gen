@@ -222,7 +222,7 @@ let draw (repoRoot: string) (label: string) =
                   Label = label
                   Reseed = None
                   Style = None
-                  GitCommit = Runner.git "rev-parse --short HEAD"
+                  GitCommit = BuildStamp.current.Commit
                   Created = DateTime.Now.ToString("s")
                   Stories =
                     faults.Portraits

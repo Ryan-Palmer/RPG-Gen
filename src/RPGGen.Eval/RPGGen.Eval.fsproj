@@ -5,6 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="BuildStamp.fs" />
     <Compile Include="Stats.fs" />
     <Compile Include="Latency.fs" />
     <Compile Include="Probe.fs" />
@@ -44,5 +45,20 @@
   <ItemGroup>
     <PackageReference Include="FSharp.Core" />
   </ItemGroup>
+
+  <!-- #185: scorecards name the commit this binary was built from. The SDK already puts it in
+       AssemblyInformationalVersion ("1.0.0+<sha>", from SourceRevisionId); this adds GitDirty=true
+       when the build tree had changes (git status, untracked files included). No git: no mark. -->
+  <Target Name="StampGitDirty" BeforeTargets="GetAssemblyAttributes" Condition="'$(SourceRevisionId)' != ''">
+    <Exec Command="git status --porcelain" WorkingDirectory="$(MSBuildProjectDirectory)" ConsoleToMSBuild="true"
+          EchoOff="true" IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true" StandardOutputImportance="low"
+          StandardErrorImportance="low">
+      <Output TaskParameter="ConsoleOutput" ItemName="_GitStatusLine" />
+      <Output TaskParameter="ExitCode" PropertyName="_GitStatusExit" />
+    </Exec>
+    <ItemGroup Condition="'$(_GitStatusExit)' == '0' and '@(_GitStatusLine)' != ''">
+      <AssemblyMetadata Include="GitDirty" Value="true" />
+    </ItemGroup>
+  </Target>
 
 </Project>

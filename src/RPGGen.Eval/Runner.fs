@@ -84,20 +84,6 @@ type StoryRun =
       Seed: int
       Metrics: Metrics.StoryMetrics }
 
-let git (args: string) =
-    try
-        let startInfo = ProcessStartInfo("git", args, RedirectStandardOutput = true, UseShellExecute = false)
-
-        match Process.Start startInfo with
-        | null -> "?"
-        | started ->
-            use gitProcess = started
-            let out = gitProcess.StandardOutput.ReadToEnd().Trim()
-            gitProcess.WaitForExit()
-            out
-    with _ ->
-        "?"
-
 /// LM Studio's view of the loaded model (Holly: it can silently reload at a smaller context).
 let loadedModel (http: HttpClient) =
     task {
@@ -692,7 +678,7 @@ let rescore (folder: string) (output: string) =
         let rescored =
             {| RunId = Path.GetFileName(Path.TrimEndingDirectorySeparator folder)
                Rescored = DateTime.Now.ToString("yyyyMMdd-HHmmss")
-               GitCommit = git "rev-parse --short HEAD"
+               GitCommit = BuildStamp.current.Commit
                Overall = overall runs
                ByScenario =
                 runs
@@ -949,8 +935,8 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
             {| RunId = runId
                Set = set
                Seeds = seeds
-               GitCommit = git "rev-parse --short HEAD"
-               GitDirty = git "status --porcelain" <> ""
+               GitCommit = BuildStamp.current.Commit
+               GitDirty = BuildStamp.current.Dirty
                Model = Llm.defaults.Model
                Loaded = model |> Option.map (fun (state, context) -> {| State = state; Context = context |})
                Settings = ModelGuard.recorded mode
