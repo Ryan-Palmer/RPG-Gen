@@ -380,29 +380,37 @@ and not counted. Runs: long `20261213-105811-rc2-long-head` / `-111436-rc2-long-
 | Long `RepairRate` (inside head's interval) | 28/108 = 25.9% (18.6-34.9%) | 46/129 = 35.7% | **fail** (just outside) |
 | Long `GameWords`, `LengthOk`, `Recreations` | 0, 105/108, 0 | 0, 124/129, 0 | pass |
 | Long `Stalls` (at most 4) | 2 | 5 | **fail** (5 again, as in the first gate) |
-| Dev guards: failures, invariants, rejection, repair, length, stalls | 0, none, 52/476, 51/288, 277/288, 0 | 0, none, 47/481, 47/280, 274/280, 0 | pass |
+| Dev guards: failures, invariants, rejection, repair, length, stalls | 0, none, 52/476, 51/288, 277/288, 0 | 0, none, 47/481, 47/280, 274/280, 0 | pass (`LengthOk` 0.97857 is a hair over head's upper bound 0.97854, on the good side) |
 | It acts (long): `Recalled` of `WithCandidates`, `Failures` | | 48/48 of 129 turn pages, 0 | pass (48 at least 15) |
 | Quiz from page 8, new long run (within 5 points) | 43/48 | 43/48 | pass (overall 48/53 both) |
 | Hand read: no page recalled on two turns running | | 0 of 48 sections | pass, but see below |
 | Report only: whole-page p50 | long 5.7 s, dev 5.1 s | long 5.9 s, dev 4.9 s | |
 | Report only: `recall` seconds; `EvidenceRecalled` All | | p50 0.007 s, p95 0.009 s; 20/48 (was 41/50) | |
 
-**This head sits above the band section 15 measured** (2.53 to 2.72% and 3.17 to 3.24%): head itself misses both
-caps. Recall's rise over its paired head is now small (+0.04 and +0.01 points, against +1.1 and +0.8 in the first
+**This head sits above the band section 15 measured** (2.53 to 2.72% and 3.17 to 3.24%): head is just under the
+`FarReuse` cap (2.78%) and over the `RepetitionAcross` cap (3.52%). Recall's rise over its paired head is now small (+0.04 and +0.01 points, against +1.1 and +0.8 in the first
 gate), but per story it is still higher in 4 of 6 (bell s1 head is a short story: 553 phrases). As written, the
 reuse mark fails, and three guards fail. Rejection and repair moved the other way in the first gate, so they may be
-noise, but the marks do not allow for that.
+noise, but the marks do not allow for that. A noise figure: dev recalled nothing (below), so dev new against dev head
+is head against head, and it moved +0.09 points on `FarReuse` and +0.07 on `RepetitionAcross`, more than the long
+arm's recall delta.
 
 **Dev did not exercise recall at all:** `WithCandidates` 0 on 280 turn pages. Dev stories hold one chronicle entry,
 and the latest entry's pages are now left out, so dev is a second head arm here.
 
-**Hand read** (`rc2-read`, all 48 sections). The rest works as built: no page comes back on the next turn. But with
-`Rest` 1 the picks alternate between two sets, turn after turn: 32 of 48 sections share a page with the section two
-turns back (compass-long s1 pages 16 to 23: pages 1-4, then 5-7, then 1-4 ...). The candidates are only the first
-entry's eight pages until a third entry exists, so the pool is small and the query barely steers it: bell-long s1
-p23 ("The Slasher swings his blade down toward the unconscious adventurers") recalls the canal-steps pages 2, 5 and
-6 at 0.69 to 0.70. No page contradicts an item, but most items are not about the action.
+**Hand read.** Pick lists of all 48 sections (a script over `rc2-read/recall.jsonl`): the rest works as built, and
+no page comes back on the next turn. But with `Rest` 1 the picks alternate between two sets, turn after turn: 32 of
+48 sections share a page with the section two turns back (compass-long s1 pages 16 to 23: pages 1-4, then 5-7, then
+1-4 ...). The candidates are only the first entry's eight pages until a third entry exists, so the pool is small and
+the query barely steers it. The first 20 sections (bell-long s1 p21-24, s2 p16-24, compass-long s1 p16-23) read
+against the pages `-111436-rc2-long-new` wrote: 1 is about the action (bell s1 p24: the mace and the butcher's first
+blows, recalled as the fight resumes); 8 are close in kind (compass s1: Mira slipping on wet shale and Bram's rope,
+recalled while he holds her above the sludge); 11 are not (the canal-steps pages beside a fight with the Slasher or
+the shadow, or a search of the Fisherman's Hearth; bell s1 p23 recalls pages 2, 5 and 6 at 0.69 to 0.70). No page
+contradicts an item, and none brings a recalled scene back (no canal or bell words on bell s2 pages 20 to 24).
 
-**Verdict: the switch stays off.** Two gates: retrieval finds the evidence but does not move the quiz (equal both
-times), and on the long set it does not lower reuse of old prose. With the latest entry's pages left out, what is
-left to recall in a 24-turn story is the opening, and Gemma does not need it.
+**Verdict: the switch stays off.** As written, the gate fails: both reuse caps, by 0.02 and 0.04 points (head is
+over one of them too), and three long guards (rejection, repair, stalls). Against its paired head, reuse no longer
+rises. Over two gates, retrieval finds the evidence but does not move the quiz (equal both times). With the latest
+entry's pages left out, what is left to recall in a 24-turn story is the opening pages, and most of them are not
+about the action.
