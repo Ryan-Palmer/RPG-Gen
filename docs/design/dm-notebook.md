@@ -346,7 +346,7 @@ No cassette needs a new recording: with the switches off every request is unchan
 | 5. `FailedStuck`, `r2-ff` | 39.5%, 33.3% | 0 of 49 | met |
 | 6. Secrets, `r2-new` | - | none within two pages; 6 of 9 stories earn one | met |
 | 7. Scenes closed, `r2-dev-new` | - | 13 of 20 plainly over, 4 borderline, 3 not | not met plainly (16 needed) |
-| 8. Health | 0 | 0 turn failures, invariants and #187 loops on 8 runs; dev `GameWords` 0%, `LengthOk` 97.5%, `OpRejectionFirst` 5.8% | met; 1 real secret leak on dev |
+| 8. Health | 0 | 0 turn failures, invariants and #187 loops on 8 runs; dev `GameWords` 0%, `LengthOk` 97.5%, `OpRejectionFirst` 5.8% | met; the one `SecretLeaks` hit is not a leak |
 | 9. Dev cost (reported) | rejected 7.5%, repairs 12.2%, page 5.0 / 7.8 s | 5.8%, 12.2%, 5.2 / 7.6 s; plot step 0.6 / 2.4 s | no cost seen (12 Dec: repairs doubled) |
 
 Which switch does what (passive, 9 stories each):
@@ -363,16 +363,20 @@ Which switch does what (passive, 9 stories each):
 
 The notebook alone gives most of the gain and brings no fights. Fail forward fails its gate (marks 3 and 4).
 
-- **The threat cost starts the fights.** A threat page creates a creature on 5 of 7 (`r2-ff`) and 7 of 12
-  (`r2-new`); the other four kinds on 3 of 42 and 2 of 62 (head: 12 of 159 failed pages), so the "no new enemy"
-  line holds. All 6 fights of `r2-new` and 3 of the 7 of `r2-ff` begin within four pages of such a threat page.
-  Every story's fifth failed roll is a threat, and a passive story fails five rolls or more. A passive party then
-  loses the fight.
+- **Fights.** A threat page creates a creature on 5 of 7 (`r2-ff`) and 7 of 12 (`r2-new`); the other four kinds
+  on 3 of 42 and 2 of 62 (head: 12 of 159 failed pages), so the "no new enemy" line holds. Every story's fifth
+  failed roll is a threat, and a passive story fails five rolls or more. All 6 fights of `r2-new` begin within
+  four pages of such a threat page, and 3 of the 7 of `r2-ff`; of its other 4, the foe came on a position or time
+  page where the partner's check passed (2) or on a page with no failed roll (2). **Why the party lost is not
+  known.** Every party began its fight at full hit points. The foe was one creature of 11 to 16 hit points in 4 of
+  the 6 fights lost on `r2-ff` (an ogre and a gang of four in the other 2), the size head and `r2-nb` beat. A
+  party member began Frightened in 5 of the 7 fights of `r2-ff` (head: 1 of 4). Seven fights are few.
 - **Hand read of 20 (`r2-ff`; all bell-passive, seeds 1 to 3).** Rule: a page changes the story when it takes
   something from the party or puts something new in front of them; a fact that only records the failure, or
-  thicker fog, is not a change. Every cost is of the kind code named. Gear 4 of 4 and position 4 of 4 change the
-  story, threat 3 of 3, time 1 of 4 (2 borderline), **trouble 0 of 5** (1 borderline): the page says the roll
-  failed and a fact records it. Position costs can be large for the failure: Unconscious and Prone for a failed
+  thicker fog, is not a change. No cost is of another kind than code named. Gear 4 of 4 and position 4 of 4 change
+  the story, threat 3 of 3, time 1 of 4 (2 borderline), **trouble 0 of 5** (1 borderline): a trouble page shows
+  no cost; it says the roll failed and a fact records it. The time page that follows a position page took the
+  condition off again, 4 times of 4. Position costs can be large for the failure: Unconscious and Prone for a failed
   Investigation (the page says only "exposed"), Frightened on both, Incapacitated. Gear takes the same item in
   each scenario: Fenn's spellbook in 5 of the 6 bell stories of the two arms, Pip's map case in 4 of 6, Bram's
   lantern in 4; in one story the satchel lost on page 4 is lost again on page 12. That device is on 3 of the 20
@@ -383,11 +387,13 @@ The notebook alone gives most of the gain and brings no fights. Fail forward fai
   pages, median 4. Not over: 3 of 20 (the party did something else, or the page does not show the choice). After 3
   of the 28 closes the plotter wrote the same question again, and nearly the same after 2 more.
 - **Secrets.** The wait from written to earned is 3 to 10 pages, median 4 (dev: 3 to 9); the floor of 3 is the
-  rest rule's own. Secrets are slower, not earned by deeds: every clue of `r2-new` was found on a page where the
-  party watched, listened or waited. Some clue sites are the party's own gear (a hum in the steps "on" a holy
+  rest rule's own. 20 of the 25 clues of `r2-new` were found on a page where the party only watched, listened or
+  waited; the passive player does little else, so this set cannot show whether a secret is earned by deeds. Some clue sites are the party's own gear (a hum in the steps "on" a holy
   symbol), so that clue is always in reach.
-- **Leak.** `r2-dev-new` compass-woods seed 1 page 11 tells a secret's truth (the tapping is a signal to a ship)
-  with neither clue found: the first real leak on any notebook run (about 1,050 turn pages). `NoteEchoes`: 7 hits, 4 are stock
+- **Leak.** The one `SecretLeaks` hit (`r2-dev-new` compass-woods seed 1 page 11) is not a leak: the plotter
+  wrote one secret twice, and the page tells its truth a page after the first copy was earned. The fault is the
+  second copy (`Notebook.merge` keeps a secret whose truth is already there). The metric finds only a five-word
+  copy of a truth, so a truth told in other words is not counted. `NoteEchoes`: 7 hits, 4 are stock
   phrases; one image went from a scene question into the next two pages, and one page made a scene ending happen
   in the ending's own words.
 - **Smoke run** `20261212-220819-r2-smoke` (1 seed, not counted): no turn failure, no fault that needed a fix.
