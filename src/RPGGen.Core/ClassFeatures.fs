@@ -150,3 +150,104 @@ let offered (world: World) (input: string) (members: CharacterId list) : (Charac
 /// The keys of the offered features, each once, sorted (the schema's enum).
 let offeredKeys (offers: (Character * Features.Usable list) list) =
     offers |> List.collect snd |> List.map _.Key |> List.distinct |> List.sort
+
+// ---------- a feature named for a member who lacks it (#177) ----------
+
+let private unmistakable =
+    Features.usable
+    |> List.choose (fun entry ->
+        entry.Unmistakable
+        |> Option.map (fun cue ->
+            entry,
+            System.Text.RegularExpressions.Regex(
+                $@"\b(?:{cue})\b",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase
+                ||| System.Text.RegularExpressions.RegexOptions.CultureInvariant
+            )))
+
+/// Where a clause starts: after a comma or a colon, and at a joining word ("and", "then", "while", "but", "as").
+let private clauseBreak =
+    System.Text.RegularExpressions.Regex(
+        @"[,:]|\b(?:and|then|while|but|as)\b",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase
+        ||| System.Text.RegularExpressions.RegexOptions.CultureInvariant
+    )
+
+/// The one named first in `text`, of `people`.
+let private firstNamed (people: Character list) (text: string) =
+    people
+    |> List.choose (fun character -> Spellcasting.namedAt character text |> Option.map (fun at -> at, character))
+    |> List.sortBy fst
+    |> List.tryHead
+    |> Option.map snd
+
+/// "Channel Divinity" from `ChannelDivinity`: a feature's name, for a cue several of its options share.
+let private spaced (feature: Features.Feature) =
+    System.Text.RegularExpressions.Regex.Replace(string feature, "(?<=[a-z])(?=[A-Z])", " ")
+
+/// Each party member the player's words make use a feature their class lacks, with the feature's name: the member
+/// named first in the clause before the feature's name, else in the sentence before it, else the only party member
+/// with an action. Only the names that cannot be plain English count (`Features.Usable.Unmistakable`). Left out (the
+/// Interpreter decides): a name someone else here is given in that clause ("Mira asks Old Tam to channel divinity"),
+/// and any where the member can use one of the options the words name (a paladin's "channels divinity" is Divine
+/// Sense). Quoted lines are a character speaking, not the player's orders.
+let lacking (world: World) (input: string) (actors: CharacterId list) =
+    let party = world.Party |> List.choose world.Characters.TryFind
+
+    let others =
+        World.present world |> List.filter (fun character -> not (List.contains character.Id world.Party))
+
+    let soleActor =
+        match actors |> List.filter (fun actor -> List.contains actor world.Party) |> List.distinct with
+        | [ actor ] -> world.Characters.TryFind actor
+        | _ -> None
+
+    (Cues.outsideQuotes input).Split([| '.'; '!'; '?'; ';' |])
+    |> List.ofArray
+    |> List.collect (fun sentence ->
+        unmistakable
+        |> List.collect (fun (entry, cue) ->
+            cue.Matches sentence |> Seq.map (fun found -> found.Index, entry) |> Seq.toList)
+        |> List.groupBy fst
+        |> List.sortBy fst
+        |> List.choose (fun (at, matched) ->
+            let entries = matched |> List.map snd
+            let before = sentence.Substring(0, at)
+
+            let clause =
+                match clauseBreak.Matches before |> Seq.tryLast with
+                | Some last -> before.Substring(last.Index + last.Length)
+                | None -> before
+
+            if others |> List.exists (fun character -> (Spellcasting.namedAt character clause).IsSome) then
+                None
+            else
+                firstNamed party clause
+                |> Option.orElse (firstNamed party before)
+                |> Option.orElse soleActor
+                |> Option.filter (fun user -> not (entries |> List.exists (Features.canUse user.Class user.Level)))
+                |> Option.map (fun user ->
+                    let name =
+                        match entries |> List.map _.Name |> List.distinct with
+                        | [ one ] -> one
+                        | _ -> spaced entries.Head.Feature
+
+                    user, name)))
+
+/// The feature check (#177): a party member the player's words make use a class feature their class lacks ("Shen
+/// lays his hands on Korga to heal him", from a monk) has their actions refused, as a spent feature is
+/// (`Mechanics.featureReady`), before the Interpreter's guess at a check counts. `offered` gives such a member no
+/// feature, so the Interpreter turned the words into a plain check (#27 feature set). The first feature named for a
+/// member gives the reason.
+let refuseLacking (world: World) (input: string) (actions: PlannedAction list) =
+    let refusals =
+        lacking world input (actions |> List.map _.Actor)
+        |> List.rev
+        |> List.map (fun (user, name) -> user.Id, $"no {name} is used: {user.Name} has no {name}")
+        |> Map.ofList // the first reason for a member wins
+
+    actions
+    |> List.map (fun action ->
+        match refusals.TryFind action.Actor with
+        | Some reason when not action.Kind.IsImpossible -> { action with Kind = Impossible reason }
+        | _ -> action)

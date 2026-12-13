@@ -225,6 +225,9 @@ type Aim =
 
 /// A way of using a feature that the model may ask for by `Key`. `Cue` is a regular expression for the player's words
 /// that name it (lower case, whole words); `Classes` narrows a feature two classes share (Channel Divinity).
+/// `Unmistakable` is the part of the cue that can only mean the feature, so code refuses it for a member who lacks
+/// the feature (#177, `ClassFeatures.refuseLacking`); None where the cue is also plain English ("flies into a rage",
+/// "a second wind", "inspires", "a flurry of blows"), which the Interpreter is left to read.
 type Usable =
     { Key: string
       Name: string
@@ -232,24 +235,32 @@ type Usable =
       Classes: string list
       Timing: Timing
       Aim: Aim
-      Cue: string }
+      Cue: string
+      Unmistakable: string option }
 
 let private channelCue = @"channel(?:s|ing)?\s+(?:\w+\s+)?divinity"
+
+/// Hands laid on with healing in mind, as Lay on Hands is used: the SRD's own words, or both hands on someone "to
+/// heal", "to mend" or "by faith" in the same sentence. Not "lays her hands on the bridge rail", nor one hand ("lays a
+/// hand on Mira and casts cure wounds" is a spell; "cure" is left out for that reason too).
+let private layingOnCue =
+    @"lay(?:s|ing)?\s+on\s+(?:of\s+)?hands|lay(?:s|ing)?\s+(?:\w+\s+)?hands\s+(?:on|upon)\b[^.!?;]*?\b(?:heal\w*|mend\w*|by\s+faith)"
 
 /// The features the model may ask for: the seven of #27 that are used, with Channel Divinity's and Monk's Focus's
 /// options (Sneak Attack is applied by code). Bonus Action or action from each feature's SRD 5.2.1 text.
 let usable: Usable list =
-    let entry key name feature classes timing aim cue =
+    let entry key name feature classes timing aim cue unmistakable =
         { Key = key
           Name = name
           Feature = feature
           Classes = classes
           Timing = timing
           Aim = aim
-          Cue = cue }
+          Cue = cue
+          Unmistakable = unmistakable }
 
-    [ entry "rage" "Rage" Rage [] BonusAction Self @"rages?|raging|enrage[sd]?"
-      entry "second-wind" "Second Wind" SecondWind [] BonusAction Self @"second\s+wind"
+    [ entry "rage" "Rage" Rage [] BonusAction Self @"rages?|raging|enrage[sd]?" None
+      entry "second-wind" "Second Wind" SecondWind [] BonusAction Self @"second\s+wind" None
       entry
           "bardic-inspiration"
           "Bardic Inspiration"
@@ -258,6 +269,7 @@ let usable: Usable list =
           BonusAction
           Another
           @"bardic|inspir(?:e|es|ed|ing|ation)"
+          (Some @"bardic")
       entry
           "lay-on-hands"
           "Lay on Hands"
@@ -266,6 +278,7 @@ let usable: Usable list =
           BonusAction
           Anyone
           @"lay(?:s|ing)?\s+(?:on\s+(?:of\s+)?hands|(?:\w+\s+)?hands?\s+(?:on|upon))"
+          (Some layingOnCue)
       entry
           "divine-spark"
           "Divine Spark"
@@ -274,6 +287,7 @@ let usable: Usable list =
           FullAction
           Another
           $@"divine\s+spark|{channelCue}"
+          (Some $@"divine\s+spark|{channelCue}")
       entry
           "turn-undead"
           "Turn Undead"
@@ -282,10 +296,35 @@ let usable: Usable list =
           FullAction
           Self
           $@"turn(?:s|ing)?\s+(?:back\s+)?(?:the\s+)?undead|{channelCue}"
-      entry "divine-sense" "Divine Sense" ChannelDivinity [ "paladin" ] BonusAction Self $@"divine\s+sense|{channelCue}"
-      entry "flurry-of-blows" "Flurry of Blows" MonksFocus [] BonusAction Foe @"flurry"
-      entry "patient-defense" "Patient Defense" MonksFocus [] BonusAction Self @"patient\s+defen[cs]e"
-      entry "step-of-the-wind" "Step of the Wind" MonksFocus [] BonusAction Self @"step\s+of\s+the\s+wind" ]
+          (Some $@"turn(?:s|ing)?\s+undead|{channelCue}")
+      entry
+          "divine-sense"
+          "Divine Sense"
+          ChannelDivinity
+          [ "paladin" ]
+          BonusAction
+          Self
+          $@"divine\s+sense|{channelCue}"
+          (Some $@"divine\s+sense|{channelCue}")
+      entry "flurry-of-blows" "Flurry of Blows" MonksFocus [] BonusAction Foe @"flurry" None
+      entry
+          "patient-defense"
+          "Patient Defense"
+          MonksFocus
+          []
+          BonusAction
+          Self
+          @"patient\s+defen[cs]e"
+          (Some @"patient\s+defen[cs]e")
+      entry
+          "step-of-the-wind"
+          "Step of the Wind"
+          MonksFocus
+          []
+          BonusAction
+          Self
+          @"step\s+of\s+the\s+wind"
+          (Some @"step\s+of\s+the\s+wind") ]
 
 let tryUsable (key: string) = usable |> List.tryFind (fun entry -> entry.Key = key)
 
