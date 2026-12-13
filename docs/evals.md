@@ -174,6 +174,9 @@ of reckless or impossible play. `heldout/` runs only at phase gates. Run:
 `dotnet run --project src/RPGGen.Eval -- run dev --seeds 3 --label <name> [--no-worn-note]` -> 
 `evals/runs/<stamp>-<label>/` with `pages.jsonl`, `scorecard.json` (git commit, model, loaded context, settings),
 `report.html` (scorecard and seed-1 stories to read), `log.txt`.
+The scorecard's `GitCommit` is the commit the binary was built from (#185: the SDK's stamp in the assembly,
+`<sha>-dirty` when the build tree had changes, `unknown` when built without git), not the folder the run starts in,
+so a head build run from another folder names its own commit.
 
 Metrics:
 - `TurnFailures` (errors after one retry) and `TransportRetries` (counted apart).
