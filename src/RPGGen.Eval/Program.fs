@@ -17,14 +17,9 @@ let rec private findRoot (directory: DirectoryInfo) =
 
 let repoRoot = findRoot (DirectoryInfo(Directory.GetCurrentDirectory()))
 
-let private flag (name: string) (args: string list) =
-    args |> List.pairwise |> List.tryFind (fun (arg, _) -> arg = name) |> Option.map snd
-
 /// `set`: the set file's name (Labelled.setName).
-let labelled (set: string) (args: string list) =
+let labelled (set: string) (repeats: int) (label: string) =
     task {
-        let repeats = flag "--repeats" args |> Option.map int |> Option.defaultValue 3
-        let label = flag "--label" args |> Option.defaultValue "labelled"
         let items = Labelled.load (Path.Combine(repoRoot, "evals", "labelled", set + ".json"))
         use http = Cassette.httpClient Cassette.Live
         let engine = Pipeline.create http Llm.defaults
@@ -81,10 +76,8 @@ let labelled (set: string) (args: string list) =
 /// The fight orders set (#105, docs/evals.md § 2b): each item's player line through the combat Interpreter
 /// (`Pipeline.interpretOrders`) on its mid-fight fixture, the orders mapped to `FightOrders.Answered`, then scored.
 /// `set`: the set file's name (FightOrders.setName).
-let fightOrders (set: string) (args: string list) =
+let fightOrders (set: string) (repeats: int) (label: string) =
     task {
-        let repeats = flag "--repeats" args |> Option.map int |> Option.defaultValue 3
-        let label = flag "--label" args |> Option.defaultValue set
         let items = FightOrders.load (Path.Combine(repoRoot, "evals", "labelled", set + ".json"))
 
         match items |> List.collect FightOrders.problems with
@@ -168,10 +161,8 @@ let fightOrders (set: string) (args: string list) =
 
 /// The Ask the DM set (#124, docs/evals.md § 1c): each question through the asker (`Pipeline.ask`) on the Server's own
 /// prompt and schema for its frozen story, settled as the Server does, then scored (AskSet).
-let askLabelled (args: string list) =
+let askLabelled (repeats: int) (label: string) =
     task {
-        let repeats = flag "--repeats" args |> Option.map int |> Option.defaultValue 3
-        let label = flag "--label" args |> Option.defaultValue "ask"
         let items = AskSet.load (Path.Combine(repoRoot, "evals", "labelled", "ask.json"))
         let stories = AskSet.stories repoRoot
 
@@ -205,23 +196,11 @@ let askLabelled (args: string list) =
 /// cast question to the loaded model, `--repeats` times: the question alone, or with `--both` only those the question
 /// and the name match both choose (the play default), or with `--tiebreak` that and the tiebreak question where they
 /// disagree. `--set confirm`: the blind confirmation set.
-let pictureCast (args: string list) =
+/// `set`: "cast" or "confirm" (the blind confirmation set, docs/evals.md "Tiebreaker"). `ask`: the rule and arm name
+/// when the question is asked.
+let pictureCast (label: string) (set: string) (ask: (Pipeline.CastRule * string) option) (repeats: int) =
     task {
-        let label = flag "--label" args |> Option.defaultValue "cast"
-        let set = flag "--set" args |> Option.defaultValue "cast"
-        let ask = List.contains "--ask" args
-
-        let rule, arm =
-            if List.contains "--tiebreak" args then Pipeline.Tiebreak, "tiebreak"
-            elif List.contains "--both" args then Pipeline.Both, "both"
-            else Pipeline.QuestionOnly, "ask"
-
-        let repeats = if ask then flag "--repeats" args |> Option.map int |> Option.defaultValue 2 else 1
-        // `--set confirm`: the blind confirmation set (docs/evals.md "Tiebreaker").
-        let setFile =
-            match flag "--set" args with
-            | Some "confirm" -> "cast-confirm.json"
-            | _ -> "cast.json"
+        let setFile = if set = "confirm" then "cast-confirm.json" else "cast.json"
 
         let items = PictureCast.load (Path.Combine(repoRoot, "evals", "labelled", setFile))
 
@@ -241,7 +220,8 @@ let pictureCast (args: string list) =
                 let folder = Path.Combine(repoRoot, "evals", "runs", runId)
 
                 let! summary =
-                    if ask then
+                    match ask with
+                    | Some(rule, arm) ->
                         task {
                             use http = Cassette.httpClient Cassette.Live
                             let engine = Pipeline.create http Llm.defaults
@@ -275,7 +255,7 @@ let pictureCast (args: string list) =
                                     (Some model)
                                     outcomes
                         }
-                    else
+                    | None ->
                         task {
                             printfn "cast run %s: %d items, name match" runId items.Length
                             let! outcomes = PictureCast.run PictureCast.byName cases 1
@@ -289,128 +269,110 @@ let pictureCast (args: string list) =
 
 /// The party-move sets (#182, MoveSet): `moves [--set blind] [--repeats N] --label L`, or `moves --probe` (the
 /// probe lines' raw odds in both orders; it says STOP when any answer mass is under half).
-let movesLabelled (args: string list) =
+/// `set`: the set file's name (MoveSet.setName, or "moves-probe" when probing).
+let movesLabelled (probing: bool) (set: string) (repeats: int) (label: string) =
     task {
-        let probing = List.contains "--probe" args
-        let repeats = flag "--repeats" args |> Option.map int |> Option.defaultValue 3
-        let label = flag "--label" args |> Option.defaultValue (if probing then "moves-probe" else "moves")
+        let items = MoveSet.load (Path.Combine(repoRoot, "evals", "labelled", set + ".json"))
 
-        match (if probing then Ok "moves-probe" else MoveSet.setName (flag "--set" args)) with
-        | Error error ->
-            eprintfn "%s" error
+        match (if probing then [] else items |> List.collect MoveSet.problems) with
+        | _ :: _ as problems ->
+            problems |> List.iter (eprintfn "%s")
             return 2
-        | Ok set ->
-            let items = MoveSet.load (Path.Combine(repoRoot, "evals", "labelled", set + ".json"))
+        | [] ->
+            use http = Cassette.httpClient Cassette.Live
+            let engine = Pipeline.create http Llm.defaults
+            let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
+            let folder = Path.Combine(repoRoot, "evals", "runs", runId)
+            Directory.CreateDirectory folder |> ignore
+            let! mode = ModelGuard.detect "before the run"
+            let! model = Runner.loadedModel http
 
-            match (if probing then [] else items |> List.collect MoveSet.problems) with
-            | _ :: _ as problems ->
-                problems |> List.iter (eprintfn "%s")
-                return 2
-            | [] ->
-                use http = Cassette.httpClient Cassette.Live
-                let engine = Pipeline.create http Llm.defaults
-                let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
-                let folder = Path.Combine(repoRoot, "evals", "runs", runId)
-                Directory.CreateDirectory folder |> ignore
-                let! mode = ModelGuard.detect "before the run"
-                let! model = Runner.loadedModel http
+            printfn
+                "moves run %s: set %s, %d items x %d repeats; model %A; mode %s"
+                runId
+                set
+                items.Length
+                (if probing then 1 else repeats)
+                model
+                (ModelGuard.modeName mode)
+
+            if probing then
+                do! ModelGuard.ensure (ModelGuard.live mode) "before the probe"
+                let! lines = MoveSet.probe engine items (printfn "%s")
+
+                for line in lines do
+                    File.AppendAllText(Path.Combine(folder, "probe.jsonl"), Json.serialize line + "\n")
+
+                let low =
+                    lines |> List.filter (fun line -> line.Counted && line.LeastMass < RPGGen.Core.PartyMove.leastMass)
+
+                let flips = lines |> List.filter _.Flipped
 
                 printfn
-                    "moves run %s: set %s, %d items x %d repeats; model %A; mode %s"
-                    runId
-                    set
-                    items.Length
-                    (if probing then 1 else repeats)
-                    model
-                    (ModelGuard.modeName mode)
+                    "probe: %d lines, %d with answer mass under %.1f, %d order flips"
+                    lines.Length
+                    low.Length
+                    RPGGen.Core.PartyMove.leastMass
+                    flips.Length
 
-                if probing then
-                    do! ModelGuard.ensure (ModelGuard.live mode) "before the probe"
-                    let! lines = MoveSet.probe engine items (printfn "%s")
-
-                    for line in lines do
-                        File.AppendAllText(Path.Combine(folder, "probe.jsonl"), Json.serialize line + "\n")
-
-                    let low =
-                        lines
-                        |> List.filter (fun line -> line.Counted && line.LeastMass < RPGGen.Core.PartyMove.leastMass)
-
-                    let flips = lines |> List.filter _.Flipped
-
+                if not low.IsEmpty then
                     printfn
-                        "probe: %d lines, %d with answer mass under %.1f, %d order flips"
-                        lines.Length
-                        low.Length
-                        RPGGen.Core.PartyMove.leastMass
-                        flips.Length
+                        "STOP: answer mass under half on %s"
+                        (low |> List.map (fun line -> $"{line.Item.Id} {line.Question}") |> String.concat ", ")
 
-                    if not low.IsEmpty then
-                        printfn
-                            "STOP: answer mass under half on %s"
-                            (low |> List.map (fun line -> $"{line.Item.Id} {line.Question}") |> String.concat ", ")
+                printfn "written: %s" folder
+                return (if low.IsEmpty then 0 else 1)
+            else
+                let! outcomes = MoveSet.run (ModelGuard.live mode) engine items repeats (printfn "%s")
 
-                    printfn "written: %s" folder
-                    return (if low.IsEmpty then 0 else 1)
-                else
-                    let! outcomes = MoveSet.run (ModelGuard.live mode) engine items repeats (printfn "%s")
+                for outcome in outcomes do
+                    File.AppendAllText(Path.Combine(folder, "outcomes.jsonl"), Json.serialize outcome + "\n")
 
-                    for outcome in outcomes do
-                        File.AppendAllText(Path.Combine(folder, "outcomes.jsonl"), Json.serialize outcome + "\n")
+                let summary = MoveSet.summarise outcomes
+                let seconds = outcomes |> List.map _.Seconds
 
-                    let summary = MoveSet.summarise outcomes
-                    let seconds = outcomes |> List.map _.Seconds
+                let report =
+                    {| RunId = runId
+                       Set = set
+                       Repeats = repeats
+                       Settings = ModelGuard.recorded mode
+                       Summary = summary
+                       Readable =
+                        {| Right = Stats.format summary.Right
+                           ByLabel = summary.ByLabel |> List.map (fun (name, ratio) -> $"{name}: {Stats.format ratio}")
+                           FalseMoves = Stats.format summary.FalseMoves
+                           LeftRecall = Stats.format summary.LeftRecall
+                           Destination = Stats.format summary.Destination
+                           FalseMoveItems = Stats.format summary.FalseMoveItems
+                           LeftRecallItems = Stats.format summary.LeftRecallItems
+                           DestinationItems = Stats.format summary.DestinationItems
+                           EveryOrderRule =
+                            $"recall {Stats.format summary.LeftRecallEveryOrder}, false left {Stats.format summary.FalseMovesEveryOrder}"
+                           LeftFlips = Stats.format summary.LeftFlips
+                           WhereFlips = Stats.format summary.WhereFlips
+                           LeastMass = summary.LeastMass
+                           SecondsP50 = Stats.median seconds
+                           SecondsP95 = Stats.percentile 0.95 seconds |} |}
 
-                    let report =
-                        {| RunId = runId
-                           Set = set
-                           Repeats = repeats
-                           Settings = ModelGuard.recorded mode
-                           Summary = summary
-                           Readable =
-                            {| Right = Stats.format summary.Right
-                               ByLabel =
-                                summary.ByLabel |> List.map (fun (name, ratio) -> $"{name}: {Stats.format ratio}")
-                               FalseMoves = Stats.format summary.FalseMoves
-                               LeftRecall = Stats.format summary.LeftRecall
-                               Destination = Stats.format summary.Destination
-                               FalseMoveItems = Stats.format summary.FalseMoveItems
-                               LeftRecallItems = Stats.format summary.LeftRecallItems
-                               DestinationItems = Stats.format summary.DestinationItems
-                               EveryOrderRule =
-                                $"recall {Stats.format summary.LeftRecallEveryOrder}, false left {Stats.format summary.FalseMovesEveryOrder}"
-                               LeftFlips = Stats.format summary.LeftFlips
-                               WhereFlips = Stats.format summary.WhereFlips
-                               LeastMass = summary.LeastMass
-                               SecondsP50 = Stats.median seconds
-                               SecondsP95 = Stats.percentile 0.95 seconds |} |}
+                File.WriteAllText(
+                    Path.Combine(folder, "summary.json"),
+                    JsonSerializer.Serialize(report, Runner.reportOptions)
+                )
 
-                    File.WriteAllText(
-                        Path.Combine(folder, "summary.json"),
-                        JsonSerializer.Serialize(report, Runner.reportOptions)
-                    )
-
-                    printfn "\n%s" (JsonSerializer.Serialize(report.Readable, Runner.reportOptions))
-                    printfn "written: %s" folder
-                    return 0
+                printfn "\n%s" (JsonSerializer.Serialize(report.Readable, Runner.reportOptions))
+                printfn "written: %s" folder
+                return 0
     }
 
 /// `set`: the set file's name (ResolverSet.setName).
 /// The rulings set (#181, docs/design/rulings-questions.md): each item's ruling by its words and by its question
 /// (`Pipeline.askRuling`). `--words`: the words alone, no model (the baseline). `--cure`: ask the cure question too
 /// (play never asks it, Ryan 12 Dec; without the flag Lay on Hands items score the words in both arms).
-let rulingsLabelled (args: string list) =
+/// `setFile`: the set's file name. `probe`: the probe items in place of the set. `words`: the words alone, no model.
+let rulingsLabelled (setFile: string) (probe: bool) (words: bool) (cure: bool) (repeats: int) (label: string) =
     task {
-        let repeats = flag "--repeats" args |> Option.map int |> Option.defaultValue 3
-        let label = flag "--label" args |> Option.defaultValue "rulings"
-        let cure = List.contains "--cure" args
-
-        let setFile =
-            match flag "--set" args with
-            | Some set -> $"rulings-{set}.json"
-            | None -> "rulings.json"
-
         let items =
-            if List.contains "--probe" args then
+            if probe then
                 RulingsSet.probes
             else
                 RulingsSet.load (Path.Combine(repoRoot, "evals", "labelled", setFile))
@@ -419,7 +381,7 @@ let rulingsLabelled (args: string list) =
         | _ :: _ as problems ->
             problems |> List.iter (eprintfn "%s")
             return 2
-        | [] when List.contains "--words" args ->
+        | [] when words ->
             RulingsSet.lines (RulingsSet.wordsOnly items) |> List.iter (printfn "%s")
             return 0
         | [] ->
@@ -440,7 +402,7 @@ let rulingsLabelled (args: string list) =
 
             let! outcomes = RulingsSet.run ask items repeats (printfn "%s")
 
-            if List.contains "--probe" args then
+            if probe then
                 for outcome in outcomes do
                     printfn "%s: %s" outcome.Item.Ruling (RulingsSet.oddsText outcome.Odds)
 
@@ -472,10 +434,8 @@ let private scriptLines (file: string) =
     |> Array.filter (fun line -> line <> "")
     |> List.ofArray
 
-let resolverLabelled (set: string) (args: string list) =
+let resolverLabelled (set: string) (repeats: int) (label: string) =
     task {
-        let repeats = flag "--repeats" args |> Option.map int |> Option.defaultValue 3
-        let label = flag "--label" args |> Option.defaultValue "resolver"
         let items = ResolverSet.load (Path.Combine(repoRoot, "evals", "labelled", set + ".json"))
         use http = Cassette.httpClient Cassette.Live
         let engine = Pipeline.create http Llm.defaults
@@ -526,413 +486,447 @@ let resolverLabelled (set: string) (args: string list) =
         return 0
     }
 
-[<EntryPoint>]
-let main argv =
-    // Traces to a local viewer only when OTEL_EXPORTER_OTLP_ENDPOINT is set (evals pay nothing otherwise).
-    use _tracing =
-        match Telemetry.endpointFromEnvironment () with
-        | Some endpoint -> Telemetry.export "rpggen-eval" endpoint
-        | None ->
-            { new IDisposable with
-                member _.Dispose() = () }
+/// A run folder: a path as given, else a name under evals/runs.
+let private runFolder (run: string) = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
 
-    let stories = Path.Combine(repoRoot, "stories")
-    let args = List.ofArray argv
+/// A model guard that fired mid-run ends the command with exit 3.
+let private wait (work: Threading.Tasks.Task<int>) =
+    try
+        work.GetAwaiter().GetResult()
+    with ModelGuard.ModelChanged message ->
+        eprintfn "ERROR: %s" message
+        3
 
-    let wait (work: Threading.Tasks.Task<int>) =
-        try
-            work.GetAwaiter().GetResult()
-        with ModelGuard.ModelChanged message ->
-            eprintfn "ERROR: %s" message
-            3
+/// Rename a cassette's entries to the current key of their recorded requests (after a change to Cassette.key).
+let private rekey (folder: string) =
+    match Cassette.rekey folder with
+    | Ok renames ->
+        for oldName, newName in renames do
+            printfn "%s -> %s" oldName newName
 
-    match args with
-    | [ "probe" ] -> wait (Probe.run ())
-    | [ "play" ] -> wait (Play.run Cassette.Live stories [] Play.script)
-    | [ "play"; "--record"; folder ] -> wait (Play.run (Cassette.Record folder) stories [] Play.script)
-    // The `skirmish` cassette's story (#99): two wolves on the beach and a fight played to its end.
-    | [ "play"; "--skirmish" ] -> wait (Play.run Cassette.Live stories Samples.skirmishSetup Samples.skirmishScript)
-    | [ "play"; "--skirmish"; "--record"; folder ] ->
-        wait (Play.run (Cassette.Record folder) stories Samples.skirmishSetup Samples.skirmishScript)
-    // A one-off script on the compass opening (or, with --skirmish, the skirmish's beach with two wolves): one input
-    // per line (not an eval; for checking a flow by eye).
-    | [ "play"; "--script"; file ] -> wait (Play.run Cassette.Live stories [] (scriptLines file))
-    | [ "play"; "--skirmish"; "--script"; file ] ->
-        wait (Play.run Cassette.Live stories Samples.skirmishSetup (scriptLines file))
-    // Rename a cassette's entries to the current key of their recorded requests (after a change to Cassette.key).
-    | [ "cassette"; "rekey"; folder ] ->
-        match Cassette.rekey folder with
-        | Ok renames ->
-            for oldName, newName in renames do
-                printfn "%s -> %s" oldName newName
-
-            printfn "%d of %d entries renamed" renames.Length (Directory.GetFiles(folder, "*.json").Length)
-            0
-        | Error error ->
-            eprintfn "rekey failed, nothing renamed: %s" error
-            1
-    | "compare" :: baseRuns :: newRuns :: rest ->
-        // Per-item comparison of labelled runs (Interpreter or Resolver); comma-joined runs are pooled per side.
-        Compare.run (Path.Combine(repoRoot, "evals", "runs")) baseRuns newRuns (rest |> List.contains "--all")
-    | "latency" :: runs :: rest ->
-        // p50/p95 per stage over saved runs' turn pages against evals/latency-budgets.json (#34; no model).
-        Latency.run
-            (Path.Combine(repoRoot, "evals", "runs"))
-            (flag "--budgets" rest
-             |> Option.defaultValue (Path.Combine(repoRoot, "evals", "latency-budgets.json")))
-            runs
-    | "rescore" :: run :: rest ->
-        // Story metrics recomputed from a saved run's pages (no model calls); a folder name or a path.
-        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
-        Runner.rescore folder (flag "--out" rest |> Option.defaultValue (Path.Combine(folder, "rescore.json")))
-    | "fight-orders-rescore" :: run :: rest ->
-        // A saved fight orders run (outcomes.jsonl) rescored with this build's scorer (no model); a folder name or a path.
-        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
-
-        let before =
-            File.ReadLines(Path.Combine(folder, "outcomes.jsonl"))
-            |> Seq.filter (String.IsNullOrWhiteSpace >> not)
-            |> Seq.map (fun line ->
-                match Json.deserialize<FightOrders.Outcome> line with
-                | Ok outcome -> outcome
-                | Error error -> failwith $"bad outcome line: {error}")
-            |> List.ofSeq
-
-        let after = before |> List.map FightOrders.rescore
-
-        let report =
-            {| Run = Path.GetFileName folder
-               // The run's own summary.json holds the numbers as scored when it ran.
-               Rescored = FightOrders.readable after
-               // Items whose labels scored differently once rescored (code checks and scorer of this build).
-               Changed =
-                List.zip before after
-                |> List.filter (fun (old, fresh) -> old.Results <> fresh.Results)
-                |> List.map (fun (old, fresh) ->
-                    {| Input = old.Item.Input
-                       Repeat = old.Repeat
-                       Was = old.Results |> List.filter (snd >> not) |> List.map fst
-                       Now = fresh.Results |> List.filter (snd >> not) |> List.map fst |}) |}
-
-        let json = JsonSerializer.Serialize(report, Runner.reportOptions)
-
-        flag "--out" rest |> Option.iter (fun out -> File.WriteAllText(out, json))
-        printfn "%s" json
+        printfn "%d of %d entries renamed" renames.Length (Directory.GetFiles(folder, "*.json").Length)
         0
-    | "quiz" :: run :: rest ->
-        // The continuity quiz (#29, docs/evals.md) over a saved run's stories; needs LM Studio.
-        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
-        let every = flag "--every" rest |> Option.map int |> Option.defaultValue Quiz.defaultEvery
-        // `--without-chronicle` (#29): every page's line, as if no entry had been written (the paired arm).
-        let withChronicle = not (rest |> List.contains "--without-chronicle")
-        // `--recall` (#31): each question is asked with the section retrieval would add for it (needs the embedder).
-        let recall = rest |> List.contains "--recall"
+    | Error error ->
+        eprintfn "rekey failed, nothing renamed: %s" error
+        1
 
-        wait (Quiz.run repoRoot folder (flag "--label" rest |> Option.defaultValue "quiz") every withChronicle recall)
-    | "recall" :: run :: rest ->
-        // Retrieval alone over a saved run (#31, docs/evals.md "Retrieval"): the embedder only, or none (`--lexical`).
-        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
+/// A saved fight orders run (outcomes.jsonl) rescored with this build's scorer (no model).
+let private fightOrdersRescore (folder: string) (out: string option) =
+    let before =
+        File.ReadLines(Path.Combine(folder, "outcomes.jsonl"))
+        |> Seq.filter (String.IsNullOrWhiteSpace >> not)
+        |> Seq.map (fun line ->
+            match Json.deserialize<FightOrders.Outcome> line with
+            | Ok outcome -> outcome
+            | Error error -> failwith $"bad outcome line: {error}")
+        |> List.ofSeq
 
-        wait (
-            RecallEval.run
-                repoRoot
-                folder
-                (flag "--label" rest |> Option.defaultValue "recall")
-                (rest |> List.contains "--lexical")
-                (rest |> List.contains "--floors")
-        )
-    | "resolver-rescore" :: run :: _ ->
-        // A saved Resolver run rescored with this build's code (ResolverSet.rescore; no model): saved and rescored
-        // results side by side, by label kind, then every label that flips.
-        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
+    let after = before |> List.map FightOrders.rescore
 
-        let before =
-            File.ReadLines(Path.Combine(folder, "outcomes.jsonl"))
-            |> Seq.filter (String.IsNullOrWhiteSpace >> not)
-            |> Seq.map (fun line ->
-                match Json.deserialize<ResolverSet.Outcome> line with
-                | Ok outcome -> outcome
-                | Error error -> failwith $"bad outcome line: {error}")
-            |> List.ofSeq
-
-        let after = ResolverSet.rescore before
-        let saved, rescored = ResolverSet.summarise before, ResolverSet.summarise after
-        printfn "%s: %d outcomes" (Path.GetFileName(Path.TrimEndingDirectorySeparator folder)) before.Length
-
-        printfn
-            "  accuracy %d/%d -> %d/%d; rejected ops %d -> %d"
-            saved.Accuracy.Hits
-            saved.Accuracy.Of
-            rescored.Accuracy.Hits
-            rescored.Accuracy.Of
-            saved.RejectedOps
-            rescored.RejectedOps
-
-        for (kind, was), (_, now) in List.zip saved.ByLabel rescored.ByLabel do
-            printfn "  %-20s %d/%d -> %d/%d" kind was.Hits was.Of now.Hits now.Of
-
-        for old, fresh in List.zip before after do
-            for (label, was), (_, now) in List.zip old.Results fresh.Results do
-                if was <> now then
-                    printfn "  flip r%d %-22s %b -> %b  %s" old.Repeat label was now old.Item.Input
-
-        0
-    | "labelled-rescore" :: run :: _ ->
-        // A saved Interpreter run rescored with this build's code checks and rules (Labelled.rescore; no model).
-        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
-
-        let before =
-            File.ReadLines(Path.Combine(folder, "outcomes.jsonl"))
-            |> Seq.filter (String.IsNullOrWhiteSpace >> not)
-            |> Seq.map (fun line ->
-                match Json.deserialize<Labelled.Outcome> line with
-                | Ok outcome -> outcome
-                | Error error -> failwith $"bad outcome line: {error}")
-            |> List.ofSeq
-
-        let after = Labelled.rescore before
-
-        let readable (outcomes: Labelled.Outcome list) =
-            let summary = Labelled.summarise outcomes
-
-            {| Accuracy = Stats.format summary.Accuracy
-               FalseRefusal = Stats.format summary.FalseRefusal
-               ImpossibleAccepted = Stats.format summary.ImpossibleAccepted
-               ByClass = summary.ByClass |> List.map (fun (labelClass, ratio) -> $"{labelClass}: {Stats.format ratio}") |}
-
-        let changed =
+    let report =
+        {| Run = Path.GetFileName folder
+           // The run's own summary.json holds the numbers as scored when it ran.
+           Rescored = FightOrders.readable after
+           // Items whose labels scored differently once rescored (code checks and scorer of this build).
+           Changed =
             List.zip before after
-            |> List.filter (fun (old, fresh) -> old.Correct <> fresh.Correct)
+            |> List.filter (fun (old, fresh) -> old.Results <> fresh.Results)
             |> List.map (fun (old, fresh) ->
                 {| Input = old.Item.Input
-                   Label = old.Item.Label
-                   Was = old.Correct
-                   Now = fresh.Correct
-                   Got = fresh.Actions |> List.map (fun action -> Json.serialize action.Kind) |})
+                   Repeat = old.Repeat
+                   Was = old.Results |> List.filter (snd >> not) |> List.map fst
+                   Now = fresh.Results |> List.filter (snd >> not) |> List.map fst |}) |}
 
-        let report =
-            {| Run = Path.GetFileName folder
-               Before = readable before
-               After = readable after
-               Changed = changed
-               StillAccepted =
-                after
-                |> List.filter (fun outcome -> outcome.Item.Label = "refuse" && not outcome.Correct)
-                |> List.map _.Item.Input
-                |> List.countBy id |}
+    let json = JsonSerializer.Serialize(report, Runner.reportOptions)
 
-        let json = JsonSerializer.Serialize(report, Runner.reportOptions)
-        File.WriteAllText(Path.Combine(folder, "rescore-labelled.json"), json)
-        printfn "%s" json
-        0
-    // Pictures for a saved story through ComfyUI (127.0.0.1:8188), and a contact sheet in its folder.
-    | "illustrate" :: folder :: rest -> wait (Illustrations.run folder (flag "--pages" rest))
-    // Image evals (docs/evals.md § 3): draw needs ComfyUI, judge needs LM Studio's Gemma 4 with vision.
-    | "images" :: "draw" :: rest ->
-        let from =
-            match flag "--from" rest with
-            | Some run ->
-                let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
-                Images.StoryRun(folder, flag "--seed" rest |> Option.map int |> Option.defaultValue 1)
-            | None -> Images.FrozenSet(flag "--set" rest |> Option.defaultValue "dev")
+    out |> Option.iter (fun out -> File.WriteAllText(out, json))
+    printfn "%s" json
+    0
 
-        let label = flag "--label" rest |> Option.defaultValue "images"
+/// A saved Resolver run rescored with this build's code (ResolverSet.rescore; no model): saved and rescored results
+/// side by side, by label kind, then every label that flips.
+let private resolverRescore (folder: string) =
+    let before =
+        File.ReadLines(Path.Combine(folder, "outcomes.jsonl"))
+        |> Seq.filter (String.IsNullOrWhiteSpace >> not)
+        |> Seq.map (fun line ->
+            match Json.deserialize<ResolverSet.Outcome> line with
+            | Ok outcome -> outcome
+            | Error error -> failwith $"bad outcome line: {error}")
+        |> List.ofSeq
 
-        wait (
-            Images.draw
-                repoRoot
-                from
-                label
-                (flag "--reseed" rest)
-                (flag "--style" rest)
-                (flag "--scenarios" rest)
-                (flag "--pages" rest)
-        )
-    | "images" :: "judge" :: run :: rest ->
-        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
-        let repeats = flag "--repeats" rest |> Option.map int |> Option.defaultValue 1
-        wait (Images.judge repoRoot folder repeats (flag "--as" rest) (flag "--scenarios" rest) (flag "--pages" rest))
-    // The story-quality judge (docs/evals.md "Story-quality judge"): needs qwen/qwen3.8-27b loaded alone in LM Studio.
-    | "judge-story" :: run :: rest ->
-        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
-        let repeats = flag "--repeats" rest |> Option.map int |> Option.defaultValue 1
-        use http = new Net.Http.HttpClient(Timeout = TimeSpan.FromMinutes 5.0)
+    let after = ResolverSet.rescore before
+    let saved, rescored = ResolverSet.summarise before, ResolverSet.summarise after
+    printfn "%s: %d outcomes" (Path.GetFileName(Path.TrimEndingDirectorySeparator folder)) before.Length
 
-        wait (
-            StoryJudge.run
-                folder
-                repeats
-                (flag "--as" rest)
-                (flag "--scenarios" rest)
-                (flag "--seeds" rest)
-                http
-                (ModelGuard.aloneGuard StoryJudge.judgeModel StoryJudge.judgeContext ModelGuard.readLoaded)
-        )
-    // The voice eval (docs/evals.md "Voice"): a saved story's audio, transcribed by the sidecar (POST /transcribe).
-    | "voice" :: storyFolder :: rest ->
-        wait (
-            VoiceEval.run
-                repoRoot
-                storyFolder
-                (flag "--voice" rest |> Option.map Uri |> Option.defaultValue Speech.defaultAddress)
-                (flag "--out" rest)
-        )
-    | "images" :: "sheets" :: run :: rest ->
-        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
-        Images.sheets folder (flag "--as" rest)
-    | "images" :: "compare" :: baseRuns :: newRun :: rest -> Images.compare repoRoot baseRuns newRun (flag "--as" rest)
-    | "images" :: "calibrate" :: run :: rest when
-        (List.contains "--sweep" rest || (flag "--threshold" rest).IsSome)
-        && File.Exists(
-            Faults.runSetFile (if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run))
-        )
-        ->
-        // A planted-fault run (#114, docs/evals.md "Planted faults"): only the fault lines, which keep each story
-        // folder apart (the usual sweep's answers merge a planted portrait with its twin).
-        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
+    printfn
+        "  accuracy %d/%d -> %d/%d; rejected ops %d -> %d"
+        saved.Accuracy.Hits
+        saved.Accuracy.Of
+        rescored.Accuracy.Hits
+        rescored.Accuracy.Of
+        saved.RejectedOps
+        rescored.RejectedOps
 
-        match Faults.calibrateLines repoRoot folder (flag "--as" rest) with
+    for (kind, was), (_, now) in List.zip saved.ByLabel rescored.ByLabel do
+        printfn "  %-20s %d/%d -> %d/%d" kind was.Hits was.Of now.Hits now.Of
+
+    for old, fresh in List.zip before after do
+        for (label, was), (_, now) in List.zip old.Results fresh.Results do
+            if was <> now then
+                printfn "  flip r%d %-22s %b -> %b  %s" old.Repeat label was now old.Item.Input
+
+    0
+
+/// A saved Interpreter run rescored with this build's code checks and rules (Labelled.rescore; no model).
+let private labelledRescore (folder: string) =
+    let before =
+        File.ReadLines(Path.Combine(folder, "outcomes.jsonl"))
+        |> Seq.filter (String.IsNullOrWhiteSpace >> not)
+        |> Seq.map (fun line ->
+            match Json.deserialize<Labelled.Outcome> line with
+            | Ok outcome -> outcome
+            | Error error -> failwith $"bad outcome line: {error}")
+        |> List.ofSeq
+
+    let after = Labelled.rescore before
+
+    let readable (outcomes: Labelled.Outcome list) =
+        let summary = Labelled.summarise outcomes
+
+        {| Accuracy = Stats.format summary.Accuracy
+           FalseRefusal = Stats.format summary.FalseRefusal
+           ImpossibleAccepted = Stats.format summary.ImpossibleAccepted
+           ByClass = summary.ByClass |> List.map (fun (labelClass, ratio) -> $"{labelClass}: {Stats.format ratio}") |}
+
+    let changed =
+        List.zip before after
+        |> List.filter (fun (old, fresh) -> old.Correct <> fresh.Correct)
+        |> List.map (fun (old, fresh) ->
+            {| Input = old.Item.Input
+               Label = old.Item.Label
+               Was = old.Correct
+               Now = fresh.Correct
+               Got = fresh.Actions |> List.map (fun action -> Json.serialize action.Kind) |})
+
+    let report =
+        {| Run = Path.GetFileName folder
+           Before = readable before
+           After = readable after
+           Changed = changed
+           StillAccepted =
+            after
+            |> List.filter (fun outcome -> outcome.Item.Label = "refuse" && not outcome.Correct)
+            |> List.map _.Item.Input
+            |> List.countBy id |}
+
+    let json = JsonSerializer.Serialize(report, Runner.reportOptions)
+    File.WriteAllText(Path.Combine(folder, "rescore-labelled.json"), json)
+    printfn "%s" json
+    0
+
+/// `images calibrate`: with `--sweep` or `--threshold`, the threshold report, or for a planted-fault run (#114,
+/// docs/evals.md "Planted faults") only the fault lines, which keep each story folder apart (the usual sweep's answers
+/// merge a planted portrait with its twin); without either, the calibration itself.
+let private calibrate (run: string) (judgedName: string option) (sweep: bool) (threshold: float option) =
+    if not (sweep || threshold.IsSome) then
+        Images.calibrate repoRoot run judgedName
+    elif File.Exists(Faults.runSetFile (runFolder run)) then
+        match Faults.calibrateLines repoRoot (runFolder run) judgedName with
         | Ok lines ->
             lines |> List.iter (printfn "%s")
             0
         | Error error ->
             eprintfn "%s" error
             2
-    | "images" :: "calibrate" :: run :: rest when (List.contains "--sweep" rest || (flag "--threshold" rest).IsSome) ->
-        Images.calibrationReport
-            repoRoot
-            run
-            (flag "--as" rest)
-            (flag "--threshold" rest
-             |> Option.map (fun text -> Double.Parse(text, Globalization.CultureInfo.InvariantCulture)))
-    | "images" :: "calibrate" :: run :: rest -> Images.calibrate repoRoot run (flag "--as" rest)
-    // Planted faults (#114; docs/evals.md "Planted faults"): draw evals/images/faults.json through ComfyUI.
-    | "images" :: "faults" :: "draw" :: rest ->
-        wait (Faults.draw repoRoot (flag "--label" rest |> Option.defaultValue "faults"))
-    // The label page for a planted-fault run: no "no" target is shown.
-    | "images" :: "label" :: run :: rest when List.contains "--faults" rest ->
-        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
+    else
+        Images.calibrationReport repoRoot run judgedName threshold
 
+/// `images label`: Ryan's portrait labels (#114), a page on 127.0.0.1 that saves to
+/// evals/images/calibration-portraits.json; with `--faults`, the label page for a planted-fault run (no "no" target
+/// is shown).
+let private labelPortraits
+    (folder: string)
+    (faults: bool)
+    (all: bool)
+    (out: string option)
+    (port: int option)
+    openPage
+    =
+    let out = out |> Option.defaultValue (Images.portraitLabelsFile repoRoot)
+    let port = port |> Option.defaultValue PortraitLabels.defaultPort
+
+    if faults then
         match Images.source folder with
-        | Ok source ->
-            wait (
-                Faults.label
-                    source
-                    (flag "--out" rest |> Option.defaultValue (Images.portraitLabelsFile repoRoot))
-                    (flag "--port" rest |> Option.map int |> Option.defaultValue PortraitLabels.defaultPort)
-                    (not (List.contains "--no-open" rest))
-            )
+        | Ok source -> wait (Faults.label source out port openPage)
         | Error error ->
             eprintfn "%s" error
             2
-    // Ryan's portrait labels (#114): a page on 127.0.0.1 that saves to evals/images/calibration-portraits.json.
-    | "images" :: "label" :: run :: rest ->
-        let folder = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
-
+    else
         // Only the frozen sample's yes and no answers leave the page; the label file is resumed, never dropped.
         match Images.source folder, Images.readCalibrationFile (Images.calibrationFile repoRoot) with
-        | Ok source, Ok frozen ->
-            wait (
-                PortraitLabels.run
-                    source
-                    (List.contains "--all" rest)
-                    frozen
-                    (flag "--out" rest |> Option.defaultValue (Images.portraitLabelsFile repoRoot))
-                    (flag "--port" rest |> Option.map int |> Option.defaultValue PortraitLabels.defaultPort)
-                    (not (List.contains "--no-open" rest))
-            )
+        | Ok source, Ok frozen -> wait (PortraitLabels.run source all frozen out port openPage)
         | Error error, _
         | _, Error error ->
             eprintfn "%s" error
             2
-    // An unknown --set is an error, never a silent run of the main set.
-    | "labelled" :: rest when (flag "--set" rest |> Option.exists (fun set -> set.StartsWith "fight-orders")) ->
-        // `--set fight-orders` (dev items) or `--set fight-orders-blind`.
-        match
-            FightOrders.setName (
-                flag "--set" rest
-                |> Option.map (fun set -> set.Substring("fight-orders".Length).TrimStart('-'))
-                |> Option.filter ((<>) "")
-            )
-        with
-        | Ok set -> wait (fightOrders set rest)
-        | Error error ->
-            eprintfn "%s" error
-            2
-    | "labelled" :: rest ->
-        match Labelled.setName (flag "--set" rest) with
-        | Ok set -> wait (labelled set rest)
-        | Error error ->
-            eprintfn "%s" error
-            2
-    | "ask-labelled" :: rest -> wait (askLabelled rest)
-    | "moves" :: rest -> wait (movesLabelled rest)
-    | "cast" :: rest -> wait (pictureCast rest)
-    | "rulings" :: rest -> wait (rulingsLabelled rest)
-    | "resolver-labelled" :: rest ->
-        match ResolverSet.setName (flag "--set" rest) with
-        | Ok set -> wait (resolverLabelled set rest)
-        | Error error ->
-            eprintfn "%s" error
-            2
-    | "run" :: set :: rest ->
-        let seeds = flag "--seeds" rest |> Option.map int |> Option.defaultValue 3
-        let label = flag "--label" rest |> Option.defaultValue set
-        let worn = not (rest |> List.contains "--no-worn-note")
-        // The rolling chronicle (#29) during play, as the server writes it; `--no-chronicle` for the arm without.
-        let chronicle = not (rest |> List.contains "--no-chronicle")
-        // The DM's notebook and the fail-forward note (#30): off unless asked for, so a plain run is the head arm.
-        match Runner.difficultyOf (flag "--difficulty" rest) with
-        | Error error ->
-            eprintfn "%s" error
-            2
-        | Ok difficulty ->
-            let arm: Runner.Arm =
-                { WornNote = worn
-                  Chronicle = chronicle
-                  Notebook = rest |> List.contains "--notebook"
-                  FailForward = rest |> List.contains "--fail-forward"
-                  // Retrieval (#31): off unless asked for.
-                  Recall = rest |> List.contains "--recall"
-                  // A story difficulty (#154): none unless asked for.
-                  Difficulty = difficulty }
 
-            wait (Runner.run repoRoot set seeds label arm)
-    | [ "dump"; folder ] ->
-        // The sample world after its opening, its state slice, and the model schemas (for prompt experiments).
-        let events =
-            match RPGGen.Core.Setup.opening Samples.compass with
-            | Ok events -> events
-            | Error errors -> failwithf "%A" errors
+/// The sample world after its opening, its state slice, and the model schemas (for prompt experiments).
+let private dump (folder: string) =
+    let events =
+        match RPGGen.Core.Setup.opening Samples.compass with
+        | Ok events -> events
+        | Error errors -> failwithf "%A" errors
 
-        let world = RPGGen.Core.Evolve.fold RPGGen.Core.Evolve.empty events
-        let ids = Schema.Ids.ofWorld world
-        Directory.CreateDirectory folder |> ignore
-        File.WriteAllText(Path.Combine(folder, "slice.txt"), Prompts.stateSlice world [])
+    let world = RPGGen.Core.Evolve.fold RPGGen.Core.Evolve.empty events
+    let ids = Schema.Ids.ofWorld world
+    Directory.CreateDirectory folder |> ignore
+    File.WriteAllText(Path.Combine(folder, "slice.txt"), Prompts.stateSlice world [])
+
+    File.WriteAllText(
+        Path.Combine(folder, "interpretation.schema.json"),
+        Schema.forType<RPGGen.Core.Interpretation> ids
+    )
+
+    File.WriteAllText(Path.Combine(folder, "resolution.schema.json"), Schema.forType<RPGGen.Core.Resolution> ids)
+    File.WriteAllText(Path.Combine(folder, "interpreter.txt"), Prompts.interpreter)
+
+    // The labelled-set fixtures too, one folder each.
+    for name in [ "compass-beach"; "bell-steps"; "greyhollow-gate"; "tam-nets" ] do
+        let fixtureWorld = Fixtures.world name
+        let fixtureFolder = Path.Combine(folder, name)
+        Directory.CreateDirectory fixtureFolder |> ignore
+        File.WriteAllText(Path.Combine(fixtureFolder, "slice.txt"), Prompts.stateSlice fixtureWorld [])
 
         File.WriteAllText(
-            Path.Combine(folder, "interpretation.schema.json"),
-            Schema.forType<RPGGen.Core.Interpretation> ids
+            Path.Combine(fixtureFolder, "interpretation.schema.json"),
+            Schema.forType<RPGGen.Core.Interpretation>(Schema.Ids.ofWorld fixtureWorld)
         )
 
-        File.WriteAllText(Path.Combine(folder, "resolution.schema.json"), Schema.forType<RPGGen.Core.Resolution> ids)
-        File.WriteAllText(Path.Combine(folder, "interpreter.txt"), Prompts.interpreter)
+    0
 
-        // The labelled-set fixtures too, one folder each.
-        for name in [ "compass-beach"; "bell-steps"; "greyhollow-gate"; "tam-nets" ] do
-            let fixtureWorld = Fixtures.world name
-            let fixtureFolder = Path.Combine(folder, name)
-            Directory.CreateDirectory fixtureFolder |> ignore
-            File.WriteAllText(Path.Combine(fixtureFolder, "slice.txt"), Prompts.stateSlice fixtureWorld [])
+/// The work a parsed command line names, not yet started: every flag is read and every value checked here, so a bad
+/// line stops before anything touches a model, a file or a service (it only looks whether a run name is a folder).
+let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
+    let text name = Args.text name parsed
+    let has name = Args.has name parsed
+    let count name fallback = Args.number name parsed |> Option.defaultValue fallback
+    let stories = Path.Combine(repoRoot, "stories")
 
-            File.WriteAllText(
-                Path.Combine(fixtureFolder, "interpretation.schema.json"),
-                Schema.forType<RPGGen.Core.Interpretation>(Schema.Ids.ofWorld fixtureWorld)
-            )
+    match parsed.Spec.Words, parsed.Arguments with
+    | [ "probe" ], [] -> Ok(fun () -> wait (Probe.run ()))
+    | [ "play" ], [] ->
+        // The `skirmish` cassette's story (#99): two wolves on the beach and a fight played to its end. `--script`: a
+        // one-off script on that opening, one input per line (not an eval; for checking a flow by eye).
+        let setup, script =
+            if has "--skirmish" then Samples.skirmishSetup, Samples.skirmishScript else [], Play.script
 
-        0
-    | _ ->
-        eprintfn
-            "usage: RPGGen.Eval probe | play [--record <folder> | --script <file> | --skirmish [--record <folder>]] | labelled [--set confirm|owner|fight-orders|fight-orders-blind] [--repeats N] [--label L] | resolver-labelled [--set confirm|falls] [--repeats N] [--label L] | ask-labelled [--repeats N] [--label L] | moves [--set blind] [--probe] [--repeats N] [--label L] | run <set> [--seeds N] [--label L] [--no-worn-note] [--no-chronicle] [--notebook] [--fail-forward] [--recall] [--difficulty gentle|normal|hard] | rescore <run> [--out <file>] | latency <run>[,<run>...] [--budgets <file>] | quiz <run> [--label L] [--every N] [--without-chronicle] [--recall] | recall <run> [--lexical] [--floors] [--label L] | judge-story <run> [--repeats N] [--as NAME] [--scenarios a,b] [--seeds 1,2] | voice <story folder> [--out <file>] [--voice <url>] | dump <folder> | illustrate <story folder> [--pages 1-3] | images draw [--set dev | --from <run> [--seed N]] [--label L] [--reseed T] [--style KEY] [--scenarios a,b] [--pages 0-3] | images judge <run> [--repeats N] [--as NAME] [--scenarios a,b] [--pages 1] | images sheets <run or story folder> [--as NAME] | images compare <base>[,<base>] <new> [--as NAME] | images calibrate <run> [--as NAME] [--sweep | --threshold P] | images label <run> [--all] [--out <file>] [--port N] [--no-open] | compare <base>[,<base>...] <new>[,<new>...] [--all]"
+        match text "--record", text "--script" with
+        | Some _, Some _ -> Error "--record and --script do not go together"
+        | Some folder, None -> Ok(fun () -> wait (Play.run (Cassette.Record folder) stories setup script))
+        | None, Some file -> Ok(fun () -> wait (Play.run Cassette.Live stories setup (scriptLines file)))
+        | None, None -> Ok(fun () -> wait (Play.run Cassette.Live stories setup script))
+    | [ "labelled" ], [] ->
+        let repeats = count "--repeats" 3
+        let label = text "--label"
 
+        match text "--set" with
+        // `--set fight-orders` (dev items), or `--set fight-orders-blind` and the like.
+        | Some set when set.StartsWith "fight-orders" ->
+            FightOrders.setName (Some(set.Substring("fight-orders".Length).TrimStart('-')) |> Option.filter ((<>) ""))
+            |> Result.map (fun set -> fun () -> wait (fightOrders set repeats (label |> Option.defaultValue set)))
+        // An unknown --set is an error, never a silent run of the main set.
+        | set ->
+            Labelled.setName set
+            |> Result.map (fun set -> fun () -> wait (labelled set repeats (label |> Option.defaultValue "labelled")))
+    | [ "resolver-labelled" ], [] ->
+        let repeats = count "--repeats" 3
+        let label = text "--label" |> Option.defaultValue "resolver"
+
+        ResolverSet.setName (text "--set")
+        |> Result.map (fun set -> fun () -> wait (resolverLabelled set repeats label))
+    | [ "ask-labelled" ], [] ->
+        let repeats = count "--repeats" 3
+        let label = text "--label" |> Option.defaultValue "ask"
+        Ok(fun () -> wait (askLabelled repeats label))
+    | [ "moves" ], [] ->
+        // `--probe`: the probe lines' raw odds in both orders (it says STOP when any answer mass is under half).
+        let probing = has "--probe"
+        let repeats = count "--repeats" 3
+        let label = text "--label" |> Option.defaultValue (if probing then "moves-probe" else "moves")
+
+        (if probing then Ok "moves-probe" else MoveSet.setName (text "--set"))
+        |> Result.map (fun set -> fun () -> wait (movesLabelled probing set repeats label))
+    | [ "cast" ], [] ->
+        // The picture cast set (#183): the name match alone (no model), or with `--ask` the cast question: alone, with
+        // `--both` combined with the name match (the play default), or with `--tiebreak` that and the tiebreak question.
+        let ask =
+            if not (has "--ask") then None
+            elif has "--tiebreak" then Some(Pipeline.Tiebreak, "tiebreak")
+            elif has "--both" then Some(Pipeline.Both, "both")
+            else Some(Pipeline.QuestionOnly, "ask")
+
+        let repeats = if ask.IsSome then count "--repeats" 2 else 1
+        let label = text "--label" |> Option.defaultValue "cast"
+
+        match text "--set" |> Option.defaultValue "cast" with
+        | _ when ask.IsNone && (has "--both" || has "--tiebreak" || (Args.number "--repeats" parsed).IsSome) ->
+            Error "--both, --tiebreak and --repeats need --ask"
+        | "cast"
+        | "confirm" as set -> Ok(fun () -> wait (pictureCast label set ask repeats))
+        | other -> Error $"unknown cast set '{other}' (use confirm, or no --set for the main set)"
+    | [ "rulings" ], [] ->
+        // The rulings set (#181): `--words` the words alone (no model); `--cure` asks the cure question too.
+        let setFile =
+            match text "--set" with
+            | Some set -> $"rulings-{set}.json"
+            | None -> "rulings.json"
+
+        let label = text "--label" |> Option.defaultValue "rulings"
+        let probe, words, cure = has "--probe", has "--words", has "--cure"
+        let repeats = count "--repeats" 3
+        Ok(fun () -> wait (rulingsLabelled setFile probe words cure repeats label))
+    | [ "run" ], [ set ] ->
+        Runner.difficultyOf (text "--difficulty")
+        |> Result.map (fun difficulty ->
+            let arm: Runner.Arm =
+                // The rolling chronicle (#29) during play, as the server writes it; `--no-chronicle` for the arm
+                // without. The DM's notebook and the fail-forward note (#30), retrieval (#31) and a story difficulty
+                // (#154): off unless asked for, so a plain run is the head arm.
+                { WornNote = not (has "--no-worn-note")
+                  Chronicle = not (has "--no-chronicle")
+                  Notebook = has "--notebook"
+                  FailForward = has "--fail-forward"
+                  Recall = has "--recall"
+                  Difficulty = difficulty }
+
+            let seeds = count "--seeds" 3
+            let label = text "--label" |> Option.defaultValue set
+            fun () -> wait (Runner.run repoRoot set seeds label arm))
+    | [ "rescore" ], [ run ] ->
+        // Story metrics recomputed from a saved run's pages (no model calls); a folder name or a path.
+        let folder = runFolder run
+        let out = text "--out" |> Option.defaultValue (Path.Combine(folder, "rescore.json"))
+        Ok(fun () -> Runner.rescore folder out)
+    | [ "fight-orders-rescore" ], [ run ] ->
+        let out = text "--out"
+        Ok(fun () -> fightOrdersRescore (runFolder run) out)
+    | [ "labelled-rescore" ], [ run ] -> Ok(fun () -> labelledRescore (runFolder run))
+    | [ "resolver-rescore" ], [ run ] -> Ok(fun () -> resolverRescore (runFolder run))
+    | [ "latency" ], [ runs ] ->
+        // p50/p95 per stage over saved runs' turn pages against evals/latency-budgets.json (#34; no model).
+        let budgets =
+            text "--budgets" |> Option.defaultValue (Path.Combine(repoRoot, "evals", "latency-budgets.json"))
+
+        Ok(fun () -> Latency.run (Path.Combine(repoRoot, "evals", "runs")) budgets runs)
+    | [ "quiz" ], [ run ] ->
+        // The continuity quiz (#29, docs/evals.md) over a saved run's stories; needs LM Studio. `--without-chronicle`:
+        // every page's line, as if no entry had been written (the paired arm). `--recall` (#31): each question is
+        // asked with the section retrieval would add for it (needs the embedder).
+        let label = text "--label" |> Option.defaultValue "quiz"
+        let every = count "--every" Quiz.defaultEvery
+        let withChronicle = not (has "--without-chronicle")
+        let recall = has "--recall"
+        Ok(fun () -> wait (Quiz.run repoRoot (runFolder run) label every withChronicle recall))
+    | [ "recall" ], [ run ] ->
+        // Retrieval alone over a saved run (#31, docs/evals.md "Retrieval"): the embedder only, or none (`--lexical`).
+        let label = text "--label" |> Option.defaultValue "recall"
+        let lexical, floors = has "--lexical", has "--floors"
+        Ok(fun () -> wait (RecallEval.run repoRoot (runFolder run) label lexical floors))
+    | [ "judge-story" ], [ run ] ->
+        // The story-quality judge (docs/evals.md "Story-quality judge"): needs qwen/qwen3.8-27b loaded alone.
+        let repeats = count "--repeats" 1
+        let judgedName, scenarios, seeds = text "--as", text "--scenarios", text "--seeds"
+
+        Ok(fun () ->
+            use http = new Net.Http.HttpClient(Timeout = TimeSpan.FromMinutes 5.0)
+            let guard = ModelGuard.aloneGuard StoryJudge.judgeModel StoryJudge.judgeContext ModelGuard.readLoaded
+            wait (StoryJudge.run (runFolder run) repeats judgedName scenarios seeds http guard))
+    | [ "voice" ], [ storyFolder ] ->
+        // The voice eval (docs/evals.md "Voice"): a saved story's audio, transcribed by the sidecar.
+        let voice = Args.address "--voice" parsed |> Option.defaultValue Speech.defaultAddress
+        let out = text "--out"
+        Ok(fun () -> wait (VoiceEval.run repoRoot storyFolder voice out))
+    | [ "dump" ], [ folder ] -> Ok(fun () -> dump folder)
+    | [ "cassette"; "rekey" ], [ folder ] -> Ok(fun () -> rekey folder)
+    // Pictures for a saved story through ComfyUI (127.0.0.1:8188), and a contact sheet in its folder.
+    | [ "illustrate" ], [ folder ] ->
+        let pages = text "--pages"
+        Ok(fun () -> wait (Illustrations.run folder pages))
+    // Image evals (docs/evals.md § 3): draw needs ComfyUI, judge needs LM Studio's Gemma 4 with vision.
+    | [ "images"; "draw" ], [] ->
+        let from =
+            match text "--from", text "--set", Args.number "--seed" parsed with
+            | Some _, Some _, _ -> Error "--from and --set do not go together"
+            | Some run, None, seed -> Ok(Images.StoryRun(runFolder run, seed |> Option.defaultValue 1))
+            | None, _, Some _ -> Error "--seed needs --from"
+            | None, set, None -> Ok(Images.FrozenSet(set |> Option.defaultValue "dev"))
+
+        let label = text "--label" |> Option.defaultValue "images"
+
+        let reseed, style, scenarios, pages =
+            text "--reseed", text "--style", text "--scenarios", text "--pages"
+
+        from
+        |> Result.map (fun from -> fun () -> wait (Images.draw repoRoot from label reseed style scenarios pages))
+    | [ "images"; "judge" ], [ run ] ->
+        let repeats = count "--repeats" 1
+        let judgedName, scenarios, pages = text "--as", text "--scenarios", text "--pages"
+        Ok(fun () -> wait (Images.judge repoRoot (runFolder run) repeats judgedName scenarios pages))
+    | [ "images"; "sheets" ], [ run ] ->
+        let judgedName = text "--as"
+        Ok(fun () -> Images.sheets (runFolder run) judgedName)
+    | [ "images"; "compare" ], [ baseRuns; newRun ] ->
+        let judgedName = text "--as"
+        Ok(fun () -> Images.compare repoRoot baseRuns newRun judgedName)
+    | [ "images"; "calibrate" ], [ run ] ->
+        let judgedName, sweep, threshold = text "--as", has "--sweep", Args.fraction "--threshold" parsed
+
+        if sweep && threshold.IsSome then
+            Error "--sweep and --threshold do not go together"
+        else
+            Ok(fun () -> calibrate run judgedName sweep threshold)
+    // Planted faults (#114; docs/evals.md "Planted faults"): draw evals/images/faults.json through ComfyUI.
+    | [ "images"; "faults"; "draw" ], [] ->
+        let label = text "--label" |> Option.defaultValue "faults"
+        Ok(fun () -> wait (Faults.draw repoRoot label))
+    | [ "images"; "label" ], [ run ] ->
+        let faults, all = has "--faults", has "--all"
+        let out, port, openPage = text "--out", Args.number "--port" parsed, not (has "--no-open")
+
+        if faults && all then
+            Error "--faults and --all do not go together"
+        else
+            Ok(fun () -> labelPortraits (runFolder run) faults all out port openPage)
+    | [ "compare" ], [ baseRuns; newRuns ] ->
+        // Per-item comparison of labelled runs (Interpreter or Resolver); comma-joined runs are pooled per side.
+        let all = has "--all"
+        Ok(fun () -> Compare.run (Path.Combine(repoRoot, "evals", "runs")) baseRuns newRuns all)
+    | words, _ -> invalidOp $"""'{String.concat " " words}' has a spec but no work (Program.work)"""
+
+/// A command line checked and turned into its work, not yet started (#192). The tests call it.
+let plan (args: string list) : Result<unit -> int, Args.Failure> =
+    Args.parse args
+    |> Result.bind (fun parsed ->
+        work parsed
+        |> Result.mapError (fun problem ->
+            { Problem = problem
+              Usage = Args.usageOf parsed.Spec }))
+
+[<EntryPoint>]
+let main argv =
+    match plan (List.ofArray argv) with
+    | Error failure ->
+        eprintfn "ERROR: %s" failure.Problem
+        eprintfn "usage:\n%s" failure.Usage
         2
+    | Ok start ->
+        // Traces to a local viewer only when OTEL_EXPORTER_OTLP_ENDPOINT is set (evals pay nothing otherwise).
+        use _tracing =
+            match Telemetry.endpointFromEnvironment () with
+            | Some endpoint -> Telemetry.export "rpggen-eval" endpoint
+            | None ->
+                { new IDisposable with
+                    member _.Dispose() = () }
+
+        start ()

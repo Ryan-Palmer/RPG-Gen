@@ -8,6 +8,11 @@ agree with Ryan no better than chance (`docs/holly-lessons.md`).
 Design reviewed by the advisor (7 Dec). The suite has two halves because scripted stories diverge by seed, so a
 label on turn 5 of a story may have nothing behind it.
 
+Command lines (#192): each `RPGGen.Eval` command accepts only its own flags (`src/RPGGen.Eval/Args.fs`). An unknown
+flag (`--notebok`), a flag without its value, a flag given twice, a stray argument or a bad number (`--repeats x`,
+`--seeds 0`) stops the command with exit 2 and its usage line, before it touches a model. A mistyped arm flag can no
+longer run the head arm under the new arm's label.
+
 ## 1. Labelled sets (decisions are taken here)
 
 Frozen worlds (`src/RPGGen.Eval/Fixtures.fs`) and one input each, scored against a label a careful DM would

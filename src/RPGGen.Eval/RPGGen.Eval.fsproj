@@ -32,6 +32,7 @@
     <Compile Include="Faults.fs" />
     <Compile Include="StoryJudge.fs" />
     <Compile Include="VoiceEval.fs" />
+    <Compile Include="Args.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 
