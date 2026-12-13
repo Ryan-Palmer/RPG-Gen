@@ -234,6 +234,21 @@ type DmNote =
     /// The scene's question was answered: move on.
     | SceneOver of question: string
 
+/// What a failed roll costs the party (#30, fail forward). Code picks the kind (Notebook.failCost), the Resolver
+/// writes what it is, and the page keeps the kind (Page.Cost). Round 3 (13 Dec): the trouble and time costs mostly
+/// just recorded the failure, and the threat cost brought fights a passive party lost, so a step of a notebook clock
+/// stands in their place.
+type FailCost =
+    /// A plan already in motion moves on: the next step of this running clock (its place in the notebook) happens on
+    /// the page, and the plot step fills it after the page (Notebook.advance).
+    | ClockStep of clock: int
+    /// The complication the stall nudge left for this page is the cost. Its step is already filled.
+    | PendingStep
+    /// Whoever failed ends up worse placed.
+    | WorsePosition
+    /// Something the party carries is lost or spoiled.
+    | LostGear
+
 type DmNotebook =
     {
         Secrets: Secret list

@@ -1950,32 +1950,30 @@ let notebookNote (world: World) (pages: Page list) =
             + String.concat "\n" lines
 
 /// What one kind of cost is, and the ops that record it (the fail-forward note's middle). Each is a definition and its
-/// ops, with no sample outcomes: an example in a rule becomes a stock phrase (docs/holly-lessons.md), and the first
-/// failure of every story is Trouble. Trouble names no person turning on the party and no SetAttitude: a Hostile
-/// person present invites a fight, which is what the spread is meant to make rare.
-let failCostWords (cost: Pacing.FailCost) =
-    match cost with
-    | Pacing.Trouble ->
-        "TROUBLE. The failure makes a new problem for the party that is not a fight and not an enemy. Record it with SetFact."
-    | Pacing.Position ->
-        "POSITION. Whoever failed ends up in a worse position than before. Record it with AddCondition on them, or with SetFact when no condition fits."
-    | Pacing.Time ->
-        "TIME. The attempt takes much longer than it should, and the delay changes something for the party. Give the page a longer time and record what the delay changed with SetFact."
-    | Pacing.Gear ->
-        "GEAR. Something the party carries is lost, broken or used up. Record it with DestroyItem, TransferItem or SetTag on the item."
-    | Pacing.Threat ->
-        "DANGER. A danger shows itself or comes closer, and the party must now deal with it. Record it with CreateCharacter for a creature, or with SetFact."
+/// ops, with no sample outcomes: an example in a rule becomes a stock phrase (docs/holly-lessons.md). A step cost
+/// gives the step's own words from the notebook (`step`, Notebook.costStep): the plotter wrote them for this story,
+/// so they cannot restate the failure, which is what the trouble and time costs of round 2 mostly did. The position
+/// and gear words are round 2's, unchanged. A step cost always has its step (Notebook.failCost).
+let failCostWords (step: string option) (cost: FailCost) =
+    match cost, step with
+    | (ClockStep _ | PendingStep), Some step ->
+        // The plotter's steps are lines, not always sentences: end it, so that the rule after it reads apart.
+        let ended = if step.EndsWith '.' || step.EndsWith '!' || step.EndsWith '?' then step else step + "."
+
+        $"SOMETHING ELSE MOVES. While the party fails, this happens: {ended} It happens on this page, where the party sees it or cannot miss its signs. Record what it changes with the ops that fit, and with SetFact when none fits. Add no enemy that it does not name."
+    | LostGear, _ ->
+        "GEAR. Something the party carries is lost, broken or used up. Record it with DestroyItem, TransferItem or SetTag on the item. This failure does not bring a new enemy."
+    | WorsePosition, _
+    | ClockStep _, None
+    | PendingStep, None ->
+        "POSITION. Whoever failed ends up in a worse position than before. Record it with AddCondition on them, or with SetFact when no condition fits. This failure does not bring a new enemy."
 
 /// The fail-forward note (#30), appended after the Resolver's request on a turn page where a party member failed a
-/// check or lost a contest (Pacing.failed). A short per-request note naming the drift (holly-lessons): on the passive
-/// set 68% of such pages changed nothing (docs/evals.md "Failed rolls"). Code names the kind of cost
-/// (Pacing.failCost over `pages`, the pages before this one), so that the costs are spread and a new enemy comes on
-/// one failure in five (12 Dec). Empty otherwise.
-let failNote (party: CharacterId list) (pages: Page list) (rolls: RollResult list) =
-    if Pacing.failed party rolls then
-        let cost = Pacing.failCost party pages
-        let calm = if cost = Pacing.Threat then "" else " This failure does not bring a new enemy."
-
-        $"\n\nA ROLL FAILED. The failure stands, and it costs the party this: {failCostWords cost}{calm} Do not leave things as they were, and do not close the way forward."
-    else
-        ""
+/// check or lost a contest. A short per-request note naming the drift (holly-lessons): on the passive set 68% of such
+/// pages changed nothing (docs/evals.md "Failed rolls"). Code names the kind of cost (`cost`, from Notebook.failCost
+/// over the state before the page), so that the costs are spread; `notebook` is that state's. Empty with no cost.
+let failNote (notebook: DmNotebook) (cost: FailCost option) =
+    match cost with
+    | Some cost ->
+        $"\n\nA ROLL FAILED. The failure stands, and it costs the party this: {failCostWords (Notebook.costStep notebook cost) cost} Do not leave things as they were, and do not close the way forward."
+    | None -> ""

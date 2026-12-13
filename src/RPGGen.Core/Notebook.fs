@@ -241,6 +241,77 @@ module Notebook =
           Found = []
           Hindered = [] }
 
+    // ---------- What a failed roll costs (fail forward) ----------
+
+    /// The complication the stall nudge left for the next page, when it is a clock's step.
+    let private pendingComplication (notebook: DmNotebook) =
+        notebook.Pending
+        |> List.tryPick (fun note ->
+            match note with
+            | Complication(Some step) -> Some step
+            | _ -> None)
+
+    /// A cost may fill the clock's next step: the clock runs, and the step is not its last. A clock's last step is its
+    /// outcome, and that comes by time or by a stall, never as the price of one roll.
+    let private costMayFill (clock: ProgressClock) = running clock && clock.Filled < clock.Steps.Length - 1
+
+    /// The step after the last page moved the clock: its newest filled step is among the pending notes.
+    let private justMoved (notebook: DmNotebook) (clock: ProgressClock) =
+        clock.Filled > 0
+        && notebook.Pending
+           |> List.exists (fun note ->
+               match note with
+               | Meanwhile step
+               | Complication(Some step) -> step = clock.Steps[clock.Filled - 1]
+               | Complication None
+               | SceneOver _ -> false)
+
+    /// The clock a failed roll may move on the next page (#30 round 3), by its place in the notebook: one that runs,
+    /// has more than one step left, and was not moved by the step after the last page (two steps of one clock on one
+    /// page are too many). Of several, the one with the most steps left, the first of equals: the cost brings no
+    /// clock's end near faster than it must.
+    let costClock (notebook: DmNotebook) : int option =
+        notebook.Clocks
+        |> List.indexed
+        |> List.filter (fun (_, clock) -> costMayFill clock && not (justMoved notebook clock))
+        |> List.sortByDescending (fun (_, clock) -> clock.Steps.Length - clock.Filled)
+        |> List.tryHead
+        |> Option.map fst
+
+    /// The words of the step a cost names, in `notebook` as it stood before the page; None for a cost that names no
+    /// step.
+    let costStep (notebook: DmNotebook) (cost: FailCost) : string option =
+        match cost with
+        | ClockStep index ->
+            List.tryItem index notebook.Clocks
+            |> Option.filter costMayFill
+            |> Option.map (fun clock -> clock.Steps[clock.Filled])
+        | PendingStep -> pendingComplication notebook
+        | WorsePosition
+        | LostGear -> None
+
+    /// What a failed roll on the page after `pages` costs the party (#30); `world` is the state before that page and
+    /// `rolls` are the page's. None when no party member failed a check or lost a contest (Pacing.failed), and in a
+    /// fight. The kinds come round in order, after the last cost a page recorded (Page.Cost): a step, position, gear.
+    /// The step is the pending complication when the stall nudge left one (its step is already filled, so no clock
+    /// moves twice), else the next step of `costClock`. With no step to give (no notebook, or no clock that may
+    /// move), position and gear take turns. No dice: a story's costs depend only on its pages.
+    let failCost (world: World) (pages: Page list) (rolls: RollResult list) : FailCost option =
+        if world.Combat.IsSome || not (Pacing.failed world.Party rolls) then
+            None
+        else
+            let step =
+                match pendingComplication world.Notebook with
+                | Some _ -> Some PendingStep
+                | None -> costClock world.Notebook |> Option.map ClockStep
+
+            match pages |> List.choose _.Cost |> List.tryLast, step with
+            | Some WorsePosition, _ -> Some LostGear
+            | Some(ClockStep _), _
+            | Some PendingStep, _ -> Some WorsePosition
+            | (None | Some LostGear), Some step -> Some step
+            | (None | Some LostGear), None -> Some WorsePosition
+
     // ---------- After a page ----------
 
     let private longRest (page: Page) =
@@ -323,11 +394,11 @@ module Notebook =
 
         { notebook with Secrets = secrets }
 
-    /// The running clock nearest its end (the largest share filled; the first of equals).
-    let private fullest (clocks: ProgressClock list) =
+    /// The running clock nearest its end (the largest share filled; the first of equals), `except` one.
+    let private fullest (except: int option) (clocks: ProgressClock list) =
         clocks
         |> List.indexed
-        |> List.filter (snd >> running)
+        |> List.filter (fun (index, clock) -> running clock && Some index <> except)
         |> List.sortByDescending (fun (_, clock) -> float clock.Filled / float clock.Steps.Length)
         |> List.tryHead
         |> Option.map fst
@@ -344,6 +415,8 @@ module Notebook =
     ///   turn up anywhere from now on (`stranded`).
     /// - A clock whose owner is dead stops. A hindered clock starts its wait again. Any other running clock waits one
     ///   more page, and ticks when it has waited `Every` pages or the party took a long rest.
+    /// - The clock step that the page's failed roll cost (Page.Cost, fail forward) is filled, with no note: it
+    ///   happened on the page. That clock gets no other tick from this page. Without a recorded cost nothing differs.
     /// - On the page that makes `nudgeAfter` stuck pages in a row, the fullest running clock ticks now, as a
     ///   complication. Later stuck pages of the same run bring no other (#164).
     /// - An agenda is kept only while its owner has a running clock (#164).
@@ -367,13 +440,21 @@ module Notebook =
                     | Some owner when running clock && not (alive world owner) -> { clock with Stopped = true }
                     | _ -> clock)
 
-            let nudged = if Pacing.stuckRun pages = nudgeAfter then Some(fullest stopped) else None
+            let paid =
+                match page.Cost with
+                | Some(ClockStep index) ->
+                    List.tryItem index stopped |> Option.filter costMayFill |> Option.map (fun _ -> index)
+                | _ -> None
+
+            let nudged = if Pacing.stuckRun pages = nudgeAfter then Some(fullest paid stopped) else None
 
             let clocks, notes =
                 stopped
                 |> List.mapi (fun index clock ->
                     if not (running clock) then
                         clock, None
+                    elif paid = Some index then
+                        snd (tick clock), None
                     elif nudged = Some(Some index) then
                         let step, after = tick clock
                         after, Some(Complication(Some step))

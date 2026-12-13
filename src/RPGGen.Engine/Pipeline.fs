@@ -205,6 +205,7 @@ let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit)
               ChapterTitle = None
               Chronicle = None
               Plotted = None
+              Cost = None
               Cast = None
               FirstOps = None
               FirstRejected = None
@@ -1170,6 +1171,8 @@ type Resolved =
         MoveChecks: MoveCheck list
         /// The kept answer's party move was made by the move question (#182).
         MoveMade: bool
+        /// What the fail-forward note said the page's failed roll costs (#30); None without the note.
+        Cost: FailCost option
     }
 
 /// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops. `fight`: the
@@ -1203,6 +1206,12 @@ let private resolveWith
             |> Option.map (fun fight -> Prompts.combatNote fight.Round (Prompts.downNote world0 mechanics.World fight))
             |> Option.defaultValue ""
 
+        // What a failed roll on this page costs (#30, Notebook.failCost): on turn pages only, with fail forward on.
+        let cost =
+            match fight with
+            | None when engine.FailForward -> Notebook.failCost world0 pages mechanics.Rolls
+            | _ -> None
+
         // The DM's notebook and the fail-forward rule (#30), on turn pages only and only when switched on: with both
         // off (or nothing to say) the request is byte-identical.
         let pacing =
@@ -1210,7 +1219,7 @@ let private resolveWith
             | Some _ -> ""
             | None ->
                 (if engine.Notebook then Prompts.notebookNote world0 pages else "")
-                + (if engine.FailForward then Prompts.failNote world0.Party pages mechanics.Rolls else "")
+                + Prompts.failNote world0.Notebook cost
 
         let prompt =
             Prompts.resolveUser slice1 input actions rollText mechanicsFacts
@@ -1282,7 +1291,8 @@ let private resolveWith
               RepairSeconds = repairCall |> Option.map (fun call -> max call.Seconds 0.001) |> Option.defaultValue 0.0
               SettleCalls = settleCalls
               MoveChecks = moveChecks
-              MoveMade = moveMade }
+              MoveMade = moveMade
+              Cost = cost }
 
         let moved (check: MoveCheck option) = check |> Option.exists _.Moved
 
@@ -1663,6 +1673,7 @@ let turn
               ChapterTitle = None
               Chronicle = None
               Plotted = None
+              Cost = resolved.Cost
               Cast = chosen
               FirstOps = if repaired then Some first else None
               FirstRejected = if repaired then Some rejected1 else None

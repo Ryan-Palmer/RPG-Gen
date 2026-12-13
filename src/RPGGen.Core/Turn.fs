@@ -312,6 +312,9 @@ type Page =
         /// page's events and asides (Evolve.pageEvents). Never written in pages.jsonl (Store merges notebook.jsonl on
         /// load), and never shown to the players. Missing = None.
         Plotted: DmNotebook option
+        /// What the fail-forward note said a failed roll on this page costs the party (#30, Notebook.failCost). None
+        /// without the note: fail forward off, no party member failed, or a round page. Missing = None.
+        Cost: FailCost option
         /// Who the picture's shot shows among the people present outside the standing party, chosen by the cast rule
         /// (#183, docs/design/picture-cast.md: the cast question with the name match, Pipeline.castChoice), in sheet
         /// order. None: not asked (older logs, the question off, or no answer); then the picture's cast comes from the

@@ -27,7 +27,8 @@ let private page (number: int) : Page =
         Beat = $"On page {number} the party did thing number {number}."
         Asides = None
         Chronicle = None
-        Plotted = None }
+        Plotted = None
+        Cost = None }
 
 /// A recaller over the word-hash embedder with its vectors kept in `stories`.
 let private recaller (embedder: Recall.Embedder) (stories: Store.StoriesRoot) : Recall.Recaller =

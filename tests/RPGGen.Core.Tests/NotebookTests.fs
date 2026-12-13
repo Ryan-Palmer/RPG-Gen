@@ -27,6 +27,7 @@ let private blank: Page =
       ChapterTitle = None
       Chronicle = None
       Plotted = None
+      Cost = None
       Cast = None
       FirstOps = None
       FirstRejected = None
@@ -102,6 +103,20 @@ let private fresh =
 let private quiet count = [ for index in 0 .. count - 1 -> [], fresh[index] ]
 
 let private odds yes no = Some(Map [ "YES", yes; "NO", no ])
+
+/// A check `actor` passed or failed.
+let private check (actor: CharacterId) (success: bool) =
+    Checked(
+        actor,
+        SkillCheck Athletics,
+        15,
+        { Faces = [ 7 ]
+          Kept = 7
+          Modifier = 2
+          Total = 9
+          Advantage = Normal },
+        success
+    )
 
 let private plan: Plot.Plan =
     { Secrets =
@@ -714,6 +729,221 @@ let tests =
               Expect.equal (Evolve.ofPages updated).Notebook later "the latest wins"
               Expect.equal (Evolve.ofPages [ { pages[0] with Plotted = None } ]).Notebook DmNotebook.Empty "none"
           }
+
+          test "a failed roll may move a clock that runs, has more than one step left and has not just moved" {
+              Expect.equal (Notebook.costClock notebook) (Some 0) "three steps, none filled"
+
+              let near =
+                  { notebook with
+                      Clocks = [ { clock with Filled = 2 } ] }
+
+              Expect.equal (Notebook.costClock near) None "one step left: the outcome is never a roll's price"
+
+              let stopped =
+                  { notebook with
+                      Clocks = [ { clock with Stopped = true } ] }
+
+              Expect.equal (Notebook.costClock stopped) None "a stopped clock"
+              Expect.equal (Notebook.costClock DmNotebook.Empty) None "no notebook, no clock"
+
+              let ahead =
+                  { clock with
+                      Name = "The tide takes the wreck"
+                      Filled = 1 }
+
+              let both =
+                  { notebook with
+                      Clocks = [ ahead; clock ] }
+
+              Expect.equal (Notebook.costClock both) (Some 1) "the one with the most steps left"
+              Expect.equal (Notebook.costClock { both with Clocks = [ clock; clock ] }) (Some 0) "the first of equals"
+
+              let moved =
+                  { notebook with
+                      Clocks = [ ahead ]
+                      Pending = [ Meanwhile "Tam sends word to a buyer" ] }
+
+              Expect.equal (Notebook.costClock moved) None "it ticked after the last page: not twice on one page"
+              Expect.equal (Notebook.costClock { moved with Pending = [] }) (Some 0) "an older tick does not hold it"
+          }
+
+          test "the costs of failed rolls come round: a step, position, gear; without a step, position and gear" {
+              let failure = [ check miraId false ]
+
+              let costOn (plotted: DmNotebook) (earlier: FailCost option list) =
+                  let pages =
+                      story plotted (quiet earlier.Length)
+                      |> List.mapi (fun index page ->
+                          if index = 0 then page else { page with Cost = earlier[index - 1] })
+
+                  Notebook.failCost (Evolve.ofPages pages) pages failure
+
+              Expect.equal (costOn notebook []) (Some(ClockStep 0)) "the first failure: the clock's next step"
+              Expect.equal (costOn notebook [ Some(ClockStep 0) ]) (Some WorsePosition) "then position"
+              Expect.equal (costOn notebook [ Some(ClockStep 0); Some WorsePosition ]) (Some LostGear) "then gear"
+              Expect.equal (costOn notebook [ Some WorsePosition; Some LostGear ]) (Some(ClockStep 0)) "then round"
+              Expect.equal (costOn notebook [ Some LostGear; None ]) (Some(ClockStep 0)) "a page with no cost between"
+              Expect.equal (costOn notebook [ Some PendingStep ]) (Some WorsePosition) "a pending step was a step"
+
+              let bare = DmNotebook.Empty
+              Expect.equal (costOn bare []) (Some WorsePosition) "no notebook: position first"
+              Expect.equal (costOn bare [ Some WorsePosition ]) (Some LostGear) "then gear"
+              Expect.equal (costOn bare [ Some WorsePosition; Some LostGear ]) (Some WorsePosition) "and round"
+
+              let near =
+                  { notebook with
+                      Clocks = [ { clock with Filled = 2 } ] }
+
+              Expect.equal (costOn near [ Some LostGear ]) (Some WorsePosition) "no step to give: the next kind"
+
+              let stalled =
+                  { notebook with
+                      Pending = [ Complication(Some "the buyer's cart arrives") ] }
+
+              Expect.equal (costOn stalled []) (Some PendingStep) "the stall nudge's step is the cost: no second tick"
+
+              Expect.equal
+                  (costOn
+                      { notebook with
+                          Pending = [ Complication None ] }
+                      [])
+                  (Some(ClockStep 0))
+                  "no step in it"
+
+              let pages = story notebook []
+              let world = Evolve.ofPages pages
+              Expect.equal (Notebook.failCost world pages []) None "no roll"
+              Expect.equal (Notebook.failCost world pages [ check miraId true ]) None "a pass"
+              Expect.equal (Notebook.failCost world pages [ check tam false ]) None "someone else's failure"
+          }
+
+          test "a cost that names a step always has its words, and they are the step the plot step fills" {
+              let stalled =
+                  { notebook with
+                      Pending = [ Complication(Some "the buyer's cart arrives") ] }
+
+              Expect.equal (Notebook.costStep notebook (ClockStep 0)) (Some "Tam sends word to a buyer") "the next step"
+              Expect.equal (Notebook.costStep stalled PendingStep) (Some "the buyer's cart arrives") "the pending step"
+              Expect.equal (Notebook.costStep notebook WorsePosition) None "position names none"
+              Expect.equal (Notebook.costStep notebook LostGear) None "gear names none"
+              Expect.equal (Notebook.costStep notebook (ClockStep 4)) None "no such clock"
+
+              let pages = story notebook (quiet 1)
+
+              let paid =
+                  [ pages[0]
+                    { pages[1] with
+                        Cost = Some(ClockStep 0) } ]
+
+              let after = Notebook.advance paid Notebook.noAnswers
+              Expect.equal after.Clocks[0].Filled 1 "the step is filled"
+              Expect.equal after.Clocks[0].Waited 0 "and the wait starts again"
+              Expect.isEmpty after.Pending "with no note: it happened on the page"
+
+              Expect.equal
+                  (Some clock.Steps[after.Clocks[0].Filled - 1])
+                  (Notebook.costStep notebook (ClockStep 0))
+                  "the step filled is the step the note named"
+          }
+
+          test "the clock a failed roll moved gets no other tick from that page, and its last step is never the cost" {
+              let fast =
+                  { notebook with
+                      Clocks = [ { clock with Every = 1 } ] }
+
+              let pages = story fast (quiet 1)
+              let timed = Notebook.advance pages Notebook.noAnswers
+              Expect.equal timed.Clocks[0].Filled 1 "by time alone it ticks"
+              Expect.equal timed.Pending [ Meanwhile "Tam sends word to a buyer" ] "with its note"
+
+              let paid =
+                  Notebook.advance
+                      [ pages[0]
+                        { pages[1] with
+                            Cost = Some(ClockStep 0) } ]
+                      Notebook.noAnswers
+
+              Expect.equal paid.Clocks[0].Filled 1 "one step, not two"
+              Expect.isEmpty paid.Pending "and no note"
+
+              let near =
+                  { notebook with
+                      Clocks = [ { clock with Filled = 2; Every = 9 } ] }
+
+              let last = story near (quiet 1)
+
+              let unpaid =
+                  Notebook.advance
+                      [ last[0]
+                        { last[1] with
+                            Cost = Some(ClockStep 0) } ]
+                      Notebook.noAnswers
+
+              Expect.equal unpaid.Clocks[0].Filled 2 "a cost never fills the last step"
+
+              Expect.equal
+                  unpaid
+                  (Notebook.advance last Notebook.noAnswers)
+                  "the page moves the notebook as with no cost"
+
+              // The stall nudge on the same page goes to another clock.
+              let slow = { clock with Every = 9 }
+
+              let ahead =
+                  { clock with
+                      Name = "The tide takes the wreck"
+                      Owner = None
+                      Filled = 1
+                      Every = 9 }
+
+              let both =
+                  { notebook with
+                      Clocks = [ slow; ahead ] }
+
+              let stuck = story both [ [], loop; [], loop; [], loop ]
+
+              let costly =
+                  (stuck |> List.truncate 3)
+                  @ [ { stuck[3] with
+                          Cost = Some(ClockStep 1) } ]
+
+              let after = Notebook.advance costly Notebook.noAnswers
+              Expect.equal after.Clocks[1].Filled 2 "the cost's step"
+              Expect.equal after.Clocks[0].Filled 1 "the nudge's step, on the other clock"
+              Expect.equal after.Pending [ Complication(Some "Tam sends word to a buyer") ] "the nudge's note alone"
+          }
+
+          test "a page with no clock-step cost moves the notebook exactly as before" {
+              let pages =
+                  story
+                      { notebook with
+                          Clocks = [ { clock with Every = 1 } ] }
+                      (quiet 2)
+
+              for cost in [ Some WorsePosition; Some LostGear; Some PendingStep; Some(ClockStep 7) ] do
+                  let marked = (pages |> List.truncate 2) @ [ { pages[2] with Cost = cost } ]
+
+                  Expect.equal
+                      (Notebook.advance marked Notebook.noAnswers)
+                      (Notebook.advance pages Notebook.noAnswers)
+                      $"%A{cost}"
+          }
+
+          testProperty "a failed roll's step never adds a second tick to a clock"
+          <| fun (filled: int) (every: int) (cost: bool) ->
+              let before =
+                  { clock with
+                      Filled = abs filled % 3
+                      Every = abs every % 3 + 1 }
+
+              let pages = story { notebook with Clocks = [ before ] } (quiet 1)
+
+              let last =
+                  { pages[1] with
+                      Cost = (if cost then Some(ClockStep 0) else None) }
+
+              let after = (Notebook.advance [ pages[0]; last ] Notebook.noAnswers).Clocks[0]
+              after.Filled - before.Filled <= 1 && after.Filled <= after.Steps.Length
 
           testProperty "whatever the answers, nothing is lost and no clock overruns"
           <| fun (sceneAnswered: bool) (found: (int * int) list) (hindered: int list) (rounds: int) ->

@@ -156,6 +156,7 @@ let tests =
                     ChapterTitle = None
                     Chronicle = None
                     Plotted = None
+                    Cost = None
                     Cast = None
                     FirstOps = None
                     FirstRejected = None

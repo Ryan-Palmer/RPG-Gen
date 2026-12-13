@@ -30,7 +30,8 @@ let private page (number: int) : Page =
         Narration = $"the words of page {number}"
         Asides = None
         Chronicle = None
-        Plotted = None }
+        Plotted = None
+        Cost = None }
 
 let private entry (from: int) (through: int) : Chronicle =
     { From = from

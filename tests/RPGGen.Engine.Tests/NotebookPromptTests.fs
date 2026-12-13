@@ -79,6 +79,7 @@ let blank number : Page =
       ChapterTitle = None
       Chronicle = None
       Plotted = None
+      Cost = None
       Cast = None
       FirstOps = None
       FirstRejected = None
@@ -202,59 +203,56 @@ let tests =
               Expect.stringContains note $"This scene has run {Notebook.sceneLong} pages." "the long scene is pushed"
           }
 
-          test "the fail-forward note is added only when a party member failed a roll" {
-              Expect.stringStarts
-                  (Prompts.failNote world.Party [] [ roll mira false ])
-                  "\n\nA ROLL FAILED."
-                  "a failed check"
+          test "the fail-forward note is added only when code named a cost" {
+              Expect.equal (Prompts.failNote notebook None) "" "no cost: the request is byte-identical"
 
-              Expect.equal (Prompts.failNote world.Party [] [ roll mira true ]) "" "a pass"
-              Expect.equal (Prompts.failNote world.Party [] [ roll tam false ]) "" "someone else's failure"
-              Expect.equal (Prompts.failNote world.Party [] []) "" "no roll"
+              Expect.equal
+                  (Prompts.failNote notebook (Some WorsePosition))
+                  "\n\nA ROLL FAILED. The failure stands, and it costs the party this: POSITION. Whoever failed ends up in a worse position than before. Record it with AddCondition on them, or with SetFact when no condition fits. This failure does not bring a new enemy. Do not leave things as they were, and do not close the way forward."
+                  "the position note, word for word as in round 2"
+
+              // The cost the pipeline hands over is the one Core names from the state before the page.
+              let failed = Notebook.failCost (withNotebook notebook) (pages 1) [ roll mira false ]
+              Expect.equal failed (Some(ClockStep 0)) "the first failure moves the clock"
+              Expect.stringContains (Prompts.failNote notebook failed) "this happens: step-two." "and its note names it"
+              Expect.equal (Notebook.failCost (withNotebook notebook) (pages 1) [ roll mira true ]) None "a pass"
+              Expect.equal (Notebook.failCost (withNotebook notebook) (pages 1) [ roll tam false ]) None "not the party"
           }
 
-          test "the fail-forward note names the cost code picked, and a new enemy only on the fifth failure" {
-              // Earlier pages: `failures` turn pages with a failed roll, a pass, someone else's failure and a
-              // failed roll on a round page, which do not count.
-              let earlier failures =
-                  [ for number in 1..failures ->
-                        { blank number with
-                            Rolls = [ roll mira false ] } ]
-                  @ [ { blank 90 with
-                          Rolls = [ roll mira true ] }
-                      { blank 91 with
-                          Rolls = [ roll tam false ] }
-                      { blank 92 with
-                          Rolls = [ roll mira false ]
-                          Round = Some 1 } ]
+          test "the fail-forward note gives a step its own words, and position and gear their ops" {
+              let step = Prompts.failNote notebook (Some(ClockStep 0))
+              Expect.stringContains step "SOMETHING ELSE MOVES." "the step cost"
 
-              let note failures = Prompts.failNote world.Party (earlier failures) [ roll mira false ]
+              Expect.stringContains
+                  step
+                  "this happens: step-two. It happens on this page"
+                  "the clock's next step, ended"
 
-              let named =
-                  [ for failures in 0..5 ->
-                        Pacing.failCosts
-                        |> List.filter (fun cost -> (note failures).Contains(Prompts.failCostWords cost)) ]
+              Expect.stringContains step "Add no enemy that it does not name." "the step may name one; nothing else"
+              Expect.isFalse (step.Contains "does not bring a new enemy") "which the calm line would contradict"
+              Expect.isFalse (step.Contains "step-three") "never the clock's last step, nor any other"
+              Expect.isFalse (step.Contains "clock-name") "the clock's name is the DM's"
 
-              Expect.equal
-                  named
-                  [ [ Pacing.Trouble ]
-                    [ Pacing.Position ]
-                    [ Pacing.Time ]
-                    [ Pacing.Gear ]
-                    [ Pacing.Threat ]
-                    [ Pacing.Trouble ] ]
-                  "one cost for each failure, in order, then round again"
+              let stalled =
+                  { notebook with
+                      Pending = [ Complication(Some "stalled-step!") ] }
 
-              for failures in 0..5 do
-                  Expect.equal
-                      ((note failures).Contains "does not bring a new enemy")
-                      (failures <> 4)
-                      $"after {failures} failures"
+              Expect.stringContains
+                  (Prompts.failNote stalled (Some PendingStep))
+                  "this happens: stalled-step! It happens"
+                  "the pending complication's step, which ends itself"
 
-              Expect.equal
-                  (Pacing.failCosts |> List.map Prompts.failCostWords |> List.distinct |> List.length)
-                  5
-                  "five costs, each with its own words"
+              let position = Prompts.failNote notebook (Some WorsePosition)
+              let gear = Prompts.failNote notebook (Some LostGear)
+              Expect.stringContains position "POSITION." "position"
+              Expect.stringContains gear "GEAR." "gear"
+
+              for calm in [ position; gear ] do
+                  Expect.stringContains calm "This failure does not bring a new enemy." "no enemy on these"
+
+              for note in [ step; position; gear ] do
+                  Expect.stringStarts note "\n\nA ROLL FAILED. The failure stands" "the same opening"
+                  Expect.stringEnds note "do not close the way forward." "the same close"
           }
 
           test "the plotter reads the state and its whole notebook, and is told what to write" {
@@ -386,14 +384,19 @@ let tests =
           }
 
           test "the new instructions quote no example phrasing" {
-              let costs = Pacing.failCosts |> List.map Prompts.failCostWords
+              let fixed' = [ WorsePosition; LostGear ] |> List.map (Prompts.failCostWords None)
+              let step = Prompts.failCostWords (Some "step-words") (ClockStep 0)
 
-              for words in costs do
+              for words in fixed' do
                   Expect.isFalse (words.Contains ":") "a cost is a definition and its ops: no list of sample outcomes"
 
-              Expect.isFalse
-                  ((Prompts.failCostWords Pacing.Trouble).Contains "SetAttitude")
-                  "trouble turns nobody against the party"
+              Expect.equal
+                  (step.Replace("this happens: step-words.", "").Contains ":")
+                  false
+                  "the step cost's one colon brings the step, which the plotter wrote for this story"
+
+              let costs = step :: fixed'
+              Expect.equal (List.distinct costs).Length 3 "three costs, each with its own words"
 
               for text in [ Prompts.plotter; Prompts.sceneRule; Prompts.clueRule; Prompts.hinderRule ] @ costs do
                   Expect.isFalse (text.Contains "\"") "no quoted phrase to copy (docs/holly-lessons.md)"
