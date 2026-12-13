@@ -152,8 +152,8 @@ type CountedReplies(replies: string list) =
 
     interface IChatClient with
         member _.GetResponseAsync(_, _, _) =
-            let reply = replies[min calls.Value (replies.Length - 1)]
-            calls.Value <- calls.Value + 1
+            let call = Interlocked.Increment &calls.contents - 1
+            let reply = replies[min call (replies.Length - 1)]
 
             let response = ChatResponse(ChatMessage(ChatRole.Assistant, reply))
             response.Usage <- UsageDetails(InputTokenCount = 10L, OutputTokenCount = 5L)

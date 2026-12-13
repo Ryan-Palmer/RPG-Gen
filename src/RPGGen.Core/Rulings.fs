@@ -501,16 +501,11 @@ let dropApplied (world: World) (mechanics: Event list) (ops: Op list) =
     let drop, keep = ops |> List.partition (reason >> Option.isSome)
     keep, drop |> List.map (fun op -> dropped (reason op |> Option.defaultValue "") op)
 
-/// The Resolver's AwardXp on a page where code pays XP by rule (#133): a CompleteQuest of an active quest, or a foe
-/// overcome without a fight (by the dice already, or by a SetAttitude in these ops after a party success). The award
-/// would pay twice, so it is dropped. `before`: the world before the page's mechanics; `world`: after them.
+/// The Resolver's AwardXp on a page where code pays XP by rule (#133): a foe overcome without a fight (by the dice
+/// already, or by a SetAttitude in these ops after a party success). The award would pay twice, so it is dropped. A
+/// completed quest is seen only after the ops (`applyPaying`, #193): the rules may refuse its CompleteQuest.
+/// `before`: the world before the page's mechanics; `world`: after them.
 let dropXp (before: World) (world: World) (rolls: RollResult list) (ops: Op list) =
-    let questDone =
-        ops
-        |> List.exists (function
-            | CompleteQuest(id, _) -> world.Quests.TryFind id |> Option.exists (fun quest -> quest.Status = Active)
-            | _ -> false)
-
     // The world as these ops' attitude changes would leave it: enough to see a foe they would overcome.
     let calmed =
         ops
@@ -519,7 +514,7 @@ let dropXp (before: World) (world: World) (rolls: RollResult list) (ops: Op list
             | _ -> None)
         |> Evolve.fold world
 
-    if questDone || not (overcome before calmed rolls).IsEmpty then
+    if not (overcome before calmed rolls).IsEmpty then
         let drop, keep = ops |> List.partition _.IsAwardXp
         keep, drop |> List.map (dropped "code pays this page's XP by rule")
     else
@@ -536,13 +531,26 @@ type Paid =
 
 /// Apply the page's ops and pay the XP for foes overcome without a fight (#133). The AwardXp ops wait until the other
 /// ops are applied (#168): when those ops overcome a foe (a Fall or Damage that downs a hostile foe, which `dropXp`
-/// cannot see before the dice), code pays and the awards are dropped; otherwise they are applied after the rest.
+/// cannot see before the dice) or complete a quest (which pays by rule, #193), code pays and the awards are dropped;
+/// otherwise they are applied after the rest, so a CompleteQuest the rules refuse leaves the award to pay.
 /// `before`: the world before the page's mechanics; `world`: the world to apply the ops to.
 let applyPaying (context: Decide.Ctx) (before: World) (world: World) (rolls: RollResult list) (ops: Op list) =
     let awards, others = ops |> List.partition _.IsAwardXp
     let after, events, rejected = Decide.applyOps context world others
 
+    let questCompleted =
+        events
+        |> List.exists (function
+            | QuestEnded(_, Completed _) -> true
+            | _ -> false)
+
     match overcomeXp before after rolls with
+    | [] when questCompleted ->
+        { World = after
+          Events = events
+          Rejected = rejected
+          XpDropped = awards |> List.map (dropped "code pays this page's XP by rule")
+          OvercomeXp = [] }
     | [] ->
         let paid, awarded, refused = Decide.applyOps context after awards
 

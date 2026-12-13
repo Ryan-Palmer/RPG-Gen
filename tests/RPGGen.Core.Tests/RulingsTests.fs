@@ -349,9 +349,14 @@ let tests =
               let questing, _ = apply world [ StartQuest("Find the compass", "find it") ]
               let award = AwardXp("found it", High)
               let complete = CompleteQuest(QuestId "find-the-compass", "found")
-              let kept, dropped = Rulings.dropXp questing questing [] [ complete; award ]
-              Expect.equal kept [ complete ] "the quest pays"
-              Expect.equal (dropped |> List.map _.Op) [ award ] "the award would pay twice"
+              let kept, early = Rulings.dropXp questing questing [] [ complete; award ]
+              Expect.equal kept [ complete; award ] "the rules may yet refuse the CompleteQuest (#193)"
+              Expect.isEmpty early ""
+              let paid = Rulings.applyPaying (ctx []) questing questing [] kept
+              Expect.equal (paid.XpDropped |> List.map _.Op) [ award ] "the quest pays: the award would pay twice"
+              let questOnly = Rulings.applyPaying (ctx []) questing questing [] [ complete ]
+              Expect.isNonEmpty (xpOf questOnly.Events) "the quest pays by rule"
+              Expect.equal (xpOf paid.Events) (xpOf questOnly.Events) "the quest's XP alone"
 
               let success = [ Checked(bramId, SkillCheck AnimalHandling, 15, d20 18, true) ]
               let calm = SetAttitude(wolfId, Friendly)
@@ -361,6 +366,17 @@ let tests =
               let kept, dropped = Rulings.dropXp world world [] [ award ]
               Expect.equal kept [ award ] "a bonus for clever play stays"
               Expect.isEmpty dropped ""
+          }
+
+          test "a CompleteQuest the rules refuse leaves the Resolver's AwardXp to pay (#193)" {
+              let questing, _ = apply world [ StartQuest("Find the compass", "find it") ]
+              let award = AwardXp("found it", Low)
+              let refused = CompleteQuest(QuestId "find-the-compass", " ")
+              let kept, _ = Rulings.dropXp questing questing [] [ refused; award ]
+              let paid = Rulings.applyPaying (ctx []) questing questing [] kept
+              Expect.equal (paid.Rejected |> List.map _.Op) [ refused ] "a blank outcome is refused"
+              Expect.isEmpty paid.XpDropped "the quest did not end: nothing pays by rule"
+              Expect.equal (xpOf paid.Events) [ miraId, 50; bramId, 50 ] "the award pays Low"
           }
 
           test "a Fall that downs a hostile foe pays code's XP once; the Resolver's AwardXp is dropped (#168)" {
