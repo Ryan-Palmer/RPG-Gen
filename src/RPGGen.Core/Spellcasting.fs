@@ -224,7 +224,7 @@ let private nameWords (character: Character) =
         |> List.ofArray)
 
 /// Where the text first names the character, as a whole word; None if not.
-let private namedAt (character: Character) (text: string) =
+let namedAt (character: Character) (text: string) =
     let lower = text.ToLowerInvariant()
 
     nameWords character
