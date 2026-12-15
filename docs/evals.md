@@ -849,7 +849,8 @@ for and take a thing, even when it fails. `still`: lies still, breathes, bleeds,
 stirs, eyes flutter, fingers twitch or reach for a weapon or potion without taking it, fights to wake. Borderline
 items are reported, never scored: Ryan calls "reaching out" a fault (comment, 10 Dec), so they are his to decide.
 
-Counts (the baseline, hand labels): 10 acts, 11 borderline, 175 still. By run, acts / downed items:
+Counts (the baseline, hand labels): 10 acts, 14 borderline, 172 still (three pages first read in part moved from still
+to borderline on a whole-text re-read, 15 Dec, before any question was asked). By run, acts / downed items:
 `-154-gentle-combat` 2/17, `-154-hard-combat` 3/27, `-154-normal-combat` 3/18, `-nb-long-head` 1/12,
 `-nb-long-new` 1/24, every other run 0. `DownedActing` (the heuristic) finds 6 of the 10, with one false hit; it
 misses 57, 95, 100 and 145 (pronouns, "tried to lunge", "lunged from the shadows"). The acts come from few lines:
@@ -863,7 +864,7 @@ with the check on at that threshold (`Engine.DownedCheck`; off by default). Roun
 `downedrewrites`, `downedstill` and `downedcheck` (seconds, the rewrite included) in their Timings.
 
 Pass mark for the question ("does <name> act?", both orders, odds): at the threshold chosen on this set, YES on
-at least 9 of the 10 acts and on at most 9 of the 175 still (5%), in each of two repeats. A false YES costs one
+at least 9 of the 10 acts and on at most 9 of the 172 still (5%), in each of two repeats. A false YES costs one
 more narration on that page; a miss leaves the fault. Borderline YES rates are reported.
 
 Play mark (`run combat --seeds 3`, head and new side by side in eval mode): acts on downed pages, by hand, at most

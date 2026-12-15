@@ -42,7 +42,7 @@ type Line =
 let thresholds = [ 0.3; 0.4; 0.5; 0.6; 0.7; 0.8; 0.9 ]
 
 /// The pass mark (docs/evals.md, written before any question): YES on at least 9 of the 10 acts and at most 9 of the
-/// 175 still.
+/// 172 still.
 let private passes actsYes stillYes = actsYes >= 9 && stillYes <= 9
 
 let load (path: string) =

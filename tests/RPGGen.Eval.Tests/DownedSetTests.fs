@@ -17,12 +17,12 @@ let private outcome index label share : DownedSet.Outcome =
 let tests =
     testList
         "downed set (#115)"
-        [ test "the frozen set holds 10 acts, 11 borderline and 175 still, each with a name in its text" {
+        [ test "the frozen set holds 10 acts, 14 borderline and 172 still, each with a name and a text" {
               let counts = items.Value |> List.countBy _.Label |> Map.ofList
-              Expect.equal counts (Map [ "acts", 10; "borderline", 11; "still", 175 ]) "labels"
+              Expect.equal counts (Map [ "acts", 10; "borderline", 14; "still", 172 ]) "labels"
 
               for item in items.Value do
-                  Expect.stringContains item.Text "" $"{item.Run} page {item.Page} has text"
+                  Expect.isNotEmpty item.Text $"{item.Run} page {item.Page} has text"
                   Expect.isNotEmpty item.Name $"{item.Run} page {item.Page} has a name"
           }
 

@@ -6,7 +6,7 @@ open System.Text.Json
 open System.Text.Json.Nodes
 
 let acts = set [ 35; 57; 95; 100; 113; 121; 125; 137; 142; 145 ]
-let borderline = set [ 2; 4; 5; 34; 44; 61; 62; 63; 65; 111; 154 ]
+let borderline = set [ 2; 4; 5; 34; 42; 44; 61; 62; 63; 65; 74; 111; 154; 157 ]
 
 let args = fsi.CommandLineArgs
 let rows = File.ReadAllLines args[1] |> Array.map (fun line -> JsonNode.Parse(line).AsObject())
