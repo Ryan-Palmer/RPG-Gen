@@ -173,6 +173,20 @@ let tests =
                   Expect.isFalse (note.Contains $"{entry.Key} ({entry.Name};") $"{entry.Key} is described"
           }
 
+          test "a heal that restores nothing is not told as strength regained" {
+              let hp = world.Characters[bramId].Hp
+
+              Expect.equal
+                  (Prompts.facts world world [ Healed(bramId, 0, hp) ])
+                  [ "Bram is already unhurt, and nothing heals" ]
+                  "no recovery at full HP"
+
+              Expect.equal
+                  (Prompts.facts world world [ Healed(bramId, 3, hp) ])
+                  [ "Bram recovers some strength" ]
+                  "a real heal"
+          }
+
           test "the Resolver and Narrator are told of a Rage, a Bardic die and their ends" {
               let lasting effect = ClassFeatures.lasting world effect 10
 
