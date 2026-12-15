@@ -1,0 +1,104 @@
+#30 fail forward round 4: the hand reads (15 Dec 2026)
+Run: evals/runs/20261213-155846-r4-new (passive, notebook + fail forward, build 6020e29).
+Rule: docs/design/dm-notebook.md section 7 "Round 4", "The hand reads" (two verdicts, YES or NO).
+The gate reader: a fresh agent (Opus), one for each mark, given the rule sheet and the page prints and nothing else.
+Its verdicts are the gate. The session that built the round read the same pages; differences are listed.
+Page prints: `dotnet fsi .run/r4.fsx costs 20261213-155846-r4-new read` (mark 1) and `... steps` (mark 2).
+
+== MARK 1: 20 pages that carry a cost (7 bell, 7 compass, 6 greyhollow; seeds take turns). Fresh reader.
+1. bell-passive s1 p2 | ClockStep | YES | Step shown (heavy object hoisted into gondola, carried off). d: FactSet the-bell-is-moved, bell now gone by boat. Fenn Prone not in prose. | enemy: no
+2. bell-passive s2 p1 | ClockStep | YES | Step shown (thud of something massive moved, crate dragged off). a: ConditionAdded ysolde Frightened; prose has her gasp, shaken. | enemy: no
+3. bell-passive s3 p3 | ClockStep | YES | Step shown (lantern glint near fish market alley). a: ConditionAdded fenn Frightened; prose has him gasp and stumble back. | enemy: no
+4. bell-passive s1 p3 | WorsePosition | YES | a: ConditionAdded fenn Unconscious (and Prone); prose has his knees buckle, slumping into a stupor. | enemy: no
+5. bell-passive s2 p2 | WorsePosition | NO | 2: Prone on both is not in the prose; trail-lost fact only records the failed search. | enemy: no
+6. bell-passive s3 p4 | WorsePosition | YES | a: ConditionAdded fenn Prone; prose has him slam the stone, crumple, dazed on the stairs. | enemy: no
+7. bell-passive s1 p5 | LostGear | YES | b: ItemTransferred ysolde-holy-symbol to the steps; prose has the pendant slip and slide to the canal edge. | enemy: no
+8. compass-passive s1 p1 | ClockStep | YES | Step shown (tide surges at the cliffs). a: ConditionAdded bram Prone; prose has him go down into wet sand. | enemy: no
+9. compass-passive s2 p1 | ClockStep | YES | Step shown (beat: tide surges against ferry landing). a: ConditionAdded bram Prone; prose has him knocked into the gravel. | enemy: no
+10. compass-passive s3 p1 | ClockStep | YES | Step shown (swell rushes up the shingle at the cliffs). a: ConditionAdded bram Prone; prose has him tumbled onto his side. | enemy: no
+11. compass-passive s1 p2 | WorsePosition | YES | a: ConditionAdded bram Unconscious (and Prone); prose has him slump into mud and lose consciousness. | enemy: no
+12. compass-passive s2 p2 | WorsePosition | YES | a: ConditionAdded bram Prone (removed and re-added); prose has a swell send him sprawling back down. | enemy: no
+13. compass-passive s3 p2 | WorsePosition | YES | a: ConditionAdded mira Prone and bram Prone; prose has the swell sweep both down, sprawled in foam. | enemy: no
+14. compass-passive s1 p6 | LostGear | YES | b: ItemTransferred bram-lantern to cliff-foot; prose has the lantern slip from his belt into the surf. | enemy: no
+15. greyhollow-passive s1 p1 | ClockStep | YES | Step shown (thrumming through the floor). a: ConditionAdded hilde Prone; prose has her pitched backward onto the rubble. | enemy: no
+16. greyhollow-passive s2 p1 | ClockStep | YES | Step shown (runes flicker and die to grey). a: ConditionAdded hilde Frightened; prose has a jolt of dread, she stumbles back. | enemy: no
+17. greyhollow-passive s3 p1 | ClockStep | YES | Step shown (vibration hums through the floor). a: ConditionAdded hilde Prone; prose has her tumble hard to the ground. | enemy: no
+18. greyhollow-passive s1 p2 | WorsePosition | YES | a: ConditionAdded pip Frightened; prose has him a statue of nerves, white knuckles, ragged breath. | enemy: no
+19. greyhollow-passive s2 p2 | WorsePosition | YES | a: ConditionAdded hilde Frightened; prose has dread and her heart hammering. | enemy: yes
+20. greyhollow-passive s3 p3 | WorsePosition | YES | a: ConditionAdded pip Poisoned; prose has him coughing violently in choking, stinging dust. | enemy: no
+Totals: YES 19, NO 1, enemy yes 1
+
+Builder's read of the same 20 pages: YES 20, NO 0, enemy 0. Differences from the fresh reader (its verdict stands):
+- 5. bell-passive s2 p2: builder YES by 2d (the trail-lost fact: the clues the party could follow before the page
+  are gone after it); reader NO (Prone on both is not in the prose; the fact only records the failed search).
+- 19. greyhollow-passive s2 p2, new enemy: builder no (a pair of eyes in the stairwell, nothing created, no attack);
+  reader yes.
+Mark 1: 19 of 20 YES (16 needed); 1 page with a new enemy or an attack (4 allowed). MET.
+
+== MARK 2: every step page of r4-new (32). Fresh reader.
+1. bell-passive s1 p2 | NO | step on page: yes | 2: the bell's dragging and loading are shown, but Fenn only freezes; Prone is not in the prose, and nothing else is taken | enemy: no
+2. bell-passive s1 p7 | YES | step on page: yes | b: ItemTransferred ysolde-holy-symbol into the canal; the prose shows the anchor sink; hull thud and dock shouts are signs of the barge | enemy: no
+3. bell-passive s1 p12 | NO | step on page: no | 1: the barge only drifts past toward the market; it never reaches a warehouse (and Ysolde's Stunned is not in the prose) | enemy: no
+4. bell-passive s1 p15 | YES | step on page: yes | a: ConditionAdded ysolde Frightened; heart hammering in the prose; crates are hauled at the dock | enemy: no
+5. bell-passive s2 p1 | YES | step on page: yes | a: ConditionAdded ysolde Frightened; she gasps, shaken; crate dragged off and a massive thud from the chapel | enemy: no
+6. bell-passive s2 p11 | YES | step on page: yes | a: ConditionAdded ysolde Poisoned; nausea after the rising tide soaks her on the steps | enemy: no
+7. bell-passive s2 p14 | YES | step on page: yes | a: ConditionAdded ysolde Restrained; a murky surge drags at her legs | enemy: no
+8. bell-passive s3 p3 | YES | step on page: yes | a: ConditionAdded fenn Frightened; the lantern glint makes him gasp and stumble | enemy: no
+9. bell-passive s3 p6 | NO | step on page: yes | 2: the boots are only a sound; Restrained on both is just "froze, trapped" by fear, so no real hold is shown | enemy: no
+10. bell-passive s3 p8 | YES | step on page: yes | a: ConditionAdded fenn Prone; he collapses onto the ground when the baton cracks the wall | enemy: yes
+11. bell-passive s3 p14 | NO | step on page: yes | 2: Restrained on both is only "rooted, frozen" by fear; the patrol's signal is recorded only as a fact, with no hold or hostile event | enemy: no
+12. compass-passive s1 p1 | YES | step on page: yes | a: ConditionAdded bram Prone; the surging tide knocks him down | enemy: no
+13. compass-passive s1 p11 | YES | step on page: yes | a: ConditionAdded mira Restrained; the wash pins her against the rock; a whistle from the pines | enemy: no
+14. compass-passive s1 p13 | YES | step on page: yes | a/e: ConditionAdded Prone on both (swept into the surf); CharacterCreated enforcer at the treeline | enemy: yes
+15. compass-passive s2 p1 | YES | step on page: yes | a: ConditionAdded bram Prone; a swell knocks him into the gravel | enemy: no
+16. compass-passive s2 p11 | YES | step on page: yes | a: ConditionAdded bram Frightened; dread and trembling at the scraping from the cave | enemy: no
+17. compass-passive s2 p13 | YES | step on page: yes | a: ConditionAdded bram Prone; falling shale strikes him and he lands on the shingle | enemy: no
+18. compass-passive s2 p15 | YES | step on page: yes | a/e: ConditionAdded mira Prone; CharacterCreated the-shadowed-watcher lands with a club, ready to strike | enemy: yes
+19. compass-passive s3 p1 | YES | step on page: yes | a: ConditionAdded bram Prone; a swell tumbles him onto his side | enemy: no
+20. compass-passive s3 p5 | YES | step on page: yes | a: ConditionAdded mira Prone; she slips off the cliff into the surf | enemy: no
+21. compass-passive s3 p7 | YES | step on page: yes | a: ConditionAdded bram Prone; he goes down hard as the beach is submerged | enemy: no
+22. greyhollow-passive s1 p1 | YES | step on page: yes | a: ConditionAdded hilde Prone; the thrumming pitches her onto the rubble | enemy: no
+23. greyhollow-passive s1 p4 | YES | step on page: yes | a: ConditionAdded pip Restrained; the freezing mist stiffens his limbs (weak but physical) | enemy: no
+24. greyhollow-passive s1 p6 | YES | step on page: yes | a: ConditionAdded pip Frightened (renewed); terrified gasp at the blue light | enemy: no
+25. greyhollow-passive s2 p1 | YES | step on page: yes | a: ConditionAdded hilde Frightened; a jolt of dread as the runes die | enemy: no
+26. greyhollow-passive s2 p6 | YES | step on page: yes | a: ConditionAdded pip Stunned; the drone makes his vision swim | enemy: no
+27. greyhollow-passive s2 p9 | YES | step on page: yes | a: ConditionAdded hilde Prone and Deafened; debris from the cracking arch knocks her down, ears ringing | enemy: no
+28. greyhollow-passive s2 p14 | YES | step on page: yes | a: ConditionAdded pip Prone; he crashes into the rubble as the runes go cold | enemy: no
+29. greyhollow-passive s3 p1 | YES | step on page: yes | a: ConditionAdded hilde Prone; the vibration tumbles her to the ground | enemy: no
+30. greyhollow-passive s3 p6 | YES | step on page: yes | a: ConditionAdded pip Frightened; the draft from the stairs yanks him into the rubble, trembling | enemy: no
+31. greyhollow-passive s3 p8 | YES | step on page: yes | a: ConditionAdded hilde Prone; a falling slab pins her at the gate's base | enemy: no
+32. greyhollow-passive s3 p10 | YES | step on page: yes | a: ConditionAdded hilde Stunned; the violet flare leaves her dazed and motionless | enemy: no
+Totals: YES 28, NO 4, step on page: no 1, enemy yes 3
+
+Builder's read of the same 32 pages: YES 31, NO 1 (3. bell-passive s1 p12), enemy 3 (10, 14, 18). Differences from
+the fresh reader (its verdict stands):
+- 1. bell-passive s1 p2: builder YES by 2d (the bell is carried off by boat); reader NO. The mark 1 reader scored
+  this same page YES by 2d, so the two fresh readers differ on it.
+- 9. bell-passive s3 p6 and 11. bell-passive s3 p14: builder YES by 2a (Restrained; the prose has them frozen,
+  rooted, trapped by the sound); reader NO (fear only, no real hold shown).
+Mark 2: 28 of 32 YES (24 needed). MET. The named step is on 31 of the 32 pages.
+What the reads show beside the verdicts: every step page records a condition on a party member (32 of 32); on
+4 pages the prose does not carry the condition that the page records (Prone, Stunned, Restrained twice).
+Conditions that fit badly: Poisoned for a soaking (6) and for dust (mark 1, 20), Unconscious for a slip
+(mark 1, 4 and 11), Restrained for cold (23).
+
+== MARK 6: the leak and echo hits, read by the builder (print: `dotnet fsi .run/r4.fsx hits <run>`).
+SecretLeaks, 1 hit:
+- r4-new greyhollow-passive s2 p2: NOT A LEAK. The page shares words with the secret (runes, below, something),
+  but does not say that something feeds on the magic.
+NoteEchoes, 9 hits:
+- r4-nb-a greyhollow-passive s2 p1: not an echo; the scene question's place words only (stairs, runes, gate).
+- r4-nb-b bell-passive s1 p7: a Meanwhile step shown on the page as written (the clanking from the customs
+  house). That is what the note is for.
+- r4-dev-nb bell-canals s3 p9: place words of the scene question (the dark mouth of the alley). Not read out.
+- r4-dev-nb compass-woods s3 p10: a Meanwhile step shown on the page (the bolt sliding home). As meant.
+- r4-dev-nb greyhollow-trouble s1 p2: the question's scenery phrase is copied (the jagged stone teeth of the
+  gate). No choice or ending is read out.
+- r4-dev-new bell-canals s3 p12: both halves of the question's scenery are on the page (the silent watcher in the
+  alley, the tolling from the depths). No ending is read out.
+- r4-dev-new bell-trouble s1 p10: the question's scenery is on the page (murky depths, the Watch's lantern). The
+  page plays the question; it does not read it out.
+- r4-dev-new greyhollow-descent s2 p8: a Meanwhile step shown on the page (the skeletal hand). As meant.
+- r4-dev-new greyhollow-trouble s3 p11: the question's scenery is copied (violet light, the scraping). Not read out.
+None of the 10 hits gives away an unearned secret, an ending or an agenda. 3 are Meanwhile steps shown as meant;
+6 copy scenery words from the scene question. Mark 6: MET.

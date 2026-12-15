@@ -723,10 +723,10 @@ carried thing, so the refusal never fired; 5 things dropped, none a weapon or ar
 Noise: the passive `nb` pair of this round. No cassette needs a new recording: with the switches off every
 request is unchanged.
 
-### Round 4 counted runs (13 Dec): the code-measured marks; hand reads pending
+### Round 4 results (13 and 15 Dec): 8 of 9 marks met; mark 8 (repeated conditions) is not, so it does not pass
 
-Ryan paused the heavy work after the counted runs (usage budget, 13 Dec). **Not done:** the hand reads (marks 1
-and 2) and the reads of the leak and echo hits (part of mark 6). All six runs: build 6020e29
+The counted runs are of 13 Dec; Ryan paused the work after them (usage budget), and the hand reads were done on
+15 Dec (`spikes/phase6/notebook_round4_reads_20261215.txt`). All six runs: build 6020e29
 (`.run/eval-notebook4`), play mode (12288 / parallel 1), `TurnFailures` 0, no invariant violation, no PC death.
 
 | Run | Arm | Pages | StuckPages | FailedStuck | Fights | Clocks filled | Costs: step / position / gear |
@@ -748,25 +748,33 @@ and 2) and the reads of the leak and echo hits (part of mark 6). All six runs: b
 
 | Mark | Result | Numbers |
 |---|---|---|
-| 1 costs, by hand | **pending** | not read |
-| 2 step pages, by hand | **pending** | not read (32 step pages in `r4-new`) |
+| 1 costs, by hand | met | fresh reader: 19 of 20 yes (16 needed); 1 page with a new enemy or an attack (4 allowed). Builder: 20 yes, 0 enemy |
+| 2 step pages, by hand | met | fresh reader: 28 of 32 yes (24 needed); the named step is on 31 of 32. Builder: 31 yes. Round 3: 12 of 26 |
 | 3 fights | met | 0 against 3 and 3 (limit 5) |
 | 4 clocks | met, at the limit | 8 against 5 and 6 (limit 8) |
 | 5 stuck | met | `FailedStuck` 0% against 21.6% and 11.4% (gap 10.2 points); `StuckPages` 3.7% against 13.4% |
-| 6 health | counted parts met; hit reads **pending** | dev `GameWords` 0%, `LengthOk` 97.2%, `OpRejectionFirst` 8.9%; hits not read: `SecretLeaks` 1 (`r4-new`), `NoteEchoes` 1, 1, 3, 4 (`r4-nb-a`, `r4-nb-b`, `r4-dev-nb`, `r4-dev-new`) |
+| 6 health | met | dev `GameWords` 0%, `LengthOk` 97.2%, `OpRejectionFirst` 8.9%; the 1 `SecretLeaks` hit is not a leak (shared words); of the 9 `NoteEchoes` hits 3 are `Meanwhile` steps shown as meant and 6 copy scenery words of the scene question; none gives away a secret, an ending or an agenda |
 | 7 gear lost | met | destroyed 0 (round 3: 34 and 44); `MostLost` 2; `KitLost` 0 (round 3: 32) |
 | 8 repeated conditions | **not met** | 21 of 97 = 21.6% against 20% (19 or fewer meets it; round 3: 40%); dev 13.7% |
 | 9 harm | met | no death, `Downs` 0 on both runs |
 
-**Where the gate stands.** Mark 8 is not met, by 2 repeats. By the rule one unmet mark means that fail forward
-does not pass round 4, and the pending hand reads cannot change that. They would still show what marks 1 and 2
-say. Fail forward stays off; the notebook alone stays on.
+**The gate.** Marks 1 to 7 and 9 are met. Mark 8 is not met, by 2 repeats. By the rule one unmet mark means that
+fail forward does not pass round 4. Fail forward stays off; the notebook alone stays on. Ryan (15 Dec): round 4
+shows promise, so iterate; round 5 is about the conditions.
+
+**The reads.** The gate reader was a fresh agent for each mark, given the rule and the page prints only. The two
+fresh readers differ on one page that both read (bell seed 1 page 2: yes for mark 1, no for mark 2); neither
+verdict changes a mark. Every step page records a condition on a party member (32 of 32; round 3's step pages
+were mostly signs). What is left is the fit of the condition: on 4 step pages the prose does not carry the
+condition that the page records, and some conditions are forced (Poisoned for a soaking or for dust, Unconscious
+for a slip, Restrained for cold). The costs changed kind from one to the next on 78 of 90 costs (`r4-new`) and
+142 of 159 (`r4-dev-new`); no first answer destroyed carried gear, so the refusal never fired.
 
 Reported, not marks: dev `OpRejectionFirst` 12.3% (notebook) against 8.9%, `RepairRate` 21.5% against 19.4%,
 `ClocksFilled` 11 against 18, whole-page p50 4.98 s against 5.06 s and p95 7.87 s against 8.04 s. `r4-ff`: 2
 stalls (longest 6 pages), one of its 3 fights ended with the party fallen, 3 PC downs. PC downs in `r4-nb-a`: 2.
-Not checked: whether those downs were in fights; how often a cost has the same kind as the cost before; position
-pages that record only a fact.
+Not checked: whether those downs were in fights. Position pages that record none of a condition, an item, a tag,
+a move, a person or damage: 0 of 45 (`r4-new`) and 0 of 76 (`r4-dev-new`).
 
 ## 8. As built (10 Dec)
 
