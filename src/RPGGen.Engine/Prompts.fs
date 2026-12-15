@@ -1800,6 +1800,29 @@ let sceneQuestion (scene: Scene) (input: string) (beat: string) (order: string l
         "the question is still open"
         order
 
+/// The stale check (#201): does a scene question that the plotter has just drafted ask about something the page
+/// already settled? In r3-dev-nb the plotter asked "Can Hilde catch Pip's boot before he tumbles?" after the page on
+/// which he fell; the Resolver then played the fall again and charged it twice. Asked once for each drafted scene,
+/// about the page it was drafted after; a YES in both orders drops the draft (Pipeline.plotStep). The draft's
+/// endings are not shown (the scene check's lesson, above). It is a narrow check. On 130 drafts labelled by two
+/// fresh readers (spikes/phase6/notebook_stale_scene_20261215.txt) it drops 1 of 4 stale and 0 of 62 open drafts in
+/// the tune half (the 1 is Pip's fall, at 0.99 and 0.98), and 0 of 3 stale and 1 of 61 open in the confirm half. The
+/// scene check's own words, asked about the draft, drop 17 of 62 open drafts; "Has the event that this question
+/// waits for already happened?" drops no stale draft at the threshold. The word-for-word redraft, the commoner
+/// fault, is refused by code (Notebook.merge).
+let staleRule =
+    "You help run a D&D storybook game. After each page a new scene question is written. It must ask about what comes next. It is stale when the page has already settled it: what it asks about has plainly happened, or has plainly failed for good."
+
+let staleQuestion (scene: Scene) (input: string) (beat: string) (order: string list) =
+    pageQuestion
+        $"New scene question: {scene.Question}"
+        input
+        beat
+        "Has the page already settled this question?"
+        "what happened already decides it"
+        "it is still open after this page"
+        order
+
 /// The clue check: did the page give the party this clue? Asked only about clues that were on offer on the page.
 let clueRule =
     "You help run a D&D storybook game. The party has a clue only when the story plainly shows them seeing, hearing, finding or being told it; a chance to find it is not enough."

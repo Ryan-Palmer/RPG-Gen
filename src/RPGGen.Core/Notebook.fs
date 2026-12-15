@@ -224,6 +224,14 @@ module Notebook =
     /// The scene is answered, or the clue found: YES at `threshold`.
     let yes (odds: Map<string, float> option list) = yesAt threshold odds
 
+    /// The stale question's threshold (#201; spikes/phase6/notebook_stale_scene_20261215.txt: the same result from
+    /// 0.5 to 0.95 on the tune half, so the scene check's value is kept).
+    let staleThreshold = 0.8
+
+    /// A drafted scene question is stale (the page it was drafted after already settled it): YES at
+    /// `staleThreshold`.
+    let stale (odds: Map<string, float> option list) = yesAt staleThreshold odds
+
     /// The plan is set back: YES at `hinderThreshold`.
     let hindered (odds: Map<string, float> option list) = yesAt hinderThreshold odds
 

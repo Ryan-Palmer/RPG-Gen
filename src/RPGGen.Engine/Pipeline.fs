@@ -1929,7 +1929,26 @@ let plotStep (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
                             }
 
                         match plan with
-                        | Ok plan -> return Notebook.merge world last.Number wanted plan advanced, None
+                        | Ok plan ->
+                            let merged = Notebook.merge world last.Number wanted plan advanced
+
+                            // #201: a scene drafted after a turn page must not ask about what that page settled.
+                            match merged.Scene with
+                            | Some scene when
+                                scene.Began = last.Number
+                                && merged.Scene <> advanced.Scene
+                                && last.Number > 0
+                                && last.Round.IsNone
+                                ->
+                                let! stale =
+                                    ask
+                                        Notebook.stale
+                                        "stalecheck"
+                                        Prompts.staleRule
+                                        (Prompts.staleQuestion scene last.Input last.Beat)
+
+                                return (if stale then { merged with Scene = advanced.Scene } else merged), None
+                            | _ -> return merged, None
                         | Error error -> return advanced, Some error
                     }
 

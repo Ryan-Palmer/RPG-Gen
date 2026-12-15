@@ -94,7 +94,8 @@ the server as in the eval runner (#164).
    - an agenda is kept only while its owner has a running clock (#164);
    - an answered scene is closed with a `SceneOver` note.
 3. **Plotter**, only when something is missing: no scene, no unearned secret, or no running clock. Code keeps
-   what it asked for and drops the rest. Code checks the drafts: 2 or 3 clues per secret, 2 to 6 steps per
+   what it asked for and drops the rest. A drafted scene is dropped when it asks the closed question again, or when
+   the stale question says that the page already settled it (#201, section 8 rule 7); the next step drafts another. Code checks the drafts: 2 or 3 clues per secret, 2 to 6 steps per
    clock, no clue sited on a party member, one line each, length limits. The plotter is shown what is in play
    whole (unearned secrets with clues, running clocks with steps) and the newest 3 finished secrets and clocks
    as one line each (`Notebook.pastShown`, #164), so its request does not grow with the story.
@@ -814,5 +815,20 @@ a move, a person or damage: 0 of 45 (`r4-new`) and 0 of 76 (`r4-dev-new`).
    passive set has no setup. So the first secret's clues are mostly reachable at once, the first clock has no owner
    and there are no agendas until the story has made people and places. The passive A/B will exercise clocks, the
    scene question and the nudge more than site gating and agendas; the long and dev sets show those.
-7. **Not built:** a deadline in game time for a clock; a clock the party can stop without killing its owner (the
+7. **A drafted scene must not reopen what the page settled (#201, 15 Dec).** In `r3-dev-nb` (greyhollow-trouble
+   seed 1) the plotter asked "Can Hilde catch Pip's boot before he tumbles?" after the page on which he fell, the
+   Resolver played the fall again, and it was charged twice. Two checks on a draft, both leave no scene for one
+   page:
+   - **Code** (`Notebook.merge`): a draft with the same words as the question just closed is dropped. In the round
+     3 and 4 runs that was 17 of 152 drafts.
+   - **The stale question** (`Prompts.staleQuestion`, both option orders, `Notebook.stale` at 0.8), asked about a
+     scene drafted after a turn page: "Has the page already settled this question?" A set of 130 drafts, labelled
+     stale or open by two fresh readers who agree (5 more left out), was frozen before any wording was tried
+     (`spikes/phase6/notebook_stale_scene_cases.json`). The question is narrow: 1 of 4 stale and 0 of 62 open
+     drafts dropped in the tune half, 0 of 3 and 1 of 61 in the confirm half. The 1 is the #201 page (0.99 and
+     0.98). It stops the plain case and costs about 1 open draft in 100; it does not find the less plain ones (a
+     draft that asks how someone recovers from a fall that the page already ended). Those are the plotter's to fix.
+   Any failure of the question keeps the draft. Tests: `NotebookTests` (the redraft), `NotebookStepTests` (the
+   question asked, a stale draft dropped, no odds, not after the opening).
+8. **Not built:** a deadline in game time for a clock; a clock the party can stop without killing its owner (the
    hinder check only delays it); a chaotic or adversarial player-bot.
