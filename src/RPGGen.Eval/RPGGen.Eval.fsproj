@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <Compile Include="BuildStamp.fs" />
+    <Compile Include="RunsRoot.fs" />
     <Compile Include="Stats.fs" />
     <Compile Include="Latency.fs" />
     <Compile Include="Probe.fs" />

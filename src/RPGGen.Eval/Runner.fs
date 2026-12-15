@@ -866,7 +866,7 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
 
         let stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss")
         let runId = $"{stamp}-{label}"
-        let folder = Path.Combine(root, "evals", "runs", runId)
+        let folder = Path.Combine(RunsRoot.folder root, runId)
         Directory.CreateDirectory folder |> ignore
         let pagesFile = Path.Combine(folder, "pages.jsonl")
         let logFile = Path.Combine(folder, "log.txt")

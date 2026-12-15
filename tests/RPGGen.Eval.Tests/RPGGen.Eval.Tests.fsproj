@@ -39,6 +39,7 @@
     <Compile Include="RulingsSetTests.fs" />
     <Compile Include="ArgsTests.fs" />
     <Compile Include="BuildStampTests.fs" />
+    <Compile Include="RunsRootTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 
