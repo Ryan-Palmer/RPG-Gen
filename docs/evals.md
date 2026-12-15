@@ -837,7 +837,7 @@ per-scenario numbers.
   ProneOnStanding): `-194100-5a-combat-a` 6/22, 5, 9; `-194800-5a-combat-b` 3/18, 3, 14; `-233528-5a3-combat-a`
   4/26, 5, 12; `-234232-5a3-combat-b` 2/21, 1, 8.
 
-### Downed acting (#115; written 15 Dec, before any question was worded)
+### Downed acting (#115; written 15 Dec, before any question was worded; the check was deleted 15 Dec, the set stays)
 
 `evals/labelled/downed.json` (frozen): every round page, in 24 saved story runs of 10-13 Dec (all after the down
 note, ec0a1f7), with a party member down all round (`Metrics.downAllRound`): 196 items, one per member, each with
@@ -887,7 +887,12 @@ are noisy, not their text):
   harbour watch") and one failed surge ("her strength vanished before her blade could find its mark").
   **Fails** (A2 is not at most half of A1, and the one rewrite contradicts the dice).
 - Reading: the question finds a downed member attacking, but not speaking or a failed attempt, and the set held
-  only one such item; the facts-only rewrite drops misses. The check stays off (`Engine.DownedCheck` None).
+  only one such item; the facts-only rewrite drops misses.
+- Deleted (Ryan, 15 Dec): the question, its switch, `RPGGen.Eval downed` and `run --downed-check` (4dec508). The
+  frozen set stays as the hand-labelled baseline. The fix is at the source instead: code cuts from the words what
+  they give a member who cannot act, and refuses it on the page (`Mechanics.fallenClauses`, `withoutFallen`,
+  `refuseTheFallen`; DECISIONS 15 Dec). To measure it: `run combat --seeds 3`, every downed page read by the rule
+  above, against `-115-off`'s 3 of 20.
 
 `ImpossibleAccepted` is on the orders set (above). The Resolver set's `xp` label already counts `XpGained` from the
 mechanics' events and from the ops. Whether it sees 5a's fight XP depends on where 5a awards it. If 5a awards it
