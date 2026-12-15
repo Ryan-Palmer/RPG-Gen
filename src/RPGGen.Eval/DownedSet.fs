@@ -102,7 +102,7 @@ let write (folder: string) (runId: string) (settings: 'settings) (model: 'model)
 
     File.WriteAllLines(
         Path.Combine(folder, "outcomes.jsonl"),
-        outcomes |> List.map (fun outcome -> JsonSerializer.Serialize(outcome, Runner.reportOptions))
+        outcomes |> List.map Json.serialize
     )
 
     let lines = summarise outcomes
