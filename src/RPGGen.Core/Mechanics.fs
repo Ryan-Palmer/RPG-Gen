@@ -599,6 +599,142 @@ let dropForTheFallen (world: World) (input: string) (actions: PlannedAction list
     else
         []
 
+/// Why code refuses what the words give a downed party member to do in a fight (#115): their turn is a death save.
+let fallenReason = "down and unconscious, so they take no part this round"
+
+/// Words after a name that give no act: "Fenn remains unconscious", "Mira lies still".
+let private stillWords =
+    set [ "remains"; "remain"; "lies"; "lie"; "lays"; "lay"; "stays"; "stay"; "is"; "was"; "has"; "keeps" ]
+
+/// Where a clause may open: the text's or a sentence's start, a semicolon or comma, or a joining word.
+let private leadIn =
+    @"(?<lead>^\s*|[.!?]\s+|;\s*|,\s*(?:(?:while|and|but|as|then)\s+)?|\s+(?:while|and|but|as|then)\s+)"
+
+/// A character's name and its first word, longest first, as regex alternatives.
+let private nameAlternatives (character: Character) =
+    let first = character.Name.Split(' ', System.StringSplitOptions.RemoveEmptyEntries) |> Array.head
+
+    [ character.Name; first ]
+    |> List.distinct
+    |> List.map System.Text.RegularExpressions.Regex.Escape
+    |> String.concat "|"
+
+/// In a fight (#115): the clauses of the player's words that give a party member who cannot act something to do,
+/// as (member, start, end, sentence start), end exclusive. A clause opens where `leadIn` does, with the member's name
+/// as its subject and a word in lower case after it (not "Mira's", not "Mira," as an address, not a word in
+/// `stillWords`), outside quotes; it runs to the next clause that opens with another party member's name, or
+/// through the sentence's end. `sentence start`: the clause opens a sentence (it is cut with its full stop).
+let private fallenSpans (world: World) (input: string) =
+    let options =
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase
+        ||| System.Text.RegularExpressions.RegexOptions.CultureInvariant
+
+    let quotes = Cues.quotedSpans input
+    let quotedAt index = quotes |> List.exists (fun (start, finish) -> index >= start && index < finish)
+    let party = world.Party |> List.choose world.Characters.TryFind
+
+    let endOf (subject: Character) (from: int) =
+        let others =
+            party
+            |> List.filter (fun other -> other.Id <> subject.Id)
+            |> List.map nameAlternatives
+            |> String.concat "|"
+
+        let nextClause =
+            if others = "" then
+                None
+            else
+                let found =
+                    System.Text.RegularExpressions.Regex.Match(
+                        input.Substring from,
+                        $@"(?:;\s*|,\s*(?:(?:while|and|but|as|then)\s+)?|\s+(?:while|and|but|as|then)\s+)(?<other>{others})\s+[a-z]",
+                        options
+                    )
+
+                if found.Success then Some(from + found.Index, from + found.Groups["other"].Index) else None
+
+        let stop = System.Text.RegularExpressions.Regex.Match(input.Substring from, @"[.!?](?=\s|$)")
+
+        let sentenceEnd = if stop.Success then from + stop.Index + 1 else input.Length
+
+        match nextClause with
+        | Some(next, other) when next < sentenceEnd -> next, Some other
+        | _ -> sentenceEnd, None
+
+    party
+    |> List.filter (Sheet.canAct >> not)
+    |> List.collect (fun character ->
+        System.Text.RegularExpressions.Regex.Matches(
+            input,
+            leadIn + $@"(?<name>{nameAlternatives character})(?=\s+(?<word>[\w'’-]+))",
+            options
+        )
+        |> Seq.filter (fun found ->
+            let word = found.Groups["word"].Value
+            let name = found.Groups["name"]
+
+            not (quotedAt name.Index)
+            && System.Char.IsLower word[0]
+            && not (stillWords.Contains(word.ToLowerInvariant())))
+        |> Seq.map (fun found ->
+            let lead = found.Groups["lead"]
+            let opensSentence = lead.Index = 0 || lead.Value.TrimStart().Length > 0 && ".!?".Contains lead.Value[0]
+            let finish, nextName = endOf character (found.Groups["name"].Index + found.Groups["name"].Length)
+
+            if opensSentence then
+                // A clause that opens the sentence goes with the joining words up to the next member's name.
+                character.Id, found.Groups["name"].Index, defaultArg nextName finish, true
+            else
+                // Mid-sentence: cut the lead-in with the clause and keep the sentence's full stop.
+                let finish =
+                    if nextName.IsNone && finish > 0 && ".!?".Contains input[finish - 1] then finish - 1 else finish
+
+                character.Id, lead.Index, finish, false)
+        |> List.ofSeq)
+    |> List.sortBy (fun (_, start, _, _) -> start)
+
+/// The clauses (#115) of the player's words that give a party member who cannot act something to do, each with its
+/// member, in the order written.
+let fallenClauses (world: World) (input: string) =
+    fallenSpans world input
+    |> List.map (fun (id, start, finish, _) ->
+        let clause =
+            System.Text.RegularExpressions.Regex.Replace(
+                input.Substring(start, finish - start),
+                @"^[\s,;]*(?:(?:while|and|but|as|then)\s+)?|[\s,;]*(?:\s(?:while|and|but|as|then))?[\s,;]*$",
+                "",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase
+            )
+
+        id, clause)
+
+/// The player's words without those clauses (#115): what the Resolver and the Narrator get on a round page, so the
+/// words never hand them a downed member's act. The words unchanged when there are none.
+let withoutFallen (world: World) (input: string) =
+    match fallenSpans world input with
+    | [] -> input
+    | spans ->
+        spans
+        |> List.rev
+        |> List.fold (fun (text: string) (_, start, finish, _) -> text.Remove(start, finish - start)) input
+        |> fun text -> System.Text.RegularExpressions.Regex.Replace(text, @"\s{2,}", " ")
+        |> fun text -> System.Text.RegularExpressions.Regex.Replace(text, @"\s+([.!?,;])", "$1")
+        |> _.Trim()
+
+/// An order per party member whose act the words give though they cannot act (#115): Impossible with
+/// `fallenReason`, so the round records the refusal on the page after their lost turn (`Combat.roundAnswered`).
+let refuseTheFallen (world: World) (input: string) (actions: PlannedAction list) =
+    let refused =
+        fallenClauses world input
+        |> List.distinctBy fst
+        |> List.filter (fun (id, _) -> actions |> List.forall (fun action -> action.Actor <> id))
+        |> List.map (fun (id, clause) ->
+            { Actor = id
+              Intent = clause
+              Kind = Impossible fallenReason })
+
+    actions @ refused
+
 /// The roll check (8 Dec; DECISIONS): a separate call asks whether an Easy check needs a roll at all, and code
 /// drops the roll only when the model is sure in both option orders. These are the checks it may ask about:
 /// Easy skill or ability checks. Not saves (something happening to the character), not Stealth (whether anyone is

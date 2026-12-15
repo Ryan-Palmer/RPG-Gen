@@ -1060,7 +1060,8 @@ module Combat =
     /// Play one round: every combatant in the order at the round's start takes its turn in initiative order, against
     /// the world the turns before it left. A downed party member's turn is a death save (`Decide.deathSave`, from its
     /// own stream; Skipped "stable" once stable), even if they fell earlier this round. Anyone else Down, Dead or
-    /// unable to act at their turn is Skipped, never Refused. A combatant's
+    /// unable to act at their turn is Skipped; an Impossible order of theirs (the words gave a downed member an act, #115) is
+    /// Refused after it. A combatant's
     /// first order is its action; a second is Refused ("one action per round") after its turn; orders from anyone
     /// outside the order are Refused at the end. A foe that yielded, or anyone not here, is Skipped. When the whole
     /// party yields, the foes accept: their turns are Skipped and the round ends the fight Surrendered (no XP). Every die on a turn comes from the turn-taker's stream (`streamOf`;
@@ -1152,17 +1153,24 @@ module Combat =
                                 Dodgers = state.Dodgers.Remove combatant.Id }
                             |> stabilised
 
+                        // What the words gave a member who cannot act is refused after their lost turn (#115,
+                        // Mechanics.refuseTheFallen): the page records it, and no model reads it as done.
+                        let refuseImpossible (state: State) =
+                            match first |> List.tryFind (fun order -> order.Actor = combatant.Id) with
+                            | Some { Kind = Impossible reason } -> add state (Refused(combatant.Id, reason)) []
+                            | _ -> state
+
                         let afterTurn =
                             match state.Outcome.World.Characters.TryFind combatant.Id with
                             | None -> add state (Skipped(combatant.Id, "gone")) []
                             // A downed party member's turn is a death save (#26), even if they fell this round.
                             | Some character when DeathSaves.rolling character ->
                                 let roll, events = Decide.deathSave (streamOf combatant.Id) character
-                                add state roll events
+                                add state roll events |> refuseImpossible
                             | Some character when character.Kind = PlayerCharacter && character.Life = Down ->
-                                add state (Skipped(combatant.Id, "stable")) []
+                                add state (Skipped(combatant.Id, "stable")) [] |> refuseImpossible
                             | Some character when not (Sheet.canAct character) ->
-                                add state (Skipped(combatant.Id, lostTurn character)) []
+                                add state (Skipped(combatant.Id, lostTurn character)) [] |> refuseImpossible
                             | Some _ ->
                                 match outOfFight state.Outcome.World combatant with
                                 | Some reason -> add state (Skipped(combatant.Id, reason)) []

@@ -442,6 +442,30 @@ let private roundTests =
               Expect.equal (bram' outcome.World).DeathSaves (Some { Successes = 1; Failures = 0 }) "the tally kept"
           }
 
+          test "what the words give a downed member is refused after their death save, and nothing else moves (#115)" {
+              let current =
+                  arena
+                  |> withHp miraId 0
+                  |> update miraId (fun mira -> { mira with Life = Down })
+                  |> fighting [ foe wolfId 20 Close; party bramId 15; party miraId 10 ]
+
+              let orders =
+                  Mechanics.refuseTheFallen
+                      current
+                      "Mira slips round behind the wolves and stabs at one."
+                      [ dodge bramId ]
+
+              let outcome = freshRound (dice [ wolfId, [ 1; 1 ]; bramId, []; miraId, [ 12 ] ]) current orders
+
+              match outcome.Rolls |> List.filter (fun roll -> actorOf roll = Some miraId) with
+              | [ DeathSave(_, roll, _); Refused(_, reason) ] ->
+                  Expect.equal roll.Kept 12 "the turn is still the death save, from Mira's stream"
+                  Expect.equal reason Mechanics.fallenReason "the refusal says why"
+              | other -> failtestf "%A" other
+
+              Expect.equal (mira' outcome.World).Life Down "Mira stays down"
+          }
+
           test "a foe killed before its turn takes none; a member whose target fell attacks another" {
               let current =
                   arena

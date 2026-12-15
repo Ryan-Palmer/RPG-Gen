@@ -806,7 +806,7 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: stri
         let members = (Schema.Ids.forFight PartySide world fight).Members
 
         if members.IsEmpty then
-            return Ok [], None, []
+            return Ok(Mechanics.refuseTheFallen world input []), None, []
         else
             let _, schema, prompt = ordersRequest world fight slice input
             let! result, _, call = Llm.runJson<Orders.RoundOrders> engine.Orders "RoundOrders" schema prompt ct
@@ -825,7 +825,9 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: stri
                     |> Spellcasting.refuseMismatch world input
                     |> Jumps.refuseBeyond world input
                     |> Targets.refuseAbsent world slice input
-                    |> List.map (partyOnly world >> Mechanics.settleTrivial world))
+                    |> List.map (partyOnly world >> Mechanics.settleTrivial world)
+                    // What the words give a downed member to do is refused by code (#115).
+                    |> Mechanics.refuseTheFallen world input)
             with
             | Error error ->
                 span.Fail error
@@ -1437,7 +1439,12 @@ let turn
                     return
                         result
                         |> Result.map (fun actions ->
-                            biased actions, call |> Option.defaultValue commandCall, extra, input)
+                            // The Resolver and the Narrator get the words without what they give a downed
+                            // member to do (#115): code refused it, and the page records why.
+                            biased actions,
+                            call |> Option.defaultValue commandCall,
+                            extra,
+                            Mechanics.withoutFallen world0 input)
                 }
             | Some parsed, _ ->
                 span.Tag("rpggen.command", parsed |> Result.either Json.serialize id)
