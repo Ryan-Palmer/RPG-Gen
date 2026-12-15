@@ -320,6 +320,76 @@ let tests =
               Expect.isTrue (Notebook.needs after).Scene "so the plotter is asked again after the next page"
           }
 
+          test "a plotter that never answers costs only its words: the notebook as code moved it is recorded (#191)" {
+              let model = fake (fun agent _ -> if agent = "scenecheck" then yes else no) (Ok plan)
+              // Never answers, and does not listen to its token either.
+              let silent = TaskCompletionSource<Result<Plot.Plan, string>>().Task
+
+              let calls =
+                  { model.Calls with
+                      Plan = fun _ _ _ -> silent
+                      Scene = fun _ _ -> TaskCompletionSource<Result<Plot.NextScene, string>>().Task }
+
+              let pages = story (Some notebook) [ "We leave.", "They walk away for good." ]
+
+              let result =
+                  (Pipeline.plotStepWithin (System.TimeSpan.FromMilliseconds 50.0) calls pages CancellationToken.None)
+                      .WaitAsync(System.TimeSpan.FromSeconds 10.0)
+                      .GetAwaiter()
+                      .GetResult()
+
+              let after = Expect.wantSome result.Notebook "still recorded"
+              Expect.isNone after.Scene "the scene is closed, with none to replace it yet"
+              Expect.equal after.Clocks[0].Waited 1 "the clock still waited"
+              Expect.isSome result.Problem "the deadline is reported"
+          }
+
+          test "a call's own timeout (an HttpClient's) is a problem, not a cancellation (#191)" {
+              let model = fake (fun agent _ -> if agent = "scenecheck" then yes else no) (Ok plan)
+              let timedOut () = raise (TaskCanceledException "the request timed out")
+
+              let calls =
+                  { model.Calls with
+                      Plan = fun _ _ _ -> timedOut ()
+                      Scene = fun _ _ -> timedOut () }
+
+              let result =
+                  (Pipeline.plotStep
+                      calls
+                      (story (Some notebook) [ "We leave.", "They walk away for good." ])
+                      CancellationToken.None)
+                      .GetAwaiter()
+                      .GetResult()
+
+              let after = Expect.wantSome result.Notebook "still recorded"
+              Expect.equal after.Clocks[0].Waited 1 "the clock still waited"
+              Expect.isSome result.Problem "the timeout is reported"
+          }
+
+          test "the caller's own cancellation still cancels the step" {
+              let model = fake (fun _ _ -> no) (Ok plan)
+
+              let calls =
+                  { model.Calls with
+                      Plan =
+                          fun _ _ ct ->
+                              task {
+                                  do! Task.Delay(Timeout.Infinite, ct)
+                                  return Error "late"
+                              } }
+
+              use stop = new CancellationTokenSource(System.TimeSpan.FromMilliseconds 50.0)
+
+              let run () =
+                  (Pipeline.plotStepWithin (System.TimeSpan.FromSeconds 30.0) calls (story None []) stop.Token)
+                      .WaitAsync(System.TimeSpan.FromSeconds 10.0)
+                      .GetAwaiter()
+                      .GetResult()
+                  |> ignore
+
+              Expect.throwsT<System.OperationCanceledException> run "cancelled, not a problem"
+          }
+
           test "a question that throws answers no, and a plotter that throws is a problem, not a crash" {
               let throwing: Pipeline.Plotter =
                   { Odds = fun _ _ _ _ -> failwith "connection refused"

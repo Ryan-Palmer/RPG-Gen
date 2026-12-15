@@ -15,7 +15,9 @@ open RPGGen.Engine
 /// Move the notebook on after the last of the pages and record it.
 type Plotter = StoryHeader -> Page list -> Task<unit>
 
-/// How long one step may take (a few one-word questions and at most one plan), the server's own deadline.
+/// How long one step may take (a few one-word questions and at most one plan), the server's own deadline. The plan
+/// has its own, shorter one inside the step (Pipeline.planDeadline, #191), so a slow plotter still leaves the moved
+/// notebook to record.
 let deadline = TimeSpan.FromMinutes 3.0
 
 /// A plotter asking `calls` (the model, or a fake) and recording in `root`; `log` hears what went wrong.

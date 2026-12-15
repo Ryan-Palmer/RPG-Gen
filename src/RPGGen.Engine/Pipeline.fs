@@ -1892,9 +1892,11 @@ type PlotStep =
 /// 2. Code moves the notebook (Notebook.advance): no model, no dice.
 /// 3. If something is now missing (Notebook.needs: on the opening page, everything), the plotter writes it and code
 ///    keeps what it asked for (Notebook.merge). A plotter that fails costs nothing but its words: the notebook as code
-///    moved it is still recorded.
-/// After a round page only step 3 runs.
-let plotStep (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
+///    moved it is still recorded. So does one that is slow: the plan call has its own `planDeadline` (#191), and when
+///    it passes the step gives up on the plan, not the notebook.
+/// After a round page only step 3 runs. A call that times out on its own (an HttpClient's timeout) is a failure like
+/// any other; only `ct` cancels the step.
+let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
     task {
         match List.tryLast pages with
         | None -> return { Notebook = None; Problem = None }
@@ -1908,7 +1910,8 @@ let plotStep (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
                         let! odds = calls.Odds agent rule question ct
                         return accepted odds
                     with
-                    | :? OperationCanceledException -> return raise (OperationCanceledException ct)
+                    | :? OperationCanceledException when ct.IsCancellationRequested ->
+                        return raise (OperationCanceledException ct)
                     | _ -> return false
                 }
 
@@ -1985,21 +1988,34 @@ let plotStep (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
 
                         let! plan =
                             task {
-                                try
-                                    if wanted.Secret || wanted.Clock then
-                                        return! calls.Plan world prompt ct
-                                    else
-                                        let! next = calls.Scene prompt ct
+                                // The plan's own deadline (#191), inside the caller's: a plotter that never answers
+                                // (even one that ignores its token) is left behind, and the moved notebook is kept.
+                                use limit = CancellationTokenSource.CreateLinkedTokenSource ct
+                                limit.CancelAfter planDeadline
 
-                                        return
-                                            next
-                                            |> Result.map (fun (next: Plot.NextScene) ->
-                                                ({ Secrets = []
-                                                   Clocks = []
-                                                   Scene = next.Scene }
-                                                : Plot.Plan))
+                                try
+                                    let call =
+                                        if wanted.Secret || wanted.Clock then
+                                            calls.Plan world prompt limit.Token
+                                        else
+                                            task {
+                                                let! next = calls.Scene prompt limit.Token
+
+                                                return
+                                                    next
+                                                    |> Result.map (fun (next: Plot.NextScene) ->
+                                                        ({ Secrets = []
+                                                           Clocks = []
+                                                           Scene = next.Scene }
+                                                        : Plot.Plan))
+                                            }
+
+                                    return! call.WaitAsync limit.Token
                                 with
-                                | :? OperationCanceledException -> return raise (OperationCanceledException ct)
+                                | :? OperationCanceledException when ct.IsCancellationRequested ->
+                                    return raise (OperationCanceledException ct)
+                                | :? OperationCanceledException when limit.IsCancellationRequested ->
+                                    return Error $"no plan within {planDeadline.TotalSeconds} s"
                                 | error -> return Error $"transport: {error.Message}"
                             }
 
@@ -2031,3 +2047,11 @@ let plotStep (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
                 { Notebook = (if planned = before then None else Some planned)
                   Problem = problem }
     }
+
+/// How long the plotter may take to write its plan (#191): well inside the server's own deadline for the whole step
+/// (Plots.deadline, 3 minutes), so a slow plotter still leaves time to record the moved notebook. Plot steps take
+/// p95 2.6 s (docs/design/dm-notebook.md).
+let planDeadline = TimeSpan.FromMinutes 1.0
+
+/// The plot step with the plotter's usual deadline (`planDeadline`).
+let plotStep calls pages ct = plotStepWithin planDeadline calls pages ct
