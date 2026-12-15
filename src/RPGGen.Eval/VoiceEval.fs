@@ -388,11 +388,7 @@ type Scorecard =
         Unscored: Unscored list
     }
 
-let private median (values: float list) =
-    match List.sort values with
-    | [] -> None
-    | sorted when sorted.Length % 2 = 1 -> Some sorted[sorted.Length / 2]
-    | sorted -> Some((sorted[sorted.Length / 2 - 1] + sorted[sorted.Length / 2]) / 2.0)
+let private median (values: float list) = if values.IsEmpty then None else Some(Stats.median values)
 
 let summarise (scores: PageScore list) : Summary =
     let words = scores |> List.sumBy _.Words
@@ -550,11 +546,7 @@ let run (repoRoot: string) (storyFolder: string) (address: Uri) (out: string opt
                 let output =
                     out
                     |> Option.defaultValue (
-                        Path.Combine(
-                            RunsRoot.folder repoRoot,
-                            $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-voice-{id}""",
-                            "scorecard.json"
-                        )
+                        Path.Combine(RunsRoot.folder repoRoot, $"""{RunsRoot.stamp ()}-voice-{id}""", "scorecard.json")
                     )
 
                 Directory.CreateDirectory(

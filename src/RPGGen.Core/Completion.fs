@@ -17,15 +17,7 @@ let threshold = 0.8
 
 /// NO in every order, by at least the threshold (normalised over YES and NO, which must hold at least half the
 /// mass). Any missing odds let the completion stand.
-let notMet (odds: Map<string, float> option list) =
-    let noShare (answers: Map<string, float>) =
-        let get answer = answers.TryFind answer |> Option.defaultValue 0.0
-        let mass = get "YES" + get "NO"
-        if mass < 0.5 then None else Some(get "NO" / mass)
-
-    match odds |> List.map (Option.bind noShare) |> List.sequenceOptionM with
-    | Some(_ :: _ as shares) -> shares |> List.forall (fun share -> share >= threshold)
-    | _ -> false
+let notMet (odds: Map<string, float> option list) = Odds.allAtLeast threshold [ "YES"; "NO" ] "NO" odds
 
 /// The completion turned into a progress note: the quest stays open.
 let keepOpen (op: Op) =

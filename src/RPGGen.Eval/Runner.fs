@@ -677,7 +677,7 @@ let rescore (folder: string) (output: string) =
 
         let rescored =
             {| RunId = Path.GetFileName(Path.TrimEndingDirectorySeparator folder)
-               Rescored = DateTime.Now.ToString("yyyyMMdd-HHmmss")
+               Rescored = RunsRoot.stamp ()
                GitCommit = BuildStamp.current.Commit
                Overall = overall runs
                ByScenario =
@@ -864,7 +864,7 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
                 Notebook = arm.Notebook
                 FailForward = arm.FailForward }
 
-        let stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss")
+        let stamp = RunsRoot.stamp ()
         let runId = $"{stamp}-{label}"
         let folder = Path.Combine(RunsRoot.folder root, runId)
         Directory.CreateDirectory folder |> ignore
