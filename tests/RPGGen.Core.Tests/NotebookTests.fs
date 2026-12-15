@@ -665,6 +665,25 @@ let tests =
               Expect.equal kept.Scene notebook.Scene "an empty question leaves the scene as it was"
           }
 
+          test "a drafted scene that asks the closed question again is dropped (#201)" {
+              let onlyScene: Notebook.Needs =
+                  { Scene = true
+                    Secret = false
+                    Clock = false }
+
+              let closed question =
+                  { notebook with
+                      Scene = None
+                      Pending = [ SceneOver question; Meanwhile "the hull shifts" ] }
+
+              let again = Notebook.merge world 5 onlyScene plan (closed "can the party get up to the cave")
+              Expect.isNone again.Scene "the same words, whatever the case and the marks: no scene this page"
+              Expect.isTrue (Notebook.needs again).Scene "so the next step asks the plotter again"
+
+              let other = Notebook.merge world 5 onlyScene plan (closed "Will the tide cut them off?")
+              Expect.equal (other.Scene |> Option.map _.Began) (Some 5) "another question is kept"
+          }
+
           test "drafts that code cannot use are dropped" {
               let onMira: Plot.Secret =
                   { Truth = "Mira is the heir"

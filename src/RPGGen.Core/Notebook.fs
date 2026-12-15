@@ -660,8 +660,26 @@ module Notebook =
                   Endings = tidyAll draft.Endings |> List.truncate maxEndings
                   Began = number }
 
+    /// A question's letters and digits, lower case: two questions with the same words are the same question.
+    let private wordsOf (question: string) =
+        question.ToLowerInvariant().Split([| ' ' |], System.StringSplitOptions.RemoveEmptyEntries)
+        |> Array.map (String.filter System.Char.IsLetterOrDigit)
+        |> Array.filter (fun word -> word <> "")
+        |> Array.toList
+
+    /// The drafted scene asks again the question of the scene that this step has just closed (#201: the plotter
+    /// did so in 17 of 152 drafts, and the Resolver then played the finished event a second time).
+    let private closedAgain (notebook: DmNotebook) (scene: Scene) =
+        notebook.Pending
+        |> List.exists (fun note ->
+            match note with
+            | SceneOver question -> wordsOf question = wordsOf scene.Question
+            | Meanwhile _
+            | Complication _ -> false)
+
     /// The notebook with the plan's drafts that `wanted` asks for and that pass code's checks, written after page
-    /// `number`. Anything not asked for is dropped: the plotter never rewrites what is still in play.
+    /// `number`. Anything not asked for is dropped: the plotter never rewrites what is still in play. A drafted scene
+    /// that repeats the question just closed is dropped too: no scene until the next step drafts one.
     let merge (world: World) (number: int) (wanted: Needs) (plan: Plot.Plan) (notebook: DmNotebook) : DmNotebook =
         let secrets =
             if wanted.Secret then
@@ -690,4 +708,10 @@ module Notebook =
             Secrets = notebook.Secrets @ secrets
             Clocks = notebook.Clocks @ List.map fst clocks
             Agendas = agendas
-            Scene = if wanted.Scene then sceneOf number plan.Scene |> Option.orElse notebook.Scene else notebook.Scene }
+            Scene =
+                if wanted.Scene then
+                    sceneOf number plan.Scene
+                    |> Option.filter (closedAgain notebook >> not)
+                    |> Option.orElse notebook.Scene
+                else
+                    notebook.Scene }
