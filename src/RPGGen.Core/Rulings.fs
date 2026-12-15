@@ -566,9 +566,12 @@ let fitThreshold = 0.8
 let fitKept (odds: Map<string, float> option list) =
     odds |> List.exists Option.isNone || verdict fitThreshold [ "YES"; "NO" ] odds = Some "YES"
 
-/// The reason on an AddCondition that the fit question refused, with the way out.
+/// The reason on an AddCondition that the fit question refused, with the way out. Revised once after the smoke run
+/// (docs/design/dm-notebook.md, "Round 5"): the first words ("say in the beat what happens to them, and give a
+/// condition only when the beat shows it") were read as leave to drop the price: 14 of 25 repairs asked for no
+/// condition at all.
 let fitReason =
-    "the beat does not leave them in this condition: say in the beat what happens to them, and give a condition only when the beat shows it"
+    "the beat does not show them in this condition. Write the beat again so that it tells plainly what the failure does to them, and give the condition that the new beat shows. Leaving the price out is not a fix"
 
 /// The first answer's conditions that the fit question refused (`unfit`, ops of `ops`) are rejections: the repair
 /// pass writes the page again, so that the beat tells the price that the ops record. A silent drop would leave half

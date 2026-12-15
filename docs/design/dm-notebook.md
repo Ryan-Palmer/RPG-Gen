@@ -856,8 +856,22 @@ any counted run. The fit question is not revised.
   for a revision was 1 in 4), all 5 of them position pages. All 12 step pages record the step and a condition.
   Conditions kept: 21, 3 of them repeats. Nothing destroyed; no fight. The price shows already:
   `OpRejectionFirst` 26.4% and `RepairRate` 46.7% on this run (round 4's passive run: 7.6% and 19.3%), and the
-  whole-page p50 is 7.0 s on a cost page against 4.7 s on the other turn pages. The counted arms run on the
-  commit that records this.
+  whole-page p50 is 7.0 s on a cost page against 4.7 s on the other turn pages. That run was started before the
+  coordinating session gave the GPU, and may have played over another session's runs; its counts stand, its
+  seconds may not.
+- **Second smoke run `20261215-225651-r5-smoke2` (build e1b0d9f: v2 6f7b116 merged in, as asked; not counted):
+  the rule is not met, so the one revision is made.** No turn failure. 38 cost pages (12 steps, 20 positions, 6
+  gear). **Bare pages: 14 of 32 price pages (44%; the limit was 1 in 4)**, 12 of them position pages. The
+  question refused 30 conditions in first answers (on 25 pages) and dropped 22 from repairs (on 18 pages). What
+  the repairs did on those 25 pages: 14 kept answers ask for no condition at all, and others repeat the refused
+  condition over the same kind of beat. The reason's words ("say in the beat what happens to them, and give a
+  condition only when the beat shows it") were read as leave to drop the price. The two smoke runs differ a lot
+  (18% and 44% bare on 3 stories each), so mark 11 is noisy on small runs.
+- **The one revision (before any counted run): the reason's words only.** Now: "the beat does not show them in
+  this condition. Write the beat again so that it tells plainly what the failure does to them, and give the
+  condition that the new beat shows. Leaving the price out is not a fix". Nothing else changed: not the fit
+  question, not its threshold, not the cost notes, not the marks. A third smoke run checks it (as round 4's second
+  one did); no further revision follows whatever it shows.
 
 **The hand reads.** Round 4's rule, word for word (two verdicts; above), and round 4's reader: a fresh agent
 given the rule and the page prints only, whose verdicts are the gate. The builder reads the same pages before it
