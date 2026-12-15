@@ -849,6 +849,16 @@ allowed after it, and only to the reason's words (`Rulings.fitReason`).** It is 
 smoke run's price pages are bare, or if the repairs leave the page without the step. It is recorded here before
 any counted run. The fit question is not revised.
 
+- **Smoke run `20261215-224648-r5-smoke` (build f6142ff, not counted): the rule is met, so no revision.** No turn
+  failure in 45 pages. 33 cost pages (12 steps, 16 positions, 5 gear). The question was asked about 58
+  conditions; it refused 21 in first answers (on 18 pages) and dropped 13 from repairs (on 10 pages). 21 of the 33
+  cost pages were repaired, and none of the 12 other turn pages. Bare pages: 5 of 28 price pages (18%; the limit
+  for a revision was 1 in 4), all 5 of them position pages. All 12 step pages record the step and a condition.
+  Conditions kept: 21, 3 of them repeats. Nothing destroyed; no fight. The price shows already:
+  `OpRejectionFirst` 26.4% and `RepairRate` 46.7% on this run (round 4's passive run: 7.6% and 19.3%), and the
+  whole-page p50 is 7.0 s on a cost page against 4.7 s on the other turn pages. The counted arms run on the
+  commit that records this.
+
 **The hand reads.** Round 4's rule, word for word (two verdicts; above), and round 4's reader: a fresh agent
 given the rule and the page prints only, whose verdicts are the gate. The builder reads the same pages before it
 sees the reader's verdicts; differences are listed.
