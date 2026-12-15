@@ -130,10 +130,7 @@ let private lastNamed (character: Character) (text: string) =
     :: (character.Name.ToLowerInvariant().Split(' ')
         |> Array.filter (fun word -> word.Length >= 3)
         |> List.ofArray)
-    |> List.choose (fun word ->
-        Regex.Matches(lower, @"(?<![a-z0-9-])" + Regex.Escape word + @"(?![a-z0-9-])")
-        |> Seq.tryLast
-        |> Option.map _.Index)
+    |> List.choose (fun word -> Regex.Matches(lower, Cues.wordPattern word) |> Seq.tryLast |> Option.map _.Index)
     |> List.sortDescending
     |> List.tryHead
 

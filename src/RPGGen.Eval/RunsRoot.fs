@@ -51,3 +51,12 @@ let find (repoRoot: string) (run: string) =
     let here = Path.Combine(local repoRoot, run)
 
     if Directory.Exists shared || not (Directory.Exists here) then shared else here
+
+/// The time stamp that starts a run's name and its report timestamps.
+let stamp () = DateTime.Now.ToString("yyyyMMdd-HHmmss")
+
+/// A new run's name: the time stamp, then the label.
+let runId (label: string) = $"{stamp ()}-{label}"
+
+/// A run named on the command line: a folder that exists as given, else the run by name (`find`).
+let resolve (repoRoot: string) (run: string) = if Directory.Exists run then run else find repoRoot run

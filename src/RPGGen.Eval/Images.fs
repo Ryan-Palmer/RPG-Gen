@@ -32,13 +32,7 @@ let manifestFile = "images-run.json"
 
 /// A frozen set file (lines of a run's pages.jsonl) -> (scenario, seed, pages in order), by scenario name.
 let readSet (path: string) =
-    File.ReadAllLines path
-    |> Array.toList
-    |> List.filter (fun line -> line.Trim() <> "")
-    |> List.mapi (fun index line ->
-        Json.deserialize<Runner.SavedPage> line
-        |> Result.mapError (sprintf "%s line %d: %s" path (index + 1)))
-    |> List.sequenceResultM
+    Jsonl.read<Runner.SavedPage> path
     |> Result.map (fun lines ->
         lines
         |> List.groupBy (fun line -> line.Scenario, line.Seed)
@@ -118,16 +112,7 @@ let source (path: string) : Result<Source, string> =
     else
         Error $"{path} is neither an images run (no {manifestFile}) nor a story folder (no story.json)"
 
-let private readLines<'T> (path: string) =
-    if File.Exists path then
-        File.ReadAllLines path
-        |> Array.toList
-        |> List.filter (fun line -> line.Trim() <> "")
-        |> List.mapi (fun index line ->
-            Json.deserialize<'T> line |> Result.mapError (sprintf "%s line %d: %s" path (index + 1)))
-        |> List.sequenceResultM
-    else
-        Ok []
+let private readLines<'T> (path: string) = if File.Exists path then Jsonl.read<'T> path else Ok []
 
 let drawnFile (folder: string) = Path.Combine(folder, "drawn.jsonl")
 
@@ -145,8 +130,6 @@ let readDrawn (folder: string) = readLines<ImageSheets.Drawn>(drawnFile folder)
 let readJudged (folder: string) (name: string option) =
     readLines<Vision.Judged>(judgedFile folder name)
     |> Result.map (List.filter (_.Question >> Vision.onChecklist))
-
-let private appendLine (path: string) (value: 'T) = File.AppendAllText(path, Json.serialize value + "\n")
 
 let private hasImage (root: Store.StoriesRoot) (story: string) (relative: string) =
     File.Exists(Path.Combine(Store.folder root story, relative.Replace('/', Path.DirectorySeparatorChar)))
@@ -271,7 +254,7 @@ let draw
             eprintfn "no scenario of set %s matches %A" set scenarios
             return 2
         | Ok(stories, pagesWanted) ->
-            let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
+            let runId = RunsRoot.runId label
             let folder = Path.Combine(RunsRoot.folder repoRoot, runId)
             let root = Store.StoriesRoot(Path.Combine(folder, "stories"))
             Directory.CreateDirectory(Path.Combine(folder, "stories")) |> ignore
@@ -350,7 +333,7 @@ let draw
                                                   GpuAfter = None
                                                   Error = Some error }
 
-                                        appendLine (drawnFile folder) line
+                                        Jsonl.append (drawnFile folder) line
 
                                         let timings =
                                             line.Timings
@@ -570,7 +553,7 @@ let judge
                             question
                             CancellationToken.None)
                     (fun index line ->
-                        appendLine output line
+                        Jsonl.append output line
 
                         if (index + 1) % 100 = 0 || index + 1 = questions.Length then
                             printfn
@@ -628,12 +611,10 @@ let judge
 
 // ---------- Compare ----------
 
-let private runFolder (repoRoot: string) (run: string) =
-    if Directory.Exists run then run else RunsRoot.find repoRoot run
-
 /// `images compare <base>[,<base>] <new>`: passes gained and lost question by question, and the call per class.
 let compare (repoRoot: string) (baseRuns: string) (newRun: string) (judgedName: string option) =
-    let load (run: string) = readJudged (runFolder repoRoot run) judgedName |> Result.map (fun judged -> run, judged)
+    let load (run: string) =
+        readJudged (RunsRoot.resolve repoRoot run) judgedName |> Result.map (fun judged -> run, judged)
 
     let loaded =
         result {
@@ -709,7 +690,7 @@ let calibrate (repoRoot: string) (run: string) (judgedName: string option) =
                 not (File.Exists path)
                 |> Result.requireTrue $"{path} exists (it is frozen; remove it in a commit of its own to start again)"
 
-            let! source = source (runFolder repoRoot run)
+            let! source = source (RunsRoot.resolve repoRoot run)
             let! judged = readJudged source.Folder judgedName
             do! (not judged.IsEmpty) |> Result.requireTrue "the run has not been judged"
             let items = Vision.calibrationSample source.RunId (Vision.majorities judged)
@@ -746,7 +727,7 @@ let calibrate (repoRoot: string) (run: string) (judgedName: string option) =
 let calibrationReport (repoRoot: string) (run: string) (judgedName: string option) (threshold: float option) =
     let report =
         result {
-            let! source = source (runFolder repoRoot run)
+            let! source = source (RunsRoot.resolve repoRoot run)
             let! judged = readJudged source.Folder judgedName
             do! (not judged.IsEmpty) |> Result.requireTrue "the run has not been judged"
             let! all = readCalibration repoRoot
