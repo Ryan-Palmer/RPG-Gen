@@ -3,6 +3,8 @@ Run: evals/runs/20261213-155846-r4-new (passive, notebook + fail forward, build 
 Rule: docs/design/dm-notebook.md section 7 "Round 4", "The hand reads" (two verdicts, YES or NO).
 The gate reader: a fresh agent (Opus), one for each mark, given the rule sheet and the page prints and nothing else.
 Its verdicts are the gate. The session that built the round read the same pages; differences are listed.
+The builder is not blind: it knew the arm and the round. It formed its verdicts before the readers reported and
+wrote them down after.
 Page prints: `dotnet fsi .run/r4.fsx costs 20261213-155846-r4-new read` (mark 1) and `... steps` (mark 2).
 
 == MARK 1: 20 pages that carry a cost (7 bell, 7 compass, 6 greyhollow; seeds take turns). Fresh reader.

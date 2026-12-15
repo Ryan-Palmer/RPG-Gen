@@ -23,6 +23,7 @@ let private farPage number (beat: string) : Page =
       ChapterTitle = None
       Chronicle = None
       Plotted = None
+      Cost = None
       Cast = None
       FirstOps = None
       FirstRejected = None
