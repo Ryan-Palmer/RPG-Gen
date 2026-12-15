@@ -889,17 +889,18 @@ are noisy, not their text):
 - Reading: the question finds a downed member attacking, but not speaking or a failed attempt, and the set held
   only one such item; the facts-only rewrite drops misses.
 - Deleted (Ryan, 15 Dec): the question, its switch, `RPGGen.Eval downed` and `run --downed-check` (4dec508). The
-  frozen set stays as the hand-labelled baseline. The fix is at the source instead: code cuts from the words what
-  they give a member who cannot act, and refuses it on the page (`Mechanics.fallenClauses`, `withoutFallen`,
-  `refuseTheFallen`; DECISIONS 15 Dec). To measure it: `run combat --seeds 3`, every downed page read by the rule
-  above, against `-115-off`'s 3 of 20.
+  frozen set stays as the hand-labelled baseline. The fix is at the source instead (DECISIONS 15 Dec): on a round
+  page the Resolver and the Narrator read the party's orders as played (`Commands.roundSaid`), never the player's
+  words, and any order of a party member who could not act as the round began is refused on the page and kept from
+  the Resolver (`Mechanics.hideFallen`). A first version cut clauses from the words with regexes (f9fe865); it was
+  replaced before any run (dfeac82).
 
-Pass mark for the source fix (written 15 Dec, before any run with it): `run combat --seeds 3` in play mode, every
-round page with a party member down all round read by the rule above. Passes when at most 1 of them has the member
-act (head `20261215-223017-115-off`: 3 of 20), every round page whose words were cut records the refusal
-(`Refused` for that member), no read page contradicts its dice, `TurnFailures` is at most 1 (head 0), and
-`OpRejectionFirst` is inside head's interval (7/41, 8.5% to 31.3%). Known gaps, not scored: a later sentence that carries the act by a pronoun ("Mira wakes. She
-stabs ...") is not cut, and round 1 goes through the exploration Interpreter, so its words are not cut.
+Pass mark for the source fix (written 15 Dec, before any run with it; restated for the orders design, still before
+any run): `run combat --seeds 3` in play mode, every round page with a party member down all round read by the rule
+above. Passes when at most 1 of them has the member act (head `20261215-223017-115-off`: 3 of 20), every order of a
+member who could not act as the round began is `Refused` on the page, no read page contradicts its dice,
+`TurnFailures` is at most 1 (head 0), and `OpRejectionFirst` is inside head's interval (7/41, 8.5% to 31.3%). Also
+read: every round page's narration against its orders, for what the player's words carried that the orders lost.
 
 `ImpossibleAccepted` is on the orders set (above). The Resolver set's `xp` label already counts `XpGained` from the
 mechanics' events and from the ops. Whether it sees 5a's fight XP depends on where 5a awards it. If 5a awards it
