@@ -460,7 +460,7 @@ let private roundTests =
               match outcome.Rolls |> List.filter (fun roll -> actorOf roll = Some miraId) with
               | [ DeathSave(_, roll, _); Refused(_, reason) ] ->
                   Expect.equal roll.Kept 12 "the turn is still the death save, from Mira's stream"
-                  Expect.equal reason Mechanics.fallenReason "the refusal says why"
+                  Expect.equal reason (Mechanics.fallenReason (mira' current)) "the refusal says why"
               | other -> failtestf "%A" other
 
               Expect.equal (mira' outcome.World).Life Down "Mira stays down"

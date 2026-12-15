@@ -825,15 +825,15 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: stri
                     |> Spellcasting.refuseMismatch world input
                     |> Jumps.refuseBeyond world input
                     |> Targets.refuseAbsent world slice input
-                    |> List.map (partyOnly world >> Mechanics.settleTrivial world)
-                    // What the words give a downed member to do is refused by code (#115).
-                    |> Mechanics.refuseTheFallen world input)
+                    |> List.map (partyOnly world >> Mechanics.settleTrivial world))
             with
             | Error error ->
                 span.Fail error
                 return Error error, Some call, []
             | Ok actions ->
                 let! checkedActions, objectCalls = checkObjects engine world input actions ct
+                // What the words give a member who cannot act is refused by code (#115), after every check.
+                let checkedActions = Mechanics.refuseTheFallen world input checkedActions
                 span.Tag("rpggen.actions", Json.serialize checkedActions)
                 return Ok checkedActions, Some call, objectCalls
     }
@@ -1190,7 +1190,14 @@ let private resolveWith
         emit (Stage "resolving")
         use span = Telemetry.span "resolve"
         let slice1 = Prompts.stateSlice mechanics.World pages
-        let rollText = Prompts.rolls mechanics.World mechanics.Rolls
+        // A round's refused orders of members who could not act, and their refusals, are the page's, not the
+        // Resolver's (#115): it would read them as tries.
+        let shownActions, shownRolls =
+            match fight with
+            | Some _ -> Mechanics.hideFallen world0 actions mechanics.Rolls
+            | None -> actions, mechanics.Rolls
+
+        let rollText = Prompts.rolls mechanics.World shownRolls
         let mechanicsFacts = Prompts.facts world0 mechanics.World mechanics.Events
 
         let note =
@@ -1208,7 +1215,7 @@ let private resolveWith
                 + (if engine.FailForward then Prompts.failNote world0.Party pages mechanics.Rolls else "")
 
         let prompt =
-            Prompts.resolveUser slice1 input actions rollText mechanicsFacts
+            Prompts.resolveUser slice1 input shownActions rollText mechanicsFacts
             + Prompts.questNote mechanics.World
             + note
             + pacing

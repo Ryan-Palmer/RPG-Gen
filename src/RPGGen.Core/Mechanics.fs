@@ -599,8 +599,12 @@ let dropForTheFallen (world: World) (input: string) (actions: PlannedAction list
     else
         []
 
-/// Why code refuses what the words give a downed party member to do in a fight (#115): their turn is a death save.
-let fallenReason = "down and unconscious, so they take no part this round"
+/// Why code refuses what the words give a party member who cannot act in a fight (#115), from their state.
+let fallenReason (character: Character) =
+    match character.Life with
+    | Down -> "down and unconscious, so they take no part this round"
+    | Dead -> "dead"
+    | Alive -> "unable to act this round"
 
 /// Words after a name that give no act: "Fenn remains unconscious", "Mira lies still".
 let private stillWords =
@@ -728,12 +732,32 @@ let refuseTheFallen (world: World) (input: string) (actions: PlannedAction list)
         fallenClauses world input
         |> List.distinctBy fst
         |> List.filter (fun (id, _) -> actions |> List.forall (fun action -> action.Actor <> id))
-        |> List.map (fun (id, clause) ->
-            { Actor = id
-              Intent = clause
-              Kind = Impossible fallenReason })
+        |> List.choose (fun (id, clause) ->
+            world.Characters.TryFind id
+            |> Option.map (fun character ->
+                { Actor = id
+                  Intent = clause
+                  Kind = Impossible(fallenReason character) }))
 
     actions @ refused
+
+/// What the Resolver is shown of a round (#115): without the refused orders of members who could not act as it began,
+/// nor their refusals, so neither the words nor "cannot do this" tell it they tried. The page keeps both.
+let hideFallen (world: World) (actions: PlannedAction list) (rolls: RollResult list) =
+    let fallen =
+        actions
+        |> List.filter (fun action ->
+            action.Kind.IsImpossible
+            && world.Characters.TryFind action.Actor |> Option.exists (Sheet.canAct >> not))
+        |> List.map _.Actor
+        |> Set.ofList
+
+    actions
+    |> List.filter (fun action -> not (fallen.Contains action.Actor && action.Kind.IsImpossible)),
+    rolls
+    |> List.filter (function
+        | Refused(id, _) -> not (fallen.Contains id)
+        | _ -> true)
 
 /// The roll check (8 Dec; DECISIONS): a separate call asks whether an Easy check needs a roll at all, and code
 /// drops the roll only when the model is sure in both option orders. These are the checks it may ask about:

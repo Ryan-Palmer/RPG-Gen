@@ -420,7 +420,10 @@ let tests =
               | [ { Actor = actor
                     Intent = intent
                     Kind = Impossible reason } ] ->
-                  Expect.equal (actor, intent, reason) (miraId, "Mira stabs", Mechanics.fallenReason) "refused"
+                  Expect.equal
+                      (actor, intent, reason)
+                      (miraId, "Mira stabs", Mechanics.fallenReason (mira' miraDown))
+                      "refused"
               | other -> failtestf "%A" other
           }
 
