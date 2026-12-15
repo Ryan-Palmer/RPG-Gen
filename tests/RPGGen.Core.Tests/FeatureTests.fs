@@ -864,6 +864,74 @@ let hooks =
               Expect.isNone (Decide.tacticalMind (Rng.fixedRolls []) level2 save) "saves are not ability checks"
           }
 
+          test
+              "Tactical Mind adds 1d10 to the actor's side of a lost contest, spending Second Wind only if it then wins" {
+              let bram = bram' level2
+              let mira = who "mira" level2
+
+              let lost =
+                  Checks.contest
+                      (Rng.fixedRolls [ 2; 12 ])
+                      level2
+                      bram
+                      (SkillCheck Athletics)
+                      mira
+                      (SkillCheck Athletics)
+
+              let gap =
+                  match lost with
+                  | Contested(_, mine, _, theirs, false) -> theirs.Total - mine.Total
+                  | other -> failtestf "expected a lost contest, got %A" other
+
+              Expect.isLessThan gap 10 "the d10 can turn it"
+
+              match Decide.tacticalMindContest (Rng.fixedRolls [ gap + 1 ]) level2 (SkillCheck Athletics) lost with
+              | Some(Contested(_, _, _, _, true), [ ResourceSet(_, pool, 1) ]) ->
+                  Expect.equal pool Features.Pools.secondWind "spent"
+              | other -> failtestf "expected the contest won and a use spent, got %A" other
+
+              // A tie is not a win: the actor must beat the opponent.
+              match Decide.tacticalMindContest (Rng.fixedRolls [ gap ]) level2 (SkillCheck Athletics) lost with
+              | Some(unchanged, []) -> Expect.equal unchanged lost "the original contest, the use kept"
+              | other -> failtestf "expected the contest kept, got %A" other
+
+              Expect.isNone
+                  (Decide.tacticalMindContest (Rng.fixedRolls []) party (SkillCheck Athletics) lost)
+                  "level 1 has none"
+
+              Expect.isNone
+                  (Decide.tacticalMindContest (Rng.fixedRolls []) level2 (SavingThrow Strength) lost)
+                  "a save is not an ability check"
+
+              let won =
+                  Checks.contest
+                      (Rng.fixedRolls [ 20; 1 ])
+                      level2
+                      bram
+                      (SkillCheck Athletics)
+                      mira
+                      (SkillCheck Athletics)
+
+              Expect.isNone
+                  (Decide.tacticalMindContest (Rng.fixedRolls []) level2 (SkillCheck Athletics) won)
+                  "a won contest"
+          }
+
+          test "Uncanny Metabolism at full HP regains the Focus, spends the use and heals nothing" {
+              let spent = set [ ResourceSet(id "kai", Features.Pools.focusPoints, 0) ] level2
+              let events = Decide.uncannyMetabolism (Rng.fixedRolls [ 2 ]) spent (id "kai")
+              let after = set events spent
+              Expect.equal (uses "kai" Features.Pools.focusPoints after) 2 "Focus back"
+              Expect.equal (uses "kai" Features.Pools.uncannyMetabolism after) 0 "the use is spent"
+
+              Expect.isEmpty
+                  (events
+                   |> List.filter (function
+                       | Healed _ -> true
+                       | _ -> false))
+                  "no Healed event at full HP"
+          }
+
           test "Uncanny Metabolism on Initiative regains the Focus and heals Martial Arts die + Monk level, once" {
               Expect.isEmpty
                   (Decide.uncannyMetabolism (Rng.fixedRolls []) level2 (id "kai"))

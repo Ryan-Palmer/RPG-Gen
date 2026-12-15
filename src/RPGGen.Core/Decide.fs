@@ -2220,6 +2220,36 @@ let tacticalMind (rng: Rng) (world: World) (roll: RollResult) =
             | _ -> None)
     | _ -> None
 
+/// Tactical Mind in a contest (a shove, a grapple): the actor's side is an ability check, so a lost contest can add
+/// 1d10 to the actor's d20. A win by the new total (the actor must beat the opponent) spends the Second Wind use, and
+/// the contest is shown with the boosted roll; a loss keeps the original contest and the use. None, with no dice drawn,
+/// when the contest was won, the actor lacks the feature or a use, or the actor fails automatically.
+let tacticalMindContest (rng: Rng) (world: World) (kind: CheckKind) (contest: RollResult) =
+    match kind, contest with
+    | (SkillCheck _ | AbilityCheck _), Contested(actor, actorRoll, opponent, opposingRoll, false) ->
+        world.Characters.TryFind actor
+        |> Option.filter (fun fighter ->
+            Sheet.hasFeature fighter Features.TacticalMind && not (Checks.autoFail fighter kind))
+        |> Option.bind (fun fighter ->
+            match fighter.Resources.TryFind Features.Pools.secondWind with
+            | Some uses when uses.Current > 0 && actorRoll.Total <= opposingRoll.Total ->
+                let _, rolled = Rng.roll rng (Dice.d 1 10)
+
+                let raised =
+                    { actorRoll with
+                        Modifier = actorRoll.Modifier + rolled
+                        Total = actorRoll.Total + rolled }
+
+                if raised.Total > opposingRoll.Total then
+                    Some(
+                        Contested(actor, raised, opponent, opposingRoll, true),
+                        [ ResourceSet(actor, Features.Pools.secondWind, uses.Current - 1) ]
+                    )
+                else
+                    Some(contest, [])
+            | _ -> None)
+    | _ -> None
+
 /// Uncanny Metabolism (Monk 2), when the Monk rolls Initiative: "regain all expended Focus Points ... roll your Martial
 /// Arts die, and regain a number of Hit Points equal to your Monk level plus the number rolled", once per Long Rest.
 /// Code uses it when a Focus Point is spent (`Combat.atInitiative`). No events, and no dice drawn, otherwise.
@@ -2234,6 +2264,8 @@ let uncannyMetabolism (rng: Rng) (world: World) (who: CharacterId) =
 
             [ ResourceSet(who, Features.Pools.uncannyMetabolism, uses.Current - 1)
               ResourceSet(who, Features.Pools.focusPoints, focus.Max)
-              yield! heal monk rolled ]
+              // The use is spent either way; at full HP nothing heals, so no Healed event tells of it.
+              if monk.Hp.Current < monk.Hp.Max then
+                  yield! heal monk rolled ]
         | _ -> []
     | _ -> []
