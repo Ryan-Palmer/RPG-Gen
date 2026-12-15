@@ -560,7 +560,11 @@ module Notebook =
             let scene, over =
                 match marked.Scene with
                 | Some scene when answers.SceneAnswered -> None, [ SceneOver scene.Question ]
-                | scene -> scene, []
+                | Some scene -> Some scene, []
+                // No scene since the last one closed (its next draft was refused, or the plotter failed): the closed
+                // question is carried, so the plotter is told again what ended and a redraft of it is still refused
+                // (#201).
+                | None -> None, notebook.Pending |> List.filter _.IsSceneOver
 
             let planning (owner: CharacterId) =
                 clocks |> List.exists (fun clock -> running clock && clock.Owner = Some owner)
