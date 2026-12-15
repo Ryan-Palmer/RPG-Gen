@@ -867,9 +867,16 @@ Pass mark for the question ("does <name> act?", both orders, odds): at the thres
 at least 9 of the 10 acts and on at most 9 of the 172 still (5%), in each of two repeats. A false YES costs one
 more narration on that page; a miss leaves the fault. Borderline YES rates are reported.
 
-Play mark (`run combat --seeds 3`, head and new side by side in eval mode): acts on downed pages, by hand, at most
-half of head's; every rewritten page read, and the share whose rewrite is clean reported (Holly: the same model
-checking itself often failed, so this share decides whether the rewrite stays).
+Play mark (restated 15 Dec, before any run; the first wording compared about three events per arm, as the 10 Dec
+A/B did). `run combat --seeds 3 --downed-check P` in eval mode, with a head arm beside it for cost and the other
+story metrics. Each downed page of the new arm carries its own before: `FirstNarration` when it was rewritten,
+else its narration. Read by hand, by the rule above: A1 = acts in the first texts, A2 = acts in the final texts.
+Passes when A2 is at most half of A1, no rewrite loses or contradicts a fact of the page (read every rewrite), and
+the head arm's other story metrics stay within their noise. Reported: rewrites whose first text acted (true YES)
+and did not (false YES), and the share of true-YES rewrites that come back clean. Holly found the same model
+checking itself often failed, so that share decides whether the rewrite stays. The rewrite narrates from the
+state and the facts only (`Prompts.narrateFactsUser`): code gives a downed member no order and no roll, and on all
+10 acting pages the act came from the player's line, through the Resolver's beat and the narrator's request.
 
 `ImpossibleAccepted` is on the orders set (above). The Resolver set's `xp` label already counts `XpGained` from the
 mechanics' events and from the ops. Whether it sees 5a's fight XP depends on where 5a awards it. If 5a awards it
