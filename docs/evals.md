@@ -878,6 +878,22 @@ checking itself often failed, so that share decides whether the rewrite stays. T
 state and the facts only (`Prompts.narrateFactsUser`): code gives a downed member no order and no roll, and on all
 10 acting pages the act came from the player's line, through the Resolver's beat and the narrator's request.
 
+Results (15 Dec, play mode; the #30 session ran odds calls on the GPU for part of the combat runs, so their seconds
+are noisy, not their text):
+- Set: `20261215-222612-downed-q1`, two repeats, the same at every threshold from 0.3 to 0.9: acts 9/10, still
+  0/172, borderline 1/14 below 0.6 (#5, share 0.59). Acts score 0.91-1.00, still at most 0.003. The miss is #137,
+  a plea ("his plea for mercy swallowed by ..."), 0.00. **Passes.** Threshold for play: 0.5.
+- Play, check off (step 2 only): `20261215-223017-115-off`, acts on 3 of 20 downed pages (bell-bandits/3 p4 a plea,
+  compass-wolves/1 p3 "attempted to ... strike", compass-wolves/2 p3 a lunge that misses).
+- Play, check on at 0.5: `20261215-223753-115-on`, 18 downed pages. A1 (first texts) 4, A2 (final texts) 3. The
+  check asked 18 times and rewrote once (compass-wolves/1 p3, a lunge): the rewrite has no act, but has the wolf
+  bite Mira, where the dice had it miss Bram (a miss is no event, so it is not among the facts; only the beat
+  carried it). Missed: two pages where Fenn speaks ("He whispered of the harbor watch", "He tried to call for the
+  harbour watch") and one failed surge ("her strength vanished before her blade could find its mark").
+  **Fails** (A2 is not at most half of A1, and the one rewrite contradicts the dice).
+- Reading: the question finds a downed member attacking, but not speaking or a failed attempt, and the set held
+  only one such item; the facts-only rewrite drops misses. The check stays off (`Engine.DownedCheck` None).
+
 `ImpossibleAccepted` is on the orders set (above). The Resolver set's `xp` label already counts `XpGained` from the
 mechanics' events and from the ops. Whether it sees 5a's fight XP depends on where 5a awards it. If 5a awards it
 after both, the scorer needs a change in its own commit.
