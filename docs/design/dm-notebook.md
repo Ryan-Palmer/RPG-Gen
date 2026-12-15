@@ -872,6 +872,13 @@ any counted run. The fit question is not revised.
   condition that the new beat shows. Leaving the price out is not a fix". Nothing else changed: not the fit
   question, not its threshold, not the cost notes, not the marks. A third smoke run checks it (as round 4's second
   one did); no further revision follows whatever it shows.
+- **Third smoke run `20261215-230529-r5-smoke3` (build a186dc0, with the revision; not counted).** No turn
+  failure. 37 cost pages (13 steps, 18 positions, 6 gear). Bare pages: 8 of 31 price pages (26%; 44% before the
+  revision). 19 conditions refused in first answers (on 15 pages), 14 dropped from repairs (on 10 pages); 7 of the
+  15 kept answers ask for no condition (14 of 25 before). 17 of 45 pages repaired, `OpRejectionFirst` 19.5%,
+  whole-page p50 6.0 s on a cost page against 5.0 s on the others. Conditions kept: 28, and 8 of them repeats, so
+  mark 8 (12 at most in 9 stories) is at risk; nothing is changed for that. **The counted arms run on build
+  a186dc0.**
 
 **The hand reads.** Round 4's rule, word for word (two verdicts; above), and round 4's reader: a fresh agent
 given the rule and the page prints only, whose verdicts are the gate. The builder reads the same pages before it
