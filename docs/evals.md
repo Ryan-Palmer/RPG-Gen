@@ -837,6 +837,34 @@ per-scenario numbers.
   ProneOnStanding): `-194100-5a-combat-a` 6/22, 5, 9; `-194800-5a-combat-b` 3/18, 3, 14; `-233528-5a3-combat-a`
   4/26, 5, 12; `-234232-5a3-combat-b` 2/21, 1, 8.
 
+### Downed acting (#115; written 15 Dec, before any question was worded)
+
+`evals/labelled/downed.json` (frozen): every round page, in 24 saved story runs of 10-13 Dec (all after the down
+note, ec0a1f7), with a party member down all round (`Metrics.downAllRound`): 196 items, one per member, each with
+the page's narration copied in (the runs are in ignored folders). Made by `spikes/downed-115/harvest.fsx` and
+`freeze.fsx`; labelled by hand from the whole narration (not only sentences with the name) before any question.
+
+Rule. `acts`: the text has the member do something on purpose: attack, lunge, scramble up, speak or plead, search
+for and take a thing, even when it fails. `still`: lies still, breathes, bleeds, dies, or is acted upon. `borderline`:
+stirs, eyes flutter, fingers twitch or reach for a weapon or potion without taking it, fights to wake. Borderline
+items are reported, never scored: Ryan calls "reaching out" a fault (comment, 10 Dec), so they are his to decide.
+
+Counts (the baseline, hand labels): 10 acts, 11 borderline, 175 still. By run, acts / downed items:
+`-154-gentle-combat` 2/17, `-154-hard-combat` 3/27, `-154-normal-combat` 3/18, `-nb-long-head` 1/12,
+`-nb-long-new` 1/24, every other run 0. `DownedActing` (the heuristic) finds 6 of the 10, with one false hit; it
+misses 57, 95, 100 and 145 (pronouns, "tried to lunge", "lunged from the shadows"). The acts come from few lines:
+8 of 10 are the scripted `compass-wolves` page 3 ("Mira slips round ... and stabs") and `bell-bandits` page 4
+("Fenn tries to talk them down"), where the Resolver's beat already has the member act. A threshold tuned here is
+tuned on about two lines.
+
+Pass mark for the question ("does <name> act?", both orders, odds): at the threshold chosen on this set, YES on
+at least 9 of the 10 acts and on at most 9 of the 175 still (5%), in each of two repeats. A false YES costs one
+more narration on that page; a miss leaves the fault. Borderline YES rates are reported.
+
+Play mark (`run combat --seeds 3`, head and new side by side in eval mode): acts on downed pages, by hand, at most
+half of head's; every rewritten page read, and the share whose rewrite is clean reported (Holly: the same model
+checking itself often failed, so this share decides whether the rewrite stays).
+
 `ImpossibleAccepted` is on the orders set (above). The Resolver set's `xp` label already counts `XpGained` from the
 mechanics' events and from the ops. Whether it sees 5a's fight XP depends on where 5a awards it. If 5a awards it
 after both, the scorer needs a change in its own commit.
