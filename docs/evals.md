@@ -858,7 +858,7 @@ misses 57, 95, 100 and 145 (pronouns, "tried to lunge", "lunged from the shadows
 ("Fenn tries to talk them down"), where the Resolver's beat already has the member act. A threshold tuned here is
 tuned on about two lines.
 
-Pass mark for the question ("does <name> act?", both orders, odds): at the threshold chosen on this set, YES on
+Pass mark for the question (history: the check is deleted; this and the play mark below judged it) ("does <name> act?", both orders, odds): at the threshold chosen on this set, YES on
 at least 9 of the 10 acts and on at most 9 of the 172 still (5%), in each of two repeats. A false YES costs one
 more narration on that page; a miss leaves the fault. Borderline YES rates are reported.
 
@@ -893,6 +893,13 @@ are noisy, not their text):
   they give a member who cannot act, and refuses it on the page (`Mechanics.fallenClauses`, `withoutFallen`,
   `refuseTheFallen`; DECISIONS 15 Dec). To measure it: `run combat --seeds 3`, every downed page read by the rule
   above, against `-115-off`'s 3 of 20.
+
+Pass mark for the source fix (written 15 Dec, before any run with it): `run combat --seeds 3` in play mode, every
+round page with a party member down all round read by the rule above. Passes when at most 1 of them has the member
+act (head `20261215-223017-115-off`: 3 of 20), every round page whose words were cut records the refusal
+(`Refused` for that member), no read page contradicts its dice, `TurnFailures` is at most 1 (head 0), and
+`OpRejectionFirst` is inside head's interval (7/41, 8.5% to 31.3%). Known gaps, not scored: a later sentence that carries the act by a pronoun ("Mira wakes. She
+stabs ...") is not cut, and round 1 goes through the exploration Interpreter, so its words are not cut.
 
 `ImpossibleAccepted` is on the orders set (above). The Resolver set's `xp` label already counts `XpGained` from the
 mechanics' events and from the ops. Whether it sees 5a's fight XP depends on where 5a awards it. If 5a awards it
