@@ -551,9 +551,7 @@ let run (repoRoot: string) (storyFolder: string) (address: Uri) (out: string opt
                     out
                     |> Option.defaultValue (
                         Path.Combine(
-                            repoRoot,
-                            "evals",
-                            "runs",
+                            RunsRoot.folder repoRoot,
                             $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-voice-{id}""",
                             "scorecard.json"
                         )

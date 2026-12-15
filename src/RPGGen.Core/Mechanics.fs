@@ -97,6 +97,24 @@ let rollCheck (rng: Rng) (world: World) (actor: Character) (kind: CheckKind) (di
     | Some(raised, events) -> raised, spent @ events
     | None -> inspired, spent
 
+/// A contest, with a Fighter's Tactical Mind (#200, `Decide.tacticalMindContest`): the actor's lost contest adds 1d10
+/// and spends a Second Wind use if that wins it. The contest as it stands, and the events. Shared by the party's turn
+/// and a round page's turns.
+let rollContest
+    (rng: Rng)
+    (world: World)
+    (actor: Character)
+    (kind: CheckKind)
+    (opponent: Character)
+    (opposing: CheckKind)
+    asked
+    =
+    let roll = Checks.contestWith rng world actor kind opponent opposing asked
+
+    match Decide.tacticalMindContest rng world kind roll with
+    | Some(raised, events) -> raised, events
+    | None -> roll, []
+
 /// What a feature use did: its rolls (an `Unrolled` for a use that rolls no d20), its events, and whom it harmed (they
 /// count as attacked on the page).
 type FeaturePlay =
@@ -357,8 +375,8 @@ let private act
         match world.Characters.TryFind opponentId with
         | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->
             // A won shove knocks the loser Prone, a won grapple holds them (#133).
-            let roll = Checks.contest rng world actor kind opponent opposing
-            commit outcome roll (Rulings.contestWonWith answer world action.Intent kind roll)
+            let roll, spent = rollContest rng world actor kind opponent opposing Normal
+            commit outcome roll (spent @ Rulings.contestWonWith answer world action.Intent kind roll)
         | _ -> refuse outcome actor.Id "the opponent is not here"
     | UseFeature(feature, target) ->
         let companion (other: Character) = other.Kind = PlayerCharacter || List.contains other.Id world.Party

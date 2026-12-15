@@ -212,7 +212,7 @@ let draw (repoRoot: string) (label: string) =
             return 2
         | Ok(faults, stories) ->
             let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
-            let folder = Path.Combine(repoRoot, "evals", "runs", runId)
+            let folder = Path.Combine(RunsRoot.folder repoRoot, runId)
             let root = Store.StoriesRoot(Path.Combine(folder, "stories"))
             Directory.CreateDirectory(Path.Combine(folder, "stories")) |> ignore
             File.Copy(setFile repoRoot, runSetFile folder)

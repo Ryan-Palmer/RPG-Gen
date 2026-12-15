@@ -272,7 +272,7 @@ let run (root: string) (source: string) (label: string) (every: int) (withChroni
 
             let stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss")
             let runId = $"{stamp}-{label}"
-            let folder = Path.Combine(root, "evals", "runs", runId)
+            let folder = Path.Combine(RunsRoot.folder root, runId)
             Directory.CreateDirectory folder |> ignore
             let output = Path.Combine(folder, "quiz.jsonl")
 
