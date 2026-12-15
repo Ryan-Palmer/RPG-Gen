@@ -806,7 +806,7 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: stri
         let members = (Schema.Ids.forFight PartySide world fight).Members
 
         if members.IsEmpty then
-            return Ok(Mechanics.refuseTheFallen world input []), None, []
+            return Ok [], None, []
         else
             let _, schema, prompt = ordersRequest world fight slice input
             let! result, _, call = Llm.runJson<Orders.RoundOrders> engine.Orders "RoundOrders" schema prompt ct
@@ -832,8 +832,6 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: stri
                 return Error error, Some call, []
             | Ok actions ->
                 let! checkedActions, objectCalls = checkObjects engine world input actions ct
-                // What the words give a member who cannot act is refused by code (#115), after every check.
-                let checkedActions = Mechanics.refuseTheFallen world input checkedActions
                 span.Tag("rpggen.actions", Json.serialize checkedActions)
                 return Ok checkedActions, Some call, objectCalls
     }
@@ -1446,12 +1444,7 @@ let turn
                     return
                         result
                         |> Result.map (fun actions ->
-                            // The Resolver and the Narrator get the words without what they give a downed
-                            // member to do (#115): code refused it, and the page records why.
-                            biased actions,
-                            call |> Option.defaultValue commandCall,
-                            extra,
-                            Mechanics.withoutFallen world0 input)
+                            biased actions, call |> Option.defaultValue commandCall, extra, input)
                 }
             | Some parsed, _ ->
                 span.Tag("rpggen.command", parsed |> Result.either Json.serialize id)
@@ -1520,6 +1513,14 @@ let turn
 
         // A round page's actions are every order played, the defaults included, in initiative order.
         let played = play |> Option.map _.Orders |> Option.defaultValue actions
+
+        // On a round page the Resolver and the Narrator read the party's orders as played, defaults included, not the
+        // player's words (#115): the orders name only members who can act, so words that give a downed member an act
+        // reach neither (all 10 acting pages of evals/labelled/downed.json came from the words).
+        let said =
+            match play with
+            | Some _ -> Commands.roundSaid world0 played
+            | None -> said
 
         // 3. Resolve, with one repair pass
         let! resolved =

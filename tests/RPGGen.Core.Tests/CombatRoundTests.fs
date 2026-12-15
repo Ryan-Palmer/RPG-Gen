@@ -442,18 +442,15 @@ let private roundTests =
               Expect.equal (bram' outcome.World).DeathSaves (Some { Successes = 1; Failures = 0 }) "the tally kept"
           }
 
-          test "what the words give a downed member is refused after their death save, and nothing else moves (#115)" {
+          test "an order for a member down as the round began is refused after their death save (#115)" {
               let current =
                   arena
                   |> withHp miraId 0
                   |> update miraId (fun mira -> { mira with Life = Down })
                   |> fighting [ foe wolfId 20 Close; party bramId 15; party miraId 10 ]
 
-              let orders =
-                  Mechanics.refuseTheFallen
-                      current
-                      "Mira slips round behind the wolves and stabs at one."
-                      [ dodge bramId ]
+              // A first round comes from the exploration Interpreter, which can give a downed member an order.
+              let orders = [ dodge bramId; attack miraId wolfId None ]
 
               let outcome = freshRound (dice [ wolfId, [ 1; 1 ]; bramId, []; miraId, [ 12 ] ]) current orders
 

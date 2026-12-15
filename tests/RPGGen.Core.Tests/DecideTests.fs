@@ -372,61 +372,6 @@ let tests =
                   "Mira standing: left to dropUnasked"
           }
 
-          test "in a fight, what the words give a downed member is cut from them and refused (#115)" {
-              let miraDown =
-                  { world with
-                      Characters = world.Characters.Change(miraId, Option.map (fun mira -> { mira with Life = Down })) }
-
-              // Lines from the 12-13 Dec runs (evals/labelled/downed.json), with the downed member renamed Mira.
-              for input, cut, kept in
-                  [ "Mira slips round behind the wolves and stabs at one with her shortsword.",
-                    [ "Mira slips round behind the wolves and stabs at one with her shortsword." ],
-                    ""
-                    "Bram holds the line while Mira catches her breath.",
-                    [ "Mira catches her breath" ],
-                    "Bram holds the line."
-                    "Bram stands guard over Mira's body while Mira attempts to reach for her weapon.",
-                    [ "Mira attempts to reach for her weapon" ],
-                    "Bram stands guard over Mira's body."
-                    "Mira drinks the healing potion while Bram raises his shield.",
-                    [ "Mira drinks the healing potion" ],
-                    "Bram raises his shield."
-                    "Bram swings at the wolf. Mira tries to regain consciousness.",
-                    [ "Mira tries to regain consciousness." ],
-                    "Bram swings at the wolf."
-                    "Bram shoves the wolf away from Mira, and Mira tries to wake up.",
-                    [ "Mira tries to wake up" ],
-                    "Bram shoves the wolf away from Mira." ] do
-                  Expect.equal (Mechanics.fallenClauses miraDown input |> List.map snd) cut $"cut: {input}"
-                  Expect.equal (Mechanics.withoutFallen miraDown input) kept $"kept: {input}"
-
-              // Words that give a downed member no act of their own are kept whole.
-              for input in
-                  [ "Tend to Mira."
-                    "Bram drags Mira clear of the wolves."
-                    "Mira's wound needs binding."
-                    "Mira, hold on!"
-                    "Bram holds the line. Mira remains unconscious."
-                    "Bram shouts \"Mira stands with me!\" at the wolves."
-                    "We keep fighting." ] do
-                  Expect.isEmpty (Mechanics.fallenClauses miraDown input) input
-                  Expect.equal (Mechanics.withoutFallen miraDown input) input input
-
-              Expect.isEmpty
-                  (Mechanics.fallenClauses world "Mira stabs at the wolf.")
-                  "Mira standing: her words are hers to act on"
-
-              match Mechanics.refuseTheFallen miraDown "Bram holds while Mira stabs." [] with
-              | [ { Actor = actor
-                    Intent = intent
-                    Kind = Impossible reason } ] ->
-                  Expect.equal
-                      (actor, intent, reason)
-                      (miraId, "Mira stabs", Mechanics.fallenReason (mira' miraDown))
-                      "refused"
-              | other -> failtestf "%A" other
-          }
-
           test "a sheet with a skill or an expertise chosen twice is refused (issue #67)" {
               let twice =
                   { Fixture.mira with
