@@ -104,6 +104,39 @@ let private firstRound current =
 
 let private count line (facts: string list) = facts |> List.filter ((=) line) |> List.length
 
+let private secondWind = UseFeature(FeatureId "second-wind", None)
+
+/// Round 2 of a fight with the wolf, Far off, and Bram first.
+let private fight =
+    Evolve.fold
+        world
+        [ FightBegan
+              { Round = 2
+                Order =
+                  [ { Id = bramId
+                      Side = PartySide
+                      Initiative = 15
+                      Zone = None }
+                    { Id = wolfId
+                      Side = FoeSide
+                      Initiative = 10
+                      Zone = Some Far } ]
+                Timers = []
+                StartedOnPage = 3
+                Fled = None } ]
+
+let private roundTwo page current orders =
+    Combat.playRoundWith None 11UL page current [] [] orders
+    |> Option.defaultWith (fun () -> failtest "a round is played")
+
+/// How many Second Wind uses Bram spent in these events.
+let private secondWindSpends (events: Event list) =
+    events
+    |> List.filter (function
+        | ResourceSet(who, pool, _) -> who = bramId && pool = Features.Pools.secondWind
+        | _ -> false)
+    |> List.length
+
 [<Tests>]
 let tests =
     testList
@@ -126,11 +159,7 @@ let tests =
           }
 
           test "a Second Wind used for itself is a heal, not quick thinking; a rest's refill is neither" {
-              let facts =
-                  turn
-                      [ 4 ]
-                      (hurt 9 bramId world)
-                      [ act bramId "Bram draws on his second wind" (UseFeature(FeatureId "second-wind", None)) ]
+              let facts = turn [ 4 ] (hurt 9 bramId world) [ act bramId "Bram draws on his second wind" secondWind ]
 
               Expect.contains facts "Bram recovers some strength" "the heal"
               Expect.isFalse (facts |> List.contains quickThinking) "no quick thinking"
@@ -151,43 +180,56 @@ let tests =
           }
 
           test "a round page's check turned by Tactical Mind is told" {
-              let fight =
-                  Evolve.fold
-                      world
-                      [ FightBegan
-                            { Round = 2
-                              Order =
-                                [ { Id = bramId
-                                    Side = PartySide
-                                    Initiative = 15
-                                    Zone = None }
-                                  { Id = wolfId
-                                    Side = FoeSide
-                                    Initiative = 10
-                                    Zone = Some Far } ]
-                              Timers = []
-                              StartedOnPage = 3
-                              Fled = None } ]
-
               // A round's dice come from the page's seeded streams: find a page whose climb Tactical Mind turns.
               let told =
                   [ 1..200 ]
                   |> List.tryPick (fun page ->
-                      Combat.playRoundWith None 11UL page fight [] [] [ act bramId "Bram climbs" climb ]
-                      |> Option.bind (fun played ->
-                          let spentUse =
-                              played.Outcome.Events
-                              |> List.exists (function
-                                  | ResourceSet(who, pool, _) -> who = bramId && pool = Features.Pools.secondWind
-                                  | _ -> false)
+                      let played = roundTwo page fight [ act bramId "Bram climbs" climb ]
 
-                          if spentUse then
-                              Some(Prompts.facts fight played.Outcome.World played.Outcome.Events)
-                          else
-                              None))
+                      if secondWindSpends played.Outcome.Events = 1 then
+                          Some(Prompts.facts fight played.Outcome.World played.Outcome.Events)
+                      else
+                          None)
 
               let facts = Expect.wantSome told "some page's climb is turned"
               Expect.equal (count quickThinking facts) 1 "told once"
+          }
+
+          test "a round's Second Wind beside an attack is a heal, not quick thinking" {
+              let hurtFight = hurt 9 bramId fight
+
+              let played =
+                  roundTwo
+                      4
+                      hurtFight
+                      [ act bramId "Bram draws on his second wind" secondWind
+                        act bramId "Bram strikes the wolf" (Attack(wolfId, None)) ]
+
+              Expect.equal (secondWindSpends played.Outcome.Events) 1 "the Second Wind is used"
+              let facts = Prompts.facts hurtFight played.Outcome.World played.Outcome.Events
+              Expect.contains facts "Bram recovers some strength" "the heal"
+              Expect.equal (count quickThinking facts) 0 "no quick thinking"
+          }
+
+          test "a round's Second Wind and a climb Tactical Mind turns are told apart" {
+              let hurtFight = hurt 9 bramId fight
+
+              let orders = [ act bramId "Bram draws on his second wind" secondWind; act bramId "Bram climbs" climb ]
+
+              // Bram starts with two uses: one heals, the other turns the climb on some page.
+              let told =
+                  [ 1..200 ]
+                  |> List.tryPick (fun page ->
+                      let played = roundTwo page hurtFight orders
+
+                      if secondWindSpends played.Outcome.Events = 2 then
+                          Some(Prompts.facts hurtFight played.Outcome.World played.Outcome.Events)
+                      else
+                          None)
+
+              let facts = Expect.wantSome told "some page's climb is turned after the Second Wind"
+              Expect.contains facts "Bram recovers some strength" "the heal"
+              Expect.equal (count quickThinking facts) 1 "and the turned climb, once"
           }
 
           test "Uncanny Metabolism as a fight begins tells the Focus regained and the heal" {
