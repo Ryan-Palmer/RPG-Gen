@@ -26,7 +26,6 @@ let private farPage number (beat: string) : Page =
       Cast = None
       FirstOps = None
       FirstRejected = None
-      FirstNarration = None
       Events = []
       Beat = beat
       Summary = ""

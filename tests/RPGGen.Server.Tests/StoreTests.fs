@@ -36,7 +36,6 @@ let private page (number: int) : Page =
       Cast = None
       FirstOps = None
       FirstRejected = None
-      FirstNarration = None
       Events = []
       Beat = $"beat {number}"
       Summary = $"summary {number}"

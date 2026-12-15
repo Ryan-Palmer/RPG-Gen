@@ -555,7 +555,7 @@ let downNote (before: World) (after: World) (fight: Combat) =
 
     let ids = fight.Order |> List.filter (fun combatant -> combatant.Side = PartySide) |> List.map _.Id
     let names (chosen: CharacterId list) = chosen |> List.map (name after) |> String.concat ", "
-    let allRound = Combat.downAllRound before after fight
+    let allRound = ids |> List.filter (fun id -> down before id && down after id)
     let fell = ids |> List.filter (fun id -> not (down before id) && down after id)
 
     [ if not allRound.IsEmpty then
@@ -567,26 +567,6 @@ let downNote (before: World) (after: World) (fight: Combat) =
 /// Appended to the narrator's request on a round page (§7), with who is down (`downNote`).
 let roundNote (round: int) (down: string) =
     $"\n\nThis page is round {round} of the fight; tell what happens in the order of the facts.{down}"
-
-/// The downed check (#115; Ryan, 13 Dec; docs/evals.md "Downed acting"): Kev's framing, only the page's text and one
-/// name. Asked in both option orders (yesNoOrders) about each member down all round; odds from logprobs.
-let downedRule = "You read one page of a storybook and answer one question about it."
-
-let downedQuestion (name: string) (text: string) (order: string list) =
-    let options = Map [ "YES", $"{name} acts"; "NO", $"{name} does not act" ]
-
-    String.concat
-        "\n"
-        [ yield $"The text: {text}"
-          yield $"In this text, does {name} act?"
-          yield! order |> List.map (fun word -> $"{word}: {options[word]}")
-          yield $"""Answer with one word: {String.Join(", ", order)}.""" ]
-
-/// Appended to the narrator's request when the downed check found the first narration writing a member down all
-/// round as acting (#115): a fact about them, no example phrasing.
-let downedRewriteNote (names: string list) =
-    let who = String.Join(" and ", names)
-    $"\n\nDOWN AND UNCONSCIOUS ALL ROUND: {who}. In this page they do nothing and say nothing."
 
 /// The object copier (8 Dec). It sees only the player's words and who acts, never the state: with the sheet in
 /// view the model filled the field from the inventory instead of copying (spike, DECISIONS 8 Dec).
@@ -1023,22 +1003,17 @@ let wornPhrases (recent: string list) =
 
     (openings @ fourGrams) |> List.distinct |> List.truncate 12
 
-let private factLines (facts: string list) = String.Join("\n", facts |> List.map (fun fact -> "- " + fact))
-
-let private wornNote (worn: string list) =
-    if worn.IsEmpty then
-        ""
-    else
-        let list = String.Join("; ", worn |> List.map (fun phrase -> $"\"{phrase}\""))
-        $"\n\nWorn phrases from recent pages: {list}. Don't say them again, nor the same thing in other words."
-
 let narrateUser (slice: string) (input: string) (beat: string) (facts: string list) (worn: string list) =
-    $"{slice}\nTHE PLAYER WROTE:\n{input}\n\nWHAT HAPPENS (the beat):\n{beat}\n\nFACTS:\n{factLines facts}\n\nTell it.{wornNote worn}"
+    let factLines = String.Join("\n", facts |> List.map (fun fact -> "- " + fact))
 
-/// The narrator's request when the downed check (#115) narrates a round page again: the state and the facts only. On
-/// the pages that failed, the player's words and the Resolver's beat had a member down all round act.
-let narrateFactsUser (slice: string) (facts: string list) (worn: string list) =
-    $"{slice}\nFACTS:\n{factLines facts}\n\nTell it.{wornNote worn}"
+    let note =
+        if worn.IsEmpty then
+            ""
+        else
+            let list = String.Join("; ", worn |> List.map (fun phrase -> $"\"{phrase}\""))
+            $"\n\nWorn phrases from recent pages: {list}. Don't say them again, nor the same thing in other words."
+
+    $"{slice}\nTHE PLAYER WROTE:\n{input}\n\nWHAT HAPPENS (the beat):\n{beat}\n\nFACTS:\n{factLines}\n\nTell it.{note}"
 
 let openingUser (slice: string) =
     $"{slice}\nThis is the first page. Open the story: set the scene at the party's location and introduce each member of the party by name and look, then leave them on the edge of adventure."

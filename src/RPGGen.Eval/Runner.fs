@@ -849,8 +849,6 @@ type Arm =
         FailForward: bool
         /// The story difficulty every story is played at (#154): None unless `--difficulty` is given.
         Difficulty: StoryDifficulty option
-        /// The downed check's threshold (#115): None unless `--downed-check P` is given.
-        DownedCheck: float option
     }
 
 let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
@@ -864,8 +862,7 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
             { Pipeline.create http Llm.defaults with
                 WornNote = wornNote
                 Notebook = arm.Notebook
-                FailForward = arm.FailForward
-                DownedCheck = arm.DownedCheck }
+                FailForward = arm.FailForward }
 
         let stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss")
         let runId = $"{stamp}-{label}"
@@ -890,7 +887,7 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
         let difficultyName = arm.Difficulty |> Option.map string |> Option.defaultValue "none"
 
         log
-            $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; mode {ModelGuard.modeName mode}; worn note {wornNote}; chronicle {chronicle}; notebook {arm.Notebook}; fail forward {arm.FailForward}; difficulty {difficultyName}; downed check {arm.DownedCheck}"
+            $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; mode {ModelGuard.modeName mode}; worn note {wornNote}; chronicle {chronicle}; notebook {arm.Notebook}; fail forward {arm.FailForward}; difficulty {difficultyName}"
 
         match model with
         | Some(_, context) when context > 0 && context < (ModelGuard.settings mode).Context ->
@@ -949,8 +946,6 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
                FailForward = arm.FailForward
                // #154: omitted when the run had no `--difficulty`.
                Difficulty = arm.Difficulty
-               // #115: omitted when the run had no `--downed-check`.
-               DownedCheck = arm.DownedCheck
                Overall = overall runs
                ByScenario =
                 runs

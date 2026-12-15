@@ -91,10 +91,6 @@ type Engine =
         /// choice on the page (`Page.Cast`). `Some Tiebreak` by default (its gate passed, 12 Dec); None asks nothing,
         /// `Page.Cast` is None and the picture keeps the name match.
         PictureCast: CastRule option
-        /// The downed check (#115, docs/evals.md "Downed acting"): on a round page with a party member down all round,
-        /// ask of the narration "does <name> act?" for each, and narrate once more when a mean YES share reaches this
-        /// threshold. None (the default until its marks pass) asks nothing, so every request is as before.
-        DownedCheck: float option
     }
 
 let create (http: HttpClient) (settings: Llm.Settings) =
@@ -118,8 +114,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       WornNote = true
       Notebook = false
       FailForward = false
-      PictureCast = Some Tiebreak
-      DownedCheck = None }
+      PictureCast = Some Tiebreak }
 
 let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) (ct: CancellationToken) =
     task {
@@ -208,7 +203,6 @@ let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit)
               Cast = None
               FirstOps = None
               FirstRejected = None
-              FirstNarration = None
               Events = events
               Beat = ""
               Summary =
@@ -300,77 +294,6 @@ let castQuestion
 
 /// The cast question against the engine's model.
 let castOdds (engine: Engine) = fun rule question ct -> yesNoOdds engine "castcheck" rule question ct
-
-/// The downed question (#115) about one text: for each name, the mean YES share of "does <name> act?" over both
-/// orders. None for a name whose odds are missing in some order. `odds` asks one question (yesNoOdds, or a fake).
-let downedShares
-    (odds:
-        string -> (string list -> string) -> CancellationToken -> Threading.Tasks.Task<Map<string, float> option list>)
-    (text: string)
-    (names: string list)
-    (ct: CancellationToken)
-    =
-    names
-    |> inOrder (fun name ->
-        task {
-            let! answers = odds Prompts.downedRule (Prompts.downedQuestion name text) ct
-
-            let share =
-                answers
-                |> List.map (Option.bind Illustrate.yesShare)
-                |> List.sequenceOptionM
-                |> Option.filter (List.isEmpty >> not)
-                |> Option.map List.average
-
-            return name, share
-        })
-
-/// The downed question against the engine's model.
-let downedOdds (engine: Engine) = fun rule question ct -> yesNoOdds engine "downedcheck" rule question ct
-
-/// The downed check on a round page (#115): ask about each of `names` (members down all round); when any reads as
-/// acting (a share at least `threshold`), `rewrite` narrates once more for them, and the second text is asked about
-/// again and kept whatever it says. A failed rewrite keeps the first text. The narration, the first narration when it
-/// was rewritten (for `Page.FirstNarration`), and the page's counts:
-/// `downedasked` (names asked about), `downedrewrites` (0 or 1), `downedstill` (names still acting after the
-/// rewrite), `downedcheck` (seconds, the rewrite included).
-let downedCheck
-    (odds:
-        string -> (string list -> string) -> CancellationToken -> Threading.Tasks.Task<Map<string, float> option list>)
-    (rewrite: string list -> Threading.Tasks.Task<Result<string, string>>)
-    (threshold: float)
-    (names: string list)
-    (narration: string)
-    (ct: CancellationToken)
-    =
-    task {
-        let clock = Stopwatch.StartNew()
-
-        let acting text asked =
-            task {
-                let! shares = downedShares odds text asked ct
-
-                return shares |> List.filter (snd >> Option.exists (fun share -> share >= threshold)) |> List.map fst
-            }
-
-        let counts rewrites still =
-            Map
-                [ "downedasked", float names.Length
-                  "downedrewrites", float rewrites
-                  "downedstill", float still
-                  "downedcheck", seconds clock ]
-
-        let! first = acting narration names
-
-        match first with
-        | [] -> return narration, None, counts 0 0
-        | actors ->
-            match! rewrite actors with
-            | Error _ -> return narration, None, counts 0 actors.Length
-            | Ok rewritten ->
-                let! still = acting rewritten actors
-                return rewritten, Some narration, counts 1 still.Length
-    }
 
 /// The tiebreak (#183): for each person the question and the name match disagree on, the tiebreak question in both
 /// orders, with everyone else present listed. A person is chosen on a mean YES share of at least 0.5; with no answer
@@ -1649,53 +1572,8 @@ let turn
             |> Option.map (fun play -> Prompts.roundNote play.Round (Prompts.downNote world0 world3 play.Fight))
             |> Option.defaultValue ""
 
-        // The downed check (#115), when on: the members down all round, asked about by name. While it runs the
-        // narration is held back and shown once, as checked (a rewrite must not follow text already read).
-        let downed =
-            match engine.DownedCheck, play with
-            | Some threshold, Some play ->
-                match Combat.downAllRound world0 world3 play.Fight with
-                | [] -> None
-                | ids ->
-                    Some(threshold, ids |> List.choose (fun id -> world3.Characters.TryFind id |> Option.map _.Name))
-            | _ -> None
-
-        let narrateEmit =
-            match downed with
-            | None -> emit
-            | Some _ ->
-                function
-                | NarrationDelta _ -> ()
-                | other -> emit other
-
-        let narrateUser = Prompts.narrateUser slice2 said resolution.Beat facts worn + roundNote
-        let! narration, narrateCall = narrate engine narrateUser narrateEmit ct
-
-        let! narration, firstNarration, downedCounts =
-            match downed with
-            | None -> Threading.Tasks.Task.FromResult(narration, None, Map.empty)
-            | Some(threshold, names) ->
-                task {
-                    // The rewrite sees the state and the facts only: on the pages that failed, the player's words
-                    // and the beat had the member act (docs/evals.md "Downed acting").
-                    let rewrite actors =
-                        task {
-                            let request =
-                                Prompts.narrateFactsUser slice2 facts worn
-                                + roundNote
-                                + Prompts.downedRewriteNote actors
-
-                            let! rewritten = narrate engine request narrateEmit ct
-
-                            return rewritten |> Result.map fst
-                        }
-
-                    let! checkedText, first, counts =
-                        downedCheck (downedOdds engine) rewrite threshold names narration ct
-
-                    emit (NarrationDelta checkedText)
-                    return checkedText, first, counts
-                }
+        let! narration, narrateCall =
+            narrate engine (Prompts.narrateUser slice2 said resolution.Beat facts worn + roundNote) emit ct
 
         // The picture cast (#183), when on: who the picture's shot shows, kept on the page.
         let! chosen, castSeconds =
@@ -1726,8 +1604,6 @@ let turn
                 |> Map.add "xpdropped" (float resolved.XpDropped.Length)
                 |> Map.add "pronedropped" (float resolved.ProneDropped.Length)
 
-        let timings = Map.fold (fun timings key value -> Map.add key value timings) timings downedCounts
-
         let page =
             { Number = number
               Input = input
@@ -1745,7 +1621,6 @@ let turn
               Cast = chosen
               FirstOps = if repaired then Some first else None
               FirstRejected = if repaired then Some rejected1 else None
-              FirstNarration = firstNarration
               Events = allEvents
               Beat = resolution.Beat
               Summary = resolution.Summary

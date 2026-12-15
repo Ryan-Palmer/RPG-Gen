@@ -58,7 +58,6 @@ let nextPage (canned: Page list) (pages: Page list) (input: string) : Page =
                 Cast = None
                 FirstOps = None
                 FirstRejected = None
-                FirstNarration = None
                 Events = [] }
 
     { page with

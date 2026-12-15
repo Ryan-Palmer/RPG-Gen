@@ -23,7 +23,6 @@ let private page number narration (plotted: DmNotebook option) : Page =
       Cast = None
       FirstOps = None
       FirstRejected = None
-      FirstNarration = None
       Events = []
       Beat = ""
       Summary = ""

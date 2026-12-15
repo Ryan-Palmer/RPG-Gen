@@ -23,7 +23,6 @@ let private page number repaired (timings: (string * float) list) : Page =
       Cast = None
       FirstOps = None
       FirstRejected = None
-      FirstNarration = None
       Events = []
       Beat = ""
       Summary = ""

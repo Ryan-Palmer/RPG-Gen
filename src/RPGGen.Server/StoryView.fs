@@ -555,7 +555,6 @@ let forPlayers (page: Page) : Page =
         Rejected = []
         FirstOps = None
         FirstRejected = None
-        FirstNarration = None
         Beat = ""
         // The DM's notebook after the page (#30) is never the players'.
         Plotted = None

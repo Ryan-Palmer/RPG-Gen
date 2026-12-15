@@ -28,7 +28,6 @@ let private blank number input : Page =
       Cast = None
       FirstOps = None
       FirstRejected = None
-      FirstNarration = None
       Events = []
       Beat = ""
       Summary = ""

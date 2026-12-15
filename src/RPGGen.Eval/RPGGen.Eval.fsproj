@@ -29,7 +29,6 @@
     <Compile Include="ImageSheets.fs" />
     <Compile Include="Images.fs" />
     <Compile Include="PictureCast.fs" />
-    <Compile Include="DownedSet.fs" />
     <Compile Include="PortraitLabels.fs" />
     <Compile Include="Faults.fs" />
     <Compile Include="StoryJudge.fs" />

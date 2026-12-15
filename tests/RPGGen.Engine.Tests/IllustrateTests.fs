@@ -64,7 +64,6 @@ let pageOf number events shot : Page =
       Cast = None
       FirstOps = None
       FirstRejected = None
-      FirstNarration = None
       Events = events
       Beat = ""
       Summary = ""

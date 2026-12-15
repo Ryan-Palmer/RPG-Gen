@@ -159,7 +159,6 @@ let tests =
                     Cast = None
                     FirstOps = None
                     FirstRejected = None
-                    FirstNarration = None
                     Events = [ RoundBegan 3 ]
                     Beat = ""
                     Summary = ""

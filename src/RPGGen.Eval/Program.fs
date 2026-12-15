@@ -192,32 +192,6 @@ let askLabelled (repeats: int) (label: string) =
             return 0
     }
 
-/// The downed-acting set (#115; docs/evals.md "Downed acting"): the downed question on each frozen narration,
-/// `repeats` times, with YES counts by label at each threshold.
-let downed (label: string) (repeats: int) =
-    task {
-        let items = DownedSet.load (Path.Combine(repoRoot, "evals", "labelled", "downed.json"))
-        let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
-        let folder = Path.Combine(repoRoot, "evals", "runs", runId)
-        use http = Cassette.httpClient Cassette.Live
-        let engine = Pipeline.create http Llm.defaults
-        let! mode = ModelGuard.detect "before the run"
-        let! model = Runner.loadedModel http
-        let odds = Pipeline.downedOdds engine
-
-        let guarded rule question ct =
-            task {
-                do! ModelGuard.ensure (ModelGuard.live mode) "before a question"
-                return! odds rule question ct
-            }
-
-        printfn "downed run %s: %d items x %d repeats; model %A" runId items.Length repeats model
-        let! outcomes = DownedSet.run guarded items repeats
-        DownedSet.write folder runId (ModelGuard.recorded mode) model outcomes |> ignore
-        printfn "written: %s" folder
-        return 0
-    }
-
 /// The picture cast set (#183; docs/evals.md "Picture cast"): today's name match (no model), or with `--ask` the
 /// cast question to the loaded model, `--repeats` times: the question alone, or with `--both` only those the question
 /// and the name match both choose (the play default), or with `--tiebreak` that and the tiebreak question where they
@@ -801,10 +775,6 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         | "cast"
         | "confirm" as set -> Ok(fun () -> wait (pictureCast label set ask repeats))
         | other -> Error $"unknown cast set '{other}' (use confirm, or no --set for the main set)"
-    | [ "downed" ], [] ->
-        // The downed-acting set (#115): the downed question on frozen round-page narrations.
-        let label = text "--label" |> Option.defaultValue "downed"
-        Ok(fun () -> wait (downed label (count "--repeats" 2)))
     | [ "rulings" ], [] ->
         // The rulings set (#181): `--words` the words alone (no model); `--cure` asks the cure question too.
         let setFile =
@@ -826,8 +796,7 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
                   Chronicle = not (has "--no-chronicle")
                   Notebook = has "--notebook"
                   FailForward = has "--fail-forward"
-                  Difficulty = difficulty
-                  DownedCheck = Args.fraction "--downed-check" parsed }
+                  Difficulty = difficulty }
 
             let seeds = count "--seeds" 3
             let label = text "--label" |> Option.defaultValue set

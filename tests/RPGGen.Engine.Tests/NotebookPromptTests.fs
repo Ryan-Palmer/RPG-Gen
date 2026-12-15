@@ -82,7 +82,6 @@ let blank number : Page =
       Cast = None
       FirstOps = None
       FirstRejected = None
-      FirstNarration = None
       Events = []
       Beat = ""
       Summary = $"summary {number}"

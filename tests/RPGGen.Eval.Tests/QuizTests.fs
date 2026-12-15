@@ -24,7 +24,6 @@ let private page number summary events : Page =
       Cast = None
       FirstOps = None
       FirstRejected = None
-      FirstNarration = None
       Events = events
       Beat = ""
       Summary = summary

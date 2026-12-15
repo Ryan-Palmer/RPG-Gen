@@ -124,7 +124,6 @@ let private page
       Cast = None
       FirstOps = None
       FirstRejected = None
-      FirstNarration = None
       Events = script.Events
       Beat = ""
       Summary = summary
