@@ -397,7 +397,7 @@ let cast (world: World) (shot: string) (chosen: CharacterId list option) =
         named @ standingParty |> List.truncate maxCast
 
 /// The share of YES in one order's odds, over YES and NO, when they hold at least half the mass.
-let private yesShare (answers: Map<string, float>) =
+let yesShare (answers: Map<string, float>) =
     let get answer = answers.TryFind answer |> Option.defaultValue 0.0
     let mass = get "YES" + get "NO"
     if mass < 0.5 then None else Some(get "YES" / mass)

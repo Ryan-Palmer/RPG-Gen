@@ -857,6 +857,11 @@ misses 57, 95, 100 and 145 (pronouns, "tried to lunge", "lunged from the shadows
 ("Fenn tries to talk them down"), where the Resolver's beat already has the member act. A threshold tuned here is
 tuned on about two lines.
 
+Commands: `RPGGen.Eval downed --repeats 2 --label <name>` asks the question of every item and prints YES counts by
+label at thresholds 0.3 to 0.9 (`outcomes.jsonl`, `summary.json`); `run combat --seeds 3 --downed-check 0.5` plays
+with the check on at that threshold (`Engine.DownedCheck`; off by default). Round pages then record `downedasked`,
+`downedrewrites`, `downedstill` and `downedcheck` (seconds, the rewrite included) in their Timings.
+
 Pass mark for the question ("does <name> act?", both orders, odds): at the threshold chosen on this set, YES on
 at least 9 of the 10 acts and on at most 9 of the 175 still (5%), in each of two repeats. A false YES costs one
 more narration on that page; a miss leaves the fault. Borderline YES rates are reported.
