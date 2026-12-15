@@ -177,6 +177,283 @@ let gate =
               Expect.equal actions [ "divine-spark"; "turn-undead" ] "the two Magic actions"
           } ]
 
+// ---------- a feature the class lacks (#177) ----------
+
+/// The actions after the feature check, each as its actor and its refusal (None: kept as the Interpreter wrote it).
+let private lackingChecked (current: World) (input: string) (actions: PlannedAction list) =
+    ClassFeatures.refuseLacking current input actions
+    |> List.map (fun action ->
+        Id.character action.Actor,
+        match action.Kind with
+        | Impossible reason -> Some reason
+        | _ -> None)
+
+let private persuade = Check("rallying them", SkillCheck Persuasion, Medium, Normal, None)
+let private religion = Check("a prayer", SkillCheck Religion, Medium, Normal, None)
+
+[<Tests>]
+let lacking =
+    testList
+        "a feature the class lacks (#177)"
+        [ test "a member named using a feature their class lacks has their actions refused, with the reason" {
+              Expect.equal
+                  (lackingChecked level3 "Kai lays his hands on Bram to heal him by faith." [ act kai "heal" religion ])
+                  [ "kai", Some "no Lay on Hands is used: Kai has no Lay on Hands" ]
+                  "a monk's Lay on Hands, though Bram is named too"
+
+              Expect.equal
+                  (lackingChecked
+                      level3
+                      "Una calls a divine spark down on the wolf."
+                      [ act una "spark" (Attack(wolfId, None)) ])
+                  [ "una", Some "no Divine Spark is used: Una has no Divine Spark" ]
+                  "a barbarian's Divine Spark, written as an attack"
+
+              Expect.equal
+                  (lackingChecked level3 "Mira uses patient defense." [ act miraId "wait" (Dodge "waits") ])
+                  [ "mira", Some "no Patient Defense is used: Mira has no Patient Defense" ]
+                  "a rogue's Patient Defense, used"
+
+              Expect.equal
+                  (lackingChecked level3 "Mira spends focus on patient defense." [ act miraId "wait" (Dodge "waits") ])
+                  [ "mira", Some "no Patient Defense is used: Mira has no Patient Defense" ]
+                  "spent on"
+
+              // Ryan, 13 Dec: settling into a patient defense is a stance anyone may take.
+              Expect.equal
+                  (lackingChecked level3 "Mira settles into a patient defense." [ act miraId "wait" (Dodge "waits") ])
+                  [ "mira", None ]
+                  "a rogue's stance is the Interpreter's"
+
+              Expect.equal
+                  (lackingChecked party "Lyra uses step of the wind to dash past the wolf." [ act lyra "dash" persuade ])
+                  [ "lyra", Some "no Step of the Wind is used: Lyra has no Step of the Wind" ]
+                  "a bard's Step of the Wind"
+
+              Expect.equal
+                  (lackingChecked party "Mira gives Bram a bardic inspiration." [ act miraId "rally" persuade ])
+                  [ "mira", Some "no Bardic Inspiration is used: Mira has no Bardic Inspiration" ]
+                  "a rogue's Bardic Inspiration"
+          }
+
+          test "the class level counts, and Channel Divinity is refused only when no option it names is the member's" {
+              let words = "Pell channels her divinity."
+              let pellPrays = [ act pell "pray" religion ]
+
+              Expect.equal
+                  (lackingChecked party words pellPrays)
+                  [ "pell",
+                    Some "no Channel Divinity is used: Pell has no Channel Divinity yet (a level 3 paladin feature)" ]
+                  "Paladin 1: none yet; the shared name is the feature's"
+
+              Expect.equal (lackingChecked level3 words pellPrays) [ "pell", None ] "Paladin 3: Divine Sense"
+
+              Expect.equal
+                  (lackingChecked level3 "Pell sends a divine spark at the wolf." pellPrays)
+                  [ "pell", Some "no Divine Spark is used: Pell has no Divine Spark" ]
+                  "a paladin has Channel Divinity but not the cleric's Divine Spark"
+
+              Expect.equal
+                  (lackingChecked level2 "Cora sends a divine spark at the wolf." [ act cora "spark" religion ])
+                  [ "cora", None ]
+                  "a Cleric 2 has it"
+          }
+
+          test "words that are also plain English refuse nobody" {
+              let kept input actions =
+                  Expect.isTrue
+                      (lackingChecked level3 input actions |> List.forall (snd >> Option.isNone))
+                      $"kept: {input}"
+
+              kept
+                  "Mira flies into a rage and stabs the wolf with her dagger."
+                  [ act miraId "stab" (Attack(wolfId, None)) ]
+
+              kept "Mira tells Old Tam how her grandmother would rage at tax men." [ act miraId "talk" persuade ]
+              kept "Mira catches her second wind and climbs on." [ act miraId "climb" persuade ]
+              kept "Bram inspires the villagers with a speech." [ act bramId "rally" persuade ]
+              kept "Bram lashes out at the wolf in a flurry of blows." [ act bramId "flurry" (Attack(wolfId, None)) ]
+              kept "Kai lays his hands on the door and listens." [ act kai "listen" persuade ]
+              kept "Kai lays a hand on Bram's shoulder to steady him." [ act kai "steady" persuade ]
+              kept "Bram lays a hand on Mira's cut to heal it." [ act bramId "tend" persuade ]
+              kept "Bram lays his hands on the cart wheel to mend it." [ act bramId "mend" persuade ]
+              kept "Kai lays his hands on the altar and prays to be healed." [ act kai "pray" religion ]
+              kept "Mira hums a bardic tune by the fire." [ act miraId "hum" persuade ]
+          }
+
+          test "who uses it: the clause's member, else the sentence's, else the only actor; never someone else asked" {
+              Expect.equal
+                  (lackingChecked
+                      level3
+                      "Bram holds the door while Kai lays on hands."
+                      [ act bramId "hold" persuade; act kai "heal" religion ])
+                  [ "bram", None; "kai", Some "no Lay on Hands is used: Kai has no Lay on Hands" ]
+                  "only Kai, the clause's member"
+
+              Expect.equal
+                  (lackingChecked level3 "Kai helps Bram up, then lays on hands." [ act kai "heal" religion ])
+                  [ "kai", Some "no Lay on Hands is used: Kai has no Lay on Hands" ]
+                  "the clause names nobody: the sentence's first member"
+
+              Expect.equal
+                  (lackingChecked level3 "I lay on hands to mend the cut." [ act miraId "heal" religion ])
+                  [ "mira", Some "no Lay on Hands is used: Mira has no Lay on Hands" ]
+                  "nobody named: the only actor"
+
+              Expect.equal
+                  (lackingChecked
+                      level3
+                      "I lay on hands to mend the cut."
+                      [ act miraId "heal" religion; act bramId "watch" persuade ])
+                  [ "mira", None; "bram", None ]
+                  "nobody named and two actors: the Interpreter decides"
+
+              Expect.equal
+                  (lackingChecked level3 "Mira asks Old Tam to lay on hands." [ act miraId "ask" persuade ])
+                  [ "mira", None ]
+                  "someone else is asked"
+
+              Expect.equal
+                  (lackingChecked
+                      level3
+                      "Kai asks Pell to lay on hands."
+                      [ act kai "ask" persuade; act pell "heal" religion ])
+                  [ "kai", None; "pell", None ]
+                  "a member who has it is named in the clause"
+
+              Expect.equal
+                  (lackingChecked
+                      level3
+                      "Una asks Cora for a divine spark."
+                      [ act una "ask" persuade; act cora "spark" religion ])
+                  [ "una", None; "cora", None ]
+                  "the cleric is named in the clause"
+
+              Expect.equal
+                  (lackingChecked level3 "Pell lays on hands while Kai watches." [ act pell "heal" religion ])
+                  [ "pell", None ]
+                  "the paladin has it"
+          }
+
+          test "coordinator review (#177): someone else may be the user, so nobody is refused" {
+              let kept input actions =
+                  Expect.isTrue
+                      (lackingChecked level3 input actions |> List.forall (snd >> Option.isNone))
+                      $"kept: {input}"
+
+              let kaiHeals = [ act kai "heal" religion ]
+              // 1. The sentence names a member who has it, or someone else here, outside the clause.
+              kept "Kai turns to Pell and asks her to lay on hands." kaiHeals
+              kept "Old Tam kneels by Kai, then lays on hands." kaiHeals
+              kept "Pell kneels, and with Kai's help lays on hands on Bram." kaiHeals
+              // 2. Names after the feature, receiving it, and someone asked who is not here.
+              kept "Kai asks for a bardic inspiration from Lyra." kaiHeals
+              kept "Mira asks the priest to lay on hands on Bram." [ act miraId "ask" persuade ]
+
+              let inspired =
+                  Evolve.fold level3 [ FeatureStarted(bramId, ClassFeatures.lasting level3 (Inspired(6, lyra)) 60) ]
+
+              Expect.equal
+                  (lackingChecked
+                      inspired
+                      "Bram uses the bardic inspiration to steady his climb."
+                      [ act bramId "climb" persuade ])
+                  [ "bram", None ]
+                  "Bram holds a die he was given"
+
+              Expect.equal
+                  (lackingChecked
+                      level3
+                      "Bram uses the bardic inspiration to steady his climb."
+                      [ act bramId "climb" persuade ])
+                  [ "bram", Some "no Bardic Inspiration is used: Bram has no Bardic Inspiration" ]
+                  "without a die, Bram's own is refused"
+              // 3. Lie, not lay.
+              kept "Mira is laying on hands and knees under the cart." [ act miraId "crawl" persuade ]
+              // 4. Hands laid on: only the SRD's words or "by faith" in the same clause.
+              kept
+                  "Kai lays his hands on Bram to hold him still while Pell mends the wound by faith."
+                  [ act kai "hold" persuade ]
+
+              kept "Bram lays both hands on Mira's wound to heal it." [ act bramId "tend" persuade ]
+              kept "Kai lays his hands on the old cart wheel to mend it." kaiHeals
+              kept "Kai lays his hands on Bram to see if he is healthy." kaiHeals
+              // 5. The first person, with another member named.
+              kept "Bram holds the wolf off while I lay on hands on him." [ act bramId "hold" persuade ]
+              // 6. Plain-English uses of the names.
+              kept "Kai watches the bandit turn undead." [ act kai "watch" persuade ]
+              kept "Kai watches as they turn undead." [ act kai "watch" persuade ]
+              kept "Mira feels a divine spark of hope." [ act miraId "hope" persuade ]
+              // 6, re-review: no use verb, a reported clause, a modal.
+              kept "Mira sees a divine spark in the child's eyes." [ act miraId "look" persuade ]
+              kept "Mira has a divine sense that the shrine is cursed." [ act miraId "sense" persuade ]
+              kept "Kai fears Bram will turn undead." [ act kai "fear" persuade; act bramId "wait" persuade ]
+              kept "Kai will turn undead if he falls." [ act kai "wait" persuade ]
+              // Ryan, 13 Dec: a cleric's hands laid on "by faith" may be a healing spell.
+              kept "Cora lays her hands on Bram to heal him by faith." [ act cora "heal" religion ]
+              // 7. Channel Divinity's options together.
+              kept "Pell channels divinity to turn undead." [ act pell "pray" religion ]
+          }
+
+          test "coordinator review (#177): the use is still refused in other tenses and in the first person" {
+              Expect.equal
+                  (lackingChecked level3 "Cora lays on hands." [ act cora "heal" religion ])
+                  [ "cora", Some "no Lay on Hands is used: Cora has no Lay on Hands" ]
+                  "the SRD's name refuses a cleric still"
+
+              Expect.equal
+                  (lackingChecked level3 "Kai laid on hands." [ act kai "heal" religion ])
+                  [ "kai", Some "no Lay on Hands is used: Kai has no Lay on Hands" ]
+                  "laid on hands"
+
+              Expect.equal
+                  (lackingChecked level3 "Bram channeled his divinity." [ act bramId "pray" religion ])
+                  [ "bram", Some "no Channel Divinity is used: Bram has no Channel Divinity" ]
+                  "channeled divinity"
+
+              Expect.equal
+                  (lackingChecked level3 "I lay on hands while the wolf circles." [ act kai "heal" religion ])
+                  [ "kai", Some "no Lay on Hands is used: Kai has no Lay on Hands" ]
+                  "the first person, the only actor, unnamed"
+
+              Expect.equal
+                  (lackingChecked level3 "Kai turns undead." [ act kai "pray" religion ])
+                  [ "kai", Some "no Turn Undead is used: Kai has no Turn Undead" ]
+                  "a monk's Turn Undead"
+
+              Expect.equal
+                  (lackingChecked level3 "Kai turned undead back from the gate." [ act kai "pray" religion ])
+                  [ "kai", Some "no Turn Undead is used: Kai has no Turn Undead" ]
+                  "turned undead"
+
+              Expect.equal
+                  (lackingChecked level3 "Kai tries to turn undead." [ act kai "pray" religion ])
+                  [ "kai", Some "no Turn Undead is used: Kai has no Turn Undead" ]
+                  "to turn undead"
+
+              Expect.equal
+                  (lackingChecked level3 "Bram uses his divine sense." [ act bramId "sense" persuade ])
+                  [ "bram", Some "no Divine Sense is used: Bram has no Divine Sense" ]
+                  "a use verb before Divine Sense"
+
+              Expect.equal
+                  (lackingChecked party "Kai uses patient defense." [ act kai "wait" persuade ])
+                  [ "kai", Some "no Patient Defense is used: Kai has no Patient Defense yet (a level 2 monk feature)" ]
+                  "a Monk 1: not yet"
+          }
+
+          test "a quoted line is a character speaking, and an action already refused keeps its reason" {
+              Expect.equal
+                  (lackingChecked level3 "Kai says \"I wish I could lay on hands\"." [ act kai "talk" persuade ])
+                  [ "kai", None ]
+                  "quoted"
+
+              Expect.equal
+                  (lackingChecked level3 "Kai lays on hands." [ act kai "heal" (Impossible "Kai is asleep") ])
+                  [ "kai", Some "Kai is asleep" ]
+                  "the first refusal stands"
+          } ]
+
 // ---------- a page ----------
 
 let private run rolls (current: World) (actions: PlannedAction list) =

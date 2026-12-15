@@ -133,24 +133,6 @@ let tests =
               Expect.stringContains logged[0] "NO CHRONICLE: the model said nothing" "why"
           }
 
-          testTask "embedding a page's memories is timed on the last page as \"remember\" (#34)" {
-              let recaller: Recall.Recaller =
-                  { Embedder = Recall.lexical
-                    Model = "test-embedder"
-                    Shelf = Recall.inMemory ()
-                    Settings = Recall.defaults }
-
-              let pages =
-                  [ { opening [] with
-                        Summary = "A lantern on the road."
-                        Narration = "Mira found a lantern." } ]
-
-              let! remembered = Runner.rememberStep recaller "story" (fun _ _ -> ()) pages
-              let page: Page = List.head remembered
-              Expect.isTrue (page.Timings.ContainsKey "remember") "timed"
-              Expect.equal page.Summary pages.Head.Summary "the page is otherwise as it was"
-          }
-
           testTask "a transport error is retried once; a model error is not" {
               // The attempts, recorded (a test's own sink).
               let attempts = System.Collections.Concurrent.ConcurrentQueue<string>()

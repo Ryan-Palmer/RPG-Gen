@@ -219,11 +219,8 @@ type Asked =
         /// The true word's share in each asking (None: no odds came back).
         Shares: float option list
         Score: float option
-        /// Characters in the text the question was asked from: the story-so-far lines and, with `--recall`, the
-        /// recalled section's.
+        /// Characters in the story-so-far lines the question was asked from.
         StoryLength: int
-        /// With `--recall` (#31): how many items retrieval added for this question. Missing = None (no retrieval).
-        Recalled: int option
     }
 
 /// Totals over some asked questions: how many were answered, how many right (score above one half), the mean score,
@@ -249,50 +246,11 @@ let storyAt (pages: Page list) (checkpoint: int) =
     Prompts.storySoFar (pages |> List.filter (fun page -> page.Number < checkpoint))
     |> String.concat "\n"
 
-/// What retrieval is asked with for a question (#31, `--recall`): its text and, for a choice of two, the two names in
-/// alphabetical order (the order must not hint at the answer).
-let queryOf (question: Question) =
-    match question.Form with
-    | Pick(truth, other) -> String.concat "\n" (question.Text :: List.sort [ truth; other ])
-    | YesNo _ -> question.Text
-
-/// The text a question is asked from, and what retrieval did for it: `story` (the story-so-far lines) alone, or with a
-/// recaller (`--recall`) `story` and then the section a turn's Resolver would read for the question (the same code:
-/// Recall.recall over the state slice of the pages before the checkpoint, the question as the query). A quiz question
-/// names its subject, so it is a better query than a player's action: this arm is an upper bound for a turn.
-let storyFor
-    (recaller: Recall.Recaller option)
-    (storyKey: string)
-    (before: Page list)
-    (story: string)
-    (question: Question)
-    : Threading.Tasks.Task<string * Recall.Outcome option> =
-    task {
-        match recaller with
-        | None -> return story, None
-        | Some recaller ->
-            let world = Evolve.ofPages before
-
-            let! outcome =
-                Recall.recall
-                    recaller
-                    storyKey
-                    (Prompts.stateSlice world before)
-                    world
-                    before
-                    (queryOf question)
-                    CancellationToken.None
-
-            return String.concat "\n" (story :: Recall.lines recaller.Settings outcome.Picked), Some outcome
-    }
-
 /// `quiz <run> --label <name> [--every N]`: the quiz over every story of a saved run (its pages.jsonl), written to
 /// evals/runs/<stamp>-<label>/ as quiz.jsonl (one line per question) and quiz.json (totals overall, by kind, and
 /// before and from page 8). Needs LM Studio with Gemma loaded.
 /// `--without-chronicle` (#29): the story-so-far lines as if no chronicle entry had been written (the paired arm).
-/// `--recall` (#31): the recalled section for each question is added to its lines (`storyFor`); needs the embedder
-/// loaded too.
-let run (root: string) (source: string) (label: string) (every: int) (withChronicle: bool) (recall: bool) =
+let run (root: string) (source: string) (label: string) (every: int) (withChronicle: bool) =
     task {
         let lines = File.ReadAllLines(Path.Combine(source, "pages.jsonl"))
 
@@ -312,10 +270,6 @@ let run (root: string) (source: string) (label: string) (every: int) (withChroni
             use http = Cassette.httpClient Cassette.Live
             let! mode = ModelGuard.detect "before the quiz"
 
-            if recall then
-                do! ModelGuard.ensureHas Recall.model "before the quiz"
-
-            let recaller = if recall then Some(Runner.recaller http false) else None
             let stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss")
             let runId = $"{stamp}-{label}"
             let folder = Path.Combine(root, "evals", "runs", runId)
@@ -337,16 +291,14 @@ let run (root: string) (source: string) (label: string) (every: int) (withChroni
                           let before = pages |> List.filter (fun page -> page.Number < checkpoint)
                           let story = storyAt pages checkpoint
 
-                          for question in questions before -> scenario, seed, checkpoint, before, story, question ]
+                          for question in questions before -> scenario, seed, checkpoint, story, question ]
 
             printfn $"quiz {runId}: {stories.Length} stories, {sets.Length} questions from {source}"
 
             let! asked =
                 TaskSeq.ofList sets
-                |> TaskSeq.mapAsync (fun (scenario, seed, checkpoint, before, story, question) ->
+                |> TaskSeq.mapAsync (fun (scenario, seed, checkpoint, story, question) ->
                     task {
-                        let! story, recalled = storyFor recaller $"{scenario}-s{seed}" before story question
-
                         let! shares =
                             askings story question
                             |> TaskSeq.ofList
@@ -378,16 +330,12 @@ let run (root: string) (source: string) (label: string) (every: int) (withChroni
                                 | YesNo truth -> if truth then "YES" else "NO"
                               Shares = shares
                               Score = score shares
-                              StoryLength = story.Length
-                              Recalled = recalled |> Option.map _.Picked.Length }
+                              StoryLength = story.Length }
 
                         File.AppendAllText(output, Json.serialize one + "\n")
-                        return one, recalled
+                        return one
                     })
                 |> TaskSeq.toListAsync
-
-            let outcomes = asked |> List.choose snd
-            let asked = asked |> List.map fst
 
             let report =
                 {| RunId = runId
@@ -395,18 +343,8 @@ let run (root: string) (source: string) (label: string) (every: int) (withChroni
                    Every = every
                    WithChronicle = withChronicle
                    Settings = ModelGuard.recorded mode
-                   // Retrieval (#31): None without `--recall`.
-                   Recall =
-                    recaller
-                    |> Option.map (fun recaller ->
-                        {| Embedder = recaller.Model
-                           Floor = recaller.Settings.Floor
-                           QuestionsWithRecall =
-                            outcomes |> List.filter (fun outcome -> not outcome.Picked.IsEmpty) |> List.length
-                           Items = outcomes |> List.sumBy _.Picked.Length
-                           Failures = outcomes |> List.filter _.Problem.IsSome |> List.length |})
-                   GitCommit = Runner.git "rev-parse --short HEAD"
-                   GitDirty = Runner.git "status --porcelain" <> ""
+                   GitCommit = BuildStamp.current.Commit
+                   GitDirty = BuildStamp.current.Dirty
                    Model = Llm.defaults.Model
                    Overall = tally asked
                    ByKind =
@@ -432,21 +370,6 @@ let run (root: string) (source: string) (label: string) (every: int) (withChroni
 
             for kind in report.ByKind do
                 line kind.Kind kind.Tally
-
-            match report.Recall with
-            | Some recalled ->
-                printfn
-                    "  recall         %d of %d questions had something recalled (%d items); %d failures"
-                    recalled.QuestionsWithRecall
-                    asked.Length
-                    recalled.Items
-                    recalled.Failures
-
-                if recalled.Failures > 0 then
-                    eprintfn
-                        "quiz: the embedder failed on %d questions; they were asked without recall"
-                        recalled.Failures
-            | None -> ()
 
             printfn $"written: {folder}"
             return 0

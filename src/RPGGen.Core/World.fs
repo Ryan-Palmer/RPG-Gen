@@ -281,6 +281,14 @@ type Zone =
     | Near // a move away: a melee attack first closes the distance
     | Far // ranged only, at Disadvantage (long range)
 
+module Zone =
+    /// A zone in the words the table uses: the round page's order of battle (#198). Prompts has its own copy for now.
+    let words =
+        function
+        | Close -> "close"
+        | Near -> "a move away"
+        | Far -> "far off"
+
 type Combatant =
     { Id: CharacterId
       Side: Side

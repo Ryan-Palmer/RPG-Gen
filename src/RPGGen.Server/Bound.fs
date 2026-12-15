@@ -334,7 +334,9 @@ let private roundHead (dice: PageDice) =
                   [ Text "Order of battle: "
                     Text(
                         order
-                        |> List.map (fun combatant -> $"{combatant.Name} ({combatant.Health})")
+                        |> List.map (fun combatant ->
+                            let distance = combatant.Zone |> Option.map (sprintf ", %s") |> Option.defaultValue ""
+                            $"{combatant.Name} ({combatant.Health}{distance})")
                         |> String.concat ", "
                     ) ]
           | _ -> () ]

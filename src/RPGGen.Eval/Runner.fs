@@ -84,20 +84,6 @@ type StoryRun =
       Seed: int
       Metrics: Metrics.StoryMetrics }
 
-let git (args: string) =
-    try
-        let startInfo = ProcessStartInfo("git", args, RedirectStandardOutput = true, UseShellExecute = false)
-
-        match Process.Start startInfo with
-        | null -> "?"
-        | started ->
-            use gitProcess = started
-            let out = gitProcess.StandardOutput.ReadToEnd().Trim()
-            gitProcess.WaitForExit()
-            out
-    with _ ->
-        "?"
-
 /// LM Studio's view of the loaded model (Holly: it can silently reload at a smaller context).
 let loadedModel (http: HttpClient) =
     task {
@@ -169,7 +155,7 @@ let botPrompt (pages: Page list) =
 let private log' (scenario: Scenario) (seed: int) (log: string -> unit) (page: int) (message: string) =
     log $"  {scenario.Name} s{seed} p{page} {message}"
 
-/// `pages` with `seconds` under `stage` on the last page: a step that ran after that page (chronicle, remember,
+/// `pages` with `seconds` under `stage` on the last page: a step that ran after that page (chronicle,
 /// plot), timed under the stage names the latency report reads (#34; docs/evals.md "Latency"). The page is stored as
 /// it was; this is measurement only.
 let withTiming (stage: string) (seconds: float) (pages: Page list) =
@@ -215,21 +201,6 @@ let chronicleStep
             log last.Number $"NO CHRONICLE: {error.Split('\n')[0]}"
             return pages |> withTiming "chronicle" seconds
         | _ -> return pages
-    }
-
-/// The pages with their new memories embedded (#31; as the server does, Memories.recorder), the step's seconds on
-/// the last page as "remember". A failure is logged; the next turn embeds what is missing, or recalls nothing.
-let rememberStep (recaller: Recall.Recaller) (story: string) (log: int -> string -> unit) (pages: Page list) =
-    task {
-        let stopwatch = Diagnostics.Stopwatch.StartNew()
-        let! result = Recall.remember recaller story pages CancellationToken.None
-        let seconds = elapsed stopwatch
-
-        match result with
-        | Ok _ -> ()
-        | Error error -> log (pages.Length - 1) $"NOT REMEMBERED: {error}"
-
-        return pages |> withTiming "remember" seconds
     }
 
 /// A run's story header for one scenario and seed. `difficulty` (#154, `run --difficulty`): None unless asked for,
@@ -312,13 +283,6 @@ let playOne
                     | [] -> return pages
             }
 
-        // The pages' memories embedded after the last of them (#31), when the engine's retrieval is on: as the server
-        // does (Memories.recorder), behind the chronicle entry.
-        let remembered (pages: Page list) =
-            match engine.Recall with
-            | None -> Threading.Tasks.Task.FromResult pages
-            | Some recaller -> rememberStep recaller header.Id (log' scenario seed log) pages
-
         let opened () =
             task {
                 let! page = Pipeline.opening engine opening ignoreEvent CancellationToken.None
@@ -359,9 +323,8 @@ let playOne
             log $"  {scenario.Name} s{seed} OPENING FAILED: {error}"
             return [], 1 + scenario.Player.Turns, (if retried then 1 else 0)
         | Ok first, openingRetried ->
-            let! rememberedOpening = remembered [ first ]
             // The DM's first plan, written after the opening (#30).
-            let! opened = plotted rememberedOpening
+            let! opened = plotted [ first ]
 
             // One input at a time, in order: each turn sees the pages before it.
             let! story =
@@ -391,7 +354,6 @@ let playOne
                                     let total = page.Timings.TryFind "total" |> Option.defaultValue 0.0
                                     log $"  {scenario.Name} s{seed} p{page.Number} {total:F1}s"
                                     let! pages = chronicled (progress.Pages @ [ page ])
-                                    let! pages = remembered pages
                                     let! pages = plotted pages
                                     return { progress with Pages = pages }
                                 | Error error ->
@@ -450,6 +412,8 @@ let overall (runs: StoryRun list) =
         ratio
             (total (fun story -> story.Repetition.RepeatedAcross))
             (total (fun story -> story.Repetition.PhrasesAcross))
+       // Far reuse (#31; docs/evals.md "Repetition"): phrases found on pages more than Metrics.farGap back.
+       FarReuse = ratio (total (fun story -> story.FarReuse.Reused)) (total (fun story -> story.FarReuse.Phrases))
        RepetitionWithin =
         ratio
             (total (fun story -> story.Repetition.RepeatedWithin))
@@ -654,39 +618,12 @@ let overall (runs: StoryRun list) =
            DownedActingBeat = ratio (sum _.DownedActingBeat) (sum _.DownedRoundPages)
            ProneOnStanding = sum _.ProneOnStanding
            ProneDropped = recorded _.ProneDropped |}
-       // Retrieval (#31; docs/evals.md "Retrieval"): information only; all 0 with the switch off.
-       Recall =
-        (let marks = metrics |> List.map (fun story -> Metrics.recallMarks story.Timings)
-         let sum (count: Metrics.RecallMarks -> int) = marks |> List.sumBy count
-
-         {| Pages = sum _.Pages
-            WithCandidates = sum _.WithCandidates
-            // Of the pages with a candidate, as `recall <run>` and the design's mark (retrieval.md section 10) count.
-            Recalled = ratio (sum _.Recalled) (sum _.WithCandidates)
-            Items = sum _.Items
-            Characters = sum _.Characters
-            Candidates = sum _.Candidates
-            BelowFloor = sum _.BelowFloor
-            Failures = sum _.Failures
-            Seconds =
-             (let seconds = marks |> List.collect _.Seconds
-
-              {| P50 = Stats.median seconds
-                 P95 = Stats.percentile 0.95 seconds |}) |})
        Interpret = timing "interpret"
        Resolve = timing "resolve"
        Repair = timing "repair"
        Narrate = timing "narrate"
        NarrateFirst = timing "narrate_first"
        Total = timing "total" |}
-
-/// Retrieval for an eval (#31): the nomic embedder in LM Studio over `http`, or with `lexical` the word-hash stand-in
-/// (no model: the offline baseline), with a memo kept in memory for the run.
-let recaller (http: HttpClient) (lexical: bool) : Recall.Recaller =
-    { Embedder = if lexical then Recall.lexical else Recall.embedder http Llm.defaults Recall.model
-      Model = if lexical then "lexical" else Recall.model
-      Shelf = Recall.inMemory ()
-      Settings = Recall.defaults }
 
 /// One line of a run's pages.jsonl.
 type SavedPage =
@@ -763,7 +700,7 @@ let rescore (folder: string) (output: string) =
         let rescored =
             {| RunId = Path.GetFileName(Path.TrimEndingDirectorySeparator folder)
                Rescored = DateTime.Now.ToString("yyyyMMdd-HHmmss")
-               GitCommit = git "rev-parse --short HEAD"
+               GitCommit = BuildStamp.current.Commit
                Overall = overall runs
                ByScenario =
                 runs
@@ -887,19 +824,6 @@ let rescore (folder: string) (output: string) =
             sticky.DcsForgotten
             sticky.Retries
 
-        let recall = rescored.Overall.Recall
-
-        printfn
-            "  recall: ran on %d pages (%d with candidates), recalled on %d, %d items, %d characters, %d of %d candidates under the floor, %d failures"
-            recall.Pages
-            recall.WithCandidates
-            recall.Recalled.Hits
-            recall.Items
-            recall.Characters
-            recall.BelowFloor
-            recall.Candidates
-            recall.Failures
-
         let soak = rescored.Overall.Soak
 
         printfn
@@ -969,9 +893,6 @@ type Arm =
         Notebook: bool
         /// The fail-forward note (#30).
         FailForward: bool
-        /// Retrieval (#31): the Resolver's slice ends with the older records closest to the action. Needs the
-        /// embedder loaded in LM Studio.
-        Recall: bool
         /// The story difficulty every story is played at (#154): None unless `--difficulty` is given.
         Difficulty: StoryDifficulty option
     }
@@ -987,8 +908,7 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
             { Pipeline.create http Llm.defaults with
                 WornNote = wornNote
                 Notebook = arm.Notebook
-                FailForward = arm.FailForward
-                Recall = if arm.Recall then Some(recaller http false) else None }
+                FailForward = arm.FailForward }
 
         let stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss")
         let runId = $"{stamp}-{label}"
@@ -1009,14 +929,11 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
             JsonSerializer.Serialize(ModelGuard.recorded mode, reportOptions)
         )
 
-        if arm.Recall then
-            do! ModelGuard.ensureHas Recall.model "before the run"
-
         let! model = loadedModel http
         let difficultyName = arm.Difficulty |> Option.map string |> Option.defaultValue "none"
 
         log
-            $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; mode {ModelGuard.modeName mode}; worn note {wornNote}; chronicle {chronicle}; notebook {arm.Notebook}; fail forward {arm.FailForward}; recall {arm.Recall}; difficulty {difficultyName}"
+            $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; mode {ModelGuard.modeName mode}; worn note {wornNote}; chronicle {chronicle}; notebook {arm.Notebook}; fail forward {arm.FailForward}; difficulty {difficultyName}"
 
         match model with
         | Some(_, context) when context > 0 && context < (ModelGuard.settings mode).Context ->
@@ -1064,8 +981,8 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
             {| RunId = runId
                Set = set
                Seeds = seeds
-               GitCommit = git "rev-parse --short HEAD"
-               GitDirty = git "status --porcelain" <> ""
+               GitCommit = BuildStamp.current.Commit
+               GitDirty = BuildStamp.current.Dirty
                Model = Llm.defaults.Model
                Loaded = model |> Option.map (fun (state, context) -> {| State = state; Context = context |})
                Settings = ModelGuard.recorded mode
@@ -1075,11 +992,6 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
                FailForward = arm.FailForward
                // #154: omitted when the run had no `--difficulty`.
                Difficulty = arm.Difficulty
-               Recall =
-                engine.Recall
-                |> Option.map (fun recaller ->
-                    {| Embedder = recaller.Model
-                       Settings = recaller.Settings |})
                Overall = overall runs
                ByScenario =
                 runs

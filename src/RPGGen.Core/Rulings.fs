@@ -39,9 +39,28 @@ let private downWords =
 let private awayWords = Cues.wholeWords [ @"push\w*"; "back"; "away"; "aside"; "off"; "into"; "out" ]
 
 /// Words that get away from a hold rather than take one (#166): "breaks free", "wrestles loose", "escapes", "slips
-/// out of its grip". Not "to free Mira": a grapple to rescue someone is still a grapple.
+/// out of its grip". Not "to free Mira" or "sets Mira free": a grapple to rescue someone is still a grapple. Not "his
+/// free hand" or "a loose rope" (#172): "free" and "loose" after a determiner describe a thing.
 let private escapeWords =
-    Cues.wholeWords [ @"(?<!\bto\s)(?:free|loose)"; @"escap(?:e|es|ed|ing)"; @"slip\w*\s+(?:out|away)" ]
+    Cues.wholeWords
+        [ @"(?<!\b(?:to|his|her|their|my|its|our|your|a|an|the|one)\s)(?<!\b(?:set|sets|setting)\s(?:\w+\s){1,2})(?:free|loose)"
+          @"escap(?:e|es|ed|ing)"
+          @"slip\w*\s+(?:out|away)" ]
+
+/// Words just before an escape word that make it someone else's (#172): "before it can escape", "so it cannot slip
+/// away", "to keep it from wriggling free". A third-person pronoun up to three words back (not across "and", "then",
+/// "but" or punctuation), or a modal just before it ("before the wolf can escape"). Not a pronoun that starts the act
+/// or a sentence: that is the actor ("He wrestles free of the wolf"; intents usually start with the actor's name).
+let private othersEscape =
+    System.Text.RegularExpressions.Regex(
+        @"(?:(?<!(?:^|[.;:!?])\s*)\b(?:it|he|she|they|him|them)\b(?:\s+(?!(?:and|then|but)\b)\w+){0,3}|\b(?:can|cannot|could|might|may|will|would|won['’]t|can['’]t|couldn['’]t))\s+$",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase
+    )
+
+/// The words get the actor away from a hold: an escape word that is not someone else's (`othersEscape`).
+let private escapes (intent: string) =
+    escapeWords.Matches intent
+    |> Seq.exists (fun found -> not (othersEscape.IsMatch(intent.Substring(0, found.Index))))
 
 /// A contest for fun, not a grapple (#166): "arm-wrestles the blacksmith".
 let private friendlyWords = Cues.wholeWords [ @"arm[- ]?wrestl\w*"; @"thumb[- ]?wrestl\w*" ]
@@ -56,7 +75,7 @@ let private pastWords =
 /// shove, unless the words push the loser away and do not put them down (then nothing: the Resolver tells where they
 /// go); None for any other contest. None too for an escape, a friendly contest, or a shove past the loser (#166).
 let contestCondition (loser: Character) (intent: string) =
-    if escapeWords.IsMatch intent || friendlyWords.IsMatch intent || pastWords.IsMatch intent then
+    if escapes intent || friendlyWords.IsMatch intent || pastWords.IsMatch intent then
         None
     elif grappleWords.IsMatch intent || seizes loser intent then
         Some Grappled
@@ -123,10 +142,15 @@ let private drinkWords =
     Cues.wholeWords [ @"drinks?"; "drank"; "drinking"; @"quaff\w*"; @"swig\w*"; @"gulp\w*"; "downs"; @"sips?" ]
 
 /// Words just before a drink word that say it does not happen (#168): "will not drink it", "won't drink", "never
-/// drinks", "instead of drinking", "before drinking", "without drinking", "rather than drink".
+/// drinks", "instead of drinking", "before drinking", "without drinking", "rather than drink". The denial must govern
+/// the drink word (#172): at most an adverb ("will not yet drink") or a wish ("does not want to drink") between, so
+/// "doesn't wait and drinks" and "without hesitation Mira drinks" drink.
 let private notYet =
     System.Text.RegularExpressions.Regex(
-        @"(?:\bnot|n['’]t|\bnever|\binstead\s+of|\bbefore|\bwithout|\brather\s+than)(?:\s+\w+){0,2}\s+$",
+        @"(?:\bnot|n['’]t|\bnever|\binstead\s+of|\bbefore|\bwithout|\brather\s+than)"
+        + @"(?:\s+(?:yet|ever|even|really|quite|just|immediately|actually|first|once|again))?"
+        + @"(?:\s+(?:want|wants|wanting|wish|wishes|dare|dares|try|tries|trying|intend|intends|plan|plans|mean|means|need|needs|going|bother|bothers|care|cares|like|likes|choose|chooses|decide|decides|have|has|seem|seems)\s+to)?"
+        + @"(?:\s+(?:yet|ever|even|really|just|first))?\s+$",
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 

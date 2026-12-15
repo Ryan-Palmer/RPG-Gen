@@ -50,6 +50,10 @@ test("a fight on the page: Round N, the order of battle, dice by turn, foe seals
   await expect(right(page).locator(".round-label")).toHaveText("Round 1");
   await expect(combatants(page).locator(".combatant-name")).toHaveText(["Mira", "Grey Wolf", "Scarred Wolf", "Bram"]);
   await expect(combatants(page).locator(".combatant-health")).toHaveText(["unhurt", "bloodied", "unhurt", "hurt"]);
+  // Each foe's distance as the page ends (#198): the scarred wolf closed from far off; the party has none.
+  await expect(combatants(page).locator(".combatant-zone")).toHaveText(["close", "a move away"]);
+  await expect(right(page).locator(".combatant.side-party .combatant-zone")).toHaveCount(0);
+  await expect(combatants(page).nth(2)).toHaveAttribute("title", "Scarred Wolf: unhurt, a move away");
   await expect(right(page).locator(".combatant.defaulted .combatant-name")).toHaveText("Bram");
   await expect(right(page).locator(".combatant.side-foe")).toHaveCount(2);
 
@@ -74,6 +78,7 @@ test("a fight on the page: Round N, the order of battle, dice by turn, foe seals
   await turn(page, "Mira strikes the grey wolf again", 2);
   await expect(right(page).locator(".round-label")).toHaveText("Round 2");
   await expect(combatants(page).locator(".combatant-health")).toHaveText(["unhurt", "dead", "unhurt", "down"]);
+  await expect(combatants(page).locator(".combatant-zone")).toHaveText(["close"]); // none for the dead wolf
   await expect(turnNames(page)).toHaveText(["Mira", "Grey Wolf", "Scarred Wolf", "Bram"]);
   const skipped = right(page).locator(".badge.outcome-skipped");
   await expect(skipped.locator(".seal-mark")).toHaveText("–");
@@ -101,7 +106,7 @@ test("a fight on the page: Round N, the order of battle, dice by turn, foe seals
   // The bound book: each round headed, its order of battle, its notes grouped by turn.
   const book = await (await request.get(`/api/stories/${id}/book`)).text();
   expect(book).toContain('<p class="round-head">Round 1</p>');
-  expect(book).toContain("Order of battle: Mira (unhurt), Grey Wolf (bloodied), Scarred Wolf (unhurt), Bram (hurt)");
+  expect(book).toContain("Order of battle: Mira (unhurt), Grey Wolf (bloodied, close), Scarred Wolf (unhurt, a move away), Bram (hurt)");
   expect(book).toContain('<p class="turn-head">Initiative</p>');
   expect(book).toContain("loses the turn (dead).");
 

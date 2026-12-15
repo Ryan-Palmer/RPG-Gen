@@ -83,13 +83,14 @@ function roundDice(rolls) {
         }, el("span", { class: "turn-name", text: initiative ? "Initiative" : first.Who }), el("div", { class: "turn-seals" }, ...run.map(diceBadge)));
     }));
 }
-/** "Round 2" and the order of battle: each combatant in initiative order with a word for how they stand. */
+/** "Round 2" and the order of battle: each combatant in initiative order with a word for how they stand, and each
+ *  foe's distance from the party (#198). */
 function orderOfBattle(round, order) {
     return el("div", { class: "battle", role: "group", "aria-label": `Round ${round}: the order of battle` }, el("span", { class: "round-label", text: `Round ${round}` }), el("ol", { class: "order-of-battle" }, ...order.map((combatant) => el("li", {
         class: `combatant side-${combatant.Side} health-${combatant.Health}${combatant.Defaulted ? " defaulted" : ""}`,
         "data-id": combatant.Id,
-        title: `${combatant.Name}: ${combatant.Health}${combatant.Defaulted ? "; no order given, so kept on guard" : ""}`,
-    }, el("span", { class: "combatant-name", text: combatant.Name }), el("span", { class: "combatant-health", text: combatant.Health }), combatant.Defaulted ? el("span", { class: "combatant-default", text: "on guard" }) : null))));
+        title: `${combatant.Name}: ${combatant.Health}${combatant.Zone ? `, ${combatant.Zone}` : ""}${combatant.Defaulted ? "; no order given, so kept on guard" : ""}`,
+    }, el("span", { class: "combatant-name", text: combatant.Name }), el("span", { class: "combatant-health", text: combatant.Health }), combatant.Zone ? el("span", { class: "combatant-zone", text: combatant.Zone }) : null, combatant.Defaulted ? el("span", { class: "combatant-default", text: "on guard" }) : null))));
 }
 function heading(page, title) {
     return isOpening(page)

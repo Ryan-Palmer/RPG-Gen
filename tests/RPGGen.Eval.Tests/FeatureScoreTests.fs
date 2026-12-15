@@ -192,8 +192,17 @@ let tests =
 
                       Expect.isTrue (Labelled.score item.Label actions rolls) $"refused by code: %A{rolls}"
                   | [ "refuse" ] ->
-                      // A member whose class lacks the feature is offered nothing: the label rests on the model.
+                      // A member whose class lacks the feature is offered nothing; the feature check (#177) refuses
+                      // whatever the Interpreter writes for them instead.
                       Expect.isEmpty offered $"nothing offered: {item.Input}"
+                      let actor = if item.Input.StartsWith "Shen" then "shen" else "korga"
+
+                      let actions, rolls =
+                          [ act actor item.Input (Check("faith", SkillCheck Religion, Medium, Normal, None)) ]
+                          |> ClassFeatures.refuseLacking world item.Input
+                          |> fun checkedActions -> resolve world item.Input checkedActions
+
+                      Expect.isTrue (Labelled.score item.Label actions rolls) $"refused by code: %A{actions}"
                   | _ -> failtest $"unexpected label {item.Label}"
           }
 

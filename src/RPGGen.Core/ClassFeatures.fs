@@ -150,3 +150,174 @@ let offered (world: World) (input: string) (members: CharacterId list) : (Charac
 /// The keys of the offered features, each once, sorted (the schema's enum).
 let offeredKeys (offers: (Character * Features.Usable list) list) =
     offers |> List.collect snd |> List.map _.Key |> List.distinct |> List.sort
+
+// ---------- a feature named for a member who lacks it (#177) ----------
+
+let private wordsMatching (pattern: string) =
+    System.Text.RegularExpressions.Regex(
+        pattern,
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase
+        ||| System.Text.RegularExpressions.RegexOptions.CultureInvariant
+    )
+
+let private unmistakable =
+    Features.usable
+    |> List.choose (fun entry -> entry.Unmistakable |> Option.map (fun cue -> entry, wordsMatching $@"\b(?:{cue})\b"))
+
+/// Where a clause starts: after a comma or a colon, and at a joining word ("and", "then", "while", "but", "as").
+let private clauseBreak = wordsMatching @"[,:]|\b(?:and|then|while|but|as)\b"
+
+/// Words that hand the feature to someone else: a request ("asks the priest to", "begs Lyra for").
+let private request =
+    wordsMatching
+        @"\b(?:ask(?:s|ed|ing)?|beg(?:s|ged|ging)?|bids?|tell(?:s|ing)?|told|order(?:s|ed|ing)?|urg(?:e|es|ed|ing)|wants?|wanted|for)\b"
+
+/// A determiner just before the feature's name: that name's own ("calls a divine spark", "sends his divine spark").
+let private ownDeterminer = wordsMatching @"\b(?:the|a|an|his|her|their|its|my|your|our)\s*$"
+
+/// A noun phrase of its own in the clause ("watches the bandit turn undead"): someone or something else may be the
+/// feature's subject.
+let private nounPhrase = wordsMatching @"\b(?:the|a|an|this|that|these|those|some)\s+\w+"
+
+/// A reported clause: what the member fears, says, sees or thinks happens is not their own act ("Kai fears Bram will
+/// turn undead").
+let private reported =
+    wordsMatching
+        @"\b(?:fears?|feared|says?|said|thinks?|thought|worr(?:y|ies|ied)|knows?|knew|believes?|believed|hopes?|hoped|sees?|saw|watch(?:es|ed)?|wonders?|wondered|dreams?|dreamt|imagines?|imagined|claims?|claimed)\b"
+
+/// Pronouns for someone other than a party member the words name ("as they turn undead").
+let private otherPronoun = wordsMatching @"\b(?:it|they|them|someone|somebody|everyone)\b"
+
+/// The one named first in `text`, of `people`.
+let private firstNamed (people: Character list) (text: string) =
+    people
+    |> List.choose (fun character -> Spellcasting.namedAt character text |> Option.map (fun at -> at, character))
+    |> List.sortBy fst
+    |> List.tryHead
+    |> Option.map snd
+
+/// Whether a member's class can heal by a spell (its spell list has a healing spell: Cure Wounds, Healing Word): their
+/// hands laid on someone "by faith" may be that spell (Ryan, 13 Dec: "Cora lays her hands on Bram to heal him by
+/// faith" is the cleric's to decide).
+let private healsBySpell (character: Character) =
+    character.Class
+    |> Option.exists (fun classKey ->
+        Spells.spells
+        |> List.exists (fun spell -> spell.Effect.IsHealing && List.contains classKey spell.Classes))
+
+/// "Channel Divinity" from `ChannelDivinity`: a feature's name, for a cue several of its options share.
+let private spaced (feature: Features.Feature) =
+    System.Text.RegularExpressions.Regex.Replace(string feature, "(?<=[a-z])(?=[A-Z])", " ")
+
+/// Each party member the player's words make use a feature their class lacks, with the feature's name. Only the
+/// names that cannot be plain English count (`Features.Usable.Unmistakable`). The user is the member named first in
+/// the clause before the feature's name, else in the sentence before it, else the only party member with an action;
+/// in a clause in the first person ("while I lay on hands"), only that actor, and only when the sentence does not name
+/// them. Left out, for the Interpreter to decide, whenever someone else may be the user:
+/// - the sentence names a party member who can use the feature, anywhere ("Kai turns to Pell and asks her to lay on
+///   hands", "Kai asks for a bardic inspiration from Lyra"); for Channel Divinity, any option the sentence names counts
+///   ("Pell channels divinity to turn undead" is Divine Sense's use);
+/// - it names someone else here before the feature's name, or anyone here who is not Hostile at all ("Old Tam kneels
+///   by Kai, then lays on hands"; a Hostile foe is a target, "a divine spark down on the grey wolf");
+/// - the clause asks for it ("asks the priest to"), has a noun phrase of its own ("watches the bandit turn undead"),
+///   or a pronoun for someone else ("as they turn undead");
+/// - the sentence reports it before the name ("Kai fears Bram will turn undead", "sees a divine spark");
+/// - hands laid on someone "by faith" by a member whose class heals by a spell (it may be the spell);
+/// - the member holds a Bardic Inspiration die (they received it: "uses the bardic inspiration Lyra gave him").
+/// Quoted lines are a character speaking, not the player's orders.
+let lacking (world: World) (input: string) (actors: CharacterId list) =
+    let party = world.Party |> List.choose world.Characters.TryFind
+
+    let others =
+        World.present world |> List.filter (fun character -> not (List.contains character.Id world.Party))
+
+    let named (text: string) (character: Character) = (Spellcasting.namedAt character text).IsSome
+
+    let soleActor =
+        match actors |> List.filter (fun actor -> List.contains actor world.Party) |> List.distinct with
+        | [ actor ] -> world.Characters.TryFind actor
+        | _ -> None
+
+    (Cues.outsideQuotes input).Split([| '.'; '!'; '?'; ';' |])
+    |> List.ofArray
+    |> List.collect (fun sentence ->
+        let userAt (at: int) =
+            let before = sentence.Substring(0, at)
+
+            let clause =
+                match clauseBreak.Matches before |> Seq.tryLast with
+                | Some last -> before.Substring(last.Index + last.Length)
+                | None -> before
+
+            let someoneElse =
+                others |> List.exists (named before)
+                || others |> List.exists (fun character -> character.Attitude <> Hostile && named sentence character)
+                || request.IsMatch clause
+                || nounPhrase.IsMatch(ownDeterminer.Replace(clause, ""))
+                || otherPronoun.IsMatch clause
+                || reported.IsMatch before
+
+            if someoneElse then None
+            elif Cues.firstPerson.IsMatch clause then soleActor |> Option.filter (not << named sentence)
+            else firstNamed party clause |> Option.orElse (firstNamed party before) |> Option.orElse soleActor
+
+        let holders = party |> List.filter (named sentence)
+
+        unmistakable
+        |> List.collect (fun (entry, cue) ->
+            cue.Matches sentence
+            |> Seq.toList
+            |> List.choose (fun found ->
+                userAt found.Index
+                |> Option.filter (fun user -> not (found.Groups["faith"].Success && healsBySpell user))
+                |> Option.map (fun user -> user, entry)))
+        |> List.groupBy (fun (user, entry) -> user.Id, entry.Feature)
+        |> List.choose (fun (_, uses) ->
+            let user = fst uses.Head
+            let entries = uses |> List.map snd |> List.distinct
+
+            let canUse (character: Character) =
+                entries |> List.exists (Features.canUse character.Class character.Level)
+
+            let received =
+                entries |> List.exists (fun entry -> entry.Feature = Features.BardicInspiration)
+                && Active.has (Inspired(0, user.Id)) user
+
+            if canUse user || holders |> List.exists canUse || received then
+                None
+            else
+                let name =
+                    match entries |> List.map _.Name |> List.distinct with
+                    | [ one ] -> one
+                    | _ -> spaced entries.Head.Feature
+
+                // A class that gains it later: "not yet", and the level.
+                let later =
+                    [ user.Level + 1 .. 20 ]
+                    |> List.tryFind (fun level -> entries |> List.exists (Features.canUse user.Class level))
+
+                Some(user, name, later)))
+
+/// The feature check (#177): a party member the player's words make use a class feature their class lacks ("Shen
+/// lays his hands on Korga to heal him", from a monk) has their actions refused, as a spent feature is
+/// (`Mechanics.featureReady`), before the Interpreter's guess at a check counts. `offered` gives such a member no
+/// feature, so the Interpreter turned the words into a plain check (#27 feature set). The first feature named for a
+/// member gives the reason.
+let refuseLacking (world: World) (input: string) (actions: PlannedAction list) =
+    let refusals =
+        lacking world input (actions |> List.map _.Actor)
+        |> List.rev
+        |> List.map (fun (user, name, later) ->
+            let lacks =
+                match later, user.Class with
+                | Some level, Some classKey -> $"{user.Name} has no {name} yet (a level {level} {classKey} feature)"
+                | _ -> $"{user.Name} has no {name}"
+
+            user.Id, $"no {name} is used: {lacks}")
+        |> Map.ofList // the first reason for a member wins
+
+    actions
+    |> List.map (fun action ->
+        match refusals.TryFind action.Actor with
+        | Some reason when not action.Kind.IsImpossible -> { action with Kind = Impossible reason }
+        | _ -> action)

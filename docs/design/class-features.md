@@ -111,6 +111,7 @@ charges the wolf", the feature first.
 | Bardic die on a failed check | `Mechanics.rollCheck`, used by the page and the round |
 | Sneak Attack on a hit | `Mechanics.strike` |
 | The Resolver cannot spend a feature pool | `Decide` `SpendResource` |
+| A feature named for a member whose class lacks it is refused (#177) | `ClassFeatures.refuseLacking`, on the Interpreter's and the orders' actions (wiring in `Pipeline` pending) |
 | Schema enum, request, note | `Schema.Ids.Features`, `Pipeline.interpretRequest`, `Pipeline.ordersRequest`, `Prompts.featureNote` |
 | What the Resolver and Narrator are told | `Prompts.facts` (a Rage starts or ends, a die is given or spent) |
 
@@ -168,5 +169,30 @@ picks `UseFeature`.
   Metabolism as initiative is rolled (`Combat.atInitiative`). The page text does not name either yet (only the heal
   and the turned check show).
 - Slash commands for features; uses on the character sheet in the web page.
-- A code refusal for a feature named by a member who lacks it ("Mira uses her second wind"). The words are also
-  plain English, so this needs an adversarial set first.
+- A feature named by a member who lacks it (#177, 13 Dec, Core only): `ClassFeatures.refuseLacking` turns that
+  member's actions into a refusal ("no Lay on Hands is used: Shen has no Lay on Hands"), shaped like
+  `Spellcasting.refuseUnknown`. Only a feature's unmistakable names count (`Features.Usable.Unmistakable`): "bardic
+  inspiration", "lays on hands" (any tense, not "on hands and knees") or hands laid on someone "by faith" in one
+  clause, "divine spark" and "divine sense" only after a use verb ("calls", "sends", "uses", "channels", "opens"; not "sees a
+  divine spark", "has a divine sense that"), "turns undead" or "turned undead" with the member as subject (bare "turn
+  undead" only after "I", "we" or "to", never after a modal), "channels divinity" (any tense),
+  "patient defense" only after a use verb ("uses", "spends focus on", "takes", "falls back on"), "step of the
+  wind". The user is the member named first in the clause before the name, else in
+  the sentence, else the only actor (in a first-person clause, only that actor, if the sentence does not name them).
+  Nobody is refused when someone else may be the user: the sentence names a party member who has the feature
+  (Channel Divinity's options pooled per member, so a paladin's "channels divinity to turn undead" is Divine Sense),
+  someone here before the name or anyone here not Hostile; the clause asks for it ("asks the priest to"), has a noun
+  phrase ("watches the bandit turn undead") or a pronoun ("as they turn undead") of its own; the sentence reports
+  it before the name ("Kai fears Bram will turn undead"); or the member holds a Bardic die. A class that gains the
+  feature later is told "not yet" with the level ("Kai has no Patient Defense yet (a level 2 monk feature)"). Rage, Second Wind, "inspires", "a flurry of blows" and hands laid on "to heal" are plain English and stay
+  with the Interpreter: `fight-orders-features` item 19 keeps a bard's "flies into a rage and stabs the wolf" as an
+  attack. A sweep (`FeatureRequestTests`) shows no line of any frozen set or scenario script trips it except the
+  feature set's two items of a class that lacks the feature. Ryan, 13 Dec: a cleric's "lays her hands on Bram to heal
+  him by faith" is left to the Interpreter (it may be a healing spell): the "by faith" form refuses nobody whose class
+  spell list has a healing spell; the SRD's "lays on hands" still does. Ryan, 13 Dec: a rogue's "settles into a patient
+  defense" is a stance, left to the Interpreter. `Spellcasting.castsNamed` still has the first-person hole this check closes ("Bram holds the door while I
+  cast bless" takes Bram as the caster); it is left as it is, since it is live in play.
+  **Not live yet:** it must be called in `Pipeline.interpret` and the orders path, next to
+  `Spellcasting.refuseUnknown`, and in `Labelled.recheck`. Pipeline.fs was held by #30. Then the feature set's two
+  refuse items are code's, and the live sets need a run: `labelled --set features --repeats 3` and
+  `labelled --set fight-orders-features --repeats 3` (the fight set ran only 4 of its items before #176).

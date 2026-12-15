@@ -271,6 +271,50 @@ let tests =
                   "a won fight still shows its order"
           }
 
+          test "each foe's distance as the page ends, in the prompts' words; none for the party or the dead (#198)" {
+              let zones (number: int) =
+                  (dice number).Order
+                  |> Option.defaultValue []
+                  |> List.map (fun combatant -> combatant.Name, combatant.Zone)
+
+              Expect.equal
+                  (zones 1)
+                  [ "Mira", None; "Grey Wolf", Some "close"; "Scarred Wolf", Some "a move away"; "Bram", None ]
+                  "round 1: the scarred wolf closed from far off"
+
+              Expect.equal
+                  (zones 2)
+                  [ "Mira", None; "Grey Wolf", None; "Scarred Wolf", Some "close"; "Bram", None ]
+                  "round 2"
+          }
+
+          test "a fight saved before zones shows no distance (#198)" {
+              // Round 1 as a story from before zones would hold it: no zone in the order, no zone changes.
+              let unzoned =
+                  (page 1).Events
+                  |> List.choose (function
+                      | FightBegan combat ->
+                          Some(
+                              FightBegan
+                                  { combat with
+                                      Order = combat.Order |> List.map (fun combatant -> { combatant with Zone = None }) }
+                          )
+                      | ZoneChanged _ -> None
+                      | event -> Some event)
+
+              let before = Evolve.ofPages (fight.Pages |> List.take 1)
+              let order = (StoryView.pageDice before before { page 1 with Events = unzoned }).Order
+
+              Expect.equal
+                  (order |> Option.defaultValue [] |> List.map _.Zone |> List.distinct)
+                  [ None ]
+                  "no distance for anyone"
+
+              Expect.isFalse
+                  (System.Text.Json.JsonSerializer.Serialize(order, Json.options).Contains "Zone")
+                  "no Zone field when there is none"
+          }
+
           test "no hit points, seed or hidden state reach the order of battle" {
               let json = System.Text.Json.JsonSerializer.Serialize((dice 1).Order, Json.options)
               Expect.isFalse (json.Contains "Hp") "no hit points"
@@ -307,7 +351,7 @@ let tests =
 
               Expect.stringContains
                   first
-                  "Order of battle: Mira (unhurt), Grey Wolf (bloodied), Scarred Wolf (unhurt), Bram (hurt)"
+                  "Order of battle: Mira (unhurt), Grey Wolf (bloodied, close), Scarred Wolf (unhurt, a move away), Bram (hurt)"
                   "the order"
 
               Expect.stringContains
