@@ -405,6 +405,41 @@ let tests =
               Expect.stringStarts hinderAsked "Plan: clock-name. Its next step: step-two\n" "the plan and its next step"
           }
 
+          test "the fit question gives the beat and the SRD's text of the condition, and nothing else (round 5)" {
+              let rule = Prompts.fitRule Prone
+
+              Expect.stringContains
+                  rule
+                  "The Prone condition, by the rules: Your only movement options are to crawl"
+                  "the SRD's text"
+
+              Expect.isFalse (rule.Contains "Poisoned") "of that condition only"
+
+              Expect.equal
+                  (Prompts.fitQuestion "Bram" Prone "A wave knocks Bram down." [ "NO"; "YES" ])
+                  ("What happened: A wave knocks Bram down.\nAfter this, is Bram Prone?\n"
+                   + "NO: what happened does not leave Bram Prone\nYES: what happened leaves Bram Prone\n"
+                   + "Answer with one word: NO, YES.")
+                  "the beat, the question and the two answers in the order asked: no state, no story, no player's words"
+
+              for condition in
+                  [ Blinded
+                    Charmed
+                    Deafened
+                    Frightened
+                    Grappled
+                    Incapacitated
+                    Invisible
+                    Paralyzed
+                    Petrified
+                    Poisoned
+                    Prone
+                    Restrained
+                    Stunned
+                    Unconscious ] do
+                  Expect.isNotEmpty (Srd.conditionRule condition) $"the SRD has a text for {condition}"
+          }
+
           test "the new instructions quote no example phrasing" {
               let fixed' =
                   [ Prompts.failCostWords None [] [] WorsePosition

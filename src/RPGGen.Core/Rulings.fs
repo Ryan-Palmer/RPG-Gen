@@ -550,6 +550,34 @@ let costLimits (world: World) (cost: FailCost option) (ops: Op list) =
     let refuse, keep = ops |> List.partition refused
     keep, refuse |> List.map (dropped costDestroyReason)
 
+/// The condition that the fit question is asked about (#30 round 5): on a page with a cost (`cost`,
+/// Notebook.failCost), each AddCondition on a party member. Round 4's cost pages put a condition on a party member
+/// on every step and position page, and some were forced (Poisoned for dust, Unconscious for a slip).
+let fitAsked (world: World) (cost: FailCost option) (op: Op) =
+    match cost, op with
+    | Some _, AddCondition(who, condition, _) when List.contains who world.Party -> Some(who, condition)
+    | _ -> None
+
+/// The fit question's threshold (spikes/phase6/cost_condition_fit.fsx).
+let fitThreshold = 0.8
+
+/// Whether a cost's condition is kept: only on a YES in every option order at `fitThreshold`. An order with no odds
+/// is a failed call, not an answer, and a failure changes nothing: the condition is kept.
+let fitKept (odds: Map<string, float> option list) =
+    odds |> List.exists Option.isNone || verdict fitThreshold [ "YES"; "NO" ] odds = Some "YES"
+
+/// The reason on an AddCondition that the fit question refused, with the way out.
+let fitReason =
+    "the beat does not leave them in this condition: say in the beat what happens to them, and give a condition only when the beat shows it"
+
+/// The first answer's conditions that the fit question refused (`unfit`, ops of `ops`) are rejections: the repair
+/// pass writes the page again, so that the beat tells the price that the ops record. A silent drop would leave half
+/// of round 4's step and position pages with nothing recorded but facts (docs/design/dm-notebook.md, "Round 5").
+/// Returns the ops to apply and the refused ones.
+let fitLimits (unfit: Op list) (ops: Op list) =
+    let refuse, keep = ops |> List.partition (fun op -> List.contains op unfit)
+    keep, refuse |> List.map (dropped fitReason)
+
 /// The Resolver's AwardXp on a page where code pays XP by rule (#133): a foe overcome without a fight (by the dice
 /// already, or by a SetAttitude in these ops after a party success). The award would pay twice, so it is dropped. A
 /// completed quest is seen only after the ops (`applyPaying`, #193): the rules may refuse its CompleteQuest.

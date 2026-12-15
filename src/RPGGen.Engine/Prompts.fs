@@ -2016,6 +2016,32 @@ let failCostWords (step: string option) (things: string list) (worn: Condition l
     | ClockStep _, None, _
     | PendingStep, None, _ -> position
 
+/// The fit question (#30 round 5; Ryan's idea of 13 Dec, in the roll check's framing): is the character in the
+/// condition that a failed roll's cost gave them? It sees only the page's beat (the Resolver's own account of what
+/// happened: the cost line) and the SRD's text of the condition (Srd.conditionRule); no state and no story. Both
+/// option orders; the condition is kept only on a YES in both (Rulings.fitKept). On 207 conditions of round 4's cost
+/// pages, labelled by two fresh readers and frozen first, this wording (the first written, the only one tried) keeps
+/// 21 of 26 fitting conditions and refuses 62 of 73 unfit ones in the confirm half; 26 of 30 and 72 of 78 in the tune
+/// half (spikes/phase6/cost_condition_fit_20261215.txt). Only 27% of the set's conditions fit.
+let fitRule (condition: Condition) =
+    $"You help run a D&D 5e storybook game. A character gets a condition only when what happened to them puts them in it. The {condition} condition, by the rules: {Srd.conditionRule condition}"
+
+let fitQuestion (name: string) (condition: Condition) (beat: string) (order: string list) =
+    let options =
+        Map
+            [ "YES", $"what happened leaves {name} {condition}"
+              "NO", $"what happened does not leave {name} {condition}" ]
+
+    let lines = order |> List.map (fun word -> $"{word}: {options[word]}")
+    let words = String.Join(", ", order)
+
+    String.concat
+        "\n"
+        [ yield $"What happened: {beat}"
+          yield $"After this, is {name} {condition}?"
+          yield! lines
+          yield $"Answer with one word: {words}." ]
+
 /// The fail-forward note (#30), appended after the Resolver's request on a turn page where a party member failed a
 /// check or lost a contest. A short per-request note naming the drift (holly-lessons): on the passive set 68% of such
 /// pages changed nothing (docs/evals.md "Failed rolls"). Code names the kind of cost (`cost`, from Notebook.failCost

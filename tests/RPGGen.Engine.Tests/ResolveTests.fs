@@ -43,6 +43,9 @@ let private resolved (repairCall: Llm.CallRecord option) : Pipeline.Resolved =
       RuleDropped = []
       PriceFixed = []
       SlipDropped = []
+      FitAsked = 0
+      FitRefused = []
+      FitDropped = []
       HarmDropped = []
       XpDropped = []
       ProneDropped = []
@@ -80,7 +83,7 @@ let private attempt context (world: World) (rested: bool) raw =
           Attacked = Set.empty
           Rested = rested }
 
-    Pipeline.attempt context world mechanics None "" raw
+    Pipeline.attempt context world mechanics None [] "" raw
 
 [<Tests>]
 let tests =
@@ -163,16 +166,44 @@ let tests =
                     Attacked = Set.empty
                     Rested = false }
 
-              let costly = Pipeline.attempt (context ()) world mechanics (Some LostGear) "" (answer [ destroy; fact ])
+              let costly =
+                  Pipeline.attempt (context ()) world mechanics (Some LostGear) [] "" (answer [ destroy; fact ])
 
               Expect.equal costly.Resolution.Ops [ destroy; fact ] "both were requested"
               Expect.equal (costly.Rejected |> List.map _.Op) [ destroy ] "the destroy is a rejection: a repair follows"
               Expect.isFalse (costly.Events |> List.exists _.IsItemDestroyed) "and nothing is destroyed"
               Expect.isTrue (costly.Events |> List.exists _.IsFactSet) "the rest is applied"
 
-              let free = Pipeline.attempt (context ()) world mechanics None "" (answer [ destroy; fact ])
+              let free = Pipeline.attempt (context ()) world mechanics None [] "" (answer [ destroy; fact ])
               Expect.isEmpty free.Rejected "with no cost the op is the Resolver's to make"
               Expect.isTrue (free.Events |> List.exists _.IsItemDestroyed) "and it is applied"
+          }
+
+          test "on a page with a cost a condition that the fit question refused is rejected: a repair follows (round 5)" {
+              let who = world.Party.Head
+              let forced = AddCondition(who, Poisoned, Some 60)
+              let fair = AddCondition(who, Prone, None)
+              let fact = SetFact("tide", "in")
+
+              let mechanics: Mechanics.Outcome =
+                  { World = world
+                    Rolls = []
+                    Events = []
+                    Attacked = Set.empty
+                    Rested = false }
+
+              let asked = answer [ forced; fair; fact ]
+              let first = Pipeline.attempt (context ()) world mechanics (Some WorsePosition) [ forced ] "" asked
+              Expect.equal first.Resolution.Ops [ forced; fair; fact ] "all three were requested"
+              Expect.equal (first.Rejected |> List.map _.Op) [ forced ] "the unfit condition is a rejection"
+              Expect.equal (first.Rejected |> List.collect _.Errors) [ Rulings.fitReason ] "with the way out"
+              Expect.isFalse (first.World.Characters[who].Conditions.ContainsKey Poisoned) "it is not applied"
+              Expect.isTrue (first.World.Characters[who].Conditions.ContainsKey Prone) "the fitting one is"
+              Expect.isTrue (first.Events |> List.exists _.IsFactSet) "and so is the rest"
+
+              let kept = Pipeline.attempt (context ()) world mechanics (Some WorsePosition) [] "" asked
+              Expect.isEmpty kept.Rejected "nothing unfit: nothing rejected"
+              Expect.isTrue (kept.World.Characters[who].Conditions.ContainsKey Poisoned) "and the condition is applied"
           }
 
           test "a MoveParty to where the party is is dropped: neither requested nor rejected, counted as shapedropped" {

@@ -1009,6 +1009,41 @@ let tests =
               Expect.equal (Rulings.costLimits lying (Some LostGear) [ destroy ] |> fst) [ destroy ] "not carried: kept"
           }
 
+          test "the fit question is asked about each condition that a cost puts on a party member (round 5)" {
+              let world = Evolve.fold Evolve.empty setupEvents
+              let onMira = AddCondition(miraId, Prone, None)
+              let onTam = AddCondition(tam, Frightened, Some 10)
+
+              for cost in [ ClockStep 0; PendingStep; WorsePosition; LostGear ] do
+                  Expect.equal (Rulings.fitAsked world (Some cost) onMira) (Some(miraId, Prone)) "on every kind of cost"
+
+              Expect.isNone (Rulings.fitAsked world None onMira) "no cost on the page: not asked"
+              Expect.isNone (Rulings.fitAsked world (Some WorsePosition) onTam) "someone outside the party: not asked"
+
+              Expect.isNone
+                  (Rulings.fitAsked world (Some WorsePosition) (SetFact("tide", "in")))
+                  "another op: not asked"
+          }
+
+          test "a cost's condition is kept only on a confident YES in both orders; a failed call keeps it" {
+              Expect.isTrue (Rulings.fitKept [ odds 0.95 0.05; odds 0.85 0.15 ]) "YES in both orders"
+              Expect.isFalse (Rulings.fitKept [ odds 0.95 0.05; odds 0.6 0.4 ]) "one order unsure: dropped"
+              Expect.isFalse (Rulings.fitKept [ odds 0.1 0.9; odds 0.2 0.8 ]) "NO: dropped"
+              Expect.isFalse (Rulings.fitKept [ odds 0.2 0.1; odds 0.2 0.1 ]) "too little mass on YES and NO: dropped"
+              Expect.isTrue (Rulings.fitKept [ odds 0.95 0.05; None ]) "no odds in an order: the call failed, kept"
+              Expect.isTrue (Rulings.fitKept [ None; None ]) "no odds at all: kept"
+          }
+
+          test "a condition that the fit question refused is a rejection with the way out; the other ops are kept" {
+              let forced = AddCondition(miraId, Poisoned, Some 60)
+              let other = SetFact("tide", "in")
+              let kept, refused = Rulings.fitLimits [ forced ] [ forced; other ]
+              Expect.equal kept [ other ] "the other op is applied"
+              Expect.equal (refused |> List.map _.Op) [ forced ] "the unfit condition is refused"
+              Expect.equal (refused |> List.collect _.Errors) [ Rulings.fitReason ] "with the way out"
+              Expect.equal (Rulings.fitLimits [] [ forced; other ]) ([ forced; other ], []) "nothing unfit: untouched"
+          }
+
           test "a cost that names a step always has its words, and they are the step the plot step fills" {
               let stalled =
                   { notebook with
