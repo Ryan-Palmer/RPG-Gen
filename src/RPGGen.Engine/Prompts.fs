@@ -268,6 +268,7 @@ let facts (before: World) (after: World) (events: Event list) =
                   else "and is hurt"
 
               $"{characterName who} takes {damageType} damage from {why} {state}"
+          | Healed(who, 0, _) -> $"{characterName who} is already unhurt, and nothing heals"
           | Healed(who, _, _) -> $"{characterName who} recovers some strength"
           | LifeChanged(who, Down) -> $"{characterName who} is down, unconscious"
           | LifeChanged(who, Dead) -> $"{characterName who} dies"

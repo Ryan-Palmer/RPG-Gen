@@ -272,7 +272,7 @@ let draw
             return 2
         | Ok(stories, pagesWanted) ->
             let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
-            let folder = Path.Combine(repoRoot, "evals", "runs", runId)
+            let folder = Path.Combine(RunsRoot.folder repoRoot, runId)
             let root = Store.StoriesRoot(Path.Combine(folder, "stories"))
             Directory.CreateDirectory(Path.Combine(folder, "stories")) |> ignore
 
@@ -629,7 +629,7 @@ let judge
 // ---------- Compare ----------
 
 let private runFolder (repoRoot: string) (run: string) =
-    if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
+    if Directory.Exists run then run else RunsRoot.find repoRoot run
 
 /// `images compare <base>[,<base>] <new>`: passes gained and lost question by question, and the call per class.
 let compare (repoRoot: string) (baseRuns: string) (newRun: string) (judgedName: string option) =

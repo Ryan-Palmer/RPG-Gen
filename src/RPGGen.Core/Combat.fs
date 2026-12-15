@@ -891,8 +891,8 @@ module Combat =
                     else
                         Normal
 
-                let roll = Checks.contestWith rng world actor check opponent opposing asked
-                add state roll (Rulings.contestWonWith answer world order.Intent check roll)
+                let roll, spent = Mechanics.rollContest rng world actor check opponent opposing asked
+                add state roll (spent @ Rulings.contestWonWith answer world order.Intent check roll)
             | _ -> add state (Refused(actor.Id, "the opponent is not here")) []
         | Attack(targetId, weapon) ->
             attackTurn rng start standingAtStart state attacker actor order.Intent targetId weapon

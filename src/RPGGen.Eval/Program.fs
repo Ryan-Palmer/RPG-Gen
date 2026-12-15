@@ -24,7 +24,7 @@ let labelled (set: string) (repeats: int) (label: string) =
         use http = Cassette.httpClient Cassette.Live
         let engine = Pipeline.create http Llm.defaults
         let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
-        let folder = Path.Combine(repoRoot, "evals", "runs", runId)
+        let folder = Path.Combine(RunsRoot.folder repoRoot, runId)
         Directory.CreateDirectory folder |> ignore
         let! mode = ModelGuard.detect "before the run"
         let! model = Runner.loadedModel http
@@ -88,7 +88,7 @@ let fightOrders (set: string) (repeats: int) (label: string) =
             use http = Cassette.httpClient Cassette.Live
             let engine = Pipeline.create http Llm.defaults
             let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
-            let folder = Path.Combine(repoRoot, "evals", "runs", runId)
+            let folder = Path.Combine(RunsRoot.folder repoRoot, runId)
             Directory.CreateDirectory folder |> ignore
             let! mode = ModelGuard.detect "before the run"
             let! model = Runner.loadedModel http
@@ -174,7 +174,7 @@ let askLabelled (repeats: int) (label: string) =
             use http = Cassette.httpClient Cassette.Live
             let engine = Pipeline.create http Llm.defaults
             let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
-            let folder = Path.Combine(repoRoot, "evals", "runs", runId)
+            let folder = Path.Combine(RunsRoot.folder repoRoot, runId)
             let! mode = ModelGuard.detect "before the run"
             let! model = Runner.loadedModel http
             printfn "ask run %s: %d items x %d repeats; model %A" runId items.Length repeats model
@@ -243,7 +243,7 @@ let pictureCast (label: string) (set: string) (ask: (Pipeline.CastRule * string)
                 let cases = items |> List.map (PictureCast.case stories >> Result.defaultWith failwith)
 
                 let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
-                let folder = Path.Combine(repoRoot, "evals", "runs", runId)
+                let folder = Path.Combine(RunsRoot.folder repoRoot, runId)
 
                 let! summary =
                     match ask with
@@ -308,7 +308,7 @@ let movesLabelled (probing: bool) (set: string) (repeats: int) (label: string) =
             use http = Cassette.httpClient Cassette.Live
             let engine = Pipeline.create http Llm.defaults
             let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
-            let folder = Path.Combine(repoRoot, "evals", "runs", runId)
+            let folder = Path.Combine(RunsRoot.folder repoRoot, runId)
             Directory.CreateDirectory folder |> ignore
             let! mode = ModelGuard.detect "before the run"
             let! model = Runner.loadedModel http
@@ -414,7 +414,7 @@ let rulingsLabelled (setFile: string) (probe: bool) (words: bool) (cure: bool) (
             use http = Cassette.httpClient Cassette.Live
             let engine = Pipeline.create http Llm.defaults
             let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
-            let folder = Path.Combine(repoRoot, "evals", "runs", runId)
+            let folder = Path.Combine(RunsRoot.folder repoRoot, runId)
             Directory.CreateDirectory folder |> ignore
             let! mode = ModelGuard.detect "before the run"
             let! model = Runner.loadedModel http
@@ -466,7 +466,7 @@ let resolverLabelled (set: string) (repeats: int) (label: string) =
         use http = Cassette.httpClient Cassette.Live
         let engine = Pipeline.create http Llm.defaults
         let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
-        let folder = Path.Combine(repoRoot, "evals", "runs", runId)
+        let folder = Path.Combine(RunsRoot.folder repoRoot, runId)
         Directory.CreateDirectory folder |> ignore
         let! mode = ModelGuard.detect "before the run"
         let! model = Runner.loadedModel http
@@ -513,7 +513,7 @@ let resolverLabelled (set: string) (repeats: int) (label: string) =
     }
 
 /// A run folder: a path as given, else a name under evals/runs.
-let private runFolder (run: string) = if Directory.Exists run then run else Path.Combine(repoRoot, "evals", "runs", run)
+let private runFolder (run: string) = if Directory.Exists run then run else RunsRoot.find repoRoot run
 
 /// A model guard that fired mid-run ends the command with exit 3.
 let private wait (work: Threading.Tasks.Task<int>) =
@@ -847,7 +847,7 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         let budgets =
             text "--budgets" |> Option.defaultValue (Path.Combine(repoRoot, "evals", "latency-budgets.json"))
 
-        Ok(fun () -> Latency.run (Path.Combine(repoRoot, "evals", "runs")) budgets runs)
+        Ok(fun () -> Latency.run (RunsRoot.folder repoRoot) budgets runs)
     | [ "quiz" ], [ run ] ->
         // The continuity quiz (#29, docs/evals.md) over a saved run's stories; needs LM Studio. `--without-chronicle`:
         // every page's line, as if no entry had been written (the paired arm).
@@ -923,7 +923,7 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
     | [ "compare" ], [ baseRuns; newRuns ] ->
         // Per-item comparison of labelled runs (Interpreter or Resolver); comma-joined runs are pooled per side.
         let all = has "--all"
-        Ok(fun () -> Compare.run (Path.Combine(repoRoot, "evals", "runs")) baseRuns newRuns all)
+        Ok(fun () -> Compare.run (RunsRoot.folder repoRoot) baseRuns newRuns all)
     | words, _ -> invalidOp $"""'{String.concat " " words}' has a spec but no work (Program.work)"""
 
 /// A command line checked and turned into its work, not yet started (#192). The tests call it.
