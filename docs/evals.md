@@ -499,6 +499,10 @@ by summing, all 0 without the note:
 - `Conditions`: conditions put on party members, one for each member and condition on a page. `ConditionRepeats`:
   of them, the ones that one of the 3 cost pages before (`Metrics.repeatWindow`) also put on that member.
 - `DamagePages`: cost pages on which a party member took damage. `Downs`: members who went down or died on one.
+- `PricePages` (round 5): the cost pages whose cost is a step or a position. `BarePages`: of them, the pages that
+  record nothing but facts and lore: no condition on a party member, no thing moved, destroyed or marked, no tag on
+  a place, no move of the party, nobody arrived or turned, no damage to a party member. `FailedStuck` cannot see
+  a bare page, because a fact counts as news.
 
 `rescore` prints them. `FailedStuck` does not read them: a clock step is not an event, so a step page counts as
 changed only by the ops the Resolver recorded for it.
@@ -518,7 +522,8 @@ pooled by summing. A story played with the notebook off scores 0 on all of them.
 
 - `PlotSteps`: pages with a notebook after them. `MissingPlotSteps`: turn pages with none, in a story that has one
   somewhere (a step that failed).
-- `ScenesAnswered`, `Complications`: turn pages whose step closed the scene, or called for a complication (the stall
+- `ScenesAnswered`, `Complications`: turn pages whose step closed the scene that it began with (a closed scene's
+  note that is carried over later pages is not counted again, #201), or called for a complication (the stall
   nudge). Round pages are not counted: their notes are the last turn page's, still waiting.
 - `ClockSteps`, `ClocksFilled`, `ClocksStopped`, `CluesFound`, `SecretsEarned`, `Secrets`: from the story's last
   notebook.

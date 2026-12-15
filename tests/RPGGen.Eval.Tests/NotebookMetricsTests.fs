@@ -271,7 +271,25 @@ let tests =
                     Conditions = 2
                     ConditionRepeats = 1
                     DamagePages = 1
-                    Downs = 1 }
+                    Downs = 1
+                    PricePages = 2
+                    BarePages = 0 }
 
               Expect.equal (Metrics.costHarms pages worlds) expected "one of each; Prone twice within the window"
+
+              let bare =
+                  pages
+                  @ [ { page 5 "Nothing but a fact." None with
+                          Cost = Some WorsePosition
+                          Events = [ FactSet("fenn-is-lost", "Fenn is lost in the fog.") ] } ]
+
+              let after =
+                  bare |> List.scan (fun world page -> Evolve.fold world page.Events) Evolve.empty |> List.tail
+
+              let counted = Metrics.costHarms bare after
+
+              Expect.equal
+                  (counted.PricePages, counted.BarePages)
+                  (3, 1)
+                  "a position page that records only a fact is bare"
           } ]

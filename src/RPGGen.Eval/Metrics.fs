@@ -109,6 +109,12 @@ type CostHarms =
         DamagePages: int
         /// Party members who went down or died on a cost page.
         Downs: int
+        /// Cost pages whose cost is a step or a position (round 5): the pages that owe the party a price.
+        PricePages: int
+        /// Of them, the bare ones: the page records no condition on a party member, no thing moved, destroyed or
+        /// marked, no tag on a place, no move of the party, nobody arrived or turned, no damage to a party member.
+        /// Facts and lore are all that such a page records.
+        BarePages: int
     }
 
 /// The DM's notebook over a story (#30; docs/evals.md "The DM's notebook"), from each page's `Plotted`. Counts, so
@@ -1047,6 +1053,30 @@ let costHarms (pages: Page list) (worlds: World list) : CostHarms =
 
     let given = costPages |> List.map conditions
 
+    let pricePages =
+        costPages
+        |> List.filter (fun (_, page) ->
+            match page.Cost with
+            | Some(ClockStep _)
+            | Some PendingStep
+            | Some WorsePosition -> true
+            | Some LostGear
+            | None -> false)
+
+    let takes (world: World, page: Page) =
+        not (conditions (world, page)).IsEmpty
+        || hurt (world, page)
+        || page.Events
+           |> List.exists (function
+               | ItemTransferred _
+               | ItemDestroyed _
+               | PartyMoved _
+               | CharacterCreated _
+               | CharacterMoved _
+               | AttitudeChanged _
+               | TagSet((Item _ | Location _), _) -> true
+               | _ -> false)
+
     { ItemsDestroyed = costPages |> List.sumBy (destroyed >> List.length)
       ItemsDropped = costPages |> List.sumBy (dropped >> List.length)
       KitLost =
@@ -1060,7 +1090,9 @@ let costHarms (pages: Page list) (worlds: World list) : CostHarms =
             Set.intersect before now |> Set.count)
         |> List.sum
       DamagePages = costPages |> List.filter hurt |> List.length
-      Downs = costPages |> List.sumBy downs }
+      Downs = costPages |> List.sumBy downs
+      PricePages = pricePages.Length
+      BarePages = pricePages |> List.filter (takes >> not) |> List.length }
 
 let notebookMarks (pages: Page list) : NotebookMarks =
     // before[index]: the notebook as it stood when page `index` was written.
@@ -1103,7 +1135,15 @@ let notebookMarks (pages: Page list) : NotebookMarks =
 
     { PlotSteps = plotted.Length
       MissingPlotSteps = if plotted.IsEmpty then 0 else turns |> List.filter _.Plotted.IsNone |> List.length
-      ScenesAnswered = notes |> List.filter (List.exists _.IsSceneOver) |> List.length
+      // A step that closed the scene it began with: the note of a scene closed on an earlier page is not counted
+      // again while it is carried (#201).
+      ScenesAnswered =
+        [ for index, page in List.indexed pages do
+              if page.Number > 0 && page.Round.IsNone then
+                  match before[index].Scene, page.Plotted with
+                  | Some scene, Some after when List.contains (SceneOver scene.Question) after.Pending -> 1
+                  | _ -> () ]
+        |> List.length
       ClockSteps = final.Clocks |> List.sumBy _.Filled
       ClocksFilled = final.Clocks |> List.filter (fun clock -> clock.Filled >= clock.Steps.Length) |> List.length
       ClocksStopped = final.Clocks |> List.filter _.Stopped |> List.length

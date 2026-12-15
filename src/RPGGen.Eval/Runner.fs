@@ -466,6 +466,8 @@ let overall (runs: StoryRun list) =
            ConditionRepeats = total _.CostHarms.ConditionRepeats
            DamagePages = total _.CostHarms.DamagePages
            Downs = total _.CostHarms.Downs
+           PricePages = total _.CostHarms.PricePages
+           BarePages = total _.CostHarms.BarePages
            MostDestroyed = metrics |> List.map _.CostHarms.ItemsDestroyed |> List.fold max 0
            MostLost =
             metrics
