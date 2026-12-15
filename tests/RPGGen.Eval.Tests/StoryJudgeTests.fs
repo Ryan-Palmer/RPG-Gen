@@ -37,6 +37,7 @@ let private page number (input: string) (summary: string) (narration: string) : 
       Cast = None
       FirstOps = None
       FirstRejected = None
+      FirstNarration = None
       Events = []
       Beat = ""
       Summary = summary

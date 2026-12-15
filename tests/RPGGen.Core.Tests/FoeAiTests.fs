@@ -602,6 +602,7 @@ let private pageOf (number: int) (play: RoundPlay) : Page =
       Cast = None
       FirstOps = None
       FirstRejected = None
+      FirstNarration = None
       Events = play.Outcome.Events
       Beat = ""
       Summary = ""

@@ -289,6 +289,8 @@ type Page =
         /// model that simply emits fewer ops would look better).
         FirstOps: Op list option
         FirstRejected: Rejection list option
+        /// When the downed check (#115) narrated a round page again: the first narration. Missing = None.
+        FirstNarration: string option
         Events: Event list // everything committed on this page, in order
         Beat: string
         Summary: string

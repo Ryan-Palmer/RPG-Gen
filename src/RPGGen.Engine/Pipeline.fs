@@ -208,6 +208,7 @@ let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit)
               Cast = None
               FirstOps = None
               FirstRejected = None
+              FirstNarration = None
               Events = events
               Beat = ""
               Summary =
@@ -329,7 +330,8 @@ let downedOdds (engine: Engine) = fun rule question ct -> yesNoOdds engine "down
 
 /// The downed check on a round page (#115): ask about each of `names` (members down all round); when any reads as
 /// acting (a share at least `threshold`), `rewrite` narrates once more for them, and the second text is asked about
-/// again and kept whatever it says. A failed rewrite keeps the first text. The narration and the page's counts:
+/// again and kept whatever it says. A failed rewrite keeps the first text. The narration, the first narration when it
+/// was rewritten (for `Page.FirstNarration`), and the page's counts:
 /// `downedasked` (names asked about), `downedrewrites` (0 or 1), `downedstill` (names still acting after the
 /// rewrite), `downedcheck` (seconds, the rewrite included).
 let downedCheck
@@ -361,13 +363,13 @@ let downedCheck
         let! first = acting narration names
 
         match first with
-        | [] -> return narration, counts 0 0
+        | [] -> return narration, None, counts 0 0
         | actors ->
             match! rewrite actors with
-            | Error _ -> return narration, counts 0 actors.Length
+            | Error _ -> return narration, None, counts 0 actors.Length
             | Ok rewritten ->
                 let! still = acting rewritten actors
-                return rewritten, counts 1 still.Length
+                return rewritten, Some narration, counts 1 still.Length
     }
 
 /// The tiebreak (#183): for each person the question and the name match disagree on, the tiebreak question in both
@@ -1669,22 +1671,30 @@ let turn
         let narrateUser = Prompts.narrateUser slice2 said resolution.Beat facts worn + roundNote
         let! narration, narrateCall = narrate engine narrateUser narrateEmit ct
 
-        let! narration, downedCounts =
+        let! narration, firstNarration, downedCounts =
             match downed with
-            | None -> Threading.Tasks.Task.FromResult(narration, Map.empty)
+            | None -> Threading.Tasks.Task.FromResult(narration, None, Map.empty)
             | Some(threshold, names) ->
                 task {
+                    // The rewrite sees the state and the facts only: on the pages that failed, the player's words
+                    // and the beat had the member act (docs/evals.md "Downed acting").
                     let rewrite actors =
                         task {
-                            let! rewritten =
-                                narrate engine (narrateUser + Prompts.downedRewriteNote actors) narrateEmit ct
+                            let request =
+                                Prompts.narrateFactsUser slice2 facts worn
+                                + roundNote
+                                + Prompts.downedRewriteNote actors
+
+                            let! rewritten = narrate engine request narrateEmit ct
 
                             return rewritten |> Result.map fst
                         }
 
-                    let! checkedText, counts = downedCheck (downedOdds engine) rewrite threshold names narration ct
+                    let! checkedText, first, counts =
+                        downedCheck (downedOdds engine) rewrite threshold names narration ct
+
                     emit (NarrationDelta checkedText)
-                    return checkedText, counts
+                    return checkedText, first, counts
                 }
 
         // The picture cast (#183), when on: who the picture's shot shows, kept on the page.
@@ -1735,6 +1745,7 @@ let turn
               Cast = chosen
               FirstOps = if repaired then Some first else None
               FirstRejected = if repaired then Some rejected1 else None
+              FirstNarration = firstNarration
               Events = allEvents
               Beat = resolution.Beat
               Summary = resolution.Summary

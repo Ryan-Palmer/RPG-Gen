@@ -585,7 +585,7 @@ let downedQuestion (name: string) (text: string) (order: string list) =
 /// round as acting (#115): a fact about them, no example phrasing.
 let downedRewriteNote (names: string list) =
     let who = String.Join(" and ", names)
-    $"\n\nDOWN AND UNCONSCIOUS ALL ROUND: {who}. In this page they do nothing and say nothing, whatever the player's words or the beat say."
+    $"\n\nDOWN AND UNCONSCIOUS ALL ROUND: {who}. In this page they do nothing and say nothing."
 
 /// The object copier (8 Dec). It sees only the player's words and who acts, never the state: with the sheet in
 /// view the model filled the field from the inventory instead of copying (spike, DECISIONS 8 Dec).
@@ -1022,17 +1022,22 @@ let wornPhrases (recent: string list) =
 
     (openings @ fourGrams) |> List.distinct |> List.truncate 12
 
+let private factLines (facts: string list) = String.Join("\n", facts |> List.map (fun fact -> "- " + fact))
+
+let private wornNote (worn: string list) =
+    if worn.IsEmpty then
+        ""
+    else
+        let list = String.Join("; ", worn |> List.map (fun phrase -> $"\"{phrase}\""))
+        $"\n\nWorn phrases from recent pages: {list}. Don't say them again, nor the same thing in other words."
+
 let narrateUser (slice: string) (input: string) (beat: string) (facts: string list) (worn: string list) =
-    let factLines = String.Join("\n", facts |> List.map (fun fact -> "- " + fact))
+    $"{slice}\nTHE PLAYER WROTE:\n{input}\n\nWHAT HAPPENS (the beat):\n{beat}\n\nFACTS:\n{factLines facts}\n\nTell it.{wornNote worn}"
 
-    let note =
-        if worn.IsEmpty then
-            ""
-        else
-            let list = String.Join("; ", worn |> List.map (fun phrase -> $"\"{phrase}\""))
-            $"\n\nWorn phrases from recent pages: {list}. Don't say them again, nor the same thing in other words."
-
-    $"{slice}\nTHE PLAYER WROTE:\n{input}\n\nWHAT HAPPENS (the beat):\n{beat}\n\nFACTS:\n{factLines}\n\nTell it.{note}"
+/// The narrator's request when the downed check (#115) narrates a round page again: the state and the facts only. On
+/// the pages that failed, the player's words and the Resolver's beat had a member down all round act.
+let narrateFactsUser (slice: string) (facts: string list) (worn: string list) =
+    $"{slice}\nFACTS:\n{factLines facts}\n\nTell it.{wornNote worn}"
 
 let openingUser (slice: string) =
     $"{slice}\nThis is the first page. Open the story: set the scene at the party's location and introduce each member of the party by name and look, then leave them on the edge of adventure."

@@ -225,6 +225,7 @@ let tests =
                         Cast = None
                         FirstOps = None
                         FirstRejected = None
+                        FirstNarration = None
                         Events = setupEvents
                         Beat = ""
                         Summary = ""

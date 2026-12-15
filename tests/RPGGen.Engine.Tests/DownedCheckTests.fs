@@ -46,7 +46,7 @@ let tests =
                   rewrites.Add actors
                   Task.FromResult(Ok "again")
 
-              let! text, (counts: Map<string, float>) =
+              let! text, first, (counts: Map<string, float>) =
                   Pipeline.downedCheck
                       (fakeOdds (fun _ -> false) asked)
                       rewrite
@@ -56,6 +56,7 @@ let tests =
                       CancellationToken.None
 
               Expect.equal text "They lie still." "first text"
+              Expect.isNone first "nothing kept aside"
               Expect.isEmpty rewrites "no rewrite"
               Expect.equal asked.Count 4 "two names, both orders"
               Expect.equal counts["downedasked"] 2.0 "asked"
@@ -73,7 +74,7 @@ let tests =
 
               let acting = about "Mira" "Mira lunges"
 
-              let! text, (counts: Map<string, float>) =
+              let! text, first, (counts: Map<string, float>) =
                   Pipeline.downedCheck
                       (fakeOdds acting asked)
                       rewrite
@@ -83,6 +84,7 @@ let tests =
                       CancellationToken.None
 
               Expect.equal text "Mira lies still. Bram holds." "the rewrite is kept"
+              Expect.equal first (Some "Mira lunges at the wolf.") "the first text is kept on the page"
               Expect.equal (List.ofSeq rewrittenFor) [ [ "Mira" ] ] "one rewrite, for the actor alone"
               Expect.equal asked.Count 6 "two names, then Mira again, both orders each"
               Expect.isTrue (asked |> Seq.skip 4 |> Seq.forall (about "Mira" "Mira lies still")) "second pass"
@@ -97,7 +99,7 @@ let tests =
                   rewrites.Add actors
                   Task.FromResult(Ok "Mira lunges again.")
 
-              let! text, (counts: Map<string, float>) =
+              let! text, first, (counts: Map<string, float>) =
                   Pipeline.downedCheck
                       (fakeOdds (fun question -> question.Contains "does Mira act?") (ResizeArray()))
                       rewrite
@@ -112,7 +114,7 @@ let tests =
           }
 
           testTask "a failed rewrite keeps the first text" {
-              let! text, (counts: Map<string, float>) =
+              let! text, first, (counts: Map<string, float>) =
                   Pipeline.downedCheck
                       (fakeOdds (fun _ -> true) (ResizeArray()))
                       (fun _ -> Task.FromResult(Error "the storyteller wrote nothing"))
@@ -122,6 +124,7 @@ let tests =
                       CancellationToken.None
 
               Expect.equal text "Mira lunges." "first text"
+              Expect.isNone first "no rewrite to set it aside for"
               Expect.equal counts["downedrewrites"] 0.0 "no rewrite"
               Expect.equal counts["downedstill"] 1.0 "still acting"
           }
@@ -134,7 +137,7 @@ let tests =
               let! shares = Pipeline.downedShares none "Mira lunges." [ "Mira" ] CancellationToken.None
               Expect.equal shares [ "Mira", None ] "no share"
 
-              let! text, (counts: Map<string, float>) =
+              let! text, first, (counts: Map<string, float>) =
                   Pipeline.downedCheck
                       none
                       (fun _ -> Task.FromResult(Ok "again"))
@@ -146,3 +149,13 @@ let tests =
               Expect.equal text "Mira lunges." "first text"
               Expect.equal counts["downedrewrites"] 0.0 "no rewrite"
           } ]
+
+[<Tests>]
+let requests =
+    test "the rewrite's request has the state and the facts, not the player's words or the beat (#115)" {
+        let request = Prompts.narrateFactsUser "SLICE" [ "Mira is stable."; "The wolf bites Bram." ] []
+
+        Expect.equal request "SLICE\nFACTS:\n- Mira is stable.\n- The wolf bites Bram.\n\nTell it." "facts only"
+        Expect.isFalse (request.Contains "THE PLAYER WROTE") "no player's words"
+        Expect.isFalse (request.Contains "the beat") "no beat"
+    }
