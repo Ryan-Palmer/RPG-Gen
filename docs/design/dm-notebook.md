@@ -121,7 +121,9 @@ from the notebook. Code names what the failure costs (`Notebook.failCost`): a no
 position, or gear, in turn (section 7, round 3). The page keeps the cost (`Page.Cost`), and the plot step after
 the page fills the step a cost named. Since round 4 (section 7) the step has a price, a worse position for whoever failed; gear comes at
 most once in 7 costs, names the things it may take and never destroys one (`Rulings.costLimits`); and the
-position note names the conditions already used.
+position note names the conditions already used. Since round 5 (section 7) each condition that a cost puts on a
+party member is asked about (the fit question: the beat and the SRD's text of the condition); one that does not
+fit is a rejection in the first answer, so the repair pass writes the page again, and is dropped from the repair.
 
 ## 4. What is stored
 
@@ -776,6 +778,124 @@ Reported, not marks: dev `OpRejectionFirst` 12.3% (notebook) against 8.9%, `Repa
 stalls (longest 6 pages), one of its 3 fights ended with the party fallen, 3 PC downs. PC downs in `r4-nb-a`: 2.
 Not checked: whether those downs were in fights. Position pages that record none of a condition, an item, a tag,
 a move, a person or damage: 0 of 45 (`r4-new`) and 0 of 76 (`r4-dev-new`).
+
+### Round 5 (15 Dec): a narrow question keeps a cost's condition only when it fits; marks written before any run
+
+Ryan (15 Dec, relayed by the coordinating session): round 4 shows promise, so iterate. His idea (issue #30, 13
+Dec): the cost note may propose a condition or none; a separate plain-text call asks "After this, is <name>
+<Condition>?" with only the cost line and the SRD text of the condition, read from the first word's odds in both
+option orders; the condition is kept only when both orders are confident. A labelled set comes first, frozen
+before the prompt is tuned. Aim: stop forced conditions (Poisoned and Stunned for a coughing fit).
+
+**The set, and what it found before any model call.** 217 conditions that round 4's cost pages put on party
+members (all 97 of `r4-new`, and a sample of `r4-dev-new` and `r4-ff` that favours the rarer conditions), each
+with its page's beat. The beat is the cost line: the Resolver's own account of what happened, and the only text a
+saved page has beside its ops. Two fresh readers labelled each by a written rule; items they split on are left
+out (`spikes/phase6/cost_condition_fit_labels_20261215.txt`, frozen in a7d9865).
+
+- Rule 1, "the account plainly shows the character in the condition": 16 fit of 209 agreed. It asks more than a
+  ruling needs, so it was not used. It is a finding all the same: **the beat rarely tells the condition that the
+  ops record.** Round 4's reads passed because the narrator, who is shown the events, wrote the condition into the
+  prose.
+- Rule 2, "a fair ruling on what happened" (a cause of the right kind happens to the character, and the account
+  does not undo it): **56 fit of 207 agreed (27%)**; in `r4-new`, 33 of 91. These are the cases. By condition
+  (fit, not): Prone 29, 23; Frightened 8, 21; Blinded 4, 18; Restrained 4, 28; Stunned 5, 22; Poisoned 4, 23;
+  Unconscious 1, 11; Deafened 1, 5.
+
+So the forced conditions are not the exception that the idea assumed: about 3 in 4 of the conditions that round 4
+recorded have no cause in the page's own account.
+
+**The fit question** (`Prompts.fitRule`, `Prompts.fitQuestion`; `Rulings.fitAsked`, `Rulings.fitKept` at 0.8). On
+a page with a cost, for each `AddCondition` on a party member in the Resolver's answer: the system line gives the
+SRD's text of that condition (`Srd.conditionRule`), the user line gives the beat and asks "After this, is <name>
+<Condition>?" No state, no story, no player's words. Both option orders; kept only on a YES in both at 0.8. A call
+that fails keeps the condition. The first wording written was measured and kept; no other was tried
+(`spikes/phase6/cost_condition_fit_20261215.txt`). **The estimate is the confirm half: 21 of 26 fitting conditions
+kept, 62 of 73 unfit ones refused.** (Tune half: 26 of 30, 72 of 78.) The confident wrong keeps are mostly
+Frightened and Restrained, where the readers and the model differ on what the page shows. The confirm half is
+spent: a new wording needs new held-out items.
+
+**What a refused condition becomes: a rejection, so the page is written again.** This goes beyond the idea's
+words ("otherwise the cost stands without a condition"), and the offline replay is the reason. With the
+question's verdicts applied to `r4-new` and the unfit conditions dropped without a word:
+
+- 14 of 32 step pages and 23 of 45 position pages record nothing but facts. Round 4's read rule scores such a
+  page "no", so marks 1 and 2 would fail (about 18 of 32 step pages against 24).
+- `FailedStuck` cannot see it: a fact counts as news, so every such page still counts as moved.
+- Repeats fall from 21 to 10, but their share does not (21.6% to 22.7% of 44): the question removes the odd
+  conditions, not Prone in the surf.
+
+So a condition that the question refuses in the **first** answer is a rejection (`Rulings.fitLimits`, reason
+`Rulings.fitReason`: the beat does not leave them in this condition; say in the beat what happens to them, and
+give a condition only when the beat shows it), and the repair pass writes the page again, as it does for any
+refused op. The repair's conditions are asked about too; one that is refused there is dropped without a word,
+and then the cost does stand without a condition. The price of this design is more repair calls. The cost notes
+keep round 4's words: one lever at a time.
+
+**Counts added first** (631dcb4, its own commit): `CostHarms.PricePages` (cost pages whose cost is a step or a
+position) and `BarePages` (of them, the pages that record nothing but facts and lore). On `r4-new` they are 77 and
+0; the silent-drop replay gives 37 bare.
+
+**Arms.** One build folder (`.run/eval-notebook5`), play mode, the branch with v2 56abe64 merged in and the #201
+fix (so the notebook-alone arms differ from round 4's too: this round's results are compared with this round's
+arms only). Passive: `r5-nb-a`, `r5-new-a`, `r5-nb-b`, `r5-new-b` (`run passive --seeds 3`, the `new` arms with
+`--notebook --fail-forward`, the `nb` arms with `--notebook`). Dev: `r5-dev-nb`, `r5-dev-new` (`run dev --seeds
+3`). Two passive fail-forward runs, because round 4's mark 8 missed by 2 repeats on one run and nothing measured
+its noise. Fail forward alone is not run (round 4: reported only).
+
+**Smoke run** (`run passive --seeds 1 --label r5-smoke --notebook --fail-forward`, not counted). It must show:
+no turn failure; the question asked on cost pages; refused conditions followed by a repair. **One revision is
+allowed after it, and only to the reason's words (`Rulings.fitReason`).** It is made if more than 1 in 4 of the
+smoke run's price pages are bare, or if the repairs leave the page without the step. It is recorded here before
+any counted run. The fit question is not revised.
+
+**The hand reads.** Round 4's rule, word for word (two verdicts; above), and round 4's reader: a fresh agent
+given the rule and the page prints only, whose verdicts are the gate. The builder reads the same pages before it
+sees the reader's verdicts; differences are listed.
+
+- Mark 1's pages: 20 cost pages of `r5-new-a`, chosen as in round 4 (7 bell, 7 compass, 6 greyhollow, the seeds
+  taking turns).
+- Mark 2's pages: every step page of `r5-new-a`.
+- Mark 10's items: every condition that a cost page of `r5-new-a` put on a party member, with the beat, labelled
+  fits or not by a fresh reader with rule 2 of the set.
+
+**Marks.**
+
+1. *Costs, by hand:* of the 20 pages, at least 16 are yes. At most 4 bring a new enemy or an attack.
+2. *Step pages, by hand:* of every step page of `r5-new-a`, at least 3 in 4 are yes.
+3. *Fights:* the mean `FightsStarted` of `r5-new-a` and `r5-new-b` no more than the higher `nb` run plus 2.
+4. *Clocks:* the mean `ClocksFilled` of the two `new` runs no more than the higher `nb` run plus 2.
+5. *Stuck:* `FailedStuck` on each `new` run below both `nb` runs by more than their gap, and the mean `StuckPages`
+   of the two `new` runs no higher than the higher `nb` run.
+6. *Health:* `TurnFailures` 0 and no invariant violation on every run; every `SecretLeaks` and `NoteEchoes` hit
+   read by hand; on `r5-dev-new` `GameWords` at most 5%, `LengthOk` at least 80%, `OpRejectionFirst` at most 25%
+   (a refused condition counts as a first rejection now, so this mark is harder than in round 4: 8.9%).
+7. *Gear lost in a story* (on `r5-new-a`, `r5-new-b` and `r5-dev-new`): `ItemsDestroyed` 0; `MostLost` at most 2;
+   `KitLost` at most 3 over the three runs together.
+8. *Repeated conditions, as a count:* `ConditionRepeats` at most 12 on each of `r5-new-a` and `r5-new-b` (round
+   4: 21 on `r4-new`; the replay gives 10). Under 1.5 a story, against 2.3. The share of `Conditions` is reported
+   and is not a mark: round 4's 20% is the wrong shape for this change, because removing unfit conditions shrinks
+   the total faster than the repeats, and a repeat that fits (down in the surf again) is not a fault of fit.
+9. *Harm:* over the two `new` runs and `r5-dev-new` together no party member dies on a cost page, and at most one
+   goes down (`Downs`).
+10. *Fit, by hand (new):* of mark 10's items, at least 2 in 3 fit (round 4: 33 of 91, 36%).
+11. *Bare pages (new):* `BarePages` at most 1 in 4 of `PricePages` on each `new` run (round 4: 0 of 77; the
+    silent-drop replay: 37 of 77).
+
+**Reported, not marks.**
+
+- The question's own counts, from the pages' timings: conditions asked about (`fitasked`), refused in the first
+  answer (`fitrefused`), dropped from the repair (`fitdropped`), and the seconds (`fitcheck`).
+- `RepairRate` and `OpRejectionFirst` on every arm, and whole-page p50 and p95 against the latency budgets (a
+  report, never a gate): the price of the repairs.
+- The share of repeats; `DamagePages`; how often a cost has the same kind as the cost before it.
+- Dev: `StuckPages`, `FailedStuck`, fights, `ClocksFilled` (one run for each arm, so no noise).
+- #201: drafted scenes that repeat the closed question (0 expected), and `ScenesAnswered`.
+- PC downs and deaths outside a fight in the notebook-alone arms.
+
+**The rule.** Fail forward passes round 5 when marks 1 to 11 are all met. If one is not met it does not pass.
+Noise: this round's passive pairs. No cassette needs a new recording: with fail forward off no request changes
+(the fit question is asked only on a page with a cost), and the cassettes are played with the notebook off.
 
 ## 8. As built (10 Dec)
 
