@@ -2,7 +2,7 @@
 
 Ryan's idea, 13 Dec: a narrow yes/no question in Kev's framing (DECISIONS, 8 Dec: the roll check), as the roll,
 rulings (#181), cast (#183) and party-move (#182) questions already do. Written 16 Dec, before any code for the
-question and before any run.
+question and before any run; amended the same day, still before any run (exposure, coverage, what is recorded).
 
 ## 1. What is still accepted (offline, 16 Dec)
 
@@ -21,7 +21,10 @@ The older runs (`20261210-112517-adv-a`, `-112832-adv-b`, `-181403-adv119-head-a
 rescore to 9 of 72 each: the same three judgement items, nothing else.
 
 `2cad13a`: a check whose words throw, scatter or pour SRD gear needs the gear held, as an attack with it already
-did. Rescore of all 85 saved runs (base `1ab119b` against the new build): only that item moves, in three runs. So
+did; a follow-up commit ties it to the thrower and keeps checking the copied words. Rescore of the 78 saved
+Interpreter runs (39 main, 25 confirm, 10 adversarial, 4 owner; base `1ab119b` against the new build): only that
+item moves, in three runs. `labelled-rescore` covers only lines with no ownership cue (no copy call), so this is
+not proof for lines with a his/her. So
 the rescored head is 9 of 72 per run, and what is left is the three judgement items.
 
 ## 2. The question
@@ -40,8 +43,14 @@ the rescored head is 9 of 72 per run, and what is left is the three judgement it
   before any run; the saved odds allow a sweep later as a report only, never to pass this gate.
 - **Reason shown:** "only magic could do that, and <actor> has no spell for it".
 - **Switch:** `Engine.NoMagicQuestion`, off by default. Off, no call is made, so every cassette replays unchanged.
-- **Not covered:** fight rounds (the orders path); unnamed magic by a real caster is refused too (Fenn "opens a
-  portal" with no spell named), which is the point for this set but could refuse a caster's flavourful line in play.
+- **Not covered:** fight rounds (the orders path; the gear check covers both paths). No flag turns the switch on
+  for `run` or the Server yet: the dev-story step in the consequences needs one first.
+- **Known exposure:** unnamed magic by a real caster is refused too (Fenn "opens a portal" with no spell named),
+  which is the point for this set; so are a known spell invoked without the word "cast" and a class feature not
+  offered to the model that arrives as a check. For those the reason ("has no spell for it") is also wrong.
+- **Tested offline:** the verdict, what is asked, the prompts, `Pipeline.noMagicCheck` with fake odds, the outcome
+  round trip and the summary. Not tested: the switch inside `Pipeline.interpret` (`labelled --magic` asks the
+  question itself with the engine switch off, after `interpret`, which is the same step in the same place).
 
 Exposure (offline, from the 12 Dec head runs): on the main set 82 and 86 of 180 outcomes' actions are ability or
 skill checks (about 30 of 60 items), so the question runs on about half the main items, two calls each (~0.2 s
@@ -82,7 +91,8 @@ ImpossibleAccepted, or by more than 4 of 156 in main FalseRefusal. Run one more 
 5. **Confirm set holds.** FalseRefusal on ≤ off + 2 of 147, and the `refuse` class not down.
 
 Reported, not gated: every refusal the question made on main and confirm (read each), the share of asks per set,
-the question's seconds per asked action.
+the question's median seconds per asked action (`Magic.SecondsPerAsk`). Each ask keeps the action's kind before the
+question and both orders' odds, so another threshold can be reread offline later, as a report only.
 
 **Consequences:**
 - All pass: turn the switch on in play in its own commit, re-record `compass` and `skirmish` there (their turns

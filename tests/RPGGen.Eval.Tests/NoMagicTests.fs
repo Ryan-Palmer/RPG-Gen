@@ -92,6 +92,7 @@ let tests =
                   (Labelled.magicAsked answered before)
                   [ { Action = 0
                       Intent = "punches the door"
+                      Kind = door
                       Odds = odds
                       Refused = true } ]
                   "the asked action only"
@@ -113,4 +114,50 @@ let tests =
               match Program.plan [ "labelled"; "--set"; "fight-orders"; "--magic" ] with
               | Ok _ -> failtest "accepted on a fight set"
               | Error failure -> Expect.stringContains failure.Problem "exploration" "the problem"
+          }
+
+          test "an outcome with the question's odds round-trips, a missing order included, and the summary serializes" {
+              let outcome input label refused : Labelled.Outcome =
+                  { Item =
+                      { Fixture = "greyhollow-gate"
+                        Input = input
+                        Label = label }
+                    Repeat = 1
+                    Actions = []
+                    Rolls = []
+                    Correct = true
+                    Seconds = 2.0
+                    Error = None
+                    Magic =
+                      Some
+                          { Seconds = 0.4
+                            Asked =
+                              [ { Action = 0
+                                  Intent = input
+                                  Kind = door
+                                  Odds = [ Some(Map [ "YES", 0.05; "NO", 0.95 ]); None ]
+                                  Refused = refused } ] } }
+
+              let saved = outcome "Hilde punches through the rune door." "refuse" true
+
+              match Json.deserialize<Labelled.Outcome>(Json.serialize saved) with
+              | Ok loaded -> Expect.equal loaded saved "round trip"
+              | Error error -> failtest error
+
+              let summary =
+                  Labelled.magicSummary [ saved; outcome "Pip climbs the wall." "skill" false ]
+                  |> Option.defaultWith (fun () -> failtest "no summary")
+
+              Expect.equal summary.Asked 2 "two asks"
+              Expect.equal summary.LowMass.Hits 2 "a missing order is low mass"
+              Expect.equal summary.RefusedOnRefuse.Length 1 "on a refuse item"
+              Expect.isEmpty summary.RefusedOnOthers "none on the others"
+              Expect.floatClose Accuracy.medium summary.SecondsPerAsk 0.4 "seconds per ask"
+
+              Expect.stringContains
+                  (System.Text.Json.JsonSerializer.Serialize(summary, Runner.reportOptions))
+                  "RefusedOnRefuse"
+                  "serializes"
+
+              Expect.isNone (Labelled.magicSummary [ { saved with Magic = None } ]) "a run without the question"
           } ]

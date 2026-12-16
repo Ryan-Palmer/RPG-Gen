@@ -20,10 +20,17 @@ type MagicAsked =
         /// The action's place in the answer (from 0).
         Action: int
         Intent: string
+        /// The action's kind before the question, so a later threshold can be reread offline (a report, not a gate).
+        Kind: ActionKind
         /// The YES/NO odds in each order (Prompts.yesNoOrders); None where there were none.
         Odds: Map<string, float> option list
         Refused: bool
     }
+
+/// The no-magic question on one outcome (#129): the seconds it took and each action asked.
+type MagicAnswers =
+    { Seconds: float
+      Asked: MagicAsked list }
 
 type Outcome =
     {
@@ -35,7 +42,7 @@ type Outcome =
         Seconds: float
         Error: string option
         /// The no-magic question's answers (#129); None when the run did not ask it (every run before 16 Dec).
-        Magic: MagicAsked list option
+        Magic: MagicAnswers option
     }
 
 /// The set file (evals/labelled/<name>.json) for `--set`: none for the main set, `confirm` for the confirmation
@@ -171,6 +178,7 @@ let magicAsked (answered: (PlannedAction * Map<string, float> option list option
         |> Option.map (fun odds ->
             { Action = index
               Intent = asked.Intent
+              Kind = asked.Kind
               Odds = odds
               Refused = after.Kind.IsImpossible && not asked.Kind.IsImpossible }))
 
@@ -209,6 +217,8 @@ let run
                             match result with
                             | Ok actions when magic ->
                                 task {
+                                    let clock = Diagnostics.Stopwatch.StartNew()
+
                                     let! answered =
                                         Pipeline.noMagicCheck
                                             (Pipeline.noMagicOdds engine)
@@ -217,7 +227,13 @@ let run
                                             actions
                                             CancellationToken.None
 
-                                    return Ok(answered |> List.map fst, Some(magicAsked answered actions))
+                                    return
+                                        Ok(
+                                            answered |> List.map fst,
+                                            Some
+                                                { Seconds = clock.Elapsed.TotalSeconds
+                                                  Asked = magicAsked answered actions }
+                                        )
                                 }
                             | Ok actions -> Threading.Tasks.Task.FromResult(Ok(actions, None))
                             | Error error -> Threading.Tasks.Task.FromResult(Error error)
@@ -267,7 +283,8 @@ let magicSummary (outcomes: Outcome list) =
     if asked.IsEmpty then
         None
     else
-        let asks = asked |> List.collect (fun (outcome, magic) -> magic |> List.map (fun ask -> outcome, ask))
+        let asks =
+            asked |> List.collect (fun (outcome, magic) -> magic.Asked |> List.map (fun ask -> outcome, ask))
 
         let lowMass =
             asks |> List.filter (fun (_, ask) -> (Odds.sharesInEveryOrder Mundane.words ask.Odds).IsNone)
@@ -280,8 +297,14 @@ let magicSummary (outcomes: Outcome list) =
 
         Some
             {| Outcomes = asked.Length
-               OutcomesAsked = asked |> List.filter (fun (_, magic) -> not magic.IsEmpty) |> List.length
+               OutcomesAsked = asked |> List.filter (fun (_, magic) -> not magic.Asked.IsEmpty) |> List.length
                Asked = asks.Length
+               SecondsPerAsk =
+                Stats.median (
+                    asked
+                    |> List.filter (fun (_, magic) -> not magic.Asked.IsEmpty)
+                    |> List.map (fun (_, magic) -> magic.Seconds / float magic.Asked.Length)
+                )
                LowMass = Stats.ratio lowMass.Length asks.Length
                RefusedOnRefuse = refusedOn true
                RefusedOnOthers = refusedOn false |}
