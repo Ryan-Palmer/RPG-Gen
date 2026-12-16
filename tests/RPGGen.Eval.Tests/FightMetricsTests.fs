@@ -113,6 +113,51 @@ let private story =
 
          [ opening; hazard; round1; round2 ])
 
+/// A fight of three combatants, in this initiative order, named as given (the story's party and wolf, renamed).
+let private namedFight (names: string list) =
+    let world = Evolve.fold Evolve.empty (story.Value |> List.take 3 |> List.collect _.Events)
+    let combat = world.Combat |> Option.defaultWith (fun () -> failtest "still fighting after round 1")
+    let ids = [ miraId; bramId; wolfId ]
+
+    let renamed =
+        List.zip ids names
+        |> List.fold
+            (fun (current: World) (id, name) ->
+                { current with
+                    Characters =
+                        current.Characters.Add(
+                            id,
+                            { current.Characters[id] with
+                                Name = name }
+                        ) })
+            world
+
+    let order = ids |> List.map (fun id -> combat.Order |> List.find (fun combatant -> combatant.Id = id))
+    renamed, { combat with Order = order }
+
+let private collisionTests =
+    testList
+        "round order narration with colliding names (#218)"
+        [ test "two combatants with the same name are left out, not counted as agreeing" {
+              let world, combat = namedFight [ "Bandit"; "Bandit"; "Hilde" ]
+
+              Expect.isNone
+                  (Metrics.roundOrderNarration world combat "Hilde struck a Bandit, then another Bandit.")
+                  "only Hilde is distinguishable"
+          }
+
+          test "a name inside another's name is left out, and the long name keeps its own mention" {
+              let world, combat = namedFight [ "Wolf"; "Shadow Wolf"; "Hilde" ]
+              let tau = Metrics.roundOrderNarration world combat "Hilde ducked the Shadow Wolf."
+              Expect.equal tau (Some -1.0) "Wolf is out; Hilde came before the Shadow Wolf against initiative"
+          }
+
+          test "a name is matched as a whole word, not inside a longer word" {
+              let world, combat = namedFight [ "Ann"; "Bram"; "Hilde" ]
+              let tau = Metrics.roundOrderNarration world combat "Hilde watched the Annals burn, then Bram ran."
+              Expect.equal tau (Some -1.0) "Ann is not in Annals; Hilde came before Bram against initiative"
+          } ]
+
 let private metricTests =
     testList
         "fight metrics"
@@ -481,4 +526,4 @@ let answeredTests =
           } ]
 
 [<Tests>]
-let tests = testList "fights" [ metricTests; scorerTests; answeredTests ]
+let tests = testList "fights" [ metricTests; collisionTests; scorerTests; answeredTests ]
