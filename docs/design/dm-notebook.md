@@ -94,8 +94,8 @@ the server as in the eval runner (#164).
    - an agenda is kept only while its owner has a running clock (#164);
    - an answered scene is closed with a `SceneOver` note.
 3. **Plotter**, only when something is missing: no scene, no unearned secret, or no running clock. Code keeps
-   what it asked for and drops the rest. A drafted scene is dropped when it asks the closed question again, or when
-   the stale question says that the page already settled it (#201, section 8 rule 7); the next step drafts another. Code checks the drafts: 2 or 3 clues per secret, 2 to 6 steps per
+   what it asked for and drops the rest. A drafted scene is dropped when it asks the closed question again (#201, section 8 rule 7); the next
+   step drafts another. Code checks the drafts: 2 or 3 clues per secret, 2 to 6 steps per
    clock, no clue sited on a party member, one line each, length limits. The plotter is shown what is in play
    whole (unearned secrets with clues, running clocks with steps) and the newest 3 finished secrets and clocks
    as one line each (`Notebook.pastShown`, #164), so its request does not grow with the story.
@@ -985,7 +985,8 @@ noise. Round 4 missed one mark of nine, by 2 repeats; round 5 misses four of the
   18 drafts; rounds 3 and 4: 17 of 152), which code now makes sure of. What the two refusals cost: turn pages
   left with no scene after the plot step. `r5-nb-a` 2 of 130 (both in one story, in a row), the 6 stories of
   `r5-nb-b` 1 of 90, `r5-new-a` 0 of 132; round 4's notebook runs had none (0 of 126, 128 and 281). Whether the
-  stale question or the redraft refusal made those 3 is not recorded.
+  stale question or the redraft refusal made those 3 is not recorded. (The stale question was removed on 16 Dec,
+  section 8 rule 7, so in play only the redraft refusal can leave a page without a scene now.)
 - **No switch of its own.** The fit question and its repair were part of fail forward: with `--fail-forward on`
   the branch played round 5's behaviour. Round 4's behaviour is the commit before 4edaac2.
 
@@ -1044,7 +1045,8 @@ fights of the notebook alone have now been 3, 3, 1 and 6.
 tests; and the spike script `cost_condition_fit.fsx`, which called the deleted prompts. A saved page that still
 carries a `Cost` loads as before (the field is ignored).
 
-**Kept:** the notebook and its #201 fix (the redraft refusal, the carried closed question, the stale question);
+**Kept:** the notebook and its #201 fix (the redraft refusal and the carried closed question; the stale question
+was removed the same day, section 8 rule 7);
 `FailedStuck`, which describes play with or without a note; `ScenesAnswered` counting closings. **Kept as
 history:** this section with its marks and run ids; DECISIONS; the labelled set of cost conditions
 (`spikes/phase6/cost_condition_fit_cases.json`, its labels and its results); and the reads of rounds 2 to 5
@@ -1056,12 +1058,12 @@ condition that its ops record) stands whatever is built next.
 | Part | Where |
 |---|---|
 | Types | `Core/World.fs` (notebook), `Core/Ids.fs` (`OwnerId`), `Core/Turn.fs` (`Page.Plotted`) |
-| Rules | `Core/Notebook.fs` (`advance`, `needs`, `merge`, `cluesOnOffer`, `yes`, `stale`), `Core/Pacing.fs` (the stuck test) |
+| Rules | `Core/Notebook.fs` (`advance`, `needs`, `merge`, `cluesOnOffer`, `yes`), `Core/Pacing.fs` (the stuck test) |
 | Storage | `Engine/Store.fs` (`appendNotebook`, `notebook.jsonl`), `Core/Evolve.fs` (`pageEvents`) |
-| Prompts | `Engine/Prompts.fs` (`plotter`, `plotUser`, the three questions and the stale question, `notebookNote`) |
+| Prompts | `Engine/Prompts.fs` (`plotter`, `plotUser`, the three questions, `notebookNote`) |
 | The step | `Engine/Pipeline.fs` (`plotStep`, `plotter`, `Engine.Notebook`), `Engine/Schema.fs` (`plan`) |
 | Server | `Server/Plots.fs`, `Pictures.withPlotter`, `--pacing` (on by default); the fake engine's `FakeEngine.plotter` |
-| Eval | `run ... --notebook`; `Metrics.notebookMarks`, `FailedStuck`; `spikes/phase6/notebook_odds.fsx`, `notebook_stale_scene.fsx` |
+| Eval | `run ... --notebook`; `Metrics.notebookMarks`, `FailedStuck`; `spikes/phase6/notebook_odds.fsx` |
 | Leak tests | `PlayersViewTests`, `StoryViewTests`, `BoundTests`, `NotebookStoreTests` (the stream), `NotebookPromptTests` (the note) |
 
 ## 9. Decided, and what is left
@@ -1091,23 +1093,28 @@ condition that its ops record) stands whatever is built next.
    scene question and the nudge more than site gating and agendas; the long and dev sets show those.
 7. **A drafted scene must not reopen what the page settled (#201, 15 Dec).** In `r3-dev-nb` (greyhollow-trouble
    seed 1) the plotter asked "Can Hilde catch Pip's boot before he tumbles?" after the page on which he fell, the
-   Resolver played the fall again, and it was charged twice. Two checks on a draft. Either leaves the notebook
+   Resolver played the fall again, and it was charged twice. One check on a draft is in play (code); a second (a
+   narrow question) was built, measured and removed. A dropped draft leaves the notebook
    with no scene until the plotter drafts one that is kept, and the plotter is asked again after every page.
    While there is no scene the closed question is carried (`Notebook.advance` keeps the `SceneOver` note), so the
    plotter is told again what ended, a redraft of it is still refused, and the Resolver's note keeps its line
    "THE LAST SCENE IS OVER (the question) If the player's action allows, move on: let time pass or the party
-   travel, and do not go back over it." In the round 5 notebook runs that lasted 2 pages at most (2 of 253 turn
-   pages had no scene). The checks:
+   travel, and do not go back over it." In the round 5 notebook runs, played with both checks, that lasted 2 pages
+   at most (2 of 253 turn pages had no scene).
    - **Code** (`Notebook.merge`): a draft with the same words as the question just closed is dropped. In the round
      3 and 4 runs that was 17 of 152 drafts.
-   - **The stale question** (`Prompts.staleQuestion`, both option orders, `Notebook.stale` at 0.8), asked about a
-     scene drafted after a turn page: "Has the page already settled this question?" A set of 130 drafts, labelled
-     stale or open by two fresh readers who agree (5 more left out), was frozen before any wording was tried
-     (`spikes/phase6/notebook_stale_scene_cases.json`). The question is narrow: 1 of 4 stale and 0 of 62 open
-     drafts dropped in the tune half, 0 of 3 and 1 of 61 in the confirm half. The 1 is the #201 page (0.99 and
-     0.98). It stops the plain case and costs about 1 open draft in 100; it does not find the less plain ones (a
-     draft that asks how someone recovers from a fall that the page already ended). Those are the plotter's to fix.
-   Any failure of the question keeps the draft. Tests: `NotebookTests` (the redraft), `NotebookStepTests` (the
-   question asked, a stale draft dropped, no odds, not after the opening).
+   - **The stale question: removed (Ryan, 16 Dec).** A narrow question, asked in both option orders about a scene
+     drafted after a turn page ("Has the page already settled this question?", a draft dropped on YES at 0.8 in
+     both). A set of 130 drafts, labelled stale or open by two fresh readers who agree (5 more left out), was
+     frozen before any wording was tried. The question was narrow: 1 of 4 stale and 0 of 62 open drafts dropped in
+     the tune half, 0 of 3 and 1 of 61 in the confirm half; over the whole set 1 of 7 stale and 1 of 123 open. The
+     1 was the #201 page itself (0.99 and 0.98). Two other wordings did worse. It was deleted from the prompts, the
+     plot step and the tests; its set, labels and results stay as history
+     (`spikes/phase6/notebook_stale_scene_cases.json`, `notebook_stale_scene_labels_20261215.txt`,
+     `notebook_stale_scene_20261215.txt`, which now also holds the question's words).
+   **What this leaves open:** the code check stops a draft that repeats the closed question (the page 6 fault of
+   the #201 story). It does not stop a new question about something the page already ended (the page 4 fault,
+   "Can Hilde catch Pip's boot before he tumbles?"). Nothing in play stops that now; it is the plotter's to fix.
+   Tests: `NotebookTests` (the redraft), `NotebookStepTests` (the redraft refused again after the next page).
 8. **Not built:** a deadline in game time for a clock; a clock the party can stop without killing its owner (the
    hinder check only delays it); a chaotic or adversarial player-bot.

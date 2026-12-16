@@ -1,5 +1,13 @@
 #201 / #30: the stale check on the frozen set (15 Dec 2026). Gemma google/gemma-4-26b-a4b-qat in LM Studio, temperature 0.
-Script: spikes/phase6/notebook_stale_scene.fsx. Only items that are stale or reach 0.5 in an order are listed.
+Only items that are stale or reach 0.5 in an order are listed.
+REMOVED FROM PLAY ON 16 DEC 2026 (Ryan). The question, its spike script (spikes/phase6/notebook_stale_scene.fsx) and its
+tests were deleted; they are in git at aac2c2f. The words that were measured, for the record:
+  SYSTEM: You help run a D&D storybook game. After each page a new scene question is written. It must ask about
+  what comes next. It is stale when the page has already settled it: what it asks about has plainly happened, or
+  has plainly failed for good.
+  USER: New scene question: <the draft> / The player wrote: <input> / What happened: <beat> /
+  Has the page already settled this question? / YES: what happened already decides it /
+  NO: it is still open after this page / Answer with one word: YES, NO. (and the same with NO first)
 Result: the app's wording (first block) drops 1 of 4 stale and 0 of 62 open drafts on the tune half at 0.8, and
 0 of 3 stale and 1 of 61 open on the confirm half. It catches the plain case (item 37, Pip's fall) and no other.
 The scene check's own words drop 17 of 62 open drafts; the 'already happened' wording drops no stale draft at 0.8.

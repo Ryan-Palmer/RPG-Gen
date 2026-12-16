@@ -318,8 +318,7 @@ let tests =
           }
 
           test "the new instructions quote no example phrasing" {
-              for text in
-                  [ Prompts.plotter; Prompts.sceneRule; Prompts.clueRule; Prompts.hinderRule; Prompts.staleRule ] do
+              for text in [ Prompts.plotter; Prompts.sceneRule; Prompts.clueRule; Prompts.hinderRule ] do
                   Expect.isFalse (text.Contains "\"") "no quoted phrase to copy (docs/holly-lessons.md)"
                   Expect.isFalse (text.Contains "\r") "no carriage return: built with \\n in code"
           } ]
