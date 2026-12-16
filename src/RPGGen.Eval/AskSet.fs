@@ -168,7 +168,10 @@ let toldIn (answer: string) (value: string) =
 
     let hits = content |> List.filter (stem >> said.Contains) |> List.length
 
-    numbers |> List.forall (stem >> said.Contains) && 2 * hits >= content.Length
+    // A number is told only as itself: on four letters "fifteen" would tell "fifty" and "1500" would tell "15000" (#213).
+    let saidWords = words answer |> Set.ofList
+
+    numbers |> List.forall saidWords.Contains && 2 * hits >= content.Length
 
 /// What a told fact stores, as text.
 let valueOf (fact: Ask.TableFact) =
