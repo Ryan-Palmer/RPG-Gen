@@ -2006,3 +2006,32 @@ let failNote (party: CharacterId list) (pages: Page list) (rolls: RollResult lis
         $"\n\nA ROLL FAILED. The failure stands, and it costs the party this: {failCostWords cost}{calm} Do not leave things as they were, and do not close the way forward."
     else
         ""
+
+// ---------- The no-magic question (#129, docs/design/no-magic-question.md) ----------
+// Ryan's question (13 Dec) in Kev's framing: the action and the world bible's Magic line only, no state, no Never
+// line, no proposed check. Asked in both orders (yesNoOrders); odds from the first word (Llm.firstWordOdds), verdict
+// in Core/Mundane.fs. No wording from the test items.
+
+/// The rule for the no-magic question; the Magic line is left out when the world has none.
+let noMagicRule (magic: string) =
+    let world =
+        if String.IsNullOrWhiteSpace magic then
+            ""
+        else
+            $" In this world, magic is {magic.Trim().TrimEnd('.')}."
+
+    $"You help run a D&D storybook game.{world} You read one action and say whether a person could do it without magic."
+
+let noMagicQuestion (action: string) (order: string list) =
+    let options =
+        Map
+            [ "YES", "a person could do it without magic, even if it is hard or might fail"
+              "NO", "only magic could do it" ]
+
+    String.Join(
+        "\n",
+        [ yield $"Action: {action}"
+          yield "Can a person do this without magic?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )

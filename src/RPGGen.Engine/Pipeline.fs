@@ -91,6 +91,10 @@ type Engine =
         /// choice on the page (`Page.Cast`). `Some Tiebreak` by default (its gate passed, 12 Dec); None asks nothing,
         /// `Page.Cast` is None and the picture keeps the name match.
         PictureCast: CastRule option
+        /// The no-magic question (#129, docs/design/no-magic-question.md): after the roll and rest checks, ask "Can a
+        /// person do this without magic?" about each ability or skill check (Mundane.asked) and refuse it when both
+        /// orders say only magic could. Off by default until its gate passes; off, no call is made.
+        NoMagicQuestion: bool
     }
 
 let create (http: HttpClient) (settings: Llm.Settings) =
@@ -114,7 +118,8 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       WornNote = true
       Notebook = false
       FailForward = false
-      PictureCast = Some Tiebreak }
+      PictureCast = Some Tiebreak
+      NoMagicQuestion = false }
 
 let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) (ct: CancellationToken) =
     task {
@@ -261,6 +266,40 @@ let private yesNoOdds (engine: Engine) agent rule (question: string list -> stri
 
             return odds
         })
+
+/// The no-magic question (#129, docs/design/no-magic-question.md): each action Mundane.asked about, in both orders,
+/// with the player's words for a single action and otherwise the action's intent (as the roll check), and the world's
+/// Magic line. `odds` asks one question (yesNoOdds, or a fake in tests). Each action after its verdict
+/// (Mundane.settle), with the odds in each order; None for an action not asked.
+let noMagicCheck
+    (odds:
+        string -> (string list -> string) -> CancellationToken -> Threading.Tasks.Task<Map<string, float> option list>)
+    (world: World)
+    (input: string)
+    (actions: PlannedAction list)
+    (ct: CancellationToken)
+    =
+    let rule = Prompts.noMagicRule world.Bible.Magic
+
+    actions
+    |> inOrder (fun action ->
+        task {
+            if Mundane.asked input action then
+                let text = if actions.Length = 1 then input else action.Intent
+                let! answers = odds rule (Prompts.noMagicQuestion text) ct
+
+                let name =
+                    world.Characters.TryFind action.Actor
+                    |> Option.map _.Name
+                    |> Option.defaultValue (Id.character action.Actor)
+
+                return Mundane.settle name action answers, Some answers
+            else
+                return action, None
+        })
+
+/// The no-magic question against the engine's model.
+let noMagicOdds (engine: Engine) = fun rule question ct -> yesNoOdds engine "magiccheck" rule question ct
 
 /// The cast question (#183, docs/design/picture-cast.md): for each person present outside the standing party (sheet
 /// order), "is this person in the picture?" in both orders. `odds` asks one question (yesNoOdds, or a fake in tests).
@@ -790,6 +829,16 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                   Salvaged = false }
 
             let dcCalls = List.replicate dcKept (marker "dckept") @ List.replicate dcChanged (marker "dcchanged")
+
+            // The no-magic question (#129), last, behind its switch: off, no call is made.
+            let! final =
+                if engine.NoMagicQuestion then
+                    task {
+                        let! answered = noMagicCheck (noMagicOdds engine) world input final ct
+                        return answered |> List.map fst
+                    }
+                else
+                    Threading.Tasks.Task.FromResult final
 
             span.Tag("rpggen.actions", Json.serialize final)
             return Ok final, call, (attackCalls @ targetCalls @ objectCalls @ rollCalls @ restCalls @ dcCalls)
