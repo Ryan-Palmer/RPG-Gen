@@ -619,3 +619,8 @@ blind2 follow-on shape (n31-n36) moved 5 of 6 in both arms, but in play those pa
 change 3, and the harvested pages of that shape did not move.
 
 Next: the dev run (mark 5), eval mode, head2 against new side by side, `run dev --seeds 3`, after the coordinator's OK.
+
+**Dev arm (coordinator, 16 Dec, before the run):** the new arm is the build that would merge: head plus 5388105 (the
+redesign) plus 176d23c (change 2), without change 3 (`.run/eval-r1c2-188`). Head is `.run/eval-head2-188`. Mark 5
+applies as written, and change 2's dev mark (section 11, change 2 mark 3: every Enter the where question made is read
+against its beat) applies too. This is the only check of the two together.
