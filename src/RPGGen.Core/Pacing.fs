@@ -39,7 +39,7 @@ let stopWords =
 
 
 /// The lower-cased words of a text (letters and apostrophes only).
-let words (text: string) = Regex.Matches(text.ToLowerInvariant(), @"[a-z']+") |> Seq.map _.Value |> Seq.toArray
+let words (text: string) = Text.words text
 
 /// Every 4-word phrase of a text, in order, repeats included; a window of stop words alone is no phrase.
 let phrases (text: string) =

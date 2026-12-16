@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <Compile Include="Text.fs" />
     <Compile Include="Ids.fs" />
     <Compile Include="Dice.fs" />
     <Compile Include="Rules.fs" />

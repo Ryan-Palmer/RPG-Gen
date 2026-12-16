@@ -974,10 +974,7 @@ let repairUser (original: string) (rejections: Rejection list) =
 
     $"{original}\n\nYOUR PREVIOUS ANSWER HAD OPS THE RULES REJECTED:\n{lines}\nWrite the whole answer again with those ops fixed or left out. Keep everything else that was right."
 
-let private words (text: string) =
-    Text.RegularExpressions.Regex.Matches(text.ToLowerInvariant(), @"[a-z']+")
-    |> Seq.map _.Value
-    |> Seq.toArray
+let private words (text: string) = RPGGen.Core.Text.words text
 
 let private stopwords =
     set
