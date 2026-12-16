@@ -1045,8 +1045,8 @@ fights of the notebook alone have now been 3, 3, 1 and 6.
 tests; and the spike script `cost_condition_fit.fsx`, which called the deleted prompts. A saved page that still
 carries a `Cost` loads as before (the field is ignored).
 
-**Kept:** the notebook and its #201 fix (the redraft refusal and the carried closed question; the stale question
-was removed the same day, section 8 rule 7);
+**Kept:** the notebook and its #201 fix (the refusal of a draft that repeats a closed question; the stale
+question and the carried note were removed the same day, section 8 rule 7);
 `FailedStuck`, which describes play with or without a note; `ScenesAnswered` counting closings. **Kept as
 history:** this section with its marks and run ids; DECISIONS; the labelled set of cost conditions
 (`spikes/phase6/cost_condition_fit_cases.json`, its labels and its results); and the reads of rounds 2 to 5
@@ -1058,7 +1058,7 @@ condition that its ops record) stands whatever is built next.
 | Part | Where |
 |---|---|
 | Types | `Core/World.fs` (notebook), `Core/Ids.fs` (`OwnerId`), `Core/Turn.fs` (`Page.Plotted`) |
-| Rules | `Core/Notebook.fs` (`advance`, `needs`, `merge`, `cluesOnOffer`, `yes`), `Core/Pacing.fs` (the stuck test) |
+| Rules | `Core/Notebook.fs` (`advance`, `needs`, `merge`, `closedQuestions`, `cluesOnOffer`, `yes`), `Core/Pacing.fs` (the stuck test) |
 | Storage | `Engine/Store.fs` (`appendNotebook`, `notebook.jsonl`), `Core/Evolve.fs` (`pageEvents`) |
 | Prompts | `Engine/Prompts.fs` (`plotter`, `plotUser`, the three questions, `notebookNote`) |
 | The step | `Engine/Pipeline.fs` (`plotStep`, `plotter`, `Engine.Notebook`), `Engine/Schema.fs` (`plan`) |
@@ -1096,12 +1096,18 @@ condition that its ops record) stands whatever is built next.
    Resolver played the fall again, and it was charged twice. One check on a draft is in play (code); a second (a
    narrow question) was built, measured and removed. A dropped draft leaves the notebook
    with no scene until the plotter drafts one that is kept, and the plotter is asked again after every page.
-   While there is no scene the closed question is carried (`Notebook.advance` keeps the `SceneOver` note), so the
-   plotter is told again what ended, a redraft of it is still refused, and the Resolver's note keeps its line
-   "THE LAST SCENE IS OVER (the question) If the player's action allows, move on: let time pass or the party
-   travel, and do not go back over it." In the round 5 notebook runs, played with both checks, that lasted 2 pages
-   at most (2 of 253 turn pages had no scene).
-   - **Code** (`Notebook.merge`): a draft with the same words as the question just closed is dropped. In the round
+   **The closed questions are remembered, and nothing new is stored for it** (`Notebook.closedQuestions`): each
+   page's `Plotted` holds the `SceneOver` note of a scene that the step after it closed, so the story's pages are
+   the record, also for stories saved before this. While there is no scene the plotter is told the newest closed
+   question again ("The last scene is over; its question was: ..."). The Resolver is told once, on the page after
+   the close, as before: the `SceneOver` note is not carried from page to page (a first build carried it, and a
+   review found that a plotter that keeps failing would then tell every later page to move on, even after a
+   fight). In the round 5 notebook runs, played with both checks and the carried note, the notebook was without a
+   scene for 2 pages at most (2 of 253 turn pages).
+   - **Code** (`Notebook.merge`): a draft with the same words as any question that the story has closed is
+     dropped: the one just closed, one closed earlier, and one whose redraft was already dropped a page before.
+     Words are compared without case and marks ("half-sunk" is "half sunk"). The first build compared with the
+     question just closed only. In the round
      3 and 4 runs that was 17 of 152 drafts.
    - **The stale question: removed (Ryan, 16 Dec).** A narrow question, asked in both option orders about a scene
      drafted after a turn page ("Has the page already settled this question?", a draft dropped on YES at 0.8 in
@@ -1115,6 +1121,7 @@ condition that its ops record) stands whatever is built next.
    **What this leaves open:** the code check stops a draft that repeats the closed question (the page 6 fault of
    the #201 story). It does not stop a new question about something the page already ended (the page 4 fault,
    "Can Hilde catch Pip's boot before he tumbles?"). Nothing in play stops that now; it is the plotter's to fix.
-   Tests: `NotebookTests` (the redraft), `NotebookStepTests` (the redraft refused again after the next page).
+   Tests: `NotebookTests` (the redraft; the #201 question drafted twice and after another scene),
+   `NotebookStepTests` (the redraft refused again after the next page, and the Resolver told once).
 8. **Not built:** a deadline in game time for a clock; a clock the party can stop without killing its owner (the
    hinder check only delays it); a chaotic or adversarial player-bot.

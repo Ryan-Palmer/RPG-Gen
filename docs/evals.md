@@ -501,8 +501,7 @@ pooled by summing. A story played with the notebook off scores 0 on all of them.
 
 - `PlotSteps`: pages with a notebook after them. `MissingPlotSteps`: turn pages with none, in a story that has one
   somewhere (a step that failed).
-- `ScenesAnswered`, `Complications`: turn pages whose step closed the scene that it began with (a closed scene's
-  note that is carried over later pages is not counted again, #201), or called for a complication (the stall
+- `ScenesAnswered`, `Complications`: turn pages whose step closed the scene, or called for a complication (the stall
   nudge). Round pages are not counted: their notes are the last turn page's, still waiting.
 - `ClockSteps`, `ClocksFilled`, `ClocksStopped`, `CluesFound`, `SecretsEarned`, `Secrets`: from the story's last
   notebook.

@@ -237,7 +237,7 @@ let tests =
               Expect.isTrue (Notebook.needs after).Scene "so the plotter is asked again after the next page"
           }
 
-          test "a refused redraft is refused again after the next page: the closed question is carried (#201)" {
+          test "a refused redraft is refused again after the next page: the closed questions are remembered (#201)" {
               // The plotter keeps drafting the question that was closed.
               let again: Plot.Plan =
                   { plan with
@@ -258,7 +258,11 @@ let tests =
               let second = step model pages
               let after = Expect.wantSome second.Notebook "the clocks moved: a change"
               Expect.isNone after.Scene "the same redraft after the next page is refused too"
-              Expect.contains after.Pending (SceneOver "scene-question?") "the closed question is still carried"
+
+              Expect.isFalse
+                  (after.Pending |> List.exists _.IsSceneOver)
+                  "the Resolver was told once that the scene is over: the note is not carried from page to page"
+
               let prompt = model.Asked |> Seq.filter (fun (agent, _) -> agent = "scene") |> Seq.last |> snd
 
               Expect.stringContains

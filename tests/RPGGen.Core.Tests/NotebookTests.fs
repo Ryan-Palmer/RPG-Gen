@@ -613,7 +613,7 @@ let tests =
 
           test "an empty notebook needs everything, and the plan fills it within code's limits" {
               Expect.equal (Notebook.needs DmNotebook.Empty) wantAll "everything"
-              let merged = Notebook.merge world 0 wantAll plan DmNotebook.Empty
+              let merged = Notebook.merge world 0 wantAll [] plan DmNotebook.Empty
               Expect.equal merged.Secrets.Length 1 "the secret"
               Expect.equal merged.Secrets[0].Clues.Length 2 "both clues"
               Expect.equal merged.Clocks.Length 1 "the clock"
@@ -637,7 +637,7 @@ let tests =
                     Secret = false
                     Clock = false }
 
-              let merged = Notebook.merge world 5 onlyScene plan { notebook with Scene = None }
+              let merged = Notebook.merge world 5 onlyScene [] plan { notebook with Scene = None }
               Expect.equal merged.Secrets notebook.Secrets "secrets kept"
               Expect.equal merged.Clocks notebook.Clocks "clocks kept"
               Expect.equal (merged.Scene |> Option.map _.Began) (Some 5) "the new scene, written after page 5"
@@ -646,7 +646,7 @@ let tests =
                   { plan with
                       Scene = { Question = " "; Endings = [] } }
 
-              let kept = Notebook.merge world 5 wantAll blankScene notebook
+              let kept = Notebook.merge world 5 wantAll [] blankScene notebook
               Expect.equal kept.Scene notebook.Scene "an empty question leaves the scene as it was"
           }
 
@@ -656,17 +656,97 @@ let tests =
                     Secret = false
                     Clock = false }
 
-              let closed question =
+              // The notebook as `advance` leaves it on the page that closes a scene.
+              let justClosed question =
                   { notebook with
                       Scene = None
                       Pending = [ SceneOver question; Meanwhile "the hull shifts" ] }
 
-              let again = Notebook.merge world 5 onlyScene plan (closed "can the party get up to the cave")
+              let merge (after: DmNotebook) =
+                  Notebook.merge world 5 onlyScene (Notebook.closedQuestions [] after) plan after
+
+              let again = merge (justClosed "can the party get-up to the cave")
               Expect.isNone again.Scene "the same words, whatever the case and the marks: no scene this page"
               Expect.isTrue (Notebook.needs again).Scene "so the next step asks the plotter again"
 
-              let other = Notebook.merge world 5 onlyScene plan (closed "Will the tide cut them off?")
+              let other = merge (justClosed "Will the tide cut them off?")
               Expect.equal (other.Scene |> Option.map _.Began) (Some 5) "another question is kept"
+          }
+
+          test "a closed question never comes back: not a page later, and not after another scene (#201)" {
+              // The #201 story: the plotter asked about Pip's fall again after the page that closed it, and again
+              // two pages later.
+              let fall =
+                  "Can Hilde catch the edge of the map case or Pip's boot before he tumbles into the abyss of the lower ledge?"
+
+              let hold = "Will Hilde's strength hold Pip's weight long enough to secure him?"
+
+              let onlyScene: Notebook.Needs =
+                  { Scene = true
+                    Secret = false
+                    Clock = false }
+
+              let draft question : Plot.Plan =
+                  { plan with
+                      Scene =
+                          { Question = question
+                            Endings = [ "he falls" ] } }
+
+              let noScene =
+                  { notebook with
+                      Scene = None
+                      Pending = [] }
+
+              let page number (pending: DmNote list) =
+                  { blank with
+                      Number = number
+                      Plotted = Some { noScene with Pending = pending } }
+
+              // The step after page 4 closed the fall; the step after page 5 closed the next scene.
+              let pages =
+                  [ { blank with Plotted = Some notebook }
+                    page 4 [ SceneOver fall; Meanwhile "the hull shifts" ]
+                    page 5 [ SceneOver hold ]
+                    { blank with Number = 6 } ]
+
+              let closed = Notebook.closedQuestions pages noScene
+              Expect.equal closed [ hold; fall ] "every closed question, the newest first; nothing is stored for it"
+
+              let first = Notebook.merge world 6 onlyScene closed (draft fall) noScene
+              Expect.isNone first.Scene "the fall, drafted again two scenes later: dropped"
+
+              // The dropped draft left no scene and no note. A page later the plotter drafts the same question.
+              let later =
+                  pages
+                  @ [ { blank with
+                          Number = 7
+                          Plotted = Some first } ]
+
+              let second = Notebook.merge world 7 onlyScene (Notebook.closedQuestions later first) (draft fall) first
+              Expect.isNone second.Scene "and drafted a second time, a page later: dropped again"
+
+              let reworded =
+                  draft
+                      "can Hilde catch the edge of the map-case, or Pip's boot, before he tumbles into the abyss of the lower ledge"
+
+              Expect.isNone
+                  (Notebook.merge world 7 onlyScene closed reworded noScene).Scene
+                  "the same words with other marks are the same question"
+
+              let fresh = draft "What waits for Pip on the lower ledge?"
+
+              Expect.equal
+                  ((Notebook.merge world 7 onlyScene closed fresh noScene).Scene |> Option.map _.Began)
+                  (Some 7)
+                  "a new question is kept"
+
+              Expect.equal
+                  (Notebook.closedQuestions
+                      []
+                      { noScene with
+                          Pending = [ SceneOver fall ] })
+                  [ fall ]
+                  "the question that this step closed is counted before any page records it"
           }
 
           test "drafts that code cannot use are dropped" {
@@ -702,6 +782,7 @@ let tests =
                       world
                       0
                       wantAll
+                      []
                       { plan with
                           Secrets = [ onMira ]
                           Clocks = [ tooFewSteps; long; byMira ] }
@@ -718,6 +799,7 @@ let tests =
                       world
                       0
                       wantAll
+                      []
                       { plan with
                           Clocks = [ long; long; long ] }
                       DmNotebook.Empty

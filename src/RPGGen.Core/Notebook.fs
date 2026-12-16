@@ -203,11 +203,11 @@ module Notebook =
     // ---------- The side questions' answers ----------
 
     /// The scene and clue questions' threshold.
-    let threshold = 0.8
+    let private threshold = 0.8
 
     /// The hinder question's own threshold (spike, 12 Dec, DECISIONS): at 0.8 it took 2 of 7 pages that set no plan
     /// back for a YES (YES shares 0.93 and 0.94); at 0.95 none, with the same 3 of 5 true ones accepted.
-    let hinderThreshold = 0.95
+    let private hinderThreshold = 0.95
 
     /// YES in every order, by at least `atLeast` (normalised over YES and NO, which must hold at least half the
     /// mass). Any missing odds mean no (nothing changes).
@@ -391,11 +391,7 @@ module Notebook =
             let scene, over =
                 match marked.Scene with
                 | Some scene when answers.SceneAnswered -> None, [ SceneOver scene.Question ]
-                | Some scene -> Some scene, []
-                // No scene since the last one closed (its next draft was refused, or the plotter failed): the closed
-                // question is carried, so the plotter is told again what ended and a redraft of it is still refused
-                // (#201).
-                | None -> None, notebook.Pending |> List.filter _.IsSceneOver
+                | scene -> scene, []
 
             let planning (owner: CharacterId) =
                 clocks |> List.exists (fun clock -> running clock && clock.Owner = Some owner)
@@ -503,27 +499,52 @@ module Notebook =
                   Endings = tidyAll draft.Endings |> List.truncate maxEndings
                   Began = number }
 
-    /// A question's letters and digits, lower case: two questions with the same words are the same question.
+    /// A question's words: its letters and digits in lower case, and everything else a break between words. Two
+    /// questions with the same words are the same question, whatever their case and marks.
     let private wordsOf (question: string) =
-        question.ToLowerInvariant().Split([| ' ' |], System.StringSplitOptions.RemoveEmptyEntries)
-        |> Array.map (String.filter System.Char.IsLetterOrDigit)
-        |> Array.filter (fun word -> word <> "")
-        |> Array.toList
+        let spaced =
+            question.ToLowerInvariant()
+            |> String.map (fun letter -> if System.Char.IsLetterOrDigit letter then letter else ' ')
 
-    /// The drafted scene asks again the question of the scene that this step has just closed (#201: the plotter
-    /// did so in 17 of 152 drafts, and the Resolver then played the finished event a second time).
-    let private closedAgain (notebook: DmNotebook) (scene: Scene) =
-        notebook.Pending
-        |> List.exists (fun note ->
-            match note with
-            | SceneOver question -> wordsOf question = wordsOf scene.Question
-            | Meanwhile _
-            | Complication _ -> false)
+        spaced.Split([| ' ' |], System.StringSplitOptions.RemoveEmptyEntries) |> Array.toList
+
+    /// Every scene question that the story has closed, the newest first (#201): the one that this step has just
+    /// closed (in `notebook`, as `advance` left it) and the ones that earlier steps closed. Nothing new is stored:
+    /// each page's `Plotted` holds the note of a scene that the step after it closed, so the pages are the record.
+    let closedQuestions (pages: Page list) (notebook: DmNotebook) : string list =
+        let over (pending: DmNote list) =
+            pending
+            |> List.choose (fun note ->
+                match note with
+                | SceneOver question -> Some question
+                | Meanwhile _
+                | Complication _ -> None)
+
+        let earlier =
+            pages
+            |> List.rev
+            |> List.collect (fun page ->
+                page.Plotted |> Option.map (fun plotted -> over plotted.Pending) |> Option.defaultValue [])
+
+        over notebook.Pending @ earlier |> List.distinct
+
+    /// The drafted scene asks a closed question again (#201: the plotter did so in 17 of 152 drafts, and the
+    /// Resolver then played the finished event a second time).
+    let private closedAgain (closed: string list) (scene: Scene) =
+        closed |> List.exists (fun question -> wordsOf question = wordsOf scene.Question)
 
     /// The notebook with the plan's drafts that `wanted` asks for and that pass code's checks, written after page
     /// `number`. Anything not asked for is dropped: the plotter never rewrites what is still in play. A drafted scene
-    /// that repeats the question just closed is dropped too: no scene until the next step drafts one.
-    let merge (world: World) (number: int) (wanted: Needs) (plan: Plot.Plan) (notebook: DmNotebook) : DmNotebook =
+    /// that repeats one of the story's `closed` questions (`closedQuestions`) is dropped too: no scene until a later
+    /// step drafts another.
+    let merge
+        (world: World)
+        (number: int)
+        (wanted: Needs)
+        (closed: string list)
+        (plan: Plot.Plan)
+        (notebook: DmNotebook)
+        : DmNotebook =
         let secrets =
             if wanted.Secret then
                 let room = maxOpenSecrets - (notebook.Secrets |> List.filter (earned >> not) |> List.length)
@@ -554,7 +575,7 @@ module Notebook =
             Scene =
                 if wanted.Scene then
                     sceneOf number plan.Scene
-                    |> Option.filter (closedAgain notebook >> not)
+                    |> Option.filter (closedAgain closed >> not)
                     |> Option.orElse notebook.Scene
                 else
                     notebook.Scene }

@@ -1803,8 +1803,9 @@ type PlotStep =
 ///    any failure answers no. The hinder question has its own, higher threshold (Notebook.hindered).
 /// 2. Code moves the notebook (Notebook.advance): no model, no dice.
 /// 3. If something is now missing (Notebook.needs: on the opening page, everything), the plotter writes it and code
-///    keeps what it asked for (Notebook.merge). A plotter that fails costs nothing but its words: the notebook as code
-///    moved it is still recorded.
+///    keeps what it asked for (Notebook.merge), but never a scene that asks again a question the story has closed
+///    (#201, Notebook.closedQuestions). A plotter that fails costs nothing but its words: the notebook as code moved
+///    it is still recorded.
 /// After a round page only step 3 runs.
 let plotStep (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
     task {
@@ -1885,12 +1886,11 @@ let plotStep (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
                     Threading.Tasks.Task.FromResult(advanced, None)
                 else
                     task {
-                        let lastScene =
-                            advanced.Pending
-                            |> List.tryPick (fun note ->
-                                match note with
-                                | SceneOver question -> Some question
-                                | _ -> None)
+                        // Every question that the story has closed (#201), the newest first. A draft that repeats one
+                        // is dropped (Notebook.merge). While there is no scene the plotter is told the newest: on the
+                        // page that closed it, and on later pages if its draft was dropped or the plotter failed.
+                        let closed = Notebook.closedQuestions pages advanced
+                        let lastScene = if advanced.Scene.IsNone then List.tryHead closed else None
 
                         let prompt =
                             Prompts.plotUser (Evolve.fold world [ NotebookUpdated advanced ]) pages wanted lastScene
@@ -1916,7 +1916,7 @@ let plotStep (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
                             }
 
                         match plan with
-                        | Ok plan -> return Notebook.merge world last.Number wanted plan advanced, None
+                        | Ok plan -> return Notebook.merge world last.Number wanted closed plan advanced, None
                         | Error error -> return advanced, Some error
                     }
 

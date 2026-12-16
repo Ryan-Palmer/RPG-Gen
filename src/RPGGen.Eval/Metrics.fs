@@ -956,15 +956,7 @@ let notebookMarks (pages: Page list) : NotebookMarks =
 
     { PlotSteps = plotted.Length
       MissingPlotSteps = if plotted.IsEmpty then 0 else turns |> List.filter _.Plotted.IsNone |> List.length
-      // A step that closed the scene it began with: the note of a scene closed on an earlier page is not counted
-      // again while it is carried (#201).
-      ScenesAnswered =
-        [ for index, page in List.indexed pages do
-              if page.Number > 0 && page.Round.IsNone then
-                  match before[index].Scene, page.Plotted with
-                  | Some scene, Some after when List.contains (SceneOver scene.Question) after.Pending -> 1
-                  | _ -> () ]
-        |> List.length
+      ScenesAnswered = notes |> List.filter (List.exists _.IsSceneOver) |> List.length
       ClockSteps = final.Clocks |> List.sumBy _.Filled
       ClocksFilled = final.Clocks |> List.filter (fun clock -> clock.Filled >= clock.Steps.Length) |> List.length
       ClocksStopped = final.Clocks |> List.filter _.Stopped |> List.length
