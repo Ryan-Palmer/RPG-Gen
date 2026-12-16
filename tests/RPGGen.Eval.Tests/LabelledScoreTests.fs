@@ -118,4 +118,35 @@ let tests =
               Expect.equal lines[3] "" "gap"
               Expect.stringStarts lines[4] $"drink/{drink.Kind}" "by ruling and kind"
               Expect.equal (List.last lines) "wrong drinks: words 1, question 1" "a drink where the label says none"
+          }
+
+          test "UnstableItems keys an item by fixture, input and label, not the input alone (#213)" {
+              // The features set has "Korga flies into a rage." on lantern-road (feature:rage) and on lantern-spent
+              // (refuse). Each is stable here, so no item changed between repeats.
+              let saved fixture label repeat correct : Labelled.Outcome =
+                  { Item =
+                      { Fixture = fixture
+                        Input = "Korga flies into a rage."
+                        Label = label }
+                    Repeat = repeat
+                    Actions = []
+                    Rolls = []
+                    Correct = correct
+                    Seconds = 1.0
+                    Error = None }
+
+              let stable =
+                  Labelled.summarise
+                      [ saved "lantern-road" "feature:rage" 1 true
+                        saved "lantern-spent" "refuse" 1 false
+                        saved "lantern-road" "feature:rage" 2 true
+                        saved "lantern-spent" "refuse" 2 false ]
+
+              Expect.equal stable.UnstableItems 0 "two stable items"
+
+              let flipped =
+                  Labelled.summarise
+                      [ saved "lantern-road" "feature:rage" 1 true; saved "lantern-road" "feature:rage" 2 false ]
+
+              Expect.equal flipped.UnstableItems 1 "one item whose answer changed"
           } ]

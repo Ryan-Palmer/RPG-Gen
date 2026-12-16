@@ -418,14 +418,16 @@ let overall (runs: StoryRun list) =
         ratio
             (total (fun story -> story.Repetition.RepeatedWithin))
             (total (fun story -> story.Repetition.PhrasesWithin))
+       // Pooled from every phrase of every story, not from each story's own top 10 (#215).
        RepetitionTop =
         metrics
-        |> List.collect _.Repetition.Top
-        |> List.groupBy _.Phrase
+        |> List.collect (fun story -> Map.toList story.Repetition.PagesByPhrase)
+        |> List.groupBy fst
         |> List.map (fun (phrase, counts) ->
             {| Phrase = phrase
-               PagesUsed = counts |> List.sumBy _.PagesUsed
+               PagesUsed = counts |> List.sumBy snd
                Stories = counts.Length |})
+        |> List.filter (fun top -> top.PagesUsed >= 2)
         |> List.sortBy (fun top -> -top.PagesUsed, top.Phrase)
         |> List.truncate 10
        // Stalled scenes (#122; docs/evals.md): information only until its noise is measured.
@@ -447,7 +449,7 @@ let overall (runs: StoryRun list) =
            PerMemberPerStory = Stats.mean (metrics |> List.map perMember)
            LevelUps = total _.Xp.LevelUps
            StoriesWithXp = metrics |> List.filter (fun story -> story.Xp.Gained > 0) |> List.length |}
-       // Failed rolls that change nothing (#30, fail forward; docs/evals.md "Failed rolls"): information only.
+       // Failed rolls that change nothing (#30; docs/evals.md "Failed rolls"): information only.
        FailedStuck = ratio (total _.Stalls.FailedUnchanged) (total _.Stalls.FailedPages)
        // The DM's notebook (#30; docs/evals.md "The DM's notebook"): information only; all 0 with the notebook off.
        Notebook =
@@ -595,6 +597,9 @@ let overall (runs: StoryRun list) =
            DownedActing = ratio (sum _.DownedActing) (sum _.DownedRoundPages)
            DownedActingBeat = ratio (sum _.DownedActingBeat) (sum _.DownedRoundPages)
            ProneOnStanding = sum _.ProneOnStanding
+           UnarmedTurnPages = sum _.UnarmedTurnPages
+           AttackWithoutDice = ratio (sum _.AttackWithoutDice) (sum _.UnarmedTurnPages)
+           AttackWithoutDiceBeat = ratio (sum _.AttackWithoutDiceBeat) (sum _.UnarmedTurnPages)
            ProneDropped = recorded _.ProneDropped |}
        Interpret = timing "interpret"
        Resolve = timing "resolve"
@@ -845,8 +850,6 @@ type Arm =
         Chronicle: bool
         /// The DM's notebook (#30): the plot step after each page and the Resolver's note.
         Notebook: bool
-        /// The fail-forward note (#30).
-        FailForward: bool
         /// The story difficulty every story is played at (#154): None unless `--difficulty` is given.
         Difficulty: StoryDifficulty option
     }
@@ -861,8 +864,7 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
         let engine =
             { Pipeline.create http Llm.defaults with
                 WornNote = wornNote
-                Notebook = arm.Notebook
-                FailForward = arm.FailForward }
+                Notebook = arm.Notebook }
 
         let stamp = RunsRoot.stamp ()
         let runId = $"{stamp}-{label}"
@@ -887,7 +889,7 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
         let difficultyName = arm.Difficulty |> Option.map string |> Option.defaultValue "none"
 
         log
-            $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; mode {ModelGuard.modeName mode}; worn note {wornNote}; chronicle {chronicle}; notebook {arm.Notebook}; fail forward {arm.FailForward}; difficulty {difficultyName}"
+            $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; mode {ModelGuard.modeName mode}; worn note {wornNote}; chronicle {chronicle}; notebook {arm.Notebook}; difficulty {difficultyName}"
 
         match model with
         | Some(_, context) when context > 0 && context < (ModelGuard.settings mode).Context ->
@@ -943,7 +945,6 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
                WornNote = wornNote
                Chronicle = chronicle
                Notebook = arm.Notebook
-               FailForward = arm.FailForward
                // #154: omitted when the run had no `--difficulty`.
                Difficulty = arm.Difficulty
                Overall = overall runs

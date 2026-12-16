@@ -38,6 +38,7 @@
     <Compile Include="AsideStoreTests.fs" />
     <Compile Include="ChronicleTests.fs" />
     <Compile Include="NotebookStoreTests.fs" />
+    <Compile Include="DmScreenTests.fs" />
     <Compile Include="VoiceTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>

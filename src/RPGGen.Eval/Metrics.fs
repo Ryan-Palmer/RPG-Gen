@@ -43,6 +43,9 @@ type FightMetrics =
       DownedActing: int // of them, pages whose narration writes such a member acting (Metrics.downedActing)
       DownedActingBeat: int // of them, pages whose Resolver beat does
       ProneOnStanding: int // round pages' Prone on a combatant still standing who lost no contest (#117)
+      UnarmedTurnPages: int // round pages with a combatant standing at the start whose dice have no attack (#210)
+      AttackWithoutDice: int // of them, pages whose narration writes such a combatant attacking (Metrics.attackWithoutDice)
+      AttackWithoutDiceBeat: int // of them, pages whose Resolver beat does
       ProneDropped: int option } // "pronedropped": Resolver Prone ops code dropped on round pages
 
 /// A 4-word phrase and the number of scored pages it appears on.
@@ -50,11 +53,18 @@ type PhraseCount = { Phrase: string; PagesUsed: int }
 
 /// Repetition over a story's narration (#33; docs/evals.md "Repetition"). Counts, so stories pool by summing.
 type Repetition =
-    { PhrasesAcross: int // distinct 4-word phrases per scored page, summed
-      RepeatedAcross: int // of them, phrases already used on any earlier page
-      PhrasesWithin: int // 4-word phrase occurrences per scored page, summed
-      RepeatedWithin: int // of them, occurrences beyond the first on the same page
-      Top: PhraseCount list } // phrases on two or more scored pages, most pages first
+    {
+        PhrasesAcross: int // distinct 4-word phrases per scored page, summed
+        RepeatedAcross: int // of them, phrases already used on any earlier page
+        PhrasesWithin: int // 4-word phrase occurrences per scored page, summed
+        RepeatedWithin: int // of them, occurrences beyond the first on the same page
+        Top: PhraseCount list // phrases on two or more scored pages, most pages first
+        /// Every phrase and the number of scored pages it is on, for pooling `RepetitionTop` over stories (#215): a
+        /// story's `Top` is cut to 10 and to two or more pages, so pooling it drops a habit used once in each story.
+        /// Not written to the scorecard (it holds every phrase).
+        [<System.Text.Json.Serialization.JsonIgnore>]
+        PagesByPhrase: Map<string, int>
+    }
 
 /// Far reuse (#31; docs/evals.md "Repetition"): old prose coming back. Counts, so stories pool by summing.
 type FarReuse =
@@ -249,18 +259,20 @@ let repetition (narrations: string list) (scored: int -> bool) =
             let distinct = Set.ofArray grams
             distinct, (Set.intersect distinct seenBefore[index]).Count, grams.Length)
 
+    let pagesByPhrase =
+        rows |> List.collect (fun (distinct, _, _) -> Set.toList distinct) |> List.countBy id
+
     { PhrasesAcross = rows |> List.sumBy (fun (distinct, _, _) -> distinct.Count)
       RepeatedAcross = rows |> List.sumBy (fun (_, repeated, _) -> repeated)
       PhrasesWithin = rows |> List.sumBy (fun (_, _, total) -> total)
       RepeatedWithin = rows |> List.sumBy (fun (distinct, _, total) -> total - distinct.Count)
       Top =
-        rows
-        |> List.collect (fun (distinct, _, _) -> Set.toList distinct)
-        |> List.countBy id
+        pagesByPhrase
         |> List.filter (fun (_, pages) -> pages >= 2)
         |> List.sortBy (fun (phrase, pages) -> -pages, phrase)
         |> List.truncate 10
-        |> List.map (fun (phrase, pages) -> { Phrase = phrase; PagesUsed = pages }) }
+        |> List.map (fun (phrase, pages) -> { Phrase = phrase; PagesUsed = pages })
+      PagesByPhrase = Map.ofList pagesByPhrase }
 
 /// Pages nearer than this are not "far": the slice still shows their lines, so echoing them is ordinary continuity.
 let farGap = 3
@@ -654,6 +666,187 @@ let proneOnStanding (after: World) (combat: Combat) (page: Page) =
         | _ -> false)
     |> List.length
 
+/// Words that tell a weapon attack (#210), present and past: a swing, a blow, a shot, a bite, a missed mark. Not "claws":
+/// on round pages it is mostly a member scrabbling at stone.
+let private attackWords =
+    [ "attack"
+      "attacks"
+      "attacked"
+      "swing"
+      "swings"
+      "swung"
+      "slash"
+      "slashes"
+      "slashed"
+      "strike"
+      "strikes"
+      "struck"
+      "stab"
+      "stabs"
+      "stabbed"
+      "hack"
+      "hacks"
+      "hacked"
+      "cleave"
+      "cleaves"
+      "cleaved"
+      // A lunge is an attack only "at" or "with" something ("lunges toward him" is a move).
+      @"lunge[sd]?\s+(?:at|with)"
+      @"lunging\s+(?:at|with)"
+      "jab"
+      "jabs"
+      "jabbed"
+      "swipe"
+      "swipes"
+      "swiped"
+      "shoot"
+      "shoots"
+      "shot"
+      // Loosing only an arrow or a bolt ("loose grit" is the ground).
+      @"loos(?:e|es|ed)\s+(?:\w+\s+){0,2}(?:arrow|arrows|bolt|bolts|shaft)"
+      "bite"
+      "bites"
+      "bit"
+      // A miss only of a mark ("misses the subtle shift" is a failed look).
+      @"miss(?:es|ed)?\s+(?:his|her|its|their)\s+mark" ]
+
+/// A text cut where its subject can change: a sentence end, a semicolon, or a joining word ("but", "as", "while",
+/// "and" after a comma).
+let private clauseBreak =
+    Regex(
+        @"[.!?;:]+|,\s*(?:but|and|yet|while|as)\b|\s(?:but|as|while|when|before|until|then)\s",
+        RegexOptions.IgnoreCase
+    )
+
+/// Who struck a blow by the dice of a round page: an attack's attacker or a contest's actor (a shove told as a shield
+/// swung into a wolf is the contest, not an attack the dice lack).
+let private strikers (page: Page) =
+    page.Rolls
+    |> List.choose (function
+        | Attacked(attacker, _, _, _, _, _, _, _) -> Some attacker
+        | Contested(actor, _, _, _, _) -> Some actor
+        | _ -> None)
+    |> Set.ofList
+
+/// The combatants of a round page standing at the round's start whose dice have no attack and no contest of theirs
+/// (#210): the turns on which a text could tell an attack that did not happen.
+let unarmedTurns (before: World) (page: Page) (combat: Combat) =
+    let attackers = strikers page
+
+    combat.Order
+    |> List.map _.Id
+    |> List.filter (fun id ->
+        not (attackers.Contains id)
+        && before.Characters.TryFind id |> Option.exists (fun character -> character.Life = Alive))
+
+/// The combatants a text writes as making a weapon attack that the round's dice do not give them (#210): on a round
+/// page, someone standing at the round's start with no attack or contest of theirs in the dice (`unarmedTurns`),
+/// written as the subject of an attack word. The subject of an attack word is the nearest mention before it in its
+/// clause: a name (in full, or its first or last word, so "the wolf" stands for every wolf in the fight; "Bram's
+/// blade" is Bram) or "he", "she" or "it", which stand for the latest named mention in the text ("it" only for foes).
+/// "his" and "her" are no subject: "her robes ... bit" is a blade. A word naming several
+/// combatants counts only when none of the standing ones attacked. Members down all round are left out (#115's
+/// DownedActing). A heuristic: information, read by hand before it is trusted.
+let attackWithoutDice (before: World) (combat: Combat) (page: Page) (text: string) =
+    let attackers = strikers page
+
+    let standing id = before.Characters.TryFind id |> Option.exists (fun character -> character.Life = Alive)
+
+    let sideOf id = combat.Order |> List.tryFind (fun combatant -> combatant.Id = id) |> Option.map _.Side
+
+    // Each word that names a combatant, and every combatant it names.
+    let names =
+        combat.Order
+        |> List.collect (fun combatant ->
+            before.Characters.TryFind combatant.Id
+            |> Option.map (fun character ->
+                let parts = character.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+
+                [ character.Name; Array.head parts; Array.last parts ]
+                |> List.map _.ToLowerInvariant()
+                |> List.distinct
+                |> List.filter (fun name -> name <> "the" && name <> "a")
+                |> List.map (fun name -> name, combatant.Id))
+            |> Option.defaultValue [])
+        |> List.groupBy fst
+        |> List.map (fun (name, pairs) -> name, pairs |> List.map snd |> List.distinct)
+
+    let nameAlternatives =
+        names
+        |> List.map fst
+        |> List.sortByDescending String.length
+        |> List.map Regex.Escape
+        |> String.concat "|"
+
+    // A swing of a shield, a torch or a sack is a guard or a look, not a blow.
+    let words = String.Join("|", attackWords)
+
+    let attackAlternatives =
+        $@"(?:{words})(?!\s+(?:his|her|its|their|the|a)\s+(?:\w+\s+){{0,2}}(?:shield|torch|lantern|sack)\b)"
+
+    if names.IsEmpty then
+        []
+    else
+        let token =
+            Regex(
+                $@"\b(?:(?<name>{nameAlternatives})(?:['’]s)?|(?<person>he|she)|(?<thing>it)|(?<article>a|an|the|another|of|in|to|could|would|might|can|cannot|not|never|is|was|are|were|been)|(?<attack>{attackAlternatives}))\b",
+                RegexOptions.IgnoreCase
+            )
+
+        let nameMap = Map.ofList names
+
+        let isFoe id = sideOf id = Some FoeSide
+
+        // Walk the text's tokens in order, carrying the latest named mention (for pronouns) and, inside a clause,
+        // the nearest subject before an attack word.
+        let breaks = clauseBreak.Matches text |> Seq.map (fun found -> found.Index) |> Seq.toList |> Set.ofList
+
+        let tokens = token.Matches text |> Seq.map (fun found -> found.Index, found) |> Seq.toList
+
+        let clauseOf position = breaks |> Set.filter (fun cut -> cut < position) |> Set.count
+
+        // The fold's state: the latest named mention (for pronouns), the clause's subject so far, whether an article,
+        // "of", "in", "to", a modal, "not" or a form of "be" came after it (then the next attack word is a noun, "a
+        // clumsy swing", or not done, "ready to strike", "before he could swing", "did not strike", or done to the
+        // subject, "Hilde is struck"), and the subjects told attacking.
+        let folder
+            (
+                latest: CharacterId list,
+                subject: (int * CharacterId list) option,
+                article: bool,
+                hits: CharacterId list list
+            )
+            (index: int, found: Match)
+            =
+            let clause = clauseOf index
+            // A subject from an earlier clause does not carry over.
+            let subject = subject |> Option.filter (fun (at, _) -> at = clause)
+
+            if found.Groups["name"].Success then
+                let ids = nameMap[found.Groups["name"].Value.ToLowerInvariant()]
+                ids, Some(clause, ids), false, hits
+            elif found.Groups["person"].Success then
+                latest, (if latest.IsEmpty then subject else Some(clause, latest)), false, hits
+            elif found.Groups["thing"].Success then
+                let foes = latest |> List.filter isFoe
+                latest, (if foes.IsEmpty then subject else Some(clause, foes)), false, hits
+            elif found.Groups["article"].Success then
+                latest, subject, true, hits
+            else
+                match subject with
+                | Some(_, ids) when not article -> latest, subject, false, ids :: hits
+                | _ -> latest, subject, false, hits
+
+        let _, _, _, told = tokens |> List.fold folder ([], None, false, [])
+
+        told
+        |> List.choose (fun ids ->
+            let up = ids |> List.filter standing
+
+            if up.IsEmpty || up |> List.exists attackers.Contains then None else Some up)
+        |> List.concat
+        |> List.distinct
+
 /// A count a later ticket writes into a page's Timings (the "falldropped" pattern); None if no page has the key.
 let private recorded (key: string) (pages: Page list) =
     let counts = pages |> List.choose (fun page -> page.Timings.TryFind key)
@@ -719,6 +912,14 @@ let fightOf (pages: Page list) (worlds: World list) =
             |> Option.filter (List.isEmpty >> not)
             |> Option.map (fun members -> index, page, members))
 
+    // Round pages where someone standing at the round's start made no attack (#210), and the page's fight.
+    let unarmedPages =
+        roundPages
+        |> List.choose (fun (index, page) ->
+            fightAt index
+            |> Option.filter (unarmedTurns worlds[index - 1] page >> List.isEmpty >> not)
+            |> Option.map (fun combat -> index, page, combat))
+
     { RoundPages = roundPages.Length
       FightsStarted = starts.Length
       FightEnds = ends
@@ -757,6 +958,17 @@ let fightOf (pages: Page list) (worlds: World list) =
             fightAt index
             |> Option.map (fun combat -> proneOnStanding worlds[index] combat page)
             |> Option.defaultValue 0)
+      UnarmedTurnPages = unarmedPages.Length
+      AttackWithoutDice =
+        unarmedPages
+        |> List.filter (fun (index, page, combat) ->
+            not (attackWithoutDice worlds[index - 1] combat page page.Narration).IsEmpty)
+        |> List.length
+      AttackWithoutDiceBeat =
+        unarmedPages
+        |> List.filter (fun (index, page, combat) ->
+            not (attackWithoutDice worlds[index - 1] combat page page.Beat).IsEmpty)
+        |> List.length
       ProneDropped = recorded "pronedropped" (List.map snd roundPages) }
 
 // ---------- Stalled scenes (#122; docs/evals.md "Stalled scenes") ----------
@@ -845,8 +1057,6 @@ let leaks (truth: string) (narration: string) =
 
     not (Set.intersect (runs truth) (runs narration)).IsEmpty
 
-/// The notebook marks over `pages` (the opening first). The notebook a page was written under is the latest one
-/// recorded before it.
 /// Sticky DCs over a story's turn pages (#135); `worlds[index]` is the world after page `index`.
 let stickyMarks (pages: Page list) (worlds: World list) : StickyMarks =
     let turns = pages |> List.indexed |> List.filter (fun (index, page) -> index > 0 && page.Round.IsNone)
@@ -915,6 +1125,8 @@ let stickyMarks (pages: Page list) (worlds: World list) : StickyMarks =
       DcsForgotten = events _.IsDcsForgotten
       Retries = retries }
 
+/// The notebook marks over `pages` (the opening first). The notebook a page was written under is the latest one
+/// recorded before it.
 let notebookMarks (pages: Page list) : NotebookMarks =
     // before[index]: the notebook as it stood when page `index` was written.
     let before =

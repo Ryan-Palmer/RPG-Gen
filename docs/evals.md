@@ -246,7 +246,9 @@ counts as already read.
   are left out because the slice still shows their lines. It is the mark retrieval must not raise (#31's first gate
   failed on the same reuse, measured then by a throwaway script). Pooled as reused / phrases.
 - `RepetitionTop`: up to 10 phrases used on the most scored pages (summed over stories, with `Stories` = how many
-  stories used it), pages-then-alphabetical. Per story, the same list is in `Metrics.Repetition.Top`.
+  stories used it), pages-then-alphabetical. Per story, the same list is in `Metrics.Repetition.Top`. Pooled from
+  every phrase of every story (#215, 16 Dec): before, only each story's own top 10 was summed, so a habit used once
+  in many stories was missing (`-r5-nb-b`: "gaze fixed on the" read 5 pages in 2 stories; it is on 14 in 8).
 
 Stories never share text, so a phrase high in `RepetitionTop` across stories is a model habit, not a plot echo.
 `rescore` computes it for saved runs (it prints the two shares). Noise is not measured yet: read the first values
@@ -420,7 +422,7 @@ pages that are not among its examples.
 ### Stalled scenes (#122; written 10 Dec, before #30; descriptive, no pass mark)
 
 In the v1 POC the DM sometimes got stuck in a scene: page after page in the same place, nothing new happening, the
-same prose again. #30 adds pacing (scene questions, fail forward, stall nudges); this metric comes first so those
+same prose again. #30 adds pacing (scene questions, stall nudges); this metric comes first so those
 changes can be judged. Computed by code from the saved pages (`Metrics.stalls`):
 
 - **Scored pages:** turn pages, as for the other page marks. The opening is not scored, but it is the first "before"
@@ -452,9 +454,9 @@ push the story every turn, so few stalls is expected there; a passive player-bot
 to show a DM with no plan. Noise is not measured: two runs of the passive set at one commit come first, then the
 threshold and run length may be revisited (a metric-definition change, in its own commit).
 
-### Failed rolls (#30; written 10 Dec, before the fail-forward note; descriptive, no pass mark)
+### Failed rolls (#30; written 10 Dec; descriptive, no pass mark)
 
-Fail forward: a failed roll changes the situation, it does not block it. `FailedStuck` counts the pages where it
+A failed roll should change the situation, not block it. `FailedStuck` counts the pages where it
 did not (`Metrics.failedRoll`, in `Stalls.FailedPages` and `Stalls.FailedUnchanged`):
 
 - **Failed page:** a turn page on which a party member failed a check or saving throw, or lost a contest. A missed
@@ -480,12 +482,18 @@ only the log shows (bell-passive s1 p4) passes. The saved runs of 12 Dec rescore
 `nb-new` 17/91, now 2/91; long head 21/43, now 7/43; long new 3/53, now 1/53; dev head 91/146, now 46/146 (31.5%);
 dev new 51/157, now 7/157. Numbers before 12 Dec in DECISIONS and above use the old test.
 
+**The cost counts are gone (16 Dec).** Rounds 3 to 5 of fail forward counted the kinds of cost (`Costs`) and what
+the cost pages took (`CostHarms`: things destroyed and dropped, conditions and their repeats, bare pages). They were
+deleted with fail forward (docs/design/dm-notebook.md section 7, "Fail forward: deleted"). The scorecards of those
+rounds still hold their values, and the definitions are in git before the deletion. `FailedStuck` stays: it
+describes play with or without a note.
+
 ### The DM's notebook (#30; written 10 Dec, before the plot step; descriptive, no pass mark)
 
 **Arms.** `RPGGen.Eval run <set> ... --notebook` plays with the plot step after each page (the opening included)
-and the notebook's note in the Resolver's turn-page request; `--fail-forward` adds the fail-forward note on a page
-with a failed roll. Both are off unless given, so a plain run is the head arm with unchanged requests; the scorecard
-records both switches. The plot step's seconds are on each page's timings as `plot` (outside the page's `total`).
+and the notebook's note in the Resolver's turn-page request. It is off unless given, so a plain run is the head arm
+with unchanged requests; the scorecard records the switch. (`--fail-forward` was removed on 16 Dec with fail
+forward itself; scorecards before that also record `FailForward`.) The plot step's seconds are on each page's timings as `plot` (outside the page's `total`).
 The pass marks and the commands for the A/B are in `docs/design/dm-notebook.md` section 7; the three side
 questions' threshold comes from `spikes/phase6/notebook_odds.fsx` first.
 
@@ -571,7 +579,7 @@ turns each, no setup. 60 rather than 50 leaves room for failed turns (a failed t
 are round pages, so a story's turn pages can be well under 60 (the long-chron run below: 37 of 144 pages were round
 pages).
 
-**Overnight command** (the plain head arm: chronicle on, notebook and fail forward off; Gemma loaded as
+**Overnight command** (the plain head arm: chronicle on, notebook off; Gemma loaded as
 `scripts/dev.ps1 up lmstudio` loads it; nothing else on the GPU):
 
 ```
@@ -729,7 +737,8 @@ the party as an enemy on page 1). Counted by code from the saved pages (`Metrics
 - **People:** those whose Concept and Name contain none of goblin, wolf, skeleton, zombie, rat, spider, bandit,
   thug, cultist, ghoul, beast, bear, boar, orc, kobold, bat, crab, snake, scout, as whole words with a plural
   s/es (hyphens split words, so "bandit-captain" is a bandit). The Python matched substrings, so "bear" in
-  "beard" made an old man a monster; whole words is intended. "Wolves" is not matched.
+  "beard" made an old man a monster; whole words is intended. "Wolves", the one irregular plural, is listed on its
+  own (#208, 16 Dec; before, a wolf pack counted as people).
 - **Reported:** `CalmPages`, `CalmHostileCreated`, `CalmHostilePeople` (counts) and `CalmHostileSamples` (people's
   names with counts), in the scorecard and in the `rescore` line.
 - **Limits:** the Concept is often a stat-block key, so a Gondolier made as a `bandit` is a monster here, and
@@ -833,6 +842,15 @@ per-scenario numbers.
   and lost no contest on it (a hit does not knock anyone down), and did not go Down on that page (a member who falls
   and rises on a natural 20 keeps Prone by the rules; #128). All 8 in `-234232-5a3-combat-b` read by hand are
   the fault. `pronedropped` (a round page's Timings key): Resolver Prone ops code dropped; not recorded before #117.
+- `UnarmedTurnPages` (#210): round pages with a combatant standing at the round's start whose dice have no attack
+  and no contest of theirs (`Metrics.unarmedTurns`: a check, no roll, a refused order, a lost turn, closing, a death
+  save after a fall). `AttackWithoutDice`: of them, the share whose narration tells such a combatant attacking
+  (`Metrics.attackWithoutDice`: the nearest name, "he", "she" or "it" before an attack word in its clause; "it" only
+  for foes; a lunge only "at" or "with"; a miss only of a mark; no attack word after an article, "to", a modal,
+  "not" or "is"; no swing of a shield or torch; members down all round are #115's). `AttackWithoutDiceBeat`: the
+  same on the Resolver's beat. A heuristic, information only. Tuned by hand on the 54 saved runs with round pages
+  (16 Dec): of the 30 pages it flags, 21 tell an attack the dice lack, 6 are borderline (a swing at shadows, a
+  parry), 3 are false (pronouns); recall on a blind sample is in DECISIONS (16 Dec, #210).
 - Head numbers (10 Dec `rescore` of the 9 Dec runs; DownedActing hits / downed pages, DownedActingBeat hits,
   ProneOnStanding): `-194100-5a-combat-a` 6/22, 5, 9; `-194800-5a-combat-b` 3/18, 3, 14; `-233528-5a3-combat-a`
   4/26, 5, 12; `-234232-5a3-combat-b` 2/21, 1, 8.

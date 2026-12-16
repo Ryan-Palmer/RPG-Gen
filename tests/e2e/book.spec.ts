@@ -370,9 +370,9 @@ test.describe("the book", () => {
     await expect(panel).toBeHidden();
     await settledOn(page, 6);
 
-    // Six ribbons still fit on a narrow screen.
+    // Seven ribbons (the DM screen, #212, last) still fit on a narrow screen.
     await page.setViewportSize({ width: 820, height: 1000 });
-    await expect(page.locator(".ribbon")).toHaveCount(6);
+    await expect(page.locator(".ribbon")).toHaveCount(7);
     await shot(page, "ribbons-narrow");
   });
 
