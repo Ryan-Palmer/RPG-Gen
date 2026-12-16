@@ -1,4 +1,4 @@
-// #188, offline: the section 11 marks of a move-set run, by item (the majority of its repeats), tallied from the run's
+// #188, offline: the section 11 marks (and section 13's round 1 marks on moves-blind-2) of a move-set run, by item (the majority of its repeats), tallied from the run's
 // outcomes.jsonl (the summary does not group items by id). No model.
 // Usage, after `dotnet build RPGGen.slnx`:
 //   dotnet fsi spikes/party-move-188/tally.fsx <run folder> [<run folder> ...]
@@ -88,6 +88,21 @@ for run in runs do
         let shape5 = pick (ids 37 48 [ "c42" ]) |> List.filter (fun row -> row.Label <> "stay")
         printfn "  change 1 mark 1, going inside and following (c01-c10, c19-c28): left %s" (count shape13 _.Left)
         printfn "  change 1 mark 3, shape 5 moves: left %s" (count shape5 _.Left)
+
+    if all |> List.exists (fun row -> row.Id.StartsWith "n") then
+        let group (from: int) (until: int) =
+            pick [ for n in from..until -> $"n%02d{n}" ]
+
+        printfn "  round 1 mark 1, inside and toward (n01-n22): left %s" (count (group 1 22) _.Left)
+        printfn "  round 1 mark 2, stays moved (n37-n72): %s" (count (group 37 72) _.Moved)
+        printfn "  round 1 mark 3, other moves (n23-n36): left %s" (count (group 23 36) _.Left)
+
+        printfn
+            "  by group: one member %s, planned %s, near %s moved; follow-on n31-n36 left %s"
+            (count (group 37 48) _.Moved)
+            (count (group 49 62) _.Moved)
+            (count (group 63 72) _.Moved)
+            (count (group 31 36) _.Left)
 
     let onTheWay = pick [ "c19"; "c20"; "c22"; "c23"; "c37"; "c38"; "c39"; "c40"; "c41"; "b29"; "b30"; "b31"; "b32" ]
     let enters = all |> List.filter (fun row -> row.Label.StartsWith "enter:")

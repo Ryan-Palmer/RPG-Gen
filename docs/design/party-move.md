@@ -580,3 +580,42 @@ question is the same in both arms); n31-n36, the shape change 3 would deliver in
 only (head's 16 Dec runs are reused): `moves --set confirm`, `--set blind`, main, each `--repeats 3`. They report
 change 1's false moves (d014, d049, d061, h53, h60, b06), confirm recall on c01-c28 against change 1's 18 of 19, and
 harvested false moves against the aim of at most 2 of 72.
+
+### Round 1 measured (16 Dec, play mode)
+
+Runs (`evals/runs/20261216-*`): judge `184949-188r1-new-blind2` and `185204-188r1-head-blind2`; diagnostics, new only,
+`185355-188r1-new-confirm`, `185527-188r1-new-blind`, `185626-188r1-new-main`. Arms `.run/eval-head2-188` (head plus the
+set commit) and `.run/eval-r1-188` (plus 5388105); the Engine DLLs were checked: only the new arm holds the two
+questions, and neither holds change 1's or change 2's line. Least mass 0.99 or more in every run. Seconds p50 0.25,
+p95 0.52 on blind2 (head 0.18, 0.35).
+
+**Round 1 passes every mark on moves-blind-2.**
+
+| Mark | Head | New | Result |
+|---|---|---|---|
+| 1. Inside and toward, left (22) | 15 | 21 | Pass (at least 18 and head + 3) |
+| 2. Stays moved (36) | 0 | 1 (n67) | Pass (at most 1) |
+| 3. Other moves, left (14) | 10 | 13 | Pass |
+| 4. Least mass | 0.99 | 0.99 | Pass |
+
+By group, new moved 0 of 12 one-member stays, 0 of 14 planned stays and 1 of 10 near stays. Destination: 19 of 20
+enter items asked, all 19 right (head 12 of 12). The three it got wrong:
+- n67 (stay) "Cilla and Rafe wander between the stalls of the square": the still question said nobody is still at
+  Lantern Square market (YES 0.01/0.06). The "beside it is somewhere else" line reached stalls inside the square.
+- n03 (new) the party squeezes into a hollow oak at the clearing's edge: the still question split (YES 0.57/0.98).
+- n35 (enter the Little Tern) the party climbs into a skiff at its mooring: every member away, but the gone question
+  said PLANNED (GONE 0.00/0.38); the boat has not left, which is a fair reading.
+
+Diagnostics (development data, not gated):
+- Change 1's false moves: d014, h53, h60 and b06 now stay; d049 and d061 (gondola, the boatman signalling them aboard)
+  still move, on a split gone answer (GONE 0.48/0.97 and 0.85/0.99). One new false move, d020 (Mira in the trees,
+  Bram creeping toward the tracks). Harvested false moves 3 of 72 (change 1: 5; head: 0; aim 2).
+- Confirm: false moves 0 of 16; going inside and following 16 of 19 (head 11, change 1 18); shape 5 11 of 11.
+  Blind: false moves 0 of 16; recall 15 of 16 (b24 missed).
+- Harvested recall 6 of 9 (head 3, change 1 5); d030 and d031 ("Bram follows her up") and d052 still missed.
+
+**Change 3**: by this section's rule it is dropped, because the redesign does not answer d030 and d031 as moves. The
+blind2 follow-on shape (n31-n36) moved 5 of 6 in both arms, but in play those pages reach the question only through
+change 3, and the harvested pages of that shape did not move.
+
+Next: the dev run (mark 5), eval mode, head2 against new side by side, `run dev --seeds 3`, after the coordinator's OK.
