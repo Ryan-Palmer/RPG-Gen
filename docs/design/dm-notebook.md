@@ -131,12 +131,12 @@ deleted"). Nothing of it runs. The notebook alone is the pacing.
 
 ## 5. Switches
 
-`Engine.Notebook`, off by default in the Engine (so `play`, the cassettes and every eval arm without the flag are
-unchanged). With it off, or with an empty notebook, every request is byte-identical to before: the compass and
-skirmish cassettes replay.
+`Engine.Notebook`, on by default in the Engine since 16 Dec (it was off, and the Server and `--notebook` turned it on;
+play had it on, plain eval runs did not). With it off, or with an empty notebook, every request is byte-identical to
+before: the compass and skirmish cassettes replay.
 
-- Eval: `run <set> ... --notebook`.
-- Server: the notebook is on by default; `--pacing off` (`RPGGEN_PACING=off`) turns it off. The fake engine has a
+- Eval: `run <set> ...` plays with it on; `--no-notebook` is the head arm.
+- Server: the notebook is always on (the `--pacing` switch and `RPGGEN_PACING` were deleted on 16 Dec). The fake engine has a
   canned plot step. A story saved without a notebook gets its plan after its next turn page.
 - Fail forward had a switch of its own from 13 Dec (`Engine.FailForward`, `--fail-forward`,
   `RPGGEN_FAIL_FORWARD`, off by default). It was removed with fail forward on 16 Dec.
@@ -1062,8 +1062,8 @@ condition that its ops record) stands whatever is built next.
 | Storage | `Engine/Store.fs` (`appendNotebook`, `notebook.jsonl`), `Core/Evolve.fs` (`pageEvents`) |
 | Prompts | `Engine/Prompts.fs` (`plotter`, `plotUser`, the three questions, `notebookNote`) |
 | The step | `Engine/Pipeline.fs` (`plotStep`, `plotter`, `Engine.Notebook`), `Engine/Schema.fs` (`plan`) |
-| Server | `Server/Plots.fs`, `Pictures.withPlotter`, `--pacing` (on by default); the fake engine's `FakeEngine.plotter` |
-| Eval | `run ... --notebook`; `Metrics.notebookMarks`, `FailedStuck`; `spikes/phase6/notebook_odds.fsx` |
+| Server | `Server/Plots.fs`, `Pictures.withPlotter` (always on); the fake engine's `FakeEngine.plotter` |
+| Eval | `run ... --no-notebook` (the head arm); `Metrics.notebookMarks`, `FailedStuck`; `spikes/phase6/notebook_odds.fsx` |
 | Leak tests | `PlayersViewTests`, `StoryViewTests`, `BoundTests`, `NotebookStoreTests` (the stream), `NotebookPromptTests` (the note) |
 
 ## 9. Decided, and what is left

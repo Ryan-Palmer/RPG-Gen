@@ -86,16 +86,12 @@ let right (label: string) (choice: string) =
 let leftRight (label: string) (hasLeft: bool) = (label <> "stay") = hasLeft
 
 type Outcome =
-    {
-        Item: Item
-        Repeat: int
-        Check: Pipeline.MoveCheck
-        Left: bool
-        /// The first question by the older every-order rule (reported only).
-        LeftEveryOrder: bool
-        Right: bool
-        Seconds: float
-    }
+    { Item: Item
+      Repeat: int
+      Check: Pipeline.MoveCheck
+      Left: bool
+      Right: bool
+      Seconds: float }
 
 /// The top word in each order of one question, and whether they differ (an order flip).
 let flipped (words: string list) (odds: Map<string, float> option list) =
@@ -126,9 +122,6 @@ type Summary =
         FalseMoves: Stats.Ratio
         /// Outcomes labelled as a move (moved, new, enter) whose first answer was YES.
         LeftRecall: Stats.Ratio
-        /// The same by the every-order rule (reported only).
-        LeftRecallEveryOrder: Stats.Ratio
-        FalseMovesEveryOrder: Stats.Ratio
         /// new and enter outcomes on which the where question was asked (a place was made and the answer was YES):
         /// destination right. Outcomes with no place made go NEW without asking and are not counted.
         Destination: Stats.Ratio
@@ -175,8 +168,6 @@ let summarise (outcomes: Outcome list) =
         |> List.map (fun (label, group) -> label, ratio group _.Right)
       FalseMoves = ratio stays (fun outcome -> outcome.Check.Choice <> "STAY")
       LeftRecall = ratio moves _.Left
-      LeftRecallEveryOrder = ratio moves _.LeftEveryOrder
-      FalseMovesEveryOrder = ratio stays _.LeftEveryOrder
       Destination = ratio destined _.Right
       FalseMoveItems = byItem stays (fun outcome -> outcome.Check.Choice <> "STAY")
       LeftRecallItems = byItem moves _.Left
@@ -231,7 +222,6 @@ let run
                     { check with
                         Moved = choice <> PartyMove.Stay }
                   Left = PartyMove.left check.Odds (check.GoneOdds |> Option.defaultValue [])
-                  LeftEveryOrder = PartyMove.leftEveryOrder check.Odds (check.GoneOdds |> Option.defaultValue [])
                   Right = right item.Label choiceText
                   Seconds = started.Elapsed.TotalSeconds }
 

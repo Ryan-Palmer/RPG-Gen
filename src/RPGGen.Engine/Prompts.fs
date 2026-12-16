@@ -712,17 +712,6 @@ let tendQuestion (intent: string) (healer: string) (order: (string * string) lis
     let lines, words = rulingLines order
     $"Action: {intent}\nWhom does {healer} tend in this action?\n{lines}\nAnswer with one word: {words}."
 
-let cureRule =
-    "You help run a D&D 5e storybook game. A paladin's Lay on Hands either restores hit points or, instead, ends the Poisoned condition. You read one action and say which the paladin means to do."
-
-let cureOptions (touched: string) =
-    [ "POISON", $"end {touched}'s poisoning"; "HEAL", $"restore {touched}'s hit points" ]
-
-let cureQuestion (intent: string) (paladin: string) (touched: string) (hurt: bool) (order: (string * string) list) =
-    let lines, words = rulingLines order
-    let state = if hurt then "poisoned and hurt" else "poisoned"
-    $"Action: {intent}\n{touched} is {state}. What does {paladin}'s Lay on Hands do?\n{lines}\nAnswer with one word: {words}."
-
 /// The hostile question (9 Dec, spikes/phase1/hostile_odds.fsx): on a calm page (talk or no-roll acts) the
 /// Resolver often brings on everyday people as Hostile (the Chapel Keeper answering his door). Asked about each
 /// non-player it creates Hostile on such a page, from the page's beat only. Two orders.
@@ -1998,3 +1987,32 @@ let notebookNote (world: World) (pages: Page list) =
         | lines ->
             "\n\nDM NOTES (your own plan, hidden from the players: use it to decide what happens, never quote it):\n"
             + String.concat "\n" lines
+
+// ---------- The no-magic question (#129, docs/design/no-magic-question.md) ----------
+// Ryan's question (13 Dec) in Kev's framing: the action and the world bible's Magic line only, no state, no Never
+// line, no proposed check. Asked in both orders (yesNoOrders); odds from the first word (Llm.firstWordOdds), verdict
+// in Core/Mundane.fs. No wording from the test items.
+
+/// The rule for the no-magic question; the Magic line is left out when the world has none.
+let noMagicRule (magic: string) =
+    let world =
+        if String.IsNullOrWhiteSpace magic then
+            ""
+        else
+            $" In this world, magic is {magic.Trim().TrimEnd('.')}."
+
+    $"You help run a D&D storybook game.{world} You read one action and say whether a person could do it without magic."
+
+let noMagicQuestion (action: string) (order: string list) =
+    let options =
+        Map
+            [ "YES", "a person could do it without magic, even if it is hard or might fail"
+              "NO", "only magic could do it" ]
+
+    String.Join(
+        "\n",
+        [ yield $"Action: {action}"
+          yield "Can a person do this without magic?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )

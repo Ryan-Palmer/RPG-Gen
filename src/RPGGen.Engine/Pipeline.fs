@@ -38,18 +38,6 @@ type AttackReply =
 /// `Obstacles.offered` plus `Obstacles.noTarget`).
 type TargetReply = { Target: ObstacleId }
 
-/// How a page's picture cast is chosen (#183, docs/design/picture-cast.md): from the cast question's answer about each
-/// person present outside the standing party, and the shot's names.
-type CastRule =
-    /// The question's answer alone (the run of 12 Dec, `20261212-025757-183-ask`).
-    | QuestionOnly
-    /// Drawn only when the question and the name match both say so (Ryan, 12 Dec: the play default until the tiebreak passed).
-    | Both
-    /// Both, and where the two disagree on a person, the tiebreak question decides (Prompts.castTiebreakQuestion;
-    /// docs/design/picture-cast.md section 6). The play default since its gate passed (docs/evals.md "Tiebreaker",
-    /// `20261212-111859-183-tie`, `20261212-112508-183-tie-confirm`).
-    | Tiebreak
-
 type Engine =
     {
         Interpreter: Llm.Agent
@@ -77,17 +65,10 @@ type Engine =
         /// For direct calls that need what the Agent Framework does not surface (logprobs: the roll check).
         Http: HttpClient
         Settings: Llm.Settings
-        /// Holly's worn-phrase note for the narrator (switchable for eval arms).
-        WornNote: bool
         /// The DM's notebook (#30): the Resolver's turn-page request carries the notebook's note (Prompts.notebookNote).
-        /// Off by default here (the Server turns it on unless `--pacing off`; Eval by `--notebook`); with it off, or
-        /// with an empty notebook, every request is as before.
+        /// On in play and by default; `RPGGen.Eval run --no-notebook` is the head arm. With it off, or with an empty
+        /// notebook, every request is as before.
         Notebook: bool
-        /// The picture cast (#183, docs/design/picture-cast.md): after a page, ask the cast question about each person
-        /// present outside the standing party, combine it with the name match by this rule (castChoice) and keep the
-        /// choice on the page (`Page.Cast`). `Some Tiebreak` by default (its gate passed, 12 Dec); None asks nothing,
-        /// `Page.Cast` is None and the picture keeps the name match.
-        PictureCast: CastRule option
     }
 
 let create (http: HttpClient) (settings: Llm.Settings) =
@@ -108,9 +89,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       Plotter = Llm.agent client "plotter" Prompts.plotter 0.8f
       Http = http
       Settings = settings
-      WornNote = true
-      Notebook = false
-      PictureCast = Some Tiebreak }
+      Notebook = true }
 
 let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) (ct: CancellationToken) =
     task {
@@ -259,6 +238,40 @@ let private yesNoOdds (engine: Engine) agent rule (question: string list -> stri
             return odds
         })
 
+/// The no-magic question (#129, docs/design/no-magic-question.md): each action Mundane.asked about, in both orders,
+/// with the player's words for a single action and otherwise the action's intent (as the roll check), and the world's
+/// Magic line. `odds` asks one question (yesNoOdds, or a fake in tests). Each action after its verdict
+/// (Mundane.settle), with the odds in each order; None for an action not asked.
+let noMagicCheck
+    (odds:
+        string -> (string list -> string) -> CancellationToken -> Threading.Tasks.Task<Map<string, float> option list>)
+    (world: World)
+    (input: string)
+    (actions: PlannedAction list)
+    (ct: CancellationToken)
+    =
+    let rule = Prompts.noMagicRule world.Bible.Magic
+
+    actions
+    |> inOrder (fun action ->
+        task {
+            if Mundane.asked input action then
+                let text = if actions.Length = 1 then input else action.Intent
+                let! answers = odds rule (Prompts.noMagicQuestion text) ct
+
+                let name =
+                    world.Characters.TryFind action.Actor
+                    |> Option.map _.Name
+                    |> Option.defaultValue (Id.character action.Actor)
+
+                return Mundane.settle name action answers, Some answers
+            else
+                return action, None
+        })
+
+/// The no-magic question against the engine's model.
+let noMagicOdds (engine: Engine) = fun rule question ct -> yesNoOdds engine "magiccheck" rule question ct
+
 /// The cast question (#183, docs/design/picture-cast.md): for each person present outside the standing party (sheet
 /// order), "is this person in the picture?" in both orders. `odds` asks one question (yesNoOdds, or a fake in tests).
 /// The chosen ids (Illustrate.chosenFrom; None when some odds are missing) and the seconds taken. Nobody to ask: no
@@ -316,9 +329,11 @@ let private tiebreak odds (world: World) (shot: string) (asked: CharacterId list
                 | None -> character.Id, List.contains character.Id asked
         })
 
-/// The picture's cast choice (#183): the cast question, then `rule` with the name match (Illustrate.namedOutside).
-/// None when the question gave no answer: the page keeps the name match. The seconds taken, the tiebreak included.
-let castChoice rule odds (world: World) (shot: string) (ct: CancellationToken) =
+/// The picture's cast choice (#183): the cast question, then the name match (Illustrate.namedOutside), and where the
+/// two disagree on a person the tiebreak question decides (Prompts.castTiebreakQuestion; docs/design/picture-cast.md
+/// section 6). None when the question gave no answer: the page keeps the name match. The seconds taken, the tiebreak
+/// included.
+let castChoice odds (world: World) (shot: string) (ct: CancellationToken) =
     task {
         let clock = Diagnostics.Stopwatch.StartNew()
         let! asked, _ = castQuestion odds world shot ct
@@ -330,81 +345,60 @@ let castChoice rule odds (world: World) (shot: string) (ct: CancellationToken) =
             | Some ids ->
                 let agreed = ids |> List.filter (fun id -> List.contains id named)
 
-                match rule with
-                | QuestionOnly -> Threading.Tasks.Task.FromResult(Some ids)
-                | Both -> Threading.Tasks.Task.FromResult(Some agreed)
-                | Tiebreak ->
-                    task {
-                        let disputed =
-                            Illustrate.outsideParty world
-                            |> List.filter (fun character ->
-                                List.contains character.Id ids <> List.contains character.Id named)
+                task {
+                    let disputed =
+                        Illustrate.outsideParty world
+                        |> List.filter (fun character ->
+                            List.contains character.Id ids <> List.contains character.Id named)
 
-                        let! decided = tiebreak odds world shot ids disputed ct
-                        let kept = decided |> List.filter snd |> List.map fst
+                    let! decided = tiebreak odds world shot ids disputed ct
+                    let kept = decided |> List.filter snd |> List.map fst
 
-                        return
-                            Illustrate.outsideParty world
-                            |> List.map _.Id
-                            |> List.filter (fun id -> List.contains id agreed || List.contains id kept)
-                            |> Some
-                    }
+                    return
+                        Illustrate.outsideParty world
+                        |> List.map _.Id
+                        |> List.filter (fun id -> List.contains id agreed || List.contains id kept)
+                        |> Some
+                }
 
         return chosen, clock.Elapsed.TotalSeconds
     }
 
 /// The ruling question for one action (#181, docs/design/rulings-questions.md), if a ruling may read it: an
 /// Athletics contest, a no-roll act by someone holding a healing potion whose words name a potion or a drink, a
-/// Medicine check with two or more dying here, Lay on Hands on someone Poisoned. Its rule, its options, its wording
-/// for an option order, and how its odds (one per order) read as an answer.
-/// `cure`: whether Lay on Hands is asked too. Play never asks it (Ryan, 12 Dec): the cure question failed the blind
-/// set, so the words decide cure or heal as before; `RPGGen.Eval rulings --cure` still measures it.
-let rulingQuestionWith (cure: bool) (world: World) (action: PlannedAction) =
-    match
-        Rulings.contestAsked world action,
-        Rulings.drinkAsked world action,
-        Rulings.tendAsked world action,
-        (if cure then Rulings.cureAsked world action else None)
-    with
-    | Some(actor, loser), _, _, _ ->
+/// Medicine check with two or more dying here. Its rule, its options, its wording for an option order, and how its
+/// odds (one per order) read as an answer. Lay on Hands on someone Poisoned is not asked: the words decide cure or
+/// heal.
+let rulingQuestion (world: World) (action: PlannedAction) =
+    match Rulings.contestAsked world action, Rulings.drinkAsked world action, Rulings.tendAsked world action with
+    | Some(actor, loser), _, _ ->
         Some(
             Prompts.contestRule,
             Prompts.contestOptions actor.Name loser.Name,
             Prompts.contestQuestion action.Intent actor.Name loser.Name,
             Rulings.contestVerdict >> Option.map ContestAnswer
         )
-    | _, Some(actor, potion), _, _ ->
+    | _, Some(actor, potion), _ ->
         Some(
             Prompts.drinkRule,
             Prompts.drinkOptions actor.Name potion.Name,
             Prompts.drinkQuestion action.Intent actor.Name potion.Name,
             Rulings.drinkVerdict >> Option.map DrinkAnswer
         )
-    | _, _, Some(healer, dying, words), _ ->
+    | _, _, Some(healer, dying, words) ->
         Some(
             Prompts.tendRule,
             Prompts.tendOptions dying words,
             Prompts.tendQuestion action.Intent healer.Name,
             Rulings.tendVerdict words >> Option.map TendAnswer
         )
-    | _, _, _, Some(paladin, touched) ->
-        Some(
-            Prompts.cureRule,
-            Prompts.cureOptions touched.Name,
-            Prompts.cureQuestion action.Intent paladin.Name touched.Name (touched.Hp.Current < touched.Hp.Max),
-            Rulings.cureVerdict >> Option.map CureAnswer
-        )
     | _ -> None
-
-/// The ruling question play asks: contest, drink and stabilise; never cure (`rulingQuestionWith`).
-let rulingQuestion (world: World) (action: PlannedAction) = rulingQuestionWith false world action
-
 
 /// One ruling question asked (#181): the odds in each option order ("rulingcheck", Rulings verdicts), the answer if
 /// they are clear in both, and the calls. None when no ruling reads this action.
-let askRulingWith (cure: bool) (engine: Engine) (world: World) (action: PlannedAction) (ct: CancellationToken) =
+let askRuling (engine: Engine) (world: World) (action: PlannedAction) (ct: CancellationToken) =
     task {
-        match rulingQuestionWith cure world action with
+        match rulingQuestion world action with
         | None -> return None
         | Some(rule, options, wording, read) ->
             let! answers =
@@ -414,10 +408,6 @@ let askRulingWith (cure: bool) (engine: Engine) (world: World) (action: PlannedA
             let odds = answers |> List.map fst
             return Some(odds, read odds, answers |> List.map snd)
     }
-
-/// `askRulingWith` as play asks it: never cure.
-let askRuling (engine: Engine) (world: World) (action: PlannedAction) (ct: CancellationToken) =
-    askRulingWith false engine world action ct
 
 /// The rulings' focused questions for a page's actions (#181), asked before the dice. An answer is kept only when
 /// its odds are clear in both orders; otherwise the ruling's words decide, as before (any failure keeps the words).
@@ -788,6 +778,11 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
 
             let dcCalls = List.replicate dcKept (marker "dckept") @ List.replicate dcChanged (marker "dcchanged")
 
+            // The no-magic question (#129, docs/design/no-magic-question.md), last: a check only magic could do is
+            // refused.
+            let! answered = noMagicCheck (noMagicOdds engine) world input final ct
+            let final = answered |> List.map fst
+
             span.Tag("rpggen.actions", Json.serialize final)
             return Ok final, call, (attackCalls @ targetCalls @ objectCalls @ rollCalls @ restCalls @ dcCalls)
     }
@@ -1083,11 +1078,10 @@ let private settle
 /// One Resolver answer after the rest rule, applied to the world.
 type Attempt =
     {
-        Resolution: Resolution // its ops without the rest-dropped ones
+        Resolution: Resolution
         World: World
         Events: Event list
-        Rejected: Rejection list // by the rules (Decide); never the rest-dropped ops
-        RestDropped: Op list // AdvanceTime ops dropped because the rest already advanced the clock
+        Rejected: Rejection list // by the rules (Decide)
         FallDropped: Op list // bludgeoning Damage ops dropped because the same character's Fall does that damage
         ShapeDropped: Op list // moves to where the party already is (Mechanics.shapeMoves, #131)
         /// Ops for results code already applied by rule (#133: Rulings.dropApplied, Rulings.dropXp).
@@ -1096,7 +1090,7 @@ type Attempt =
         PriceFixed: Op list
     }
 
-/// Apply one answer: drop its AdvanceTime ops if the party rested (Mechanics.restTime) and any bludgeoning Damage to
+/// Apply one answer: drop any bludgeoning Damage to
 /// someone who falls on the page (Mechanics.fallDamage), and fix the shape of its moves (Mechanics.shapeMoves: a party
 /// member's MoveCharacter becomes MoveParty, a move to where the party is goes, #131); all are code's own decisions,
 /// not rule rejections, so the dropped ops are neither rejected nor requested. The page's time passes first (`Decide.pageTime`, #1: nothing on a
@@ -1108,8 +1102,7 @@ type Attempt =
 /// without a fight pay their XP after the ops. `before`: the world before the page's mechanics.
 let attempt (context: Decide.Ctx) (before: World) (mechanics: Mechanics.Outcome) (input: string) (raw: Resolution) =
     let world, rested = mechanics.World, mechanics.Rested
-    let afterRest, restDropped = Mechanics.restTime rested raw.Ops
-    let afterFall, fallDropped = Mechanics.fallDamage afterRest
+    let afterFall, fallDropped = Mechanics.fallDamage raw.Ops
     let shaped, shapeDropped = Mechanics.shapeMoves world afterFall
     let priced, priceFixed = Rulings.fixPrices world input shaped
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events priced
@@ -1125,7 +1118,6 @@ let attempt (context: Decide.Ctx) (before: World) (mechanics: Mechanics.Outcome)
       World = paid.World
       Events = time @ paid.Events @ paid.OvercomeXp
       Rejected = paid.Rejected
-      RestDropped = restDropped |> List.map _.Op
       FallDropped = fallDropped |> List.map _.Op
       ShapeDropped = shapeDropped |> List.map _.Op
       RuleDropped = appliedDropped @ xpDropped |> List.map _.Op
@@ -1150,7 +1142,6 @@ type Resolved =
         World: World // after mechanics and the accepted ops
         Events: Event list // the page's time and the accepted ops (mechanics events are in the Mechanics.Outcome)
         Rejected: Rejection list
-        RestDropped: Op list // of the kept answer (Attempt.RestDropped)
         FallDropped: Op list // of the kept answer (Attempt.FallDropped)
         ShapeDropped: Op list // of the kept answer (Attempt.ShapeDropped)
         RuleDropped: Op list // of the kept answer (Attempt.RuleDropped, #133)
@@ -1249,13 +1240,11 @@ let private resolveWith
 
         let! raw1, slipDropped1, moveCheck1, settleCalls1 =
             settle engine mechanics.World actions input undropped1 ct
-        // The rest already advanced the clock: the Resolver's AdvanceTime is dropped (attempt); a dropped op does not
-        // call for a repair.
+        // A dropped op does not call for a repair.
         let first = attempt context world0 mechanics input raw1
         span.Tag("rpggen.beat", first.Resolution.Beat)
         span.Tag("rpggen.ops", Json.serialize first.Resolution.Ops)
         span.Tag("rpggen.rejected", Json.serialize first.Rejected)
-        span.Tag("rpggen.restdropped", Json.serialize first.RestDropped)
         span.Tag("rpggen.falldropped", Json.serialize first.FallDropped)
         span.Tag("rpggen.shapedropped", Json.serialize first.ShapeDropped)
         span.Tag("rpggen.ruledropped", Json.serialize first.RuleDropped)
@@ -1274,7 +1263,6 @@ let private resolveWith
               World = kept.World
               Events = kept.Events
               Rejected = kept.Rejected
-              RestDropped = kept.RestDropped
               FallDropped = kept.FallDropped
               ShapeDropped = kept.ShapeDropped
               RuleDropped = kept.RuleDropped
@@ -1342,7 +1330,7 @@ let resolveStep engine world0 mechanics pages input actions rng emit ct =
     resolveWith None Encounter.defaultTier engine world0 mechanics pages input actions rng emit ct
 
 /// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
-/// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "restdropped": the kept answer's AdvanceTime ops dropped after a rest, "falldropped": its Damage ops dropped because a Fall does that damage, and "shapedropped": its moves to where the party already is (#131), and "ruledropped": its ops for results code already applied by rule (#133), which are in neither Requested (and "pricefixed": its charges for SRD gear set to the SRD price, #133)
+/// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "falldropped": its Damage ops dropped because a Fall does that damage, and "shapedropped": its moves to where the party already is (#131), and "ruledropped": its ops for results code already applied by rule (#133), which are in neither Requested (and "pricefixed": its charges for SRD gear set to the SRD price, #133)
 /// nor Rejected; "slipdropped": Damage ops the slip check dropped, first answer and repair; "movecheck": seconds of the party-move question and its new-place call, "movemade": 1 when that question made the kept answer's party move (#182); "resampled": model calls whose first reply did not parse, the repair call included; "salvaged": of those, the ones whose two replies were repetition loops and whose second was kept with its repeats dropped, #187).
 let pageTimings
     (interpretCall: Llm.CallRecord)
@@ -1367,7 +1355,6 @@ let pageTimings
           "restadded", float (byAgent "restadded").Length
           "dckept", float (byAgent "dckept").Length
           "dcchanged", float (byAgent "dcchanged").Length
-          "restdropped", float resolved.RestDropped.Length
           "falldropped", float resolved.FallDropped.Length
           "shapedropped", float resolved.ShapeDropped.Length
           "ruledropped", float resolved.RuleDropped.Length
@@ -1589,7 +1576,7 @@ let turn
         // The next round's start is the next page's business, not a fact of this one.
         let facts = Prompts.facts world0 world3 (allEvents |> List.filter (fun event -> not event.IsRoundBegan))
         let slice2 = Prompts.stateSlice world3 pages
-        let worn = if engine.WornNote then Prompts.wornPhrases (pages |> List.map _.Narration) else []
+        let worn = Prompts.wornPhrases (pages |> List.map _.Narration)
 
         let roundNote =
             play
@@ -1599,23 +1586,12 @@ let turn
         let! narration, narrateCall =
             narrate engine (Prompts.narrateUser slice2 said resolution.Beat facts worn + roundNote) emit ct
 
-        // The picture cast (#183), when on: who the picture's shot shows, kept on the page.
-        let! chosen, castSeconds =
-            match engine.PictureCast with
-            | Some rule ->
-                task {
-                    let! chosen, castSeconds = castChoice rule (castOdds engine) world3 resolution.Illustration.Shot ct
-
-                    return chosen, Some castSeconds
-                }
-            | None -> Threading.Tasks.Task.FromResult(None, None)
-
-        let timings = pageTimings interpretCall extraCalls resolved narrateCall (seconds total)
+        // The picture cast (#183): who the picture's shot shows, kept on the page.
+        let! chosen, castSeconds = castChoice (castOdds engine) world3 resolution.Illustration.Shot ct
 
         let timings =
-            match castSeconds with
-            | Some castSeconds -> timings |> Map.add "cast" castSeconds
-            | None -> timings
+            pageTimings interpretCall extraCalls resolved narrateCall (seconds total)
+            |> Map.add "cast" castSeconds
 
         // Round pages carry their counts (docs/evals.md § 2b), 0 included; other pages never do.
         let timings =
@@ -1820,9 +1796,11 @@ type PlotStep =
 /// 3. If something is now missing (Notebook.needs: on the opening page, everything), the plotter writes it and code
 ///    keeps what it asked for (Notebook.merge), but never a scene that asks again a question the story has closed
 ///    (#201, Notebook.closedQuestions). A plotter that fails costs nothing but its words: the notebook as code moved
-///    it is still recorded.
-/// After a round page only step 3 runs.
-let plotStep (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
+///    it is still recorded. So does one that is slow (#191): the plan call has its own `planDeadline`, and when that
+///    or `ct` passes during the plan the step gives up on the plan, not the notebook.
+/// After a round page only step 3 runs. A call that times out on its own (an HttpClient's timeout) is a failure like
+/// any other. `ct` cancels the step only during the questions, before code has moved anything.
+let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
     task {
         match List.tryLast pages with
         | None -> return { Notebook = None; Problem = None }
@@ -1833,10 +1811,12 @@ let plotStep (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
             let ask accepted agent rule question =
                 task {
                     try
-                        let! odds = calls.Odds agent rule question ct
+                        // A model that ignores its token is left behind too: the caller's deadline holds.
+                        let! odds = (calls.Odds agent rule question ct).WaitAsync ct
                         return accepted odds
                     with
-                    | :? OperationCanceledException -> return raise (OperationCanceledException ct)
+                    | :? OperationCanceledException when ct.IsCancellationRequested ->
+                        return raise (OperationCanceledException ct)
                     | _ -> return false
                 }
 
@@ -1912,21 +1892,35 @@ let plotStep (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
 
                         let! plan =
                             task {
-                                try
-                                    if wanted.Secret || wanted.Clock then
-                                        return! calls.Plan world prompt ct
-                                    else
-                                        let! next = calls.Scene prompt ct
+                                // The plan's own deadline (#191), inside the caller's: a plotter that never answers
+                                // (even one that ignores its token) is left behind, and the moved notebook is kept.
+                                // The caller's deadline passing here keeps it too: code has already moved it.
+                                use limit = CancellationTokenSource.CreateLinkedTokenSource ct
+                                limit.CancelAfter planDeadline
 
-                                        return
-                                            next
-                                            |> Result.map (fun (next: Plot.NextScene) ->
-                                                ({ Secrets = []
-                                                   Clocks = []
-                                                   Scene = next.Scene }
-                                                : Plot.Plan))
+                                try
+                                    let call =
+                                        if wanted.Secret || wanted.Clock then
+                                            calls.Plan world prompt limit.Token
+                                        else
+                                            task {
+                                                let! next = calls.Scene prompt limit.Token
+
+                                                return
+                                                    next
+                                                    |> Result.map (fun (next: Plot.NextScene) ->
+                                                        ({ Secrets = []
+                                                           Clocks = []
+                                                           Scene = next.Scene }
+                                                        : Plot.Plan))
+                                            }
+
+                                    return! call.WaitAsync limit.Token
                                 with
-                                | :? OperationCanceledException -> return raise (OperationCanceledException ct)
+                                | :? OperationCanceledException when ct.IsCancellationRequested ->
+                                    return Error "the step was cancelled during the plan"
+                                | :? OperationCanceledException when limit.IsCancellationRequested ->
+                                    return Error $"no plan within {planDeadline.TotalSeconds} s"
                                 | error -> return Error $"transport: {error.Message}"
                             }
 
@@ -1939,3 +1933,11 @@ let plotStep (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
                 { Notebook = (if planned = before then None else Some planned)
                   Problem = problem }
     }
+
+/// How long the plotter may take to write its plan (#191): well inside the server's own deadline for the whole step
+/// (Plots.deadline, 3 minutes), so a slow plotter still leaves time to record the moved notebook. Plot steps take
+/// p95 2.6 s (docs/design/dm-notebook.md).
+let planDeadline = TimeSpan.FromMinutes 1.0
+
+/// The plot step with the plotter's usual deadline (`planDeadline`).
+let plotStep calls pages ct = plotStepWithin planDeadline calls pages ct

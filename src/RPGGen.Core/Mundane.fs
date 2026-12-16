@@ -1,0 +1,33 @@
+/// The no-magic question (#129, docs/design/no-magic-question.md): "Can a person do this without magic?", asked about
+/// an ability or skill check in both option orders and read from the first word's odds. Code refuses the check when
+/// both orders say only magic could do it. The question and its call are the Engine's; what is asked and the verdict
+/// are here.
+module RPGGen.Core.Mundane
+
+/// The answer words, in the order the question offers them first.
+let words = [ "YES"; "NO" ]
+
+/// The share NO must hold in every order (of the YES+NO odds) for a refusal. Fixed before any run (the gate).
+let threshold = 0.8
+
+/// The question is asked about this action: an ability or skill check (not a save), when the player's words cast no
+/// SRD spell by its full name (Spellcasting.namesACast). Never a Cast, an Attack, a feature, a rest, NoRoll or a
+/// refusal.
+let asked (input: string) (action: PlannedAction) =
+    match action.Kind with
+    | AbilityOrSkillCheck _ -> not (Spellcasting.namesACast input)
+    | _ -> false
+
+/// Both orders say only magic could do it. False on any missing odds, too little mass or a split.
+let needsMagic (odds: Map<string, float> option list) = Odds.allAtLeast threshold words "NO" odds
+
+/// The reason shown for a refusal.
+let refusal (actor: string) = $"only magic could do that, and {actor} has no spell for it"
+
+/// The action after its answer: Impossible when it needs magic, otherwise as it was. `actorName` names the actor.
+let settle (actorName: string) (action: PlannedAction) (odds: Map<string, float> option list) =
+    if needsMagic odds then
+        { action with
+            Kind = Impossible(refusal actorName) }
+    else
+        action

@@ -160,10 +160,8 @@ let private harmGuard (actor: Character) (intent: string) (ally: Character -> bo
 /// intent says poison and the target is Poisoned; Divine Spark harms a Hostile creature and heals anyone else. Then
 /// `Decide.useFeature` checks the feature, the uses and the target, spends the use and rolls. Error is the refusal
 /// reason; a refused use draws no dice and changes nothing.
-/// `answer`: the cure question's answer (#181), asked when Lay on Hands touches someone Poisoned; without it, the
-/// words decide (poison or venom).
-let useFeatureWith
-    (answer: RulingAnswer option)
+/// The words decide whether Lay on Hands ends Poisoned or heals (poison or venom).
+let useFeature
     (rng: Rng)
     (world: World)
     (actor: Character)
@@ -209,12 +207,7 @@ let useFeatureWith
                         world.Characters.TryFind who
                         |> Option.exists (fun touched -> touched.Conditions.ContainsKey Poisoned)
 
-                    let cure =
-                        match answer with
-                        | Some(CureAnswer cure) -> cure
-                        | _ -> Cues.poison.IsMatch intent
-
-                    if poisoned && cure then
+                    if poisoned && Cues.poison.IsMatch intent then
                         return! run (Decide.FeatureUse.LayOnHandsCure who) []
                     else
                         return! run (Decide.FeatureUse.LayOnHands(who, left)) []
@@ -266,9 +259,6 @@ let useFeatureWith
 /// `Decide.cast` checks the spell, the slot and the targets, and rolls. The rolls (an `Unrolled` for a cast that rolls
 /// none: darts, healing, a narrated spell) and events; Error is the refusal reason, which says the spell is not cast
 /// (a refusal about a target alone read as the spell going off elsewhere, dev story 10 Dec).
-let useFeature rng world actor intent ally feature target =
-    useFeatureWith None rng world actor intent ally feature target
-
 let castSpell
     (rng: Rng)
     (world: World)
@@ -381,7 +371,7 @@ let private act
     | UseFeature(feature, target) ->
         let companion (other: Character) = other.Kind = PlayerCharacter || List.contains other.Id world.Party
 
-        match useFeatureWith answer rng world actor action.Intent companion feature target with
+        match useFeature rng world actor action.Intent companion feature target with
         | Error reason -> refuse outcome actor.Id reason
         | Ok play ->
             // Whoever a feature harmed counts as attacked: a Damage op for them is refused (Decide).
@@ -719,22 +709,6 @@ let settleRest (world: World) (verdict: RestKind option) (actions: PlannedAction
                       Kind = TakeRest kind } ],
                 true
 
-/// On a page with a rest, the rest already advanced the clock (Decide.rest), but the Resolver asks for the time
-/// again on every rest page (29 of 29 in three story runs, 8 Dec; a prompt line did not change it). Splits its
-/// ops into those to apply and the AdvanceTime ops to drop, each with the reason. Dropping is code's own decision,
-/// not a rule rejection: the page counts them in its timings ("restdropped"), not in Rejected (review, 9 Dec).
-let restTime (rested: bool) (ops: Op list) =
-    if not rested then
-        ops, []
-    else
-        let drop, keep = ops |> List.partition _.IsAdvanceTime
-
-        keep,
-        drop
-        |> List.map (fun op ->
-            { Op = op
-              Errors = [ "the rest already advanced the clock" ] })
-
 /// Moves the Resolver writes in a shape the rules refuse, for an intent they allow (#131, move 1 of the #130 audit):
 /// in `20261210-103242-t1-dev-new`, 12 first-attempt rejections were a MoveParty to where the party stood and 9 a
 /// MoveCharacter for a party member. Code fixes the shape instead of asking for a repair. Going through the ops in
@@ -743,7 +717,7 @@ let restTime (rested: bool) (ops: Op list) =
 /// - a party member's MoveCharacter becomes a MoveParty to that place (the party moves together), and is dropped
 ///   when that place is "here" or where the party is.
 /// A converted MoveParty still goes through Decide, so "no route" stays a real rejection with its repair hint.
-/// Returns the ops to apply and the ones dropped, each with the reason. Like restTime, dropping is code's own
+/// Returns the ops to apply and the ones dropped, each with the reason. Like the other drops here, dropping is code's own
 /// decision, counted in the page's timings ("shapedropped"), not in Rejected.
 let shapeMoves (world: World) (ops: Op list) =
     let isMember (who: CharacterId) =
@@ -781,7 +755,7 @@ let shapeMoves (world: World) (ops: Op list) =
 /// A fall is its own damage (Srd.fallDamage, rolled by Decide), but the Resolver sometimes adds a bludgeoning Damage
 /// op for the same fall, so the character would be hurt twice (4 of 30 real falls in the blind falls set, run
 /// `20261209-133023-falls-blind`, three of them Deadly). Splits the ops into those to apply and the bludgeoning
-/// Damage ops to drop for anyone who falls on the same page, each with the reason. Like restTime, dropping is
+/// Damage ops to drop for anyone who falls on the same page, each with the reason. Like the other drops here, dropping is
 /// code's own decision, counted in the page's timings ("falldropped"), not in Rejected.
 let fallDamage (ops: Op list) =
     let fallers =

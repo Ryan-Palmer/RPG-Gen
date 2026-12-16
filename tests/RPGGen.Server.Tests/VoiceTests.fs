@@ -75,18 +75,13 @@ type private Outcome =
       Wav: byte array option
       Lines: bool }
 
-/// One turn through pageThenPicture with the recording speaker in `order`, and an illustrator that notes its drawing;
+/// One turn through pageThenPicture with the recording speaker, and an illustrator that notes its drawing;
 /// `after` runs on the story folder before the outcome is read.
-let private turnThen
-    (after: Store.StoriesRoot -> StoryHeader -> unit)
-    (voiceOrder: Voice.Order)
-    (drawn: bool)
-    (outcome: Result<Page, string>)
-    =
+let private turnThen (after: Store.StoriesRoot -> StoryHeader -> unit) (drawn: bool) (outcome: Result<Page, string>) =
     withStory (fun stories header ->
         task {
             let order = ConcurrentQueue<string>()
-            let voice = Voice.start (recording order) voiceOrder stories ignore
+            let voice = Voice.start (recording order) stories ignore
 
             let illustrator: Pictures.Illustrator =
                 fun story number ct ->
@@ -133,7 +128,7 @@ let tests =
     testList
         "Voice"
         [ testTask "sentences are spoken in order, the first trimmed, and the page's audio saved and recorded" {
-              let! outcome = turn Voice.SpeakFirst false (Ok written)
+              let! outcome = turn false (Ok written)
               Expect.isOk outcome.Result "the page"
 
               let expected =
@@ -162,23 +157,14 @@ let tests =
           }
 
           testTask "a page that was not stored keeps no audio" {
-              let! outcome = turn Voice.SpeakFirst false (Error "the storyteller wrote nothing")
+              let! outcome = turn false (Error "the storyteller wrote nothing")
               Expect.isError outcome.Result "no page"
               Expect.isNone outcome.Wav "no file"
               Expect.isFalse outcome.Lines "no line"
           }
 
-          testTask "speak first: the picture is drawn after the reading, with the voice parked" {
-              let! outcome = turn Voice.SpeakFirst true (Ok written)
-              Expect.isOk outcome.Result "the page"
-              let park = outcome.Order |> List.findIndex ((=) "park")
-              let draw = outcome.Order |> List.findIndex ((=) "draw")
-              Expect.equal draw (park + 1) "parked just before drawing"
-              Expect.isTrue (outcome.Order |> List.take park |> List.forall _.StartsWith("say")) "every sentence before"
-          }
-
-          testTask "draw first: the page is read after its picture" {
-              let! outcome = turn Voice.DrawFirst true (Ok written)
+          testTask "the page is read after its picture, with the voice parked for the drawing" {
+              let! outcome = turn true (Ok written)
               Expect.isOk outcome.Result "the page"
               Expect.equal (outcome.Order |> List.take 2) [ "park"; "draw" ] "the picture first"
               Expect.isTrue (outcome.Order |> List.skip 2 |> List.forall _.StartsWith("say")) "then the reading"
@@ -191,7 +177,7 @@ let tests =
                   Expect.isOk (Store.keepVoicesUpTo stories header.Id 0) "kept up to the opening"
                   Expect.isOk (Store.append stories header.Id written) "written again"
 
-              let! outcome = turnThen tearOutAndWriteAgain Voice.SpeakFirst false (Ok written)
+              let! outcome = turnThen tearOutAndWriteAgain false (Ok written)
               Expect.isNone (List.last outcome.Loaded.Pages).Audio "the new page is not read in the torn page's words"
           }
 
@@ -205,7 +191,7 @@ let tests =
                       (File.Exists(Path.Combine(Store.folder stories forked.Id, "voice", "1.wav")))
                       "the file copied"
 
-              let! outcome = turnThen forkAndCheck Voice.SpeakFirst false (Ok written)
+              let! outcome = turnThen forkAndCheck false (Ok written)
               Expect.isOk outcome.Result "the page"
           }
 
@@ -219,7 +205,7 @@ let tests =
                   withStory (fun stories header ->
                       task {
                           let logged = ConcurrentQueue<string>()
-                          let voice = Voice.start failing Voice.SpeakFirst stories logged.Enqueue
+                          let voice = Voice.start failing stories logged.Enqueue
                           let engraver = Pictures.none () |> Pictures.withVoice voice
 
                           let! result =
@@ -271,7 +257,7 @@ let tests =
               do!
                   withStory (fun stories header ->
                       task {
-                          let voice = Voice.start slow Voice.SpeakFirst stories ignore
+                          let voice = Voice.start slow stories ignore
                           let engraver = Pictures.none () |> Pictures.withVoice voice
 
                           let turn =
@@ -315,7 +301,7 @@ let tests =
                           let logged = ConcurrentQueue<string>()
 
                           let voice =
-                              Voice.start stalled Voice.SpeakFirst stories logged.Enqueue
+                              Voice.start stalled stories logged.Enqueue
                               |> Voice.withParkLimit (TimeSpan.FromMilliseconds 200.0)
 
                           let engraver =

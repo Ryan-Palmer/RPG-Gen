@@ -120,11 +120,6 @@ let hasGone (odds: Map<string, float> option list) =
 let left (stillOdds: Map<string, float> option list) (goneOdds: Map<string, float> option list) =
     allAway stillOdds && hasGone goneOdds
 
-/// The same by the older rule, every order at least the threshold (reported beside `left`, never used).
-let leftEveryOrder (stillOdds: Map<string, float> option list) (goneOdds: Map<string, float> option list) =
-    Odds.allAtLeast threshold stillWords no stillOdds
-    && Odds.allAtLeast threshold goneWords gone goneOdds
-
 /// The second question's answer: the word with the highest mean share (None as above).
 let where (question: Question) (odds: Map<string, float> option list) =
     meanShares question.WhereWords odds

@@ -136,13 +136,6 @@ let tests =
               Expect.isFalse (PartyMove.left still goneOdds) "someone still here stays"
               Expect.isFalse (PartyMove.left away []) "the gone question not asked stays"
               Expect.isFalse (PartyMove.left away [ odds [ "GONE", 0.9 ]; None ]) "a missing order stays"
-              Expect.isTrue (PartyMove.leftEveryOrder away goneOdds) "every order agrees"
-
-              Expect.isFalse
-                  (PartyMove.leftEveryOrder
-                      away
-                      [ odds [ "GONE", 0.9; "PLANNED", 0.1 ]; odds [ "GONE", 0.6; "PLANNED", 0.4 ] ])
-                  "the every-order rule needs each order at 0.7"
           }
 
           test "the choice: Stay unless left; NEW with no place made; else the top mean word" {

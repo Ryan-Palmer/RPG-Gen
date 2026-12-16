@@ -38,7 +38,6 @@ let private outcome
           Choice = choice
           Moved = choice <> "STAY" }
       Left = left
-      LeftEveryOrder = left
       Right = right
       Seconds = 1.0 }
 
@@ -74,7 +73,6 @@ let tests =
                   "enter:<name> is reported as enter"
 
               Expect.equal (pair summary.FalseMoves) (1, 3) "one stay outcome moved"
-              Expect.equal (pair summary.FalseMovesEveryOrder) (1, 3) "by the every-order rule too"
               Expect.equal (pair summary.LeftRecall) (4, 4) "every move outcome left"
               Expect.equal (pair summary.Destination) (1, 1) "only the asked enter outcome counts"
           }

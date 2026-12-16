@@ -97,17 +97,3 @@ let tests =
 
               Expect.equal settings.FakePace 0.5 "the pace"
           } ]
-
-[<Tests>]
-let pacingTests =
-    testList
-        "settings: pacing"
-        [ test "pacing is on unless turned off, and only on or off is accepted" {
-              Expect.isTrue (Program.settings [||] (configuration [])).Pacing "on by default (Ryan, 12 Dec)"
-              Expect.isTrue (Program.settings [||] (configuration [ "pacing", "on" ])).Pacing "on"
-              Expect.isFalse (Program.settings [||] (configuration [ "pacing", "OFF" ])).Pacing "off, in any case"
-
-              Expect.throws
-                  (fun () -> Program.settings [||] (configuration [ "pacing", "maybe" ]) |> ignore)
-                  "anything else is refused"
-          } ]

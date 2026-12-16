@@ -15,7 +15,7 @@ travel as `RulingAnswers` (by actor and Intent) into `Mechanics.runAnswered` and
 | `Rulings.contestWonWith` | an Athletics contest against someone here who is up, not party against party | GRAPPLE, PRONE, PUSH, OTHER |
 | `Rulings.drinkWith` | a NoRoll act by someone holding an SRD healing potion (one item), whose words name a potion, vial, flask, draught, elixir, tonic or a drink | YES, NO |
 | `Decide.stabiliseWith` | a Medicine check with two or more dying allies here (one: it is that one, as before) | a number for each dying ally (1, 2, ...; its line gives the name), then OTHER (first names until the probe, section 5) |
-| `Mechanics.useFeatureWith` | Lay on Hands on someone Poisoned | POISON, HEAL (CURE, HEAL until the probe); **not asked in play** (Ryan, 12 Dec, section 6): the words decide; `rulings --cure` still asks it |
+| `Mechanics.useFeature` | Lay on Hands on someone Poisoned | **not asked** (Ryan, 12 Dec, section 6): the words decide. The cure question (POISON, HEAL) and `rulings --cure` were deleted on 16 Dec |
 
 - The question sees the action's Intent (what the ruling reads), the names, and for the tend question each dying
   ally's concept ("Korga, a blunt hill barbarian"). Never the state slice.
@@ -192,7 +192,7 @@ cure (say HEAL is the default) and measure on fresh lines in a new set, never th
 Merge the contest, drink and stabilise questions; Lay on Hands stays on its words. Ryan weighed the contest gain (main
 42/48 vs words 27/48, blind 18/18 vs 12/18) against its one plain miss (the pin read as Prone), and knew stabilise's
 clean score is flattered by the tuning lines that echo its items (section 5). In code: `Pipeline.rulingQuestion` (play)
-never asks cure; `rulingQuestionWith true` and `RPGGen.Eval rulings --cure` still do, for a reworded measure later.
+never asks cure. (The cure question, `rulingQuestionWith true` and `rulings --cure`, were deleted on 16 Dec; git has them.)
 
 The gate re-read from the same records with the three kept questions and cure on its words (no model run; the records
 are those of section 5):

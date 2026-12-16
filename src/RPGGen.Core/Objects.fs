@@ -310,6 +310,46 @@ let gearNamed (input: string) =
     |> List.sortBy (indexOfWord text)
     |> List.tryHead
 
+/// The thrown gear the player's text throws, scatters or pours (#129): the model sometimes answers "Pip throws a flask
+/// of alchemist's fire at the goblin lookout" with a Dexterity check, not an attack, and that check must still need the
+/// flask. A throwing verb before the gear in the same clause, with no "and" or "then" between; "asks the smith for a
+/// flask of oil" and "looks for caltrops" are not thrown.
+let gearThrown (input: string) =
+    gearNamed input
+    |> Option.filter (fun gear ->
+        let text = input.ToLowerInvariant().Replace('’', '\'')
+        let before = text.Substring(0, indexOfWord text gear)
+
+        Regex.IsMatch(
+            before,
+            @"\b(throw|throws|threw|hurl|hurls|toss|tosses|lob|lobs|fling|flings|smash|smashes|scatter|scatters|strew|strews|spread|spreads|pour|pours|splash|splashes)\b(?![^.;!?]*\b(and|then)\b)[^.;!?]*$"
+        ))
+
+/// The actor is the one throwing the gear (gearThrown): the last person here named before it is the actor, or nobody
+/// is named before it ("He throws a flask"). "Pip throws ... while Hilde forces the door" is Pip's throw, not Hilde's.
+let private throwsIt (world: World) (actor: Character) (input: string) =
+    match gearThrown input with
+    | None -> false
+    | Some gear ->
+        let text = input.ToLowerInvariant().Replace('’', '\'')
+        let before = text.Substring(0, indexOfWord text gear)
+
+        let lastNamed (character: Character) =
+            character.Name.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            |> Array.filter (fun word -> word.Length >= 3)
+            |> Array.collect (fun word ->
+                Regex.Matches(before, Cues.wordPattern word) |> Seq.map _.Index |> Array.ofSeq)
+            |> Array.sortDescending
+            |> Array.tryHead
+            |> Option.map (fun at -> at, character.Id)
+
+        world.Characters.Values
+        |> Seq.filter (fun character -> character.Location = actor.Location)
+        |> Seq.choose lastNamed
+        |> Seq.sortByDescending fst
+        |> Seq.tryHead
+        |> Option.forall (fun (_, id) -> id = actor.Id)
+
 /// Weapon words from the SRD list ("crossbow" from "Light Crossbow"), plus the common generic names.
 let private weaponWords =
     Srd.weapons
@@ -332,11 +372,15 @@ let private weaponMatch (input: string) =
 
 /// The object check for one planned action, given the words copied for its actor. The model often leaves the
 /// words empty on attacks (confirmation run 8 Dec: "Bram fires his crossbow at the wolf"), so for an attack code
-/// looks for a weapon named in the player's text, cued as the attacker's at the place it is named.
+/// looks for a weapon named in the player's text, cued as the attacker's at the place it is named. A check that throws
+/// SRD gear (gearThrown, #129) needs it held, as an attack with it does.
 let checkAction (world: World) (actor: Character) (input: string) (action: PlannedAction) (objectWords: string option) =
     match objectWords, action.Kind with
     | (None | Some ""), Attack _ when (gearNamed input).IsSome ->
         checkCued (fun _ -> true) world actor input (gearNamed input)
+    | copied, Check _ when (gearThrown input).IsSome && throwsIt world actor input ->
+        checkCued (fun _ -> true) world actor input (gearThrown input)
+        |> Option.orElse (check world actor input copied)
     | (None | Some ""), Attack _ ->
         match weaponMatch input with
         | Some weapon ->

@@ -142,14 +142,6 @@ let tests =
                   "the dead do not rest"
           }
 
-          test "after a rest the Resolver's AdvanceTime is dropped with a reason; otherwise kept" {
-              let ops = [ AdvanceTime 480; SetFact("camp", "made") ]
-              let keep, dropped = Mechanics.restTime true ops
-              Expect.equal keep [ SetFact("camp", "made") ] "kept"
-              Expect.equal (dropped |> List.map _.Op) [ AdvanceTime 480 ] "dropped"
-              Expect.equal (Mechanics.restTime false ops) (ops, []) "no rest: untouched"
-          }
-
           test "moves in a refused shape are fixed by code (#131)" {
               let bram = CharacterId "bram"
               let tam = CharacterId "old-tam"

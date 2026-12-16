@@ -48,20 +48,16 @@ let documented =
       "moves --probe"
       "cast --label 183-base"
       "cast --set confirm"
-      "cast --ask --repeats 2 --label 183-ask"
-      "cast --ask --both --repeats 2 --label 183-both"
-      "cast --ask --tiebreak --repeats 2 --label 183-tie"
-      "cast --set confirm --ask --tiebreak --repeats 2 --label 183-tie-confirm"
+      "cast --tiebreak --repeats 2 --label 183-tie"
+      "cast --set confirm --tiebreak --repeats 2 --label 183-tie-confirm"
       "rulings --repeats 3 --label 181-rulings"
       "rulings --words"
-      "rulings --cure"
       "rulings --probe --repeats 1 --label 181-probe"
       "rulings --set blind --repeats 3 --label 181-blind"
       "run dev --seeds 3 --label base"
-      "run dev --seeds 3 --label base --no-worn-note"
-      "run dev --no-chronicle"
+      "run dev --no-notebook"
       "run long --seeds 2 --label long"
-      "run passive --seeds 3 --label passive --notebook"
+      "run passive --seeds 3 --label passive --no-notebook"
       "run combat --seeds 3"
       "run soak --seeds 2 --label soak-base"
       "run dev --difficulty gentle"
@@ -191,7 +187,7 @@ let tests =
               refused "resolver-labelled --set nope" "unknown set 'nope'"
               refused "moves --set nope" "unknown move set 'nope'"
               refused "cast --set nope" "unknown cast set 'nope'"
-              refused "cast --both" "need --ask"
+              refused "cast --repeats 2" "--repeats needs --tiebreak"
               refused "run dev --difficulty brutal" "unknown difficulty 'brutal'"
               refused "play --record folder --script lines.txt" "do not go together"
               refused "images draw --from run --set dev" "do not go together"
@@ -214,11 +210,10 @@ let tests =
               | Ok parsed -> Expect.equal (Args.fraction "--threshold" parsed) (Some 0.65) "invariant decimal"
               | Error failure -> failtest failure.Problem
 
-              match Args.parse (words "run dev --seeds 2 --notebook") with
+              match Args.parse (words "run dev --seeds 2 --no-notebook") with
               | Ok parsed ->
                   Expect.equal (Args.number "--seeds" parsed) (Some 2) "count"
-                  Expect.isTrue (Args.has "--notebook" parsed) "switch"
-                  Expect.isFalse (Args.has "--no-chronicle" parsed) "switch not given"
+                  Expect.isTrue (Args.has "--no-notebook" parsed) "switch"
               | Error failure -> failtest failure.Problem
           }
 

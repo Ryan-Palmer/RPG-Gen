@@ -1,6 +1,6 @@
 /// Results the dice and the SRD already fix (#133, move 6 of the #130 audit, docs/design/code-vs-model.md): code
 /// applies them, and the Resolver's ops that would apply them a second time are dropped, never rejected (like the
-/// fall and rest drops: the page counts them in its timings, "ruledropped"). A won fight's XP stays in Combat.close;
+/// fall drops: the page counts them in its timings, "ruledropped"). A won fight's XP stays in Combat.close;
 /// a completed quest's XP is in Decide (CompleteQuest).
 module RPGGen.Core.Rulings
 
@@ -285,12 +285,6 @@ let drinkVerdict (odds: Map<string, float> option list) =
     | _, Some "NO" -> Some false
     | _ -> None
 
-let cureVerdict (odds: Map<string, float> option list) =
-    match verdict answerThreshold [ "POISON"; "HEAL" ] odds with
-    | Some "POISON" -> Some true
-    | Some "HEAL" -> Some false
-    | _ -> None
-
 /// The tend question's answer words: a number for each dying ally (1, 2, ...), then OTHER (no single one of them).
 /// Not names: Gemma's first token of a name is often one letter ("G" of GARRICK, in any case), which the odds cannot
 /// read (the probe, docs/design/rulings-questions.md section 4). None past nine dying: then the words decide.
@@ -317,19 +311,6 @@ let tendAsked (world: World) (action: PlannedAction) =
             match Decide.dyingNear world actor with
             | dying when dying.Length >= 2 -> tendWords dying |> Option.map (fun words -> actor, dying, words)
             | _ -> None)
-    | _ -> None
-
-/// Whether the cure question is asked for this action (#181): Lay on Hands on someone Poisoned (the actor when no
-/// target is given). The actor and the one touched.
-let cureAsked (world: World) (action: PlannedAction) =
-    match action.Kind with
-    | UseFeature(feature, target) when Id.feature feature = "lay-on-hands" ->
-        match world.Characters.TryFind action.Actor with
-        | Some actor ->
-            world.Characters.TryFind(target |> Option.defaultValue actor.Id)
-            |> Option.filter (fun touched -> touched.Conditions.ContainsKey Poisoned)
-            |> Option.map (fun touched -> actor, touched)
-        | None -> None
     | _ -> None
 
 // ---------- SRD gear at its SRD price ----------
