@@ -50,6 +50,7 @@
     <Compile Include="LabelledScoreTests.fs" />
     <Compile Include="FightOrdersRescoreTests.fs" />
     <Compile Include="VoiceReportTests.fs" />
+    <Compile Include="VisionCharactersTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 
