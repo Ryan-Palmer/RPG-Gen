@@ -390,3 +390,40 @@ few moves; with change 1 it adds more, and the marks below apply to whichever le
    answer fails. `not-moved` 6 of 6.
 
 Report: newly asked pages per run (`movecheck` > 0 with no dropped `MoveParty` and no place made), seconds p50/p95.
+
+## 12. #188 measured (16 Dec)
+
+Arms built from v2 f36159f plus the set commit (head, `.run/eval-head-188`), and head plus one change each
+(`.run/eval-c1-188`, `-c2-`, `-c3-`). Each arm's Engine DLL was checked to hold only its own prompt line. Tallies from
+`spikes/party-move-188/tally.fsx`.
+
+### Move sets, play mode (head, change 1, change 2)
+
+Runs (`evals/runs/20261216-*`): `163608-188-head-confirm`, `163724-188-head-blind`, `163815-188-head-main`,
+`164013-188-c1-confirm`, `164133-188-c1-blind`, `164226-188-c1-main`, `164428-188-c2-confirm`, `164545-188-c2-blind`,
+`164635-188-c2-main`. Least mass 0.97 or more in every run; seconds p50 0.18-0.33, p95 0.36.
+
+**Change 1 fails mark 2.**
+
+| Mark | Head | Change 1 | Result |
+|---|---|---|---|
+| 1. Confirm going inside and following, left (19 items) | 11 | 18 | Pass (at least 15, head + 7) |
+| 2. False moves: confirm / harvested / blind | 0/16, 0/72, 0/16 | 0/16, **5/72**, 1/16 | **Fail: harvested over 2** |
+| 3. Confirm shape 5 left (11) | 10 | 11 | Pass |
+| 4. Dev | not run (step 1 failed) | | |
+
+Change 1's false moves (the beat does not take the whole party away):
+- d049, d061, h60 "We hire a gondola to the customs house.": a fare agreed or the boat waiting, nobody aboard. The new
+  "setting off toward another place" line reads the deal as setting off.
+- d014 "We break into the shuttered chapel through a window.": only Fenn gets in; Ysolde crashes against the frame.
+- h53 "We light the lantern and go inside.": Mira creeps toward the threshold and stops.
+- b06 (blind) "We knock at the temple door.": no answer, they wait on the steps.
+
+It also recalls more of the diagnosed items: b24, b26, h30 and h43 all now say YES; harvested recall 5/9 (head 3/9).
+d030, d031 ("Bram follows her up") and d092 stay NO. Gemma now leans to YES when someone tries to go in or a trip is
+arranged. Not tuned and not changed on these sets. Next: Ryan's call. A redesign could keep only the going-inside
+clause and test it on a fresh set, because these sets are now tuning evidence for it.
+
+**Change 2: not measured on the sets (ceiling rule).** Head was already right on every on-the-way item asked (confirm
+8/8, blind 4/4) and every enter item asked (12/12, 4/4), and change 2 gave the same items the same answers. No enter
+item was lost (mark 2 passes). It is judged on dev (mark 3).
