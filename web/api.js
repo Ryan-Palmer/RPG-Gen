@@ -1,5 +1,8 @@
 // The server's JSON, as typed by the F# records (Engine Json.options: None fields are left out, unions are
 // { "Case": { ...fields } }, fieldless cases are strings). StoryView comes from src/RPGGen.Server/StoryView.fs.
+/** Every page on the DM screen; the plot step's questions only with `spoilers`. */
+export const getScreen = (id, spoilers) => getJson(`/api/stories/${encodeURIComponent(id)}/screen${spoilers ? "?notebook=1" : ""}`);
+export const getNotebooks = (id) => getJson(`/api/stories/${encodeURIComponent(id)}/screen/notebook`);
 async function failure(response) {
     const body = (await response.json().catch(() => ({})));
     return new Error(body.error ?? response.statusText);
@@ -28,6 +31,8 @@ function parseEvent(block) {
     const data = lines.filter((line) => line.startsWith("data:")).map((line) => field(line, "data")).join("\n");
     if (!name || !data)
         return undefined;
+    if (name === "Screen")
+        return { kind: "Screen", screen: JSON.parse(data) };
     const payload = JSON.parse(data)[name];
     switch (name) {
         case "Stage":
@@ -99,7 +104,8 @@ async function streamPost(path, body, onEvent, onOpen) {
     }
     return response;
 }
-export const takeTurn = (id, input, onEvent) => streamPost(`/api/stories/${encodeURIComponent(id)}/turns`, { Input: input }, onEvent);
+/** Take a turn; with `screen`, the stream carries the DM screen's events too. */
+export const takeTurn = (id, input, onEvent, screen = false) => streamPost(`/api/stories/${encodeURIComponent(id)}/turns${screen ? "?screen=1" : ""}`, { Input: input }, onEvent);
 export const getCreation = () => getJson("/api/creation");
 /** Check a beginning without starting it: no reasons when it would begin, else every reason it is refused. */
 export async function checkBeginning(beginning) {

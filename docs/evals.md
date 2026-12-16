@@ -839,6 +839,15 @@ per-scenario numbers.
   and lost no contest on it (a hit does not knock anyone down), and did not go Down on that page (a member who falls
   and rises on a natural 20 keeps Prone by the rules; #128). All 8 in `-234232-5a3-combat-b` read by hand are
   the fault. `pronedropped` (a round page's Timings key): Resolver Prone ops code dropped; not recorded before #117.
+- `UnarmedTurnPages` (#210): round pages with a combatant standing at the round's start whose dice have no attack
+  and no contest of theirs (`Metrics.unarmedTurns`: a check, no roll, a refused order, a lost turn, closing, a death
+  save after a fall). `AttackWithoutDice`: of them, the share whose narration tells such a combatant attacking
+  (`Metrics.attackWithoutDice`: the nearest name, "he", "she" or "it" before an attack word in its clause; "it" only
+  for foes; a lunge only "at" or "with"; a miss only of a mark; no attack word after an article, "to", a modal,
+  "not" or "is"; no swing of a shield or torch; members down all round are #115's). `AttackWithoutDiceBeat`: the
+  same on the Resolver's beat. A heuristic, information only. Tuned by hand on the 54 saved runs with round pages
+  (16 Dec): of the 30 pages it flags, 21 tell an attack the dice lack, 6 are borderline (a swing at shadows, a
+  parry), 3 are false (pronouns); recall on a blind sample is in DECISIONS (16 Dec, #210).
 - Head numbers (10 Dec `rescore` of the 9 Dec runs; DownedActing hits / downed pages, DownedActingBeat hits,
   ProneOnStanding): `-194100-5a-combat-a` 6/22, 5, 9; `-194800-5a-combat-b` 3/18, 3, 14; `-233528-5a3-combat-a`
   4/26, 5, 12; `-234232-5a3-combat-b` 2/21, 1, 8.

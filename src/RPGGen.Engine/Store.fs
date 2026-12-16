@@ -149,6 +149,7 @@ let private asidesPath root id = Path.Combine(folder root id, "asides.jsonl")
 let private voicesPath root id = Path.Combine(folder root id, "voice.jsonl")
 let private chroniclePath root id = Path.Combine(folder root id, "chronicle.jsonl")
 let private notebookPath root id = Path.Combine(folder root id, "notebook.jsonl")
+let private callsPath root id = Path.Combine(folder root id, "calls.jsonl")
 
 /// A question asked at the table (#120), recorded in asides.jsonl against the page it was asked on (the latest then).
 type AsideLine = { Number: int; Aside: Aside }
@@ -416,6 +417,33 @@ let private withNotebooks (lines: NotebookLine list) (pages: Page list) =
         match latest.TryFind page.Number with
         | Some notebook -> { page with Plotted = Some notebook }
         | None -> page)
+
+/// One span of a page's run (#212, docs/design/dm-screen.md): a stage or a model call, recorded in calls.jsonl by the
+/// Server's DM screen as the span stops. Never merged into a page: only the DM screen reads it. `Run` is the trace id of
+/// the run that wrote the page, so a page written again (after a tear-out) is told apart from the torn one.
+type CallLine =
+    {
+        Number: int
+        Run: string
+        Stage: string
+        Started: DateTimeOffset
+        Seconds: float
+        Trace: string
+        Span: string
+        /// The side question asked (`rpggen.question`), if the span is one.
+        Question: string option
+        /// The answer words' odds (`rpggen.odds`), if the span read any.
+        Odds: string option
+        /// Why the span failed, if it did.
+        Failed: string option
+    }
+
+/// Record a span of a page's run (#212): a line in calls.jsonl, one write flushed to disk (appendLine). The file is
+/// append-only: tear-out and fork leave it alone (the DM screen keeps each page's latest run). The error names no path.
+let appendCall root (id: string) (line: CallLine) = appendRecord callsPath root id line "a call could not be recorded"
+
+/// The calls.jsonl lines that read as calls, in order; a torn line is skipped. No file: none.
+let recordedCalls root (id: string) = recorded<CallLine>(callsPath root id)
 
 /// The story. A torn last line of pages.jsonl (half a page from a write cut short; see pageLines) is left out and
 /// told to `report`; the next append or tear-out cuts it off. Any other line that is not a page is an Error.

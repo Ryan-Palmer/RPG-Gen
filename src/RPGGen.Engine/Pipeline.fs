@@ -222,6 +222,10 @@ let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit)
 let private inOrder (step: 'a -> Threading.Tasks.Task<'b>) (items: 'a list) =
     TaskSeq.ofList items |> TaskSeq.mapAsync step |> TaskSeq.toListAsync
 
+/// A side question's odds as its span's `rpggen.odds` tag: "YES 0.82, NO 0.18".
+let private oddsText (found: Map<string, float>) =
+    found |> Map.toList |> List.map (fun (answer, odds) -> $"{answer} {odds:F2}") |> String.concat ", "
+
 /// A side question read from odds (Llm.firstWordOdds).
 let private askOdds (engine: Engine) agent rule question answers (ct: CancellationToken) =
     task {
@@ -231,11 +235,7 @@ let private askOdds (engine: Engine) agent rule question answers (ct: Cancellati
         let! answerOdds, oddsCall = Llm.firstWordOdds engine.Http engine.Settings agent rule question answers ct
 
         match answerOdds with
-        | Some found ->
-            span.Tag(
-                "rpggen.odds",
-                found |> Map.toList |> List.map (fun (answer, odds) -> $"{answer} {odds:F2}") |> String.concat ", "
-            )
+        | Some found -> span.Tag("rpggen.odds", oddsText found)
         | None -> span.Fail "no odds"
 
         return answerOdds, oddsCall
@@ -252,8 +252,9 @@ let private yesNoOdds (engine: Engine) agent rule (question: string list -> stri
             span.Tag("rpggen.question", asked)
             let! odds, _ = Llm.firstWordOdds engine.Http engine.Settings agent rule asked [ "YES"; "NO" ] ct
 
-            if odds.IsNone then
-                span.Fail "no odds"
+            match odds with
+            | Some found -> span.Tag("rpggen.odds", oddsText found)
+            | None -> span.Fail "no odds"
 
             return odds
         })

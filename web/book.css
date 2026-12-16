@@ -1552,3 +1552,37 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .tale-end-note { margin: 0 0 0.5rem; font-style: italic; color: var(--faded); }
 .tale-end-buttons { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; }
 .quill-row[hidden] { display: none; }
+
+/* ---------- The DM screen (#212): what the engine did on each page; read-only ---------- */
+
+.ribbon-screen { --silk: #23302c; --silk-light: #3b4d47; }
+.ribbon-screen span { white-space: nowrap; }
+.screen-tools { display: flex; justify-content: center; margin: 0 0 1em; }
+.screen-page, .screen-live { border-top: 1px solid rgba(43, 29, 20, 0.3); padding: 0.5em 0; }
+.screen-live { background: rgba(255, 246, 224, 0.55); padding: 0.5em 0.8em; }
+.screen-unwritten { border-top: 1px solid rgba(43, 29, 20, 0.3); padding: 0.5em 0.8em; background: rgba(181, 64, 44, 0.08); }
+.screen-unwritten h3 { margin: 0 0 0.4em; font-variant: small-caps; color: var(--vermilion); }
+.screen-live h3 { margin: 0 0 0.4em; font-variant: small-caps; color: var(--vermilion); }
+.screen-page > summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 0.3em 0.8em; align-items: baseline; }
+.screen-number { font-variant: small-caps; font-weight: bold; }
+.screen-input { font-style: italic; }
+.screen-counts { margin-left: auto; color: var(--faded); font-size: 0.85em; }
+.screen-section { margin: 0.6em 0 0 1em; }
+.screen-section h4 { margin: 0 0 0.2em; font-variant: small-caps; letter-spacing: 0.04em; color: var(--faded); font-weight: normal; }
+.screen-lines, .screen-rejected, .screen-reasons { margin: 0; padding-left: 1.2em; }
+.screen-ops { margin: 0; padding-left: 1.2em; font-family: ui-monospace, Consolas, monospace; font-size: 0.78em; word-break: break-all; }
+.screen-rejected code { font-size: 0.78em; word-break: break-all; }
+.screen-reasons, .screen-refused, .screen-repaired { color: var(--vermilion); }
+.screen-beat { font-style: italic; }
+.screen-timings { font-size: 0.85em; color: var(--faded); }
+.screen-none { font-style: italic; color: var(--faded); }
+.screen-calls { border-collapse: collapse; width: 100%; font-size: 0.85em; }
+.screen-calls th { text-align: left; font-weight: normal; font-variant: small-caps; color: var(--faded); border-bottom: 1px solid rgba(43, 29, 20, 0.3); }
+.screen-calls td { padding: 0.15em 0.5em 0.15em 0; vertical-align: top; }
+.screen-calls .screen-seconds, .screen-calls .screen-odds { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.screen-call.failed td { color: var(--vermilion); }
+.screen-trace { color: var(--vermilion); }
+.screen-notebook { font-size: 0.85em; }
+.screen-tree { margin: 0; padding-left: 1.1em; }
+dl.screen-tree dt { font-variant: small-caps; color: var(--faded); }
+dl.screen-tree dd { margin: 0 0 0.2em 0.8em; }
