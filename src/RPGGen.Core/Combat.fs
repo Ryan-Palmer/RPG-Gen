@@ -908,7 +908,7 @@ module Combat =
             match Features.tryUsable (Id.feature feature) with
             | Some entry when entry.Aim = Features.Foe -> flurry rng start state attacker actor entry target
             | _ ->
-                match Mechanics.useFeatureWith answer rng world actor order.Intent ally feature target with
+                match Mechanics.useFeature rng world actor order.Intent ally feature target with
                 | Error reason -> add state (Refused(actor.Id, reason)) []
                 | Ok played ->
                     // The events with the first roll; a use always has one (`Mechanics.useFeature`).

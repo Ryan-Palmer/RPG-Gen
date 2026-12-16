@@ -292,11 +292,6 @@ let tests =
                   (Rulings.drinkVerdict [ odds [ "YES", 0.25; "NO", 0.75 ]; odds [ "YES", 0.2; "NO", 0.8 ] ])
                   (Some false)
                   "NO at 0.7"
-
-              Expect.equal
-                  (Rulings.cureVerdict [ odds [ "POISON", 0.1; "HEAL", 0.9 ]; odds [ "HEAL", 0.95 ] ])
-                  (Some false)
-                  "HEAL"
           }
 
           test "the tend words are the dying's first names, and none when two read alike (#181)" {

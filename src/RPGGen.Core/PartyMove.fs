@@ -101,9 +101,6 @@ let meanShares (words: string list) (odds: Map<string, float> option list) =
 let left (odds: Map<string, float> option list) =
     meanShares leftWords odds |> Option.exists (fun mean -> mean[yes] >= threshold)
 
-/// The first question by the older rule, every order at least the threshold (reported beside `left`, never used).
-let leftEveryOrder (odds: Map<string, float> option list) = Odds.allAtLeast threshold leftWords yes odds
-
 /// The second question's answer: the word with the highest mean share (None as above).
 let where (question: Question) (odds: Map<string, float> option list) =
     meanShares question.WhereWords odds

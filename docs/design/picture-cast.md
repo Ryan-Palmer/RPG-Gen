@@ -53,7 +53,7 @@ fallen party member is outside the standing party, so the question decides wheth
 - `Pipeline.castQuestion` (Engine). It asks the questions, and the turn calls it when the switch is on. Its
   seconds go in the page's `cast` timing, which `RPGGen.Eval latency` does not list yet (no budget).
   The page gets a `cast` timing (seconds) when the question ran. The switch, first `Engine.CastQuestion`
-  (off), is now `Engine.PictureCast: CastRule option`, `Some Both` by default since 12 Dec (section 6).
+  (off), was an `Engine.PictureCast` switch with a `CastRule` (`Both` by default from 12 Dec, then `Tiebreak`); on 16 Dec the switch and the question-alone and `Both` rules were deleted, and `Pipeline.castChoice` is the tiebreak rule (section 6).
 - When nobody outside the standing party is present, nothing is asked and `Page.Cast` is `Some []`.
 
 After the gate passes (section 4), the switch's default turns on in its own commit, and the compass and
@@ -119,8 +119,8 @@ traps, so it fails the trap line. Checked: the 3 pages where the union fills all
 choice was cut by the cap and the rows are exact.
 
 
-**Decision (Ryan, 12 Dec: "Both: now, then tiebreak").** Play uses the intersection now
-(`CastRule.Both`, `Pipeline.castChoice`): a person outside the party is drawn only when the question and the
+**Decision (Ryan, 12 Dec: "Both: now, then tiebreak").** Play used the intersection then
+(`CastRule.Both`, since deleted, in `Pipeline.castChoice`): a person outside the party is drawn only when the question and the
 name match both choose them. From the table: natural Errors 2 against 3, traps 4/8 against 0/8, and no extra
 call beyond the question. The tiebreaker follows behind its own switch, which is off, and is gated as in
 docs/evals.md "Tiebreaker".

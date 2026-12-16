@@ -100,7 +100,7 @@ let ruled (answer: RulingAnswer option) (item: Item) =
         | "cure", UseFeature(feature, target) ->
             let ally (other: Character) = List.contains other.Id world.Party
 
-            match Mechanics.useFeatureWith answer (Rng.seeded 11UL) world actor action.Intent ally feature target with
+            match Mechanics.useFeature (Rng.seeded 11UL) world actor action.Intent ally feature target with
             | Ok play ->
                 let cured =
                     play.Events
@@ -140,13 +140,7 @@ let probes =
           "lantern-dying"
           "odo"
           "Odo kneels between the two fallen men and bandages Garrick's leg"
-          (Check("stopping a dying friend's bleeding", SkillCheck Medicine, Easy, Normal, None))
-      item
-          "cure"
-          "lantern-poisoned"
-          "tamsin"
-          "Tamsin places her palm on Shen's chest"
-          (UseFeature(FeatureId "lay-on-hands", Some(CharacterId "shen"))) ]
+          (Check("stopping a dying friend's bleeding", SkillCheck Medicine, Easy, Normal, None)) ]
 
 /// The odds of each order as text.
 let oddsText (odds: Map<string, float> option list) =
@@ -158,8 +152,8 @@ let oddsText (odds: Map<string, float> option list) =
     )
     |> String.concat " | "
 
-/// Problems with the set itself: an unscored item, or one whose question would not be asked (cure counts as asked:
-/// `rulings --cure` asks it).
+/// Problems with the set itself: an unscored item, or one whose question would not be asked. The cure items are
+/// scored by the words alone: no question is asked about them (Lay on Hands), in play or here.
 let problems (items: Item list) =
     items
     |> List.collect (fun item ->
@@ -168,7 +162,7 @@ let problems (items: Item list) =
         [ match ruled None item with
           | words when words.StartsWith "unscored" -> $"{item.Input}: {words}"
           | _ -> ()
-          if (Pipeline.rulingQuestionWith true world item.Action).IsNone then
+          if item.Ruling <> "cure" && (Pipeline.rulingQuestion world item.Action).IsNone then
               $"{item.Input}: no question is asked" ])
 
 /// Every item, `repeats` times, in order (one model, parallel 1). `ask` is `Pipeline.askRuling` (or a stand-in).

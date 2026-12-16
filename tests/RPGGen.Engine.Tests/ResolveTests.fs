@@ -26,7 +26,6 @@ let private applied: Pipeline.Attempt =
       World = Evolve.empty
       Events = []
       Rejected = []
-      RestDropped = []
       FallDropped = []
       ShapeDropped = []
       RuleDropped = []
@@ -37,7 +36,6 @@ let private resolved (repairCall: Llm.CallRecord option) : Pipeline.Resolved =
       World = Evolve.empty
       Events = []
       Rejected = []
-      RestDropped = []
       FallDropped = []
       ShapeDropped = []
       RuleDropped = []
@@ -169,28 +167,6 @@ let tests =
               Expect.equal timings["shapedropped"] 1.0 "the count marker"
           }
 
-          test "after a rest, AdvanceTime is dropped: neither requested nor rejected, counted as restdropped" {
-              let first = attempt (context ()) world true (answer [ AdvanceTime 480; SetFact("camp", "made") ])
-
-              Expect.equal first.Resolution.Ops [ SetFact("camp", "made") ] "requested: the op that was applied"
-              Expect.isEmpty first.Rejected "no rule rejected anything"
-              Expect.equal first.RestDropped [ AdvanceTime 480 ] "dropped by code"
-
-              let timings =
-                  Pipeline.pageTimings
-                      (call "interpret" false)
-                      []
-                      { resolved None with
-                          RestDropped = first.RestDropped }
-                      None
-                      1.0
-
-              Expect.equal timings["restdropped"] 1.0 "the count marker"
-
-              let unrested = attempt (context ()) world false (answer [ AdvanceTime 480 ])
-              Expect.equal (unrested.Resolution.Ops, unrested.RestDropped) ([ AdvanceTime 480 ], []) "no rest: kept"
-          }
-
           test
               "the page's time passes before its ops: a running condition ends, a new one starts at the page's end (#1)" {
               let mira = CharacterId "mira"
@@ -233,18 +209,13 @@ let tests =
                   "Mira is not Poisoned again"
           }
 
-          test "a kept repair brings its own dropped list" {
-              // The first answer drops one AdvanceTime and has one op the rules reject; the repair drops two and has
-              // none rejected.
-              let first = attempt (context ()) world true (answer [ AdvanceTime 480; SetFact("!!!", "x") ])
-
-              let repair =
-                  attempt (context ()) world true (answer [ AdvanceTime 480; AdvanceTime 60; SetFact("camp", "made") ])
+          test "a repair the rules accept more of is kept" {
+              let first = attempt (context ()) world true (answer [ SetFact("!!!", "x") ])
+              let repair = attempt (context ()) world true (answer [ SetFact("camp", "made") ])
 
               Expect.equal first.Rejected.Length 1 "the bad fact key"
               let kept = Pipeline.better first repair
               Expect.isTrue (obj.ReferenceEquals(kept, repair)) "the repair is better"
-              Expect.equal kept.RestDropped [ AdvanceTime 480; AdvanceTime 60 ] "its own dropped ops, not the first's"
 
               Expect.isTrue
                   (obj.ReferenceEquals(Pipeline.better repair first, repair))

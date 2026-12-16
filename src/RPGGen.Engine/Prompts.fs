@@ -712,17 +712,6 @@ let tendQuestion (intent: string) (healer: string) (order: (string * string) lis
     let lines, words = rulingLines order
     $"Action: {intent}\nWhom does {healer} tend in this action?\n{lines}\nAnswer with one word: {words}."
 
-let cureRule =
-    "You help run a D&D 5e storybook game. A paladin's Lay on Hands either restores hit points or, instead, ends the Poisoned condition. You read one action and say which the paladin means to do."
-
-let cureOptions (touched: string) =
-    [ "POISON", $"end {touched}'s poisoning"; "HEAL", $"restore {touched}'s hit points" ]
-
-let cureQuestion (intent: string) (paladin: string) (touched: string) (hurt: bool) (order: (string * string) list) =
-    let lines, words = rulingLines order
-    let state = if hurt then "poisoned and hurt" else "poisoned"
-    $"Action: {intent}\n{touched} is {state}. What does {paladin}'s Lay on Hands do?\n{lines}\nAnswer with one word: {words}."
-
 /// The hostile question (9 Dec, spikes/phase1/hostile_odds.fsx): on a calm page (talk or no-roll acts) the
 /// Resolver often brings on everyday people as Hostile (the Chapel Keeper answering his door). Asked about each
 /// non-player it creates Hostile on such a page, from the page's beat only. Two orders.

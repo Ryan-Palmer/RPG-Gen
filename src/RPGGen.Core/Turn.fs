@@ -112,8 +112,6 @@ type RulingAnswer =
     | DrinkAnswer of bool
     /// Which dying ally a won Medicine check stabilises; None for no single one (`Decide.stabiliseWith`).
     | TendAnswer of CharacterId option
-    /// Whether Lay on Hands on a Poisoned ally ends the poison (true) or heals (`Mechanics.useFeature`).
-    | CureAnswer of bool
 
 /// The rulings' answers for a page's actions, by actor and Intent.
 type RulingAnswers = Map<CharacterId * string, RulingAnswer>

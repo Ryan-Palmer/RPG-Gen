@@ -18,7 +18,7 @@ let private answerFor (item: RulingsSet.Item) =
     | "drink", label -> DrinkAnswer(label = "drink")
     | "stabilise", "none" -> TendAnswer None
     | "stabilise", id -> TendAnswer(Some(CharacterId id))
-    | _, label -> CureAnswer(label = "cure")
+    | _, label -> failwith $"no question for {label}"
 
 [<Tests>]
 let tests =
@@ -34,14 +34,11 @@ let tests =
                   let world = Fixtures.world item.Fixture
                   let asked = (RPGGen.Engine.Pipeline.rulingQuestion world item.Action).IsSome
                   Expect.equal asked (item.Ruling <> "cure") item.Action.Intent
-
-                  Expect.isTrue
-                      (RPGGen.Engine.Pipeline.rulingQuestionWith true world item.Action).IsSome
-                      $"--cure asks it: {item.Action.Intent}"
           }
 
           test "the label's answer reaches the label on every item" {
-              for item in items.Value do
+              // The cure items have no question: the words decide them (the words' baseline, below).
+              for item in items.Value |> List.filter (fun item -> item.Ruling <> "cure") do
                   Expect.equal (RulingsSet.ruled (Some(answerFor item)) item) item.Label item.Action.Intent
           }
 
