@@ -98,6 +98,45 @@ let bookFolder (services: Services) (id: string) : HttpHandler =
 /// Events as players see them (StoryView.eventForPlayers: no committed events, raw ops or beat).
 let private forPlayers (emit: Pipeline.TurnEvent -> unit) = StoryView.eventForPlayers >> emit
 
+/// The request asks for the DM screen's events on its stream (#212: `?screen=1`, sent while the tab is open).
+let private screenWanted (ctx: HttpContext) = ctx.Request.Query["screen"].ToString() = "1"
+
+/// Events as players see them; and, when the DM screen watches, the stored page as the screen shows it, after its
+/// PageReady (built from the page before `forPlayers` strips it).
+let private forPlayersAndScreen
+    (watched: bool)
+    (before: Page list)
+    (emit: Pipeline.TurnEvent -> unit)
+    (show: DmScreen.Screen -> unit)
+    (event: Pipeline.TurnEvent)
+    =
+    forPlayers emit event
+
+    match event with
+    | Pipeline.PageReady page when watched -> show (DmScreen.PageShown(DmScreen.ofPage (Evolve.ofPages before) page []))
+    | _ -> ()
+
+/// Run a turn or an opening under the DM screen's root span (DmScreen.underPage), its calls sent to `show` if watched.
+let private underScreen (watched: bool) (id: string) (number: int) (show: DmScreen.Screen -> unit) work =
+    DmScreen.underPage id number (if watched then Some(DmScreen.Called >> show) else None) work
+
+/// The DM screen (#212): every page's events, dice, ops, rejections, repairs and calls, from the log. Read-only. The
+/// plot step's questions are left out unless `?notebook=1`.
+let screen (services: Services) (id: string) : HttpHandler =
+    fun next ctx ->
+        match loadOpened services id with
+        | Ok story ->
+            let spoilers = ctx.Request.Query["notebook"].ToString() = "1"
+            json (DmScreen.ofStory spoilers story (Store.recordedCalls services.Stories id)) next ctx
+        | Error error -> problem 404 error next ctx
+
+/// The DM's notebook after each page (#30), for the DM screen's spoiler toggle only.
+let screenNotebook (services: Services) (id: string) : HttpHandler =
+    fun next ctx ->
+        match loadOpened services id with
+        | Ok story -> json (DmScreen.notebooks story) next ctx
+        | Error error -> problem 404 error next ctx
+
 let listTales (services: Services) : HttpHandler = fun next ctx -> json services.Backend.Tales next ctx
 
 let creation: HttpHandler = fun next ctx -> json StoryView.creation next ctx
@@ -215,32 +254,34 @@ let createStory (services: Services) : HttpHandler =
                 | Error error -> return! problem 500 (Failures.ofError "a story could not be begun" error) next ctx
                 | Ok header ->
                     ctx.Response.Headers["X-Story-Id"] <- header.Id
+                    let watched = screenWanted ctx
 
                     do!
-                        Sse.stream ctx (fun emit ->
-                            task {
-                                // A failed opening leaves no story behind (a header with no pages cannot be played).
-                                // Only this request's own story: createUnique made it. Once stored, its picture never fails it.
-                                try
-                                    let! stored =
-                                        Pictures.pageThenPicture
-                                            services.Pictures
-                                            services.Stories
-                                            header
-                                            []
-                                            (services.Backend.Opening beginning header)
-                                            ignore
-                                            (forPlayers emit)
-                                            ctx.RequestAborted
+                        Sse.streamWith ctx (fun emit show ->
+                            underScreen watched header.Id 0 show (fun () ->
+                                task {
+                                    // A failed opening leaves no story behind (a header with no pages cannot be played).
+                                    // Only this request's own story: createUnique made it. Once stored, its picture never fails it.
+                                    try
+                                        let! stored =
+                                            Pictures.pageThenPicture
+                                                services.Pictures
+                                                services.Stories
+                                                header
+                                                []
+                                                (services.Backend.Opening beginning header)
+                                                ignore
+                                                (forPlayersAndScreen watched [] emit show)
+                                                ctx.RequestAborted
 
-                                    if stored.IsError then
+                                        if stored.IsError then
+                                            Store.discard services.Stories header.Id
+
+                                        return stored
+                                    with error ->
                                         Store.discard services.Stories header.Id
-
-                                    return stored
-                                with error ->
-                                    Store.discard services.Stories header.Id
-                                    return Error(Failures.ofException "an opening failed" error)
-                            })
+                                        return Error(Failures.ofException "an opening failed" error)
+                                }))
 
                     return Some ctx
         }
@@ -295,17 +336,20 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
                         // Tear-out and fork are not refused, so the reader can go back.
                         | Ok story when World.partyDead story.World -> return! problem 409 tellEnded next ctx
                         | Ok story ->
+                            let watched = screenWanted ctx
+
                             do!
-                                Sse.stream ctx (fun emit ->
-                                    Pictures.pageThenPicture
-                                        services.Pictures
-                                        services.Stories
-                                        story.Header
-                                        story.Pages
-                                        (services.Backend.Turn story.Header story.Pages input)
-                                        (fun () -> Scribe.release scribe claim)
-                                        (forPlayers emit)
-                                        ctx.RequestAborted)
+                                Sse.streamWith ctx (fun emit show ->
+                                    underScreen watched id story.Pages.Length show (fun () ->
+                                        Pictures.pageThenPicture
+                                            services.Pictures
+                                            services.Stories
+                                            story.Header
+                                            story.Pages
+                                            (services.Backend.Turn story.Header story.Pages input)
+                                            (fun () -> Scribe.release scribe claim)
+                                            (forPlayersAndScreen watched story.Pages emit show)
+                                            ctx.RequestAborted))
 
                             return Some ctx
                     finally
@@ -411,6 +455,8 @@ let endpoints (services: Services) =
             routef
                 "/api/stories/%s/suggestions"
                 (Replies.storyId (Suggest.suggestions services.Stories services.Backend services.Pictures))
+            routef "/api/stories/%s/screen" (Replies.storyId (screen services))
+            routef "/api/stories/%s/screen/notebook" (Replies.storyId (screenNotebook services))
             routef "/api/stories/%s" (Replies.storyId (getStory services))
             routef "/api/stories/%s/book" (Replies.storyId (bindBook services))
             routef "/api/stories/%s/book.zip" (Replies.storyId (bookFolder services))
@@ -578,6 +624,9 @@ let main args =
 
     Directory.CreateDirectory settings.StoriesFolder |> ignore
     let stories = Store.StoriesRoot settings.StoriesFolder
+
+    // The DM screen (#212): each page's run's spans, recorded in its story's calls.jsonl.
+    use _screen = DmScreen.listen stories (eprintfn "DM screen: %s")
 
     // The backend and the plot step's calls when pacing is on (#30).
     let written, plotter =
