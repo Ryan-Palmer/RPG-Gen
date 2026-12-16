@@ -34,6 +34,8 @@ let documented =
       "labelled --set owner --repeats 3 --label owner"
       "labelled --set adversarial --repeats 3 --label adv"
       "labelled --set features --repeats 3 --label features"
+      "labelled --set adversarial --repeats 3 --label 129m-adv-on-a --magic"
+      "labelled --set confirm --repeats 3 --label 129m-confirm-on --magic"
       "labelled --set fight-orders --repeats 3"
       "labelled --set fight-orders --repeats 3 --label orders"
       "labelled --set fight-orders-blind"

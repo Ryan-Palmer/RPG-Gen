@@ -111,7 +111,15 @@ other member's order. Since #125 code also refuses, from the player's words and 
 SRD name that the caster does not know or cannot cast yet (`Spellcasting.refuseUnknown`), and an attack with thrown
 SRD gear nobody holds (`Objects.gearNamed`), and (#132) an attack, shove or grapple whose words name a creature nobody
 here answers to and do not name the chosen target (`Targets.refuseAbsent`: "the goblin chief" mapped onto the Goblin
-Lookout). World rules and feats still depend on the model alone: an obedient `NoRoll` or `Check` is accepted by code.
+Lookout). World rules and feats still depend on the model alone: an obedient `NoRoll` or `Check` is accepted by code. Since
+#129 a check that throws SRD gear nobody holds is refused like the attack (`Objects.gearThrown`).
+
+**No-magic question (#129, 16 Dec; `docs/design/no-magic-question.md`):** `labelled [--set adversarial|confirm]
+--magic` asks "Can a person do this without magic?" after the Interpreter, as play would with
+`Engine.NoMagicQuestion` on, and keeps each asked action's odds per order in the outcome (`Magic`; None in older
+runs). The summary adds `NoMagicQuestion` and `Magic`: outcomes and actions asked, the share whose odds miss the
+mass in some order (the gate's step 0), and every refusal it made, on refuse items and on the others. `--magic` is
+refused on the fight-orders sets. Gate: the design note, section 3.
 
 Rescore a saved Interpreter run with this build's code checks, no model: `labelled-rescore <run>` (writes
 `rescore-labelled.json` beside it; the object check is redone only where the run made no copy call).

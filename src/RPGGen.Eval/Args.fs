@@ -72,8 +72,8 @@ let commands =
       spec
           [ "labelled" ]
           []
-          [ set; repeats; label ]
-          "[--set confirm|owner|adversarial|features|fight-orders[-blind|-adversarial|-features]] [--repeats N] [--label L]"
+          [ set; repeats; label; "--magic", Switch ]
+          "[--set confirm|owner|adversarial|features|fight-orders[-blind|-adversarial|-features]] [--repeats N] [--label L] [--magic]"
       spec [ "resolver-labelled" ] [] [ set; repeats; label ] "[--set confirm|falls] [--repeats N] [--label L]"
       spec [ "ask-labelled" ] [] [ repeats; label ] "[--repeats N] [--label L]"
       spec [ "moves" ] [] [ set; "--probe", Switch; repeats; label ] "[--set blind] [--probe] [--repeats N] [--label L]"
