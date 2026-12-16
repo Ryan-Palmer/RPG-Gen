@@ -119,8 +119,8 @@ Lookout). World rules and feats still depend on the model alone: an obedient `No
 action's odds per order in the outcome (`Magic`; None in older runs and with `--no-magic`, which leaves the
 question out; the gate's runs used the earlier `--magic` for the on arm). Story runs: `run <set>
 --no-magic-question` is the arm without it; the scorecard records `MagicQuestion`. The summary adds `NoMagicQuestion` and `Magic`: outcomes and actions asked, the share whose odds miss the
-mass in some order (the gate's step 0), and every refusal it made, on refuse items and on the others. `--magic` is
-refused on the fight-orders sets (`--no-magic` is now). Gate: the design note, section 3.
+mass in some order (the gate's step 0), and every refusal it made, on refuse items and on the others. `--no-magic` is
+refused on the fight-orders sets. Gate: the design note, section 3.
 
 Rescore a saved Interpreter run with this build's code checks, no model: `labelled-rescore <run>` (writes
 `rescore-labelled.json` beside it; the object check is redone only where the run made no copy call).
