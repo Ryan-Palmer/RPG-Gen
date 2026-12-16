@@ -112,8 +112,7 @@ let commandTests =
                     Rolls = []
                     Correct = false
                     Seconds = 1.0
-                    Error = None
-                    Magic = None }
+                    Error = None }
 
               let folder = runFolder [ Json.serialize outcome ]
               let code, out, _ = command [ "labelled-rescore"; folder ]

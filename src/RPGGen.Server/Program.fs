@@ -464,7 +464,7 @@ type VoiceSource =
 
 /// Settings from the command line (`--urls http://127.0.0.1:5081`, `--fake`, `--comfy off`, `--voice off`) or the
 /// environment (RPGGEN_URLS, RPGGEN_STORIES, RPGGEN_FAKE_ENGINE=1, RPGGEN_FAKE_STORY, RPGGEN_FAKE_PACE, RPGGEN_COMFY,
-/// RPGGEN_VOICE, RPGGEN_VOICE_ORDER, RPGGEN_PACING, RPGGEN_FAIL_FORWARD, RPGGEN_MAGIC_QUESTION).
+/// RPGGEN_VOICE, RPGGEN_VOICE_ORDER, RPGGEN_PACING, RPGGEN_FAIL_FORWARD).
 type Settings =
     {
         Urls: string
@@ -487,9 +487,6 @@ type Settings =
         /// The fail-forward note on a failed roll (#30): `--fail-forward on`. Off by default (Ryan, 13 Dec) until its
         /// costs pass their gate: in round 2 it brought fights a passive party lost (DECISIONS 13 Dec).
         FailForward: bool
-        /// The no-magic question (#129, docs/design/no-magic-question.md): on by default (Ryan, 16 Dec);
-        /// `--magic-question off` turns it off.
-        MagicQuestion: bool
     }
 
 let private environment (name: string) =
@@ -564,13 +561,7 @@ let settings (args: string array) (configuration: IConfiguration) =
         | None
         | Some "off" -> false
         | Some "on" -> true
-        | Some other -> failwith $"fail-forward: '{other}' is not on or off"
-      MagicQuestion =
-        match setting "magic-question" "RPGGEN_MAGIC_QUESTION" |> Option.map _.Trim().ToLowerInvariant() with
-        | Some "off" -> false
-        | None
-        | Some "on" -> true
-        | Some other -> failwith $"magic-question: '{other}' is not on or off" }
+        | Some other -> failwith $"fail-forward: '{other}' is not on or off" }
 
 [<EntryPoint>]
 let main args =
@@ -595,10 +586,7 @@ let main args =
             if settings.FailForward then
                 printfn "Fail forward: on (a failed roll must change the situation; the code names the cost)."
 
-            if not settings.MagicQuestion then
-                printfn "No-magic question: off."
-
-            Backend.liveWith settings.Pacing settings.FailForward settings.MagicQuestion
+            Backend.liveWith settings.Pacing settings.FailForward
         | Some folder ->
             match FakeEngine.load folder with
             | Ok canned ->

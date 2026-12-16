@@ -8,9 +8,7 @@ open RPGGen.Engine
 let repoRoot = RepoRoot.find (DirectoryInfo(Directory.GetCurrentDirectory()))
 
 /// `set`: the set file's name (Labelled.setName).
-/// `magic`: ask the no-magic question (#129) after the Interpreter, as play does, and keep its odds (Labelled.run);
-/// `--no-magic` leaves it out.
-let labelled (set: string) (repeats: int) (label: string) (magic: bool) =
+let labelled (set: string) (repeats: int) (label: string) =
     task {
         let items = Labelled.load (Path.Combine(repoRoot, "evals", "labelled", set + ".json"))
         use http = Cassette.httpClient Cassette.Live
@@ -22,15 +20,14 @@ let labelled (set: string) (repeats: int) (label: string) (magic: bool) =
         let! model = Runner.loadedModel http
 
         printfn
-            "labelled run %s: %d items x %d repeats; model %A; mode %s%s"
+            "labelled run %s: %d items x %d repeats; model %A; mode %s"
             runId
             items.Length
             repeats
             model
             (ModelGuard.modeName mode)
-            (if magic then "; no-magic question on" else "")
 
-        let! outcomes = Labelled.run (ModelGuard.live mode) engine magic items repeats (printfn "%s")
+        let! outcomes = Labelled.run (ModelGuard.live mode) engine items repeats (printfn "%s")
 
         for outcome in outcomes do
             Jsonl.append (Path.Combine(folder, "outcomes.jsonl")) outcome
@@ -42,9 +39,7 @@ let labelled (set: string) (repeats: int) (label: string) (magic: bool) =
                Set = set
                Repeats = repeats
                Settings = ModelGuard.recorded mode
-               NoMagicQuestion = magic
                Summary = summary
-               Magic = Labelled.magicSummary outcomes
                Readable =
                 {| Accuracy = Stats.format summary.Accuracy
                    MissedRoll = Stats.format summary.MissedRoll
@@ -723,17 +718,13 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
 
         match text "--set" with
         // `--set fight-orders` (dev items), or `--set fight-orders-blind` and the like.
-        | Some set when set.StartsWith "fight-orders" && has "--no-magic" ->
-            Error $"--no-magic is for the exploration sets (fights never ask the no-magic question), not '{set}'"
         | Some set when set.StartsWith "fight-orders" ->
             FightOrders.setName (Some(set.Substring("fight-orders".Length).TrimStart('-')) |> Option.filter ((<>) ""))
             |> Result.map (fun set -> fun () -> wait (fightOrders set repeats (label |> Option.defaultValue set)))
         // An unknown --set is an error, never a silent run of the main set.
         | set ->
             Labelled.setName set
-            |> Result.map (fun set ->
-                fun () ->
-                    wait (labelled set repeats (label |> Option.defaultValue "labelled") (not (has "--no-magic"))))
+            |> Result.map (fun set -> fun () -> wait (labelled set repeats (label |> Option.defaultValue "labelled")))
     | [ "resolver-labelled" ], [] ->
         let repeats = count "--repeats" 3
         let label = text "--label" |> Option.defaultValue "resolver"
@@ -791,9 +782,7 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
                   Chronicle = not (has "--no-chronicle")
                   Notebook = has "--notebook"
                   FailForward = has "--fail-forward"
-                  Difficulty = difficulty
-                  // The no-magic question (#129): on, as in play, unless asked to leave it out.
-                  MagicQuestion = not (has "--no-magic-question") }
+                  Difficulty = difficulty }
 
             let seeds = count "--seeds" 3
             let label = text "--label" |> Option.defaultValue set

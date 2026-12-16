@@ -21,8 +21,7 @@ let private outcome label correct error : Labelled.Outcome =
       Rolls = []
       Correct = correct
       Seconds = 1.0
-      Error = error
-      Magic = None }
+      Error = error }
 
 [<Tests>]
 let tests =
@@ -114,8 +113,7 @@ let tests =
                     Rolls = (Mechanics.run (Rng.seeded 11UL) world actions).Rolls
                     Correct = false
                     Seconds = 1.0
-                    Error = None
-                    Magic = None }
+                    Error = None }
 
               let rescored =
                   Labelled.rescore

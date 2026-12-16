@@ -91,11 +91,6 @@ type Engine =
         /// choice on the page (`Page.Cast`). `Some Tiebreak` by default (its gate passed, 12 Dec); None asks nothing,
         /// `Page.Cast` is None and the picture keeps the name match.
         PictureCast: CastRule option
-        /// The no-magic question (#129, docs/design/no-magic-question.md): after the roll and rest checks, ask "Can a
-        /// person do this without magic?" about each ability or skill check (Mundane.asked) and refuse it when both
-        /// orders say only magic could. On by default since its gate passed (Ryan, 16 Dec); off, no call is made
-        /// (Server `--magic-question off`, Eval `run --no-magic-question`, `labelled --no-magic`).
-        NoMagicQuestion: bool
     }
 
 let create (http: HttpClient) (settings: Llm.Settings) =
@@ -119,8 +114,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       WornNote = true
       Notebook = false
       FailForward = false
-      PictureCast = Some Tiebreak
-      NoMagicQuestion = true }
+      PictureCast = Some Tiebreak }
 
 let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) (ct: CancellationToken) =
     task {
@@ -831,15 +825,10 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
 
             let dcCalls = List.replicate dcKept (marker "dckept") @ List.replicate dcChanged (marker "dcchanged")
 
-            // The no-magic question (#129), last, behind its switch: off, no call is made.
-            let! final =
-                if engine.NoMagicQuestion then
-                    task {
-                        let! answered = noMagicCheck (noMagicOdds engine) world input final ct
-                        return answered |> List.map fst
-                    }
-                else
-                    Threading.Tasks.Task.FromResult final
+            // The no-magic question (#129, docs/design/no-magic-question.md), last: a check only magic could do is
+            // refused.
+            let! answered = noMagicCheck (noMagicOdds engine) world input final ct
+            let final = answered |> List.map fst
 
             span.Tag("rpggen.actions", Json.serialize final)
             return Ok final, call, (attackCalls @ targetCalls @ objectCalls @ rollCalls @ restCalls @ dcCalls)

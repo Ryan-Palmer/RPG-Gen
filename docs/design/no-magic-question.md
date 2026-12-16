@@ -42,7 +42,8 @@ the rescored head is 9 of 72 per run, and what is left is the three judgement it
   Any missing odds, too little mass (`Odds.leastMass`) or a split keeps the check. The threshold is fixed here,
   before any run; the saved odds allow a sweep later as a report only, never to pass this gate.
 - **Reason shown:** "only magic could do that, and <actor> has no spell for it".
-- **Switch:** `Engine.NoMagicQuestion`, off by default. Off, no call is made, so every cassette replays unchanged.
+- **Switch:** `Engine.NoMagicQuestion`, off by default for the gate. Removed 16 Dec after the gate (Ryan: no switch,
+  the question is part of play; see section 5).
 - **Not covered:** fight rounds (the orders path; the gear check covers both paths). No flag turns the switch on
   for `run` or the Server yet: the dev-story step in the consequences needs one first.
 - **Known exposure:** unnamed magic by a real caster is refused too (Fenn "opens a portal" with no spell named),
@@ -135,18 +136,20 @@ runs, and run a dev story pair (section 3, consequences).
 
 ## 5. Dev story pair (marks written 16 Dec, before the run)
 
-Ryan accepted mark 5 by items (DECISIONS, 16 Dec) and the question is on (`5b94322`; cassettes `88f3f29`). One build
-(`88f3f29`), eval mode, side by side: `run dev --seeds 3 --label 129m-dev-off --no-magic-question` and `run dev
---seeds 3 --label 129m-dev-on`. No eval-mode dev noise floor is measured, so the allowances below are set now.
+Ryan accepted mark 5 by items, then (16 Dec) ruled there is no switch: the question is part of play and A/Bs compare
+builds. A first pair started on one build with a story-run flag was stopped before it finished and is not read.
+Head = v2 `0b0bf34`, new = the branch tip, each built into its own folder, eval mode, side by side: `run dev
+--seeds 3 --label 129m-dev-head` and `--label 129m-dev-new`. No eval-mode dev noise floor is measured, so the
+allowances below are set now.
 
-1. **No breakage:** TurnFailures on ≤ off + 1; no invariant breaks on the on arm.
-2. **Refusals read:** every page where the question refused (reason "only magic could do that") is read by hand.
-   At most 1 page in the on run refuses a deed a person could do without magic; each such page is named.
-3. **Rolls:** RollRate on within 5 points of off.
-4. **The rest holds:** OpRejectionFirst, GameWords and LengthOk on within 3 points of off.
+1. **No breakage:** TurnFailures new ≤ head + 1; no invariant breaks on new.
+2. **Refusals read:** every new page where the question refused (reason "only magic could do that") is read by
+   hand. At most 1 page refuses a deed a person could do without magic; each such page is named.
+3. **Rolls:** RollRate new within 5 points of head.
+4. **The rest holds:** OpRejectionFirst, GameWords and LengthOk new within 3 points of head.
 
-Reported: the number of refusals and the page p50 seconds on each arm.
+Reported: the number of refusals and the page p50 seconds on each arm. The new build also carries the thrown-gear
+check, which only refuses lines that throw SRD gear nobody holds.
 
-Consequences: all pass, the question stays on and the branch is ready to merge. Mark 2 fails: the default goes back
-off in its own commit until a fix passes its own gate. Mark 1, 3 or 4 fails: read the pages and report to Ryan
-with the switch left on.
+Consequences: all pass, the branch is ready to merge. Mark 2 fails: report to Ryan with the pages (there is no
+switch to turn off; a fix is a new gate). Mark 1, 3 or 4 fails: read the pages and report to Ryan.
