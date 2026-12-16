@@ -283,12 +283,13 @@ let split (parallelOfFolder: string -> Result<int, string>) (folders: string lis
         | Ok slots -> folder, $"it ran at parallel {slots} (eval mode)"
         | Error reason -> folder, reason)
 
-/// `latency <run>[,<run>...] [--budgets <file>]`: each a folder name under evals/runs or a path (a story folder too).
-let run (runsFolder: string) (budgetsPath: string) (runs: string) =
+/// `latency <run>[,<run>...] [--budgets <file>]`: each a path (a story folder too) or a run's name, found as
+/// `RunsRoot.resolve` finds it (the shared runs folder, then the local one).
+let run (repoRoot: string) (budgetsPath: string) (runs: string) =
     let folders =
         runs.Split(',', StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
         |> Array.toList
-        |> List.map (fun run -> if Directory.Exists run then run else Path.Combine(runsFolder, run))
+        |> List.map (RunsRoot.resolve repoRoot)
 
     match folders |> List.filter (Directory.Exists >> not) with
     | [] ->

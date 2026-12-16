@@ -10,7 +10,7 @@ let leastMass = 0.5
 
 /// The share of each offered word in one order's odds (normalised over the offered words); None when they hold less
 /// than `leastMass`.
-let share (words: string list) (found: Map<string, float>) =
+let private share (words: string list) (found: Map<string, float>) =
     let get word = found.TryFind word |> Option.defaultValue 0.0
     let mass = words |> List.sumBy get
     if mass < leastMass then None else Some(fun word -> get word / mass)

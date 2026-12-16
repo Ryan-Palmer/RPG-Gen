@@ -1273,7 +1273,14 @@ let private resolveWith
         emit (Stage "resolving")
         use span = Telemetry.span "resolve"
         let slice1 = Prompts.stateSlice mechanics.World pages
-        let rollText = Prompts.rolls mechanics.World mechanics.Rolls
+        // A round's refused orders of members who could not act, and their refusals, are the page's, not the
+        // Resolver's (#115): it would read them as tries.
+        let shownActions, shownRolls =
+            match fight with
+            | Some _ -> Mechanics.hideFallen world0 actions mechanics.Rolls
+            | None -> actions, mechanics.Rolls
+
+        let rollText = Prompts.rolls mechanics.World shownRolls
         let mechanicsFacts = Prompts.facts world0 mechanics.World mechanics.Events
 
         let note =
@@ -1297,7 +1304,7 @@ let private resolveWith
                 + Prompts.failNote world0 pages mechanics.Rolls cost
 
         let prompt =
-            Prompts.resolveUser slice1 input actions rollText mechanicsFacts
+            Prompts.resolveUser slice1 input shownActions rollText mechanicsFacts
             + Prompts.questNote mechanics.World
             + note
             + pacing
@@ -1602,6 +1609,14 @@ let turn
 
         // A round page's actions are every order played, the defaults included, in initiative order.
         let played = play |> Option.map _.Orders |> Option.defaultValue actions
+
+        // On a round page the Resolver and the Narrator read the party's orders as played, defaults included, not the
+        // player's words (#115): the orders name only members who can act, so words that give a downed member an act
+        // reach neither (all 10 acting pages of evals/labelled/downed.json came from the words).
+        let said =
+            match play with
+            | Some _ -> Commands.roundSaid world0 played
+            | None -> said
 
         // 3. Resolve, with one repair pass
         let! resolved =
