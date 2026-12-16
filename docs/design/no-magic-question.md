@@ -138,7 +138,7 @@ runs, and run a dev story pair (section 3, consequences).
 
 Ryan accepted mark 5 by items, then (16 Dec) ruled there is no switch: the question is part of play and A/Bs compare
 builds. A first pair started on one build with a story-run flag was stopped before it finished and is not read.
-Head = v2 `0b0bf34`, new = the branch tip, each built into its own folder, eval mode, side by side: `run dev
+Head = v2 `bdab009` (the latest merge base), new = the branch tip, each built into its own folder, eval mode, side by side: `run dev
 --seeds 3 --label 129m-dev-head` and `--label 129m-dev-new`. No eval-mode dev noise floor is measured, so the
 allowances below are set now.
 
