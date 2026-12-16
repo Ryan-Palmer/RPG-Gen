@@ -131,7 +131,7 @@ Not covered: acting while down outside a fight (no exploration fixture has a dow
 won Athletics contest does, a potion drink, which dying ally a Medicine check stabilises, Lay on Hands cure or heal).
 Plain, tricky (#172) and negative phrasings. Two arms per item through the real Core rulings: the words (no answer)
 and the focused question (`Pipeline.askRuling`; the words when its odds are unclear). `RPGGen.Eval rulings --repeats
-3 --label <name>`; `rulings --words` is the word arm alone, no model; `--cure` asks the cure question too (play never asks it, Ryan 12 Dec). Gate and baseline:
+3 --label <name>`; `rulings --words` is the word arm alone, no model. The Lay on Hands items are scored by the words in both arms: the cure question was deleted on 16 Dec (play never asked it). Gate and baseline:
 `docs/design/rulings-questions.md`.
 
 ### 1c. Ask the DM set (#124; written 10 Dec, before any asker change)
@@ -171,7 +171,7 @@ errors 0. Expected at head: OfferRecall near 0 (the live check: 0 of 6).
 
 `evals/scenarios/dev/*.json`: 8 scenarios over 3 openings, 12 inputs each, including three "trouble" scenarios
 of reckless or impossible play. `heldout/` runs only at phase gates. Run:
-`dotnet run --project src/RPGGen.Eval -- run dev --seeds 3 --label <name> [--no-worn-note]` -> 
+`dotnet run --project src/RPGGen.Eval -- run dev --seeds 3 --label <name> [--no-notebook]` -> 
 `evals/runs/<stamp>-<label>/` with `pages.jsonl`, `scorecard.json` (git commit, model, loaded context, settings),
 `report.html` (scorecard and seed-1 stories to read), `log.txt`.
 The scorecard's `GitCommit` is the commit the binary was built from (#185: the SDK's stamp in the assembly,
@@ -223,10 +223,10 @@ notebook have no budget until saved runs carry them (one illustrated story has a
 
 The eval Runner times the steps that follow a page (as the server's recorders run them), each on the page it follows
 and only where the step ran: `chronicle` (the chronicler's call, on the page an entry was due after, written or
-failed) and `plot` (the notebook's plot step, with `--notebook`). The names are the server's span names (`chronicle`,
+failed) and `plot` (the notebook's plot step, unless `--no-notebook`). The names are the server's span names (`chronicle`,
 `plot`; the server records no page timings for them). Timings are measurement only: no prompt, schema or step
 changed. **No budget for Chronicle or Notebook yet: no saved run carries a reading** (runs made before this change
-have none); set them from the first runs with `--notebook` and the chronicle (the default) as for the other stages.
+have none); set them from the first runs (the notebook and the chronicle are on by default) as for the other stages.
 (Retrieval's `recall` and `remember` stages went with it, 13 Dec.)
 
 ### Repetition (#33; descriptive, no pass mark)
@@ -490,9 +490,9 @@ describes play with or without a note.
 
 ### The DM's notebook (#30; written 10 Dec, before the plot step; descriptive, no pass mark)
 
-**Arms.** `RPGGen.Eval run <set> ... --notebook` plays with the plot step after each page (the opening included)
-and the notebook's note in the Resolver's turn-page request. It is off unless given, so a plain run is the head arm
-with unchanged requests; the scorecard records the switch. (`--fail-forward` was removed on 16 Dec with fail
+**Arms.** `RPGGen.Eval run <set> ...` plays with the plot step after each page (the opening included)
+and the notebook's note in the Resolver's turn-page request, as the server does (on since 13 Dec; `Engine.Notebook`
+defaults to true, 16 Dec). `--no-notebook` is the head arm with unchanged requests; the scorecard records the switch. (`--fail-forward` was removed on 16 Dec with fail
 forward itself; scorecards before that also record `FailForward`.) The plot step's seconds are on each page's timings as `plot` (outside the page's `total`).
 The pass marks and the commands for the A/B are in `docs/design/dm-notebook.md` section 7; the three side
 questions' threshold comes from `spikes/phase6/notebook_odds.fsx` first.
@@ -654,7 +654,7 @@ at the last checkpoint. The full log holds more, so the change may score a littl
 in a bounded prompt". Noise first: the quiz twice over one run (temperature 0, so the spread should be small).
 
 Arms for the chronicle (#29, added with it): `run` writes chronicle entries during play as the server does
-(`--no-chronicle` for a run without); `quiz <run> --without-chronicle` asks from every page's line on the same stories
+(`--no-chronicle` was deleted on 16 Dec); `quiz <run> --without-chronicle` asks from every page's line on the same stories
 (the paired arm). Neither changes the questions or the scoring.
 
 ### Retrieval (#31; deleted 13 Dec)
@@ -1476,9 +1476,11 @@ Each item labels **every person present outside the standing party** (a fallen p
 One reader wrote the labels from dumps that also showed the name match's cast, before the question existed. A blind second labeller (shots and people only) agreed on 136 of 145; the 9 disagreements are Either (2 labels moved, 11 Dec). The tool refuses an item that
 leaves someone outside the standing party unlabelled, or labels someone who is not there.
 
-**Command**: `RPGGen.Eval cast [--ask] [--repeats N] --label <name>` writes `evals/runs/<stamp>-<label>/`
-(`outcomes.jsonl`, `summary.json`). Without `--ask` the cast is today's name match (no model, one repeat).
-With `--ask` it is the question (`Pipeline.castQuestion`). Both arms go through `Illustrate.cast`.
+**Command**: `RPGGen.Eval cast [--tiebreak] [--repeats N] --label <name>` writes `evals/runs/<stamp>-<label>/`
+(`outcomes.jsonl`, `summary.json`). Without `--tiebreak` the cast is today's name match (no model, one repeat).
+With `--tiebreak` it is the play rule (`Pipeline.castChoice`: the question, the name match and the tiebreak). Both
+arms go through `Illustrate.cast`. (The question-alone and question-and-name-match arms, `--ask` and `--both`, were
+deleted on 16 Dec; their runs below are history.)
 
 **Metrics** (per repeat; natural items and traps reported apart):
 - `CastRight`: items where every `Shown` person is cast and no `Absent` person is cast / items.
@@ -1488,7 +1490,7 @@ With `--ask` it is the question (`Pipeline.castQuestion`). Both arms go through 
 - `Flips`: items whose `CastRight` differs between two repeats (the noise).
 
 **Runs**: the baseline is `cast --label 183-base` on this build (deterministic). The new arm is
-`cast --ask --repeats 2 --label 183-ask` with Gemma in play mode (12288 / parallel 1).
+`cast --ask --repeats 2 --label 183-ask` (the question alone; the flag is gone) with Gemma in play mode (12288 / parallel 1).
 
 **Pass** (all must hold, in each repeat):
 1. Natural `Errors` new ≤ baseline `Errors` (no worse overall).
@@ -1510,13 +1512,13 @@ in `docs/design/picture-cast.md` section 6. The two agree on 116 of 145 people. 
 28 pages: 21 natural pages and 7 traps. 14 of the 29 are labelled Either, so any answer is right; 7 natural and
 8 trap people decide the score. A perfect tiebreaker would score natural 127/127 and traps 7/8.
 
-**Arm:** `cast --ask --tiebreak --repeats 2 --label 183-tie` (name match + question + tiebreaker on the
-disagreed people only, `CastRule.Tiebreak`), in play mode. Its tally is scored like the two arms above.
+**Arm:** `cast --tiebreak --repeats 2 --label 183-tie` (name match + question + tiebreaker on the
+disagreed people only, the play rule), in play mode. Its tally is scored like the two arms above.
 
-**Runs** (play mode, one build): on the frozen set, `cast --ask --both --repeats 2 --label 183-both` (the play
-default, never run live before; reported, not gated) and the arm above. On the confirmation set,
-`cast --set confirm --ask --tiebreak --repeats 2 --label 183-tie-confirm`, plus `--both` and the question alone
-(`--ask`) for the table, each with `--set confirm`.
+**Runs** (play mode, one build): on the frozen set, a `both` arm (the play default then, never run live before;
+reported, not gated; its flag is gone) and the arm above. On the confirmation set,
+`cast --set confirm --tiebreak --repeats 2 --label 183-tie-confirm`, plus the `both` and question-alone arms for
+the table (their flags are gone).
 
 **Pass** (each repeat, against the name-match baseline of natural Errors 3 and Wrong 2, traps 0/8):
 1. natural `Errors` ≤ 2: it must beat both arms, so the tiebreaker is right on at least 5 of the 7 natural

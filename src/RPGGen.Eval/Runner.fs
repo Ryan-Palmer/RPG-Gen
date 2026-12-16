@@ -228,12 +228,11 @@ let difficultyOf (flagValue: string option) =
 
 /// Play one scenario with one seed: its pages, failed turns and transport retries. A story whose opening fails
 /// (after the retry) has no pages, and counts the opening and every turn as failed turns; the run goes on. A
-/// player-bot that gives no input (after runJson's one resample) costs that turn, counted as a failed turn. With
-/// `chronicle` (#29), after each page that makes an entry due the chronicler writes it onto that page, as the server
-/// does (Chronicles.recorder); a failed entry is logged and is due again after the next page.
+/// player-bot that gives no input (after runJson's one resample) costs that turn, counted as a failed turn. After each
+/// page that makes a chronicle entry due (#29) the chronicler writes it onto that page, as the server does
+/// (Chronicles.recorder); a failed entry is logged and is due again after the next page.
 let playOne
     (engine: Pipeline.Engine)
-    (chronicle: bool)
     (difficulty: StoryDifficulty option)
     (scenario: Scenario)
     (seed: int)
@@ -250,10 +249,7 @@ let playOne
 
         // The pages with the chronicle entry written after the last of them, when one is due (#29).
         let chronicled (pages: Page list) =
-            if chronicle then
-                chronicleStep (Pipeline.chronicle engine) header.Title (log' scenario seed log) pages
-            else
-                Threading.Tasks.Task.FromResult pages
+            chronicleStep (Pipeline.chronicle engine) header.Title (log' scenario seed log) pages
 
         // The pages with the DM's notebook as the plot step leaves it after the last of them (#30), when the engine's
         // notebook is on: as the server does (Plots.recorder), the opening included. Its seconds go on the page's
@@ -845,25 +841,20 @@ let private html (title: string) (scorecardJson: string) (samples: (string * Pag
 /// One arm of a story run: the switches that differ between arms.
 type Arm =
     {
-        WornNote: bool
-        /// The rolling chronicle (#29) written during play.
-        Chronicle: bool
-        /// The DM's notebook (#30): the plot step after each page and the Resolver's note.
+        /// The DM's notebook (#30): the plot step after each page and the Resolver's note. On, as in play; the head arm
+        /// is `--no-notebook`.
         Notebook: bool
         /// The story difficulty every story is played at (#154): None unless `--difficulty` is given.
         Difficulty: StoryDifficulty option
     }
 
 let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
-    let wornNote, chronicle = arm.WornNote, arm.Chronicle
-
     task {
         let scenarios = loadScenarios (Path.Combine(root, "evals", "scenarios", set))
         use http = Cassette.httpClient Cassette.Live
 
         let engine =
             { Pipeline.create http Llm.defaults with
-                WornNote = wornNote
                 Notebook = arm.Notebook }
 
         let stamp = RunsRoot.stamp ()
@@ -889,7 +880,7 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
         let difficultyName = arm.Difficulty |> Option.map string |> Option.defaultValue "none"
 
         log
-            $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; mode {ModelGuard.modeName mode}; worn note {wornNote}; chronicle {chronicle}; notebook {arm.Notebook}; difficulty {difficultyName}"
+            $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; mode {ModelGuard.modeName mode}; notebook {arm.Notebook}; difficulty {difficultyName}"
 
         match model with
         | Some(_, context) when context > 0 && context < (ModelGuard.settings mode).Context ->
@@ -905,7 +896,7 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
             |> TaskSeq.mapAsync (fun (scenario, seed) ->
                 task {
                     do! ModelGuard.ensure (ModelGuard.live mode) $"before {scenario.Name} seed {seed}"
-                    let! pages, failures, retries = playOne engine chronicle arm.Difficulty scenario seed log
+                    let! pages, failures, retries = playOne engine arm.Difficulty scenario seed log
 
                     for page in pages do
                         File.AppendAllText(
@@ -942,8 +933,6 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
                Model = Llm.defaults.Model
                Loaded = model |> Option.map (fun (state, context) -> {| State = state; Context = context |})
                Settings = ModelGuard.recorded mode
-               WornNote = wornNote
-               Chronicle = chronicle
                Notebook = arm.Notebook
                // #154: omitted when the run had no `--difficulty`.
                Difficulty = arm.Difficulty

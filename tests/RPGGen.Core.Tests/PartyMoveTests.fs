@@ -111,10 +111,6 @@ let tests =
                   "an order flip with mean 0.715 leaves"
 
               Expect.isFalse
-                  (PartyMove.leftEveryOrder [ odds [ "YES", 0.47; "NO", 0.53 ]; odds [ "YES", 0.96; "NO", 0.04 ] ])
-                  "the every-order rule stays on the same odds"
-
-              Expect.isFalse
                   (PartyMove.left [ odds [ "YES", 0.8; "NO", 0.2 ]; odds [ "YES", 0.5; "NO", 0.5 ] ])
                   "mean 0.65"
 

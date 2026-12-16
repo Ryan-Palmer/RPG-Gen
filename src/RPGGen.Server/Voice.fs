@@ -17,12 +17,6 @@ open FSharp.Control
 open Giraffe
 open RPGGen.Engine
 
-/// When a page is read aloud: as its narration streams, the picture drawn after (the default), or after its picture
-/// (PLAN's measured layout). The GPU never holds the voice and the image model at once either way (quietWhile).
-type Order =
-    | SpeakFirst
-    | DrawFirst
-
 // ---------- The relay: browsers listening on /api/voice ----------
 
 /// What a browser is sent: JSON for each sentence begun and each page saved, dropped or left silent, and the PCM
@@ -104,7 +98,6 @@ type Voice =
             /// One GPU lane for the voice and the pictures: a sentence is spoken, or a picture drawn, never both at once
             /// (PLAN, VRAM: the voice unparked while FLUX.3 draws is over the ceiling).
             Lane: SemaphoreSlim
-            Order: Order
             /// The most a park may take before the picture is drawn regardless.
             ParkLimit: TimeSpan
         }
@@ -116,19 +109,17 @@ let private queueRoom = 64
 /// real time, some 15 characters a second). Past it the page is left silent.
 let sentenceDeadline (text: string) = TimeSpan.FromSeconds(30.0 + 0.25 * float text.Length)
 
-let private newVoice (speaker: Speech.Speaker option) (order: Order) (relay: Relay) =
+let private newVoice (speaker: Speech.Speaker option) (relay: Relay) =
     { Speaker = speaker
       Jobs = Channel.CreateBounded<Job>(BoundedChannelOptions(queueRoom, FullMode = BoundedChannelFullMode.Wait))
       Relay = relay
       Lane = new SemaphoreSlim(1, 1)
-      Order = order
       ParkLimit = TimeSpan.FromSeconds 30.0 }
 
 /// No voice (`--voice off`): pages are stored and shown, and nothing is said.
-let silent () = newVoice None SpeakFirst (relay ())
+let silent () = newVoice None (relay ())
 
 let isOn (voice: Voice) = voice.Speaker.IsSome
-let order (voice: Voice) = voice.Order
 
 /// Speak one sentence into the page's recording, sending its sound to the listeners as it comes.
 let private say
@@ -310,10 +301,10 @@ let watch (log: string -> unit) (worker: Task<'result>) : Task =
                 eprintfn $"Voice: the voice's worker stopped: {error.Message}"
     }
 
-/// A voice speaking with `speaker`, in `order`, saving into `root`; `log` hears why a page was left silent. Its one
+/// A voice speaking with `speaker`, saving into `root`; `log` hears why a page was left silent. Its one
 /// worker runs for the server's life (`watch`ed).
-let start (speaker: Speech.Speaker) (order: Order) (root: Store.StoriesRoot) (log: string -> unit) =
-    let voice = newVoice (Some speaker) order (relay ())
+let start (speaker: Speech.Speaker) (root: Store.StoriesRoot) (log: string -> unit) =
+    let voice = newVoice (Some speaker) (relay ())
     work voice speaker root log |> watch log |> ignore
     voice
 
@@ -369,8 +360,9 @@ let private nothing =
       Speak = fun () -> Task.CompletedTask
       Drop = fun () -> Task.CompletedTask }
 
-/// The voice for page `page` of story `story`. Sentences go to the queue as they are cut (SpeakFirst) or once the page
-/// is stored (DrawFirst calls Speak after the picture).
+/// The voice for page `page` of story `story`. Sentences are cut as the narration streams and go to the queue once the
+/// page is stored: the server calls Speak after the page's picture (draw first; the GPU never holds the voice and the
+/// image model at once, quietWhile).
 let forPage (voice: Voice) (story: string) (page: int) : PageVoice =
     match voice.Speaker with
     | None -> nothing
@@ -386,32 +378,26 @@ let forPage (voice: Voice) (story: string) (page: int) : PageVoice =
             |> TaskSeq.ofList
             |> TaskSeq.iterAsync (fun job -> task { do! voice.Jobs.Writer.WriteAsync job })
 
-        // The page's sentences so far: the chunker, how many were queued, and those held back (DrawFirst).
+        // The page's sentences so far: the chunker, how many were queued, and those held back until the page is stored.
         let listening =
             heard.Reader.ReadAllAsync()
             |> TaskSeq.takeWhileInclusive (fun message -> message.IsDelta)
             |> TaskSeq.foldAsync
-                (fun (chunker: Speech.Chunker, queued: int, held: string list) message ->
+                (fun (chunker: Speech.Chunker, held: string list) message ->
                     task {
                         match message with
                         | Delta text ->
                             let chunker, sentences = Speech.feed chunker text
-
-                            match voice.Order with
-                            | SpeakFirst ->
-                                do! queue queued sentences
-                                return chunker, queued + sentences.Length, held
-                            | DrawFirst -> return chunker, queued, held @ sentences
+                            return chunker, held @ sentences
                         | Stored ->
-                            let rest = held @ Speech.flush chunker
-                            do! queue queued rest
+                            do! queue 0 (held @ Speech.flush chunker)
                             do! voice.Jobs.Writer.WriteAsync(Save(story, page, finished)).AsTask()
-                            return chunker, queued + rest.Length, []
+                            return chunker, []
                         | NotStored ->
                             do! voice.Jobs.Writer.WriteAsync(Forget(story, page, finished)).AsTask()
-                            return chunker, queued, []
+                            return chunker, []
                     })
-                (Speech.chunker, 0, [])
+                (Speech.chunker, [])
 
         // A listening that fails (never expected) still lets the page go.
         listening.ContinueWith(fun (listened: Task<_>) ->

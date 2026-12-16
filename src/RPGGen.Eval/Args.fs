@@ -80,23 +80,18 @@ let commands =
       spec
           [ "cast" ]
           []
-          [ set; "--ask", Switch; "--both", Switch; "--tiebreak", Switch; repeats; label ]
-          "[--set confirm] [--ask [--both | --tiebreak] [--repeats N]] [--label L]"
+          [ set; "--tiebreak", Switch; repeats; label ]
+          "[--set confirm] [--tiebreak [--repeats N]] [--label L]"
       spec
           [ "rulings" ]
           []
-          [ set; "--words", Switch; "--cure", Switch; "--probe", Switch; repeats; label ]
-          "[--set blind] [--words] [--cure] [--probe] [--repeats N] [--label L]"
+          [ set; "--words", Switch; "--probe", Switch; repeats; label ]
+          "[--set blind] [--words] [--probe] [--repeats N] [--label L]"
       spec
           [ "run" ]
           [ "<set>" ]
-          [ "--seeds", Count
-            label
-            "--no-worn-note", Switch
-            "--no-chronicle", Switch
-            "--notebook", Switch
-            "--difficulty", Text ]
-          "[--seeds N] [--label L] [--no-worn-note] [--no-chronicle] [--notebook] [--difficulty gentle|normal|hard]"
+          [ "--seeds", Count; label; "--no-notebook", Switch; "--difficulty", Text ]
+          "[--seeds N] [--label L] [--no-notebook] [--difficulty gentle|normal|hard]"
       spec [ "rescore" ] [ "<run>" ] [ out ] "[--out <file>]"
       spec [ "fight-orders-rescore" ] [ "<run>" ] [ out ] "[--out <file>]"
       spec [ "labelled-rescore" ] [ "<run>" ] [] ""

@@ -125,14 +125,16 @@ let tests =
               let odds (_: string) (question: string list -> string) _ =
                   task {
                       let text = question [ "YES"; "NO" ]
-                      asked.Enqueue text
+                      // The tiebreak asks again about a person the question and the name match disagree on.
+                      if not (text.Contains "better than anyone else here") then
+                          asked.Enqueue text
 
                       let yes = shownNames |> Set.exists (fun name -> text.Contains $"Is {name} in this picture?")
 
                       return [ Some(Map [ "YES", (if yes then 0.9 else 0.1); "NO", (if yes then 0.1 else 0.9) ]) ]
                   }
 
-              let! outcomes = PictureCast.run (PictureCast.asking Pipeline.QuestionOnly odds) cases 1
+              let! outcomes = PictureCast.run (PictureCast.asking odds) cases 1
               let people = cases |> List.sumBy _.Outside.Length
               Expect.equal asked.Count people "one call of the canned odds per person outside the party"
 
@@ -147,47 +149,6 @@ let tests =
 
               let summary = PictureCast.summarise outcomes
               Expect.equal summary.Repeats.Head.Natural.Missed 0 "every Shown person cast"
-          }
-
-          testTask "both: a question that says yes to everyone leaves only the people the shot names" {
-              let cases = items.Value |> List.map caseOf
-
-              let odds (_: string) (_: string list -> string) _ =
-                  task { return [ Some(Map [ "YES", 0.9; "NO", 0.1 ]) ] }
-
-              for case in cases do
-                  let! chosen, _ =
-                      Pipeline.castChoice
-                          Pipeline.Both
-                          odds
-                          case.World
-                          case.Shot
-                          System.Threading.CancellationToken.None
-
-                  Expect.equal chosen (Some(Illustrate.namedOutside case.World case.Shot)) (PictureCast.key case.Item)
-
-              let! outcomes = PictureCast.run (PictureCast.asking Pipeline.Both odds) cases 1
-              let summary = PictureCast.summarise outcomes
-              Expect.equal summary.Repeats.Head.Natural.Errors 3 "the name match's natural errors"
-              Expect.equal summary.Repeats.Head.Traps.Right 0 "the name match's traps"
-          }
-
-          testTask "both: a question that says no to everyone leaves nobody outside the party" {
-              let cases = items.Value |> List.map caseOf
-
-              let odds (_: string) (_: string list -> string) _ =
-                  task { return [ Some(Map [ "YES", 0.1; "NO", 0.9 ]) ] }
-
-              for case in cases do
-                  let! chosen, _ =
-                      Pipeline.castChoice
-                          Pipeline.Both
-                          odds
-                          case.World
-                          case.Shot
-                          System.Threading.CancellationToken.None
-
-                  Expect.equal chosen (Some []) (PictureCast.key case.Item)
           }
 
           testTask "tiebreak: asked only about disagreed people, with everyone else listed; its answer decides them" {
@@ -218,12 +179,7 @@ let tests =
                   let before = tiebreaks.Count
 
                   let! chosen, _ =
-                      Pipeline.castChoice
-                          Pipeline.Tiebreak
-                          (oddsFor case)
-                          case.World
-                          case.Shot
-                          System.Threading.CancellationToken.None
+                      Pipeline.castChoice (oddsFor case) case.World case.Shot System.Threading.CancellationToken.None
 
                   let disputed = case.Outside |> List.filter (fun character -> not (List.contains character.Id named))
 
@@ -260,13 +216,7 @@ let tests =
                   }
 
               for case in cases do
-                  let! chosen, _ =
-                      Pipeline.castChoice
-                          Pipeline.Tiebreak
-                          odds
-                          case.World
-                          case.Shot
-                          System.Threading.CancellationToken.None
+                  let! chosen, _ = Pipeline.castChoice odds case.World case.Shot System.Threading.CancellationToken.None
 
                   Expect.equal chosen (Some(case.Outside |> List.map _.Id)) (PictureCast.key case.Item)
           }
@@ -274,7 +224,7 @@ let tests =
           testTask "no odds: the page is unanswered and keeps the name match" {
               let cases = items.Value |> List.filter (PictureCast.isTrap >> not) |> List.map caseOf
               let odds (_: string) (_: string list -> string) _ = task { return [ None; None ] }
-              let! outcomes = PictureCast.run (PictureCast.asking Pipeline.QuestionOnly odds) cases 1
+              let! outcomes = PictureCast.run (PictureCast.asking odds) cases 1
               let summary = PictureCast.summarise outcomes
               Expect.equal summary.Repeats.Head.Natural.Unanswered 127 "all unanswered"
               Expect.equal summary.Repeats.Head.Natural.Errors 3 "the name match's errors"
