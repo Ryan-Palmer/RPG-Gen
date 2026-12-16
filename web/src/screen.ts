@@ -1,7 +1,7 @@
 // The DM screen (#212, docs/design/dm-screen.md): what the engine did on each page. The events in plain words, the
 // dice, the ops and what the rules did with them, and each stage's call with its time, its odds and its trace.
 // Read-only: nothing here changes the story. The DM's notebook is a spoiler, fetched only when the reader asks.
-import type { NotebookLine, PageScreen, ScreenCall, ScreenRejected } from "./api.js";
+import type { NotebookLine, PageScreen, ScreenCall, ScreenRejected, UnwrittenScreen } from "./api.js";
 import { el, svg } from "./dom.js";
 import { icons } from "./icons.js";
 
@@ -10,6 +10,8 @@ export interface ScreenState {
   storyId: string;
   pages?: PageScreen[];
   error?: string;
+  /** The latest run after the pages that wrote none (a failed turn): its calls are the diagnosis. */
+  unwritten?: UnwrittenScreen;
   /** The page a watched turn is writing: its calls as they come, then the page as stored. */
   live?: { number: number; calls: ScreenCall[]; page?: PageScreen };
   /** The reader asked for the spoilers: the notebook and the plot step's questions. */
@@ -162,6 +164,16 @@ function liveCard(live: NonNullable<ScreenState["live"]>): HTMLElement {
   );
 }
 
+/** A run that left no page: its calls, as far as they went. */
+function unwrittenCard(unwritten: UnwrittenScreen): HTMLElement {
+  return el(
+    "section",
+    { class: "screen-unwritten", "data-number": unwritten.Number },
+    el("h3", { text: `Page ${unwritten.Number}: a run that left no page (it failed, or the page was torn out)` }),
+    section("Calls", callsTable(unwritten.Calls)),
+  );
+}
+
 export function screenContent(screen: ScreenState | undefined, actions: ScreenActions): HTMLElement[] {
   const heading = el("h2", { class: "panel-title" }, svg(icons.eye, "panel-icon"), el("span", { text: "DM Screen" }));
   if (!screen) return [heading, el("p", { class: "panel-empty", text: "Open a story from the library first." })];
@@ -185,6 +197,7 @@ export function screenContent(screen: ScreenState | undefined, actions: ScreenAc
   return [
     ...head,
     ...(live ? [liveCard(live)] : []),
+    ...(!live && screen.unwritten ? [unwrittenCard(screen.unwritten)] : []),
     ...[...screen.pages]
       .reverse()
       .map((page) => pageCard(page, screen.open.get(page.Number) ?? page.Number === latest, notebookOf(page.Number), actions)),

@@ -430,13 +430,15 @@ async function loadScreen() {
     const { storyId, spoilers } = screen;
     screen.readAt = state.view?.Pages.length;
     try {
-        const [pages, notebooks] = await Promise.all([
+        const [read, notebooks] = await Promise.all([
             api.getScreen(storyId, spoilers),
             spoilers ? api.getNotebooks(storyId) : Promise.resolve(undefined),
         ]);
         if (state.screen !== screen || screen.spoilers !== spoilers)
             return;
+        const pages = read.Pages;
         screen.pages = pages;
+        screen.unwritten = read.Unwritten;
         screen.notebooks = notebooks;
         screen.error = undefined;
         // The live page is in the log now.

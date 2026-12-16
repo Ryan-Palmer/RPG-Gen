@@ -199,6 +199,14 @@ type PageScreen =
       Timings: Map<string, float>
       Calls: Call list }
 
+/// The latest run after the last stored page that left no page: a turn that failed, or a page torn out since.
+type Unwritten = { Number: int; Calls: Call list }
+
+/// The DM screen of a story: every page, oldest first, and the run after them that wrote nothing, if any.
+type StoryScreen =
+    { Pages: PageScreen list
+      Unwritten: Unwritten option }
+
 /// What the turn's stream carries beside the players' events when the DM screen asks (`Screen` events).
 type Screen =
     /// A span of the run, as it stops.
@@ -284,14 +292,24 @@ let ofPage (before: World) (page: Page) (calls: Call list) : PageScreen =
       Timings = page.Timings
       Calls = calls }
 
-/// Every page of a story on the screen, oldest first, each with its latest run's calls.
-let ofStory (spoilers: bool) (story: Store.Story) (lines: Store.CallLine list) : PageScreen list =
-    story.Pages
-    |> List.mapFold
-        (fun before page ->
-            ofPage before page (callsOf spoilers lines page.Number), Evolve.fold before (Evolve.pageEvents page))
-        Evolve.empty
-    |> fst
+/// Every page of a story on the screen, oldest first, each with its latest run's calls; and the latest run after them
+/// that left no page (its calls are the diagnosis of a failed turn).
+let ofStory (spoilers: bool) (story: Store.Story) (lines: Store.CallLine list) : StoryScreen =
+    let pages =
+        story.Pages
+        |> List.mapFold
+            (fun before page ->
+                ofPage before page (callsOf spoilers lines page.Number), Evolve.fold before (Evolve.pageEvents page))
+            Evolve.empty
+        |> fst
+
+    let next = story.Pages.Length
+
+    { Pages = pages
+      Unwritten =
+        match callsOf spoilers lines next with
+        | [] -> None
+        | calls -> Some { Number = next; Calls = calls } }
 
 /// The DM's notebook after each page that has one (#30): the spoiler, served only when the reader asks.
 let notebooks (story: Store.Story) =

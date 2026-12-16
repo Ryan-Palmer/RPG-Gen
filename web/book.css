@@ -1560,6 +1560,8 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .screen-tools { display: flex; justify-content: center; margin: 0 0 1em; }
 .screen-page, .screen-live { border-top: 1px solid rgba(43, 29, 20, 0.3); padding: 0.5em 0; }
 .screen-live { background: rgba(255, 246, 224, 0.55); padding: 0.5em 0.8em; }
+.screen-unwritten { border-top: 1px solid rgba(43, 29, 20, 0.3); padding: 0.5em 0.8em; background: rgba(181, 64, 44, 0.08); }
+.screen-unwritten h3 { margin: 0 0 0.4em; font-variant: small-caps; color: var(--vermilion); }
 .screen-live h3 { margin: 0 0 0.4em; font-variant: small-caps; color: var(--vermilion); }
 .screen-page > summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 0.3em 0.8em; align-items: baseline; }
 .screen-number { font-variant: small-caps; font-weight: bold; }

@@ -27,25 +27,17 @@ let deltas (narration: string) =
     |> Seq.map String.Concat
     |> Seq.toList
 
-/// A span as the real pipeline makes one (Telemetry.span), around `work`, with its tags: the DM screen (#212) records
-/// the fake engine's calls as it does the model's.
-let private spanned (name: string) (tags: (string * string) list) (work: unit -> Task<'result>) =
-    task {
-        use span = Telemetry.span name
-        tags |> List.iter (fun (key, value) -> span.Tag(key, value))
-        return! work ()
-    }
-
-/// The fake ruling question (#181), in both option orders, with canned odds: the DM screen shows them side by side.
+/// The fake ruling question (#181), in both option orders, with canned odds: the DM screen (#212) shows them side by
+/// side. The fake engine makes its spans as the real pipeline does (Telemetry.span), so the screen records its calls.
 let rulingOdds =
     [ "Does the climb drink the potion? Answer YES or NO.", "YES 0.08, NO 0.92"
       "Does the climb drink the potion? Answer NO or YES.", "NO 0.88, YES 0.12" ]
 
 let private askRuling () =
-    task {
-        for question, odds in rulingOdds do
-            do! spanned "rulingcheck" [ "rpggen.question", question; "rpggen.odds", odds ] (fun () -> Task.FromResult())
-    }
+    for question, odds in rulingOdds do
+        use span = Telemetry.span "rulingcheck"
+        span.Tag("rpggen.question", question)
+        span.Tag("rpggen.odds", odds)
 
 /// The story so far follows the canned log page for page (so the canned page's events apply cleanly).
 let private followsCanned (canned: Page list) (pages: Page list) =
@@ -209,15 +201,13 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
     let narrate (page: Page) (emit: Emit) (cancel: CancellationToken) =
         task {
             emit (Pipeline.Stage "narrating")
+            let narrating = Telemetry.span "narrate"
 
-            do!
-                spanned "narrate" [] (fun () ->
-                    task {
-                        for delta in deltas page.Narration do
-                            do! pause pauses.Delta cancel
-                            emit (Pipeline.NarrationDelta delta)
-                    })
+            for delta in deltas page.Narration do
+                do! pause pauses.Delta cancel
+                emit (Pipeline.NarrationDelta delta)
 
+            (narrating :> IDisposable).Dispose()
             emit (Pipeline.PageReady page)
             return Ok page
         }
@@ -233,62 +223,65 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
             Party = party } ]
       Opening =
         fun _ _ emit cancel ->
-            spanned "opening" [] (fun () ->
-                task {
-                    do! pause pauses.Interpret cancel
+            task {
+                use _opening = Telemetry.span "opening"
+                do! pause pauses.Interpret cancel
 
-                    return!
-                        narrate
-                            { canned.Head with
-                                Timings = canned.Head.Timings.Add("fake", 1.0) }
-                            emit
-                            cancel
-                })
+                return!
+                    narrate
+                        { canned.Head with
+                            Timings = canned.Head.Timings.Add("fake", 1.0) }
+                        emit
+                        cancel
+            }
       Turn =
         fun _ pages input emit cancel ->
-            spanned "turn" [ "rpggen.input", input ] (fun () ->
-                task {
-                    let world = Evolve.ofPages pages
+            task {
+                use turn = Telemetry.span "turn"
+                turn.Tag("rpggen.input", input)
+                let world = Evolve.ofPages pages
 
-                    // A slash command is parsed as in the real pipeline: refused with its reason (no page), or the
-                    // canned page carries the command's actions in place of the Interpreter's.
-                    match Commands.ofInput world input with
+                // A slash command is parsed as in the real pipeline: refused with its reason (no page), or the
+                // canned page carries the command's actions in place of the Interpreter's.
+                match Commands.ofInput world input with
+                | Some(Error reason) -> return Error reason
+                | command ->
+                    // The canned fight (#102): a turn that mentions wolves starts it, and each turn while it runs plays
+                    // the next round, with its own orders; any other turn is the next canned page.
+                    match FakeFight.next world pages.Length input with
                     | Some(Error reason) -> return Error reason
-                    | command ->
-                        // The canned fight (#102): a turn that mentions wolves starts it, and each turn while it runs plays
-                        // the next round, with its own orders; any other turn is the next canned page.
-                        match FakeFight.next world pages.Length input with
-                        | Some(Error reason) -> return Error reason
-                        | fight ->
-                            let page =
-                                match fight, command with
-                                | Some(Ok round), _ -> round
-                                | _, Some(Ok actions) ->
-                                    { nextPage canned pages input with
-                                        Actions = actions }
-                                | _ -> nextPage canned pages input
+                    | fight ->
+                        let page =
+                            match fight, command with
+                            | Some(Ok round), _ -> round
+                            | _, Some(Ok actions) ->
+                                { nextPage canned pages input with
+                                    Actions = actions }
+                            | _ -> nextPage canned pages input
 
-                            if command.IsNone then
-                                emit (Pipeline.Stage "interpreting")
-                                do! spanned "interpret" [] (fun () -> task { do! pause pauses.Interpret cancel })
-                                do! askRuling ()
+                        if command.IsNone then
+                            emit (Pipeline.Stage "interpreting")
+                            let interpreting = Telemetry.span "interpret"
+                            do! pause pauses.Interpret cancel
+                            (interpreting :> IDisposable).Dispose()
+                            askRuling ()
 
-                            // The dice lines name the round's wolves, which round 1's own events bring in.
-                            let named = if page.Round.IsSome then Evolve.fold world page.Events else world
+                        // The dice lines name the round's wolves, which round 1's own events bring in.
+                        let named = if page.Round.IsSome then Evolve.fold world page.Events else world
 
-                            emit (Pipeline.Interpreted page.Actions)
-                            emit (Pipeline.Stage "rolling")
-                            do! spanned "mechanics" [] (fun () -> task { do! pause pauses.Roll cancel })
-                            emit (Pipeline.Rolled(Prompts.rolls named page.Rolls))
-                            emit (Pipeline.Stage "resolving")
-
-                            do!
-                                spanned "resolve" [ "rpggen.beat", page.Beat ] (fun () ->
-                                    task { do! pause pauses.Resolve cancel })
-
-                            emit (Pipeline.Resolved(page.Beat, page.Summary, page.Rejected.Length, page.Shot))
-                            return! narrate page emit cancel
-                })
+                        emit (Pipeline.Interpreted page.Actions)
+                        emit (Pipeline.Stage "rolling")
+                        let rolling = Telemetry.span "mechanics"
+                        do! pause pauses.Roll cancel
+                        (rolling :> IDisposable).Dispose()
+                        emit (Pipeline.Rolled(Prompts.rolls named page.Rolls))
+                        emit (Pipeline.Stage "resolving")
+                        let resolving = Telemetry.span "resolve"
+                        do! pause pauses.Resolve cancel
+                        (resolving :> IDisposable).Dispose()
+                        emit (Pipeline.Resolved(page.Beat, page.Summary, page.Rejected.Length, page.Shot))
+                        return! narrate page emit cancel
+            }
       Suggest =
         fun _ cancel ->
             task {

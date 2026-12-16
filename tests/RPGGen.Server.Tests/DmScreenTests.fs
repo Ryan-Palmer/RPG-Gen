@@ -14,7 +14,7 @@ open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Server
 
-let private screens = DmScreen.ofStory false Fixture.story []
+let private screens = (DmScreen.ofStory false Fixture.story []).Pages
 
 let private line (number: int) (run: string) (stage: string) (started: int) : Store.CallLine =
     { Number = number
@@ -238,9 +238,9 @@ let recording =
                           Expect.equal screen.Response.StatusCode 200 "served"
 
                           let shown =
-                              Expect.wantOk (Json.deserialize<DmScreen.PageScreen list>(responseText screen)) "reads"
+                              Expect.wantOk (Json.deserialize<DmScreen.StoryScreen>(responseText screen)) "reads"
 
-                          let latest = List.last shown
+                          let latest = List.last shown.Pages
                           Expect.equal latest.Number (number + 1) "the latest page"
 
                           Expect.equal
@@ -248,4 +248,133 @@ let recording =
                               2
                               "both orders"
                       })
+          } ]
+
+[<Tests>]
+let spoilers =
+    testList
+        "dm screen spoilers"
+        [ testTask "the notebook and the plot step's questions reach the screen only when asked for" {
+              do!
+                  withStory "spoilers" (fun stories ->
+                      task {
+                          let mark = "spoiler-mark-212"
+                          let notebook, _ = Fixture.hiddenNotebook mark
+                          let last = Fixture.story.Pages.Length - 1
+                          Expect.isOk (Store.appendNotebook stories "spoilers" last notebook) "a notebook"
+
+                          for stage in DmScreen.spoilerStages do
+                              let plotted =
+                                  { line last "run" stage 5 with
+                                      Question = Some $"{mark} question"
+                                      Odds = Some $"{mark} odds" }
+
+                              Expect.isOk (Store.appendCall stories "spoilers" plotted) stage
+
+                          let services = services stories
+
+                          let read (query: string) =
+                              task {
+                                  let context = request "GET" query ""
+                                  let! _ = Program.screen services "spoilers" finish context
+                                  return responseText context
+                              }
+
+                          let! hidden = read ""
+                          Expect.isFalse (hidden.Contains mark) "nothing of the notebook without asking"
+                          Expect.stringContains hidden "\"Stage\":\"cluecheck\"" "the plot step's calls are listed"
+                          let! asked = read "?notebook=1"
+                          Expect.stringContains asked $"{mark} question" "their questions when asked"
+
+                          let notebooks = request "GET" "" ""
+                          let! _ = Program.screenNotebook services "spoilers" finish notebooks
+
+                          Expect.stringContains
+                              (responseText notebooks)
+                              $"{mark}-truth"
+                              "the notebook on its own route"
+
+                          // The players' view never carries the calls.
+                          let view = request "GET" "" ""
+                          let! _ = Program.getStory services "spoilers" finish view
+                          Expect.isFalse ((responseText view).Contains mark) "not in the story view"
+                      })
+          }
+
+          test "a run that wrote no page is shown after the pages, until a later run writes it" {
+              let next = Fixture.story.Pages.Length
+              let failed = [ line next "failed" "interpret" 1; line next "failed" "resolve" 2 ]
+              let screen = DmScreen.ofStory false Fixture.story failed
+              let unwritten = Expect.wantSome screen.Unwritten "the failed run"
+              Expect.equal unwritten.Number next "after the last page"
+              Expect.equal (unwritten.Calls |> List.map _.Stage) [ "interpret"; "resolve" ] "its calls"
+              Expect.isNone (DmScreen.ofStory false Fixture.story []).Unwritten "none without one"
+          } ]
+
+/// The real pipeline's spans (the compass cassette, no GPU): stage names and a side question's odds in each order.
+[<Tests>]
+let replayed =
+    testSequenced
+    <| testList
+        "dm screen replayed"
+        [ testTask "the real pipeline's spans are recorded with their questions and odds" {
+              let root = Path.Combine(Path.GetTempPath(), $"rpggen-screen-{Guid.NewGuid():N}")
+              let stories = Store.StoriesRoot root
+
+              let header: StoryHeader =
+                  { LogVersion = Store.currentLogVersion
+                    Id = "replay"
+                    Title = "replay"
+                    Seed = 42UL
+                    Created = DateTimeOffset.UnixEpoch
+                    Parent = None
+                    Style = None
+                    Difficulty = None }
+
+              try
+                  do!
+                      task {
+                          Expect.isOk (Store.create stories header) "created"
+                          use _listening = DmScreen.listen stories ignore
+
+                          let cassette =
+                              Path.Combine(Program.repoRoot, "tests", "RPGGen.Engine.Tests", "cassettes", "compass")
+
+                          use http = Cassette.httpClient (Cassette.Replay cassette)
+                          let engine = Pipeline.create http Llm.defaults
+                          let ct = Threading.CancellationToken.None
+
+                          let! opening =
+                              DmScreen.underPage "replay" 0 None (fun () ->
+                                  Pipeline.opening engine Samples.compass ignore ct)
+
+                          let first = Expect.wantOk opening "the opening replays"
+
+                          let! turn =
+                              DmScreen.underPage "replay" 1 None (fun () ->
+                                  Pipeline.turn engine header [ first ] Samples.smokeScript.Head ignore ct)
+
+                          Expect.isOk turn "the turn replays"
+                          let lines = Store.recordedCalls stories "replay"
+                          let stages = lines |> List.filter (fun line -> line.Number = 1) |> List.map _.Stage
+
+                          Expect.containsAll
+                              stages
+                              [ "turn"; "interpret"; "resolve"; "narrate"; "castcheck" ]
+                              "the stages"
+
+                          Expect.contains (lines |> List.map _.Stage) "opening" "the opening's"
+
+                          let cast = lines |> List.filter (fun line -> line.Stage = "castcheck")
+                          Expect.isGreaterThanOrEqual cast.Length 2 "the cast question in both orders"
+
+                          Expect.all
+                              cast
+                              (fun line -> line.Question.IsSome && line.Odds.IsSome)
+                              "each with its question and odds"
+                      }
+
+              finally
+                  if Directory.Exists root then
+                      Directory.Delete(root, true)
           } ]

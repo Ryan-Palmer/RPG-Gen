@@ -9,7 +9,7 @@ diagnosis, like Holly's monitor (`I:\Repos\Holly\app\monitor.py`). It is **read-
 | Item | Words on the screen | Source |
 |---|---|---|
 | What the player wrote | the input | `Page.Input` |
-| Actions | each actor's intent and kind (`Check Athletics, Hard`) | `Page.Actions` |
+| Actions | each actor's name, intent and kind (the kind as its JSON) | `Page.Actions` |
 | Dice | one line per roll, as the Resolver reads them | `Page.Rolls` through `Prompts.rolls` |
 | Refused orders | who, and the reason | `RollResult.Refused` in `Page.Rolls` |
 | Ops | each op asked for (JSON, short) | `Page.Requested` |
@@ -51,13 +51,19 @@ cases and drops repeats, which is wrong for diagnosis.
 The turn's and the opening's SSE stream get one new event kind, `Screen`, only when the request asks for it
 (`?screen=1`, which the page adds while the DM screen tab is open). Its data is one of:
 
-- `Call`: a call line, as each span stops (interpret, each side question in each order, resolve, repair, narrate,
+- `Called`: a call line, as each span stops (interpret, each side question in each order, resolve, repair, narrate,
   then the picture's, the chronicle's and the plot step's).
 - `PageShown`: the page's screen (every row of the table but the calls and the notebook), built from the page as
   stored, before `StoryView.eventForPlayers` strips it.
 
 The page's committed events arrive at `PageShown`, not one by one mid-turn: they are decided together at commit.
 After the stream ends the tab reloads the page from the log, which brings the notebook the plot step wrote.
+
+## Runs that left no page
+
+A turn that fails writes no page, but its spans are recorded under the page number it was writing. The screen shows
+the latest such run after the last page as its own card ("a run that left no page"), with its calls as far as they
+went: the main diagnosis case. A page torn out leaves its run there too, until a later run writes that page again.
 
 ## Spoilers
 
@@ -84,7 +90,13 @@ through `Telemetry.span`, so the listener, `calls.jsonl` and the live stream run
 Playwright can test the tab without the GPU. The canned log (`tests/fixtures/silver-compass`) has rejections, repairs
 and a refused order.
 
-## Not in this change
+## Limits
 
-- The model's prompts and replies (the GenAI spans): the trace link opens them.
+- Calls exist only for pages the Server wrote after this change: eval runs (`RPGGen.Eval`) and older stories show none.
+- The model's prompts and replies (the GenAI spans, which the issue comment asks for) are reached only through the
+  trace link, while the dashboard holds the trace.
+- A page's committed events arrive with `PageShown`, after the narration, not one by one at commit.
+- The page asks for `Screen` events on turns only; an opening's spans are recorded and read from the log.
+- Recording is a flushed append per span on the thread that ends it (a few milliseconds a span); a single writer
+  could take it off the turn if that ever shows in the stage times.
 - The story arc (#211): it goes under the same toggle when it exists.

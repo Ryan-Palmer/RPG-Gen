@@ -65,6 +65,10 @@ function pageCard(page, open, notebook, actions) {
 function liveCard(live) {
     return el("section", { class: "screen-live", "data-number": live.number }, el("h3", { text: `Page ${live.number}: being written` }), ...(live.page ? pageBody({ ...live.page, Calls: live.calls }, undefined) : [section("Calls", callsTable(live.calls))]));
 }
+/** A run that left no page: its calls, as far as they went. */
+function unwrittenCard(unwritten) {
+    return el("section", { class: "screen-unwritten", "data-number": unwritten.Number }, el("h3", { text: `Page ${unwritten.Number}: a run that left no page (it failed, or the page was torn out)` }), section("Calls", callsTable(unwritten.Calls)));
+}
 export function screenContent(screen, actions) {
     const heading = el("h2", { class: "panel-title" }, svg(icons.eye, "panel-icon"), el("span", { text: "DM Screen" }));
     if (!screen)
@@ -91,6 +95,7 @@ export function screenContent(screen, actions) {
     return [
         ...head,
         ...(live ? [liveCard(live)] : []),
+        ...(!live && screen.unwritten ? [unwrittenCard(screen.unwritten)] : []),
         ...[...screen.pages]
             .reverse()
             .map((page) => pageCard(page, screen.open.get(page.Number) ?? page.Number === latest, notebookOf(page.Number), actions)),

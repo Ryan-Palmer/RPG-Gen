@@ -324,6 +324,18 @@ export interface PageScreen {
   Calls: ScreenCall[];
 }
 
+/** A run after the last page that left none: a failed turn, or a page torn out since. */
+export interface UnwrittenScreen {
+  Number: number;
+  Calls: ScreenCall[];
+}
+
+/** The DM screen of a story: every page, oldest first, and the run after them that wrote nothing, if any. */
+export interface StoryScreen {
+  Pages: PageScreen[];
+  Unwritten?: UnwrittenScreen;
+}
+
 export type ScreenEvent = { Called: ScreenCall } | { PageShown: PageScreen };
 
 /** The DM's notebook after a page (#30): a spoiler, fetched only when the reader asks. */
@@ -334,7 +346,7 @@ export interface NotebookLine {
 
 /** Every page on the DM screen; the plot step's questions only with `spoilers`. */
 export const getScreen = (id: string, spoilers: boolean) =>
-  getJson<PageScreen[]>(`/api/stories/${encodeURIComponent(id)}/screen${spoilers ? "?notebook=1" : ""}`);
+  getJson<StoryScreen>(`/api/stories/${encodeURIComponent(id)}/screen${spoilers ? "?notebook=1" : ""}`);
 
 export const getNotebooks = (id: string) =>
   getJson<NotebookLine[]>(`/api/stories/${encodeURIComponent(id)}/screen/notebook`);
