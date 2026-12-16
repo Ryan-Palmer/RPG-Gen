@@ -821,6 +821,10 @@ let leftQuestion (here: string) (input: string) (beat: string) (order: string li
         [ yield $"The party was at: {here}"
           yield $"The player wrote: {input}"
           yield $"What happened: {beat}"
+          // #188 change 1: Gemma answered NO for going into a building beside here and split on following toward a
+          // named place (docs/design/party-move.md section 9).
+          yield
+              $"Going inside a building or room beside {here} counts as leaving {here}. So does setting off toward another place, or following someone or something toward it."
           yield $"By the end of this, has the whole party left {here}?"
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield answerLine order ]

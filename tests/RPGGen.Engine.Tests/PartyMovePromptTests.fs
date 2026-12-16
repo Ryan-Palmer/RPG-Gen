@@ -25,10 +25,16 @@ let tests =
               let question = Prompts.leftQuestion "The Cliff Foot" "We go." "They go." [ "NO"; "YES" ]
               let lines = question.Split('\n')
               Expect.equal lines[0] "The party was at: The Cliff Foot" "the place first"
-              Expect.equal lines[3] "By the end of this, has the whole party left The Cliff Foot?" "the question"
-              Expect.equal lines[4] "NO: the party is still at The Cliff Foot" "order kept"
-              Expect.equal lines[5] "YES: the whole party has left The Cliff Foot" "YES second here"
-              Expect.equal lines[6] "Answer with one word: NO, YES." "the words"
+
+              Expect.equal
+                  lines[3]
+                  "Going inside a building or room beside The Cliff Foot counts as leaving The Cliff Foot. So does setting off toward another place, or following someone or something toward it."
+                  "entering next door and following toward a place count (#188)"
+
+              Expect.equal lines[4] "By the end of this, has the whole party left The Cliff Foot?" "the question"
+              Expect.equal lines[5] "NO: the party is still at The Cliff Foot" "order kept"
+              Expect.equal lines[6] "YES: the whole party has left The Cliff Foot" "YES second here"
+              Expect.equal lines[7] "Answer with one word: NO, YES." "the words"
 
               Expect.stringContains
                   Prompts.moveRule
