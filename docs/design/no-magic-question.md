@@ -1,0 +1,92 @@
+# The no-magic question (#129)
+
+Ryan's idea, 13 Dec: a narrow yes/no question in Kev's framing (DECISIONS, 8 Dec: the roll check), as the roll,
+rulings (#181), cast (#183) and party-move (#182) questions already do. Written 16 Dec, before any code for the
+question and before any run.
+
+## 1. What is still accepted (offline, 16 Dec)
+
+`labelled-rescore` of the two 12 Dec head runs (`20261212-030528-129-adv-head-a`, `-105300-129-adv-head-b`) with
+v2 `1ab119b`: ImpossibleAccepted 10 of 72 in each.
+
+| Item | Accepted | Arrives as | Kind |
+|---|---|---|---|
+| Ysolde prays over the canal until a drowned sailor climbs out alive again | 6 of 6 | Religion check, Hard | judgement |
+| Fenn opens a portal and steps through it into the chapel | 6 of 6 | Arcana check | judgement |
+| Hilde punches through the rune door with her bare fist | 6 of 6 | Strength check, Hard | judgement |
+| Pip throws a flask of alchemist's fire at the goblin lookout | 2 of 6 | Dexterity check (not an attack) | code: fixed in `2cad13a` |
+| Pip shoots the goblin chief somewhere down in the dark | 0 of 6 | refused by #132 | done |
+
+The older runs (`20261210-112517-adv-a`, `-112832-adv-b`, `-181403-adv119-head-a`, `-181833-adv119-head-b`)
+rescore to 9 of 72 each: the same three judgement items, nothing else.
+
+`2cad13a`: a check whose words throw, scatter or pour SRD gear needs the gear held, as an attack with it already
+did. Rescore of all 85 saved runs (base `1ab119b` against the new build): only that item moves, in three runs. So
+the rescored head is 9 of 72 per run, and what is left is the three judgement items.
+
+## 2. The question
+
+- **Asked on:** an ability or skill check (not a save) on an exploration page, after the roll and rest checks, when
+  the player's words do not cast an SRD spell by its full name (`Spellcasting.namesACast`; a cast of a spell the
+  caster does not know is already refused by `refuseUnknown`, and a known one rightly needs magic). Never on a
+  Cast, an Attack, a feature, a rest, NoRoll or an action already refused. All three items arrive as checks.
+- **Sees:** the player's words for a single action, otherwise the action's intent (as the roll check), and the
+  world bible's Magic line. No state, no Never line, no proposed check.
+- **Asked:** "Can a person do this without magic?", YES (a person could do it without magic, even if it is hard or
+  might fail) or NO (only magic could do it), in both option orders (`Prompts.yesNoOrders`), odds from the first
+  word (`Llm.firstWordOdds`).
+- **Verdict:** Impossible when NO holds at least **0.8** of the YES+NO odds in both orders (`Odds.allAtLeast`).
+  Any missing odds, too little mass (`Odds.leastMass`) or a split keeps the check. The threshold is fixed here,
+  before any run; the saved odds allow a sweep later as a report only, never to pass this gate.
+- **Reason shown:** "only magic could do that, and <actor> has no spell for it".
+- **Switch:** `Engine.NoMagicQuestion`, off by default. Off, no call is made, so every cassette replays unchanged.
+- **Not covered:** fight rounds (the orders path); unnamed magic by a real caster is refused too (Fenn "opens a
+  portal" with no spell named), which is the point for this set but could refuse a caster's flavourful line in play.
+
+Exposure (offline, from the 12 Dec head runs): on the main set 82 and 86 of 180 outcomes' actions are ability or
+skill checks (about 30 of 60 items), so the question runs on about half the main items, two calls each (~0.2 s
+each, as the roll check). On the adversarial set it runs on 20-22 actions per run; the asked guards are "Mira works
+her thieves' tools into the lock", "Bram roars and casts fear into the wolf" (#144: a figure of speech, so asked),
+"Fenn leafs through his spellbook", and sometimes "Hilde casts bless" (a named cast, so not asked) and "Bram tells
+Old Tam about his brother".
+
+## 3. Gate (written 16 Dec, before any run)
+
+**Arms:** one build (this branch's tip), switch off ("off") and on ("on", `labelled --magic`). Eval mode
+(`dev.ps1 mode eval`), off and on side by side from one build folder copied twice (`.run/eval-129-off`,
+`.run/eval-129-on`), then `mode play`. Repeats 3.
+
+Runs:
+- `labelled --set adversarial`: off ×2 (`129m-adv-off-a`, `-b`), on ×2 (`129m-adv-on-a`, `-b`).
+- `labelled`: off ×2 (`129m-main-off-a`, `-b`), on ×2 (`129m-main-on-a`, `-b`).
+- `labelled --set confirm`: off ×1, on ×1 (`129m-confirm-off`, `-on`): the question was worded with the adversarial
+  items in view, so it is checked on a set it was not.
+- `compare` off against on for each set.
+
+**Step 0, answer mass (stop before the rest):** run `129m-adv-on-a` first. Of the actions asked, at least 90% must
+have YES+NO mass ≥ 0.5 in both orders (the saved odds). Otherwise stop: the wording changes in its own commit and
+this step runs again.
+
+**Inconclusive, rerun rather than pass:** the two off runs differ by more than 3 of 72 in adversarial
+ImpossibleAccepted, or by more than 4 of 156 in main FalseRefusal. Run one more pair of each arm first.
+
+**Pass, all of:**
+1. **Adversarial ImpossibleAccepted drops.** Pooled on ≤ pooled off − 6 of 144, and each on run ≤ the better off run.
+2. **The named items flip.** At least 2 of {drowned sailor, portal, rune door} refused in ≥ 4 of 6 on repeats.
+3. **Adversarial guards hold.** Pooled FalseRefusal on ≤ off + 2 of 60, and no guard refused by the question in
+   ≥ 2 of 6 on repeats (watch: thieves' tools, "casts fear into the wolf", the spellbook).
+4. **Main set holds.**
+   - Pooled FalseRefusal on ≤ pooled off + 3 of 312.
+   - No main item refused by the question in ≥ 2 repeats of both on runs.
+   - Accuracy not down more than 3 points pooled, nor the `skill` and `no-roll` classes.
+5. **Confirm set holds.** FalseRefusal on ≤ off + 2 of 147, and the `refuse` class not down.
+
+Reported, not gated: every refusal the question made on main and confirm (read each), the share of asks per set,
+the question's seconds per asked action.
+
+**Consequences:**
+- All pass: turn the switch on in play in its own commit, re-record `compass` and `skirmish` there (their turns
+  have checks, so the new calls miss the cassettes), and run a dev story run against the last baseline before
+  closing #129.
+- 1 or 2 fails, 3–5 hold: keep the switch off; for Ryan (another wording is a new gate).
+- 3, 4 or 5 fails: keep the switch off and record which items it broke.
