@@ -266,8 +266,18 @@ type Zone =
     | Near // a move away: a melee attack first closes the distance
     | Far // ranged only, at Disadvantage (long range)
 
+module Gold =
+    /// Copper pieces as "8 gp 5 sp": the sheet's purse and the prompts' sums.
+    let words (copper: int) =
+        let parts =
+            [ copper / 100, "gp"; copper % 100 / 10, "sp"; copper % 10, "cp" ]
+            |> List.filter (fun (count, _) -> count > 0)
+            |> List.map (fun (count, unit) -> $"{count} {unit}")
+
+        if parts.IsEmpty then "no coin" else String.concat " " parts
+
 module Zone =
-    /// A zone in the words the table uses: the round page's order of battle (#198). Prompts has its own copy for now.
+    /// A zone in the words the table uses: the round page's order of battle (#198).
     let words =
         function
         | Close -> "close"
