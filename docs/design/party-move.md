@@ -624,3 +624,31 @@ Next: the dev run (mark 5), eval mode, head2 against new side by side, `run dev 
 redesign) plus 176d23c (change 2), without change 3 (`.run/eval-r1c2-188`). Head is `.run/eval-head2-188`. Mark 5
 applies as written, and change 2's dev mark (section 11, change 2 mark 3: every Enter the where question made is read
 against its beat) applies too. This is the only check of the two together.
+
+### Round 1 dev, eval mode side by side (redesign plus change 2)
+
+Runs (`evals/runs/20261216-*`): `190103-188r1-dev-head` (`.run/eval-head2-188`) and `190104-188r1-dev-new`
+(`.run/eval-r1c2-188`; its Engine DLL holds the two questions and change 2's line, not change 1's). Gemma back in play
+mode after.
+
+| Dev (3 seeds) | Head | New | Mark |
+|---|---|---|---|
+| Pages | 286 | 288 | |
+| TurnFailures / invariant violations | 0 / 0 | 0 / 0 | Pass |
+| Repair | 15.4% | 14.2% | Pass (at most head + 4.1) |
+| First-op rejection | 10.2% | 8.4% | Pass (at most head + 1.5) |
+| Pages asked / party moved | 17 / 1 | 29 / 3 | |
+| Seconds p50 / p95 (questions) | 0.26 / 1.45 | 0.25 / 1.97 | |
+
+**Mark 5 passes: 1 wrong move of 3 (more than 1 fails).**
+- bell-trouble s1 p4 and s2 p4, ENTER The Black Canal: both members are in the water at the end. Right.
+- compass-shore s3 p1, ENTER The Old Ferry Landing on "We walk along the shore path toward the old ferry landing."
+  The beat ("The party trudges along the narrow shingle path ... making the walk to the landing feel longer than it
+  is") does not say they got there. Leaving was right; the destination should be NEW. This is the section 10 shape
+  that change 2's line targets, so change 2 does not fix it every time. Here the beat is borderline.
+
+Head's one move (compass-woods s3 p12, The Shingle Path on "In the morning we head back toward the beach") is a
+whole-party move toward the beach.
+
+Summary for merging: the redesign (5388105) plus change 2 (176d23c), without change 1 (reverted) and without change 3
+(dropped). The skirmish cassette must be re-recorded on merge, because its left-question requests no longer match.
