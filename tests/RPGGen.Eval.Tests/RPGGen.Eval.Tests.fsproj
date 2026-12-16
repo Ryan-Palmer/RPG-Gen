@@ -6,6 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="Capture.fs" />
     <Compile Include="RunnerTests.fs" />
     <Compile Include="RecreationTests.fs" />
     <Compile Include="ModelGuardTests.fs" />
@@ -41,6 +42,7 @@
     <Compile Include="BuildStampTests.fs" />
     <Compile Include="RunsRootTests.fs" />
     <Compile Include="ResolverSetTests.fs" />
+    <Compile Include="CompareTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 
