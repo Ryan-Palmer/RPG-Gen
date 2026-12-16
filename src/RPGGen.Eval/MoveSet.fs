@@ -46,7 +46,8 @@ let setName =
     function
     | None -> Ok "moves"
     | Some "blind" -> Ok "moves-blind"
-    | Some other -> Error $"unknown move set '{other}' (blind)"
+    | Some "confirm" -> Ok "moves-confirm"
+    | Some other -> Error $"unknown move set '{other}' (blind, confirm)"
 
 /// The question as the app would ask it for this item (the place id is not used by the questions).
 let question (item: Item) : PartyMove.Question =

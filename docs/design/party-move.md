@@ -294,3 +294,99 @@ Step 2's marks pass; step 1 failed (section 9) and Ryan overrode it. His reason 
 moves; on dev it added 2, and 1 of them was wrong: the where question entered a place the party was only walking toward.
 With section 9's misses (adjacent buildings, following toward a named place) it is a partial fix for moves. Merging is
 Ryan's call.
+
+## 11. #188: three changes, each with its own A/B (marks written 16 Dec, before any run)
+
+Branch `claude/party-move-188`. Its first commit (this section, the confirm set and `moves --set confirm`) changes no
+request; each change is then one commit that applies alone on top of it (they touch different functions). So each A/B
+is head = v2 plus the first commit, new = head plus that one change, built side by side as in docs/evals.md "Eval mode"
+(or merge the first commit to v2 and use the v2 tip as head). Suggested order: change 1 first (changes 2 and 3 pay off
+mostly through it), then 2 and 3 on top of whichever merged.
+
+Marks name item ids the run summaries do not group; they are tallied from each run's `outcomes.jsonl` (items by the
+majority of their 3 repeats). **Ceiling rule** for every "above head" mark: if head is within 1 item of the set's
+ceiling on those items, the set does not discriminate, and the mark is reported as not measured, not failed; the change
+is then judged on its other marks.
+
+| Change | Commit (subject) | What |
+|---|---|---|
+| 1 | "the left question counts going inside next door and following toward a place" | `Prompts.leftQuestion` gains one line: going inside a building or room beside here counts as leaving it, and so does setting off toward another place or following someone or something toward it. `moveRule` (also the where question's system prompt) is unchanged. |
+| 2 | "the where question picks a made place only once the party got there" | `Prompts.whereQuestion` gains one line: choose a place only if what happened says the party got there; still on its way is NEW. |
+| 3 | "a member's dropped MoveCharacter to here also asks" | `PartyMove.question` also asks when `shapeMoves` drops a party member's `MoveCharacter` to here (before, only a dropped `MoveParty`). NEW puts the new place where the first such move stood. |
+
+**New frozen set** (`evals/labelled/moves-confirm.json`, `moves --set confirm`, its own commit): 46 items written by a
+subagent that never opened the repository and was not shown the questions, the new wording or the section 9 misses
+(but its brief, written by the author of change 1, describes the shapes in words close to change 1's line: "a building,
+room", "follows someone or something toward a named place"; so, as section 8 said of the blind set, it is not
+independent of the wording and favours it);
+a second subagent relabelled every item blind, and the two it marked unclear (c21, c42) were dropped. Shapes: going
+inside a building next to here (c01-c10: 7 enter, 3 new with no place made), its near stays (c11-c18), following toward
+a named place (c19-c28 less c21: 4 new on the way, 5 enter), its near stays (c29-c36), leaving for a named place and
+ending on the way or there (c37-c48 less c42: 5 new, 6 enter). The diagnosed items (b24, b26, h30, h43, d030, d031,
+d052, d092) are now tuning evidence: reported, never gating. As in section 8, marks count items by the majority of
+their 3 repeats.
+
+### Change 1: the left question
+
+Runs (play mode, as section 9; head and new each): `moves --repeats 3`, `moves --set blind --repeats 3`,
+`moves --set confirm --repeats 3`. Then, only if those pass, eval mode side by side: `run dev --seeds 3`.
+
+1. Left recall on the confirm set's going-inside and following items (c01-c10, c19-c28: 19 items): new at least 15
+   of 19, and at least head + 3 (ceiling rule applies).
+2. False moves (a stay item moved): confirm at most 1 of 16 and not above head; harvested at most 2 of 72; blind at
+   most 1 of 16 (section 8's levels). The near stays (c11-c18, c29-c36; blind b04, b06, b07, b09) are the ones that
+   discriminate.
+3. No loss elsewhere: left recall on the confirm set's shape 5 (c37-c48 less c42: 11 items) and on the blind set's
+   other move items not below head's by more than 1 item.
+4. Dev: no TurnFailure from a `movecheck` or `newplace` call; no invariant violation; repair at most head + 4.1 points,
+   first-op rejection at most head + 1.5 (section 5's spreads, still thin). Every page the question moved is read
+   against its beat; more than 1 wrong move fails.
+
+Report, not gated: the diagnosed items' YES shares in both orders, flips, least mass (step 0's rule: under half the
+mass in any order is reported and stops the change), seconds p50/p95.
+
+Offline: the skirmish cassette holds two left-question requests ("We keep fighting.", NO at ~1.0 in both orders); with
+change 1 they no longer match, the miss is caught as no odds, the choice is STAY as recorded, and the Engine tests
+pass. Re-record the skirmish cassette on the GPU if change 1 merges.
+
+### Change 2: the where question
+
+The where question is asked only after a YES with places made, so head and new ask it on the same items (their left
+questions are the same); marks count those items. Runs (play mode, head and new): `moves --set confirm --repeats 3`,
+`moves --set blind --repeats 3`, `moves --repeats 3`; then eval mode side by side: `run dev --seeds 3`.
+
+1. On-the-way items with a place made (confirm c19, c20, c22, c23, c37-c41; blind b29-b32) where the where question was
+   asked in both arms: new right (NEW) on at least 80%, and on more items than head (ceiling rule applies).
+2. Enter items (confirm 18, blind 6) asked in both arms: new loses at most 1 item against head, and is right on at least
+   80%.
+3. Dev: as change 1's mark 4; every Enter the question made is read (the compass-shore s1 p1 shape is the target).
+   That page (`20261212-133212-182c-dev-new` compass-shore s1 p1, "We walk along the shore path toward the old ferry
+   landing.", two landings made) is the only observed failure; read its where question in both arms with a one-item
+   probe (reported, not gated).
+
+Reported: where flips and least mass, and how many of the 9 + 4 on-the-way items reached the question in each arm (if
+under 5 in total, the change is not measured and is reported so, to rerun after change 1).
+
+### Change 3: the trigger
+
+The move sets never run `PartyMove.question`, so both arms answer them alike; this change is measured end to end only.
+Runs (eval mode, side by side): `resolver-labelled --set confirm`, `resolver-labelled --repeats 3` (main),
+`run dev --seeds 3`.
+
+Offline (`spikes/party-move-188/members.fsx`, no model): on the six saved Resolver runs (182, 182c main and confirm)
+no answer is newly asked: the `not-moved` item ("Mira climbs toward the cave mouth") never writes a member move to
+here. On saved dev runs made with #182 wired, about 3 to 7 pages per 3-seed run are newly asked (approximate: pages
+are counted from timings, and a page inside a fight is not excluded) (about 1-2% of turn pages),
+mostly a member going ahead ("Pip scouts ahead a short way", "Mira moves quietly through the trees after him", "Pip
+tries to ride a mine cart") and "Bram follows her up". On the harvested set's d-items, the same shape, head's left
+question was YES on 1 of 5 move items and 0 of 30 stays (run `20261212-113144-182b-moves`), so alone this change adds
+few moves; with change 1 it adds more, and the marks below apply to whichever left question is merged.
+
+1. Dev: no TurnFailure from a `movecheck` or `newplace` call; no invariant violation; repair and first-op rejection
+   within section 5's spreads.
+2. Every page the question moved on a member's dropped move is read against its beat: more than 1 wrong move fails. A
+   move on a page where one member went ahead alone is wrong.
+3. Resolver main and confirm: labels on answers where the question was newly asked; a label lost on more than one
+   answer fails. `not-moved` 6 of 6.
+
+Report: newly asked pages per run (`movecheck` > 0 with no dropped `MoveParty` and no place made), seconds p50/p95.

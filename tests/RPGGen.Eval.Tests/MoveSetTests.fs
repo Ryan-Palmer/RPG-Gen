@@ -13,7 +13,7 @@ let tests =
     testList
         "move sets (#182)"
         [ test "the frozen sets load, every label parses and every entered place was made" {
-              for name in [ "moves"; "moves-blind" ] do
+              for name in [ "moves"; "moves-blind"; "moves-confirm" ] do
                   let items = set name
                   Expect.isNonEmpty items name
                   Expect.isEmpty (items |> List.collect MoveSet.problems) $"{name}: no problems"

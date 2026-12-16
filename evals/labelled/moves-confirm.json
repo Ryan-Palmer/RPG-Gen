@@ -1,0 +1,460 @@
+{
+ "about": "#188 confirm move set (16 Dec): 48 items written by a subagent that never opened the repository and was not shown the questions, their wording or the #182 misses, from a brief giving the labels' meaning and five shapes: going inside a building next to here (10), its near stays (8), following toward a named place (10), its near stays (8), and leaving for a named place and ending on the way or there (12). A second subagent relabelled every item blind; it marked c21 and c42 unclear (travel inside the area here names), and they were dropped: 46 items, 16 stay, 12 new, 18 enter. Written before any #188 run. Labels: stay | new | enter:<created name>. Frozen: change only in its own commit.",
+ "items": [
+  {
+   "id": "c01",
+   "here": "Market Square of Thornwick",
+   "input": "We duck into the apothecary on the corner.",
+   "beat": "The party pushes open the green door of the Gilded Mortar, an apothecary crowded against the edge of the square. Inside, jars of dried root line the shelves and an old woman looks up from her scales. The bell above the door jingles as the last of them steps in.",
+   "created": [
+    "Gilded Mortar"
+   ],
+   "label": "enter:Gilded Mortar"
+  },
+  {
+   "id": "c02",
+   "here": "Crossroads at Harrow Fen",
+   "input": "Is there somewhere to get out of the rain?",
+   "beat": "A squat inn named the Drowned Lantern stands at the crossroads, smoke curling from its chimney. Brannoc shoulders the door open and the whole company follows him in, shaking water from their cloaks beside the fire.",
+   "created": [
+    "Drowned Lantern"
+   ],
+   "label": "enter:Drowned Lantern"
+  },
+  {
+   "id": "c03",
+   "here": "Pilgrim's Road below Mount Esk",
+   "input": "Let's see what's inside that little shrine.",
+   "beat": "Beside the road sits a moss-covered shrine, the Chapel of Saint Orrin, no larger than a woodshed. One by one the adventurers bow under the low lintel and crowd inside, where a single candle still burns before a cracked statue.",
+   "created": [
+    "Chapel of Saint Orrin"
+   ],
+   "label": "enter:Chapel of Saint Orrin"
+  },
+  {
+   "id": "c04",
+   "here": "Hollow Creek Farm yard",
+   "input": "I want to search the barn.",
+   "beat": "The companions haul open the sagging doors of the Tamsin Barn and step together into the hay-scented dark. Pigeons scatter from the rafters as Lira's lantern sweeps across stacked crates.",
+   "created": [
+    "Tamsin Barn"
+   ],
+   "label": "enter:Tamsin Barn"
+  },
+  {
+   "id": "c05",
+   "here": "Foot of the Sorcerer's Spire",
+   "input": "We try the tower door.",
+   "beat": "The iron-bound door of the Ashen Tower swings inward at Wren's touch, groaning on its hinges. The party slips through together and finds itself at the bottom of a spiral stair, the door closing softly behind them.",
+   "created": [
+    "Ashen Tower"
+   ],
+   "label": "enter:Ashen Tower"
+  },
+  {
+   "id": "c06",
+   "here": "Cliffside path above Gullhaven",
+   "input": "Into the cave, quickly, before the storm hits.",
+   "beat": "A cave mouth gapes in the rock just beside the path; the locals call it the Weeping Grotto for the water that drips from its roof. The adventurers scramble inside moments before the rain comes down in sheets, huddling together on the damp stone floor.",
+   "created": [
+    "Weeping Grotto"
+   ],
+   "label": "enter:Weeping Grotto"
+  },
+  {
+   "id": "c07",
+   "here": "Tents of the Saffron Caravan",
+   "input": "We accept the merchant's invitation.",
+   "beat": "The merchant lifts the flap of his great striped pavilion, the Tent of Many Rugs, and ushers the party within. They settle on cushions among piles of carpets while a servant pours mint tea.",
+   "created": [
+    "Tent of Many Rugs"
+   ],
+   "label": "enter:Tent of Many Rugs"
+  },
+  {
+   "id": "c08",
+   "here": "Riverside lane in Millbrook",
+   "input": "We go into the mill.",
+   "beat": "The travelers step through the low doorway of the watermill beside the lane. Inside, the great wheel's axle turns with a steady creak, and flour dust hangs in the lamplight around them.",
+   "created": [],
+   "label": "new"
+  },
+  {
+   "id": "c09",
+   "here": "Ruined courtyard of Castle Vey",
+   "input": "Down the cellar steps.",
+   "beat": "Torin heaves up the trapdoor and the companions descend into the cellar beneath the courtyard, one after another. Cold air and the smell of old wine greet them as they gather at the bottom among broken casks.",
+   "created": [],
+   "label": "new"
+  },
+  {
+   "id": "c10",
+   "here": "Snowbound hamlet of Ketter",
+   "input": "Knock and ask if we can come in.",
+   "beat": "A woman answers the knock at the nearest cottage, takes one look at their frostbitten faces, and waves them in. The whole party crowds into her small kitchen, stamping snow from their boots by the hearth.",
+   "created": [],
+   "label": "new"
+  },
+  {
+   "id": "c11",
+   "here": "Lantern Street, Vossberg",
+   "input": "We go into the bookshop.",
+   "beat": "The party reaches the door of Quill & Candle, but a sign reads CLOSED and the latch will not budge. Merrin rattles it twice, then gives up, and the group stands on the cobbles in the drizzle.",
+   "created": [
+    "Quill & Candle"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "c12",
+   "here": "Edge of Briarwood village",
+   "input": "Peek through the window of the witch's hut.",
+   "beat": "The adventurers creep up to the crooked hut known as Granny Moth's Cottage and press their faces to the grimy glass. Inside, a cauldron bubbles over a fire, but no one is in sight. They stay crouched beneath the sill, whispering about what to do.",
+   "created": [
+    "Granny Moth's Cottage"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "c13",
+   "here": "Gates of the Ironhold",
+   "input": "We ask to enter the guild hall.",
+   "beat": "At the doors of the Hall of the Hammer, a stern dwarf guard bars their way. 'Members only,' he grunts, and he shuts the door in their faces. The party remains in the street outside.",
+   "created": [
+    "Hall of the Hammer"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "c14",
+   "here": "Docks of Saltmere",
+   "input": "Kael, sneak into the warehouse and look around.",
+   "beat": "Kael slips through a gap in the boards of the Brine Warehouse while the rest of the party waits by the stacked nets outside, watching for the harbor watch. A moment later they hear him moving quietly among the crates within.",
+   "created": [
+    "Brine Warehouse"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "c15",
+   "here": "Clearing in the Greywood",
+   "input": "Hello? Is anyone in the lodge?",
+   "beat": "Sela calls out toward the Hunter's Rest Lodge, a log house at the clearing's edge. A dog barks somewhere inside, but no one comes to the door, and the companions linger in the clearing, unsure whether to try again.",
+   "created": [
+    "Hunter's Rest Lodge"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "c16",
+   "here": "Temple district of Amarune",
+   "input": "We need to get into that vault.",
+   "beat": "The party gathers before the sealed door of the Moonsilver Vault. Dorrin works at the lock with his picks for a long while, but the mechanism defeats him, and the door stays firmly shut before them.",
+   "created": [
+    "Moonsilver Vault"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "c17",
+   "here": "Village green of Oakhurst",
+   "input": "Let's talk to the blacksmith.",
+   "beat": "The smith of the Red Anvil Forge steps out to meet them in his doorway, wiping soot from his hands. He answers their questions about the missing horses from the threshold, never inviting them in, while the party stands on the green before him.",
+   "created": [
+    "Red Anvil Forge"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "c18",
+   "here": "Mountain pass below Kestrel Peak",
+   "input": "We'll wait for the monks to open the gate.",
+   "beat": "The party sits down outside the gate of the Monastery of the Silent Bell as dusk falls. Hours pass with no answer to their knock, and the companions build a small fire against the wall to wait out the night.",
+   "created": [
+    "Monastery of the Silent Bell"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "c19",
+   "here": "Ferry landing at Dunmere",
+   "input": "We follow the boy.",
+   "beat": "The ragged boy beckons and darts up the riverbank, promising to lead them to the Crooked Willow, where his uncle keeps a boat. The party hurries after him along the muddy towpath, reeds hissing on either side, with the willow still nowhere in sight.",
+   "created": [
+    "Crooked Willow"
+   ],
+   "label": "new"
+  },
+  {
+   "id": "c20",
+   "here": "Ruins of Old Caradon",
+   "input": "Follow the tracks.",
+   "beat": "The wolf tracks lead north out of the ruins toward the Howling Barrow, an ancient burial mound the ranger has heard of. The companions trail them through the heather all afternoon, and night finds them camped on open moor with the barrow still miles ahead.",
+   "created": [
+    "Howling Barrow"
+   ],
+   "label": "new"
+  },
+  {
+   "id": "c22",
+   "here": "Hilltop camp near Fallowmere",
+   "input": "We go toward the singing.",
+   "beat": "Faint singing drifts up from the valley, and Ysolde recognizes the tune as one sung only at the Grove of Nine Stones. The party sets off down the slope after the sound, stumbling through bracken in the dark as the song grows slowly louder.",
+   "created": [
+    "Grove of Nine Stones"
+   ],
+   "label": "new"
+  },
+  {
+   "id": "c23",
+   "here": "Main gate of Highcastle",
+   "input": "We take the road the innkeeper told us about.",
+   "beat": "The innkeeper's directions point east, along the old trade road to Marrow Bridge. The company rides out through the gate and spends the day on the road, passing farm carts and milestones, and when they make camp the bridge is still a day's ride away.",
+   "created": [
+    "Marrow Bridge"
+   ],
+   "label": "new"
+  },
+  {
+   "id": "c24",
+   "here": "Fishing village of Corran",
+   "input": "We follow the old hermit.",
+   "beat": "The hermit leads them along the shingle and up a goat track to the Lighthouse of Brannagh, its lamp long dark. He unlocks the door and the whole party follows him into the round stone room at its base.",
+   "created": [
+    "Lighthouse of Brannagh"
+   ],
+   "label": "enter:Lighthouse of Brannagh"
+  },
+  {
+   "id": "c25",
+   "here": "Entrance of the Dunrock Mine",
+   "input": "Follow the glowing beetles.",
+   "beat": "The glowing beetles crawl deeper into the tunnels, and the adventurers follow their faint green light down a long shaft. At last the passage opens into a vast cavern the old miners' signs name the Glimmer Hall, and the party steps out onto its floor, gazing up at the shining ceiling.",
+   "created": [
+    "Glimmer Hall"
+   ],
+   "label": "enter:Glimmer Hall"
+  },
+  {
+   "id": "c26",
+   "here": "Wayside well on the Kingsroad",
+   "input": "Let's go find this Tower of Embers the stranger mentioned.",
+   "beat": "The stranger's directions prove good. By evening the companions reach the Tower of Embers on its lonely hill and climb the outer stair into its open hall, where a brazier still smoulders.",
+   "created": [
+    "Tower of Embers"
+   ],
+   "label": "enter:Tower of Embers"
+  },
+  {
+   "id": "c27",
+   "here": "Market of Ilsa Varn",
+   "input": "We follow the thief.",
+   "beat": "The cutpurse weaves through the stalls and ducks into a tavern called the Rusty Hook. The party presses after him through the door and into the smoky taproom, just in time to see him vanish up the back stairs.",
+   "created": [
+    "Rusty Hook"
+   ],
+   "label": "enter:Rusty Hook"
+  },
+  {
+   "id": "c28",
+   "here": "Dead forest of Morrow",
+   "input": "Follow the ghost-light.",
+   "beat": "The pale light drifts between the dead trees, and the party trails it for an hour until it sinks into the stones of a ruined chapel that an inscription names Saint Vela's Rest. The companions pass under the broken arch and stand together inside the roofless nave.",
+   "created": [
+    "Saint Vela's Rest"
+   ],
+   "label": "enter:Saint Vela's Rest"
+  },
+  {
+   "id": "c29",
+   "here": "Common room of the Wayfarer's Inn",
+   "input": "Where can we find the sage?",
+   "beat": "The barkeep tells them the sage lives at Owlstone Tower, two days north through the forest. The party thanks him and returns to their table to plan the journey over another round.",
+   "created": [
+    "Owlstone Tower"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "c30",
+   "here": "Harbor of Kelport",
+   "input": "Ask the sailors how to get to the island.",
+   "beat": "An old sailor spits and names the island: the Isle of Teeth, a day's sail west past the reefs. He sketches the course in the sand at their feet while the party listens on the quay.",
+   "created": [
+    "Isle of Teeth"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "c31",
+   "here": "Camp at the edge of the Sunken Marsh",
+   "input": "We'll head to the ruins tomorrow.",
+   "beat": "Over the fire the companions agree that at first light they will make for the Drowned Abbey, whose spires the guide pointed out across the marsh. For tonight they bank the fire and set watches around the camp.",
+   "created": [
+    "Drowned Abbey"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "c32",
+   "here": "Guardhouse of Fort Ember",
+   "input": "Send a runner to the duke.",
+   "beat": "The captain dispatches a young runner to Greymantle Keep with their message for the duke. The party watches him gallop off down the road, then settles in at the guardhouse to await a reply.",
+   "created": [
+    "Greymantle Keep"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "c33",
+   "here": "Bridge over the Silverrun",
+   "input": "Pip, go scout the mill ahead.",
+   "beat": "Pip nods and sprints ahead alone toward Halloway Mill, a black shape on the far bank. The others hold their position at the bridge, crossbows ready, watching until he disappears among the trees.",
+   "created": [
+    "Halloway Mill"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "c34",
+   "here": "North gate of Cindervale",
+   "input": "We set out for the Dragon's Maw.",
+   "beat": "The party makes for the gate, bound for the Dragon's Maw, but the guards lower their pikes: the road north is closed by order of the margrave. After a heated argument the companions turn back and stand fuming just inside the gate.",
+   "created": [
+    "Dragon's Maw"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "c35",
+   "here": "Library of the Azure College",
+   "input": "Look up where the lost crown might be.",
+   "beat": "In a crumbling atlas, Thessaly finds a note placing the lost crown in the Vault of Sorrows beneath the Ashfall Hills. The companions copy the passage carefully and stay bent over the reading table, debating the route.",
+   "created": [
+    "Vault of Sorrows",
+    "Ashfall Hills"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "c36",
+   "here": "Village square of Pennick",
+   "input": "We hire the guide to take us to the falls.",
+   "beat": "The guide agrees to take them to Silverthread Falls, but only after the harvest festival ends in three days. The party pays half his fee up front and remains in Pennick to wait.",
+   "created": [
+    "Silverthread Falls"
+   ],
+   "label": "stay"
+  },
+  {
+   "id": "c37",
+   "here": "Town of Edgerton",
+   "input": "We ride for Blackwater Keep.",
+   "beat": "The company saddles up and rides west along the river road toward Blackwater Keep. By nightfall they have covered twenty miles of empty country, and they make camp in a hollow with the keep's towers not yet in view.",
+   "created": [
+    "Blackwater Keep"
+   ],
+   "label": "new"
+  },
+  {
+   "id": "c38",
+   "here": "Port of Marisond",
+   "input": "Board the ship to Coral Reach.",
+   "beat": "The party boards a merchant cog that slips out of harbor on the evening tide, bound for Coral Reach. For two days they sail under grey skies, the coastline sliding past to starboard, with their destination still beyond the horizon.",
+   "created": [
+    "Coral Reach"
+   ],
+   "label": "new"
+  },
+  {
+   "id": "c39",
+   "here": "Ravine bottom in the Shattered Hills",
+   "input": "Climb toward the eagle's nest.",
+   "beat": "The companions begin the long climb up the cliff face toward the Eyrie of Kesh, a cluster of stone huts clinging near the summit. Hand over hand they ascend, and as the sun sets they are roped together on a narrow ledge halfway up.",
+   "created": [
+    "Eyrie of Kesh"
+   ],
+   "label": "new"
+  },
+  {
+   "id": "c40",
+   "here": "Underground lake in the Deepdark",
+   "input": "We take the raft across.",
+   "beat": "The adventurers push the raft off from the shore and pole across the black water toward a glimmer the dwarves call the Sunless Quay. Hours pass on the silent lake, and their torches show nothing but water on every side.",
+   "created": [
+    "Sunless Quay"
+   ],
+   "label": "new"
+  },
+  {
+   "id": "c41",
+   "here": "Elven glade of Lirath",
+   "input": "On to the city of Valmora.",
+   "beat": "The party bids farewell to the elves and sets off along the forest road toward Valmora. The trees thin into rolling farmland as they march, and dusk finds them on the high road, with the city's lights a faint glow far ahead.",
+   "created": [
+    "Valmora"
+   ],
+   "label": "new"
+  },
+  {
+   "id": "c43",
+   "here": "Coastal village of Ardh",
+   "input": "We sail to the Isle of Morra.",
+   "beat": "The fisherman's boat carries them across the strait in half a day. Its keel grinds onto the white sand of the Isle of Morra, and the party wades ashore beneath the island's standing stones.",
+   "created": [
+    "Isle of Morra"
+   ],
+   "label": "enter:Isle of Morra"
+  },
+  {
+   "id": "c44",
+   "here": "Farmstead of the Hallows",
+   "input": "We walk to Duncastle for supplies.",
+   "beat": "The road to Duncastle is short and dry. By noon the companions pass beneath its gate and find themselves in the bustling market streets inside the walls.",
+   "created": [
+    "Duncastle"
+   ],
+   "label": "enter:Duncastle"
+  },
+  {
+   "id": "c45",
+   "here": "Mouth of the Serpent Pass",
+   "input": "Through the pass to the Valley of Ash.",
+   "beat": "The party threads the narrow pass through the morning, rocks clattering beneath their boots. By midday the stone walls open out, and they descend onto the grey floor of the Valley of Ash, where nothing grows.",
+   "created": [
+    "Valley of Ash"
+   ],
+   "label": "enter:Valley of Ash"
+  },
+  {
+   "id": "c46",
+   "here": "Ruined watchtower on the moor",
+   "input": "We make for the monastery we saw from the tower.",
+   "beat": "The adventurers trek across the moor toward Saint Ardo's Priory, whose bell tower they spotted from the ruins. Before dark they arrive at its gate, and a monk lets them all into the cloister.",
+   "created": [
+    "Saint Ardo's Priory"
+   ],
+   "label": "enter:Saint Ardo's Priory"
+  },
+  {
+   "id": "c47",
+   "here": "Inn yard at Bellhaven",
+   "input": "Take the coach to the capital.",
+   "beat": "The coach rattles south for three days and at last rolls through the gates of Aurelion, the capital. The party climbs down stiffly in the great coaching yard at the city's heart.",
+   "created": [
+    "Aurelion"
+   ],
+   "label": "enter:Aurelion"
+  },
+  {
+   "id": "c48",
+   "here": "Frozen lake of Vindr",
+   "input": "We cross the ice to the far shore.",
+   "beat": "Testing every step, the companions edge across the groaning ice toward the hunting camp called Skarn's Hollow on the far shore. They reach it at dusk and gather inside its largest hide shelter, where a fire still smoulders.",
+   "created": [
+    "Skarn's Hollow"
+   ],
+   "label": "enter:Skarn's Hollow"
+  }
+ ]
+}
