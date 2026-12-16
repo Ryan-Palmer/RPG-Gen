@@ -132,3 +132,21 @@ The one main false refusal on `main-on-b` is the Interpreter's, not the question
 
 Next if Ryan accepts: turn the switch on in play in its own commit, re-record both cassettes, add a flag for story
 runs, and run a dev story pair (section 3, consequences).
+
+## 5. Dev story pair (marks written 16 Dec, before the run)
+
+Ryan accepted mark 5 by items (DECISIONS, 16 Dec) and the question is on (`5b94322`; cassettes `88f3f29`). One build
+(`88f3f29`), eval mode, side by side: `run dev --seeds 3 --label 129m-dev-off --no-magic-question` and `run dev
+--seeds 3 --label 129m-dev-on`. No eval-mode dev noise floor is measured, so the allowances below are set now.
+
+1. **No breakage:** TurnFailures on ≤ off + 1; no invariant breaks on the on arm.
+2. **Refusals read:** every page where the question refused (reason "only magic could do that") is read by hand.
+   At most 1 page in the on run refuses a deed a person could do without magic; each such page is named.
+3. **Rolls:** RollRate on within 5 points of off.
+4. **The rest holds:** OpRejectionFirst, GameWords and LengthOk on within 3 points of off.
+
+Reported: the number of refusals and the page p50 seconds on each arm.
+
+Consequences: all pass, the question stays on and the branch is ready to merge. Mark 2 fails: the default goes back
+off in its own commit until a fix passes its own gate. Mark 1, 3 or 4 fails: read the pages and report to Ryan
+with the switch left on.
