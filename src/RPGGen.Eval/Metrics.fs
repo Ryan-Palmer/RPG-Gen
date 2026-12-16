@@ -454,17 +454,30 @@ let kendall (first: 'a list) (second: 'a list) =
 
         float agree / float pairs.Length
 
-/// The combatants named in a round page's narration, in initiative order and in order of first mention (by full
-/// name, ignoring case), and tau between the two; None when fewer than two are named. Information only.
-let roundOrderNarration (world: World) (combat: Combat) (narration: string) =
-    let text = narration.ToLowerInvariant()
+let private wholeName (name: string) =
+    Regex($@"(?<![\p{{L}}\p{{N}}]){Regex.Escape name}(?![\p{{L}}\p{{N}}])", RegexOptions.IgnoreCase)
 
-    let mentioned =
+/// The combatants named in a round page's narration, in initiative order and in order of first mention (by whole
+/// name as whole words, ignoring case), and tau between the two; None when fewer than two are named. A combatant
+/// whose name equals or sits inside another combatant's name in the fight cannot be told apart by name, so it is
+/// left out (#218). Information only.
+let roundOrderNarration (world: World) (combat: Combat) (narration: string) =
+    let named =
         combat.Order
         |> List.choose (fun combatant ->
-            world.Characters.TryFind combatant.Id
-            |> Option.map (fun character -> combatant.Id, text.IndexOf(character.Name.ToLowerInvariant()))
-            |> Option.filter (fun (_, at) -> at >= 0))
+            world.Characters.TryFind combatant.Id |> Option.map (fun character -> combatant.Id, character.Name))
+
+    let distinct =
+        named
+        |> List.filter (fun (id, name) ->
+            named
+            |> List.forall (fun (otherId, otherName) -> otherId = id || not ((wholeName name).IsMatch otherName)))
+
+    let mentioned =
+        distinct
+        |> List.choose (fun (id, name) ->
+            let found = (wholeName name).Match narration
+            if found.Success then Some(id, found.Index) else None)
 
     if mentioned.Length < 2 then
         None
