@@ -141,6 +141,17 @@ let tests =
               Expect.contains (lines out) "  [check] climb  1/2 -> 3/3" "two runs a side, pooled"
           }
 
+          test "--all keeps an item only one side has out of GAINED and LOST (#207)" {
+              let runsDir = interpreterRuns ()
+              let _, plain, _ = Capture.output (fun () -> Compare.run [ runsDir ] "base" "new" false)
+              let _, every, _ = Capture.output (fun () -> Compare.run [ runsDir ] "base" "new" true)
+              let section (title: string) (text: string) = lines text |> List.filter (fun line -> line.StartsWith title)
+              Expect.equal (section "GAINED" every) (section "GAINED" plain) "same GAINED count with --all"
+              Expect.equal (section "LOST" every) (section "LOST" plain) "same LOST count with --all"
+              let unchanged = lines every |> List.skipWhile ((<>) "UNCHANGED:")
+              Expect.contains unchanged "  [no-roll] swim  - -> 1/1" "the one-sided item is unchanged"
+          }
+
           test "--all lists the unchanged items too" {
               let runsDir = interpreterRuns ()
               let _, out, _ = Capture.output (fun () -> Compare.run [ runsDir ] "base" "new" true)
