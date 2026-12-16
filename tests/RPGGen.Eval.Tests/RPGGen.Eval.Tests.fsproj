@@ -56,6 +56,7 @@
     <Compile Include="ImagesCalibrationTests.fs" />
     <Compile Include="MoveSummaryTests.fs" />
     <Compile Include="PictureCastWriteTests.fs" />
+    <Compile Include="VoiceScoreTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 
