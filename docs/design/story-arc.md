@@ -48,7 +48,21 @@ on a cited source.
 
 ### Baldur's Gate 3
 
-BG3_SECTION
+Read by a research agent on 16 Dec, from interviews and talk reports (PC Gamer, GamesRadar). **[Larian]** marks
+what Larian staff said; **[critic]** marks a journalist's reading. All paraphrased.
+
+| Point | What was said | What it means here |
+|---|---|---|
+| **A web that converges** | [Larian] Adam Smith, the writing director, described the plot as a spiderweb, not a tree: the start is the outer edge, the end is the centre, and every thread heads toward the same point. Threads cross, so players can move between plots. True endings are few; variations are many [GR-Spider]. | Fixed destinations, free routes. The "branch and bottleneck" wording in #211 is the general name for this shape in interactive fiction, not Larian's term. |
+| **Acts narrow** | [Larian] Smith said Act 2 is deliberately less open than Act 1, and its choices are about how to handle specific things; three open regions in a row would tire the player [PCG-Act2]. [Larian] Anna Guxens said Act 2's closing moment shuts a whole area, so Act 3 can feel like a sharp change of tone [PCG-Act3]. Nothing found on why there are three acts. | Act 1 is the widest (more nodes, more routes). Later acts focus on the act's question. An act break needs a bridge: the next act is detailed from what the party did, so it starts where they are. |
+| **n+1: anyone can die** | [Larian] Swen Vincke described a rule: assume the player kills every antagonist and protagonist, and always keep a fallback route for the plot (one artifact has about 24 ways to reach the player) [PCG-N+1]. [Larian] In a playtest Jaheira died before she could be recruited; Smith said the player can always get back to the plotline [GR-Spider]. | A beat never depends on one person. When a needed person dies, the beat moves to another carrier (a person, a body, a letter, a thing): `RecastBeat`, triggered by code. |
+| **Reactivity in what people say** | [Larian] Smith said the world does not change with every choice, but the characters react to each one, and they judge only what they know [GR-Spider]. [critic] PC Gamer describes tags that record race, origin and major deeds and change what people say [PCG-Weird]. | Callbacks are cheap and strong: bring back a person or place the party met. The world's structure changes slowly; the arc changes only by code's triggers. |
+| **Companions tied to the main plot** | [Larian] Smith said the main theme (darkness inside you) is mirrored in each companion's trouble [GR-Making]. | The arc writer is asked to tie at least one beat per act to a party member's concept (their sheet's line). Not checked by code; read by hand in step 1. |
+| **Reactivity is costly; scope was cut** | [Larian] A recruitable villain was cut when Act 2 was rescoped [PCG-Ketheric]; a second tower was cut because the game grew too big [PCG-Short]; a story change could break many of 9,500 cinematics [GR-Budget]; a co-op dialogue system was cut because its trees grew too large [PCG-Coop]. | Keep the arc small (3 acts, 3 nodes an act) and the edits few and typed. Branches multiply; a small arc with redundant routes is cheaper than a large one. |
+| **Players skip content** | [Larian] Nick Pechenin said playtesters could skip areas worth ten hours [GR-Skip]. | Expect whole beats to be skipped. Two of three nodes lead on, and the push brings the turning point to the party. |
+
+Not found: why three acts; Larian's handling of a dead NPC by a narrator fallback; any Act 3 cuts beyond critics'
+claims; the phrase "say yes to the player". The GDC 2024 recordings were not read, only reports of them.
 
 ## 3. The shape
 
@@ -64,7 +78,7 @@ Act 1 (detailed)                 Act 2 (sketch)              Act 3 (sketch)
 
 - **Destinations are fixed and routes are not.** A beat says what happens or what is learned there, and who and
   where it needs. Each beat has three routes: clues or leads that point the party to it.
-- **Branch and bottleneck.** The node beats of an act are optional; any two of three lead to the turning point.
+- **Branch and bottleneck** (BG3's spiderweb, §2). The node beats of an act are optional; any two of three lead to the turning point.
   The turning point is the act's bottleneck: every route of the act reaches it.
 - **The cast.** The arc names the people, places and things that its beats need, with a name and one line each.
   They do not exist in the world until a page brings them in (§6).
@@ -469,4 +483,18 @@ Tabletop (read by a research agent on 16 Dec; quotes avoided, all paraphrased):
 17. Justin Alexander, "Smart Prep, Part 4: Campaign Status Documents". https://thealexandrian.net/wordpress/42961/roleplaying-games/smart-prep-part-4-campaign-status-documents
 18. Justin Alexander, "Campaign Status Module: Trackers". https://thealexandrian.net/wordpress/49165/roleplaying-games/campaign-status-module-trackers
 
-BG3_SOURCES
+Baldur's Gate 3 (read by a research agent on 16 Dec):
+
+- PCG-DM: "Larian gave Baldur's Gate 3 its acclaimed reactivity by approaching it as 'weird Dungeon Masters'", PC Gamer. https://www.pcgamer.com/games/rpg/larian-gave-baldurs-gate-3-its-acclaimed-reactivity-by-approaching-it-as-weird-dungeon-masters
+- PCG-N+1: "Baldur's Gate 3 has at least 24 ways Shadowheart can hurl the main MacGuffin at you", PC Gamer (reporting IGN). https://www.pcgamer.com/games/baldurs-gate/baldurs-gate-3-has-at-least-24-ways-shadowheart-can-hurl-the-main-macguffin-at-you-as-part-of-larians-new-vegas-style-n1-system-for-plot-oblivious-players-it-might-be-even-more
+- PCG-Short: "Swen Vincke was worried that the 100-hour Baldur's Gate 3 would be too short", PC Gamer. https://www.pcgamer.com/games/baldurs-gate/swen-vincke-was-worried-that-the-100-hour-baldurs-gate-3-would-be-too-short-which-is-why-the-team-made-a-ton-of-extra-areas-they-wound-up-cutting-ive-notoriously-always-been-bad-at-judging-the-length-of-our-games
+- PCG-Act2: "Baldur's Gate 3 lead writer says Act 2 is deliberately lighter on exploration for pacing's sake", PC Gamer. https://www.pcgamer.com/baldurs-gate-3-lead-writer-says-act-2-is-deliberately-lighter-on-exploration-for-pacings-sake
+- PCG-Act3: "Baldur's Gate 3 designer totally gets it if you were overwhelmed by the shift to the game's 3rd act", PC Gamer. https://www.pcgamer.com/baldurs-gate-3-designer-totally-gets-it-if-you-were-overwhelmed-by-the-shift-to-the-games-3rd-act-and-dont-worry-itll-be-less-drastic-in-future-games
+- PCG-Coop: "Baldur's Gate 3 once featured an even deeper co-op conversation system", PC Gamer. https://www.pcgamer.com/games/rpg/baldurs-gate-3-once-featured-an-even-deeper-co-op-conversation-system-but-swen-vincke-said-their-dialogue-trees-blew-up-so-hard-we-just-couldnt-manage-it
+- PCG-Narr: "Larian originally wanted Baldur's Gate 3 to have multiple narrators" (GDC 2024), PC Gamer. https://www.pcgamer.com/games/baldurs-gate/larian-originally-wanted-baldurs-gate-3-to-have-multiple-narrators-also-astarion-was-a-tiefling
+- PCG-Ketheric: "Once upon a time Baldur's Gate 3 let you recruit JK Simmons to your side", PC Gamer. https://www.pcgamer.com/games/baldurs-gate/once-upon-a-time-baldurs-gate-3-let-you-recruit-jk-simmons-to-your-side-before-larian-snipped-it-along-with-a-visit-to-the-series-origins
+- PCG-Weird: "How Larian is keeping Baldur's Gate 3 weird", PC Gamer. https://www.pcgamer.com/how-larian-is-keeping-baldurs-gate-3-weird
+- GR-Spider: "Baldur's Gate 3's lead writer on the 'spiderweb' formation of the game's 17,000 endings", GamesRadar. https://www.gamesradar.com/baldurs-gate-3s-lead-writer-on-the-spiderweb-formation-of-the-games-17000-endings/
+- GR-Making: "The making of Baldur's Gate 3" (Edge), GamesRadar. https://www.gamesradar.com/games/rpg/the-making-of-baldurs-gate-3-we-really-wanted-to-make-it-so-that-even-if-you-dont-know-d-and-d-or-baldurs-gate-you-would-still-have-exciting-choices-as-a-player/
+- GR-Budget: "Baldur's Gate 3 director refused to sacrifice quality" (Digital Dragons), GamesRadar. https://www.gamesradar.com/games/rpg/baldurs-gate-3-director-refused-to-sacrifice-quality-even-amid-concerns-the-rpg-would-be-impossible-to-finish-and-budget-was-running-out-we-were-in-a-lot-of-trouble/
+- GR-Skip: "Baldur's Gate 3 devs' greatest challenge was playtesters who skipped hours of content", GamesRadar. https://www.gamesradar.com/baldurs-gate-3-devs-greatest-challenge-was-playtesters-who-skipped-hours-of-content-and-could-never-get-laid-oh-god-this-is-the-worst-thing-that-can-happen-in-an-rpg/
