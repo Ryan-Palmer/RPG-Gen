@@ -605,6 +605,7 @@ let playersSheet
     (places: PlaceView list)
     (quests: QuestView list)
     =
+    // ASCII hyphen on purpose: this sheet is model input (the suggester); the page uses Bound.signed's true minus.
     let signed value = if value >= 0 then $"+{value}" else string value
 
     let memberLines (character: MemberView) =

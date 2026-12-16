@@ -73,6 +73,8 @@ let roman (value: int) =
         (max value 0, "")
     |> snd
 
+/// A signed number for the reader, with a true minus sign (−). Model input (StoryView.playersSheet, Prompts) keeps the
+/// ASCII hyphen, so the prompts never change for typography (#195, 16 Dec).
 let private signed (value: int) = if value >= 0 then $"+{value}" else $"−{-value}"
 
 /// Narration as paragraphs (blank lines separate them), as the storybook page splits it.
