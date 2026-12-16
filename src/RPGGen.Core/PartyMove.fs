@@ -50,8 +50,8 @@ let private isMemberMove (world: World) (op: Op) =
     | _ -> false
 
 /// None when nothing is asked: in a fight; when the answer already moves the party (after Mechanics.shapeMoves, a
-/// MoveParty or an entering CreateLocation is left); or when it shows no move (no MoveParty or party member's
-/// MoveCharacter that shapeMoves drops, and no CreateLocation that is not entered and is joined to here or to nothing).
+/// MoveParty or an entering CreateLocation is left); or when it shows no move (no MoveParty that shapeMoves drops and
+/// no CreateLocation that is not entered and is joined to here or to nothing).
 let question (world: World) (ops: Op list) =
     let shaped, dropped = Mechanics.shapeMoves world ops
 
@@ -62,9 +62,7 @@ let question (world: World) (ops: Op list) =
             | CreateLocation location -> location.PartyEntersNow
             | _ -> false)
 
-    // A dropped move to here: the party's own MoveParty, or a party member's MoveCharacter (#188: "Bram leads the way
-    // deeper in" moved only Bram, to here). The first question already says one member going ahead alone is not leaving.
-    let droppedMove = dropped |> List.exists (fun drop -> drop.Op.IsMoveParty || isMemberMove world drop.Op)
+    let droppedMove = dropped |> List.exists (fun drop -> drop.Op.IsMoveParty)
 
     // Only a place joined to here (or to nothing, which code joins to here) is offered: entering one joined elsewhere
     // could fail Decide's route check, and a code-made move must never cause a repair.
@@ -168,7 +166,7 @@ let newPlace (sketch: Sketch) =
 /// The answer's ops with the move made: None when nothing changes (Stay, or a new place that cannot be made). The
 /// answer's MoveParty and party members' MoveCharacter ops go (when the question was asked, every one of them was a
 /// move to where the party stood, which shapeMoves drops anyway). Enter: that CreateLocation enters, joined to "here"
-/// if it was joined to nothing. GoNew: the new place goes where the first of those moves stood, so ops before it happen
+/// if it was joined to nothing. GoNew: the new place goes where the first MoveParty stood, so ops before it happen
 /// where the party was and ops after it where it arrives (at the end if there was none).
 let rewrite (world: World) (ops: Op list) (choice: Choice) (made: Op option) =
     let isMove (op: Op) = op.IsMoveParty || isMemberMove world op
@@ -196,7 +194,7 @@ let rewrite (world: World) (ops: Op list) (choice: Choice) (made: Op option) =
         | changed, false -> Some changed
         | _, true -> None
     | GoNew, Some place ->
-        let anchor = ops |> List.tryFindIndex isMove
+        let anchor = ops |> List.tryFindIndex _.IsMoveParty
 
         let before, after =
             match anchor with
