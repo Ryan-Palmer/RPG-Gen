@@ -928,6 +928,62 @@ sees the reader's verdicts; differences are listed.
 Noise: this round's passive pairs. No cassette needs a new recording: with fail forward off no request changes
 (the fit question is asked only on a page with a cost), and the cassettes are played with the notebook off.
 
+### Round 5 results (16 Dec): it does not pass; two arms of six were played, and they decide it
+
+The machine was shut down during the chain (the night of 15 Dec). Played in full, build a186dc0, play mode:
+`20261215-231201-r5-nb-a` and `20261215-232755-r5-new-a`. `20261215-234552-r5-nb-b` stopped after 6 of its 9
+stories (bell and compass; no greyhollow, no scorecard). `r5-new-b`, `r5-dev-nb` and `r5-dev-new` were not played.
+Runs are in the main checkout's `evals/runs`. Hand reads: `spikes/phase6/notebook_round5_reads_20261216.txt`
+(three fresh readers; the builder made no read of its own this round).
+
+| Run | Pages | StuckPages | FailedStuck | Fights | Clocks filled | Costs: step / position / gear | `OpRejectionFirst` | `RepairRate` | Whole page p50, p95 |
+|---|---|---|---|---|---|---|---|---|---|
+| `r5-nb-a` | 130 | 10 (7.7%) | 15/93 (16.1%) | 1 | 7 | none | 10.8% | 19.2% | 4.96 s, 7.71 s |
+| `r5-new-a` | 133 | 1 (0.8%) | 1/99 (1.0%) | 1 | 8 | 38 / 48 / 13 | 27.3% | 51.9% | 6.46 s, 8.72 s |
+| `r5-nb-b`, 6 stories only | 90 turn pages | 11 (12.2%) | 9/61 (14.8%) | 0 | 6 | none | not scored | not scored | not scored |
+
+`CostHarms` on `r5-new-a`: destroyed 0, dropped 14, `MostLost` 2, `KitLost` 0, `Conditions` 63, `ConditionRepeats`
+13 (20.6%), `DamagePages` 0, `Downs` 0, `PricePages` 86, `BarePages` 31.
+
+| Mark | Result | Numbers | Decided by these arms? |
+|---|---|---|---|
+| 1 costs, by hand | **not met** | 13 of 20 yes (16 needed); 2 with a new enemy or an attack (round 4: 19 of 20) | yes |
+| 2 step pages, by hand | **not met**, by one page | 28 of 38 yes (29 needed); the step is on 36 of 38 (round 4: 28 of 32) | yes |
+| 3 fights | open | `r5-new-a` 1, `r5-nb-a` 1; fails only if `r5-new-b` starts 6 or more | needs `r5-new-b` and the rest of `r5-nb-b` |
+| 4 clocks | open | `r5-new-a` 8, `r5-nb-a` 7 (limit 9 at least) | needs `r5-new-b` and the rest of `r5-nb-b` |
+| 5 stuck | open, on course | `FailedStuck` 1.0% against 16.1%; on the 6 stories that `r5-nb-b` played: 1.5% against 17.2% and 14.8% | needs `r5-new-b` and the rest of `r5-nb-b` |
+| 6 health | open | no turn failure and no invariant violation in the two full arms; the 3 hits so far are not real | needs the dev pair (its three bounds are on `r5-dev-new`); passive `OpRejectionFirst` is already 27.3% against the 25% bound |
+| 7 gear lost | open, met so far | destroyed 0, `MostLost` 2, `KitLost` 0 | needs `r5-new-b` and `r5-dev-new` |
+| 8 repeated conditions | **not met** | 13 on `r5-new-a` (12 at most; round 4: 21) | yes |
+| 9 harm | open, met so far | no death, no down on a cost page | needs `r5-new-b` and `r5-dev-new` |
+| 10 fit, by hand | met | 52 of 63 conditions fit (83%; 2 in 3 needed; round 4: 36%) | yes |
+| 11 bare pages | **not met** | 31 of 86 price pages (36%; 1 in 4 at most; round 4: 0 of 77) | yes |
+
+**The gate.** Marks 1, 2, 8 and 11 are not met on `r5-new-a`, and each of them is settled by that run alone. By
+the rule fail forward does not pass round 5, and the three arms that were not played cannot change that. They
+would only fill in marks 3 to 7 and 9, the noise of the cost counts (a second passive run) and the dev figures.
+
+**What the round shows.**
+
+- **The fit question does its work.** 83% of the conditions that the cost pages kept are a fair ruling on what
+  happened (round 4: 36%), and there are fewer of them (63 against 97). By condition, `r4-new` to `r5-new-a`:
+  Prone 41 to 31, Frightened 19 to 12, Restrained 12 to 3, Stunned 7 to 1, Blinded 5 to 3, Unconscious 3 to 0,
+  Deafened 3 to 3, Poisoned 7 to 10 (8 of the 10 fit).
+- **The repair does not supply the price that was refused.** The question was asked about 199 conditions; it
+  refused 77 in first answers (on 63 pages) and dropped 51 from repairs (on 41 pages). 31 of 86 price pages end
+  with nothing recorded but facts, lore or a tag that the read rule calls a sign: 8 of 38 step pages and 23 of 48
+  position pages. Those pages are what marks 1 and 2 lost (5 of the 7 "no" pages of mark 1, 8 of the 10 of mark
+  2). The one revision of the reason's words did not cure it (smoke runs: 44% bare before, 26% after; 36% here).
+- **`FailedStuck` cannot see it** (1.0%): a fact counts as news. Only `BarePages` and the hand reads show it.
+- **Repeats** fell from 21 to 13, one over the mark. Half of the conditions that are left are Prone (31 of 63),
+  and 30 of those fit. A repeat that fits is not a fault that the fit question can stop.
+- **The price of the repairs.** 67 of the 99 cost pages were repaired (2 of the 34 other turn pages).
+  `RepairRate` 51.9% against 19.2%, `OpRejectionFirst` 27.3% against 10.8%. Whole-page p50 6.46 s against 4.96 s
+  (7.07 s on a cost page, 5.03 s on the others); p95 8.72 s against 7.71 s, inside the 10.5 s budget. The question
+  itself is cheap: 0.41 s a cost page.
+- **#201.** No drafted scene repeats the closed question: 0 of 5, 0 of 5 and 0 of 8 in the three runs (rounds 3
+  and 4: 17 of 152).
+
 ## 8. As built (10 Dec)
 
 | Part | Where |
