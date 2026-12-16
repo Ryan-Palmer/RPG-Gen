@@ -53,6 +53,7 @@
     <Compile Include="VisionCharactersTests.fs" />
     <Compile Include="ImagesReportTests.fs" />
     <Compile Include="ImagesCompareTests.fs" />
+    <Compile Include="ImagesCalibrationTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 
