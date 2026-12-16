@@ -26,8 +26,7 @@ let checkOffer (skill: Skill) = $"/check {(Commands.skillName skill).ToLowerInva
 let private lower (text: string) = text.ToLowerInvariant()
 
 /// The phrase stands as whole words in the text (both lower case).
-let private mentions (text: string) (phrase: string) =
-    phrase <> "" && Regex.IsMatch(text, $@"(^|[^a-z0-9-]){Regex.Escape phrase}($|[^a-z0-9-])")
+let private mentions (text: string) (phrase: string) = phrase <> "" && Cues.hasWord phrase text
 
 /// Words in a name that name nobody on their own: articles and titles ("The Ferryman", "Old Tam", "Sir Bram").
 let private commonWords =

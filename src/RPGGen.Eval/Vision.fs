@@ -389,12 +389,7 @@ let judgeAll
 
 // ---------- Majority over repeats ----------
 
-let private medianOf (values: float list) =
-    match List.sort values with
-    | [] -> None
-    | sorted ->
-        let middle = sorted.Length / 2
-        Some(if sorted.Length % 2 = 1 then sorted[middle] else (sorted[middle - 1] + sorted[middle]) / 2.0)
+let private medianOf (values: float list) = if values.IsEmpty then None else Some(Stats.median values)
 
 /// A question's answer over its repeats: the median of the answered P(yes) (on the majority's side for an odd
 /// number of repeats; a tie goes by the mean), the lower median of the counts. Unanswered when no repeat answered.
