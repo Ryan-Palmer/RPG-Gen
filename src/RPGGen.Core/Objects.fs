@@ -325,6 +325,31 @@ let gearThrown (input: string) =
             @"\b(throw|throws|threw|hurl|hurls|toss|tosses|lob|lobs|fling|flings|smash|smashes|scatter|scatters|strew|strews|spread|spreads|pour|pours|splash|splashes)\b(?![^.;!?]*\b(and|then)\b)[^.;!?]*$"
         ))
 
+/// The actor is the one throwing the gear (gearThrown): the last person here named before it is the actor, or nobody
+/// is named before it ("He throws a flask"). "Pip throws ... while Hilde forces the door" is Pip's throw, not Hilde's.
+let private throwsIt (world: World) (actor: Character) (input: string) =
+    match gearThrown input with
+    | None -> false
+    | Some gear ->
+        let text = input.ToLowerInvariant().Replace('’', '\'')
+        let before = text.Substring(0, indexOfWord text gear)
+
+        let lastNamed (character: Character) =
+            character.Name.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            |> Array.filter (fun word -> word.Length >= 3)
+            |> Array.collect (fun word ->
+                Regex.Matches(before, Cues.wordPattern word) |> Seq.map _.Index |> Array.ofSeq)
+            |> Array.sortDescending
+            |> Array.tryHead
+            |> Option.map (fun at -> at, character.Id)
+
+        world.Characters.Values
+        |> Seq.filter (fun character -> character.Location = actor.Location)
+        |> Seq.choose lastNamed
+        |> Seq.sortByDescending fst
+        |> Seq.tryHead
+        |> Option.forall (fun (_, id) -> id = actor.Id)
+
 /// Weapon words from the SRD list ("crossbow" from "Light Crossbow"), plus the common generic names.
 let private weaponWords =
     Srd.weapons
@@ -353,7 +378,9 @@ let checkAction (world: World) (actor: Character) (input: string) (action: Plann
     match objectWords, action.Kind with
     | (None | Some ""), Attack _ when (gearNamed input).IsSome ->
         checkCued (fun _ -> true) world actor input (gearNamed input)
-    | _, Check _ when (gearThrown input).IsSome -> checkCued (fun _ -> true) world actor input (gearThrown input)
+    | copied, Check _ when (gearThrown input).IsSome && throwsIt world actor input ->
+        checkCued (fun _ -> true) world actor input (gearThrown input)
+        |> Option.orElse (check world actor input copied)
     | (None | Some ""), Attack _ ->
         match weaponMatch input with
         | Some weapon ->

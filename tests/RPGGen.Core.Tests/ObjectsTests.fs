@@ -247,6 +247,57 @@ let thrownGear =
               Expect.isNone
                   (asChecked "bram" "Bram hurls a stone from the beach at the wolf." None)
                   "a stone is not gear"
+          }
+
+          test "a thrown-gear check refuses only the thrower and still checks the copied words (#129)" {
+              let checkFor (current: World) who input copied =
+                  Objects.checkAction
+                      current
+                      current.Characters[CharacterId who]
+                      input
+                      { Actor = CharacterId who
+                        Intent = input
+                        Kind = Check("a check", AbilityCheck Dexterity, Medium, Normal, None) }
+                      copied
+
+              let line = "Bram throws a flask of oil at the wolf while Mira climbs the cliff."
+              Expect.equal (checkFor world "bram" line None) (Some "Bram has no flask of oil") "the thrower"
+              Expect.isNone (checkFor world "mira" line None) "Mira only climbs"
+
+              Expect.isNone
+                  (checkFor world "mira" "Mira climbs the cliff and Bram throws a flask of oil at the wolf." None)
+                  "named after Mira, Bram is the thrower"
+
+              Expect.equal
+                  (checkFor world "bram" "He throws a flask of oil at the wolf." None)
+                  (Some "Bram has no flask of oil")
+                  "no name before it"
+
+              // Held gear passes, and the copied words are still checked.
+              let holding =
+                  { world with
+                      Items =
+                          world.Items.Add(
+                              ItemId "bram-oil",
+                              { Id = ItemId "bram-oil"
+                                Name = "Flask of Oil"
+                                Kind = Gear
+                                Description = ""
+                                Holder = HeldBy(CharacterId "bram")
+                                Quantity = 1
+                                Tags = Set.empty }
+                          ) }
+
+              Expect.isNone (checkFor holding "bram" "Bram throws a flask of oil at the wolf." None) "held"
+
+              Expect.equal
+                  (checkFor
+                      holding
+                      "bram"
+                      "Bram throws a flask of oil from his crossbow case."
+                      (Some "his crossbow case"))
+                  (Some "Bram has no crossbow case")
+                  "held gear, but the copied thing is still checked"
           } ]
 
 [<Tests>]
