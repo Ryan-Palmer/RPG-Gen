@@ -273,7 +273,71 @@ export type TurnEvent =
   | { kind: "PageReady"; page: Page }
   | { kind: "PictureReady"; picture: Picture }
   | { kind: "ChronicleReady"; number: number }
-  | { kind: "Failed"; error: string };
+  | { kind: "Failed"; error: string }
+  /** The DM screen's events (#212), only on a stream that asked for them. */
+  | { kind: "Screen"; screen: ScreenEvent };
+
+// ---------- The DM screen (#212, docs/design/dm-screen.md; Server DmScreen.fs). Read-only. ----------
+
+/** A span of a page's run: a stage or a model call. */
+export interface ScreenCall {
+  Stage: string;
+  Started: string;
+  Seconds: number;
+  Question?: string;
+  Odds?: string;
+  Failed?: string;
+  /** The span on the Aspire Dashboard. */
+  Trace: string;
+}
+
+export interface ScreenRejected {
+  Op: string;
+  Reasons: string[];
+}
+
+export interface ScreenAside {
+  Question: string;
+  Answer: string;
+  Events: string[];
+  Rejected: ScreenRejected[];
+}
+
+/** One page on the DM screen. */
+export interface PageScreen {
+  Number: number;
+  Input: string;
+  Round?: number;
+  Actions: string[];
+  Dice: string[];
+  Refused: string[];
+  Ops: string[];
+  Rejected: ScreenRejected[];
+  Repaired: boolean;
+  FirstOps: string[];
+  FirstRejected: ScreenRejected[];
+  Events: string[];
+  Asides: ScreenAside[];
+  Beat: string;
+  Summary: string;
+  Timings: Record<string, number>;
+  Calls: ScreenCall[];
+}
+
+export type ScreenEvent = { Called: ScreenCall } | { PageShown: PageScreen };
+
+/** The DM's notebook after a page (#30): a spoiler, fetched only when the reader asks. */
+export interface NotebookLine {
+  Number: number;
+  Notebook: unknown;
+}
+
+/** Every page on the DM screen; the plot step's questions only with `spoilers`. */
+export const getScreen = (id: string, spoilers: boolean) =>
+  getJson<PageScreen[]>(`/api/stories/${encodeURIComponent(id)}/screen${spoilers ? "?notebook=1" : ""}`);
+
+export const getNotebooks = (id: string) =>
+  getJson<NotebookLine[]>(`/api/stories/${encodeURIComponent(id)}/screen/notebook`);
 
 async function failure(response: Response): Promise<Error> {
   const body = (await response.json().catch(() => ({}))) as { error?: string };
@@ -318,6 +382,7 @@ function parseEvent(block: string): TurnEvent | undefined {
   const name = lines.find((line) => line.startsWith("event:"))?.slice("event:".length).trim();
   const data = lines.filter((line) => line.startsWith("data:")).map((line) => field(line, "data")).join("\n");
   if (!name || !data) return undefined;
+  if (name === "Screen") return { kind: "Screen", screen: JSON.parse(data) as ScreenEvent };
   const payload = (JSON.parse(data) as Record<string, unknown>)[name] as Record<string, unknown>;
   switch (name) {
     case "Stage":
@@ -391,8 +456,9 @@ async function streamPost(
   return response;
 }
 
-export const takeTurn = (id: string, input: string, onEvent: (event: TurnEvent) => void) =>
-  streamPost(`/api/stories/${encodeURIComponent(id)}/turns`, { Input: input }, onEvent);
+/** Take a turn; with `screen`, the stream carries the DM screen's events too. */
+export const takeTurn = (id: string, input: string, onEvent: (event: TurnEvent) => void, screen = false) =>
+  streamPost(`/api/stories/${encodeURIComponent(id)}/turns${screen ? "?screen=1" : ""}`, { Input: input }, onEvent);
 
 // ---------- The new-story wizard (GET /api/creation; Core.Creation holds the rules) ----------
 

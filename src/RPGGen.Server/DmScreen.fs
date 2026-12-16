@@ -1,0 +1,398 @@
+/// The DM screen (#212, docs/design/dm-screen.md): what the engine did on each page, for curiosity and for diagnosis.
+/// The events in plain words, the dice, the ops and what the rules did with them, and each stage's call with its time,
+/// its odds and its trace. Read-only: nothing here changes a story. The page's own fields come from the log; the calls
+/// come from the spans of the run that wrote the page, recorded in calls.jsonl by `listen` and sent live while a turn
+/// streams. The DM's notebook is a spoiler: it is served only when asked for.
+module RPGGen.Server.DmScreen
+
+open System
+open System.Collections.Concurrent
+open System.Diagnostics
+open System.Threading.Tasks
+open RPGGen.Core
+open RPGGen.Engine
+
+/// The Aspire Dashboard's address (CLAUDE.md, "Machine and services").
+let dashboard = "http://127.0.0.1:18888"
+
+/// The dashboard's page for one span of a trace (its own route, `DashboardUrls.TraceDetailUrl`).
+let traceLink (trace: string) (span: string) =
+    $"{dashboard}/traces/detail/{Uri.EscapeDataString trace}?spanId={Uri.EscapeDataString span}"
+
+/// The plot step's calls (#30): their questions name the DM's secrets, so they are spoilers like the notebook.
+let spoilerStages = set [ "plot"; "scenecheck"; "cluecheck"; "hindercheck" ]
+
+/// The root span of a page's run, and its tags.
+let rootName = "page"
+let private storyTag = "rpggen.screen.story"
+let private pageTag = "rpggen.screen.page"
+
+// ---------- Plain words ----------
+
+/// A value as its JSON, unquoted: a fieldless case is its name ("Prone"), one with fields its object.
+let private plain (value: 'value) = (Json.serialize value).Trim('"')
+
+let private time (GameTime minutes) = $"day {minutes / 1440 + 1}, {minutes % 1440 / 60:D2}:{minutes % 60:D2}"
+
+let private until (expiry: GameTime option) =
+    expiry |> Option.map (fun at -> $" until {time at}") |> Option.defaultValue ""
+
+/// One event in plain words, with every number it carries. `world` names the ids (the world after the page, so a
+/// character made on the page has its name). Total over `Event`: a new case must be given words here.
+let words (world: World) (event: Event) : string =
+    let character id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
+
+    let place id = world.Locations.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.location id)
+
+    let item id = world.Items.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.item id)
+
+    let quest id = world.Quests.TryFind id |> Option.map _.Title |> Option.defaultValue (Id.quest id)
+
+    let entity target =
+        match target with
+        | EntityRef.Character id -> character id
+        | EntityRef.Item id -> item id
+        | EntityRef.Location id -> place id
+        | EntityRef.Quest id -> quest id
+
+    let holder target =
+        match target with
+        | InLocation location -> $"left at {place location}"
+        | HeldBy who -> $"to {character who}"
+        | InContainer container -> $"into {item container}"
+
+    let obstacle against =
+        match against with
+        | Person who -> character who
+        | Thing thing -> item thing
+        | Scene location -> place location
+        | Way(one, other) -> $"the way between {place one} and {place other}"
+
+    let hp (points: Hp) =
+        if points.Temp > 0 then
+            $"HP {points.Current}/{points.Max} (+{points.Temp} temporary)"
+        else
+            $"HP {points.Current}/{points.Max}"
+
+    let effect feature =
+        match feature with
+        | Raging -> "Rage"
+        | Inspired(sides, from) -> $"Bardic Inspiration d{sides} from {character from}"
+        | Dodging -> "Dodge"
+        | InnateSorcery -> "Innate Sorcery"
+
+    match event with
+    | StoryBegan(bible, start) -> $"the story begins: {bible.Title} ({bible.Genre}), at {place start}"
+    | CharacterCreated made -> $"{made.Name} is made ({plain made.Kind}, {hp made.Hp})"
+    | ItemCreated made -> $"{made.Name} is made ({holder made.Holder})"
+    | LocationCreated made -> $"a place is made: {made.Name}"
+    | ExitAdded(from, way) ->
+        let tags = if way.Tags.IsEmpty then "" else $""" [{String.Join(", ", way.Tags)}]"""
+        $"a way from {place from}: {way.Label}, to {place way.To}{tags}"
+    | CharacterMoved(who, toward) -> $"{character who} goes to {place toward}"
+    | PartyMoved(toward, members) ->
+        $"""the party goes to {place toward} ({String.Join(", ", members |> List.map character)})"""
+    | ItemTransferred(thing, toward) -> $"{item thing} goes {holder toward}"
+    | ItemDestroyed(thing, reason) -> $"{item thing} is destroyed ({reason})"
+    | Damaged(who, amount, damageType, reason, after) ->
+        $"{character who} takes {amount} {plain damageType} damage from {reason}: {hp after}"
+    | Healed(who, amount, after) -> $"{character who} heals {amount}: {hp after}"
+    | LifeChanged(who, life) -> $"{character who} is now {plain life}"
+    | ConditionAdded(who, condition, expiry) -> $"{character who} is {plain condition}{until expiry}"
+    | ConditionRemoved(who, condition) -> $"{character who} is no longer {plain condition}"
+    | ConditionTimed(who, condition, at) -> $"{character who} stays {plain condition} until {time at}"
+    | ExhaustionSet(who, level) -> $"{character who}'s exhaustion is now level {level}"
+    | AttitudeChanged(who, attitude) -> $"{character who} is now {plain attitude} toward the party"
+    | TagSet(target, tag) -> $"{entity target} is tagged \"{tag}\""
+    | TagRemoved(target, tag) -> $"{entity target} is no longer tagged \"{tag}\""
+    | FactSet(key, value) -> $"fact {key} = {value}"
+    | LoreAdded text -> $"lore: {text}"
+    | QuestStarted started -> $"quest begins: {started.Title} ({started.Goal})"
+    | QuestNoted(id, note) -> $"quest {quest id}: {note}"
+    | QuestEnded(id, Completed outcome) -> $"quest {quest id} is done: {outcome}"
+    | QuestEnded(id, Failed outcome) -> $"quest {quest id} has failed: {outcome}"
+    | QuestEnded(id, Active) -> $"quest {quest id} is open again"
+    | TimeAdvanced minutes -> $"{minutes} minutes pass"
+    | SecondsPassed seconds -> $"{seconds} seconds pass"
+    | LongRestEnded at -> $"the long rest ends at {time at}"
+    | WeatherSet weather -> $"the weather: {weather}"
+    | XpGained(who, amount) -> $"{character who} gains {amount} XP"
+    | LevelGained(who, level, after) -> $"{character who} reaches level {level}: {hp after}"
+    | Equipped(who, thing) -> $"{character who} equips {item thing}"
+    | Unequipped(who, thing) -> $"{character who} unequips {item thing}"
+    | ArmorClassSet(who, ac) -> $"{character who}'s AC is now {ac}"
+    | ResourceSet(who, resource, current) -> $"{character who}'s {resource} is now {current}"
+    | HitDiceSet(who, remaining) -> $"{character who} has {remaining} Hit Dice left"
+    | GoldChanged(who, cp) when cp >= 0 -> $"{character who} gains {cp} cp"
+    | GoldChanged(who, cp) -> $"{character who} spends {-cp} cp"
+    | DescriptionUpdated(target, text) -> $"{entity target} is now described: {text}"
+    // The notebook is a spoiler (served apart, behind the toggle).
+    | NotebookUpdated _ -> "the DM's notebook changes"
+    | FightBegan combat ->
+        let order =
+            combat.Order |> List.map (fun combatant -> $"{character combatant.Id} {combatant.Initiative}")
+
+        $"""a fight begins; initiative: {String.Join(", ", order)}"""
+    | RoundBegan round -> $"round {round} begins"
+    | CombatantJoined combatant ->
+        $"{character combatant.Id} joins the fight ({plain combatant.Side}, initiative {combatant.Initiative})"
+    | CombatantLeft(who, how) -> $"{character who} leaves the fight ({plain how})"
+    | ZoneChanged(who, zone) -> $"{character who} is now {plain zone}"
+    | RoundTimerSet timer ->
+        $"{character timer.Who} is {plain timer.Condition} until the end of round {timer.EndsAfterRound}"
+    | RoundTimerCleared(who, condition) -> $"{character who}'s round timer for {plain condition} is cleared"
+    | DeathSaveRolled(who, tally) ->
+        $"{character who}'s death saves: {tally.Successes} successes, {tally.Failures} failures"
+    | FightEnded ending -> $"the fight ends: {plain ending}"
+    | ResourceGranted(who, resource, pool) -> $"{character who} gets {resource} {pool.Current}/{pool.Max}"
+    | SpellsSet(who, spells) -> $"""{character who}'s spells: {String.Join(", ", spells)}"""
+    | ConcentrationStarted(who, held) -> $"{character who} concentrates on {held.Spell}{until held.Until}"
+    | ConcentrationEnded(who, spell, reason) -> $"{character who} stops concentrating on {spell} ({reason})"
+    | FeatureStarted(who, held) -> $"{character who} starts {effect held.Feature}{until held.Ends}"
+    | FeatureEnded(who, feature, reason) -> $"{character who}'s {effect feature} ends ({reason})"
+    | TemporaryHpGained(who, amount, after) -> $"{character who} gains {amount} temporary HP: {hp after}"
+    | DcSet set -> $"the DC for {plain set.Check} against {obstacle set.Against} is now {plain set.Difficulty}"
+    | DcsForgotten against -> $"the DCs set against {obstacle against} are forgotten"
+
+// ---------- Screens ----------
+
+/// An op the rules turned away, and every reason.
+type Rejected = { Op: string; Reasons: string list }
+
+/// A span of the page's run as the screen shows it.
+type Call =
+    {
+        Stage: string
+        Started: DateTimeOffset
+        Seconds: float
+        Question: string option
+        Odds: string option
+        Failed: string option
+        /// The span on the Aspire Dashboard.
+        Trace: string
+    }
+
+/// A question asked at the table (#120) while the page was the latest, with what its answer set.
+type AsideScreen =
+    { Question: string
+      Answer: string
+      Events: string list
+      Rejected: Rejected list }
+
+/// One page on the DM screen.
+type PageScreen =
+    { Number: int
+      Input: string
+      Round: int option
+      Actions: string list
+      Dice: string list
+      Refused: string list
+      Ops: string list
+      Rejected: Rejected list
+      Repaired: bool
+      FirstOps: string list
+      FirstRejected: Rejected list
+      Events: string list
+      Asides: AsideScreen list
+      Beat: string
+      Summary: string
+      Timings: Map<string, float>
+      Calls: Call list }
+
+/// What the turn's stream carries beside the players' events when the DM screen asks (`Screen` events).
+type Screen =
+    /// A span of the run, as it stops.
+    | Called of Call
+    /// The page as stored, as soon as it is (its calls come as `Called`).
+    | PageShown of PageScreen
+
+let private rejected (rejections: Rejection list) =
+    rejections
+    |> List.map (fun rejection ->
+        { Op = Json.serialize rejection.Op
+          Reasons = rejection.Errors })
+
+/// A recorded span as the screen shows it; a spoiler's question and odds are left out unless `spoilers`.
+let call (spoilers: bool) (line: Store.CallLine) : Call =
+    let hidden = not spoilers && spoilerStages.Contains line.Stage
+
+    { Stage = line.Stage
+      Started = line.Started
+      Seconds = line.Seconds
+      Question = if hidden then None else line.Question
+      Odds = if hidden then None else line.Odds
+      Failed = line.Failed
+      Trace = traceLink line.Trace line.Span }
+
+/// The calls of page `number`'s latest run (a page written again after a tear-out has a later one), in start order.
+let callsOf (spoilers: bool) (lines: Store.CallLine list) (number: int) =
+    let runs =
+        lines
+        |> List.filter (fun line -> line.Number = number)
+        |> List.groupBy _.Run
+        |> List.map (fun (_, calls) -> calls)
+
+    match runs with
+    | [] -> []
+    | _ ->
+        runs
+        |> List.maxBy (List.map _.Started >> List.max)
+        |> List.sortBy _.Started
+        |> List.map (call spoilers)
+
+/// Page `page` on the screen, after the world `before` it, with its calls.
+let ofPage (before: World) (page: Page) (calls: Call list) : PageScreen =
+    let after = Evolve.fold before page.Events
+
+    let name id = after.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
+
+    let dice =
+        (Prompts.rolls after page.Rolls).Split('\n')
+        |> Array.map (fun line -> line.TrimStart('-', ' '))
+        |> Array.filter (fun line -> line <> "")
+        |> Array.toList
+
+    { Number = page.Number
+      Input = page.Input
+      Round = page.Round
+      Actions =
+        page.Actions
+        |> List.map (fun action -> $"{name action.Actor}: {action.Intent} ({plain action.Kind})")
+      Dice = dice
+      Refused =
+        page.Rolls
+        |> List.choose (fun roll ->
+            match roll with
+            | Refused(who, reason) -> Some $"{name who}: {reason}"
+            | _ -> None)
+      Ops = page.Requested |> List.map Json.serialize
+      Rejected = rejected page.Rejected
+      Repaired = page.Repaired
+      FirstOps = page.FirstOps |> Option.defaultValue [] |> List.map Json.serialize
+      FirstRejected = page.FirstRejected |> Option.map rejected |> Option.defaultValue []
+      Events = page.Events |> List.map (words after)
+      Asides =
+        page.Asides
+        |> Option.defaultValue []
+        |> List.map (fun aside ->
+            { Question = aside.Question
+              Answer = aside.Answer
+              Events = aside.Events |> List.map (words after)
+              Rejected = rejected aside.Rejected })
+      Beat = page.Beat
+      Summary = page.Summary
+      Timings = page.Timings
+      Calls = calls }
+
+/// Every page of a story on the screen, oldest first, each with its latest run's calls.
+let ofStory (spoilers: bool) (story: Store.Story) (lines: Store.CallLine list) : PageScreen list =
+    story.Pages
+    |> List.mapFold
+        (fun before page ->
+            ofPage before page (callsOf spoilers lines page.Number), Evolve.fold before (Evolve.pageEvents page))
+        Evolve.empty
+    |> fst
+
+/// The DM's notebook after each page that has one (#30): the spoiler, served only when the reader asks.
+let notebooks (story: Store.Story) =
+    story.Pages
+    |> List.choose (fun page ->
+        page.Plotted
+        |> Option.map (fun notebook ->
+            {| Number = page.Number
+               Notebook = notebook |}))
+
+// ---------- Recording the calls ----------
+
+/// Where each live run's calls go, by its root span's id: the turn's stream while the DM screen watches it. A shared
+/// concurrent sink (the listener runs on whichever thread ends a span).
+let private watchers = ConcurrentDictionary<string, Call -> unit>()
+
+let private tag (activity: Activity) (key: string) =
+    match activity.GetTagItem key with
+    | null -> None
+    | value -> Some(string value)
+
+/// The run's root span above `activity`, with its story and page.
+let rec private rootOf (activity: Activity | null) =
+    match activity with
+    | null -> None
+    | activity when activity.OperationName = rootName ->
+        match tag activity storyTag, tag activity pageTag with
+        | Some story, Some page ->
+            match Int32.TryParse page with
+            | true, number -> Some(activity, story, number)
+            | _ -> None
+        | _ -> None
+    | activity -> rootOf activity.Parent
+
+/// A stopped span as a calls.jsonl line under its run's root.
+let private lineOf (root: Activity) (number: int) (activity: Activity) : Store.CallLine =
+    { Number = number
+      Run = root.TraceId.ToHexString()
+      Stage = activity.OperationName
+      Started = DateTimeOffset(activity.StartTimeUtc, TimeSpan.Zero)
+      Seconds = Math.Round(activity.Duration.TotalSeconds, 3)
+      Trace = activity.TraceId.ToHexString()
+      Span = activity.SpanId.ToHexString()
+      Question = tag activity "rpggen.question"
+      Odds = tag activity "rpggen.odds"
+      Failed =
+        if activity.Status = ActivityStatusCode.Error then
+            Some(activity.StatusDescription |> Option.ofObj |> Option.defaultValue "failed")
+        else
+            None }
+
+/// Record every span of a page's run in its story's calls.jsonl, and send it to the run's watcher, if any. Listens to
+/// our spans only (Telemetry.sourceName), so the model calls' own spans are reached through the trace link. Never
+/// throws into the span's code: a failure goes to `log`. Dispose to stop.
+let listen (root: Store.StoriesRoot) (log: string -> unit) : IDisposable =
+    let stopped (activity: Activity) =
+        try
+            if activity.OperationName <> rootName then
+                match rootOf activity.Parent with
+                | None -> ()
+                | Some(runRoot, story, number) ->
+                    let line = lineOf runRoot number activity
+
+                    match Store.appendCall root story line with
+                    | Ok() -> ()
+                    | Error error -> log $"story {story}, page {number}: {error}"
+
+                    match watchers.TryGetValue(runRoot.SpanId.ToHexString()) with
+                    | true, watch -> watch (call false line)
+                    | _ -> ()
+        with error ->
+            log $"a call was not recorded ({error.Message})"
+
+    let listener =
+        new ActivityListener(
+            ShouldListenTo = (fun source -> source.Name = Telemetry.sourceName),
+            Sample = SampleActivity<ActivityContext>(fun _ -> ActivitySamplingResult.AllDataAndRecorded),
+            ActivityStopped = Action<Activity> stopped
+        )
+
+    ActivitySource.AddActivityListener listener
+    listener
+
+/// Run `work` (a turn or an opening writing page `number` of `story`) under the run's root span, so its spans are
+/// recorded against the page; while it runs, `watch` (the DM screen's live stream) hears each as it stops.
+let underPage (story: string) (number: int) (watch: (Call -> unit) option) (work: unit -> Task<'result>) =
+    task {
+        use span = Telemetry.span rootName
+        span.Tag(storyTag, story)
+        span.Tag(pageTag, string number)
+
+        let key =
+            match Activity.Current, watch with
+            | NonNull current, Some watch when current.OperationName = rootName ->
+                let key = current.SpanId.ToHexString()
+                watchers[key] <- watch
+                Some key
+            | _ -> None
+
+        try
+            return! work ()
+        finally
+            key |> Option.iter (fun key -> watchers.TryRemove key |> ignore)
+    }

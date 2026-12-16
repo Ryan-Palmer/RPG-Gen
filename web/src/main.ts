@@ -13,6 +13,8 @@ import { bookAddress } from "./bind.js";
 import { Quill } from "./quill.js";
 import { createWizard } from "./wizard.js";
 import { Voice } from "./voice.js";
+import { screenContent } from "./screen.js";
+import type { ScreenState } from "./screen.js";
 
 const book = new Book(byId("book"), byId("spread"), byId("left-page"), byId("right-page"));
 const form = byId<HTMLFormElement>("turn");
@@ -69,6 +71,8 @@ interface State {
   panel?: PanelName;
   /** The wizard's form, kept while it is open or refused, so what was typed survives. */
   wizard?: HTMLElement;
+  /** The DM screen (#212) for the open story, read from the log when its ribbon opens. */
+  screen?: ScreenState;
 }
 
 const state: State = { stories: [], tales: [], pages: [], index: 0, writing: false };
@@ -423,6 +427,50 @@ const draft = (number: number, typed: string): Page => ({
   Narration: "",
 });
 
+// ---------- The DM screen (#212): read-only, from the log, and live while a watched turn runs ----------
+
+/** The DM screen of the open story, kept across redraws (what is unfolded, the spoiler toggle). */
+function screenState(): ScreenState | undefined {
+  const id = state.view?.Header.Id;
+  if (!id) return undefined;
+  if (state.screen?.storyId !== id) state.screen = { storyId: id, spoilers: false, open: new Map() };
+  return state.screen;
+}
+
+/** Read the DM screen from the log (and the notebook, if the reader asked for it), then redraw it if it is open. */
+async function loadScreen(): Promise<void> {
+  const screen = screenState();
+  if (!screen) return;
+  const { storyId, spoilers } = screen;
+  screen.readAt = state.view?.Pages.length;
+  try {
+    const [pages, notebooks] = await Promise.all([
+      api.getScreen(storyId, spoilers),
+      spoilers ? api.getNotebooks(storyId) : Promise.resolve(undefined),
+    ]);
+    if (state.screen !== screen || screen.spoilers !== spoilers) return;
+    screen.pages = pages;
+    screen.notebooks = notebooks;
+    screen.error = undefined;
+    // The live page is in the log now.
+    if (screen.live && pages.some((page) => page.Number === screen.live?.number)) screen.live = undefined;
+  } catch (error) {
+    if (state.screen !== screen) return;
+    screen.error = (error as Error).message;
+  }
+  if (state.panel === "screen") renderPanel();
+}
+
+/** A watched turn's DM screen event. */
+function onScreen(storyId: string, number: number, event: api.ScreenEvent): void {
+  const screen = state.screen;
+  if (!screen || screen.storyId !== storyId) return;
+  if (screen.live?.number !== number) screen.live = { number, calls: [] };
+  if ("Called" in event) screen.live.calls = [...screen.live.calls, event.Called];
+  else screen.live.page = event.PageShown;
+  if (state.panel === "screen") renderPanel();
+}
+
 async function play(typed: string): Promise<void> {
   const view = state.view;
   if (!view || state.writing) return;
@@ -443,16 +491,19 @@ async function play(typed: string): Promise<void> {
   let failed = false;
   // Set once the page is stored and shown; the engraver's events after it wait for it.
   let shown: Promise<void> | undefined;
+  // The DM screen's events only while it is open (they carry what the players never see).
+  const watched = state.panel === "screen";
   try {
     await book.turn("forward", spreadAt(state.index));
     await api.takeTurn(storyId, typed, (event) => {
-      if (shown) shown = shown.then(() => onPicture(storyId, page.Number, event));
+      if (event.kind === "Screen") onScreen(storyId, page.Number, event.screen);
+      else if (shown) shown = shown.then(() => onPicture(storyId, page.Number, event));
       else if (event.kind === "PageReady") shown = turnShown(storyId);
       else {
         if (event.kind === "Failed") failed = true;
         feed(live, event);
       }
-    });
+    }, watched);
     if (!shown && !failed) {
       // The stream closed with neither the page nor a failure. The page counts only if it was stored after all
       // (else the reader would send it twice); otherwise say so, and keep the words to send again.
@@ -474,6 +525,7 @@ async function play(typed: string): Promise<void> {
       say((error as Error).message, true);
     }
   } finally {
+    if (watched || state.panel === "screen") void loadScreen();
     if (shown) {
       await shown;
       pictureDone(storyId, page.Number);
@@ -673,6 +725,26 @@ function renderPanel(): void {
     if (state.wizard && panelBody.firstChild !== state.wizard) panelBody.replaceChildren(state.wizard);
     return;
   }
+  if (state.panel === "screen") {
+    // The story changed under the screen (another story opened, a page torn out): read the log again.
+    const current = screenState();
+    if (current && !state.writing && current.readAt !== state.view?.Pages.length) void loadScreen();
+    const scroll = panelBody.scrollTop;
+    panelBody.replaceChildren(
+      ...screenContent(screenState(), {
+        toggleSpoilers: () => {
+          const screen = screenState();
+          if (!screen) return;
+          screen.spoilers = !screen.spoilers;
+          renderPanel();
+          void loadScreen();
+        },
+        setOpen: (number, open) => state.screen?.open.set(number, open),
+      }),
+    );
+    panelBody.scrollTop = scroll;
+    return;
+  }
   const content = panelContent(state.panel, state.view, state.stories, state.tales, state.index, {
     goToPage: (number) => {
       closePanel();
@@ -707,6 +779,8 @@ function openPanel(name: PanelName): void {
     ribbon.setAttribute("aria-expanded", String(open));
     ribbon.classList.toggle("open", open);
   });
+  // The DM screen is read from the log each time it opens (calls and notebooks come after their page).
+  if (name === "screen" && state.screen) state.screen.readAt = undefined;
   renderPanel();
   if (name === "library") void loadLibrary();
   // The panel itself takes the focus (its body is redrawn as the library loads, which would drop it from inside).
