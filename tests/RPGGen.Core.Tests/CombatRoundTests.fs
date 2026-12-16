@@ -442,6 +442,27 @@ let private roundTests =
               Expect.equal (bram' outcome.World).DeathSaves (Some { Successes = 1; Failures = 0 }) "the tally kept"
           }
 
+          test "an order for a member down as the round began is refused after their death save (#115)" {
+              let current =
+                  arena
+                  |> withHp miraId 0
+                  |> update miraId (fun mira -> { mira with Life = Down })
+                  |> fighting [ foe wolfId 20 Close; party bramId 15; party miraId 10 ]
+
+              // A first round comes from the exploration Interpreter, which can give a downed member an order.
+              let orders = [ dodge bramId; attack miraId wolfId None ]
+
+              let outcome = freshRound (dice [ wolfId, [ 1; 1 ]; bramId, []; miraId, [ 12 ] ]) current orders
+
+              match outcome.Rolls |> List.filter (fun roll -> actorOf roll = Some miraId) with
+              | [ DeathSave(_, roll, _); Refused(_, reason) ] ->
+                  Expect.equal roll.Kept 12 "the turn is still the death save, from Mira's stream"
+                  Expect.equal reason (Mechanics.fallenReason (mira' current)) "the refusal says why"
+              | other -> failtestf "%A" other
+
+              Expect.equal (mira' outcome.World).Life Down "Mira stays down"
+          }
+
           test "a foe killed before its turn takes none; a member whose target fell attacks another" {
               let current =
                   arena
@@ -705,7 +726,6 @@ let private roundPage (rolls: RollResult list) : Page =
       ChapterTitle = None
       Chronicle = None
       Plotted = None
-      Cost = None
       Cast = None
       FirstOps = None
       FirstRejected = None
@@ -924,7 +944,6 @@ let private timerTests =
                     ChapterTitle = None
                     Chronicle = None
                     Plotted = None
-                    Cost = None
                     Cast = None
                     FirstOps = None
                     FirstRejected = None

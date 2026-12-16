@@ -251,7 +251,19 @@ let facts (before: World) (after: World) (events: Event list) =
         | HeldBy character -> $"now with {characterName character}"
         | InContainer container -> $"put inside {itemName container}"
 
-    [ for change in events do
+    // A pool's use spent on this page (#197): its count went down from the page's start. A rest's refill raises it.
+    let spent who pool current =
+        before.Characters.TryFind who
+        |> Option.bind _.Resources.TryFind(pool)
+        |> Option.exists (fun resource -> resource.Current > current)
+
+    // Each event beside the one after it: a Second Wind's own spend is followed by its heal (`Decide.useFeature`).
+    let withNext =
+        match events with
+        | [] -> []
+        | _ :: rest -> List.zip events ((rest |> List.map Some) @ [ None ])
+
+    [ for change, next in withNext do
           match change with
           | CharacterCreated character -> $"{character.Name} appears: {character.Description}"
           | ItemCreated item -> $"there is {item.Name}: {item.Description}"
@@ -317,6 +329,20 @@ let facts (before: World) (after: World) (events: Event list) =
           | FeatureEnded(who, Inspired _, "spent on a failed roll") ->
               $"{characterName who} draws on the inspiration and it is spent"
           | FeatureEnded(who, Inspired _, _) -> $"{characterName who}'s inspiration fades"
+          // Tactical Mind (#197): a Second Wind use spent with no heal after it turned a failed check or contest.
+          | ResourceSet(who, pool, current) when
+              pool = Features.Pools.secondWind
+              && spent who pool current
+              && not (
+                  match next with
+                  | Some(Healed(healed, _, _)) -> healed = who
+                  | _ -> false
+              )
+              ->
+              $"{characterName who}'s quick thinking turns the attempt"
+          // Uncanny Metabolism (#197): its use refills Focus; its heal, if any, is a Healed line of its own.
+          | ResourceSet(who, pool, current) when pool = Features.Pools.uncannyMetabolism && spent who pool current ->
+              $"{characterName who}'s breath steadies and focus returns"
           | _ -> () ]
     |> List.distinct
 
@@ -1801,29 +1827,6 @@ let sceneQuestion (scene: Scene) (input: string) (beat: string) (order: string l
         "the question is still open"
         order
 
-/// The stale check (#201): does a scene question that the plotter has just drafted ask about something the page
-/// already settled? In r3-dev-nb the plotter asked "Can Hilde catch Pip's boot before he tumbles?" after the page on
-/// which he fell; the Resolver then played the fall again and charged it twice. Asked once for each drafted scene,
-/// about the page it was drafted after; a YES in both orders drops the draft (Pipeline.plotStep). The draft's
-/// endings are not shown (the scene check's lesson, above). It is a narrow check. On 130 drafts labelled by two
-/// fresh readers (spikes/phase6/notebook_stale_scene_20261215.txt) it drops 1 of 4 stale and 0 of 62 open drafts in
-/// the tune half (the 1 is Pip's fall, at 0.99 and 0.98), and 0 of 3 stale and 1 of 61 open in the confirm half. The
-/// scene check's own words, asked about the draft, drop 17 of 62 open drafts; "Has the event that this question
-/// waits for already happened?" drops no stale draft at the threshold. The word-for-word redraft, the commoner
-/// fault, is refused by code (Notebook.merge).
-let staleRule =
-    "You help run a D&D storybook game. After each page a new scene question is written. It must ask about what comes next. It is stale when the page has already settled it: what it asks about has plainly happened, or has plainly failed for good."
-
-let staleQuestion (scene: Scene) (input: string) (beat: string) (order: string list) =
-    pageQuestion
-        $"New scene question: {scene.Question}"
-        input
-        beat
-        "Has the page already settled this question?"
-        "what happened already decides it"
-        "it is still open after this page"
-        order
-
 /// The clue check: did the page give the party this clue? Asked only about clues that were on offer on the page.
 let clueRule =
     "You help run a D&D storybook game. The party has a clue only when the story plainly shows them seeing, hearing, finding or being told it; a chance to find it is not enough."
@@ -1972,100 +1975,3 @@ let notebookNote (world: World) (pages: Page list) =
         | lines ->
             "\n\nDM NOTES (your own plan, hidden from the players: use it to decide what happens, never quote it):\n"
             + String.concat "\n" lines
-
-/// "a", "a or b", "a, b or c".
-let private anyOf (words: string list) =
-    match List.rev words with
-    | [] -> ""
-    | [ only ] -> only
-    | last :: rest -> String.concat ", " (List.rev rest) + " or " + last
-
-/// What one kind of cost is, and the ops that record it (the fail-forward note's middle). Each is a definition and its
-/// ops, with no sample outcomes: an example in a rule becomes a stock phrase (docs/holly-lessons.md).
-/// - A step cost gives the step's own words from the notebook (`step`, Notebook.costStep): the plotter wrote them
-///   for this story, so they cannot restate the failure. Round 4: the step also has a price, and code names its
-///   kind. In round 3 half of the step pages were omens (a sound, a light, weather) that took nothing. The price
-///   is a worse position for whoever failed, as on a position page. The first wording named the place; the smoke
-///   run recorded that as a tag that describes the step on about half of its pages, so it was revised once
-///   (docs/design/dm-notebook.md, "Round 4"). A step cost always has its step (Notebook.failCost).
-/// - Position is round 2's, word for word, when `worn` is empty. `worn` (Notebook.costConditions) are the
-///   conditions that the last cost pages gave: naming what was repeated stops the repeat (holly-lessons). The
-///   step note names them too.
-/// - Gear names the things it may take (`things`, from Notebook.costItems, each with its id) and asks for a drop
-///   or a mark, never a loss for good: Rulings.costLimits refuses a DestroyItem on such a page. With nothing to
-///   name (never from Notebook.failCost) the cost is position.
-let failCostWords (step: string option) (things: string list) (worn: Condition list) (cost: FailCost) =
-    let another =
-        match worn |> List.map (fun condition -> $"{condition}") with
-        | [] -> ""
-        | [ only ] -> $" Choose a condition other than {only}, which an earlier failure gave."
-        | several -> $" Choose a condition other than {anyOf several}, which earlier failures gave."
-
-    let position =
-        $"POSITION. Whoever failed ends up in a worse position than before. Record it with AddCondition on them, or with SetFact when no condition fits.{another} This failure does not bring a new enemy."
-
-    match cost, step, things with
-    | (ClockStep _ | PendingStep), Some step, _ ->
-        // The plotter's steps are lines, not always sentences: end it, so that the rule after it reads apart.
-        let ended = if step.EndsWith '.' || step.EndsWith '!' || step.EndsWith '?' then step else step + "."
-
-        $"SOMETHING ELSE MOVES. While the party fails, this happens: {ended} It happens on this page, in front of the party, and it catches whoever failed, who ends up in a worse position because of it. Record that with AddCondition on them, and record the step itself with SetFact when no other op holds it.{another} Add no enemy that it does not name."
-    | LostGear, _, _ :: _ ->
-        $"GEAR. The party drops or damages one thing that it carries, and the thing is {anyOf things}. It is not destroyed. A dropped thing is recorded with TransferItem to here, where it lies until someone picks it up. A damaged thing is recorded with SetTag on the item. This failure does not bring a new enemy."
-    | LostGear, _, []
-    | WorsePosition, _, _
-    | ClockStep _, None, _
-    | PendingStep, None, _ -> position
-
-/// The fit question (#30 round 5; Ryan's idea of 13 Dec, in the roll check's framing): is the character in the
-/// condition that a failed roll's cost gave them? It sees only the page's beat (the Resolver's own account of what
-/// happened: the cost line) and the SRD's text of the condition (Srd.conditionRule); no state and no story. Both
-/// option orders; the condition is kept only on a YES in both (Rulings.fitKept). On 207 conditions of round 4's cost
-/// pages, labelled by two fresh readers and frozen first, this wording (the first written, the only one tried) keeps
-/// 21 of 26 fitting conditions and refuses 62 of 73 unfit ones in the confirm half; 26 of 30 and 72 of 78 in the tune
-/// half (spikes/phase6/cost_condition_fit_20261215.txt). Only 27% of the set's conditions fit.
-let fitRule (condition: Condition) =
-    $"You help run a D&D 5e storybook game. A character gets a condition only when what happened to them puts them in it. The {condition} condition, by the rules: {Srd.conditionRule condition}"
-
-let fitQuestion (name: string) (condition: Condition) (beat: string) (order: string list) =
-    let options =
-        Map
-            [ "YES", $"what happened leaves {name} {condition}"
-              "NO", $"what happened does not leave {name} {condition}" ]
-
-    let lines = order |> List.map (fun word -> $"{word}: {options[word]}")
-    let words = String.Join(", ", order)
-
-    String.concat
-        "\n"
-        [ yield $"What happened: {beat}"
-          yield $"After this, is {name} {condition}?"
-          yield! lines
-          yield $"Answer with one word: {words}." ]
-
-/// The fail-forward note (#30), appended after the Resolver's request on a turn page where a party member failed a
-/// check or lost a contest. A short per-request note naming the drift (holly-lessons): on the passive set 68% of such
-/// pages changed nothing (docs/evals.md "Failed rolls"). Code names the kind of cost (`cost`, from Notebook.failCost
-/// over `world`, the state before the page, the story's `pages` and the page's `rolls`), so that the costs are
-/// spread, and what the note may name: the step, the things, the worn conditions. Empty with no cost.
-let failNote (world: World) (pages: Page list) (rolls: RollResult list) (cost: FailCost option) =
-    match cost with
-    | Some cost ->
-        let step = Notebook.costStep world.Notebook cost
-
-        let things =
-            Notebook.costItems world pages rolls
-            |> List.map (fun item ->
-                let owner =
-                    match item.Holder with
-                    | HeldBy who ->
-                        world.Characters.TryFind who |> Option.map (fun character -> $"{character.Name}'s ")
-                    | InLocation _
-                    | InContainer _ -> None
-
-                $"""{owner |> Option.defaultValue ""}{item.Name} [{Id.item item.Id}]""")
-
-        let worn = Notebook.costConditions world pages
-
-        $"\n\nA ROLL FAILED. The failure stands, and it costs the party this: {failCostWords step things worn cost} Do not leave things as they were, and do not close the way forward."
-    | None -> ""

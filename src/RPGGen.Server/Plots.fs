@@ -3,7 +3,8 @@
 /// notebook on (Pipeline.plotStep) and the result is recorded in notebook.jsonl. It runs while the turn still holds the
 /// story's pen and the next turn waits for it (Pictures.settled), so the Resolver's note never depends on a race.
 /// Nothing is sent to the page: the notebook is the DM's. A step that fails never costs the page: the reason goes to
-/// the log, the notebook stays as it was, and the next page's step moves it on from there.
+/// the log, the notebook stays as it was, and the next page's step moves it on from there. A plotter that fails or runs
+/// out of time is not a failed step (#191): the notebook as code moved it is still recorded.
 module RPGGen.Server.Plots
 
 open System
@@ -16,8 +17,8 @@ open RPGGen.Engine
 type Plotter = StoryHeader -> Page list -> Task<unit>
 
 /// How long one step may take (a few one-word questions and at most one plan), the server's own deadline. The plan
-/// has its own, shorter one inside the step (Pipeline.planDeadline, #191), so a slow plotter still leaves the moved
-/// notebook to record.
+/// has its own, shorter one inside the step (Pipeline.planDeadline, #191). Either one passing during the plan keeps
+/// the moved notebook; this one passing during the questions, before anything moved, fails the step.
 let deadline = TimeSpan.FromMinutes 3.0
 
 /// A plotter asking `calls` (the model, or a fake) and recording in `root`; `log` hears what went wrong.
@@ -29,7 +30,9 @@ let recorder (calls: Pipeline.Plotter) (root: Store.StoriesRoot) (log: string ->
 
             try
                 use limit = new CancellationTokenSource(deadline)
-                let! step = (Pipeline.plotStep calls pages limit.Token).WaitAsync limit.Token
+                // No WaitAsync here: the step keeps to the deadline itself and, once code has moved the notebook,
+                // returns it (#191) rather than throwing it away.
+                let! step = Pipeline.plotStep calls pages limit.Token
                 step.Problem |> Option.iter (fun problem -> trouble $"the plotter wrote nothing ({problem})")
 
                 match step.Notebook with

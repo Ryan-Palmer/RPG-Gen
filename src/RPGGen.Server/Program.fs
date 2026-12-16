@@ -45,17 +45,7 @@ type Services =
       Pictures: Pictures.Engraver
       Voice: Voice.Voice }
 
-/// The nearest folder at or above `directory` holding RPGGen.slnx (else the current directory).
-[<TailCall>]
-let rec private findRoot (directory: DirectoryInfo) =
-    if File.Exists(Path.Combine(directory.FullName, "RPGGen.slnx")) then
-        directory.FullName
-    else
-        match directory.Parent with
-        | null -> Directory.GetCurrentDirectory()
-        | parent -> findRoot parent
-
-let repoRoot = findRoot (DirectoryInfo(AppContext.BaseDirectory))
+let repoRoot = RepoRoot.find (DirectoryInfo(AppContext.BaseDirectory))
 
 /// A story with its opening page written. One without (its opening failed) cannot be shown or played.
 let private loadOpened (services: Services) (id: string) =
@@ -107,6 +97,45 @@ let bookFolder (services: Services) (id: string) : HttpHandler =
 
 /// Events as players see them (StoryView.eventForPlayers: no committed events, raw ops or beat).
 let private forPlayers (emit: Pipeline.TurnEvent -> unit) = StoryView.eventForPlayers >> emit
+
+/// The request asks for the DM screen's events on its stream (#212: `?screen=1`, sent while the tab is open).
+let private screenWanted (ctx: HttpContext) = ctx.Request.Query["screen"].ToString() = "1"
+
+/// Events as players see them; and, when the DM screen watches, the stored page as the screen shows it, after its
+/// PageReady (built from the page before `forPlayers` strips it).
+let private forPlayersAndScreen
+    (watched: bool)
+    (before: Page list)
+    (emit: Pipeline.TurnEvent -> unit)
+    (show: DmScreen.Screen -> unit)
+    (event: Pipeline.TurnEvent)
+    =
+    forPlayers emit event
+
+    match event with
+    | Pipeline.PageReady page when watched -> show (DmScreen.PageShown(DmScreen.ofPage (Evolve.ofPages before) page []))
+    | _ -> ()
+
+/// Run a turn or an opening under the DM screen's root span (DmScreen.underPage), its calls sent to `show` if watched.
+let private underScreen (watched: bool) (id: string) (number: int) (show: DmScreen.Screen -> unit) work =
+    DmScreen.underPage id number (if watched then Some(DmScreen.Called >> show) else None) work
+
+/// The DM screen (#212): every page's events, dice, ops, rejections, repairs and calls, from the log. Read-only. The
+/// plot step's questions are left out unless `?notebook=1`.
+let screen (services: Services) (id: string) : HttpHandler =
+    fun next ctx ->
+        match loadOpened services id with
+        | Ok story ->
+            let spoilers = ctx.Request.Query["notebook"].ToString() = "1"
+            json (DmScreen.ofStory spoilers story (Store.recordedCalls services.Stories id)) next ctx
+        | Error error -> problem 404 error next ctx
+
+/// The DM's notebook after each page (#30), for the DM screen's spoiler toggle only.
+let screenNotebook (services: Services) (id: string) : HttpHandler =
+    fun next ctx ->
+        match loadOpened services id with
+        | Ok story -> json (DmScreen.notebooks story) next ctx
+        | Error error -> problem 404 error next ctx
 
 let listTales (services: Services) : HttpHandler = fun next ctx -> json services.Backend.Tales next ctx
 
@@ -225,32 +254,34 @@ let createStory (services: Services) : HttpHandler =
                 | Error error -> return! problem 500 (Failures.ofError "a story could not be begun" error) next ctx
                 | Ok header ->
                     ctx.Response.Headers["X-Story-Id"] <- header.Id
+                    let watched = screenWanted ctx
 
                     do!
-                        Sse.stream ctx (fun emit ->
-                            task {
-                                // A failed opening leaves no story behind (a header with no pages cannot be played).
-                                // Only this request's own story: createUnique made it. Once stored, its picture never fails it.
-                                try
-                                    let! stored =
-                                        Pictures.pageThenPicture
-                                            services.Pictures
-                                            services.Stories
-                                            header
-                                            []
-                                            (services.Backend.Opening beginning header)
-                                            ignore
-                                            (forPlayers emit)
-                                            ctx.RequestAborted
+                        Sse.streamWith ctx (fun emit show ->
+                            underScreen watched header.Id 0 show (fun () ->
+                                task {
+                                    // A failed opening leaves no story behind (a header with no pages cannot be played).
+                                    // Only this request's own story: createUnique made it. Once stored, its picture never fails it.
+                                    try
+                                        let! stored =
+                                            Pictures.pageThenPicture
+                                                services.Pictures
+                                                services.Stories
+                                                header
+                                                []
+                                                (services.Backend.Opening beginning header)
+                                                ignore
+                                                (forPlayersAndScreen watched [] emit show)
+                                                ctx.RequestAborted
 
-                                    if stored.IsError then
+                                        if stored.IsError then
+                                            Store.discard services.Stories header.Id
+
+                                        return stored
+                                    with error ->
                                         Store.discard services.Stories header.Id
-
-                                    return stored
-                                with error ->
-                                    Store.discard services.Stories header.Id
-                                    return Error(Failures.ofException "an opening failed" error)
-                            })
+                                        return Error(Failures.ofException "an opening failed" error)
+                                }))
 
                     return Some ctx
         }
@@ -305,17 +336,20 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
                         // Tear-out and fork are not refused, so the reader can go back.
                         | Ok story when World.partyDead story.World -> return! problem 409 tellEnded next ctx
                         | Ok story ->
+                            let watched = screenWanted ctx
+
                             do!
-                                Sse.stream ctx (fun emit ->
-                                    Pictures.pageThenPicture
-                                        services.Pictures
-                                        services.Stories
-                                        story.Header
-                                        story.Pages
-                                        (services.Backend.Turn story.Header story.Pages input)
-                                        (fun () -> Scribe.release scribe claim)
-                                        (forPlayers emit)
-                                        ctx.RequestAborted)
+                                Sse.streamWith ctx (fun emit show ->
+                                    underScreen watched id story.Pages.Length show (fun () ->
+                                        Pictures.pageThenPicture
+                                            services.Pictures
+                                            services.Stories
+                                            story.Header
+                                            story.Pages
+                                            (services.Backend.Turn story.Header story.Pages input)
+                                            (fun () -> Scribe.release scribe claim)
+                                            (forPlayersAndScreen watched story.Pages emit show)
+                                            ctx.RequestAborted))
 
                             return Some ctx
                     finally
@@ -421,6 +455,8 @@ let endpoints (services: Services) =
             routef
                 "/api/stories/%s/suggestions"
                 (Replies.storyId (Suggest.suggestions services.Stories services.Backend services.Pictures))
+            routef "/api/stories/%s/screen" (Replies.storyId (screen services))
+            routef "/api/stories/%s/screen/notebook" (Replies.storyId (screenNotebook services))
             routef "/api/stories/%s" (Replies.storyId (getStory services))
             routef "/api/stories/%s/book" (Replies.storyId (bindBook services))
             routef "/api/stories/%s/book.zip" (Replies.storyId (bookFolder services))
@@ -474,7 +510,7 @@ type VoiceSource =
 
 /// Settings from the command line (`--urls http://127.0.0.1:5081`, `--fake`, `--comfy off`, `--voice off`) or the
 /// environment (RPGGEN_URLS, RPGGEN_STORIES, RPGGEN_FAKE_ENGINE=1, RPGGEN_FAKE_STORY, RPGGEN_FAKE_PACE, RPGGEN_COMFY,
-/// RPGGEN_VOICE, RPGGEN_VOICE_ORDER, RPGGEN_PACING, RPGGEN_FAIL_FORWARD).
+/// RPGGEN_VOICE, RPGGEN_VOICE_ORDER, RPGGEN_PACING).
 type Settings =
     {
         Urls: string
@@ -492,11 +528,8 @@ type Settings =
         /// narration streams).
         VoiceOrder: Voice.Order
         /// The DM's notebook (#30, docs/design/dm-notebook.md). On by default (Ryan, 12 Dec); `--pacing off` turns it
-        /// off: with fail forward off too, every model request is then as before, and no plot step runs.
+        /// off: every model request is then as before, and no plot step runs.
         Pacing: bool
-        /// The fail-forward note on a failed roll (#30): `--fail-forward on`. Off by default (Ryan, 13 Dec) until its
-        /// costs pass their gate: in round 2 it brought fights a passive party lost (DECISIONS 13 Dec).
-        FailForward: bool
     }
 
 let private environment (name: string) =
@@ -565,13 +598,7 @@ let settings (args: string array) (configuration: IConfiguration) =
         | Some "off" -> false
         | None
         | Some "on" -> true
-        | Some other -> failwith $"pacing: '{other}' is not on or off"
-      FailForward =
-        match setting "fail-forward" "RPGGEN_FAIL_FORWARD" |> Option.map _.Trim().ToLowerInvariant() with
-        | None
-        | Some "off" -> false
-        | Some "on" -> true
-        | Some other -> failwith $"fail-forward: '{other}' is not on or off" }
+        | Some other -> failwith $"pacing: '{other}' is not on or off" }
 
 [<EntryPoint>]
 let main args =
@@ -589,21 +616,17 @@ let main args =
     Directory.CreateDirectory settings.StoriesFolder |> ignore
     let stories = Store.StoriesRoot settings.StoriesFolder
 
+    // The DM screen (#212): each page's run's spans, recorded in its story's calls.jsonl.
+    use _screen = DmScreen.listen stories (eprintfn "DM screen: %s")
+
     // The backend and the plot step's calls when pacing is on (#30).
     let written, plotter =
         match settings.Fake with
-        | None ->
-            if settings.FailForward then
-                printfn "Fail forward: on (a failed roll must change the situation; the code names the cost)."
-
-            Backend.liveWith settings.Pacing settings.FailForward
+        | None -> Backend.liveWith settings.Pacing
         | Some folder ->
             match FakeEngine.load folder with
             | Ok canned ->
                 printfn $"Fake engine: canned pages from {folder} (pace {settings.FakePace}); no model calls."
-
-                if settings.FailForward then
-                    printfn "Fail forward: ignored (the fake engine builds no prompt, so there is no note to add)."
 
                 FakeEngine.create canned.Header.Title canned.Pages settings.FakePace,
                 (if settings.Pacing then Some FakeEngine.plotter else None)

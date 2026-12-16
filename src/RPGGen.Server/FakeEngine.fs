@@ -27,6 +27,18 @@ let deltas (narration: string) =
     |> Seq.map String.Concat
     |> Seq.toList
 
+/// The fake ruling question (#181), in both option orders, with canned odds: the DM screen (#212) shows them side by
+/// side. The fake engine makes its spans as the real pipeline does (Telemetry.span), so the screen records its calls.
+let rulingOdds =
+    [ "Does the climb drink the potion? Answer YES or NO.", "YES 0.08, NO 0.92"
+      "Does the climb drink the potion? Answer NO or YES.", "NO 0.88, YES 0.12" ]
+
+let private askRuling () =
+    for question, odds in rulingOdds do
+        use span = Telemetry.span "rulingcheck"
+        span.Tag("rpggen.question", question)
+        span.Tag("rpggen.odds", odds)
+
 /// The story so far follows the canned log page for page (so the canned page's events apply cleanly).
 let private followsCanned (canned: Page list) (pages: Page list) =
     pages.Length < canned.Length
@@ -55,7 +67,6 @@ let nextPage (canned: Page list) (pages: Page list) (input: string) : Page =
                 ChapterTitle = None
                 Chronicle = None
                 Plotted = None
-                Cost = None
                 Cast = None
                 FirstOps = None
                 FirstRejected = None
@@ -190,11 +201,13 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
     let narrate (page: Page) (emit: Emit) (cancel: CancellationToken) =
         task {
             emit (Pipeline.Stage "narrating")
+            let narrating = Telemetry.span "narrate"
 
             for delta in deltas page.Narration do
                 do! pause pauses.Delta cancel
                 emit (Pipeline.NarrationDelta delta)
 
+            (narrating :> IDisposable).Dispose()
             emit (Pipeline.PageReady page)
             return Ok page
         }
@@ -211,6 +224,7 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
       Opening =
         fun _ _ emit cancel ->
             task {
+                use _opening = Telemetry.span "opening"
                 do! pause pauses.Interpret cancel
 
                 return!
@@ -223,6 +237,8 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
       Turn =
         fun _ pages input emit cancel ->
             task {
+                use turn = Telemetry.span "turn"
+                turn.Tag("rpggen.input", input)
                 let world = Evolve.ofPages pages
 
                 // A slash command is parsed as in the real pipeline: refused with its reason (no page), or the
@@ -245,17 +261,24 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
 
                         if command.IsNone then
                             emit (Pipeline.Stage "interpreting")
+                            let interpreting = Telemetry.span "interpret"
                             do! pause pauses.Interpret cancel
+                            (interpreting :> IDisposable).Dispose()
+                            askRuling ()
 
                         // The dice lines name the round's wolves, which round 1's own events bring in.
                         let named = if page.Round.IsSome then Evolve.fold world page.Events else world
 
                         emit (Pipeline.Interpreted page.Actions)
                         emit (Pipeline.Stage "rolling")
+                        let rolling = Telemetry.span "mechanics"
                         do! pause pauses.Roll cancel
+                        (rolling :> IDisposable).Dispose()
                         emit (Pipeline.Rolled(Prompts.rolls named page.Rolls))
                         emit (Pipeline.Stage "resolving")
+                        let resolving = Telemetry.span "resolve"
                         do! pause pauses.Resolve cancel
+                        (resolving :> IDisposable).Dispose()
                         emit (Pipeline.Resolved(page.Beat, page.Summary, page.Rejected.Length, page.Shot))
                         return! narrate page emit cancel
             }
@@ -346,8 +369,7 @@ let plan: Plot.Plan =
           Endings = [ "they reach it"; "night catches them on the cliff" ] } }
 
 /// The fake plot step's calls (#30, `--fake`; `--pacing off` leaves it out): no side question is ever answered (so nothing is
-/// found, hindered or closed), and the plotter always writes `plan`. Clocks still tick by code. There is no fake
-/// fail-forward note (`--fail-forward on` is ignored with `--fake`: the fake engine builds no prompt).
+/// found, hindered or closed), and the plotter always writes `plan`. Clocks still tick by code.
 let plotter: Pipeline.Plotter =
     { Odds = fun _ _ _ _ -> Task.FromResult [ None; None ]
       Plan = fun _ _ _ -> Task.FromResult(Ok plan)

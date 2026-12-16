@@ -110,28 +110,4 @@ let pacingTests =
               Expect.throws
                   (fun () -> Program.settings [||] (configuration [ "pacing", "maybe" ]) |> ignore)
                   "anything else is refused"
-          }
-
-          test "fail forward is its own switch: off unless asked for, whatever pacing says" {
-              Expect.isFalse (Program.settings [||] (configuration [])).FailForward "off by default (Ryan, 13 Dec)"
-
-              Expect.isFalse
-                  (Program.settings [||] (configuration [ "pacing", "on" ])).FailForward
-                  "pacing does not turn it on"
-
-              let both = Program.settings [||] (configuration [ "fail-forward", "ON" ])
-              Expect.isTrue both.FailForward "on, in any case"
-              Expect.isTrue both.Pacing "and the notebook stays on"
-
-              let alone = Program.settings [||] (configuration [ "pacing", "off"; "fail-forward", "on" ])
-              Expect.isTrue alone.FailForward "on without the notebook"
-              Expect.isFalse alone.Pacing "the notebook is off"
-
-              Expect.isFalse
-                  (Program.settings [||] (configuration [ "fail-forward", "off" ])).FailForward
-                  "off when said"
-
-              Expect.throws
-                  (fun () -> Program.settings [||] (configuration [ "fail-forward", "maybe" ]) |> ignore)
-                  "anything else is refused"
           } ]

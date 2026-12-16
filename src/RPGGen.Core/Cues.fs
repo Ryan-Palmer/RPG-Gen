@@ -120,6 +120,17 @@ let private modifiers =
           "good"
           "mad" ]
 
+/// The pattern for `word` not touching a character of `letters` (a regex character-class body) on either side. The
+/// variants differ only in which characters count as part of a word: lower case with "-" (`wordPattern`), lower case
+/// and digits ("oil" in "oil-lamp"), or both cases.
+let boundedPattern (letters: string) (word: string) = $"(?<![{letters}])" + Regex.Escape word + $"(?![{letters}])"
+
+/// The pattern for `word` as a whole token in lower-case text (not inside "pipe" or "old-tam").
+let wordPattern (word: string) = boundedPattern "a-z0-9-" word
+
+/// The text (lower case) holds `word` as a whole token.
+let hasWord (word: string) (lower: string) = Regex.IsMatch(lower, wordPattern word)
+
 /// Does the text name someone with this name and id: the id, or a name word of 3+ letters as a whole word, or
 /// its plural ("the guards" names a Customs Guard)? Whole words, so "old" in "told" or "rat" in "crate" names
 /// nobody (8 Dec: Old Tam, attacked by a forced target). A describing word ("old") does not name someone while
@@ -132,7 +143,7 @@ let namesSomeone (name: string) (id: string) (text: string) =
     let distinctive = nameWords |> Set.filter (modifiers.Contains >> not)
 
     // The id as a whole token ("old-tam", not "pip" in "pipe").
-    Regex.IsMatch(text.ToLowerInvariant(), @"(?<![a-z0-9-])" + Regex.Escape id + @"(?![a-z0-9-])")
+    hasWord id (text.ToLowerInvariant())
     || (if distinctive.IsEmpty then nameWords else distinctive)
        |> Set.exists (fun word -> found.Contains word || found.Contains(word + "s") || found.Contains(word + "es"))
 

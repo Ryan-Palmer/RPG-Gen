@@ -27,7 +27,6 @@ let private blank: Page =
       ChapterTitle = None
       Chronicle = None
       Plotted = None
-      Cost = None
       Cast = None
       FirstOps = None
       FirstRejected = None
@@ -103,20 +102,6 @@ let private fresh =
 let private quiet count = [ for index in 0 .. count - 1 -> [], fresh[index] ]
 
 let private odds yes no = Some(Map [ "YES", yes; "NO", no ])
-
-/// A check `actor` passed or failed.
-let private check (actor: CharacterId) (success: bool) =
-    Checked(
-        actor,
-        SkillCheck Athletics,
-        15,
-        { Faces = [ 7 ]
-          Kept = 7
-          Modifier = 2
-          Total = 9
-          Advantage = Normal },
-        success
-    )
 
 let private plan: Plot.Plan =
     { Secrets =
@@ -628,7 +613,7 @@ let tests =
 
           test "an empty notebook needs everything, and the plan fills it within code's limits" {
               Expect.equal (Notebook.needs DmNotebook.Empty) wantAll "everything"
-              let merged = Notebook.merge world 0 wantAll plan DmNotebook.Empty
+              let merged = Notebook.merge world 0 wantAll [] plan DmNotebook.Empty
               Expect.equal merged.Secrets.Length 1 "the secret"
               Expect.equal merged.Secrets[0].Clues.Length 2 "both clues"
               Expect.equal merged.Clocks.Length 1 "the clock"
@@ -652,7 +637,7 @@ let tests =
                     Secret = false
                     Clock = false }
 
-              let merged = Notebook.merge world 5 onlyScene plan { notebook with Scene = None }
+              let merged = Notebook.merge world 5 onlyScene [] plan { notebook with Scene = None }
               Expect.equal merged.Secrets notebook.Secrets "secrets kept"
               Expect.equal merged.Clocks notebook.Clocks "clocks kept"
               Expect.equal (merged.Scene |> Option.map _.Began) (Some 5) "the new scene, written after page 5"
@@ -661,7 +646,7 @@ let tests =
                   { plan with
                       Scene = { Question = " "; Endings = [] } }
 
-              let kept = Notebook.merge world 5 wantAll blankScene notebook
+              let kept = Notebook.merge world 5 wantAll [] blankScene notebook
               Expect.equal kept.Scene notebook.Scene "an empty question leaves the scene as it was"
           }
 
@@ -671,17 +656,97 @@ let tests =
                     Secret = false
                     Clock = false }
 
-              let closed question =
+              // The notebook as `advance` leaves it on the page that closes a scene.
+              let justClosed question =
                   { notebook with
                       Scene = None
                       Pending = [ SceneOver question; Meanwhile "the hull shifts" ] }
 
-              let again = Notebook.merge world 5 onlyScene plan (closed "can the party get up to the cave")
+              let merge (after: DmNotebook) =
+                  Notebook.merge world 5 onlyScene (Notebook.closedQuestions [] after) plan after
+
+              let again = merge (justClosed "can the party get-up to the cave")
               Expect.isNone again.Scene "the same words, whatever the case and the marks: no scene this page"
               Expect.isTrue (Notebook.needs again).Scene "so the next step asks the plotter again"
 
-              let other = Notebook.merge world 5 onlyScene plan (closed "Will the tide cut them off?")
+              let other = merge (justClosed "Will the tide cut them off?")
               Expect.equal (other.Scene |> Option.map _.Began) (Some 5) "another question is kept"
+          }
+
+          test "a closed question never comes back: not a page later, and not after another scene (#201)" {
+              // The #201 story: the plotter asked about Pip's fall again after the page that closed it, and again
+              // two pages later.
+              let fall =
+                  "Can Hilde catch the edge of the map case or Pip's boot before he tumbles into the abyss of the lower ledge?"
+
+              let hold = "Will Hilde's strength hold Pip's weight long enough to secure him?"
+
+              let onlyScene: Notebook.Needs =
+                  { Scene = true
+                    Secret = false
+                    Clock = false }
+
+              let draft question : Plot.Plan =
+                  { plan with
+                      Scene =
+                          { Question = question
+                            Endings = [ "he falls" ] } }
+
+              let noScene =
+                  { notebook with
+                      Scene = None
+                      Pending = [] }
+
+              let page number (pending: DmNote list) =
+                  { blank with
+                      Number = number
+                      Plotted = Some { noScene with Pending = pending } }
+
+              // The step after page 4 closed the fall; the step after page 5 closed the next scene.
+              let pages =
+                  [ { blank with Plotted = Some notebook }
+                    page 4 [ SceneOver fall; Meanwhile "the hull shifts" ]
+                    page 5 [ SceneOver hold ]
+                    { blank with Number = 6 } ]
+
+              let closed = Notebook.closedQuestions pages noScene
+              Expect.equal closed [ hold; fall ] "every closed question, the newest first; nothing is stored for it"
+
+              let first = Notebook.merge world 6 onlyScene closed (draft fall) noScene
+              Expect.isNone first.Scene "the fall, drafted again two scenes later: dropped"
+
+              // The dropped draft left no scene and no note. A page later the plotter drafts the same question.
+              let later =
+                  pages
+                  @ [ { blank with
+                          Number = 7
+                          Plotted = Some first } ]
+
+              let second = Notebook.merge world 7 onlyScene (Notebook.closedQuestions later first) (draft fall) first
+              Expect.isNone second.Scene "and drafted a second time, a page later: dropped again"
+
+              let reworded =
+                  draft
+                      "can Hilde catch the edge of the map-case, or Pip's boot, before he tumbles into the abyss of the lower ledge"
+
+              Expect.isNone
+                  (Notebook.merge world 7 onlyScene closed reworded noScene).Scene
+                  "the same words with other marks are the same question"
+
+              let fresh = draft "What waits for Pip on the lower ledge?"
+
+              Expect.equal
+                  ((Notebook.merge world 7 onlyScene closed fresh noScene).Scene |> Option.map _.Began)
+                  (Some 7)
+                  "a new question is kept"
+
+              Expect.equal
+                  (Notebook.closedQuestions
+                      []
+                      { noScene with
+                          Pending = [ SceneOver fall ] })
+                  [ fall ]
+                  "the question that this step closed is counted before any page records it"
           }
 
           test "drafts that code cannot use are dropped" {
@@ -717,6 +782,7 @@ let tests =
                       world
                       0
                       wantAll
+                      []
                       { plan with
                           Secrets = [ onMira ]
                           Clocks = [ tooFewSteps; long; byMira ] }
@@ -733,6 +799,7 @@ let tests =
                       world
                       0
                       wantAll
+                      []
                       { plan with
                           Clocks = [ long; long; long ] }
                       DmNotebook.Empty
@@ -748,429 +815,6 @@ let tests =
               Expect.equal (Evolve.ofPages updated).Notebook later "the latest wins"
               Expect.equal (Evolve.ofPages [ { pages[0] with Plotted = None } ]).Notebook DmNotebook.Empty "none"
           }
-
-          test "a failed roll may move a clock that runs, has more than one step left and has not just moved" {
-              Expect.equal (Notebook.costClock notebook) (Some 0) "three steps, none filled"
-
-              let near =
-                  { notebook with
-                      Clocks = [ { clock with Filled = 2 } ] }
-
-              Expect.equal (Notebook.costClock near) None "one step left: the outcome is never a roll's price"
-
-              let stopped =
-                  { notebook with
-                      Clocks = [ { clock with Stopped = true } ] }
-
-              Expect.equal (Notebook.costClock stopped) None "a stopped clock"
-              Expect.equal (Notebook.costClock DmNotebook.Empty) None "no notebook, no clock"
-
-              let ahead =
-                  { clock with
-                      Name = "The tide takes the wreck"
-                      Filled = 1 }
-
-              let both =
-                  { notebook with
-                      Clocks = [ ahead; clock ] }
-
-              Expect.equal (Notebook.costClock both) (Some 1) "the one with the most steps left"
-              Expect.equal (Notebook.costClock { both with Clocks = [ clock; clock ] }) (Some 0) "the first of equals"
-
-              let moved =
-                  { notebook with
-                      Clocks = [ ahead ]
-                      Pending = [ Meanwhile "Tam sends word to a buyer" ] }
-
-              Expect.equal (Notebook.costClock moved) None "it ticked after the last page: not twice on one page"
-              Expect.equal (Notebook.costClock { moved with Pending = [] }) (Some 0) "an older tick does not hold it"
-          }
-
-          test "the costs of failed rolls come round: a step, position, gear; without a step, position and gear" {
-              let failure = [ check miraId false ]
-
-              let costOn (plotted: DmNotebook) (earlier: FailCost option list) =
-                  let pages =
-                      story plotted (quiet earlier.Length)
-                      |> List.mapi (fun index page ->
-                          if index = 0 then page else { page with Cost = earlier[index - 1] })
-
-                  Notebook.failCost (Evolve.ofPages pages) pages failure
-
-              Expect.equal (costOn notebook []) (Some(ClockStep 0)) "the first failure: the clock's next step"
-              Expect.equal (costOn notebook [ Some(ClockStep 0) ]) (Some WorsePosition) "then position"
-              Expect.equal (costOn notebook [ Some(ClockStep 0); Some WorsePosition ]) (Some LostGear) "then gear"
-              Expect.equal (costOn notebook [ Some WorsePosition; Some LostGear ]) (Some(ClockStep 0)) "then round"
-              Expect.equal (costOn notebook [ Some LostGear; None ]) (Some(ClockStep 0)) "a page with no cost between"
-              Expect.equal (costOn notebook [ Some PendingStep ]) (Some WorsePosition) "a pending step was a step"
-
-              let bare = DmNotebook.Empty
-              Expect.equal (costOn bare []) (Some WorsePosition) "no notebook: position first"
-              Expect.equal (costOn bare [ Some WorsePosition ]) (Some LostGear) "then gear"
-              Expect.equal (costOn bare [ Some WorsePosition; Some LostGear ]) (Some WorsePosition) "and round"
-
-              let near =
-                  { notebook with
-                      Clocks = [ { clock with Filled = 2 } ] }
-
-              Expect.equal (costOn near [ Some LostGear ]) (Some WorsePosition) "no step to give: the next kind"
-
-              let stalled =
-                  { notebook with
-                      Pending = [ Complication(Some "the buyer's cart arrives") ] }
-
-              Expect.equal (costOn stalled []) (Some PendingStep) "the stall nudge's step is the cost: no second tick"
-
-              Expect.equal
-                  (costOn
-                      { notebook with
-                          Pending = [ Complication None ] }
-                      [])
-                  (Some(ClockStep 0))
-                  "no step in it"
-
-              let pages = story notebook []
-              let world = Evolve.ofPages pages
-              Expect.equal (Notebook.failCost world pages []) None "no roll"
-              Expect.equal (Notebook.failCost world pages [ check miraId true ]) None "a pass"
-              Expect.equal (Notebook.failCost world pages [ check tam false ]) None "someone else's failure"
-          }
-
-          test "gear comes only when it is due: after gearGap other costs, and with a thing to take (round 4)" {
-              let failure = [ check miraId false ]
-
-              // Each earlier turn page: the cost it recorded and its events.
-              let costOn (plotted: DmNotebook) (earlier: (FailCost * Event list) list) =
-                  let pages =
-                      story
-                          plotted
-                          [ for index, (_, events) in List.indexed earlier -> events, $"Page {index} of its own." ]
-                      |> List.mapi (fun index page ->
-                          if index = 0 then
-                              page
-                          else
-                              { page with
-                                  Cost = Some(fst earlier[index - 1]) })
-
-                  Notebook.failCost (Evolve.ofPages pages) pages failure
-
-              let plain (costs: FailCost list) = costs |> List.map (fun cost -> cost, [])
-              let step = ClockStep 0
-              let opened = [ step; WorsePosition; LostGear ]
-
-              Expect.equal
-                  (costOn notebook (plain (opened @ [ step; WorsePosition ])))
-                  (Some step)
-                  "gear is not due after position: the step again"
-
-              Expect.equal
-                  (costOn notebook (plain (opened @ [ step; WorsePosition; step; WorsePosition ])))
-                  (Some step)
-                  "nor four costs on"
-
-              Expect.equal
-                  (costOn notebook (plain (opened @ [ step; WorsePosition; step; WorsePosition; step; WorsePosition ])))
-                  (Some LostGear)
-                  "gearGap costs on, after position: gear"
-
-              let bare = DmNotebook.Empty
-
-              Expect.equal
-                  (costOn bare (plain [ WorsePosition; LostGear; WorsePosition ]))
-                  (Some WorsePosition)
-                  "no step and no gear due: position again (its note asks for another condition)"
-
-              Expect.equal
-                  (costOn bare (plain ([ WorsePosition; LostGear ] @ List.replicate Notebook.gearGap WorsePosition)))
-                  (Some LostGear)
-                  "then gear"
-
-              // Nothing to take: every plain thing the party carries was already marked by a cost page.
-              let world = Evolve.fold Evolve.empty setupEvents
-
-              let marked =
-                  world.Items.Values
-                  |> Seq.filter (fun item -> item.Kind.IsGear)
-                  |> Seq.map (fun item -> TagSet(Item item.Id, "wet"))
-                  |> Seq.toList
-
-              Expect.isNonEmpty marked "the party carries plain gear"
-              Expect.equal (costOn notebook [ WorsePosition, marked ]) (Some step) "nothing to take: the step"
-              Expect.equal (costOn bare [ WorsePosition, marked ]) (Some WorsePosition) "nothing to take, no step"
-          }
-
-          test "the things a gear cost may take: plain gear in the party's hands, never one taken before (round 4)" {
-              let world = Evolve.fold Evolve.empty setupEvents
-              let opening = story notebook []
-              let offered = Notebook.costItems world opening [ check miraId false ]
-              Expect.isNonEmpty offered "something to offer"
-              Expect.isLessThanOrEqual offered.Length 3 "three at most"
-
-              for item in offered do
-                  Expect.isTrue item.Kind.IsGear "never a weapon, armour or treasure"
-
-                  Expect.isTrue
-                      (match item.Holder with
-                       | HeldBy who -> List.contains who world.Party
-                       | InLocation _
-                       | InContainer _ -> false)
-                      "in a party member's own hands"
-
-              let own (who: CharacterId) (item: Item) = item.Holder = HeldBy who
-
-              for who in world.Party do
-                  let first = Notebook.costItems world opening [ check who false ]
-
-                  if first |> List.exists (own who) then
-                      Expect.isTrue (own who first.Head) "the things of whoever failed come first"
-
-              // A thing that a cost page dropped is not offered again, even when it is back in hand.
-              let dropped = offered.Head
-
-              let later =
-                  story notebook [ [ ItemTransferred(dropped.Id, InLocation world.PartyLocation) ], "It falls." ]
-                  |> List.mapi (fun index page -> if index = 1 then { page with Cost = Some LostGear } else page)
-
-              let again = Notebook.costItems world later [ check miraId false ]
-              Expect.isFalse (again |> List.exists (fun item -> item.Id = dropped.Id)) "no thing is taken twice"
-
-              // The same event on a page with no cost is the party's own doing.
-              let own' =
-                  story notebook [ [ ItemTransferred(dropped.Id, InLocation world.PartyLocation) ], "It falls." ]
-
-              Expect.equal
-                  (Notebook.costItems world own' [ check miraId false ])
-                  offered
-                  "not a cost page: still offered"
-          }
-
-          test "the conditions the last cost pages gave are named, and no older ones (round 4)" {
-              let world = Evolve.fold Evolve.empty setupEvents
-
-              let pagesOf (turns: (FailCost option * Event list) list) =
-                  story notebook [ for index, (_, events) in List.indexed turns -> events, $"Page {index} of its own." ]
-                  |> List.mapi (fun index page ->
-                      if index = 0 then
-                          page
-                      else
-                          { page with
-                              Cost = fst turns[index - 1] })
-
-              let prone = [ ConditionAdded(miraId, Prone, None) ]
-              let frightened = [ ConditionAdded(miraId, Frightened, None) ]
-
-              Expect.equal (Notebook.costConditions world (pagesOf [])) [] "no cost page yet"
-
-              Expect.equal
-                  (Notebook.costConditions world (pagesOf [ Some WorsePosition, prone; None, frightened ]))
-                  [ Prone ]
-                  "a cost page's condition; a page with no cost gives none"
-
-              Expect.equal
-                  (Notebook.costConditions
-                      world
-                      (pagesOf [ Some WorsePosition, prone; Some(ClockStep 0), frightened; Some LostGear, [] ]))
-                  [ Frightened; Prone ]
-                  "the last conditionGap cost pages, in the type's order"
-
-              Expect.equal
-                  (Notebook.costConditions
-                      world
-                      (pagesOf
-                          [ Some WorsePosition, prone
-                            Some(ClockStep 0), frightened
-                            Some LostGear, []
-                            Some WorsePosition, [ ConditionAdded(tam, Restrained, None) ] ]))
-                  [ Frightened ]
-                  "Prone is four cost pages back: free again; someone else's condition is not the party's"
-          }
-
-          test "a failed roll's cost never destroys what the party carries (round 4)" {
-              let world = Evolve.fold Evolve.empty setupEvents
-              let carried = world.Items.Values |> Seq.find (fun item -> item.Holder = HeldBy miraId)
-              let destroy = DestroyItem(carried.Id, "swept away")
-              let other = SetFact("tide", "in")
-
-              let kept, refused = Rulings.costLimits world (Some LostGear) [ destroy; other ]
-              Expect.equal kept [ other ] "the other op is applied"
-              Expect.equal (refused |> List.map _.Op) [ destroy ] "the destroy is refused"
-              Expect.equal (refused |> List.collect _.Errors) [ Rulings.costDestroyReason ] "with the way out"
-
-              for cost in [ ClockStep 0; PendingStep; WorsePosition ] do
-                  Expect.equal (Rulings.costLimits world (Some cost) [ destroy ] |> fst) [] "on every kind of cost page"
-
-              Expect.equal
-                  (Rulings.costLimits world None [ destroy; other ])
-                  ([ destroy; other ], [])
-                  "no cost: untouched"
-
-              // A thing that lies in the place is not the party's.
-              let lying = Evolve.fold world [ ItemTransferred(carried.Id, InLocation world.PartyLocation) ]
-              Expect.equal (Rulings.costLimits lying (Some LostGear) [ destroy ] |> fst) [ destroy ] "not carried: kept"
-          }
-
-          test "the fit question is asked about each condition that a cost puts on a party member (round 5)" {
-              let world = Evolve.fold Evolve.empty setupEvents
-              let onMira = AddCondition(miraId, Prone, None)
-              let onTam = AddCondition(tam, Frightened, Some 10)
-
-              for cost in [ ClockStep 0; PendingStep; WorsePosition; LostGear ] do
-                  Expect.equal (Rulings.fitAsked world (Some cost) onMira) (Some(miraId, Prone)) "on every kind of cost"
-
-              Expect.isNone (Rulings.fitAsked world None onMira) "no cost on the page: not asked"
-              Expect.isNone (Rulings.fitAsked world (Some WorsePosition) onTam) "someone outside the party: not asked"
-
-              Expect.isNone
-                  (Rulings.fitAsked world (Some WorsePosition) (SetFact("tide", "in")))
-                  "another op: not asked"
-          }
-
-          test "a cost's condition is kept only on a confident YES in both orders; a failed call keeps it" {
-              Expect.isTrue (Rulings.fitKept [ odds 0.95 0.05; odds 0.85 0.15 ]) "YES in both orders"
-              Expect.isFalse (Rulings.fitKept [ odds 0.95 0.05; odds 0.6 0.4 ]) "one order unsure: dropped"
-              Expect.isFalse (Rulings.fitKept [ odds 0.1 0.9; odds 0.2 0.8 ]) "NO: dropped"
-              Expect.isFalse (Rulings.fitKept [ odds 0.2 0.1; odds 0.2 0.1 ]) "too little mass on YES and NO: dropped"
-              Expect.isTrue (Rulings.fitKept [ odds 0.95 0.05; None ]) "no odds in an order: the call failed, kept"
-              Expect.isTrue (Rulings.fitKept [ None; None ]) "no odds at all: kept"
-          }
-
-          test "a condition that the fit question refused is a rejection with the way out; the other ops are kept" {
-              let forced = AddCondition(miraId, Poisoned, Some 60)
-              let other = SetFact("tide", "in")
-              let kept, refused = Rulings.fitLimits [ forced ] [ forced; other ]
-              Expect.equal kept [ other ] "the other op is applied"
-              Expect.equal (refused |> List.map _.Op) [ forced ] "the unfit condition is refused"
-              Expect.equal (refused |> List.collect _.Errors) [ Rulings.fitReason ] "with the way out"
-              Expect.equal (Rulings.fitLimits [] [ forced; other ]) ([ forced; other ], []) "nothing unfit: untouched"
-          }
-
-          test "a cost that names a step always has its words, and they are the step the plot step fills" {
-              let stalled =
-                  { notebook with
-                      Pending = [ Complication(Some "the buyer's cart arrives") ] }
-
-              Expect.equal (Notebook.costStep notebook (ClockStep 0)) (Some "Tam sends word to a buyer") "the next step"
-              Expect.equal (Notebook.costStep stalled PendingStep) (Some "the buyer's cart arrives") "the pending step"
-              Expect.equal (Notebook.costStep notebook WorsePosition) None "position names none"
-              Expect.equal (Notebook.costStep notebook LostGear) None "gear names none"
-              Expect.equal (Notebook.costStep notebook (ClockStep 4)) None "no such clock"
-
-              let pages = story notebook (quiet 1)
-
-              let paid =
-                  [ pages[0]
-                    { pages[1] with
-                        Cost = Some(ClockStep 0) } ]
-
-              let after = Notebook.advance paid Notebook.noAnswers
-              Expect.equal after.Clocks[0].Filled 1 "the step is filled"
-              Expect.equal after.Clocks[0].Waited 0 "and the wait starts again"
-              Expect.isEmpty after.Pending "with no note: it happened on the page"
-
-              Expect.equal
-                  (Some clock.Steps[after.Clocks[0].Filled - 1])
-                  (Notebook.costStep notebook (ClockStep 0))
-                  "the step filled is the step the note named"
-          }
-
-          test "the clock a failed roll moved gets no other tick from that page, and its last step is never the cost" {
-              let fast =
-                  { notebook with
-                      Clocks = [ { clock with Every = 1 } ] }
-
-              let pages = story fast (quiet 1)
-              let timed = Notebook.advance pages Notebook.noAnswers
-              Expect.equal timed.Clocks[0].Filled 1 "by time alone it ticks"
-              Expect.equal timed.Pending [ Meanwhile "Tam sends word to a buyer" ] "with its note"
-
-              let paid =
-                  Notebook.advance
-                      [ pages[0]
-                        { pages[1] with
-                            Cost = Some(ClockStep 0) } ]
-                      Notebook.noAnswers
-
-              Expect.equal paid.Clocks[0].Filled 1 "one step, not two"
-              Expect.isEmpty paid.Pending "and no note"
-
-              let near =
-                  { notebook with
-                      Clocks = [ { clock with Filled = 2; Every = 9 } ] }
-
-              let last = story near (quiet 1)
-
-              let unpaid =
-                  Notebook.advance
-                      [ last[0]
-                        { last[1] with
-                            Cost = Some(ClockStep 0) } ]
-                      Notebook.noAnswers
-
-              Expect.equal unpaid.Clocks[0].Filled 2 "a cost never fills the last step"
-
-              Expect.equal
-                  unpaid
-                  (Notebook.advance last Notebook.noAnswers)
-                  "the page moves the notebook as with no cost"
-
-              // The stall nudge on the same page goes to another clock.
-              let slow = { clock with Every = 9 }
-
-              let ahead =
-                  { clock with
-                      Name = "The tide takes the wreck"
-                      Owner = None
-                      Filled = 1
-                      Every = 9 }
-
-              let both =
-                  { notebook with
-                      Clocks = [ slow; ahead ] }
-
-              let stuck = story both [ [], loop; [], loop; [], loop ]
-
-              let costly =
-                  (stuck |> List.truncate 3)
-                  @ [ { stuck[3] with
-                          Cost = Some(ClockStep 1) } ]
-
-              let after = Notebook.advance costly Notebook.noAnswers
-              Expect.equal after.Clocks[1].Filled 2 "the cost's step"
-              Expect.equal after.Clocks[0].Filled 1 "the nudge's step, on the other clock"
-              Expect.equal after.Pending [ Complication(Some "Tam sends word to a buyer") ] "the nudge's note alone"
-          }
-
-          test "a page with no clock-step cost moves the notebook exactly as before" {
-              let pages =
-                  story
-                      { notebook with
-                          Clocks = [ { clock with Every = 1 } ] }
-                      (quiet 2)
-
-              for cost in [ Some WorsePosition; Some LostGear; Some PendingStep; Some(ClockStep 7) ] do
-                  let marked = (pages |> List.truncate 2) @ [ { pages[2] with Cost = cost } ]
-
-                  Expect.equal
-                      (Notebook.advance marked Notebook.noAnswers)
-                      (Notebook.advance pages Notebook.noAnswers)
-                      $"%A{cost}"
-          }
-
-          testProperty "a failed roll's step never adds a second tick to a clock"
-          <| fun (filled: int) (every: int) (cost: bool) ->
-              let before =
-                  { clock with
-                      Filled = abs filled % 3
-                      Every = abs every % 3 + 1 }
-
-              let pages = story { notebook with Clocks = [ before ] } (quiet 1)
-
-              let last =
-                  { pages[1] with
-                      Cost = (if cost then Some(ClockStep 0) else None) }
-
-              let after = (Notebook.advance [ pages[0]; last ] Notebook.noAnswers).Clocks[0]
-              after.Filled - before.Filled <= 1 && after.Filled <= after.Steps.Length
 
           testProperty "whatever the answers, nothing is lost and no clock overruns"
           <| fun (sceneAnswered: bool) (found: (int * int) list) (hindered: int list) (rounds: int) ->

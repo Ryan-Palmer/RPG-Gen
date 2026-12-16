@@ -122,8 +122,8 @@ Not changed in this ticket. A member can try again at the same DC.
 - The brief says the SRD may ask for a change of approach. I did not check the SRD text.
 - Refusing a retry in code needs a precise `against`. That precision is not measured yet. A wrong refusal is worse
   than a wrong DC.
-- The new `Retries` count (docs/evals.md "Sticky DCs") shows how often it happens. #30's fail-forward note already
-  asks that a failed roll change the situation.
+- The new `Retries` count (docs/evals.md "Sticky DCs") shows how often it happens. #30's fail-forward note asked
+  that a failed roll change the situation; it was deleted on 16 Dec (docs/design/dm-notebook.md section 7).
 
 ## Limits
 

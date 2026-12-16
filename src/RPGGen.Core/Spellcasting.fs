@@ -229,7 +229,7 @@ let namedAt (character: Character) (text: string) =
 
     nameWords character
     |> List.choose (fun word ->
-        let found = Regex.Match(lower, @"(?<![a-z0-9-])" + Regex.Escape word + @"(?![a-z0-9-])")
+        let found = Regex.Match(lower, Cues.wordPattern word)
 
         if found.Success then Some found.Index else None)
     |> function

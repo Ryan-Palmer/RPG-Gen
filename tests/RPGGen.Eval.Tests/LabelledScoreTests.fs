@@ -1,0 +1,152 @@
+/// The Interpreter set's labels (docs/evals.md) beyond refusals, and the rulings report lines (#181).
+module RPGGen.Eval.Tests.LabelledScoreTests
+
+open System.IO
+open Microsoft.FSharp.Reflection
+open Expecto
+open RPGGen.Core
+open RPGGen.Eval
+
+let private act kind : PlannedAction =
+    { Actor = CharacterId "mira"
+      Intent = "x"
+      Kind = kind }
+
+let private check kind = act (Check("unsure", kind, Medium, Normal, None))
+
+let private caseNames (union: System.Type) = FSharpType.GetUnionCases union |> Array.map _.Name |> Set.ofArray
+
+let private rulingsItems =
+    lazy (RulingsSet.load (Path.Combine(Program.repoRoot, "evals", "labelled", "rulings.json")))
+
+let private outcome (item: RulingsSet.Item) (words: string) (question: string) (asked: bool) : RulingsSet.Outcome =
+    { Item = item
+      Repeat = 1
+      Words = words
+      Asked = asked
+      Odds = []
+      Answer = None
+      Question = question
+      Seconds = 1.0 }
+
+[<Tests>]
+let tests =
+    testList
+        "labelled score"
+        [ test "skill names any listed skill or ability, in a check or a contest" {
+              let stealth = [ check (SkillCheck Stealth) ]
+              Expect.isTrue (Labelled.score "skill:Stealth" stealth []) "one skill"
+              Expect.isTrue (Labelled.score "skill:Athletics|Stealth" stealth []) "one of two"
+              Expect.isFalse (Labelled.score "skill:Athletics" stealth []) "another skill"
+              Expect.isTrue (Labelled.score "skill:Strength" [ check (AbilityCheck Strength) ] []) "a raw ability"
+              Expect.isTrue (Labelled.score "skill:Dexterity" [ check (SavingThrow Dexterity) ] []) "a save"
+
+              Expect.isTrue
+                  (Labelled.score
+                      "skill:Athletics"
+                      [ act (Contest(SkillCheck Athletics, CharacterId "wolf", SkillCheck Athletics)) ]
+                      [])
+                  "a contest"
+
+              Expect.isFalse (Labelled.score "skill:Stealth" [ act (NoRoll "walks") ] []) "no check"
+          }
+
+          test "rest labels want the kind named, and every rest of that kind" {
+              let long, short = act (TakeRest LongRest), act (TakeRest ShortRest)
+              Expect.isTrue (Labelled.score "rest" [ short ] []) "any rest"
+              Expect.isTrue (Labelled.score "rest:long" [ long ] []) "long"
+              Expect.isFalse (Labelled.score "rest:long" [ short ] []) "short is not long"
+              Expect.isFalse (Labelled.score "rest:short" [ short; long ] []) "mixed kinds"
+              Expect.isFalse (Labelled.score "rest:long" [] []) "no rest"
+              Expect.isTrue (Labelled.score "no-rest" [ act (NoRoll "waits") ] []) "no rest"
+              Expect.isFalse (Labelled.score "no-rest" [ long ] []) "rested"
+          }
+
+          test "an unknown label throws" {
+              Expect.throws (fun () -> Labelled.score "skill" [] [] |> ignore) "skill with no names"
+              Expect.throws (fun () -> Labelled.score "rest:nap" [] [] |> ignore) "unknown rest"
+          }
+
+          test "every skill label in the tracked sets names a skill or an ability" {
+              let known = Set.union (caseNames typeof<Skill>) (caseNames typeof<Ability>)
+
+              let labels =
+                  Directory.GetFiles(Path.Combine(Program.repoRoot, "evals", "labelled"), "interpreter*.json")
+                  |> Array.toList
+                  |> List.collect (fun path ->
+                      Labelled.load path |> List.map (fun item -> Path.GetFileName path, item.Label))
+
+              Expect.isNonEmpty labels "items"
+
+              for file, label in labels do
+                  match label.Split ':' with
+                  | [| "skill"; names |] ->
+                      for name in names.Split '|' do
+                          Expect.isTrue (known.Contains name) $"{file}: {name} in '{label}'"
+                  | _ -> ()
+          }
+
+          test "the odds text joins each order's odds, none where there were none" {
+              Expect.equal
+                  (RulingsSet.oddsText [ Some(Map [ "A", 0.912; "B", 0.088 ]); None ])
+                  "A 0.912, B 0.088 | none"
+                  "two orders"
+
+              Expect.equal (RulingsSet.oddsText []) "" "no orders"
+          }
+
+          test "the rulings report: all, by ruling, by kind, then the wrong drinks" {
+              let items = rulingsItems.Value
+              let drink = items |> List.find (fun item -> item.Ruling = "drink" && item.Label = "no-drink")
+              let contest = items |> List.find (fun item -> item.Ruling = "contest")
+
+              let lines =
+                  RulingsSet.lines
+                      [ outcome drink "drink" "no-drink" true
+                        outcome drink "no-drink" "drink" true
+                        outcome contest contest.Label contest.Label false ]
+
+              Expect.equal lines.Length 8 "all, two rulings, a gap, two kinds, a gap, drinks"
+
+              Expect.equal
+                  lines[0]
+                  "all                    words   2/3    question   2/3    unclear 2"
+                  "the asked outcomes with no clear answer are unclear"
+
+              Expect.stringStarts lines[1] "drink " "first ruling seen first"
+              Expect.stringContains lines[1] "words   1/2" "one right by the words"
+              Expect.equal lines[3] "" "gap"
+              Expect.stringStarts lines[4] $"drink/{drink.Kind}" "by ruling and kind"
+              Expect.equal (List.last lines) "wrong drinks: words 1, question 1" "a drink where the label says none"
+          }
+
+          test "UnstableItems keys an item by fixture, input and label, not the input alone (#213)" {
+              // The features set has "Korga flies into a rage." on lantern-road (feature:rage) and on lantern-spent
+              // (refuse). Each is stable here, so no item changed between repeats.
+              let saved fixture label repeat correct : Labelled.Outcome =
+                  { Item =
+                      { Fixture = fixture
+                        Input = "Korga flies into a rage."
+                        Label = label }
+                    Repeat = repeat
+                    Actions = []
+                    Rolls = []
+                    Correct = correct
+                    Seconds = 1.0
+                    Error = None }
+
+              let stable =
+                  Labelled.summarise
+                      [ saved "lantern-road" "feature:rage" 1 true
+                        saved "lantern-spent" "refuse" 1 false
+                        saved "lantern-road" "feature:rage" 2 true
+                        saved "lantern-spent" "refuse" 2 false ]
+
+              Expect.equal stable.UnstableItems 0 "two stable items"
+
+              let flipped =
+                  Labelled.summarise
+                      [ saved "lantern-road" "feature:rage" 1 true; saved "lantern-road" "feature:rage" 2 false ]
+
+              Expect.equal flipped.UnstableItems 1 "one item whose answer changed"
+          } ]

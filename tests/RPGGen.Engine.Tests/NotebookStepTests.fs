@@ -97,15 +97,14 @@ let tests =
               Expect.stringContains prompt "YOUR NOTEBOOK:\n(empty)" "the plotter was shown an empty notebook"
           }
 
-          test
-              "a story begun without a notebook gets its plan after the next turn page, and only its scene is asked about" {
+          test "a story begun without a notebook gets its plan after the next turn page, with no question asked" {
               // Pacing is on by default (12 Dec): a story saved before that has no notebook.jsonl line.
-              let model = fake (fun agent _ -> if agent = "stalecheck" then no else yes) (Ok plan)
+              let model = fake (fun _ _ -> yes) (Ok plan)
 
               let result =
                   step model (story None [ "We walk on.", "They walk on."; "We rest.", "They rest by the path." ])
 
-              Expect.equal (agents model) [ "plan"; "stalecheck" ] "the plan, then the stale check of its scene (#201)"
+              Expect.equal (agents model) [ "plan" ] "one call: the plan (nothing to ask about yet)"
               let written = Expect.wantSome result.Notebook "a notebook to record"
               Expect.equal (written.Secrets |> List.map _.Truth) [ "planned-truth" ] "the secret"
               Expect.equal (written.Scene |> Option.map _.Began) (Some 2) "the scene begins after page 2"
@@ -210,12 +209,7 @@ let tests =
           test "an answered scene is closed and the plotter writes only the next one" {
               let model = fake (fun agent _ -> if agent = "scenecheck" then yes else no) (Ok plan)
               let result = step model (story (Some notebook) [ "We leave.", "They walk away for good." ])
-
-              Expect.equal
-                  (agents model |> List.rev |> List.truncate 2)
-                  [ "stalecheck"; "scene" ]
-                  "the scene-only call, then its stale check"
-
+              Expect.equal (List.last (agents model)) "scene" "the scene-only call"
               Expect.isFalse (agents model |> List.contains "plan") "not the whole plan"
               let after = Expect.wantSome result.Notebook "a change"
 
@@ -229,32 +223,21 @@ let tests =
 
               Expect.equal after.Pending [ SceneOver "scene-question?" ] "the Resolver is told the old one is over"
               Expect.equal after.Secrets notebook.Secrets "the secrets are left alone"
-              let prompt = model.Asked |> Seq.find (fun (agent, _) -> agent = "scene") |> snd
+              let prompt = model.Asked |> Seq.last |> snd
               Expect.stringContains prompt "its question was: scene-question?" "the plotter is told what ended"
-              let stale = model.Asked |> Seq.last |> snd
-              Expect.stringContains stale "New scene question: planned-question?" "the stale check asks about the draft"
-
-              Expect.stringContains
-                  stale
-                  "What happened: They walk away for good."
-                  "against the page it was drafted after"
-
-              Expect.isFalse (stale.Contains "planned-ending") "without the draft's endings"
           }
 
-          test "a drafted scene that the page already settled is dropped: no scene until the next step (#201)" {
-              let model =
-                  fake (fun agent _ -> if agent = "scenecheck" || agent = "stalecheck" then yes else no) (Ok plan)
-
+          test "a plotter that fails costs only its words: the notebook as code moved it is recorded" {
+              let model = fake (fun agent _ -> if agent = "scenecheck" then yes else no) (Error "the model said no")
               let result = step model (story (Some notebook) [ "We leave.", "They walk away for good." ])
-              let after = Expect.wantSome result.Notebook "a change"
-              Expect.isNone after.Scene "the stale draft is not kept"
-              Expect.equal after.Pending [ SceneOver "scene-question?" ] "the old scene is still closed"
+              let after = Expect.wantSome result.Notebook "still recorded"
+              Expect.isNone after.Scene "the scene is closed, with none to replace it yet"
+              Expect.equal after.Clocks[0].Waited 1 "the clock still waited"
+              Expect.equal result.Problem (Some "the model said no") "the reason is reported"
               Expect.isTrue (Notebook.needs after).Scene "so the plotter is asked again after the next page"
-              Expect.isNone result.Problem "a refused draft is not a problem"
           }
 
-          test "a refused redraft is refused again after the next page: the closed question is carried (#201)" {
+          test "a refused redraft is refused again after the next page: the closed questions are remembered (#201)" {
               // The plotter keeps drafting the question that was closed.
               let again: Plot.Plan =
                   { plan with
@@ -275,49 +258,17 @@ let tests =
               let second = step model pages
               let after = Expect.wantSome second.Notebook "the clocks moved: a change"
               Expect.isNone after.Scene "the same redraft after the next page is refused too"
-              Expect.contains after.Pending (SceneOver "scene-question?") "the closed question is still carried"
+
+              Expect.isFalse
+                  (after.Pending |> List.exists _.IsSceneOver)
+                  "the Resolver was told once that the scene is over: the note is not carried from page to page"
+
               let prompt = model.Asked |> Seq.filter (fun (agent, _) -> agent = "scene") |> Seq.last |> snd
 
               Expect.stringContains
                   prompt
                   "its question was: scene-question?"
                   "and the plotter is told again what ended"
-          }
-
-          test "a stale check that gets no odds keeps the draft" {
-              let model =
-                  fake
-                      (fun agent _ ->
-                          match agent with
-                          | "scenecheck" -> yes
-                          | "stalecheck" -> None
-                          | _ -> no)
-                      (Ok plan)
-
-              let result = step model (story (Some notebook) [ "We leave.", "They walk away for good." ])
-              let after = Expect.wantSome result.Notebook "a change"
-
-              Expect.equal
-                  (after.Scene |> Option.map _.Question)
-                  (Some "planned-question?")
-                  "any failure changes nothing"
-          }
-
-          test "the scene of the opening's plan is not asked about" {
-              let model = fake (fun _ _ -> yes) (Ok plan)
-              let result = step model (story None [])
-              Expect.equal (agents model) [ "plan" ] "no stale check after the opening"
-              Expect.isSome (Expect.wantSome result.Notebook "a notebook").Scene "the scene is kept"
-          }
-
-          test "a plotter that fails costs only its words: the notebook as code moved it is recorded" {
-              let model = fake (fun agent _ -> if agent = "scenecheck" then yes else no) (Error "the model said no")
-              let result = step model (story (Some notebook) [ "We leave.", "They walk away for good." ])
-              let after = Expect.wantSome result.Notebook "still recorded"
-              Expect.isNone after.Scene "the scene is closed, with none to replace it yet"
-              Expect.equal after.Clocks[0].Waited 1 "the clock still waited"
-              Expect.equal result.Problem (Some "the model said no") "the reason is reported"
-              Expect.isTrue (Notebook.needs after).Scene "so the plotter is asked again after the next page"
           }
 
           test "a plotter that never answers costs only its words: the notebook as code moved it is recorded (#191)" {
@@ -366,28 +317,56 @@ let tests =
               Expect.isSome result.Problem "the timeout is reported"
           }
 
-          test "the caller's own cancellation still cancels the step" {
-              let model = fake (fun _ _ -> no) (Ok plan)
+          test "the caller's deadline passing during the plan keeps the moved notebook (#191)" {
+              let model = fake (fun agent _ -> if agent = "scenecheck" then yes else no) (Ok plan)
 
+              // Never answers, and does not listen to its token either.
               let calls =
                   { model.Calls with
-                      Plan =
-                          fun _ _ ct ->
-                              task {
-                                  do! Task.Delay(Timeout.Infinite, ct)
-                                  return Error "late"
-                              } }
+                      Plan = fun _ _ _ -> TaskCompletionSource<Result<Plot.Plan, string>>().Task
+                      Scene = fun _ _ -> TaskCompletionSource<Result<Plot.NextScene, string>>().Task }
 
-              use stop = new CancellationTokenSource(System.TimeSpan.FromMilliseconds 50.0)
+              use deadline = new CancellationTokenSource(System.TimeSpan.FromMilliseconds 50.0)
+
+              let result =
+                  (Pipeline.plotStepWithin
+                      (System.TimeSpan.FromMinutes 1.0)
+                      calls
+                      (story (Some notebook) [ "We leave.", "They walk away for good." ])
+                      deadline.Token)
+                      .WaitAsync(System.TimeSpan.FromSeconds 10.0)
+                      .GetAwaiter()
+                      .GetResult()
+
+              let after = Expect.wantSome result.Notebook "still recorded"
+              Expect.isNone after.Scene "the scene is closed, with none to replace it yet"
+              Expect.equal after.Clocks[0].Waited 1 "the clock still waited"
+              Expect.isSome result.Problem "the deadline is reported"
+          }
+
+          test "the caller's deadline passing during the questions cancels the step: nothing has moved" {
+              let model = fake (fun _ _ -> no) (Ok plan)
+
+              // The questions never answer, and do not listen to their token either.
+              let calls =
+                  { model.Calls with
+                      Odds = fun _ _ _ _ -> TaskCompletionSource<Map<string, float> option list>().Task }
+
+              use deadline = new CancellationTokenSource(System.TimeSpan.FromMilliseconds 50.0)
 
               let run () =
-                  (Pipeline.plotStepWithin (System.TimeSpan.FromSeconds 30.0) calls (story None []) stop.Token)
+                  (Pipeline.plotStepWithin
+                      (System.TimeSpan.FromMinutes 1.0)
+                      calls
+                      (story (Some notebook) [ "We wait.", "Nothing." ])
+                      deadline.Token)
                       .WaitAsync(System.TimeSpan.FromSeconds 10.0)
                       .GetAwaiter()
                       .GetResult()
                   |> ignore
 
-              Expect.throwsT<System.OperationCanceledException> run "cancelled, not a problem"
+              Expect.throwsT<System.OperationCanceledException> run "cancelled: no answer, so nothing to move"
+              Expect.isEmpty (model.Asked |> Seq.filter (fun (agent, _) -> agent = "plan" || agent = "scene")) "no plan"
           }
 
           test "a question that throws answers no, and a plotter that throws is a problem, not a crash" {

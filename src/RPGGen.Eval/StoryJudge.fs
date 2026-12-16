@@ -69,12 +69,7 @@ let readStories (folder: string) : Result<Story list, string> =
     if not (File.Exists path) then
         Error $"{path} not found: judge-story reads a story run (RPGGen.Eval run)"
     else
-        File.ReadAllLines path
-        |> Array.toList
-        |> List.filter (String.IsNullOrWhiteSpace >> not)
-        |> List.mapi (fun index line ->
-            Json.deserialize<Runner.SavedPage> line |> Result.mapError (sprintf "line %d: %s" (index + 1)))
-        |> List.sequenceResultM
+        Jsonl.read<Runner.SavedPage> path
         |> Result.map (fun saved ->
             saved
             |> List.groupBy (fun line -> line.Scenario, line.Seed)
@@ -699,7 +694,7 @@ let run
                     ensure
                     (fun story repeat item -> ask http all story repeat item CancellationToken.None)
                     (fun line ->
-                        File.AppendAllText(output, Json.serialize line + "\n")
+                        Jsonl.append output line
 
                         if line.Item.Quality = Prompts.Prose && not line.Item.Control then
                             printfn
@@ -726,7 +721,7 @@ let run
                 let report =
                     {| RunId = runId
                        Judging = judgingName name
-                       Judged = DateTime.Now.ToString("yyyyMMdd-HHmmss")
+                       Judged = RunsRoot.stamp ()
                        GitCommit = BuildStamp.current.Commit
                        Model = judgeModel
                        RubricHash = rubricHash

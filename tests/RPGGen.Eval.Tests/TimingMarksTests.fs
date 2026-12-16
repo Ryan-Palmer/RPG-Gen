@@ -20,7 +20,6 @@ let private page number repaired (timings: (string * float) list) : Page =
       ChapterTitle = None
       Chronicle = None
       Plotted = None
-      Cost = None
       Cast = None
       FirstOps = None
       FirstRejected = None

@@ -30,12 +30,4 @@ let threshold = 0.7
 
 /// SLIP in every order, by at least the threshold (normalised over the three answers, which must hold at least half
 /// the mass). Any missing odds keep the Damage.
-let onlySlipped (odds: Map<string, float> option list) =
-    let slipShare (found: Map<string, float>) =
-        let get answer = found.TryFind answer |> Option.defaultValue 0.0
-        let mass = answers |> List.sumBy get
-        if mass < 0.5 then None else Some(get "SLIP" / mass)
-
-    match odds |> List.map (Option.bind slipShare) |> List.sequenceOptionM with
-    | Some(_ :: _ as shares) -> shares |> List.forall (fun share -> share >= threshold)
-    | _ -> false
+let onlySlipped (odds: Map<string, float> option list) = Odds.allAtLeast threshold answers "SLIP" odds

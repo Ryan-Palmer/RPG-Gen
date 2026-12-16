@@ -19,8 +19,7 @@ let private page (number: int) : Page =
         Events = (if number = 0 then Fixture.story.Pages.Head.Events else [])
         Asides = None
         Chronicle = None
-        Plotted = None
-        Cost = None }
+        Plotted = None }
 
 /// A notebook that can be told apart by `mark`.
 let private notebook (mark: string) = Fixture.hiddenNotebook mark |> fst

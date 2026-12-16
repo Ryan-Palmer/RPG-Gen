@@ -83,9 +83,6 @@ type Engine =
         /// Off by default here (the Server turns it on unless `--pacing off`; Eval by `--notebook`); with it off, or
         /// with an empty notebook, every request is as before.
         Notebook: bool
-        /// The fail-forward note (#30, Prompts.failNote) on a turn page with a failed roll. Off by default here and in
-        /// the Server (`--fail-forward on`; Eval by `--fail-forward`).
-        FailForward: bool
         /// The picture cast (#183, docs/design/picture-cast.md): after a page, ask the cast question about each person
         /// present outside the standing party, combine it with the name match by this rule (castChoice) and keep the
         /// choice on the page (`Page.Cast`). `Some Tiebreak` by default (its gate passed, 12 Dec); None asks nothing,
@@ -113,7 +110,6 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       Settings = settings
       WornNote = true
       Notebook = false
-      FailForward = false
       PictureCast = Some Tiebreak }
 
 let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) (ct: CancellationToken) =
@@ -200,7 +196,6 @@ let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit)
               ChapterTitle = None
               Chronicle = None
               Plotted = None
-              Cost = None
               Cast = None
               FirstOps = None
               FirstRejected = None
@@ -227,6 +222,10 @@ let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit)
 let private inOrder (step: 'a -> Threading.Tasks.Task<'b>) (items: 'a list) =
     TaskSeq.ofList items |> TaskSeq.mapAsync step |> TaskSeq.toListAsync
 
+/// A side question's odds as its span's `rpggen.odds` tag: "YES 0.82, NO 0.18".
+let private oddsText (found: Map<string, float>) =
+    found |> Map.toList |> List.map (fun (answer, odds) -> $"{answer} {odds:F2}") |> String.concat ", "
+
 /// A side question read from odds (Llm.firstWordOdds).
 let private askOdds (engine: Engine) agent rule question answers (ct: CancellationToken) =
     task {
@@ -236,11 +235,7 @@ let private askOdds (engine: Engine) agent rule question answers (ct: Cancellati
         let! answerOdds, oddsCall = Llm.firstWordOdds engine.Http engine.Settings agent rule question answers ct
 
         match answerOdds with
-        | Some found ->
-            span.Tag(
-                "rpggen.odds",
-                found |> Map.toList |> List.map (fun (answer, odds) -> $"{answer} {odds:F2}") |> String.concat ", "
-            )
+        | Some found -> span.Tag("rpggen.odds", oddsText found)
         | None -> span.Fail "no odds"
 
         return answerOdds, oddsCall
@@ -257,8 +252,9 @@ let private yesNoOdds (engine: Engine) agent rule (question: string list -> stri
             span.Tag("rpggen.question", asked)
             let! odds, _ = Llm.firstWordOdds engine.Http engine.Settings agent rule asked [ "YES"; "NO" ] ct
 
-            if odds.IsNone then
-                span.Fail "no odds"
+            match odds with
+            | Some found -> span.Tag("rpggen.odds", oddsText found)
+            | None -> span.Fail "no odds"
 
             return odds
         })
@@ -953,45 +949,6 @@ let private settleSlips (engine: Engine) (world: World) (input: string) (resolut
         return { resolution with Ops = ops kept }, ops dropped, settled |> List.collect (fun (_, _, calls) -> calls)
     }
 
-/// The fit check (#30 round 5, Rulings.fitAsked): on a page with a cost, for each condition that the answer puts on a
-/// party member, ask whether what happened leaves them in it (Prompts.fitQuestion: the beat and the SRD's text of the
-/// condition, no state and no story). Anything short of a YES in both orders makes the op unfit. Returns how many
-/// conditions were asked about, the unfit ops (the caller refuses or drops them) and the calls. A failed call keeps
-/// the condition.
-let private settleFit (engine: Engine) (world: World) (cost: FailCost option) (resolution: Resolution) ct =
-    task {
-        let! settled =
-            resolution.Ops
-            |> inOrder (fun op ->
-                task {
-                    match Rulings.fitAsked world cost op with
-                    | None -> return op, None, []
-                    | Some(who, condition) ->
-                        let name =
-                            world.Characters.TryFind who |> Option.map _.Name |> Option.defaultValue (Id.character who)
-
-                        let! answers =
-                            Prompts.yesNoOrders
-                            |> inOrder (fun order ->
-                                askOdds
-                                    engine
-                                    "fitcheck"
-                                    (Prompts.fitRule condition)
-                                    (Prompts.fitQuestion name condition resolution.Beat order)
-                                    [ "YES"; "NO" ]
-                                    ct)
-
-                        return op, Some(Rulings.fitKept (answers |> List.map fst)), answers |> List.map snd
-                })
-
-        let asked = settled |> List.filter (fun (_, kept, _) -> kept.IsSome) |> List.length
-
-        let unfit =
-            settled |> List.filter (fun (_, kept, _) -> kept = Some false) |> List.map (fun (op, _, _) -> op)
-
-        return asked, unfit, settled |> List.collect (fun (_, _, calls) -> calls)
-    }
-
 /// The party-move questions as asked (#182): the first question's words and odds in each order (Prompts.moveOrders;
 /// None where there were none), the second's when it was asked, what code chose ("STAY", "NEW" or "ENTER <name>")
 /// and whether the answer's ops changed. Runs saved before the redesign hold the one-question words in Words.
@@ -1090,27 +1047,13 @@ let private settleMove (engine: Engine) (world: World) (input: string) (resoluti
                 calls @ placeCalls
     }
 
-/// What the side questions did to one Resolver answer.
-type private Settled =
-    {
-        Answer: Resolution
-        SlipDropped: Op list
-        /// The conditions on party members that the fit check asked about (#30 round 5), and the AddCondition ops it
-        /// found unfit. They are still in `Answer`: the first answer's are refused (Rulings.fitLimits, in `attempt`),
-        /// the repair's are dropped.
-        FitAsked: int
-        Unfit: Op list
-        MoveCheck: MoveCheck option
-        Calls: Llm.CallRecord list
-    }
-
-/// The side questions on a Resolver answer, in order: the hostile check, the quest check, the slip check, the fit
-/// check on a page with a cost (#30 round 5), then the party-move check (#182).
+/// The side questions on a Resolver answer, in order: the hostile check, the quest check, the slip check, then the
+/// party-move check (#182). Returns the settled answer, the ops the slip check dropped, the move question as asked,
+/// and the side questions' calls.
 let private settle
     (engine: Engine)
     (world: World)
     (actions: PlannedAction list)
-    (cost: FailCost option)
     (input: string)
     (resolution: Resolution)
     ct
@@ -1119,16 +1062,8 @@ let private settle
         let! afterHostile, hostileCalls = settleHostile engine actions resolution ct
         let! afterQuests, questCalls = settleQuests engine world input afterHostile ct
         let! afterSlips, slipDropped, slipCalls = settleSlips engine world input afterQuests ct
-        let! fitAsked, unfit, fitCalls = settleFit engine world cost afterSlips ct
         let! afterMove, moveCheck, moveCalls = settleMove engine world input afterSlips ct
-
-        return
-            { Answer = afterMove
-              SlipDropped = slipDropped
-              FitAsked = fitAsked
-              Unfit = unfit
-              MoveCheck = moveCheck
-              Calls = hostileCalls @ questCalls @ slipCalls @ fitCalls @ moveCalls }
+        return afterMove, slipDropped, moveCheck, hostileCalls @ questCalls @ slipCalls @ moveCalls
     }
 
 /// One Resolver answer after the rest rule, applied to the world.
@@ -1157,19 +1092,7 @@ type Attempt =
 /// Results the dice already fixed are code's too (#133, Rulings): ops for what the mechanics applied (a won shove's
 /// Prone, a drunk potion) and an AwardXp on a page where code pays XP are dropped the same way, and foes overcome
 /// without a fight pay their XP after the ops. `before`: the world before the page's mechanics.
-///
-/// `cost`: what a failed roll on this page costs (#30, Notebook.failCost; None with fail forward off). What a cost may
-/// not do (Rulings.costLimits) is a rule's refusal, so those ops are rejections and call for a repair. So are the
-/// conditions of a cost that the fit question refused (`unfit`, round 5: Rulings.fitLimits).
-let attempt
-    (context: Decide.Ctx)
-    (before: World)
-    (mechanics: Mechanics.Outcome)
-    (cost: FailCost option)
-    (unfit: Op list)
-    (input: string)
-    (raw: Resolution)
-    =
+let attempt (context: Decide.Ctx) (before: World) (mechanics: Mechanics.Outcome) (input: string) (raw: Resolution) =
     let world, rested = mechanics.World, mechanics.Rested
     let afterRest, restDropped = Mechanics.restTime rested raw.Ops
     let afterFall, fallDropped = Mechanics.fallDamage afterRest
@@ -1178,10 +1101,7 @@ let attempt
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events priced
     let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
     let time = Decide.pageTime world rested raw.Time
-    let withinLimits, costRefused = Rulings.costLimits world cost ops
-    let allowed, fitRefused = Rulings.fitLimits unfit withinLimits
-    let costRefused = costRefused @ fitRefused
-    let paid = Rulings.applyPaying context before (Evolve.fold world time) mechanics.Rolls allowed
+    let paid = Rulings.applyPaying context before (Evolve.fold world time) mechanics.Rolls ops
     let lateDropped = paid.XpDropped |> List.map _.Op
     let xpDropped = xpDropped @ paid.XpDropped
 
@@ -1190,7 +1110,7 @@ let attempt
             Ops = ops |> List.filter (fun op -> not (List.contains op lateDropped)) }
       World = paid.World
       Events = time @ paid.Events @ paid.OvercomeXp
-      Rejected = costRefused @ paid.Rejected
+      Rejected = paid.Rejected
       RestDropped = restDropped |> List.map _.Op
       FallDropped = fallDropped |> List.map _.Op
       ShapeDropped = shapeDropped |> List.map _.Op
@@ -1222,12 +1142,6 @@ type Resolved =
         RuleDropped: Op list // of the kept answer (Attempt.RuleDropped, #133)
         PriceFixed: Op list // of the kept answer (Attempt.PriceFixed, #133)
         SlipDropped: Op list // bludgeoning Damage the slip check dropped, from the first answer and the repair
-        /// The conditions on party members that the fit check asked about on a page with a cost (#30 round 5), first
-        /// answer and repair; the first answer's AddCondition ops that it refused (rejections, so a repair follows);
-        /// and the repair's that it dropped (the cost then stands without the condition).
-        FitAsked: int
-        FitRefused: Op list
-        FitDropped: Op list
         /// On a round page (#99), the kept answer's Damage to combatants, dropped before anything else (the dice did
         /// the harm); empty on other pages.
         HarmDropped: Op list
@@ -1248,8 +1162,6 @@ type Resolved =
         MoveChecks: MoveCheck list
         /// The kept answer's party move was made by the move question (#182).
         MoveMade: bool
-        /// What the fail-forward note said the page's failed roll costs (#30); None without the note.
-        Cost: FailCost option
     }
 
 /// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops. `fight`: the
@@ -1273,7 +1185,14 @@ let private resolveWith
         emit (Stage "resolving")
         use span = Telemetry.span "resolve"
         let slice1 = Prompts.stateSlice mechanics.World pages
-        let rollText = Prompts.rolls mechanics.World mechanics.Rolls
+        // A round's refused orders of members who could not act, and their refusals, are the page's, not the
+        // Resolver's (#115): it would read them as tries.
+        let shownActions, shownRolls =
+            match fight with
+            | Some _ -> Mechanics.hideFallen world0 actions mechanics.Rolls
+            | None -> actions, mechanics.Rolls
+
+        let rollText = Prompts.rolls mechanics.World shownRolls
         let mechanicsFacts = Prompts.facts world0 mechanics.World mechanics.Events
 
         let note =
@@ -1281,23 +1200,15 @@ let private resolveWith
             |> Option.map (fun fight -> Prompts.combatNote fight.Round (Prompts.downNote world0 mechanics.World fight))
             |> Option.defaultValue ""
 
-        // What a failed roll on this page costs (#30, Notebook.failCost): on turn pages only, with fail forward on.
-        let cost =
-            match fight with
-            | None when engine.FailForward -> Notebook.failCost world0 pages mechanics.Rolls
-            | _ -> None
-
-        // The DM's notebook and the fail-forward rule (#30), on turn pages only and only when switched on: with both
-        // off (or nothing to say) the request is byte-identical.
+        // The DM's notebook (#30), on turn pages only and only when switched on: with it off (or nothing to say) the
+        // request is byte-identical.
         let pacing =
             match fight with
             | Some _ -> ""
-            | None ->
-                (if engine.Notebook then Prompts.notebookNote world0 pages else "")
-                + Prompts.failNote world0 pages mechanics.Rolls cost
+            | None -> if engine.Notebook then Prompts.notebookNote world0 pages else ""
 
         let prompt =
-            Prompts.resolveUser slice1 input actions rollText mechanicsFacts
+            Prompts.resolveUser slice1 input shownActions rollText mechanicsFacts
             + Prompts.questNote mechanics.World
             + note
             + pacing
@@ -1322,11 +1233,11 @@ let private resolveWith
         let! unsettled, _, resolveCall = resolve engine mechanics.World prompt ct |> Task.map withExtras
         let undropped1, drops1 = dropFight unsettled
 
-        let! settled1 = settle engine mechanics.World actions cost input undropped1 ct
-        let raw1 = settled1.Answer
+        let! raw1, slipDropped1, moveCheck1, settleCalls1 =
+            settle engine mechanics.World actions input undropped1 ct
         // The rest already advanced the clock: the Resolver's AdvanceTime is dropped (attempt); a dropped op does not
         // call for a repair.
-        let first = attempt context world0 mechanics cost settled1.Unfit input raw1
+        let first = attempt context world0 mechanics input raw1
         span.Tag("rpggen.beat", first.Resolution.Beat)
         span.Tag("rpggen.ops", Json.serialize first.Resolution.Ops)
         span.Tag("rpggen.rejected", Json.serialize first.Rejected)
@@ -1335,14 +1246,14 @@ let private resolveWith
         span.Tag("rpggen.shapedropped", Json.serialize first.ShapeDropped)
         span.Tag("rpggen.ruledropped", Json.serialize first.RuleDropped)
         span.Tag("rpggen.pricefixed", Json.serialize first.PriceFixed)
-        span.Tag("rpggen.slipdropped", Json.serialize settled1.SlipDropped)
-        span.Tag("rpggen.fitrefused", Json.serialize settled1.Unfit)
+        span.Tag("rpggen.slipdropped", Json.serialize slipDropped1)
 
         let resolved
             (kept: Attempt)
             (repairCall: Llm.CallRecord option)
-            (settled: Settled list)
-            (moveMade: bool)
+            (slipDropped: Op list)
+            (settleCalls: Llm.CallRecord list)
+            (moveChecks: MoveCheck list, moveMade: bool)
             (harm, xp, prone)
             =
             { Resolution = kept.Resolution
@@ -1354,10 +1265,7 @@ let private resolveWith
               ShapeDropped = kept.ShapeDropped
               RuleDropped = kept.RuleDropped
               PriceFixed = kept.PriceFixed
-              SlipDropped = settled |> List.collect _.SlipDropped
-              FitAsked = settled |> List.sumBy _.FitAsked
-              FitRefused = settled1.Unfit
-              FitDropped = settled |> List.tail |> List.collect _.Unfit
+              SlipDropped = slipDropped
               HarmDropped = harm
               XpDropped = xp
               ProneDropped = prone
@@ -1367,15 +1275,14 @@ let private resolveWith
               ResolveCall = resolveCall
               RepairCall = repairCall
               RepairSeconds = repairCall |> Option.map (fun call -> max call.Seconds 0.001) |> Option.defaultValue 0.0
-              SettleCalls = settled |> List.collect _.Calls
-              MoveChecks = settled |> List.choose _.MoveCheck
-              MoveMade = moveMade
-              Cost = cost }
+              SettleCalls = settleCalls
+              MoveChecks = moveChecks
+              MoveMade = moveMade }
 
         let moved (check: MoveCheck option) = check |> Option.exists _.Moved
 
         if first.Rejected.IsEmpty then
-            return resolved first None [ settled1 ] (moved settled1.MoveCheck) drops1
+            return resolved first None slipDropped1 settleCalls1 (Option.toList moveCheck1, moved moveCheck1) drops1
         else
             emit (Stage "repairing")
             use repairSpan = Telemetry.span "repair"
@@ -1383,33 +1290,36 @@ let private resolveWith
             let! unsettledRepair, _, repairCall =
                 resolve engine mechanics.World (Prompts.repairUser prompt first.Rejected) ct
 
-            let! second, settled2, drops2 =
+            let! second, slipDropped2, moveCheck2, settleCalls2, drops2 =
                 match unsettledRepair with
                 | Ok repair ->
                     let undropped, drops = dropFight repair
 
-                    // The repair's unfit conditions are dropped without a word: the cost stands without them.
-                    settle engine mechanics.World actions cost input undropped ct
-                    |> Task.map (fun settled ->
-                        let fitting =
-                            settled.Answer.Ops |> List.filter (fun op -> not (List.contains op settled.Unfit))
-
-                        Ok { settled.Answer with Ops = fitting }, Some settled, drops)
-                | Error error -> Threading.Tasks.Task.FromResult(Error error, None, ([], [], []))
+                    settle engine mechanics.World actions input undropped ct
+                    |> Task.map (fun (settled, dropped, moveCheck, calls) ->
+                        Ok settled, dropped, moveCheck, calls, drops)
+                | Error error -> Threading.Tasks.Task.FromResult(Error error, [], None, [], ([], [], []))
 
             // A repair that fails keeps the first.
             let kept =
                 match second with
-                | Ok repair -> better first (attempt context world0 mechanics cost [] input repair)
+                | Ok repair -> better first (attempt context world0 mechanics input repair)
                 | Error _ -> first
 
             let keptRepair = obj.ReferenceEquals(kept, first) |> not
             repairSpan.Tag("rpggen.repair.kept", keptRepair)
             repairSpan.Tag("rpggen.rejected", Json.serialize kept.Rejected)
             let drops = if keptRepair then drops2 else drops1
-            let moveMade = moved (if keptRepair then settled2 |> Option.bind _.MoveCheck else settled1.MoveCheck)
+            let moveMade = moved (if keptRepair then moveCheck2 else moveCheck1)
 
-            return resolved kept (Some repairCall) (settled1 :: Option.toList settled2) moveMade drops
+            return
+                resolved
+                    kept
+                    (Some repairCall)
+                    (slipDropped1 @ slipDropped2)
+                    (settleCalls1 @ settleCalls2)
+                    (Option.toList moveCheck1 @ Option.toList moveCheck2, moveMade)
+                    drops
     }
 
 /// Resolve the rolled actions of a page outside a fight. Public so the Resolver's labelled set can call it on frozen
@@ -1458,10 +1368,6 @@ let pageTimings
           "slipcheck",
           resolved.SettleCalls |> List.filter (fun call -> call.Agent = "slipcheck") |> List.sumBy _.Seconds
           "slipdropped", float resolved.SlipDropped.Length
-          "fitcheck", resolved.SettleCalls |> List.filter (fun call -> call.Agent = "fitcheck") |> List.sumBy _.Seconds
-          "fitasked", float resolved.FitAsked
-          "fitrefused", float resolved.FitRefused.Length
-          "fitdropped", float resolved.FitDropped.Length
           "movecheck",
           resolved.SettleCalls
           |> List.filter (fun call -> call.Agent = "movecheck" || call.Agent = "newplace")
@@ -1603,6 +1509,14 @@ let turn
         // A round page's actions are every order played, the defaults included, in initiative order.
         let played = play |> Option.map _.Orders |> Option.defaultValue actions
 
+        // On a round page the Resolver and the Narrator read the party's orders as played, defaults included, not the
+        // player's words (#115): the orders name only members who can act, so words that give a downed member an act
+        // reach neither (all 10 acting pages of evals/labelled/downed.json came from the words).
+        let said =
+            match play with
+            | Some _ -> Commands.roundSaid world0 played
+            | None -> said
+
         // 3. Resolve, with one repair pass
         let! resolved =
             resolveWith
@@ -1714,7 +1628,6 @@ let turn
               ChapterTitle = None
               Chronicle = None
               Plotted = None
-              Cost = resolved.Cost
               Cast = chosen
               FirstOps = if repaired then Some first else None
               FirstRejected = if repaired then Some rejected1 else None
@@ -1891,11 +1804,12 @@ type PlotStep =
 ///    any failure answers no. The hinder question has its own, higher threshold (Notebook.hindered).
 /// 2. Code moves the notebook (Notebook.advance): no model, no dice.
 /// 3. If something is now missing (Notebook.needs: on the opening page, everything), the plotter writes it and code
-///    keeps what it asked for (Notebook.merge). A plotter that fails costs nothing but its words: the notebook as code
-///    moved it is still recorded. So does one that is slow: the plan call has its own `planDeadline` (#191), and when
-///    it passes the step gives up on the plan, not the notebook.
+///    keeps what it asked for (Notebook.merge), but never a scene that asks again a question the story has closed
+///    (#201, Notebook.closedQuestions). A plotter that fails costs nothing but its words: the notebook as code moved
+///    it is still recorded. So does one that is slow (#191): the plan call has its own `planDeadline`, and when that
+///    or `ct` passes during the plan the step gives up on the plan, not the notebook.
 /// After a round page only step 3 runs. A call that times out on its own (an HttpClient's timeout) is a failure like
-/// any other; only `ct` cancels the step.
+/// any other. `ct` cancels the step only during the questions, before code has moved anything.
 let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
     task {
         match List.tryLast pages with
@@ -1907,7 +1821,8 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
             let ask accepted agent rule question =
                 task {
                     try
-                        let! odds = calls.Odds agent rule question ct
+                        // A model that ignores its token is left behind too: the caller's deadline holds.
+                        let! odds = (calls.Odds agent rule question ct).WaitAsync ct
                         return accepted odds
                     with
                     | :? OperationCanceledException when ct.IsCancellationRequested ->
@@ -1976,12 +1891,11 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                     Threading.Tasks.Task.FromResult(advanced, None)
                 else
                     task {
-                        let lastScene =
-                            advanced.Pending
-                            |> List.tryPick (fun note ->
-                                match note with
-                                | SceneOver question -> Some question
-                                | _ -> None)
+                        // Every question that the story has closed (#201), the newest first. A draft that repeats one
+                        // is dropped (Notebook.merge). While there is no scene the plotter is told the newest: on the
+                        // page that closed it, and on later pages if its draft was dropped or the plotter failed.
+                        let closed = Notebook.closedQuestions pages advanced
+                        let lastScene = if advanced.Scene.IsNone then List.tryHead closed else None
 
                         let prompt =
                             Prompts.plotUser (Evolve.fold world [ NotebookUpdated advanced ]) pages wanted lastScene
@@ -1990,6 +1904,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                             task {
                                 // The plan's own deadline (#191), inside the caller's: a plotter that never answers
                                 // (even one that ignores its token) is left behind, and the moved notebook is kept.
+                                // The caller's deadline passing here keeps it too: code has already moved it.
                                 use limit = CancellationTokenSource.CreateLinkedTokenSource ct
                                 limit.CancelAfter planDeadline
 
@@ -2013,33 +1928,14 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                                     return! call.WaitAsync limit.Token
                                 with
                                 | :? OperationCanceledException when ct.IsCancellationRequested ->
-                                    return raise (OperationCanceledException ct)
+                                    return Error "the step was cancelled during the plan"
                                 | :? OperationCanceledException when limit.IsCancellationRequested ->
                                     return Error $"no plan within {planDeadline.TotalSeconds} s"
                                 | error -> return Error $"transport: {error.Message}"
                             }
 
                         match plan with
-                        | Ok plan ->
-                            let merged = Notebook.merge world last.Number wanted plan advanced
-
-                            // #201: a scene drafted after a turn page must not ask about what that page settled.
-                            match merged.Scene with
-                            | Some scene when
-                                scene.Began = last.Number
-                                && merged.Scene <> advanced.Scene
-                                && last.Number > 0
-                                && last.Round.IsNone
-                                ->
-                                let! stale =
-                                    ask
-                                        Notebook.stale
-                                        "stalecheck"
-                                        Prompts.staleRule
-                                        (Prompts.staleQuestion scene last.Input last.Beat)
-
-                                return (if stale then { merged with Scene = advanced.Scene } else merged), None
-                            | _ -> return merged, None
+                        | Ok plan -> return Notebook.merge world last.Number wanted closed plan advanced, None
                         | Error error -> return advanced, Some error
                     }
 

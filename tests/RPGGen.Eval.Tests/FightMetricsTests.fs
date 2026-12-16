@@ -21,7 +21,6 @@ let private page number events : Page =
       ChapterTitle = None
       Chronicle = None
       Plotted = None
-      Cost = None
       Cast = None
       FirstOps = None
       FirstRejected = None
@@ -236,6 +235,94 @@ let private metricTests =
               Expect.equal fight.ProneOnStanding 0 "none in the story"
               Expect.equal fight.ProneDropped None "not recorded"
               Expect.equal fight.DownedRoundPages 0 "nobody down"
+          }
+
+          test "an attack the round's dice do not have (#210)" {
+              let pages = story.Value
+
+              let worlds =
+                  pages |> List.scan (fun world page -> Evolve.fold world page.Events) Evolve.empty |> List.tail
+
+              let before = worlds[2]
+              let combat = before.Combat |> Option.defaultWith (fun () -> failtest "a fight")
+              let tends = Checked(bramId, SkillCheck Medicine, 10, d20 2, false)
+              let bite = Attacked(wolfId, bramId, "Bite", d20 2, 17, false, false, 0)
+              let swing = Attacked(bramId, wolfId, "Longsword", d20 3, 13, false, false, 0)
+
+              // compass-wolves/3 p10 of 20261216-100622-115-orders: Bram tends Mira; the wolf misses him.
+              let tending =
+                  { pages[3] with
+                      Rolls = [ tends; bite ] }
+
+              let told text = Metrics.attackWithoutDice before combat tending text
+
+              Expect.equal
+                  (Metrics.unarmedTurns before tending combat)
+                  [ miraId; bramId ]
+                  "neither member attacked; the wolf did"
+
+              Expect.equal
+                  (told "The wolf lunges, its teeth snapping inches from Bram's throat as he misses his mark.")
+                  [ bramId ]
+                  "the beat: he misses his mark"
+
+              Expect.equal
+                  (told
+                      "The wolf snapped its jaws inches from Bram's throat. He swung his blade, but the strike missed.")
+                  [ bramId ]
+                  "the narration: he swung"
+
+              Expect.equal (told "Bram's blade slashes at the wolf.") [ bramId ] "his blade"
+              Expect.equal (told "Mira lunges at the wolf.") [ miraId ] "a lunge at someone"
+              Expect.equal (told "Bram kneels as the wolf bites at him. It misses its mark.") [] "the wolf has dice"
+              Expect.equal (told "Mira lunges toward him.") [] "a lunge that is a move"
+              Expect.equal (told "Bram catches a clumsy, sweeping strike.") [] "a noun"
+              Expect.equal (told "Bram is struck hard.") [] "done to him"
+              Expect.equal (told "Bram did not strike back.") [] "not done"
+              Expect.equal (told "Bram stood ready to strike.") [] "not yet done"
+              Expect.equal (told "Bram swung his heavy shield upward.") [] "a guard"
+              Expect.equal (told "Mira's boots skid over loose grit.") [] "the ground"
+              Expect.equal (told "Bram tends Mira; the wolf bites.") [] "the wolf's own bite"
+
+              let swinging = { tending with Rolls = [ swing; bite ] }
+
+              Expect.equal
+                  (Metrics.attackWithoutDice before combat swinging "He swung his blade. Bram misses his mark.")
+                  []
+                  "Bram attacked by the dice"
+
+              let shoving =
+                  { tending with
+                      Rolls = [ Contested(bramId, d20 15, wolfId, d20 3, true); bite ] }
+
+              Expect.equal
+                  (Metrics.attackWithoutDice before combat shoving "Bram lunges at the wolf and shoves it back.")
+                  []
+                  "a shove is his contest"
+
+              let quiet = { tending with Rolls = [ tends ] }
+
+              Expect.equal
+                  (Metrics.attackWithoutDice before combat quiet "Bram kneels. The wolf circles. It bites at him.")
+                  [ wolfId ]
+                  "it: the foe, with no attack in the dice"
+
+              // A member down all round is #115's DownedActing, not this.
+              let downed =
+                  { before with
+                      Characters =
+                          before.Characters |> Map.change miraId (Option.map (fun mira -> { mira with Life = Down })) }
+
+              Expect.equal
+                  (Metrics.attackWithoutDice downed combat tending "Mira lunges at the wolf.")
+                  []
+                  "Mira is down"
+
+              Expect.isFalse (Metrics.unarmedTurns downed tending combat |> List.contains miraId) "not a turn to tell"
+
+              let fight = (Metrics.ofStory pages 0 0).Fight
+              Expect.equal fight.AttackWithoutDice 0 "the story's narration tells no attack without dice"
+              Expect.equal fight.AttackWithoutDiceBeat 0 "nor its beats (empty)"
           }
 
           test "Kendall's tau" {

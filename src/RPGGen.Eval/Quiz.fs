@@ -270,7 +270,7 @@ let run (root: string) (source: string) (label: string) (every: int) (withChroni
             use http = Cassette.httpClient Cassette.Live
             let! mode = ModelGuard.detect "before the quiz"
 
-            let stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss")
+            let stamp = RunsRoot.stamp ()
             let runId = $"{stamp}-{label}"
             let folder = Path.Combine(RunsRoot.folder root, runId)
             Directory.CreateDirectory folder |> ignore
@@ -332,7 +332,7 @@ let run (root: string) (source: string) (label: string) (every: int) (withChroni
                               Score = score shares
                               StoryLength = story.Length }
 
-                        File.AppendAllText(output, Json.serialize one + "\n")
+                        Jsonl.append output one
                         return one
                     })
                 |> TaskSeq.toListAsync

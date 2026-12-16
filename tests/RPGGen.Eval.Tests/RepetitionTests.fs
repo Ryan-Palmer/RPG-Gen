@@ -23,7 +23,6 @@ let private farPage number (beat: string) : Page =
       ChapterTitle = None
       Chronicle = None
       Plotted = None
-      Cost = None
       Cast = None
       FirstOps = None
       FirstRejected = None
@@ -154,4 +153,53 @@ let tests =
               let onlyFive = Metrics.farReuse pages (fun index -> index = 5)
               Expect.equal onlySix.Reused onlyFive.Reused "page 6 is 5 pages after page 1, page 5 four: both far"
               Expect.equal (result.Reused) (onlyFive.Reused + onlySix.Reused) "pages 1 to 4 add nothing"
+          }
+
+          test "RepetitionTop pools every phrase over stories, not each story's own top (#215)" {
+              let opening =
+                  { farPage 0 "" with
+                      Events =
+                          Setup.opening RPGGen.Engine.Samples.compass
+                          |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+                      Narration = "The tide hisses over cold sand below the cliffs." }
+
+              let story (narrations: string list) : Runner.StoryRun =
+                  { Scenario = "compass"
+                    Seed = 1
+                    Metrics =
+                      Metrics.ofStory
+                          (opening
+                           :: (narrations
+                               |> List.mapi (fun index narration ->
+                                   { farPage (index + 1) "" with
+                                       Narration = narration })))
+                          0
+                          0 }
+
+              // A habit: one page in each of three stories. A plot echo: two pages of one story.
+              let habit = "Mira stood with her gaze fixed on the sea."
+              let echo = "Bram lifted the brass compass again."
+
+              let top =
+                  (Runner.overall
+                      [ story [ habit; echo; echo ]
+                        story [ "Gulls cried over the wreck."; habit ]
+                        story [ habit; "Rain fell on the dunes." ] ])
+                      .RepetitionTop
+
+              let pooled = top |> List.find (fun phrase -> phrase.Phrase = "gaze fixed on the")
+              Expect.equal (pooled.PagesUsed, pooled.Stories) (3, 3) "three pages in three stories"
+              Expect.equal top[0].PagesUsed 3 "the habit's phrases lead; each echo phrase is on two pages"
+
+              let echoed = top |> List.find (fun phrase -> phrase.Phrase = "lifted the brass compass")
+              Expect.equal (echoed.PagesUsed, echoed.Stories) (2, 1) "the echo, one story"
+
+              Expect.isFalse
+                  (top |> List.exists (fun phrase -> phrase.Phrase = "gulls cried over the"))
+                  "a phrase on one page of one story is no repeat"
+
+              let written = System.Text.Json.JsonSerializer.Serialize((story [ habit ]).Metrics, Runner.reportOptions)
+
+              Expect.isFalse (written.Contains "PagesByPhrase") "every phrase stays out of the scorecard"
+              Expect.stringContains written "\"Top\"" "the story's own top is still written"
           } ]

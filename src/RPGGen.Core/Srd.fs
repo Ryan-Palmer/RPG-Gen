@@ -932,36 +932,3 @@ let chosen (key: string option) =
 
 /// The SRD's fixed-value average: dice average rounded down, plus the bonus (2d8+2 -> 11).
 let average (dice: Dice) = dice.Count * (dice.Sides + 1) / 2 + dice.Bonus
-
-// ---------- conditions (the Rules Glossary's entries) ----------
-
-/// What a condition does, in the SRD's own words: the effects of its Rules Glossary entry, with the effects' titles
-/// and the entry's opening line left out. Read by the fit question (#30 round 5, Prompts.fitQuestion).
-let conditionRule (condition: Condition) =
-    match condition with
-    | Blinded ->
-        "You can't see and automatically fail any ability check that requires sight. Attack rolls against you have Advantage, and your attack rolls have Disadvantage."
-    | Charmed ->
-        "You can't attack the charmer or target the charmer with damaging abilities or magical effects. The charmer has Advantage on any ability check to interact with you socially."
-    | Deafened -> "You can't hear and automatically fail any ability check that requires hearing."
-    | Frightened ->
-        "You have Disadvantage on ability checks and attack rolls while the source of fear is within line of sight. You can't willingly move closer to the source of fear."
-    | Grappled ->
-        "Your Speed is 0 and can't increase. You have Disadvantage on attack rolls against any target other than the grappler. The grappler can drag or carry you when it moves."
-    | Incapacitated ->
-        "You can't take any action, Bonus Action, or Reaction. Your Concentration is broken. You can't speak."
-    | Invisible ->
-        "You aren't affected by any effect that requires its target to be seen unless the effect's creator can somehow see you. Attack rolls against you have Disadvantage, and your attack rolls have Advantage."
-    | Paralyzed ->
-        "You have the Incapacitated condition. Your Speed is 0 and can't increase. You automatically fail Strength and Dexterity saving throws. Attack rolls against you have Advantage."
-    | Petrified ->
-        "You are transformed, along with any nonmagical objects you are wearing and carrying, into a solid inanimate substance (usually stone). You have the Incapacitated condition. Your Speed is 0 and can't increase."
-    | Poisoned -> "You have Disadvantage on attack rolls and ability checks."
-    | Prone ->
-        "Your only movement options are to crawl or to spend an amount of movement equal to half your Speed to right yourself and thereby end the condition. You have Disadvantage on attack rolls. An attack roll against you has Advantage if the attacker is within 5 feet of you."
-    | Restrained ->
-        "Your Speed is 0 and can't increase. Attack rolls against you have Advantage, and your attack rolls have Disadvantage. You have Disadvantage on Dexterity saving throws."
-    | Stunned ->
-        "You have the Incapacitated condition. You automatically fail Strength and Dexterity saving throws. Attack rolls against you have Advantage."
-    | Unconscious ->
-        "You have the Incapacitated and Prone conditions, and you drop whatever you're holding. Your Speed is 0 and can't increase. You automatically fail Strength and Dexterity saving throws. You're unaware of your surroundings."

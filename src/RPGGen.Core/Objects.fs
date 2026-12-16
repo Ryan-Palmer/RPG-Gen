@@ -134,7 +134,7 @@ let private live (item: Item) = not (item.Tags.Contains "destroyed")
 
 /// Where `thing` stands in `text` as a whole word or phrase (both lower case), or -1: "oil" is not in "soil" (#157).
 let private indexOfWord (text: string) (thing: string) =
-    let found = Regex.Match(text, @"(?<![a-z0-9])" + Regex.Escape thing + @"(?![a-z0-9])")
+    let found = Regex.Match(text, Cues.boundedPattern "a-z0-9" thing)
     if found.Success then found.Index else -1
 
 /// Every word the check accepts at the party's location: what the party carries, what lies here (and inside
@@ -391,13 +391,4 @@ let otherOwnerNamed (world: World) (actor: CharacterId) (input: string) (objectW
 /// answers. Missing or thin odds keep the check.
 let ownerThreshold = 0.7
 
-let someoneElses (odds: Map<string, float> option list) =
-    let other (answers: Map<string, float>) =
-        let get answer = answers.TryFind answer |> Option.defaultValue 0.0
-        let mass = get "OWN" + get "OTHER"
-        if mass < 0.5 then None else Some(get "OTHER" / mass)
-
-    // Every order must have odds, and there must be at least one order.
-    match odds |> List.map (Option.bind other) |> List.sequenceOptionM with
-    | Some(_ :: _ as otherByOrder) -> otherByOrder |> List.forall (fun probability -> probability >= ownerThreshold)
-    | _ -> false
+let someoneElses (odds: Map<string, float> option list) = Odds.allAtLeast ownerThreshold [ "OWN"; "OTHER" ] "OTHER" odds

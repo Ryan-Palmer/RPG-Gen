@@ -347,8 +347,7 @@ let private idText (CharacterId id) = id
 let private namedInShot (shot: string) (character: Character) =
     let nameWords = Regex.Matches(character.Name, "[A-Za-z0-9]+") |> Seq.map _.Value |> List.ofSeq
 
-    let writtenAsNamed (word: string) =
-        Regex.IsMatch(shot, @"(?<![A-Za-z0-9])" + Regex.Escape word + @"(?![A-Za-z0-9])")
+    let writtenAsNamed (word: string) = Regex.IsMatch(shot, Cues.boundedPattern "A-Za-z0-9" word)
 
     let distinctive =
         nameWords
@@ -396,21 +395,15 @@ let cast (world: World) (shot: string) (chosen: CharacterId list option) =
         let standingParty = unnamed |> List.filter (standing world)
         named @ standingParty |> List.truncate maxCast
 
-/// The share of YES in one order's odds, over YES and NO, when they hold at least half the mass.
-let private yesShare (answers: Map<string, float>) =
-    let get answer = answers.TryFind answer |> Option.defaultValue 0.0
-    let mass = get "YES" + get "NO"
-    if mass < 0.5 then None else Some(get "YES" / mass)
-
 /// The cast question's answer from each person's odds in every order (#183): a person is chosen when the mean YES
 /// share over the orders is at least 0.5. None when any person's odds are missing in some order: the page keeps the
 /// name match.
 let chosenFrom (odds: (CharacterId * Map<string, float> option list) list) =
     odds
     |> List.traverseOptionM (fun (id, answers) ->
-        match answers |> List.map (Option.bind yesShare) |> List.sequenceOptionM with
-        | Some(_ :: _ as shares) -> Some(id, List.average shares >= 0.5)
-        | _ -> None)
+        match Odds.sharesInEveryOrder [ "YES"; "NO" ] answers with
+        | Some orders -> Some(id, orders |> List.averageBy (fun order -> order "YES") >= 0.5)
+        | None -> None)
     |> Option.map (List.filter snd >> List.map fst)
 
 /// The page's shot, or for the opening page (which has none) the party arriving at the starting place.

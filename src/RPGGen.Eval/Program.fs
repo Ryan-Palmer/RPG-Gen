@@ -5,17 +5,7 @@ open System.IO
 open System.Text.Json
 open RPGGen.Engine
 
-/// The nearest folder at or above `directory` holding RPGGen.slnx (else the current directory).
-[<TailCall>]
-let rec private findRoot (directory: DirectoryInfo) =
-    if File.Exists(Path.Combine(directory.FullName, "RPGGen.slnx")) then
-        directory.FullName
-    else
-        match directory.Parent with
-        | null -> Directory.GetCurrentDirectory()
-        | parent -> findRoot parent
-
-let repoRoot = findRoot (DirectoryInfo(Directory.GetCurrentDirectory()))
+let repoRoot = RepoRoot.find (DirectoryInfo(Directory.GetCurrentDirectory()))
 
 /// `set`: the set file's name (Labelled.setName).
 let labelled (set: string) (repeats: int) (label: string) =
@@ -23,7 +13,7 @@ let labelled (set: string) (repeats: int) (label: string) =
         let items = Labelled.load (Path.Combine(repoRoot, "evals", "labelled", set + ".json"))
         use http = Cassette.httpClient Cassette.Live
         let engine = Pipeline.create http Llm.defaults
-        let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
+        let runId = RunsRoot.runId label
         let folder = Path.Combine(RunsRoot.folder repoRoot, runId)
         Directory.CreateDirectory folder |> ignore
         let! mode = ModelGuard.detect "before the run"
@@ -40,7 +30,7 @@ let labelled (set: string) (repeats: int) (label: string) =
         let! outcomes = Labelled.run (ModelGuard.live mode) engine items repeats (printfn "%s")
 
         for outcome in outcomes do
-            File.AppendAllText(Path.Combine(folder, "outcomes.jsonl"), Json.serialize outcome + "\n")
+            Jsonl.append (Path.Combine(folder, "outcomes.jsonl")) outcome
 
         let summary = Labelled.summarise outcomes
 
@@ -87,7 +77,7 @@ let fightOrders (set: string) (repeats: int) (label: string) =
         | [] ->
             use http = Cassette.httpClient Cassette.Live
             let engine = Pipeline.create http Llm.defaults
-            let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
+            let runId = RunsRoot.runId label
             let folder = Path.Combine(RunsRoot.folder repoRoot, runId)
             Directory.CreateDirectory folder |> ignore
             let! mode = ModelGuard.detect "before the run"
@@ -133,7 +123,7 @@ let fightOrders (set: string) (repeats: int) (label: string) =
                 |> FSharp.Control.TaskSeq.toListAsync
 
             for outcome in outcomes do
-                File.AppendAllText(Path.Combine(folder, "outcomes.jsonl"), Json.serialize outcome + "\n")
+                Jsonl.append (Path.Combine(folder, "outcomes.jsonl")) outcome
 
             let report =
                 {| RunId = runId
@@ -173,7 +163,7 @@ let askLabelled (repeats: int) (label: string) =
         | [] ->
             use http = Cassette.httpClient Cassette.Live
             let engine = Pipeline.create http Llm.defaults
-            let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
+            let runId = RunsRoot.runId label
             let folder = Path.Combine(RunsRoot.folder repoRoot, runId)
             let! mode = ModelGuard.detect "before the run"
             let! model = Runner.loadedModel http
@@ -216,7 +206,7 @@ let pictureCast (label: string) (set: string) (ask: (Pipeline.CastRule * string)
             | [] ->
                 let cases = items |> List.map (PictureCast.case stories >> Result.defaultWith failwith)
 
-                let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
+                let runId = RunsRoot.runId label
                 let folder = Path.Combine(RunsRoot.folder repoRoot, runId)
 
                 let! summary =
@@ -281,7 +271,7 @@ let movesLabelled (probing: bool) (set: string) (repeats: int) (label: string) =
         | [] ->
             use http = Cassette.httpClient Cassette.Live
             let engine = Pipeline.create http Llm.defaults
-            let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
+            let runId = RunsRoot.runId label
             let folder = Path.Combine(RunsRoot.folder repoRoot, runId)
             Directory.CreateDirectory folder |> ignore
             let! mode = ModelGuard.detect "before the run"
@@ -301,10 +291,9 @@ let movesLabelled (probing: bool) (set: string) (repeats: int) (label: string) =
                 let! lines = MoveSet.probe engine items (printfn "%s")
 
                 for line in lines do
-                    File.AppendAllText(Path.Combine(folder, "probe.jsonl"), Json.serialize line + "\n")
+                    Jsonl.append (Path.Combine(folder, "probe.jsonl")) line
 
-                let low =
-                    lines |> List.filter (fun line -> line.Counted && line.LeastMass < RPGGen.Core.PartyMove.leastMass)
+                let low = lines |> List.filter (fun line -> line.Counted && line.LeastMass < RPGGen.Core.Odds.leastMass)
 
                 let flips = lines |> List.filter _.Flipped
 
@@ -312,7 +301,7 @@ let movesLabelled (probing: bool) (set: string) (repeats: int) (label: string) =
                     "probe: %d lines, %d with answer mass under %.1f, %d order flips"
                     lines.Length
                     low.Length
-                    RPGGen.Core.PartyMove.leastMass
+                    RPGGen.Core.Odds.leastMass
                     flips.Length
 
                 if not low.IsEmpty then
@@ -326,7 +315,7 @@ let movesLabelled (probing: bool) (set: string) (repeats: int) (label: string) =
                 let! outcomes = MoveSet.run (ModelGuard.live mode) engine items repeats (printfn "%s")
 
                 for outcome in outcomes do
-                    File.AppendAllText(Path.Combine(folder, "outcomes.jsonl"), Json.serialize outcome + "\n")
+                    Jsonl.append (Path.Combine(folder, "outcomes.jsonl")) outcome
 
                 let summary = MoveSet.summarise outcomes
                 let seconds = outcomes |> List.map _.Seconds
@@ -387,7 +376,7 @@ let rulingsLabelled (setFile: string) (probe: bool) (words: bool) (cure: bool) (
         | [] ->
             use http = Cassette.httpClient Cassette.Live
             let engine = Pipeline.create http Llm.defaults
-            let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
+            let runId = RunsRoot.runId label
             let folder = Path.Combine(RunsRoot.folder repoRoot, runId)
             Directory.CreateDirectory folder |> ignore
             let! mode = ModelGuard.detect "before the run"
@@ -408,7 +397,7 @@ let rulingsLabelled (setFile: string) (probe: bool) (words: bool) (cure: bool) (
 
 
             for outcome in outcomes do
-                File.AppendAllText(Path.Combine(folder, "outcomes.jsonl"), Json.serialize outcome + "\n")
+                Jsonl.append (Path.Combine(folder, "outcomes.jsonl")) outcome
 
             let report =
                 {| RunId = runId
@@ -439,7 +428,7 @@ let resolverLabelled (set: string) (repeats: int) (label: string) =
         let items = ResolverSet.load (Path.Combine(repoRoot, "evals", "labelled", set + ".json"))
         use http = Cassette.httpClient Cassette.Live
         let engine = Pipeline.create http Llm.defaults
-        let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
+        let runId = RunsRoot.runId label
         let folder = Path.Combine(RunsRoot.folder repoRoot, runId)
         Directory.CreateDirectory folder |> ignore
         let! mode = ModelGuard.detect "before the run"
@@ -456,7 +445,7 @@ let resolverLabelled (set: string) (repeats: int) (label: string) =
         let! outcomes = ResolverSet.run (ModelGuard.live mode) engine items repeats (printfn "%s")
 
         for outcome in outcomes do
-            File.AppendAllText(Path.Combine(folder, "outcomes.jsonl"), Json.serialize outcome + "\n")
+            Jsonl.append (Path.Combine(folder, "outcomes.jsonl")) outcome
 
         let summary = ResolverSet.summarise outcomes
 
@@ -485,9 +474,6 @@ let resolverLabelled (set: string) (repeats: int) (label: string) =
         printfn "written: %s" folder
         return 0
     }
-
-/// A run folder: a path as given, else a name under evals/runs.
-let private runFolder (run: string) = if Directory.Exists run then run else RunsRoot.find repoRoot run
 
 /// A model guard that fired mid-run ends the command with exit 3.
 let private wait (work: Threading.Tasks.Task<int>) =
@@ -631,8 +617,8 @@ let private labelledRescore (folder: string) =
 let private calibrate (run: string) (judgedName: string option) (sweep: bool) (threshold: float option) =
     if not (sweep || threshold.IsSome) then
         Images.calibrate repoRoot run judgedName
-    elif File.Exists(Faults.runSetFile (runFolder run)) then
-        match Faults.calibrateLines repoRoot (runFolder run) judgedName with
+    elif File.Exists(Faults.runSetFile (RunsRoot.resolve repoRoot run)) then
+        match Faults.calibrateLines repoRoot (RunsRoot.resolve repoRoot run) judgedName with
         | Ok lines ->
             lines |> List.iter (printfn "%s")
             0
@@ -791,11 +777,10 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         |> Result.map (fun difficulty ->
             let arm: Runner.Arm =
                 // The rolling chronicle (#29) during play, as the server writes it; `--no-chronicle` for the arm
-                // without. The DM's notebook and the fail-forward note (#30) and a story difficulty (#154): off unless asked for, so a plain run is the head arm.
+                // without. The DM's notebook (#30) and a story difficulty (#154): off unless asked for, so a plain run is the head arm.
                 { WornNote = not (has "--no-worn-note")
                   Chronicle = not (has "--no-chronicle")
                   Notebook = has "--notebook"
-                  FailForward = has "--fail-forward"
                   Difficulty = difficulty }
 
             let seeds = count "--seeds" 3
@@ -803,27 +788,27 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             fun () -> wait (Runner.run repoRoot set seeds label arm))
     | [ "rescore" ], [ run ] ->
         // Story metrics recomputed from a saved run's pages (no model calls); a folder name or a path.
-        let folder = runFolder run
+        let folder = RunsRoot.resolve repoRoot run
         let out = text "--out" |> Option.defaultValue (Path.Combine(folder, "rescore.json"))
         Ok(fun () -> Runner.rescore folder out)
     | [ "fight-orders-rescore" ], [ run ] ->
         let out = text "--out"
-        Ok(fun () -> fightOrdersRescore (runFolder run) out)
-    | [ "labelled-rescore" ], [ run ] -> Ok(fun () -> labelledRescore (runFolder run))
-    | [ "resolver-rescore" ], [ run ] -> Ok(fun () -> resolverRescore (runFolder run))
+        Ok(fun () -> fightOrdersRescore (RunsRoot.resolve repoRoot run) out)
+    | [ "labelled-rescore" ], [ run ] -> Ok(fun () -> labelledRescore (RunsRoot.resolve repoRoot run))
+    | [ "resolver-rescore" ], [ run ] -> Ok(fun () -> resolverRescore (RunsRoot.resolve repoRoot run))
     | [ "latency" ], [ runs ] ->
         // p50/p95 per stage over saved runs' turn pages against evals/latency-budgets.json (#34; no model).
         let budgets =
             text "--budgets" |> Option.defaultValue (Path.Combine(repoRoot, "evals", "latency-budgets.json"))
 
-        Ok(fun () -> Latency.run (RunsRoot.folder repoRoot) budgets runs)
+        Ok(fun () -> Latency.run repoRoot budgets runs)
     | [ "quiz" ], [ run ] ->
         // The continuity quiz (#29, docs/evals.md) over a saved run's stories; needs LM Studio. `--without-chronicle`:
         // every page's line, as if no entry had been written (the paired arm).
         let label = text "--label" |> Option.defaultValue "quiz"
         let every = count "--every" Quiz.defaultEvery
         let withChronicle = not (has "--without-chronicle")
-        Ok(fun () -> wait (Quiz.run repoRoot (runFolder run) label every withChronicle))
+        Ok(fun () -> wait (Quiz.run repoRoot (RunsRoot.resolve repoRoot run) label every withChronicle))
     | [ "judge-story" ], [ run ] ->
         // The story-quality judge (docs/evals.md "Story-quality judge"): needs qwen/qwen3.8-27b loaded alone.
         let repeats = count "--repeats" 1
@@ -832,7 +817,7 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         Ok(fun () ->
             use http = new Net.Http.HttpClient(Timeout = TimeSpan.FromMinutes 5.0)
             let guard = ModelGuard.aloneGuard StoryJudge.judgeModel StoryJudge.judgeContext ModelGuard.readLoaded
-            wait (StoryJudge.run (runFolder run) repeats judgedName scenarios seeds http guard))
+            wait (StoryJudge.run (RunsRoot.resolve repoRoot run) repeats judgedName scenarios seeds http guard))
     | [ "voice" ], [ storyFolder ] ->
         // The voice eval (docs/evals.md "Voice"): a saved story's audio, transcribed by the sidecar.
         let voice = Args.address "--voice" parsed |> Option.defaultValue Speech.defaultAddress
@@ -849,7 +834,7 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         let from =
             match text "--from", text "--set", Args.number "--seed" parsed with
             | Some _, Some _, _ -> Error "--from and --set do not go together"
-            | Some run, None, seed -> Ok(Images.StoryRun(runFolder run, seed |> Option.defaultValue 1))
+            | Some run, None, seed -> Ok(Images.StoryRun(RunsRoot.resolve repoRoot run, seed |> Option.defaultValue 1))
             | None, _, Some _ -> Error "--seed needs --from"
             | None, set, None -> Ok(Images.FrozenSet(set |> Option.defaultValue "dev"))
 
@@ -863,10 +848,10 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
     | [ "images"; "judge" ], [ run ] ->
         let repeats = count "--repeats" 1
         let judgedName, scenarios, pages = text "--as", text "--scenarios", text "--pages"
-        Ok(fun () -> wait (Images.judge repoRoot (runFolder run) repeats judgedName scenarios pages))
+        Ok(fun () -> wait (Images.judge repoRoot (RunsRoot.resolve repoRoot run) repeats judgedName scenarios pages))
     | [ "images"; "sheets" ], [ run ] ->
         let judgedName = text "--as"
-        Ok(fun () -> Images.sheets (runFolder run) judgedName)
+        Ok(fun () -> Images.sheets (RunsRoot.resolve repoRoot run) judgedName)
     | [ "images"; "compare" ], [ baseRuns; newRun ] ->
         let judgedName = text "--as"
         Ok(fun () -> Images.compare repoRoot baseRuns newRun judgedName)
@@ -888,11 +873,11 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         if faults && all then
             Error "--faults and --all do not go together"
         else
-            Ok(fun () -> labelPortraits (runFolder run) faults all out port openPage)
+            Ok(fun () -> labelPortraits (RunsRoot.resolve repoRoot run) faults all out port openPage)
     | [ "compare" ], [ baseRuns; newRuns ] ->
         // Per-item comparison of labelled runs (Interpreter or Resolver); comma-joined runs are pooled per side.
         let all = has "--all"
-        Ok(fun () -> Compare.run (RunsRoot.folder repoRoot) baseRuns newRuns all)
+        Ok(fun () -> Compare.run (RunsRoot.searched repoRoot) baseRuns newRuns all)
     | words, _ -> invalidOp $"""'{String.concat " " words}' has a spec but no work (Program.work)"""
 
 /// A command line checked and turned into its work, not yet started (#192). The tests call it.

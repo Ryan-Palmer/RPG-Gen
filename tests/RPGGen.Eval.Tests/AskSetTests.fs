@@ -87,6 +87,16 @@ let tests =
 
               Expect.isTrue (AskSet.toldIn "It is about fifty feet away." "roughly fifty feet") "told"
               Expect.isFalse (AskSet.toldIn "It is about forty feet away." "roughly fifty feet") "the wrong number"
+
+              Expect.isFalse
+                  (AskSet.toldIn "It is about fifteen feet away." "roughly fifty feet")
+                  "a number shares four letters"
+
+              Expect.isFalse (AskSet.toldIn "The toll is 1500 crowns." "15000 crowns") "a longer number"
+
+              Expect.isFalse
+                  (AskSet.toldIn "It looks as though it is many paces away." "a thousand paces")
+                  "though is no thousand"
           }
 
           testTask "a run with a canned asker settles, scores and writes its files" {

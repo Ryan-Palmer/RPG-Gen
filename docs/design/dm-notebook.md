@@ -94,8 +94,8 @@ the server as in the eval runner (#164).
    - an agenda is kept only while its owner has a running clock (#164);
    - an answered scene is closed with a `SceneOver` note.
 3. **Plotter**, only when something is missing: no scene, no unearned secret, or no running clock. Code keeps
-   what it asked for and drops the rest. A drafted scene is dropped when it asks the closed question again, or when
-   the stale question says that the page already settled it (#201, section 8 rule 7); the next step drafts another. Code checks the drafts: 2 or 3 clues per secret, 2 to 6 steps per
+   what it asked for and drops the rest. A drafted scene is dropped when it asks the closed question again (#201, section 8 rule 7); the next
+   step drafts another. Code checks the drafts: 2 or 3 clues per secret, 2 to 6 steps per
    clock, no clue sited on a party member, one line each, length limits. The plotter is shown what is in play
    whole (unearned secrets with clues, running clocks with steps) and the newest 3 finished secrets and clocks
    as one line each (`Notebook.pastShown`, #164), so its request does not grow with the story.
@@ -115,15 +115,9 @@ appended after its request like the quest note:
 - what each person present wants (their agenda);
 - the `Meanwhile`, `Complication` and `SceneOver` notes.
 
-**Fail forward.** A separate per-request note, only on a turn page with a failed check or lost contest: the
-failure stands, and the situation must change because of it. It has its own switch, so the A/B can tell it
-from the notebook. Code names what the failure costs (`Notebook.failCost`): a notebook clock's next step, a worse
-position, or gear, in turn (section 7, round 3). The page keeps the cost (`Page.Cost`), and the plot step after
-the page fills the step a cost named. Since round 4 (section 7) the step has a price, a worse position for whoever failed; gear comes at
-most once in 7 costs, names the things it may take and never destroys one (`Rulings.costLimits`); and the
-position note names the conditions already used. Since round 5 (section 7) each condition that a cost puts on a
-party member is asked about (the fit question: the beat and the SRD's text of the condition); one that does not
-fit is a rejection in the first answer, so the repair pass writes the page again, and is dropped from the repair.
+**Fail forward: deleted (Ryan, 16 Dec).** A separate note on a page with a failed roll, with a cost that code
+named, was built and measured over five rounds and then removed from the code (section 7, "Fail forward:
+deleted"). Nothing of it runs. The notebook alone is the pacing.
 
 ## 4. What is stored
 
@@ -134,21 +128,18 @@ fit is a rejection in the first answer, so the repair pass writes the page again
   ops for it on a later page, and `Decide` checks them. So `page.Events` holds only what happened on the page,
   and the stall metric's "no news" test is not moved by construction.
 - `StoryView` and `Bound` never read `Page.Notebook` (leak tests).
-- The cost a fail-forward note named is on its page in `pages.jsonl` (`Page.Cost`, round 3): a kind and, for a
-  clock's step, the clock's place. Never the step's words. `StoryView.forPlayers` drops it.
 
 ## 5. Switches
 
-`Engine.Notebook` and `Engine.FailForward`, both off by default in the Engine (so `play`, the cassettes and every
-eval arm without the flags are unchanged). With both off, or with an empty notebook and no
-failed roll, every request is byte-identical to today's: the compass and skirmish cassettes replay.
+`Engine.Notebook`, off by default in the Engine (so `play`, the cassettes and every eval arm without the flag are
+unchanged). With it off, or with an empty notebook, every request is byte-identical to before: the compass and
+skirmish cassettes replay.
 
-- Eval: `run <set> ... --notebook --fail-forward`.
-- Server: two switches (Ryan, 13 Dec, after round 2). The notebook is on by default; `--pacing off`
-  (`RPGGEN_PACING=off`) turns it off. Fail forward is off by default; `--fail-forward on`
-  (`RPGGEN_FAIL_FORWARD=on`) turns it on, with or without the notebook. It stays off until its costs pass their
-  gate (section 7, round 2: `r2-ff` against `r2-nb`). The fake engine has a canned plot step and no fail-forward
-  note (it builds no prompt). A story saved without a notebook gets its plan after its next turn page.
+- Eval: `run <set> ... --notebook`.
+- Server: the notebook is on by default; `--pacing off` (`RPGGEN_PACING=off`) turns it off. The fake engine has a
+  canned plot step. A story saved without a notebook gets its plan after its next turn page.
+- Fail forward had a switch of its own from 13 Dec (`Engine.FailForward`, `--fail-forward`,
+  `RPGGEN_FAIL_FORWARD`, off by default). It was removed with fail forward on 16 Dec.
 
 ## 6. The chronicle and the stall metric
 
@@ -166,7 +157,8 @@ failed roll, every request is byte-identical to today's: the compass and skirmis
 **Metrics** (each in its own commit, before the change it scores):
 
 - `FailedStuck`: of turn pages with a failed check or lost contest, the share that stay in place with no
-  substantive event. Scores fail forward. Works on saved runs today (`rescore`).
+  substantive event. Written to score fail forward; it stays as a description of play. Works on saved runs
+  (`rescore`).
 - Notebook counts per story (all 0 with the switch off): scenes answered, pages per scene, clock steps, clocks
   filled, clues found, secrets earned, complications, plot steps failed.
 - `SecretLeaks`: pages whose narration shares a 5-word window with a truth not yet earned. The truth is in no
@@ -928,17 +920,150 @@ sees the reader's verdicts; differences are listed.
 Noise: this round's passive pairs. No cassette needs a new recording: with fail forward off no request changes
 (the fit question is asked only on a page with a cost), and the cassettes are played with the notebook off.
 
+### Round 5 results (16 Dec): it does not pass; two arms of six were played, and they decide it
+
+The machine was shut down during the chain (the night of 15 Dec). Played in full, build a186dc0, play mode:
+`20261215-231201-r5-nb-a` and `20261215-232755-r5-new-a`. `20261215-234552-r5-nb-b` stopped after 6 of its 9
+stories (bell and compass; no greyhollow, no scorecard). `r5-new-b`, `r5-dev-nb` and `r5-dev-new` were not played.
+Runs are in the main checkout's `evals/runs`. Hand reads: `spikes/phase6/notebook_round5_reads_20261216.txt`
+(three fresh readers; the builder made no read of its own this round).
+
+| Run | Pages | StuckPages | FailedStuck | Fights | Clocks filled | Costs: step / position / gear | `OpRejectionFirst` | `RepairRate` | Whole page p50, p95 |
+|---|---|---|---|---|---|---|---|---|---|
+| `r5-nb-a` | 130 | 10 (7.7%) | 15/93 (16.1%) | 1 | 7 | none | 10.8% | 19.2% | 4.96 s, 7.71 s |
+| `r5-new-a` | 133 | 1 (0.8%) | 1/99 (1.0%) | 1 | 8 | 38 / 48 / 13 | 27.3% | 51.9% | 6.46 s, 8.72 s |
+| `r5-nb-b`, 6 stories only | 90 turn pages | 11 (12.2%) | 9/61 (14.8%) | 0 | 6 | none | not scored | not scored | not scored |
+
+`CostHarms` on `r5-new-a`: destroyed 0, dropped 14, `MostLost` 2, `KitLost` 0, `Conditions` 63, `ConditionRepeats`
+13 (20.6%), `DamagePages` 0, `Downs` 0, `PricePages` 86, `BarePages` 31.
+
+| Mark | Result | Numbers | Decided by these arms? |
+|---|---|---|---|
+| 1 costs, by hand | **not met** | 13 of 20 yes (16 needed); 2 with a new enemy or an attack (round 4: 19 of 20) | yes |
+| 2 step pages, by hand | **not met**, by one page | 28 of 38 yes (29 needed); the step is on 36 of 38 (round 4: 28 of 32) | yes |
+| 3 fights | open | `r5-new-a` 1, `r5-nb-a` 1; fails only if `r5-new-b` starts 6 or more | needs `r5-new-b` and the rest of `r5-nb-b` |
+| 4 clocks | open | `r5-new-a` 8, `r5-nb-a` 7 (limit 9 at least) | needs `r5-new-b` and the rest of `r5-nb-b` |
+| 5 stuck | open, on course | `FailedStuck` 1.0% against 16.1%; on the 6 stories that `r5-nb-b` played: 1.5% against 17.2% and 14.8% | needs `r5-new-b` and the rest of `r5-nb-b` |
+| 6 health | open | no turn failure and no invariant violation in the two full arms; the 3 hits so far are not real | needs the dev pair (its three bounds are on `r5-dev-new`); passive `OpRejectionFirst` is already 27.3% against the 25% bound |
+| 7 gear lost | open, met so far | destroyed 0, `MostLost` 2, `KitLost` 0 | needs `r5-new-b` and `r5-dev-new` |
+| 8 repeated conditions | **not met** | 13 on `r5-new-a` (12 at most; round 4: 21) | yes |
+| 9 harm | open, met so far | no death, no down on a cost page | needs `r5-new-b` and `r5-dev-new` |
+| 10 fit, by hand | met, with a caveat (below) | 52 of 63 conditions fit (83%; 2 in 3 needed; round 4: 36% from two agreeing readers, 38% from one reader like for like) | yes |
+| 11 bare pages | **not met** | 31 of 86 price pages (36%; 1 in 4 at most; round 4: 0 of 77) | yes |
+
+**The gate.** Marks 1, 2, 8 and 11 are not met on `r5-new-a`, and each of them is settled by that run alone. By
+the rule fail forward does not pass round 5, and the three arms that were not played cannot change that. They
+would only fill in marks 3 to 7 and 9, the noise of the cost counts (a second passive run) and the dev figures.
+Marks 1 and 11 are missed clearly; marks 2 and 8 by one each (one page, one repeat), on one run with no measured
+noise. Round 4 missed one mark of nine, by 2 repeats; round 5 misses four of the five it decides.
+
+**What the round shows.**
+
+- **The fit question does its work.** 83% of the conditions that the cost pages kept are a fair ruling on what
+  happened (round 4: 36%), and there are fewer of them (63 against 97). By condition, `r4-new` to `r5-new-a`:
+  Prone 41 to 31, Frightened 19 to 12, Restrained 12 to 3, Stunned 7 to 1, Blinded 5 to 3, Unconscious 3 to 0,
+  Deafened 3 to 3, Poisoned 7 to 10 (8 of the 10 fit).
+  **Caveat:** the read rule accepts a shown symptom, and the refusal's reason tells the repair to write the beat
+  so that it shows the condition. 7 of the 8 Poisoned that fit have nausea in the beat with no poison or foul
+  matter behind it (a sound, a fog, nausea carried over from an earlier page). So part of the 83% is beats that
+  name the condition's symptom. The question checks the beat against the condition; it cannot check the beat
+  against the story.
+- **The repair does not supply the price that was refused.** The question was asked about 199 conditions; it
+  refused 77 in first answers (on 63 pages) and dropped 51 from repairs (on 41 pages). 31 of 86 price pages end
+  with nothing recorded but facts and lore: 8 of 38 step pages and 23 of 48 position pages. Those pages are most
+  of what marks 1 and 2 lost: 4 of the 7 "no" pages of mark 1 and 7 of the 10 of mark 2 are bare, and of the bare
+  pages that were read all but one are "no" (4 of 5, 7 of 8). The one revision of the reason's words did not cure
+  it (smoke runs: 44% bare before, 26% after; 36% here).
+- **`FailedStuck` cannot see it** (1.0%): a fact counts as news. Only `BarePages` and the hand reads show it.
+- **Repeats** fell from 21 to 13, one over the mark. Half of the conditions that are left are Prone (31 of 63),
+  and 30 of those fit. A repeat that fits is not a fault that the fit question can stop.
+- **The price of the repairs.** 67 of the 99 cost pages were repaired (2 of the 34 other turn pages).
+  `RepairRate` 51.9% against 19.2%, `OpRejectionFirst` 27.3% against 10.8%. Whole-page p50 6.46 s against 4.96 s
+  (7.07 s on a cost page, 5.03 s on the others); p95 8.72 s against 7.71 s, inside the 10.5 s budget. The question
+  itself is cheap: 0.41 s a cost page.
+- **#201, which reaches default play** (the notebook alone). No drafted scene repeats the closed question (0 of
+  18 drafts; rounds 3 and 4: 17 of 152), which code now makes sure of. What the two refusals cost: turn pages
+  left with no scene after the plot step. `r5-nb-a` 2 of 130 (both in one story, in a row), the 6 stories of
+  `r5-nb-b` 1 of 90, `r5-new-a` 0 of 132; round 4's notebook runs had none (0 of 126, 128 and 281). Whether the
+  stale question or the redraft refusal made those 3 is not recorded. (The stale question was removed on 16 Dec,
+  section 8 rule 7, so in play only the redraft refusal can leave a page without a scene now.)
+- **No switch of its own.** The fit question and its repair were part of fail forward: with `--fail-forward on`
+  the branch played round 5's behaviour. Round 4's behaviour is the commit before 4edaac2.
+
+### Fail forward: deleted (16 Dec)
+
+**Ryan's decision (16 Dec, relayed by the coordinating session): delete fail forward. Keep the notebook alone, with
+the #201 fix.** The evidence is the four gates above:
+
+| Round | Fail-forward runs | Gate | What failed |
+|---|---|---|---|
+| 2 (12 and 13 Dec) | `20261212-222859-r2-new`, `20261212-230314-r2-ff`, `20261212-235958-r2-dev-new` | not passed | fights and filled clocks (marks 3 and 4): the threat cost brought fights that a passive party lost |
+| 3 (13 Dec) | `20261213-130652-r3-new`, `20261213-141100-r3-dev-new`, `20261213-144238-r3-ff` | 5 of 6 marks | the step pages were omens: 12 of 26 took anything |
+| 4 (13 Dec) | `20261213-155846-r4-new`, `20261213-170416-r4-dev-new`, `20261213-173638-r4-ff` | 8 of 9 marks | repeated conditions, 21 of 97. Round 5's labels then showed that only about a third of its conditions had a cause in the page's own account |
+| 5 (15 and 16 Dec) | `20261215-232755-r5-new-a` | 1 of the 5 marks it decides | cost pages 13 of 20, step pages 28 of 38, 13 repeats, 31 of 86 price pages bare; repairs on 67 of 99 cost pages |
+
+What held from round 3 on: failed rolls that change nothing fell from about 16% to about 1%, fights and clocks
+stayed in the notebook's range, and from round 4 nothing was destroyed. What never held: the Resolver inventing a
+recorded price for a failure. Each round cured one fault and showed the next (omens, then forced conditions, then
+bare pages and repairs). The parts that code decided worked (the kind of cost, the clock step, the things that gear
+may take, the fit question as a judge); the part left to the Resolver's choice failed three ways.
+
+**The last arms.** After the shutdown the coordinating session gave the GPU again, and `20261216-101855-r5-nb-b`
+(notebook only) was played in full before the decision came. `20261216-103436-r5-new-b` was stopped part-way and
+is not counted; the dev pair was never played. Marks 3 to 7 and 9 of round 5 stay undecided for good.
+
+| Notebook-only run | Build | StuckPages | FailedStuck | Fights | Clocks filled | Pages with no scene | Redrafts of the closed question |
+|---|---|---|---|---|---|---|---|
+| `20261215-231201-r5-nb-a` | a186dc0 | 10/130 (7.7%) | 15/93 (16.1%) | 1 | 7 | 2 of 130 | 0 of 5 drafts |
+| `20261216-101855-r5-nb-b` | 67fb396 | 12/124 (9.7%) | 14/82 (17.1%) | 6 | 7 | 0 of 123 | 0 of 4 drafts |
+
+**Two builds.** `r5-nb-a` and `r5-new-a` are from a186dc0. `r5-nb-b` is from 67fb396, which has v2 1ab119b merged
+in: #197 adds a facts line on a page where Tactical Mind or Uncanny Metabolism is used, and #195 moves shared
+helpers with no change of behaviour. No mark that was decided crosses the two builds: marks 1, 2, 8, 10 and 11
+read `r5-new-a` alone. Marks 3 to 5 would have compared the fail-forward runs with both notebook runs across the
+builds, and they were not decided. For information only, `r5-new-a` against this pair: `FailedStuck` 1.0% against
+16.1% and 17.1%, clocks filled 8 against 7 and 7, fights 1 against 1 and 6. The fights of the notebook alone
+swing widely between two runs.
+
+**The notebook alone, with the #201 fix, in these two runs** (the evidence for its merge): no turn failure, no
+invariant violation, `GameWords` 0, `LengthOk` 96.9% and 99.2%, `OpRejectionFirst` 10.8% and 8.8%, whole-page p50
+4.96 s and 5.02 s. Of the 2 leak and echo hits (both in `r5-nb-a`; `r5-nb-b` has none) neither is real. No drafted
+scene repeats the closed question (round 4's notebook pair: 2 of 17 drafts), and 2 turn pages of 253 were left
+without a scene for it, both in `r5-nb-a`.
+
+What `r5-nb-b` did worse than any notebook run before it: 6 fights (5 won, 1 unfinished) against 1 in `r5-nb-a`
+and 3 and 3 in round 4's pair, 1 PC down, 1 stall of 3 pages (round 4's pair: none) and 1 missing plot step. The
+#201 fix did not act in that run: no page of it was left without a scene, so neither check dropped a draft there.
+It is also the only run on the build with v2 1ab119b merged in. One run cannot tell the build from noise; the
+fights of the notebook alone have now been 3, 3, 1 and 6.
+
+**Removed from the code (16 Dec):** `FailCost` and `Page.Cost`; `Notebook.failCost`, `costClock`, `costStep`,
+`costItems`, `costConditions` and the filling of a cost's clock step in `Notebook.advance`; `Rulings.costLimits`,
+`fitAsked`, `fitKept`, `fitLimits`; `Srd.conditionRule`; `Prompts.failNote`, `failCostWords`, `fitRule`,
+`fitQuestion`; the pipeline's cost, fit check and its repair path; `Engine.FailForward`, the Server's
+`--fail-forward` and `RPGGEN_FAIL_FORWARD`, Eval's `--fail-forward`; the `Costs` and `CostHarms` counts; their
+tests; and the spike script `cost_condition_fit.fsx`, which called the deleted prompts. A saved page that still
+carries a `Cost` loads as before (the field is ignored).
+
+**Kept:** the notebook and its #201 fix (the refusal of a draft that repeats a closed question; the stale
+question and the carried note were removed the same day, section 8 rule 7);
+`FailedStuck`, which describes play with or without a note; `ScenesAnswered` counting closings. **Kept as
+history:** this section with its marks and run ids; DECISIONS; the labelled set of cost conditions
+(`spikes/phase6/cost_condition_fit_cases.json`, its labels and its results); and the reads of rounds 2 to 5
+(`spikes/phase6/notebook_round*_reads_*.txt`). The 27% finding of that set (the Resolver's beat rarely supports the
+condition that its ops record) stands whatever is built next.
+
 ## 8. As built (10 Dec)
 
 | Part | Where |
 |---|---|
 | Types | `Core/World.fs` (notebook), `Core/Ids.fs` (`OwnerId`), `Core/Turn.fs` (`Page.Plotted`) |
-| Rules | `Core/Notebook.fs` (`advance`, `needs`, `merge`, `cluesOnOffer`, `yes`; the costs: `failCost`, `costClock`, `costItems`, `costConditions`), `Core/Rulings.fs` (`costLimits`), `Core/Pacing.fs` (the stuck test) |
+| Rules | `Core/Notebook.fs` (`advance`, `needs`, `merge`, `closedQuestions`, `cluesOnOffer`, `yes`), `Core/Pacing.fs` (the stuck test) |
 | Storage | `Engine/Store.fs` (`appendNotebook`, `notebook.jsonl`), `Core/Evolve.fs` (`pageEvents`) |
-| Prompts | `Engine/Prompts.fs` (`plotter`, `plotUser`, the three questions, `notebookNote`, `failNote`) |
-| The step | `Engine/Pipeline.fs` (`plotStep`, `plotter`, `Engine.Notebook`, `Engine.FailForward`), `Engine/Schema.fs` (`plan`) |
-| Server | `Server/Plots.fs`, `Pictures.withPlotter`, `--pacing` (on by default), `--fail-forward on`; the fake engine's `FakeEngine.plotter` |
-| Eval | `run ... --notebook --fail-forward`; `Metrics.notebookMarks`, `Metrics.costMarks`, `FailedStuck`; `spikes/phase6/notebook_odds.fsx` |
+| Prompts | `Engine/Prompts.fs` (`plotter`, `plotUser`, the three questions, `notebookNote`) |
+| The step | `Engine/Pipeline.fs` (`plotStep`, `plotter`, `Engine.Notebook`), `Engine/Schema.fs` (`plan`) |
+| Server | `Server/Plots.fs`, `Pictures.withPlotter`, `--pacing` (on by default); the fake engine's `FakeEngine.plotter` |
+| Eval | `run ... --notebook`; `Metrics.notebookMarks`, `FailedStuck`; `spikes/phase6/notebook_odds.fsx` |
 | Leak tests | `PlayersViewTests`, `StoryViewTests`, `BoundTests`, `NotebookStoreTests` (the stream), `NotebookPromptTests` (the note) |
 
 ## 9. Decided, and what is left
@@ -953,7 +1078,7 @@ Noise: this round's passive pairs. No cassette needs a new recording: with fail 
    **12 Dec:** Ryan turned it on by default in play after reading the A/B (section 7); a few seconds of turn time
    do not matter to him. Eval arms keep their explicit flags.
    **13 Dec:** after round 2 Ryan chose "Notebook only on": the notebook stays on by default, and fail forward
-   has its own switch, off by default (section 5).
+   has its own switch, off by default (section 5). **16 Dec:** fail forward is deleted (section 7).
 4. **The nudge comes after 2 stuck pages** (`Notebook.nudgeAfter`), one short of the 3 that the stall metric counts,
    so that it acts before a stall forms. One nudge for each stall (#164). If the plot step is missed on that one
    page (its deadline, a crash), that stall gets no nudge: no state is kept for it.
@@ -968,18 +1093,35 @@ Noise: this round's passive pairs. No cassette needs a new recording: with fail 
    scene question and the nudge more than site gating and agendas; the long and dev sets show those.
 7. **A drafted scene must not reopen what the page settled (#201, 15 Dec).** In `r3-dev-nb` (greyhollow-trouble
    seed 1) the plotter asked "Can Hilde catch Pip's boot before he tumbles?" after the page on which he fell, the
-   Resolver played the fall again, and it was charged twice. Two checks on a draft, both leave no scene for one
-   page:
-   - **Code** (`Notebook.merge`): a draft with the same words as the question just closed is dropped. In the round
+   Resolver played the fall again, and it was charged twice. One check on a draft is in play (code); a second (a
+   narrow question) was built, measured and removed. A dropped draft leaves the notebook
+   with no scene until the plotter drafts one that is kept, and the plotter is asked again after every page.
+   **The closed questions are remembered, and nothing new is stored for it** (`Notebook.closedQuestions`): each
+   page's `Plotted` holds the `SceneOver` note of a scene that the step after it closed, so the story's pages are
+   the record, also for stories saved before this. While there is no scene the plotter is told the newest closed
+   question again ("The last scene is over; its question was: ..."). The Resolver is told once, on the page after
+   the close, as before: the `SceneOver` note is not carried from page to page (a first build carried it, and a
+   review found that a plotter that keeps failing would then tell every later page to move on, even after a
+   fight). In the round 5 notebook runs, played with both checks and the carried note, the notebook was without a
+   scene for 2 pages at most (2 of 253 turn pages).
+   - **Code** (`Notebook.merge`): a draft with the same words as any question that the story has closed is
+     dropped: the one just closed, one closed earlier, and one whose redraft was already dropped a page before.
+     Words are compared without case and marks ("half-sunk" is "half sunk"). The first build compared with the
+     question just closed only. In the round
      3 and 4 runs that was 17 of 152 drafts.
-   - **The stale question** (`Prompts.staleQuestion`, both option orders, `Notebook.stale` at 0.8), asked about a
-     scene drafted after a turn page: "Has the page already settled this question?" A set of 130 drafts, labelled
-     stale or open by two fresh readers who agree (5 more left out), was frozen before any wording was tried
-     (`spikes/phase6/notebook_stale_scene_cases.json`). The question is narrow: 1 of 4 stale and 0 of 62 open
-     drafts dropped in the tune half, 0 of 3 and 1 of 61 in the confirm half. The 1 is the #201 page (0.99 and
-     0.98). It stops the plain case and costs about 1 open draft in 100; it does not find the less plain ones (a
-     draft that asks how someone recovers from a fall that the page already ended). Those are the plotter's to fix.
-   Any failure of the question keeps the draft. Tests: `NotebookTests` (the redraft), `NotebookStepTests` (the
-   question asked, a stale draft dropped, no odds, not after the opening).
+   - **The stale question: removed (Ryan, 16 Dec).** A narrow question, asked in both option orders about a scene
+     drafted after a turn page ("Has the page already settled this question?", a draft dropped on YES at 0.8 in
+     both). A set of 130 drafts, labelled stale or open by two fresh readers who agree (5 more left out), was
+     frozen before any wording was tried. The question was narrow: 1 of 4 stale and 0 of 62 open drafts dropped in
+     the tune half, 0 of 3 and 1 of 61 in the confirm half; over the whole set 1 of 7 stale and 1 of 123 open. The
+     1 was the #201 page itself (0.99 and 0.98). Two other wordings did worse. It was deleted from the prompts, the
+     plot step and the tests; its set, labels and results stay as history
+     (`spikes/phase6/notebook_stale_scene_cases.json`, `notebook_stale_scene_labels_20261215.txt`,
+     `notebook_stale_scene_20261215.txt`, which now also holds the question's words).
+   **What this leaves open:** the code check stops a draft that repeats the closed question (the page 6 fault of
+   the #201 story). It does not stop a new question about something the page already ended (the page 4 fault,
+   "Can Hilde catch Pip's boot before he tumbles?"). Nothing in play stops that now; it is the plotter's to fix.
+   Tests: `NotebookTests` (the redraft; the #201 question drafted twice and after another scene),
+   `NotebookStepTests` (the redraft refused again after the next page, and the Resolver told once).
 8. **Not built:** a deadline in game time for a clock; a clock the party can stop without killing its owner (the
    hinder check only delays it); a chaotic or adversarial player-bot.

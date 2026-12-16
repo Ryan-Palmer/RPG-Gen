@@ -269,17 +269,7 @@ let drinkThreshold = 0.8
 /// The answer every order gives at least `threshold` of the odds, normalised over `answers` (which must hold at
 /// least half the mass in each order). None on any missing odds, no orders, or no answer clear in all of them.
 let verdict (threshold: float) (answers: string list) (odds: Map<string, float> option list) =
-    let normalise (found: Map<string, float>) =
-        let get answer = found.TryFind answer |> Option.defaultValue 0.0
-        let mass = answers |> List.sumBy get
-        if mass < 0.5 then None else Some(fun answer -> get answer / mass)
-
-    match odds |> List.map (Option.bind normalise) |> List.sequenceOptionM with
-    | Some []
-    | None -> None
-    | Some orders ->
-        answers
-        |> List.tryFind (fun answer -> orders |> List.forall (fun probability -> probability answer >= threshold))
+    Odds.verdict threshold answers odds
 
 /// The contest question's answer words and what each means.
 let contestWords = [ "GRAPPLE", Grapple; "PRONE", ShoveDown; "PUSH", PushAway; "OTHER", NoHold ]
@@ -520,66 +510,6 @@ let dropApplied (world: World) (mechanics: Event list) (ops: Op list) =
 
     let drop, keep = ops |> List.partition (reason >> Option.isSome)
     keep, drop |> List.map (fun op -> dropped (reason op |> Option.defaultValue "") op)
-
-/// A party member holds the thing, in hand or in something they carry. `seen` stops a loop of containers.
-let rec private partyHolds (world: World) (seen: Set<ItemId>) (holder: Holder) =
-    match holder with
-    | HeldBy who -> List.contains who world.Party
-    | InLocation _ -> false
-    | InContainer container when seen.Contains container -> false
-    | InContainer container ->
-        match world.Items.TryFind container with
-        | Some item -> partyHolds world (seen.Add container) item.Holder
-        | None -> false
-
-/// The reason on a DestroyItem that `costLimits` refuses.
-let costDestroyReason =
-    "a failed roll does not destroy what the party carries: drop it (TransferItem to \"here\") or damage it (SetTag on the item)"
-
-/// What a failed roll's cost may not do (#30 round 4), on a page with a cost (`cost`, Notebook.failCost): it never
-/// destroys a thing the party carries. Round 3's cost pages destroyed about four things a story, more than half of
-/// them weapons and armour. Returns the ops to apply and the refused ones as rejections, so that the repair pass
-/// writes the page again with the thing dropped or damaged. With no cost every op is kept.
-let costLimits (world: World) (cost: FailCost option) (ops: Op list) =
-    let refused op =
-        match cost, op with
-        | Some _, DestroyItem(id, _) ->
-            world.Items.TryFind id |> Option.exists (fun item -> partyHolds world Set.empty item.Holder)
-        | _ -> false
-
-    let refuse, keep = ops |> List.partition refused
-    keep, refuse |> List.map (dropped costDestroyReason)
-
-/// The condition that the fit question is asked about (#30 round 5): on a page with a cost (`cost`,
-/// Notebook.failCost), each AddCondition on a party member. Round 4's cost pages put a condition on a party member
-/// on every step and position page, and some were forced (Poisoned for dust, Unconscious for a slip).
-let fitAsked (world: World) (cost: FailCost option) (op: Op) =
-    match cost, op with
-    | Some _, AddCondition(who, condition, _) when List.contains who world.Party -> Some(who, condition)
-    | _ -> None
-
-/// The fit question's threshold (spikes/phase6/cost_condition_fit.fsx).
-let fitThreshold = 0.8
-
-/// Whether a cost's condition is kept: only on a YES in every option order at `fitThreshold`. An order with no odds
-/// is a failed call, not an answer, and a failure changes nothing: the condition is kept.
-let fitKept (odds: Map<string, float> option list) =
-    odds |> List.exists Option.isNone || verdict fitThreshold [ "YES"; "NO" ] odds = Some "YES"
-
-/// The reason on an AddCondition that the fit question refused, with the way out. Revised once after the smoke run
-/// (docs/design/dm-notebook.md, "Round 5"): the first words ("say in the beat what happens to them, and give a
-/// condition only when the beat shows it") were read as leave to drop the price: 14 of 25 repairs asked for no
-/// condition at all.
-let fitReason =
-    "the beat does not show them in this condition. Write the beat again so that it tells plainly what the failure does to them, and give the condition that the new beat shows. Leaving the price out is not a fix"
-
-/// The first answer's conditions that the fit question refused (`unfit`, ops of `ops`) are rejections: the repair
-/// pass writes the page again, so that the beat tells the price that the ops record. A silent drop would leave half
-/// of round 4's step and position pages with nothing recorded but facts (docs/design/dm-notebook.md, "Round 5").
-/// Returns the ops to apply and the refused ones.
-let fitLimits (unfit: Op list) (ops: Op list) =
-    let refuse, keep = ops |> List.partition (fun op -> List.contains op unfit)
-    keep, refuse |> List.map (dropped fitReason)
 
 /// The Resolver's AwardXp on a page where code pays XP by rule (#133): a foe overcome without a fight (by the dice
 /// already, or by a SetAttitude in these ops after a party success). The award would pay twice, so it is dropped. A
