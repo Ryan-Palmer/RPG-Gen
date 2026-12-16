@@ -835,8 +835,9 @@ per-scenario numbers.
   or after the page. Pre-`Fall` runs overcount bludgeoning. `merged-dev`: 12; `falls-story`: 0.
 - `PcDowns`, `PcDeaths` (LifeChanged of a party member), `PartyFell` (FightEnded PartyFell). Information for Ryan.
 - `RoundOrderNarration`: per round page, Kendall's tau between the initiative order and the order of first mention
-  (full name, ignoring case) of the combatants the narration names; pages naming fewer than two are left out.
-  Information only.
+  (whole name, as whole words, ignoring case) of the combatants the narration names; a combatant whose name equals
+  or sits inside another combatant's name in that fight ("Bandit" twice; "Wolf" and "Shadow Wolf") cannot be told
+  apart by name and is left out (#218); pages naming fewer than two are left out. Information only.
 - `DownedRoundPages`: round pages with a party member down all round (not Alive before and after the page).
   `DownedActing` (#115): of them, the share whose narration writes such a member acting (`Metrics.downedActing`:
   the name, then within one word a verb of acting or speaking, or "Mira's voice"; body parts excluded).
