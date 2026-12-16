@@ -902,6 +902,15 @@ member who could not act as the round began is `Refused` on the page, no read pa
 `TurnFailures` is at most 1 (head 0), and `OpRejectionFirst` is inside head's interval (7/41, 8.5% to 31.3%). Also
 read: every round page's narration against its orders, for what the player's words carried that the orders lost.
 
+Result (16 Dec, play mode, merged with v2 1ab119b; skirmish re-recorded first): `20261216-100622-115-orders`. Downed
+pages that act, by hand: **0 of 20** (head 3 of 20; compass-wolves page 3, "Mira slips round ... and stabs", has Mira
+lie still where every earlier run had her lunge). `TurnFailures` 0; `OpRejectionFirst` 10/43 (23%), inside head's
+interval. No round page gave an order to a member who could not act as it began, so the refusal was not exercised
+in play (unit-tested only). One read page contradicts its dice: compass-wolves/3 page 10 narrates Bram swinging and
+missing, where the dice have his Medicine check and the wolf's miss (the beat said "as he misses his mark"); it is
+not about a downed member, but by the letter of the mark that clause fails. Only the 20 downed pages were read for
+what the words carried that the orders lost: none missed anything the page needed.
+
 `ImpossibleAccepted` is on the orders set (above). The Resolver set's `xp` label already counts `XpGained` from the
 mechanics' events and from the ops. Whether it sees 5a's fight XP depends on where 5a awards it. If 5a awards it
 after both, the scorer needs a change in its own commit.
