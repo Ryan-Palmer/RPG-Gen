@@ -461,3 +461,79 @@ p95 0.64 (head 0.27, 1.41).
 Summary: change 1 fails (false moves on harvested); change 2 passes on dev, at ceiling on the sets; change 3 is safe and
 asks on the right shapes, but pays off only with a left question that says YES on a member's going ahead, which change 1
 as written does not deliver safely.
+
+## 13. #188 change 1 redesigned: two narrow questions (design and marks written 16 Dec, before any run)
+
+Ryan, 16 Dec: "Redesign change 1". Change 1's line made one question carry two judgements: where every member is now,
+and whether the move has happened or is only planned. When the question was pushed toward going inside and setting
+off, it said YES for a fare agreed with nobody aboard (d049, d061, h60), for one member through a window (d014), and for
+standing at a door or a threshold (h53, b06). The redesign removes change 1's line and splits the left question in two.
+Each question is a narrow yes/no read from the first word in both orders, as before. `moveRule` (the system prompt) and
+the where question do not change.
+
+**Question A, still here** (asked where the left question is asked now):
+
+    The party was at: {here}
+    The player wrote: {input}
+    What happened: {beat}
+    {here} means that place only. A building, room, boat, path or ledge beside it is somewhere else.
+    At the end of this, is any member of the party still at {here}?
+    YES: at least one member is still at {here}
+    NO: every member is somewhere else
+    Answer with one word: YES, NO.
+
+A move needs NO at a mean share of at least 0.7 (the current threshold, so the rule leans to staying). "Any member" makes
+one member going in alone (d014) a YES. The "beside it is somewhere else" line is a definition of here, not a list of
+cases. It is what change 1's going-inside clause tried to say, without asking the model to judge that anyone left.
+
+**Question B, gone or planned** (asked only after A says NO):
+
+    (the same three lines)
+    Every member of the party is away from {here}. Have they actually gone, or have they only planned, arranged or tried
+    to go?
+    GONE: they have set off or got there
+    PLANNED: they only planned, arranged, waited or tried
+    Answer with one word: GONE, PLANNED.
+
+A move needs GONE at a mean share of at least 0.7. This is the gondola shape: a boat waiting and a fare paid is
+PLANNED. B adds one pair of calls, and only on pages that A sends forward.
+
+Then, exactly as now: on a move with places made, the where question chooses (change 2 is separate and still waits).
+The trigger (`PartyMove.question`) is unchanged.
+
+Code: `Prompts.leftQuestion` is replaced by `stillHereQuestion` and `goneQuestion`. `PartyMove.left` becomes the two
+rules, using new word lists `stillWords` (YES, NO) and `goneWords` (GONE, PLANNED). `Pipeline.askMove` asks A, then B,
+then the where question. The `movecheck` record and the move set's lines gain B's odds. `MoveSet.probe` calls
+`Pipeline.askMove` instead of repeating it, so the set measures the play code. Tests: the prompts' lines, the two rules
+(a NO with PLANNED stays, a missing order's odds stays), and the order of asking. The skirmish cassette must be
+re-recorded if this merges.
+
+**Change 3** is not needed for these marks: the move sets call the questions directly and never the trigger. Its only
+use is the member-follows shape (d030, d031: "Bram follows her up", the whole party ends on the ledge), which reaches the
+question only through change 3. If the redesign answers d030 and d031 as moves (reported below), change 3 has a use and
+gets its own dev A/B on top of this. If not, it is dropped.
+
+**Runs** (play mode). Head is the same build as section 12 (`.run/eval-head-188`: v2 f36159f plus the set commit), so
+its 16 Dec move-set runs are reused and not run again. New is head plus this redesign alone:
+`moves --set confirm --repeats 3`, `moves --set blind --repeats 3`, `moves --repeats 3`. Then, only if marks 1 to 3 pass,
+eval mode side by side with a fresh head: `run dev --seeds 3`.
+
+**Marks.** As Ryan's coordinator asked, these are gated only on the confirm set and the blind stays. The harvested set
+and the blind set's moves are now tuning evidence for this design (its failures came from them), so they are reported,
+not gated. Items are counted by the majority of 3 repeats.
+
+1. Recall on the confirm set's going inside and following items (c01-c10, c19-c28 less c21: 19): at least 15 (head 11).
+2. False moves on the confirm set's stays: 0 of 16 (head 0). Blind stays: 0 of 16 (head 0).
+3. No loss on the confirm set's shape 5 (c37-c48 less c42: 11): at least 9 (head 10).
+4. Least mass (both questions, every order) at least 0.5 on every item. Under that, the item is reported, and more than
+   one such item stops the change.
+5. Dev (if 1 to 4 pass): change 1's mark 4 from section 11. No TurnFailure from `movecheck` or `newplace`, and no
+   invariant violation. Repair at most head + 4.1 points, first-op rejection at most head + 1.5. Every page moved is read
+   against its beat, and more than 1 wrong move fails.
+
+Reported, not gated: harvested false moves (aim: at most 2 of 72; change 1 had 5) and recall (head 3 of 9); blind moves
+recall; d030, d031 and d092; A's and B's answers on d014, d049, d061, h53, h60 and b06 (which question stopped each);
+how many confirm moves B turned back (recall lost to B); seconds p50/p95 (A plus B against one question).
+
+If mark 1 fails because A still says YES on going inside next door, the definition line is not enough. That is reported
+and the redesign stops. The next step is Ryan's call; the line will not be reworded and run again on the same set.
