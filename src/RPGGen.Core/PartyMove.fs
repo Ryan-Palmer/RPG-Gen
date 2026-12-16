@@ -1,8 +1,10 @@
 /// Party movement as focused questions (#182, docs/design/party-move.md). On the Resolver main set `moved` was right
 /// 61 of 72 times: 8 of the 11 misses were a lone MoveParty to where the party already stood (it can only name places
 /// that exist, and Mechanics.shapeMoves drops it), 2 made the place without entering it. When an answer shows such a
-/// move that does not land, a yes/no question asks whether the whole party has left its place (Prompts.leftQuestion);
-/// only on YES, and only when the answer made places, a second asks where it is now (Prompts.whereQuestion): one of
+/// move that does not land, two yes/no questions ask whether the whole party has left its place: is any member still
+/// there (Prompts.stillHereQuestion), and, when none is, have they gone or only planned to (Prompts.goneQuestion; #188,
+/// section 13). Only when they have gone, and only when the answer made places, another asks where it is now
+/// (Prompts.whereQuestion): one of
 /// those places (ONE, TWO, THREE) or NEW. Code then makes the move. Moves that land are the Resolver's own and are never
 /// asked about. (The first design asked STAY / NEW / the places in one question; its A/B failed, 12 Dec.)
 module RPGGen.Core.PartyMove
@@ -12,7 +14,15 @@ module RPGGen.Core.PartyMove
 let yes = "YES"
 
 let no = "NO"
-let leftWords = [ yes; no ]
+
+/// The first question's words: is any member still at the party's place? NO (every member is away) is the move.
+let stillWords = [ yes; no ]
+
+let gone = "GONE"
+let planned = "PLANNED"
+
+/// The second question's words, asked when every member is away: have they gone, or only planned, arranged or tried?
+let goneWords = [ gone; planned ]
 let somewhereNew = "NEW"
 let placeWords = [ "ONE"; "TWO"; "THREE" ]
 
@@ -97,9 +107,18 @@ let meanShares (words: string list) (odds: Map<string, float> option list) =
         |> List.map (fun word -> word, orders |> List.averageBy (fun order -> order word))
         |> Map.ofList)
 
-/// The first question: has the whole party left its place? YES when YES's mean share is at least the threshold.
-let left (odds: Map<string, float> option list) =
-    meanShares leftWords odds |> Option.exists (fun mean -> mean[yes] >= threshold)
+/// The first question: is every member away from the party's place? NO's mean share at least the threshold.
+let allAway (odds: Map<string, float> option list) =
+    meanShares stillWords odds |> Option.exists (fun mean -> mean[no] >= threshold)
+
+/// The second question: have they gone (not only planned)? GONE's mean share at least the threshold.
+let hasGone (odds: Map<string, float> option list) =
+    meanShares goneWords odds |> Option.exists (fun mean -> mean[gone] >= threshold)
+
+/// Has the whole party left its place: every member away, and gone. `goneOdds` is empty when the second question was
+/// not asked.
+let left (stillOdds: Map<string, float> option list) (goneOdds: Map<string, float> option list) =
+    allAway stillOdds && hasGone goneOdds
 
 /// The second question's answer: the word with the highest mean share (None as above).
 let where (question: Question) (odds: Map<string, float> option list) =

@@ -32,6 +32,7 @@ let private outcome
       Check =
         { Words = yesNo
           Odds = [ odds (fst first); odds (snd first) ]
+          GoneOdds = None
           WhereWords = where |> Option.map (fun _ -> yesNo)
           WhereOdds = where |> Option.map (fun (a, b) -> [ odds a; odds b ])
           Choice = choice

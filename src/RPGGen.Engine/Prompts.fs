@@ -801,16 +801,38 @@ let private answerLine (order: string list) =
     let words = String.Join(", ", order)
     $"Answer with one word: {words}."
 
-let leftQuestion (here: string) (input: string) (beat: string) (order: string list) =
+let private moveLines (here: string) (input: string) (beat: string) =
+    [ $"The party was at: {here}"; $"The player wrote: {input}"; $"What happened: {beat}" ]
+
+/// The first party-move question (#188, docs/design/party-move.md section 13): is any member still at here? Here is
+/// that place alone, so going into a building beside it is being away.
+let stillHereQuestion (here: string) (input: string) (beat: string) (order: string list) =
     let options =
-        Map [ PartyMove.yes, $"the whole party has left {here}"; PartyMove.no, $"the party is still at {here}" ]
+        Map
+            [ PartyMove.yes, $"at least one member is still at {here}"
+              PartyMove.no, "every member is somewhere else" ]
 
     String.Join(
         "\n",
-        [ yield $"The party was at: {here}"
-          yield $"The player wrote: {input}"
-          yield $"What happened: {beat}"
-          yield $"By the end of this, has the whole party left {here}?"
+        [ yield! moveLines here input beat
+          yield $"{here} means that place only. A building, room, boat, path or ledge beside it is somewhere else."
+          yield $"At the end of this, is any member of the party still at {here}?"
+          yield! order |> List.map (fun word -> $"{word}: {options[word]}")
+          yield answerLine order ]
+    )
+
+/// The second (#188 section 13), asked when every member is away: have they gone, or only planned, arranged or tried?
+let goneQuestion (here: string) (input: string) (beat: string) (order: string list) =
+    let options =
+        Map
+            [ PartyMove.gone, "they have set off or got there"
+              PartyMove.planned, "they only planned, arranged, waited or tried" ]
+
+    String.Join(
+        "\n",
+        [ yield! moveLines here input beat
+          yield
+              $"Every member of the party is away from {here}. Have they actually gone, or have they only planned, arranged or tried to go?"
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield answerLine order ]
     )
@@ -823,10 +845,11 @@ let whereQuestion (here: string) (input: string) (beat: string) (question: Party
 
     String.Join(
         "\n",
-        [ yield $"The party was at: {here}"
-          yield $"The player wrote: {input}"
-          yield $"What happened: {beat}"
+        [ yield! moveLines here input beat
           yield $"The whole party has left {here}. Where is it at the end of this?"
+          // #188 change 2: at compass-shore s1 p1 it entered a place the party was still walking toward (section 10).
+          yield
+              $"Choose a place only if what happened says the party got there. If it is still on its way, choose {PartyMove.somewhereNew}."
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield answerLine order ]
     )

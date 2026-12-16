@@ -370,5 +370,21 @@ Dated one-line entries: what was decided, why, and the evidence (eval run id or 
   foe's hit; p10 (Bram's Medicine check, the beat's "as he misses his mark"). The Narrator sees no dice: a miss is no
   event, so it learns misses only from the beat. The combat sets of 12 Dec show 0 by the metric.
   Proposed fix (not built): see #210.
+- 2026-12-16 — #188 party move (`docs/design/party-move.md` sections 11-13). **Change 1** (one line added to the left
+  question: going inside next door, or setting off or following toward a place, counts as leaving) is reverted: confirm
+  recall 18 of 19 (head 11), but harvested false moves 5 of 72 (limit 2; a gondola fare agreed with nobody aboard, one
+  member through a window). **The left question is now two narrow yes/no questions** (Ryan: "Redesign change 1"): is
+  any member still at here (here is that place only; a building, room, boat, path or ledge beside it is somewhere
+  else), then, when none is, have they gone or only planned, arranged or tried. A move needs NO, then GONE, each at a
+  mean share of 0.7. Judged on a fresh blind set (`moves-blind-2`, 72 items, two blind labellers agree):
+  inside and toward 21 of 22 (head 15), stays moved 1 of 36 (head 0), other moves 13 of 14 (head 10), least mass 0.99
+  (`20261216-184949-188r1-new-blind2` vs `185204-188r1-head-blind2`). The older sets are now development data
+  (harvested false moves 3 of 72). **Change 2** (the where question picks a made place only once the party got there,
+  else NEW) is kept: at ceiling on the sets, and dev passes alone (`164926-188-dev-c2`, 3 Enters right) and with the
+  redesign (`190104-188r1-dev-new` vs `190103-188r1-dev-head`: TurnFailures 0, repair 14.2% vs 15.4%, rejection 8.4%
+  vs 10.2%, 1 wrong move of 3). **Known miss:** compass-shore s3 p1 entered the Old Ferry Landing while the beat had
+  the party still walking to it; leaving was right, the place should be NEW. **Change 3** (a member's dropped
+  MoveCharacter to here also asks) is dropped: safe (dev `172624-188-dev-c3`, 0 moves; Resolver +0 answers), but it
+  only serves the "Bram follows her up" shape, which the redesign does not move.
 - 2026-12-16 — **#129 dev pair, head v2 `bdab009` vs new `f434665` (eval mode): marks 1–3 pass, mark 4 fails by 0.2 points on OpRejectionFirst.** Runs `20261216-155313-129m-dev-head` / `-dev-new`. TurnFailures 0/0, no invariant breaks, RollRate 73.9% / 73.8%, GameWords 0 / 0, LengthOk 97.5% / 96.2%; OpRejectionFirst 7.6% → 10.8% (allowance 3 points). The question and the thrown-gear check refused nothing on any new page, so no new action differs from head's code and the gap is Resolver spread. For Ryan; page p50 7.04 / 7.11 s. Design note § 5.
 - 2026-12-16 — **#129 mark 4 accepted as Resolver spread (Ryan): merge.** Ryan (relayed by the coordinator, 16 Dec): "accept mark 4 as Resolver spread; merge". The dev pair's OpRejectionFirst 7.6% → 10.8% (3.2 points against an allowance of 3) came with no refusal by the question or the thrown-gear check on any page, so no action differed from head's code. The no-magic question stays part of every exploration turn.
