@@ -5,17 +5,7 @@ open System.IO
 open System.Text.Json
 open RPGGen.Engine
 
-/// The nearest folder at or above `directory` holding RPGGen.slnx (else the current directory).
-[<TailCall>]
-let rec private findRoot (directory: DirectoryInfo) =
-    if File.Exists(Path.Combine(directory.FullName, "RPGGen.slnx")) then
-        directory.FullName
-    else
-        match directory.Parent with
-        | null -> Directory.GetCurrentDirectory()
-        | parent -> findRoot parent
-
-let repoRoot = findRoot (DirectoryInfo(Directory.GetCurrentDirectory()))
+let repoRoot = RepoRoot.find (DirectoryInfo(Directory.GetCurrentDirectory()))
 
 /// `set`: the set file's name (Labelled.setName).
 let labelled (set: string) (repeats: int) (label: string) =

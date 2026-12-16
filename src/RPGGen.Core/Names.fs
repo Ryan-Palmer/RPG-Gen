@@ -5,6 +5,13 @@ module RPGGen.Core.Names
 
 open System.Text.RegularExpressions
 
+/// "Mira and Bram", "Ysolde, Fenn and Tam".
+let joinAnd (list: string list) =
+    match List.rev list with
+    | [] -> ""
+    | [ one ] -> one
+    | last :: rest -> $"""{rest |> List.rev |> String.concat ", "} and {last}"""
+
 let private fillers = set [ "the"; "a"; "an" ]
 
 /// A name's words ignoring case, numbers, "the"/"a"/"an" and order: "The Chapel Keeper 2" -> "chapel keeper".
