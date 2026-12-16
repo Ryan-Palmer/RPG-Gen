@@ -427,3 +427,37 @@ clause and test it on a fresh set, because these sets are now tuning evidence fo
 **Change 2: not measured on the sets (ceiling rule).** Head was already right on every on-the-way item asked (confirm
 8/8, blind 4/4) and every enter item asked (12/12, 4/4), and change 2 gave the same items the same answers. No enter
 item was lost (mark 2 passes). It is judged on dev (mark 3).
+
+### Dev and Resolver, eval mode side by side (changes 2 and 3)
+
+Runs (`evals/runs/20261216-*`): `164926-188-dev-head-a` with `164926-188-dev-c2`; `172624-188-dev-head-b` with
+`172624-188-dev-c3`; `180357-188-res-head` with `180357-188-res-c3`; `181111-188-conf-head` with `181111-188-conf-c3`.
+Gemma back in play mode after.
+
+| Dev (3 seeds) | Head a | Change 2 | Head b | Change 3 |
+|---|---|---|---|---|
+| Pages | 288 | 288 | 284 | 280 |
+| TurnFailures / invariant violations | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| Repair | 16.3% | 12.5% | 17.6% | 14.3% |
+| First-op rejection | 9.9% | 7.7% | 10.4% | 8.7% |
+| Pages asked / party moved | 22 / 2 | 25 / 3 | 20 / 1 | 20 / 0 |
+
+**Change 2 passes (mark 3).** Every Enter it made matches its beat: bell-trouble s1 p4 and s2 p4 (both in the canal
+after the jump), compass-woods s2 p12 ("They arrive back at the foot of the black cliffs"). Head a made the target
+mistake once: bell-canals s3 p4, Enter "The Customs House" on "As they slip away from the steps" (on the way). On
+change 2 the gondola pages (bell-canals s1 p4, s2 p4) stay at the steps. The compass-shore s1 p1 one-item probe was not
+run. Seconds p50 0.26, p95 1.43 (head 0.27, 1.41).
+
+**Change 3: passes, but measured to add no moves alone.** Dev: newly asked on 5 pages, all a member going ahead or
+following (compass-shore s1 p7 "Bram follows her up"; compass-woods s1 p2 and s3 p2 "Mira moves quietly through the
+trees after him"; greyhollow-descent s1 p7 "Pip scouts ahead"; greyhollow-trouble s2 p7 "Pip tries to ride a mine
+cart"); head's left question said NO on every one, so no party moved and no wrong move (mark 2). "Bram follows her up"
+is the known miss (d030, d031) and stays a miss. Resolver (mark 3): no answer newly asked on main or confirm
+(`members.fsx` +0), `not-moved` 3 of 3 in both arms (one item, 3 repeats). The label differences between the arms
+(main `create` 43 vs 39 of 57, `hostile-created` 7 vs 5 of 9; confirm `no-op` 37 vs 38 of 39) are on answers the
+question never touched, where the two arms send the same requests: run-to-run noise in eval mode. Seconds p50 0.28,
+p95 0.64 (head 0.27, 1.41).
+
+Summary: change 1 fails (false moves on harvested); change 2 passes on dev, at ceiling on the sets; change 3 is safe and
+asks on the right shapes, but pays off only with a left question that says YES on a member's going ahead, which change 1
+as written does not deliver safely.
