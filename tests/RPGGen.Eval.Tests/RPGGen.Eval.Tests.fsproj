@@ -45,6 +45,7 @@
     <Compile Include="CompareTests.fs" />
     <Compile Include="LatencyRunTests.fs" />
     <Compile Include="FaultsReportTests.fs" />
+    <Compile Include="CalmPageTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 
