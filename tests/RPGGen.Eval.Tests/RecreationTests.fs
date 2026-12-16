@@ -1,6 +1,7 @@
 module RPGGen.Eval.Tests.RecreationTests
 
 open Expecto
+open RPGGen.Core
 open RPGGen.Eval
 
 [<Tests>]
@@ -18,8 +19,8 @@ let tests =
                     "Gondolier"
                     "Dwarf Skeleton"
                     "Customs Guard" ] do
-                  Expect.isFalse (Metrics.isNamedPerson name) name
+                  Expect.isFalse (Names.isNamedPerson name) name
 
               for name in [ "Barnaby"; "Pip"; "Old Man Kaelen" ] do
-                  Expect.isTrue (Metrics.isNamedPerson name) name
+                  Expect.isTrue (Names.isNamedPerson name) name
           } ]

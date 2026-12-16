@@ -218,14 +218,10 @@ let private gameWords =
         RegexOptions.IgnoreCase
     )
 
-let private stop = Pacing.stopWords
-
-let private words (text: string) = Pacing.words text
-
 let private fourGrams (text: string) =
-    words text
+    Pacing.words text
     |> Array.windowed 4
-    |> Array.filter (Array.exists (stop.Contains >> not))
+    |> Array.filter (Array.exists (Pacing.stopWords.Contains >> not))
     |> Array.map (String.concat " ")
     |> Set.ofArray
 
@@ -328,9 +324,6 @@ let unknownNames (sliceText: string) (text: string) =
     |> Seq.distinct
     |> Seq.toList
 
-let nameKey = Names.nameKey
-let isNamedPerson = Names.isNamedPerson
-
 /// The named non-player characters this page creates under the name of someone who, in the state before the page
 /// (what the Resolver saw), is not dead (Down counts) and is at the party's location or where the new one is made.
 /// Someone created earlier on the same page is not in that state, so a crowd ("Thug", "Thug" on one page) is fine.
@@ -340,14 +333,14 @@ let recreations (before: World) (page: Page) =
     else
         page.Events
         |> List.choose (function
-            | CharacterCreated created when created.Kind = NonPlayer && isNamedPerson created.Name -> Some created
+            | CharacterCreated created when created.Kind = NonPlayer && Names.isNamedPerson created.Name -> Some created
             | _ -> None)
         |> List.filter (fun created ->
-            let key = nameKey created.Name
+            let key = Names.nameKey created.Name
 
             before.Characters
             |> Map.exists (fun _ earlier ->
-                nameKey earlier.Name = key
+                Names.nameKey earlier.Name = key
                 && earlier.Life <> Dead
                 && (earlier.Location = before.PartyLocation || earlier.Location = created.Location)))
         |> List.map _.Name
@@ -1318,7 +1311,7 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
             | Checked(_, _, dc, _, ok) -> Some(dc, ok)
             | _ -> None)
 
-    let wordCount (page: Page) = (words page.Narration).Length
+    let wordCount (page: Page) = (Pacing.words page.Narration).Length
     let wordCounts = turns |> List.map wordCount
     let lengthOk count = count >= 90 && count <= 160
 

@@ -12,19 +12,6 @@ let private clock (GameTime minutes) =
     let minute = minutes % 60
     $"day {day}, {hour:D2}:{minute:D2}"
 
-let private gold cp =
-    let gp, sp, copper = cp / 100, (cp % 100) / 10, cp % 10
-
-    [ if gp > 0 then
-          $"{gp} gp"
-      if sp > 0 then
-          $"{sp} sp"
-      if copper > 0 then
-          $"{copper} cp" ]
-    |> function
-        | [] -> "no coin"
-        | parts -> String.Join(" ", parts)
-
 let private conditions (character: Character) =
     [ match character.Life with
       | Down -> "DOWN at 0 HP"
@@ -48,7 +35,7 @@ let private itemLine (world: World) (owner: Character option) (item: Item) =
         match item.Kind with
         | Weapon key -> $" (weapon: {key})"
         | Armor key -> $" (armour: {key})"
-        | Treasure value -> $" (worth {gold value})"
+        | Treasure value -> $" (worth {Gold.words value})"
         | Gear -> ""
 
     let inside =
@@ -83,7 +70,7 @@ let private sheet (world: World) (character: Character) =
         |> fun parts -> String.Join(", ", parts)
 
     $"""- {character.Name} [{Id.character character.Id}]: {character.Concept}; {classLevel}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {conditions character}{tags character.Tags}
-  Str {abilities.Str} Dex {abilities.Dex} Con {abilities.Con} Int {abilities.Int} Wis {abilities.Wis} Cha {abilities.Cha}; skilled: {skills}; {gold character.Gold}
+  Str {abilities.Str} Dex {abilities.Dex} Con {abilities.Con} Int {abilities.Int} Wis {abilities.Wis} Cha {abilities.Cha}; skilled: {skills}; {Gold.words character.Gold}
   Looks: {character.Visual}. Now: {character.Description}
   Carrying: {(if held.IsEmpty then "nothing" else String.Join("; ", held))}"""
 
@@ -199,13 +186,6 @@ let private d20 (roll: D20) =
     let modifier = if roll.Modifier >= 0 then $"+ {roll.Modifier}" else $"- {-roll.Modifier}"
     $"rolled {faces} {modifier} = {roll.Total}"
 
-/// A combatant's distance from the party, in words.
-let private zoneWords =
-    function
-    | Close -> "close"
-    | Near -> "a move away"
-    | Far -> "far off"
-
 /// The dice results, plainly, for the Resolver.
 let rolls (world: World) (results: RollResult list) =
     [ for result in results do
@@ -236,7 +216,7 @@ let rolls (world: World) (results: RollResult list) =
               $"- {name world who}: death saving throw {d20 roll}: {tally.Successes} successes, {tally.Failures} failures"
           | Skipped(who, why) -> $"- {name world who}: loses the turn ({why})"
           | Closed(who, toward, zone) ->
-              $"- {name world who} spends the turn closing on {name world toward} (now {zoneWords zone})" ]
+              $"- {name world who} spends the turn closing on {name world toward} (now {Zone.words zone})" ]
     |> fun lines -> String.Join("\n", lines)
 
 /// Events rendered as plain facts (for the Resolver after mechanics, and for the Narrator).
@@ -299,8 +279,8 @@ let facts (before: World) (after: World) (events: Event list) =
           | WeatherSet weather -> $"the weather turns: {weather}"
           | LevelGained(who, level, _) -> $"{characterName who} grows stronger (level {level})"
           | Equipped(who, item) -> $"{characterName who} readies {itemName item}"
-          | GoldChanged(who, cp) when cp > 0 -> $"{characterName who} gains {gold cp}"
-          | GoldChanged(who, cp) -> $"{characterName who} pays {gold -cp}"
+          | GoldChanged(who, cp) when cp > 0 -> $"{characterName who} gains {Gold.words cp}"
+          | GoldChanged(who, cp) -> $"{characterName who} pays {Gold.words -cp}"
           | DescriptionUpdated(_, text) -> text
           // Combat (#95); nothing emits these yet. Timers show as ConditionAdded/Removed.
           | FightBegan combat ->
@@ -309,7 +289,7 @@ let facts (before: World) (after: World) (events: Event list) =
           | CombatantJoined combatant -> $"{characterName combatant.Id} joins the fight"
           | CombatantLeft(who, LeftHow.Fled) -> $"{characterName who} flees the fight"
           | CombatantLeft(who, LeftHow.Yielded) -> $"{characterName who} yields"
-          | ZoneChanged(who, zone) -> $"{characterName who} is now {zoneWords zone}"
+          | ZoneChanged(who, zone) -> $"{characterName who} is now {Zone.words zone}"
           | DeathSaveRolled(who, tally) when tally.Successes >= 3 -> $"{characterName who} is stable"
           | DeathSaveRolled(who, tally) ->
               $"{characterName who} clings to life ({tally.Successes} successes, {tally.Failures} failures)"
@@ -557,7 +537,7 @@ let roundBlock (world: World) (fight: Combat) =
             let side, distance =
                 match combatant.Side, combatant.Zone with
                 | PartySide, _ -> "party", ""
-                | FoeSide, Some zone -> "foe", $", {zoneWords zone}"
+                | FoeSide, Some zone -> "foe", $", {Zone.words zone}"
                 | FoeSide, None -> "foe", ""
 
             let state = world.Characters.TryFind combatant.Id |> Option.map health |> Option.defaultValue "gone"

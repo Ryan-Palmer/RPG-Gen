@@ -211,15 +211,7 @@ module Notebook =
 
     /// YES in every order, by at least `atLeast` (normalised over YES and NO, which must hold at least half the
     /// mass). Any missing odds mean no (nothing changes).
-    let yesAt (atLeast: float) (odds: Map<string, float> option list) =
-        let yesShare (answers: Map<string, float>) =
-            let get answer = answers.TryFind answer |> Option.defaultValue 0.0
-            let mass = get "YES" + get "NO"
-            if mass < 0.5 then None else Some(get "YES" / mass)
-
-        match odds |> List.map (Option.bind yesShare) |> List.sequenceOptionM with
-        | Some(_ :: _ as shares) -> shares |> List.forall (fun share -> share >= atLeast)
-        | _ -> false
+    let private yesAt (atLeast: float) = Odds.allAtLeast atLeast [ "YES"; "NO" ] "YES"
 
     /// The scene is answered, or the clue found: YES at `threshold`.
     let yes (odds: Map<string, float> option list) = yesAt threshold odds
