@@ -9,20 +9,25 @@ open System.IO
 open System.Text.Json
 open RPGGen.Engine
 
-/// A run by its folder name under evals/runs, or by a suffix that names exactly one folder ("confirm-ownerq").
-let resolve (runsDir: string) (name: string) =
-    if Directory.Exists(Path.Combine(runsDir, name)) then
-        name
-    else
-        let matches =
-            Directory.GetDirectories runsDir
-            |> Array.map Path.GetFileName
-            |> Array.filter (fun folder -> folder.EndsWith("-" + name, StringComparison.Ordinal))
+/// A run's folder: by its name, or by a suffix that names exactly one folder ("confirm-ownerq"), in the first of
+/// `runsDirs` that has it (#202: the shared runs folder, then the local one). A folder that does not exist is skipped.
+let resolve (runsDirs: string list) (name: string) =
+    let existing = runsDirs |> List.filter Directory.Exists
 
-        match matches with
-        | [| one |] -> one
-        | [||] -> failwith $"no run '{name}' in {runsDir}"
-        | many -> failwith $"""'{name}' names {many.Length} runs: {String.Join(", ", many)}"""
+    let bySuffix (runsDir: string) =
+        Directory.GetDirectories runsDir
+        |> Array.filter (fun folder -> Path.GetFileName(folder).EndsWith("-" + name, StringComparison.Ordinal))
+        |> Array.toList
+
+    match existing |> List.map (fun runsDir -> Path.Combine(runsDir, name)) |> List.tryFind Directory.Exists with
+    | Some folder -> folder
+    | None when Path.IsPathRooted name && Directory.Exists name -> name
+    | None ->
+        match existing |> List.map bySuffix |> List.tryFind (List.isEmpty >> not) with
+        | Some [ one ] -> one
+        | Some many ->
+            failwith $"""'{name}' names {many.Length} runs: {String.Join(", ", many |> List.map Path.GetFileName)}"""
+        | None -> failwith $"""no run '{name}' in {String.Join(" or ", runsDirs)}"""
 
 type private Tally = { Right: int; Total: int }
 
@@ -48,9 +53,9 @@ let private refused (outcome: JsonElement) =
 
     has "Actions" "Impossible" || has "Rolls" "Refused"
 
-let private outcomes (runsDir: string) (names: string) =
+let private outcomes (runsDirs: string list) (names: string) =
     [ for name in names.Split(',', StringSplitOptions.RemoveEmptyEntries) do
-          let path = Path.Combine(runsDir, resolve runsDir name, "outcomes.jsonl")
+          let path = Path.Combine(resolve runsDirs name, "outcomes.jsonl")
 
           for line in File.ReadLines path do
               if not (String.IsNullOrWhiteSpace line) then
@@ -88,8 +93,8 @@ let private falseRefusals (outcomes: JsonElement list) =
     let refusedCount = others |> List.filter refused |> List.length
     $"{refusedCount}/{others.Length}"
 
-let run (runsDir: string) (baseNames: string) (newNames: string) (all: bool) =
-    let baseOutcomes, newOutcomes = outcomes runsDir baseNames, outcomes runsDir newNames
+let run (runsDirs: string list) (baseNames: string) (newNames: string) (all: bool) =
+    let baseOutcomes, newOutcomes = outcomes runsDirs baseNames, outcomes runsDirs newNames
     let baseTallies, newTallies = results baseOutcomes, results newOutcomes
     let resolver = baseOutcomes |> List.exists isResolver
     let kind (label: string) = label.Split(':')[0]
