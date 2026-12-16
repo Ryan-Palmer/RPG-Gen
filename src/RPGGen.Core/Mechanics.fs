@@ -641,28 +641,25 @@ let rollCheckCandidate (world: World) (action: PlannedAction) =
 /// at 0.7 no check on a roll item was demoted (highest 0.53), and story checks above it were ordinary acts.
 let rollCheckThreshold = 0.7
 
-/// The odds are not normalised by the caller; the two answers must hold most of the mass to count.
-let private minMass = 0.5
-
 /// Some NoRoll action when both orders say no roll with p >= threshold; None (keep the roll) otherwise, including
-/// whenever an order's odds are missing.
+/// whenever an order's odds are missing. The odds are not normalised by the caller; the two answers must hold most of
+/// the mass to count (`Odds.leastMass`).
 let settleByOdds (action: PlannedAction) (odds: (float * float) option list) =
-    let noRollByOrder =
-        odds
-        |> List.map (
-            Option.bind (fun (rollOdds, noRollOdds) ->
-                let mass = rollOdds + noRollOdds
-                if mass < minMass then None else Some(noRollOdds / mass))
-        )
+    let words = [ "ROLL"; "NOROLL" ]
 
-    // Every order must have odds; Some only then.
-    match action.Kind, List.sequenceOptionM noRollByOrder with
-    | Check(reason, _, _, _, _), Some(_ :: _ as noRoll) when
-        noRoll |> List.forall (fun probability -> probability >= rollCheckThreshold)
+    let asOdds =
+        odds
+        |> List.map (Option.map (fun (rollOdds, noRollOdds) -> Map [ "ROLL", rollOdds; "NOROLL", noRollOdds ]))
+
+    match action.Kind, Odds.sharesInEveryOrder words asOdds with
+    | Check(reason, _, _, _, _), Some orders when
+        orders |> List.forall (fun order -> order "NOROLL" >= rollCheckThreshold)
         ->
+        let lowest = orders |> List.map (fun order -> order "NOROLL") |> List.min
+
         Some
             { action with
-                Kind = NoRoll $"ordinary, no roll needed (p {List.min noRoll:F2}; {reason})" }
+                Kind = NoRoll $"ordinary, no roll needed (p {lowest:F2}; {reason})" }
     | _ -> None
 
 /// The rest check (8 Dec; DECISIONS): the Interpreter often reads "we make camp for the night" as a search only,
@@ -676,27 +673,11 @@ let restThreshold = 0.8
 /// the threshold (normalised over the three answers, which must hold at least half the mass). None otherwise,
 /// including on any missing odds.
 let restVerdict (odds: Map<string, float> option list) =
-    let normalise (answers: Map<string, float>) =
-        let get answer = answers.TryFind answer |> Option.defaultValue 0.0
-        let mass = get "LONG" + get "SHORT" + get "NO"
-        if mass < 0.5 then None else Some(fun answer -> get answer / mass)
+    match Odds.verdict restThreshold [ "LONG"; "SHORT"; "NO" ] odds with
+    | Some "LONG" -> Some LongRest
+    | Some "SHORT" -> Some ShortRest
+    | _ -> None
 
-    option {
-        // Every order must have odds, and there must be at least one order.
-        let! orders =
-            odds
-            |> List.map (Option.bind normalise)
-            |> List.sequenceOptionM
-            |> Option.filter (List.isEmpty >> not)
-
-        return!
-            [ "LONG", LongRest; "SHORT", ShortRest ]
-            |> List.tryPick (fun (answer, kind) ->
-                if orders |> List.forall (fun probability -> probability answer >= restThreshold) then
-                    Some kind
-                else
-                    None)
-    }
 
 /// Apply the verdict. A rest the Interpreter gave takes the verdict's kind (every rest on the page, since only the
 /// first is applied); with no rest at all, one is added for the first party member able to act, or failing that

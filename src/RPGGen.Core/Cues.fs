@@ -120,8 +120,13 @@ let private modifiers =
           "good"
           "mad" ]
 
+/// The pattern for `word` not touching a character of `letters` (a regex character-class body) on either side. The
+/// variants differ only in which characters count as part of a word: lower case with "-" (`wordPattern`), lower case
+/// and digits ("oil" in "oil-lamp"), or both cases.
+let boundedPattern (letters: string) (word: string) = $"(?<![{letters}])" + Regex.Escape word + $"(?![{letters}])"
+
 /// The pattern for `word` as a whole token in lower-case text (not inside "pipe" or "old-tam").
-let wordPattern (word: string) = @"(?<![a-z0-9-])" + Regex.Escape word + @"(?![a-z0-9-])"
+let wordPattern (word: string) = boundedPattern "a-z0-9-" word
 
 /// The text (lower case) holds `word` as a whole token.
 let hasWord (word: string) (lower: string) = Regex.IsMatch(lower, wordPattern word)

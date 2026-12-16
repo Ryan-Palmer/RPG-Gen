@@ -75,13 +75,6 @@ let roman (value: int) =
 
 let private signed (value: int) = if value >= 0 then $"+{value}" else $"−{-value}"
 
-/// "Mira and Bram", "Ysolde, Fenn and Tam".
-let names (list: string list) =
-    match List.rev list with
-    | [] -> ""
-    | [ one ] -> one
-    | last :: rest -> $"""{rest |> List.rev |> String.concat ", "} and {last}"""
-
 /// Copper pieces as "8 gp 5 sp".
 let coin (copper: int) =
     let parts =
@@ -167,7 +160,7 @@ let private titlePage (pictures: string -> string option) (view: StoryView) =
           | None -> fleuron
           Element("h1", [ "class", "book-title" ], [ Text view.Header.Title ])
           if not party.IsEmpty then
-              block "p" "company-line" [ Text $"Being the adventures of {names party}" ]
+              block "p" "company-line" [ Text $"Being the adventures of {Names.joinAnd party}" ]
           block "p" "begun" [ Text $"Begun {date view.Header.Created}" ] ]
     )
 
@@ -222,7 +215,7 @@ let private contents (view: StoryView) =
                         (pageTitle view.Header.Title page)
                         page.Summary
                 if not view.Party.IsEmpty then
-                    entry "company" "" "The Company" (names (view.Party |> List.map _.Name))
+                    entry "company" "" "The Company" (Names.joinAnd (view.Party |> List.map _.Name))
                 entry "colophon" "" "A note on the rules" "" ] ]
     )
 
