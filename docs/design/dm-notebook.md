@@ -956,12 +956,14 @@ Runs are in the main checkout's `evals/runs`. Hand reads: `spikes/phase6/noteboo
 | 7 gear lost | open, met so far | destroyed 0, `MostLost` 2, `KitLost` 0 | needs `r5-new-b` and `r5-dev-new` |
 | 8 repeated conditions | **not met** | 13 on `r5-new-a` (12 at most; round 4: 21) | yes |
 | 9 harm | open, met so far | no death, no down on a cost page | needs `r5-new-b` and `r5-dev-new` |
-| 10 fit, by hand | met | 52 of 63 conditions fit (83%; 2 in 3 needed; round 4: 36%) | yes |
+| 10 fit, by hand | met, with a caveat (below) | 52 of 63 conditions fit (83%; 2 in 3 needed; round 4: 36% from two agreeing readers, 38% from one reader like for like) | yes |
 | 11 bare pages | **not met** | 31 of 86 price pages (36%; 1 in 4 at most; round 4: 0 of 77) | yes |
 
 **The gate.** Marks 1, 2, 8 and 11 are not met on `r5-new-a`, and each of them is settled by that run alone. By
 the rule fail forward does not pass round 5, and the three arms that were not played cannot change that. They
 would only fill in marks 3 to 7 and 9, the noise of the cost counts (a second passive run) and the dev figures.
+Marks 1 and 11 are missed clearly; marks 2 and 8 by one each (one page, one repeat), on one run with no measured
+noise. Round 4 missed one mark of nine, by 2 repeats; round 5 misses four of the five it decides.
 
 **What the round shows.**
 
@@ -969,11 +971,17 @@ would only fill in marks 3 to 7 and 9, the noise of the cost counts (a second pa
   happened (round 4: 36%), and there are fewer of them (63 against 97). By condition, `r4-new` to `r5-new-a`:
   Prone 41 to 31, Frightened 19 to 12, Restrained 12 to 3, Stunned 7 to 1, Blinded 5 to 3, Unconscious 3 to 0,
   Deafened 3 to 3, Poisoned 7 to 10 (8 of the 10 fit).
+  **Caveat:** the read rule accepts a shown symptom, and the refusal's reason tells the repair to write the beat
+  so that it shows the condition. 7 of the 8 Poisoned that fit have nausea in the beat with no poison or foul
+  matter behind it (a sound, a fog, nausea carried over from an earlier page). So part of the 83% is beats that
+  name the condition's symptom. The question checks the beat against the condition; it cannot check the beat
+  against the story.
 - **The repair does not supply the price that was refused.** The question was asked about 199 conditions; it
   refused 77 in first answers (on 63 pages) and dropped 51 from repairs (on 41 pages). 31 of 86 price pages end
-  with nothing recorded but facts, lore or a tag that the read rule calls a sign: 8 of 38 step pages and 23 of 48
-  position pages. Those pages are what marks 1 and 2 lost (5 of the 7 "no" pages of mark 1, 8 of the 10 of mark
-  2). The one revision of the reason's words did not cure it (smoke runs: 44% bare before, 26% after; 36% here).
+  with nothing recorded but facts and lore: 8 of 38 step pages and 23 of 48 position pages. Those pages are most
+  of what marks 1 and 2 lost: 4 of the 7 "no" pages of mark 1 and 7 of the 10 of mark 2 are bare, and of the bare
+  pages that were read all but one are "no" (4 of 5, 7 of 8). The one revision of the reason's words did not cure
+  it (smoke runs: 44% bare before, 26% after; 36% here).
 - **`FailedStuck` cannot see it** (1.0%): a fact counts as news. Only `BarePages` and the hand reads show it.
 - **Repeats** fell from 21 to 13, one over the mark. Half of the conditions that are left are Prone (31 of 63),
   and 30 of those fit. A repeat that fits is not a fault that the fit question can stop.
@@ -981,8 +989,13 @@ would only fill in marks 3 to 7 and 9, the noise of the cost counts (a second pa
   `RepairRate` 51.9% against 19.2%, `OpRejectionFirst` 27.3% against 10.8%. Whole-page p50 6.46 s against 4.96 s
   (7.07 s on a cost page, 5.03 s on the others); p95 8.72 s against 7.71 s, inside the 10.5 s budget. The question
   itself is cheap: 0.41 s a cost page.
-- **#201.** No drafted scene repeats the closed question: 0 of 5, 0 of 5 and 0 of 8 in the three runs (rounds 3
-  and 4: 17 of 152).
+- **#201, which reaches default play** (the notebook alone). No drafted scene repeats the closed question (0 of
+  18 drafts; rounds 3 and 4: 17 of 152), which code now makes sure of. What the two refusals cost: turn pages
+  left with no scene after the plot step. `r5-nb-a` 2 of 130 (both in one story, in a row), the 6 stories of
+  `r5-nb-b` 1 of 90, `r5-new-a` 0 of 132; round 4's notebook runs had none (0 of 126, 128 and 281). Whether the
+  stale question or the redraft refusal made those 3 is not recorded.
+- **No switch of its own.** The fit question and its repair are part of fail forward: with `--fail-forward on`
+  the branch plays round 5's behaviour. Round 4's behaviour is the commit before 4edaac2.
 
 ## 8. As built (10 Dec)
 

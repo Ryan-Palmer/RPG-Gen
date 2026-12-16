@@ -33,8 +33,11 @@ Page prints: `dotnet fsi .run/r4.fsx costs 20261215-232755-r5-new-a read` (mark 
 Totals: YES 13, NO 7, enemy yes 2
 
 Mark 1: 13 of 20 YES (16 needed); 2 pages with a new enemy or an attack (4 allowed). NOT MET.
-Round 4: 19 of 20. The 7 NO pages: 5 record nothing but facts, a tag or a description (the bare pages of mark
-11); on 1 the named step is not on the page; on 1 the fall is told and not recorded.
+Round 4: 19 of 20. By the reader's reasons, of the 7 NO pages: on 5 nothing is recorded but facts, a tag or a
+description; on 1 the named step is not on the page; on 1 the fall is told and not recorded.
+Joined to the BarePages count (`.run/r4.fsx bare`; a page with a tag on a place is not bare): of the 18 step and
+position pages read, 5 are bare; 4 of the 5 are NO and 1 is YES (bell seed 1 page 2, a fact of kind d). Of the 7
+NO pages, 4 are bare and 3 are not.
 
 == MARK 2: every step page of r5-new-a (38). Fresh reader.
 1. bell-passive s1 p2 | YES | step on page: yes | d: FactSet the-bell-has-been-moved; prose shows the bell taken from the chapel by boat, now out of reach | enemy: no
@@ -78,10 +81,12 @@ Round 4: 19 of 20. The 7 NO pages: 5 record nothing but facts, a tag or a descri
 Totals: YES 28, NO 10, step on page no 2, enemy yes 1
 
 Mark 2: 28 of 38 YES (74%; 3 in 4 is 29). NOT MET, by one page. The named step is on 36 of the 38 pages.
-Round 4: 28 of 32. The 10 NO pages: on 8 the step is there and nothing is recorded but facts or a tag (the price
-was refused and not replaced); on 2 the step is not on the page.
-The two readers give the same verdict on the 9 pages that both read; one enemy answer differs (bell seed 1 page 2: yes for mark 1,
-no for mark 2).
+Round 4: 28 of 32. By the reader's reasons, of the 10 NO pages: on 8 the step is there and nothing is recorded
+but facts or a tag; on 2 the step is not on the page.
+Joined to the BarePages count: 8 of the 38 step pages are bare; 7 of the 8 are NO and 1 is YES (bell seed 1 page
+2). Of the 10 NO pages, 7 are bare and 3 are not.
+The two readers give the same verdict on the 9 pages that both read. Two enemy answers differ (bell seed 1 page 2
+and bell seed 3 page 1: yes for mark 1, no for mark 2).
 
 == MARK 10: every condition that a cost page of r5-new-a put on a party member (63). Fresh reader, rule 2.
 (item, story, seed, page, who, condition | label | reason)
@@ -149,7 +154,14 @@ no for mark 2).
 62. compass-passive s1 p8 Bram Prone | FITS | He slips and crashes down.
 63. compass-passive s1 p1 Bram Prone | FITS | The wave pulls the ground from beneath his feet.
 
-Mark 10: 52 of 63 fit (83%; 2 in 3 needed). MET. Round 4: 33 of 91 agreed items (36%).
+Mark 10: 52 of 63 fit (83%; 2 in 3 needed). MET. Round 4: 33 of 91 agreed items (36%), from two readers who
+agreed; like for like, one Opus reader with the same rule (labeller C of the set) gave r4-new 37 of 97 (38%).
+A caveat, from the builder's look at the Poisoned and Frightened items after the label: rule 2 accepts a shown
+symptom ("the account shows them sick"), and the refusal's reason tells the repair to write the beat so that it
+shows the condition. Of the 8 Poisoned that fit, 7 have nausea in the beat and no poison, toxin or foul matter
+behind it (a sound, a fog, a stillness, or nausea carried over from an earlier page); 1 has a cause (a surge of
+rotten-smelling heat). So part of the 83% is beats that name the condition's symptom, not fair causes. The 7
+Frightened that fit all have a thing that is there (a thud, a dragging sound, a hum).
 By condition (fit, not): Prone 30, 1; Frightened 7, 5; Poisoned 8, 2; Blinded 3, 0; Deafened 3, 0; Restrained 1, 2;
 Stunned 0, 1.
 
