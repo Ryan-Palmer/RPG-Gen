@@ -38,7 +38,18 @@ let tests =
               Expect.isNone (asked [ MoveParty cave ]) "a move that lands is the Resolver's own"
               Expect.isNone (asked [ seen "Old Ferry" true ]) "an entering CreateLocation lands"
               Expect.isNone (asked [ seen "Old Ferry" false; MoveParty cave ]) "a place seen, and a move that lands"
-              Expect.isNone (asked [ MoveCharacter(mira, Place "here") ]) "a member moved here is not a sign"
+
+              Expect.equal
+                  (asked [ MoveCharacter(mira, Place "here") ])
+                  (Some { Here = beach; Created = [] })
+                  "a member's move to here is a sign (#188)"
+
+              Expect.equal
+                  (asked [ MoveCharacter(mira, Place(Id.location beach)) ])
+                  (Some { Here = beach; Created = [] })
+                  "a member's move to the party's place by id"
+
+              Expect.isNone (asked [ MoveCharacter(mira, Place "ledge-cave") ]) "a member's move elsewhere lands"
 
               Expect.equal
                   (asked [ MoveParty beach ])
@@ -184,6 +195,22 @@ let tests =
                   "joined to where the party was"
 
               Expect.isTrue (events |> List.exists _.IsPartyMoved) "a PartyMoved event"
+          }
+
+          test "NEW on a member's move to here: the new place goes where that move stood (#188)" {
+              let place = PartyMove.newPlace sketch
+              let before = SetFact("tide", "rising")
+              let after = npc "Hermit" None
+              let ops = [ before; MoveCharacter(mira, Place "here"); after ]
+
+              Expect.equal
+                  (PartyMove.rewrite world ops PartyMove.GoNew place)
+                  (Some [ before; place.Value; after ])
+                  "in place of the member's move"
+
+              let moved, _ = apply world (PartyMove.rewrite world ops PartyMove.GoNew place).Value
+              Expect.equal moved.PartyLocation (LocationId "driftwood-cove") "the party is in the new place"
+              Expect.equal moved.Characters[mira].Location (LocationId "driftwood-cove") "Mira with it"
           }
 
           test "a place made and not entered: the chosen one enters, joined to here if it was joined to nothing" {
