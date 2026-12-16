@@ -819,7 +819,7 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         let budgets =
             text "--budgets" |> Option.defaultValue (Path.Combine(repoRoot, "evals", "latency-budgets.json"))
 
-        Ok(fun () -> Latency.run (RunsRoot.folder repoRoot) budgets runs)
+        Ok(fun () -> Latency.run repoRoot budgets runs)
     | [ "quiz" ], [ run ] ->
         // The continuity quiz (#29, docs/evals.md) over a saved run's stories; needs LM Studio. `--without-chronicle`:
         // every page's line, as if no entry had been written (the paired arm).
@@ -895,7 +895,7 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
     | [ "compare" ], [ baseRuns; newRuns ] ->
         // Per-item comparison of labelled runs (Interpreter or Resolver); comma-joined runs are pooled per side.
         let all = has "--all"
-        Ok(fun () -> Compare.run (RunsRoot.folder repoRoot) baseRuns newRuns all)
+        Ok(fun () -> Compare.run (RunsRoot.searched repoRoot) baseRuns newRuns all)
     | words, _ -> invalidOp $"""'{String.concat " " words}' has a spec but no work (Program.work)"""
 
 /// A command line checked and turned into its work, not yet started (#192). The tests call it.

@@ -650,6 +650,15 @@ let said (actions: PlannedAction list) =
             intent + ".")
     |> String.concat " "
 
+/// The words the Resolver and Narrator read for a round page (#115): the party's orders as played, defaults
+/// included, as `said` writes them, without any order of a member who could not act as the round began
+/// (`Mechanics.hideFallen`). Never the player's words: those can give a downed member an act.
+let roundSaid (world: World) (orders: PlannedAction list) =
+    orders
+    |> List.filter (fun order -> world.Party |> List.contains order.Actor)
+    |> fun party -> Mechanics.hideFallen world party [] |> fst
+    |> said
+
 // ---------- Completions ----------
 
 /// One choice for an argument: the words to insert and, for a skill, whether the character is proficient.

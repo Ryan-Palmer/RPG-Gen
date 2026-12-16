@@ -6,6 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="Capture.fs" />
     <Compile Include="RunnerTests.fs" />
     <Compile Include="RecreationTests.fs" />
     <Compile Include="ModelGuardTests.fs" />
@@ -41,6 +42,22 @@
     <Compile Include="BuildStampTests.fs" />
     <Compile Include="RunsRootTests.fs" />
     <Compile Include="NoMagicTests.fs" />
+    <Compile Include="ResolverSetTests.fs" />
+    <Compile Include="CompareTests.fs" />
+    <Compile Include="LatencyRunTests.fs" />
+    <Compile Include="FaultsReportTests.fs" />
+    <Compile Include="CalmPageTests.fs" />
+    <Compile Include="ResolverRescoreTests.fs" />
+    <Compile Include="LabelledScoreTests.fs" />
+    <Compile Include="FightOrdersRescoreTests.fs" />
+    <Compile Include="VoiceReportTests.fs" />
+    <Compile Include="VisionCharactersTests.fs" />
+    <Compile Include="ImagesReportTests.fs" />
+    <Compile Include="ImagesCompareTests.fs" />
+    <Compile Include="ImagesCalibrationTests.fs" />
+    <Compile Include="MoveSummaryTests.fs" />
+    <Compile Include="PictureCastWriteTests.fs" />
+    <Compile Include="VoiceScoreTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

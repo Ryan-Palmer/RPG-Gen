@@ -43,7 +43,10 @@ let folder (repoRoot: string) =
         Path.Combine(root, "evals", "runs")
 
 /// The local `evals/runs` of `repoRoot`, where runs made before #202 may still be.
-let local (repoRoot: string) = Path.Combine(repoRoot, "evals", "runs")
+let private local (repoRoot: string) = Path.Combine(repoRoot, "evals", "runs")
+
+/// The folders a run is looked up in, in order: the shared one, then the local one (once, in the main checkout).
+let searched (repoRoot: string) = [ folder repoRoot; local repoRoot ] |> List.distinct
 
 /// A run by name: in the shared folder, else in the local one; the shared path when neither has it.
 let find (repoRoot: string) (run: string) =

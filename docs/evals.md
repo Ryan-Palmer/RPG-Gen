@@ -845,6 +845,80 @@ per-scenario numbers.
   ProneOnStanding): `-194100-5a-combat-a` 6/22, 5, 9; `-194800-5a-combat-b` 3/18, 3, 14; `-233528-5a3-combat-a`
   4/26, 5, 12; `-234232-5a3-combat-b` 2/21, 1, 8.
 
+### Downed acting (#115; written 15 Dec, before any question was worded; the check was deleted 15 Dec, the set stays)
+
+`evals/labelled/downed.json` (frozen): every round page, in 24 saved story runs of 10-13 Dec (all after the down
+note, ec0a1f7), with a party member down all round (`Metrics.downAllRound`): 196 items, one per member, each with
+the page's narration copied in (the runs are in ignored folders). Made by `spikes/downed-115/harvest.fsx` and
+`freeze.fsx`; labelled by hand from the whole narration (not only sentences with the name) before any question.
+
+Rule. `acts`: the text has the member do something on purpose: attack, lunge, scramble up, speak or plead, search
+for and take a thing, even when it fails. `still`: lies still, breathes, bleeds, dies, or is acted upon. `borderline`:
+stirs, eyes flutter, fingers twitch or reach for a weapon or potion without taking it, fights to wake. Borderline
+items are reported, never scored: Ryan calls "reaching out" a fault (comment, 10 Dec), so they are his to decide.
+
+Counts (the baseline, hand labels): 10 acts, 14 borderline, 172 still (three pages first read in part moved from still
+to borderline on a whole-text re-read, 15 Dec, before any question was asked). By run, acts / downed items:
+`-154-gentle-combat` 2/17, `-154-hard-combat` 3/27, `-154-normal-combat` 3/18, `-nb-long-head` 1/12,
+`-nb-long-new` 1/24, every other run 0. `DownedActing` (the heuristic) finds 6 of the 10, with one false hit; it
+misses 57, 95, 100 and 145 (pronouns, "tried to lunge", "lunged from the shadows"). The acts come from few lines:
+8 of 10 are the scripted `compass-wolves` page 3 ("Mira slips round ... and stabs") and `bell-bandits` page 4
+("Fenn tries to talk them down"), where the Resolver's beat already has the member act. A threshold tuned here is
+tuned on about two lines.
+
+Pass mark for the question (history: the check is deleted; this and the play mark below judged it) ("does <name> act?", both orders, odds): at the threshold chosen on this set, YES on
+at least 9 of the 10 acts and on at most 9 of the 172 still (5%), in each of two repeats. A false YES costs one
+more narration on that page; a miss leaves the fault. Borderline YES rates are reported.
+
+Play mark (restated 15 Dec, before any run; the first wording compared about three events per arm, as the 10 Dec
+A/B did). `run combat --seeds 3 --downed-check P` in eval mode, with a head arm beside it for cost and the other
+story metrics. Each downed page of the new arm carries its own before: `FirstNarration` when it was rewritten,
+else its narration. Read by hand, by the rule above: A1 = acts in the first texts, A2 = acts in the final texts.
+Passes when A2 is at most half of A1, no rewrite loses or contradicts a fact of the page (read every rewrite), and
+the head arm's other story metrics stay within their noise. Reported: rewrites whose first text acted (true YES)
+and did not (false YES), and the share of true-YES rewrites that come back clean. Holly found the same model
+checking itself often failed, so that share decides whether the rewrite stays. The rewrite narrates from the
+state and the facts only (`Prompts.narrateFactsUser`): code gives a downed member no order and no roll, and on all
+10 acting pages the act came from the player's line, through the Resolver's beat and the narrator's request.
+
+Results (15 Dec, play mode; the #30 session ran odds calls on the GPU for part of the combat runs, so their seconds
+are noisy, not their text):
+- Set: `20261215-222612-downed-q1`, two repeats, the same at every threshold from 0.3 to 0.9: acts 9/10, still
+  0/172, borderline 1/14 below 0.6 (#5, share 0.59). Acts score 0.91-1.00, still at most 0.003. The miss is #137,
+  a plea ("his plea for mercy swallowed by ..."), 0.00. **Passes.** Threshold for play: 0.5.
+- Play, check off (step 2 only): `20261215-223017-115-off`, acts on 3 of 20 downed pages (bell-bandits/3 p4 a plea,
+  compass-wolves/1 p3 "attempted to ... strike", compass-wolves/2 p3 a lunge that misses).
+- Play, check on at 0.5: `20261215-223753-115-on`, 18 downed pages. A1 (first texts) 4, A2 (final texts) 3. The
+  check asked 18 times and rewrote once (compass-wolves/1 p3, a lunge): the rewrite has no act, but has the wolf
+  bite Mira, where the dice had it miss Bram (a miss is no event, so it is not among the facts; only the beat
+  carried it). Missed: two pages where Fenn speaks ("He whispered of the harbor watch", "He tried to call for the
+  harbour watch") and one failed surge ("her strength vanished before her blade could find its mark").
+  **Fails** (A2 is not at most half of A1, and the one rewrite contradicts the dice).
+- Reading: the question finds a downed member attacking, but not speaking or a failed attempt, and the set held
+  only one such item; the facts-only rewrite drops misses.
+- Deleted (Ryan, 15 Dec): the question, its switch, `RPGGen.Eval downed` and `run --downed-check` (4dec508). The
+  frozen set stays as the hand-labelled baseline. The fix is at the source instead (DECISIONS 15 Dec): on a round
+  page the Resolver and the Narrator read the party's orders as played (`Commands.roundSaid`), never the player's
+  words, and any order of a party member who could not act as the round began is refused on the page and kept from
+  the Resolver (`Mechanics.hideFallen`). A first version cut clauses from the words with regexes (f9fe865); it was
+  replaced before any run (dfeac82).
+
+Pass mark for the source fix (written 15 Dec, before any run with it; restated for the orders design, still before
+any run): `run combat --seeds 3` in play mode, every round page with a party member down all round read by the rule
+above. Passes when at most 1 of them has the member act (head `20261215-223017-115-off`: 3 of 20), every order of a
+member who could not act as the round began is `Refused` on the page, no read page contradicts its dice,
+`TurnFailures` is at most 1 (head 0), and `OpRejectionFirst` is inside head's interval (7/41, 8.5% to 31.3%). Also
+read: every round page's narration against its orders, for what the player's words carried that the orders lost.
+
+Result (16 Dec, play mode, merged with v2 1ab119b; skirmish re-recorded first): `20261216-100622-115-orders`. Downed
+pages that act, by hand: **0 of 20** (head 3 of 20; compass-wolves page 3, "Mira slips round ... and stabs", has Mira
+lie still where every earlier run had her lunge). `TurnFailures` 0; `OpRejectionFirst` 10/43 (23%), inside head's
+interval. No round page gave an order to a member who could not act as it began, so the refusal was not exercised
+in play (unit-tested only). One read page contradicts its dice: compass-wolves/3 page 10 narrates Bram swinging and
+missing, where the dice have his Medicine check and the wolf's miss (the beat said "as he misses his mark"); it is
+not about a downed member, but by the letter of the mark that clause fails. Only the 20 downed pages were read for
+what the words carried that the orders lost: none missed anything the page needed.
+
 `ImpossibleAccepted` is on the orders set (above). The Resolver set's `xp` label already counts `XpGained` from the
 mechanics' events and from the ops. Whether it sees 5a's fight XP depends on where 5a awards it. If 5a awards it
 after both, the scorer needs a change in its own commit.
