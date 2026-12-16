@@ -854,8 +854,6 @@ let leaks (truth: string) (narration: string) =
 
     not (Set.intersect (runs truth) (runs narration)).IsEmpty
 
-/// The notebook marks over `pages` (the opening first). The notebook a page was written under is the latest one
-/// recorded before it.
 /// Sticky DCs over a story's turn pages (#135); `worlds[index]` is the world after page `index`.
 let stickyMarks (pages: Page list) (worlds: World list) : StickyMarks =
     let turns = pages |> List.indexed |> List.filter (fun (index, page) -> index > 0 && page.Round.IsNone)
@@ -924,6 +922,8 @@ let stickyMarks (pages: Page list) (worlds: World list) : StickyMarks =
       DcsForgotten = events _.IsDcsForgotten
       Retries = retries }
 
+/// The notebook marks over `pages` (the opening first). The notebook a page was written under is the latest one
+/// recorded before it.
 let notebookMarks (pages: Page list) : NotebookMarks =
     // before[index]: the notebook as it stood when page `index` was written.
     let before =
