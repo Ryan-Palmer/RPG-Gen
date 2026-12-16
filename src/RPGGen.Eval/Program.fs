@@ -257,7 +257,7 @@ let pictureCast (label: string) (set: string) (ask: (Pipeline.CastRule * string)
                 return 0
     }
 
-/// The party-move sets (#182, MoveSet): `moves [--set blind|confirm] [--repeats N] --label L`, or `moves --probe` (the
+/// The party-move sets (#182, MoveSet): `moves [--set blind|confirm|blind2] [--repeats N] --label L`, or `moves --probe` (the
 /// probe lines' raw odds in both orders; it says STOP when any answer mass is under half).
 /// `set`: the set file's name (MoveSet.setName, or "moves-probe" when probing).
 let movesLabelled (probing: bool) (set: string) (repeats: int) (label: string) =

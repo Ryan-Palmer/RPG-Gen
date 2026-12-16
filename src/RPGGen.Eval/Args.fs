@@ -80,7 +80,7 @@ let commands =
           [ "moves" ]
           []
           [ set; "--probe", Switch; repeats; label ]
-          "[--set blind|confirm] [--probe] [--repeats N] [--label L]"
+          "[--set blind|confirm|blind2] [--probe] [--repeats N] [--label L]"
       spec
           [ "cast" ]
           []

@@ -541,3 +541,42 @@ Rounds (Ryan, 16 Dec: "Let's at least try to address it if it shows promise"). I
 numbers are reported with a proposed next round, designed and marked before its run like this one. Each further round
 changes the design for a reason the last round's answers show. A next round is not a reworded line tried against the
 same items. The rounds stop when they go in circles (a fix brings back an earlier failure) or turn into special cases.
+
+### Round 1 is judged on a fresh blind set (marks written 16 Dec, before any run on it)
+
+The coordinator, for the eval discipline: change 1 was judged on moves-confirm and moves-blind, and this design was made
+knowing which of their items failed. So those two sets, and the harvested set, are now development data for this
+question. They are run as diagnostics only: they show whether change 1's false moves are gone. Marks 1 to 4 above are
+replaced by the marks below. Mark 5 (dev) stands.
+
+**Judge set** `evals/labelled/moves-blind-2.json` (`moves --set blind2`, its own commit). 72 new items written by a
+subagent that never opened the repository and was not shown the questions, their wording, any miss or this design. Its
+brief gave only the game's rule (`moveRule`'s words), the labels and seven shapes. A second subagent relabelled every
+item blind, with an unclear option, and agreed on all 72: 36 stay, 16 new, 20 enter.
+
+| Items | Shape | Labels |
+|---|---|---|
+| n01-n10 | the whole party goes inside next door | 7 enter, 3 new |
+| n11-n22 | sets off or follows toward a named place | 6 enter, 6 new |
+| n23-n30 | leaves by any travel | 4 enter, 4 new |
+| n31-n36 | one member goes first, the rest follow | 3 enter, 3 new |
+| n37-n48 | one or some members go, another stays | 12 stay |
+| n49-n62 | planned, arranged, attempted or blocked, not made | 14 stay |
+| n63-n72 | other near stays | 10 stay |
+
+Head (v2 f36159f plus the set commits, rebuilt for `blind2`) and new (head plus 5388105) each run the set once,
+`--repeats 3`, in play mode. Items are counted by the majority of their 3 repeats. It is scored once for this round. A
+later round that changes the design needs another fresh set, or a note that this one has become development data.
+
+1. Recall on going inside and toward a place (n01-n22: 22 items): new at least 18, and at least head + 3 (ceiling rule:
+   if head has 21 or more, this mark is not measured).
+2. False moves on the stays (n37-n72: 36 items): new at most 1 in all.
+3. No loss on the other moves (n23-n36: 14 items): new's recall not below head's by more than 1.
+4. Least mass at least 0.5 in every order of every question on every item that reaches it. More than one item under
+   that stops the round.
+
+Reported, not gated: false moves by group (one member, planned, near); destination on the enter items asked (the where
+question is the same in both arms); n31-n36, the shape change 3 would deliver in play; seconds p50/p95. Diagnostics, new
+only (head's 16 Dec runs are reused): `moves --set confirm`, `--set blind`, main, each `--repeats 3`. They report
+change 1's false moves (d014, d049, d061, h53, h60, b06), confirm recall on c01-c28 against change 1's 18 of 19, and
+harvested false moves against the aim of at most 2 of 72.
