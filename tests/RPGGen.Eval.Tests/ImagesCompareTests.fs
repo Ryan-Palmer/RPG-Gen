@@ -68,7 +68,7 @@ let tests =
               Expect.isFalse (out.Contains "one baseline:") "two baselines"
           }
 
-          test "a loss against one baseline only is noise; one baseline is said to leave the noise unknown" {
+          test "one baseline: a single loss is called Worse with no noise bar, and the noise is said to be unknown" {
               let root = Capture.tempFolder "images-compare"
               let first = run root "base-a" [ 0.9; 0.9; 0.9 ]
               let candidate = run root "new" [ 0.9; 0.1; 0.9 ]

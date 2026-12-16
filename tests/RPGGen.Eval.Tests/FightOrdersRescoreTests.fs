@@ -98,3 +98,35 @@ let tests =
                   [ $"refuse: {Stats.format (Stats.ratio 1 1)}"; $"kind: {Stats.format (Stats.ratio 1 2)}" ]
                   "by class"
           } ]
+
+[<Tests>]
+let commandTests =
+    testSequenced
+    <| testList
+        "fight orders rescore command"
+        [ test "fight-orders-rescore prints and writes the rescored summary and the changed items" {
+              let folder = Capture.tempFolder "fight-rescore"
+              let saved = saved leap [ answer "bram" "attack" (Some "scarred-wolf") ]
+
+              System.IO.File.WriteAllLines(
+                  System.IO.Path.Combine(folder, "outcomes.jsonl"),
+                  [ RPGGen.Engine.Json.serialize saved ]
+              )
+
+              let out = System.IO.Path.Combine(folder, "rescored.json")
+
+              let code, printed, _ =
+                  match Program.plan [ "fight-orders-rescore"; folder; "--out"; out ] with
+                  | Ok work -> Capture.output work
+                  | Error failure -> failwith failure.Problem
+
+              Expect.equal code 0 "exit 0"
+              let written = System.IO.File.ReadAllText out
+              Expect.equal (printed.Trim()) (written.Trim()) "printed as written"
+              use document = System.Text.Json.JsonDocument.Parse written
+              let changed = document.RootElement.GetProperty "Changed"
+              Expect.equal (changed.GetArrayLength()) 1 "the leap"
+              let was = changed[0].GetProperty "Was"
+              Expect.equal (was[0].GetString()) "refuse:bram" "was wrong"
+              Expect.equal (changed[0].GetProperty("Now").GetArrayLength()) 0 "now right"
+          } ]

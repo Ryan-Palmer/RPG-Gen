@@ -74,8 +74,6 @@ let private answers =
       question "s-mira-clean" "green hooded cloak" false, answer 0.9
       question "s-f01" "freckles" false, answer 0.7 ]
 
-let private repoFile (parts: string list) = Path.Combine(Program.repoRoot :: parts |> Array.ofList)
-
 [<Tests>]
 let tests =
     testList
@@ -158,7 +156,20 @@ let tests =
                             Changes = planted.Changes |> List.map (fun change -> change.Find, change.Replace) }))
 
               let replanted = plant faults.Set stories specs |> Result.defaultWith failwith
-              Expect.equal replanted faults "same stories, visuals, prompts and seeds"
+
+              // What planting decides. The prompt and seed are frozen as drawn, so a later portrait prompt may differ.
+              let decided (set: FaultSet) =
+                  set.Set,
+                  set.Portraits
+                  |> List.map (fun portrait ->
+                      portrait.Story,
+                      portrait.Scenario,
+                      portrait.Character,
+                      portrait.Name,
+                      portrait.Planted,
+                      portrait.Visual)
+
+              Expect.equal (decided replanted) (decided faults) "same stories, characters, faults and visuals"
           }
 
           test "a spec whose attribute is not on the checklist, or whose change misses, is refused" {

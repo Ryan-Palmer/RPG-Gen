@@ -23,8 +23,20 @@ let output (command: unit -> 'result) =
             Console.SetOut out
             Console.SetError error)
 
-/// A new empty folder under the temp folder.
+/// This test run's temp folders, all under one root that `cleanUp` deletes when the run ends.
+let private root = Path.Combine(Path.GetTempPath(), $"rpggen-eval-tests-{Guid.NewGuid():N}")
+
+/// A new empty folder under this run's temp root.
 let tempFolder (prefix: string) =
-    let folder = Path.Combine(Path.GetTempPath(), $"rpggen-{prefix}-{Guid.NewGuid():N}")
+    let folder = Path.Combine(root, $"{prefix}-{Guid.NewGuid():N}")
     Directory.CreateDirectory folder |> ignore
     folder
+
+/// Delete this run's temp root (Main calls it after the tests).
+let cleanUp () =
+    if Directory.Exists root then
+        try
+            Directory.Delete(root, true)
+        with
+        | :? IOException
+        | :? UnauthorizedAccessException -> ()
