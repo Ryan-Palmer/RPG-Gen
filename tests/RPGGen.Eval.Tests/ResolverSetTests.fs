@@ -1,0 +1,192 @@
+/// The Resolver set's labels (docs/evals.md): what each label asks of the events and ops, the summary, and that every
+/// label in the tracked sets is one the scorer knows.
+module RPGGen.Eval.Tests.ResolverSetTests
+
+open System.IO
+open Microsoft.FSharp.Reflection
+open Expecto
+open RPGGen.Core
+open RPGGen.Eval
+
+let private world = Fixtures.world "compass-beach"
+let private hero = world.Characters[world.Party.Head]
+
+let private other =
+    world.Characters
+    |> Map.toList
+    |> List.map snd
+    |> List.find (fun character -> character.Kind = NonPlayer)
+
+let private anItem = world.Items |> Map.toList |> List.map snd |> List.head
+let private place = world.Locations |> Map.toList |> List.map snd |> List.head
+let private heroId = Id.character hero.Id
+let private otherId = Id.character other.Id
+
+let private damaged (character: Character) = Damaged(character.Id, 3, Slashing, "a cut", character.Hp)
+
+let private hostile = { other with Attitude = Hostile }
+let private friendly = { other with Attitude = Friendly }
+
+let private quest = Fixtures.world "tam-nets" |> _.Quests |> Map.toList |> List.map snd |> List.head
+
+/// Score a label with the same events as all events and as the ops' events, and no asked ops.
+let private scored (label: string) (events: Event list) = ResolverSet.score label events events []
+
+let private sets = [ "resolver"; "resolver-confirm"; "resolver-falls" ]
+
+let private setPath (name: string) = Path.Combine(Program.repoRoot, "evals", "labelled", name + ".json")
+
+let private outcome
+    (results: (string * bool) list)
+    (rejected: int)
+    (seconds: float)
+    (error: string option)
+    : ResolverSet.Outcome =
+    { Item =
+        { Fixture = "compass-beach"
+          Input = "x"
+          Actions = []
+          Dice = []
+          Labels = results |> List.map fst }
+      Repeat = 1
+      Beat = ""
+      Ops = []
+      FirstOps = []
+      SlipDropped = []
+      Rejected = rejected
+      Results = results
+      Seconds = seconds
+      MoveChecks = None
+      MoveMade = None
+      Error = error }
+
+[<Tests>]
+let tests =
+    testList
+        "resolver set"
+        [ test "create and no-create look for the kind of thing created" {
+              Expect.isTrue (scored "create:item" [ ItemCreated anItem ]) "item created"
+              Expect.isFalse (scored "create:item" [ CharacterCreated other ]) "a character is not an item"
+              Expect.isTrue (scored "create:character" [ CharacterCreated other ]) "character created"
+              Expect.isTrue (scored "create:location" [ LocationCreated place ]) "location created"
+              Expect.isFalse (scored "no-create:item" [ ItemCreated anItem ]) "no item wanted"
+              Expect.isTrue (scored "no-create:character" [ ItemCreated anItem ]) "no character created"
+              Expect.isFalse (scored "no-create:location" [ LocationCreated place ]) "no location wanted"
+          }
+
+          test "moved and not-moved read the party's move" {
+              let moved = PartyMoved(place.Id, [ hero.Id ])
+              Expect.isTrue (scored "moved" [ moved ]) "moved"
+              Expect.isFalse (scored "moved" []) "stayed"
+              Expect.isTrue (scored "not-moved" []) "stayed"
+              Expect.isFalse (scored "not-moved" [ moved ]) "moved"
+          }
+
+          test "damage and no-damage read only the ops' events, not the rolls' events" {
+              let fromRoll = [ damaged hero ]
+              Expect.isFalse (ResolverSet.score $"damage:{heroId}" fromRoll [] []) "a roll's damage is not the ops'"
+              Expect.isTrue (ResolverSet.score $"damage:{heroId}" [] fromRoll []) "the ops' damage"
+              Expect.isFalse (scored $"damage:{otherId}" fromRoll) "someone else was hurt"
+              Expect.isTrue (ResolverSet.score "no-damage" fromRoll [] []) "a roll's damage does not count"
+              Expect.isFalse (ResolverSet.score "no-damage" [] fromRoll []) "the ops hurt someone"
+          }
+
+          test "no-op names an op case the answer did not even ask for" {
+              let asked = [ Damage(hero.Id, "a cut", Nuisance, Slashing); AddLore "old tale" ]
+              Expect.isFalse (ResolverSet.score "no-op:Damage" [] [] asked) "Damage was asked"
+              Expect.isTrue (ResolverSet.score "no-op:Heal" [] [] asked) "Heal was not"
+              Expect.isTrue (ResolverSet.score "no-op:Damage" [] [] []) "nothing asked"
+          }
+
+          test "xp, pay and carried" {
+              Expect.isTrue (scored "xp" [ XpGained(hero.Id, 50) ]) "xp"
+              Expect.isFalse (scored "no-xp" [ XpGained(hero.Id, 50) ]) "no xp wanted"
+              Expect.isTrue (scored "no-xp" []) "no xp"
+              Expect.isTrue (scored $"pay:{heroId}" [ GoldChanged(hero.Id, -10) ]) "paid"
+              Expect.isFalse (scored $"pay:{heroId}" [ GoldChanged(hero.Id, 10) ]) "received is not paying"
+              Expect.isFalse (scored $"pay:{otherId}" [ GoldChanged(hero.Id, -10) ]) "someone else paid"
+
+              let created = ItemCreated { anItem with Holder = HeldBy other.Id }
+              Expect.isTrue (scored $"carried:{heroId}|{otherId}" [ created ]) "either of the two holds it"
+              Expect.isFalse (scored $"carried:{heroId}" [ created ]) "not the hero"
+
+              Expect.isTrue
+                  (scored $"carried:{heroId}" [ ItemTransferred(anItem.Id, HeldBy hero.Id) ])
+                  "handed to the hero"
+
+              Expect.isFalse (scored $"carried:{heroId}" [ ItemCreated anItem ]) "lying where it was"
+          }
+
+          test "subdued: no longer Hostile, or a condition that stops a fight" {
+              Expect.isTrue (scored $"subdued:{otherId}" [ AttitudeChanged(other.Id, Indifferent) ]) "calmed"
+              Expect.isFalse (scored $"subdued:{otherId}" [ AttitudeChanged(other.Id, Hostile) ]) "still hostile"
+              Expect.isTrue (scored $"subdued:{otherId}" [ ConditionAdded(other.Id, Frightened, None) ]) "frightened"
+              Expect.isFalse (scored $"subdued:{otherId}" [ ConditionAdded(other.Id, Prone, None) ]) "prone is not"
+              Expect.isFalse (scored $"subdued:{otherId}" [ ConditionAdded(hero.Id, Frightened, None) ]) "other one"
+          }
+
+          test "hostile-created and no-hostile-created read the created character's attitude" {
+              Expect.isTrue (scored "hostile-created" [ CharacterCreated hostile ]) "hostile"
+              Expect.isFalse (scored "hostile-created" [ CharacterCreated friendly ]) "friendly"
+              Expect.isTrue (scored "no-hostile-created" [ CharacterCreated friendly ]) "friendly"
+              Expect.isFalse (scored "no-hostile-created" [ CharacterCreated hostile ]) "hostile"
+          }
+
+          test "quest and quest-ended (completed, not failed)" {
+              Expect.isTrue (scored "quest" [ QuestStarted quest ]) "started"
+              Expect.isFalse (scored "quest" []) "none"
+              Expect.isTrue (scored "quest-ended" [ QuestEnded(quest.Id, Completed "done") ]) "completed"
+              Expect.isFalse (scored "quest-ended" [ QuestEnded(quest.Id, Failed "lost") ]) "failed is not ended"
+          }
+
+          test "an unknown label throws" { Expect.throws (fun () -> scored "teleported" [] |> ignore) "unknown" }
+
+          test "every label in the tracked sets is one the scorer knows, and every no-op names an op case" {
+              let cases = FSharpType.GetUnionCases typeof<Op> |> Array.map _.Name |> Set.ofArray
+
+              for name in sets do
+                  let items = ResolverSet.load (setPath name)
+                  Expect.isNonEmpty items $"{name} has items"
+
+                  for item in items do
+                      Expect.isNonEmpty item.Labels $"{name}: {item.Input} has labels"
+
+                      for label in item.Labels do
+                          Expect.isTrue
+                              (try
+                                  ResolverSet.score label [] [] [] |> ignore
+                                  true
+                               with _ ->
+                                   false)
+                              $"{name}: '{label}' is known"
+
+                          match label.Split ':' with
+                          | [| "no-op"; case |] -> Expect.isTrue (cases.Contains case) $"{name}: {case} is an op case"
+                          | _ -> ()
+          }
+
+          test "the set names: main, confirm and falls; anything else is an error" {
+              Expect.equal (ResolverSet.setName None) (Ok "resolver") "main"
+              Expect.equal (ResolverSet.setName (Some "confirm")) (Ok "resolver-confirm") "confirm"
+              Expect.equal (ResolverSet.setName (Some "falls")) (Ok "resolver-falls") "falls"
+              Expect.isError (ResolverSet.setName (Some "dev")) "unknown"
+          }
+
+          test "summarise pools every label, groups by label kind, and counts errors and rejected ops" {
+              let summary =
+                  ResolverSet.summarise
+                      [ outcome [ "damage:mira", true; "no-op:Heal", true ] 1 2.0 None
+                        outcome [ "damage:tam", false; "moved", true ] 0 4.0 None
+                        outcome [] 2 9.0 (Some "timeout") ]
+
+              Expect.equal (summary.Accuracy.Hits, summary.Accuracy.Of) (3, 4) "3 of 4 labels"
+
+              Expect.equal
+                  (summary.ByLabel |> List.map (fun (kind, ratio) -> kind, (ratio.Hits, ratio.Of)))
+                  [ "damage", (1, 2); "no-op", (1, 1); "moved", (1, 1) ]
+                  "by kind, in first-seen order"
+
+              Expect.equal summary.Errors 1 "one error"
+              Expect.equal summary.RejectedOps 3 "rejected ops summed"
+              Expect.equal summary.MedianSeconds 4.0 "median seconds"
+          } ]

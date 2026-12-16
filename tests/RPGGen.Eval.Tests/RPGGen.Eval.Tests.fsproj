@@ -40,6 +40,7 @@
     <Compile Include="ArgsTests.fs" />
     <Compile Include="BuildStampTests.fs" />
     <Compile Include="RunsRootTests.fs" />
+    <Compile Include="ResolverSetTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 
