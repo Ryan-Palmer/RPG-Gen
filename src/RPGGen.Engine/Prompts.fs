@@ -954,36 +954,6 @@ let repairUser (original: string) (rejections: Rejection list) =
 
     $"{original}\n\nYOUR PREVIOUS ANSWER HAD OPS THE RULES REJECTED:\n{lines}\nWrite the whole answer again with those ops fixed or left out. Keep everything else that was right."
 
-let private words (text: string) = RPGGen.Core.Text.words text
-
-let private stopwords =
-    set
-        [ "the"
-          "a"
-          "an"
-          "and"
-          "of"
-          "to"
-          "in"
-          "on"
-          "at"
-          "her"
-          "his"
-          "their"
-          "it"
-          "as"
-          "with"
-          "was"
-          "is"
-          "for"
-          "from"
-          "into"
-          "that"
-          "they"
-          "she"
-          "he"
-          "by" ]
-
 /// Holly's worn-phrase note (docs/holly-lessons.md): phrases the narrator has leaned on across recent pages,
 /// to be named in a note after the request. Four-word phrases found on two or more of the last pages, and
 /// three-word sentence openings used twice or more. At most 12.
@@ -992,13 +962,7 @@ let wornPhrases (recent: string list) =
 
     let fourGrams =
         recent
-        |> List.collect (fun text ->
-            words text
-            |> Array.windowed 4
-            |> Array.filter (fun gram -> gram |> Array.exists (fun word -> not (stopwords.Contains word)))
-            |> Array.map (String.concat " ")
-            |> Array.distinct
-            |> Array.toList)
+        |> List.collect (fun text -> Pacing.phrases text |> Array.distinct |> Array.toList)
         |> List.countBy id
         |> List.filter (fun (_, count) -> count >= 2)
         |> List.sortByDescending snd
@@ -1008,7 +972,7 @@ let wornPhrases (recent: string list) =
         recent
         |> List.collect (fun text ->
             Text.RegularExpressions.Regex.Split(text, @"(?<=[.!?])\s+")
-            |> Array.map words
+            |> Array.map Pacing.words
             |> Array.filter (fun sentence -> sentence.Length >= 3)
             |> Array.map (fun sentence -> String.concat " " sentence[..2])
             |> Array.toList)
