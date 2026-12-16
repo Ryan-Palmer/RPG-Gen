@@ -24,7 +24,6 @@ let sideQuestions =
       "hostilecheck"
       "questcheck"
       "slipcheck"
-      "fitcheck"
       "targets"
       "movecheck" ]
 

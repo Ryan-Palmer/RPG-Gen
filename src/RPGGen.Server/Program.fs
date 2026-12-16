@@ -474,7 +474,7 @@ type VoiceSource =
 
 /// Settings from the command line (`--urls http://127.0.0.1:5081`, `--fake`, `--comfy off`, `--voice off`) or the
 /// environment (RPGGEN_URLS, RPGGEN_STORIES, RPGGEN_FAKE_ENGINE=1, RPGGEN_FAKE_STORY, RPGGEN_FAKE_PACE, RPGGEN_COMFY,
-/// RPGGEN_VOICE, RPGGEN_VOICE_ORDER, RPGGEN_PACING, RPGGEN_FAIL_FORWARD).
+/// RPGGEN_VOICE, RPGGEN_VOICE_ORDER, RPGGEN_PACING).
 type Settings =
     {
         Urls: string
@@ -492,11 +492,8 @@ type Settings =
         /// narration streams).
         VoiceOrder: Voice.Order
         /// The DM's notebook (#30, docs/design/dm-notebook.md). On by default (Ryan, 12 Dec); `--pacing off` turns it
-        /// off: with fail forward off too, every model request is then as before, and no plot step runs.
+        /// off: every model request is then as before, and no plot step runs.
         Pacing: bool
-        /// The fail-forward note on a failed roll (#30): `--fail-forward on`. Off by default (Ryan, 13 Dec) until its
-        /// costs pass their gate: in round 2 it brought fights a passive party lost (DECISIONS 13 Dec).
-        FailForward: bool
     }
 
 let private environment (name: string) =
@@ -565,13 +562,7 @@ let settings (args: string array) (configuration: IConfiguration) =
         | Some "off" -> false
         | None
         | Some "on" -> true
-        | Some other -> failwith $"pacing: '{other}' is not on or off"
-      FailForward =
-        match setting "fail-forward" "RPGGEN_FAIL_FORWARD" |> Option.map _.Trim().ToLowerInvariant() with
-        | None
-        | Some "off" -> false
-        | Some "on" -> true
-        | Some other -> failwith $"fail-forward: '{other}' is not on or off" }
+        | Some other -> failwith $"pacing: '{other}' is not on or off" }
 
 [<EntryPoint>]
 let main args =
@@ -592,18 +583,11 @@ let main args =
     // The backend and the plot step's calls when pacing is on (#30).
     let written, plotter =
         match settings.Fake with
-        | None ->
-            if settings.FailForward then
-                printfn "Fail forward: on (a failed roll must change the situation; the code names the cost)."
-
-            Backend.liveWith settings.Pacing settings.FailForward
+        | None -> Backend.liveWith settings.Pacing
         | Some folder ->
             match FakeEngine.load folder with
             | Ok canned ->
                 printfn $"Fake engine: canned pages from {folder} (pace {settings.FakePace}); no model calls."
-
-                if settings.FailForward then
-                    printfn "Fail forward: ignored (the fake engine builds no prompt, so there is no note to add)."
 
                 FakeEngine.create canned.Header.Title canned.Pages settings.FakePace,
                 (if settings.Pacing then Some FakeEngine.plotter else None)

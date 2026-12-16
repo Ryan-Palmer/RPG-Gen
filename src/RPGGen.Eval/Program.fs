@@ -787,11 +787,10 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         |> Result.map (fun difficulty ->
             let arm: Runner.Arm =
                 // The rolling chronicle (#29) during play, as the server writes it; `--no-chronicle` for the arm
-                // without. The DM's notebook and the fail-forward note (#30) and a story difficulty (#154): off unless asked for, so a plain run is the head arm.
+                // without. The DM's notebook (#30) and a story difficulty (#154): off unless asked for, so a plain run is the head arm.
                 { WornNote = not (has "--no-worn-note")
                   Chronicle = not (has "--no-chronicle")
                   Notebook = has "--notebook"
-                  FailForward = has "--fail-forward"
                   Difficulty = difficulty }
 
             let seeds = count "--seeds" 3

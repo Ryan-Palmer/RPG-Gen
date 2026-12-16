@@ -447,32 +447,8 @@ let overall (runs: StoryRun list) =
            PerMemberPerStory = Stats.mean (metrics |> List.map perMember)
            LevelUps = total _.Xp.LevelUps
            StoriesWithXp = metrics |> List.filter (fun story -> story.Xp.Gained > 0) |> List.length |}
-       // Failed rolls that change nothing (#30, fail forward; docs/evals.md "Failed rolls"): information only.
+       // Failed rolls that change nothing (#30; docs/evals.md "Failed rolls"): information only.
        FailedStuck = ratio (total _.Stalls.FailedUnchanged) (total _.Stalls.FailedPages)
-       // The costs the fail-forward note named (#30 round 3; docs/evals.md "Failed rolls"): information only.
-       Costs =
-        {| Steps = total _.Costs.Steps
-           StepsFilled = total _.Costs.StepsFilled
-           PendingSteps = total _.Costs.PendingSteps
-           Positions = total _.Costs.Positions
-           Gear = total _.Costs.Gear |}
-       // What the pages with a cost took from the party (#30 round 4; docs/evals.md "Failed rolls"): information
-       // only. The two `Most` values are the most in one story.
-       CostHarms =
-        {| ItemsDestroyed = total _.CostHarms.ItemsDestroyed
-           ItemsDropped = total _.CostHarms.ItemsDropped
-           KitLost = total _.CostHarms.KitLost
-           Conditions = total _.CostHarms.Conditions
-           ConditionRepeats = total _.CostHarms.ConditionRepeats
-           DamagePages = total _.CostHarms.DamagePages
-           Downs = total _.CostHarms.Downs
-           PricePages = total _.CostHarms.PricePages
-           BarePages = total _.CostHarms.BarePages
-           MostDestroyed = metrics |> List.map _.CostHarms.ItemsDestroyed |> List.fold max 0
-           MostLost =
-            metrics
-            |> List.map (fun story -> story.CostHarms.ItemsDestroyed + story.CostHarms.ItemsDropped)
-            |> List.fold max 0 |}
        // The DM's notebook (#30; docs/evals.md "The DM's notebook"): information only; all 0 with the notebook off.
        Notebook =
         {| PlotSteps = total _.Notebook.PlotSteps
@@ -768,30 +744,6 @@ let rescore (folder: string) (output: string) =
             failedStuck.Of
             (100.0 * failedStuck.Rate)
 
-        let costs = rescored.Overall.Costs
-
-        printfn
-            "  failed-roll costs named: clock steps %d (filled after the page %d), pending steps %d, position %d, gear %d"
-            costs.Steps
-            costs.StepsFilled
-            costs.PendingSteps
-            costs.Positions
-            costs.Gear
-
-        let harms = rescored.Overall.CostHarms
-
-        printfn
-            "  failed-roll costs took: items destroyed %d (most in a story %d), dropped %d (most lost in a story %d), weapons and armour %d, conditions %d (repeated %d), damage on %d pages, downs %d"
-            harms.ItemsDestroyed
-            harms.MostDestroyed
-            harms.ItemsDropped
-            harms.MostLost
-            harms.KitLost
-            harms.Conditions
-            harms.ConditionRepeats
-            harms.DamagePages
-            harms.Downs
-
         let notebook = rescored.Overall.Notebook
 
         printfn
@@ -893,8 +845,6 @@ type Arm =
         Chronicle: bool
         /// The DM's notebook (#30): the plot step after each page and the Resolver's note.
         Notebook: bool
-        /// The fail-forward note (#30).
-        FailForward: bool
         /// The story difficulty every story is played at (#154): None unless `--difficulty` is given.
         Difficulty: StoryDifficulty option
     }
@@ -909,8 +859,7 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
         let engine =
             { Pipeline.create http Llm.defaults with
                 WornNote = wornNote
-                Notebook = arm.Notebook
-                FailForward = arm.FailForward }
+                Notebook = arm.Notebook }
 
         let stamp = RunsRoot.stamp ()
         let runId = $"{stamp}-{label}"
@@ -935,7 +884,7 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
         let difficultyName = arm.Difficulty |> Option.map string |> Option.defaultValue "none"
 
         log
-            $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; mode {ModelGuard.modeName mode}; worn note {wornNote}; chronicle {chronicle}; notebook {arm.Notebook}; fail forward {arm.FailForward}; difficulty {difficultyName}"
+            $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; mode {ModelGuard.modeName mode}; worn note {wornNote}; chronicle {chronicle}; notebook {arm.Notebook}; difficulty {difficultyName}"
 
         match model with
         | Some(_, context) when context > 0 && context < (ModelGuard.settings mode).Context ->
@@ -991,7 +940,6 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
                WornNote = wornNote
                Chronicle = chronicle
                Notebook = arm.Notebook
-               FailForward = arm.FailForward
                // #154: omitted when the run had no `--difficulty`.
                Difficulty = arm.Difficulty
                Overall = overall runs
