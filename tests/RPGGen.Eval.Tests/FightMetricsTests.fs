@@ -370,6 +370,49 @@ let private metricTests =
               Expect.equal fight.AttackWithoutDiceBeat 0 "nor its beats (empty)"
           }
 
+          test "a save spell's saving throw is the dice of its attack (#219)" {
+              let pages = story.Value
+
+              let worlds =
+                  pages |> List.scan (fun world page -> Evolve.fold world page.Events) Evolve.empty |> List.tail
+
+              let before = worlds[2]
+              let combat = before.Combat |> Option.defaultWith (fun () -> failtest "a fight")
+              let bite = Attacked(wolfId, bramId, "Bite", d20 2, 17, false, false, 0)
+              let save = Checked(wolfId, SavingThrow Dexterity, 13, d20 4, false)
+              let flame = "Mira's flame strikes the wolf."
+
+              let casting rolls =
+                  { pages[3] with
+                      Actions =
+                          [ { Actor = miraId
+                              Intent = "Mira calls down flame on the wolf"
+                              Kind = Cast(SpellId "sacred-flame", [ wolfId ]) } ]
+                      Rolls = rolls }
+
+              Expect.equal
+                  (Metrics.attackWithoutDice before combat (casting [ save; bite ]) flame)
+                  []
+                  "the wolf's save is the cast's dice"
+
+              Expect.equal
+                  (Metrics.attackWithoutDice before combat (casting [ bite ]) flame)
+                  [ miraId ]
+                  "a save spell with no save rolled"
+
+              let swung =
+                  { casting [ save; bite ] with
+                      Actions =
+                          [ { Actor = miraId
+                              Intent = "Mira swings her mace"
+                              Kind = Attack(wolfId, None) } ] }
+
+              Expect.equal
+                  (Metrics.attackWithoutDice before combat swung "Mira lunges at the wolf.")
+                  [ miraId ]
+                  "a weapon attack with no attack in the dice, whatever else was saved"
+          }
+
           test "Kendall's tau" {
               Expect.equal (Metrics.kendall [ 1; 2; 3 ] [ 1; 2; 3 ]) 1.0 "same order"
               Expect.equal (Metrics.kendall [ 1; 2; 3 ] [ 3; 2; 1 ]) -1.0 "reversed"

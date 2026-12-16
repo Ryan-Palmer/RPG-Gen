@@ -732,14 +732,38 @@ let private clauseBreak =
     )
 
 /// Who struck a blow by the dice of a round page: an attack's attacker or a contest's actor (a shove told as a shield
-/// swung into a wolf is the contest, not an attack the dice lack).
+/// swung into a wolf is the contest, not an attack the dice lack), and the caster of a harmful spell whose target rolled
+/// a saving throw or whose cast rolled no d20 (#219: a save spell's roll is the dice of that attack).
 let private strikers (page: Page) =
-    page.Rolls
-    |> List.choose (function
-        | Attacked(attacker, _, _, _, _, _, _, _) -> Some attacker
-        | Contested(actor, _, _, _, _) -> Some actor
-        | _ -> None)
-    |> Set.ofList
+    let rolled =
+        page.Rolls
+        |> List.choose (function
+            | Attacked(attacker, _, _, _, _, _, _, _) -> Some attacker
+            | Contested(actor, _, _, _, _) -> Some actor
+            | _ -> None)
+
+    let saved =
+        page.Rolls
+        |> List.choose (function
+            | Checked(target, SavingThrow _, _, _, _) -> Some target
+            | _ -> None)
+        |> Set.ofList
+
+    let unrolled =
+        page.Rolls
+        |> List.choose (function
+            | Unrolled actor -> Some actor
+            | _ -> None)
+        |> Set.ofList
+
+    let casters =
+        page.Actions
+        |> List.choose (fun action ->
+            harmfulCast action.Kind
+            |> Option.filter (fun targets -> unrolled.Contains action.Actor || targets |> List.exists saved.Contains)
+            |> Option.map (fun _ -> action.Actor))
+
+    rolled @ casters |> Set.ofList
 
 /// The combatants of a round page standing at the round's start whose dice have no attack and no contest of theirs
 /// (#210): the turns on which a text could tell an attack that did not happen.
