@@ -384,6 +384,7 @@ let private monsterWords =
       "snake"
       "scout" ]
     |> List.map (fun word -> word + "(?:e?s)?")
+    |> fun words -> "wolves" :: words // the one irregular plural
     |> Cues.wholeWords
 
 /// A person, not a creature: no monster word in the concept or the name.

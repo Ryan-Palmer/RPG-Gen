@@ -134,7 +134,7 @@ let private live (item: Item) = not (item.Tags.Contains "destroyed")
 
 /// Where `thing` stands in `text` as a whole word or phrase (both lower case), or -1: "oil" is not in "soil" (#157).
 let private indexOfWord (text: string) (thing: string) =
-    let found = Regex.Match(text, @"(?<![a-z0-9])" + Regex.Escape thing + @"(?![a-z0-9])")
+    let found = Regex.Match(text, Cues.boundedPattern "a-z0-9" thing)
     if found.Success then found.Index else -1
 
 /// Every word the check accepts at the party's location: what the party carries, what lies here (and inside

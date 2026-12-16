@@ -216,8 +216,11 @@ let private requireStory root (id: string) =
 /// True if `id` is a story id with a story.json.
 let exists root (id: string) = (requireStory root id).IsOk
 
-/// A last line with no newline after it is kept if it is a whole page (or blank); otherwise it is torn.
-let private wholeOrBlank (line: string) = line.Trim() = "" || (Json.deserialize<Page> line).IsOk
+/// A last line of a side file (or of pages.jsonl) with no newline after it is kept if it is a whole `'T` (or blank);
+/// otherwise it is torn (a write cut short) and the next append cuts it off.
+let private wholeLine<'T> (line: string) = line.Trim() = "" || (Json.deserialize<'T> line).IsOk
+
+let private wholeOrBlank = wholeLine<Page>
 
 /// pages.jsonl's text as its page lines (blank lines skipped; "\r\n" from older builds is read too) and, apart, a
 /// torn last line: one with no newline after it that is not a page, half a page from a write cut short. An unended
@@ -276,6 +279,27 @@ let private appendLine (whole: string -> bool) (line: string) (path: string) =
         stream.Write(bytes, 0, bytes.Length)
         stream.Flush true)
 
+/// Record one line of a side file (pictures, voice, asides, chronicle, notebook) of a stored story: appendLine, one
+/// write flushed to disk. `failure` is the error's text; it names no path.
+let private appendRecord<'T>
+    (pathOf: StoriesRoot -> string -> string)
+    (root: StoriesRoot)
+    (id: string)
+    (record: 'T)
+    (failure: string)
+    =
+    result {
+        do! requireStory root id
+
+        return!
+            tryRead (appendLine wholeLine<'T> (Json.serialize record)) (pathOf root id)
+            |> Result.requireSome failure
+    }
+
+/// The latest of each page's recorded lines (a later line replaces an earlier one), by page number.
+let private latestByNumber (number: 'T -> int) (lines: 'T list) =
+    lines |> List.map (fun line -> number line, line) |> Map.ofList
+
 /// Write `page` at the end of the log (appendLine; a torn last line, see pageLines, is cut off first), so the log
 /// holds exactly the pages `load` read, then this one.
 let private appendPage (page: Page) (path: string) = appendLine wholeOrBlank (Json.serialize page) path
@@ -288,20 +312,10 @@ let append root (id: string) (page: Page) =
         return! tryRead (appendPage page) (pagesPath root id) |> Result.requireSome "the page could not be stored"
     }
 
-/// A last pictures.jsonl line with no newline after it is kept if it is a whole picture (or blank); otherwise it is
-/// torn (a write cut short) and the next append cuts it off.
-let private wholePicture (line: string) = line.Trim() = "" || (Json.deserialize<Picture> line).IsOk
-
 /// Record a stored page's picture: a line in pictures.jsonl, one write flushed to disk (appendLine). The error
 /// names no path.
 let appendPicture root (id: string) (picture: Picture) =
-    result {
-        do! requireStory root id
-
-        return!
-            tryRead (appendLine wholePicture (Json.serialize picture)) (picturesPath root id)
-            |> Result.requireSome "the picture could not be recorded"
-    }
+    appendRecord picturesPath root id picture "the picture could not be recorded"
 
 /// The pictures.jsonl lines that read as pictures. A line that does not (a write cut short) is skipped: a picture
 /// never costs the story. No file: none (every story from before pictures.jsonl).
@@ -310,8 +324,7 @@ let private recordedPictures root (id: string) = recorded<Picture>(picturesPath 
 /// Each page with its latest recorded picture. A page with none keeps its own Image (pages stored with their
 /// picture, before pictures.jsonl); a picture with no page is ignored.
 let private withPictures (pictures: Picture list) (pages: Page list) =
-    let latest =
-        pictures |> List.fold (fun byNumber picture -> Map.add picture.Number picture byNumber) Map.empty
+    let latest = pictures |> latestByNumber _.Number
 
     pages
     |> List.map (fun page ->
@@ -319,26 +332,17 @@ let private withPictures (pictures: Picture list) (pages: Page list) =
         | Some picture -> withPicture picture page
         | None -> page)
 
-/// A last voice.jsonl line with no newline after it is kept if it is whole (or blank); otherwise it is torn.
-let private wholeVoice (line: string) = line.Trim() = "" || (Json.deserialize<Voice> line).IsOk
-
 /// Record a stored page's audio (its WAV already written whole): a line in voice.jsonl, one write flushed to disk
 /// (appendLine). The error names no path.
 let appendVoice root (id: string) (voice: Voice) =
-    result {
-        do! requireStory root id
-
-        return!
-            tryRead (appendLine wholeVoice (Json.serialize voice)) (voicesPath root id)
-            |> Result.requireSome "the page's audio could not be recorded"
-    }
+    appendRecord voicesPath root id voice "the page's audio could not be recorded"
 
 /// The voice.jsonl lines that read as voices; a torn line is skipped. No file: none.
 let private recordedVoices root (id: string) = recorded<Voice>(voicesPath root id)
 
 /// Each page with its latest recorded audio; audio with no page is ignored.
 let private withVoices (voices: Voice list) (pages: Page list) =
-    let latest = voices |> List.fold (fun byNumber voice -> Map.add voice.Number voice byNumber) Map.empty
+    let latest = voices |> latestByNumber _.Number
 
     pages
     |> List.map (fun page ->
@@ -346,20 +350,11 @@ let private withVoices (voices: Voice list) (pages: Page list) =
         | Some voice -> withVoice voice page
         | None -> page)
 
-/// A last asides.jsonl line with no newline after it is kept if it is a whole aside (or blank); otherwise it is torn.
-let private wholeAside (line: string) = line.Trim() = "" || (Json.deserialize<AsideLine> line).IsOk
-
 /// Record an aside on page `number` (#120): a line in asides.jsonl, one write flushed to disk (appendLine). Its events
 /// fold after that page's (Evolve.pageEvents). The caller holds the story's pen, so no page is written meanwhile. The
 /// error names no path.
 let appendAside root (id: string) (number: int) (aside: Aside) =
-    result {
-        do! requireStory root id
-
-        return!
-            tryRead (appendLine wholeAside (Json.serialize { Number = number; Aside = aside })) (asidesPath root id)
-            |> Result.requireSome "the answer could not be recorded"
-    }
+    appendRecord asidesPath root id { Number = number; Aside = aside } "the answer could not be recorded"
 
 /// The asides.jsonl lines that read as asides, in order. A torn line (a write cut short) is skipped: the aside's facts
 /// were never shown as kept. No file: none.
@@ -377,25 +372,16 @@ let private withAsides (asides: AsideLine list) (pages: Page list) =
                 Asides = Some(lines |> List.map _.Aside) }
         | None -> page)
 
-/// A last chronicle.jsonl line with no newline after it is kept if it is a whole entry (or blank); otherwise it is torn.
-let private wholeChronicle (line: string) = line.Trim() = "" || (Json.deserialize<ChronicleLine> line).IsOk
-
 /// Record the chronicle entry written after page `number` (#29): a line in chronicle.jsonl, one write flushed to disk
 /// (appendLine). The caller holds the story's pen, so no page is written or torn out meanwhile. The error names no path.
 let appendChronicle root (id: string) (number: int) (chronicle: Chronicle) =
-    result {
-        do! requireStory root id
-
-        return!
-            tryRead
-                (appendLine
-                    wholeChronicle
-                    (Json.serialize
-                        { Number = number
-                          Chronicle = chronicle }))
-                (chroniclePath root id)
-            |> Result.requireSome "the chronicle could not be recorded"
-    }
+    appendRecord
+        chroniclePath
+        root
+        id
+        { Number = number
+          Chronicle = chronicle }
+        "the chronicle could not be recorded"
 
 /// The chronicle.jsonl lines that read as entries, in order. A torn line (a write cut short) is skipped: the entry is
 /// written again after a later page. No file: none.
@@ -403,8 +389,7 @@ let private recordedChronicles root (id: string) = recorded<ChronicleLine>(chron
 
 /// Each page with its latest recorded chronicle entry; an entry with no page is ignored.
 let private withChronicles (lines: ChronicleLine list) (pages: Page list) =
-    let latest =
-        lines |> List.fold (fun byNumber line -> Map.add line.Number line.Chronicle byNumber) Map.empty
+    let latest = lines |> List.map (fun line -> line.Number, line.Chronicle) |> Map.ofList
 
     pages
     |> List.map (fun page ->
@@ -412,22 +397,11 @@ let private withChronicles (lines: ChronicleLine list) (pages: Page list) =
         | Some chronicle -> { page with Chronicle = Some chronicle }
         | None -> page)
 
-/// A last notebook.jsonl line with no newline after it is kept if it is a whole line (or blank); otherwise it is torn.
-let private wholeNotebook (line: string) = line.Trim() = "" || (Json.deserialize<NotebookLine> line).IsOk
-
 /// Record the DM's notebook as the plot step left it after page `number` (#30): a line in notebook.jsonl, one write
 /// flushed to disk (appendLine). It folds after that page's events and asides (Evolve.pageEvents). The caller holds the
 /// story's pen, so no page is written or torn out meanwhile. The error names no path.
 let appendNotebook root (id: string) (number: int) (notebook: DmNotebook) =
-    result {
-        do! requireStory root id
-
-        return!
-            tryRead
-                (appendLine wholeNotebook (Json.serialize { Number = number; Notebook = notebook }))
-                (notebookPath root id)
-            |> Result.requireSome "the notebook could not be recorded"
-    }
+    appendRecord notebookPath root id { Number = number; Notebook = notebook } "the notebook could not be recorded"
 
 /// The notebook.jsonl lines that read as notebooks, in order. A torn line (a write cut short) is skipped: the notebook
 /// stays as the line before left it, and the next plot step moves it on from there. No file: none.
@@ -435,8 +409,7 @@ let private recordedNotebooks root (id: string) = recorded<NotebookLine>(noteboo
 
 /// Each page with the latest notebook recorded after it; a line with no page is ignored.
 let private withNotebooks (lines: NotebookLine list) (pages: Page list) =
-    let latest =
-        lines |> List.fold (fun byNumber line -> Map.add line.Number line.Notebook byNumber) Map.empty
+    let latest = lines |> List.map (fun line -> line.Number, line.Notebook) |> Map.ofList
 
     pages
     |> List.map (fun page ->
