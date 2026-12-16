@@ -842,6 +842,9 @@ let whereQuestion (here: string) (input: string) (beat: string) (question: Party
           yield $"The player wrote: {input}"
           yield $"What happened: {beat}"
           yield $"The whole party has left {here}. Where is it at the end of this?"
+          // #188 change 2: at compass-shore s1 p1 it entered a place the party was still walking toward (section 10).
+          yield
+              $"Choose a place only if what happened says the party got there. If it is still on its way, choose {PartyMove.somewhereNew}."
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield answerLine order ]
     )

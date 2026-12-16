@@ -51,9 +51,14 @@ let tests =
                   "The whole party has left The Cliff Foot. Where is it at the end of this?"
                   "the question"
 
-              Expect.equal lines[4] "NEW: somewhere else: on the way, or a place not named here" "NEW first here"
-              Expect.equal lines[5] "TWO: in or at Pine Woods" "a place by its word"
-              Expect.equal lines[7] "Answer with one word: NEW, TWO, ONE." "the words"
+              Expect.equal
+                  lines[4]
+                  "Choose a place only if what happened says the party got there. If it is still on its way, choose NEW."
+                  "on the way is NEW (#188)"
+
+              Expect.equal lines[5] "NEW: somewhere else: on the way, or a place not named here" "NEW first here"
+              Expect.equal lines[6] "TWO: in or at Pine Woods" "a place by its word"
+              Expect.equal lines[8] "Answer with one word: NEW, TWO, ONE." "the words"
           }
 
           test "the odds of each word are read apart (Llm.parseOdds)" {
