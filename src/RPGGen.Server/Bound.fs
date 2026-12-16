@@ -75,15 +75,6 @@ let roman (value: int) =
 
 let private signed (value: int) = if value >= 0 then $"+{value}" else $"−{-value}"
 
-/// Copper pieces as "8 gp 5 sp".
-let coin (copper: int) =
-    let parts =
-        [ copper / 100, "gp"; copper % 100 / 10, "sp"; copper % 10, "cp" ]
-        |> List.filter (fun (count, _) -> count > 0)
-        |> List.map (fun (count, unit) -> $"{count} {unit}")
-
-    if parts.IsEmpty then "no coin" else String.concat " " parts
-
 /// Narration as paragraphs (blank lines separate them), as the storybook page splits it.
 let paragraphs (text: string) =
     Regex.Split(text, @"\n\s*\n")
@@ -425,7 +416,7 @@ let private gearLine (item: ItemView) =
           if item.Equipped then
               block "span" "equipped" [ Text $" ({equippedWord item})" ]
           match item.ValueCp with
-          | Some value -> Text $", worth {coin value}"
+          | Some value -> Text $", worth {Gold.words value}"
           | None -> ()
           match item.Inside with
           | Some container -> block "span" "inside" [ Text $" in the {container}" ]
@@ -451,7 +442,7 @@ let private sheet (pictures: string -> string option) (character: MemberView) =
         [ "Hit points", hitPoints
           "Armour class", string character.ArmorClass
           "Proficiency", signed character.Proficiency
-          "Purse", coin character.Gold
+          "Purse", Gold.words character.Gold
           if character.Life <> "alive" then
               "State", character.Life
           if not character.Conditions.IsEmpty then
