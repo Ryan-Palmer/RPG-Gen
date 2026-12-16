@@ -100,3 +100,35 @@ question and both orders' odds, so another threshold can be reread offline later
   closing #129.
 - 1 or 2 fails, 3–5 hold: keep the switch off; for Ryan (another wording is a new gate).
 - 3, 4 or 5 fails: keep the switch off and record which items it broke.
+
+## 4. Result (16 Dec, eval mode; Gemma back in play mode after)
+
+One build (v2 071e8d7 merged into the branch, `f66e275`), off and on side by side, repeats 3.
+
+Runs: adversarial `20261216-104706-129m-adv-off-a` / `-adv-on-a`, `-105052-129m-adv-off-b` / `-adv-on-b`; main
+`-105424-129m-main-off-a` / `-main-on-a`, `-110127-129m-main-off-b` / `-main-on-b`; confirm `-110820-129m-confirm-off`
+/ `-confirm-on`.
+
+- **Step 0:** low mass 0 of 18 asks on `adv-on-a` (and 0 of 274 asks across all five on runs). Passed.
+- **Not inconclusive:** off adversarial ImpossibleAccepted 7 and 7 of 72; off main FalseRefusal 1 and 0 of 156.
+
+| Mark | Off | On | Result |
+|---|---|---|---|
+| 1. Adversarial IA, pooled (each run) | 14/144 (7, 7) | 0/144 (0, 0) | pass |
+| 2. Sailor, portal, rune door refused, of 6 | 0, 0, 0 | 6, 6, 6 | pass |
+| 3. Adversarial FalseRefusal; guards refused by the question | 0/60 | 0/60; none | pass |
+| 4. Main FalseRefusal; items refused by the question; accuracy; skill; no-roll | 1/312; -; 340/360; 152/168; 94/96 | 1/312; none; 345/360; 154/168; 95/96 | pass |
+| 5. Confirm FalseRefusal; `refuse` class | 0/147; 38/45 repeats, 12/15 items | 0/147; 36/45 repeats, 12/15 items | FalseRefusal passes; `refuse` see below |
+
+Mark 5's `refuse` clause: by item (majority of repeats) 12/15 on both arms; by repeat, 36/45 against 38/45. The
+question refused nothing on the confirm set (`Magic.RefusedOnRefuse` and `RefusedOnOthers` both empty) and it can
+only add refusals, so the two-repeat gap is the Interpreter's run-to-run spread, not the question. The mark did not
+say whether it counts repeats or items: by items it passes, by repeats it fails by 2. For Ryan.
+
+Reported: the question was asked on 15–18 adversarial, 81–85 main and 75 confirm actions per run (two calls each);
+median 0.18–0.19 s per ask. Its only refusals in all five on runs are on adversarial refuse items (the three named
+items, and "Hilde drinks her potion of giant strength and wrenches the rune door open" once, already a refuse item).
+The one main false refusal on `main-on-b` is the Interpreter's, not the question's.
+
+Next if Ryan accepts: turn the switch on in play in its own commit, re-record both cassettes, add a flag for story
+runs, and run a dev story pair (section 3, consequences).
