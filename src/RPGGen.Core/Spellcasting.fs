@@ -395,7 +395,9 @@ let private openingWords =
 
 /// Lower-case words, apostrophes dropped, one space apart and one at each end: " hunters mark ".
 let private wordsOf (text: string) =
-    " " + Regex.Replace(text.ToLowerInvariant().Replace("'", ""), "[^a-z]+", " ").Trim() + " "
+    " "
+    + Regex.Replace((Text.straighten (text.ToLowerInvariant())).Replace("'", ""), "[^a-z]+", " ").Trim()
+    + " "
 
 /// The text names the spell as whole words, or as one run-together word ("firebolt"): "lightning bolt" does not name
 /// Light.
@@ -472,7 +474,7 @@ let private casterAt (party: Character list) (voice: string) (cue: int) =
 /// addressed by name and a comma at the start of a sentence ("Cora, heal Bram!", #167).
 let private subjects (party: Character list) (voice: string) =
     let addressed =
-        Regex.Matches(voice, @"(?:^|[.!?;:])\s*([\w'-]+)\s*,")
+        Regex.Matches(voice, @"(?:^|[.!?;:])\s*([\w'’-]+)\s*,")
         |> Seq.choose (fun found ->
             let word = found.Groups[1].Value.ToLowerInvariant()
 
@@ -484,7 +486,7 @@ let private subjects (party: Character list) (voice: string) =
     clauses voice
     |> List.choose (fun clause ->
         firstNamedAt party clause
-        |> Option.filter (fun (at, _) -> Regex.IsMatch(clause.Substring at, @"^[\w'-]+\W+[a-zA-Z]"))
+        |> Option.filter (fun (at, _) -> Regex.IsMatch(clause.Substring at, @"^[\w'’-]+\W+[a-zA-Z]"))
         |> Option.map (fun (_, character) -> character.Id))
     |> Set.ofList
     |> Set.union addressed
@@ -503,11 +505,7 @@ let private askedFor (party: Character list) (input: string) =
             match spellAtStart after with
             | Some spell -> Some(Named spell)
             | None ->
-                let words =
-                    Regex.Matches(after.ToLowerInvariant(), "[a-z']+")
-                    |> Seq.map _.Value
-                    |> Seq.truncate 4
-                    |> Seq.toList
+                let words = Text.words after |> Seq.truncate 4 |> Seq.toList
 
                 match words with
                 | [] -> None

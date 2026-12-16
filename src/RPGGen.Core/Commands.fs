@@ -27,7 +27,7 @@ let private articles = [ "the "; "a "; "an " ]
 /// Lower case, trimmed, single spaces, without a leading article.
 let private normal (text: string) =
     let lowered =
-        text.Trim().ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        Text.straighten(text.Trim().ToLowerInvariant()).Split(' ', StringSplitOptions.RemoveEmptyEntries)
         |> String.concat " "
 
     articles

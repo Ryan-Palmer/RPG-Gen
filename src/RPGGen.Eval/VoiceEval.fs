@@ -21,7 +21,7 @@ let private notWord = Regex(@"[^\p{L}\p{N}']+", RegexOptions.Compiled)
 /// The words of a text as speech-to-text is scored: lower case, no punctuation (a dash or hyphen splits two words),
 /// curly apostrophes straight, apostrophes kept inside a word ("don't") and trimmed from its ends.
 let words (text: string) : string list =
-    let straight = text.ToLowerInvariant().Replace('’', '\'').Replace('‘', '\'')
+    let straight = Text.straighten (text.ToLowerInvariant())
 
     notWord.Replace(straight, " ").Split(' ', StringSplitOptions.RemoveEmptyEntries)
     |> Array.map _.Trim('\'')

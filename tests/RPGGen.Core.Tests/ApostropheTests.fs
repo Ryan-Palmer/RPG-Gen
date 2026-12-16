@@ -1,0 +1,52 @@
+/// A curly apostrophe is the same letter as a straight one to every word matcher (#217).
+module RPGGen.Core.Tests.ApostropheTests
+
+open Expecto
+open RPGGen.Core
+
+[<Tests>]
+let tests =
+    testList
+        "apostrophes"
+        [ test "Pacing.words keeps a curly possessive whole" {
+              Expect.equal (Pacing.words "Mira’s blade") [| "mira's"; "blade" |] "two words, apostrophe straightened"
+          }
+
+          test "Pacing.words gives the same words for both apostrophes" {
+              let text = "Pip’s sword, don’t drop it, O’Hara said."
+              Expect.equal (Pacing.words text) (Pacing.words (text.Replace('’', '\''))) "same words"
+              Expect.contains (Pacing.words text) "don't" "contraction whole"
+              Expect.contains (Pacing.words text) "o'hara" "name whole"
+          }
+
+          test "a quote mark alone is no word" {
+              Expect.equal
+                  (Pacing.words "she said ' hello ’ there")
+                  [| "she"; "said"; "hello"; "there" |]
+                  "no lone quotes"
+          }
+
+          test "phrases are the same under both apostrophes" {
+              let text = "Mira’s blade can’t cut what Mira’s eyes won’t see"
+              Expect.equal (Pacing.phrases text) (Pacing.phrases (text.Replace('’', '\''))) "same phrases"
+          }
+
+          test "nameKey ignores the kind of apostrophe" {
+              Expect.equal (Names.nameKey "Sean O’Hara") (Names.nameKey "Sean O'Hara") "same key"
+          }
+
+          test "hasWord finds a name with either apostrophe, whichever the text or the word uses" {
+              for word in [ "o'hara"; "o’hara" ] do
+                  for text in [ "o'hara waves"; "o’hara waves"; "she thanks o’hara." ] do
+                      Expect.isTrue (Cues.hasWord word text) $"{word} in {text}"
+          }
+
+          test "hasWord still needs a whole word" {
+              Expect.isFalse (Cues.hasWord "pip" "the pipe’s end") "pip is not in pipe’s"
+              Expect.isTrue (Cues.hasWord "pip" "pip’s blade") "pip in pip’s"
+          }
+
+          test "namesSomeone sees O’Hara however it is typed" {
+              Expect.isTrue (Cues.namesSomeone "Sean O'Hara" "sean-o-hara" "I wave at sean o’hara") "curly in text"
+              Expect.isTrue (Cues.namesSomeone "Sean O’Hara" "sean-o-hara" "I wave at Hara's friend") "curly in name"
+          } ]
