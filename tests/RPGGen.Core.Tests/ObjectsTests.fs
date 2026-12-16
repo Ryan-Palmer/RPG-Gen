@@ -208,6 +208,45 @@ let thrownGear =
 
               Expect.isNone (attack "bram" "Bram casts acid splash at the wolf.") "a cantrip, not a vial of acid"
               Expect.isNone (Objects.gearNamed "Bram hurls a stone from the beach at the wolf.") "a stone is not gear"
+          }
+
+          test "a check that throws SRD gear needs it held too (#129)" {
+              let asChecked who input copied =
+                  Objects.checkAction
+                      world
+                      (world.Characters[CharacterId who])
+                      input
+                      { Actor = CharacterId who
+                        Intent = input
+                        Kind = Check("aiming a flask", AbilityCheck Dexterity, Medium, Normal, None) }
+                      copied
+
+              Expect.equal
+                  (asChecked "bram" "Bram throws a flask of alchemist's fire at the wolf." None)
+                  (Some "Bram has no alchemist's fire")
+                  "the model made the throw a Dexterity check"
+
+              Expect.equal
+                  (asChecked "bram" "Bram throws a flask of alchemist's fire at the wolf." (Some "flask"))
+                  (Some "Bram has no alchemist's fire")
+                  "whatever the copy call gave"
+
+              Expect.equal
+                  (asChecked "mira" "Mira scatters caltrops across the path." None)
+                  (Some "Mira has no caltrops")
+                  "scattering"
+
+              // Near misses: the gear is named but not thrown.
+              Expect.isNone (asChecked "mira" "Mira asks the smith for a flask of oil." None) "asked for, not thrown"
+              Expect.isNone (asChecked "mira" "Mira looks for caltrops on the road." None) "looked for"
+
+              Expect.isNone
+                  (asChecked "bram" "Bram throws his cloak aside and then searches for a flask of oil." None)
+                  "another clause"
+
+              Expect.isNone
+                  (asChecked "bram" "Bram hurls a stone from the beach at the wolf." None)
+                  "a stone is not gear"
           } ]
 
 [<Tests>]
