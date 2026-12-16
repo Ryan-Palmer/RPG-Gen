@@ -731,7 +731,8 @@ the party as an enemy on page 1). Counted by code from the saved pages (`Metrics
 - **People:** those whose Concept and Name contain none of goblin, wolf, skeleton, zombie, rat, spider, bandit,
   thug, cultist, ghoul, beast, bear, boar, orc, kobold, bat, crab, snake, scout, as whole words with a plural
   s/es (hyphens split words, so "bandit-captain" is a bandit). The Python matched substrings, so "bear" in
-  "beard" made an old man a monster; whole words is intended. "Wolves" is not matched.
+  "beard" made an old man a monster; whole words is intended. "Wolves", the one irregular plural, is listed on its
+  own (#208, 16 Dec; before, a wolf pack counted as people).
 - **Reported:** `CalmPages`, `CalmHostileCreated`, `CalmHostilePeople` (counts) and `CalmHostileSamples` (people's
   names with counts), in the scorecard and in the `rescore` line.
 - **Limits:** the Concept is often a stat-block key, so a Gondolier made as a `bandit` is a monster here, and
