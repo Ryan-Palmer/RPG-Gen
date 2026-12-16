@@ -89,6 +89,7 @@ let tests =
               Expect.isTrue (Metrics.isPerson (person "Old Tam" "a fisherman")) "a fisherman"
               Expect.isTrue (Metrics.isPerson (person "Bram" "a bearded pirate")) "not bear in bearded, rat in pirate"
               Expect.isFalse (Metrics.isPerson (person "Grey Wolf" "a lean beast")) "a wolf"
+              Expect.isFalse (Metrics.isPerson (person "Pack" "a pack of wolves")) "wolves is not wolf plus s (#208)"
               Expect.isFalse (Metrics.isPerson (person "Snapper" "two giant crabs")) "a plural in the concept"
               Expect.isFalse (Metrics.isPerson (person "Goblin Scout" "a sneak")) "a word in the name"
               Expect.isFalse (Metrics.isPerson (person "Vex" "a hired THUG")) "any case"
