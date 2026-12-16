@@ -1026,8 +1026,15 @@ swing widely between two runs.
 
 **The notebook alone, with the #201 fix, in these two runs** (the evidence for its merge): no turn failure, no
 invariant violation, `GameWords` 0, `LengthOk` 96.9% and 99.2%, `OpRejectionFirst` 10.8% and 8.8%, whole-page p50
-4.96 s and 5.02 s. Of 3 leak and echo hits none is real. No drafted scene repeats the closed question (round 4's
-notebook pair: 2 of 17 drafts), and 2 turn pages of 253 were left without a scene for it.
+4.96 s and 5.02 s. Of the 2 leak and echo hits (both in `r5-nb-a`; `r5-nb-b` has none) neither is real. No drafted
+scene repeats the closed question (round 4's notebook pair: 2 of 17 drafts), and 2 turn pages of 253 were left
+without a scene for it, both in `r5-nb-a`.
+
+What `r5-nb-b` did worse than any notebook run before it: 6 fights (5 won, 1 unfinished) against 1 in `r5-nb-a`
+and 3 and 3 in round 4's pair, 1 PC down, 1 stall of 3 pages (round 4's pair: none) and 1 missing plot step. The
+#201 fix did not act in that run: no page of it was left without a scene, so neither check dropped a draft there.
+It is also the only run on the build with v2 1ab119b merged in. One run cannot tell the build from noise; the
+fights of the notebook alone have now been 3, 3, 1 and 6.
 
 **Removed from the code (16 Dec):** `FailCost` and `Page.Cost`; `Notebook.failCost`, `costClock`, `costStep`,
 `costItems`, `costConditions` and the filling of a cost's clock step in `Notebook.advance`; `Rulings.costLimits`,
@@ -1084,8 +1091,13 @@ condition that its ops record) stands whatever is built next.
    scene question and the nudge more than site gating and agendas; the long and dev sets show those.
 7. **A drafted scene must not reopen what the page settled (#201, 15 Dec).** In `r3-dev-nb` (greyhollow-trouble
    seed 1) the plotter asked "Can Hilde catch Pip's boot before he tumbles?" after the page on which he fell, the
-   Resolver played the fall again, and it was charged twice. Two checks on a draft, both leave no scene for one
-   page:
+   Resolver played the fall again, and it was charged twice. Two checks on a draft. Either leaves the notebook
+   with no scene until the plotter drafts one that is kept, and the plotter is asked again after every page.
+   While there is no scene the closed question is carried (`Notebook.advance` keeps the `SceneOver` note), so the
+   plotter is told again what ended, a redraft of it is still refused, and the Resolver's note keeps its line
+   "THE LAST SCENE IS OVER (the question) If the player's action allows, move on: let time pass or the party
+   travel, and do not go back over it." In the round 5 notebook runs that lasted 2 pages at most (2 of 253 turn
+   pages had no scene). The checks:
    - **Code** (`Notebook.merge`): a draft with the same words as the question just closed is dropped. In the round
      3 and 4 runs that was 17 of 152 drafts.
    - **The stale question** (`Prompts.staleQuestion`, both option orders, `Notebook.stale` at 0.8), asked about a

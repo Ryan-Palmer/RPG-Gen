@@ -130,6 +130,24 @@ let tests =
               Expect.equal (marks.SecretsEarned, marks.Secrets) (1, 1) "earned"
           }
 
+          test "a closed scene's note that is carried over later pages is counted once (#201)" {
+              let closed =
+                  { notebook with
+                      Scene = None
+                      Pending = [ SceneOver "Why did the ferry sink?" ] }
+
+              let pages =
+                  [ opening (Some notebook)
+                    page 1 "Tam confesses." (Some closed)
+                    page 2 "They walk on." (Some closed)
+                    page 3 "They rest by the path." (Some closed) ]
+
+              Expect.equal
+                  (Metrics.notebookMarks pages).ScenesAnswered
+                  1
+                  "closed on page 1; the note is only carried on pages 2 and 3"
+          }
+
           test "a truth told before it is earned is a leak; after, it is not" {
               let told = "Bram mutters that old Tam sank the ferry himself for the salvage, plain as day."
 
