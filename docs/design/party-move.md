@@ -503,8 +503,9 @@ The trigger (`PartyMove.question`) is unchanged.
 
 Code: `Prompts.leftQuestion` is replaced by `stillHereQuestion` and `goneQuestion`. `PartyMove.left` becomes the two
 rules, using new word lists `stillWords` (YES, NO) and `goneWords` (GONE, PLANNED). `Pipeline.askMove` asks A, then B,
-then the where question. The `movecheck` record and the move set's lines gain B's odds. `MoveSet.probe` calls
-`Pipeline.askMove` instead of repeating it, so the set measures the play code. Tests: the prompts' lines, the two rules
+then the where question. The `movecheck` record gains B's odds (`GoneOdds`). The move set already asks through
+`Pipeline.askMove`, so it measures the play code; its `--probe` asks all three questions regardless of the answers.
+Saved runs keep their `Left` as scored, so runs from before this design still tally right. Tests: the prompts' lines, the two rules
 (a NO with PLANNED stays, a missing order's odds stays), and the order of asking. The skirmish cassette must be
 re-recorded if this merges.
 

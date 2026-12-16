@@ -40,15 +40,22 @@ let rows (outcomes: MoveSet.Outcome list) =
     |> List.map (fun (id, repeats) ->
         let first = List.head repeats
 
-        let shares =
-            first.Check.Odds
+        // The first word's share in each order: YES for the first question (since #188 section 13, YES means someone
+        // is still here), then GONE for the gone question when it was asked.
+        let share (word: string) (other: string) (orders: Map<string, float> option list) =
+            orders
             |> List.map (function
                 | Some odds ->
-                    let yes = odds.TryFind "YES" |> Option.defaultValue 0.0
-                    let no = odds.TryFind "NO" |> Option.defaultValue 0.0
-                    if yes + no > 0.0 then $"%.2f{yes / (yes + no)}" else "-"
+                    let first = odds.TryFind word |> Option.defaultValue 0.0
+                    let second = odds.TryFind other |> Option.defaultValue 0.0
+                    if first + second > 0.0 then $"%.2f{first / (first + second)}" else "-"
                 | None -> "-")
             |> String.concat "/"
+
+        let shares =
+            match first.Check.GoneOdds with
+            | Some gone -> $"""{share "YES" "NO" first.Check.Odds} gone {share "GONE" "PLANNED" gone}"""
+            | None -> share "YES" "NO" first.Check.Odds
 
         { Id = id
           Label = first.Item.Label

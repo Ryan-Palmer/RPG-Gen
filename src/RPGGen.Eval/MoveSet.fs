@@ -190,6 +190,9 @@ let summarise (outcomes: Outcome list) =
         outcomes
         |> List.collect (fun outcome ->
             [ yield leastMass outcome.Check.Words outcome.Check.Odds
+              match outcome.Check.GoneOdds with
+              | Some odds -> yield leastMass PartyMove.goneWords odds
+              | None -> ()
               match outcome.Check.WhereWords, outcome.Check.WhereOdds with
               | Some words, Some odds -> yield leastMass words odds
               | _ -> () ])
@@ -226,8 +229,8 @@ let run
                   Check =
                     { check with
                         Moved = choice <> PartyMove.Stay }
-                  Left = PartyMove.left check.Odds
-                  LeftEveryOrder = PartyMove.leftEveryOrder check.Odds
+                  Left = PartyMove.left check.Odds (check.GoneOdds |> Option.defaultValue [])
+                  LeftEveryOrder = PartyMove.leftEveryOrder check.Odds (check.GoneOdds |> Option.defaultValue [])
                   Right = right item.Label choiceText
                   Seconds = started.Elapsed.TotalSeconds }
 
@@ -236,8 +239,8 @@ let run
         })
     |> TaskSeq.toListAsync
 
-/// One probe line: both questions asked regardless of the first answer (the second only when the item made places),
-/// with each order's raw odds.
+/// One probe line: every question asked regardless of the earlier answers (the where question only when the item made
+/// places), with each order's raw odds.
 type ProbeLine =
     {
         Item: Item
@@ -246,8 +249,9 @@ type ProbeLine =
         Odds: Map<string, float> option list
         LeastMass: float
         Flipped: bool
-        /// Whether the stop rule reads this line's mass: always for the first question; for the second only when the
-        /// first answered YES by the rule (on a stay page its premise is false).
+        /// Whether the stop rule reads this line's mass: always for the still question; for the gone question only when
+        /// every member is away by the rule, and for the where question only when they have left (else its premise is
+        /// false).
         Counted: bool
     }
 
@@ -259,12 +263,20 @@ let probe (engine: Pipeline.Engine) (items: Item list) (log: string -> unit) =
             let question = question item
             let ct = CancellationToken.None
 
-            let! leftAnswers =
+            let! stillAnswers =
                 Pipeline.moveOdds
                     engine
                     "movecheck"
-                    PartyMove.leftWords
-                    (Prompts.leftQuestion item.Here item.Input item.Beat)
+                    PartyMove.stillWords
+                    (Prompts.stillHereQuestion item.Here item.Input item.Beat)
+                    ct
+
+            let! goneAnswers =
+                Pipeline.moveOdds
+                    engine
+                    "movecheck"
+                    PartyMove.goneWords
+                    (Prompts.goneQuestion item.Here item.Input item.Beat)
                     ct
 
             let! whereAnswers =
@@ -278,7 +290,9 @@ let probe (engine: Pipeline.Engine) (items: Item list) (log: string -> unit) =
                         (Prompts.whereQuestion item.Here item.Input item.Beat question)
                         ct
 
-            let hasLeft = PartyMove.left (leftAnswers |> List.map fst)
+            let allAway = PartyMove.allAway (stillAnswers |> List.map fst)
+
+            let hasLeft = PartyMove.left (stillAnswers |> List.map fst) (goneAnswers |> List.map fst)
 
             let line name words (answers: (Map<string, float> option * _) list) =
                 let odds = answers |> List.map fst
@@ -289,10 +303,15 @@ let probe (engine: Pipeline.Engine) (items: Item list) (log: string -> unit) =
                   Odds = odds
                   LeastMass = leastMass words odds
                   Flipped = flipped words odds
-                  Counted = name = "left" || hasLeft }
+                  Counted =
+                    match name with
+                    | "still" -> true
+                    | "gone" -> allAway
+                    | _ -> hasLeft }
 
             let lines =
-                [ yield line "left" PartyMove.leftWords leftAnswers
+                [ yield line "still" PartyMove.stillWords stillAnswers
+                  yield line "gone" PartyMove.goneWords goneAnswers
                   if not whereAnswers.IsEmpty then
                       yield line "where" question.WhereWords whereAnswers ]
 

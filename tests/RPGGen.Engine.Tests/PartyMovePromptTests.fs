@@ -13,7 +13,7 @@ let tests =
     testList
         "party-move prompts (#182)"
         [ test "two orders: as offered and reversed" {
-              Expect.equal (Prompts.moveOrders PartyMove.leftWords) [ [ "YES"; "NO" ]; [ "NO"; "YES" ] ] "YES/NO"
+              Expect.equal (Prompts.moveOrders PartyMove.stillWords) [ [ "YES"; "NO" ]; [ "NO"; "YES" ] ] "YES/NO"
 
               Expect.equal
                   (Prompts.moveOrders made.WhereWords)
@@ -21,19 +21,45 @@ let tests =
                   "places made, then NEW"
           }
 
-          test "the first question asks about leaving, each word in the order asked" {
-              let question = Prompts.leftQuestion "The Cliff Foot" "We go." "They go." [ "NO"; "YES" ]
+          test "the still question asks whether any member is still here, here being that place only (#188)" {
+              let question = Prompts.stillHereQuestion "The Cliff Foot" "We go." "They go." [ "NO"; "YES" ]
               let lines = question.Split('\n')
               Expect.equal lines[0] "The party was at: The Cliff Foot" "the place first"
-              Expect.equal lines[3] "By the end of this, has the whole party left The Cliff Foot?" "the question"
-              Expect.equal lines[4] "NO: the party is still at The Cliff Foot" "order kept"
-              Expect.equal lines[5] "YES: the whole party has left The Cliff Foot" "YES second here"
-              Expect.equal lines[6] "Answer with one word: NO, YES." "the words"
+              Expect.equal lines[2] "What happened: They go." "the beat"
+
+              Expect.equal
+                  lines[3]
+                  "The Cliff Foot means that place only. A building, room, boat, path or ledge beside it is somewhere else."
+                  "here defined"
+
+              Expect.equal
+                  lines[4]
+                  "At the end of this, is any member of the party still at The Cliff Foot?"
+                  "the question"
+
+              Expect.equal lines[5] "NO: every member is somewhere else" "order kept"
+              Expect.equal lines[6] "YES: at least one member is still at The Cliff Foot" "YES second here"
+              Expect.equal lines[7] "Answer with one word: NO, YES." "the words"
 
               Expect.stringContains
                   Prompts.moveRule
                   "even if they have not arrived anywhere yet"
                   "leaving, not arriving"
+          }
+
+          test "the gone question asks gone or only planned (#188)" {
+              let question = Prompts.goneQuestion "The Cliff Foot" "We go." "They go." [ "PLANNED"; "GONE" ]
+              let lines = question.Split('\n')
+              Expect.equal lines[0] "The party was at: The Cliff Foot" "the place first"
+
+              Expect.equal
+                  lines[3]
+                  "Every member of the party is away from The Cliff Foot. Have they actually gone, or have they only planned, arranged or tried to go?"
+                  "the question"
+
+              Expect.equal lines[4] "PLANNED: they only planned, arranged, waited or tried" "order kept"
+              Expect.equal lines[5] "GONE: they have set off or got there" "GONE second here"
+              Expect.equal lines[6] "Answer with one word: PLANNED, GONE." "the words"
           }
 
           test "the second question names the places made" {
@@ -59,7 +85,7 @@ let tests =
               let reply =
                   """{"choices":[{"logprobs":{"content":[{"token":"YES","top_logprobs":[{"token":"YES","logprob":-0.1},{"token":"NO","logprob":-2.5},{"token":"N","logprob":-5.0}]}]}}]}"""
 
-              let odds = Llm.parseOdds PartyMove.leftWords reply |> Option.get
+              let odds = Llm.parseOdds PartyMove.stillWords reply |> Option.get
               Expect.floatClose Accuracy.medium odds["YES"] (exp -0.1) "YES alone"
               Expect.floatClose Accuracy.medium odds["NO"] (exp -2.5) "NO without the one-letter piece"
           }

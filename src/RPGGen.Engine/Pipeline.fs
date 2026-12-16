@@ -950,11 +950,13 @@ let private settleSlips (engine: Engine) (world: World) (input: string) (resolut
     }
 
 /// The party-move questions as asked (#182): the first question's words and odds in each order (Prompts.moveOrders;
-/// None where there were none), the second's when it was asked, what code chose ("STAY", "NEW" or "ENTER <name>")
-/// and whether the answer's ops changed. Runs saved before the redesign hold the one-question words in Words.
+/// None where there were none), the gone question's odds and the where question's when they were asked, what code
+/// chose ("STAY", "NEW" or "ENTER <name>") and whether the answer's ops changed. Runs saved before #188's section 13
+/// hold the one left question (YES: left) in Words and Odds, and no GoneOdds.
 type MoveCheck =
     { Words: string list
       Odds: Map<string, float> option list
+      GoneOdds: Map<string, float> option list option
       WhereWords: string list option
       WhereOdds: Map<string, float> option list option
       Choice: string
@@ -985,16 +987,24 @@ let moveOdds (engine: Engine) agent (words: string list) (prompt: string list ->
     Prompts.moveOrders words
     |> inOrder (fun order -> askOdds engine agent Prompts.moveRule (prompt order) words ct)
 
-/// The party-move questions for an asked Question (Core/PartyMove.fs, #182): has the whole party left `hereName`,
-/// then, on YES with places made, where is it now. Returns the choice, the check (Moved false: the caller sets it) and
+/// The party-move questions for an asked Question (Core/PartyMove.fs, #182, #188): is any member still at
+/// `hereName`; when none is, have they gone or only planned; then, when gone with places made, where is it now. Returns the choice, the check (Moved false: the caller sets it) and
 /// the calls. Public for the move set (Eval MoveSet), so it measures this code.
 let askMove (engine: Engine) (hereName: string) (input: string) (beat: string) (question: PartyMove.Question) ct =
     task {
         let ask agent words prompt = moveOdds engine agent words prompt ct
 
-        let! leftAnswers = ask "movecheck" PartyMove.leftWords (Prompts.leftQuestion hereName input beat)
-        let leftOdds = leftAnswers |> List.map fst
-        let hasLeft = PartyMove.left leftOdds
+        let! stillAnswers = ask "movecheck" PartyMove.stillWords (Prompts.stillHereQuestion hereName input beat)
+        let stillOdds = stillAnswers |> List.map fst
+
+        let! goneAnswers =
+            if PartyMove.allAway stillOdds then
+                ask "movecheck" PartyMove.goneWords (Prompts.goneQuestion hereName input beat)
+            else
+                Threading.Tasks.Task.FromResult []
+
+        let goneOdds = goneAnswers |> List.map fst
+        let hasLeft = PartyMove.left stillOdds goneOdds
 
         let! whereAnswers =
             if hasLeft && not question.Created.IsEmpty then
@@ -1006,8 +1016,9 @@ let askMove (engine: Engine) (hereName: string) (input: string) (beat: string) (
         let choice = PartyMove.choose question hasLeft whereOdds
 
         let check =
-            { Words = PartyMove.leftWords
-              Odds = leftOdds
+            { Words = PartyMove.stillWords
+              Odds = stillOdds
+              GoneOdds = if goneAnswers.IsEmpty then None else Some goneOdds
               WhereWords = if whereAnswers.IsEmpty then None else Some question.WhereWords
               WhereOdds = if whereAnswers.IsEmpty then None else Some whereOdds
               Choice =
@@ -1017,7 +1028,10 @@ let askMove (engine: Engine) (hereName: string) (input: string) (beat: string) (
                 | PartyMove.Enter name -> $"ENTER {name}"
               Moved = false }
 
-        return choice, check, (leftAnswers |> List.map snd) @ (whereAnswers |> List.map snd)
+        return
+            choice,
+            check,
+            (stillAnswers |> List.map snd) @ (goneAnswers |> List.map snd) @ (whereAnswers |> List.map snd)
     }
 
 /// The party-move check (Core/PartyMove.fs, #182): when the answer shows a move that does not land, ask whether the

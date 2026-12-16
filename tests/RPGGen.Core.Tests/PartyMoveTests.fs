@@ -107,38 +107,53 @@ let tests =
           }
 
           test "no two words of one question share a two-letter prefix" {
-              for words in [ PartyMove.leftWords; PartyMove.somewhereNew :: PartyMove.placeWords ] do
+              for words in [ PartyMove.stillWords; PartyMove.goneWords; PartyMove.somewhereNew :: PartyMove.placeWords ] do
                   let prefixes = words |> List.map (fun word -> word.Substring(0, 2))
                   Expect.equal (List.distinct prefixes) prefixes "distinct prefixes"
           }
 
-          test "left: YES's mean share over the orders at least 0.7, half the mass in every order" {
+          test "all away: NO's mean share over the orders at least 0.7, half the mass in every order" {
               Expect.isTrue
-                  (PartyMove.left [ odds [ "YES", 0.9; "NO", 0.1 ]; odds [ "YES", 0.6; "NO", 0.4 ] ])
+                  (PartyMove.allAway [ odds [ "YES", 0.1; "NO", 0.9 ]; odds [ "YES", 0.4; "NO", 0.6 ] ])
                   "mean 0.75"
 
               Expect.isTrue
-                  (PartyMove.left [ odds [ "YES", 0.47; "NO", 0.53 ]; odds [ "YES", 0.96; "NO", 0.04 ] ])
-                  "an order flip with mean 0.715 leaves"
+                  (PartyMove.allAway [ odds [ "YES", 0.53; "NO", 0.47 ]; odds [ "YES", 0.04; "NO", 0.96 ] ])
+                  "an order flip with mean 0.715 is away"
 
               Expect.isFalse
-                  (PartyMove.leftEveryOrder [ odds [ "YES", 0.47; "NO", 0.53 ]; odds [ "YES", 0.96; "NO", 0.04 ] ])
-                  "the every-order rule stays on the same odds"
-
-              Expect.isFalse
-                  (PartyMove.left [ odds [ "YES", 0.8; "NO", 0.2 ]; odds [ "YES", 0.5; "NO", 0.5 ] ])
+                  (PartyMove.allAway [ odds [ "YES", 0.2; "NO", 0.8 ]; odds [ "YES", 0.5; "NO", 0.5 ] ])
                   "mean 0.65"
 
               Expect.isTrue
-                  (PartyMove.left [ odds [ "YES", 0.4; "NO", 0.1 ]; odds [ "YES", 0.4; "NO", 0.1 ] ])
+                  (PartyMove.allAway [ odds [ "YES", 0.1; "NO", 0.4 ]; odds [ "YES", 0.1; "NO", 0.4 ] ])
                   "normalised: 0.8"
 
               Expect.isFalse
-                  (PartyMove.left [ odds [ "YES", 0.3 ]; odds [ "YES", 0.9 ] ])
+                  (PartyMove.allAway [ odds [ "NO", 0.3 ]; odds [ "NO", 0.9 ] ])
                   "under half the mass in one order"
 
-              Expect.isFalse (PartyMove.left [ odds [ "YES", 0.9 ]; None ]) "missing odds"
-              Expect.isFalse (PartyMove.left []) "no odds at all"
+              Expect.isFalse (PartyMove.allAway [ odds [ "NO", 0.9 ]; None ]) "missing odds"
+              Expect.isFalse (PartyMove.allAway []) "no odds at all"
+          }
+
+          test "left: every member away and gone (#188 section 13)" {
+              let away = [ odds [ "YES", 0.1; "NO", 0.9 ]; odds [ "NO", 0.9; "YES", 0.1 ] ]
+              let still = [ odds [ "YES", 0.9; "NO", 0.1 ]; odds [ "NO", 0.1; "YES", 0.9 ] ]
+              let goneOdds = [ odds [ "GONE", 0.9; "PLANNED", 0.1 ]; odds [ "PLANNED", 0.2; "GONE", 0.8 ] ]
+              let plannedOdds = [ odds [ "GONE", 0.2; "PLANNED", 0.8 ]; odds [ "PLANNED", 0.9; "GONE", 0.1 ] ]
+              Expect.isTrue (PartyMove.left away goneOdds) "away and gone"
+              Expect.isFalse (PartyMove.left away plannedOdds) "away but only planned stays"
+              Expect.isFalse (PartyMove.left still goneOdds) "someone still here stays"
+              Expect.isFalse (PartyMove.left away []) "the gone question not asked stays"
+              Expect.isFalse (PartyMove.left away [ odds [ "GONE", 0.9 ]; None ]) "a missing order stays"
+              Expect.isTrue (PartyMove.leftEveryOrder away goneOdds) "every order agrees"
+
+              Expect.isFalse
+                  (PartyMove.leftEveryOrder
+                      away
+                      [ odds [ "GONE", 0.9; "PLANNED", 0.1 ]; odds [ "GONE", 0.6; "PLANNED", 0.4 ] ])
+                  "the every-order rule needs each order at 0.7"
           }
 
           test "the choice: Stay unless left; NEW with no place made; else the top mean word" {
