@@ -41,6 +41,7 @@
     <Compile Include="SrdKeyTests.fs" />
     <Compile Include="AttackChoiceTests.fs" />
     <Compile Include="PartyMoveTests.fs" />
+    <Compile Include="MundaneTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

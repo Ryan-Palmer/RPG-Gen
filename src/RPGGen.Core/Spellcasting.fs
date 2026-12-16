@@ -264,6 +264,18 @@ let private figureOfSpeech (spell: Spells.SpellData) (sentence: string) (after: 
     plainWordSpells.Contains name
     && (nextWord |> Option.exists placeWords.Contains || (name = "light" && lightSources.IsMatch sentence))
 
+/// The player's words cast an SRD spell by its full name, whoever casts it ("casts sanctuary on Fenn"), outside quotes;
+/// not a plain-word spell used as a figure of speech ("casts fear into the wolf", #144). The no-magic question (#129)
+/// is not asked then: an unknown spell is refused by `refuseUnknown`, and a known one rightly needs magic.
+let namesACast (input: string) =
+    (Cues.outsideQuotes input).Split([| '.'; '!'; '?'; ';' |])
+    |> Array.exists (fun sentence ->
+        castCue.Matches sentence
+        |> Seq.exists (fun cue ->
+            let after = sentence.Substring(cue.Index + cue.Length)
+
+            spellAtStart after |> Option.exists (fun spell -> not (figureOfSpeech spell sentence after))))
+
 /// Each spell the player's words make a party member cast by its full name ("Ysolde casts sanctuary on Fenn"), with
 /// its caster: the party member named first in that sentence before "cast", or, if it names none there, the only
 /// party member with an action. Left out (the Interpreter decides): a cast after a word that is not a person's

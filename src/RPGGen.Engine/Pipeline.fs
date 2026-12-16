@@ -238,6 +238,40 @@ let private yesNoOdds (engine: Engine) agent rule (question: string list -> stri
             return odds
         })
 
+/// The no-magic question (#129, docs/design/no-magic-question.md): each action Mundane.asked about, in both orders,
+/// with the player's words for a single action and otherwise the action's intent (as the roll check), and the world's
+/// Magic line. `odds` asks one question (yesNoOdds, or a fake in tests). Each action after its verdict
+/// (Mundane.settle), with the odds in each order; None for an action not asked.
+let noMagicCheck
+    (odds:
+        string -> (string list -> string) -> CancellationToken -> Threading.Tasks.Task<Map<string, float> option list>)
+    (world: World)
+    (input: string)
+    (actions: PlannedAction list)
+    (ct: CancellationToken)
+    =
+    let rule = Prompts.noMagicRule world.Bible.Magic
+
+    actions
+    |> inOrder (fun action ->
+        task {
+            if Mundane.asked input action then
+                let text = if actions.Length = 1 then input else action.Intent
+                let! answers = odds rule (Prompts.noMagicQuestion text) ct
+
+                let name =
+                    world.Characters.TryFind action.Actor
+                    |> Option.map _.Name
+                    |> Option.defaultValue (Id.character action.Actor)
+
+                return Mundane.settle name action answers, Some answers
+            else
+                return action, None
+        })
+
+/// The no-magic question against the engine's model.
+let noMagicOdds (engine: Engine) = fun rule question ct -> yesNoOdds engine "magiccheck" rule question ct
+
 /// The cast question (#183, docs/design/picture-cast.md): for each person present outside the standing party (sheet
 /// order), "is this person in the picture?" in both orders. `odds` asks one question (yesNoOdds, or a fake in tests).
 /// The chosen ids (Illustrate.chosenFrom; None when some odds are missing) and the seconds taken. Nobody to ask: no
@@ -743,6 +777,11 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                   Salvaged = false }
 
             let dcCalls = List.replicate dcKept (marker "dckept") @ List.replicate dcChanged (marker "dcchanged")
+
+            // The no-magic question (#129, docs/design/no-magic-question.md), last: a check only magic could do is
+            // refused.
+            let! answered = noMagicCheck (noMagicOdds engine) world input final ct
+            let final = answered |> List.map fst
 
             span.Tag("rpggen.actions", Json.serialize final)
             return Ok final, call, (attackCalls @ targetCalls @ objectCalls @ rollCalls @ restCalls @ dcCalls)
