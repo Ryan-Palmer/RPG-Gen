@@ -246,7 +246,9 @@ counts as already read.
   are left out because the slice still shows their lines. It is the mark retrieval must not raise (#31's first gate
   failed on the same reuse, measured then by a throwaway script). Pooled as reused / phrases.
 - `RepetitionTop`: up to 10 phrases used on the most scored pages (summed over stories, with `Stories` = how many
-  stories used it), pages-then-alphabetical. Per story, the same list is in `Metrics.Repetition.Top`.
+  stories used it), pages-then-alphabetical. Per story, the same list is in `Metrics.Repetition.Top`. Pooled from
+  every phrase of every story (#215, 16 Dec): before, only each story's own top 10 was summed, so a habit used once
+  in many stories was missing (`-r5-nb-b`: "gaze fixed on the" read 5 pages in 2 stories; it is on 14 in 8).
 
 Stories never share text, so a phrase high in `RepetitionTop` across stories is a model habit, not a plot echo.
 `rescore` computes it for saved runs (it prints the two shares). Noise is not measured yet: read the first values
@@ -729,7 +731,8 @@ the party as an enemy on page 1). Counted by code from the saved pages (`Metrics
 - **People:** those whose Concept and Name contain none of goblin, wolf, skeleton, zombie, rat, spider, bandit,
   thug, cultist, ghoul, beast, bear, boar, orc, kobold, bat, crab, snake, scout, as whole words with a plural
   s/es (hyphens split words, so "bandit-captain" is a bandit). The Python matched substrings, so "bear" in
-  "beard" made an old man a monster; whole words is intended. "Wolves" is not matched.
+  "beard" made an old man a monster; whole words is intended. "Wolves", the one irregular plural, is listed on its
+  own (#208, 16 Dec; before, a wolf pack counted as people).
 - **Reported:** `CalmPages`, `CalmHostileCreated`, `CalmHostilePeople` (counts) and `CalmHostileSamples` (people's
   names with counts), in the scorecard and in the `rescore` line.
 - **Limits:** the Concept is often a stat-block key, so a Gondolier made as a `bandit` is a monster here, and
