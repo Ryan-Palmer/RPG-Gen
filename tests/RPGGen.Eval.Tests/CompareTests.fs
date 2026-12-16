@@ -70,16 +70,28 @@ let tests =
               for name in [ "20261201-100000-head"; "20261201-110000-new"; "20261201-120000-other-new" ] do
                   Directory.CreateDirectory(Path.Combine(runsDir, name)) |> ignore
 
-              Expect.equal (Compare.resolve runsDir "20261201-100000-head") "20261201-100000-head" "exact"
-              Expect.equal (Compare.resolve runsDir "head") "20261201-100000-head" "unique suffix"
-              Expect.equal (Compare.resolve runsDir "other-new") "20261201-120000-other-new" "longer suffix"
-              Expect.throws (fun () -> Compare.resolve runsDir "missing" |> ignore) "no such run"
-              Expect.throws (fun () -> Compare.resolve runsDir "new" |> ignore) "two runs end in -new"
+              Expect.equal
+                  (Compare.resolve [ runsDir ] "20261201-100000-head")
+                  (Path.Combine(runsDir, "20261201-100000-head"))
+                  "exact"
+
+              Expect.equal
+                  (Compare.resolve [ runsDir ] "head")
+                  (Path.Combine(runsDir, "20261201-100000-head"))
+                  "unique suffix"
+
+              Expect.equal
+                  (Compare.resolve [ runsDir ] "other-new")
+                  (Path.Combine(runsDir, "20261201-120000-other-new"))
+                  "longer suffix"
+
+              Expect.throws (fun () -> Compare.resolve [ runsDir ] "missing" |> ignore) "no such run"
+              Expect.throws (fun () -> Compare.resolve [ runsDir ] "new" |> ignore) "two runs end in -new"
           }
 
           test "Interpreter runs: classes by majority, false refusals, gained and lost" {
               let runsDir = interpreterRuns ()
-              let code, out, _ = Capture.output (fun () -> Compare.run runsDir "base" "new" false)
+              let code, out, _ = Capture.output (fun () -> Compare.run [ runsDir ] "base" "new" false)
               let printed = lines out
               Expect.equal code 0 "exit code"
 
@@ -125,13 +137,13 @@ let tests =
                   "20261201-100002-c"
                   [ interpreter "climb" "check" true false; interpreter "climb" "check" true false ]
 
-              let _, out, _ = Capture.output (fun () -> Compare.run runsDir "a,b" "a,c" false)
+              let _, out, _ = Capture.output (fun () -> Compare.run [ runsDir ] "a,b" "a,c" false)
               Expect.contains (lines out) "  [check] climb  1/2 -> 3/3" "two runs a side, pooled"
           }
 
           test "--all lists the unchanged items too" {
               let runsDir = interpreterRuns ()
-              let _, out, _ = Capture.output (fun () -> Compare.run runsDir "base" "new" true)
+              let _, out, _ = Capture.output (fun () -> Compare.run [ runsDir ] "base" "new" true)
               let printed = lines out
               let unchanged = printed |> List.skipWhile ((<>) "UNCHANGED:")
               Expect.isNonEmpty unchanged "an unchanged section"
@@ -153,7 +165,7 @@ let tests =
                   [ resolver "hit" [ "damage:mira", true; "no-op:Heal", false ]
                     resolver "hit" [ "damage:mira", true; "no-op:Heal", false ] ]
 
-              let _, out, _ = Capture.output (fun () -> Compare.run runsDir "base" "new" false)
+              let _, out, _ = Capture.output (fun () -> Compare.run [ runsDir ] "base" "new" false)
               let printed = lines out
               Expect.isFalse (out.Contains "false refusals") "Resolver runs have no refusals line"
               Expect.isTrue (printed |> List.exists _.StartsWith("label kind")) "label kind header"

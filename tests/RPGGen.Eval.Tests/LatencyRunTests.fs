@@ -27,17 +27,19 @@ let tests =
     <| testList
         "latency run"
         [ test "a missing run is refused with exit 2" {
-              let runsFolder = Capture.tempFolder "latency-run"
-              let code, out, error = Capture.output (fun () -> Latency.run runsFolder noBudgets "nowhere")
+              let root = Capture.tempFolder "latency-run"
+              let runsFolder = Path.Combine(root, "evals", "runs")
+              let code, out, error = Capture.output (fun () -> Latency.run root noBudgets "nowhere")
               Expect.equal code 2 "exit 2"
               Expect.stringContains error "no such run" "says which"
               Expect.equal out "" "no table"
           }
 
           test "a story folder (no mode files) is play mode: its turn pages make the table" {
-              let runsFolder = Capture.tempFolder "latency-run"
+              let root = Capture.tempFolder "latency-run"
+              let runsFolder = Path.Combine(root, "evals", "runs")
               folder runsFolder "story" [] |> ignore
-              let code, out, error = Capture.output (fun () -> Latency.run runsFolder noBudgets "story")
+              let code, out, error = Capture.output (fun () -> Latency.run root noBudgets "story")
               Expect.equal code 0 "exit 0"
               Expect.equal error "" "nothing skipped"
               Expect.stringContains out "Latency over story:" "names the run"
@@ -45,11 +47,12 @@ let tests =
           }
 
           test "eval-mode and unfinished runs are skipped with the reason; none left is exit 2" {
-              let runsFolder = Capture.tempFolder "latency-run"
+              let root = Capture.tempFolder "latency-run"
+              let runsFolder = Path.Combine(root, "evals", "runs")
               folder runsFolder "eval" [ "settings.json", """{"Parallel":2}""" ] |> ignore
               folder runsFolder "unfinished" [ "log.txt", "" ] |> ignore
 
-              let code, out, error = Capture.output (fun () -> Latency.run runsFolder noBudgets "eval, unfinished")
+              let code, out, error = Capture.output (fun () -> Latency.run root noBudgets "eval, unfinished")
 
               Expect.equal code 2 "exit 2"
               Expect.equal out "" "no table"
@@ -59,12 +62,13 @@ let tests =
           }
 
           test "a play-mode run is kept beside a skipped one; a full path works as well as a name" {
-              let runsFolder = Capture.tempFolder "latency-run"
+              let root = Capture.tempFolder "latency-run"
+              let runsFolder = Path.Combine(root, "evals", "runs")
               let play = folder runsFolder "play" [ "settings.json", """{"Parallel":1}""" ]
 
               folder runsFolder "old" [ "scorecard.json", """{"Settings":{"Parallel":2}}""" ] |> ignore
 
-              let code, out, error = Capture.output (fun () -> Latency.run runsFolder noBudgets $"{play},old")
+              let code, out, error = Capture.output (fun () -> Latency.run root noBudgets $"{play},old")
               Expect.equal code 0 "exit 0"
               Expect.stringContains error "skipped old: it ran at parallel 2 (eval mode)" "old scorecard read"
               Expect.stringContains out "Latency over play:" "only the play run"
