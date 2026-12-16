@@ -5,7 +5,7 @@ import { coin, el, roman, signed, svg } from "./dom.js";
 import { bust, icons, itemIcon } from "./icons.js";
 import { bindLink } from "./bind.js";
 
-export type PanelName = "party" | "quests" | "places" | "journal" | "bestiary" | "gallery" | "library" | "wizard";
+export type PanelName = "party" | "quests" | "places" | "journal" | "bestiary" | "gallery" | "library" | "wizard" | "screen";
 
 export interface PanelActions {
   goToPage: (number: number) => void;
@@ -697,7 +697,7 @@ function library(stories: StoryHeader[], tales: Tale[], currentId: string | unde
 
 /** The contents of a panel (not the wizard's: main keeps its one form). */
 export function panelContent(
-  name: Exclude<PanelName, "wizard">,
+  name: Exclude<PanelName, "wizard" | "screen">,
   view: StoryView | undefined,
   stories: StoryHeader[],
   tales: Tale[],
