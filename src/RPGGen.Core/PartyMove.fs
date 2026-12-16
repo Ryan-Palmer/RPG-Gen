@@ -88,33 +88,13 @@ type Choice =
 /// Gemma's order flips into STAY (12 Dec, docs/design/party-move.md section 7).
 let threshold = 0.7
 
-/// The least mass the offered words must hold in every order for an answer to count.
-let leastMass = 0.5
-
-/// Each order's shares of the offered words (normalised over them); None when any order has no odds or too little mass.
-let private shares (words: string list) (odds: Map<string, float> option list) =
-    let normalise (found: Map<string, float>) =
-        let get word = found.TryFind word |> Option.defaultValue 0.0
-        let mass = words |> List.sumBy get
-
-        if mass < leastMass then
-            None
-        else
-            Some(words |> List.map (fun word -> word, get word / mass) |> Map.ofList)
-
-    match odds with
-    | [] -> None
-    | _ ->
-        odds
-        |> List.map (Option.bind normalise)
-        |> List.fold (Option.map2 (fun all one -> one :: all)) (Some [])
-
-/// Each word's mean share over the orders; None as above.
+/// Each word's mean share over the orders (`Odds.sharesInEveryOrder`); None when any order has no odds or too little
+/// mass.
 let meanShares (words: string list) (odds: Map<string, float> option list) =
-    shares words odds
+    Odds.sharesInEveryOrder words odds
     |> Option.map (fun orders ->
         words
-        |> List.map (fun word -> word, orders |> List.averageBy (fun order -> order[word]))
+        |> List.map (fun word -> word, orders |> List.averageBy (fun order -> order word))
         |> Map.ofList)
 
 /// The first question: has the whole party left its place? YES when YES's mean share is at least the threshold.
@@ -122,8 +102,7 @@ let left (odds: Map<string, float> option list) =
     meanShares leftWords odds |> Option.exists (fun mean -> mean[yes] >= threshold)
 
 /// The first question by the older rule, every order at least the threshold (reported beside `left`, never used).
-let leftEveryOrder (odds: Map<string, float> option list) =
-    shares leftWords odds |> Option.exists (List.forall (fun order -> order[yes] >= threshold))
+let leftEveryOrder (odds: Map<string, float> option list) = Odds.allAtLeast threshold leftWords yes odds
 
 /// The second question's answer: the word with the highest mean share (None as above).
 let where (question: Question) (odds: Map<string, float> option list) =

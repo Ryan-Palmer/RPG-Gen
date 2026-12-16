@@ -29,15 +29,7 @@ let threshold = 0.8
 
 /// NOT in every order, by at least the threshold (normalised over ENEMY and NOT, which must hold at least half the
 /// mass). Any missing odds keep the character Hostile.
-let notEnemy (odds: Map<string, float> option list) =
-    let notShare (answers: Map<string, float>) =
-        let get answer = answers.TryFind answer |> Option.defaultValue 0.0
-        let mass = get "ENEMY" + get "NOT"
-        if mass < 0.5 then None else Some(get "NOT" / mass)
-
-    match odds |> List.map (Option.bind notShare) |> List.sequenceOptionM with
-    | Some(_ :: _ as shares) -> shares |> List.forall (fun share -> share >= threshold)
-    | _ -> false
+let notEnemy (odds: Map<string, float> option list) = Odds.allAtLeast threshold [ "ENEMY"; "NOT" ] "NOT" odds
 
 /// The op with its character made Indifferent.
 let calmDown (op: Op) =

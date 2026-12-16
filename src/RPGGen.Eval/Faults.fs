@@ -211,7 +211,7 @@ let draw (repoRoot: string) (label: string) =
             eprintfn "%s" error
             return 2
         | Ok(faults, stories) ->
-            let runId = $"""{DateTime.Now.ToString("yyyyMMdd-HHmmss")}-{label}"""
+            let runId = RunsRoot.runId label
             let folder = Path.Combine(RunsRoot.folder repoRoot, runId)
             let root = Store.StoriesRoot(Path.Combine(folder, "stories"))
             Directory.CreateDirectory(Path.Combine(folder, "stories")) |> ignore
@@ -302,7 +302,7 @@ let draw (repoRoot: string) (label: string) =
                                               Error = Some error }
                                 }
 
-                        File.AppendAllText(Path.Combine(folder, "faults-drawn.jsonl"), Json.serialize line + "\n")
+                        Jsonl.append (Path.Combine(folder, "faults-drawn.jsonl")) line
                         printfn "  %s %s" line.Story (line.Error |> Option.defaultValue "ok")
                         return line
                     })

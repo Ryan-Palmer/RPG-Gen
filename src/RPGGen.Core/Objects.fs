@@ -391,13 +391,4 @@ let otherOwnerNamed (world: World) (actor: CharacterId) (input: string) (objectW
 /// answers. Missing or thin odds keep the check.
 let ownerThreshold = 0.7
 
-let someoneElses (odds: Map<string, float> option list) =
-    let other (answers: Map<string, float>) =
-        let get answer = answers.TryFind answer |> Option.defaultValue 0.0
-        let mass = get "OWN" + get "OTHER"
-        if mass < 0.5 then None else Some(get "OTHER" / mass)
-
-    // Every order must have odds, and there must be at least one order.
-    match odds |> List.map (Option.bind other) |> List.sequenceOptionM with
-    | Some(_ :: _ as otherByOrder) -> otherByOrder |> List.forall (fun probability -> probability >= ownerThreshold)
-    | _ -> false
+let someoneElses (odds: Map<string, float> option list) = Odds.allAtLeast ownerThreshold [ "OWN"; "OTHER" ] "OTHER" odds

@@ -251,7 +251,19 @@ let facts (before: World) (after: World) (events: Event list) =
         | HeldBy character -> $"now with {characterName character}"
         | InContainer container -> $"put inside {itemName container}"
 
-    [ for change in events do
+    // A pool's use spent on this page (#197): its count went down from the page's start. A rest's refill raises it.
+    let spent who pool current =
+        before.Characters.TryFind who
+        |> Option.bind _.Resources.TryFind(pool)
+        |> Option.exists (fun resource -> resource.Current > current)
+
+    // Each event beside the one after it: a Second Wind's own spend is followed by its heal (`Decide.useFeature`).
+    let withNext =
+        match events with
+        | [] -> []
+        | _ :: rest -> List.zip events ((rest |> List.map Some) @ [ None ])
+
+    [ for change, next in withNext do
           match change with
           | CharacterCreated character -> $"{character.Name} appears: {character.Description}"
           | ItemCreated item -> $"there is {item.Name}: {item.Description}"
@@ -317,6 +329,20 @@ let facts (before: World) (after: World) (events: Event list) =
           | FeatureEnded(who, Inspired _, "spent on a failed roll") ->
               $"{characterName who} draws on the inspiration and it is spent"
           | FeatureEnded(who, Inspired _, _) -> $"{characterName who}'s inspiration fades"
+          // Tactical Mind (#197): a Second Wind use spent with no heal after it turned a failed check or contest.
+          | ResourceSet(who, pool, current) when
+              pool = Features.Pools.secondWind
+              && spent who pool current
+              && not (
+                  match next with
+                  | Some(Healed(healed, _, _)) -> healed = who
+                  | _ -> false
+              )
+              ->
+              $"{characterName who}'s quick thinking turns the attempt"
+          // Uncanny Metabolism (#197): its use refills Focus; its heal, if any, is a Healed line of its own.
+          | ResourceSet(who, pool, current) when pool = Features.Pools.uncannyMetabolism && spent who pool current ->
+              $"{characterName who}'s breath steadies and focus returns"
           | _ -> () ]
     |> List.distinct
 

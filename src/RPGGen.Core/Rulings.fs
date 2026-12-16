@@ -269,17 +269,7 @@ let drinkThreshold = 0.8
 /// The answer every order gives at least `threshold` of the odds, normalised over `answers` (which must hold at
 /// least half the mass in each order). None on any missing odds, no orders, or no answer clear in all of them.
 let verdict (threshold: float) (answers: string list) (odds: Map<string, float> option list) =
-    let normalise (found: Map<string, float>) =
-        let get answer = found.TryFind answer |> Option.defaultValue 0.0
-        let mass = answers |> List.sumBy get
-        if mass < 0.5 then None else Some(fun answer -> get answer / mass)
-
-    match odds |> List.map (Option.bind normalise) |> List.sequenceOptionM with
-    | Some []
-    | None -> None
-    | Some orders ->
-        answers
-        |> List.tryFind (fun answer -> orders |> List.forall (fun probability -> probability answer >= threshold))
+    Odds.verdict threshold answers odds
 
 /// The contest question's answer words and what each means.
 let contestWords = [ "GRAPPLE", Grapple; "PRONE", ShoveDown; "PUSH", PushAway; "OTHER", NoHold ]
