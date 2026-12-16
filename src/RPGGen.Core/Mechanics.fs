@@ -599,6 +599,32 @@ let dropForTheFallen (world: World) (input: string) (actions: PlannedAction list
     else
         []
 
+/// Why a round refuses the order of a party member who cannot act (#115), from their state. The combat
+/// Interpreter never offers them (`Combat.actors`); a fight's first round comes from the exploration Interpreter,
+/// which can.
+let fallenReason (character: Character) =
+    match character.Life with
+    | Down -> "down and unconscious, so they take no part this round"
+    | Dead -> "dead"
+    | Alive -> "unable to act this round"
+
+/// The party members who cannot act as a round begins (#115).
+let private fallenIn (world: World) =
+    world.Party
+    |> List.filter (fun id -> world.Characters.TryFind id |> Option.exists (Sheet.canAct >> not))
+    |> Set.ofList
+
+/// What the Resolver and the Narrator are told of a round's orders (#115): the orders of party members who could
+/// act as it began, and every dice line but the refusals of those who could not. The page keeps everything.
+let hideFallen (world: World) (actions: PlannedAction list) (rolls: RollResult list) =
+    let fallen = fallenIn world
+
+    actions |> List.filter (fun action -> not (fallen.Contains action.Actor)),
+    rolls
+    |> List.filter (function
+        | Refused(id, _) -> not (fallen.Contains id)
+        | _ -> true)
+
 /// The roll check (8 Dec; DECISIONS): a separate call asks whether an Easy check needs a roll at all, and code
 /// drops the roll only when the model is sure in both option orders. These are the checks it may ask about:
 /// Easy skill or ability checks. Not saves (something happening to the character), not Stealth (whether anyone is
