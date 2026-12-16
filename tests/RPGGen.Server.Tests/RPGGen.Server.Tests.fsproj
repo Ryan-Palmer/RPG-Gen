@@ -20,6 +20,7 @@
     <Compile Include="BestiaryTests.fs" />
     <Compile Include="BestiaryFateTests.fs" />
     <Compile Include="VoiceRelayTests.fs" />
+    <Compile Include="BackendTests.fs" />
     <Compile Include="SettingsTests.fs" />
     <Compile Include="StoreTests.fs" />
     <Compile Include="SseTests.fs" />
