@@ -148,6 +148,17 @@ let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) 
 let private withExtras (result, firstExtra, secondExtra) =
     result |> Result.map (fun value -> value, firstExtra, secondExtra)
 
+/// A zero-second call record: a name in the page timings (like "restadded", "dckept", "command") for something that
+/// was not a model call.
+let private marker (agent: string) : Llm.CallRecord =
+    { Agent = agent
+      Seconds = 0.0
+      FirstTokenSeconds = None
+      InputTokens = None
+      OutputTokens = None
+      Resampled = false
+      Salvaged = false }
+
 let private seconds (stopwatch: Stopwatch) = Math.Round(stopwatch.Elapsed.TotalSeconds, 2)
 
 /// The opening page: setup events from the spec, then the storyteller sets the scene.
@@ -754,28 +765,10 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                             Mechanics.settleRest world (Mechanics.restVerdict (answers |> List.map fst)) settled
 
                         // Recorded in the page timings as "restadded" (a marker, like "resampled").
-                        let marker: Llm.CallRecord =
-                            { Agent = "restadded"
-                              Seconds = 0.0
-                              FirstTokenSeconds = None
-                              InputTokens = None
-                              OutputTokens = None
-                              Resampled = false
-                              Salvaged = false }
-
-                        return actions, (answers |> List.map snd) @ (if added then [ marker ] else [])
+                        return actions, (answers |> List.map snd) @ (if added then [ marker "restadded" ] else [])
                     }
 
             // Recorded in the page timings as "dckept" and "dcchanged" (markers, like "restadded").
-            let marker (agent: string) : Llm.CallRecord =
-                { Agent = agent
-                  Seconds = 0.0
-                  FirstTokenSeconds = None
-                  InputTokens = None
-                  OutputTokens = None
-                  Resampled = false
-                  Salvaged = false }
-
             let dcCalls = List.replicate dcKept (marker "dckept") @ List.replicate dcChanged (marker "dcchanged")
 
             // The no-magic question (#129, docs/design/no-magic-question.md), last: a check only magic could do is
@@ -1382,14 +1375,7 @@ let pageTimings
           "total", totalSeconds ]
 
 /// The Interpreter's place in a command turn's timings: no call, no seconds.
-let private commandCall: Llm.CallRecord =
-    { Agent = "command"
-      Seconds = 0.0
-      FirstTokenSeconds = None
-      InputTokens = None
-      OutputTokens = None
-      Resampled = false
-      Salvaged = false }
+let private commandCall = marker "command"
 
 /// Take a turn on a story. Returns the finished page (not yet stored).
 let turn
@@ -1635,6 +1621,9 @@ let turn
         return page
     }
 
+/// The first line of a failure, for the reader.
+let private firstLine (error: string) = error.Split('\n')[0]
+
 /// Three moves for a hesitating reader (#43). `prompt` is Prompts.suggestUser over the players' view only. Never part
 /// of a turn: nothing is stored or logged as a page, and the call is not queued in `engine.Calls` (turn timings).
 let suggest (engine: Engine) (prompt: string) (ct: CancellationToken) =
@@ -1650,7 +1639,7 @@ let suggest (engine: Engine) (prompt: string) (ct: CancellationToken) =
                     Careful = Prompts.tidyMove moves.Careful
                     Strange = Prompts.tidyMove moves.Strange })
             // The first line is for the reader; the page shows no chips on any failure anyway.
-            |> Result.mapError (fun error -> error.Split('\n')[0])
+            |> Result.mapError firstLine
     }
 
 /// A title for a chapter that has just begun (#113). `prompt` is Prompts.chapterTitleUser over the players' view only.
@@ -1661,10 +1650,7 @@ let titleChapter (engine: Engine) (prompt: string) (ct: CancellationToken) =
         let! result, _, _ =
             Llm.runJson<Schema.ChapterTitle> engine.ChapterTitler "chaptertitle" Schema.chapterTitle prompt ct
 
-        return
-            result
-            |> Result.map (fun (reply: Schema.ChapterTitle) -> reply.Title)
-            |> Result.mapError (fun error -> error.Split('\n')[0])
+        return result |> Result.map (fun (reply: Schema.ChapterTitle) -> reply.Title) |> Result.mapError firstLine
     }
 
 /// The chronicler's answer to `prompt` (Prompts.chronicleUser, #29), as written; the caller tidies it
@@ -1680,7 +1666,7 @@ let chronicle (engine: Engine) (prompt: string) (ct: CancellationToken) =
         | Error error -> span.Fail error
         | Ok _ -> ()
 
-        return result |> Result.mapError (fun error -> error.Split('\n')[0])
+        return result |> Result.mapError firstLine
     }
 
 /// The chronicle entry for the story told on `pages` (#29), written by `write` (`chronicle` or a fake): None when none
@@ -1714,7 +1700,7 @@ let rollWorld (engine: Engine) (prompt: string) (ct: CancellationToken) =
                 ct
 
         // The first line is for the reader; the rest went to the logs with the call.
-        return result |> Result.mapError (fun error -> error.Split('\n')[0])
+        return result |> Result.mapError firstLine
     }
 
 /// The DM's answer to a player's question between pages (#120). `prompt` is Prompts.askUser over the players' view
@@ -1737,7 +1723,7 @@ let ask (engine: Engine) (schema: string) (prompt: string) (ct: CancellationToke
                         { needed with
                             Answer = Prompts.tidyAnswer needed.Answer })
             // The first line is for the reader; the rest went to the logs with the call.
-            |> Result.mapError (fun error -> error.Split('\n')[0])
+            |> Result.mapError firstLine
     }
 
 // ---------- The plot step (#30, docs/design/dm-notebook.md §3) ----------
@@ -1761,8 +1747,6 @@ type Plotter =
 
 /// The plot step's calls against the model. Never part of a turn: none is queued in `engine.Calls`.
 let plotter (engine: Engine) : Plotter =
-    let firstLine (error: string) = error.Split('\n')[0]
-
     { Odds = fun agent rule question ct -> yesNoOdds engine agent rule question ct
       Plan =
         fun world prompt ct ->
