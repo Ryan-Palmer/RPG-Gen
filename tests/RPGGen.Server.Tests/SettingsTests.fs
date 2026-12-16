@@ -112,6 +112,20 @@ let pacingTests =
                   "anything else is refused"
           }
 
+          test "the no-magic question is on unless turned off (#129; Ryan, 16 Dec)" {
+              Expect.isTrue (Program.settings [||] (configuration [])).MagicQuestion "on by default"
+
+              Expect.isFalse
+                  (Program.settings [||] (configuration [ "magic-question", "Off" ])).MagicQuestion
+                  "off when said"
+
+              Expect.isTrue (Program.settings [||] (configuration [ "magic-question", "on" ])).MagicQuestion "on"
+
+              Expect.throws
+                  (fun () -> Program.settings [||] (configuration [ "magic-question", "maybe" ]) |> ignore)
+                  "anything else is refused"
+          }
+
           test "fail forward is its own switch: off unless asked for, whatever pacing says" {
               Expect.isFalse (Program.settings [||] (configuration [])).FailForward "off by default (Ryan, 13 Dec)"
 

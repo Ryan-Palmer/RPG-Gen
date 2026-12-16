@@ -849,6 +849,8 @@ type Arm =
         FailForward: bool
         /// The story difficulty every story is played at (#154): None unless `--difficulty` is given.
         Difficulty: StoryDifficulty option
+        /// The no-magic question (#129): on, as in play, unless `--no-magic-question`.
+        MagicQuestion: bool
     }
 
 let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
@@ -862,7 +864,8 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
             { Pipeline.create http Llm.defaults with
                 WornNote = wornNote
                 Notebook = arm.Notebook
-                FailForward = arm.FailForward }
+                FailForward = arm.FailForward
+                NoMagicQuestion = arm.MagicQuestion }
 
         let stamp = RunsRoot.stamp ()
         let runId = $"{stamp}-{label}"
@@ -887,7 +890,7 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
         let difficultyName = arm.Difficulty |> Option.map string |> Option.defaultValue "none"
 
         log
-            $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; mode {ModelGuard.modeName mode}; worn note {wornNote}; chronicle {chronicle}; notebook {arm.Notebook}; fail forward {arm.FailForward}; difficulty {difficultyName}"
+            $"run {runId}: {scenarios.Length} scenarios x {seeds} seeds; model {model}; mode {ModelGuard.modeName mode}; worn note {wornNote}; chronicle {chronicle}; notebook {arm.Notebook}; fail forward {arm.FailForward}; no-magic question {arm.MagicQuestion}; difficulty {difficultyName}"
 
         match model with
         | Some(_, context) when context > 0 && context < (ModelGuard.settings mode).Context ->
@@ -944,6 +947,7 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
                Chronicle = chronicle
                Notebook = arm.Notebook
                FailForward = arm.FailForward
+               MagicQuestion = arm.MagicQuestion
                // #154: omitted when the run had no `--difficulty`.
                Difficulty = arm.Difficulty
                Overall = overall runs

@@ -29,9 +29,12 @@ let private fake (yes: float) (no: float) =
 let tests =
     testList
         "no-magic question in the pipeline (#129)"
-        [ test "off by default" {
+        [ test "on by default" {
               use http = new System.Net.Http.HttpClient()
-              Expect.isFalse (Pipeline.create http Llm.defaults).NoMagicQuestion "off"
+
+              Expect.isTrue
+                  (Pipeline.create http Llm.defaults).NoMagicQuestion
+                  "on since its gate passed (Ryan, 16 Dec)"
           }
 
           test "a check both orders call magic is refused; the player's words and the Magic line are sent" {
@@ -107,11 +110,12 @@ let tests =
               | Error error -> failtest error
           }
 
-          test "--magic on the exploration sets, never on fights" {
-              Expect.isOk (Program.plan [ "labelled"; "--set"; "adversarial"; "--magic" ]) "adversarial"
-              Expect.isOk (Program.plan [ "labelled"; "--magic"; "--label"; "m" ]) "main"
+          test "--no-magic on the exploration sets, never on fights; story runs take --no-magic-question" {
+              Expect.isOk (Program.plan [ "labelled"; "--set"; "adversarial"; "--no-magic" ]) "adversarial"
+              Expect.isOk (Program.plan [ "labelled"; "--no-magic"; "--label"; "m" ]) "main"
+              Expect.isOk (Program.plan [ "run"; "dev"; "--no-magic-question" ]) "a story run"
 
-              match Program.plan [ "labelled"; "--set"; "fight-orders"; "--magic" ] with
+              match Program.plan [ "labelled"; "--set"; "fight-orders"; "--no-magic" ] with
               | Ok _ -> failtest "accepted on a fight set"
               | Error failure -> Expect.stringContains failure.Problem "exploration" "the problem"
           }

@@ -182,8 +182,8 @@ let magicAsked (answered: (PlannedAction * Map<string, float> option list option
               Odds = odds
               Refused = after.Kind.IsImpossible && not asked.Kind.IsImpossible }))
 
-/// `magic`: ask the no-magic question (#129) after the Interpreter, as play does with `Engine.NoMagicQuestion` on
-/// (it is the last step of `Pipeline.interpret`), and keep its odds in the outcome. The engine's own switch is
+/// `magic`: ask the no-magic question (#129) after the Interpreter, as play does (it is the last step of
+/// `Pipeline.interpret`, on by default since 16 Dec), and keep its odds in the outcome. The engine's own switch is
 /// turned off here so the question is asked once.
 let run
     (verify: unit -> Threading.Tasks.Task<Result<unit, string>>)

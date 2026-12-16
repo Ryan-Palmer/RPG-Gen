@@ -64,13 +64,14 @@ let private samples =
 /// The real pipeline against LM Studio, and its plot step's calls when `pacing` is on (#30: the DM's notebook; off,
 /// there is no plot step). `failForward` adds the fail-forward note on a failed roll, with or without the notebook;
 /// with both off every request is as before.
-let liveWith (pacing: bool) (failForward: bool) =
+let liveWith (pacing: bool) (failForward: bool) (magicQuestion: bool) =
     let http = Cassette.httpClient Cassette.Live
 
     let engine =
         { Pipeline.create http Llm.defaults with
             Notebook = pacing
-            FailForward = failForward }
+            FailForward = failForward
+            NoMagicQuestion = magicQuestion }
 
     // Each page that begins a chapter is titled by the model (#113); any failure leaves the code-made name.
     let titler = Pipeline.titleChapter engine

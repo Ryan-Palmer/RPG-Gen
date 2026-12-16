@@ -93,7 +93,8 @@ type Engine =
         PictureCast: CastRule option
         /// The no-magic question (#129, docs/design/no-magic-question.md): after the roll and rest checks, ask "Can a
         /// person do this without magic?" about each ability or skill check (Mundane.asked) and refuse it when both
-        /// orders say only magic could. Off by default until its gate passes; off, no call is made.
+        /// orders say only magic could. On by default since its gate passed (Ryan, 16 Dec); off, no call is made
+        /// (Server `--magic-question off`, Eval `run --no-magic-question`, `labelled --no-magic`).
         NoMagicQuestion: bool
     }
 
@@ -119,7 +120,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       Notebook = false
       FailForward = false
       PictureCast = Some Tiebreak
-      NoMagicQuestion = false }
+      NoMagicQuestion = true }
 
 let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) (ct: CancellationToken) =
     task {

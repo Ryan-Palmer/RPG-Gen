@@ -12,9 +12,9 @@ let tests =
     testList
         "backend"
         [ test "the library lists the three sample tales, each with its title, genre and party" {
-              let backend, plotter = Backend.liveWith false false
+              let backend, plotter = Backend.liveWith false false true
               Expect.isNone plotter "pacing off: no plot step"
-              Expect.isSome (snd (Backend.liveWith true false)) "pacing on: a plot step"
+              Expect.isSome (snd (Backend.liveWith true false true)) "pacing on: a plot step"
               Expect.equal (backend.Tales |> List.map _.Key) [ "compass"; "bell"; "greyhollow" ] "in library order"
 
               let compass = backend.Tales.Head
@@ -24,7 +24,7 @@ let tests =
           }
 
           testTask "a tale the library does not have is refused before any call" {
-              let backend, _ = Backend.liveWith false false
+              let backend, _ = Backend.liveWith false false true
 
               let! opened =
                   backend.Opening (Backend.FromTale "nowhere") Fixture.story.Header ignore CancellationToken.None

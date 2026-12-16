@@ -72,8 +72,8 @@ let commands =
       spec
           [ "labelled" ]
           []
-          [ set; repeats; label; "--magic", Switch ]
-          "[--set confirm|owner|adversarial|features|fight-orders[-blind|-adversarial|-features]] [--repeats N] [--label L] [--magic]"
+          [ set; repeats; label; "--no-magic", Switch ]
+          "[--set confirm|owner|adversarial|features|fight-orders[-blind|-adversarial|-features]] [--repeats N] [--label L] [--no-magic]"
       spec [ "resolver-labelled" ] [] [ set; repeats; label ] "[--set confirm|falls] [--repeats N] [--label L]"
       spec [ "ask-labelled" ] [] [ repeats; label ] "[--repeats N] [--label L]"
       spec [ "moves" ] [] [ set; "--probe", Switch; repeats; label ] "[--set blind] [--probe] [--repeats N] [--label L]"
@@ -96,8 +96,9 @@ let commands =
             "--no-chronicle", Switch
             "--notebook", Switch
             "--fail-forward", Switch
+            "--no-magic-question", Switch
             "--difficulty", Text ]
-          "[--seeds N] [--label L] [--no-worn-note] [--no-chronicle] [--notebook] [--fail-forward] [--difficulty gentle|normal|hard]"
+          "[--seeds N] [--label L] [--no-worn-note] [--no-chronicle] [--notebook] [--fail-forward] [--no-magic-question] [--difficulty gentle|normal|hard]"
       spec [ "rescore" ] [ "<run>" ] [ out ] "[--out <file>]"
       spec [ "fight-orders-rescore" ] [ "<run>" ] [ out ] "[--out <file>]"
       spec [ "labelled-rescore" ] [ "<run>" ] [] ""

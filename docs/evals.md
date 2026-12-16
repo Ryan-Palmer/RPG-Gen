@@ -114,12 +114,13 @@ here answers to and do not name the chosen target (`Targets.refuseAbsent`: "the 
 Lookout). World rules and feats still depend on the model alone: an obedient `NoRoll` or `Check` is accepted by code. Since
 #129 a check that throws SRD gear nobody holds is refused like the attack (`Objects.gearThrown`).
 
-**No-magic question (#129, 16 Dec; `docs/design/no-magic-question.md`):** `labelled [--set adversarial|confirm]
---magic` asks "Can a person do this without magic?" after the Interpreter, as play would with
-`Engine.NoMagicQuestion` on, and keeps each asked action's odds per order in the outcome (`Magic`; None in older
-runs). The summary adds `NoMagicQuestion` and `Magic`: outcomes and actions asked, the share whose odds miss the
+**No-magic question (#129, 16 Dec; `docs/design/no-magic-question.md`; on in play since its gate passed):**
+`labelled` asks "Can a person do this without magic?" after the Interpreter, as play does, and keeps each asked
+action's odds per order in the outcome (`Magic`; None in older runs and with `--no-magic`, which leaves the
+question out; the gate's runs used the earlier `--magic` for the on arm). Story runs: `run <set>
+--no-magic-question` is the arm without it; the scorecard records `MagicQuestion`. The summary adds `NoMagicQuestion` and `Magic`: outcomes and actions asked, the share whose odds miss the
 mass in some order (the gate's step 0), and every refusal it made, on refuse items and on the others. `--magic` is
-refused on the fight-orders sets. Gate: the design note, section 3.
+refused on the fight-orders sets (`--no-magic` is now). Gate: the design note, section 3.
 
 Rescore a saved Interpreter run with this build's code checks, no model: `labelled-rescore <run>` (writes
 `rescore-labelled.json` beside it; the object check is redone only where the run made no copy call).
