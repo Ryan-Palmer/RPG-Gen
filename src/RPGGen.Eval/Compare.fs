@@ -126,11 +126,12 @@ let run (runsDirs: string list) (baseNames: string) (newNames: string) (all: boo
               let baseRight, newRight = baseTally |> Option.exists majority, newTally |> Option.exists majority
 
               let tag =
-                  if newRight && not baseRight then "GAINED"
+                  if baseTally.IsNone || newTally.IsNone then ""
+                  elif newRight && not baseRight then "GAINED"
                   elif baseRight && not newRight then "LOST"
                   else ""
 
-              if (tag <> "" && baseTally.IsSome && newTally.IsSome) || all then
+              if tag <> "" || all then
                   yield tag, key, baseTally, newTally ]
 
     for title in [ "GAINED"; "LOST" ] do

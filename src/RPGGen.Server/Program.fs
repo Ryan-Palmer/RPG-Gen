@@ -45,17 +45,7 @@ type Services =
       Pictures: Pictures.Engraver
       Voice: Voice.Voice }
 
-/// The nearest folder at or above `directory` holding RPGGen.slnx (else the current directory).
-[<TailCall>]
-let rec private findRoot (directory: DirectoryInfo) =
-    if File.Exists(Path.Combine(directory.FullName, "RPGGen.slnx")) then
-        directory.FullName
-    else
-        match directory.Parent with
-        | null -> Directory.GetCurrentDirectory()
-        | parent -> findRoot parent
-
-let repoRoot = findRoot (DirectoryInfo(AppContext.BaseDirectory))
+let repoRoot = RepoRoot.find (DirectoryInfo(AppContext.BaseDirectory))
 
 /// A story with its opening page written. One without (its opening failed) cannot be shown or played.
 let private loadOpened (services: Services) (id: string) =

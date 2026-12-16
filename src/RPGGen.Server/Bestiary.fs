@@ -150,12 +150,6 @@ let private struckBy (world: World) (id: CharacterId) (page: Page) =
         | _ -> None)
     |> List.distinct
 
-let private names (list: string list) =
-    match List.rev list with
-    | [] -> ""
-    | [ one ] -> one
-    | last :: rest -> $"""{String.Join(", ", List.rev rest)} and {last}"""
-
 /// What the party saw happen to them on one page.
 let private notesOn (id: CharacterId) (step: Step) : string list =
     seenEvents id step
@@ -168,7 +162,7 @@ let private notesOn (id: CharacterId) (step: Step) : string list =
         | LifeChanged(who, Dead) when who = id ->
             match struckBy step.After id step.Page with
             | [] -> Some "Died"
-            | strikers -> Some $"Slain by {names strikers}"
+            | strikers -> Some $"Slain by {Names.joinAnd strikers}"
         | LifeChanged(who, Down) when who = id -> Some "Fell"
         | LifeChanged(who, Alive) when who = id -> Some "Back on their feet"
         | ConditionAdded(who, condition, _) when who = id -> Some $"Became {lowerWords (string condition)}"

@@ -347,8 +347,7 @@ let private idText (CharacterId id) = id
 let private namedInShot (shot: string) (character: Character) =
     let nameWords = Regex.Matches(character.Name, "[A-Za-z0-9]+") |> Seq.map _.Value |> List.ofSeq
 
-    let writtenAsNamed (word: string) =
-        Regex.IsMatch(shot, @"(?<![A-Za-z0-9])" + Regex.Escape word + @"(?![A-Za-z0-9])")
+    let writtenAsNamed (word: string) = Regex.IsMatch(shot, Cues.boundedPattern "A-Za-z0-9" word)
 
     let distinctive =
         nameWords
