@@ -195,3 +195,53 @@ let tests =
               Expect.isError (plant "dev" stories [ { spec with Character = "nobody" } ]) "no such character"
               Expect.isError (plant "dev" stories [ spec; spec ]) "two portraits share a folder"
           } ]
+
+[<Tests>]
+let calibrateLinesTests =
+    testList
+        "faults calibrate lines"
+        [ test "a fault run's lines come from its set, its judged answers per story folder and Ryan's answers for it" {
+              let root = Capture.tempFolder "faults-lines"
+              Directory.CreateDirectory(Path.Combine(root, "evals", "images")) |> ignore
+              let run = "20991231-000000-faults"
+              let folder = Path.Combine(root, run)
+              Directory.CreateDirectory folder |> ignore
+              File.WriteAllText(Path.Combine(folder, "story.json"), "{}")
+              File.WriteAllText(runSetFile folder, RPGGen.Engine.Json.serialize set)
+
+              let judgedLine (story: string) (attribute: string) (p: float) =
+                  { Repeat = 1
+                    Question = question story attribute false
+                    P = Some p
+                    Count = None
+                    Odds = []
+                    Errors = []
+                    Seconds = 1.0 }
+                  |> RPGGen.Engine.Json.serialize
+
+              File.WriteAllLines(
+                  Images.judgedFile folder None,
+                  [ judgedLine "s-f01" "green hooded cloak" 0.8; judgedLine "s-mira-clean" "green hooded cloak" 0.9 ]
+              )
+
+              let ryan =
+                  [ { item "s-f01" "green hooded cloak" "no" None with
+                        Run = run } ]
+
+              File.WriteAllText(Images.calibrationFile root, RPGGen.Engine.Json.serialize ryan)
+
+              let lines = calibrateLines root folder None |> Result.defaultWith failwith
+
+              Expect.contains
+                  lines
+                  "Planted faults: 2 planted questions; Ryan yes 0 (fault not drawn), no 1, unsure 0, unanswered 1."
+                  "Ryan's answer for this run"
+
+              let perQuestion = lines |> List.filter (fun line -> line.StartsWith "  s-f01")
+              Expect.stringContains perQuestion.Head "fault 0.800  twin 0.900" "the fault and its twin kept apart"
+          }
+
+          test "a folder with no fault set is an error" {
+              let folder = Capture.tempFolder "faults-lines"
+              Expect.isError (calibrateLines folder folder None) "no faults.json"
+          } ]
