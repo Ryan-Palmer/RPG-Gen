@@ -153,3 +153,22 @@ check, which only refuses lines that throw SRD gear nobody holds.
 
 Consequences: all pass, the branch is ready to merge. Mark 2 fails: report to Ryan with the pages (there is no
 switch to turn off; a fix is a new gate). Mark 1, 3 or 4 fails: read the pages and report to Ryan.
+
+### Result (16 Dec, eval mode; Gemma back in play mode after)
+
+Head v2 `bdab009` (`.run/eval-head-129`) against new `f434665`, side by side: `20261216-155313-129m-dev-head` and
+`20261216-155313-129m-dev-new` (281 and 288 turn pages).
+
+| Mark | Head | New | Result |
+|---|---|---|---|
+| 1. TurnFailures; invariant breaks | 0; none | 0; none | pass |
+| 2. Pages the question refused (read) | – | 0 | pass (nothing to read) |
+| 3. RollRate | 73.9% (314/425) | 73.8% (327/443) | pass |
+| 4. OpRejectionFirst | 7.6% (37/490) | 10.8% (52/483) | **fails by 0.2 points** |
+| 4. GameWords; LengthOk | 0/281; 97.5% | 0/288; 96.2% | pass |
+
+Neither the no-magic question nor the thrown-gear check refused anything on any new page (no "only magic could"
+and no thrown-gear refusal in `pages.jsonl`), and the question changes nothing else on a page it does not refuse.
+So no action on the new arm differs from what head's code would have done, and the OpRejectionFirst gap (the
+Resolver's first-answer rejections, higher on new in every scenario by 1 to 5) is run-to-run spread, not this
+change. By its letter mark 4 fails; per the consequences, for Ryan. Page p50 7.04 s head, 7.11 s new.
