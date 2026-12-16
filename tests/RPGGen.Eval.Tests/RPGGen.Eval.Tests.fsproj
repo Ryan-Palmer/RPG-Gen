@@ -48,6 +48,7 @@
     <Compile Include="CalmPageTests.fs" />
     <Compile Include="ResolverRescoreTests.fs" />
     <Compile Include="LabelledScoreTests.fs" />
+    <Compile Include="FightOrdersRescoreTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 
