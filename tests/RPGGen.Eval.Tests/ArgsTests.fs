@@ -61,7 +61,7 @@ let documented =
       "run dev --seeds 3 --label base --no-worn-note"
       "run dev --no-chronicle"
       "run long --seeds 2 --label long"
-      "run passive --seeds 3 --label passive --notebook --fail-forward"
+      "run passive --seeds 3 --label passive --notebook"
       "run combat --seeds 3"
       "run soak --seeds 2 --label soak-base"
       "run dev --difficulty gentle"
@@ -218,7 +218,7 @@ let tests =
               | Ok parsed ->
                   Expect.equal (Args.number "--seeds" parsed) (Some 2) "count"
                   Expect.isTrue (Args.has "--notebook" parsed) "switch"
-                  Expect.isFalse (Args.has "--fail-forward" parsed) "switch not given"
+                  Expect.isFalse (Args.has "--no-chronicle" parsed) "switch not given"
               | Error failure -> failtest failure.Problem
           }
 

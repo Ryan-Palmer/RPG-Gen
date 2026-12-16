@@ -83,9 +83,6 @@ type Engine =
         /// Off by default here (the Server turns it on unless `--pacing off`; Eval by `--notebook`); with it off, or
         /// with an empty notebook, every request is as before.
         Notebook: bool
-        /// The fail-forward note (#30, Prompts.failNote) on a turn page with a failed roll. Off by default here and in
-        /// the Server (`--fail-forward on`; Eval by `--fail-forward`).
-        FailForward: bool
         /// The picture cast (#183, docs/design/picture-cast.md): after a page, ask the cast question about each person
         /// present outside the standing party, combine it with the name match by this rule (castChoice) and keep the
         /// choice on the page (`Page.Cast`). `Some Tiebreak` by default (its gate passed, 12 Dec); None asks nothing,
@@ -113,7 +110,6 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       Settings = settings
       WornNote = true
       Notebook = false
-      FailForward = false
       PictureCast = Some Tiebreak }
 
 let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) (ct: CancellationToken) =
@@ -1204,14 +1200,12 @@ let private resolveWith
             |> Option.map (fun fight -> Prompts.combatNote fight.Round (Prompts.downNote world0 mechanics.World fight))
             |> Option.defaultValue ""
 
-        // The DM's notebook and the fail-forward rule (#30), on turn pages only and only when switched on: with both
-        // off (or nothing to say) the request is byte-identical.
+        // The DM's notebook (#30), on turn pages only and only when switched on: with it off (or nothing to say) the
+        // request is byte-identical.
         let pacing =
             match fight with
             | Some _ -> ""
-            | None ->
-                (if engine.Notebook then Prompts.notebookNote world0 pages else "")
-                + (if engine.FailForward then Prompts.failNote world0.Party pages mechanics.Rolls else "")
+            | None -> if engine.Notebook then Prompts.notebookNote world0 pages else ""
 
         let prompt =
             Prompts.resolveUser slice1 input shownActions rollText mechanicsFacts
@@ -1810,8 +1804,9 @@ type PlotStep =
 ///    any failure answers no. The hinder question has its own, higher threshold (Notebook.hindered).
 /// 2. Code moves the notebook (Notebook.advance): no model, no dice.
 /// 3. If something is now missing (Notebook.needs: on the opening page, everything), the plotter writes it and code
-///    keeps what it asked for (Notebook.merge). A plotter that fails costs nothing but its words: the notebook as code
-///    moved it is still recorded.
+///    keeps what it asked for (Notebook.merge), but never a scene that asks again a question the story has closed
+///    (#201, Notebook.closedQuestions). A plotter that fails costs nothing but its words: the notebook as code moved
+///    it is still recorded.
 /// After a round page only step 3 runs.
 let plotStep (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
     task {
@@ -1892,12 +1887,11 @@ let plotStep (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
                     Threading.Tasks.Task.FromResult(advanced, None)
                 else
                     task {
-                        let lastScene =
-                            advanced.Pending
-                            |> List.tryPick (fun note ->
-                                match note with
-                                | SceneOver question -> Some question
-                                | _ -> None)
+                        // Every question that the story has closed (#201), the newest first. A draft that repeats one
+                        // is dropped (Notebook.merge). While there is no scene the plotter is told the newest: on the
+                        // page that closed it, and on later pages if its draft was dropped or the plotter failed.
+                        let closed = Notebook.closedQuestions pages advanced
+                        let lastScene = if advanced.Scene.IsNone then List.tryHead closed else None
 
                         let prompt =
                             Prompts.plotUser (Evolve.fold world [ NotebookUpdated advanced ]) pages wanted lastScene
@@ -1923,7 +1917,7 @@ let plotStep (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
                             }
 
                         match plan with
-                        | Ok plan -> return Notebook.merge world last.Number wanted plan advanced, None
+                        | Ok plan -> return Notebook.merge world last.Number wanted closed plan advanced, None
                         | Error error -> return advanced, Some error
                     }
 

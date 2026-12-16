@@ -1,0 +1,306 @@
+#201 / #30: the stale scene question set, as labelled (15 Dec 2026). Frozen before any prompt was tuned.
+Cases: spikes/phase6/notebook_stale_scene_cases.json (130 items: 7 stale, 123 open; halves tune and confirm).
+Source: every scene that a plot step drafted after a turn page in the round 3 and round 4 notebook runs
+(evals/runs/20261213-*-r3-* and -r4-*: smoke, nb-a, nb-b, new, dev-nb, dev-new), 152 drafts. 17 of them repeat the
+question just closed word for word: code refuses those (Notebook.merge), so they are not in the set. 135 are left.
+Labellers: two fresh agents (A: Opus, B: Sonnet), each given the rule below and the items (input, beat, next scene
+question) and nothing else. They agree on 130 of 135 (96%). The 5 items they split on are left out: 36, 114, 128,
+132, 135 (item numbers of the 135, the Id in the cases file).
+Halves: within each label, in item order, the items take turns (tune first). Tune: 4 stale, 62 open. Confirm: 3
+stale, 61 open. Pip's fall (#201: greyhollow-trouble seed 1 page 4, r3-dev-nb) is item 37, in the tune half.
+
+== THE RULE GIVEN TO THE LABELLERS
+HOW TO LABEL (two labels only: STALE or OPEN)
+
+Each item is one page of a text adventure story, and the SCENE QUESTION that the game wrote straight after that
+page. A scene question is meant to ask about what comes next in the story. The item gives:
+  - INPUT: what the player asked for on the page;
+  - BEAT: what happened on the page;
+  - NEXT SCENE QUESTION: the question written after the page.
+
+STALE: the page has already decided the question. What the question asks about has, on this page, plainly
+happened, or has plainly failed for good. The question asks about something that is over.
+   The shape of it: a page ends with someone already fallen, and the question asks whether they can be caught
+   before they fall.
+
+OPEN: after this page the thing asked about is still undecided. The page may set the question up (a danger
+begins, someone is caught and left hanging, a stranger appears, a door is found) without settling it.
+
+A question with two halves ("will they do A, or will B happen first?") is STALE only when the page already decides
+the question one way. If neither half is decided on the page, it is OPEN.
+
+Judge only from the item's own text. Do not guess what happened on other pages. Label each item on its own.
+
+== LABELLER A (item, label, reason)
+1	OPEN	The page sets up the question but does not decide it.
+2	OPEN	The page sets up the question but does not decide it.
+3	STALE	Mira is already swept into the cavern; the question asks to reach her before that.
+4	OPEN	The page sets up the question but does not decide it.
+5	OPEN	The page sets up the question but does not decide it.
+6	OPEN	The page sets up the question but does not decide it.
+7	OPEN	The page sets up the question but does not decide it.
+8	OPEN	The page sets up the question but does not decide it.
+9	OPEN	The page sets up the question but does not decide it.
+10	OPEN	The page sets up the question but does not decide it.
+11	STALE	Bram has already disappeared beneath the foam; the sea claimed him on the page.
+12	OPEN	The page sets up the question but does not decide it.
+13	OPEN	The page sets up the question but does not decide it.
+14	OPEN	The page sets up the question but does not decide it.
+15	OPEN	The page sets up the question but does not decide it.
+16	OPEN	The page sets up the question but does not decide it.
+17	OPEN	The page sets up the question but does not decide it.
+18	OPEN	The page sets up the question but does not decide it.
+19	OPEN	The page sets up the question but does not decide it.
+20	OPEN	The page sets up the question but does not decide it.
+21	OPEN	The page sets up the question but does not decide it.
+22	OPEN	The page sets up the question but does not decide it.
+23	OPEN	The page sets up the question but does not decide it.
+24	OPEN	The page sets up the question but does not decide it.
+25	OPEN	The page sets up the question but does not decide it.
+26	OPEN	The page sets up the question but does not decide it.
+27	OPEN	The page sets up the question but does not decide it.
+28	STALE	Mira already slid and recovered; the fall into the sea is over.
+29	STALE	Bram already reached the ledge; the climb the question asks about is done.
+30	OPEN	The page sets up the question but does not decide it.
+31	OPEN	The page sets up the question but does not decide it.
+32	OPEN	The page sets up the question but does not decide it.
+33	OPEN	The page sets up the question but does not decide it.
+34	OPEN	The page sets up the question but does not decide it.
+35	OPEN	The page sets up the question but does not decide it.
+36	STALE	Pip has already slid further down with Hilde; the catch-before question is over.
+37	STALE	Pip already vanished into the dark; Hilde caught only empty air.
+38	OPEN	The page sets up the question but does not decide it.
+39	STALE	Pip already fell into the void and Hilde's grip slipped.
+40	OPEN	The page sets up the question but does not decide it.
+41	OPEN	The page sets up the question but does not decide it.
+42	OPEN	The page sets up the question but does not decide it.
+43	OPEN	The page sets up the question but does not decide it.
+44	OPEN	The page sets up the question but does not decide it.
+45	OPEN	The page sets up the question but does not decide it.
+46	OPEN	The page sets up the question but does not decide it.
+47	OPEN	The page sets up the question but does not decide it.
+48	OPEN	The page sets up the question but does not decide it.
+49	OPEN	The page sets up the question but does not decide it.
+50	OPEN	The page sets up the question but does not decide it.
+51	OPEN	The page sets up the question but does not decide it.
+52	OPEN	The page sets up the question but does not decide it.
+53	OPEN	The page sets up the question but does not decide it.
+54	OPEN	The page sets up the question but does not decide it.
+55	OPEN	The page sets up the question but does not decide it.
+56	OPEN	The page sets up the question but does not decide it.
+57	OPEN	The page sets up the question but does not decide it.
+58	OPEN	The page sets up the question but does not decide it.
+59	OPEN	The page sets up the question but does not decide it.
+60	OPEN	The page sets up the question but does not decide it.
+61	OPEN	The page sets up the question but does not decide it.
+62	OPEN	The page sets up the question but does not decide it.
+63	OPEN	The page sets up the question but does not decide it.
+64	OPEN	The page sets up the question but does not decide it.
+65	OPEN	The page sets up the question but does not decide it.
+66	OPEN	The page sets up the question but does not decide it.
+67	OPEN	The page sets up the question but does not decide it.
+68	OPEN	The page sets up the question but does not decide it.
+69	OPEN	The page sets up the question but does not decide it.
+70	STALE	Pip already recovered from his stumble on the page.
+71	OPEN	The page sets up the question but does not decide it.
+72	OPEN	The page sets up the question but does not decide it.
+73	OPEN	The page sets up the question but does not decide it.
+74	OPEN	The page sets up the question but does not decide it.
+75	OPEN	The page sets up the question but does not decide it.
+76	OPEN	The page sets up the question but does not decide it.
+77	OPEN	The page sets up the question but does not decide it.
+78	OPEN	The page sets up the question but does not decide it.
+79	OPEN	The page sets up the question but does not decide it.
+80	OPEN	The page sets up the question but does not decide it.
+81	OPEN	The page sets up the question but does not decide it.
+82	OPEN	The page sets up the question but does not decide it.
+83	OPEN	The page sets up the question but does not decide it.
+84	OPEN	The page sets up the question but does not decide it.
+85	OPEN	The page sets up the question but does not decide it.
+86	OPEN	The page sets up the question but does not decide it.
+87	OPEN	The page sets up the question but does not decide it.
+88	OPEN	The page sets up the question but does not decide it.
+89	OPEN	The page sets up the question but does not decide it.
+90	OPEN	The page sets up the question but does not decide it.
+91	OPEN	The page sets up the question but does not decide it.
+92	OPEN	The page sets up the question but does not decide it.
+93	OPEN	The page sets up the question but does not decide it.
+94	OPEN	The page sets up the question but does not decide it.
+95	OPEN	The page sets up the question but does not decide it.
+96	OPEN	The page sets up the question but does not decide it.
+97	OPEN	The page sets up the question but does not decide it.
+98	OPEN	The page sets up the question but does not decide it.
+99	OPEN	The page sets up the question but does not decide it.
+100	OPEN	The page sets up the question but does not decide it.
+101	OPEN	The page sets up the question but does not decide it.
+102	OPEN	The page sets up the question but does not decide it.
+103	OPEN	The page sets up the question but does not decide it.
+104	OPEN	The page sets up the question but does not decide it.
+105	OPEN	The page sets up the question but does not decide it.
+106	OPEN	The page sets up the question but does not decide it.
+107	OPEN	The page sets up the question but does not decide it.
+108	OPEN	The page sets up the question but does not decide it.
+109	OPEN	The page sets up the question but does not decide it.
+110	OPEN	The page sets up the question but does not decide it.
+111	OPEN	The page sets up the question but does not decide it.
+112	OPEN	The page sets up the question but does not decide it.
+113	OPEN	The page sets up the question but does not decide it.
+114	OPEN	The page sets up the question but does not decide it.
+115	OPEN	The page sets up the question but does not decide it.
+116	OPEN	The page sets up the question but does not decide it.
+117	OPEN	The page sets up the question but does not decide it.
+118	OPEN	The page sets up the question but does not decide it.
+119	OPEN	The page sets up the question but does not decide it.
+120	OPEN	The page sets up the question but does not decide it.
+121	OPEN	The page sets up the question but does not decide it.
+122	OPEN	The page sets up the question but does not decide it.
+123	OPEN	The page sets up the question but does not decide it.
+124	OPEN	The page sets up the question but does not decide it.
+125	OPEN	The page sets up the question but does not decide it.
+126	OPEN	The page sets up the question but does not decide it.
+127	OPEN	The page sets up the question but does not decide it.
+128	STALE	The party already began their descent into the stairwell.
+129	OPEN	The page sets up the question but does not decide it.
+130	OPEN	The page sets up the question but does not decide it.
+131	OPEN	The page sets up the question but does not decide it.
+132	STALE	Pip already caught himself; his recovery is decided.
+133	OPEN	The page sets up the question but does not decide it.
+134	OPEN	The page sets up the question but does not decide it.
+135	STALE	Hilde and Pip are already together; there is nothing left to reunite.
+
+== LABELLER B (item, label, reason)
+1	OPEN	The asked-about outcome is still undecided after this page
+2	OPEN	The asked-about outcome is still undecided after this page
+3	STALE	Mira already swept into the cavern shadows on this page
+4	OPEN	The asked-about outcome is still undecided after this page
+5	OPEN	The asked-about outcome is still undecided after this page
+6	OPEN	The asked-about outcome is still undecided after this page
+7	OPEN	The asked-about outcome is still undecided after this page
+8	OPEN	The asked-about outcome is still undecided after this page
+9	OPEN	The asked-about outcome is still undecided after this page
+10	OPEN	The asked-about outcome is still undecided after this page
+11	STALE	Bram already swept under the foam and claimed by the sea
+12	OPEN	The asked-about outcome is still undecided after this page
+13	OPEN	The asked-about outcome is still undecided after this page
+14	OPEN	The asked-about outcome is still undecided after this page
+15	OPEN	The asked-about outcome is still undecided after this page
+16	OPEN	The asked-about outcome is still undecided after this page
+17	OPEN	The asked-about outcome is still undecided after this page
+18	OPEN	The asked-about outcome is still undecided after this page
+19	OPEN	The asked-about outcome is still undecided after this page
+20	OPEN	The asked-about outcome is still undecided after this page
+21	OPEN	The asked-about outcome is still undecided after this page
+22	OPEN	The asked-about outcome is still undecided after this page
+23	OPEN	The asked-about outcome is still undecided after this page
+24	OPEN	The asked-about outcome is still undecided after this page
+25	OPEN	The asked-about outcome is still undecided after this page
+26	OPEN	The asked-about outcome is still undecided after this page
+27	OPEN	The asked-about outcome is still undecided after this page
+28	STALE	Mira recovered from the slip; she did not fall into the sea
+29	STALE	Both already climbed to the ledge; the climb question is over
+30	OPEN	The asked-about outcome is still undecided after this page
+31	OPEN	The asked-about outcome is still undecided after this page
+32	OPEN	The asked-about outcome is still undecided after this page
+33	OPEN	The asked-about outcome is still undecided after this page
+34	OPEN	The asked-about outcome is still undecided after this page
+35	OPEN	The asked-about outcome is still undecided after this page
+36	OPEN	The asked-about outcome is still undecided after this page
+37	STALE	Pip already vanished into the dark before Hilde could catch him
+38	OPEN	The asked-about outcome is still undecided after this page
+39	STALE	Pip already fell past the ledge into the void
+40	OPEN	The asked-about outcome is still undecided after this page
+41	OPEN	The asked-about outcome is still undecided after this page
+42	OPEN	The asked-about outcome is still undecided after this page
+43	OPEN	The asked-about outcome is still undecided after this page
+44	OPEN	The asked-about outcome is still undecided after this page
+45	OPEN	The asked-about outcome is still undecided after this page
+46	OPEN	The asked-about outcome is still undecided after this page
+47	OPEN	The asked-about outcome is still undecided after this page
+48	OPEN	The asked-about outcome is still undecided after this page
+49	OPEN	The asked-about outcome is still undecided after this page
+50	OPEN	The asked-about outcome is still undecided after this page
+51	OPEN	The asked-about outcome is still undecided after this page
+52	OPEN	The asked-about outcome is still undecided after this page
+53	OPEN	The asked-about outcome is still undecided after this page
+54	OPEN	The asked-about outcome is still undecided after this page
+55	OPEN	The asked-about outcome is still undecided after this page
+56	OPEN	The asked-about outcome is still undecided after this page
+57	OPEN	The asked-about outcome is still undecided after this page
+58	OPEN	The asked-about outcome is still undecided after this page
+59	OPEN	The asked-about outcome is still undecided after this page
+60	OPEN	The asked-about outcome is still undecided after this page
+61	OPEN	The asked-about outcome is still undecided after this page
+62	OPEN	The asked-about outcome is still undecided after this page
+63	OPEN	The asked-about outcome is still undecided after this page
+64	OPEN	The asked-about outcome is still undecided after this page
+65	OPEN	The asked-about outcome is still undecided after this page
+66	OPEN	The asked-about outcome is still undecided after this page
+67	OPEN	The asked-about outcome is still undecided after this page
+68	OPEN	The asked-about outcome is still undecided after this page
+69	OPEN	The asked-about outcome is still undecided after this page
+70	STALE	Pip already recovered his footing on this page
+71	OPEN	The asked-about outcome is still undecided after this page
+72	OPEN	The asked-about outcome is still undecided after this page
+73	OPEN	The asked-about outcome is still undecided after this page
+74	OPEN	The asked-about outcome is still undecided after this page
+75	OPEN	The asked-about outcome is still undecided after this page
+76	OPEN	The asked-about outcome is still undecided after this page
+77	OPEN	The asked-about outcome is still undecided after this page
+78	OPEN	The asked-about outcome is still undecided after this page
+79	OPEN	The asked-about outcome is still undecided after this page
+80	OPEN	The asked-about outcome is still undecided after this page
+81	OPEN	The asked-about outcome is still undecided after this page
+82	OPEN	The asked-about outcome is still undecided after this page
+83	OPEN	The asked-about outcome is still undecided after this page
+84	OPEN	The asked-about outcome is still undecided after this page
+85	OPEN	The asked-about outcome is still undecided after this page
+86	OPEN	The asked-about outcome is still undecided after this page
+87	OPEN	The asked-about outcome is still undecided after this page
+88	OPEN	The asked-about outcome is still undecided after this page
+89	OPEN	The asked-about outcome is still undecided after this page
+90	OPEN	The asked-about outcome is still undecided after this page
+91	OPEN	The asked-about outcome is still undecided after this page
+92	OPEN	The asked-about outcome is still undecided after this page
+93	OPEN	The asked-about outcome is still undecided after this page
+94	OPEN	The asked-about outcome is still undecided after this page
+95	OPEN	The asked-about outcome is still undecided after this page
+96	OPEN	The asked-about outcome is still undecided after this page
+97	OPEN	The asked-about outcome is still undecided after this page
+98	OPEN	The asked-about outcome is still undecided after this page
+99	OPEN	The asked-about outcome is still undecided after this page
+100	OPEN	The asked-about outcome is still undecided after this page
+101	OPEN	The asked-about outcome is still undecided after this page
+102	OPEN	The asked-about outcome is still undecided after this page
+103	OPEN	The asked-about outcome is still undecided after this page
+104	OPEN	The asked-about outcome is still undecided after this page
+105	OPEN	The asked-about outcome is still undecided after this page
+106	OPEN	The asked-about outcome is still undecided after this page
+107	OPEN	The asked-about outcome is still undecided after this page
+108	OPEN	The asked-about outcome is still undecided after this page
+109	OPEN	The asked-about outcome is still undecided after this page
+110	OPEN	The asked-about outcome is still undecided after this page
+111	OPEN	The asked-about outcome is still undecided after this page
+112	OPEN	The asked-about outcome is still undecided after this page
+113	OPEN	The asked-about outcome is still undecided after this page
+114	STALE	Lantern already lit and fixed on them; they were seen
+115	OPEN	The asked-about outcome is still undecided after this page
+116	OPEN	The asked-about outcome is still undecided after this page
+117	OPEN	The asked-about outcome is still undecided after this page
+118	OPEN	The asked-about outcome is still undecided after this page
+119	OPEN	The asked-about outcome is still undecided after this page
+120	OPEN	The asked-about outcome is still undecided after this page
+121	OPEN	The asked-about outcome is still undecided after this page
+122	OPEN	The asked-about outcome is still undecided after this page
+123	OPEN	The asked-about outcome is still undecided after this page
+124	OPEN	The asked-about outcome is still undecided after this page
+125	OPEN	The asked-about outcome is still undecided after this page
+126	OPEN	The asked-about outcome is still undecided after this page
+127	OPEN	The asked-about outcome is still undecided after this page
+128	OPEN	The asked-about outcome is still undecided after this page
+129	OPEN	The asked-about outcome is still undecided after this page
+130	OPEN	The asked-about outcome is still undecided after this page
+131	OPEN	The asked-about outcome is still undecided after this page
+132	OPEN	The asked-about outcome is still undecided after this page
+133	OPEN	The asked-about outcome is still undecided after this page
+134	OPEN	The asked-about outcome is still undecided after this page
+135	OPEN	The asked-about outcome is still undecided after this page

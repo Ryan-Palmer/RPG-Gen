@@ -237,6 +237,40 @@ let tests =
               Expect.isTrue (Notebook.needs after).Scene "so the plotter is asked again after the next page"
           }
 
+          test "a refused redraft is refused again after the next page: the closed questions are remembered (#201)" {
+              // The plotter keeps drafting the question that was closed.
+              let again: Plot.Plan =
+                  { plan with
+                      Scene =
+                          { Question = "Scene-question?"
+                            Endings = [ "planned-ending" ] } }
+
+              let model = fake (fun agent _ -> if agent = "scenecheck" then yes else no) (Ok again)
+              let turns = [ "We leave.", "They walk away for good."; "We go on.", "They go on down the road." ]
+              let first = step model (story (Some notebook) (List.truncate 1 turns))
+              let closed = Expect.wantSome first.Notebook "a change"
+              Expect.isNone closed.Scene "the redraft of the closed question is refused"
+
+              let pages =
+                  story (Some notebook) turns
+                  |> List.mapi (fun index page -> if index = 1 then { page with Plotted = Some closed } else page)
+
+              let second = step model pages
+              let after = Expect.wantSome second.Notebook "the clocks moved: a change"
+              Expect.isNone after.Scene "the same redraft after the next page is refused too"
+
+              Expect.isFalse
+                  (after.Pending |> List.exists _.IsSceneOver)
+                  "the Resolver was told once that the scene is over: the note is not carried from page to page"
+
+              let prompt = model.Asked |> Seq.filter (fun (agent, _) -> agent = "scene") |> Seq.last |> snd
+
+              Expect.stringContains
+                  prompt
+                  "its question was: scene-question?"
+                  "and the plotter is told again what ended"
+          }
+
           test "a question that throws answers no, and a plotter that throws is a problem, not a crash" {
               let throwing: Pipeline.Plotter =
                   { Odds = fun _ _ _ _ -> failwith "connection refused"

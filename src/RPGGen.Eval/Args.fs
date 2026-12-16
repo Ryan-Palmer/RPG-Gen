@@ -95,9 +95,8 @@ let commands =
             "--no-worn-note", Switch
             "--no-chronicle", Switch
             "--notebook", Switch
-            "--fail-forward", Switch
             "--difficulty", Text ]
-          "[--seeds N] [--label L] [--no-worn-note] [--no-chronicle] [--notebook] [--fail-forward] [--difficulty gentle|normal|hard]"
+          "[--seeds N] [--label L] [--no-worn-note] [--no-chronicle] [--notebook] [--difficulty gentle|normal|hard]"
       spec [ "rescore" ] [ "<run>" ] [ out ] "[--out <file>]"
       spec [ "fight-orders-rescore" ] [ "<run>" ] [ out ] "[--out <file>]"
       spec [ "labelled-rescore" ] [ "<run>" ] [] ""

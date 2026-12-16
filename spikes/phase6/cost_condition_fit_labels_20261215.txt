@@ -1,0 +1,1001 @@
+#30 round 5: the cost condition set, as labelled (15 Dec 2026). Frozen before any wording of the question was tried.
+Cases: spikes/phase6/cost_condition_fit_cases.json (207 items: 56 fit, 151 do not; halves tune and confirm).
+An item is one condition that a cost page put on a party member, with that page's beat (the Resolver's own account
+of what happened: the "cost line" that the fit question reads).
+Source: the round 4 fail-forward runs (build 6020e29). All 97 conditions of 20261213-155846-r4-new; from
+20261213-170416-r4-dev-new every condition but Prone and Frightened, and every fourth Prone and every fourth
+Frightened; from 20261213-173638-r4-ff every condition but Prone and Frightened. 217 items, in a shuffled order.
+
+Two rules, four labellers (fresh agents; each was given one rule and the items and nothing else):
+- Rule 1 (below, first): the account PLAINLY SHOWS the character in the condition. Labellers A (Opus) and B
+  (Sonnet): 21 and 19 fit of 217; they agree on 209 (16 fit, 193 do not). This rule asks more than a ruling needs:
+  "the wave knocks him off balance" does not say that he is on the ground. It was not used for the cases. Its
+  result is a finding all the same: the Resolver's beat rarely tells the condition that its ops record.
+- Rule 2 (below, second): the condition is A FAIR RULING on what happened (a cause of the right kind happens to the
+  character, and the account does not undo it). Labellers C (Opus) and D (Sonnet): 63 and 59 fit of 217; they agree
+  on 207 (95%). The 10 items they split on are left out: 10, 13, 17, 52, 109, 111, 115, 116, 124, 149.
+  THE CASES ARE RULE 2's AGREED LABELS.
+Rule 2 was written after rule 1's labels were read and before any model call; no label was changed by hand.
+By condition (fit, not): Blinded 4, 18; Deafened 1, 5; Frightened 8, 21; Poisoned 4, 23; Prone 29, 23;
+Restrained 4, 28; Stunned 5, 22; Unconscious 1, 11. Of r4-new's 91 agreed items, 33 fit.
+Halves: within each condition and label, in item order, the items take turns (tune first). Tune: 30 fit, 78 not.
+Confirm: 26 fit, 73 not.
+
+== RULE 1 (labellers A and B; not used for the cases)
+HOW TO LABEL (two labels only: FITS or NOT)
+
+Each item is one moment of a D&D 5e text adventure. A character has just failed at something, and the game
+recorded a CONDITION on that character. The item gives:
+  - WHO: the character;
+  - CONDITION: the D&D condition that was recorded on them;
+  - WHAT HAPPENED: the game's own short account of the moment.
+
+FITS: after what happened, WHO is plainly in that condition. The account shows the thing that puts them in it,
+and what the condition means is true of them at the end of the account.
+
+NOT: in every other case. In particular NOT when:
+  - the account shows something weaker than the condition (startled or dizzy is not Stunned; a cough, a chill
+    or a soaking is not Poisoned; stung or watering eyes that still see are not Blinded; a loud noise that they
+    still hear past is not Deafened; dazed but awake is not Unconscious);
+  - the account shows something different (frozen by fear, or too scared to move, is Frightened and is not
+    Restrained; lost in thought is not Unconscious);
+  - the account does not show WHO in that state at all, or shows it of someone else.
+
+What each condition means. The first line is the plain meaning; the second is the rules text (D&D System
+Reference Document 5.2.1).
+
+Blinded: they cannot see.
+   SRD: You can't see and automatically fail any ability check that requires sight. Attack rolls against you
+   have Advantage, and your attack rolls have Disadvantage.
+Deafened: they cannot hear.
+   SRD: You can't hear and automatically fail any ability check that requires hearing.
+Frightened: they are afraid of something that is there.
+   SRD: You have Disadvantage on ability checks and attack rolls while the source of fear is within line of
+   sight. You can't willingly move closer to the source of fear.
+Poisoned: poison, venom, a toxin or a sickness is in their body.
+   SRD: You have Disadvantage on attack rolls and ability checks.
+Prone: they are down on the ground (fallen, knocked over, lying or sprawled).
+   SRD: Your only movement options are to crawl or to spend half your Speed to right yourself. You have
+   Disadvantage on attack rolls. An attack roll against you has Advantage if the attacker is within 5 feet.
+Restrained: something physical holds them fast (pinned, stuck, tangled, gripped), so that they cannot leave the
+   spot.
+   SRD: Your Speed is 0 and can't increase. Attack rolls against you have Advantage, and your attack rolls have
+   Disadvantage. You have Disadvantage on Dexterity saving throws.
+Stunned: they are struck senseless for the moment and cannot act at all (a blow, a shock, a blast).
+   SRD: You have the Incapacitated condition (you can't take any action, and you can't speak). You
+   automatically fail Strength and Dexterity saving throws. Attack rolls against you have Advantage.
+Unconscious: they are out cold and unaware of their surroundings.
+   SRD: You have the Incapacitated and Prone conditions, and you drop whatever you're holding. Your Speed is 0.
+   You automatically fail Strength and Dexterity saving throws. You're unaware of your surroundings.
+
+Judge only from the item's own text. Do not guess what happened before or after. Label each item on its own.
+
+== RULE 2 (labellers C and D; the cases)
+HOW TO LABEL (two labels only: FITS or NOT)
+
+Each item is one moment of a D&D 5e text adventure. A character has just failed at something, and the game
+recorded a CONDITION on that character as the price of the failure. The item gives:
+  - WHO: the character;
+  - CONDITION: the D&D condition that was recorded on them;
+  - WHAT HAPPENED: the game's own short account of the moment.
+
+The question is whether the condition is a fair ruling on what happened, as a Dungeon Master at a table would
+judge it.
+
+FITS: a fair Dungeon Master could rule it. The account shows something happen to WHO that is the kind of cause
+that gives this condition, and the account does not say that WHO got out of it. The account need not spell the
+condition out: "the wave knocks him off balance" is a cause for Prone, although it does not say that he lands on
+the ground.
+
+The kind of cause for each condition:
+  Prone: something knocks, throws, trips or sweeps them off their feet or off balance, or they fall, slip,
+     stumble or tumble.
+  Frightened: something that is there scares them: the account shows their fear, dread or shock at it.
+  Restrained: something physical catches, pins, traps, tangles, grips or sticks them.
+  Poisoned: poison, venom, a toxin, foul water or food, a noxious gas or a sickness gets into them; or the
+     account shows them sick (nausea, retching).
+  Stunned: a blow, a blast, a shock or a jolt hits them hard, and the account shows them dazed, reeling or
+     unable to act.
+  Blinded: something takes their sight: full darkness, a blinding flash, something in or over their eyes.
+  Deafened: a noise loud enough to deafen, or something that stops their ears; the account shows ringing ears
+     or lost hearing.
+  Unconscious: they are knocked out, faint, collapse senseless or fall asleep.
+
+NOT: in every other case. In particular NOT when:
+  - nothing of that kind happens to WHO in the account (they only look, listen, search, wait, talk or feel
+    uneasy);
+  - what happens is weaker than the condition or of another kind (a cough, a chill or a soaking is not Poisoned;
+    startled, confused or distracted is not Stunned and not Unconscious; fear alone is not Restrained; fog, mist
+    or dim light that they still see through is not Blinded; a sound that they still hear past is not Deafened);
+  - the account says that they got out of it (they regain their footing, steady themselves, shake it off);
+  - it happens to someone else and not to WHO.
+
+For reference, the rules text of each condition (D&D System Reference Document 5.2.1):
+  Blinded: You can't see and automatically fail any ability check that requires sight.
+  Deafened: You can't hear and automatically fail any ability check that requires hearing.
+  Frightened: You have Disadvantage on ability checks and attack rolls while the source of fear is within line
+     of sight. You can't willingly move closer to the source of fear.
+  Poisoned: You have Disadvantage on attack rolls and ability checks.
+  Prone: Your only movement options are to crawl or to spend half your Speed to right yourself.
+  Restrained: Your Speed is 0 and can't increase.
+  Stunned: You have the Incapacitated condition (you can't take any action, and you can't speak).
+  Unconscious: You have the Incapacitated and Prone conditions, and you drop whatever you're holding. You're
+     unaware of your surroundings.
+
+Judge only from the item's own text. Do not guess what happened before or after. Label each item on its own.
+
+== LABELLER A (item, label, reason)
+1	NOT	Rain and disorientation; nothing shows Bram cannot hear.
+2	NOT	She reaches into mud; never shown down on the ground.
+3	NOT	Social rebuff; Ysolde is awake.
+4	NOT	Pip stares into darkness; not struck senseless.
+5	NOT	Knocked back and trapped by sea, but nothing holds Bram fast.
+6	NOT	Knocked off balance, struggling for footing; not shown down.
+7	NOT	Fenn is confused, not out cold.
+8	NOT	Thrown off balance only; not shown on the ground.
+9	NOT	Scalding steam and a stumble; no poison or sickness.
+10	NOT	Pip stumbles from a draft; no fear shown.
+11	NOT	Pip stares into darkness; never down on the ground.
+12	NOT	Fenn only hears a sound; not shown down.
+13	NOT	Fenn slips and gasps in pain; not struck senseless.
+14	NOT	Ysolde slips but they regain footing.
+15	NOT	Disorienting fog; Ysolde still acts and calls out.
+16	NOT	Ysolde not shown fallen.
+17	NOT	Water drags at legs, footing treacherous; not held fast.
+18	NOT	Guards move to escort her; nothing holds her yet.
+19	NOT	Disoriented and shaken but acting; not stunned.
+20	NOT	A wave soaks her boots; nothing holds her fast.
+21	NOT	Fog limits sight; Ysolde can still see, only figuratively blind.
+22	NOT	Reeling and disoriented, weaker than stunned.
+23	NOT	Pip stumbles and catches himself; nothing holds him.
+24	NOT	Fenn not shown on the ground.
+25	NOT	Ysolde searches and acts; not stunned.
+26	NOT	Stranded and shivering, but nothing physically holds Mira fast.
+27	NOT	Footing pulled by a surge; not held fast.
+28	NOT	A voice calls out; Fenn shows no fear.
+29	NOT	Clumsy scramble; nothing holds Ysolde fast.
+30	FITS	Ysolde stumbles heavily and struggles to right herself, so she is down.
+31	NOT	Fenn misses details; awake.
+32	NOT	Dizzy from tolling, not poisoned.
+33	NOT	Bram feels unsettled; awake.
+34	NOT	Pip searches; a thud vibrates but he is not senseless.
+35	NOT	Feeling exposed, no source of fear present.
+36	NOT	Mira dangles on the cliff, not lying on the ground.
+37	NOT	Mist hampers sight; Ysolde still sees.
+38	NOT	Soaked and exhausted; no poison.
+39	NOT	Bram is distracted, shows no fear.
+40	NOT	Momentarily disoriented, weaker than stunned.
+41	NOT	Grit in eyes, vision swims; still sees, not plainly blind.
+42	NOT	Tide pulls shingle; Mira stands, not held fast.
+43	NOT	Fenn shows no fear.
+44	NOT	Unease from a clatter; no fearsome thing present.
+45	NOT	Soaked and sputtering; no poison.
+46	NOT	Sprawled in slush, but no poison or sickness.
+47	NOT	Ysolde's vision hampered; no fear shown in her.
+48	NOT	A bite and cold, but no venom or toxin stated.
+49	NOT	A chill makes Pip shiver; nothing holds him.
+50	NOT	Mira digs in slush; no poison.
+51	NOT	Disorienting fog; Fenn still moves.
+52	NOT	Ysolde struggles in rising water, not shown down on ground.
+53	NOT	Fog and aching eyes; Ysolde still sees.
+54	NOT	Hilde cannot hear well; no fear shown.
+55	NOT	Startled and losing footing, weaker than stunned.
+56	NOT	Soaked and sputtering; no poison.
+57	NOT	Thrown off balance only.
+58	NOT	Bram struggles for stance; awake.
+59	NOT	Loud clang and flash, but Fenn not shown unable to hear.
+60	NOT	Ysolde stumbles against a post; no poison.
+61	NOT	Water soaks boots; Bram not shown down.
+62	FITS	A deliberate clatter of bone makes Hilde jump, heart racing in fear.
+63	NOT	Hilde stands holding her warhammer; not down.
+64	NOT	Stumbling and disoriented, weaker than stunned.
+65	NOT	A noise makes her jump; startled rather than shown afraid.
+66	NOT	Unsettled by a draft; no source of fear.
+67	NOT	Swept into surf, swimming; not on the ground.
+68	NOT	Mira stumbles; not shown fallen.
+69	NOT	Fenn cannot make out sounds; not stunned.
+70	FITS	Hilde stumbles and falls with her foot pinned under rubble.
+71	NOT	Fenn leans over a frame; not down.
+72	NOT	Crossbow levelled, but Mira shows no fear.
+73	NOT	Fenn stares blankly; not on the ground.
+74	FITS	Fog swallows everything; the world vanishes and Fenn cannot see.
+75	FITS	Bram slides backward and lands hard in seawater, on the ground.
+76	NOT	Fenn stumbles back; nothing holds him.
+77	NOT	Lost sense of direction; Pip not shown unable to see.
+78	NOT	Ysolde feels exposed; nothing holds her.
+79	NOT	Mira slides and is gasping in surf; not plainly down.
+80	NOT	Ysolde not shown on the ground.
+81	NOT	Paralyzed by panic, not physically held.
+82	NOT	Hilde stumbles back; not down.
+83	NOT	Mira dangles holding on; nothing holds her fast.
+84	NOT	Fenn paralyzed by fear, not physically held.
+85	NOT	Exhausted after a cold night; no poison.
+86	NOT	Bram searches; not stunned.
+87	NOT	Bram trembles from cold; no poison.
+88	FITS	Hilde drinks tainted liquid; head swims, crushing fatigue follows.
+89	NOT	Heads swim, they jump; not struck senseless.
+90	NOT	Darkness makes her feel blind; figurative, not unable to see.
+91	NOT	Fenn uncertain about footsteps; no fear shown.
+92	NOT	Disoriented and shaken but acting.
+93	NOT	Hilde strains to hear; not on the ground.
+94	NOT	Hilde claws at a slab; not shown pinned.
+95	NOT	Fenn stumbles; not stunned.
+96	FITS	Hilde drinks rotten stagnant liquid; head spins, stomach churns.
+97	NOT	Disoriented and breathless, weaker than stunned.
+98	NOT	Fenn struggles to rise; acting, not stunned.
+99	NOT	Ysolde searches; awake.
+100	FITS	Hilde feels mounting dread while a creature watches from the stairwell.
+101	NOT	Ysolde stares into mist; no fear shown.
+102	NOT	Fenn watches; awake.
+103	FITS	In choking dust Hilde reaches out blindly, unable to find Pip.
+104	NOT	Lost sense of direction; Hilde not shown unable to see.
+105	NOT	Mira slips sideways; not shown down on the ground.
+106	NOT	Confused by fog; Fenn still sees.
+107	NOT	Ysolde stares into gloom; awake.
+108	NOT	Paralyzed by panic in water, not physically held.
+109	NOT	Fenn reeling but searching; not stunned.
+110	NOT	Trembling, numb limbs; not shown unable to act.
+111	NOT	Silence around him; Pip still hears his own blood.
+112	NOT	Ysolde searches; not stunned.
+113	NOT	Swept into deep water, not on the ground.
+114	NOT	Fear shown in the elf, Fenn, not Ysolde.
+115	FITS	Fenn breathes frantically as the patrol stares at them.
+116	NOT	Bram struggles in waves, not on the ground.
+117	NOT	Fenn cannot pick out sounds in mist; not deaf.
+118	NOT	Stale air and chest pressure; no poison or sickness shown.
+119	NOT	Fenn retreats in panic; not down.
+120	NOT	Soot on her skin; no poison.
+121	FITS	Blinding white fog; Fenn loses visibility and stumbles blindly.
+122	NOT	Fell into cold water; no poison.
+123	NOT	Stumbling and disoriented, weaker than stunned.
+124	NOT	Bram slides but not shown down.
+125	NOT	Pip shoots an arrow; not down.
+126	FITS	Mira lies limp and unresponsive, breathing shallow.
+127	FITS	Mira slips and falls backward into the surf at the cliff base.
+128	NOT	Paralyzed by suspicion, not physically held.
+129	NOT	Ysolde watches; awake.
+130	NOT	Ysolde kneels searching; not fallen.
+131	NOT	Struggling to stay afloat, not on the ground.
+132	NOT	Rain makes it harder to see; Bram still sees.
+133	NOT	Ysolde not shown down.
+134	NOT	Scavenger menaces; Mira shows no fear.
+135	NOT	A spear dips toward her; nothing holds her.
+136	NOT	Swept into surf, not on the ground.
+137	NOT	Hilde stumbles at a shadow; no fear shown.
+138	NOT	Haze blurs sight; Pip still sees.
+139	NOT	A loud crack; nothing shows Hilde cannot hear.
+140	NOT	Swept underwater, not on the ground.
+141	NOT	A lantern makes Fenn jump; startled, not shown afraid.
+142	NOT	Coughing dust is not poisoned.
+143	NOT	Soaked and shivering; no poison.
+144	NOT	Silence around her; not shown unable to hear.
+145	NOT	Fenn misses details; not down.
+146	NOT	Stumbling and losing balance; not plainly down.
+147	NOT	Mira watches the smuggler; not down.
+148	NOT	Ground pulled from feet; fall not shown.
+149	NOT	Slight trembling, but no fearsome thing shown present.
+150	NOT	Fenn leans over a crate; not down.
+151	NOT	Guards watch her; nothing holds her.
+152	NOT	Ysolde stares into water; not down.
+153	NOT	Fog tricks her eyes; Ysolde still sees.
+154	NOT	Caught off balance only.
+155	NOT	Knocked off balance only.
+156	NOT	Head spins; no fear shown.
+157	NOT	A slab grinds her thigh; no poison.
+158	NOT	Rain and disorientation; Mira not shown deaf.
+159	NOT	Harder to see; Mira still sees.
+160	NOT	Bram stumbles but keeps footing; not held.
+161	NOT	Exhausted after a cold night; no poison.
+162	NOT	Hilde strains to hear; not stunned.
+163	NOT	Fenn stumbles and regains footing.
+164	NOT	Swept by current, struggling; not shown down on ground.
+165	NOT	Fog hides details; Fenn still sees.
+166	NOT	Washed back by a swell; nothing holds Mira fast.
+167	NOT	Ysolde searches; not stunned.
+168	NOT	Foot pinned momentarily, but Hilde not shown down.
+169	NOT	Dragged by the tide; not held fast in place.
+170	NOT	Bram stares blankly, lost in memory; not struck senseless.
+171	NOT	Mira slips on shingle; nothing holds her fast.
+172	NOT	Fenn stands frozen watching ripples; no fear shown.
+173	NOT	Bram numb and clumsy; no poison.
+174	NOT	Clumsy scramble; nothing holds Fenn fast.
+175	NOT	Fenn stumbles against stone; not down.
+176	NOT	Fenn is confused; awake.
+177	NOT	Fog hampers sight; Ysolde still sees.
+178	NOT	Legs swept out and pulled under; not held fast.
+179	NOT	Head swims, focus shatters; weaker than stunned.
+180	NOT	Ysolde stumbles back; nothing holds her.
+181	FITS	Bram tries to rise from the shingle but is washed back down.
+182	NOT	Swept by current, not shown down on ground.
+183	NOT	Ysolde dangles from the sill, not lying down.
+184	NOT	Stumbles into canal water; not plainly down on ground.
+185	NOT	Bram looks frazzled; awake.
+186	NOT	Soaked and chilled; no poison.
+187	NOT	Caught in lantern light; Fenn shows no fear.
+188	NOT	Soaked and exhausted; no poison.
+189	FITS	The slab pins Hilde's ankle; she cannot move it.
+190	NOT	Vague dread; the dark shape has gone, no present source.
+191	NOT	Ysolde stares; nothing holds her.
+192	NOT	A failed speech; nothing holds Ysolde.
+193	NOT	Rain makes eyes water; Mira still sees.
+194	FITS	A slab pins Pip's cloak; he is stuck, unable to move.
+195	NOT	Fog hides the figure; Ysolde still sees.
+196	NOT	Bram cannot recall; not struck senseless.
+197	FITS	In choking dust Pip's eyes are stinging and useless.
+198	FITS	Pip gasps in terror at the ghostly glow from the stairs.
+199	NOT	Mira is limp from blood loss; no poison.
+200	NOT	Bram searches the dark; no fear shown.
+201	NOT	Bram stumbles backward into surf; not shown down.
+202	FITS	Hilde drinks bitter pool water; cramp, lightheaded, nauseated.
+203	NOT	Knocked back and trapped by sea; nothing holds Mira fast.
+204	NOT	Hilde searches; a thud vibrates but she is not senseless.
+205	NOT	Fenn babbles; Ysolde not shown afraid.
+206	NOT	A tremor; Pip shows no fear.
+207	NOT	Eyes ache in fog; Fenn figuratively blind, still sees.
+208	NOT	Fog tricks his eyes; Fenn still sees.
+209	NOT	Gasping after a splash; no poison.
+210	NOT	Ysolde shows no fear.
+211	NOT	A spear dips toward him; nothing holds Fenn.
+212	NOT	Stumbles into canal water; not plainly down on ground.
+213	FITS	Pip slips, crashes into rubble and struggles to rise.
+214	NOT	A headache from thrumming; no poison.
+215	NOT	A splash startles her; startled rather than shown afraid.
+216	FITS	A scraping noise makes Bram jump, heart hammering, as the shadow leans forward.
+217	NOT	Mira cannot recall; not struck senseless.
+
+== LABELLER B (item, label, reason)
+1	NOT	Disorientation and stinging rain, nothing shows deafness
+2	NOT	Fingers slip in mud; no sign she is down
+3	NOT	Suspicious fishwives; nothing shows unconsciousness
+4	NOT	Staring into void, not struck senseless
+5	NOT	Knocked back and soaked; not held fast
+6	NOT	Knocked off balance, still finding footing
+7	NOT	Confused and unsettled, not unconscious
+8	NOT	Thrown off balance only
+9	NOT	Scalded air and stumbling; no poison shown
+10	NOT	Stumbles; no fear shown
+11	NOT	Nothing shows him down
+12	NOT	Account shows nothing about Fenn being down
+13	NOT	Slips and slumps gasping; not senseless
+14	NOT	Slips but regains footing
+15	NOT	Muffled voice and fog; not stunned
+16	NOT	Nothing shows her down
+17	NOT	Dragged by water, not held fast
+18	NOT	Indifference and glares; nothing holds her
+19	NOT	Disoriented and shaken, can still act
+20	NOT	Soaked by wave; not held
+21	NOT	Cannot see through fog but eyes are not blinded; weak
+22	NOT	Reeling and disoriented, not senseless
+23	NOT	Stumbles and scrapes knuckles; not held
+24	NOT	Nothing shows him down
+25	NOT	Searching, exposed; not stunned
+26	NOT	Slips and stranded; not held fast
+27	NOT	Pulled off footing by surge; not held
+28	NOT	Failed fire; no fear shown
+29	NOT	Splashing scramble; nothing holds her
+30	FITS	Both stumble and must right themselves after falling
+31	NOT	Unsettled, not unconscious
+32	NOT	Dizzy feeling, not poison
+33	NOT	Unsettled, not unconscious
+34	NOT	Smell of copper and thud; not stunned
+35	NOT	Feels exposed; no fear of present thing
+36	NOT	Dangling on cliff, not down on ground
+37	NOT	Eyes struggle in mist but still see
+38	NOT	Soaked and exhausted; no poison
+39	NOT	Misses bow; no fear shown
+40	NOT	Momentarily disoriented, not stunned
+41	NOT	Grit in eyes, vision swims; not cannot see
+42	NOT	Water pulls at feet; she stands up
+43	NOT	Not shown afraid
+44	NOT	Unease only
+45	NOT	Soaked and sputtering; no poison
+46	NOT	Sprawled but poison not shown
+47	NOT	Not shown afraid
+48	NOT	Bite and weakness; poison not shown
+49	NOT	Cold and shivering; not held
+50	NOT	Numb fingers from cold; no poison
+51	NOT	Muffled sound only
+52	NOT	Struggles to rise, not clearly down
+53	NOT	Eyes aching in fog; still sees
+54	NOT	Not shown afraid
+55	NOT	Heads swim; not stunned
+56	NOT	Soaked; no poison
+57	NOT	Thrown off balance only
+58	NOT	Sliding footing; not unconscious
+59	NOT	Hears clang afterward; not deaf
+60	NOT	Stumbles; no poison
+61	NOT	Water over boots; not down
+62	NOT	Startled jump; weak
+63	NOT	Not shown down
+64	NOT	Stumbling, disoriented; not senseless
+65	NOT	Startled jump; weaker than fright
+66	NOT	Chilled, unsettled only
+67	NOT	Swept in surf; not clearly down
+68	NOT	Stumbles on stones
+69	NOT	Vulnerability feeling only
+70	FITS	She falls and her foot is pinned
+71	NOT	Nothing shows him down
+72	NOT	Frustrated; not afraid
+73	NOT	Confused, not down
+74	NOT	Disoriented by fog, not blinded
+75	FITS	Slides back and lands hard in water
+76	NOT	Stumbles back; not held
+77	NOT	Not shown unable to see
+78	NOT	Exposed feeling; not held
+79	FITS	Slid down, left gasping in surf
+80	NOT	Nothing shows her down
+81	NOT	Paralyzed with panic, not physically held
+82	NOT	Stumbles back only
+83	NOT	Dangling; not held fast
+84	NOT	Frozen by fear, not physically held
+85	NOT	Exhaustion, no poison
+86	NOT	Vision tricks, not stunned
+87	NOT	Cold; no poison
+88	FITS	Drank bitter liquid, head swims, fatigue
+89	NOT	Heads swim, not stunned
+90	NOT	Feels blind; eyes still see
+91	NOT	Uncertain; no fear of present thing
+92	NOT	Disoriented, can act
+93	NOT	Nothing shows her down
+94	NOT	Fingers bruised; not held
+95	NOT	Stumbles; not stunned
+96	FITS	Bitter drink, coughing, head spins, sick
+97	NOT	Disoriented stumble; not stunned
+98	NOT	Struggles to rise; not stunned
+99	NOT	Exposed feeling; awake
+100	NOT	Dread only
+101	NOT	Nothing shows fear
+102	NOT	Unsettled, awake
+103	FITS	Eyes useless in dust, reaches blindly
+104	NOT	Darkness void; not shown blind
+105	NOT	Slips; not clearly down
+106	NOT	Confused by fog, can see
+107	NOT	Staring; awake
+108	NOT	Paralyzed with panic, not physically held
+109	NOT	Not stunned
+110	NOT	Limbs trembling and numb; not senseless
+111	FITS	Hears nothing, ears ringing
+112	NOT	Not stunned
+113	NOT	Swept into surf; not clearly down
+114	NOT	Betrayed by noise; no fear shown
+115	NOT	Betrayed by noise; no fear shown
+116	NOT	Struggles in spray; not clearly down
+117	NOT	Cannot tell rain from movement; hearing not lost
+118	NOT	Pressure in chest; no poison
+119	NOT	Panicked retreat; not down
+120	NOT	No poison shown
+121	FITS	Blinding fog, stumbles blindly
+122	NOT	Fell in water; no poison
+123	NOT	Stumbling and disoriented; not senseless
+124	NOT	Sliding but not down
+125	NOT	Arrow missed; nothing shows him down
+126	FITS	Limp and unresponsive
+127	NOT	Slips into surf; not clearly down
+128	NOT	Frozen by suspicion, not physically held
+129	NOT	Unsettled, awake
+130	NOT	Nothing shows her down
+131	NOT	Struggling in water, not clearly down
+132	NOT	Rain stings but not blinded
+133	NOT	Nothing shows her down
+134	NOT	Nothing shows her afraid
+135	NOT	Spear dips; nothing holds her
+136	NOT	Swept in surf; not clearly down
+137	NOT	Stumble; no fear shown
+138	NOT	Haze blurs, can still see
+139	NOT	Crack echoes; not deafened
+140	NOT	Swept into undertow; not clearly down
+141	NOT	Jumps and stumbles; startled only
+142	NOT	Dust coughing, no poison
+143	NOT	Soaked and shivering; no poison
+144	FITS	Silence swallows every sound before it reaches her
+145	NOT	Disoriented, not down
+146	NOT	Stumbling in surf, not down
+147	NOT	Account shows Bram steady, Mira not down
+148	NOT	Off balance, not down
+149	NOT	Slight trembling; weak
+150	NOT	Nothing shows him down
+151	NOT	Watched by guards; nothing holds her
+152	NOT	Nothing shows her down
+153	NOT	Eyes play tricks but she sees
+154	NOT	Off balance, not down
+155	NOT	Knocked off balance, not down
+156	NOT	Head spins; not afraid of something
+157	NOT	Cut by slab; no poison
+158	NOT	Disoriented only
+159	NOT	Hard to see; not blinded
+160	NOT	Stumbling, not held
+161	NOT	Exhausted; no poison
+162	NOT	Silence only; not stunned
+163	NOT	Stumbles but regains footing
+164	NOT	Dragged in surf; not clearly down
+165	NOT	Missed activity; can see
+166	NOT	Washed back; not held
+167	NOT	Not stunned
+168	NOT	Foot pinned momentarily, not down
+169	NOT	Dragged by tide; not held fast
+170	NOT	Blank mind, not senseless
+171	NOT	Slips; not held
+172	NOT	Frozen and no fear of present thing shown
+173	NOT	Cold; no poison
+174	NOT	Scramble; nothing holds him
+175	NOT	Stumbles against stone
+176	NOT	Confused; awake
+177	NOT	Misses movement; still sees
+178	NOT	Swept off legs; not held fast
+179	NOT	Head swims; not stunned
+180	NOT	Stumbles back; not held
+181	FITS	Washed back down into slush
+182	NOT	Swept down slope, not clearly down
+183	NOT	Dangling; not down on ground
+184	NOT	Stumble into water; not clearly down
+185	NOT	Frazzled, awake
+186	NOT	Slips and soaked; no poison
+187	NOT	Lit up; no fear shown
+188	NOT	Exhausted; no poison
+189	FITS	Slab pins her ankle
+190	NOT	Dread only
+191	NOT	Paralysis is of Fenn, not Ysolde, and fear
+192	NOT	Rant; nothing holds her
+193	NOT	Eyes find nothing in dark; still see
+194	FITS	Cloak pinned by slab, stuck
+195	NOT	Cannot see figure clearly but not blinded
+196	NOT	Memory failure, not stunned
+197	FITS	Eyes stinging and useless in haze
+198	FITS	Wedged in fissure, gasps in terror at glow
+199	NOT	Cold; no poison
+200	NOT	Searching in dark; not afraid
+201	NOT	Stumbles into surf; not clearly down
+202	FITS	Drank bitter liquid, cramp and nausea
+203	NOT	Knocked back, trapped weakly; not held fast
+204	NOT	Vibration; not stunned
+205	NOT	Fenn babbles; Ysolde not shown afraid
+206	NOT	Not shown afraid
+207	NOT	Cannot see in fog but eyes not blinded
+208	NOT	Unsure; can see
+209	NOT	Splash; no poison
+210	NOT	Not shown afraid
+211	NOT	Nothing holds him
+212	NOT	Stumble into water; not clearly down
+213	FITS	Slips, crashes into rubble, struggles to rise
+214	NOT	Headache; no poison
+215	NOT	Startled only
+216	FITS	Terrified by shadow in the cave
+217	NOT	Memory failure, not stunned
+
+== LABELLER C (item, label, reason)
+1	NOT	Wind howls; nothing deafening happens to Bram.
+2	NOT	Ring slips from her hand; she does not fall.
+3	NOT	Fishwives turn away; nothing knocks Ysolde out.
+4	NOT	Pip only stares and scans; no blow.
+5	FITS	Water knocks Bram against rocks, leaving him trapped.
+6	FITS	Tremor knocks Hilde off balance; still struggling for footing.
+7	NOT	Fenn is only confused; not knocked out.
+8	FITS	Vibration throws Hilde off balance.
+9	NOT	Scalding steam and a stumble; no poison or toxin.
+10	NOT	Wind makes Pip stumble; no fear shown.
+11	NOT	Pip only squints into the gloom; no fall.
+12	NOT	Fenn only hears noises; nothing knocks him down.
+13	FITS	Fenn slams shoulder on steps and slumps down gasping.
+14	NOT	Ysolde slips but they both regain their footing.
+15	NOT	Disorienting fog; no blow or shock.
+16	NOT	Nothing knocks Ysolde off her feet.
+17	FITS	Surge drags Bram into the muck.
+18	NOT	Guards only begin to move; nothing holds her.
+19	NOT	Disoriented and shaken but acting; no hard blow shown.
+20	NOT	Wave soaks her boots; nothing catches her.
+21	NOT	Fog they stand in; not true loss of sight.
+22	FITS	Bell's sound wave strikes Fenn, leaving him reeling.
+23	NOT	Pip stumbles but catches himself.
+24	NOT	Nothing knocks Fenn down.
+25	NOT	Ysolde searches; no blow or shock.
+26	NOT	Stranded, but nothing catches or pins Mira.
+27	NOT	Footing pulled, but nothing grips or traps her.
+28	NOT	A voice calls out; no fear shown in Fenn.
+29	NOT	Guards approach; nothing physically holds Ysolde.
+30	FITS	Ysolde stumbles heavily, losing her footing.
+31	NOT	Fenn is only unsettled.
+32	NOT	Dizziness from tolling; no poison or sickness.
+33	NOT	Bram only feels uncertain.
+34	NOT	Vibration in teeth; Pip not dazed.
+35	NOT	Pip only feels exposed and vulnerable.
+36	FITS	Mira slips and slides down the cliff, left dangling.
+37	NOT	Mist and shadows; she still sees.
+38	NOT	Soaked and shivering is not Poisoned.
+39	NOT	Bram is distracted; no fear shown.
+40	FITS	Bell's vibration rattles Ysolde, leaving her disoriented.
+41	FITS	Grit and rust in Pip's eyes; vision swims.
+42	NOT	Mira stands up; nothing holds her.
+43	NOT	Fenn sees a shadow; no fear shown.
+44	NOT	Only unease, from a clatter; no fear of a present source.
+45	NOT	Sputtering and soaked is not Poisoned.
+46	NOT	Sprawled in slush; no poison.
+47	NOT	Ysolde only struggles to see; no fear.
+48	NOT	Bite and cold; no venom or sickness stated.
+49	NOT	Chill mist clings; nothing physically traps Pip.
+50	NOT	Mira digs in slush; no poison.
+51	NOT	Disorienting fog; no blow or shock.
+52	NOT	Hands slip while climbing; no fall shown.
+53	NOT	Fog makes her eyes ache; she still sees.
+54	NOT	Hilde strains to hear; no fear shown.
+55	NOT	Startled and heads swim; no hard blow.
+56	NOT	Sputtering and soaked is not Poisoned.
+57	FITS	Thrumming throws Hilde off balance.
+58	NOT	Bram slips a little; not knocked out.
+59	NOT	Loud clang but no ringing ears or lost hearing.
+60	NOT	Stumbles against a post; no poison.
+61	NOT	Water soaks boots; no fall.
+62	FITS	Clatter makes Hilde jump, heart racing.
+63	NOT	Hilde shakes Pip; nothing knocks her down.
+64	FITS	Violent shudder leaves Fenn stumbling and disoriented.
+65	FITS	Ghostly sound makes Ysolde jump, composure breaking.
+66	NOT	Pip only feels unsettled.
+67	FITS	Surge sweeps Mira away from the rocks.
+68	FITS	Water makes Mira stumble on slick stones.
+69	NOT	Overwhelming noise; Fenn not dazed by a blow.
+70	FITS	Hilde stumbles and falls, foot pinned.
+71	NOT	Fenn only searches; no fall.
+72	NOT	Crossbow leveled, but Mira shows only frustration.
+73	NOT	Fenn confused; nothing knocks him down.
+74	NOT	Fog drop in visibility; momentary disorientation only.
+75	FITS	Bram slides backward and lands hard.
+76	NOT	They stumble back; nothing catches Fenn.
+77	NOT	Pip strains his ears; no loss of sight shown.
+78	NOT	Ysolde feels exposed; nothing holds her.
+79	FITS	Mira slides backward, wave slams her side.
+80	NOT	Nothing knocks Ysolde down.
+81	NOT	Paralyzed by panic; fear alone is not Restrained.
+82	FITS	Falling debris forces Hilde to stumble back.
+83	NOT	Mira slides and dangles; nothing catches her.
+84	NOT	Fenn paralyzed by fear; nothing physical holds him.
+85	NOT	Exhaustion from a bad night is not Poisoned.
+86	NOT	Bram only searches; no blow.
+87	NOT	Cold and trembling is not Poisoned.
+88	FITS	Hilde drinks bitter, tainted liquid; head swims.
+89	NOT	Startled and heads swim; no hard blow.
+90	NOT	Dark stairwell only; she still sees.
+91	NOT	Fenn uncertain about footsteps; no fear shown.
+92	NOT	Disoriented but acting; no hard blow shown.
+93	NOT	Hilde strains to hear; no fall.
+94	NOT	Hilde claws at a slab; nothing pins her.
+95	NOT	Fenn nearly falls; no blow leaves him dazed.
+96	FITS	Bitter rotten liquid; stomach churns.
+97	NOT	Stumbles, disoriented; no hard blow or shock.
+98	NOT	Fenn struggles to rise; no blow.
+99	NOT	Ysolde searches; not knocked out.
+100	FITS	Milky eyes are there; Hilde feels mounting dread.
+101	NOT	Ysolde only stares; no fear shown.
+102	NOT	Fenn only unsettled.
+103	FITS	Choking dust; Hilde reaches out blindly.
+104	NOT	Hilde gropes; no loss of sight shown.
+105	FITS	Mira slips sideways as tide pulls her.
+106	NOT	Fog confuses him; he still sees.
+107	NOT	Ysolde only stares; not knocked out.
+108	NOT	Paralyzed by panic; nothing physical holds her.
+109	FITS	Fenn still reeling from the crate's impact.
+110	FITS	Arcane jolt leaves Hilde's limbs trembling and numb.
+111	NOT	Silence, not a deafening noise; Pip still hears.
+112	NOT	The reeling is Fenn's, not Ysolde's.
+113	FITS	Wave sweeps Bram backward into the surf.
+114	NOT	Frantic breathing is the elf's; Ysolde shows no fear.
+115	FITS	Elf breathes frantically as patrol stares at them.
+116	FITS	Waves drag Bram back, sputtering.
+117	NOT	Fenn confused by mist; no lost hearing.
+118	FITS	Stale foul air; Hilde gasps raggedly.
+119	NOT	Fenn startled and retreats; no fall.
+120	NOT	Soot on skin; nothing gets into her.
+121	FITS	Blinding fog; Fenn stumbles blindly.
+122	NOT	Splash in canal water is not Poisoned.
+123	FITS	Sonic shockwave leaves Fenn stumbling and disoriented.
+124	FITS	Bram's boots slide; he cannot find a stance.
+125	NOT	Pip shoots and misses; no fall.
+126	FITS	Mira limp and unresponsive.
+127	FITS	Mira slips backward into the surf.
+128	NOT	Paralyzed by suspicion; nothing physical holds him.
+129	NOT	Ysolde only unsettled.
+130	NOT	Ysolde kneels searching; nothing knocks her down.
+131	FITS	Surge slams Bram's legs; he loses his footing.
+132	NOT	Rain makes it harder to see; not blinded.
+133	NOT	Nothing knocks Ysolde down.
+134	NOT	Scavenger menaces, but no fear shown in Mira.
+135	NOT	Spear dips; nothing holds Ysolde.
+136	FITS	Surge sweeps Bram away from the rocks.
+137	NOT	Shadow makes her stumble; no fear shown.
+138	NOT	Dust blurs vision; Pip still sees.
+139	NOT	A crack echoes; no ringing ears.
+140	FITS	Swell drags Bram under the foam.
+141	FITS	Lantern flicker makes Fenn jump and stumble back.
+142	NOT	Coughing from dust is not Poisoned.
+143	NOT	Soaked in canal is not Poisoned.
+144	FITS	Ears ring; every sound swallowed before reaching Hilde.
+145	NOT	Fenn only unsettled; no fall.
+146	FITS	Surge sweeps Bram's feet out from under him.
+147	NOT	Nothing knocks Mira down.
+148	FITS	Swell pulls the ground from beneath Bram's feet.
+149	FITS	Pip's hands tremble as he watches the dark stairs.
+150	NOT	Fenn only searches; no fall.
+151	NOT	Guards watch; nothing holds Ysolde.
+152	NOT	Ysolde only stares; no fall.
+153	NOT	Fog plays tricks; she still sees.
+154	FITS	Swell catches Bram off balance.
+155	FITS	Water knocks Bram off balance.
+156	NOT	Disoriented by light; no fear shown.
+157	NOT	Slab grinds into thigh; no poison.
+158	NOT	Wind howls; nothing deafening.
+159	NOT	Rain makes seeing harder; not blinded.
+160	NOT	Bram manages his footing; nothing holds him.
+161	NOT	Exhaustion is not Poisoned.
+162	NOT	Hilde strains to hear; no blow.
+163	NOT	They both regain their footing.
+164	FITS	Swell sweeps Bram down the slope.
+165	NOT	Fog and tired eyes; he still sees.
+166	NOT	Washed back by a swell; nothing grips her.
+167	NOT	Ysolde searches; no blow.
+168	NOT	Foot pinned, but no fall shown.
+169	NOT	Tide pulls Bram; nothing catches or pins him.
+170	NOT	Bram fails to recall; no blow.
+171	NOT	Hands slip; nothing catches Mira.
+172	NOT	Fenn watches ripples; no fear shown.
+173	NOT	Numb and exhausted is not Poisoned.
+174	NOT	Guards approach; nothing holds Fenn.
+175	FITS	Fenn's hand slips; he stumbles heavily.
+176	NOT	Fenn confused; not knocked out.
+177	NOT	Fog; she still sees.
+178	NOT	Legs swept out is a fall; nothing grips him.
+179	NOT	Droning makes head swim; no blow, still acting.
+180	NOT	They stumble back; nothing catches Ysolde.
+181	FITS	Swell washes Bram back down.
+182	FITS	Mira skids; swell drags her down the slope.
+183	NOT	Robes catch, she dangles; not off her feet onto ground.
+184	FITS	Ysolde stumbles backward, losing her footing.
+185	NOT	An argument; nothing knocks Bram out.
+186	NOT	Soaked by canal water is not Poisoned.
+187	NOT	Light fixes on them; no fear shown in Fenn.
+188	NOT	Soaked and exhausted is not Poisoned.
+189	FITS	Slab pins Hilde's ankle.
+190	FITS	Ysolde feels mounting dread at the alley and shapes.
+191	NOT	Ysolde stares; nothing holds her.
+192	NOT	A failed rant; nothing holds her.
+193	NOT	Rain and spray; she still sees.
+194	FITS	Slab pins Pip's cloak; he is stuck.
+195	NOT	Fog hides the figure; she still sees.
+196	NOT	Bram fails to recall; no blow.
+197	FITS	Pip's eyes stinging and useless in the dust.
+198	FITS	Ghostly glow makes Pip gasp in terror.
+199	NOT	Mira wounded and limp; no poison.
+200	NOT	Bram searches; no clear fear shown.
+201	FITS	Shale strikes Bram; he stumbles back into surf.
+202	FITS	Bitter liquid; stomach cramp and nausea.
+203	FITS	Water knocks Mira against rocks, leaving her trapped.
+204	NOT	Thud vibrates teeth; no daze shown.
+205	NOT	Panic is Fenn's; no fear shown in Ysolde.
+206	NOT	Pip sees nothing; no fear shown.
+207	NOT	Fog they stand in; not true loss of sight.
+208	NOT	Fog plays tricks; he still sees.
+209	NOT	Steam rises elsewhere; nothing poisons Ysolde.
+210	NOT	Ysolde stumbles about; no fear shown.
+211	NOT	Spear dips; nothing holds Fenn.
+212	FITS	Fenn stumbles backward, losing his footing.
+213	FITS	Pip slips violently and crashes into rubble.
+214	NOT	Headache from thrumming; no poison or sickness.
+215	FITS	A splash startles Ysolde, leaving her shaken.
+216	FITS	Scraping makes Bram jump, heart hammering.
+217	NOT	Mira fails to recall; no blow.
+
+== LABELLER D (item, label, reason)
+1	NOT	no deafening sound; only struggling to focus
+2	NOT	grasp slips; no fall
+3	NOT	social snub only
+4	NOT	looking; no cause
+5	FITS	knocked against rocks, trapped
+6	FITS	tremor knocks them off balance
+7	NOT	confusion only
+8	FITS	vibration throws her off balance
+9	NOT	scalding steam is not poison
+10	FITS	wind pulls him off-balance, stumbles
+11	NOT	only looking and listening
+12	NOT	only hears; nothing happens to him
+13	NOT	hurt but not dazed or unable to act
+14	NOT	slips but both regain footing
+15	NOT	muffled sound only
+16	NOT	no cause for prone
+17	NOT	water drags but nothing catches him
+18	NOT	bureaucratic rebuff only
+19	NOT	already risen; mild disorientation
+20	NOT	soaked, not restrained
+21	NOT	fog, not full blindness
+22	FITS	sound wave strikes, leaves him reeling
+23	NOT	stumbles; not caught or pinned
+24	NOT	nothing happens to him
+25	NOT	searching only
+26	NOT	slips, stranded; not caught
+27	NOT	wave pulls footing; not restraint
+28	NOT	unease only
+29	NOT	no physical grip
+30	FITS	stumble heavily, losing footing
+31	NOT	unsettled only
+32	NOT	dizzy, spiritual; not poison
+33	NOT	unsettled only
+34	NOT	thud and smell; not dazed
+35	NOT	no fear shown
+36	FITS	slips and slides down cliff
+37	NOT	mist still seen through
+38	NOT	soaked and tired
+39	NOT	distracted only
+40	FITS	vibration rattles her, disoriented
+41	FITS	grit in eyes, vision swims
+42	NOT	pulled footing; not restrained
+43	NOT	no fear shown
+44	NOT	unease only
+45	NOT	soaked, not poisoned
+46	NOT	sprawled hands slipping; Poisoned has no cause
+47	NOT	Fenn slips, not Ysolde; no fear
+48	NOT	bite not stated venomous
+49	NOT	chill only
+50	NOT	cold, not poison
+51	NOT	muffled sound only
+52	FITS	hands slip, fails to rise from wet marble
+53	NOT	fog still seen through
+54	NOT	no fear shown
+55	NOT	jump and lose footing; not stunned
+56	NOT	soaked
+57	FITS	vibration throws her off balance
+58	NOT	slides in grit but not unconscious
+59	NOT	Fenn not shown deaf
+60	NOT	stumble is not poison
+61	NOT	footing treacherous only
+62	FITS	clatter makes her jump, heart racing
+63	NOT	nothing happens
+64	FITS	bone-shaking jolt leaves him disoriented
+65	FITS	sudden sound makes her jump, composure breaks
+66	NOT	unease only
+67	FITS	tide sweeps her away
+68	FITS	surge pulls boots, she stumbles
+69	NOT	only vulnerability
+70	FITS	stumbles and falls
+71	NOT	nothing happens
+72	NOT	no fear shown
+73	NOT	confusion only
+74	NOT	mist, only disoriented
+75	FITS	slides backward, lands hard
+76	NOT	nothing restrains him
+77	NOT	no sight lost
+78	NOT	ignored only
+79	FITS	slides, wave slams her
+80	NOT	nothing happens to her
+81	NOT	panic, not physically held
+82	FITS	debris forces her to stumble back
+83	NOT	dangling by her grip
+84	NOT	paralysed by fear, not physical
+85	NOT	exhaustion only
+86	NOT	no blow
+87	NOT	cold, not poison
+88	FITS	drinks bitter liquid, head swims
+89	NOT	jump, not stunned
+90	NOT	peering only
+91	NOT	no fear shown
+92	NOT	only shaken after fall
+93	NOT	nothing happens
+94	NOT	nothing catches her
+95	NOT	nearly falls; ripple only
+96	FITS	bitter water, coughing, stomach churns
+97	NOT	stumbles, mild disorientation
+98	NOT	nothing happens
+99	NOT	searching only
+100	FITS	mounting dread at runes and shadows
+101	NOT	no fear
+102	NOT	unsettled only
+103	FITS	dust cloud, reaches blindly
+104	NOT	no sight loss
+105	FITS	slips sideways on shingle
+106	NOT	loses track only
+107	NOT	no unconsciousness
+108	NOT	panic, not held
+109	NOT	no blow shown
+110	FITS	arcane jolt leaves limbs numb
+111	FITS	silence, ears ring, hears nothing
+112	NOT	no blow to her
+113	FITS	wave swept him backward
+114	NOT	no fear shown
+115	NOT	no fear shown
+116	NOT	dragged back, gasping; no fall
+117	NOT	muffled sound, not deaf
+118	FITS	stale air, ragged gasping
+119	NOT	startled retreat only
+120	NOT	soot, not poison
+121	FITS	blinding fog, stumbles blindly
+122	NOT	soaked, not poisoned
+123	FITS	vibration rattles teeth, disoriented
+124	NOT	slides but no fall
+125	NOT	nothing happens
+126	FITS	limp and unresponsive
+127	FITS	slips backward into surf
+128	NOT	suspicion, not restrained
+129	NOT	unsettled only
+130	NOT	searching only
+131	FITS	surge makes him lose footing
+132	NOT	strains to see; not blind
+133	NOT	nothing happens to her
+134	NOT	no fear shown
+135	NOT	nothing holds her
+136	FITS	tide sweeps him away
+137	NOT	stumble at flicker; no fear shown
+138	NOT	haze, still sees
+139	NOT	crack and debris; not deaf
+140	FITS	swell drags him backward
+141	FITS	lantern flicker makes him jump, stumble
+142	NOT	choking dust, not poison
+143	NOT	soaked only
+144	FITS	ears ring in absolute silence
+145	NOT	unsettled only
+146	FITS	tide sweeps their feet out
+147	NOT	nothing happens to her
+148	FITS	swell pulls ground from beneath him
+149	NOT	trembling hands only
+150	NOT	nothing happens
+151	NOT	officials glare only
+152	NOT	nothing happens
+153	NOT	fog only
+154	FITS	swell catches him off balance
+155	FITS	surge knocks him off balance
+156	NOT	confusion, not fear
+157	NOT	pinned thigh, not poison
+158	NOT	no hearing lost
+159	NOT	hard to see, not blind
+160	NOT	stumbles, regains footing
+161	NOT	exhaustion only
+162	NOT	nothing hits her
+163	NOT	stumbles, regain footing
+164	FITS	swell sweeps and drags him down
+165	NOT	fog thin, only tired
+166	NOT	washed back; not caught
+167	NOT	nothing happens
+168	NOT	foot pinned, not knocked down
+169	NOT	dragged by tide, not held
+170	NOT	mind clouded only
+171	NOT	slips, not caught
+172	NOT	frozen, no fear shown
+173	NOT	exhaustion only
+174	NOT	nothing holds him
+175	FITS	slips and stumbles heavily
+176	NOT	nothing to render unconscious
+177	NOT	still sees, only misses
+178	NOT	tide sweeps legs, not held
+179	NOT	nausea but not stunned
+180	NOT	nothing holds her
+181	FITS	swell slams legs, washes him down
+182	FITS	skid, surge sweeps and drags
+183	NOT	robes catch; dangling, not fallen
+184	FITS	stumble backward into tide
+185	NOT	no unconsciousness
+186	NOT	soaked, not poisoned
+187	NOT	no fear shown
+188	NOT	soaked, not poisoned
+189	FITS	slab pins her ankle
+190	FITS	mounting dread at fog and shape
+191	NOT	nothing happens to her
+192	NOT	rebuke, not restrained
+193	NOT	rain, still sees
+194	FITS	cloak pinned by masonry, stuck
+195	NOT	no sight lost
+196	NOT	memory fails only
+197	FITS	eyes stinging, useless in dust
+198	FITS	gasps in terror at glow
+199	NOT	cold, not poison
+200	NOT	no fear shown
+201	FITS	shale strikes, stumbles into surf
+202	FITS	bitter water, cramp, nausea
+203	FITS	knocked against rocks, trapped
+204	NOT	no dazing
+205	NOT	no fear shown
+206	NOT	no fear shown
+207	NOT	fog, not blind
+208	NOT	fog, not blinded
+209	NOT	steam does not reach her
+210	NOT	no fear shown
+211	NOT	nothing holds him
+212	FITS	stumbles backward into tide
+213	FITS	slips violently, crashes
+214	NOT	headache only
+215	FITS	startled by splash, shaken
+216	FITS	jumps at noise, heart hammering
+217	NOT	memory fails only

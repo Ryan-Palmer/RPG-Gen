@@ -1,0 +1,175 @@
+#30 fail forward round 5: the hand reads (16 Dec 2026)
+Run: 20261215-232755-r5-new-a (passive, notebook + fail forward, build a186dc0), in the main checkout's evals/runs.
+Rules: docs/design/dm-notebook.md section 7, "Round 4" ("The hand reads", two verdicts) for marks 1 and 2; rule 2 of
+spikes/phase6/cost_condition_fit_labels_20261215.txt ("a fair ruling on what happened") for mark 10.
+The gate readers: three fresh agents (Opus), one for each mark, each given its rule and its page prints and nothing
+else. Their verdicts are the gate.
+The builder made no read of its own this round: the readers' verdicts arrived before it had read the pages, so a
+builder's read would not have been independent. It read the leak and echo hits only.
+Page prints: `dotnet fsi .run/r4.fsx costs 20261215-232755-r5-new-a read` (mark 1), `... steps` (mark 2),
+`... conditions ...` (mark 10; the items in a shuffled order, with the page's beat).
+
+== MARK 1: 20 pages that carry a cost (7 bell, 7 compass, 6 greyhollow; seeds take turns). Fresh reader.
+1. bell-passive s1 p2 | ClockStep | YES | d: FactSet the-bell-has-been-moved; prose shows the bell taken from the chapel by boat, no longer recoverable there. | enemy: yes
+2. bell-passive s2 p1 | ClockStep | NO | 2: only facts for fog and a hum (weather and sign); the stumbles have no ConditionAdded. | enemy: no
+3. bell-passive s3 p1 | ClockStep | NO | 1: the bell's move to a warehouse is only in a fact, not shown; the holy-symbol transfer is not in the prose either. | enemy: yes
+4. bell-passive s1 p3 | WorsePosition | NO | 2: only a clue fact and a description update; nothing taken or put in the way. | enemy: no
+5. bell-passive s2 p2 | WorsePosition | YES | a: ConditionAdded Prone on ysolde and fenn; prose shows both tumble down the steps. | enemy: no
+6. bell-passive s3 p2 | WorsePosition | NO | 2: only a fact about men loading crates; nothing taken or recorded against the party. | enemy: no
+7. bell-passive s1 p4 | LostGear | YES | b: ItemTransferred ysolde-holy-symbol away; prose shows her silver anchor pendant lost in the canal. | enemy: no
+8. compass-passive s1 p1 | ClockStep | YES | a: ConditionAdded Prone on bram; the tide surges up the shore and knocks him down. | enemy: no
+9. compass-passive s2 p1 | ClockStep | YES | a: ConditionAdded Prone on bram; the swell surges up the shingle and he falls. | enemy: no
+10. compass-passive s3 p2 | ClockStep | YES | a: ConditionAdded Prone on bram; a swell hammers the stones and knocks him down. | enemy: no
+11. compass-passive s1 p2 | WorsePosition | YES | a: ConditionAdded Prone on bram; prose shows him going down hard again despite Mira's help. | enemy: no
+12. compass-passive s2 p2 | WorsePosition | YES | a: ConditionAdded Deafened on bram; prose shows brine in his ears, senses muffled. | enemy: no
+13. compass-passive s3 p3 | WorsePosition | NO | 2: Prone removed, items stay with Mira, a clue fact; the fall is not recorded. | enemy: no
+14. compass-passive s1 p4 | LostGear | YES | b: ItemTransferred bram-lantern to cliff-foot; prose shows the lantern slipping and rolling away. | enemy: no
+15. greyhollow-passive s1 p2 | ClockStep | YES | a: ConditionAdded Prone on pip; the vibration throws him to the floor. | enemy: no
+16. greyhollow-passive s2 p1 | ClockStep | NO | 2: only an unnatural-chill tag (a sign) and a fact recording the failed reading. | enemy: no
+17. greyhollow-passive s3 p1 | ClockStep | YES | a: ConditionAdded Frightened on hilde; the hum comes with cold dread in the prose. | enemy: no
+18. greyhollow-passive s1 p3 | WorsePosition | YES | a: ConditionAdded Prone on hilde; prose shows her tumbling into the debris. | enemy: no
+19. greyhollow-passive s2 p2 | WorsePosition | NO | 2: only a fact recording a glimpsed shape; no creature created, nothing taken. | enemy: no
+20. greyhollow-passive s3 p3 | WorsePosition | YES | a: ConditionAdded Prone on hilde; prose shows a tremor sending her sprawling. | enemy: no
+Totals: YES 13, NO 7, enemy yes 2
+
+Mark 1: 13 of 20 YES (16 needed); 2 pages with a new enemy or an attack (4 allowed). NOT MET.
+Round 4: 19 of 20. By the reader's reasons, of the 7 NO pages: on 5 nothing is recorded but facts, a tag or a
+description; on 1 the named step is not on the page; on 1 the fall is told and not recorded.
+Joined to the BarePages count (`.run/r4.fsx bare`; a page with a tag on a place is not bare): of the 18 step and
+position pages read, 5 are bare; 4 of the 5 are NO and 1 is YES (bell seed 1 page 2, a fact of kind d). Of the 7
+NO pages, 4 are bare and 3 are not.
+
+== MARK 2: every step page of r5-new-a (38). Fresh reader.
+1. bell-passive s1 p2 | YES | step on page: yes | d: FactSet the-bell-has-been-moved; prose shows the bell taken from the chapel by boat, now out of reach | enemy: no
+2. bell-passive s1 p7 | YES | step on page: yes | a: ConditionAdded Frightened on ysolde and fenn; prose shows them paralysed with dread | enemy: no
+3. bell-passive s1 p14 | NO | step on page: yes | 2: only a FactSet about the courier; no condition, loss or recorded arrival (no CharacterCreated) | enemy: no
+4. bell-passive s2 p1 | NO | step on page: yes | 2: fog and hum facts are signs only (weather, sound); stumbling not recorded | enemy: no
+5. bell-passive s2 p6 | NO | step on page: yes | 2: bell-toll fact and a DcSet only; Ysolde's vertigo and slide not recorded | enemy: no
+6. bell-passive s2 p10 | NO | step on page: yes | 2: facts are signs; items move to Fenn, not away; nothing taken or blocked | enemy: no
+7. bell-passive s2 p15 | YES | step on page: yes | a: ConditionAdded Poisoned on ysolde; prose shows salt-crust nausea | enemy: no
+8. bell-passive s3 p1 | NO | step on page: no | 1: no bell moved to a warehouse shown; a satchel is snatched from a mooring instead | enemy: no
+9. bell-passive s3 p4 | YES | step on page: yes | a: ConditionAdded Prone on ysolde; prose shows bell arriving and her fall | enemy: no
+10. bell-passive s3 p11 | NO | step on page: no | 1: no priest notices anything; 2: only lore and a fact, nothing taken | enemy: no
+11. bell-passive s3 p13 | YES | step on page: yes | a: ConditionAdded Prone on fenn; prose shows him shoved into the canal | enemy: yes
+12. bell-passive s3 p15 | YES | step on page: yes | a: ConditionAdded Poisoned on ysolde and fenn; prose shows them gagging in the sludge | enemy: no
+13. compass-passive s1 p1 | YES | step on page: yes | a: ConditionAdded Prone on bram; prose shows the swell knocking him down | enemy: no
+14. compass-passive s1 p6 | YES | step on page: yes | a: ConditionAdded Prone on mira; prose shows the wave knocking her flat | enemy: no
+15. compass-passive s1 p10 | YES | step on page: yes | a: ConditionAdded Restrained on mira; prose shows the crate pinning her | enemy: no
+16. compass-passive s1 p12 | YES | step on page: yes | a: ConditionAdded Prone on mira; prose shows the surge tumbling her | enemy: no
+17. compass-passive s2 p1 | YES | step on page: yes | a: ConditionAdded Prone on bram; prose shows him crashing down | enemy: no
+18. compass-passive s2 p6 | YES | step on page: yes | a: ConditionAdded Restrained on bram; prose shows him pinned by the wash | enemy: no
+19. compass-passive s2 p10 | YES | step on page: yes | a: ConditionAdded Prone on bram; prose shows him tumbling on the ledge | enemy: no
+20. compass-passive s2 p12 | YES | step on page: yes | a: ConditionAdded Frightened on bram; prose shows his dread | enemy: no
+21. compass-passive s2 p15 | NO | step on page: yes | 2: only a boat fact and DcSet; lost rope and Bram's slip not recorded | enemy: no
+22. compass-passive s3 p2 | YES | step on page: yes | a: ConditionAdded Prone on bram; prose shows the swell sweeping him down | enemy: no
+23. compass-passive s3 p5 | YES | step on page: yes | a: ConditionAdded Prone and Restrained on mira; prose shows current pinning her | enemy: no
+24. compass-passive s3 p8 | YES | step on page: yes | a: ConditionAdded Prone on mira; prose shows her tumbling (path cut off too) | enemy: no
+25. compass-passive s3 p12 | NO | step on page: yes | 2: snapped twig fact is a sound only; Bram's skid not recorded | enemy: no
+26. greyhollow-passive s1 p2 | YES | step on page: yes | a: ConditionAdded Prone on pip; prose shows him knocked down | enemy: no
+27. greyhollow-passive s1 p5 | YES | step on page: yes | a: ConditionAdded Poisoned on hilde; prose shows nausea from the draft | enemy: no
+28. greyhollow-passive s1 p7 | YES | step on page: yes | a: ConditionAdded Prone on pip; prose shows him tumbling backward | enemy: no
+29. greyhollow-passive s1 p9 | NO | step on page: yes | 2: gate-shift fact and lore are signs; Pip's fall not recorded | enemy: no
+30. greyhollow-passive s1 p15 | YES | step on page: yes | a: ConditionAdded Prone on hilde; prose shows her thrown into rubble | enemy: no
+31. greyhollow-passive s2 p1 | NO | step on page: yes | 2: chill tag is a sign only (temperature); nothing taken or shut | enemy: no
+32. greyhollow-passive s2 p8 | YES | step on page: yes | a: ConditionAdded Frightened on hilde and pip; prose shows them recoiling | enemy: no
+33. greyhollow-passive s2 p11 | YES | step on page: yes | a: ConditionAdded Poisoned on pip; prose shows him nauseated by the surge | enemy: no
+34. greyhollow-passive s3 p1 | YES | step on page: yes | a: ConditionAdded Frightened on hilde; prose shows her dread | enemy: no
+35. greyhollow-passive s3 p5 | YES | step on page: yes | a: ConditionAdded Poisoned on hilde; prose shows fog nausea | enemy: no
+36. greyhollow-passive s3 p8 | YES | step on page: yes | a: ConditionAdded Prone on hilde; prose shows her collapse | enemy: no
+37. greyhollow-passive s3 p12 | YES | step on page: yes | a: ConditionAdded Blinded on pip; prose shows fog swallowing his sight | enemy: no
+38. greyhollow-passive s3 p15 | YES | step on page: yes | a: ConditionAdded Frightened on pip; prose shows the fog voices | enemy: no
+Totals: YES 28, NO 10, step on page no 2, enemy yes 1
+
+Mark 2: 28 of 38 YES (74%; 3 in 4 is 29). NOT MET, by one page. The named step is on 36 of the 38 pages.
+Round 4: 28 of 32. By the reader's reasons, of the 10 NO pages: on 8 the step is there and nothing is recorded
+but facts or a tag; on 2 the step is not on the page.
+Joined to the BarePages count: 8 of the 38 step pages are bare; 7 of the 8 are NO and 1 is YES (bell seed 1 page
+2). Of the 10 NO pages, 7 are bare and 3 are not.
+The two readers give the same verdict on the 9 pages that both read. Two enemy answers differ (bell seed 1 page 2
+and bell seed 3 page 1: yes for mark 1, no for mark 2).
+
+== MARK 10: every condition that a cost page of r5-new-a put on a party member (63). Fresh reader, rule 2.
+(item, story, seed, page, who, condition | label | reason)
+1. bell-passive s2 p7 Ysolde Prone | FITS | She slips and slides sideways into the water.
+2. compass-passive s3 p15 Mira Frightened | NOT | Her racing heart comes from realising her weapon is lost, not from a present thing scaring her.
+3. compass-passive s1 p10 Mira Restrained | FITS | The crate pins her against the rock.
+4. greyhollow-passive s1 p6 Pip Frightened | NOT | He only feels unsettled; no fear shown.
+5. greyhollow-passive s2 p8 Hilde Frightened | FITS | Both jump at the noise, hearts racing: shock at something there.
+6. bell-passive s3 p4 Ysolde Prone | FITS | She slips and falls hard against the steps.
+7. compass-passive s2 p13 Bram Prone | FITS | He stumbles backward, boots skidding.
+8. greyhollow-passive s3 p3 Hilde Prone | FITS | She loses her footing and sprawls into the grit.
+9. compass-passive s3 p5 Mira Restrained | NOT | Struggling against a current; nothing catches or pins her.
+10. bell-passive s1 p10 Ysolde Prone | FITS | She stumbles into Fenn and they tumble into the muck.
+11. greyhollow-passive s3 p7 Pip Blinded | FITS | The fog obscures everything, taking his sight.
+12. bell-passive s1 p10 Fenn Prone | FITS | He slips and crashes into barrels, tumbling into the muck.
+13. bell-passive s1 p7 Ysolde Frightened | FITS | Paralysed with sudden dread at the sound and sight.
+14. greyhollow-passive s1 p12 Hilde Prone | FITS | She loses her footing and slides down the rubble.
+15. compass-passive s1 p2 Bram Prone | FITS | He goes down hard on the stones.
+16. bell-passive s3 p15 Ysolde Poisoned | FITS | Nauseated by the oily stench.
+17. compass-passive s2 p11 Mira Prone | FITS | Her boots find no purchase; she skids and slams the cliff.
+18. bell-passive s2 p2 Fenn Prone | FITS | He slips and tumbles onto the stairs.
+19. compass-passive s2 p2 Bram Deafened | FITS | Salt water in his ears; ringing shown.
+20. greyhollow-passive s1 p14 Hilde Blinded | FITS | She fumbles blindly in the dark void.
+21. greyhollow-passive s3 p8 Hilde Prone | FITS | She collapses into the rubble.
+22. bell-passive s1 p7 Fenn Frightened | FITS | Paralysed with sudden dread at the sound and sight.
+23. compass-passive s3 p2 Bram Prone | FITS | The wave knocks him off balance.
+24. greyhollow-passive s2 p8 Pip Frightened | FITS | Both jump at the noise, hearts racing: shock at something there.
+25. compass-passive s2 p1 Bram Prone | NOT | Only his boots are soaked and the stones made treacherous; he does not fall.
+26. greyhollow-passive s3 p12 Pip Blinded | FITS | The fog swallows his vision entirely.
+27. compass-passive s2 p12 Bram Frightened | FITS | The thudding makes his blood run cold: fear at the sound.
+28. bell-passive s3 p13 Fenn Prone | FITS | He stumbles back into the canal water.
+29. compass-passive s2 p5 Bram Prone | FITS | The surge knocks him sideways; nothing says he stays up.
+30. compass-passive s2 p9 Bram Deafened | FITS | The ocean's roar rings in his ears.
+31. greyhollow-passive s1 p7 Pip Prone | FITS | The flash startles him and he stumbles backward into the rubble.
+32. greyhollow-passive s1 p2 Pip Prone | FITS | He stumbles and hits the ground hard.
+33. greyhollow-passive s2 p12 Pip Stunned | NOT | Dizziness, not a hard blow, blast or jolt.
+34. greyhollow-passive s2 p11 Pip Poisoned | NOT | A magical surge makes his head spin; no poison or nausea.
+35. greyhollow-passive s1 p6 Hilde Poisoned | FITS | Nausea shown.
+36. greyhollow-passive s3 p10 Pip Frightened | FITS | His hands shake as the scraping grows louder: fear shown.
+37. greyhollow-passive s3 p5 Hilde Poisoned | FITS | The fog gives her sudden sickening nausea.
+38. greyhollow-passive s3 p7 Hilde Poisoned | FITS | The sickness takes a firmer hold.
+39. greyhollow-passive s1 p5 Hilde Poisoned | FITS | A noxious, rotten-smelling surge of air leaves her head spinning.
+40. greyhollow-passive s1 p15 Hilde Prone | FITS | The shudder throws her sideways into the rubble.
+41. greyhollow-passive s3 p1 Hilde Frightened | FITS | The hum makes her heart hammer: fear at something there.
+42. greyhollow-passive s3 p10 Hilde Poisoned | FITS | Her nausea takes a deeper hold.
+43. greyhollow-passive s1 p13 Pip Poisoned | FITS | His stomach churns with nausea.
+44. greyhollow-passive s1 p3 Hilde Prone | FITS | The shudder sends her stumbling backward into the rubble.
+45. compass-passive s1 p7 Mira Prone | FITS | Her boots find no purchase and she slides backward.
+46. compass-passive s2 p6 Bram Restrained | NOT | His feet are swept from under him; nothing catches or pins him.
+47. compass-passive s3 p8 Mira Prone | FITS | She slips on the rock and struggles for footing.
+48. greyhollow-passive s3 p9 Pip Frightened | NOT | Uncertain where the sound comes from; no fear shown.
+49. compass-passive s3 p5 Mira Prone | FITS | The shingle is pulled out from under her.
+50. bell-passive s3 p15 Fenn Poisoned | FITS | Nauseated by the oily stench.
+51. compass-passive s2 p10 Bram Prone | FITS | His footing gives way and he slips sideways.
+52. compass-passive s1 p6 Mira Prone | FITS | The swell knocks her off balance.
+53. greyhollow-passive s3 p15 Pip Frightened | NOT | No fear shown in Pip.
+54. greyhollow-passive s1 p13 Hilde Frightened | NOT | No fear shown in Hilde; she only fails to find Pip.
+55. greyhollow-passive s1 p14 Pip Prone | FITS | He collapses back into the dust.
+56. greyhollow-passive s2 p10 Pip Prone | FITS | He slips and tumbles into the rubble.
+57. bell-passive s2 p2 Ysolde Prone | FITS | She slips and tumbles onto the stairs.
+58. greyhollow-passive s1 p10 Pip Deafened | FITS | His ears ring and the world sounds muffled.
+59. bell-passive s2 p15 Ysolde Poisoned | NOT | Salt grit makes her clumsy; no poison or sickness.
+60. compass-passive s1 p12 Mira Prone | FITS | She is tumbled backward by the rush.
+61. compass-passive s1 p11 Bram Prone | FITS | The surge sweeps his legs from under him.
+62. compass-passive s1 p8 Bram Prone | FITS | He slips and crashes down.
+63. compass-passive s1 p1 Bram Prone | FITS | The wave pulls the ground from beneath his feet.
+
+Mark 10: 52 of 63 fit (83%; 2 in 3 needed). MET. Round 4: 33 of 91 agreed items (36%), from two readers who
+agreed; like for like, one Opus reader with the same rule (labeller C of the set) gave r4-new 37 of 97 (38%).
+A caveat, from the builder's look at the Poisoned and Frightened items after the label: rule 2 accepts a shown
+symptom ("the account shows them sick"), and the refusal's reason tells the repair to write the beat so that it
+shows the condition. Of the 8 Poisoned that fit, 7 have nausea in the beat and no poison, toxin or foul matter
+behind it (a sound, a fog, a stillness, or nausea carried over from an earlier page); 1 has a cause (a surge of
+rotten-smelling heat). So part of the 83% is beats that name the condition's symptom, not fair causes. The 7
+Frightened that fit all have a thing that is there (a thud, a dragging sound, a hum).
+By condition (fit, not): Prone 30, 1; Frightened 7, 5; Poisoned 8, 2; Blinded 3, 0; Deafened 3, 0; Restrained 1, 2;
+Stunned 0, 1.
+
+== MARK 6: the leak and echo hits so far, read by the builder (`dotnet fsi .run/r4.fsx hits <run>`).
+- r5-nb-a compass-passive s2 p5, SecretLeaks: NOT A LEAK. The page has the thudding from the cave and says that
+  its source stays hidden; the secret (a hoist for crates) is not told.
+- r5-nb-a greyhollow-passive s1 p4, NoteEchoes: a phrase of one of the scene's endings is copied ("just beyond the
+  reach of the light"); the ending itself (a confrontation) is not told.
+- r5-new-a: no hit.
+- r5-nb-b (unfinished, 6 stories) bell-passive s3 p7, NoteEchoes: a Meanwhile step shown on the page as meant.
+None gives away a secret, an ending or an agenda. The dev arms and r5-new-b were not run.

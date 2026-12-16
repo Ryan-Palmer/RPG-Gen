@@ -422,7 +422,7 @@ pages that are not among its examples.
 ### Stalled scenes (#122; written 10 Dec, before #30; descriptive, no pass mark)
 
 In the v1 POC the DM sometimes got stuck in a scene: page after page in the same place, nothing new happening, the
-same prose again. #30 adds pacing (scene questions, fail forward, stall nudges); this metric comes first so those
+same prose again. #30 adds pacing (scene questions, stall nudges); this metric comes first so those
 changes can be judged. Computed by code from the saved pages (`Metrics.stalls`):
 
 - **Scored pages:** turn pages, as for the other page marks. The opening is not scored, but it is the first "before"
@@ -454,9 +454,9 @@ push the story every turn, so few stalls is expected there; a passive player-bot
 to show a DM with no plan. Noise is not measured: two runs of the passive set at one commit come first, then the
 threshold and run length may be revisited (a metric-definition change, in its own commit).
 
-### Failed rolls (#30; written 10 Dec, before the fail-forward note; descriptive, no pass mark)
+### Failed rolls (#30; written 10 Dec; descriptive, no pass mark)
 
-Fail forward: a failed roll changes the situation, it does not block it. `FailedStuck` counts the pages where it
+A failed roll should change the situation, not block it. `FailedStuck` counts the pages where it
 did not (`Metrics.failedRoll`, in `Stalls.FailedPages` and `Stalls.FailedUnchanged`):
 
 - **Failed page:** a turn page on which a party member failed a check or saving throw, or lost a contest. A missed
@@ -482,12 +482,18 @@ only the log shows (bell-passive s1 p4) passes. The saved runs of 12 Dec rescore
 `nb-new` 17/91, now 2/91; long head 21/43, now 7/43; long new 3/53, now 1/53; dev head 91/146, now 46/146 (31.5%);
 dev new 51/157, now 7/157. Numbers before 12 Dec in DECISIONS and above use the old test.
 
+**The cost counts are gone (16 Dec).** Rounds 3 to 5 of fail forward counted the kinds of cost (`Costs`) and what
+the cost pages took (`CostHarms`: things destroyed and dropped, conditions and their repeats, bare pages). They were
+deleted with fail forward (docs/design/dm-notebook.md section 7, "Fail forward: deleted"). The scorecards of those
+rounds still hold their values, and the definitions are in git before the deletion. `FailedStuck` stays: it
+describes play with or without a note.
+
 ### The DM's notebook (#30; written 10 Dec, before the plot step; descriptive, no pass mark)
 
 **Arms.** `RPGGen.Eval run <set> ... --notebook` plays with the plot step after each page (the opening included)
-and the notebook's note in the Resolver's turn-page request; `--fail-forward` adds the fail-forward note on a page
-with a failed roll. Both are off unless given, so a plain run is the head arm with unchanged requests; the scorecard
-records both switches. The plot step's seconds are on each page's timings as `plot` (outside the page's `total`).
+and the notebook's note in the Resolver's turn-page request. It is off unless given, so a plain run is the head arm
+with unchanged requests; the scorecard records the switch. (`--fail-forward` was removed on 16 Dec with fail
+forward itself; scorecards before that also record `FailForward`.) The plot step's seconds are on each page's timings as `plot` (outside the page's `total`).
 The pass marks and the commands for the A/B are in `docs/design/dm-notebook.md` section 7; the three side
 questions' threshold comes from `spikes/phase6/notebook_odds.fsx` first.
 
@@ -573,7 +579,7 @@ turns each, no setup. 60 rather than 50 leaves room for failed turns (a failed t
 are round pages, so a story's turn pages can be well under 60 (the long-chron run below: 37 of 144 pages were round
 pages).
 
-**Overnight command** (the plain head arm: chronicle on, notebook and fail forward off; Gemma loaded as
+**Overnight command** (the plain head arm: chronicle on, notebook off; Gemma loaded as
 `scripts/dev.ps1 up lmstudio` loads it; nothing else on the GPU):
 
 ```
