@@ -535,5 +535,8 @@ Reported, not gated: harvested false moves (aim: at most 2 of 72; change 1 had 5
 recall; d030, d031 and d092; A's and B's answers on d014, d049, d061, h53, h60 and b06 (which question stopped each);
 how many confirm moves B turned back (recall lost to B); seconds p50/p95 (A plus B against one question).
 
-If mark 1 fails because A still says YES on going inside next door, the definition line is not enough. That is reported
-and the redesign stops. The next step is Ryan's call; the line will not be reworded and run again on the same set.
+Rounds (Ryan, 16 Dec: "Let's at least try to address it if it shows promise"). If this round does better than change 1
+(no harvested or blind false move left that change 1 had, and recall at least change 1's less 2) but misses a mark, the
+numbers are reported with a proposed next round, designed and marked before its run like this one. Each further round
+changes the design for a reason the last round's answers show. A next round is not a reworded line tried against the
+same items. The rounds stop when they go in circles (a fix brings back an earlier failure) or turn into special cases.
