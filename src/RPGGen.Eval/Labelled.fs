@@ -231,10 +231,11 @@ let summarise (outcomes: Outcome list) =
 
     let accepted = answeredRefuse |> List.filter (fun outcome -> not outcome.Correct)
 
-    // Items whose answer changed between repeats.
+    // Items whose answer changed between repeats. An item is its fixture, input and label: one input can be on two
+    // fixtures with two labels (the features set's "Korga flies into a rage.", #213).
     let unstable =
         outcomes
-        |> List.groupBy _.Item.Input
+        |> List.groupBy _.Item
         |> List.filter (fun (_, group) -> group |> List.map _.Correct |> List.distinct |> List.length > 1)
         |> List.length
 

@@ -182,13 +182,12 @@ let askLabelled (repeats: int) (label: string) =
             return 0
     }
 
-/// The picture cast set (#183; docs/evals.md "Picture cast"): today's name match (no model), or with `--ask` the
-/// cast question to the loaded model, `--repeats` times: the question alone, or with `--both` only those the question
-/// and the name match both choose (the play default), or with `--tiebreak` that and the tiebreak question where they
-/// disagree. `--set confirm`: the blind confirmation set.
-/// `set`: "cast" or "confirm" (the blind confirmation set, docs/evals.md "Tiebreaker"). `ask`: the rule and arm name
-/// when the question is asked.
-let pictureCast (label: string) (set: string) (ask: (Pipeline.CastRule * string) option) (repeats: int) =
+/// The picture cast set (#183; docs/evals.md "Picture cast"): today's name match (no model), or with `--tiebreak` the
+/// play rule (the cast question, the name match, and the tiebreak question where they disagree) to the loaded model,
+/// `--repeats` times. `--set confirm`: the blind confirmation set.
+/// `set`: "cast" or "confirm" (the blind confirmation set, docs/evals.md "Tiebreaker"). `ask`: whether the model is
+/// asked (the arm is then named "tiebreak").
+let pictureCast (label: string) (set: string) (ask: bool) (repeats: int) =
     task {
         let setFile = if set = "confirm" then "cast-confirm.json" else "cast.json"
 
@@ -211,7 +210,7 @@ let pictureCast (label: string) (set: string) (ask: (Pipeline.CastRule * string)
 
                 let! summary =
                     match ask with
-                    | Some(rule, arm) ->
+                    | true ->
                         task {
                             use http = Cassette.httpClient Cassette.Live
                             let engine = Pipeline.create http Llm.defaults
@@ -226,26 +225,25 @@ let pictureCast (label: string) (set: string) (ask: (Pipeline.CastRule * string)
                                 }
 
                             printfn
-                                "cast run %s: %d items x %d repeats, arm %s; model %A"
+                                "cast run %s: %d items x %d repeats, arm tiebreak; model %A"
                                 runId
                                 items.Length
                                 repeats
-                                arm
                                 model
 
-                            let! outcomes = PictureCast.run (PictureCast.asking rule guarded) cases repeats
+                            let! outcomes = PictureCast.run (PictureCast.asking guarded) cases repeats
 
                             return
                                 PictureCast.write
                                     folder
                                     runId
                                     set
-                                    arm
+                                    "tiebreak"
                                     (Some(ModelGuard.recorded mode))
                                     (Some model)
                                     outcomes
                         }
-                    | None ->
+                    | false ->
                         task {
                             printfn "cast run %s: %d items, name match" runId items.Length
                             let! outcomes = PictureCast.run PictureCast.byName cases 1
@@ -335,8 +333,6 @@ let movesLabelled (probing: bool) (set: string) (repeats: int) (label: string) =
                            FalseMoveItems = Stats.format summary.FalseMoveItems
                            LeftRecallItems = Stats.format summary.LeftRecallItems
                            DestinationItems = Stats.format summary.DestinationItems
-                           EveryOrderRule =
-                            $"recall {Stats.format summary.LeftRecallEveryOrder}, false left {Stats.format summary.FalseMovesEveryOrder}"
                            LeftFlips = Stats.format summary.LeftFlips
                            WhereFlips = Stats.format summary.WhereFlips
                            LeastMass = summary.LeastMass
@@ -355,10 +351,10 @@ let movesLabelled (probing: bool) (set: string) (repeats: int) (label: string) =
 
 /// `set`: the set file's name (ResolverSet.setName).
 /// The rulings set (#181, docs/design/rulings-questions.md): each item's ruling by its words and by its question
-/// (`Pipeline.askRuling`). `--words`: the words alone, no model (the baseline). `--cure`: ask the cure question too
-/// (play never asks it, Ryan 12 Dec; without the flag Lay on Hands items score the words in both arms).
+/// (`Pipeline.askRuling`). `--words`: the words alone, no model (the baseline). Lay on Hands items score the words in
+/// both arms (nothing asks about them).
 /// `setFile`: the set's file name. `probe`: the probe items in place of the set. `words`: the words alone, no model.
-let rulingsLabelled (setFile: string) (probe: bool) (words: bool) (cure: bool) (repeats: int) (label: string) =
+let rulingsLabelled (setFile: string) (probe: bool) (words: bool) (repeats: int) (label: string) =
     task {
         let items =
             if probe then
@@ -386,7 +382,7 @@ let rulingsLabelled (setFile: string) (probe: bool) (words: bool) (cure: bool) (
             let ask world (action: RPGGen.Core.PlannedAction) =
                 task {
                     do! ModelGuard.ensure (ModelGuard.live mode) $"before a ruling question: {action.Intent}"
-                    return! Pipeline.askRulingWith cure engine world action Threading.CancellationToken.None
+                    return! Pipeline.askRuling engine world action Threading.CancellationToken.None
                 }
 
             let! outcomes = RulingsSet.run ask items repeats (printfn "%s")
@@ -744,44 +740,34 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         (if probing then Ok "moves-probe" else MoveSet.setName (text "--set"))
         |> Result.map (fun set -> fun () -> wait (movesLabelled probing set repeats label))
     | [ "cast" ], [] ->
-        // The picture cast set (#183): the name match alone (no model), or with `--ask` the cast question: alone, with
-        // `--both` combined with the name match (the play default), or with `--tiebreak` that and the tiebreak question.
-        let ask =
-            if not (has "--ask") then None
-            elif has "--tiebreak" then Some(Pipeline.Tiebreak, "tiebreak")
-            elif has "--both" then Some(Pipeline.Both, "both")
-            else Some(Pipeline.QuestionOnly, "ask")
-
-        let repeats = if ask.IsSome then count "--repeats" 2 else 1
+        // The picture cast set (#183): the name match alone (no model), or with `--tiebreak` the play rule asked of the model.
+        let ask = has "--tiebreak"
+        let repeats = if ask then count "--repeats" 2 else 1
         let label = text "--label" |> Option.defaultValue "cast"
 
         match text "--set" |> Option.defaultValue "cast" with
-        | _ when ask.IsNone && (has "--both" || has "--tiebreak" || (Args.number "--repeats" parsed).IsSome) ->
-            Error "--both, --tiebreak and --repeats need --ask"
+        | _ when not ask && (Args.number "--repeats" parsed).IsSome -> Error "--repeats needs --tiebreak"
         | "cast"
         | "confirm" as set -> Ok(fun () -> wait (pictureCast label set ask repeats))
         | other -> Error $"unknown cast set '{other}' (use confirm, or no --set for the main set)"
     | [ "rulings" ], [] ->
-        // The rulings set (#181): `--words` the words alone (no model); `--cure` asks the cure question too.
+        // The rulings set (#181): `--words` the words alone (no model).
         let setFile =
             match text "--set" with
             | Some set -> $"rulings-{set}.json"
             | None -> "rulings.json"
 
         let label = text "--label" |> Option.defaultValue "rulings"
-        let probe, words, cure = has "--probe", has "--words", has "--cure"
+        let probe, words = has "--probe", has "--words"
         let repeats = count "--repeats" 3
-        Ok(fun () -> wait (rulingsLabelled setFile probe words cure repeats label))
+        Ok(fun () -> wait (rulingsLabelled setFile probe words repeats label))
     | [ "run" ], [ set ] ->
         Runner.difficultyOf (text "--difficulty")
         |> Result.map (fun difficulty ->
             let arm: Runner.Arm =
-                // The rolling chronicle (#29) during play, as the server writes it; `--no-chronicle` for the arm
-                // without. The DM's notebook and the fail-forward note (#30) and a story difficulty (#154): off unless asked for, so a plain run is the head arm.
-                { WornNote = not (has "--no-worn-note")
-                  Chronicle = not (has "--no-chronicle")
-                  Notebook = has "--notebook"
-                  FailForward = has "--fail-forward"
+                // As the server plays: the rolling chronicle (#29) and the DM's notebook (#30) on (`--no-notebook` is
+                // the head arm), and a story difficulty (#154) only when asked for.
+                { Notebook = not (has "--no-notebook")
                   Difficulty = difficulty }
 
             let seeds = count "--seeds" 3

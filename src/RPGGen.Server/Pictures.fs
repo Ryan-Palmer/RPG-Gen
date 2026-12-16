@@ -335,13 +335,8 @@ let pageThenPicture
                         | Some _ -> emit (Pipeline.Stage "illustrating")
                         | None -> ()
 
-                        match Voice.order engraver.Voice with
-                        | Voice.SpeakFirst ->
-                            do! pageVoice.Speak()
-                            do! picture ()
-                        | Voice.DrawFirst ->
-                            do! picture ()
-                            do! pageVoice.Speak()
+                        do! picture ()
+                        do! pageVoice.Speak()
 
                         // The chronicle entry, when one is due (#29): after the picture and the reading, so the
                         // chronicler never runs beside FLUX.3 or the voice.

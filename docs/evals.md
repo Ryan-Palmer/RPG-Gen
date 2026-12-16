@@ -137,7 +137,7 @@ Not covered: acting while down outside a fight (no exploration fixture has a dow
 won Athletics contest does, a potion drink, which dying ally a Medicine check stabilises, Lay on Hands cure or heal).
 Plain, tricky (#172) and negative phrasings. Two arms per item through the real Core rulings: the words (no answer)
 and the focused question (`Pipeline.askRuling`; the words when its odds are unclear). `RPGGen.Eval rulings --repeats
-3 --label <name>`; `rulings --words` is the word arm alone, no model; `--cure` asks the cure question too (play never asks it, Ryan 12 Dec). Gate and baseline:
+3 --label <name>`; `rulings --words` is the word arm alone, no model. The Lay on Hands items are scored by the words in both arms: the cure question was deleted on 16 Dec (play never asked it). Gate and baseline:
 `docs/design/rulings-questions.md`.
 
 ### 1c. Ask the DM set (#124; written 10 Dec, before any asker change)
@@ -177,7 +177,7 @@ errors 0. Expected at head: OfferRecall near 0 (the live check: 0 of 6).
 
 `evals/scenarios/dev/*.json`: 8 scenarios over 3 openings, 12 inputs each, including three "trouble" scenarios
 of reckless or impossible play. `heldout/` runs only at phase gates. Run:
-`dotnet run --project src/RPGGen.Eval -- run dev --seeds 3 --label <name> [--no-worn-note]` -> 
+`dotnet run --project src/RPGGen.Eval -- run dev --seeds 3 --label <name> [--no-notebook]` -> 
 `evals/runs/<stamp>-<label>/` with `pages.jsonl`, `scorecard.json` (git commit, model, loaded context, settings),
 `report.html` (scorecard and seed-1 stories to read), `log.txt`.
 The scorecard's `GitCommit` is the commit the binary was built from (#185: the SDK's stamp in the assembly,
@@ -229,10 +229,10 @@ notebook have no budget until saved runs carry them (one illustrated story has a
 
 The eval Runner times the steps that follow a page (as the server's recorders run them), each on the page it follows
 and only where the step ran: `chronicle` (the chronicler's call, on the page an entry was due after, written or
-failed) and `plot` (the notebook's plot step, with `--notebook`). The names are the server's span names (`chronicle`,
+failed) and `plot` (the notebook's plot step, unless `--no-notebook`). The names are the server's span names (`chronicle`,
 `plot`; the server records no page timings for them). Timings are measurement only: no prompt, schema or step
 changed. **No budget for Chronicle or Notebook yet: no saved run carries a reading** (runs made before this change
-have none); set them from the first runs with `--notebook` and the chronicle (the default) as for the other stages.
+have none); set them from the first runs (the notebook and the chronicle are on by default) as for the other stages.
 (Retrieval's `recall` and `remember` stages went with it, 13 Dec.)
 
 ### Repetition (#33; descriptive, no pass mark)
@@ -252,7 +252,9 @@ counts as already read.
   are left out because the slice still shows their lines. It is the mark retrieval must not raise (#31's first gate
   failed on the same reuse, measured then by a throwaway script). Pooled as reused / phrases.
 - `RepetitionTop`: up to 10 phrases used on the most scored pages (summed over stories, with `Stories` = how many
-  stories used it), pages-then-alphabetical. Per story, the same list is in `Metrics.Repetition.Top`.
+  stories used it), pages-then-alphabetical. Per story, the same list is in `Metrics.Repetition.Top`. Pooled from
+  every phrase of every story (#215, 16 Dec): before, only each story's own top 10 was summed, so a habit used once
+  in many stories was missing (`-r5-nb-b`: "gaze fixed on the" read 5 pages in 2 stories; it is on 14 in 8).
 
 Stories never share text, so a phrase high in `RepetitionTop` across stories is a model habit, not a plot echo.
 `rescore` computes it for saved runs (it prints the two shares). Noise is not measured yet: read the first values
@@ -426,7 +428,7 @@ pages that are not among its examples.
 ### Stalled scenes (#122; written 10 Dec, before #30; descriptive, no pass mark)
 
 In the v1 POC the DM sometimes got stuck in a scene: page after page in the same place, nothing new happening, the
-same prose again. #30 adds pacing (scene questions, fail forward, stall nudges); this metric comes first so those
+same prose again. #30 adds pacing (scene questions, stall nudges); this metric comes first so those
 changes can be judged. Computed by code from the saved pages (`Metrics.stalls`):
 
 - **Scored pages:** turn pages, as for the other page marks. The opening is not scored, but it is the first "before"
@@ -458,9 +460,9 @@ push the story every turn, so few stalls is expected there; a passive player-bot
 to show a DM with no plan. Noise is not measured: two runs of the passive set at one commit come first, then the
 threshold and run length may be revisited (a metric-definition change, in its own commit).
 
-### Failed rolls (#30; written 10 Dec, before the fail-forward note; descriptive, no pass mark)
+### Failed rolls (#30; written 10 Dec; descriptive, no pass mark)
 
-Fail forward: a failed roll changes the situation, it does not block it. `FailedStuck` counts the pages where it
+A failed roll should change the situation, not block it. `FailedStuck` counts the pages where it
 did not (`Metrics.failedRoll`, in `Stalls.FailedPages` and `Stalls.FailedUnchanged`):
 
 - **Failed page:** a turn page on which a party member failed a check or saving throw, or lost a contest. A missed
@@ -486,12 +488,18 @@ only the log shows (bell-passive s1 p4) passes. The saved runs of 12 Dec rescore
 `nb-new` 17/91, now 2/91; long head 21/43, now 7/43; long new 3/53, now 1/53; dev head 91/146, now 46/146 (31.5%);
 dev new 51/157, now 7/157. Numbers before 12 Dec in DECISIONS and above use the old test.
 
+**The cost counts are gone (16 Dec).** Rounds 3 to 5 of fail forward counted the kinds of cost (`Costs`) and what
+the cost pages took (`CostHarms`: things destroyed and dropped, conditions and their repeats, bare pages). They were
+deleted with fail forward (docs/design/dm-notebook.md section 7, "Fail forward: deleted"). The scorecards of those
+rounds still hold their values, and the definitions are in git before the deletion. `FailedStuck` stays: it
+describes play with or without a note.
+
 ### The DM's notebook (#30; written 10 Dec, before the plot step; descriptive, no pass mark)
 
-**Arms.** `RPGGen.Eval run <set> ... --notebook` plays with the plot step after each page (the opening included)
-and the notebook's note in the Resolver's turn-page request; `--fail-forward` adds the fail-forward note on a page
-with a failed roll. Both are off unless given, so a plain run is the head arm with unchanged requests; the scorecard
-records both switches. The plot step's seconds are on each page's timings as `plot` (outside the page's `total`).
+**Arms.** `RPGGen.Eval run <set> ...` plays with the plot step after each page (the opening included)
+and the notebook's note in the Resolver's turn-page request, as the server does (on since 13 Dec; `Engine.Notebook`
+defaults to true, 16 Dec). `--no-notebook` is the head arm with unchanged requests; the scorecard records the switch. (`--fail-forward` was removed on 16 Dec with fail
+forward itself; scorecards before that also record `FailForward`.) The plot step's seconds are on each page's timings as `plot` (outside the page's `total`).
 The pass marks and the commands for the A/B are in `docs/design/dm-notebook.md` section 7; the three side
 questions' threshold comes from `spikes/phase6/notebook_odds.fsx` first.
 
@@ -577,7 +585,7 @@ turns each, no setup. 60 rather than 50 leaves room for failed turns (a failed t
 are round pages, so a story's turn pages can be well under 60 (the long-chron run below: 37 of 144 pages were round
 pages).
 
-**Overnight command** (the plain head arm: chronicle on, notebook and fail forward off; Gemma loaded as
+**Overnight command** (the plain head arm: chronicle on, notebook off; Gemma loaded as
 `scripts/dev.ps1 up lmstudio` loads it; nothing else on the GPU):
 
 ```
@@ -652,7 +660,7 @@ at the last checkpoint. The full log holds more, so the change may score a littl
 in a bounded prompt". Noise first: the quiz twice over one run (temperature 0, so the spread should be small).
 
 Arms for the chronicle (#29, added with it): `run` writes chronicle entries during play as the server does
-(`--no-chronicle` for a run without); `quiz <run> --without-chronicle` asks from every page's line on the same stories
+(`--no-chronicle` was deleted on 16 Dec); `quiz <run> --without-chronicle` asks from every page's line on the same stories
 (the paired arm). Neither changes the questions or the scoring.
 
 ### Retrieval (#31; deleted 13 Dec)
@@ -735,7 +743,8 @@ the party as an enemy on page 1). Counted by code from the saved pages (`Metrics
 - **People:** those whose Concept and Name contain none of goblin, wolf, skeleton, zombie, rat, spider, bandit,
   thug, cultist, ghoul, beast, bear, boar, orc, kobold, bat, crab, snake, scout, as whole words with a plural
   s/es (hyphens split words, so "bandit-captain" is a bandit). The Python matched substrings, so "bear" in
-  "beard" made an old man a monster; whole words is intended. "Wolves" is not matched.
+  "beard" made an old man a monster; whole words is intended. "Wolves", the one irregular plural, is listed on its
+  own (#208, 16 Dec; before, a wolf pack counted as people).
 - **Reported:** `CalmPages`, `CalmHostileCreated`, `CalmHostilePeople` (counts) and `CalmHostileSamples` (people's
   names with counts), in the scorecard and in the `rescore` line.
 - **Limits:** the Concept is often a stat-block key, so a Gondolier made as a `bandit` is a monster here, and
@@ -1473,9 +1482,11 @@ Each item labels **every person present outside the standing party** (a fallen p
 One reader wrote the labels from dumps that also showed the name match's cast, before the question existed. A blind second labeller (shots and people only) agreed on 136 of 145; the 9 disagreements are Either (2 labels moved, 11 Dec). The tool refuses an item that
 leaves someone outside the standing party unlabelled, or labels someone who is not there.
 
-**Command**: `RPGGen.Eval cast [--ask] [--repeats N] --label <name>` writes `evals/runs/<stamp>-<label>/`
-(`outcomes.jsonl`, `summary.json`). Without `--ask` the cast is today's name match (no model, one repeat).
-With `--ask` it is the question (`Pipeline.castQuestion`). Both arms go through `Illustrate.cast`.
+**Command**: `RPGGen.Eval cast [--tiebreak] [--repeats N] --label <name>` writes `evals/runs/<stamp>-<label>/`
+(`outcomes.jsonl`, `summary.json`). Without `--tiebreak` the cast is today's name match (no model, one repeat).
+With `--tiebreak` it is the play rule (`Pipeline.castChoice`: the question, the name match and the tiebreak). Both
+arms go through `Illustrate.cast`. (The question-alone and question-and-name-match arms, `--ask` and `--both`, were
+deleted on 16 Dec; their runs below are history.)
 
 **Metrics** (per repeat; natural items and traps reported apart):
 - `CastRight`: items where every `Shown` person is cast and no `Absent` person is cast / items.
@@ -1485,7 +1496,7 @@ With `--ask` it is the question (`Pipeline.castQuestion`). Both arms go through 
 - `Flips`: items whose `CastRight` differs between two repeats (the noise).
 
 **Runs**: the baseline is `cast --label 183-base` on this build (deterministic). The new arm is
-`cast --ask --repeats 2 --label 183-ask` with Gemma in play mode (12288 / parallel 1).
+`cast --ask --repeats 2 --label 183-ask` (the question alone; the flag is gone) with Gemma in play mode (12288 / parallel 1).
 
 **Pass** (all must hold, in each repeat):
 1. Natural `Errors` new ≤ baseline `Errors` (no worse overall).
@@ -1507,13 +1518,13 @@ in `docs/design/picture-cast.md` section 6. The two agree on 116 of 145 people. 
 28 pages: 21 natural pages and 7 traps. 14 of the 29 are labelled Either, so any answer is right; 7 natural and
 8 trap people decide the score. A perfect tiebreaker would score natural 127/127 and traps 7/8.
 
-**Arm:** `cast --ask --tiebreak --repeats 2 --label 183-tie` (name match + question + tiebreaker on the
-disagreed people only, `CastRule.Tiebreak`), in play mode. Its tally is scored like the two arms above.
+**Arm:** `cast --tiebreak --repeats 2 --label 183-tie` (name match + question + tiebreaker on the
+disagreed people only, the play rule), in play mode. Its tally is scored like the two arms above.
 
-**Runs** (play mode, one build): on the frozen set, `cast --ask --both --repeats 2 --label 183-both` (the play
-default, never run live before; reported, not gated) and the arm above. On the confirmation set,
-`cast --set confirm --ask --tiebreak --repeats 2 --label 183-tie-confirm`, plus `--both` and the question alone
-(`--ask`) for the table, each with `--set confirm`.
+**Runs** (play mode, one build): on the frozen set, a `both` arm (the play default then, never run live before;
+reported, not gated; its flag is gone) and the arm above. On the confirmation set,
+`cast --set confirm --tiebreak --repeats 2 --label 183-tie-confirm`, plus the `both` and question-alone arms for
+the table (their flags are gone).
 
 **Pass** (each repeat, against the name-match baseline of natural Errors 3 and Wrong 2, traps 0/8):
 1. natural `Errors` ≤ 2: it must beat both arms, so the tiebreaker is right on at least 5 of the 7 natural

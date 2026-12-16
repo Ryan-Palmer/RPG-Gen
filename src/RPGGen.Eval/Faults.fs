@@ -122,65 +122,6 @@ let private portraitOf (world: World) (character: Character) (story: string) (sc
       Prompt = Illustrate.portraitPrompt (Illustrate.styleFor None world.Bible) drawn
       Seed = Illustrate.portraitSeed scenario character.Id }
 
-/// The set from its specs: every planted portrait (checked: the attribute is on the original checklist, every change
-/// applies once, and the faulted checklist no longer has the attribute), then one clean twin per scenario and character.
-let plant (set: string) (stories: (string * int * Page list) list) (specs: Spec list) =
-    result {
-        let! planted =
-            specs
-            |> List.traverseResultM (fun spec ->
-                result {
-                    let! world, character = characterOf stories spec.Scenario spec.Character
-                    let original = Checklist.attributes (Illustrate.looks character)
-                    let listed = String.Join(" | ", original)
-
-                    do!
-                        original
-                        |> List.contains spec.Attribute
-                        |> Result.requireTrue
-                            $"{spec.Tag}: '{spec.Attribute}' is not on {spec.Character}'s checklist: {listed}"
-
-                    let changes = spec.Changes |> List.map (fun (find, replace) -> { Find = find; Replace = replace })
-
-                    let! visual = applyChanges character.Visual changes |> Result.mapError (sprintf "%s: %s" spec.Tag)
-
-                    do!
-                        Checklist.attributes visual
-                        |> List.exists (fun attribute -> lower attribute = lower spec.Attribute)
-                        |> not
-                        |> Result.requireTrue $"{spec.Tag}: '{spec.Attribute}' is still on the faulted checklist"
-
-                    do!
-                        Store.isStoryId spec.Tag
-                        |> Result.requireTrue $"{spec.Tag}: lower-case letters, digits and hyphens"
-
-                    let planted =
-                        { Attribute = spec.Attribute
-                          Kind = spec.Kind
-                          Changes = changes
-                          Twin = twinStory spec.Scenario spec.Character }
-
-                    return portraitOf world character $"{spec.Scenario}-{spec.Tag}" spec.Scenario (Some planted) visual
-                })
-
-        let! twins =
-            specs
-            |> List.map (fun spec -> spec.Scenario, spec.Character)
-            |> List.distinct
-            |> List.traverseResultM (fun (scenario, id) ->
-                characterOf stories scenario id
-                |> Result.map (fun (world, character) ->
-                    portraitOf world character (twinStory scenario id) scenario None character.Visual))
-
-        let all = planted @ twins
-
-        do!
-            (all |> List.map _.Story |> List.distinct |> List.length = all.Length)
-            |> Result.requireTrue "two portraits share a story folder"
-
-        return { Set = set; Portraits = all }
-    }
-
 let readSet (path: string) =
     if File.Exists path then
         Json.deserialize<FaultSet>(File.ReadAllText path) |> Result.mapError (sprintf "%s: %s" path)

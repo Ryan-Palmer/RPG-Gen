@@ -53,11 +53,18 @@ type PhraseCount = { Phrase: string; PagesUsed: int }
 
 /// Repetition over a story's narration (#33; docs/evals.md "Repetition"). Counts, so stories pool by summing.
 type Repetition =
-    { PhrasesAcross: int // distinct 4-word phrases per scored page, summed
-      RepeatedAcross: int // of them, phrases already used on any earlier page
-      PhrasesWithin: int // 4-word phrase occurrences per scored page, summed
-      RepeatedWithin: int // of them, occurrences beyond the first on the same page
-      Top: PhraseCount list } // phrases on two or more scored pages, most pages first
+    {
+        PhrasesAcross: int // distinct 4-word phrases per scored page, summed
+        RepeatedAcross: int // of them, phrases already used on any earlier page
+        PhrasesWithin: int // 4-word phrase occurrences per scored page, summed
+        RepeatedWithin: int // of them, occurrences beyond the first on the same page
+        Top: PhraseCount list // phrases on two or more scored pages, most pages first
+        /// Every phrase and the number of scored pages it is on, for pooling `RepetitionTop` over stories (#215): a
+        /// story's `Top` is cut to 10 and to two or more pages, so pooling it drops a habit used once in each story.
+        /// Not written to the scorecard (it holds every phrase).
+        [<System.Text.Json.Serialization.JsonIgnore>]
+        PagesByPhrase: Map<string, int>
+    }
 
 /// Far reuse (#31; docs/evals.md "Repetition"): old prose coming back. Counts, so stories pool by summing.
 type FarReuse =
@@ -252,18 +259,20 @@ let repetition (narrations: string list) (scored: int -> bool) =
             let distinct = Set.ofArray grams
             distinct, (Set.intersect distinct seenBefore[index]).Count, grams.Length)
 
+    let pagesByPhrase =
+        rows |> List.collect (fun (distinct, _, _) -> Set.toList distinct) |> List.countBy id
+
     { PhrasesAcross = rows |> List.sumBy (fun (distinct, _, _) -> distinct.Count)
       RepeatedAcross = rows |> List.sumBy (fun (_, repeated, _) -> repeated)
       PhrasesWithin = rows |> List.sumBy (fun (_, _, total) -> total)
       RepeatedWithin = rows |> List.sumBy (fun (distinct, _, total) -> total - distinct.Count)
       Top =
-        rows
-        |> List.collect (fun (distinct, _, _) -> Set.toList distinct)
-        |> List.countBy id
+        pagesByPhrase
         |> List.filter (fun (_, pages) -> pages >= 2)
         |> List.sortBy (fun (phrase, pages) -> -pages, phrase)
         |> List.truncate 10
-        |> List.map (fun (phrase, pages) -> { Phrase = phrase; PagesUsed = pages }) }
+        |> List.map (fun (phrase, pages) -> { Phrase = phrase; PagesUsed = pages })
+      PagesByPhrase = Map.ofList pagesByPhrase }
 
 /// Pages nearer than this are not "far": the slice still shows their lines, so echoing them is ordinary continuity.
 let farGap = 3
@@ -1048,8 +1057,6 @@ let leaks (truth: string) (narration: string) =
 
     not (Set.intersect (runs truth) (runs narration)).IsEmpty
 
-/// The notebook marks over `pages` (the opening first). The notebook a page was written under is the latest one
-/// recorded before it.
 /// Sticky DCs over a story's turn pages (#135); `worlds[index]` is the world after page `index`.
 let stickyMarks (pages: Page list) (worlds: World list) : StickyMarks =
     let turns = pages |> List.indexed |> List.filter (fun (index, page) -> index > 0 && page.Round.IsNone)
@@ -1118,6 +1125,8 @@ let stickyMarks (pages: Page list) (worlds: World list) : StickyMarks =
       DcsForgotten = events _.IsDcsForgotten
       Retries = retries }
 
+/// The notebook marks over `pages` (the opening first). The notebook a page was written under is the latest one
+/// recorded before it.
 let notebookMarks (pages: Page list) : NotebookMarks =
     // before[index]: the notebook as it stood when page `index` was written.
     let before =

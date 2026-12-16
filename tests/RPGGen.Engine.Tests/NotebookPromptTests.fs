@@ -1,5 +1,5 @@
 /// The DM's notebook in the prompts (#30): what the Resolver's note may hold (and what it must never hold), the
-/// fail-forward note, the plotter's request and the plot step's side questions. No model call: the wording is
+/// plotter's request and the plot step's side questions. No model call: the wording is
 /// unmeasured until the A/B (docs/design/dm-notebook.md §7).
 module RPGGen.Engine.Tests.NotebookPromptTests
 
@@ -94,19 +94,6 @@ let blank number : Page =
 
 let pages count = [ for number in 0 .. count - 1 -> blank number ]
 
-let roll actor success =
-    Checked(
-        actor,
-        SkillCheck Athletics,
-        15,
-        { Faces = [ 7 ]
-          Kept = 7
-          Modifier = 2
-          Total = 9
-          Advantage = Normal },
-        success
-    )
-
 [<Tests>]
 let tests =
     testList
@@ -200,61 +187,6 @@ let tests =
                   "a complication with no clock"
 
               Expect.stringContains note $"This scene has run {Notebook.sceneLong} pages." "the long scene is pushed"
-          }
-
-          test "the fail-forward note is added only when a party member failed a roll" {
-              Expect.stringStarts
-                  (Prompts.failNote world.Party [] [ roll mira false ])
-                  "\n\nA ROLL FAILED."
-                  "a failed check"
-
-              Expect.equal (Prompts.failNote world.Party [] [ roll mira true ]) "" "a pass"
-              Expect.equal (Prompts.failNote world.Party [] [ roll tam false ]) "" "someone else's failure"
-              Expect.equal (Prompts.failNote world.Party [] []) "" "no roll"
-          }
-
-          test "the fail-forward note names the cost code picked, and a new enemy only on the fifth failure" {
-              // Earlier pages: `failures` turn pages with a failed roll, a pass, someone else's failure and a
-              // failed roll on a round page, which do not count.
-              let earlier failures =
-                  [ for number in 1..failures ->
-                        { blank number with
-                            Rolls = [ roll mira false ] } ]
-                  @ [ { blank 90 with
-                          Rolls = [ roll mira true ] }
-                      { blank 91 with
-                          Rolls = [ roll tam false ] }
-                      { blank 92 with
-                          Rolls = [ roll mira false ]
-                          Round = Some 1 } ]
-
-              let note failures = Prompts.failNote world.Party (earlier failures) [ roll mira false ]
-
-              let named =
-                  [ for failures in 0..5 ->
-                        Pacing.failCosts
-                        |> List.filter (fun cost -> (note failures).Contains(Prompts.failCostWords cost)) ]
-
-              Expect.equal
-                  named
-                  [ [ Pacing.Trouble ]
-                    [ Pacing.Position ]
-                    [ Pacing.Time ]
-                    [ Pacing.Gear ]
-                    [ Pacing.Threat ]
-                    [ Pacing.Trouble ] ]
-                  "one cost for each failure, in order, then round again"
-
-              for failures in 0..5 do
-                  Expect.equal
-                      ((note failures).Contains "does not bring a new enemy")
-                      (failures <> 4)
-                      $"after {failures} failures"
-
-              Expect.equal
-                  (Pacing.failCosts |> List.map Prompts.failCostWords |> List.distinct |> List.length)
-                  5
-                  "five costs, each with its own words"
           }
 
           test "the plotter reads the state and its whole notebook, and is told what to write" {
@@ -386,16 +318,7 @@ let tests =
           }
 
           test "the new instructions quote no example phrasing" {
-              let costs = Pacing.failCosts |> List.map Prompts.failCostWords
-
-              for words in costs do
-                  Expect.isFalse (words.Contains ":") "a cost is a definition and its ops: no list of sample outcomes"
-
-              Expect.isFalse
-                  ((Prompts.failCostWords Pacing.Trouble).Contains "SetAttitude")
-                  "trouble turns nobody against the party"
-
-              for text in [ Prompts.plotter; Prompts.sceneRule; Prompts.clueRule; Prompts.hinderRule ] @ costs do
+              for text in [ Prompts.plotter; Prompts.sceneRule; Prompts.clueRule; Prompts.hinderRule ] do
                   Expect.isFalse (text.Contains "\"") "no quoted phrase to copy (docs/holly-lessons.md)"
                   Expect.isFalse (text.Contains "\r") "no carriage return: built with \\n in code"
           } ]

@@ -510,7 +510,7 @@ type VoiceSource =
 
 /// Settings from the command line (`--urls http://127.0.0.1:5081`, `--fake`, `--comfy off`, `--voice off`) or the
 /// environment (RPGGEN_URLS, RPGGEN_STORIES, RPGGEN_FAKE_ENGINE=1, RPGGEN_FAKE_STORY, RPGGEN_FAKE_PACE, RPGGEN_COMFY,
-/// RPGGEN_VOICE, RPGGEN_VOICE_ORDER, RPGGEN_PACING, RPGGEN_FAIL_FORWARD).
+/// RPGGEN_VOICE).
 type Settings =
     {
         Urls: string
@@ -524,15 +524,6 @@ type Settings =
         /// Who reads new pages aloud: the sidecar for the real engine (127.0.0.1:8766), the fake tone for the fake
         /// one, unless an address is given; `off` turns it off.
         Voice: VoiceSource
-        /// When a page is read: `draw-first` (after its picture, the default; Ryan, 10 Dec) or `speak-first` (as its
-        /// narration streams).
-        VoiceOrder: Voice.Order
-        /// The DM's notebook (#30, docs/design/dm-notebook.md). On by default (Ryan, 12 Dec); `--pacing off` turns it
-        /// off: with fail forward off too, every model request is then as before, and no plot step runs.
-        Pacing: bool
-        /// The fail-forward note on a failed roll (#30): `--fail-forward on`. Off by default (Ryan, 13 Dec) until its
-        /// costs pass their gate: in round 2 it brought fights a passive party lost (DECISIONS 13 Dec).
-        FailForward: bool
     }
 
 let private environment (name: string) =
@@ -589,25 +580,7 @@ let settings (args: string array) (configuration: IConfiguration) =
             | true, NonNull address when address.Scheme = Uri.UriSchemeHttp || address.Scheme = Uri.UriSchemeHttps ->
                 SidecarAt address
             | _ -> failwith $"voice: '{text}' is not an http address (give one like http://127.0.0.1:8766, or off)"
-        | None -> if fake then FakeVoice else SidecarAt Speech.defaultAddress
-      VoiceOrder =
-        match setting "voice-order" "RPGGEN_VOICE_ORDER" |> Option.map _.Trim().ToLowerInvariant() with
-        | Some "speak-first" -> Voice.SpeakFirst
-        | None
-        | Some "draw-first" -> Voice.DrawFirst
-        | Some other -> failwith $"voice-order: '{other}' is not speak-first or draw-first"
-      Pacing =
-        match setting "pacing" "RPGGEN_PACING" |> Option.map _.Trim().ToLowerInvariant() with
-        | Some "off" -> false
-        | None
-        | Some "on" -> true
-        | Some other -> failwith $"pacing: '{other}' is not on or off"
-      FailForward =
-        match setting "fail-forward" "RPGGEN_FAIL_FORWARD" |> Option.map _.Trim().ToLowerInvariant() with
-        | None
-        | Some "off" -> false
-        | Some "on" -> true
-        | Some other -> failwith $"fail-forward: '{other}' is not on or off" }
+        | None -> if fake then FakeVoice else SidecarAt Speech.defaultAddress }
 
 [<EntryPoint>]
 let main args =
@@ -628,24 +601,16 @@ let main args =
     // The DM screen (#212): each page's run's spans, recorded in its story's calls.jsonl.
     use _screen = DmScreen.listen stories (eprintfn "DM screen: %s")
 
-    // The backend and the plot step's calls when pacing is on (#30).
+    // The backend and the plot step's calls (#30).
     let written, plotter =
         match settings.Fake with
-        | None ->
-            if settings.FailForward then
-                printfn "Fail forward: on (a failed roll must change the situation; the code names the cost)."
-
-            Backend.liveWith settings.Pacing settings.FailForward
+        | None -> Backend.live ()
         | Some folder ->
             match FakeEngine.load folder with
             | Ok canned ->
                 printfn $"Fake engine: canned pages from {folder} (pace {settings.FakePace}); no model calls."
 
-                if settings.FailForward then
-                    printfn "Fail forward: ignored (the fake engine builds no prompt, so there is no note to add)."
-
-                FakeEngine.create canned.Header.Title canned.Pages settings.FakePace,
-                (if settings.Pacing then Some FakeEngine.plotter else None)
+                FakeEngine.create canned.Header.Title canned.Pages settings.FakePace, FakeEngine.plotter
             | Error error -> failwith $"fake engine: {error}"
 
     let pictures =
@@ -671,27 +636,23 @@ let main args =
         pictures
         |> Pictures.withChronicler (Chronicles.recorder written.Chronicle stories (eprintfn "Chronicle: %s"))
 
-    // The DM's notebook (#30): after each stored page, last of all, when pacing is on.
+    // The DM's notebook (#30): after each stored page, last of all.
     let pictures =
-        match plotter with
-        | Some calls ->
-            printfn "Pacing: on (the DM's notebook moves after each page)."
-            pictures |> Pictures.withPlotter (Plots.recorder calls stories (eprintfn "Notebook: %s"))
-        | None -> pictures
+        pictures |> Pictures.withPlotter (Plots.recorder plotter stories (eprintfn "Notebook: %s"))
 
     let voice =
         match settings.Voice with
         | NoVoice -> Voice.silent ()
         | SidecarAt address ->
             printfn
-                $"Voice: the sidecar at {address}, {settings.VoiceOrder} (a page it cannot read stays silent; the reason is logged)."
+                $"Voice: the sidecar at {address}, after each page's picture (a page it cannot read stays silent; the reason is logged)."
 
             // No timeout of its own: Voice.sentenceDeadline bounds each sentence.
             let http = new Net.Http.HttpClient(Timeout = Threading.Timeout.InfiniteTimeSpan)
-            Voice.start (Speech.sidecar http address) settings.VoiceOrder stories (eprintfn "Voice: %s")
+            Voice.start (Speech.sidecar http address) stories (eprintfn "Voice: %s")
         | FakeVoice ->
             printfn "Voice: a fake tone for each sentence (no GPU)."
-            Voice.start (Voice.fake settings.FakePace) settings.VoiceOrder stories (eprintfn "Voice: %s")
+            Voice.start (Voice.fake settings.FakePace) stories (eprintfn "Voice: %s")
 
     let services =
         { Stories = stories
