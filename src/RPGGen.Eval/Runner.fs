@@ -418,14 +418,16 @@ let overall (runs: StoryRun list) =
         ratio
             (total (fun story -> story.Repetition.RepeatedWithin))
             (total (fun story -> story.Repetition.PhrasesWithin))
+       // Pooled from every phrase of every story, not from each story's own top 10 (#215).
        RepetitionTop =
         metrics
-        |> List.collect _.Repetition.Top
-        |> List.groupBy _.Phrase
+        |> List.collect (fun story -> Map.toList story.Repetition.PagesByPhrase)
+        |> List.groupBy fst
         |> List.map (fun (phrase, counts) ->
             {| Phrase = phrase
-               PagesUsed = counts |> List.sumBy _.PagesUsed
+               PagesUsed = counts |> List.sumBy snd
                Stories = counts.Length |})
+        |> List.filter (fun top -> top.PagesUsed >= 2)
         |> List.sortBy (fun top -> -top.PagesUsed, top.Phrase)
         |> List.truncate 10
        // Stalled scenes (#122; docs/evals.md): information only until its noise is measured.
