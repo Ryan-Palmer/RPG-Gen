@@ -258,7 +258,7 @@ type Aside =
 
 /// The rolling chronicle (#29): every few pages the chronicler re-tells the story so far from what the players have
 /// read, after the page it is written on. The slice then carries the whole story in short and one line per page since
-/// (Prompts.storySoFar); the Journal shows each entry's account of its pages. Stored beside the page log (Store:
+/// (Slice.storySoFar); the Journal shows each entry's account of its pages. Stored beside the page log (Store:
 /// chronicle.jsonl), so a torn-out page takes its entry with it and a fork keeps those up to its page.
 type Chronicle =
     {

@@ -2,7 +2,7 @@
 /// under 10 feet (SRD Falling), but when the beat says the slipper is hurt the Resolver still asks a bludgeoning
 /// Damage (3 of 24 slips in the blind falls set, `20261209-133427-falls-blind-dedupe`), whatever its prompt says (a
 /// prompt line naming slips in the Damage rule did not help: DECISIONS, 9 Dec). A side question
-/// (Prompts.slipQuestion: SLIP, STRUCK or FALL, from the player's words and the beat, two option orders) asks how the
+/// (QuestionPrompts.slipQuestion: SLIP, STRUCK or FALL, from the player's words and the beat, two option orders) asks how the
 /// character was hurt, and a confident SLIP drops the Damage. Spike: spikes/phase1/slip_odds.fsx.
 module RPGGen.Core.Slips
 

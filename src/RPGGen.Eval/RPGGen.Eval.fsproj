@@ -14,6 +14,7 @@
     <Compile Include="Play.fs" />
     <Compile Include="Fixtures.fs" />
     <Compile Include="ModelGuard.fs" />
+    <Compile Include="EvalPrompts.fs" />
     <Compile Include="Labelled.fs" />
     <Compile Include="ResolverSet.fs" />
     <Compile Include="MoveSet.fs" />

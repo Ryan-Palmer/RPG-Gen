@@ -19,14 +19,14 @@ let noMagicCheck
     (actions: PlannedAction list)
     (ct: CancellationToken)
     =
-    let rule = Prompts.noMagicRule world.Bible.Magic
+    let rule = QuestionPrompts.noMagicRule world.Bible.Magic
 
     actions
     |> inOrder (fun action ->
         task {
             if Mundane.asked input action then
                 let text = if actions.Length = 1 then input else action.Intent
-                let! answers = odds rule (Prompts.noMagicQuestion text) ct
+                let! answers = odds rule (QuestionPrompts.noMagicQuestion text) ct
 
                 let name =
                     world.Characters.TryFind action.Actor
@@ -61,8 +61,8 @@ let private castQuestion
                 task {
                     let! answers =
                         odds
-                            Prompts.castRule
-                            (Prompts.castQuestion character.Name (Illustrate.looks character) shot)
+                            QuestionPrompts.castRule
+                            (QuestionPrompts.castQuestion character.Name (Illustrate.looks character) shot)
                             ct
 
                     return character.Id, answers
@@ -88,8 +88,8 @@ let private tiebreak odds (world: World) (shot: string) (asked: CharacterId list
 
             let! answers =
                 odds
-                    Prompts.castTiebreakRule
-                    (Prompts.castTiebreakQuestion character.Name (Illustrate.looks character) others shot)
+                    QuestionPrompts.castTiebreakRule
+                    (QuestionPrompts.castTiebreakQuestion character.Name (Illustrate.looks character) others shot)
                     ct
 
             return
@@ -99,7 +99,7 @@ let private tiebreak odds (world: World) (shot: string) (asked: CharacterId list
         })
 
 /// The picture's cast choice (#183): the cast question, then the name match (Illustrate.namedOutside), and where the
-/// two disagree on a person the tiebreak question decides (Prompts.castTiebreakQuestion; docs/design/picture-cast.md
+/// two disagree on a person the tiebreak question decides (QuestionPrompts.castTiebreakQuestion; docs/design/picture-cast.md
 /// section 6). None when the question gave no answer: the page keeps the name match. The seconds taken, the tiebreak
 /// included.
 let castChoice odds (world: World) (shot: string) (ct: CancellationToken) =
@@ -142,23 +142,23 @@ let rulingQuestion (world: World) (action: PlannedAction) =
     match Rulings.contestAsked world action, Rulings.drinkAsked world action, Rulings.tendAsked world action with
     | Some(actor, loser), _, _ ->
         Some(
-            Prompts.contestRule,
-            Prompts.contestOptions actor.Name loser.Name,
-            Prompts.contestQuestion action.Intent actor.Name loser.Name,
+            QuestionPrompts.contestRule,
+            QuestionPrompts.contestOptions actor.Name loser.Name,
+            QuestionPrompts.contestQuestion action.Intent actor.Name loser.Name,
             Rulings.contestVerdict >> Option.map ContestAnswer
         )
     | _, Some(actor, potion), _ ->
         Some(
-            Prompts.drinkRule,
-            Prompts.drinkOptions actor.Name potion.Name,
-            Prompts.drinkQuestion action.Intent actor.Name potion.Name,
+            QuestionPrompts.drinkRule,
+            QuestionPrompts.drinkOptions actor.Name potion.Name,
+            QuestionPrompts.drinkQuestion action.Intent actor.Name potion.Name,
             Rulings.drinkVerdict >> Option.map DrinkAnswer
         )
     | _, _, Some(healer, dying, words) ->
         Some(
-            Prompts.tendRule,
-            Prompts.tendOptions dying words,
-            Prompts.tendQuestion action.Intent healer.Name,
+            QuestionPrompts.tendRule,
+            QuestionPrompts.tendOptions dying words,
+            QuestionPrompts.tendQuestion action.Intent healer.Name,
             Rulings.tendVerdict words >> Option.map TendAnswer
         )
     | _ -> None
@@ -171,7 +171,7 @@ let askRuling (engine: Engine) (world: World) (action: PlannedAction) (ct: Cance
         | None -> return None
         | Some(rule, options, wording, read) ->
             let! answers =
-                Prompts.rulingOrders options
+                QuestionPrompts.rulingOrders options
                 |> inOrder (fun order -> askOdds engine "rulingcheck" rule (wording order) (List.map fst options) ct)
 
             let odds = answers |> List.map fst
@@ -253,12 +253,16 @@ let checkObjects (engine: Engine) (world: World) (input: string) (actions: Plann
             |> inOrder (fun (actor, words) ->
                 task {
                     let! answers =
-                        Prompts.ownerOrders
+                        QuestionPrompts.ownerOrders
                         |> inOrder (fun order ->
                             odds
                                 "ownercheck"
-                                Prompts.ownerRule
-                                (Prompts.ownerQuestion world.Characters[actor].Name (Objects.bare words) input order)
+                                QuestionPrompts.ownerRule
+                                (QuestionPrompts.ownerQuestion
+                                    world.Characters[actor].Name
+                                    (Objects.bare words)
+                                    input
+                                    order)
                                 [ "OWN"; "OTHER" ])
 
                     return actor, answers

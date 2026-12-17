@@ -79,7 +79,7 @@ let tests =
 
               Expect.equal
                   (List.ofSeq prompts)
-                  [ Prompts.rollWorldUser "a heist in a city of canals" ]
+                  [ TablePrompts.rollWorldUser "a heist in a city of canals" ]
                   "one call, the trimmed line"
 
               let reply = replyOf text
@@ -119,7 +119,7 @@ let tests =
 
               Expect.equal
                   (List.ofSeq prompts)
-                  [ Prompts.rollWorldUser ""; Prompts.rollWorldUser "" ]
+                  [ TablePrompts.rollWorldUser ""; TablePrompts.rollWorldUser "" ]
                   "the empty-line prompt"
           }
 

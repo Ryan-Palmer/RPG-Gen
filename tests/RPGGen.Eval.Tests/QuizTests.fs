@@ -152,7 +152,7 @@ let tests =
 
               Expect.equal
                   (Quiz.storyAt story.Value 4).Length
-                  (Prompts.storySoFar before |> String.concat "\n").Length
+                  (Slice.storySoFar before |> String.concat "\n").Length
                   "story"
 
               Expect.stringContains (Quiz.storyAt story.Value 4) "3. They walk to the mill." "the last page before"

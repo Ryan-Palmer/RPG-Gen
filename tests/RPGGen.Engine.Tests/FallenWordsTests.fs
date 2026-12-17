@@ -53,7 +53,7 @@ let tests =
               Expect.equal said "Bram keeps on guard." "Bram's order alone: no foe's, no Mira's, not the words"
 
               let shownActions, shownRolls = Mechanics.hideFallen miraDown orders rolls
-              let resolve = Prompts.resolveUser "SLICE" said shownActions (Prompts.rolls miraDown shownRolls) []
+              let resolve = Prompts.resolveUser "SLICE" said shownActions (Slice.rolls miraDown shownRolls) []
               let narrate = Prompts.narrateUser "SLICE" said "BEAT" [] []
 
               for request in [ resolve; narrate ] do

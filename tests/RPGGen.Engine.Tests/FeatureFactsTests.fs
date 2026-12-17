@@ -89,7 +89,7 @@ let private hurt amount who (current: World) =
 
 let private turn rolls current actions =
     let outcome = Mechanics.run (Rng.fixedRolls rolls) current actions
-    Prompts.facts current outcome.World outcome.Events
+    Slice.facts current outcome.World outcome.Events
 
 /// Kai has spent every Focus Point, as before a fight.
 let private focusSpent (current: World) = Evolve.fold current [ ResourceSet(kaiId, Features.Pools.focusPoints, 0) ]
@@ -100,7 +100,7 @@ let private firstRound current =
         Combat.playRoundWith None 11UL 5 current [ wolfId, Near ] [] []
         |> Option.defaultWith (fun () -> failtest "a round is played")
 
-    Prompts.facts current page.Outcome.World page.Outcome.Events
+    Slice.facts current page.Outcome.World page.Outcome.Events
 
 let private count line (facts: string list) = facts |> List.filter ((=) line) |> List.length
 
@@ -175,7 +175,7 @@ let tests =
                   "the rest refills a use"
 
               Expect.isFalse
-                  (Prompts.facts spent rest.World rest.Events |> List.contains quickThinking)
+                  (Slice.facts spent rest.World rest.Events |> List.contains quickThinking)
                   "a refill is not told"
           }
 
@@ -187,7 +187,7 @@ let tests =
                       let played = roundTwo page fight [ act bramId "Bram climbs" climb ]
 
                       if secondWindSpends played.Outcome.Events = 1 then
-                          Some(Prompts.facts fight played.Outcome.World played.Outcome.Events)
+                          Some(Slice.facts fight played.Outcome.World played.Outcome.Events)
                       else
                           None)
 
@@ -206,7 +206,7 @@ let tests =
                         act bramId "Bram strikes the wolf" (Attack(wolfId, None)) ]
 
               Expect.equal (secondWindSpends played.Outcome.Events) 1 "the Second Wind is used"
-              let facts = Prompts.facts hurtFight played.Outcome.World played.Outcome.Events
+              let facts = Slice.facts hurtFight played.Outcome.World played.Outcome.Events
               Expect.contains facts "Bram recovers some strength" "the heal"
               Expect.equal (count quickThinking facts) 0 "no quick thinking"
           }
@@ -223,7 +223,7 @@ let tests =
                       let played = roundTwo page hurtFight orders
 
                       if secondWindSpends played.Outcome.Events = 2 then
-                          Some(Prompts.facts hurtFight played.Outcome.World played.Outcome.Events)
+                          Some(Slice.facts hurtFight played.Outcome.World played.Outcome.Events)
                       else
                           None)
 
@@ -249,5 +249,5 @@ let tests =
           test "a Long Rest's refill of Uncanny Metabolism is not told" {
               let used = Evolve.fold world [ ResourceSet(kaiId, Features.Pools.uncannyMetabolism, 0) ]
               let rest = Mechanics.run (Rng.fixedRolls [ 4 ]) used [ act kaiId "rest" (TakeRest LongRest) ]
-              Expect.isFalse (Prompts.facts used rest.World rest.Events |> List.contains steadied) "a refill"
+              Expect.isFalse (Slice.facts used rest.World rest.Events |> List.contains steadied) "a refill"
           } ]

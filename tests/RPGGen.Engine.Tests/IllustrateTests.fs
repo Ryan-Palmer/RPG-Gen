@@ -811,7 +811,7 @@ let tests =
           }
 
           test "the state slice leaves out empty world-bible parts (issue #72)" {
-              let full = Prompts.stateSlice opened []
+              let full = Slice.stateSlice opened []
               Expect.stringContains full " Tone: " "a tale has a tone"
 
               let quiet =
@@ -822,7 +822,7 @@ let tests =
                               Magic = " "
                               Limits = "" } }
 
-              let slice = Prompts.stateSlice quiet []
+              let slice = Slice.stateSlice quiet []
               let worldLine = slice.Split('\n') |> Array.find (fun line -> line.StartsWith "WORLD:") |> _.TrimEnd()
               Expect.equal worldLine $"WORLD: {opened.Bible.Title}. Genre: {opened.Bible.Genre}." "no bare labels"
           }

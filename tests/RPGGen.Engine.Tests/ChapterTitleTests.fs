@@ -41,7 +41,7 @@ let tests =
           test
               "the prompt holds the story, the plain name, the earlier chapters, the recent lines and the page, then the ask" {
               let prompt =
-                  Prompts.chapterTitleUser
+                  TablePrompts.chapterTitleUser
                       "The Silver Compass"
                       "Old Ferry Landing"
                       [ "Chapter I: Cliff Foot" ]
@@ -72,21 +72,25 @@ let tests =
           }
 
           test "the first chapter has no earlier chapters and no recent lines: those sections are left out" {
-              let prompt = Prompts.chapterTitleUser "A Tale" "Cliff Foot" [] [] "" ""
+              let prompt = TablePrompts.chapterTitleUser "A Tale" "Cliff Foot" [] [] "" ""
               Expect.isFalse (prompt.Contains "EARLIER CHAPTERS") "no earlier chapters"
               Expect.isFalse (prompt.Contains "JUST BEFORE") "no recent lines"
               Expect.stringContains prompt "PLAIN NAME FOR THIS CHAPTER: Cliff Foot" "the plain name"
           }
 
           test "the instructions quote no example title, ask for a short title and warn against repeats and secrets" {
-              Expect.isFalse (Prompts.chapterTitler.Contains "\"") "no quotation marks to copy"
-              Expect.stringContains Prompts.chapterTitler "two to six words" "short"
-              Expect.stringContains Prompts.chapterTitler "only what the players know" "players only"
-              Expect.stringContains Prompts.chapterTitler "Do not repeat the title of an earlier chapter" "no repeats"
+              Expect.isFalse (TablePrompts.chapterTitler.Contains "\"") "no quotation marks to copy"
+              Expect.stringContains TablePrompts.chapterTitler "two to six words" "short"
+              Expect.stringContains TablePrompts.chapterTitler "only what the players know" "players only"
+
+              Expect.stringContains
+                  TablePrompts.chapterTitler
+                  "Do not repeat the title of an earlier chapter"
+                  "no repeats"
           }
 
           test "a title is tidied: one line, quotes, a Chapter prefix and a final full stop go" {
-              let tidy = Prompts.tidyChapterTitle
+              let tidy = TablePrompts.tidyChapterTitle
 
               Expect.equal (tidy "The Gathering Dusk") (Some "The Gathering Dusk") "as is"
               Expect.equal (tidy "  The   Gathering\nDusk. ") (Some "The Gathering Dusk") "one line, no full stop"
@@ -103,15 +107,18 @@ let tests =
           }
 
           test "an empty title, one of nine words, or over sixty characters is no title" {
-              Expect.isNone (Prompts.tidyChapterTitle "") "empty"
-              Expect.isNone (Prompts.tidyChapterTitle "  \"\"  ") "only quotes"
-              Expect.isNone (Prompts.tidyChapterTitle "Chapter I:") "only a prefix"
+              Expect.isNone (TablePrompts.tidyChapterTitle "") "empty"
+              Expect.isNone (TablePrompts.tidyChapterTitle "  \"\"  ") "only quotes"
+              Expect.isNone (TablePrompts.tidyChapterTitle "Chapter I:") "only a prefix"
 
               Expect.isSome
-                  (Prompts.tidyChapterTitle "One two three four five six seven eight")
-                  $"{Prompts.maxTitleWords} words is allowed"
+                  (TablePrompts.tidyChapterTitle "One two three four five six seven eight")
+                  $"{TablePrompts.maxTitleWords} words is allowed"
 
-              Expect.isNone (Prompts.tidyChapterTitle "One two three four five six seven eight nine") "nine words"
-              Expect.isNone (Prompts.tidyChapterTitle (String('x', Prompts.maxTitleLength + 1))) "too long"
-              Expect.isSome (Prompts.tidyChapterTitle (String('x', Prompts.maxTitleLength))) "just short enough"
+              Expect.isNone (TablePrompts.tidyChapterTitle "One two three four five six seven eight nine") "nine words"
+              Expect.isNone (TablePrompts.tidyChapterTitle (String('x', TablePrompts.maxTitleLength + 1))) "too long"
+
+              Expect.isSome
+                  (TablePrompts.tidyChapterTitle (String('x', TablePrompts.maxTitleLength)))
+                  "just short enough"
           } ]

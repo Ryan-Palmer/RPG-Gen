@@ -1,7 +1,7 @@
 /// The continuity quiz (#29; docs/evals.md "Continuity quiz"). Every few pages of a saved story, code asks questions
 /// whose answers it knows from the log (who came into the story first, which place the party reached first, whether the
 /// party has been to a place, whether a quest is done). Gemma answers each from the story-so-far lines a turn would see
-/// there (Prompts.storySoFar), never the rest of the slice, so the state cannot answer for the story's memory. Each
+/// there (Slice.storySoFar), never the rest of the slice, so the state cannot answer for the story's memory. Each
 /// question is asked in two orders at temperature 0 and scored from the first word's odds (Llm.firstWordOdds).
 module RPGGen.Eval.Quiz
 
@@ -52,16 +52,16 @@ let minimumGap = 2
 let askings (story: string) (question: Question) : Asking list =
     match question.Form with
     | Pick(truth, other) ->
-        [ { Prompt = Prompts.quizPick story question.Text truth other
+        [ { Prompt = EvalPrompts.quizPick story question.Text truth other
             Words = [ "A"; "B" ]
             Truth = "A" }
-          { Prompt = Prompts.quizPick story question.Text other truth
+          { Prompt = EvalPrompts.quizPick story question.Text other truth
             Words = [ "A"; "B" ]
             Truth = "B" } ]
     | YesNo truth ->
-        Prompts.yesNoOrders
+        QuestionPrompts.yesNoOrders
         |> List.map (fun order ->
-            { Prompt = Prompts.quizYesNo story question.Text order
+            { Prompt = EvalPrompts.quizYesNo story question.Text order
               Words = [ "YES"; "NO" ]
               Truth = if truth then "YES" else "NO" })
 
@@ -243,8 +243,7 @@ let tally (asked: Asked list) : Tally =
 
 /// The story-so-far text the quiz asks from at a checkpoint: the lines a turn writing that page would see.
 let storyAt (pages: Page list) (checkpoint: int) =
-    Prompts.storySoFar (pages |> List.filter (fun page -> page.Number < checkpoint))
-    |> String.concat "\n"
+    Slice.storySoFar (pages |> List.filter (fun page -> page.Number < checkpoint)) |> String.concat "\n"
 
 /// `quiz <run> --label <name> [--every N]`: the quiz over every story of a saved run (its pages.jsonl), written to
 /// evals/runs/<stamp>-<label>/ as quiz.jsonl (one line per question) and quiz.json (totals overall, by kind, and
@@ -309,7 +308,7 @@ let run (root: string) (source: string) (label: string) (every: int) (withChroni
                                             http
                                             Llm.defaults
                                             "quiz"
-                                            Prompts.quizRule
+                                            EvalPrompts.quizRule
                                             asking.Prompt
                                             asking.Words
                                             CancellationToken.None

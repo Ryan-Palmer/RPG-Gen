@@ -25,7 +25,7 @@ let reportOptions =
 /// (docs/PLAN.md "Scenarios"; #122).
 type Player =
     | Scripted of string list
-    | Bot of persona: Prompts.Persona * turns: int
+    | Bot of persona: EvalPrompts.Persona * turns: int
 
     /// How many turns the scenario plays after its opening.
     member player.Turns =
@@ -63,7 +63,7 @@ let loadScenarios (folder: string) =
             match root with
             | Prop "script" lines -> Scripted [ for line in lines.EnumerateArray() -> line.GetString() |> string ]
             | Prop "persona" name ->
-                match Prompts.persona (name.GetString() |> string), root with
+                match EvalPrompts.persona (name.GetString() |> string), root with
                 | Ok persona, Prop "turns" turns when turns.GetInt32() > 0 -> Bot(persona, turns.GetInt32())
                 | Ok _, _ -> failwith $"{file}: a persona needs \"turns\" (more than 0)"
                 | Error error, _ -> failwith $"{file}: {error}"
@@ -149,7 +149,7 @@ let botPrompt (pages: Page list) =
 
     let summaries = pages |> List.map _.Summary |> List.filter (String.IsNullOrWhiteSpace >> not)
     let latest = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
-    Prompts.playerBotUser (named world.Party) people summaries latest
+    EvalPrompts.playerBotUser (named world.Party) people summaries latest
 
 /// A log line for a story run's step (`scenario` and `seed` in front), for the steps below.
 let private log' (scenario: Scenario) (seed: int) (log: string -> unit) (page: int) (message: string) =
@@ -292,7 +292,11 @@ let playOne
             | Scripted inputs -> fun (_: Page list) (index: int) -> Threading.Tasks.Task.FromResult(Ok inputs[index])
             | Bot(persona, _) ->
                 let bot =
-                    Llm.agent (Llm.chatClient engine.Http engine.Settings) "playerbot" (Prompts.playerBot persona) 0.9f
+                    Llm.agent
+                        (Llm.chatClient engine.Http engine.Settings)
+                        "playerbot"
+                        (EvalPrompts.playerBot persona)
+                        0.9f
 
                 fun pages _ ->
                     task {

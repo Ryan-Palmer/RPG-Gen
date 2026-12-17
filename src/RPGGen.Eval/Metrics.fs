@@ -1288,7 +1288,7 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
 
     // The state the narrator saw: after this page's events, plus the player's own words.
     let unknownOn index =
-        let slice = Prompts.stateSlice worlds[index] [] + " " + pages[index].Input
+        let slice = Slice.stateSlice worlds[index] [] + " " + pages[index].Input
         unknownNames slice narrations[index]
 
     let unknown =

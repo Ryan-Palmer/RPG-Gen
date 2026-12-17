@@ -65,7 +65,7 @@ let private fightWorld =
 let private fight =
     fightWorld.Combat |> Option.defaultWith (fun () -> failtest "a fight is in progress")
 
-let private slice (current: World) = Prompts.stateSlice current []
+let private slice (current: World) = Slice.stateSlice current []
 let private plain = "Bram shoves the wolf back toward the water."
 let private windy = "Bram grits his teeth and draws on his second wind."
 
@@ -177,12 +177,12 @@ let tests =
               let hp = world.Characters[bramId].Hp
 
               Expect.equal
-                  (Prompts.facts world world [ Healed(bramId, 0, hp) ])
+                  (Slice.facts world world [ Healed(bramId, 0, hp) ])
                   [ "Bram is already unhurt, and nothing heals" ]
                   "no recovery at full HP"
 
               Expect.equal
-                  (Prompts.facts world world [ Healed(bramId, 3, hp) ])
+                  (Slice.facts world world [ Healed(bramId, 3, hp) ])
                   [ "Bram recovers some strength" ]
                   "a real heal"
           }
@@ -198,7 +198,7 @@ let tests =
                     FeatureEnded(miraId, Dodging, "their next turn began") ]
 
               Expect.equal
-                  (Prompts.facts world world events)
+                  (Slice.facts world world events)
                   [ "Bram is in a battle rage"
                     "Mira is inspired by Bram"
                     "Mira draws on the inspiration and it is spent"

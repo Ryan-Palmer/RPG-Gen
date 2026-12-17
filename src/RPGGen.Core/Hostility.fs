@@ -1,6 +1,6 @@
 /// The hostile check (9 Dec): on a calm page (talk or ordinary acts) the Resolver often brings on everyday people
 /// as Hostile (the Chapel Keeper answering his door: 2 to 4 times in every dev story run). A side question
-/// (Prompts.hostileQuestion: ENEMY or NOT, from the page's beat, two option orders) is asked about each one, and a
+/// (QuestionPrompts.hostileQuestion: ENEMY or NOT, from the page's beat, two option orders) is asked about each one, and a
 /// confident NOT makes them Indifferent. Spike: spikes/phase1/hostile_odds.fsx (dev cases 20/21 people, 0/29 foes).
 module RPGGen.Core.Hostility
 

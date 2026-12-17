@@ -1,6 +1,6 @@
 /// The quest check (9 Dec): the Resolver sometimes completes a quest on a clue, a growl or a promise (the smoke story:
 /// "find out what has been stealing Old Tam's fish" completed with the thief never seen). Before a CompleteQuest is
-/// applied, a side question (Prompts.questQuestion: YES or NO, from the goal, the player's words and the beat, two
+/// applied, a side question (QuestionPrompts.questQuestion: YES or NO, from the goal, the player's words and the beat, two
 /// option orders) asks whether the goal is met; a confident NO keeps the quest open, with the Resolver's outcome
 /// kept as a progress note. Spike: spikes/phase1/quest_odds.fsx (blind cases: premature 17/18 kept open, real 0/18).
 module RPGGen.Core.Completion

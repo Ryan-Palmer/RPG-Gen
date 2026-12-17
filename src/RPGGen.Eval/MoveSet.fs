@@ -259,7 +259,7 @@ let probe (engine: Shared.Engine) (items: Item list) (log: string -> unit) =
                     engine
                     "movecheck"
                     PartyMove.stillWords
-                    (Prompts.stillHereQuestion item.Here item.Input item.Beat)
+                    (QuestionPrompts.stillHereQuestion item.Here item.Input item.Beat)
                     ct
 
             let! goneAnswers =
@@ -267,7 +267,7 @@ let probe (engine: Shared.Engine) (items: Item list) (log: string -> unit) =
                     engine
                     "movecheck"
                     PartyMove.goneWords
-                    (Prompts.goneQuestion item.Here item.Input item.Beat)
+                    (QuestionPrompts.goneQuestion item.Here item.Input item.Beat)
                     ct
 
             let! whereAnswers =
@@ -278,7 +278,7 @@ let probe (engine: Shared.Engine) (items: Item list) (log: string -> unit) =
                         engine
                         "movecheck"
                         question.WhereWords
-                        (Prompts.whereQuestion item.Here item.Input item.Beat question)
+                        (QuestionPrompts.whereQuestion item.Here item.Input item.Beat question)
                         ct
 
             let allAway = PartyMove.allAway (stillAnswers |> List.map fst)

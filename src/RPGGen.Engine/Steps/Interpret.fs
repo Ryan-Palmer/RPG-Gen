@@ -99,8 +99,8 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                                 |> inOrder (fun rollFirst ->
                                     odds
                                         "rollcheck"
-                                        Prompts.rollRule
-                                        (Prompts.rollQuestion text rollFirst)
+                                        QuestionPrompts.rollRule
+                                        (QuestionPrompts.rollQuestion text rollFirst)
                                         [ "ROLL"; "NO" ])
 
                             let pairs =
@@ -127,12 +127,12 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
                 else
                     task {
                         let! answers =
-                            Prompts.restOrders
+                            QuestionPrompts.restOrders
                             |> inOrder (fun order ->
                                 odds
                                     "restcheck"
-                                    Prompts.restRule
-                                    (Prompts.restQuestion input order)
+                                    QuestionPrompts.restRule
+                                    (QuestionPrompts.restQuestion input order)
                                     [ "LONG"; "SHORT"; "NO" ])
 
                         let actions, added =

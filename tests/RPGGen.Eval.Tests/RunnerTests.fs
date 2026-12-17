@@ -103,7 +103,7 @@ let tests =
               Expect.equal asked.Value 0 "none due after three pages"
               Expect.isEmpty (early |> List.collect (fun page -> page.Timings |> Map.toList)) "no timing"
 
-              let! due = Runner.chronicleStep write "A title" (fun _ _ -> ()) (story Prompts.chronicleEvery)
+              let! due = Runner.chronicleStep write "A title" (fun _ _ -> ()) (story TablePrompts.chronicleEvery)
               Expect.equal asked.Value 1 "asked once"
               let last = List.last due
               Expect.isSome last.Chronicle "the entry is on the page"
@@ -120,7 +120,7 @@ let tests =
 
               let write (_: string) (_: CancellationToken) = Task.FromResult(Error "the model said nothing")
 
-              let pages = [ for number in 0 .. Prompts.chronicleEvery -> { opening [] with Number = number } ]
+              let pages = [ for number in 0 .. TablePrompts.chronicleEvery -> { opening [] with Number = number } ]
 
               let! after =
                   Runner.chronicleStep write "A title" (fun number text -> logged.Add $"p{number} {text}") pages
@@ -280,7 +280,7 @@ let tests =
                   "every opening"
 
               for scenario in scenarios do
-                  Expect.equal scenario.Player (Runner.Bot(Prompts.Passive, 15)) scenario.Name
+                  Expect.equal scenario.Player (Runner.Bot(EvalPrompts.Passive, 15)) scenario.Name
                   Expect.isEmpty scenario.Setup scenario.Name
           }
 
