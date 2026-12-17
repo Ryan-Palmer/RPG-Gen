@@ -77,7 +77,7 @@ let private who (member': CharacterId) (current: World) = current.Characters[mem
 let private uses member' pool (current: World) = (who member' current).Resources[pool].Current
 
 let private hurt amount member' (current: World) =
-    Evolve.fold current (Decide.damage (who member' current) amount Piercing "a test")
+    Evolve.fold current (Harm.damage (who member' current) amount Piercing "a test")
 
 let private feature key target : ActionKind = UseFeature(FeatureId key, target)
 

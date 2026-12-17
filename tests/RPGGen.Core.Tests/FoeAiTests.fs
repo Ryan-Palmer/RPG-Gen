@@ -488,7 +488,7 @@ let private moraleTests =
                         foe zombieId 8 Close
                         foe captainId 5 Close ]
 
-              let after = Evolve.fold before (Decide.damage before.Characters[captainId] 200 Slashing "a blade")
+              let after = Evolve.fold before (Harm.damage before.Characters[captainId] 200 Slashing "a blade")
 
               let rolls, events = Combat.moraleWith None (dice [ banditId, [ 20 ]; guardId, [ 1 ] ]) before after
 
@@ -529,13 +529,13 @@ let private moraleTests =
                       | XpGained(_, amount) -> Some amount
                       | _ -> None)
 
-              let each (foes: CharacterId list) = Decide.fightXpEach before foes
+              let each (foes: CharacterId list) = Xp.fightXpEach before foes
 
               let bothDown =
                   Evolve.fold
                       before
-                      (Decide.damage before.Characters[banditId] 200 Slashing "a blade"
-                       @ Decide.damage before.Characters[captainId] 200 Slashing "a blade")
+                      (Harm.damage before.Characters[banditId] 200 Slashing "a blade"
+                       @ Harm.damage before.Characters[captainId] 200 Slashing "a blade")
 
               match Combat.close bothDown with
               | SecondsPassed _ :: FightEnded FightEnd.Won :: xp ->
@@ -574,7 +574,7 @@ let private moraleTests =
                   Evolve.fold
                       before
                       ([ CombatantLeft(banditId, LeftHow.Fled); CharacterMoved(banditId, cave) ]
-                       @ Decide.damage before.Characters[captainId] 200 Slashing "a blade")
+                       @ Harm.damage before.Characters[captainId] 200 Slashing "a blade")
 
               match Combat.close oneFled with
               | SecondsPassed _ :: FightEnded FightEnd.Won :: xp ->

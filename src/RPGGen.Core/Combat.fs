@@ -166,13 +166,13 @@ module Combat =
         rolls
 
     /// What the party's features do as initiative is rolled (#190): a Monk 2's Uncanny Metabolism
-    /// (`Decide.uncannyMetabolism`) regains spent Focus and heals, once per Long Rest. Each member draws from its own
+    /// (`UseFeature.uncannyMetabolism`) regains spent Focus and heals, once per Long Rest. Each member draws from its own
     /// stream, so nobody else's dice move. `world` is the world before the fight began.
     let atInitiative (storySeed: uint64) (page: int) (world: World) =
         partyEntrants world
         |> List.collect (fun entrant ->
             let rng = Rng.forKey storySeed page ("uncanny-metabolism:" + Id.character entrant.Id)
-            Decide.uncannyMetabolism rng world entrant.Id)
+            UseFeature.uncannyMetabolism rng world entrant.Id)
 
     /// A newcomer joins a running fight with its own roll (Evolve places it after everyone with the same or a higher
     /// total). None if it is already in the order or does not exist.
@@ -800,11 +800,11 @@ module Combat =
                     if zone = Far || (zone = Near && state.Stood.Contains attacker.Id) then
                         Error $"{world.Characters[foe].Name} is not within reach"
                     else
-                        Decide.useFeature
+                        UseFeature.useFeature
                             rng
                             world
                             { User = actor.Id
-                              Use = Decide.FeatureUse.FlurryOfBlows }
+                              Use = UseFeature.FeatureUse.FlurryOfBlows }
                         |> Result.mapError (String.concat "; ")
                         |> Result.map (fun spent -> foe, spent.Events)))
 
@@ -877,8 +877,8 @@ module Combat =
                 state
                 roll
                 (inspired
-                 @ Decide.stabiliseWith answer world actor (order.Intent + " " + reason) roll
-                 @ Decide.breakFree actor roll)
+                 @ Harm.stabiliseWith answer world actor (order.Intent + " " + reason) roll
+                 @ Clock.breakFree actor roll)
         | Contest(check, opponentId, opposing) ->
             match world.Characters.TryFind opponentId with
             | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->
@@ -896,7 +896,7 @@ module Combat =
             | _ -> add state (Refused(actor.Id, "the opponent is not here")) []
         | Attack(targetId, weapon) ->
             attackTurn rng start standingAtStart state attacker actor order.Intent targetId weapon
-        // A class feature (#27): code's guards and `Decide.useFeature`, every die from the user's stream.
+        // A class feature (#27): code's guards and `UseFeature.useFeature`, every die from the user's stream.
         | UseFeature(feature, target) ->
             let combat = currentCombat state start
 
@@ -923,8 +923,8 @@ module Combat =
                             Dodgers = state.Dodgers.Add actor.Id }
                     else
                         state
-        // A cast (#119): code's guards and `Decide.cast`, every die from the caster's stream. No zones yet (§8.2's
-        // range to zone is not built) and no Dodge Disadvantage on a spell attack (`Decide.cast` takes no sources).
+        // A cast (#119): code's guards and `CastSpell.cast`, every die from the caster's stream. No zones yet (§8.2's
+        // range to zone is not built) and no Dodge Disadvantage on a spell attack (`CastSpell.cast` takes no sources).
         | Cast(spell, targets) ->
             let combat = currentCombat state start
 
@@ -1018,7 +1018,7 @@ module Combat =
             attacked
         else
             // The fight's rounds reach the clock and its timers go with the party (#142).
-            let events = PartyMoved(toward, world.Party) :: Decide.endFight world FightEnd.Fled
+            let events = PartyMoved(toward, world.Party) :: Clock.endFight world FightEnd.Fled
 
             { attacked with
                 Outcome =
@@ -1058,7 +1058,7 @@ module Combat =
             | _ -> taken
 
     /// Play one round: every combatant in the order at the round's start takes its turn in initiative order, against
-    /// the world the turns before it left. A downed party member's turn is a death save (`Decide.deathSave`, from its
+    /// the world the turns before it left. A downed party member's turn is a death save (`Harm.deathSave`, from its
     /// own stream; Skipped "stable" once stable), even if they fell earlier this round. Anyone else Down, Dead or
     /// unable to act at their turn is Skipped; a party member who could not act as the round began has any order of
     /// theirs Refused after it (#115). A combatant's
@@ -1068,7 +1068,7 @@ module Combat =
     /// `streams` in play, fixed rolls per id in tests). `dodging`: who dodged last round (`lastDodgers`), still
     /// protected until their own turn. Round end is `endRound`.
     /// `round` with or without death saves (#154): without them (Gentle), anyone dying is made Stable before each
-    /// turn and at the round's end (`Decide.stabiliseDying`), so a downed party member's turn is Skipped "stable".
+    /// turn and at the round's end (`Harm.stabiliseDying`), so a downed party member's turn is Skipped "stable".
     let roundAnswered
         (answers: RulingAnswers)
         (deathSaves: bool)
@@ -1081,7 +1081,7 @@ module Combat =
             if deathSaves then
                 state
             else
-                let events = Decide.stabiliseDying state.Outcome.World
+                let events = Harm.stabiliseDying state.Outcome.World
 
                 { state with
                     Outcome =
@@ -1170,7 +1170,7 @@ module Combat =
                             | None -> add state (Skipped(combatant.Id, "gone")) []
                             // A downed party member's turn is a death save (#26), even if they fell this round.
                             | Some character when DeathSaves.rolling character ->
-                                let roll, events = Decide.deathSave (streamOf combatant.Id) character
+                                let roll, events = Harm.deathSave (streamOf combatant.Id) character
                                 add state roll events |> refuseFallen
                             | Some character when character.Kind = PlayerCharacter && character.Life = Down ->
                                 add state (Skipped(combatant.Id, "stable")) [] |> refuseFallen
@@ -1238,7 +1238,7 @@ module Combat =
                 match leaving, surrender with
                 | Ok toward, _ -> leave streamOf start played toward
                 | _, Ok() ->
-                    let ended = Decide.endFight played.Outcome.World FightEnd.Surrendered
+                    let ended = Clock.endFight played.Outcome.World FightEnd.Surrendered
 
                     { played with
                         Outcome =
@@ -1261,7 +1261,7 @@ module Combat =
 
     /// The timers that are up when `combat.Round` ends: those ending after this round or earlier (#103). For each,
     /// the condition goes (if the character still has it; a downed character's Unconscious and Prone stay,
-    /// as in `Decide.expiries`) and the timer is cleared.
+    /// as in `Clock.expiries`) and the timer is cleared.
     let timerExpiries (world: World) (combat: Combat) =
         [ for timer in combat.Timers do
               if timer.EndsAfterRound <= combat.Round then
@@ -1277,7 +1277,7 @@ module Combat =
                   RoundTimerCleared(timer.Who, timer.Condition) ]
 
     /// Concentration and class features started in the fight whose rounds are up when `combat.Round` ends. The clock
-    /// does not move during rounds, so their minute ends (`Decide.expiries`) cannot fire here.
+    /// does not move during rounds, so their minute ends (`Clock.expiries`) cannot fire here.
     let durationExpiries (world: World) (combat: Combat) =
         let upBy (endsAfter: int option) = endsAfter |> Option.exists (fun round -> round <= combat.Round)
 
@@ -1445,7 +1445,7 @@ module Combat =
         kept, harm, xp
 
     /// The Resolver's Prone a round page does not take (#117), dropped and counted, never rejected: code owns Prone in
-    /// a fight. A combatant falls Prone when they go down (Decide.damage) and stands as part of their turn
+    /// a fight. A combatant falls Prone when they go down (Harm.damage) and stands as part of their turn
     /// (Mechanics.standUp); a hit does not knock anyone down. Kept only for one who lost a contest this round (a won
     /// shove may knock them down). Returns the kept ops and the Prone dropped.
     let dropResolverProne (fight: Combat) (rolls: RollResult list) (ops: Op list) =
@@ -1489,7 +1489,7 @@ module Combat =
             Some FightEnd.Routed
 
     /// The events that close a round page, after the Resolver's ops: the fight's end, with code's fight XP
-    /// (`Decide.awardFightXp`), or the next round. A won fight pays for every foe in the order (defeated) and every
+    /// (`Xp.awardFightXp`), or the next round. A won fight pays for every foe in the order (defeated) and every
     /// foe that fled; a routed one for the foes that fled (#136, §9).
     let close (world: World) =
         match world.Combat with
@@ -1501,15 +1501,15 @@ module Combat =
             | Some FightEnd.Won ->
                 let defeated = fight.Order |> List.filter (fun combatant -> combatant.Side = FoeSide) |> List.map _.Id
 
-                Decide.endFight world FightEnd.Won @ Decide.awardFightXp world (defeated @ fled)
-            | Some FightEnd.Routed -> Decide.endFight world FightEnd.Routed @ Decide.awardFightXp world fled
+                Clock.endFight world FightEnd.Won @ Xp.awardFightXp world (defeated @ fled)
+            | Some FightEnd.Routed -> Clock.endFight world FightEnd.Routed @ Xp.awardFightXp world fled
             // D3: a beaten party is captured or left for dead, not finished off, so the dying become stable.
             | Some FightEnd.PartyFell ->
                 [ for character in world.Party |> List.choose world.Characters.TryFind do
                       if DeathSaves.rolling character then
                           DeathSaveRolled(character.Id, DeathSaves.stable)
-                  yield! Decide.endFight world FightEnd.PartyFell ]
-            | Some other -> Decide.endFight world other
+                  yield! Clock.endFight world FightEnd.PartyFell ]
+            | Some other -> Clock.endFight world other
             | None -> endRound world
 
     // ---------- endings the Resolver may ask for (#101, §3.1, §3.2) ----------

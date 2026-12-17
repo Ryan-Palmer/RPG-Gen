@@ -1,0 +1,164 @@
+/// Damage, healing and the death saves (SRD 5.2.1): hit points, life, and what harm does to a character.
+module RPGGen.Core.Harm
+
+open FsToolkit.ErrorHandling
+
+/// The average level of the living party (the downed count, the dead do not), rounded down: the SRD has no
+/// party-level rule, and its general "Round Down" rule applies to any division (SRD 5.2.1, #88).
+let partyLevel (world: World) =
+    match
+        world.Party
+        |> List.choose world.Characters.TryFind
+        |> List.filter (fun character -> character.Life <> Dead)
+    with
+    | [] -> 1
+    | members -> (members |> List.sumBy _.Level) / members.Length
+
+/// HP after damage (temporary HP first), and what that does to life: a PC at 0 HP goes Down (unconscious);
+/// damage that leaves at least the HP maximum still to take kills outright; an NPC at 0 HP dies. Damage to a PC who
+/// is already Down is a death-save failure, two from a Critical Hit (`critical`); a third failure kills (#26).
+let hurt (critical: bool) (character: Character) (amount: int) (damageType: DamageType) (reason: string) =
+    // SRD 5.2.1 Rage: "Resistance to Bludgeoning, Piercing, and Slashing damage" (Resistance halves, rounded down; #27).
+    let amount =
+        match damageType with
+        | Bludgeoning
+        | Piercing
+        | Slashing when Sheet.raging character -> amount / 2
+        | _ -> amount
+
+    let fromTemp = min character.Hp.Temp amount
+    let rest = amount - fromTemp
+    let current = max 0 (character.Hp.Current - rest)
+    let overflow = rest - character.Hp.Current
+
+    let hp =
+        { character.Hp with
+            Temp = character.Hp.Temp - fromTemp
+            Current = current }
+
+    [ Damaged(character.Id, amount, damageType, reason, hp)
+      if current = 0 && character.Life = Alive then
+          if character.Kind = NonPlayer || overflow >= character.Hp.Max then
+              LifeChanged(character.Id, Dead)
+          else
+              LifeChanged(character.Id, Down)
+              ConditionAdded(character.Id, Unconscious, None)
+              // SRD 5.2.1 Unconscious: "You have the Incapacitated and Prone conditions" (#88).
+              // A timed Prone (a shove, a fall) becomes untimed: it must not run out while they are down.
+              if character.Conditions.TryFind Prone <> Some None then
+                  ConditionAdded(character.Id, Prone, None)
+      elif current = 0 && character.Life = Down && character.Kind = PlayerCharacter && amount > 0 then
+          let tally = DeathSaves.afterDamage critical (DeathSaves.ofCharacter character)
+
+          if overflow >= character.Hp.Max || DeathSaves.isDead tally then
+              LifeChanged(character.Id, Dead)
+          else
+              DeathSaveRolled(character.Id, tally) ]
+
+/// `hurt` by anything but a Critical Hit.
+let damage (character: Character) (amount: int) (damageType: DamageType) (reason: string) =
+    hurt false character amount damageType reason
+
+/// `damage`, then Concentration (#24): a concentrating character who took damage makes the Constitution save, and one
+/// who went down or died loses it. `world` is the world before the damage. Dice are drawn only for a concentrating
+/// character, so no other roll moves.
+let damageRolled
+    (rng: Rng)
+    (world: World)
+    (critical: bool)
+    (character: Character)
+    (amount: int)
+    (damageType: DamageType)
+    (reason: string)
+    =
+    let hurt = hurt critical character amount damageType reason
+
+    // The save's DC is half the damage taken: what the Damaged event records, after resistance (Rage halves B/P/S).
+    let taken =
+        hurt
+        |> List.sumBy (function
+            | Damaged(_, dealt, _, _, _) -> dealt
+            | _ -> 0)
+
+    let saved = hurt @ snd (Spellcasting.concentrationSave rng (Evolve.fold world hurt) character.Id taken)
+    // A Rage ends when its bearer falls (#27).
+    saved @ ClassFeatures.lapses (Evolve.fold world saved)
+
+/// Healing up to the HP maximum; Healed records what was restored, not the roll (#88). Waking from Down ends
+/// Unconscious but leaves the character Prone (SRD 5.2.1 Unconscious: "When this condition ends, you remain Prone").
+let heal (character: Character) (amount: int) =
+    let hp =
+        { character.Hp with
+            Current = min character.Hp.Max (character.Hp.Current + amount) }
+
+    [ Healed(character.Id, hp.Current - character.Hp.Current, hp)
+      if character.Life = Down && hp.Current > 0 then
+          LifeChanged(character.Id, Alive)
+          ConditionRemoved(character.Id, Unconscious) ]
+
+/// One death saving throw (SRD 5.2.1, #26): a d20 with no ability modifier. It is a D20 Test, so the Exhaustion
+/// penalty applies ("the roll is reduced by 2 times your Exhaustion level", #150). A total of 10 or more is a
+/// success, under 10 a failure, a 1 on the die two failures; three successes make the character stable, three
+/// failures kill; a 20 on the die wakes them with 1 HP. The roll carries the tally after it (0/0 on a 20). No tally
+/// event on death or waking: those end it (Evolve).
+let deathSave (rng: Rng) (character: Character) =
+    let die = Checks.rollD20 rng Normal (Checks.exhaustionPenalty character)
+
+    match DeathSaves.afterRoll die.Kept die.Total (DeathSaves.ofCharacter character) with
+    | None -> DeathSave(character.Id, die, DeathSaves.none), heal character 1
+    | Some tally when DeathSaves.isDead tally ->
+        DeathSave(character.Id, die, tally), [ LifeChanged(character.Id, Dead) ]
+    | Some tally -> DeathSave(character.Id, die, tally), [ DeathSaveRolled(character.Id, tally) ]
+
+/// A successful Medicine check stabilises a dying party member here (SRD 5.2.1: DC 10 Wisdom (Medicine)): the one the
+/// check's words name, else the only one dying. A check has no target in its schema, so code picks (#26).
+/// The party members the actor could stabilise: dying, here, and not the actor.
+let dyingNear (world: World) (actor: Character) =
+    world.Party
+    |> List.choose world.Characters.TryFind
+    |> List.filter (fun character ->
+        character.Id <> actor.Id && character.Location = actor.Location && DeathSaves.rolling character)
+
+/// `answer` is the tend question's answer (#181, asked when two or more are dying here): the one it names, or nobody
+/// for no single one. Without it, the one the words name.
+let stabiliseWith (answer: RulingAnswer option) (world: World) (actor: Character) (words: string) (roll: RollResult) =
+    match roll with
+    | Checked(_, SkillCheck Medicine, _, _, true) ->
+        let dying = dyingNear world actor
+
+        let named =
+            match answer with
+            | Some(TendAnswer tended) -> dying |> List.filter (fun character -> Some character.Id = tended)
+            | _ ->
+                dying
+                |> List.filter (fun character -> Cues.namesSomeone character.Name (Id.character character.Id) words)
+
+        match answer, named, dying with
+        | _, [ one ], _
+        | None, [], [ one ] -> [ DeathSaveRolled(one.Id, DeathSaves.stable) ]
+        | _ -> []
+    | _ -> []
+
+/// Gentle difficulty (#154): every party member dying in `world` (Down, not Stable) becomes Stable, with no die. A
+/// Stable member wakes as the rules allow (healing, a rest); damage while Down still counts as for anyone Stable.
+let stabiliseDying (world: World) =
+    world.Party
+    |> List.choose world.Characters.TryFind
+    |> List.filter DeathSaves.rolling
+    |> List.map (fun character -> DeathSaveRolled(character.Id, DeathSaves.stable))
+
+/// The death saves of a page that is not a round page (#110, Ryan's call: one per page, as the rules ask each turn):
+/// every party member dying both at the page's start (`before`) and after its events (`after`), each from its own
+/// stream (`Rng.forKey ... "death-save:<id>"`, so no other die moves). One who fell on this page saves from the next.
+/// Returns the rolls and the events, in party order.
+let pageDeathSaves (storySeed: uint64) (page: int) (before: World) (after: World) =
+    let dying (world: World) id = world.Characters.TryFind id |> Option.filter DeathSaves.rolling
+
+    after.Party
+    |> List.choose (fun id ->
+        match dying before id, dying after id with
+        | Some _, Some character ->
+            Some(deathSave (Rng.forKey storySeed page ("death-save:" + Id.character id)) character)
+        | _ -> None)
+    |> List.unzip
+    |> fun (rolls, events) -> rolls, List.concat events

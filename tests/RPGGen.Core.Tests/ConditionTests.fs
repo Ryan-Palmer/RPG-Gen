@@ -91,7 +91,7 @@ let private fightEndTests =
                   (closing |> List.exists _.IsConditionAdded)
                   "the condition is not new: no page fact says so again"
 
-              let later = Evolve.fold after (Decide.advanceTime after (24 * 60))
+              let later = Evolve.fold after (Clock.advanceTime after (24 * 60))
               Expect.isNone (expiry miraId Poisoned later) "gone a day later"
           }
 
@@ -120,7 +120,7 @@ let private fightEndTests =
           }
 
           test "a downed bearer's Unconscious is not timed (healing ends it)" {
-              let down = Evolve.fold fight (Decide.damage (bram' fight) (bram' fight).Hp.Current Bludgeoning "a blow")
+              let down = Evolve.fold fight (Harm.damage (bram' fight) (bram' fight).Hp.Current Bludgeoning "a blow")
 
               let timed =
                   Evolve.fold
@@ -171,7 +171,7 @@ let private fightEndTests =
 
               let _, after = win (started |> onRound 2)
               Expect.equal (holding after) (true, true) "12 seconds on: both hold"
-              let later = Evolve.fold after (Decide.advanceTime after 1)
+              let later = Evolve.fold after (Clock.advanceTime after 1)
               Expect.equal (holding later) (false, false) "a minute later both are over"
           }
 
@@ -393,7 +393,7 @@ let private durationTests =
               Expect.equal (expiry miraId Unconscious asleep) (Some(Some(GameTime(start + 1)))) "a minute"
               Expect.equal (expiry miraId Prone asleep) (Some None) "Prone, until they act"
 
-              let down = Evolve.fold world (Decide.damage (bram' world) (bram' world).Hp.Current Bludgeoning "a blow")
+              let down = Evolve.fold world (Harm.damage (bram' world) (bram' world).Hp.Current Bludgeoning "a blow")
 
               let after, _ = apply down [ AddCondition(bramId, Unconscious, Some 0) ]
               Expect.equal (expiry bramId Unconscious after) (Some None) "until healed (#82)"

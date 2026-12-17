@@ -20,7 +20,7 @@ let private refusals (outcome: Mechanics.Outcome) =
         | Refused(_, reason) -> Some reason
         | _ -> None)
 
-let private later (minutes: int) (current: World) = Evolve.fold current (Decide.passTime current (minutes * 60))
+let private later (minutes: int) (current: World) = Evolve.fold current (Clock.passTime current (minutes * 60))
 
 /// The fixture with Mira hurt, so a rest that works shows in her hit points.
 let private hurt =

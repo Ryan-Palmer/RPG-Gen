@@ -85,7 +85,7 @@ let private act actor intent kind : PlannedAction =
 let private climb = Check("a hard climb", SkillCheck Athletics, Medium, Normal, None)
 
 let private hurt amount who (current: World) =
-    Evolve.fold current (Decide.damage current.Characters[who] amount Piercing "a test")
+    Evolve.fold current (Harm.damage current.Characters[who] amount Piercing "a test")
 
 let private turn rolls current actions =
     let outcome = Mechanics.run (Rng.fixedRolls rolls) current actions

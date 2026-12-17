@@ -1,0 +1,927 @@
+/// Ops -> events. Every rule lives here: validation (all errors collected, so one repair prompt can fix
+/// them all), dice for hazards and healing, HP and life after damage, level-ups, condition expiry, AC.
+module RPGGen.Core.Decide
+
+open FsToolkit.ErrorHandling
+open RPGGen.Core.Lookup
+open RPGGen.Core.Harm
+open RPGGen.Core.Clock
+open RPGGen.Core.Xp
+open RPGGen.Core.Rest
+
+/// Per-page context: the page's dice, and who was attacked by the mechanics step (their damage is already
+/// applied, so a Resolver Damage op on them would apply it twice).
+/// The encounter budget for Hostile arrivals (#134, Encounter.fs).
+[<RequireQualifiedAccess>]
+type Budget =
+    /// Not checked: scenario setup, fixtures, table answers.
+    | Unchecked
+    /// Checked, and one foe over it may still come (the chapter has had none), if the foes already there fit it and
+    /// with that foe they fit 1.5 times it (`Encounter.ceiling`; Ryan, 10 Dec).
+    /// `applyOps` spends it: a later op on the same page is Strict. The tier is the SRD difficulty the budget uses
+    /// (`Encounter.tierFor` the story's difficulty, #154).
+    | OneOver of tier: XpAward
+    /// Checked at a tier; no foe over it may come.
+    | Strict of tier: XpAward
+    /// Strict, but the page may begin a new chapter (#171): an op that brings the party to a place not in `visited`
+    /// (Chapters rule 1) restores the allowance, so later ops on the page are OneOver.
+    | StrictUntilNewPlace of tier: XpAward * visited: Set<LocationId>
+
+type Ctx =
+    {
+        Rng: Rng
+        AttackedThisPage: Set<CharacterId>
+        /// Foes with a cause to stop fighting this round (§3.2, `Combat.stopCauses`); empty off round pages.
+        MayStopFighting: Set<CharacterId>
+        Budget: Budget
+    }
+
+
+/// The budget for the page after `pages` (the story so far; #134, #171): OneOver unless the current chapter has had
+/// its one foe over the budget, and OneOver again if this page begins a new chapter (after a fight or a completed
+/// quest), or once it brings the party to a new place.
+let budgetFor (tier: XpAward) (pages: Page list) =
+    if not (Encounter.allowanceUsed tier pages) then
+        Budget.OneOver tier
+    else
+        match Chapters.next pages with
+        | Chapters.Next.Begins -> Budget.OneOver tier
+        | Chapters.Next.OnNewPlace visited -> Budget.StrictUntilNewPlace(tier, visited)
+        | Chapters.Next.Continues -> Budget.Strict tier
+
+
+/// Whether a character is a combatant in the fight now running (code moves combatants on round pages, #99).
+let private inFight (world: World) id =
+    world.Combat
+    |> Option.exists (fun fight -> fight.Order |> List.exists (fun combatant -> combatant.Id = id))
+
+let private notBlank field (text: string) = not (System.String.IsNullOrWhiteSpace text), $"{field} must not be empty"
+
+let private alive (character: Character) = character.Life <> Dead, $"{character.Name} is dead"
+
+/// Whether a character is a foe in the fight now running.
+let private foeInFight (world: World) id =
+    world.Combat
+    |> Option.exists (fun fight ->
+        fight.Order |> List.exists (fun combatant -> combatant.Id = id && combatant.Side = FoeSide))
+
+let private entityExists (world: World) =
+    function
+    | Character id -> findCharacter world id |> Validation.map ignore
+    | Item id -> findItem world id |> Validation.map ignore
+    | Location id -> findLocation world id |> Validation.map ignore
+    | Quest id -> findQuest world id |> Validation.map ignore
+
+/// The word "here": the party's location.
+let private (|Here|_|) (text: string) = text.Trim().ToLowerInvariant() = "here"
+
+/// The id of a place in the world.
+[<return: Struct>]
+let private (|PlaceIn|_|) (world: World) (text: string) =
+    if world.Locations.ContainsKey(LocationId text) then ValueSome(LocationId text) else ValueNone
+
+/// The id of a person or creature in the world.
+[<return: Struct>]
+let private (|PersonIn|_|) (world: World) (text: string) =
+    if world.Characters.ContainsKey(CharacterId text) then ValueSome(CharacterId text) else ValueNone
+
+let private place (world: World) (Place text) =
+    match text with
+    | Here -> Ok world.PartyLocation
+    | _ -> findLocation world (LocationId text) |> Validation.map _.Id
+
+/// The item and every container around it, innermost first.
+let private containerChain (world: World) (id: ItemId) =
+    Some id
+    |> List.unfold (
+        Option.map (fun current ->
+            match world.Items.TryFind current with
+            | Some { Holder = InContainer parent } -> current, Some parent
+            | _ -> current, None)
+    )
+
+/// Resolve a destination string: "here", or a location, character or container-item id.
+let private holder (world: World) (itemId: ItemId option) (Destination text) =
+    match text with
+    | Here -> Ok(InLocation world.PartyLocation)
+    | PlaceIn world placeId -> Ok(InLocation placeId)
+    | PersonIn world personId -> Ok(HeldBy personId)
+    | _ ->
+        validation {
+            let! box =
+                findItem world (ItemId text)
+                |> Result.mapError (fun _ -> [ $"no place, person or container with id '{text}'" ])
+
+            do!
+                require
+                    [ Some box.Id <> itemId, "an item cannot go inside itself"
+                      (match itemId with
+                       | Some me when me <> box.Id -> not (containerChain world box.Id |> List.contains me)
+                       | _ -> true),
+                      "that would put a container inside itself" ]
+
+            return InContainer box.Id
+        }
+
+/// The place a holder is in: the place itself, where the holding person stands, or where the container is.
+[<TailCall>]
+let rec private placeOf (world: World) (seen: Set<ItemId>) (holder: Holder) =
+    match holder with
+    | InLocation id -> Some id
+    | HeldBy id -> world.Characters.TryFind id |> Option.map _.Location
+    | InContainer box ->
+        match world.Items.TryFind box with
+        | Some container when not (seen.Contains box) -> placeOf world (seen.Add box) container.Holder
+        | _ -> None
+
+let private placeName (world: World) (id: LocationId) =
+    world.Locations.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.location id)
+
+let private newId (world: World) (name: string) =
+    let slug = Slug.ofName name
+
+    if slug = "" then
+        Error [ $"'{name}' gives an empty id" ]
+    else
+        Ok(Slug.unique (World.idTaken world) slug)
+
+/// Breadth-first search over exits: `seen` holds every place queued so far, `frontier` the queue.
+[<TailCall>]
+let rec private search (world: World) (toward: LocationId) (seen: Set<LocationId>) (frontier: LocationId list) =
+    match frontier with
+    | [] -> false
+    | here :: _ when here = toward -> true
+    | here :: rest ->
+        let next =
+            world.Locations.TryFind here
+            |> Option.map (fun location ->
+                location.Exits |> List.map _.To |> List.filter (fun neighbour -> not (Set.contains neighbour seen)))
+            |> Option.defaultValue []
+
+        search world toward (Set.union seen (Set.ofList next)) (rest @ next)
+
+let private reachable (world: World) (from: LocationId) (toward: LocationId) =
+    search world toward (Set.singleton from) [ from ]
+
+/// Recompute a PC's AC after a change of equipment (NPCs keep their stat block's AC, which may include
+/// natural armour).
+let private acAfter (world: World) (character: Character) (events: Event list) =
+    if character.Kind = NonPlayer then
+        events
+    else
+        let after = events |> List.fold Evolve.evolve world
+
+        match after.Characters.TryFind character.Id with
+        | Some updated when Sheet.armorClass after updated <> character.ArmorClass ->
+            events @ [ ArmorClassSet(character.Id, Sheet.armorClass after updated) ]
+        | _ -> events
+
+// ---------- the encounter budget (#134) ----------
+
+/// Whether a Hostile arrival (`arrival` as it would stand, Hostile, at its place) fits the encounter budget. A refusal
+/// is `Encounter.refusal`: its first line's wording stays fixed (Eval's rejection kinds), the rest names what fits (#169).
+let private withinBudget (ctx: Ctx) (world: World) (arrival: Character) (refused: Encounter.Refused) : V<unit> =
+    let checkedAt, oneOver =
+        match ctx.Budget with
+        | Budget.Unchecked -> None, false
+        | Budget.OneOver tier -> Some tier, true
+        | Budget.Strict tier -> Some tier, false
+        | Budget.StrictUntilNewPlace(tier, _) -> Some tier, false
+
+    match checkedAt |> Option.bind (fun tier -> Encounter.over tier world arrival) with
+    | None -> Ok()
+    // The chapter's one foe over the budget, if the foes already there fit it and with it they fit the ceiling.
+    | Some over when oneOver && over.WithinCeiling -> Ok()
+    | Some over -> Error(Encounter.refusal oneOver refused over)
+
+// ---------- new things ----------
+
+let private gearItem (world: World) (taken: string -> bool) (owner: CharacterId) (name: string) (kind: ItemKind) =
+    let id = Slug.unique (fun slug -> World.idTaken world slug || taken slug) (Slug.ofName name)
+
+    { Id = ItemId id
+      Name = name
+      Kind = kind
+      Description = ""
+      Holder = HeldBy owner
+      Quantity = 1
+      Tags = Set.empty }
+
+/// A new NPC from an SRD stat block (or a commoner), with the stat block's gear equipped and their own extras.
+let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: CharacterId) =
+    let statBlock =
+        Srd.chosen spec.StatBlock |> Option.bind Srd.tryStatBlock |> Option.defaultValue Srd.commoner
+
+    let hp = Srd.average statBlock.Hp
+
+    let character =
+        { Id = id
+          Name = spec.Name
+          Kind = NonPlayer
+          Concept = spec.Concept
+          Visual = spec.Visual
+          Description = spec.Description
+          Class = None
+          Level = 1
+          Xp = 0
+          Abilities = statBlock.Abilities
+          SkillProficiencies = Set.ofList statBlock.Skills
+          Expertise = Set.ofList statBlock.Expertise
+          SaveProficiencies = Set.ofList statBlock.Saves
+          Hp = { Current = hp; Max = hp; Temp = 0 }
+          HitDie = statBlock.Hp.Sides
+          HitDice =
+            { Current = statBlock.Hp.Count
+              Max = statBlock.Hp.Count
+              Recharge = OnLongRest }
+          Attacks = statBlock.Attacks
+          StatBlock = Some statBlock.Key // the block actually used (a commoner when none or an unknown key was asked for)
+          ArmorClass = statBlock.Ac
+          Conditions = Map.empty
+          Exhaustion = 0
+          Life = Alive
+          Attitude = spec.Attitude
+          Location = home
+          Resources = Map.empty
+          Equipped = Set.empty
+          Gold = 0
+          Tags = Set.empty
+          Spells = None // no SRD stat block here casts spells
+          Concentration = None
+          Active = None
+          DeathSaves = None }
+
+    let wanted =
+        [ for key in statBlock.Gear do
+              match Srd.tryWeapon key, Srd.tryArmor key with
+              | Some weaponData, _ -> weaponData.Name, Weapon key, true
+              | None, Some armorData -> armorData.Name, Armor key, true
+              | None, None -> ()
+          for name in spec.Carrying do
+              name, Gear, false ]
+
+    // Each item's id must differ from the character's own (not in the world yet) and from the ids already given
+    // to this character's earlier items.
+    let kit =
+        wanted
+        |> List.fold
+            (fun (made, taken: Set<string>) (name, kind, equip) ->
+                let item = gearItem world taken.Contains id name kind
+                (item, equip) :: made, taken.Add(Id.item item.Id))
+            ([], Set.singleton (Id.character id))
+        |> fst
+        |> List.rev
+
+    [ CharacterCreated character
+      for item, equip in kit do
+          ItemCreated item
+
+          if equip then
+              Equipped(id, item.Id) ]
+
+/// The events for a condition on a living character, once its checks have passed: the AddCondition op's, and code's
+/// own for a won shove or grapple (Rulings, #133). The duration rules are `addCondition`'s (#138).
+let conditionAdded (world: World) (character: Character) (condition: Condition) (minutes: int option) =
+    addCondition world character condition minutes
+
+// ---------- decide one op ----------
+
+let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
+    match op with
+    | CreateCharacter spec ->
+        validation {
+            let! id = newId world spec.Name
+            and! locationId = place world spec.Place
+
+            and! () =
+                require
+                    [ notBlank "Name" spec.Name
+                      notBlank "Visual" spec.Visual
+                      (Srd.chosen spec.StatBlock |> Option.forall (Srd.tryStatBlock >> Option.isSome)),
+                      $"""unknown stat block; use one of: {Srd.statBlockKeys |> String.concat ", "}, or {Srd.noKey}"""
+                      // Each carried thing becomes an item with an id from its name.
+                      for name in spec.Carrying do
+                          Slug.ofName name <> "", $"Carrying: '{name}' is not a name (it gives an empty id)" ]
+
+            // A named person who is already here is not made again (#55): the Resolver is told their id, and the
+            // metric of the same name (Eval Recreations) counts what slips by. Kinds and roles ("Wolf", "Hooded
+            // Figure") are crowds and may repeat; so may the dead.
+            do!
+                world.Characters.Values
+                |> Seq.tryFind (fun earlier ->
+                    Names.isNamedPerson spec.Name
+                    && Names.nameKey earlier.Name = Names.nameKey spec.Name
+                    && earlier.Life <> Dead
+                    && (earlier.Location = world.PartyLocation || earlier.Location = locationId))
+                |> function
+                    | Some existing ->
+                        Error
+                            [ $"{existing.Name} is already here, with the id '{Id.character existing.Id}': refer to that id, do not create them again" ]
+                    | None -> Ok()
+
+            let events = newNpc world spec locationId (CharacterId id)
+
+            do!
+                events
+                |> List.tryPick (fun event ->
+                    match event with
+                    | CharacterCreated character when character.Attitude = Hostile -> Some character
+                    | _ -> None)
+                |> Option.map (fun character ->
+                    withinBudget
+                        ctx
+                        world
+                        character
+                        (Encounter.Created(character.Name, defaultArg character.StatBlock Srd.commoner.Key)))
+                |> Option.defaultValue (Ok())
+
+            return events
+        }
+
+    | CreateItem spec ->
+        validation {
+            let! id = newId world spec.Name
+            and! newHolder = holder world None spec.Destination
+
+            and! kind =
+                let key = Srd.chosen spec.SrdKey |> Option.map Slug.ofName
+
+                match spec.Category with
+                | ItemCategory.Gear -> Ok Gear
+                | ItemCategory.Treasure -> Ok(Treasure(max 0 (defaultArg spec.ValueCp 0)))
+                | ItemCategory.Weapon ->
+                    key
+                    |> Option.bind Srd.tryWeapon
+                    |> Option.map (fun weapon -> Weapon weapon.Key)
+                    |> Result.requireSome
+                        [ $"""a weapon needs an SRD key; use one of: {Srd.weapons |> List.map _.Key |> String.concat ", "}""" ]
+                | ItemCategory.Armor ->
+                    key
+                    |> Option.bind Srd.tryArmor
+                    |> Option.map (fun armor -> Armor armor.Key)
+                    |> Result.requireSome
+                        [ $"""armour needs an SRD key; use one of: {Srd.armor |> List.map _.Key |> String.concat ", "}""" ]
+
+            and! () = require [ notBlank "Name" spec.Name; spec.Quantity >= 1, "Quantity must be at least 1" ]
+
+            return
+                [ ItemCreated
+                      { Id = ItemId id
+                        Name = spec.Name
+                        Kind = kind
+                        Description = spec.Description
+                        Holder = newHolder
+                        Quantity = spec.Quantity
+                        Tags = Set.empty } ]
+        }
+
+    | CreateLocation spec ->
+        validation {
+            let! id = newId world spec.Name
+
+            and! connect = spec.ConnectTo |> Option.traverseResult (place world)
+
+            and! () = require [ notBlank "Name" spec.Name; notBlank "Visual" spec.Visual ]
+
+            let here = LocationId id
+
+            // Entering needs a route from the party's place (#83): the new place must join one the party can reach
+            // by exits, here included. That is MoveParty's rule, so it allows exactly what CreateLocation (not
+            // entering) followed by MoveParty already allows; joining only "here" would make the one op stricter
+            // than the two.
+            let! () =
+                require
+                    [ not spec.PartyEntersNow || world.Combat.IsNone,
+                      "the party is in a fight; it leaves only by a Flee order (#99)"
+                      not spec.PartyEntersNow || connect.IsSome,
+                      "the party can only enter a new place connected to a known one"
+                      not spec.PartyEntersNow || connect |> Option.forall (reachable world world.PartyLocation),
+                      "the party can only enter a new place joined to here or to a place it can reach from here" ]
+
+            return
+                [ LocationCreated
+                      { Id = here
+                        Name = spec.Name
+                        Description = spec.Description
+                        Visual = spec.Visual
+                        Exits = []
+                        Tags = Set.empty }
+                  match connect with
+                  | Some from ->
+                      ExitAdded(
+                          from,
+                          { To = here
+                            Label = spec.WayThere
+                            Tags = Set.empty }
+                      )
+
+                      ExitAdded(
+                          here,
+                          { To = from
+                            Label = spec.WayBack
+                            Tags = Set.empty }
+                      )
+                  | None -> ()
+                  if spec.PartyEntersNow then
+                      PartyMoved(here, world.Party) ]
+        }
+
+    | AddExit(from, toward, label) ->
+        validation {
+            let! origin = findLocation world from
+            and! endpoint = findLocation world toward
+            and! () = require [ notBlank "label" label ]
+
+            do!
+                require
+                    [ origin.Id <> endpoint.Id, "an exit cannot lead to the same place"
+                      not (origin.Exits |> List.exists (fun exit -> exit.To = endpoint.Id)),
+                      $"{origin.Name} already has an exit to {endpoint.Name}" ]
+
+            return
+                [ ExitAdded(
+                      origin.Id,
+                      { To = endpoint.Id
+                        Label = label
+                        Tags = Set.empty }
+                  ) ]
+        }
+
+    | MoveCharacter(who, toward) ->
+        validation {
+            let! character = findCharacter world who
+            and! destination = place world toward
+
+            do!
+                require
+                    [ character.Kind = NonPlayer,
+                      $"{character.Name} is in the party; the party moves together (MoveParty)"
+                      alive character
+                      not (inFight world character.Id), $"{character.Name} is in the fight; code moves combatants (#99)" ]
+
+            // A Hostile foe moved in is an arrival at its new place (#171).
+            do!
+                if character.Attitude = Hostile && character.Life = Alive && character.Location <> destination then
+                    withinBudget
+                        ctx
+                        world
+                        { character with
+                            Location = destination }
+                        (Encounter.Moved(character.Name, placeName world destination))
+                else
+                    Ok()
+
+            return [ CharacterMoved(character.Id, destination) ]
+        }
+
+    | MoveParty toward ->
+        validation {
+            let! destination = findLocation world toward
+
+            do!
+                require
+                    [ world.Combat.IsNone, "the party is in a fight; it leaves only by a Flee order (#99)"
+                      destination.Id <> world.PartyLocation, "the party is already there"
+                      reachable world world.PartyLocation destination.Id,
+                      $"no route from here to {destination.Name}; create or connect it first" ]
+
+            return [ PartyMoved(destination.Id, world.Party) ]
+        }
+
+    | TransferItem(id, toward) ->
+        validation {
+            let! item = findItem world id
+            let! newHolder = holder world (Some id) toward
+
+            // An item changes hands only within one place (#54): a reward is not handed over by someone elsewhere.
+            do!
+                match placeOf world Set.empty item.Holder, placeOf world Set.empty newHolder with
+                | Some from, Some into when from <> into ->
+                    let (Destination target) = toward
+
+                    Error
+                        [ $"{item.Name} is at {placeName world from} but '{target}' is at {placeName world into}; "
+                          + "an item changes hands only within one place (move someone there first)" ]
+                | _ -> Ok()
+
+            let unequip =
+                [ for character in world.Characters.Values do
+                      if character.Equipped.Contains item.Id && newHolder <> HeldBy character.Id then
+                          Unequipped(character.Id, item.Id) ]
+
+            let events = unequip @ [ ItemTransferred(item.Id, newHolder) ]
+
+            // The one who let go of it may have lost armour: recompute their AC.
+            let previousHolder =
+                option {
+                    let! owner =
+                        unequip
+                        |> List.tryPick (function
+                            | Unequipped(owner, _) -> Some owner
+                            | _ -> None)
+
+                    return! world.Characters.TryFind owner
+                }
+
+            return
+                previousHolder
+                |> Option.map (fun holder -> acAfter world holder events)
+                |> Option.defaultValue events
+        }
+
+    | DestroyItem(id, reason) ->
+        validation {
+            let! item = findItem world id
+
+            let wearers = world.Characters.Values |> Seq.filter _.Equipped.Contains(item.Id) |> Seq.toList
+            let unequip = wearers |> List.map (fun character -> Unequipped(character.Id, item.Id))
+
+            // What was inside stays in the world: it falls to whoever or wherever held the container.
+            let spilled =
+                world.Items.Values
+                |> Seq.filter (fun content ->
+                    content.Holder = InContainer item.Id && not (content.Tags.Contains "destroyed"))
+                |> Seq.map (fun content -> ItemTransferred(content.Id, item.Holder))
+                |> Seq.toList
+
+            // Whoever wore it (a shield, armour) may have a new AC.
+            return
+                wearers
+                |> List.fold
+                    (fun events wearer -> acAfter world wearer events)
+                    (unequip @ spilled @ [ ItemDestroyed(item.Id, reason) ])
+        }
+
+    | Damage(who, reason, severity, damageType) ->
+        validation {
+            let! character = findCharacter world who
+
+            do!
+                require
+                    [ alive character
+                      not (ctx.AttackedThisPage.Contains who),
+                      $"{character.Name} was attacked this page and that damage is already applied; Damage is for hazards" ]
+
+            let level = if character.Kind = PlayerCharacter then character.Level else partyLevel world
+            let _, amount = Rng.roll ctx.Rng (Srd.hazardDamage severity level)
+            return damageRolled ctx.Rng world false character amount damageType reason
+        }
+
+    | Fall(who, feet, reason) ->
+        validation {
+            let! character = findCharacter world who
+            do! require [ alive character; feet >= 0, "Feet must not be negative" ]
+
+            match Srd.fallDamage feet with
+            | None -> return [] // under 10 feet: no damage (SRD)
+            | Some dice ->
+                let _, amount = Rng.roll ctx.Rng dice
+                let hurt = damageRolled ctx.Rng world false character amount Bludgeoning reason
+
+                let dead =
+                    hurt
+                    |> List.exists (function
+                        | LifeChanged(_, Dead) -> true
+                        | _ -> false)
+
+                // The SRD's fall leaves a creature that took damage Prone (going Down already adds it).
+                let proneAlready =
+                    hurt
+                    |> List.exists (function
+                        | ConditionAdded(_, Prone, _) -> true
+                        | _ -> false)
+
+                return
+                    if dead || proneAlready || character.Conditions.ContainsKey Prone then
+                        hurt
+                    else
+                        hurt @ [ ConditionAdded(character.Id, Prone, None) ]
+        }
+
+    | Heal(who, _, size) ->
+        validation {
+            let! character = findCharacter world who
+            do! require [ alive character; character.Hp.Current < character.Hp.Max, $"{character.Name} is not hurt" ]
+
+            let amount =
+                match Srd.healDice size with
+                | Some dice -> snd (Rng.roll ctx.Rng dice)
+                | None -> character.Hp.Max - character.Hp.Current
+
+            return heal character amount
+        }
+
+    | AddCondition(who, condition, minutes) ->
+        validation {
+            let! character = findCharacter world who
+            // No minutes (null, 0 or less) is never refused: code picks the duration (#138, `addCondition`).
+            do! require [ alive character ]
+            return addCondition world character condition minutes
+        }
+
+    | RemoveCondition(who, condition) ->
+        validation {
+            let! character = findCharacter world who
+
+            do!
+                require
+                    [ character.Conditions.ContainsKey condition, $"{character.Name} is not {condition}"
+                      not (condition = Unconscious && character.Life = Down),
+                      $"{character.Name} is down at 0 HP; heal them instead"
+                      // SRD 5.2.1 Unconscious: a downed PC is Prone until they wake (#94).
+                      not (condition = Prone && character.Life = Down),
+                      $"{character.Name} is down and unconscious, so stays Prone; heal them first" ]
+
+            return [ ConditionRemoved(character.Id, condition) ]
+        }
+
+    | AddExhaustion(who, levels) ->
+        validation {
+            let! character = findCharacter world who
+            do! require [ alive character; levels <> 0, "levels must not be zero" ]
+            let level = max 0 (min 6 (character.Exhaustion + levels))
+
+            // Removing a level at 0 (or adding one at 6) changes nothing: no event (#88).
+            return
+                [ if level <> character.Exhaustion then
+                      ExhaustionSet(character.Id, level)
+                  if level = 6 && character.Exhaustion <> 6 then
+                      LifeChanged(character.Id, Dead) ]
+        }
+
+    | SetAttitude(who, attitude) ->
+        validation {
+            let! character = findCharacter world who
+
+            do!
+                require
+                    [ character.Kind = NonPlayer, "attitude is for NPCs"
+                      character.Attitude <> attitude, $"{character.Name} is already {attitude}"
+                      // A foe stops fighting only with a cause this round (§3.2), not because the fight is dull.
+                      not (
+                          foeInFight world character.Id
+                          && character.Attitude = Hostile
+                          && not (ctx.MayStopFighting.Contains character.Id)
+                      ),
+                      $"{character.Name} has no cause to stop fighting" ]
+
+            // Turning on the party is a Hostile arrival (#134); an attack still turns anyone Hostile (Mechanics).
+            do!
+                if attitude = Hostile && character.Kind = NonPlayer && character.Life = Alive then
+                    withinBudget
+                        ctx
+                        world
+                        { character with Attitude = Hostile }
+                        (Encounter.Turned(character.Name, character.Attitude))
+                else
+                    Ok()
+
+            return [ AttitudeChanged(character.Id, attitude) ]
+        }
+
+    // Tags and fact keys are normalised to slugs ("climb_path" -> "climb-path") rather than rejected.
+    | SetTag(target, tag) ->
+        validation {
+            let tag = Slug.ofName tag
+            let! () = entityExists world target
+
+            and! () =
+                require
+                    [ Slug.isValid tag, "tag must be a short word or phrase like 'locked'"
+                      // On an item, "destroyed" hides it from everything (ItemDestroyed); only DestroyItem sets it.
+                      not (target.IsItem && tag = "destroyed"), "to destroy an item use DestroyItem" ]
+
+            return [ TagSet(target, tag) ]
+        }
+
+    | RemoveTag(target, tag) ->
+        validation {
+            let tag = Slug.ofName tag
+            let! () = entityExists world target
+            return [ TagRemoved(target, tag) ]
+        }
+
+    | SetFact(key, value) ->
+        validation {
+            let key = Slug.ofName key
+            do! require [ Slug.isValid key, "fact key must be a short word or phrase"; notBlank "value" value ]
+            return [ FactSet(key, value) ]
+        }
+
+    | AddLore text ->
+        validation {
+            do! require [ notBlank "text" text ]
+            return [ LoreAdded text ]
+        }
+
+    | StartQuest(title, goal) ->
+        validation {
+            let! id = newId world title
+            and! () = require [ notBlank "title" title; notBlank "goal" goal ]
+
+            return
+                [ QuestStarted
+                      { Id = QuestId id
+                        Title = title
+                        Goal = goal
+                        Notes = []
+                        Status = Active } ]
+        }
+
+    | UpdateQuest(id, note) ->
+        validation {
+            let! quest = findQuest world id
+            do! require [ quest.Status = Active, $"'{quest.Title}' is over"; notBlank "note" note ]
+            return [ QuestNoted(quest.Id, note) ]
+        }
+
+    | CompleteQuest(id, outcome)
+    | FailQuest(id, outcome) ->
+        validation {
+            let! quest = findQuest world id
+            do! require [ quest.Status = Active, $"'{quest.Title}' is already over"; notBlank "outcome" outcome ]
+
+            // A completed quest pays High XP by rule (#133, move 6 of the #130 audit); a failed one pays nothing.
+            return
+                match op with
+                | CompleteQuest _ -> QuestEnded(quest.Id, Completed outcome) :: questXp world
+                | _ -> [ QuestEnded(quest.Id, Failed outcome) ]
+        }
+
+    | AdvanceTime minutes ->
+        validation {
+            do! require [ minutes > 0 && minutes <= 60 * 24 * 30, "minutes must be between 1 and 43200 (30 days)" ]
+            return advanceTime world minutes
+        }
+
+    | SetWeather weather ->
+        validation {
+            do! require [ notBlank "weather" weather ]
+            return [ WeatherSet weather ]
+        }
+
+    // Code pays quests and foes by rule (#133); the Resolver's own award is a small bonus for clever play, so
+    // any size it asks for pays Low.
+    | AwardXp(reason, _) ->
+        validation {
+            do! require [ notBlank "reason" reason; not world.Party.IsEmpty, "there is no party" ]
+            return awardXp world Low
+        }
+
+    | Equip(who, id) ->
+        validation {
+            let! character = findCharacter world who
+            and! item = findItem world id
+
+            do!
+                require
+                    [ item.Holder = HeldBy character.Id, $"{character.Name} is not holding {item.Name}"
+                      not (character.Equipped.Contains item.Id), $"{item.Name} is already equipped"
+                      (match item.Kind with
+                       | Weapon _
+                       | Armor _ -> true
+                       | _ -> false),
+                      $"{item.Name} is not a weapon or armour" ]
+
+            // One suit of armour and one shield at a time: equipping replaces.
+            let sameSlot (other: Item) =
+                match item, other with
+                | Sheet.ShieldItem _, Sheet.ShieldItem _
+                | Sheet.BodyArmorItem _, Sheet.BodyArmorItem _ -> true
+                | _ -> false
+
+            let replaced =
+                Sheet.equippedItems world character
+                |> List.filter sameSlot
+                |> List.map (fun other -> Unequipped(character.Id, other.Id))
+
+            return acAfter world character (replaced @ [ Equipped(character.Id, item.Id) ])
+        }
+
+    | Unequip(who, id) ->
+        validation {
+            let! character = findCharacter world who
+            and! item = findItem world id
+            do! require [ character.Equipped.Contains item.Id, $"{item.Name} is not equipped" ]
+            return acAfter world character [ Unequipped(character.Id, item.Id) ]
+        }
+
+    | SpendResource(who, name, amount) ->
+        validation {
+            let! character = findCharacter world who
+
+            let! resource =
+                character.Resources.TryFind name
+                |> Result.requireSome
+                    [ $"""{character.Name} has no resource '{name}' (has: {character.Resources.Keys |> String.concat ", "})""" ]
+
+            do!
+                require
+                    [ amount > 0, "amount must be positive"
+                      resource.Current >= amount, $"{character.Name} has only {resource.Current} {name}"
+                      // A slot is spent by the cast itself (#119), never by an op.
+                      not (name = Spellcasting.pactPool || name.StartsWith "spell-slots-"),
+                      "spell slots are spent by casting, not by an op"
+                      // A feature's uses are spent by the feature itself (#27, `useFeature`), never by an op.
+                      not (Features.isPool name), "a class feature's uses are spent by using it, not by an op" ]
+
+            return [ ResourceSet(character.Id, name, resource.Current - amount) ]
+        }
+
+    | ChangeGold(who, cp) ->
+        validation {
+            let! character = findCharacter world who
+
+            do!
+                require
+                    [ cp <> 0, "cp must not be zero"
+                      character.Gold + cp >= 0, $"{character.Name} has only {character.Gold} cp" ]
+
+            return [ GoldChanged(character.Id, cp) ]
+        }
+
+    | UpdateDescription(target, text) ->
+        validation {
+            let! () = entityExists world target
+
+            and! () =
+                require
+                    [ notBlank "text" text
+                      (match target with
+                       | Location _ -> false
+                       | _ -> true),
+                      "a place keeps its description; mark lasting changes with SetTag (e.g. 'flooded', 'burned') or SetFact" ]
+
+            return [ DescriptionUpdated(target, text) ]
+        }
+
+    // No events here: initiative is rolled at commit (`Combat.ambush`), against the page's final world.
+    | StartFight(foes, _, _) ->
+        validation {
+            let! characters = foes |> List.distinct |> List.traverseValidationA (findCharacter world)
+
+            do!
+                require
+                    [ world.Combat.IsNone, "a fight is already on"
+                      not foes.IsEmpty, "name the foes"
+                      yield!
+                          characters
+                          |> List.collect (fun foe ->
+                              [ foe.Kind = NonPlayer, $"{foe.Name} is in the party"
+                                foe.Location = world.PartyLocation, $"{foe.Name} is not here"
+                                foe.Life = Alive, $"{foe.Name} cannot fight"
+                                foe.Attitude = Hostile, $"{foe.Name} is not hostile" ]) ]
+
+            return []
+        }
+
+/// Apply ops in order, each against the world left by the ones before. Rejected ops change nothing.
+let applyOps (ctx: Ctx) (world: World) (ops: Op list) =
+    // An op that brings on the chapter's one foe over the encounter budget spends it (#134): later ops are Strict.
+    let spends tier (world: World) (decided: Event list) =
+        decided
+        |> List.exists (fun event ->
+            match event with
+            | CharacterCreated character when character.Attitude = Hostile ->
+                (Encounter.over tier world character).IsSome
+            | AttitudeChanged(who, Hostile) ->
+                world.Characters.TryFind who
+                |> Option.exists (fun character ->
+                    (Encounter.over tier world { character with Attitude = Hostile }).IsSome)
+            | CharacterMoved(who, toward) ->
+                world.Characters.TryFind who
+                |> Option.exists (fun character ->
+                    character.Attitude = Hostile
+                    && character.Life = Alive
+                    && character.Location <> toward
+                    && (Encounter.over tier world { character with Location = toward }).IsSome)
+            | _ -> false)
+
+    // An op that brings the party to a new place begins a new chapter: the allowance is back (#171).
+    let newPlace (visited: Set<LocationId>) (decided: Event list) =
+        decided
+        |> List.exists (fun event ->
+            match event with
+            | PartyMoved(toward, _) -> not (visited.Contains toward)
+            | _ -> false)
+
+    let folder (ctx: Ctx, world, events, rejections) op =
+        match decide ctx world op with
+        | Ok decided ->
+            let ctx =
+                match ctx.Budget with
+                | Budget.OneOver tier when spends tier world decided -> { ctx with Budget = Budget.Strict tier }
+                | Budget.StrictUntilNewPlace(tier, visited) when newPlace visited decided ->
+                    { ctx with
+                        Budget = Budget.OneOver tier }
+                | _ -> ctx
+
+            // Concentration ends for anyone the op left unable to act (#24): a condition, a fall to 0 HP.
+            let decided = decided @ Spellcasting.lapses (Evolve.fold world decided)
+            // So does a Rage, or one whose bearer put on Heavy armour (#27).
+            let decided = decided @ ClassFeatures.lapses (Evolve.fold world decided)
+            ctx, Evolve.fold world decided, events @ decided, rejections
+        | Error errors -> ctx, world, events, rejections @ [ { Op = op; Errors = errors } ]
+
+    let _, after, events, rejections = ops |> List.fold folder (ctx, world, [], [])
+    after, events, rejections

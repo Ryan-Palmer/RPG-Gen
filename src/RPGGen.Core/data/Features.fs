@@ -7,7 +7,7 @@
 /// Srd.fs: typed, no IO in Core.
 module RPGGen.Core.Features
 
-/// A class feature code plays. Uses are `Resource`s named by `poolName`; using one is `Decide.useFeature`.
+/// A class feature code plays. Uses are `Resource`s named by `poolName`; using one is `UseFeature.useFeature`.
 type Feature =
     | Rage
     | UnarmoredDefense

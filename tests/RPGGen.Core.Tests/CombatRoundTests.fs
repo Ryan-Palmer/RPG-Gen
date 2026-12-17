@@ -195,7 +195,7 @@ let private initiativeTests =
           }
 
           test "a fight starts with the present, living party (the downed too) and the foes at their zones" {
-              let downed = Evolve.fold arena (Decide.damage (bram' arena) 12 Slashing "a fall")
+              let downed = Evolve.fold arena (Harm.damage (bram' arena) 12 Slashing "a fall")
               let began, rolls = Combat.start 7UL 3 downed false [ wolfId, Near; greyId, Near ]
 
               match began with
@@ -304,7 +304,7 @@ let private defaultTests =
           test "a given order stands; the fallen, the dead target and the downed get no repeat" {
               let current =
                   Evolve.fold arena [ LifeChanged(wolfId, Dead) ]
-                  |> fun dead -> Evolve.fold dead (Decide.damage (bram' dead) 12 Slashing "a fall")
+                  |> fun dead -> Evolve.fold dead (Harm.damage (bram' dead) 12 Slashing "a fall")
                   |> fighting [ party miraId 20; party bramId 15; foe wolfId 10 Close; foe greyId 5 Close ]
 
               let lastRound: PlannedAction list =

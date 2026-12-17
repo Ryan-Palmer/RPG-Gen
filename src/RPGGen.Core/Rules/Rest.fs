@@ -1,0 +1,144 @@
+/// Short and long rests: Hit Dice, Arcane Recovery, and when a rest may start.
+module RPGGen.Core.Rest
+
+open FsToolkit.ErrorHandling
+open RPGGen.Core.Harm
+open RPGGen.Core.Clock
+
+/// Returns the HP and Hit Dice left.
+[<TailCall>]
+let rec private spendHitDice (rng: Rng) (character: Character) hp dice =
+    if dice > 0 && character.Hp.Max - hp >= character.HitDie / 2 + 1 then
+        let _, rolled =
+            Rng.roll rng (Dice.d 1 character.HitDie |> Dice.plus (Sheet.modifier character Constitution))
+        // SRD 5.2.1 Short Rest: "You regain Hit Points equal to the total (minimum of 1 Hit Point)" (#88).
+        spendHitDice rng character (min character.Hp.Max (hp + max 1 rolled)) (dice - 1)
+    else
+        hp, dice
+
+/// Arcane Recovery (Wizard 1, #27): "When you finish a Short Rest, you can choose expended spell slots to recover",
+/// of "a combined level equal to no more than half your Wizard level (round up), and none of the slots can be level 6
+/// or higher", once per Long Rest. Code chooses: the highest expended slots that fit, on the first Short Rest with a
+/// slot spent (docs/rules-cuts.md). Nothing happens, and the use is kept, when no slot is spent.
+let arcaneRecovery (character: Character) =
+    let pool = Features.Pools.arcaneRecovery
+
+    match character.Resources.TryFind pool with
+    | Some recovery when recovery.Current > 0 && Sheet.hasFeature character Features.ArcaneRecovery ->
+        let recovered, _ =
+            [ 5..-1..1 ]
+            |> List.mapFold
+                (fun budget level ->
+                    match character.Resources.TryFind(Spellcasting.slotPool level) with
+                    | Some slots when slots.Current < slots.Max && level <= budget ->
+                        let taken = min (slots.Max - slots.Current) (budget / level)
+
+                        Some(ResourceSet(character.Id, Spellcasting.slotPool level, slots.Current + taken)),
+                        budget - taken * level
+                    | _ -> None, budget)
+                ((character.Level + 1) / 2)
+
+        match List.choose id recovered with
+        | [] -> []
+        | slots -> slots @ [ ResourceSet(character.Id, pool, recovery.Current - 1) ]
+    | _ -> []
+
+/// Rests for the whole party (SRD). Short rest: one hour; spend Hit Dice (rolled, plus Con) while at least
+/// half a die's worth of HP is missing; short-rest pools refill. Long rest: eight hours; full HP, all Hit Dice,
+/// every pool, one level of Exhaustion removed.
+/// A stable character who is Down wakes on a rest (docs/rules-cuts.md): on a short rest with 1 HP (the SRD's "a stable
+/// creature regains 1 HP after 1d4 hours") and may then spend Hit Dice; on a long rest, fully healed. One still
+/// making death saves gains nothing from it (#26); the page's death save still comes. The dead stay dead.
+let rest (rng: Rng) (world: World) (kind: RestKind) =
+    let members =
+        world.Party
+        |> List.choose world.Characters.TryFind
+        |> List.filter (fun character -> character.Life <> Dead && not (DeathSaves.rolling character))
+
+    // Short rest: pools that refill on one, and one use of those that regain one (Rage, Second Wind, Channel
+    // Divinity, Wild Shape; #27). Long rest: every pool.
+    let refill (character: Character) (kind: RestKind) =
+        [ for KeyValue(name, resource) in character.Resources do
+              if resource.Current < resource.Max then
+                  match kind, resource.Recharge with
+                  | ShortRest, OnShortRest
+                  | LongRest, (OnShortRest | OnLongRest | OneOnShortRest) ->
+                      ResourceSet(character.Id, name, resource.Max)
+                  | ShortRest, OneOnShortRest -> ResourceSet(character.Id, name, resource.Current + 1)
+                  | _ -> () ]
+
+    // An hour or more of rest ends lying down: a Prone member who is awake gets up (a downed one wakes first; a
+    // knocked-out one stays down). The SRD leaves a woken creature Prone; standing costs only movement (#88).
+    let standUp (character: Character) =
+        [ if
+              character.Conditions.ContainsKey Prone
+              && not (character.Life = Alive && character.Conditions.ContainsKey Unconscious)
+          then
+              ConditionRemoved(character.Id, Prone) ]
+
+    // The clock moves after the recovery, against the world it leaves, so a condition the recovery already
+    // ended (a downed PC's Unconscious) is not removed a second time by expiry (#82).
+    let thenTime minutes recovery = recovery @ advanceTime (Evolve.fold world recovery) minutes
+
+    match kind with
+    | ShortRest ->
+        [ for character in members do
+              let hp, dice =
+                  spendHitDice
+                      rng
+                      character
+                      (if character.Life = Down then 1 else character.Hp.Current)
+                      character.HitDice.Current
+
+              if dice <> character.HitDice.Current then
+                  HitDiceSet(character.Id, dice)
+
+              if hp <> character.Hp.Current then
+                  yield! heal character (hp - character.Hp.Current)
+
+              yield! refill character ShortRest
+              yield! arcaneRecovery character
+              yield! standUp character ]
+        |> thenTime 60
+    | LongRest ->
+        [ for character in members do
+              if character.Hp.Current < character.Hp.Max then
+                  yield! heal character (character.Hp.Max - character.Hp.Current)
+
+              if character.HitDice.Current < character.HitDice.Max then
+                  HitDiceSet(character.Id, character.HitDice.Max)
+
+              yield! refill character LongRest
+              yield! standUp character
+
+              if character.Exhaustion > 0 then
+                  ExhaustionSet(character.Id, character.Exhaustion - 1) ]
+        |> thenTime 480
+        |> fun events -> events @ [ LongRestEnded (Evolve.fold world events).Clock ]
+
+/// Minutes that must pass after a long rest ends before another may start (SRD 5.2.1: 16 hours).
+let longRestGap = 16 * 60
+
+/// "11 hours", "1 hour 30 minutes", "1 minute".
+let private duration (minutes: int) =
+    let part count unit = if count = 1 then $"1 {unit}" else $"{count} {unit}s"
+
+    [ if minutes / 60 > 0 then
+          part (minutes / 60) "hour"
+      if minutes % 60 > 0 then
+          part (minutes % 60) "minute" ]
+    |> String.concat " "
+
+/// Why a rest of this kind cannot start now: a long rest less than 16 hours after the last one ended (#158, SRD).
+/// A short rest is always allowed.
+let restRefusal (world: World) (kind: RestKind) =
+    match kind, world.LastLongRest with
+    | LongRest, Some(GameTime ended) ->
+        let left = ended + longRestGap - World.minutes world.Clock
+
+        if left > 0 then
+            Some
+                $"the party cannot take another long rest yet: 16 hours must pass after the last one ended ({duration left} left)"
+        else
+            None
+    | _ -> None

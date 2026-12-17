@@ -68,7 +68,7 @@ let private casters, private castersEvents =
 let private who name (current: World) = current.Characters[CharacterId name]
 
 let private castWith rolls (current: World) name spell slot targets =
-    Decide.cast
+    CastSpell.cast
         (Rng.fixedRolls rolls)
         current
         { Caster = CharacterId name
@@ -86,7 +86,7 @@ let private refused rolls current name spell slot targets (fragment: string) =
     | Error errors -> Expect.isTrue (errors |> List.exists _.Contains(fragment)) $"%A{errors} mentions '{fragment}'"
 
 let private hurtBy amount name (current: World) =
-    Evolve.fold current (Decide.damage (who name current) amount Bludgeoning "a test")
+    Evolve.fold current (Harm.damage (who name current) amount Bludgeoning "a test")
 
 let private slots name pool (current: World) = (who name current).Resources[pool].Current
 
@@ -553,10 +553,10 @@ let casting =
                         ResourceSet(CharacterId "wren", Features.Pools.arcaneRecovery, 0)
                         ResourceSet(CharacterId "vale", Spellcasting.pactPool, 0) ]
 
-              let short = Evolve.fold spent (Decide.rest (Rng.fixedRolls [ 3 ]) spent ShortRest)
+              let short = Evolve.fold spent (Rest.rest (Rng.fixedRolls [ 3 ]) spent ShortRest)
               Expect.equal (slots "wren" (Spellcasting.slotPool 1) short) 0 "a short rest keeps spell slots spent"
               Expect.equal (slots "vale" Spellcasting.pactPool short) 1 "pact slots come back"
-              let long = Evolve.fold spent (Decide.rest (Rng.fixedRolls [ 3 ]) spent LongRest)
+              let long = Evolve.fold spent (Rest.rest (Rng.fixedRolls [ 3 ]) spent LongRest)
               Expect.equal (slots "wren" (Spellcasting.slotPool 1) long) 2 "a long rest restores them"
           } ]
 
@@ -605,7 +605,7 @@ let concentration =
               let wren = who "wren" slept
 
               // 1 + Con 1 fails DC 10: the sleepers wake.
-              let failed = Decide.damageRolled (Rng.fixedRolls [ 1 ]) slept false wren 4 Piercing "an arrow"
+              let failed = Harm.damageRolled (Rng.fixedRolls [ 1 ]) slept false wren 4 Piercing "an arrow"
 
               Expect.contains
                   failed
@@ -615,7 +615,7 @@ let concentration =
               Expect.contains failed (ConditionRemoved(CharacterId "wolf", Incapacitated)) "the wolf wakes"
 
               // 9 + 1 = 10 meets DC 10.
-              let kept = Decide.damageRolled (Rng.fixedRolls [ 9 ]) slept false wren 4 Piercing "an arrow"
+              let kept = Harm.damageRolled (Rng.fixedRolls [ 9 ]) slept false wren 4 Piercing "an arrow"
               Expect.isFalse (kept |> List.exists _.IsConcentrationEnded) "kept"
 
               let save amount =
@@ -660,14 +660,14 @@ let concentration =
 
               let wren = who "wren" sturdy
               // 30 piercing is 15 after the Rage: DC 10 (1 + Con 1 fails it); unresisted, 30 would be DC 15.
-              let resisted = Decide.damageRolled (Rng.fixedRolls [ 1 ]) sturdy false wren 30 Piercing "an arrow"
+              let resisted = Harm.damageRolled (Rng.fixedRolls [ 1 ]) sturdy false wren 30 Piercing "an arrow"
 
               Expect.contains
                   resisted
                   (ConcentrationEnded(CharacterId "wren", "sleep", "failed a DC 10 Constitution save (2)"))
                   "DC from the 15 taken"
 
-              let burned = Decide.damageRolled (Rng.fixedRolls [ 1 ]) sturdy false wren 30 Fire "a torch"
+              let burned = Harm.damageRolled (Rng.fixedRolls [ 1 ]) sturdy false wren 30 Fire "a torch"
 
               Expect.contains
                   burned
@@ -679,7 +679,7 @@ let concentration =
               let _, slept = asleep ()
 
               let fell =
-                  Decide.damageRolled
+                  Harm.damageRolled
                       (Rng.fixedRolls [])
                       slept
                       false
@@ -740,7 +740,7 @@ let concentration =
 // ---------- property ----------
 
 type private Step =
-    | Cast of Decide.Cast
+    | Cast of CastSpell.Cast
     | Ops of Op list
     | Rested of RestKind
 
@@ -809,7 +809,7 @@ let private play (steps: Step list, seed: int) =
             let produced =
                 match step with
                 | Cast request ->
-                    match Decide.cast rng current request with
+                    match CastSpell.cast rng current request with
                     | Ok outcome -> outcome.Events
                     | Error _ -> []
                 | Ops ops ->
@@ -823,7 +823,7 @@ let private play (steps: Step list, seed: int) =
                             ops
 
                     made
-                | Rested kind -> Decide.rest rng current kind
+                | Rested kind -> Rest.rest rng current kind
 
             let cast = if step.IsCast && not produced.IsEmpty then 1 else 0
             Evolve.fold current produced, events @ produced, casts + cast)

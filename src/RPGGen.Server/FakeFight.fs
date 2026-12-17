@@ -2,7 +2,7 @@
 /// whose words mention wolves starts it (round 1: the wolves appear, initiative, a foe closing in, a defaulted
 /// member); while the fight runs, each turn plays the next round (round 2: a wolf slain, a member downed, a death
 /// save; round 3: the last wolf slain and the fight won). Every number is fixed, and every state change comes from
-/// Core (`Decide.newNpc`, `Decide.damage`, `Decide.awardFightXp`), so the pages fold like real ones.
+/// Core (`Decide.newNpc`, `Harm.damage`, `Xp.awardFightXp`), so the pages fold like real ones.
 module RPGGen.Server.FakeFight
 
 open System
@@ -82,7 +82,7 @@ let private act (actor: CharacterId) (intent: string) (kind: ActionKind) (script
                   Intent = intent
                   Kind = kind } ] }
 
-/// `attacker` hits or misses `target` with a fixed die; a hit deals `amount` through `Decide.damage`.
+/// `attacker` hits or misses `target` with a fixed die; a hit deals `amount` through `Harm.damage`.
 let private strike (attacker: CharacterId) (target: CharacterId) (kept: int) (amount: int) (script: Script) =
     let world = script.World
     let attackerSheet = world.Characters[attacker]
@@ -96,7 +96,7 @@ let private strike (attacker: CharacterId) (target: CharacterId) (kept: int) (am
     script
     |> act attacker $"{attackerSheet.Name} attacks {targetSheet.Name}" (Attack(target, weapon))
     |> roll (Attacked(attacker, target, profile.Name, die, targetSheet.ArmorClass, hit, critical, amount))
-    |> apply (if hit then Decide.damage targetSheet amount profile.DamageType "" else [])
+    |> apply (if hit then Harm.damage targetSheet amount profile.DamageType "" else [])
 
 let private page
     (number: int)
@@ -259,7 +259,7 @@ let private roundTwo (world: World) (combat: Combat) (number: int) (input: strin
             |> fun script ->
                 // The bitten member's turn comes after the wolves': a death save by Core's rules (#26), a 13.
                 if bitten.Id <> leader.Id && script.World.Characters[bitten.Id].Life = Down then
-                    let save, events = Decide.deathSave (Rng.fixedRolls [ 13 ]) script.World.Characters[bitten.Id]
+                    let save, events = Harm.deathSave (Rng.fixedRolls [ 13 ]) script.World.Characters[bitten.Id]
                     script |> roll save |> apply events
                 else
                     script
@@ -299,7 +299,7 @@ let private roundThree (world: World) (combat: Combat) (number: int) (input: str
             |> fun script ->
                 script
                 |> apply [ FightEnded FightEnd.Won ]
-                |> apply (Decide.awardFightXp script.World [ greyWolf; scarredWolf ])
+                |> apply (Xp.awardFightXp script.World [ greyWolf; scarredWolf ])
 
         Ok(
             page
@@ -318,7 +318,7 @@ let private roundThree (world: World) (combat: Combat) (number: int) (input: str
 let buries (input: string) = input.Contains("avalanche", StringComparison.OrdinalIgnoreCase)
 
 /// The canned end of the tale (#126): an avalanche kills every party member still alive, outright (damage of twice
-/// their HP through `Decide.damage`, so Core's rules do the killing). Not a fight page: no round, no dice.
+/// their HP through `Harm.damage`, so Core's rules do the killing). Not a fight page: no round, no dice.
 let private avalanche (world: World) (number: int) (input: string) : Result<Page, string> =
     let living =
         world.Party
@@ -334,7 +334,7 @@ let private avalanche (world: World) (number: int) (input: string) : Result<Page
                 (fun script character ->
                     script
                     |> apply (
-                        Decide.damage character (character.Hp.Current + character.Hp.Max) Bludgeoning "an avalanche"
+                        Harm.damage character (character.Hp.Current + character.Hp.Max) Bludgeoning "an avalanche"
                     ))
                 { World = world
                   Events = []

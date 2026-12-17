@@ -11,7 +11,7 @@ let private wolfId = CharacterId "wolf"
 
 /// Mira at 0 HP: Down, Unconscious and Prone, no save yet.
 let private miraDown =
-    Evolve.fold world (Decide.damage (mira' world) (mira' world).Hp.Current Bludgeoning "a fall")
+    Evolve.fold world (Harm.damage (mira' world) (mira' world).Hp.Current Bludgeoning "a fall")
 
 let private withTally id tally (current: World) = Evolve.fold current [ DeathSaveRolled(id, tally) ]
 
@@ -19,7 +19,7 @@ let private tally successes failures =
     { Successes = successes
       Failures = failures }
 
-let private save rolls (current: World) = Decide.deathSave (Rng.fixedRolls rolls) (mira' current)
+let private save rolls (current: World) = Harm.deathSave (Rng.fixedRolls rolls) (mira' current)
 
 let private fighting (order: Combatant list) (current: World) =
     Evolve.fold
@@ -140,7 +140,7 @@ let tests =
           }
 
           test "damage while down is a failure, a critical two; a third kills; massive damage still kills" {
-              let hurt critical amount (current: World) = Decide.hurt critical (mira' current) amount Piercing "a bite"
+              let hurt critical amount (current: World) = Harm.hurt critical (mira' current) amount Piercing "a bite"
 
               Expect.contains (hurt false 1 miraDown) (DeathSaveRolled(miraId, tally 0 1)) "one failure"
               Expect.contains (hurt true 1 miraDown) (DeathSaveRolled(miraId, tally 0 2)) "a critical: two"
@@ -173,11 +173,11 @@ let tests =
 
           test "healing resets the count" {
               let failing = miraDown |> withTally miraId (tally 2 2)
-              let healed = Evolve.fold failing (Decide.heal (mira' failing) 3)
+              let healed = Evolve.fold failing (Harm.heal (mira' failing) 3)
               Expect.isNone (mira' healed).DeathSaves "reset"
 
               let downAgain =
-                  Evolve.fold healed (Decide.damage (mira' healed) (mira' healed).Hp.Current Slashing "again")
+                  Evolve.fold healed (Harm.damage (mira' healed) (mira' healed).Hp.Current Slashing "again")
 
               Expect.equal (DeathSaves.ofCharacter (mira' downAgain)) DeathSaves.none "a new fall starts at 0/0"
           }
@@ -210,9 +210,7 @@ let tests =
                   (Skipped(miraId, "stable"))
                   "stabilised before her turn, she makes no save"
 
-              Expect.isEmpty
-                  (Decide.stabiliseWith None world (bram' world) "" outside.Rolls.Head)
-                  "nobody dying: nothing"
+              Expect.isEmpty (Harm.stabiliseWith None world (bram' world) "" outside.Rolls.Head) "nobody dying: nothing"
           }
 
           test
@@ -277,18 +275,18 @@ let tests =
           }
 
           test "a rest wakes the stable, not the dying" {
-              let dyingRest = Evolve.fold miraDown (Decide.rest (Rng.fixedRolls [ 3 ]) miraDown LongRest)
+              let dyingRest = Evolve.fold miraDown (Rest.rest (Rng.fixedRolls [ 3 ]) miraDown LongRest)
               Expect.equal (mira' dyingRest).Life Down "still dying"
 
               let stable = miraDown |> withTally miraId DeathSaves.stable
-              let stableRest = Evolve.fold stable (Decide.rest (Rng.fixedRolls [ 3 ]) stable LongRest)
+              let stableRest = Evolve.fold stable (Rest.rest (Rng.fixedRolls [ 3 ]) stable LongRest)
               Expect.equal (mira' stableRest).Life Alive "the stable wake"
           }
 
           test "outside a fight: one save a page for each member dying since the page began, from its own stream" {
               let seed, page = 42UL, 7
 
-              let rolls, events = Decide.pageDeathSaves seed page miraDown miraDown
+              let rolls, events = Harm.pageDeathSaves seed page miraDown miraDown
 
               let expected = Checks.rollD20 (Rng.forKey seed page "death-save:mira") Normal 0
 
@@ -301,16 +299,16 @@ let tests =
               Expect.isNonEmpty events "the save's events"
 
               Expect.equal
-                  (Decide.pageDeathSaves seed page world miraDown)
+                  (Harm.pageDeathSaves seed page world miraDown)
                   ([], [])
                   "she fell on this page: she saves from the next"
 
               let stable = miraDown |> withTally miraId DeathSaves.stable
-              Expect.equal (Decide.pageDeathSaves seed page miraDown stable) ([], []) "stabilised on the page"
+              Expect.equal (Harm.pageDeathSaves seed page miraDown stable) ([], []) "stabilised on the page"
 
-              let healed = Evolve.fold miraDown (Decide.heal (mira' miraDown) 2)
-              Expect.equal (Decide.pageDeathSaves seed page miraDown healed) ([], []) "healed on the page"
-              Expect.equal (Decide.pageDeathSaves seed page world world) ([], []) "nobody dying: no die"
+              let healed = Evolve.fold miraDown (Harm.heal (mira' miraDown) 2)
+              Expect.equal (Harm.pageDeathSaves seed page miraDown healed) ([], []) "healed on the page"
+              Expect.equal (Harm.pageDeathSaves seed page world world) ([], []) "nobody dying: no die"
           }
 
           test "death saves by difficulty (#154): none at Gentle; Normal, Hard and a story without one keep them" {
@@ -321,16 +319,16 @@ let tests =
           }
 
           test "at Gentle the dying are made Stable with no die, and wake as the stable do (#154)" {
-              Expect.equal (Decide.stabiliseDying miraDown) [ DeathSaveRolled(miraId, DeathSaves.stable) ] "Mira"
-              Expect.isEmpty (Decide.stabiliseDying world) "nobody down"
+              Expect.equal (Harm.stabiliseDying miraDown) [ DeathSaveRolled(miraId, DeathSaves.stable) ] "Mira"
+              Expect.isEmpty (Harm.stabiliseDying world) "nobody down"
 
-              let stable = Evolve.fold miraDown (Decide.stabiliseDying miraDown)
+              let stable = Evolve.fold miraDown (Harm.stabiliseDying miraDown)
               Expect.equal (mira' stable).Life Down "still down"
               Expect.isFalse (DeathSaves.rolling (mira' stable)) "no saves"
-              Expect.isEmpty (Decide.stabiliseDying stable) "already stable"
-              Expect.equal (Decide.pageDeathSaves 42UL 7 stable stable) ([], []) "no page save"
+              Expect.isEmpty (Harm.stabiliseDying stable) "already stable"
+              Expect.equal (Harm.pageDeathSaves 42UL 7 stable stable) ([], []) "no page save"
 
-              let rested = Evolve.fold stable (Decide.rest (Rng.fixedRolls [ 3 ]) stable LongRest)
+              let rested = Evolve.fold stable (Rest.rest (Rng.fixedRolls [ 3 ]) stable LongRest)
               Expect.equal (mira' rested).Life Alive "a rest wakes her"
           }
 

@@ -210,7 +210,7 @@ let checkPage (before: World) (page: Page) : string list =
             |> Option.map _.DamageType)
         |> Option.defaultValue Bludgeoning
 
-    // The rolls are in turn order, so replaying each hit's damage (Decide.damage, with the line's own damage type, since
+    // The rolls are in turn order, so replaying each hit's damage (Harm.damage, with the line's own damage type, since
     // a Rage resists only some) shows who has fallen by each turn: someone downed by an earlier turn this round is
     // caught too (#96).
     let turns =
@@ -229,8 +229,7 @@ let checkPage (before: World) (page: Page) : string list =
                     | Attacked(attacker, target, lineName, _, _, true, _, amount) ->
                         match world.Characters.TryFind target with
                         | Some hit ->
-                            Evolve.fold world (Decide.damage hit amount (damageTypeOf world attacker lineName) ""),
-                            found
+                            Evolve.fold world (Harm.damage hit amount (damageTypeOf world attacker lineName) ""), found
                         | None -> world, found
                     | _ -> world, found)
                 (before, [])
