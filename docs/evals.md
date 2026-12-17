@@ -536,6 +536,12 @@ notebook off has only quest threads.
   that page, so a thread the notebook later drops still counts.
 - `ThreadsClosed`: the same threads once they end: a secret earned (`EarnedOn` set), a clock filled to its last step
   or stopped, a scene answered (a `SceneOver` note for its question), a quest ended (`QuestEnded`).
+- `Callbacks`: turn pages whose narration names a person, place or thing that was first named on a page at least
+  **10 pages** earlier and is not named on any of the **5 pages** just before. The names are those of the story's last
+  world: its characters outside the party, its items and its places. A name is in a narration when every word of its
+  `Names.nameKey` (case, "the/a/an", numbers and order ignored) is among the narration's `Text.words`. Page distances
+  count every page, round pages included; a page counts once however many names it calls back. A calm page that only
+  repeats names scores 0; a page that brings an old name back after a gap scores 1.
 
 ### Sticky DCs (#135; written 10 Dec, before any run with them; descriptive, no pass mark)
 

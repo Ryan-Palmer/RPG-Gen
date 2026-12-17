@@ -68,7 +68,7 @@ let tests =
     testList
         "thread marks"
         [ test "a story with no threads scores nothing" {
-              let marks = PlotMetrics.threadMarks [ page 0 "Start." None []; page 1 "Quiet." None [] ]
+              let marks = PlotMetrics.threadMarks [ page 0 "Start." None []; page 1 "Quiet." None [] ] [ Evolve.empty; Evolve.empty ]
               Expect.equal marks.ThreadsOpened 0 "opened"
               Expect.equal marks.ThreadsClosed 0 "closed"
           }
@@ -94,7 +94,7 @@ let tests =
                     page 3 "Tam." (Some second) []
                     page 4 "Same." (Some second) [] ]
 
-              let marks = PlotMetrics.threadMarks pages
+              let marks = PlotMetrics.threadMarks pages (List.replicate pages.Length Evolve.empty)
               // opened: secret, clock sale, clock flood, scene, quest; closed: secret, sale (filled), flood, scene, quest
               Expect.equal marks.ThreadsOpened 5 "opened"
               Expect.equal marks.ThreadsClosed 5 "closed"
@@ -102,6 +102,30 @@ let tests =
 
           test "an open thread is opened but not closed" {
               let pages = [ page 0 "Start." (Some(book [ secret "tam" [ 1 ] None ] [])) [] ]
-              let marks = PlotMetrics.threadMarks pages
+              let marks = PlotMetrics.threadMarks pages (List.replicate pages.Length Evolve.empty)
               Expect.equal (marks.ThreadsOpened, marks.ThreadsClosed) (1, 0) "open"
+          } ]
+
+let private worldWith () =
+    let compass = Setup.opening Samples.compass |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+    Evolve.fold Evolve.empty compass
+
+[<Tests>]
+let callbackTests =
+    testList
+        "callbacks"
+        [ test "an old name returning after a gap counts; a name kept in view does not" {
+              let world = worldWith ()
+              let place = world.Locations.Values |> Seq.head |> _.Name
+              let filler = [ for number in 1..12 -> page number "Quiet rain falls." None [] ]
+
+              let pages =
+                  [ page 0 $"We stand at {place}." None [] ] @ filler @ [ page 13 $"Back at {place} again." None [] ]
+
+              let marks = PlotMetrics.threadMarks pages (List.replicate pages.Length world)
+              Expect.equal marks.Callbacks 1 "page 13 only"
+
+              let kept = pages |> List.map (fun p -> if p.Number = 10 then { p with Narration = place } else p)
+              let marks = PlotMetrics.threadMarks kept (List.replicate kept.Length world)
+              Expect.equal marks.Callbacks 1 "page 10 is a callback; page 13 sees the name 3 pages back"
           } ]

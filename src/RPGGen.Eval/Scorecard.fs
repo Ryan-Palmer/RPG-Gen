@@ -85,7 +85,8 @@ let threads (metrics: Metrics.StoryMetrics list) =
     let total (count: Metrics.StoryMetrics -> int) = metrics |> List.sumBy count
 
     {| ThreadsOpened = total _.Threads.ThreadsOpened
-       ThreadsClosed = total _.Threads.ThreadsClosed |}
+       ThreadsClosed = total _.Threads.ThreadsClosed
+       Callbacks = total _.Threads.Callbacks |}
 
 /// Sticky DCs (#135; docs/evals.md "Sticky DCs"): information only; all 0 before #135.
 let sticky (metrics: Metrics.StoryMetrics list) =

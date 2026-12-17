@@ -86,6 +86,9 @@ type ThreadMarks =
         ThreadsOpened: int
         /// Secrets earned, clocks filled or stopped, scenes answered, quests ended.
         ThreadsClosed: int
+        /// Turn pages whose narration names a person, place or thing first named 10 or more pages earlier and not
+        /// named in the 5 pages before.
+        Callbacks: int
     }
 
 // ---------- Stalled scenes (#122; docs/evals.md "Stalled scenes") ----------
@@ -360,7 +363,50 @@ let private threadPages (pages: Page list) =
     let all = secrets @ clocks @ scenes
     all.Length + questOpened, (all |> List.filter (snd >> Option.isSome) |> List.length) + questClosed
 
-/// The thread counts over `pages` (the opening first).
-let threadMarks (pages: Page list) : ThreadMarks =
+/// The fewest pages between a name's first page and a page that calls it back.
+let private callbackGap = 10
+
+/// The pages before a callback in which the name must be absent.
+let private callbackQuiet = 5
+
+/// Turn pages that call a name back (`callbackGap`, `callbackQuiet`). The names are the people (not the party), places
+/// and things of the story's last world; a name is in a narration when every word of its `Names.nameKey` is.
+let private callbacks (pages: Page list) (worlds: World list) =
+    let last = List.last worlds
+
+    let names =
+        [ yield!
+              last.Characters.Values
+              |> Seq.filter (fun character -> not (List.contains character.Id last.Party))
+              |> Seq.map _.Name
+          yield! last.Items.Values |> Seq.map _.Name
+          yield! last.Locations.Values |> Seq.map _.Name ]
+        |> List.map (fun name -> Names.nameKey name |> _.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        |> List.filter (Array.isEmpty >> not)
+        |> List.distinct
+
+    let named = pages |> List.map (fun page -> Text.words page.Narration |> Set.ofArray) |> List.toArray
+
+    let mentions =
+        names
+        |> List.map (fun key -> named |> Array.map (fun words -> key |> Array.forall words.Contains))
+
+    [ for index, page in List.indexed pages do
+          if index > 0 && page.Round.IsNone then
+              mentions
+              |> List.exists (fun seen ->
+                  seen[index]
+                  && (match Array.tryFindIndex id seen with
+                      | Some first -> first <= index - callbackGap
+                      | None -> false)
+                  && not (seen[max 0 (index - callbackQuiet) .. index - 1] |> Array.exists id)) ]
+    |> List.filter id
+    |> List.length
+
+/// The thread counts over `pages` (the opening first); `worlds[index]` is the world after page `index`.
+let threadMarks (pages: Page list) (worlds: World list) : ThreadMarks =
     let opened, closed = threadPages pages
-    { ThreadsOpened = opened; ThreadsClosed = closed }
+
+    { ThreadsOpened = opened
+      ThreadsClosed = closed
+      Callbacks = if worlds.IsEmpty then 0 else callbacks pages worlds }
