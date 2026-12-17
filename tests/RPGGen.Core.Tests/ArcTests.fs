@@ -339,6 +339,12 @@ let private playTests =
               Expect.equal (StoryArc.nextTurn opened |> Option.map _.Key) (Some(BeatKey "a2")) "here"
               let away = Evolve.fold opened [ CharacterMoved(tam, LocationId "ledge-cave") ]
               Expect.isNone (StoryArc.nextTurn away) "not here"
+              let pushed = Evolve.fold away [ BeatPushed(BeatKey "a2", 6) ]
+
+              Expect.equal
+                  (StoryArc.nextTurn pushed |> Option.map _.Key)
+                  (Some(BeatKey "a2"))
+                  "pushed: it comes to the party"
               // a4 needs Oriel, never bound: the line comes anywhere, and Oriel is offered with it.
               let nodeOnly =
                   Evolve.fold

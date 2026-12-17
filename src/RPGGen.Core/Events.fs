@@ -88,6 +88,8 @@ type Event =
     | BookClosed of page: int
     /// A beat's lead was earned, or it was pushed to the party: its "next turn" line may now be offered.
     | BeatOpened of beat: BeatKey * page: int
+    /// The push brought the aim to the party (§7): its line no longer waits for its cast.
+    | BeatPushed of beat: BeatKey * page: int
     | BeatReached of beat: BeatKey * page: int
     /// A needed cast entry died or was destroyed: the beat stays as history.
     | BeatGone of beat: BeatKey * page: int

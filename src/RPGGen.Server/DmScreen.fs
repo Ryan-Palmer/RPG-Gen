@@ -136,6 +136,7 @@ let words (world: World) (event: Event) : string =
     | PlaceJudged _
     | BookClosed _
     | BeatOpened _
+    | BeatPushed _
     | BeatReached _
     | BeatGone _
     | CastBound _

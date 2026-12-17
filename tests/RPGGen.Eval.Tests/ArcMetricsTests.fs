@@ -62,6 +62,7 @@ let private beat key turn what (routes: Route list) : Beat =
       Needs = [ CastKey "k2" ]
       Routes = routes
       Opened = None
+      Pushed = None
       Reached = None
       Lost = None }
 

@@ -108,6 +108,7 @@ match fsi.CommandLineArgs |> Array.toList |> List.tail with
                   Needs = []
                   Routes = []
                   Opened = None
+                  Pushed = None
                   Reached = None
                   Lost = None }
 

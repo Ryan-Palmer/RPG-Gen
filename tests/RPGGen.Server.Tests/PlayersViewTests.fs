@@ -78,6 +78,7 @@ let private arc: Arc =
               [ { Text = "arc-route-hidden"
                   Via = None } ]
             Opened = None
+            Pushed = None
             Reached = None
             Lost = None } ]
       Cast =

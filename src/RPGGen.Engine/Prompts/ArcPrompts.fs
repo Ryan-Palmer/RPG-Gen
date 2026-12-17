@@ -322,7 +322,19 @@ let plotLines (world: World) (pages: Page list) =
           | Some act -> yield $"- Act {tension.Act} of {tension.Of}: {act.Question} The party is in {place}{front}."
           | None -> ()
           match StoryArc.aim world with
-          | Some beat -> yield $"- The story leans toward: {beat.What}"
+          | Some beat ->
+              yield $"- The story leans toward: {beat.What}"
+
+              // Once its lead is known, where it waits when the party is elsewhere (smoke run, 17 Dec: nothing led the
+              // party to a needed place).
+              if beat.Opened.IsSome then
+                  for key in beat.Needs do
+                      match StoryArc.tryCast key arc with
+                      | Some entry when
+                          entry.Kind = CastPlace && entry.Bound.IsSome && not (StoryArc.present world entry)
+                          ->
+                          yield $"- It waits at {entry.Name}: let the scene give the party a reason to go there."
+                      | _ -> ()
           | None -> ()
           match StoryArc.callback pages with
           | Some(name, line) -> yield $"- Bring back: {name}, {line}"

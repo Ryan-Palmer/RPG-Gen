@@ -409,6 +409,7 @@ let evolve (world: World) (event: Event) : World =
             Judged = world.Judged.Add(place, safe) }
     | BookClosed page -> world |> updateArc (fun arc -> { arc with Closed = Some page })
     | BeatOpened(key, page) -> world |> updateArc (updateBeat key (fun beat -> { beat with Opened = Some page }))
+    | BeatPushed(key, page) -> world |> updateArc (updateBeat key (fun beat -> { beat with Pushed = Some page }))
     | BeatReached(key, page) -> world |> updateArc (updateBeat key (fun beat -> { beat with Reached = Some page }))
     | BeatGone(key, page) -> world |> updateArc (updateBeat key (fun beat -> { beat with Lost = Some page }))
     | CastBound(key, entity, page) ->

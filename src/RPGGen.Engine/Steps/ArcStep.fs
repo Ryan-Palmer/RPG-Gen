@@ -443,12 +443,19 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
                 |> Option.map (fun beat -> BeatOpened(beat.Key, last.Number))
                 |> Option.toList
 
+            // The push brings the aim to the party (§7), opened before or now: its line no longer waits for its cast.
+            let pushedHome =
+                match home, StoryArc.aim world with
+                | true, Some beat when beat.Pushed.IsNone -> [ BeatPushed(beat.Key, last.Number) ]
+                | _ -> []
+
+            let opened = opened @ pushedHome
             let world = Evolve.fold world opened
             let fed = StoryArc.feed world (drift >= StoryArc.driftAfter) notebook
 
             let pushed =
                 match home, StoryArc.aim world with
-                | true, Some beat when not opened.IsEmpty ->
+                | true, Some beat when not pushedHome.IsEmpty ->
                     { fed with
                         Pending = fed.Pending @ [ Complication(Some beat.What) ] }
                 | _ -> fed

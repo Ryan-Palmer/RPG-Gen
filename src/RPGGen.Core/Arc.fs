@@ -325,9 +325,10 @@ module StoryArc =
             // Every bound need is with the party; an unbound one is offered on the same page (it is due), since some
             // can never be bound by name (a guild, a crowd: smoke run, 17 Dec).
             let ready =
-                beat.Needs
-                |> List.forall (fun key ->
-                    tryCast key arc |> Option.exists (fun entry -> entry.Bound.IsNone || present world entry))
+                beat.Pushed.IsSome
+                || (beat.Needs
+                    |> List.forall (fun key ->
+                        tryCast key arc |> Option.exists (fun entry -> entry.Bound.IsNone || present world entry)))
 
             if ready then Some beat else None
         | _ -> None
@@ -493,6 +494,7 @@ module StoryArc =
                       Needs = needs
                       Routes = []
                       Opened = None
+                      Pushed = None
                       Reached = None
                       Lost = None }
 
@@ -594,6 +596,7 @@ module StoryArc =
                   Needs = needs
                   Routes = []
                   Opened = None
+                  Pushed = None
                   Reached = None
                   Lost = None },
                 lineProblems what maxLine draft.What
@@ -833,6 +836,7 @@ module StoryArc =
             | ActEnded _
             | BookClosed _
             | BeatOpened _
+            | BeatPushed _
             | BeatReached _
             | BeatGone _
             | CastBound _
@@ -847,6 +851,7 @@ module StoryArc =
                 match event with
                 | ActBegan _
                 | BeatOpened _
+                | BeatPushed _
                 | BeatReached _
                 | CastBound _ -> true
                 | _ -> false)
@@ -1373,6 +1378,7 @@ module StoryArc =
                                 Needs = fst needs
                                 Routes = []
                                 Opened = None
+                                Pushed = None
                                 Reached = None
                                 Lost = None }
 
