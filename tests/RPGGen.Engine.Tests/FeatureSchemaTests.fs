@@ -22,6 +22,7 @@ let private world =
         { Rng = Rng.fixedRolls [ 4 ]
           AttackedThisPage = Set.empty
           MayStopFighting = Set.empty
+          RoundPage = false
           Budget = Decide.Budget.Unchecked }
 
     let built, _, rejected =

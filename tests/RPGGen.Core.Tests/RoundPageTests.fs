@@ -826,10 +826,27 @@ let private guardTests =
           }
 
           test "the same op is allowed off a round page, and a round page may destroy a foe's or the ground's item" {
-              let armour = World.itemsHeldBy bramId arena |> List.find (fun item -> match item.Kind with Armor _ -> true | _ -> false)
+              let armour =
+                  World.itemsHeldBy bramId arena
+                  |> List.find (fun item ->
+                      match item.Kind with
+                      | Armor _ -> true
+                      | _ -> false)
+
               Expect.isOk (Decide.decide (ctx [ 4 ]) arena (DestroyItem(armour.Id, "rusted through"))) "calm page"
 
-              let foeItem, _ = apply arena [ CreateItem { Name = "Torch"; Description = "a torch"; Category = ItemCategory.Gear; SrdKey = None; ValueCp = None; Destination = Destination "grey-wolf"; Quantity = 1 } ]
+              let foeItem, _ =
+                  apply
+                      arena
+                      [ CreateItem
+                            { Name = "Torch"
+                              Description = "a torch"
+                              Category = ItemCategory.Gear
+                              SrdKey = None
+                              ValueCp = None
+                              Destination = Destination "grey-wolf"
+                              Quantity = 1 } ]
+
               Expect.isOk (Decide.decide roundCtx foeItem (DestroyItem(ItemId "torch", "burns out"))) "a foe's"
           } ]
 
@@ -837,4 +854,12 @@ let private guardTests =
 let tests =
     testList
         "round pages"
-        [ startTests; roundTests; endTests; fleeTests; endingTests; ambushTests; contestTests; turnTests; guardTests ]
+        [ startTests
+          roundTests
+          endTests
+          fleeTests
+          endingTests
+          ambushTests
+          contestTests
+          turnTests
+          guardTests ]

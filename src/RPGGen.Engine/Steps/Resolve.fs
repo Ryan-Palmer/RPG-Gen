@@ -182,6 +182,7 @@ let private contextFor
     (mechanics: Mechanics.Outcome)
     (pages: Page list)
     (actions: PlannedAction list)
+    (round: RoundPlay option)
     : Decide.Context =
     { Rng = rng
       AttackedThisPage = mechanics.Attacked
