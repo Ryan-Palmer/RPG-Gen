@@ -7,7 +7,7 @@ open RPGGen.Core
 open RPGGen.Eval
 
 let private items =
-    lazy (RulingsSet.load (System.IO.Path.Combine(Program.repoRoot, "evals", "labelled", "rulings.json")))
+    lazy (RulingsSet.load (System.IO.Path.Combine(Context.repoRoot, "evals", "labelled", "rulings.json")))
 
 /// The answer a label stands for.
 let private answerFor (item: RulingsSet.Item) =

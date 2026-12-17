@@ -116,7 +116,7 @@ let commandTests =
               let out = System.IO.Path.Combine(folder, "rescored.json")
 
               let code, printed, _ =
-                  match Program.plan [ "fight-orders-rescore"; folder; "--out"; out ] with
+                  match Cli.plan [ "fight-orders-rescore"; folder; "--out"; out ] with
                   | Ok work -> Capture.output work
                   | Error failure -> failwith failure.Problem
 

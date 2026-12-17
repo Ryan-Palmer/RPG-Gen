@@ -42,7 +42,7 @@ let tests =
         "repetition"
         [ test "text with no repeated phrase scores zero" {
               let result =
-                  Metrics.repetition
+                  ProseMetrics.repetition
                       [ "Rain fell on the grey harbour at dawn."; "A gull cried over the empty quay." ]
                       everyPage
 
@@ -54,7 +54,7 @@ let tests =
 
           test "a phrase reused on a later page is repeated across pages" {
               let phrase = "the lantern swung in the wind"
-              let result = Metrics.repetition [ $"Mira saw {phrase}."; $"Bram saw {phrase}." ] afterOpening
+              let result = ProseMetrics.repetition [ $"Mira saw {phrase}."; $"Bram saw {phrase}." ] afterOpening
 
               // The second page has 6 distinct 4-word windows ("bram saw the lantern" is new, the 4 inside the phrase repeat).
               Expect.isGreaterThan result.RepeatedAcross 0 "repeats found"
@@ -65,7 +65,7 @@ let tests =
 
           test "a phrase repeated inside one page is repeated within" {
               let result =
-                  Metrics.repetition
+                  ProseMetrics.repetition
                       [ "Rain fell. The old bridge creaked loudly. The old bridge creaked loudly again." ]
                       everyPage
 
@@ -79,11 +79,11 @@ let tests =
 
           test "the opening counts as read but is not scored" {
               let withOpening =
-                  Metrics.repetition
+                  ProseMetrics.repetition
                       [ "A cold wind blew across the moor."; "A cold wind blew across the sea." ]
                       afterOpening
 
-              let alone = Metrics.repetition [ "A cold wind blew across the sea." ] everyPage
+              let alone = ProseMetrics.repetition [ "A cold wind blew across the sea." ] everyPage
               Expect.isGreaterThan withOpening.RepeatedAcross 0 "echoes the opening"
               Expect.equal alone.RepeatedAcross 0 "nothing before it"
               Expect.equal withOpening.PhrasesAcross alone.PhrasesAcross "only the second page is scored"
@@ -96,7 +96,7 @@ let tests =
                     "He heard the bells ring out. Later he slept."
                     "They heard the bells ring out." ]
 
-              let result = Metrics.repetition pages afterOpening
+              let result = ProseMetrics.repetition pages afterOpening
               let phrases = result.Top |> List.map _.Phrase
               Expect.contains phrases "heard the bells ring" "shared by three pages"
 
@@ -114,14 +114,14 @@ let tests =
           }
 
           test "punctuation and case do not hide a repeat, and stop-word-only windows are ignored" {
-              let result = Metrics.repetition [ "The cold, grey sea!"; "THE COLD GREY SEA?" ] everyPage
+              let result = ProseMetrics.repetition [ "The cold, grey sea!"; "THE COLD GREY SEA?" ] everyPage
               Expect.equal result.RepeatedAcross 1 "same window"
-              let stops = Metrics.repetition [ "to the and of the"; "to the and of the" ] everyPage
+              let stops = ProseMetrics.repetition [ "to the and of the"; "to the and of the" ] everyPage
               Expect.equal stops.PhrasesAcross 0 "all stop words"
           }
 
           test "empty input is zero" {
-              let result = Metrics.repetition [] everyPage
+              let result = ProseMetrics.repetition [] everyPage
               Expect.equal result.PhrasesAcross 0 "none"
               Expect.isEmpty result.Top "none"
           }
@@ -143,14 +143,14 @@ let tests =
                     told 6 "" $"Bram watched as {echo} once more." ]
 
               let turns index = index > 0
-              let result = Metrics.farReuse pages turns
-              let alone = Metrics.farReuse (pages |> List.truncate 5) turns
+              let result = ProseMetrics.farReuse pages turns
+              let alone = ProseMetrics.farReuse (pages |> List.truncate 5) turns
 
               Expect.equal alone.Reused 0 "nothing on pages 1 to 4 comes from more than 3 pages back"
               Expect.isGreaterThan result.Reused 0 "page 5 echoes page 1's beat"
 
-              let onlySix = Metrics.farReuse pages (fun index -> index = 6)
-              let onlyFive = Metrics.farReuse pages (fun index -> index = 5)
+              let onlySix = ProseMetrics.farReuse pages (fun index -> index = 6)
+              let onlyFive = ProseMetrics.farReuse pages (fun index -> index = 5)
               Expect.equal onlySix.Reused onlyFive.Reused "page 6 is 5 pages after page 1, page 5 four: both far"
               Expect.equal (result.Reused) (onlyFive.Reused + onlySix.Reused) "pages 1 to 4 add nothing"
           }
@@ -163,7 +163,7 @@ let tests =
                           |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
                       Narration = "The tide hisses over cold sand below the cliffs." }
 
-              let story (narrations: string list) : Runner.StoryRun =
+              let story (narrations: string list) : Scorecard.StoryRun =
                   { Scenario = "compass"
                     Seed = 1
                     Metrics =
@@ -181,7 +181,7 @@ let tests =
               let echo = "Bram lifted the brass compass again."
 
               let top =
-                  (Runner.overall
+                  (Scorecard.overall
                       [ story [ habit; echo; echo ]
                         story [ "Gulls cried over the wreck."; habit ]
                         story [ habit; "Rain fell on the dunes." ] ])

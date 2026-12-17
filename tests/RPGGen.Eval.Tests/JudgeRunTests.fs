@@ -146,17 +146,17 @@ let tests =
               Directory.CreateDirectory folder |> ignore
 
               try
-                  let lines = File.ReadAllLines(Path.Combine(Program.repoRoot, "evals", "images", "dev.jsonl"))
+                  let lines = File.ReadAllLines(Path.Combine(Context.repoRoot, "evals", "images", "dev.jsonl"))
                   let seedTwo = lines |> Array.map (fun line -> line.Replace("\"Seed\":1}", "\"Seed\":2}"))
                   File.WriteAllLines(Path.Combine(folder, "pages.jsonl"), Array.append lines seedTwo)
 
                   let stories =
-                      Images.storiesOf Program.repoRoot (Images.StoryRun(folder, 2)) |> Result.defaultWith failwith
+                      Images.storiesOf Context.repoRoot (Images.StoryRun(folder, 2)) |> Result.defaultWith failwith
 
                   Expect.equal stories.Length 8 "one story per scenario"
                   Expect.isTrue (stories |> List.forall (fun (_, seed, _) -> seed = 2)) "seed 2"
 
-                  let frozen = Images.storiesOf Program.repoRoot (Images.FrozenSet "dev") |> Result.defaultWith failwith
+                  let frozen = Images.storiesOf Context.repoRoot (Images.FrozenSet "dev") |> Result.defaultWith failwith
                   Expect.equal frozen.Length 8 "the frozen set"
               finally
                   Directory.Delete(folder, true)

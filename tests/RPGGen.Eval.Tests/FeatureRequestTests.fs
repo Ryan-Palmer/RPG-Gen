@@ -10,7 +10,7 @@ open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
 
-let private labelled name = Path.Combine(Program.repoRoot, "evals", "labelled", name + ".json")
+let private labelled name = Path.Combine(Context.repoRoot, "evals", "labelled", name + ".json")
 
 let private interpreterSets =
     [ "interpreter"; "interpreter-confirm"; "interpreter-owner"; "interpreter-adversarial" ]
@@ -70,7 +70,7 @@ let tests =
           }
 
           test "no scenario script line names a feature of its party, at levels 1 to 3" {
-              let scenarios = Path.Combine(Program.repoRoot, "evals", "scenarios")
+              let scenarios = Path.Combine(Context.repoRoot, "evals", "scenarios")
 
               for path in Directory.GetFiles(scenarios, "*.json", SearchOption.AllDirectories) do
                   use doc = JsonDocument.Parse(File.ReadAllText path)
@@ -116,7 +116,7 @@ let tests =
                   for item in FightOrders.load (labelled name) do
                       Expect.isFalse (lacked (Fixtures.world item.Fixture) item.Input) $"{name}: {item.Input}"
 
-              let scenarios = Path.Combine(Program.repoRoot, "evals", "scenarios")
+              let scenarios = Path.Combine(Context.repoRoot, "evals", "scenarios")
 
               for path in Directory.GetFiles(scenarios, "*.json", SearchOption.AllDirectories) do
                   use doc = JsonDocument.Parse(File.ReadAllText path)

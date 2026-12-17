@@ -58,7 +58,7 @@ let tests =
 
               for set in [ "fight-orders"; "fight-orders-blind" ] do
                   let items =
-                      FightOrders.load (System.IO.Path.Combine(Program.repoRoot, "evals", "labelled", set + ".json"))
+                      FightOrders.load (System.IO.Path.Combine(Context.repoRoot, "evals", "labelled", set + ".json"))
 
                   Expect.isGreaterThanOrEqual items.Length 20 $"{set}: items"
                   Expect.isEmpty (items |> List.collect FightOrders.problems) set

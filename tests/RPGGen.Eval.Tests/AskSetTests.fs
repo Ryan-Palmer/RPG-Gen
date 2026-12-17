@@ -10,8 +10,8 @@ open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
 
-let private items = lazy (AskSet.load (Path.Combine(Program.repoRoot, "evals", "labelled", "ask.json")))
-let private stories = AskSet.stories Program.repoRoot
+let private items = lazy (AskSet.load (Path.Combine(Context.repoRoot, "evals", "labelled", "ask.json")))
+let private stories = AskSet.stories Context.repoRoot
 
 let private told answer facts : Schema.TableAnswer = Schema.Told { Answer = answer; NewFacts = facts }
 

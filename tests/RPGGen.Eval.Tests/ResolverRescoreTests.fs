@@ -8,7 +8,7 @@ open RPGGen.Engine
 open RPGGen.Eval
 
 let private items =
-    lazy (ResolverSet.load (Path.Combine(Program.repoRoot, "evals", "labelled", "resolver.json")))
+    lazy (ResolverSet.load (Path.Combine(Context.repoRoot, "evals", "labelled", "resolver.json")))
 
 /// The set's first item: Mira opens the iron chest with a forced 18, labelled create:item.
 let private opened () = items.Value |> List.find (fun item -> item.Labels = [ "create:item" ] && item.Dice = [ 18 ])
@@ -72,7 +72,7 @@ let tests =
 
 /// Run an Eval command line as `main` would, with its output captured.
 let private command (args: string list) =
-    match Program.plan args with
+    match Cli.plan args with
     | Ok work -> Capture.output work
     | Error failure -> failwith failure.Problem
 

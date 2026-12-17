@@ -98,7 +98,7 @@ let tests =
               let metrics = Metrics.ofStory story.Value 2 0
 
               let soak =
-                  (Runner.overall
+                  (Scorecard.overall
                       [ { Scenario = "compass-cooperative"
                           Seed = 1
                           Metrics = metrics } ])
@@ -119,7 +119,7 @@ let tests =
               let metrics = Metrics.ofStory (story.Value |> List.take 15) 0 0
 
               let soak =
-                  (Runner.overall
+                  (Scorecard.overall
                       [ { Scenario = "short"
                           Seed = 1
                           Metrics = metrics } ])

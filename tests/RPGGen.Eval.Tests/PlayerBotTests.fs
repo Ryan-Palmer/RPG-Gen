@@ -105,7 +105,7 @@ let tests =
 
           test "the soak set (#32) is three personas on each opening, 60 turns" {
               let scenarios =
-                  Runner.loadScenarios (System.IO.Path.Combine(Program.repoRoot, "evals", "scenarios", "soak"))
+                  Runner.loadScenarios (System.IO.Path.Combine(Context.repoRoot, "evals", "scenarios", "soak"))
 
               let expected =
                   [ for opening in [ "bell"; "compass"; "greyhollow" ] do
@@ -125,7 +125,7 @@ let tests =
 
           test "the long set (#29) is the cooperative bot on each opening, 24 turns" {
               let scenarios =
-                  Runner.loadScenarios (System.IO.Path.Combine(Program.repoRoot, "evals", "scenarios", "long"))
+                  Runner.loadScenarios (System.IO.Path.Combine(Context.repoRoot, "evals", "scenarios", "long"))
 
               Expect.equal (scenarios |> List.map _.Name) [ "bell-long"; "compass-long"; "greyhollow-long" ] "names"
 

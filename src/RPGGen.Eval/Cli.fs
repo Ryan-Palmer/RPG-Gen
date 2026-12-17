@@ -1,0 +1,217 @@
+/// The command line: each command's flags read and checked, and turned into its work (#192).
+module RPGGen.Eval.Cli
+
+open System
+open System.IO
+open RPGGen.Engine
+
+/// The work a parsed command line names, not yet started: every flag is read and every value checked here, so a bad
+/// line stops before anything touches a model, a file or a service (it only looks whether a run name is a folder).
+let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
+    let text name = Args.text name parsed
+    let has name = Args.has name parsed
+    let count name fallback = Args.number name parsed |> Option.defaultValue fallback
+    let stories = Path.Combine(Context.repoRoot, "stories")
+
+    match parsed.Spec.Words, parsed.Arguments with
+    | [ "probe" ], [] -> Ok(fun () -> Context.wait (Probe.run ()))
+    | [ "play" ], [] ->
+        // The `skirmish` cassette's story (#99): two wolves on the beach and a fight played to its end. `--script`: a
+        // one-off script on that opening, one input per line (not an eval; for checking a flow by eye).
+        let setup, script =
+            if has "--skirmish" then Samples.skirmishSetup, Samples.skirmishScript else [], Play.script
+
+        match text "--record", text "--script" with
+        | Some _, Some _ -> Error "--record and --script do not go together"
+        | Some folder, None -> Ok(fun () -> Context.wait (Play.run (Cassette.Record folder) stories setup script))
+        | None, Some file ->
+            Ok(fun () -> Context.wait (Play.run Cassette.Live stories setup (Context.scriptLines file)))
+        | None, None -> Ok(fun () -> Context.wait (Play.run Cassette.Live stories setup script))
+    | [ "labelled" ], [] ->
+        let repeats = count "--repeats" 3
+        let label = text "--label"
+
+        match text "--set" with
+        // `--set fight-orders` (dev items), or `--set fight-orders-blind` and the like.
+        | Some set when set.StartsWith "fight-orders" ->
+            FightOrders.setName (Some(set.Substring("fight-orders".Length).TrimStart('-')) |> Option.filter ((<>) ""))
+            |> Result.map (fun set ->
+                fun () -> Context.wait (FightOrdersCommand.run set repeats (label |> Option.defaultValue set)))
+        // An unknown --set is an error, never a silent run of the main set.
+        | set ->
+            Labelled.setName set
+            |> Result.map (fun set ->
+                fun () -> Context.wait (LabelledCommand.run set repeats (label |> Option.defaultValue "labelled")))
+    | [ "resolver-labelled" ], [] ->
+        let repeats = count "--repeats" 3
+        let label = text "--label" |> Option.defaultValue "resolver"
+
+        ResolverSet.setName (text "--set")
+        |> Result.map (fun set -> fun () -> Context.wait (ResolverCommand.run set repeats label))
+    | [ "ask-labelled" ], [] ->
+        let repeats = count "--repeats" 3
+        let label = text "--label" |> Option.defaultValue "ask"
+        Ok(fun () -> Context.wait (AskCommand.run repeats label))
+    | [ "moves" ], [] ->
+        // `--probe`: the probe lines' raw odds in both orders (it says STOP when any answer mass is under half).
+        let probing = has "--probe"
+        let repeats = count "--repeats" 3
+        let label = text "--label" |> Option.defaultValue (if probing then "moves-probe" else "moves")
+
+        (if probing then Ok "moves-probe" else MoveSet.setName (text "--set"))
+        |> Result.map (fun set -> fun () -> Context.wait (MovesCommand.run probing set repeats label))
+    | [ "cast" ], [] ->
+        // The picture cast set (#183): the name match alone (no model), or with `--tiebreak` the play rule asked of the model.
+        let ask = has "--tiebreak"
+        let repeats = if ask then count "--repeats" 2 else 1
+        let label = text "--label" |> Option.defaultValue "cast"
+
+        match text "--set" |> Option.defaultValue "cast" with
+        | _ when not ask && (Args.number "--repeats" parsed).IsSome -> Error "--repeats needs --tiebreak"
+        | "cast"
+        | "confirm" as set -> Ok(fun () -> Context.wait (CastCommand.run label set ask repeats))
+        | other -> Error $"unknown cast set '{other}' (use confirm, or no --set for the main set)"
+    | [ "rulings" ], [] ->
+        // The rulings set (#181): `--words` the words alone (no model).
+        let setFile =
+            match text "--set" with
+            | Some set -> $"rulings-{set}.json"
+            | None -> "rulings.json"
+
+        let label = text "--label" |> Option.defaultValue "rulings"
+        let probe, words = has "--probe", has "--words"
+        let repeats = count "--repeats" 3
+        Ok(fun () -> Context.wait (RulingsCommand.run setFile probe words repeats label))
+    | [ "run" ], [ set ] ->
+        Runner.difficultyOf (text "--difficulty")
+        |> Result.map (fun difficulty ->
+            let arm: Runner.Arm =
+                // As the server plays: the rolling chronicle (#29) and the DM's notebook (#30) on (`--no-notebook` is
+                // the head arm), and a story difficulty (#154) only when asked for.
+                { Notebook = not (has "--no-notebook")
+                  Difficulty = difficulty }
+
+            let seeds = count "--seeds" 3
+            let label = text "--label" |> Option.defaultValue set
+            fun () -> Context.wait (Runner.run Context.repoRoot set seeds label arm))
+    | [ "rescore" ], [ run ] ->
+        // Story metrics recomputed from a saved run's pages (no model calls); a folder name or a path.
+        let folder = RunsRoot.resolve Context.repoRoot run
+        let out = text "--out" |> Option.defaultValue (Path.Combine(folder, "rescore.json"))
+        Ok(fun () -> RescoreCommand.story folder out)
+    | [ "fight-orders-rescore" ], [ run ] ->
+        let out = text "--out"
+        Ok(fun () -> RescoreCommand.fightOrders (RunsRoot.resolve Context.repoRoot run) out)
+    | [ "labelled-rescore" ], [ run ] -> Ok(fun () -> RescoreCommand.labelled (RunsRoot.resolve Context.repoRoot run))
+    | [ "resolver-rescore" ], [ run ] -> Ok(fun () -> RescoreCommand.resolver (RunsRoot.resolve Context.repoRoot run))
+    | [ "latency" ], [ runs ] ->
+        // p50/p95 per stage over saved runs' turn pages against evals/latency-budgets.json (#34; no model).
+        let budgets =
+            text "--budgets"
+            |> Option.defaultValue (Path.Combine(Context.repoRoot, "evals", "latency-budgets.json"))
+
+        Ok(fun () -> Latency.run Context.repoRoot budgets runs)
+    | [ "quiz" ], [ run ] ->
+        // The continuity quiz (#29, docs/evals.md) over a saved run's stories; needs LM Studio. `--without-chronicle`:
+        // every page's line, as if no entry had been written (the paired arm).
+        let label = text "--label" |> Option.defaultValue "quiz"
+        let every = count "--every" Quiz.defaultEvery
+        let withChronicle = not (has "--without-chronicle")
+
+        Ok(fun () ->
+            Context.wait (Quiz.run Context.repoRoot (RunsRoot.resolve Context.repoRoot run) label every withChronicle))
+    | [ "judge-story" ], [ run ] ->
+        // The story-quality judge (docs/evals.md "Story-quality judge"): needs qwen/qwen3.8-27b loaded alone.
+        let repeats = count "--repeats" 1
+        let judgedName, scenarios, seeds = text "--as", text "--scenarios", text "--seeds"
+
+        Ok(fun () ->
+            use http = new Net.Http.HttpClient(Timeout = TimeSpan.FromMinutes 5.0)
+            let guard = ModelGuard.aloneGuard StoryJudge.judgeModel StoryJudge.judgeContext ModelGuard.readLoaded
+
+            Context.wait (
+                StoryJudge.run (RunsRoot.resolve Context.repoRoot run) repeats judgedName scenarios seeds http guard
+            ))
+    | [ "voice" ], [ storyFolder ] ->
+        // The voice eval (docs/evals.md "Voice"): a saved story's audio, transcribed by the sidecar.
+        let voice = Args.address "--voice" parsed |> Option.defaultValue Speech.defaultAddress
+        let out = text "--out"
+        Ok(fun () -> Context.wait (VoiceEval.run Context.repoRoot storyFolder voice out))
+    | [ "dump" ], [ folder ] -> Ok(fun () -> MaintenanceCommand.dump folder)
+    | [ "cassette"; "rekey" ], [ folder ] -> Ok(fun () -> MaintenanceCommand.rekey folder)
+    // Pictures for a saved story through ComfyUI (127.0.0.1:8188), and a contact sheet in its folder.
+    | [ "illustrate" ], [ folder ] ->
+        let pages = text "--pages"
+        Ok(fun () -> Context.wait (Illustrations.run folder pages))
+    // Image evals (docs/evals.md § 3): draw needs ComfyUI, judge needs LM Studio's Gemma 4 with vision.
+    | [ "images"; "draw" ], [] ->
+        let from =
+            match text "--from", text "--set", Args.number "--seed" parsed with
+            | Some _, Some _, _ -> Error "--from and --set do not go together"
+            | Some run, None, seed ->
+                Ok(Images.StoryRun(RunsRoot.resolve Context.repoRoot run, seed |> Option.defaultValue 1))
+            | None, _, Some _ -> Error "--seed needs --from"
+            | None, set, None -> Ok(Images.FrozenSet(set |> Option.defaultValue "dev"))
+
+        let label = text "--label" |> Option.defaultValue "images"
+
+        let reseed, style, scenarios, pages =
+            text "--reseed", text "--style", text "--scenarios", text "--pages"
+
+        from
+        |> Result.map (fun from ->
+            fun () -> Context.wait (Images.draw Context.repoRoot from label reseed style scenarios pages))
+    | [ "images"; "judge" ], [ run ] ->
+        let repeats = count "--repeats" 1
+        let judgedName, scenarios, pages = text "--as", text "--scenarios", text "--pages"
+
+        Ok(fun () ->
+            Context.wait (
+                Images.judge
+                    Context.repoRoot
+                    (RunsRoot.resolve Context.repoRoot run)
+                    repeats
+                    judgedName
+                    scenarios
+                    pages
+            ))
+    | [ "images"; "sheets" ], [ run ] ->
+        let judgedName = text "--as"
+        Ok(fun () -> Images.sheets (RunsRoot.resolve Context.repoRoot run) judgedName)
+    | [ "images"; "compare" ], [ baseRuns; newRun ] ->
+        let judgedName = text "--as"
+        Ok(fun () -> Images.compare Context.repoRoot baseRuns newRun judgedName)
+    | [ "images"; "calibrate" ], [ run ] ->
+        let judgedName, sweep, threshold = text "--as", has "--sweep", Args.fraction "--threshold" parsed
+
+        if sweep && threshold.IsSome then
+            Error "--sweep and --threshold do not go together"
+        else
+            Ok(fun () -> ImagesCommand.calibrate run judgedName sweep threshold)
+    // Planted faults (#114; docs/evals.md "Planted faults"): draw evals/images/faults.json through ComfyUI.
+    | [ "images"; "faults"; "draw" ], [] ->
+        let label = text "--label" |> Option.defaultValue "faults"
+        Ok(fun () -> Context.wait (Faults.draw Context.repoRoot label))
+    | [ "images"; "label" ], [ run ] ->
+        let faults, all = has "--faults", has "--all"
+        let out, port, openPage = text "--out", Args.number "--port" parsed, not (has "--no-open")
+
+        if faults && all then
+            Error "--faults and --all do not go together"
+        else
+            Ok(fun () ->
+                ImagesCommand.labelPortraits (RunsRoot.resolve Context.repoRoot run) faults all out port openPage)
+    | [ "compare" ], [ baseRuns; newRuns ] ->
+        // Per-item comparison of labelled runs (Interpreter or Resolver); comma-joined runs are pooled per side.
+        let all = has "--all"
+        Ok(fun () -> Compare.run (RunsRoot.searched Context.repoRoot) baseRuns newRuns all)
+    | words, _ -> invalidOp $"""'{String.concat " " words}' has a spec but no work (Program.work)"""
+
+/// A command line checked and turned into its work, not yet started (#192). The tests call it.
+let plan (args: string list) : Result<unit -> int, Args.Failure> =
+    Args.parse args
+    |> Result.bind (fun parsed ->
+        work parsed
+        |> Result.mapError (fun problem ->
+            { Problem = problem
+              Usage = Args.usageOf parsed.Spec }))
