@@ -52,7 +52,8 @@ let private resolved (repairCall: Llm.CallRecord option) : Resolve.Resolved =
       RepairSeconds = repairCall |> Option.map _.Seconds |> Option.defaultValue 0.0
       SettleCalls = []
       MoveChecks = []
-      MoveMade = false }
+      MoveMade = false
+      TurnGaps = 0, 0 }
 
 /// The fixture world of the Core tests is not visible here: the compass opening will do.
 let private world =

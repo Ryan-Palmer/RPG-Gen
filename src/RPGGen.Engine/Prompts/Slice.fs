@@ -184,37 +184,40 @@ let private d20 (roll: D20) =
     let modifier = if roll.Modifier >= 0 then $"+ {roll.Modifier}" else $"- {-roll.Modifier}"
     $"rolled {faces} {modifier} = {roll.Total}"
 
+/// One dice result, plainly, for the Resolver.
+let rollLine (world: World) (result: RollResult) =
+    match result with
+    | Checked(who, kind, dc, roll, ok) ->
+        let what =
+            match kind with
+            | SkillCheck skill -> $"{skill} check"
+            | AbilityCheck ability -> $"{ability} check"
+            | SavingThrow ability -> $"{ability} saving throw"
+
+        $"""{name world who}: {what} against DC {dc}: {d20 roll}: {(if ok then "SUCCESS" else "FAILURE")}"""
+    | Contested(who, roll, opponent, opposing, wins) ->
+        $"{name world who} {d20 roll} against {name world opponent} {d20 opposing}: {(if wins then name world who else name world opponent)} WINS"
+    | Attacked(who, target, weapon, roll, ac, hit, critical, damage) ->
+        let outcome =
+            if critical then $"CRITICAL HIT for {damage} damage"
+            elif hit then $"HIT for {damage} damage"
+            else "MISS"
+
+        $"{name world who} attacks {name world target} with {weapon}: {d20 roll} against AC {ac}: {outcome}"
+    | Unrolled who -> $"{name world who}: no roll needed"
+    | Refused(who, why) -> $"{name world who}: cannot do this ({why})"
+    | Initiative(who, roll, total) ->
+        $"""{String.Join(", ", who |> List.map (name world))}: initiative {d20 roll}: {total}"""
+    | DeathSave(who, roll, tally) ->
+        $"{name world who}: death saving throw {d20 roll}: {tally.Successes} successes, {tally.Failures} failures"
+    | Skipped(who, why) -> $"{name world who}: loses the turn ({why})"
+    | Closed(who, toward, zone) ->
+        $"{name world who} spends the turn closing on {name world toward} (now {Zone.words zone})"
+
 /// The dice results, plainly, for the Resolver.
 let rolls (world: World) (results: RollResult list) =
-    [ for result in results do
-          match result with
-          | Checked(who, kind, dc, roll, ok) ->
-              let what =
-                  match kind with
-                  | SkillCheck skill -> $"{skill} check"
-                  | AbilityCheck ability -> $"{ability} check"
-                  | SavingThrow ability -> $"{ability} saving throw"
-
-              $"""- {name world who}: {what} against DC {dc}: {d20 roll}: {(if ok then "SUCCESS" else "FAILURE")}"""
-          | Contested(who, roll, opponent, opposing, wins) ->
-              $"- {name world who} {d20 roll} against {name world opponent} {d20 opposing}: {(if wins then name world who else name world opponent)} WINS"
-          | Attacked(who, target, weapon, roll, ac, hit, critical, damage) ->
-              let outcome =
-                  if critical then $"CRITICAL HIT for {damage} damage"
-                  elif hit then $"HIT for {damage} damage"
-                  else "MISS"
-
-              $"- {name world who} attacks {name world target} with {weapon}: {d20 roll} against AC {ac}: {outcome}"
-          | Unrolled who -> $"- {name world who}: no roll needed"
-          | Refused(who, why) -> $"- {name world who}: cannot do this ({why})"
-          // Round pages (#95); nothing rolls these yet. Ticket 7 groups the lines by turn.
-          | Initiative(who, roll, total) ->
-              $"""- {String.Join(", ", who |> List.map (name world))}: initiative {d20 roll}: {total}"""
-          | DeathSave(who, roll, tally) ->
-              $"- {name world who}: death saving throw {d20 roll}: {tally.Successes} successes, {tally.Failures} failures"
-          | Skipped(who, why) -> $"- {name world who}: loses the turn ({why})"
-          | Closed(who, toward, zone) ->
-              $"- {name world who} spends the turn closing on {name world toward} (now {Zone.words zone})" ]
+    results
+    |> List.map (fun result -> "- " + rollLine world result)
     |> fun lines -> String.Join("\n", lines)
 
 /// Events rendered as plain facts (for the Resolver after mechanics, and for the Narrator).

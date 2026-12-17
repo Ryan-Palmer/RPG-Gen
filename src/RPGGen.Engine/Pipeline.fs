@@ -291,7 +291,10 @@ let private narrationRequest
 
     let roundNote =
         play
-        |> Option.map (fun play -> Prompts.roundNote play.Round (Prompts.downNote before after play.Fight))
+        |> Option.map (fun play ->
+            let shown = Mechanics.hideFallen before play.Orders [] |> fst
+            let told = RoundTurns.ofRound before play.Outcome.World shown play.Outcome
+            Prompts.roundNote play.Round (Prompts.roundDice after told) (Prompts.downNote before after play.Fight))
         |> Option.defaultValue ""
 
     Prompts.narrateUser narratorSlice said beat facts worn + roundNote
@@ -318,6 +321,8 @@ let private timingsStage
         |> Map.add "harmdropped" (float resolverStep.HarmDropped.Length)
         |> Map.add "xpdropped" (float resolverStep.XpDropped.Length)
         |> Map.add "pronedropped" (float resolverStep.ProneDropped.Length)
+        |> Map.add "turnmissing" (float (fst resolverStep.TurnGaps))
+        |> Map.add "turnextra" (float (snd resolverStep.TurnGaps))
 
 /// Take a turn on a story. Returns the finished page (not yet stored).
 let turn
@@ -367,18 +372,7 @@ let turn
 
         // 3. Resolve, with one repair pass
         let! resolverStep =
-            resolveWith
-                (play |> Option.map _.Fight)
-                (Encounter.tierFor header.Difficulty)
-                engine
-                before
-                mechanics
-                pages
-                said
-                played
-                rng
-                emit
-                ct
+            resolveWith play (Encounter.tierFor header.Difficulty) engine before mechanics pages said played rng emit ct
 
         let resolution, resolved, rejected, repaired =
             resolverStep.Resolution, resolverStep.World, resolverStep.Rejected, resolverStep.Repaired
