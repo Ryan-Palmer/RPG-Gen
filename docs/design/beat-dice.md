@@ -80,3 +80,44 @@ Not iterated. A redesign would state what each turn did, from the order code pla
 attack"), never what it failed to do. It would show the played order, not the intent, when code changed it. That
 is the coordinator's and Ryan's call.
 
+
+## Round 2 (Ryan, 17 Dec: "Redesign one round"; if it does not beat head, the fix is dropped)
+
+Keep the per-turn lines, the turn-id enum, the join and the Narrator's dice facts. Change only what each turn's act
+says. Each act is built from the order as code played it, never from the original intent when code changed it.
+It never says what a turn failed to do:
+- **An attack**: the target from the roll, not the order (a retarget shows the real target), with the plain outcome:
+  "attacks the Grey Wolf with a longsword: hit, 5 damage", "...: miss", "...: critical hit, 9 damage".
+- **A turn without a roll** (`Unrolled`) takes its words from the order played:
+  - Dodge: "keeps on guard".
+  - Flee: "heads for the way out".
+  - Yield: "yields".
+  - NoRoll: the order's own words.
+  - Cast: "casts <spell>".
+  - An Attack order with no roll is code's dodge (a foe with nobody to fight): "keeps on guard".
+- **A check**: the order's words, then "<skill> check: success" or "...: failure".
+- **A spell's saving throw by its target**: "<target> resists" or "<target> does not resist".
+- **A refused order**: "does nothing this turn (<reason>)". An extra order refused after a real act reads
+  "(a second order is not carried out: <reason>)".
+- **Other turns**: a lost turn reads "loses the turn (<reason>)". A dying member reads "is dying (death saving
+  throw: <n> successes, <n> failures)". Closing reads "spends the turn closing on <target>".
+- **Every turn whose dice struck nothing** ends "; does not attack". The metric reads "not" before an attack word as
+  no attack.
+- The Narrator's facts use the same acts, with no numbers: "keeps on guard and does not attack", "attacks the Grey
+  Wolf with a longsword and misses", "does nothing this turn (<reason>)".
+
+### Round-2 marks (before any run)
+
+The marks are the same as round 1. The hand count decides: new must be at most half of head's. Also: no attack told
+on a refused turn, `TurnFailures` 0, and `OpRejectionFirst` in head's band. The metric is shown beside them.
+
+Head is unchanged (f7f34b4), so head runs `20261217-124019-210-head-1` and `20261217-125518-210-head-2` are reused,
+with their hand read (head: 3 real). New runs twice, both at once in eval mode, after the `skirmish` re-record.
+
+Hand read, per arm:
+- every flagged page;
+- every refused turn, and every turn whose order code changed (the page's `foefallbacks`, or a turn without a roll
+  under an Attack order), and whether its page tells an attack anyway;
+- 10 seeded random unflagged pages.
+
+Head's sample is the one already read. On a fail, stop: there is no third round.
