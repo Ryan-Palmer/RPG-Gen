@@ -30,3 +30,22 @@ needed place (greyhollow: 13 pages with the Echoing Staircase bound and the part
 was reset by binds, clues and openings before reaching 16). Bind rate: 0 near misses in run 3 (2 in runs 1 and 2,
 both a group name and a place named after it). 27 turn pages across runs 2 and 3 carried a "next turn" line (step 3's
 source, about 60 wanted).
+
+## Run 4, after the proactive node (coordinator, 17 Dec)
+
+Diagnosis of runs 1 to 3 (offline, drift per page): drift did reach 16 in runs 1 and 2, but on beats already opened,
+where the push did nothing (fixed by `BeatPushed`); in run 3 it peaked at 12, 10 and 10, reset by binds, clues and
+openings and paused by fights. The cause underneath was opened beats waiting at a place the party never went. Fix
+(335d917): an opened beat whose cast is away comes to the party after `openWait` (4) turn pages outside safe places
+(`StoryArc.comesHome`), never on a safe page. `Pushes` now counts `BeatPushed` (1913c60).
+
+`20261217-223309-arc-smoke4`: arcs 3/3, beats reached 2 (bell p19, greyhollow p9), opened 3, lost 1, cast bound 5 of
+8 due, pushes 1, revisions 5 (front filled 3, drift 1, beat lost 1), places judged 8, 0 turn failures, no safe pages,
+**acts ended 0**. Stopped by the coordinator's rule.
+
+Where it stalls now: after the first node beat, the next aim's secret waits until two of its routes are on offer, and
+its route sites (a hall, a sentry, a person) are not yet made. In compass and greyhollow it entered the notebook 6 to 8
+pages after the first beat and had 0 or 1 of 3 clues found by page 24. Ending act 1 needs two node beats and the
+turning point, each earned through two clues found with a page's rest between (the notebook's pace: 3 to 10 pages a
+secret, dm-notebook.md), so 24 turn pages hold about two beats. This points at the beat and clue design (pace, or how a
+node beat's routes are sited), not a bug. Step 3's source: 16 next-turn pages in runs 3 and 4 (about 60 wanted).
