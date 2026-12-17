@@ -620,7 +620,8 @@ type FactionId = FactionId of string          // a faction is a node with a name
 type Node =
     | Entity of EntityRef                    // a character, item, place or quest
     | Faction of FactionId
-    | Secret of SecretKey                    // an arc beat's lead or a notebook secret, by key
+    | Secret of SecretKey                    // an arc beat's lead or a notebook secret, by key (new: notebook
+                                             // secrets have no key today; code would give each one, as for beats)
 
 type Kin = Parent | Child | Sibling | Spouse | OtherKin
 
