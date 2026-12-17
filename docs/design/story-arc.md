@@ -613,6 +613,7 @@ Ryan's answers to the six questions of the first draft, relayed by the coordinat
 - Companions: the arc's people who can join and leave the party
 - DM screen: the arc behind the spoiler toggle
 - Relationship graph: typed links between people, places, factions and secrets (§14)
+- Side quests: small arcs drafted when the party takes up a hook (§15)
 
 ## 14. Relationships as a graph (Ryan, 17 Dec)
 
@@ -689,6 +690,40 @@ type Link = { From: Node; Kind: LinkKind; To: Node; Known: bool; Since: int }   
   against a known link that no page ended (the guild's man helps the guild's rival with no reason)? Mark: new at most
   half of head.
 - Reported: links per story by kind, `SetLink` and `EndLink` rejections on the first answer, slice length.
+
+## 15. Side quests (Ryan, 17 Dec)
+
+The arc's pacing applies to the main quest only. A side quest can be a rich, fairly standalone adventure in the
+same world.
+
+- **Its own small arc, drafted when taken up.** A side quest is not written up front. It has the five room dungeon's
+  shape (§2): hook, obstacle (a guardian or a puzzle or talk), setback or twist, climax, reward. That makes five
+  beats in one act, with the same `Beat`, `Route` and `CastEntry` types and the same checks (three routes a beat). It
+  has no front and no throughline. When the party takes up a hook, one arc-writer call (calls 2 and 3 in one) drafts
+  it as `SideQuestDrafted`, tied to the `QuestId` of the quest that the page started. A side quest ends when its
+  climax beat is reached, or when the quest ends by any other way (`QuestEnded`).
+- **Where hooks come from.** The arc writer seeds 2 or 3 hooks for each act when it details the act: one line each,
+  with the cast entry or place that offers it. The plotter may offer more, one at a time, as a scene. A hook reaches
+  the Resolver as one line in the note, offered like a due cast entry. The party takes it up when a page starts a
+  quest whose title matches the hook (code's word match, as for cast names); a near miss is the same known risk as
+  binding (§6).
+- **Which quest a page serves.** Code decides, after each turn page: the side quest whose open beat's cast or place
+  is present, else the main arc's aim beat when its cast or place is present, else the quest the last page served.
+  Only when both quests' cast are present does a narrow question choose, with the two quests as an enum. The answer
+  is stored on the plot step's line (`Serves: QuestId option`, None for the main quest).
+- **The main arc waits.** On a page that serves a side quest, the main fronts do not push, there is no push or
+  stall nudge for the main arc, and the page counts as neither main-arc drift nor a stall, as in a safe place (§7).
+  **Main fronts do not tick either**, unless the arc writer marked the front `TimeBound` (a new `bool` on `Front`: a
+  ritual on the new moon, a ship that sails at the week's end). A time-bound front keeps ticking, and the note tells
+  the plotter so, so the player feels the cost of the detour.
+- **Ties back lightly, never required.** A side quest may give the main arc a reward, an ally (a cast entry that may
+  join, the companions ticket), a clue (an extra route to a waiting main beat, added by the side quest's draft as an
+  `AddRoute` that Core checks), or carry a companion's personal quest (#224). Nothing in the main arc needs a side
+  quest: Core refuses a main beat whose only route comes from a side quest.
+- **Metrics per quest.** Thread counts (`ThreadsOpened`, `ThreadsClosed`) and idle-page counts (`LongestUnlinkedRun`,
+  stalls, stuck pages, drift) are counted for each quest over the pages that serve it. A side-quest page is scored by
+  the side quest's own threads, never as main-arc drift. Reported per story: side quests taken, finished and left,
+  pages each, and ties back used. The marks of §11 read main-quest pages, and are unchanged otherwise.
 
 ## Sources
 
