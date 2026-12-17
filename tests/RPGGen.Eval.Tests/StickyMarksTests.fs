@@ -75,6 +75,7 @@ let private story (later: Page list) =
             { Rng = Rng.fixedRolls [ 4 ]
               AttackedThisPage = Set.empty
               MayStopFighting = Set.empty
+              RoundPage = false
               Budget = Decide.Budget.Unchecked }
             world
             [ CreateItem

@@ -82,6 +82,7 @@ let ctx rolls : Decide.Context =
     { Rng = Rng.fixedRolls rolls
       AttackedThisPage = Set.empty
       MayStopFighting = Set.empty
+      RoundPage = false
       Budget = Decide.Budget.Unchecked }
 
 let apply (before: World) ops =

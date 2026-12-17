@@ -276,6 +276,7 @@ let withSetup (setup: Op list) (opening: Page) =
             { Rng = Rng.seeded 7UL
               AttackedThisPage = Set.empty
               MayStopFighting = Set.empty
+              RoundPage = false
               Budget = Decide.Budget.Unchecked }
 
         match Decide.applyOps context world setup with

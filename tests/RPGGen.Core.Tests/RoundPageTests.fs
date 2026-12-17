@@ -451,6 +451,7 @@ let fleeTests =
 let private causes (current: World) (ids: CharacterId list) : Decide.Context =
     { ctx [ 9 ] with
         MayStopFighting = Set.ofList ids
+        RoundPage = true
         Budget = Decide.Budget.Unchecked }
 
 let private yields actor = act actor "throws down the sword" (Yield "we yield")
@@ -787,8 +788,78 @@ let turnTests =
               Expect.equal extra 2 "the second Mira line and Pip's are dropped"
           } ]
 
+let private guardTests =
+    // The #210 skirmish record (17 Dec): the wolf dies this round, and the answer makes "Grey Wolf" again; later the
+    // answer destroys the party's gear "because the wolf is dead".
+    let killed = Evolve.fold arena [ LifeChanged(greyId, Dead) ]
+    let roundCtx = { ctx [ 4 ] with RoundPage = true }
+    let recreate = npc "Grey Wolf" (Some "wolf")
+
+    testList
+        "resolver guards (#220, #221)"
+        [ test "a round page refuses a body made again, and any page refuses a live twin" {
+              Expect.isError (Decide.decide roundCtx killed recreate) "dead here, round page: refused"
+
+              let _, _, refused = Decide.applyOps roundCtx killed [ recreate ]
+              Expect.stringContains refused.Head.Errors.Head "is dead here" "the message says why"
+          }
+
+          test "off a round page a dead name may be reused (the Recreations metric's rule)" {
+              Expect.isOk (Decide.decide (ctx [ 4 ]) killed recreate) "calm page: allowed"
+          }
+
+          test "a different name, or a body elsewhere, is no re-creation" {
+              Expect.isOk (Decide.decide roundCtx killed (npc "Scarred Wolf" (Some "wolf"))) "other name"
+
+              let elsewhere = Evolve.fold killed [ CharacterMoved(greyId, LocationId "ledge-cave") ]
+              Expect.isOk (Decide.decide roundCtx elsewhere recreate) "the body is in another place"
+          }
+
+          test "a round page does not destroy the party's worn gear, a pack's contents or a held sword" {
+              let gear = World.itemsHeldBy bramId arena
+              Expect.isNonEmpty gear "Bram has gear"
+
+              for item in gear do
+                  Expect.isError
+                      (Decide.decide roundCtx arena (DestroyItem(item.Id, "The wolf is dead.")))
+                      $"{item.Name} stays"
+          }
+
+          test "the same op is allowed off a round page, and a round page may destroy a foe's or the ground's item" {
+              let armour =
+                  World.itemsHeldBy bramId arena
+                  |> List.find (fun item ->
+                      match item.Kind with
+                      | Armor _ -> true
+                      | _ -> false)
+
+              Expect.isOk (Decide.decide (ctx [ 4 ]) arena (DestroyItem(armour.Id, "rusted through"))) "calm page"
+
+              let foeItem, _ =
+                  apply
+                      arena
+                      [ CreateItem
+                            { Name = "Torch"
+                              Description = "a torch"
+                              Category = ItemCategory.Gear
+                              SrdKey = None
+                              ValueCp = None
+                              Destination = Destination "grey-wolf"
+                              Quantity = 1 } ]
+
+              Expect.isOk (Decide.decide roundCtx foeItem (DestroyItem(ItemId "torch", "burns out"))) "a foe's"
+          } ]
+
 [<Tests>]
 let tests =
     testList
         "round pages"
-        [ startTests; roundTests; endTests; fleeTests; endingTests; ambushTests; contestTests; turnTests ]
+        [ startTests
+          roundTests
+          endTests
+          fleeTests
+          endingTests
+          ambushTests
+          contestTests
+          turnTests
+          guardTests ]

@@ -38,6 +38,7 @@ let private build (opening: Setup.OpeningSpec) (ops: Op list) =
         { Rng = Rng.seeded 7UL
           AttackedThisPage = Set.empty
           MayStopFighting = Set.empty
+          RoundPage = false
           Budget = Decide.Budget.Unchecked }
 
     match Decide.applyOps context opened ops with

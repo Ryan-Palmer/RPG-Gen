@@ -818,6 +818,7 @@ let private play (steps: Step list, seed: int) =
                             { Rng = rng
                               AttackedThisPage = Set.empty
                               MayStopFighting = Set.empty
+                              RoundPage = false
                               Budget = Decide.Budget.Unchecked }
                             current
                             ops

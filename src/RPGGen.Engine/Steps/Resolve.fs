@@ -182,11 +182,13 @@ let private contextFor
     (mechanics: Mechanics.Outcome)
     (pages: Page list)
     (actions: PlannedAction list)
+    (round: RoundPlay option)
     : Decide.Context =
     { Rng = rng
       AttackedThisPage = mechanics.Attacked
       // On a round page, the foes with a cause to stop fighting (§3.2); off one, nobody is a foe.
       MayStopFighting = Combat.stopCauses mechanics.World actions mechanics.Rolls
+      RoundPage = round.IsSome
       // One Hostile foe over the encounter budget a chapter (#134), for the chapter this page is in (#171).
       // The tier is the story's difficulty's (#154).
       Budget = Decide.budgetFor tier pages }
@@ -324,7 +326,7 @@ let resolveWith
                 RoundTurns.ofRound before mechanics.World (Mechanics.hideFallen before actions [] |> fst) play.Outcome)
 
         let prompt = requestFor fight told engine before mechanics pages input actions
-        let context = contextFor tier rng mechanics pages actions
+        let context = contextFor tier rng mechanics pages actions round
 
         let! (unsettled, turnGaps), _, resolveCall =
             resolve engine mechanics.World told prompt ct |> Task.map withExtras

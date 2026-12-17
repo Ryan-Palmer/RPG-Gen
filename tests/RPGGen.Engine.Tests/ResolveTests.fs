@@ -65,6 +65,7 @@ let private context () : Decide.Context =
     { Rng = Rng.fixedRolls [ 4 ]
       AttackedThisPage = Set.empty
       MayStopFighting = Set.empty
+      RoundPage = false
       Budget = Decide.Budget.Unchecked }
 
 let private answer ops = { resolution with Ops = ops }
