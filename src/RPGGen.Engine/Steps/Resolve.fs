@@ -112,6 +112,161 @@ type Resolved =
         MoveMade: bool
     }
 
+/// The Resolver's request for a page. A round's refused orders of members who could not act, and their refusals, are
+/// the page's, not the Resolver's (#115): it would read them as tries. The DM's notebook (#30) is on turn pages only
+/// and only when switched on: with it off (or nothing to say) the request is byte-identical.
+let private requestFor
+    (fight: Combat option)
+    (engine: Engine)
+    (world0: World)
+    (mechanics: Mechanics.Outcome)
+    (pages: Page list)
+    (input: string)
+    (actions: PlannedAction list)
+    =
+    let slice1 = Prompts.stateSlice mechanics.World pages
+
+    let shownActions, shownRolls =
+        match fight with
+        | Some _ -> Mechanics.hideFallen world0 actions mechanics.Rolls
+        | None -> actions, mechanics.Rolls
+
+    let rollText = Prompts.rolls mechanics.World shownRolls
+    let mechanicsFacts = Prompts.facts world0 mechanics.World mechanics.Events
+
+    let note =
+        fight
+        |> Option.map (fun fight -> Prompts.combatNote fight.Round (Prompts.downNote world0 mechanics.World fight))
+        |> Option.defaultValue ""
+
+    let pacing =
+        match fight with
+        | Some _ -> ""
+        | None -> if engine.Notebook then Prompts.notebookNote world0 pages else ""
+
+    Prompts.resolveUser slice1 input shownActions rollText mechanicsFacts
+    + Prompts.questNote mechanics.World
+    + note
+    + pacing
+
+/// What the rules need to judge an answer.
+let private contextFor
+    (tier: XpAward)
+    (rng: Rng)
+    (mechanics: Mechanics.Outcome)
+    (pages: Page list)
+    (actions: PlannedAction list)
+    : Decide.Ctx =
+    { Rng = rng
+      AttackedThisPage = mechanics.Attacked
+      // On a round page, the foes with a cause to stop fighting (§3.2); off one, nobody is a foe.
+      MayStopFighting = Combat.stopCauses mechanics.World actions mechanics.Rolls
+      // One Hostile foe over the encounter budget a chapter (#134), for the chapter this page is in (#171).
+      // The tier is the story's difficulty's (#154).
+      Budget = Decide.budgetFor tier pages }
+
+/// On a round page, drop the answer's harm, XP and Prone (the dice and code own them): the answer and the dropped ops.
+let private dropFight (fight: Combat option) (mechanics: Mechanics.Outcome) (resolution: Resolution) =
+    match fight with
+    | None -> resolution, ([], [], [])
+    | Some fight ->
+        let unharmed, harm, xp = Combat.dropResolverOps fight resolution.Ops
+        let kept, prone = Combat.dropResolverProne fight mechanics.Rolls unharmed
+        { resolution with Ops = kept }, (harm, xp, prone)
+
+/// The first answer's results as span tags.
+let private tagFirst (span: Telemetry.Span) (first: Attempt) (slipDropped: Op list) =
+    span.Tag("rpggen.beat", first.Resolution.Beat)
+    span.Tag("rpggen.ops", Json.serialize first.Resolution.Ops)
+    span.Tag("rpggen.rejected", Json.serialize first.Rejected)
+    span.Tag("rpggen.falldropped", Json.serialize first.FallDropped)
+    span.Tag("rpggen.shapedropped", Json.serialize first.ShapeDropped)
+    span.Tag("rpggen.ruledropped", Json.serialize first.RuleDropped)
+    span.Tag("rpggen.pricefixed", Json.serialize first.PriceFixed)
+    span.Tag("rpggen.slipdropped", Json.serialize slipDropped)
+
+let private moved (check: MoveCheck option) = check |> Option.exists _.Moved
+
+/// The page's answer, once an attempt is kept.
+let private resolvedFrom
+    (raw1: Resolution)
+    (first: Attempt)
+    (resolveCall: Llm.CallRecord)
+    (kept: Attempt)
+    (repairCall: Llm.CallRecord option)
+    (slipDropped: Op list)
+    (settleCalls: Llm.CallRecord list)
+    (moveChecks: MoveCheck list, moveMade: bool)
+    (harm, xp, prone)
+    =
+    { Resolution = kept.Resolution
+      World = kept.World
+      Events = kept.Events
+      Rejected = kept.Rejected
+      FallDropped = kept.FallDropped
+      ShapeDropped = kept.ShapeDropped
+      RuleDropped = kept.RuleDropped
+      PriceFixed = kept.PriceFixed
+      SlipDropped = slipDropped
+      HarmDropped = harm
+      XpDropped = xp
+      ProneDropped = prone
+      Repaired = repairCall.IsSome
+      FirstOps = raw1.Ops
+      First = first
+      ResolveCall = resolveCall
+      RepairCall = repairCall
+      RepairSeconds = repairCall |> Option.map (fun call -> max call.Seconds 0.001) |> Option.defaultValue 0.0
+      SettleCalls = settleCalls
+      MoveChecks = moveChecks
+      MoveMade = moveMade }
+
+/// The repair pass: a second Resolver call on the rejected ops, kept only if it is no worse than the first answer.
+let private repairStage
+    (fight: Combat option)
+    (engine: Engine)
+    (world0: World)
+    (mechanics: Mechanics.Outcome)
+    (actions: PlannedAction list)
+    (input: string)
+    (context: Decide.Ctx)
+    (prompt: string)
+    (first: Attempt)
+    (drops1: Op list * Op list * Op list)
+    (moveCheck1: MoveCheck option)
+    (emit: TurnEvent -> unit)
+    ct
+    =
+    task {
+        emit (Stage "repairing")
+        use repairSpan = Telemetry.span "repair"
+
+        let! unsettledRepair, _, repairCall =
+            resolve engine mechanics.World (Prompts.repairUser prompt first.Rejected) ct
+
+        let! second, slipDropped2, moveCheck2, settleCalls2, drops2 =
+            match unsettledRepair with
+            | Ok repair ->
+                let undropped, drops = dropFight fight mechanics repair
+
+                settle engine mechanics.World actions input undropped ct
+                |> Task.map (fun (settled, dropped, moveCheck, calls) -> Ok settled, dropped, moveCheck, calls, drops)
+            | Error error -> Threading.Tasks.Task.FromResult(Error error, [], None, [], ([], [], []))
+
+        // A repair that fails keeps the first.
+        let kept =
+            match second with
+            | Ok repair -> better first (attempt context world0 mechanics input repair)
+            | Error _ -> first
+
+        let keptRepair = obj.ReferenceEquals(kept, first) |> not
+        repairSpan.Tag("rpggen.repair.kept", keptRepair)
+        repairSpan.Tag("rpggen.rejected", Json.serialize kept.Rejected)
+        let drops = if keptRepair then drops2 else drops1
+        let moveMade = moved (if keptRepair then moveCheck2 else moveCheck1)
+        return kept, repairCall, slipDropped2, settleCalls2, moveCheck2, moveMade, drops
+    }
+
 /// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops. `fight`: the
 /// fight a round page plays (#99), which adds the combat note and drops the answer's harm and XP (Combat.dropResolverOps)
 /// and Prone (Combat.dropResolverProne, #117)
@@ -132,130 +287,24 @@ let resolveWith
     taskResult {
         emit (Stage "resolving")
         use span = Telemetry.span "resolve"
-        let slice1 = Prompts.stateSlice mechanics.World pages
-        // A round's refused orders of members who could not act, and their refusals, are the page's, not the
-        // Resolver's (#115): it would read them as tries.
-        let shownActions, shownRolls =
-            match fight with
-            | Some _ -> Mechanics.hideFallen world0 actions mechanics.Rolls
-            | None -> actions, mechanics.Rolls
-
-        let rollText = Prompts.rolls mechanics.World shownRolls
-        let mechanicsFacts = Prompts.facts world0 mechanics.World mechanics.Events
-
-        let note =
-            fight
-            |> Option.map (fun fight -> Prompts.combatNote fight.Round (Prompts.downNote world0 mechanics.World fight))
-            |> Option.defaultValue ""
-
-        // The DM's notebook (#30), on turn pages only and only when switched on: with it off (or nothing to say) the
-        // request is byte-identical.
-        let pacing =
-            match fight with
-            | Some _ -> ""
-            | None -> if engine.Notebook then Prompts.notebookNote world0 pages else ""
-
-        let prompt =
-            Prompts.resolveUser slice1 input shownActions rollText mechanicsFacts
-            + Prompts.questNote mechanics.World
-            + note
-            + pacing
-
-        let context: Decide.Ctx =
-            { Rng = rng
-              AttackedThisPage = mechanics.Attacked
-              // On a round page, the foes with a cause to stop fighting (§3.2); off one, nobody is a foe.
-              MayStopFighting = Combat.stopCauses mechanics.World actions mechanics.Rolls
-              // One Hostile foe over the encounter budget a chapter (#134), for the chapter this page is in (#171).
-              // The tier is the story's difficulty's (#154).
-              Budget = Decide.budgetFor tier pages }
-
-        let dropFight (resolution: Resolution) =
-            match fight with
-            | None -> resolution, ([], [], [])
-            | Some fight ->
-                let unharmed, harm, xp = Combat.dropResolverOps fight resolution.Ops
-                let kept, prone = Combat.dropResolverProne fight mechanics.Rolls unharmed
-                { resolution with Ops = kept }, (harm, xp, prone)
+        let prompt = requestFor fight engine world0 mechanics pages input actions
+        let context = contextFor tier rng mechanics pages actions
 
         let! unsettled, _, resolveCall = resolve engine mechanics.World prompt ct |> Task.map withExtras
-        let undropped1, drops1 = dropFight unsettled
+        let undropped1, drops1 = dropFight fight mechanics unsettled
 
         let! raw1, slipDropped1, moveCheck1, settleCalls1 =
             settle engine mechanics.World actions input undropped1 ct
         // A dropped op does not call for a repair.
         let first = attempt context world0 mechanics input raw1
-        span.Tag("rpggen.beat", first.Resolution.Beat)
-        span.Tag("rpggen.ops", Json.serialize first.Resolution.Ops)
-        span.Tag("rpggen.rejected", Json.serialize first.Rejected)
-        span.Tag("rpggen.falldropped", Json.serialize first.FallDropped)
-        span.Tag("rpggen.shapedropped", Json.serialize first.ShapeDropped)
-        span.Tag("rpggen.ruledropped", Json.serialize first.RuleDropped)
-        span.Tag("rpggen.pricefixed", Json.serialize first.PriceFixed)
-        span.Tag("rpggen.slipdropped", Json.serialize slipDropped1)
-
-        let resolved
-            (kept: Attempt)
-            (repairCall: Llm.CallRecord option)
-            (slipDropped: Op list)
-            (settleCalls: Llm.CallRecord list)
-            (moveChecks: MoveCheck list, moveMade: bool)
-            (harm, xp, prone)
-            =
-            { Resolution = kept.Resolution
-              World = kept.World
-              Events = kept.Events
-              Rejected = kept.Rejected
-              FallDropped = kept.FallDropped
-              ShapeDropped = kept.ShapeDropped
-              RuleDropped = kept.RuleDropped
-              PriceFixed = kept.PriceFixed
-              SlipDropped = slipDropped
-              HarmDropped = harm
-              XpDropped = xp
-              ProneDropped = prone
-              Repaired = repairCall.IsSome
-              FirstOps = raw1.Ops
-              First = first
-              ResolveCall = resolveCall
-              RepairCall = repairCall
-              RepairSeconds = repairCall |> Option.map (fun call -> max call.Seconds 0.001) |> Option.defaultValue 0.0
-              SettleCalls = settleCalls
-              MoveChecks = moveChecks
-              MoveMade = moveMade }
-
-        let moved (check: MoveCheck option) = check |> Option.exists _.Moved
+        tagFirst span first slipDropped1
+        let resolved = resolvedFrom raw1 first resolveCall
 
         if first.Rejected.IsEmpty then
             return resolved first None slipDropped1 settleCalls1 (Option.toList moveCheck1, moved moveCheck1) drops1
         else
-            emit (Stage "repairing")
-            use repairSpan = Telemetry.span "repair"
-
-            let! unsettledRepair, _, repairCall =
-                resolve engine mechanics.World (Prompts.repairUser prompt first.Rejected) ct
-
-            let! second, slipDropped2, moveCheck2, settleCalls2, drops2 =
-                match unsettledRepair with
-                | Ok repair ->
-                    let undropped, drops = dropFight repair
-
-                    settle engine mechanics.World actions input undropped ct
-                    |> Task.map (fun (settled, dropped, moveCheck, calls) ->
-                        Ok settled, dropped, moveCheck, calls, drops)
-                | Error error -> Threading.Tasks.Task.FromResult(Error error, [], None, [], ([], [], []))
-
-            // A repair that fails keeps the first.
-            let kept =
-                match second with
-                | Ok repair -> better first (attempt context world0 mechanics input repair)
-                | Error _ -> first
-
-            let keptRepair = obj.ReferenceEquals(kept, first) |> not
-            repairSpan.Tag("rpggen.repair.kept", keptRepair)
-            repairSpan.Tag("rpggen.rejected", Json.serialize kept.Rejected)
-            let drops = if keptRepair then drops2 else drops1
-            let moveMade = moved (if keptRepair then moveCheck2 else moveCheck1)
+            let! kept, repairCall, slipDropped2, settleCalls2, moveCheck2, moveMade, drops =
+                repairStage fight engine world0 mechanics actions input context prompt first drops1 moveCheck1 emit ct
 
             return
                 resolved

@@ -108,7 +108,7 @@ let inOrder (step: 'a -> Threading.Tasks.Task<'b>) (items: 'a list) =
     TaskSeq.ofList items |> TaskSeq.mapAsync step |> TaskSeq.toListAsync
 
 /// A side question's odds as its span's `rpggen.odds` tag: "YES 0.82, NO 0.18".
-let oddsText (found: Map<string, float>) =
+let private oddsText (found: Map<string, float>) =
     found |> Map.toList |> List.map (fun (answer, odds) -> $"{answer} {odds:F2}") |> String.concat ", "
 
 /// A side question read from odds (Llm.firstWordOdds).

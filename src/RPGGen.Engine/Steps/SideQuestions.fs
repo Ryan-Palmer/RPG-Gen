@@ -45,7 +45,7 @@ let noMagicOdds (engine: Engine) = fun rule question ct -> yesNoOdds engine "mag
 /// order), "is this person in the picture?" in both orders. `odds` asks one question (yesNoOdds, or a fake in tests).
 /// The chosen ids (Illustrate.chosenFrom; None when some odds are missing) and the seconds taken. Nobody to ask: no
 /// call, Some [].
-let castQuestion
+let private castQuestion
     (odds:
         string -> (string list -> string) -> CancellationToken -> Threading.Tasks.Task<Map<string, float> option list>)
     (world: World)
@@ -297,7 +297,7 @@ let checkObjects (engine: Engine) (world: World) (input: string) (actions: Plann
 /// things and exits here it is made against, or none, as the check's `against`; any other action, or nothing here,
 /// is returned as it is with no call. A failed call leaves the check with no target, as before #135. A step of its
 /// own (with `Obstacles.settle` and `Obstacles.rolling` for the DC store), so another flow can reuse it (#178).
-let askTarget (engine: Engine) (world: World) (input: string) (action: PlannedAction) (ct: CancellationToken) =
+let private askTarget (engine: Engine) (world: World) (input: string) (action: PlannedAction) (ct: CancellationToken) =
     task {
         match Obstacles.offered world action, action.Kind with
         | [], _ -> return action, None

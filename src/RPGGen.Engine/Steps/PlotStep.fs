@@ -205,7 +205,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 /// How long the plotter may take to write its plan (#191): well inside the server's own deadline for the whole step
 /// (Plots.deadline, 3 minutes), so a slow plotter still leaves time to record the moved notebook. Plot steps take
 /// p95 2.6 s (docs/design/dm-notebook.md).
-let planDeadline = TimeSpan.FromMinutes 1.0
+let private planDeadline = TimeSpan.FromMinutes 1.0
 
 /// The plot step with the plotter's usual deadline (`planDeadline`).
 let plotStep calls pages ct = plotStepWithin planDeadline calls pages ct
