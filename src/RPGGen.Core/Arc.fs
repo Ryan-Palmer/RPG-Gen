@@ -322,7 +322,12 @@ module StoryArc =
     let nextTurn (world: World) =
         match world.Arc, aim world with
         | Some arc, Some beat when beat.Opened.IsSome && arc.Closed.IsNone ->
-            let ready = beat.Needs |> List.forall (fun key -> tryCast key arc |> Option.exists (present world))
+            // Every bound need is with the party; an unbound one is offered on the same page (it is due), since some
+            // can never be bound by name (a guild, a crowd: smoke run, 17 Dec).
+            let ready =
+                beat.Needs
+                |> List.forall (fun key ->
+                    tryCast key arc |> Option.exists (fun entry -> entry.Bound.IsNone || present world entry))
 
             if ready then Some beat else None
         | _ -> None
@@ -1018,7 +1023,12 @@ module StoryArc =
                             Secrets =
                                 notebook.Secrets
                                 |> List.map (fun held -> if held.Truth = secret.Truth then updated else held) }
-                    | None when (Notebook.openSecrets notebook).Length < Notebook.maxOpenSecrets ->
+                    // Not before it has enough clues on offer to be earned (smoke run, 17 Dec: a secret with one sited
+                    // clue was earned by that one); the unbound route sites are due meanwhile.
+                    | None when
+                        (Notebook.openSecrets notebook).Length < Notebook.maxOpenSecrets
+                        && clues.Length >= Notebook.cluesToEarn
+                        ->
                         { notebook with
                             Secrets =
                                 notebook.Secrets

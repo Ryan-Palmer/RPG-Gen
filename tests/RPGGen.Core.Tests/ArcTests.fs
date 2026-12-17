@@ -314,7 +314,7 @@ let private playTests =
               let fed = StoryArc.feed start false start.Notebook
               let secret = fed.Secrets.Head
               Expect.equal secret.Truth (beat "a2" start).Lead "the aim as a secret"
-              // Only the anywhere route and Tam's are sited: the ledger is not bound yet.
+              // Only the anywhere route and Tam's are sited: the ledger is not bound yet. Two are enough to be earned.
               Expect.equal secret.Clues.Length 2 "bound or anywhere only"
               let twoReached = Evolve.fold start [ BeatReached(BeatKey "a2", 2); BeatReached(BeatKey "a3", 4) ]
               Expect.isTrue (StoryArc.turnInReach 1 (arcOf twoReached)) "in reach"
@@ -339,6 +339,20 @@ let private playTests =
               Expect.equal (StoryArc.nextTurn opened |> Option.map _.Key) (Some(BeatKey "a2")) "here"
               let away = Evolve.fold opened [ CharacterMoved(tam, LocationId "ledge-cave") ]
               Expect.isNone (StoryArc.nextTurn away) "not here"
+              // a4 needs Oriel, never bound: the line comes anywhere, and Oriel is offered with it.
+              let nodeOnly =
+                  Evolve.fold
+                      away
+                      [ BeatGone(BeatKey "a2", 4); BeatReached(BeatKey "a3", 4); BeatOpened(BeatKey "a4", 5) ]
+
+              Expect.equal (StoryArc.aim nodeOnly |> Option.map _.Key) (Some(BeatKey "a4")) "a4 is the aim"
+
+              Expect.equal
+                  (StoryArc.nextTurn nodeOnly |> Option.map _.Key)
+                  (Some(BeatKey "a4"))
+                  "unbound needs do not hold it"
+
+              Expect.equal (StoryArc.due nodeOnly |> List.map _.Name) [ "Oriel" ] "Oriel is offered"
           }
 
           test "due: the aim's route sites before its lead is earned, its needs after" {
@@ -363,6 +377,24 @@ let private playTests =
               let pushed = StoryArc.feed bound true bound.Notebook
               Expect.isTrue (pushed.Secrets.Head.Clues |> List.forall (fun clue -> clue.Site = Anywhere "")) "pushed"
               Expect.equal pushed.Secrets.Head.Clues.Length 3 "every route, anywhere"
+          }
+
+          test "feed adds the aim's secret only once it has enough clues on offer to be earned" {
+              let start = arcWorld ()
+              let arc = arcOf start
+
+              let unbound =
+                  { start with
+                      Arc =
+                          Some
+                              { arc with
+                                  Cast =
+                                      arc.Cast
+                                      |> List.map (fun entry ->
+                                          if entry.Name = "Old Tam" then { entry with Bound = None } else entry) } }
+
+              Expect.isEmpty (StoryArc.feed unbound false unbound.Notebook).Secrets "one clue on offer: not yet"
+              Expect.equal (StoryArc.feed start false start.Notebook).Secrets.Length 1 "two: added"
           }
 
           test "feed waits when the notebook's slots are full" {
