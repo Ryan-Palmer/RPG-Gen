@@ -445,6 +445,9 @@ changes can be judged. Computed by code from the saved pages (`Metrics.stalls`):
   `RepetitionAcross`, same phrases and code) is at least **3%** (`Metrics.stallRepeat`).
 - **Stuck page:** all three. **Stall:** a run of at least **3** consecutive stuck turn pages
   (`Metrics.stallLength`); any page that is not stuck ends it.
+- **Safe places** (#211 §7, 17 Dec): a turn page that ends in a place judged safe is never a stuck page and neither
+  adds to a run nor breaks it; such pages are reported as `SafeStuckPages`. `LongestUnlinkedRun` skips them the
+  same way. Stories with no judged places (every run before #211) are unchanged.
 - **Reported** (counts per story, pooled by summing): `StallSamePlace`, `StallNoNews`, `StallRepeated` (pages
   meeting each condition alone, so a reader can see which one gates), `StuckPages`, `Stalls` (runs), `StalledPages`
   (pages inside stalls), `LongestStuckRun` (the longest run of stuck pages, any length) and `StallStories`. Rates

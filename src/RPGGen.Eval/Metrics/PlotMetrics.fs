@@ -12,7 +12,10 @@ type Stalls =
         SamePlacePages: int // the party is where it was before the page
         NoNewsPages: int // no substantive event
         RepeatedPages: int // repeated share of the page's phrases at least stallRepeat
-        StuckPages: int // all three
+        StuckPages: int // all three, outside places judged safe (#211 §7)
+        /// Stuck pages that ended in a place judged safe (#211): lingering there is the player's choice, so they are
+        /// reported apart and never counted in `StuckPages` or a run.
+        SafeStuckPages: int
         Runs: int list // the length of each stall: stallLength or more consecutive stuck turn pages
         LongestRun: int // the longest run of consecutive stuck turn pages, any length
         /// Turn pages on which a party member failed a check or lost a contest (docs/evals.md "Failed rolls").
@@ -138,6 +141,9 @@ let stalls (pages: Page list) (worlds: World list) =
                   && not (pages[index].Events |> List.exists substantive)
                   && not (pages[index].Events |> List.exists (cost worlds[index - 1].Party)) ]
 
+    // A turn page that ended in a place judged safe (#211 §7).
+    let safe index = StoryArc.isSafe worlds[index]
+
     // Per turn page: same place, no news, repeated prose. None for round pages (they end a run).
     let flags =
         [ for index in 1 .. pages.Length - 1 ->
@@ -152,16 +158,27 @@ let stalls (pages: Page list) (worlds: World list) =
 
     let turns = flags |> List.choose id
     let count test = turns |> List.filter test |> List.length
+    let stuck (same, quiet, repeated) = same && quiet && repeated
 
+    let safeStuck =
+        flags
+        |> List.indexed
+        |> List.filter (fun (offset, flag) -> safe (offset + 1) && flag |> Option.exists stuck)
+        |> List.length
+
+    // Safe pages neither add to a run nor break it.
     let runs =
         flags
-        |> List.map (Option.map (fun (same, quiet, repeated) -> same && quiet && repeated))
+        |> List.indexed
+        |> List.filter (fun (offset, _) -> not (safe (offset + 1)))
+        |> List.map (snd >> Option.map stuck)
         |> stuckRuns
 
     { SamePlacePages = count (fun (same, _, _) -> same)
       NoNewsPages = count (fun (_, quiet, _) -> quiet)
       RepeatedPages = count (fun (_, _, repeated) -> repeated)
-      StuckPages = count (fun (same, quiet, repeated) -> same && quiet && repeated)
+      StuckPages = count stuck - safeStuck
+      SafeStuckPages = safeStuck
       Runs = runs |> List.filter (fun length -> length >= stallLength)
       LongestRun = if runs.IsEmpty then 0 else List.max runs
       FailedPages = failed.Length

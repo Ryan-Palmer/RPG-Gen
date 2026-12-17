@@ -270,6 +270,7 @@ let overall (runs: StoryRun list) =
        StallNoNews = ratio (total _.Stalls.NoNewsPages) (total _.Pages)
        StallRepeated = ratio (total _.Stalls.RepeatedPages) (total _.Pages)
        StuckPages = ratio (total _.Stalls.StuckPages) (total _.Pages)
+       SafeStuckPages = total _.Stalls.SafeStuckPages
        Stalls = total _.Stalls.Runs.Length
        StalledPages = ratio (total (fun story -> List.sum story.Stalls.Runs)) (total _.Pages)
        LongestStuckRun = metrics |> List.map _.Stalls.LongestRun |> List.fold max 0
