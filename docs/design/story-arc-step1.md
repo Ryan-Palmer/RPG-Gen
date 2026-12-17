@@ -26,3 +26,9 @@ or chooses, and the last act's turning point is the event that settles the endin
 the party. Judged on fresh generations (run e, 9 new openings, `arc_draft_20261217e.md`) by a new fresh reader with
 the same rule text, who has not seen run d or this reasoning. **Mark, written before the run: 7 of 9 pass the read**
 (and the checks mark, 8 of 9, still holds). If it fails on a different pattern: stop and report, no third patch.
+
+**Result, run e:** checks 9 of 9, all on the first try (arc calls p50 10.5 s, max 11.0 s). **Read: 5 of 9, mark 7
+of 9: fails.** The party-choice turning points are gone but one (greyhollow 1: "the party discovers" in b1 and a2).
+New patterns: two greyhollow openings with nothing already happening (scenery and sketching), and a bell act 3 turning
+point spread over many places. By the coordinator's rule (a different pattern after one patch): stopped and reported;
+no third patch. Cassettes compass and skirmish re-recorded on this build.

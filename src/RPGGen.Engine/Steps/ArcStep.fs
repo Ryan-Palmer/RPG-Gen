@@ -135,7 +135,9 @@ let draft (calls: ArcWriter) (world: World) (pages: Page list) (start: LocationI
 
                     return
                         Ok(
-                            [ ArcDrafted { arc with Cast = arc.Cast |> List.filter keep }
+                            [ ArcDrafted
+                                  { arc with
+                                      Cast = arc.Cast |> List.filter keep }
                               ActDetailed(number, beats, added |> List.filter keep) ],
                             None
                         )

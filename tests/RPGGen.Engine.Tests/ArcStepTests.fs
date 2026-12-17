@@ -192,7 +192,11 @@ let tests =
 
               Expect.isTrue (StoryArc.beatsOf 1 arc |> List.forall (fun beat -> beat.Routes.Length = 3)) "routed"
               Expect.isEmpty (StoryArc.problems arc) "clean"
-              Expect.isFalse (arc.Cast |> List.exists (fun entry -> entry.Name = "Idle Extra")) "the unused extra is dropped"
+
+              Expect.isFalse
+                  (arc.Cast |> List.exists (fun entry -> entry.Name = "Idle Extra"))
+                  "the unused extra is dropped"
+
               let spinePrompt = fake.Asked |> Seq.head |> snd
               Expect.stringContains spinePrompt "the story starts at Cliff Foot" "the start is given"
           }

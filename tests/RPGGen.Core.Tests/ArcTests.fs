@@ -154,11 +154,17 @@ let private spineTests =
           test "names not in the cast are dropped: an unknown need, an unknown person present, an unknown owner" {
               let unknown =
                   { spine with
-                      Opening = { spine.Opening with Present = [ "Nobody Cast" ] }
+                      Opening =
+                          { spine.Opening with
+                              Present = [ "Nobody Cast" ] }
                       Acts =
                           { spine.Acts.Head with
-                              Front = { spine.Acts.Head.Front with Owner = "Nobody Cast" }
-                              TurningPoint = { spine.Acts.Head.TurningPoint with Needs = [ "Tallow Foundry"; "Black Cave" ] } }
+                              Front =
+                                  { spine.Acts.Head.Front with
+                                      Owner = "Nobody Cast" }
+                              TurningPoint =
+                                  { spine.Acts.Head.TurningPoint with
+                                      Needs = [ "Tallow Foundry"; "Black Cave" ] } }
                           :: List.tail spine.Acts }
 
               let arc = Expect.wantOk (StoryArc.ofSpine world here 0 unknown) "passes"
@@ -176,7 +182,9 @@ let private spineTests =
                       Acts =
                           spine.Acts.Head
                           :: { spine.Acts[1] with
-                                 Front = { spine.Acts[1].Front with Owner = "Tallow Foundry" } }
+                                 Front =
+                                     { spine.Acts[1].Front with
+                                         Owner = "Tallow Foundry" } }
                           :: List.skip 2 spine.Acts }
 
               let arc = Expect.wantOk (StoryArc.ofSpine world here 0 lenient) "passes"
