@@ -45,9 +45,9 @@ let spineUser (world: World) (pages: Page list) (start: Location) =
           yield
               $"- Opening: the story starts at {start.Name}. Situation: one or two sentences saying what is going on there as the book opens, a strong start already in motion. Present: the cast names of the people there."
           yield
-              "- Acts: three, each building on the one before. Question: what the act is about, as a question. Front: Name (a few words), Owner (a person's cast name, or nobody for a danger that is no one's plan), Wants (one sentence), Steps (three to five, one sentence each, the outcome last), Pace (Fast, Steady or Slow). TurningPoint: What (the act's key event, one page-sized sentence), Lead (what points the party there), Needs (the cast names it needs)."
+              "- Acts: three, each building on the one before. Question: what the act is about, as a question. Front: Name (a few words), Owner (a person's cast name, or nobody for a danger that is no one's plan), Wants (one sentence), Steps (three to five, one sentence each, the outcome last), Pace (Fast, Steady or Slow). TurningPoint: What (the act's key event, one page-sized sentence saying what happens in the world, never what the party does, decides or chooses), Lead (what points the party there), Needs (the cast names it needs)."
           yield
-              "The last act's turning point answers the ending question. Tie at least one act to a party member's concept. Every name in Present, Owner and Needs is the exact name of an entry in your Cast: put anyone and anything you name there in the Cast." ]
+              "The last act's turning point is the event that settles the ending question: something that happens, which the party can be there for; never a choice or deed of the party. Tie at least one act to a party member's concept. Every name in Present, Owner and Needs is the exact name of an entry in your Cast: put anyone and anything you name there in the Cast." ]
 
 let private castLines (arc: Arc) =
     arc.Cast

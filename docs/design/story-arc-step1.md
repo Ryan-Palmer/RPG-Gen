@@ -18,3 +18,11 @@ are the same beat: act 3's turning point (c1), written as a party choice or deed
 use her hammer"). The spine prompt asks that beat to answer the ending question, which invites a choice. Acts 1 and 2
 and the openings drew no objection. Waiting on the coordinator and Ryan: iterate the spine prompt (the last turning
 point as a situation that forces the answer), or redesign.
+
+## Iteration 1 (coordinator's go, 17 Dec)
+
+Change: the spine prompt says a turning point's What is what happens in the world, never what the party does, decides
+or chooses, and the last act's turning point is the event that settles the ending question, never a choice or deed of
+the party. Judged on fresh generations (run e, 9 new openings, `arc_draft_20261217e.md`) by a new fresh reader with
+the same rule text, who has not seen run d or this reasoning. **Mark, written before the run: 7 of 9 pass the read**
+(and the checks mark, 8 of 9, still holds). If it fails on a different pattern: stop and report, no third patch.
