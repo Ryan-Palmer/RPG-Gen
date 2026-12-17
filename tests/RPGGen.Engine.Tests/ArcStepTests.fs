@@ -114,7 +114,13 @@ let private fakeWriter (spines: ArcDraft.Spine list) =
                           Throughline = [] }
                         : ArcDraft.Revision
                     )
-                ) } }
+                )
+          Odds =
+            fun agent _ question _ ->
+                asked.Enqueue(agent, question [ "YES"; "NO" ])
+                let yes = Some(Map [ "YES", 1.0; "NO", 0.0 ])
+                Task.FromResult [ yes; yes ]
+          Noted = ignore } }
 
 let private run (work: Task<'result>) = work.GetAwaiter().GetResult()
 
@@ -167,7 +173,7 @@ let private recorded (result: PlotStep.PlotStep) (pages: Page list) =
         )
     | [] -> pages
 
-let private agents (fake: Fake) = fake.Asked |> Seq.map fst |> Seq.toList
+let private agents (fake: Fake) = fake.Asked |> Seq.map fst |> Seq.filter ((<>) "arccheck") |> Seq.toList
 
 [<Tests>]
 let tests =
@@ -199,6 +205,33 @@ let tests =
 
               let spinePrompt = fake.Asked |> Seq.head |> snd
               Expect.stringContains spinePrompt "the story starts at Cliff Foot" "the start is given"
+          }
+
+          test "a part that fails a check is redrafted once with the question named; a second failure is kept and noted" {
+              let fake = fakeWriter [ spine ]
+              let noted = ConcurrentQueue<string>()
+
+              // The opening's situation fails the under-way check every time; every other check passes.
+              let writer =
+                  { fake.Writer with
+                      Odds =
+                          fun _ _ question _ ->
+                              let text = question [ "YES"; "NO" ]
+                              let yes = text.StartsWith "Opening situation" |> not
+
+                              let odds =
+                                  Some(Map [ "YES", (if yes then 1.0 else 0.0); "NO", (if yes then 0.0 else 1.0) ])
+
+                              Task.FromResult [ odds; odds ]
+                      Noted = noted.Enqueue }
+
+              let result = run (ArcStep.draft writer world [] world.PartyLocation 0 CancellationToken.None)
+              Expect.isOk result "kept"
+              Expect.equal (agents fake) [ "spine"; "spine"; "detail"; "routes" ] "one redraft, no loop"
+              let again = fake.Asked |> Seq.filter (fst >> (=) "spine") |> Seq.item 1 |> snd
+              Expect.stringContains again "FAILED A CHECK" "told"
+              Expect.stringContains again ArcPrompts.underWayFailed "the question named"
+              Expect.equal (List.ofSeq noted) [ "underWay fired"; "underWay kept" ] "noted"
           }
 
           test "a refused spine is asked again with code's problems; twice refused is an error" {

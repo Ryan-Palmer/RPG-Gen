@@ -18,6 +18,12 @@ type ArcWriter =
         /// The beat keys and the sites (cast names) the routes may use.
         Routes: string list -> string list -> string -> CancellationToken -> Task<Result<ArcDraft.Routes, string>>
         Revise: Schema.ReviseIds -> string -> CancellationToken -> Task<Result<ArcDraft.Revision, string>>
+        /// A yes/no question on the draft (the agent's name, the rule, the question for an option order): the odds in
+        /// each order (QuestionPrompts.yesNoOrders).
+        Odds: string -> string -> (string list -> string) -> CancellationToken -> Task<Map<string, float> option list>
+        /// What the draft's checks did, one word line each ("onePlace fired", "onePlace fixed", "onePlace kept"), for
+        /// the spike and the trace.
+        Noted: string -> unit
     }
 
 let private run<'T> (engine: Engine) (name: string) (schema: string) (prompt: string) (ct: CancellationToken) =
@@ -39,7 +45,9 @@ let writer (engine: Engine) : ArcWriter =
       Detail = fun prompt ct -> run<ArcDraft.Detail> engine "detail" Schema.arcDetail prompt ct
       Routes =
         fun beats sites prompt ct -> run<ArcDraft.Routes> engine "routes" (Schema.arcRoutes beats sites) prompt ct
-      Revise = fun ids prompt ct -> run<ArcDraft.Revision> engine "revise" (Schema.arcRevision ids) prompt ct }
+      Revise = fun ids prompt ct -> run<ArcDraft.Revision> engine "revise" (Schema.arcRevision ids) prompt ct
+      Odds = fun agent rule question ct -> yesNoOdds engine agent rule question ct
+      Noted = fun line -> Telemetry.span("arccheck").Tag("rpggen.check", line) }
 
 /// A call checked by code, tried once more on a failure or a refusal (§6), the second time with code's problems.
 let private twice
@@ -72,18 +80,152 @@ let private twice
             | Error problems -> return Error(String.concat "; " problems)
     }
 
+// ---------- The draft's checks (Ryan, 17 Dec: "Add beat checks") ----------
+
+/// A check on a drafted part.
+type Check =
+    | OnePlace
+    | Situation
+    | UnderWay
+
+let checkName (check: Check) =
+    match check with
+    | OnePlace -> "onePlace"
+    | Situation -> "situation"
+    | UnderWay -> "underWay"
+
+/// Each check's YES threshold (both orders), from the tune set of step 1's reads (docs/design/story-arc-step1.md,
+/// spikes/phase7/beat_checks_20261217.txt), by the notebook's rule: 0.8 unless a NO is accepted there. One place:
+/// at 0.8 one of 2 NO passes (0.84), at 0.9 none, and all 72 YES kept. Situation (10 of 11 NO caught, 67 of 72 YES
+/// kept) and under way (2 of 3, 12 of 12): the NO each misses has a YES share of 1.0 and 0.998, past any threshold.
+let threshold (check: Check) =
+    match check with
+    | OnePlace -> 0.9
+    | Situation -> 0.8
+    | UnderWay -> 0.8
+
+let private question (check: Check) (text: string) =
+    match check with
+    | OnePlace -> ArcPrompts.onePlaceQuestion text
+    | Situation -> ArcPrompts.situationQuestion text
+    | UnderWay -> ArcPrompts.underWayQuestion text
+
+let private failedWords (check: Check) =
+    match check with
+    | OnePlace -> ArcPrompts.onePlaceFailed
+    | Situation -> ArcPrompts.situationFailed
+    | UnderWay -> ArcPrompts.underWayFailed
+
+/// Whether a part passes a check: YES in both orders at the check's threshold. A failed call passes it (the draft is
+/// never held back by a check that could not be asked).
+let passes (calls: ArcWriter) (check: Check) (text: string) (ct: CancellationToken) =
+    task {
+        try
+            let! odds = calls.Odds "arccheck" ArcPrompts.checkRule (question check text) ct
+            return Odds.allAtLeast (threshold check) [ "YES"; "NO" ] "YES" odds
+        with
+        | :? OperationCanceledException when ct.IsCancellationRequested -> return raise (OperationCanceledException ct)
+        | _ -> return true
+    }
+
+let private failures (calls: ArcWriter) (parts: (string * Check * string) list) (ct: CancellationToken) =
+    task {
+        let! failed =
+            parts
+            |> inOrder (fun (name, check, text) ->
+                task {
+                    let! ok = passes calls check text ct
+                    return if ok then None else Some(name, check)
+                })
+
+        return List.choose id failed
+    }
+
+/// The spine's checked parts: the opening's situation, and each turning point.
+let spineParts (arc: Arc) =
+    ("the opening's situation", UnderWay, arc.Opening.Situation)
+    :: [ for beat in arc.Beats |> List.filter _.Turn do
+             let name = $"act {beat.Act}'s turning point ({beat.What})"
+             yield name, OnePlace, beat.What
+             yield name, Situation, beat.What ]
+
+/// An act's node beats' checked parts.
+let nodeParts (beats: Beat list) =
+    [ for index, beat in List.indexed beats do
+          let name = $"beat {index + 1} ({beat.What})"
+          yield name, OnePlace, beat.What
+          yield name, Situation, beat.What ]
+
+/// The draft after its checks: a part that fails is redrafted once (the whole call, with the failed question named);
+/// the redraft is kept if it passes code's checks, whether or not its parts pass now (no loop). Every check that
+/// fired is noted, and whether the redraft fixed it.
+let private checkedDraft
+    (calls: ArcWriter)
+    (parts: 'made -> (string * Check * string) list)
+    (redraft: string -> Task<Result<'made, string>>)
+    (made: 'made)
+    (ct: CancellationToken)
+    =
+    task {
+        let! failed = failures calls (parts made) ct
+
+        for _, check in failed do
+            calls.Noted $"{checkName check} fired"
+
+        if failed.IsEmpty then
+            return made
+        else
+            let note =
+                "\n\nSOME PARTS OF YOUR LAST DRAFT FAILED A CHECK; WRITE THE WHOLE DRAFT AGAIN WITH THEM FIXED:\n"
+                + String.concat "\n" (failed |> List.map (fun (name, check) -> $"- {name}: {failedWords check}"))
+
+            match! redraft note with
+            | Error _ ->
+                for _, check in failed do
+                    calls.Noted $"{checkName check} kept"
+
+                return made
+            | Ok remade ->
+                let! still = failures calls (parts remade) ct
+                let count check (list: (string * Check) list) = list |> List.filter (snd >> (=) check) |> List.length
+
+                for check in failed |> List.map snd |> List.distinct do
+                    let fixedCount = max 0 (count check failed - count check still)
+
+                    for _ in 1..fixedCount do
+                        calls.Noted $"{checkName check} fixed"
+
+                    for _ in 1 .. (count check failed - fixedCount) do
+                        calls.Noted $"{checkName check} kept"
+
+                return remade
+    }
+
 /// An act's node beats and routes (calls 2 and 3), as one `ActDetailed`.
 let detailAct (calls: ArcWriter) (world: World) (pages: Page list) (number: int) (page: int) (ct: CancellationToken) =
     task {
         match world.Arc |> Option.bind (fun arc -> StoryArc.tryAct number arc |> Option.map (fun act -> arc, act)) with
         | None -> return Error $"there is no act {number}"
         | Some(arc, act) ->
+            let detailPrompt = ArcPrompts.detailUser world pages arc act
+            let detailCheck = StoryArc.ofDetail world page number arc
+            let! first = twice calls.Detail detailCheck detailPrompt ct
+
             let! detailed =
-                twice
-                    calls.Detail
-                    (StoryArc.ofDetail world page number arc)
-                    (ArcPrompts.detailUser world pages arc act)
-                    ct
+                match first with
+                | Error error -> Task.FromResult(Error error)
+                | Ok made ->
+                    task {
+                        let! kept =
+                            checkedDraft
+                                calls
+                                (fst >> nodeParts)
+                                (fun note -> twice calls.Detail detailCheck (detailPrompt + note) ct)
+                                made
+                                ct
+
+                        return Ok kept
+                    }
 
             match detailed with
             | Error error -> return Error $"act {number}'s beats: {error}"
@@ -118,8 +260,25 @@ let draft (calls: ArcWriter) (world: World) (pages: Page list) (start: LocationI
         match World.tryLocation start world with
         | None -> return Error "the start place is not in the world"
         | Some place ->
+            let spinePrompt = ArcPrompts.spineUser world pages place
+            let spineCheck = StoryArc.ofSpine world start page
+            let! first = twice calls.Spine spineCheck spinePrompt ct
+
             let! spine =
-                twice calls.Spine (StoryArc.ofSpine world start page) (ArcPrompts.spineUser world pages place) ct
+                match first with
+                | Error error -> Task.FromResult(Error error)
+                | Ok made ->
+                    task {
+                        let! kept =
+                            checkedDraft
+                                calls
+                                spineParts
+                                (fun note -> twice calls.Spine spineCheck (spinePrompt + note) ct)
+                                made
+                                ct
+
+                        return Ok kept
+                    }
 
             match spine with
             | Error error -> return Error $"the spine: {error}"

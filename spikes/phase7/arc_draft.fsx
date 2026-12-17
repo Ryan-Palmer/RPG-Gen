@@ -38,6 +38,7 @@ let engine = Shared.create http Llm.defaults
 /// The real writer, counting each call and its seconds.
 let counted () =
     let calls = Collections.Concurrent.ConcurrentQueue<string * float>()
+    let notes = Collections.Concurrent.ConcurrentQueue<string>()
     let real = ArcStep.writer engine
 
     let timed name (work: unit -> Threading.Tasks.Task<'result>) =
@@ -49,18 +50,21 @@ let counted () =
         }
 
     calls,
+    notes,
     { real with
+        Noted = notes.Enqueue
         Spine = fun prompt ct -> timed "spine" (fun () -> real.Spine prompt ct)
         Detail = fun prompt ct -> timed "detail" (fun () -> real.Detail prompt ct)
         Routes = fun beats sites prompt ct -> timed "routes" (fun () -> real.Routes beats sites prompt ct) }
 
 let lines = Collections.Generic.List<string>()
+let allNotes = Collections.Generic.List<string>()
 let say (line: string) = lines.Add line; printfn "%s" line
 
 let results =
     [ for name in [ "bell"; "compass"; "greyhollow" ] do
           for repeat in 1..repeats do
-              let calls, writer = counted ()
+              let calls, notes, writer = counted ()
               let clock = Stopwatch.StartNew()
 
               let page =
@@ -88,6 +92,8 @@ let results =
                   say
                       $"""Checks: {(if passed then "pass" else "FAIL")} ({(if first then "first try" else "after retry or failed")}); calls spine {count "spine"}, detail {count "detail"}, routes {count "routes"}; arc calls {made |> List.sumBy snd:F1} s; opening {seconds:F1} s"""
 
+                  say $"""Draft checks: {(if notes.IsEmpty then "none fired" else String.Join(", ", notes))}"""
+                  allNotes.AddRange notes
                   say ""
 
                   match arc with
@@ -135,4 +141,8 @@ let summary =
     $"Summary: {passed} of {results.Length} pass code's checks ({first} on the first try); arc calls p50 {p50:F1} s, max {slowest:F1} s. Mark (§11 step 1): 8 of 9 pass the checks."
 
 say summary
+
+for kind in [ "onePlace"; "situation"; "underWay" ] do
+    let count word = allNotes |> Seq.filter ((=) $"{kind} {word}") |> Seq.length
+    say $"Check {kind}: fired {count "fired"}, fixed by the redraft {count "fixed"}, kept failing {count "kept"}"
 File.WriteAllLines(out, lines)

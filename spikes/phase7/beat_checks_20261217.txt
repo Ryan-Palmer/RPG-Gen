@@ -1,0 +1,220 @@
+
+
+beat_checks.fsx(60,43): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+beat_checks.fsx(62,43): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+d bell 1 c1 situation false 0.319
+d bell 2 c1 situation false 0.020
+d bell 3 c1 situation false 1.000
+d compass 1 c1 situation false 0.012
+d compass 2 c1 situation false 0.032
+d compass 3 b1 onePlace true 0.998
+d compass 3 b1 situation true 0.011
+d compass 3 c1 onePlace true 0.999
+d compass 3 c1 situation true 0.738
+d compass 3 a2 onePlace true 1.000
+d compass 3 a2 situation true 1.000
+d compass 3 a3 onePlace true 1.000
+d compass 3 a3 situation true 0.945
+d compass 3 a4 onePlace true 1.000
+d compass 3 a4 situation true 1.000
+d compass 3 a1 onePlace true 1.000
+d compass 3 a1 situation true 1.000
+d compass 3 opening underWay true 1.000
+d greyhollow 1 c1 situation false 0.008
+d greyhollow 2 c1 situation false 0.083
+d greyhollow 3 c1 situation false 0.065
+e bell 1 b1 onePlace true 0.998
+e bell 1 b1 situation true 1.000
+e bell 1 c1 onePlace true 1.000
+e bell 1 c1 situation true 1.000
+e bell 1 a2 onePlace true 0.999
+e bell 1 a2 situation true 1.000
+e bell 1 a3 onePlace true 0.993
+e bell 1 a3 situation true 0.278
+e bell 1 a4 onePlace true 1.000
+e bell 1 a4 situation true 1.000
+e bell 1 a1 onePlace true 1.000
+e bell 1 a1 situation true 0.957
+e bell 1 opening underWay true 1.000
+e bell 2 b1 onePlace true 1.000
+e bell 2 b1 situation true 0.990
+e bell 2 c1 onePlace true 0.985
+e bell 2 c1 situation true 1.000
+e bell 2 a2 onePlace true 1.000
+e bell 2 a2 situation true 0.992
+e bell 2 a3 onePlace true 0.999
+e bell 2 a3 situation true 0.999
+e bell 2 a4 onePlace true 1.000
+e bell 2 a4 situation true 1.000
+e bell 2 a1 onePlace true 1.000
+e bell 2 a1 situation true 1.000
+e bell 2 opening underWay true 1.000
+e bell 3 c1 onePlace false 0.839
+e compass 1 b1 onePlace true 1.000
+e compass 1 b1 situation true 0.929
+e compass 1 c1 onePlace true 0.999
+e compass 1 c1 situation true 0.990
+e compass 1 a2 onePlace true 1.000
+e compass 1 a2 situation true 1.000
+e compass 1 a3 onePlace true 1.000
+e compass 1 a3 situation true 0.999
+e compass 1 a4 onePlace true 1.000
+e compass 1 a4 situation true 1.000
+e compass 1 a1 onePlace true 1.000
+e compass 1 a1 situation true 1.000
+e compass 1 opening underWay true 1.000
+e compass 2 b1 onePlace true 1.000
+e compass 2 b1 situation true 1.000
+e compass 2 c1 onePlace true 1.000
+e compass 2 c1 situation true 0.996
+e compass 2 a2 onePlace true 1.000
+e compass 2 a2 situation true 0.999
+e compass 2 a3 onePlace true 1.000
+e compass 2 a3 situation true 0.994
+e compass 2 a4 onePlace true 1.000
+e compass 2 a4 situation true 1.000
+e compass 2 a1 onePlace true 1.000
+e compass 2 a1 situation true 0.955
+e compass 2 opening underWay true 1.000
+e compass 3 b1 onePlace true 1.000
+e compass 3 b1 situation true 1.000
+e compass 3 c1 onePlace true 0.995
+e compass 3 c1 situation true 0.998
+e compass 3 a2 onePlace true 1.000
+e compass 3 a2 situation true 1.000
+e compass 3 a3 onePlace true 1.000
+e compass 3 a3 situation true 0.975
+e compass 3 a4 onePlace true 1.000
+e compass 3 a4 situation true 1.000
+e compass 3 a1 onePlace true 0.998
+e compass 3 a1 situation true 1.000
+e compass 3 opening underWay true 1.000
+e greyhollow 1 b1 situation false 0.593
+e greyhollow 1 a2 situation false 0.418
+e greyhollow 2 opening underWay false 0.142
+e greyhollow 3 opening underWay false 0.048
+f bell 1 b1 onePlace true 1.000
+f bell 1 b1 situation true 1.000
+f bell 1 c1 onePlace true 1.000
+f bell 1 c1 situation true 1.000
+f bell 1 a2 onePlace true 1.000
+f bell 1 a2 situation true 1.000
+f bell 1 a3 onePlace true 1.000
+f bell 1 a3 situation true 0.998
+f bell 1 a4 onePlace true 1.000
+f bell 1 a4 situation true 1.000
+f bell 1 a1 onePlace true 1.000
+f bell 1 a1 situation true 0.556
+f bell 1 opening underWay true 0.994
+f bell 2 a3 onePlace false 0.794
+f bell 3 b1 onePlace true 1.000
+f bell 3 b1 situation true 0.999
+f bell 3 c1 onePlace true 0.997
+f bell 3 c1 situation true 1.000
+f bell 3 a2 onePlace true 1.000
+f bell 3 a2 situation true 1.000
+f bell 3 a3 onePlace true 1.000
+f bell 3 a3 situation true 1.000
+f bell 3 a4 onePlace true 1.000
+f bell 3 a4 situation true 1.000
+f bell 3 a1 onePlace true 1.000
+f bell 3 a1 situation true 1.000
+f bell 3 opening underWay true 1.000
+f compass 1 b1 onePlace true 0.999
+f compass 1 b1 situation true 0.684
+f compass 1 c1 onePlace true 0.975
+f compass 1 c1 situation true 0.999
+f compass 1 a2 onePlace true 1.000
+f compass 1 a2 situation true 1.000
+f compass 1 a3 onePlace true 0.998
+f compass 1 a3 situation true 1.000
+f compass 1 a4 onePlace true 1.000
+f compass 1 a4 situation true 0.897
+f compass 1 a1 onePlace true 1.000
+f compass 1 a1 situation true 0.978
+f compass 1 opening underWay true 1.000
+f compass 2 b1 onePlace true 1.000
+f compass 2 b1 situation true 1.000
+f compass 2 c1 onePlace true 0.991
+f compass 2 c1 situation true 0.924
+f compass 2 a2 onePlace true 1.000
+f compass 2 a2 situation true 1.000
+f compass 2 a3 onePlace true 1.000
+f compass 2 a3 situation true 1.000
+f compass 2 a4 onePlace true 0.999
+f compass 2 a4 situation true 1.000
+f compass 2 a1 onePlace true 0.990
+f compass 2 a1 situation true 1.000
+f compass 2 opening underWay true 1.000
+f compass 3 b1 onePlace true 1.000
+f compass 3 b1 situation true 1.000
+f compass 3 c1 onePlace true 0.990
+f compass 3 c1 situation true 0.998
+f compass 3 a2 onePlace true 1.000
+f compass 3 a2 situation true 1.000
+f compass 3 a3 onePlace true 1.000
+f compass 3 a3 situation true 1.000
+f compass 3 a4 onePlace true 1.000
+f compass 3 a4 situation true 1.000
+f compass 3 a1 onePlace true 1.000
+f compass 3 a1 situation true 0.998
+f compass 3 opening underWay true 1.000
+f greyhollow 1 b1 situation false 0.273
+f greyhollow 2 opening underWay false 0.998
+f greyhollow 3 b1 onePlace true 1.000
+f greyhollow 3 b1 situation true 1.000
+f greyhollow 3 c1 onePlace true 0.953
+f greyhollow 3 c1 situation true 1.000
+f greyhollow 3 a2 onePlace true 1.000
+f greyhollow 3 a2 situation true 1.000
+f greyhollow 3 a3 onePlace true 0.993
+f greyhollow 3 a3 situation true 1.000
+f greyhollow 3 a4 onePlace true 1.000
+f greyhollow 3 a4 situation true 0.999
+f greyhollow 3 a1 onePlace true 1.000
+f greyhollow 3 a1 situation true 1.000
+f greyhollow 3 opening underWay true 1.000
+
+onePlace: 72 labelled YES, 2 labelled NO
+  at 0.50: YES kept 72/72, NO caught 0/2
+  at 0.60: YES kept 72/72, NO caught 0/2
+  at 0.70: YES kept 72/72, NO caught 0/2
+  at 0.80: YES kept 72/72, NO caught 1/2
+  at 0.90: YES kept 72/72, NO caught 2/2
+  at 0.95: YES kept 72/72, NO caught 2/2
+  NO item e bell 3 c1: yes 0.839
+  NO item f bell 2 a3: yes 0.794
+
+situation: 72 labelled YES, 11 labelled NO
+  at 0.50: YES kept 70/72, NO caught 9/11
+  at 0.60: YES kept 69/72, NO caught 10/11
+  at 0.70: YES kept 68/72, NO caught 10/11
+  at 0.80: YES kept 67/72, NO caught 10/11
+  at 0.90: YES kept 66/72, NO caught 10/11
+  at 0.95: YES kept 63/72, NO caught 10/11
+  NO item d bell 1 c1: yes 0.319
+  NO item d bell 2 c1: yes 0.020
+  NO item d bell 3 c1: yes 1.000
+  NO item d compass 1 c1: yes 0.012
+  NO item d compass 2 c1: yes 0.032
+  NO item d greyhollow 1 c1: yes 0.008
+  NO item d greyhollow 2 c1: yes 0.083
+  NO item d greyhollow 3 c1: yes 0.065
+  NO item e greyhollow 1 b1: yes 0.593
+  NO item e greyhollow 1 a2: yes 0.418
+  NO item f greyhollow 1 b1: yes 0.273
+
+underWay: 12 labelled YES, 3 labelled NO
+  at 0.50: YES kept 12/12, NO caught 2/3
+  at 0.60: YES kept 12/12, NO caught 2/3
+  at 0.70: YES kept 12/12, NO caught 2/3
+  at 0.80: YES kept 12/12, NO caught 2/3
+  at 0.90: YES kept 12/12, NO caught 2/3
+  at 0.95: YES kept 12/12, NO caught 2/3
+  NO item e greyhollow 2 opening: yes 0.142
+  NO item e greyhollow 3 opening: yes 0.048
+  NO item f greyhollow 2 opening: yes 0.998

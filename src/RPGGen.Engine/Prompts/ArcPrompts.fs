@@ -179,6 +179,57 @@ let reviseUser (world: World) (pages: Page list) (arc: Arc) (cause: Revision) =
           yield
               "WRITE NOW: as few edits as will do, often one; leave every other list empty. Refer to beats and cast by their keys, and to people, places and things in the world by their ids." ]
 
+// ---------- The draft's checks (#211 step 1, Ryan 17 Dec: "Add beat checks") ----------
+// Three narrow yes/no questions on what the arc writer drafted; a part that fails is redrafted once with the failed
+// question named (ArcStep). Read from odds in both option orders, as the other side questions.
+
+let private yesNo (fact: string) (question: string) (yes: string) (no: string) (order: string list) =
+    let options = Map [ "YES", yes; "NO", no ]
+
+    String.concat
+        "\n"
+        [ yield fact
+          yield question
+          yield! order |> List.map (fun word -> $"{word}: {options[word]}")
+          yield $"""Answer with one word: {String.Join(", ", order)}.""" ]
+
+let checkRule =
+    "You help plan a D&D storybook game. Judge only the words given, strictly by the question."
+
+/// A beat is one thing that happens in one place, small enough for one page.
+let onePlaceQuestion (what: string) =
+    yesNo
+        $"Planned event: {what}"
+        "Is this one thing that happens in one place, small enough to show on one page?"
+        "one thing, in one place"
+        "several things, or spread over several places"
+
+/// A beat is a situation in the world, not something the party does, finds or decides.
+let situationQuestion (what: string) =
+    yesNo
+        $"Planned event: {what}"
+        "Is this a situation in the world, rather than something the party does, finds, discovers or decides?"
+        "a situation in the world"
+        "something the party does, finds, discovers or decides"
+
+/// The opening's situation is already under way in front of the party.
+let underWayQuestion (situation: string) =
+    yesNo
+        $"Opening situation: {situation}"
+        "Is something already under way here, in front of the party, more than weather, scenery or quiet study?"
+        "something is already happening"
+        "only weather, scenery or quiet study"
+
+/// The words the redraft is told for each failed check.
+let onePlaceFailed =
+    "it is not one thing in one place: make it one event, in one place, small enough for one page"
+
+let situationFailed =
+    "it says what the party does, finds, discovers or decides: write what happens in the world, or what is there"
+
+let underWayFailed =
+    "nothing is already under way: write something happening in front of the party (someone in trouble, a threat arriving, a quarrel, a theft)"
+
 // ---------- Side questions ----------
 
 /// The beat question (§7): did the page show the beat happening? Asked only about the beat whose "next turn" line

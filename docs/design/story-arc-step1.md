@@ -54,3 +54,24 @@ steps pass.
 | run d (no prompt change) | 1 of 9 | act 3 turning point as a party choice (8) |
 | run e (iteration 1) | 5 of 9 | weak greyhollow openings (2), a spread turning point, "the party discovers" |
 | run f (iteration 2) | 6 of 9 | one each: a spread beat, "the party discovers", a weak greyhollow opening |
+
+## Beat checks (Ryan: "Add beat checks", 17 Dec)
+
+The structural fix, choices not prose: three narrow yes/no questions on the draft (`ArcStep`, odds in both orders):
+each beat "one thing in one place?" and "a situation, not something the party does, finds or decides?", the opening
+"something already under way in front of the party?". A part that fails is redrafted once with the failed question
+named; a redraft that fails too is kept and noted (no loop).
+
+**Tune set** (`spikes/phase7/beat_checks.fsx`, `beat_checks_20261217.txt`): the beats and openings of runs d to f,
+labelled by their readers' verdicts (parts of a passed arc YES; the part a reader failed NO for its fault's check;
+other parts of a failed arc left out). It is thin on NO (2, 11 and 3).
+
+| Check | YES kept at threshold | NO caught | Threshold |
+|---|---|---|---|
+| one place | 72 of 72 | 2 of 2 (at 0.8: 1 of 2) | 0.9 |
+| situation | 67 of 72 | 10 of 11 (the miss: YES 1.0) | 0.8 |
+| under way | 12 of 12 | 2 of 3 (the miss: YES 0.998) | 0.8 |
+
+Judged on fresh generations (run g, `arc_draft_20261217g.md`) by a new fresh reader, same rule text, who has seen no
+earlier set or reasoning. **Mark, written before the run: 7 of 9 pass the read** (checks 8 of 9). Reported: how often
+each check fired and how often the redraft fixed it.
