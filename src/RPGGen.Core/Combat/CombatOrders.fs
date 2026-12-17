@@ -7,10 +7,9 @@ let standing (world: World) (id: CharacterId) =
     world.Characters.TryFind id
     |> Option.exists (fun character -> character.Life = Alive && character.Location = world.PartyLocation)
 
-let combatantOf (combat: Combat) (id: CharacterId) =
-    combat.Order |> List.tryFind (fun combatant -> combatant.Id = id)
+let combatantOf (combat: Combat) (id: CharacterId) = combat.Order |> List.tryFind (fun combatant -> combatant.Id = id)
 
-let otherSide side =
+let private otherSide side =
     match side with
     | PartySide -> FoeSide
     | FoeSide -> PartySide
@@ -168,8 +167,7 @@ let withDefaults (world: World) (combat: Combat) (lastRound: PlannedAction list)
                          $"{name combatant.Id} keeps attacking {name target}", Attack(target, weapon))
                  | FoeSide ->
                      foeTargets.TryFind combatant.Id
-                     |> Option.map (fun target ->
-                         $"{name combatant.Id} attacks {name target}", Attack(target, None)))
+                     |> Option.map (fun target -> $"{name combatant.Id} attacks {name target}", Attack(target, None)))
                 |> Option.defaultValue ($"{name combatant.Id} keeps on guard", Dodge "no order given")
 
             ({ Actor = combatant.Id

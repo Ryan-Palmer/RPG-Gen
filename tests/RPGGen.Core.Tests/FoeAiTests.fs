@@ -464,8 +464,7 @@ let private moraleTests =
               let before = bandits Near |> hurt banditId 5
               let after = before |> hurt banditId 2
 
-              let rolls, events =
-                  FoeAi.moraleWith (Some StoryDifficulty.Hard) (dice [ banditId, [ 2 ] ]) before after
+              let rolls, events = FoeAi.moraleWith (Some StoryDifficulty.Hard) (dice [ banditId, [ 2 ] ]) before after
 
               match rolls with
               | [ Checked(who, SavingThrow Wisdom, 10, _, false) ] ->

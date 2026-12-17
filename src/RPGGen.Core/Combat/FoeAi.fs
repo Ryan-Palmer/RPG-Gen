@@ -17,8 +17,7 @@ let fallen (world: World) (combat: Combat) =
         |> List.filter (fun combatant ->
             combatant.Side = PartySide
             && world.Characters.TryFind combatant.Id
-               |> Option.exists (fun character ->
-                   character.Life = Down && character.Location = world.PartyLocation))
+               |> Option.exists (fun character -> character.Life = Down && character.Location = world.PartyLocation))
 
 /// The foes' orders this round, chosen by code (#100), for every foe who can act and has no order: a weighted,
 /// seeded pick among the party members it could strike (`Tactics.target`, by its temperament), drawn from the
@@ -111,8 +110,7 @@ let foeOrders
                     | _ -> None
 
                 let choice =
-                    followed
-                    |> Option.orElseWith (fun () -> Tactics.target (streamOf foe.Id) temperament candidates)
+                    followed |> Option.orElseWith (fun () -> Tactics.target (streamOf foe.Id) temperament candidates)
 
                 match choice with
                 | None -> assigned, packs, picked
@@ -215,8 +213,7 @@ let moraleWith (difficulty: StoryDifficulty option) (streamOf: CharacterId -> Rn
                         match save with
                         | Checked(_, _, _, _, false) ->
                             match Tactics.broken rng temperament (now.Zone = Some Close) (wayOut world) with
-                            | Flees toward ->
-                                [ CombatantLeft(foe.Id, LeftHow.Fled); CharacterMoved(foe.Id, toward) ]
+                            | Flees toward -> [ CombatantLeft(foe.Id, LeftHow.Fled); CharacterMoved(foe.Id, toward) ]
                             | Yields -> [ AttitudeChanged(foe.Id, Indifferent) ]
                             | FightsOn -> []
                         | _ -> []

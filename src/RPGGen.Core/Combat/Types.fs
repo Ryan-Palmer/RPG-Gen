@@ -35,4 +35,3 @@ type RoundPlay =
         /// turning Hostile (if any were not), then FightBegan.
         Outcome: RoundOutcome
     }
-

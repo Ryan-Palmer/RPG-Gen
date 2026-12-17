@@ -17,7 +17,7 @@ module Combat =
     // ---------- round pages in play (#99, ticket 5a) ----------
 
     /// At most this many combatants in a fight (§6): every role list stays well under the schema's 16-item cap.
-    let maxCombatants = 8
+    let private maxCombatants = 8
 
     /// The party members' attacks on this page that pass every guard (`Mechanics.run` on a throwaway stream, so no
     /// die of the page moves): the characters they strike. Empty: the page starts no fight (a refused attack, on a

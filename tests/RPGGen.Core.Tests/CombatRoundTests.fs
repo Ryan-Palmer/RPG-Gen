@@ -262,7 +262,10 @@ let private initiativeTests =
           property "a newcomer, or the party's surprise, changes no one else's roll" genSeed
           <| fun seed ->
               let rngFor = Rng.forKey seed 3
-              let totals entrants surprised = Initiative.rollInitiative rngFor arena surprised entrants |> fst |> totalsBy
+
+              let totals entrants surprised =
+                  Initiative.rollInitiative rngFor arena surprised entrants |> fst |> totalsBy
+
               let plain = totals everyone false
               let withTam = totals (entrant tamId FoeSide (Some Near) :: everyone) false
               let surprised = totals everyone true
@@ -386,7 +389,8 @@ let private defaultTests =
                             foe greyId 8 Close
                             foe scoutId 5 Far ]
 
-                  let orders, _ = CombatOrders.withDefaults current (combatOf current) [] [ dodge miraId; dodge bramId ]
+                  let orders, _ =
+                      CombatOrders.withDefaults current (combatOf current) [] [ dodge miraId; dodge bramId ]
 
                   let counts =
                       orders
@@ -676,7 +680,11 @@ let private roundTests =
 
               let combat = combatOf current
               Expect.equal (CombatOrders.actors current combat PartySide) [ miraId ] "Bram is down"
-              Expect.equal (CombatOrders.actors current combat FoeSide) [ wolfId; scoutId ] "the stunned wolf cannot act"
+
+              Expect.equal
+                  (CombatOrders.actors current combat FoeSide)
+                  [ wolfId; scoutId ]
+                  "the stunned wolf cannot act"
 
               Expect.equal
                   (CombatOrders.targets current combat PartySide)

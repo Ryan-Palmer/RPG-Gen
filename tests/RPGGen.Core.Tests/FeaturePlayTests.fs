@@ -953,8 +953,7 @@ let rounds =
               // With no Focus Point left it is refused, and nothing carries over.
               let spent = Evolve.fold arena [ ResourceSet(kai, Features.Pools.focusPoints, 0) ]
 
-              let none =
-                  Round.round (dice [ kai, [ 9 ]; wolfId, [ 2; 2 ] ]) Set.empty spent [ defend; wolfBites kai ]
+              let none = Round.round (dice [ kai, [ 9 ]; wolfId, [ 2; 2 ] ]) Set.empty spent [ defend; wolfBites kai ]
 
               Expect.equal (refusals none.Rolls |> List.map fst) [ kai ] "refused"
               Expect.isFalse (Active.has Dodging (who kai none.World)) "no Dodge"

@@ -3,7 +3,7 @@ module RPGGen.Core.Initiative
 
 /// One stream per combatant per page: a combatant's rolls depend only on its own draws, so a second d20 for
 /// Disadvantage, or a turn lost to going Down, moves nobody else's dice.
-let streamKey (id: CharacterId) = "combatant:" + Id.character id
+let private streamKey (id: CharacterId) = "combatant:" + Id.character id
 
 /// Every combatant's stream for one round page, each built once (a stream re-created per turn would restart).
 /// An id outside the order gets a fresh stream; the runner never draws for one.
@@ -19,7 +19,7 @@ let streams (storySeed: uint64) (page: int) (combat: Combat) : CharacterId -> Rn
 
 /// The key of an entrant's initiative roll group: each party member alone; foes of one stat block together (the
 /// SRD option for a group of identical creatures); any other foe alone.
-let rollGroup (world: World) (entrant: Entrant) =
+let private rollGroup (world: World) (entrant: Entrant) =
     match entrant.Side, world.Characters.TryFind entrant.Id |> Option.bind _.StatBlock with
     | FoeSide, Some block -> "block:" + block
     | _ -> "id:" + Id.character entrant.Id
@@ -28,7 +28,7 @@ let rollGroup (world: World) (entrant: Entrant) =
 /// d20, changes only that group's roll (the design's single stream drawn in id order could not promise that).
 let initiativeKey (group: string) = "initiative:" + group
 
-let dexScore (world: World) (id: CharacterId) =
+let private dexScore (world: World) (id: CharacterId) =
     world.Characters.TryFind id |> Option.map _.Abilities.Dex |> Option.defaultValue 0
 
 /// Initiative order, highest first. Ties: higher Dexterity score, then party before foes, then id (ordinal), so
