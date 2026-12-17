@@ -49,3 +49,26 @@ pages after the first beat and had 0 or 1 of 3 clues found by page 24. Ending ac
 turning point, each earned through two clues found with a page's rest between (the notebook's pace: 3 to 10 pages a
 secret, dm-notebook.md), so 24 turn pages hold about two beats. This points at the beat and clue design (pace, or how a
 node beat's routes are sited), not a bug. Step 3's source: 16 next-turn pages in runs 3 and 4 (about 60 wanted).
+
+## Run 5, clues sited at once (Ryan, 17 Dec)
+
+`20261217-225249-arc-smoke5` crashed scoring compass: the party entered a place the plot step had sited, which the
+eval's worlds (a page's own events only) did not hold. Fixed (cc77c96: eval worlds fold `Evolve.pageEvents`; test).
+
+`20261217-230319-arc-smoke5b`: arcs 3/3, 72 turn pages, 0 turn failures, beats reached 2, opened 3, pushes 2,
+revisions 4 (front filled 2, drift 2), places judged 13 (3 safe), 21 turn pages in safe places, no push or revision
+on a safe page, **acts ended 0**. Stopped (no act ended in the run).
+
+How far each act got (act 1 needs two node beats, then its turning point):
+
+| Story | First node beat | Second node | Notes |
+|---|---|---|---|
+| bell | opened p8, reached p13 | its secret 1 of 3 clues by p24 | |
+| compass | opened p22 | none | the party stayed 20 pages in a place judged safe (no pressure there, by Ryan's rule) |
+| greyhollow | opened p10, reached p16 | 0 of 3 clues by p24 | |
+
+Siting works: every aim's secret enters the notebook with all three clues at once. The pace is now set by clue finds:
+a clue on offer is found on few pages (compass: on offer pages 11 to 22, found on 22; bell's second secret: on offer
+pages 15 to 24, found on 24), and clues sited on a new place are on offer only once the party goes there. Each beat
+took 10 to 13 turn pages, so act 1 would take about 35. Ryan has said the act length is a placeholder until he play
+tests (DECISIONS). Step 3's source: 20 next-turn pages over runs 3 to 5.
