@@ -32,3 +32,12 @@ of 9: fails.** The party-choice turning points are gone but one (greyhollow 1: "
 New patterns: two greyhollow openings with nothing already happening (scenery and sketching), and a bell act 3 turning
 point spread over many places. By the coordinator's rule (a different pattern after one patch): stopped and reported;
 no third patch. Cassettes compass and skirmish re-recorded on this build.
+
+## Iteration 2, the last round (Ryan: "One more round", 17 Dec)
+
+Change, for run e's patterns: the opening's situation is something already happening in front of the party (weather,
+scenery and quiet study are not one), and the opening page's brief asks to show it under way; a turning point is one
+thing in one place; a node beat says what happens or what is there, never what the party does, finds, discovers or
+decides. Judged on fresh generations (run f, `arc_draft_20261217f.md`) by a new fresh reader with the same rule text
+who has seen no earlier set or reasoning. **Mark, written before the run: 7 of 9 pass the read** (checks 8 of 9). A
+miss stops here and goes back to Ryan.

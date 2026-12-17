@@ -227,7 +227,7 @@ let tests =
 
               Expect.equal
                   (ArcPrompts.openingBrief opened)
-                  "\nWhat is going on as the book opens (show it happening): situation-at-the-opening"
+                  "\nThis is already happening as the book opens: show it under way on this page, the people here in the middle of it, and the party arriving into it: situation-at-the-opening"
                   "brief"
           }
 

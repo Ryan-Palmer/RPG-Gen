@@ -43,9 +43,9 @@ let spineUser (world: World) (pages: Page list) (start: Location) =
           yield
               "- Cast: the people, places and things the opening and the three acts need. Name: an exact name. Kind: Person, Place or Thing. Role: one line. Wants: a person's aim in one sentence, else empty. Safety: Safe for a place where the party can rest, talk and trade without danger (a town, an inn, a camp), else Dangerous."
           yield
-              $"- Opening: the story starts at {start.Name}. Situation: one or two sentences saying what is going on there as the book opens, a strong start already in motion. Present: the cast names of the people there."
+              $"- Opening: the story starts at {start.Name}. Situation: one or two sentences saying what is already happening there as the book opens, in front of the party: someone in trouble, a threat arriving, a quarrel, a theft or a discovery under way. Weather, scenery and quiet study are not a situation. Present: the cast names of the people there."
           yield
-              "- Acts: three, each building on the one before. Question: what the act is about, as a question. Front: Name (a few words), Owner (a person's cast name, or nobody for a danger that is no one's plan), Wants (one sentence), Steps (three to five, one sentence each, the outcome last), Pace (Fast, Steady or Slow). TurningPoint: What (the act's key event, one page-sized sentence saying what happens in the world, never what the party does, decides or chooses), Lead (what points the party there), Needs (the cast names it needs)."
+              "- Acts: three, each building on the one before. Question: what the act is about, as a question. Front: Name (a few words), Owner (a person's cast name, or nobody for a danger that is no one's plan), Wants (one sentence), Steps (three to five, one sentence each, the outcome last), Pace (Fast, Steady or Slow). TurningPoint: What (the act's key event, one page-sized sentence: one thing that happens in one place, never what the party does, decides or chooses), Lead (what points the party there), Needs (the cast names it needs)."
           yield
               "The last act's turning point is the event that settles the ending question: something that happens, which the party can be there for; never a choice or deed of the party. Tie at least one act to a party member's concept. Every name in Present, Owner and Needs is the exact name of an entry in your Cast: put anyone and anything you name there in the Cast." ]
 
@@ -115,7 +115,7 @@ let detailUser (world: World) (pages: Page list) (arc: Arc) (act: Act) =
           yield ""
           yield $"WRITE NOW: act {act.Number} in detail. Its question: {act.Question} Its turning point: {turn}"
           yield
-              "- Beats: three node beats, different from each other, each a way toward the turning point that does not need the others. What: one page-sized sentence. Lead: what points the party there. Needs: the cast names it needs (a person, a place, a thing)."
+              "- Beats: three node beats, different from each other, each a way toward the turning point that does not need the others. What: one page-sized sentence saying what happens or what is there, in one place; never what the party does, finds, discovers or decides. Lead: what points the party there. Needs: the cast names it needs (a person, a place, a thing)."
           yield
               "- Cast: only new people, places and things the beats need that the cast does not hold yet (Name, Kind, Role, Wants, Safety as before); an empty list if none." ]
 
@@ -222,7 +222,7 @@ let safeQuestion (place: Location) (order: string list) =
 let openingBrief (world: World) =
     match world.Arc with
     | Some arc when arc.Opening.Situation <> "" ->
-        $"\nWhat is going on as the book opens (show it happening): {arc.Opening.Situation}"
+        $"\nThis is already happening as the book opens: show it under way on this page, the people here in the middle of it, and the party arriving into it: {arc.Opening.Situation}"
     | _ -> ""
 
 // ---------- What the arc adds to the Resolver's note and the plotter's request (§6, §7) ----------
