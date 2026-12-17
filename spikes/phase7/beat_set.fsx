@@ -36,6 +36,9 @@ type Item =
 
 type Asked = { Key: string; Odds: Map<string, float> option list }
 
+/// The set file's shape, as the other labelled sets: an object with its items.
+type BeatSet = { items: Item list }
+
 let runsRoot = Path.Combine(__SOURCE_DIRECTORY__, "..", "..", "..", "..", "..", "evals", "runs") |> Path.GetFullPath
 
 let folderOf (run: string) =
@@ -76,10 +79,10 @@ let accepted (threshold: float) (odds: Map<string, float> option list) = Odds.al
 match fsi.CommandLineArgs |> Array.toList |> List.tail with
 | "harvest" :: out :: runs ->
     let items = harvest runs
-    write out items
+    write out { items = items }
     printfn "%d items" items.Length
 | [ "sheet"; set; out ] ->
-    let items: Item list = read set
+    let items = (read<BeatSet> set).items
 
     File.WriteAllLines(
         out,
@@ -92,7 +95,7 @@ match fsi.CommandLineArgs |> Array.toList |> List.tail with
               yield "" ]
     )
 | [ "ask"; set; out ] ->
-    let items: Item list = read set
+    let items = (read<BeatSet> set).items
     use http = new HttpClient(Timeout = TimeSpan.FromMinutes 2.0)
     let engine = Shared.create http Llm.defaults
 
@@ -123,7 +126,7 @@ match fsi.CommandLineArgs |> Array.toList |> List.tail with
     write out asked
 | "score" :: set :: odds :: rest ->
     let threshold = rest |> List.tryHead |> Option.map float |> Option.defaultValue 0.8
-    let items: Item list = read set
+    let items = (read<BeatSet> set).items
     let asked: Asked list = read odds
     let byKey = asked |> List.map (fun ask -> ask.Key, ask.Odds) |> Map.ofList
 
