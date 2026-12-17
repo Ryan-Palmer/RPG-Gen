@@ -89,7 +89,8 @@ let private printNotebook (metrics: Metrics.StoryMetrics list) =
 let private printThreads (metrics: Metrics.StoryMetrics list) =
     let threads = Scorecard.threads metrics
 
-    printfn "  threads: opened %d, closed %d, callbacks %d (of %d turn pages), longest unlinked run %d"
+    printfn
+        "  threads: opened %d, closed %d, callbacks %d (of %d turn pages), longest unlinked run %d"
         threads.ThreadsOpened
         threads.ThreadsClosed
         threads.Callbacks

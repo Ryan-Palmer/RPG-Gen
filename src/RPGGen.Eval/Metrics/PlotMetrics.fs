@@ -342,7 +342,10 @@ let private threadPages (pages: Page list) =
     let answered =
         after
         |> List.collect (fun notebook ->
-            notebook.Pending |> List.choose (function SceneOver question -> Some question | _ -> None))
+            notebook.Pending
+            |> List.choose (function
+                | SceneOver question -> Some question
+                | _ -> None))
         |> Set.ofList
 
     let scenes =
@@ -360,7 +363,13 @@ let private threadPages (pages: Page list) =
                   | _ -> () ]
 
     let questOpened = quests |> List.filter (fun (_, _, ended) -> not ended) |> List.length
-    let questClosed = quests |> List.filter (fun (_, _, ended) -> ended) |> List.map (fun (id, _, _) -> id) |> List.distinct |> List.length
+
+    let questClosed =
+        quests
+        |> List.filter (fun (_, _, ended) -> ended)
+        |> List.map (fun (id, _, _) -> id)
+        |> List.distinct
+        |> List.length
 
     let all = secrets @ clocks @ scenes
     all.Length + questOpened, (all |> List.filter (snd >> Option.isSome) |> List.length) + questClosed
@@ -390,8 +399,7 @@ let private callbacks (pages: Page list) (worlds: World list) =
     let named = pages |> List.map (fun page -> Text.words page.Narration |> Set.ofArray) |> List.toArray
 
     let mentions =
-        names
-        |> List.map (fun key -> named |> Array.map (fun words -> key |> Array.forall words.Contains))
+        names |> List.map (fun key -> named |> Array.map (fun words -> key |> Array.forall words.Contains))
 
     [ for index, page in List.indexed pages do
           if index > 0 && page.Round.IsNone then
@@ -420,7 +428,11 @@ let private moves (pages: Page list) =
     let quests = Collections.Generic.HashSet<QuestId>()
 
     [ for index, page in List.indexed pages do
-          let started = [ for event in page.Events do match event with QuestStarted quest -> quest.Id | _ -> () ]
+          let started =
+              [ for event in page.Events do
+                    match event with
+                    | QuestStarted quest -> quest.Id
+                    | _ -> () ]
 
           let questMoved =
               page.Events

@@ -68,7 +68,11 @@ let tests =
     testList
         "thread marks"
         [ test "a story with no threads scores nothing" {
-              let marks = PlotMetrics.threadMarks [ page 0 "Start." None []; page 1 "Quiet." None [] ] [ Evolve.empty; Evolve.empty ]
+              let marks =
+                  PlotMetrics.threadMarks
+                      [ page 0 "Start." None []; page 1 "Quiet." None [] ]
+                      [ Evolve.empty; Evolve.empty ]
+
               Expect.equal marks.ThreadsOpened 0 "opened"
               Expect.equal marks.ThreadsClosed 0 "closed"
           }
