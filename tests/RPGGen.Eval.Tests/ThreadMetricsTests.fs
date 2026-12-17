@@ -168,3 +168,26 @@ let unlinkedTests =
               let marks = PlotMetrics.threadMarks pages (List.replicate pages.Length Evolve.empty)
               Expect.equal marks.LongestUnlinkedRun 1 "page 1 unlinked, 2 moved, 3 unlinked"
           } ]
+
+[<Tests>]
+let skipTests =
+    testList
+        "unlinked run skipping pages"
+        [ test "skipped pages neither extend nor break a run" {
+              let opened = book [ secret "tam" [] None ] []
+              let clued = book [ secret "tam" [ 5 ] None ] []
+
+              let pages =
+                  [ page 0 "Start." (Some opened) []
+                    page 1 "a" (Some opened) []
+                    page 2 "rest" (Some opened) []
+                    page 3 "rest" (Some opened) []
+                    page 4 "b" (Some opened) []
+                    page 5 "c" (Some clued) [] ]
+
+              let worlds = List.replicate pages.Length Evolve.empty
+              Expect.equal (PlotMetrics.threadMarks pages worlds).LongestUnlinkedRun 4 "every page counts"
+
+              let marks = PlotMetrics.threadMarksSkipping (fun p -> p.Narration = "rest") pages worlds
+              Expect.equal marks.LongestUnlinkedRun 2 "pages 1 and 4"
+          } ]

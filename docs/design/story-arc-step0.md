@@ -14,6 +14,9 @@ Callbacks are turn pages of the run's total; the longest run is the maximum over
 | `20261213-105811-rc2-long-head` | off | 108 | 0 | 0 | 6 (5.6%) | 24 |
 | `20261213-111436-rc2-long-new` | off | 129 | 0 | 0 | 8 (6.2%) | 24 |
 
+**Safe places.** `LongestUnlinkedRun` can skip pages by a predicate (default none), for the arc's safe-place
+pages. No saved run has safe-place data, so every page counts in the figures above; they are an upper bound.
+
 **Which arm is which.** Only `nb-long-new` ran with the notebook on (89 plot steps). Both `rc` and `rc2` pairs were
 played with it off (0 plot steps in head and new); they differ in retrieval, not in the notebook, so their threads are
 quests only (one quest opened, in `rc-long-new`). Their figures are the notebook-off baseline.

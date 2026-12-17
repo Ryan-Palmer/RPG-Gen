@@ -416,7 +416,7 @@ let private callbacks (pages: Page list) (worlds: World list) =
 /// Whether each turn page (after the opening; round pages skipped) moved a thread that was open before it: a clue of
 /// an old secret found or the secret earned, a step of an old clock filled or the clock stopped, an old quest noted
 /// or ended, an old scene answered.
-let private moves (pages: Page list) =
+let private moves (skip: Page -> bool) (pages: Page list) =
     let after =
         pages
         |> List.scan (fun notebook page -> page.Plotted |> Option.defaultValue notebook) DmNotebook.Empty
@@ -441,7 +441,7 @@ let private moves (pages: Page list) =
                   | QuestEnded(quest, _) -> quests.Contains quest
                   | _ -> false)
 
-          if index > 0 && page.Round.IsNone then
+          if index > 0 && page.Round.IsNone && not (skip page) then
               let before, now = after[index - 1], after[index]
 
               let secretMoved =
@@ -481,10 +481,16 @@ let private longestUnlinked (moved: bool list) =
     |> fst
 
 /// The thread counts over `pages` (the opening first); `worlds[index]` is the world after page `index`.
-let threadMarks (pages: Page list) (worlds: World list) : ThreadMarks =
+/// Pages that never count for `LongestUnlinkedRun`: they neither extend nor break a run (a page in a safe place, where
+/// idling is the player's choice). Quests started on a skipped page still open.
+let threadMarksSkipping (skip: Page -> bool) (pages: Page list) (worlds: World list) : ThreadMarks =
     let opened, closed = threadPages pages
 
     { ThreadsOpened = opened
       ThreadsClosed = closed
       Callbacks = if worlds.IsEmpty then 0 else callbacks pages worlds
-      LongestUnlinkedRun = longestUnlinked (moves pages) }
+      LongestUnlinkedRun = longestUnlinked (moves skip pages) }
+
+/// The thread counts with every page counting (no safe-place data in today's runs).
+let threadMarks (pages: Page list) (worlds: World list) : ThreadMarks =
+    threadMarksSkipping (fun _ -> false) pages worlds

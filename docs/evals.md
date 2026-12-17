@@ -547,6 +547,9 @@ notebook off has only quest threads.
   is earned, an open clock gains a step or is stopped, an open scene is answered (a new `SceneOver` note), or an open
   quest is noted or ended. The notebooks are compared page to page, so a thread opened on the page itself does not
   move on it. Per story; pooled by max. With the notebook off only quests can move, so the run is most of the story.
+  `threadMarksSkipping` takes a page predicate for pages that do not count: they neither extend nor break a run
+  (Ryan, 17 Dec: idle pages in a safe place are the player's choice, not drift). The default skips none. The arc's
+  `PlaceJudged` safe places will supply it; no saved run has that data, so `rescore` counts every page.
 
 ### Sticky DCs (#135; written 10 Dec, before any run with them; descriptive, no pass mark)
 
