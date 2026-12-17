@@ -9,17 +9,17 @@ open RPGGen.Engine
 
 let script = Samples.smokeScript
 
-let print (event: Pipeline.TurnEvent) =
+let print (event: Shared.TurnEvent) =
     match event with
-    | Pipeline.Stage stage -> printfn "  [%s]" stage
-    | Pipeline.Interpreted actions ->
+    | Shared.Stage stage -> printfn "  [%s]" stage
+    | Shared.Interpreted actions ->
         actions
         |> List.iter (fun action -> printfn "  action: %s -> %s" action.Intent (Json.serialize action.Kind))
-    | Pipeline.Rolled text -> printfn "%s" text
-    | Pipeline.Resolved(beat, summary, rejected, _) ->
+    | Shared.Rolled text -> printfn "%s" text
+    | Shared.Resolved(beat, summary, rejected, _) ->
         printfn "  beat: %s\n  summary: %s (rejected %d)" beat summary rejected
-    | Pipeline.NarrationDelta delta -> Console.Write delta
-    | Pipeline.PageReady page ->
+    | Shared.NarrationDelta delta -> Console.Write delta
+    | Shared.PageReady page ->
         printfn "\n  ops: %s" (String.Join("; ", page.Requested |> List.map Json.serialize))
 
         for rejection in page.Rejected do
@@ -27,16 +27,16 @@ let print (event: Pipeline.TurnEvent) =
 
         let timings = page.Timings |> Seq.map (fun (KeyValue(stage, seconds)) -> $"{stage} {seconds:F1}s")
         printfn "  timings: %s" (String.Join(", ", timings))
-    | Pipeline.PictureReady picture -> printfn "  picture: %s" picture.Image
-    | Pipeline.ChronicleReady line -> printfn "  chronicle after page %d: %s" line.Number line.Chronicle.ThesePages
-    | Pipeline.Failed error -> printfn "  FAILED: %s" error
+    | Shared.PictureReady picture -> printfn "  picture: %s" picture.Image
+    | Shared.ChronicleReady line -> printfn "  chronicle after page %d: %s" line.Number line.Chronicle.ThesePages
+    | Shared.Failed error -> printfn "  FAILED: %s" error
 
 /// `script`: the inputs to play (Samples.smokeScript, or a file given with --script). `setup`: ops decided onto the
 /// opening page (Samples.skirmishSetup for the `skirmish` cassette; none otherwise).
 let run (mode: Cassette.Mode) (storiesRoot: string) (setup: Op list) (script: string list) =
     task {
         use http = Cassette.httpClient mode
-        let engine = Pipeline.create http Llm.defaults
+        let engine = Shared.create http Llm.defaults
         let stories = Store.StoriesRoot storiesRoot
         let ct = CancellationToken.None
 

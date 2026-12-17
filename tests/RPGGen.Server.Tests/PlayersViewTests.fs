@@ -362,10 +362,10 @@ let tests =
                     Opening = fun _ _ _ _ -> Task.FromResult(Error "not used")
                     Turn =
                       fun _ _ _ emit _ ->
-                          emit (Pipeline.Resolved(page.Beat, "summary", 1, None))
+                          emit (Shared.Resolved(page.Beat, "summary", 1, None))
 
                           emit (
-                              Pipeline.PageReady
+                              Shared.PageReady
                                   { page with
                                       Number = story.Pages.Length }
                           )

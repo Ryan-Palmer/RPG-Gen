@@ -35,7 +35,7 @@ let tests =
                   for item in Labelled.load (labelled name) do
                       let world = Fixtures.world item.Fixture
                       let slice = Prompts.stateSlice world []
-                      let schema, prompt = Pipeline.interpretRequest world slice item.Input
+                      let schema, prompt = Interpret.interpretRequest world slice item.Input
 
                       Expect.equal
                           (schema, prompt)
@@ -54,7 +54,7 @@ let tests =
                       let fight = world.Combat |> Option.defaultWith (fun () -> failtest "a fight fixture")
                       let slice = Prompts.stateSlice world []
                       let ids = Schema.Ids.forFight PartySide world fight
-                      let _, schema, prompt = Pipeline.ordersRequest world fight slice item.Input
+                      let _, schema, prompt = Interpret.ordersRequest world fight slice item.Input
 
                       Expect.equal
                           (schema, prompt)

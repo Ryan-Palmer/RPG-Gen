@@ -76,7 +76,7 @@ let tests =
     testList
         "feature schemas (#27)"
         [ test "words that name no feature get the Interpreter's request as it was before features" {
-              let schema, prompt = Pipeline.interpretRequest world (slice world) plain
+              let schema, prompt = Interpret.interpretRequest world (slice world) plain
 
               Expect.equal schema (Schema.forType<Interpretation>(Schema.Ids.ofWorld world)) "the same schema text"
               Expect.equal prompt (Prompts.interpretUser (slice world) plain) "the same prompt"
@@ -84,20 +84,20 @@ let tests =
           }
 
           test "words that name a member's feature add the feature kind, with only that feature" {
-              let schema, _ = Pipeline.interpretRequest world (slice world) windy
+              let schema, _ = Interpret.interpretRequest world (slice world) windy
               Expect.isTrue (schema.Contains "\"UseFeature\"") "the kind is offered"
 
               Expect.isTrue
                   (schema.Contains """"feature":{"type":"string","enum":["second-wind"]}""")
                   "the enum is the one offered feature"
 
-              let mira, _ = Pipeline.interpretRequest world (slice world) "Mira draws on her second wind."
+              let mira, _ = Interpret.interpretRequest world (slice world) "Mira draws on her second wind."
               Expect.isFalse (mira.Contains "UseFeature") "a rogue has no Second Wind: nothing is offered"
           }
 
           test "the orders request: unchanged without a feature, one order per member with one" {
               let ids = Schema.Ids.forFight PartySide fightWorld fight
-              let _, schema, prompt = Pipeline.ordersRequest fightWorld fight (slice fightWorld) plain
+              let _, schema, prompt = Interpret.ordersRequest fightWorld fight (slice fightWorld) plain
 
               Expect.equal
                   schema
@@ -109,7 +109,7 @@ let tests =
                   (Prompts.ordersUser (slice fightWorld) (Prompts.roundBlock fightWorld fight) plain)
                   "the same prompt"
 
-              let offered, featured, _ = Pipeline.ordersRequest fightWorld fight (slice fightWorld) windy
+              let offered, featured, _ = Interpret.ordersRequest fightWorld fight (slice fightWorld) windy
               Expect.equal offered.Features [ "second-wind" ] "offered"
               Expect.equal offered.Fighters [ "mira"; "wolf"; "bram" ] "anyone in the fight may be its target"
 
@@ -139,7 +139,7 @@ let tests =
           }
 
           test "the feature note follows the player's words, only when a feature is offered" {
-              let _, prompt = Pipeline.interpretRequest world (slice world) windy
+              let _, prompt = Interpret.interpretRequest world (slice world) windy
 
               Expect.equal
                   prompt
@@ -151,7 +151,7 @@ let tests =
                    + "- Bram: second-wind (regains some hit points; no action)")
                   "the Interpreter's note"
 
-              let _, _, orders = Pipeline.ordersRequest fightWorld fight (slice fightWorld) windy
+              let _, _, orders = Interpret.ordersRequest fightWorld fight (slice fightWorld) windy
 
               Expect.stringEnds
                   orders

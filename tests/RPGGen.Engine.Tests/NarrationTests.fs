@@ -39,14 +39,14 @@ type StubChat(deltas: string seq) =
 
 /// An engine whose Narrator is the stub (the other agents are never called by an opening).
 let private engineWith (stub: StubChat) =
-    let engine = Pipeline.create (new HttpClient()) Llm.defaults
+    let engine = Shared.create (new HttpClient()) Llm.defaults
 
     { engine with
         Narrator = Llm.agent stub "narrator" Prompts.narrator 0.9f }
 
-let private open' (stub: StubChat) : Task<Result<RPGGen.Core.Page, string> * Pipeline.TurnEvent list> =
+let private open' (stub: StubChat) : Task<Result<RPGGen.Core.Page, string> * Shared.TurnEvent list> =
     task {
-        let events = ConcurrentQueue<Pipeline.TurnEvent>()
+        let events = ConcurrentQueue<Shared.TurnEvent>()
         let! outcome = Pipeline.opening (engineWith stub) Samples.compass events.Enqueue CancellationToken.None
         return outcome, List.ofSeq events
     }
@@ -88,14 +88,14 @@ let tests =
 
           testTask "an empty narration is a turn error, not a page" {
               let stub = new StubChat([ ""; "  "; "\n" ])
-              let! (outcome: Result<RPGGen.Core.Page, string>), (events: Pipeline.TurnEvent list) = open' stub
+              let! (outcome: Result<RPGGen.Core.Page, string>), (events: Shared.TurnEvent list) = open' stub
               Expect.equal outcome (Error "the storyteller wrote nothing") "no page"
               Expect.isFalse (events |> List.exists _.IsPageReady) "no PageReady"
           }
 
           testTask "a narration that never ends stops at the cap, is a turn error and its stream is disposed" {
               let stub = new StubChat(Seq.initInfinite (fun index -> $"again {index} "))
-              let! (outcome: Result<RPGGen.Core.Page, string>), (events: Pipeline.TurnEvent list) = open' stub
+              let! (outcome: Result<RPGGen.Core.Page, string>), (events: Shared.TurnEvent list) = open' stub
 
               Expect.equal
                   outcome
@@ -189,7 +189,7 @@ let tokens =
 
           test "the engine keeps no list of every call that only grows (#153)" {
               let calls =
-                  typeof<RPGGen.Engine.Pipeline.Engine>.GetProperties()
+                  typeof<RPGGen.Engine.Shared.Engine>.GetProperties()
                   |> Array.filter (fun property -> property.Name = "Calls")
 
               Expect.isEmpty calls "a long-lived server would hold every call record for ever"

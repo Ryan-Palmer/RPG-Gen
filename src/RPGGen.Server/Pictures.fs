@@ -240,10 +240,10 @@ let pageThenPicture
     task {
         let pageVoice = Voice.forPage engraver.Voice header.Id before.Length
 
-        let held (event: Pipeline.TurnEvent) =
+        let held (event: Shared.TurnEvent) =
             match event with
-            | Pipeline.PageReady _ -> ()
-            | Pipeline.NarrationDelta text ->
+            | Shared.PageReady _ -> ()
+            | Shared.NarrationDelta text ->
                 pageVoice.Hear text
                 emit event
             | other -> emit other
@@ -270,7 +270,7 @@ let pageThenPicture
                     let recorded = picture page.Number illustration
 
                     match Store.appendPicture root header.Id recorded with
-                    | Ok() -> emit (Pipeline.PictureReady recorded)
+                    | Ok() -> emit (Shared.PictureReady recorded)
                     | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: picture made, but {error}"
 
                     // The cover, behind the page's picture and only after one was made (a ComfyUI that cannot
@@ -302,7 +302,7 @@ let pageThenPicture
             match engraver.Illustrator with
             | None when not (Voice.isOn engraver.Voice) && engraver.Chronicler.IsNone && engraver.Plotter.IsNone ->
                 let stored = store page
-                stored |> Result.iter (Pipeline.PageReady >> emit)
+                stored |> Result.iter (Shared.PageReady >> emit)
                 return stored
             | illustrator ->
                 // Registered before the page is stored: whoever finds the page finds its picture (and its reading)
@@ -319,7 +319,7 @@ let pageThenPicture
                     return Error error
                 | Ok page ->
                     try
-                        emit (Pipeline.PageReady page)
+                        emit (Shared.PageReady page)
 
                         let story: Store.Story =
                             { Header = header
@@ -332,7 +332,7 @@ let pageThenPicture
                             | None -> Task.FromResult()
 
                         match illustrator with
-                        | Some _ -> emit (Pipeline.Stage "illustrating")
+                        | Some _ -> emit (Shared.Stage "illustrating")
                         | None -> ()
 
                         do! picture ()
@@ -345,7 +345,7 @@ let pageThenPicture
                             | Some chronicler -> chronicler header story.Pages
                             | None -> Task.FromResult None
 
-                        entry |> Option.iter (Pipeline.ChronicleReady >> emit)
+                        entry |> Option.iter (Shared.ChronicleReady >> emit)
 
                         // The pages as they are stored now: the new chronicle entry on its page.
                         let chronicled =

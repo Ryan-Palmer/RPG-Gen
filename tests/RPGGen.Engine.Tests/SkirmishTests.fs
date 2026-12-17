@@ -28,7 +28,7 @@ let private header: StoryHeader =
 let private playAll () : Threading.Tasks.Task<Page list> =
     task {
         use http = Cassette.httpClient (Cassette.Replay cassette)
-        let engine = Pipeline.create http Llm.defaults
+        let engine = Shared.create http Llm.defaults
         let ct = CancellationToken.None
         let! opening = Pipeline.opening engine Samples.compass ignore ct
 

@@ -24,8 +24,8 @@ let private written =
 
 /// A writer that streams the page's narration in small deltas, then gives the page (or fails).
 let private writer (outcome: Result<Page, string>) (emit: Backend.Emit) (_: CancellationToken) =
-    FakeEngine.deltas written.Narration |> List.iter (Pipeline.NarrationDelta >> emit)
-    outcome |> Result.iter (Pipeline.PageReady >> emit)
+    FakeEngine.deltas written.Narration |> List.iter (Shared.NarrationDelta >> emit)
+    outcome |> Result.iter (Shared.PageReady >> emit)
     Task.FromResult outcome
 
 /// A speaker that notes each call in `order` and answers 0.1 s of silence a sentence.

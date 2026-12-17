@@ -278,7 +278,7 @@ let right (outcome: Outcome) =
 // ---------- Running the set ----------
 
 /// Every item `repeats` times, in order, through `ask` (schema -> prompt -> reply): the prompt and schema are the
-/// Server's own for the story cut at the item's page. `ask` is the model call (Pipeline.ask) or, in tests, a canned one.
+/// Server's own for the story cut at the item's page. `ask` is the model call (TableCalls.ask) or, in tests, a canned one.
 let run
     (ask: string -> string -> Task<Result<Schema.TableAnswer, string>>)
     (stories: Store.StoriesRoot)

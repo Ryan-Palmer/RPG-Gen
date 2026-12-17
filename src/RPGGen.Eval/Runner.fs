@@ -187,7 +187,7 @@ let chronicleStep
         let! entry =
             task {
                 try
-                    return! Pipeline.chronicleEntry write title pages CancellationToken.None
+                    return! TableCalls.chronicleEntry write title pages CancellationToken.None
                 with error ->
                     return Some(Error $"transport: {error.Message}")
             }
@@ -232,7 +232,7 @@ let difficultyOf (flagValue: string option) =
 /// page that makes a chronicle entry due (#29) the chronicler writes it onto that page, as the server does
 /// (Chronicles.recorder); a failed entry is logged and is due again after the next page.
 let playOne
-    (engine: Pipeline.Engine)
+    (engine: Shared.Engine)
     (difficulty: StoryDifficulty option)
     (scenario: Scenario)
     (seed: int)
@@ -242,14 +242,14 @@ let playOne
         let opening = Samples.openings[scenario.Opening]
         let header = header difficulty scenario seed
 
-        let ignoreEvent (_: Pipeline.TurnEvent) = ()
+        let ignoreEvent (_: Shared.TurnEvent) = ()
 
         let turn pages input =
             withRetry (fun () -> Pipeline.turn engine header pages input ignoreEvent CancellationToken.None)
 
         // The pages with the chronicle entry written after the last of them, when one is due (#29).
         let chronicled (pages: Page list) =
-            chronicleStep (Pipeline.chronicle engine) header.Title (log' scenario seed log) pages
+            chronicleStep (TableCalls.chronicle engine) header.Title (log' scenario seed log) pages
 
         // The pages with the DM's notebook as the plot step leaves it after the last of them (#30), when the engine's
         // notebook is on: as the server does (Plots.recorder), the opening included. Its seconds go on the page's
@@ -260,7 +260,7 @@ let playOne
                     return pages
                 else
                     let stopwatch = Diagnostics.Stopwatch.StartNew()
-                    let! step = Pipeline.plotStep (Pipeline.plotter engine) pages CancellationToken.None
+                    let! step = PlotStep.plotStep (PlotStep.plotter engine) pages CancellationToken.None
                     let seconds = Math.Round(stopwatch.Elapsed.TotalSeconds, 2)
 
                     match List.rev pages with
@@ -854,7 +854,7 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
         use http = Cassette.httpClient Cassette.Live
 
         let engine =
-            { Pipeline.create http Llm.defaults with
+            { Shared.create http Llm.defaults with
                 Notebook = arm.Notebook }
 
         let stamp = RunsRoot.stamp ()

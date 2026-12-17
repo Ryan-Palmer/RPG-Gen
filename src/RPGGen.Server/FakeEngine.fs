@@ -200,15 +200,15 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
 
     let narrate (page: Page) (emit: Emit) (cancel: CancellationToken) =
         task {
-            emit (Pipeline.Stage "narrating")
+            emit (Shared.Stage "narrating")
             let narrating = Telemetry.span "narrate"
 
             for delta in deltas page.Narration do
                 do! pause pauses.Delta cancel
-                emit (Pipeline.NarrationDelta delta)
+                emit (Shared.NarrationDelta delta)
 
             (narrating :> IDisposable).Dispose()
-            emit (Pipeline.PageReady page)
+            emit (Shared.PageReady page)
             return Ok page
         }
 
@@ -260,7 +260,7 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                             | _ -> nextPage canned pages input
 
                         if command.IsNone then
-                            emit (Pipeline.Stage "interpreting")
+                            emit (Shared.Stage "interpreting")
                             let interpreting = Telemetry.span "interpret"
                             do! pause pauses.Interpret cancel
                             (interpreting :> IDisposable).Dispose()
@@ -269,17 +269,17 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                         // The dice lines name the round's wolves, which round 1's own events bring in.
                         let named = if page.Round.IsSome then Evolve.fold world page.Events else world
 
-                        emit (Pipeline.Interpreted page.Actions)
-                        emit (Pipeline.Stage "rolling")
+                        emit (Shared.Interpreted page.Actions)
+                        emit (Shared.Stage "rolling")
                         let rolling = Telemetry.span "mechanics"
                         do! pause pauses.Roll cancel
                         (rolling :> IDisposable).Dispose()
-                        emit (Pipeline.Rolled(Prompts.rolls named page.Rolls))
-                        emit (Pipeline.Stage "resolving")
+                        emit (Shared.Rolled(Prompts.rolls named page.Rolls))
+                        emit (Shared.Stage "resolving")
                         let resolving = Telemetry.span "resolve"
                         do! pause pauses.Resolve cancel
                         (resolving :> IDisposable).Dispose()
-                        emit (Pipeline.Resolved(page.Beat, page.Summary, page.Rejected.Length, page.Shot))
+                        emit (Shared.Resolved(page.Beat, page.Summary, page.Rejected.Length, page.Shot))
                         return! narrate page emit cancel
             }
       Suggest =
@@ -370,7 +370,7 @@ let plan: Plot.Plan =
 
 /// The fake plot step's calls (#30, `--fake`): no side question is ever answered (so nothing is
 /// found, hindered or closed), and the plotter always writes `plan`. Clocks still tick by code.
-let plotter: Pipeline.Plotter =
+let plotter: PlotStep.Plotter =
     { Odds = fun _ _ _ _ -> Task.FromResult [ None; None ]
       Plan = fun _ _ _ -> Task.FromResult(Ok plan)
       Scene = fun _ _ -> Task.FromResult(Ok({ Scene = plan.Scene }: Plot.NextScene)) }

@@ -324,7 +324,7 @@ let rescore (saved: Outcome) =
     | Some _ -> saved
     | None -> outcome saved.Item saved.Repeat (Ok(recheck saved.Item saved.Answers))
 
-// ---------- Running the set (#105; the orders call is #99's `Pipeline.interpretOrders`) ----------
+// ---------- Running the set (#105; the orders call is #99's `Interpret.interpretOrders`) ----------
 
 let private kindWord (kind: ActionKind) =
     match kind with

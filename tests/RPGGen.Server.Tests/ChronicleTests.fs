@@ -281,7 +281,7 @@ let tests =
                       task {
                           let asked = ConcurrentQueue<string>()
                           let logged = ConcurrentQueue<string>()
-                          let events = ConcurrentQueue<Pipeline.TurnEvent>()
+                          let events = ConcurrentQueue<Shared.TurnEvent>()
 
                           let write prompt (_: CancellationToken) =
                               asked.Enqueue prompt
@@ -295,7 +295,7 @@ let tests =
                           let next = page 7
 
                           let writer (emit: Backend.Emit) (_: CancellationToken) =
-                              emit (Pipeline.PageReady next)
+                              emit (Shared.PageReady next)
                               Task.FromResult(Ok next)
 
                           let! result =
@@ -315,7 +315,7 @@ let tests =
                           let sent =
                               events
                               |> Seq.choose (function
-                                  | Pipeline.ChronicleReady line -> Some line
+                                  | Shared.ChronicleReady line -> Some line
                                   | _ -> None)
                               |> List.ofSeq
 

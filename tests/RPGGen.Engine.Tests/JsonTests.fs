@@ -59,7 +59,7 @@ let tests =
               Expect.equal (Json.deserialize<Store.Picture> line) (Ok picture) "reads back"
 
               Expect.equal
-                  (Json.serialize (Pipeline.PictureReady picture))
+                  (Json.serialize (Shared.PictureReady picture))
                   $"""{{"PictureReady":{line}}}"""
                   "the event: the line, unwrapped"
           }

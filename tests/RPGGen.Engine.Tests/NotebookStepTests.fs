@@ -1,4 +1,4 @@
-/// The plot step (#30, Pipeline.plotStep) with a fake model: which questions it asks after which page, what the
+/// The plot step (#30, PlotStep.plotStep) with a fake model: which questions it asks after which page, what the
 /// plotter is asked to write, and what is recorded when a call fails. And the plotter's schema.
 module RPGGen.Engine.Tests.NotebookStepTests
 
@@ -36,7 +36,7 @@ let private plan: Plot.Plan =
 /// plotter's reply. Everything asked is kept, in order.
 type private Fake =
     { Asked: ConcurrentQueue<string * string>
-      Calls: Pipeline.Plotter }
+      Calls: PlotStep.Plotter }
 
 let private fake (answer: string -> string -> Map<string, float> option) (planned: Result<Plot.Plan, string>) =
     let asked = ConcurrentQueue<string * string>()
@@ -58,7 +58,7 @@ let private fake (answer: string -> string -> Map<string, float> option) (planne
                 Task.FromResult(planned |> Result.map (fun whole -> ({ Scene = whole.Scene }: Plot.NextScene))) } }
 
 let private step (model: Fake) (story: Page list) =
-    (Pipeline.plotStep model.Calls story CancellationToken.None).GetAwaiter().GetResult()
+    (PlotStep.plotStep model.Calls story CancellationToken.None).GetAwaiter().GetResult()
 
 /// The opening (with `plotted` after it), then turn pages with these (input, beat) pairs.
 let private story (plotted: DmNotebook option) (turns: (string * string) list) =
@@ -284,7 +284,7 @@ let tests =
               let pages = story (Some notebook) [ "We leave.", "They walk away for good." ]
 
               let result =
-                  (Pipeline.plotStepWithin (System.TimeSpan.FromMilliseconds 50.0) calls pages CancellationToken.None)
+                  (PlotStep.plotStepWithin (System.TimeSpan.FromMilliseconds 50.0) calls pages CancellationToken.None)
                       .WaitAsync(System.TimeSpan.FromSeconds 10.0)
                       .GetAwaiter()
                       .GetResult()
@@ -305,7 +305,7 @@ let tests =
                       Scene = fun _ _ -> timedOut () }
 
               let result =
-                  (Pipeline.plotStep
+                  (PlotStep.plotStep
                       calls
                       (story (Some notebook) [ "We leave.", "They walk away for good." ])
                       CancellationToken.None)
@@ -329,7 +329,7 @@ let tests =
               use deadline = new CancellationTokenSource(System.TimeSpan.FromMilliseconds 50.0)
 
               let result =
-                  (Pipeline.plotStepWithin
+                  (PlotStep.plotStepWithin
                       (System.TimeSpan.FromMinutes 1.0)
                       calls
                       (story (Some notebook) [ "We leave.", "They walk away for good." ])
@@ -355,7 +355,7 @@ let tests =
               use deadline = new CancellationTokenSource(System.TimeSpan.FromMilliseconds 50.0)
 
               let run () =
-                  (Pipeline.plotStepWithin
+                  (PlotStep.plotStepWithin
                       (System.TimeSpan.FromMinutes 1.0)
                       calls
                       (story (Some notebook) [ "We wait.", "Nothing." ])
@@ -370,13 +370,13 @@ let tests =
           }
 
           test "a question that throws answers no, and a plotter that throws is a problem, not a crash" {
-              let throwing: Pipeline.Plotter =
+              let throwing: PlotStep.Plotter =
                   { Odds = fun _ _ _ _ -> failwith "connection refused"
                     Plan = fun _ _ _ -> failwith "connection refused"
                     Scene = fun _ _ -> failwith "connection refused" }
 
               let quiet =
-                  (Pipeline.plotStep throwing (story (Some notebook) [ "We wait.", "Nothing." ]) CancellationToken.None)
+                  (PlotStep.plotStep throwing (story (Some notebook) [ "We wait.", "Nothing." ]) CancellationToken.None)
                       .GetAwaiter()
                       .GetResult()
 
@@ -384,7 +384,7 @@ let tests =
               Expect.isNone quiet.Problem "the plotter was not needed"
 
               let opening =
-                  (Pipeline.plotStep throwing (story None []) CancellationToken.None).GetAwaiter().GetResult()
+                  (PlotStep.plotStep throwing (story None []) CancellationToken.None).GetAwaiter().GetResult()
 
               Expect.isNone opening.Notebook "nothing to record"
               Expect.equal opening.Problem (Some "transport: connection refused") "the reason"

@@ -21,7 +21,7 @@ let private resolution: Resolution =
       Illustration = { Shot = "shot"; Mood = "mood" }
       Summary = "summary" }
 
-let private applied: Pipeline.Attempt =
+let private applied: Resolve.Attempt =
     { Resolution = resolution
       World = Evolve.empty
       Events = []
@@ -31,7 +31,7 @@ let private applied: Pipeline.Attempt =
       RuleDropped = []
       PriceFixed = [] }
 
-let private resolved (repairCall: Llm.CallRecord option) : Pipeline.Resolved =
+let private resolved (repairCall: Llm.CallRecord option) : Resolve.Resolved =
     { Resolution = resolution
       World = Evolve.empty
       Events = []
@@ -68,7 +68,7 @@ let private context () : Decide.Ctx =
 
 let private answer ops = { resolution with Ops = ops }
 
-/// `Pipeline.attempt` on a page whose mechanics rolled nothing: `world` before and after them.
+/// `Resolve.attempt` on a page whose mechanics rolled nothing: `world` before and after them.
 let private attempt context (world: World) (rested: bool) raw =
     let mechanics: Mechanics.Outcome =
         { World = world
@@ -77,14 +77,14 @@ let private attempt context (world: World) (rested: bool) raw =
           Attacked = Set.empty
           Rested = rested }
 
-    Pipeline.attempt context world mechanics "" raw
+    Resolve.attempt context world mechanics "" raw
 
 [<Tests>]
 let tests =
     testList
         "resolve bookkeeping"
         [ test "resampled counts the repair call too" {
-              let timings repairCall = Pipeline.pageTimings (call "interpret" false) [] (resolved repairCall) None 3.0
+              let timings repairCall = Resolve.pageTimings (call "interpret" false) [] (resolved repairCall) None 3.0
 
               Expect.equal (timings (Some(call "repair" true))).["resampled"] 1.0 "a resampled repair"
               Expect.equal (timings (Some(call "repair" false))).["resampled"] 0.0 "a clean repair"
@@ -94,7 +94,7 @@ let tests =
 
           test "resampled counts every structured call that was resampled" {
               let timings =
-                  Pipeline.pageTimings
+                  Resolve.pageTimings
                       (call "interpret" true)
                       [ call "objects" true; call "restadded" false ]
                       { resolved None with
@@ -110,7 +110,7 @@ let tests =
               let salvaged agent = { call agent true with Salvaged = true }
 
               let timings repairCall =
-                  Pipeline.pageTimings
+                  Resolve.pageTimings
                       (call "interpret" false)
                       [ call "objects" true ]
                       { resolved repairCall with
@@ -136,7 +136,7 @@ let tests =
               Expect.isEmpty first.Rejected "no rule rejected anything"
 
               let timings =
-                  Pipeline.pageTimings
+                  Resolve.pageTimings
                       (call "interpret" false)
                       []
                       { resolved None with
@@ -156,7 +156,7 @@ let tests =
               Expect.equal first.ShapeDropped [ here ] "dropped by code"
 
               let timings =
-                  Pipeline.pageTimings
+                  Resolve.pageTimings
                       (call "interpret" false)
                       []
                       { resolved None with
@@ -214,10 +214,10 @@ let tests =
               let repair = attempt (context ()) world true (answer [ SetFact("camp", "made") ])
 
               Expect.equal first.Rejected.Length 1 "the bad fact key"
-              let kept = Pipeline.better first repair
+              let kept = Resolve.better first repair
               Expect.isTrue (obj.ReferenceEquals(kept, repair)) "the repair is better"
 
               Expect.isTrue
-                  (obj.ReferenceEquals(Pipeline.better repair first, repair))
+                  (obj.ReferenceEquals(Resolve.better repair first, repair))
                   "and the first is not better than it"
           } ]

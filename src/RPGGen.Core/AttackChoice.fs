@@ -3,7 +3,7 @@
 /// attacker's own weapons, IMPROVISED or UNARMED). The Interpreter's target enum holds every character in the world and
 /// has no "nobody", so an attack at something that is not a character ("a stone at the nearest gull") landed on the
 /// attacker 11 of 15 times and code refused it (#179). This module is the pure half: what is offered, and how an
-/// answer becomes the attack. The call is `Pipeline.askAttack`.
+/// answer becomes the attack. The call is `SideQuestions.askAttack`.
 module RPGGen.Core.AttackChoice
 
 /// The target answer for an attack at no one listed: scenery, a thing, the dark.

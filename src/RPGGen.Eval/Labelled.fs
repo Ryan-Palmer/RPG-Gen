@@ -149,7 +149,7 @@ let score (label: string) (actions: PlannedAction list) (results: RollResult lis
 
 let run
     (verify: unit -> Threading.Tasks.Task<Result<unit, string>>)
-    (engine: Pipeline.Engine)
+    (engine: Shared.Engine)
     (items: Item list)
     (repeats: int)
     (log: string -> unit)
@@ -170,7 +170,7 @@ let run
             let! scored =
                 task {
                     try
-                        let! result, _, _ = Pipeline.interpret engine world slice item.Input CancellationToken.None
+                        let! result, _, _ = Interpret.interpret engine world slice item.Input CancellationToken.None
 
                         return
                             result

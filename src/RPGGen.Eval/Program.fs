@@ -12,7 +12,7 @@ let labelled (set: string) (repeats: int) (label: string) =
     task {
         let items = Labelled.load (Path.Combine(repoRoot, "evals", "labelled", set + ".json"))
         use http = Cassette.httpClient Cassette.Live
-        let engine = Pipeline.create http Llm.defaults
+        let engine = Shared.create http Llm.defaults
         let runId = RunsRoot.runId label
         let folder = Path.Combine(RunsRoot.folder repoRoot, runId)
         Directory.CreateDirectory folder |> ignore
@@ -64,7 +64,7 @@ let labelled (set: string) (repeats: int) (label: string) =
     }
 
 /// The fight orders set (#105, docs/evals.md § 2b): each item's player line through the combat Interpreter
-/// (`Pipeline.interpretOrders`) on its mid-fight fixture, the orders mapped to `FightOrders.Answered`, then scored.
+/// (`Interpret.interpretOrders`) on its mid-fight fixture, the orders mapped to `FightOrders.Answered`, then scored.
 /// `set`: the set file's name (FightOrders.setName).
 let fightOrders (set: string) (repeats: int) (label: string) =
     task {
@@ -76,7 +76,7 @@ let fightOrders (set: string) (repeats: int) (label: string) =
             return 2
         | [] ->
             use http = Cassette.httpClient Cassette.Live
-            let engine = Pipeline.create http Llm.defaults
+            let engine = Shared.create http Llm.defaults
             let runId = RunsRoot.runId label
             let folder = Path.Combine(RunsRoot.folder repoRoot, runId)
             Directory.CreateDirectory folder |> ignore
@@ -102,7 +102,7 @@ let fightOrders (set: string) (repeats: int) (label: string) =
                                         let slice = Prompts.stateSlice world []
 
                                         let! result, _, _ =
-                                            Pipeline.interpretOrders
+                                            Interpret.interpretOrders
                                                 engine
                                                 world
                                                 fight
@@ -149,7 +149,7 @@ let fightOrders (set: string) (repeats: int) (label: string) =
             return 0
     }
 
-/// The Ask the DM set (#124, docs/evals.md § 1c): each question through the asker (`Pipeline.ask`) on the Server's own
+/// The Ask the DM set (#124, docs/evals.md § 1c): each question through the asker (`TableCalls.ask`) on the Server's own
 /// prompt and schema for its frozen story, settled as the Server does, then scored (AskSet).
 let askLabelled (repeats: int) (label: string) =
     task {
@@ -162,7 +162,7 @@ let askLabelled (repeats: int) (label: string) =
             return 2
         | [] ->
             use http = Cassette.httpClient Cassette.Live
-            let engine = Pipeline.create http Llm.defaults
+            let engine = Shared.create http Llm.defaults
             let runId = RunsRoot.runId label
             let folder = Path.Combine(RunsRoot.folder repoRoot, runId)
             let! mode = ModelGuard.detect "before the run"
@@ -172,7 +172,7 @@ let askLabelled (repeats: int) (label: string) =
             let ask schema prompt =
                 task {
                     do! ModelGuard.ensure (ModelGuard.live mode) "before a question"
-                    return! Pipeline.ask engine schema prompt Threading.CancellationToken.None
+                    return! TableCalls.ask engine schema prompt Threading.CancellationToken.None
                 }
 
             let! outcomes = AskSet.run ask stories items repeats
@@ -213,10 +213,10 @@ let pictureCast (label: string) (set: string) (ask: bool) (repeats: int) =
                     | true ->
                         task {
                             use http = Cassette.httpClient Cassette.Live
-                            let engine = Pipeline.create http Llm.defaults
+                            let engine = Shared.create http Llm.defaults
                             let! mode = ModelGuard.detect "before the run"
                             let! model = Runner.loadedModel http
-                            let odds = Pipeline.castOdds engine
+                            let odds = SideQuestions.castOdds engine
 
                             let guarded rule question ct =
                                 task {
@@ -268,7 +268,7 @@ let movesLabelled (probing: bool) (set: string) (repeats: int) (label: string) =
             return 2
         | [] ->
             use http = Cassette.httpClient Cassette.Live
-            let engine = Pipeline.create http Llm.defaults
+            let engine = Shared.create http Llm.defaults
             let runId = RunsRoot.runId label
             let folder = Path.Combine(RunsRoot.folder repoRoot, runId)
             Directory.CreateDirectory folder |> ignore
@@ -351,7 +351,7 @@ let movesLabelled (probing: bool) (set: string) (repeats: int) (label: string) =
 
 /// `set`: the set file's name (ResolverSet.setName).
 /// The rulings set (#181, docs/design/rulings-questions.md): each item's ruling by its words and by its question
-/// (`Pipeline.askRuling`). `--words`: the words alone, no model (the baseline). Lay on Hands items score the words in
+/// (`SideQuestions.askRuling`). `--words`: the words alone, no model (the baseline). Lay on Hands items score the words in
 /// both arms (nothing asks about them).
 /// `setFile`: the set's file name. `probe`: the probe items in place of the set. `words`: the words alone, no model.
 let rulingsLabelled (setFile: string) (probe: bool) (words: bool) (repeats: int) (label: string) =
@@ -371,7 +371,7 @@ let rulingsLabelled (setFile: string) (probe: bool) (words: bool) (repeats: int)
             return 0
         | [] ->
             use http = Cassette.httpClient Cassette.Live
-            let engine = Pipeline.create http Llm.defaults
+            let engine = Shared.create http Llm.defaults
             let runId = RunsRoot.runId label
             let folder = Path.Combine(RunsRoot.folder repoRoot, runId)
             Directory.CreateDirectory folder |> ignore
@@ -382,7 +382,7 @@ let rulingsLabelled (setFile: string) (probe: bool) (words: bool) (repeats: int)
             let ask world (action: RPGGen.Core.PlannedAction) =
                 task {
                     do! ModelGuard.ensure (ModelGuard.live mode) $"before a ruling question: {action.Intent}"
-                    return! Pipeline.askRuling engine world action Threading.CancellationToken.None
+                    return! SideQuestions.askRuling engine world action Threading.CancellationToken.None
                 }
 
             let! outcomes = RulingsSet.run ask items repeats (printfn "%s")
@@ -423,7 +423,7 @@ let resolverLabelled (set: string) (repeats: int) (label: string) =
     task {
         let items = ResolverSet.load (Path.Combine(repoRoot, "evals", "labelled", set + ".json"))
         use http = Cassette.httpClient Cassette.Live
-        let engine = Pipeline.create http Llm.defaults
+        let engine = Shared.create http Llm.defaults
         let runId = RunsRoot.runId label
         let folder = Path.Combine(RunsRoot.folder repoRoot, runId)
         Directory.CreateDirectory folder |> ignore

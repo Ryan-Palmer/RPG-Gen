@@ -31,7 +31,7 @@ let recorder
 
             try
                 use limit = new CancellationTokenSource(deadline)
-                let! entry = (Pipeline.chronicleEntry write header.Title pages limit.Token).WaitAsync limit.Token
+                let! entry = (TableCalls.chronicleEntry write header.Title pages limit.Token).WaitAsync limit.Token
 
                 match entry with
                 | None -> return None

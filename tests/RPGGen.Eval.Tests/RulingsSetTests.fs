@@ -32,7 +32,7 @@ let tests =
           test "play asks contest, drink and stabilise, never cure (Ryan, 12 Dec)" {
               for item in items.Value do
                   let world = Fixtures.world item.Fixture
-                  let asked = (RPGGen.Engine.Pipeline.rulingQuestion world item.Action).IsSome
+                  let asked = (RPGGen.Engine.SideQuestions.rulingQuestion world item.Action).IsSome
                   Expect.equal asked (item.Ruling <> "cure") item.Action.Intent
           }
 

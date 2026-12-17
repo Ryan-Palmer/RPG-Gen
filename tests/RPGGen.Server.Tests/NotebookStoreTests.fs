@@ -114,18 +114,18 @@ let tests =
 /// Write `next` after `before` through the server's page step, with `calls` as the plot step's model.
 let private written
     (stories: Store.StoriesRoot)
-    (calls: Pipeline.Plotter)
+    (calls: PlotStep.Plotter)
     (log: string -> unit)
     (before: Page list)
     (next: Page)
-    (emit: Pipeline.TurnEvent -> unit)
+    (emit: Shared.TurnEvent -> unit)
     =
     let engraver =
         RPGGen.Server.Pictures.none ()
         |> RPGGen.Server.Pictures.withPlotter (RPGGen.Server.Plots.recorder calls stories log)
 
     let writer (send: RPGGen.Server.Backend.Emit) (_: System.Threading.CancellationToken) =
-        send (Pipeline.PageReady next)
+        send (Shared.PageReady next)
         System.Threading.Tasks.Task.FromResult(Ok next)
 
     RPGGen.Server.Pictures.pageThenPicture
@@ -148,7 +148,7 @@ let stepTests =
 
               try
                   Expect.isOk (Store.create stories header) "created"
-                  let events = Collections.Concurrent.ConcurrentQueue<Pipeline.TurnEvent>()
+                  let events = Collections.Concurrent.ConcurrentQueue<Shared.TurnEvent>()
                   let logged = Collections.Concurrent.ConcurrentQueue<string>()
                   let fake = RPGGen.Server.FakeEngine.plotter
 
@@ -194,7 +194,7 @@ let stepTests =
                   Expect.isOk (Store.create stories header) "created"
                   let logged = Collections.Concurrent.ConcurrentQueue<string>()
 
-                  let broken: Pipeline.Plotter =
+                  let broken: PlotStep.Plotter =
                       { Odds = fun _ _ _ _ -> failwith "the model is away"
                         Plan = fun _ _ _ -> System.Threading.Tasks.Task.FromResult(Error "the model is away")
                         Scene = fun _ _ -> System.Threading.Tasks.Task.FromResult(Error "the model is away") }
@@ -248,7 +248,7 @@ let stepTests =
 
                   let write (next: Page) (before: Page list) =
                       let writer (send: RPGGen.Server.Backend.Emit) (_: System.Threading.CancellationToken) =
-                          send (Pipeline.PageReady next)
+                          send (Shared.PageReady next)
                           System.Threading.Tasks.Task.FromResult(Ok next)
 
                       RPGGen.Server.Pictures.pageThenPicture
