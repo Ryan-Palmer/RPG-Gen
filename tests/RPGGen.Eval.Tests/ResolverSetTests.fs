@@ -34,7 +34,7 @@ let private scored (label: string) (events: Event list) = ResolverSet.score labe
 
 let private sets = [ "resolver"; "resolver-confirm"; "resolver-falls" ]
 
-let private setPath (name: string) = Path.Combine(Program.repoRoot, "evals", "labelled", name + ".json")
+let private setPath (name: string) = Path.Combine(Context.repoRoot, "evals", "labelled", name + ".json")
 
 let private outcome
     (results: (string * bool) list)

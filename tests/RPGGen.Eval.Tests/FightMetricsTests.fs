@@ -142,19 +142,19 @@ let private collisionTests =
               let world, combat = namedFight [ "Bandit"; "Bandit"; "Hilde" ]
 
               Expect.isNone
-                  (Metrics.roundOrderNarration world combat "Hilde struck a Bandit, then another Bandit.")
+                  (FightMetrics.roundOrderNarration world combat "Hilde struck a Bandit, then another Bandit.")
                   "only Hilde is distinguishable"
           }
 
           test "a name inside another's name is left out, and the long name keeps its own mention" {
               let world, combat = namedFight [ "Wolf"; "Shadow Wolf"; "Hilde" ]
-              let tau = Metrics.roundOrderNarration world combat "Hilde ducked the Shadow Wolf."
+              let tau = FightMetrics.roundOrderNarration world combat "Hilde ducked the Shadow Wolf."
               Expect.equal tau (Some -1.0) "Wolf is out; Hilde came before the Shadow Wolf against initiative"
           }
 
           test "a name is matched as a whole word, not inside a longer word" {
               let world, combat = namedFight [ "Ann"; "Bram"; "Hilde" ]
-              let tau = Metrics.roundOrderNarration world combat "Hilde watched the Annals burn, then Bram ran."
+              let tau = FightMetrics.roundOrderNarration world combat "Hilde watched the Annals burn, then Bram ran."
               Expect.equal tau (Some -1.0) "Ann is not in Annals; Hilde came before Bram against initiative"
           } ]
 
@@ -181,7 +181,7 @@ let private metricTests =
               Expect.all fight.RoundOrderNarration (fun tau -> tau >= -1.0 && tau <= 1.0) "tau is in [-1, 1]"
               let world = Evolve.fold Evolve.empty (story.Value |> List.take 3 |> List.collect _.Events)
               let combat = world.Combat |> Option.defaultWith (fun () -> failtest "still fighting after round 1")
-              Expect.isNone (Metrics.roundOrderNarration world combat "Nobody is named.") "fewer than two named"
+              Expect.isNone (FightMetrics.roundOrderNarration world combat "Nobody is named.") "fewer than two named"
           }
 
           test "a fight that begins and ends on one round page is a one-round fight (#139)" {
@@ -225,17 +225,17 @@ let private metricTests =
                   { worlds[0] with
                       Characters = worlds[0].Characters |> Map.remove wolfId }
 
-              Expect.equal (Metrics.foeAttacksAsHazards peaceful peaceful pages[1]) 0 "nobody hostile"
+              Expect.equal (FightMetrics.foeAttacksAsHazards peaceful peaceful pages[1]) 0 "nobody hostile"
 
               Expect.equal
-                  (Metrics.foeAttacksAsHazards worlds[0] worlds[1] { pages[1] with Round = Some 1 })
+                  (FightMetrics.foeAttacksAsHazards worlds[0] worlds[1] { pages[1] with Round = Some 1 })
                   0
                   "a round page"
           }
 
           test "a downed member written as acting (#115)" {
               let world = Evolve.fold Evolve.empty (story.Value |> List.take 3 |> List.collect _.Events)
-              let acting text = Metrics.downedActing world [ miraId ] text
+              let acting text = FightMetrics.downedActing world [ miraId ] text
 
               Expect.equal (acting "Mira swings her blade at the wolf.") [ miraId ] "a swing"
               Expect.equal (acting "mira, then lunges") [] "a comma breaks it"
@@ -246,7 +246,7 @@ let private metricTests =
               Expect.equal (acting "Mira’s voice cracked, a plea.") [ miraId ] "she speaks"
               Expect.equal (acting "Mira pleaded for mercy.") [ miraId ] "she pleads"
               Expect.equal (acting "The wolf lunges at Mira and Bram swings.") [] "Bram acts, not Mira"
-              Expect.equal (Metrics.downedActing world [ bramId ] "Bram swings.") [ bramId ] "any listed member"
+              Expect.equal (FightMetrics.downedActing world [ bramId ] "Bram swings.") [ bramId ] "any listed member"
           }
 
           test "Prone on a combatant who stands and lost no contest (#117)" {
@@ -261,13 +261,13 @@ let private metricTests =
                   { pages[2] with
                       Events = [ ConditionAdded(bramId, Prone, None) ] }
 
-              Expect.equal (Metrics.proneOnStanding worlds[2] combat knocked) 1 "hit, still standing, knocked down"
+              Expect.equal (FightMetrics.proneOnStanding worlds[2] combat knocked) 1 "hit, still standing, knocked down"
 
               let shoved =
                   { knocked with
                       Rolls = [ Contested(wolfId, d20 15, bramId, d20 3, true) ] }
 
-              Expect.equal (Metrics.proneOnStanding worlds[2] combat shoved) 0 "lost a shove"
+              Expect.equal (FightMetrics.proneOnStanding worlds[2] combat shoved) 0 "lost a shove"
 
               // Down and up again on a natural 20 in one round: Alive at the end, Prone kept by the rules (#128).
               let rose =
@@ -275,7 +275,7 @@ let private metricTests =
                       Events =
                           [ LifeChanged(bramId, Down); ConditionAdded(bramId, Prone, None); LifeChanged(bramId, Alive) ] }
 
-              Expect.equal (Metrics.proneOnStanding worlds[2] combat rose) 0 "went down on this page"
+              Expect.equal (FightMetrics.proneOnStanding worlds[2] combat rose) 0 "went down on this page"
               let fight = (Metrics.ofStory pages 0 0).Fight
               Expect.equal fight.ProneOnStanding 0 "none in the story"
               Expect.equal fight.ProneDropped None "not recorded"
@@ -299,10 +299,10 @@ let private metricTests =
                   { pages[3] with
                       Rolls = [ tends; bite ] }
 
-              let told text = Metrics.attackWithoutDice before combat tending text
+              let told text = FightMetrics.attackWithoutDice before combat tending text
 
               Expect.equal
-                  (Metrics.unarmedTurns before tending combat)
+                  (FightMetrics.unarmedTurns before tending combat)
                   [ miraId; bramId ]
                   "neither member attacked; the wolf did"
 
@@ -332,7 +332,7 @@ let private metricTests =
               let swinging = { tending with Rolls = [ swing; bite ] }
 
               Expect.equal
-                  (Metrics.attackWithoutDice before combat swinging "He swung his blade. Bram misses his mark.")
+                  (FightMetrics.attackWithoutDice before combat swinging "He swung his blade. Bram misses his mark.")
                   []
                   "Bram attacked by the dice"
 
@@ -341,14 +341,14 @@ let private metricTests =
                       Rolls = [ Contested(bramId, d20 15, wolfId, d20 3, true); bite ] }
 
               Expect.equal
-                  (Metrics.attackWithoutDice before combat shoving "Bram lunges at the wolf and shoves it back.")
+                  (FightMetrics.attackWithoutDice before combat shoving "Bram lunges at the wolf and shoves it back.")
                   []
                   "a shove is his contest"
 
               let quiet = { tending with Rolls = [ tends ] }
 
               Expect.equal
-                  (Metrics.attackWithoutDice before combat quiet "Bram kneels. The wolf circles. It bites at him.")
+                  (FightMetrics.attackWithoutDice before combat quiet "Bram kneels. The wolf circles. It bites at him.")
                   [ wolfId ]
                   "it: the foe, with no attack in the dice"
 
@@ -359,11 +359,13 @@ let private metricTests =
                           before.Characters |> Map.change miraId (Option.map (fun mira -> { mira with Life = Down })) }
 
               Expect.equal
-                  (Metrics.attackWithoutDice downed combat tending "Mira lunges at the wolf.")
+                  (FightMetrics.attackWithoutDice downed combat tending "Mira lunges at the wolf.")
                   []
                   "Mira is down"
 
-              Expect.isFalse (Metrics.unarmedTurns downed tending combat |> List.contains miraId) "not a turn to tell"
+              Expect.isFalse
+                  (FightMetrics.unarmedTurns downed tending combat |> List.contains miraId)
+                  "not a turn to tell"
 
               let fight = (Metrics.ofStory pages 0 0).Fight
               Expect.equal fight.AttackWithoutDice 0 "the story's narration tells no attack without dice"
@@ -391,12 +393,12 @@ let private metricTests =
                       Rolls = rolls }
 
               Expect.equal
-                  (Metrics.attackWithoutDice before combat (casting [ save; bite ]) flame)
+                  (FightMetrics.attackWithoutDice before combat (casting [ save; bite ]) flame)
                   []
                   "the wolf's save is the cast's dice"
 
               Expect.equal
-                  (Metrics.attackWithoutDice before combat (casting [ bite ]) flame)
+                  (FightMetrics.attackWithoutDice before combat (casting [ bite ]) flame)
                   [ miraId ]
                   "a save spell with no save rolled"
 
@@ -408,15 +410,15 @@ let private metricTests =
                               Kind = Attack(wolfId, None) } ] }
 
               Expect.equal
-                  (Metrics.attackWithoutDice before combat swung "Mira lunges at the wolf.")
+                  (FightMetrics.attackWithoutDice before combat swung "Mira lunges at the wolf.")
                   [ miraId ]
                   "a weapon attack with no attack in the dice, whatever else was saved"
           }
 
           test "Kendall's tau" {
-              Expect.equal (Metrics.kendall [ 1; 2; 3 ] [ 1; 2; 3 ]) 1.0 "same order"
-              Expect.equal (Metrics.kendall [ 1; 2; 3 ] [ 3; 2; 1 ]) -1.0 "reversed"
-              Expect.floatClose Accuracy.high (Metrics.kendall [ 1; 2; 3 ] [ 2; 1; 3 ]) (1.0 / 3.0) "one swap"
+              Expect.equal (FightMetrics.kendall [ 1; 2; 3 ] [ 1; 2; 3 ]) 1.0 "same order"
+              Expect.equal (FightMetrics.kendall [ 1; 2; 3 ] [ 3; 2; 1 ]) -1.0 "reversed"
+              Expect.floatClose Accuracy.high (FightMetrics.kendall [ 1; 2; 3 ] [ 2; 1; 3 ]) (1.0 / 3.0) "one swap"
           } ]
 
 let private answer memberId kind target : FightOrders.Answered =

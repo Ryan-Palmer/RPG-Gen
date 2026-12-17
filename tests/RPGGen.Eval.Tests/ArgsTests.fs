@@ -8,12 +8,12 @@ open RPGGen.Eval
 let private words (line: string) = line.Split(' ', System.StringSplitOptions.RemoveEmptyEntries) |> List.ofArray
 
 let private planned (line: string) =
-    match Program.plan (words line) with
+    match Cli.plan (words line) with
     | Ok _ -> Ok()
     | Error failure -> Error failure.Problem
 
 let private refused (line: string) (part: string) =
-    match Program.plan (words line) with
+    match Cli.plan (words line) with
     | Ok _ -> failtest $"'{line}' was accepted"
     | Error failure ->
         Expect.stringContains failure.Problem part $"'{line}': the problem"
@@ -176,7 +176,7 @@ let tests =
               refused "" "no command given"
               refused "nonsense" "unknown command 'nonsense'"
 
-              match Program.plan [ "nonsense" ] with
+              match Cli.plan [ "nonsense" ] with
               | Error failure -> Expect.stringContains failure.Usage "RPGGen.Eval images label" "every command listed"
               | Ok _ -> failtest "accepted"
           }

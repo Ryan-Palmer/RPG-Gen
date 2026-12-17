@@ -77,7 +77,7 @@ let private sample =
 
 /// The doc's text with its line wrapping undone.
 let private evalsDoc () =
-    Regex.Replace(File.ReadAllText(Path.Combine(Program.repoRoot, "docs", "evals.md")), @"\s+", " ")
+    Regex.Replace(File.ReadAllText(Path.Combine(Context.repoRoot, "docs", "evals.md")), @"\s+", " ")
 
 let private pinned (prompt: string) = prompt.Replace("\n", " / ")
 
@@ -410,7 +410,7 @@ let tests =
 
           test "the questions of a frozen story" {
               let stories =
-                  match Images.readSet (Path.Combine(Program.repoRoot, "evals", "images", "dev.jsonl")) with
+                  match Images.readSet (Path.Combine(Context.repoRoot, "evals", "images", "dev.jsonl")) with
                   | Ok stories -> stories
                   | Error error -> failwith error
 
@@ -455,7 +455,7 @@ let tests =
 
           test "portrait-only attributes are asked on portraits, the other questions are as before" {
               let stories =
-                  match Images.readSet (Path.Combine(Program.repoRoot, "evals", "images", "dev.jsonl")) with
+                  match Images.readSet (Path.Combine(Context.repoRoot, "evals", "images", "dev.jsonl")) with
                   | Ok stories -> stories
                   | Error error -> failwith error
 

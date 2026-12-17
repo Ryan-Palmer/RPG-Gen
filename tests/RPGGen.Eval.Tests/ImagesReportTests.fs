@@ -64,7 +64,7 @@ let private drawing =
       drawn [ "page", 20.0; "portrait-mira", 5.0 ] 3000 None
       drawn [] 2000 (Some "ComfyUI failed") ]
 
-let private report (runId: string) = Images.report Program.repoRoot (source runId) None lines drawing "gemma"
+let private report (runId: string) = Images.report Context.repoRoot (source runId) None lines drawing "gemma"
 
 let private pair (ratio: Stats.Ratio) = ratio.Hits, ratio.Of
 

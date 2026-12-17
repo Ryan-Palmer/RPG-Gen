@@ -17,7 +17,7 @@ let private check kind = act (Check("unsure", kind, Medium, Normal, None))
 let private caseNames (union: System.Type) = FSharpType.GetUnionCases union |> Array.map _.Name |> Set.ofArray
 
 let private rulingsItems =
-    lazy (RulingsSet.load (Path.Combine(Program.repoRoot, "evals", "labelled", "rulings.json")))
+    lazy (RulingsSet.load (Path.Combine(Context.repoRoot, "evals", "labelled", "rulings.json")))
 
 let private outcome (item: RulingsSet.Item) (words: string) (question: string) (asked: bool) : RulingsSet.Outcome =
     { Item = item
@@ -71,7 +71,7 @@ let tests =
               let known = Set.union (caseNames typeof<Skill>) (caseNames typeof<Ability>)
 
               let labels =
-                  Directory.GetFiles(Path.Combine(Program.repoRoot, "evals", "labelled"), "interpreter*.json")
+                  Directory.GetFiles(Path.Combine(Context.repoRoot, "evals", "labelled"), "interpreter*.json")
                   |> Array.toList
                   |> List.collect (fun path ->
                       Labelled.load path |> List.map (fun item -> Path.GetFileName path, item.Label))

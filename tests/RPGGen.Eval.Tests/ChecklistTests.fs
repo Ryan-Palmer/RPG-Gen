@@ -65,7 +65,7 @@ let frozen =
 
 /// The characters of the frozen set's stories, by name (one text per name: Visual is frozen at creation).
 let frozenCharacters () =
-    let path = Path.Combine(Program.repoRoot, "evals", "images", "dev.jsonl")
+    let path = Path.Combine(Context.repoRoot, "evals", "images", "dev.jsonl")
 
     match Images.readSet path with
     | Error error -> failwith error

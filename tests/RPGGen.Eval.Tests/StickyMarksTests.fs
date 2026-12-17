@@ -95,7 +95,7 @@ let private story (later: Page list) =
     let worlds =
         pages |> List.scan (fun before page -> Evolve.fold before page.Events) Evolve.empty |> List.tail
 
-    Metrics.stickyMarks pages worlds
+    PlotMetrics.stickyMarks pages worlds
 
 [<Tests>]
 let tests =

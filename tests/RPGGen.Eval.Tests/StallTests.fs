@@ -99,8 +99,8 @@ let tests =
                               Name = "Stranger"
                               Kind = NonPlayer }
 
-              Expect.isTrue (Metrics.substantive stranger) "a new character is substantive"
-              Expect.isFalse (Metrics.substantive time) "time is bookkeeping"
+              Expect.isTrue (PlotMetrics.substantive stranger) "a new character is substantive"
+              Expect.isFalse (PlotMetrics.substantive time) "time is bookkeeping"
               let broken = metricsOf ([ ([], loop); ([], loop); ([ stranger ], loop); ([], loop); ([], loop) ])
               Expect.equal broken.Stalls.NoNewsPages 4 "one page had news"
               Expect.isEmpty broken.Stalls.Runs "the newcomer splits the run into 1 and 2"
@@ -230,10 +230,10 @@ let tests =
 
           test "runs are split by any page that is not stuck" {
               Expect.equal
-                  (Metrics.stuckRuns
+                  (PlotMetrics.stuckRuns
                       [ Some true; Some true; Some false; Some true; None; Some true; Some true; Some true ])
                   [ 2; 1; 3 ]
                   "runs"
 
-              Expect.equal (Metrics.stuckRuns []) [] "none"
+              Expect.equal (PlotMetrics.stuckRuns []) [] "none"
           } ]

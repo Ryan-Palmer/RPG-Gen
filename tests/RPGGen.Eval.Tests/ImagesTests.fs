@@ -10,7 +10,7 @@ open RPGGen.Engine
 open RPGGen.Eval
 
 let private devSet () =
-    match Images.readSet (Path.Combine(Program.repoRoot, "evals", "images", "dev.jsonl")) with
+    match Images.readSet (Path.Combine(Context.repoRoot, "evals", "images", "dev.jsonl")) with
     | Ok stories -> stories
     | Error error -> failwith error
 

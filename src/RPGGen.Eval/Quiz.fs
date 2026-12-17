@@ -258,7 +258,7 @@ let run (root: string) (source: string) (label: string) (every: int) (withChroni
             |> Array.toList
             |> List.filter (fun line -> line.Trim() <> "")
             |> List.mapi (fun index line ->
-                Json.deserialize<Runner.SavedPage> line |> Result.mapError (sprintf "line %d: %s" (index + 1)))
+                Json.deserialize<Scorecard.SavedPage> line |> Result.mapError (sprintf "line %d: %s" (index + 1)))
             |> List.sequenceResultM
 
         match saved with

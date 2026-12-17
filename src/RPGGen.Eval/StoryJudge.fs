@@ -69,7 +69,7 @@ let readStories (folder: string) : Result<Story list, string> =
     if not (File.Exists path) then
         Error $"{path} not found: judge-story reads a story run (RPGGen.Eval run)"
     else
-        Jsonl.read<Runner.SavedPage> path
+        Jsonl.read<Scorecard.SavedPage> path
         |> Result.map (fun saved ->
             saved
             |> List.groupBy (fun line -> line.Scenario, line.Seed)

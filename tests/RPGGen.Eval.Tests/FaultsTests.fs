@@ -119,7 +119,7 @@ let tests =
           test "calibrateLines reads answers per story folder (a planted portrait is not merged with its twin)" {
               let source =
                   System.IO.File.ReadAllText(
-                      System.IO.Path.Combine(Program.repoRoot, "src", "RPGGen.Eval", "Faults.fs")
+                      System.IO.Path.Combine(Context.repoRoot, "src", "RPGGen.Eval", "Faults.fs")
                   )
 
               let body = source.Substring(source.IndexOf "let calibrateLines")

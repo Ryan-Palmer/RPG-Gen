@@ -83,7 +83,7 @@ let private story =
                   Round = Some 1 }
               page 5 "We ask the hermit about the bell." "The hermit speaks." "The hermit's eyes narrow." ] }
 
-let private doc () = Regex.Replace(File.ReadAllText(Path.Combine(Program.repoRoot, "docs", "evals.md")), @"\s+", " ")
+let private doc () = Regex.Replace(File.ReadAllText(Path.Combine(Context.repoRoot, "docs", "evals.md")), @"\s+", " ")
 
 let private reply (score: int) (odds: (string * float) list) =
     let head = $"{{\"Quote\":\"q\",\"Reason\":\"r\",\"Score\":"
@@ -171,7 +171,7 @@ let private runFolder () =
                 ({ Scenario = story.Value.Scenario
                    Seed = 1
                    Page = page }
-                : Runner.SavedPage)
+                : Scorecard.SavedPage)
             ))
 
     File.WriteAllLines(Path.Combine(folder, "pages.jsonl"), lines)

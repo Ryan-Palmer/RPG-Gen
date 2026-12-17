@@ -4,7 +4,7 @@ open System.IO
 open Expecto
 open RPGGen.Eval
 
-let private set name = MoveSet.load (Path.Combine(Program.repoRoot, "evals", "labelled", name + ".json"))
+let private set name = MoveSet.load (Path.Combine(Context.repoRoot, "evals", "labelled", name + ".json"))
 
 let private odds (pairs: (string * float) list) = Some(Map pairs)
 

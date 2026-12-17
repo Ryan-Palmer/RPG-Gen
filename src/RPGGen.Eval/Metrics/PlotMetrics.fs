@@ -1,0 +1,291 @@
+/// Plot metrics (docs/evals.md "Stalled scenes", "The DM's notebook", "Sticky DCs"): how the story moves on, and what the DM's notebook and the sticky DCs do.
+module RPGGen.Eval.PlotMetrics
+
+open System
+open System.Text.RegularExpressions
+open RPGGen.Core
+open RPGGen.Engine
+
+/// Stalled scenes (#122; docs/evals.md "Stalled scenes"), over turn pages. Counts, so stories pool by summing.
+type Stalls =
+    {
+        SamePlacePages: int // the party is where it was before the page
+        NoNewsPages: int // no substantive event
+        RepeatedPages: int // repeated share of the page's phrases at least stallRepeat
+        StuckPages: int // all three
+        Runs: int list // the length of each stall: stallLength or more consecutive stuck turn pages
+        LongestRun: int // the longest run of consecutive stuck turn pages, any length
+        /// Turn pages on which a party member failed a check or lost a contest (docs/evals.md "Failed rolls").
+        FailedPages: int
+        /// Of them, pages that left the party in the same place with no substantive event.
+        FailedUnchanged: int
+    }
+
+/// The DM's notebook over a story (#30; docs/evals.md "The DM's notebook"), from each page's `Plotted`. Counts, so
+/// stories pool by summing. All 0 in a story played with the notebook off.
+type NotebookMarks =
+    {
+        /// Pages the plot step left a notebook after.
+        PlotSteps: int
+        /// Turn pages with no notebook after them, in a story that has one somewhere (a failed step).
+        MissingPlotSteps: int
+        ScenesAnswered: int
+        /// Clock segments filled by the story's end.
+        ClockSteps: int
+        ClocksFilled: int
+        ClocksStopped: int
+        /// Turn pages whose step called for a complication (a stall nudge).
+        Complications: int
+        CluesFound: int
+        SecretsEarned: int
+        Secrets: int
+        /// Turn pages whose narration shares a 5-word run with a secret's truth not yet earned.
+        SecretLeakPages: int
+        /// The pages (by number) of those leaks, for reading by hand.
+        SecretLeaks: int list
+        /// Turn pages whose narration shares a 5-word run with a line of the Resolver's note that is not meant to be read
+        /// out: the scene question or one of its endings, an agenda, a `Meanwhile` step.
+        NoteEchoPages: int
+        /// The pages (by number) of those echoes, for reading by hand.
+        NoteEchoes: int list
+    }
+
+/// Sticky DCs over a story (#135; docs/evals.md "Sticky DCs"), over turn pages. Counts, so stories pool by summing.
+/// All 0 in a story played before #135.
+type StickyMarks =
+    {
+        /// Target questions asked: one per skill or ability check with a thing or exit here (page timing
+        /// "targetasked").
+        TargetQuestions: int
+        /// Checks tied to something here, after code's check of it (Obstacles.settle).
+        AgainstChecks: int
+        /// Of them, by what they are tied to (on the world before the page): things, exits, the place itself, and
+        /// people or creatures (who keep no DC). A tie to something no longer there on that world counts in none.
+        TiedThings: int
+        TiedWays: int
+        TiedPlaces: int
+        TiedPeople: int
+        /// DCs set by a first roll (`DcSet` events).
+        DcsSet: int
+        /// Checks that took a DC already set (page timing "dckept").
+        DcsKept: int
+        /// Of them, the checks the Interpreter had given another difficulty (page timing "dcchanged").
+        DcsChanged: int
+        /// Things whose DCs a page dropped because it changed them (`DcsForgotten` events).
+        DcsForgotten: int
+        /// Rolled checks with `against` by a member who had failed a check of that kind against that id earlier in
+        /// the story: a retry.
+        Retries: int
+    }
+
+// ---------- Stalled scenes (#122; docs/evals.md "Stalled scenes") ----------
+
+// The tests themselves live in Core (`Pacing`), shared with the DM notebook's stall nudge (#30); the names stay here.
+
+/// The smallest repeated share (phrases already used on any earlier page) for a page to count as repeated prose.
+let private stallRepeat = Pacing.stallRepeat
+
+/// The fewest consecutive stuck turn pages that make a stall.
+let private stallLength = Pacing.stallLength
+
+/// An event that moves the story on (`Pacing.substantive`).
+let substantive (event: Event) = Pacing.substantive event
+
+/// The share of a page's distinct phrases already used on any earlier page (the per-page RepetitionAcross).
+let private repeatedShare (narrations: string list) (index: int) = Pacing.repeatedShare narrations index
+
+/// Lengths of the runs of `true` in `stuck`; `None` (a round page) and `Some false` both end a run.
+let stuckRuns (stuck: bool option list) = Pacing.stuckRuns stuck
+
+/// A party member failed a check or lost a contest on the page (`Pacing.failedRoll`).
+let private failedRoll (party: CharacterId list) (page: Page) = Pacing.failedRoll party page
+
+/// A cost a page leaves on the party that is not news (`substantive`): a condition or a level of exhaustion on a party
+/// member, coins one of them lost, or a tag set on a thing (broken, soaked). Read only by `FailedStuck` (12 Dec): the
+/// stuck test and the notebook's nudge keep to `substantive`.
+let private cost (party: CharacterId list) (event: Event) =
+    match event with
+    | ConditionAdded(who, _, _) -> List.contains who party
+    | ExhaustionSet(who, level) -> level > 0 && List.contains who party
+    | GoldChanged(who, cp) -> cp < 0 && List.contains who party
+    | TagSet(Item _, _) -> true
+    | _ -> false
+
+/// Stalled scenes over `pages` (the opening first); `worlds[index]` is the state after page `index`.
+let stalls (pages: Page list) (worlds: World list) =
+    let narrations = pages |> List.map _.Narration
+
+    // Each turn page with a failed roll: did it leave the party in place with no news and no cost?
+    let failed =
+        [ for index in 1 .. pages.Length - 1 do
+              if pages[index].Round.IsNone && failedRoll worlds[index - 1].Party pages[index] then
+                  worlds[index - 1].PartyLocation = worlds[index].PartyLocation
+                  && not (pages[index].Events |> List.exists substantive)
+                  && not (pages[index].Events |> List.exists (cost worlds[index - 1].Party)) ]
+
+    // Per turn page: same place, no news, repeated prose. None for round pages (they end a run).
+    let flags =
+        [ for index in 1 .. pages.Length - 1 ->
+              if pages[index].Round.IsSome then
+                  None
+              else
+                  Some(
+                      worlds[index - 1].PartyLocation = worlds[index].PartyLocation,
+                      not (pages[index].Events |> List.exists substantive),
+                      repeatedShare narrations index >= stallRepeat
+                  ) ]
+
+    let turns = flags |> List.choose id
+    let count test = turns |> List.filter test |> List.length
+
+    let runs =
+        flags
+        |> List.map (Option.map (fun (same, quiet, repeated) -> same && quiet && repeated))
+        |> stuckRuns
+
+    { SamePlacePages = count (fun (same, _, _) -> same)
+      NoNewsPages = count (fun (_, quiet, _) -> quiet)
+      RepeatedPages = count (fun (_, _, repeated) -> repeated)
+      StuckPages = count (fun (same, quiet, repeated) -> same && quiet && repeated)
+      Runs = runs |> List.filter (fun length -> length >= stallLength)
+      LongestRun = if runs.IsEmpty then 0 else List.max runs
+      FailedPages = failed.Length
+      FailedUnchanged = failed |> List.filter id |> List.length }
+
+// ---------- The DM's notebook (#30; docs/evals.md "The DM's notebook") ----------
+
+/// The length of the word run that counts as a copy of a secret's truth.
+let private leakRun = 5
+
+/// Whether `narration` holds a run of `leakRun` words of `truth` (lower-cased, letters and apostrophes only).
+let leaks (truth: string) (narration: string) =
+    let runs (text: string) =
+        Pacing.words text |> Array.windowed leakRun |> Array.map (String.concat " ") |> Set.ofArray
+
+    not (Set.intersect (runs truth) (runs narration)).IsEmpty
+
+/// Sticky DCs over a story's turn pages (#135); `worlds[index]` is the world after page `index`.
+let stickyMarks (pages: Page list) (worlds: World list) : StickyMarks =
+    let turns = pages |> List.indexed |> List.filter (fun (index, page) -> index > 0 && page.Round.IsNone)
+
+    let timing (name: string) =
+        turns |> List.sumBy (fun (_, page) -> page.Timings.TryFind name |> Option.defaultValue 0.0 |> int)
+
+    let events (wanted: Event -> bool) =
+        turns |> List.sumBy (fun (_, page) -> page.Events |> List.filter wanted |> List.length)
+
+    // Each turn page's checks that say what they are against, with whether the roll failed (None: not rolled).
+    let against (index: int, page: Page) =
+        page.Actions
+        |> List.choose (fun action ->
+            match action.Kind with
+            | Check(_, check, _, _, Some thing) ->
+                let failed =
+                    page.Rolls
+                    |> List.tryPick (function
+                        | Checked(actor, rolled, _, _, success) when actor = action.Actor && rolled = check ->
+                            Some(not success)
+                        | _ -> None)
+
+                Some((action.Actor, thing, check), failed)
+            | _ -> None)
+
+    let checks = turns |> List.collect against
+
+    // What each tie is, on the world before its page.
+    let kinds =
+        turns
+        |> List.collect (fun (index, page) ->
+            let here = Obstacles.here worlds[index - 1]
+
+            page.Actions
+            |> List.choose (fun action ->
+                match action.Kind with
+                | Check(_, _, _, _, Some thing) ->
+                    here |> List.tryFind (fun candidate -> candidate.Id = thing) |> Option.map _.Obstacle
+                | _ -> None))
+
+    let tied (wanted: Obstacle -> bool) = kinds |> List.filter wanted |> List.length
+
+    // A retry: a rolled check whose key has already failed. The fold carries the keys failed so far.
+    let retries =
+        checks
+        |> List.fold
+            (fun (failedKeys: Set<_>, count) (key, failed) ->
+                match failed with
+                | None -> failedKeys, count
+                | Some failedNow ->
+                    (if failedNow then failedKeys.Add key else failedKeys),
+                    (if failedKeys.Contains key then count + 1 else count))
+            (Set.empty, 0)
+        |> snd
+
+    { TargetQuestions = timing "targetasked"
+      AgainstChecks = checks.Length
+      TiedThings = tied _.IsThing
+      TiedWays = tied _.IsWay
+      TiedPlaces = tied _.IsScene
+      TiedPeople = tied _.IsPerson
+      DcsSet = events _.IsDcSet
+      DcsKept = timing "dckept"
+      DcsChanged = timing "dcchanged"
+      DcsForgotten = events _.IsDcsForgotten
+      Retries = retries }
+
+/// The notebook marks over `pages` (the opening first). The notebook a page was written under is the latest one
+/// recorded before it.
+let notebookMarks (pages: Page list) : NotebookMarks =
+    // before[index]: the notebook as it stood when page `index` was written.
+    let before =
+        pages
+        |> List.scan (fun notebook page -> page.Plotted |> Option.defaultValue notebook) DmNotebook.Empty
+
+    let final = List.last before
+    let plotted = pages |> List.choose _.Plotted
+    let turns = pages |> List.filter (fun page -> page.Number > 0 && page.Round.IsNone)
+    let notes = turns |> List.choose _.Plotted |> List.map _.Pending
+
+    let leakPages =
+        [ for index, page in List.indexed pages do
+              if page.Number > 0 && page.Round.IsNone then
+                  let hidden = before[index].Secrets |> List.filter (Notebook.earned >> not)
+
+                  if hidden |> List.exists (fun secret -> leaks secret.Truth page.Narration) then
+                      page.Number ]
+
+    // The lines of the Resolver's note that are the DM's own: what the page must not read out.
+    let ownLines (notebook: DmNotebook) =
+        [ match notebook.Scene with
+          | Some scene ->
+              yield scene.Question
+              yield! scene.Endings
+          | None -> ()
+          yield! notebook.Agendas.Values
+          for note in notebook.Pending do
+              match note with
+              | Meanwhile step -> yield step
+              | Complication _
+              | SceneOver _ -> () ]
+
+    let echoPages =
+        [ for index, page in List.indexed pages do
+              if page.Number > 0 && page.Round.IsNone then
+                  if ownLines before[index] |> List.exists (fun line -> leaks line page.Narration) then
+                      page.Number ]
+
+    { PlotSteps = plotted.Length
+      MissingPlotSteps = if plotted.IsEmpty then 0 else turns |> List.filter _.Plotted.IsNone |> List.length
+      ScenesAnswered = notes |> List.filter (List.exists _.IsSceneOver) |> List.length
+      ClockSteps = final.Clocks |> List.sumBy _.Filled
+      ClocksFilled = final.Clocks |> List.filter (fun clock -> clock.Filled >= clock.Steps.Length) |> List.length
+      ClocksStopped = final.Clocks |> List.filter _.Stopped |> List.length
+      Complications = notes |> List.filter (List.exists _.IsComplication) |> List.length
+      CluesFound =
+        final.Secrets
+        |> List.sumBy (fun secret -> secret.Clues |> List.filter _.FoundOn.IsSome |> List.length)
+      SecretsEarned = final.Secrets |> List.filter Notebook.earned |> List.length
+      Secrets = final.Secrets.Length
+      SecretLeakPages = leakPages.Length
+      SecretLeaks = leakPages
+      NoteEchoPages = echoPages.Length
+      NoteEchoes = echoPages }

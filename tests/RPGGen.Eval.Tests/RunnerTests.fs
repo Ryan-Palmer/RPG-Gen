@@ -208,7 +208,7 @@ let tests =
 
           test "every combat scenario's setup is accepted and leaves foes at the party's place (#105)" {
               let scenarios =
-                  Runner.loadScenarios (System.IO.Path.Combine(Program.repoRoot, "evals", "scenarios", "combat"))
+                  Runner.loadScenarios (System.IO.Path.Combine(Context.repoRoot, "evals", "scenarios", "combat"))
 
               Expect.isNonEmpty scenarios "the combat folder has scenarios"
 
@@ -266,13 +266,13 @@ let tests =
           test "the dev and heldout scenarios have no setup" {
               for set in [ "dev"; "heldout" ] do
                   for scenario in
-                      Runner.loadScenarios (System.IO.Path.Combine(Program.repoRoot, "evals", "scenarios", set)) do
+                      Runner.loadScenarios (System.IO.Path.Combine(Context.repoRoot, "evals", "scenarios", set)) do
                       Expect.isEmpty scenario.Setup scenario.Name
           }
 
           test "the passive set: one scenario per opening, played by the passive bot for 15 turns, no setup" {
               let scenarios =
-                  Runner.loadScenarios (System.IO.Path.Combine(Program.repoRoot, "evals", "scenarios", "passive"))
+                  Runner.loadScenarios (System.IO.Path.Combine(Context.repoRoot, "evals", "scenarios", "passive"))
 
               Expect.equal
                   (scenarios |> List.map _.Opening |> List.sort)
@@ -316,7 +316,7 @@ let tests =
                   )
 
                   let output = Path.Combine(folder, "rescore.json")
-                  Expect.equal (Runner.rescore folder output) 0 "rescored"
+                  Expect.equal (RescoreCommand.story folder output) 0 "rescored"
                   use doc = JsonDocument.Parse(File.ReadAllText output)
                   let overall = doc.RootElement.GetProperty "Overall"
                   Expect.equal (overall.GetProperty("Stories").GetInt32()) 2 "both stories"

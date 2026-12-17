@@ -56,7 +56,7 @@ let tests =
               let candidate = run root "new" [ 0.9; 0.9; 0.9 ]
 
               let code, out, _ =
-                  Capture.output (fun () -> Images.compare Program.repoRoot $"{first},{second}" candidate None)
+                  Capture.output (fun () -> Images.compare Context.repoRoot $"{first},{second}" candidate None)
 
               Expect.equal code 0 "exit 0"
 
@@ -72,7 +72,7 @@ let tests =
               let root = Capture.tempFolder "images-compare"
               let first = run root "base-a" [ 0.9; 0.9; 0.9 ]
               let candidate = run root "new" [ 0.9; 0.1; 0.9 ]
-              let code, out, _ = Capture.output (fun () -> Images.compare Program.repoRoot first candidate None)
+              let code, out, _ = Capture.output (fun () -> Images.compare Context.repoRoot first candidate None)
               Expect.equal code 0 "exit 0"
 
               Expect.equal
@@ -89,7 +89,7 @@ let tests =
               let empty = Path.Combine(root, "empty")
               Directory.CreateDirectory empty |> ignore
               File.WriteAllText(Images.judgedFile empty None, "")
-              let code, _, error = Capture.output (fun () -> Images.compare Program.repoRoot first empty None)
+              let code, _, error = Capture.output (fun () -> Images.compare Context.repoRoot first empty None)
               Expect.equal code 2 "exit 2"
               Expect.stringContains error "a run has no judged answers" "says why"
           }

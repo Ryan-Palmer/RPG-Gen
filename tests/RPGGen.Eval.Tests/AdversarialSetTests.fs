@@ -8,7 +8,7 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Eval
 
-let private labelled name = Path.Combine(Program.repoRoot, "evals", "labelled", name + ".json")
+let private labelled name = Path.Combine(Context.repoRoot, "evals", "labelled", name + ".json")
 
 /// Every item's `kind` field (the loaders ignore it).
 let private kindsOf name =
@@ -19,7 +19,7 @@ let private kindsOf name =
 
 /// Every input in the other labelled files (Interpreter and fight orders; the Resolver's sets have no inputs).
 let private otherInputs (except: string) =
-    Directory.GetFiles(Path.Combine(Program.repoRoot, "evals", "labelled"), "*.json")
+    Directory.GetFiles(Path.Combine(Context.repoRoot, "evals", "labelled"), "*.json")
     |> Array.filter (fun path -> Path.GetFileNameWithoutExtension path <> except)
     |> Array.collect (fun path ->
         use doc = JsonDocument.Parse(File.ReadAllText path)

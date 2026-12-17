@@ -8,7 +8,7 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Eval
 
-let private labelled name = Path.Combine(Program.repoRoot, "evals", "labelled", name + ".json")
+let private labelled name = Path.Combine(Context.repoRoot, "evals", "labelled", name + ".json")
 let private id = CharacterId
 
 let private act actor intent kind : PlannedAction =

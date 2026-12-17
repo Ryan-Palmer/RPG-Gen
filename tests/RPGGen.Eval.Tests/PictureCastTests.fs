@@ -9,10 +9,10 @@ open RPGGen.Engine
 open RPGGen.Eval
 
 let private items =
-    lazy (PictureCast.load (Path.Combine(Program.repoRoot, "evals", "labelled", "cast.json")))
+    lazy (PictureCast.load (Path.Combine(Context.repoRoot, "evals", "labelled", "cast.json")))
 
 let private stories =
-    lazy (PictureCast.stories Program.repoRoot items.Value |> Result.defaultWith failwith)
+    lazy (PictureCast.stories Context.repoRoot items.Value |> Result.defaultWith failwith)
 
 let private caseOf (item: PictureCast.Item) = PictureCast.case stories.Value item |> Result.defaultWith failwith
 
@@ -96,9 +96,9 @@ let tests =
 
           testTask "the confirmation set (blind labels) loads, and the name match scores 88 of 99 on it" {
               let confirm =
-                  PictureCast.load (Path.Combine(Program.repoRoot, "evals", "labelled", "cast-confirm.json"))
+                  PictureCast.load (Path.Combine(Context.repoRoot, "evals", "labelled", "cast-confirm.json"))
 
-              let confirmStories = PictureCast.stories Program.repoRoot confirm |> Result.defaultWith failwith
+              let confirmStories = PictureCast.stories Context.repoRoot confirm |> Result.defaultWith failwith
 
               Expect.isEmpty (confirm |> List.collect (PictureCast.problems confirmStories)) "problems"
               Expect.hasLength confirm 99 "items"

@@ -75,7 +75,7 @@ let tests =
     testList
         "notebook marks"
         [ test "a story played with the notebook off scores nothing" {
-              let marks = Metrics.notebookMarks [ opening None; page 1 "A quiet page." None ]
+              let marks = PlotMetrics.notebookMarks [ opening None; page 1 "A quiet page." None ]
 
               Expect.equal
                   marks
@@ -118,7 +118,7 @@ let tests =
                     { page 4 "Steel rings." (Some after3) with
                         Round = Some 1 } ]
 
-              let marks = Metrics.notebookMarks pages
+              let marks = PlotMetrics.notebookMarks pages
               Expect.equal marks.PlotSteps 4 "the opening, pages 1 and 3, and the round page"
               Expect.equal marks.MissingPlotSteps 1 "page 2"
               Expect.equal marks.ScenesAnswered 1 "on page 3 (the round page's copy is not counted again)"
@@ -145,10 +145,14 @@ let tests =
                     { page 4 told (Some notebook) with
                         Round = Some 1 } ]
 
-              let marks = Metrics.notebookMarks pages
+              let marks = PlotMetrics.notebookMarks pages
               Expect.equal marks.SecretLeaks [ 1 ] "page 1 only: page 3 is after the secret was earned"
-              Expect.isTrue (Metrics.leaks truth "TAM sank the ferry, himself, for the money") "case and punctuation"
-              Expect.isFalse (Metrics.leaks truth "Tam sank a ferry once") "four words are not a copy"
+
+              Expect.isTrue
+                  (PlotMetrics.leaks truth "TAM sank the ferry, himself, for the money")
+                  "case and punctuation"
+
+              Expect.isFalse (PlotMetrics.leaks truth "Tam sank a ferry once") "four words are not a copy"
           }
 
           test "the DM's own lines read out on a page are echoes; a complication and a clue are not" {
@@ -169,7 +173,7 @@ let tests =
                     { page 6 "Why did the ferry sink? Steel rings." (Some noted) with
                         Round = Some 1 } ]
 
-              let marks = Metrics.notebookMarks pages
+              let marks = PlotMetrics.notebookMarks pages
 
               Expect.equal
                   marks.NoteEchoes

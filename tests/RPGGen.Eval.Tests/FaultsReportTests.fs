@@ -128,7 +128,7 @@ let tests =
           }
 
           test "the frozen set reads; every planted portrait's twin is in it" {
-              let faults = readSet (setFile Program.repoRoot) |> Result.defaultWith failwith
+              let faults = readSet (setFile Context.repoRoot) |> Result.defaultWith failwith
               let stories = faults.Portraits |> List.map _.Story |> Set.ofList
 
               for portrait in faults.Portraits do

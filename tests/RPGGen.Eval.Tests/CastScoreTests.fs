@@ -8,7 +8,7 @@ open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
 
-let private labelled name = Path.Combine(Program.repoRoot, "evals", "labelled", name + ".json")
+let private labelled name = Path.Combine(Context.repoRoot, "evals", "labelled", name + ".json")
 
 let private cast actor spell targets : PlannedAction =
     { Actor = actor

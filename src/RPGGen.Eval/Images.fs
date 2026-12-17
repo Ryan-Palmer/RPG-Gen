@@ -32,7 +32,7 @@ let manifestFile = "images-run.json"
 
 /// A frozen set file (lines of a run's pages.jsonl) -> (scenario, seed, pages in order), by scenario name.
 let readSet (path: string) =
-    Jsonl.read<Runner.SavedPage> path
+    Jsonl.read<Scorecard.SavedPage> path
     |> Result.map (fun lines ->
         lines
         |> List.groupBy (fun line -> line.Scenario, line.Seed)
