@@ -163,7 +163,7 @@ let run
             // Stop with a clear error if LM Studio reloaded the model with other settings since the last item.
             do! ModelGuard.ensure verify $"before item (repeat {repeat}): {item.Input}"
             let world = Fixtures.world item.Fixture
-            let slice = Prompts.stateSlice world []
+            let slice = Slice.stateSlice world []
             let stopwatch = Diagnostics.Stopwatch.StartNew()
 
             // The actions, their rolls and the score; an error for a failed call, or anything thrown on the way.
@@ -257,7 +257,7 @@ let recheck (world: World) (input: string) (actions: PlannedAction list) =
     Spellcasting.refuseUnknown world input actions
     |> Spellcasting.refuseMismatch world input
     |> Jumps.refuseBeyond world input
-    |> Targets.refuseAbsent world (Prompts.stateSlice world []) input
+    |> Targets.refuseAbsent world (Slice.stateSlice world []) input
     |> List.map (fun action ->
         if action.Kind.IsImpossible || Objects.mayCue input then
             action

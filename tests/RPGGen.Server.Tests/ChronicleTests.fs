@@ -110,28 +110,28 @@ let tests =
     testList
         "rolling chronicle (#29)"
         [ test "an entry is due once eight pages have been written since the last one" {
-              Expect.isFalse (Prompts.chronicleDue []) "no pages"
-              Expect.isFalse (Prompts.chronicleDue (pages 7)) "the opening to page 6"
-              Expect.isTrue (Prompts.chronicleDue (pages 8)) "the opening to page 7"
-              Expect.isFalse (Prompts.chronicleDue (pages 15 |> chronicled 7 0)) "seven since page 7"
-              Expect.isTrue (Prompts.chronicleDue (pages 16 |> chronicled 7 0)) "eight since page 7"
-              Expect.isTrue (Prompts.chronicleDue (pages 40)) "an old story with none: due at once"
+              Expect.isFalse (TablePrompts.chronicleDue []) "no pages"
+              Expect.isFalse (TablePrompts.chronicleDue (pages 7)) "the opening to page 6"
+              Expect.isTrue (TablePrompts.chronicleDue (pages 8)) "the opening to page 7"
+              Expect.isFalse (TablePrompts.chronicleDue (pages 15 |> chronicled 7 0)) "seven since page 7"
+              Expect.isTrue (TablePrompts.chronicleDue (pages 16 |> chronicled 7 0)) "eight since page 7"
+              Expect.isTrue (TablePrompts.chronicleDue (pages 40)) "an old story with none: due at once"
           }
 
           test "with no entry the story so far is one line per page, as before" {
               Expect.equal
-                  (Prompts.storySoFar (pages 3))
+                  (Slice.storySoFar (pages 3))
                   [ ""; "STORY SO FAR (one line per page):"; "0. summary 0"; "1. summary 1"; "2. summary 2" ]
                   "unchanged"
 
-              Expect.isEmpty (Prompts.storySoFar []) "nothing before the opening"
+              Expect.isEmpty (Slice.storySoFar []) "nothing before the opening"
           }
 
           test "with an entry: the whole story in short to its page, then one line per page since" {
               let story = pages 11 |> chronicled 3 0 |> chronicled 7 4
 
               Expect.equal
-                  (Prompts.storySoFar story)
+                  (Slice.storySoFar story)
                   [ ""
                     "STORY SO FAR (pages 0 to 7, in short):"
                     "the story to page 7"
@@ -143,19 +143,19 @@ let tests =
                   "the latest entry"
 
               Expect.equal
-                  (Prompts.storySoFar (pages 8 |> chronicled 7 0))
+                  (Slice.storySoFar (pages 8 |> chronicled 7 0))
                   [ ""; "STORY SO FAR (pages 0 to 7, in short):"; "the story to page 7" ]
                   "nothing since"
 
               Expect.stringContains
-                  (Prompts.stateSlice (Evolve.ofPages story) story)
+                  (Slice.stateSlice (Evolve.ofPages story) story)
                   "STORY SO FAR (pages 0 to 7, in short):"
                   "in the slice"
           }
 
           test "the chronicler reads the last entry and the pages since, the newest in full, never the beat" {
               let story = pages 20 |> chronicled 1 0
-              let prompt = Prompts.chronicleUser "The Silver Compass" [ "Mira"; "Bram" ] story
+              let prompt = TablePrompts.chronicleUser "The Silver Compass" [ "Mira"; "Bram" ] story
 
               Expect.stringContains prompt "STORY: The Silver Compass" "title"
               Expect.stringContains prompt "THE PARTY: Mira, Bram" "party"
@@ -168,7 +168,7 @@ let tests =
               Expect.stringContains prompt "the words of page 19" "the last page"
               Expect.isFalse (prompt.Contains "secret beat") "never the beat"
 
-              let first = Prompts.chronicleUser "T" [] (pages 8)
+              let first = TablePrompts.chronicleUser "T" [] (pages 8)
               Expect.stringContains first "The opening: summary 0\nthe words of page 0" "the opening, in full"
               Expect.isFalse (first.Contains "THE CHRONICLE SO FAR") "no earlier entry"
           }
@@ -181,7 +181,7 @@ let tests =
               let story = pages 16 |> chronicled 7 0
 
               Expect.equal
-                  (Prompts.tidyChronicle story reply)
+                  (TablePrompts.tidyChronicle story reply)
                   (Ok
                       { From = 8
                         ThesePages = "They met Tam. Then rain."
@@ -189,17 +189,17 @@ let tests =
                   "tidied"
 
               Expect.equal
-                  (Prompts.tidyChronicle (pages 8) reply |> Result.map _.From)
+                  (TablePrompts.tidyChronicle (pages 8) reply |> Result.map _.From)
                   (Ok 0)
                   "the first covers the opening"
 
-              Expect.isError (Prompts.tidyChronicle story { reply with WholeStory = " " }) "empty"
+              Expect.isError (TablePrompts.tidyChronicle story { reply with WholeStory = " " }) "empty"
 
               let long = String.replicate 300 "The party walks on. "
-              let cut = Prompts.tidyChronicle story { reply with ThesePages = long } |> Result.map _.ThesePages
+              let cut = TablePrompts.tidyChronicle story { reply with ThesePages = long } |> Result.map _.ThesePages
 
               Expect.isTrue
-                  (cut |> Result.exists (fun text -> text.Length <= Prompts.maxThesePages && text.EndsWith "."))
+                  (cut |> Result.exists (fun text -> text.Length <= TablePrompts.maxThesePages && text.EndsWith "."))
                   "the pages' account is cut at a sentence"
           }
 
@@ -210,7 +210,7 @@ let tests =
 
               Expect.equal reply.WholeStory.Length 1990 "the issue's case: longer than the book keeps"
               let story = pages 16 |> chronicled 7 0
-              Expect.isError (Prompts.tidyChronicle story reply) "refused, not stored without the key"
+              Expect.isError (TablePrompts.tidyChronicle story reply) "refused, not stored without the key"
 
               // Spaces are collapsed before the length is checked: a story the book can keep is kept whole.
               let spaced =
@@ -218,11 +218,11 @@ let tests =
                       WholeStory = String.replicate 70 "The party walked on.   \n" + "Mira found the key." }
 
               Expect.equal
-                  (Prompts.tidyChronicle story spaced |> Result.map _.WholeStory)
+                  (TablePrompts.tidyChronicle story spaced |> Result.map _.WholeStory)
                   (Ok(String.replicate 70 "The party walked on. " + "Mira found the key."))
                   "fits once tidied"
 
-              Expect.isOk (Prompts.tidyChronicle story FakeEngine.chronicle) "the fake chronicler's entry fits"
+              Expect.isOk (TablePrompts.tidyChronicle story FakeEngine.chronicle) "the fake chronicler's entry fits"
           }
 
           testProperty "whatever the chronicler writes, every page is in the slice that follows (#152)"
@@ -235,7 +235,7 @@ let tests =
                       String.replicate (1 + words.Get * 13 % 400) "walked " + "and found the key on the last page." }
 
               let after =
-                  match Prompts.tidyChronicle story reply with
+                  match TablePrompts.tidyChronicle story reply with
                   | Ok chronicle ->
                       Expect.stringContains chronicle.WholeStory "found the key on the last page." "kept whole"
 
@@ -244,10 +244,10 @@ let tests =
                           if index = story.Length - 1 then { one with Chronicle = Some chronicle } else one)
                   | Error _ -> story
 
-              let lines = Prompts.storySoFar after
+              let lines = Slice.storySoFar after
 
               let told =
-                  Prompts.latestChronicle after |> Option.map (fun (one, _) -> one.Number) |> Option.defaultValue -1
+                  Slice.latestChronicle after |> Option.map (fun (one, _) -> one.Number) |> Option.defaultValue -1
 
               for one in after do
                   if one.Number > told then

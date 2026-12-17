@@ -43,10 +43,10 @@ type Backend =
         /// prompt (Questions.prompt: the players' view only). The route settles and stores it (Ask.settle,
         /// Store.appendAside); no time passes.
         Ask: string -> string -> CancellationToken -> Task<Result<Schema.TableAnswer, string>>
-        /// A new world and party for the wizard's form from the world roller's prompt (#42: Prompts.rollWorldUser over the
+        /// A new world and party for the wizard's form from the world roller's prompt (#42: TablePrompts.rollWorldUser over the
         /// reader's line). Never stored; Core checks it like any written world.
         RollWorld: string -> CancellationToken -> Task<Result<Creation.WorldChoice, string>>
-        /// The chronicler's answer (#29) to its prompt (Prompts.chronicleUser: what the players have read). The server
+        /// The chronicler's answer (#29) to its prompt (TablePrompts.chronicleUser: what the players have read). The server
         /// asks after a stored page when an entry is due (Chronicles.record) and stores it (Store.appendChronicle).
         Chronicle: string -> CancellationToken -> Task<Result<Schema.ChronicleReply, string>>
     }

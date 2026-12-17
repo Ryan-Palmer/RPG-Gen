@@ -348,7 +348,7 @@ type Suggestions =
 let suggestions = forType<Suggestions> Ids.Empty
 
 /// A title for a chapter that has just begun (#113). One named field, so the grammar asks for exactly one string; the
-/// words are checked in code (Prompts.tidyChapterTitle), not by the grammar.
+/// words are checked in code (TablePrompts.tidyChapterTitle), not by the grammar.
 type ChapterTitle = { Title: string }
 
 /// The chapter titler's schema.
@@ -358,7 +358,7 @@ let chapterTitle = forType<ChapterTitle> Ids.Empty
 let newPlace = forType<PartyMove.Sketch> Ids.Empty
 
 /// The chronicler's answer (#29): the new pages' account first, then the whole story with them folded in (field order
-/// is the writing order). Lengths are checked in code (Prompts.tidyChronicle), not by the grammar: a grammar cap
+/// is the writing order). Lengths are checked in code (TablePrompts.tidyChronicle), not by the grammar: a grammar cap
 /// (maxLength) would close the string mid-sentence and lose the newest pages just as a cut would (#152).
 type ChronicleReply =
     { ThesePages: string

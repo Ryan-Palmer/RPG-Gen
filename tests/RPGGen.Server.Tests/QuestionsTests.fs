@@ -332,11 +332,11 @@ let tests =
               let prompt = Questions.prompt Fixture.story "  how far is the tower? "
               Expect.stringContains prompt "THE PLAYER ASKS: how far is the tower?" "the question, trimmed"
               Expect.stringEnds prompt "Your answer as the DM." "the ask last"
-              Expect.stringContains Prompts.asker "Never decide secrets" "the asker keeps secrets undecided"
+              Expect.stringContains TablePrompts.asker "Never decide secrets" "the asker keeps secrets undecided"
           }
 
           test "a long answer is cut on a word" {
-              let tidy = Prompts.tidyAnswer (String.replicate 200 "word ")
-              Expect.isLessThanOrEqual tidy.Length (Prompts.maxAnswer + 1) "capped"
+              let tidy = TablePrompts.tidyAnswer (String.replicate 200 "word ")
+              Expect.isLessThanOrEqual tidy.Length (TablePrompts.maxAnswer + 1) "capped"
               Expect.stringEnds tidy "…" "marked"
           } ]

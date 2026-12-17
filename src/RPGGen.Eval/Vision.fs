@@ -118,7 +118,7 @@ let answerFromOdds (kind: Kind) (orders: Map<string, float> option list) =
 
 let private characterId (character: Character) = Id.character character.Id
 
-let private yesNo (texts: string list -> string) = Prompts.yesNoOrders |> List.map texts
+let private yesNo (texts: string list -> string) = QuestionPrompts.yesNoOrders |> List.map texts
 
 /// Is a Shown question about this attribute asked on this kind of image? Portrait-only attributes (small and facial
 /// details, docs/evals.md "Portrait-only attributes") are not asked on pages.
@@ -157,7 +157,7 @@ let private shownOf
           Attribute = Some attribute
           Control = control
           Kind = Shown
-          Asked = yesNo (Prompts.shownQuestion character.Name others page.IsNone attribute)
+          Asked = yesNo (EvalPrompts.shownQuestion character.Name others page.IsNone attribute)
           Answers = [ "YES"; "NO" ] })
 
 let private presentOf
@@ -177,7 +177,7 @@ let private presentOf
       Attribute = None
       Control = control
       Kind = Present
-      Asked = yesNo (Prompts.presentQuestion character.Name (Illustrate.looks character))
+      Asked = yesNo (EvalPrompts.presentQuestion character.Name (Illustrate.looks character))
       Answers = [ "YES"; "NO" ] }
 
 let private figuresOf (scenario: string) (story: string) (image: string) (page: int) =
@@ -190,8 +190,8 @@ let private figuresOf (scenario: string) (story: string) (image: string) (page: 
       Attribute = None
       Control = false
       Kind = Figures
-      Asked = [ Prompts.figuresQuestion ]
-      Answers = Prompts.figureDigits }
+      Asked = [ EvalPrompts.figuresQuestion ]
+      Answers = EvalPrompts.figureDigits }
 
 /// A name without numbers, case or extra spaces ("Grey Wolf 2" = "grey wolf").
 let private plainName (name: string) =
@@ -300,7 +300,7 @@ let ask
                             http
                             settings
                             "vision"
-                            Prompts.visionRule
+                            EvalPrompts.visionRule
                             [ png ]
                             text
                             question.Answers

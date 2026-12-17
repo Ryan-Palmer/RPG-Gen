@@ -68,7 +68,7 @@ let tests =
               Expect.equal views.Head.Who "Mira, Bram" "a shared roll names everyone"
               Expect.isFalse (views |> List.exists (fun view -> view.Outcome = "refused")) "nothing reads as refused"
 
-              let lines = Prompts.rolls world rolls
+              let lines = Slice.rolls world rolls
 
               Expect.stringContains
                   lines

@@ -255,7 +255,7 @@ let ofPage (before: World) (page: Page) (calls: Call list) : PageScreen =
     let name id = after.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
 
     let dice =
-        (Prompts.rolls after page.Rolls).Split('\n')
+        (Slice.rolls after page.Rolls).Split('\n')
         |> Array.map (fun line -> line.TrimStart('-', ' '))
         |> Array.filter (fun line -> line <> "")
         |> Array.toList

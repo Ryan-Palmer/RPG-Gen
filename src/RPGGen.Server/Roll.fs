@@ -61,7 +61,7 @@ let roll (backend: Backend.Backend) (pictures: Pictures.Engraver) : HttpHandler 
                 try
                     do! (Pictures.settled pictures).WaitAsync(ctx.RequestAborted)
 
-                    match! backend.RollWorld (Prompts.rollWorldUser line) ctx.RequestAborted with
+                    match! backend.RollWorld (TablePrompts.rollWorldUser line) ctx.RequestAborted with
                     | Ok world -> return! json (reply world) next ctx
                     | Error error -> return! problem 502 (Failures.ofError "no world was rolled" error) next ctx
                 with

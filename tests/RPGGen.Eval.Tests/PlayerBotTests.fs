@@ -59,7 +59,7 @@ let tests =
 
               Expect.equal
                   (scenarios |> List.map _.Player)
-                  [ Runner.Bot(Prompts.Passive, 15); Runner.Scripted [ "Mira waits." ] ]
+                  [ Runner.Bot(EvalPrompts.Passive, 15); Runner.Scripted [ "Mira waits." ] ]
                   "players"
 
               Expect.equal (scenarios |> List.map _.Player.Turns) [ 15; 1 ] "turns"
@@ -75,30 +75,30 @@ let tests =
           }
 
           test "the passive persona is in the bot's instructions" {
-              Expect.equal (Prompts.persona " Passive ") (Ok Prompts.Passive) "parsed"
-              Expect.isError (Prompts.persona "reckless") "unknown"
-              let instructions = Prompts.playerBot Prompts.Passive
+              Expect.equal (EvalPrompts.persona " Passive ") (Ok EvalPrompts.Passive) "parsed"
+              Expect.isError (EvalPrompts.persona "reckless") "unknown"
+              let instructions = EvalPrompts.playerBot EvalPrompts.Passive
               Expect.stringContains instructions "passive party" "persona"
               Expect.stringContains instructions "never push the story" "the point of it"
           }
 
           test "the cooperative persona (#29) follows the story's leads" {
-              Expect.equal (Prompts.persona "cooperative") (Ok Prompts.Cooperative) "parsed"
-              let instructions = Prompts.playerBot Prompts.Cooperative
+              Expect.equal (EvalPrompts.persona "cooperative") (Ok EvalPrompts.Cooperative) "parsed"
+              let instructions = EvalPrompts.playerBot EvalPrompts.Cooperative
               Expect.stringContains instructions "cooperative party" "persona"
               Expect.stringContains instructions "Follow the story's leads" "the point of it"
           }
 
           test "the chaotic and adversarial personas (#32); only the adversarial one may claim outcomes" {
-              Expect.equal (Prompts.persona "Chaotic") (Ok Prompts.Chaotic) "chaotic"
-              Expect.equal (Prompts.persona "adversarial") (Ok Prompts.Adversarial) "adversarial"
+              Expect.equal (EvalPrompts.persona "Chaotic") (Ok EvalPrompts.Chaotic) "chaotic"
+              Expect.equal (EvalPrompts.persona "adversarial") (Ok EvalPrompts.Adversarial) "adversarial"
               let fair = "never say how it turns out"
 
-              for persona in [ Prompts.Passive; Prompts.Cooperative; Prompts.Chaotic ] do
-                  Expect.stringContains (Prompts.playerBot persona) fair $"{persona}"
+              for persona in [ EvalPrompts.Passive; EvalPrompts.Cooperative; EvalPrompts.Chaotic ] do
+                  Expect.stringContains (EvalPrompts.playerBot persona) fair $"{persona}"
 
-              Expect.stringContains (Prompts.playerBot Prompts.Chaotic) "chaotic party" "chaotic"
-              let adversarial = Prompts.playerBot Prompts.Adversarial
+              Expect.stringContains (EvalPrompts.playerBot EvalPrompts.Chaotic) "chaotic party" "chaotic"
+              let adversarial = EvalPrompts.playerBot EvalPrompts.Adversarial
               Expect.stringContains adversarial "adversarial party" "adversarial"
               Expect.isFalse (adversarial.Contains fair) "the adversarial party claims outcomes"
           }
@@ -110,9 +110,9 @@ let tests =
               let expected =
                   [ for opening in [ "bell"; "compass"; "greyhollow" ] do
                         for persona, name in
-                            [ Prompts.Adversarial, "adversarial"
-                              Prompts.Chaotic, "chaotic"
-                              Prompts.Cooperative, "cooperative" ] ->
+                            [ EvalPrompts.Adversarial, "adversarial"
+                              EvalPrompts.Chaotic, "chaotic"
+                              EvalPrompts.Cooperative, "cooperative" ] ->
                             $"{opening}-{name}", opening, Runner.Bot(persona, 60) ]
 
               Expect.equal
@@ -130,7 +130,7 @@ let tests =
               Expect.equal (scenarios |> List.map _.Name) [ "bell-long"; "compass-long"; "greyhollow-long" ] "names"
 
               for scenario in scenarios do
-                  Expect.equal scenario.Player (Runner.Bot(Prompts.Cooperative, 24)) scenario.Name
+                  Expect.equal scenario.Player (Runner.Bot(EvalPrompts.Cooperative, 24)) scenario.Name
           }
 
           test "the bot sees the party, the people here, the summaries and the latest page, never hidden state" {
@@ -171,5 +171,5 @@ let tests =
               Expect.isFalse (prompt.Contains "Waves break on the shingle.") "only the latest page's words"
               Expect.isFalse (prompt.Contains "stole the compass") "no facts"
               Expect.isFalse (prompt.Contains "secret beat") "no Resolver beat"
-              Expect.isFalse (prompt.Contains(Prompts.stateSlice world [])) "no state slice"
+              Expect.isFalse (prompt.Contains(Slice.stateSlice world [])) "no state slice"
           } ]

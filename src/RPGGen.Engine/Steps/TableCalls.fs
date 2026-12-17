@@ -10,7 +10,7 @@ open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine.Shared
 
-/// Three moves for a hesitating reader (#43). `prompt` is Prompts.suggestUser over the players' view only. Never part
+/// Three moves for a hesitating reader (#43). `prompt` is TablePrompts.suggestUser over the players' view only. Never part
 /// of a turn: nothing is stored or logged as a page, and the call is not queued in `engine.Calls` (turn timings).
 let suggest (engine: Engine) (prompt: string) (ct: CancellationToken) =
     task {
@@ -21,15 +21,15 @@ let suggest (engine: Engine) (prompt: string) (ct: CancellationToken) =
             result
             |> Result.map (fun (moves: Schema.Suggestions) ->
                 { moves with
-                    Bold = Prompts.tidyMove moves.Bold
-                    Careful = Prompts.tidyMove moves.Careful
-                    Strange = Prompts.tidyMove moves.Strange })
+                    Bold = TablePrompts.tidyMove moves.Bold
+                    Careful = TablePrompts.tidyMove moves.Careful
+                    Strange = TablePrompts.tidyMove moves.Strange })
             // The first line is for the reader; the page shows no chips on any failure anyway.
             |> Result.mapError firstLine
     }
 
-/// A title for a chapter that has just begun (#113). `prompt` is Prompts.chapterTitleUser over the players' view only.
-/// Returns the model's words as written (the caller tidies and checks them: Prompts.tidyChapterTitle); never part of a
+/// A title for a chapter that has just begun (#113). `prompt` is TablePrompts.chapterTitleUser over the players' view only.
+/// Returns the model's words as written (the caller tidies and checks them: TablePrompts.tidyChapterTitle); never part of a
 /// turn, and the call is not queued in `engine.Calls`.
 let titleChapter (engine: Engine) (prompt: string) (ct: CancellationToken) =
     task {
@@ -39,8 +39,8 @@ let titleChapter (engine: Engine) (prompt: string) (ct: CancellationToken) =
         return result |> Result.map (fun (reply: Schema.ChapterTitle) -> reply.Title) |> Result.mapError firstLine
     }
 
-/// The chronicler's answer to `prompt` (Prompts.chronicleUser, #29), as written; the caller tidies it
-/// (Prompts.tidyChronicle). Never part of a turn, and the call is not queued in `engine.Calls`.
+/// The chronicler's answer to `prompt` (TablePrompts.chronicleUser, #29), as written; the caller tidies it
+/// (TablePrompts.tidyChronicle). Never part of a turn, and the call is not queued in `engine.Calls`.
 let chronicle (engine: Engine) (prompt: string) (ct: CancellationToken) =
     task {
         use span = Telemetry.span "chronicle"
@@ -56,7 +56,7 @@ let chronicle (engine: Engine) (prompt: string) (ct: CancellationToken) =
     }
 
 /// The chronicle entry for the story told on `pages` (#29), written by `write` (`chronicle` or a fake): None when none
-/// is due (Prompts.chronicleDue), else the entry or why there is none (then it is due again after the next page).
+/// is due (TablePrompts.chronicleDue), else the entry or why there is none (then it is due again after the next page).
 let chronicleEntry
     (write: string -> CancellationToken -> Threading.Tasks.Task<Result<Schema.ChronicleReply, string>>)
     (title: string)
@@ -64,16 +64,16 @@ let chronicleEntry
     (ct: CancellationToken)
     =
     task {
-        if not (Prompts.chronicleDue pages) then
+        if not (TablePrompts.chronicleDue pages) then
             return None
         else
             let world = Evolve.ofPages pages
             let party = world.Party |> List.choose (fun id -> World.tryCharacter id world) |> List.map _.Name
-            let! reply = write (Prompts.chronicleUser title party pages) ct
-            return Some(reply |> Result.bind (Prompts.tidyChronicle pages))
+            let! reply = write (TablePrompts.chronicleUser title party pages) ct
+            return Some(reply |> Result.bind (TablePrompts.tidyChronicle pages))
     }
 
-/// A new world and party from one line the reader wrote (#42): `prompt` is Prompts.rollWorldUser. The answer only
+/// A new world and party from one line the reader wrote (#42): `prompt` is TablePrompts.rollWorldUser. The answer only
 /// fills the wizard's form: Core checks it (Creation.opening) like any written world, and nothing is stored here.
 let rollWorld (engine: Engine) (prompt: string) (ct: CancellationToken) =
     task {
@@ -89,7 +89,7 @@ let rollWorld (engine: Engine) (prompt: string) (ct: CancellationToken) =
         return result |> Result.mapError firstLine
     }
 
-/// The DM's answer to a player's question between pages (#120). `prompt` is Prompts.askUser over the players' view
+/// The DM's answer to a player's question between pages (#120). `prompt` is TablePrompts.askUser over the players' view
 /// only, `schema` is Schema.tableReply for the world. Never part of a turn: the caller settles and stores the answer
 /// (Ask.settle, Store.appendAside), no time passes, and the call is not queued in `engine.Calls`.
 let ask (engine: Engine) (schema: string) (prompt: string) (ct: CancellationToken) =
@@ -103,11 +103,11 @@ let ask (engine: Engine) (schema: string) (prompt: string) (ct: CancellationToke
                 | Schema.Told told ->
                     Schema.Told
                         { told with
-                            Answer = Prompts.tidyAnswer told.Answer }
+                            Answer = TablePrompts.tidyAnswer told.Answer }
                 | Schema.NeedsCheck needed ->
                     Schema.NeedsCheck
                         { needed with
-                            Answer = Prompts.tidyAnswer needed.Answer })
+                            Answer = TablePrompts.tidyAnswer needed.Answer })
             // The first line is for the reader; the rest went to the logs with the call.
             |> Result.mapError firstLine
     }

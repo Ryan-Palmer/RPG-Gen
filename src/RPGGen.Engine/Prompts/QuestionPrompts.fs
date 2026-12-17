@@ -1,0 +1,367 @@
+/// The focused questions: one narrow question per call, read from first-token odds in both option orders (rulings, party moves, the cast, the no-magic check).
+module RPGGen.Engine.QuestionPrompts
+
+open System
+open System.Text
+open RPGGen.Core
+
+/// The object copier (8 Dec). It sees only the player's words and who acts, never the state: with the sheet in
+/// view the model filled the field from the inventory instead of copying (spike, DECISIONS 8 Dec).
+let objectCopier =
+    """You copy words. For each actor listed, copy, word for word from the player's text, the name of the object
+that actor handles in this action: gear, a weapon, a container, a document, a tool of any kind. Copy the player's
+words even if nobody carries such a thing. Write an empty string when the player's text names no object in that
+actor's hands."""
+
+/// The roll check (8 Dec): Kev's framing (the bare action and the SRD rule, no state, no proposed check), which
+/// Gemma answered 9/10 in spikes/phase1/kev_framing.py. Asked in both option orders; the answer's odds come from
+/// logprobs (Llm.firstWordOdds). Wording must match spikes/phase1/roll_odds.py, where the threshold was chosen.
+let rollRule =
+    "You help run a D&D 5e storybook game. By the rules, the Dungeon Master calls for a dice roll (an ability check) only when the outcome is uncertain: the character could fail, and failing would change what happens next. Otherwise the action simply happens."
+
+let rollQuestion (action: string) (rollFirst: bool) =
+    let options =
+        [ "ROLL", "the outcome is uncertain and failing would matter"
+          "NO", "it is ordinary and unopposed; it simply happens" ]
+
+    let order = if rollFirst then options else List.rev options
+
+    let lines =
+        order
+        |> List.map (fun (word, meaning) -> $"{word}: {meaning}")
+        |> fun parts -> String.Join("\n", parts)
+
+    let words = order |> List.map fst |> fun parts -> String.Join(" or ", parts)
+    $"Does this action need a dice roll?\nAction: {action}\n{lines}\nAnswer with one word: {words}."
+
+/// The rest check (8 Dec): does the party rest, and how long? Only the player's words. Asked in three option
+/// orders (each answer moves); odds from logprobs. Wording must match spikes/phase1/rest_odds.py.
+let restRule =
+    "You help run a D&D 5e storybook game. A short rest is about an hour of sitting, eating or tending wounds. A long rest is a night's sleep, about eight hours. Talking about sleep, planning to rest later, or waiting for something is not a rest."
+
+let restOrders = [ [ "LONG"; "SHORT"; "NO" ]; [ "NO"; "SHORT"; "LONG" ]; [ "SHORT"; "NO"; "LONG" ] ]
+
+let restQuestion (input: string) (order: string list) =
+    let options =
+        Map
+            [ "LONG", "the party sleeps for the night (a long rest) in this action"
+              "SHORT", "the party rests for about an hour (a short rest) in this action"
+              "NO", "nobody rests in this action" ]
+
+    let lines =
+        order |> List.map (fun word -> $"{word}: {options[word]}") |> fun parts -> String.Join("\n", parts)
+
+    let words = String.Join(", ", order)
+    $"Does the party rest in this action?\nAction: {input}\n{lines}\nAnswer with one word: {words}."
+
+/// The owner question (8 Dec, spikes/phase1/owner_odds.py), asked only when code finds another character named
+/// before the his/her/their/its in front of a copied object (Objects.otherOwnerNamed). Two orders.
+let ownerRule =
+    "You help run a D&D storybook game. You read the player's sentence and say whose thing it names."
+
+let ownerOrders = [ [ "OWN"; "OTHER" ]; [ "OTHER"; "OWN" ] ]
+
+let ownerQuestion (actor: string) (thing: string) (input: string) (order: string list) =
+    let options = Map [ "OWN", $"it is {actor}'s own"; "OTHER", "it belongs to someone else" ]
+
+    let lines =
+        order |> List.map (fun word -> $"{word}: {options[word]}") |> fun parts -> String.Join("\n", parts)
+
+    let words = String.Join(", ", order)
+    $"Sentence: {input}\nWhose is the {thing} in this sentence?\n{lines}\nAnswer with one word: {words}."
+
+// ---------- The rulings' focused questions (#181, docs/design/rulings-questions.md) ----------
+// Each sees one action's Intent (what the ruling reads) and a few facts code knows, never the state slice. Asked in
+// two option orders (forward and reversed); odds from logprobs (Llm.firstWordOdds), verdicts in Core/Rulings.fs.
+// Worded after the frozen set evals/labelled/rulings.json was written.
+
+/// The options in this order: "WORD: meaning" lines and the "A, B or C" list.
+let private rulingLines (order: (string * string) list) =
+    let lines = order |> List.map (fun (word, meaning) -> $"{word}: {meaning}") |> String.concat "\n"
+    lines, order |> List.map fst |> String.concat ", "
+
+/// The two orders a ruling question is asked in.
+let rulingOrders (options: (string * string) list) = [ options; List.rev options ]
+
+let contestRule =
+    "You help run a D&D 5e storybook game. When a character wins a contest of Athletics against a creature, the rules let them grapple it (hold it so it cannot move away), shove it to the ground (it falls prone), or shove it about five feet away. Many Athletics contests do none of these: a race, a climb, a tug of war over a thing, breaking free of a hold, pushing past someone, a friendly match."
+
+/// What a won Athletics contest does to its loser: GRAPPLE, PRONE, PUSH or OTHER (Rulings.contestWords).
+let contestOptions (actor: string) (loser: string) =
+    [ "GRAPPLE", $"{actor} grabs and holds {loser}"
+      "PRONE", $"{loser} ends up down on the ground"
+      "PUSH", $"{loser} is pushed away but stays on its feet"
+      "OTHER", "none of these" ]
+
+let contestQuestion (intent: string) (actor: string) (loser: string) (order: (string * string) list) =
+    let lines, words = rulingLines order
+    $"Action: {intent}\nIf {actor} wins, what does this action do to {loser}?\n{lines}\nAnswer with one word: {words}."
+
+let drinkRule =
+    "You help run a D&D 5e storybook game. You read one action and say whether the character drinks a potion during that action itself."
+
+let drinkOptions (actor: string) (potion: string) =
+    [ "YES", $"{actor} drinks the {potion} in this action"
+      "NO", $"{actor} does not drink it in this action" ]
+
+let drinkQuestion (intent: string) (actor: string) (potion: string) (order: (string * string) list) =
+    let lines, words = rulingLines order
+    $"Action: {intent}\n{actor} carries a {potion}. Does {actor} drink it now?\n{lines}\nAnswer with one word: {words}."
+
+let tendRule =
+    "You help run a D&D 5e storybook game. A Medicine check can stop one dying creature from dying. You read one action and say which dying character the healer tends."
+
+/// The dying (each by its tend word, Rulings.tendWords, with its name and concept), then OTHER.
+let tendOptions (dying: Character list) (words: (string * CharacterId option) list) =
+    words
+    |> List.map (fun (word, id) ->
+        match id |> Option.bind (fun id -> dying |> List.tryFind (fun character -> character.Id = id)) with
+        | Some character -> word, $"{character.Name}, {character.Concept}"
+        | None -> word, "nobody in particular, several at once, or someone else")
+
+let tendQuestion (intent: string) (healer: string) (order: (string * string) list) =
+    let lines, words = rulingLines order
+    $"Action: {intent}\nWhom does {healer} tend in this action?\n{lines}\nAnswer with one word: {words}."
+
+/// The hostile question (9 Dec, spikes/phase1/hostile_odds.fsx): on a calm page (talk or no-roll acts) the
+/// Resolver often brings on everyday people as Hostile (the Chapel Keeper answering his door). Asked about each
+/// non-player it creates Hostile on such a page, from the page's beat only. Two orders.
+let hostileRule =
+    "You help run a D&D storybook game. An enemy is a monster, beast or foe who would fight the party. A townsperson, worker, official or traveller who is only wary, rude or unhelpful is not an enemy."
+
+let hostileOrders = [ [ "ENEMY"; "NOT" ]; [ "NOT"; "ENEMY" ] ]
+
+let hostileQuestion (name: string) (concept: string) (beat: string) (order: string list) =
+    let options =
+        Map
+            [ "ENEMY", $"{name} would fight or harm the party"
+              "NOT", $"{name} would not fight the party, even if wary, rude or unhelpful" ]
+
+    let lines =
+        order |> List.map (fun word -> $"{word}: {options[word]}") |> fun parts -> String.Join("\n", parts)
+
+    let words = String.Join(", ", order)
+    $"Scene: {beat}\nCharacter: {name} ({concept})\nIs {name} an enemy of the party?\n{lines}\nAnswer with one word: {words}."
+
+/// The quest check (9 Dec, spikes/phase1/quest_odds.fsx with `input`): asked before each CompleteQuest, from the goal,
+/// the player's words and the beat (a goal met through what the player says, "we tell Tam it was otters", needs the
+/// player's words). Two orders. Wording must match the spike, where the threshold was chosen.
+let questRule =
+    "You help run a D&D storybook game. A quest's goal is met only when the story plainly shows it done; clues, signs, guesses and plans are not enough."
+
+let questOrders = [ [ "YES"; "NO" ]; [ "NO"; "YES" ] ]
+
+let questQuestion (goal: string) (input: string) (beat: string) (order: string list) =
+    let options =
+        Map
+            [ "YES", "what happened plainly achieves the goal"
+              "NO", "the goal is not achieved yet, or only in part" ]
+
+    let lines = order |> List.map (fun word -> $"{word}: {options[word]}")
+    let words = String.Join(", ", order)
+
+    String.Join(
+        "\n",
+        [ yield $"Quest goal: {goal}"
+          yield $"The player wrote: {input}"
+          yield $"What happened: {beat}"
+          yield "Is the quest's goal met?"
+          yield! lines
+          yield $"Answer with one word: {words}." ]
+    )
+
+/// The slip check (9 Dec, issue #4, spikes/phase1/slip_odds.fsx): asked about each bludgeoning Damage on someone who
+/// does not Fall on the page, from the beat (and the player's words, which may give a height). Three concrete answers,
+/// no catch-all. Two orders. Wording must match the spike, where the threshold was chosen.
+let slipRule =
+    "You help run a D&D storybook game. By the rules a slip, stumble, trip, bump or scrape does no harm, and nor does a drop of less than ten feet. Being struck by something, or falling ten feet or more, does."
+
+let slipOrders = [ [ "SLIP"; "STRUCK"; "FALL" ]; [ "FALL"; "STRUCK"; "SLIP" ] ]
+
+let slipQuestion (name: string) (input: string option) (beat: string) (order: string list) =
+    let options =
+        Map
+            [ "SLIP", $"{name} only slipped, stumbled, tripped, bumped into something or dropped less than ten feet"
+              "STRUCK", $"something struck {name}: a trap, a falling object, a collapse or a blow"
+              "FALL", $"{name} fell ten feet or more" ]
+
+    let lines = order |> List.map (fun word -> $"{word}: {options[word]}")
+    let words = String.Join(", ", order)
+
+    String.Join(
+        "\n",
+        [ match input with
+          | Some input -> yield $"The player wrote: {input}"
+          | None -> ()
+          yield $"What happened: {beat}"
+          yield $"How did {name} get hurt?"
+          yield! lines
+          yield $"Answer with one word: {words}." ]
+    )
+
+/// The party-move questions (#182, docs/design/party-move.md): first whether the whole party has left its place
+/// (YES / NO), then, only on YES and only when the answer made places, where it is now (those places or NEW). Leaving
+/// is asked, not arriving: the first design's "arrives" rule read "the party trudges along the shore path" as STAY.
+let moveRule =
+    "You help run a D&D storybook game. The party always moves together. The whole party has left a place when all of them have set off from it, even if they have not arrived anywhere yet. Looking at a place, getting ready to go, talking about going, failing to get there, or one member going ahead alone is not leaving."
+
+/// Each question in two option orders, as the other side questions.
+let moveOrders (words: string list) = [ words; List.rev words ]
+
+let private answerLine (order: string list) =
+    let words = String.Join(", ", order)
+    $"Answer with one word: {words}."
+
+let private moveLines (here: string) (input: string) (beat: string) =
+    [ $"The party was at: {here}"; $"The player wrote: {input}"; $"What happened: {beat}" ]
+
+/// The first party-move question (#188, docs/design/party-move.md section 13): is any member still at here? Here is
+/// that place alone, so going into a building beside it is being away.
+let stillHereQuestion (here: string) (input: string) (beat: string) (order: string list) =
+    let options =
+        Map
+            [ PartyMove.yes, $"at least one member is still at {here}"
+              PartyMove.no, "every member is somewhere else" ]
+
+    String.Join(
+        "\n",
+        [ yield! moveLines here input beat
+          yield $"{here} means that place only. A building, room, boat, path or ledge beside it is somewhere else."
+          yield $"At the end of this, is any member of the party still at {here}?"
+          yield! order |> List.map (fun word -> $"{word}: {options[word]}")
+          yield answerLine order ]
+    )
+
+/// The second (#188 section 13), asked when every member is away: have they gone, or only planned, arranged or tried?
+let goneQuestion (here: string) (input: string) (beat: string) (order: string list) =
+    let options =
+        Map
+            [ PartyMove.gone, "they have set off or got there"
+              PartyMove.planned, "they only planned, arranged, waited or tried" ]
+
+    String.Join(
+        "\n",
+        [ yield! moveLines here input beat
+          yield
+              $"Every member of the party is away from {here}. Have they actually gone, or have they only planned, arranged or tried to go?"
+          yield! order |> List.map (fun word -> $"{word}: {options[word]}")
+          yield answerLine order ]
+    )
+
+let whereQuestion (here: string) (input: string) (beat: string) (question: PartyMove.Question) (order: string list) =
+    let options =
+        Map
+            [ PartyMove.somewhereNew, "somewhere else: on the way, or a place not named here"
+              yield! question.Created |> List.map (fun (word, name) -> word, $"in or at {name}") ]
+
+    String.Join(
+        "\n",
+        [ yield! moveLines here input beat
+          yield $"The whole party has left {here}. Where is it at the end of this?"
+          // #188 change 2: at compass-shore s1 p1 it entered a place the party was still walking toward (section 10).
+          yield
+              $"Choose a place only if what happened says the party got there. If it is still on its way, choose {PartyMove.somewhereNew}."
+          yield! order |> List.map (fun word -> $"{word}: {options[word]}")
+          yield answerLine order ]
+    )
+
+/// The new place's request (#182): the party has left `here` for a place not yet in the story (the move question
+/// answered NEW). Code joins it to here and enters it (PartyMove.newPlace).
+let newPlaceUser (here: Location) (input: string) (beat: string) =
+    String.Join(
+        "\n",
+        [ $"THE PARTY WAS AT: {here.Name}. {here.Description}"
+          $"THE PLAYER WRITES:\n{input}"
+          $"WHAT HAPPENED:\n{beat}"
+          $"The whole party has left {here.Name} for a place not yet in the story. Give the place where the party is at the end of this (if it is still on the way, the path, road or water it is on): Name (a display name as people would say it), Description (one or two sentences), Visual (what an illustrator would draw there), WayThere (how one goes from {here.Name} to it) and WayBack (how one returns)." ]
+    )
+
+/// Yes/no questions are asked in both option orders.
+let yesNoOrders = [ [ "YES"; "NO" ]; [ "NO"; "YES" ] ]
+
+let optionLines (options: Map<string, string>) (order: string list) =
+    order |> List.map (fun word -> $"{word}: {options[word]}")
+
+let oneWord (order: string list) =
+    let words = String.Join(", ", order)
+    $"Answer with one word: {words}."
+
+/// The cast question (#183, docs/design/picture-cast.md): is this person in the page's picture? Asked after the page,
+/// once for each person present outside the standing party, in both option orders.
+let castRule =
+    "You help illustrate a D&D storybook. You read the illustrator's shot for one picture and say whether one person is in it."
+
+/// `look` is the person's whole text (Illustrate.looks).
+let castQuestion (name: string) (look: string) (shot: string) (order: string list) =
+    let options = Map [ "YES", $"the shot shows {name}"; "NO", $"the shot leaves {name} out" ]
+
+    String.concat
+        "\n"
+        [ yield $"The shot: {shot}"
+          yield $"The person: {name}. {look}"
+          yield
+              $"Is {name} in this picture? They are in it when the shot shows them by name, by role or by description, even small or in the background. They are not in it when the shot leaves them out, or shows only their eyes, a hand or a thing of theirs."
+          yield! optionLines options order
+          yield oneWord order ]
+
+/// The cast tiebreak (#183, docs/design/picture-cast.md section 6): asked only about a person the cast question and
+/// the shot's names disagree on, with everyone else present listed, so a figure the shot describes can be matched to
+/// the right one of them.
+let castTiebreakRule =
+    "You help illustrate a D&D storybook. You read the illustrator's shot for one picture and say whether it shows one particular person, not someone else who is there."
+
+/// `look` and each of `others`' looks are their whole text (Illustrate.looks).
+let castTiebreakQuestion
+    (name: string)
+    (look: string)
+    (others: (string * string) list)
+    (shot: string)
+    (order: string list)
+    =
+    let options =
+        Map
+            [ "YES", $"the shot shows {name}"
+              "NO", $"the shot shows someone else there, or nobody, in their place" ]
+
+    String.concat
+        "\n"
+        [ yield $"The shot: {shot}"
+          yield $"The person: {name}. {look}"
+          match others with
+          | [] -> yield "Nobody else is here."
+          | _ ->
+              yield "Also here:"
+              yield! others |> List.map (fun (other, otherLook) -> $"- {other}. {otherLook}")
+          yield
+              $"Is {name} in this picture? Answer YES only when the shot shows {name}, by name, by role or by description, even small, in shadow or in the background, and the figure it shows fits {name} better than anyone else here. Answer NO when the figure fits someone else here better, or the shot shows only a place, a shadow, eyes, a hand or a thing of theirs."
+          yield! optionLines options order
+          yield oneWord order ]
+
+// ---------- The no-magic question (#129, docs/design/no-magic-question.md) ----------
+// Ryan's question (13 Dec) in Kev's framing: the action and the world bible's Magic line only, no state, no Never
+// line, no proposed check. Asked in both orders (yesNoOrders); odds from the first word (Llm.firstWordOdds), verdict
+// in Core/Mundane.fs. No wording from the test items.
+
+/// The rule for the no-magic question; the Magic line is left out when the world has none.
+let noMagicRule (magic: string) =
+    let world =
+        if String.IsNullOrWhiteSpace magic then
+            ""
+        else
+            $" In this world, magic is {magic.Trim().TrimEnd('.')}."
+
+    $"You help run a D&D storybook game.{world} You read one action and say whether a person could do it without magic."
+
+let noMagicQuestion (action: string) (order: string list) =
+    let options =
+        Map
+            [ "YES", "a person could do it without magic, even if it is hard or might fail"
+              "NO", "only magic could do it" ]
+
+    String.Join(
+        "\n",
+        [ yield $"Action: {action}"
+          yield "Can a person do this without magic?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )

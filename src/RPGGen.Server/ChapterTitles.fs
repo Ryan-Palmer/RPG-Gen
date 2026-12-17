@@ -1,7 +1,7 @@
 /// Model-written chapter titles (#113). When a page that begins a chapter is written (Chapters decides, by code), the
 /// chapter titler is asked for a short title from what the players know: the story's title, the chapter's code-made
 /// name, the earlier chapters' titles, the summaries of the pages just before it and the page's own words. The answer
-/// is checked in code (`Prompts.tidyChapterTitle`; not a repeat of an earlier title) and kept on the page
+/// is checked in code (`TablePrompts.tidyChapterTitle`; not a repeat of an earlier title) and kept on the page
 /// (`Page.ChapterTitle`), so it never changes. On any failure (no answer, a refusal, an unusable title) the page is
 /// stored as it was and the chapter keeps its code-made name. Titling happens before the page is stored and shown,
 /// inside the turn, so a reopened or forked story reads the same titles.
@@ -13,7 +13,7 @@ open System.Threading.Tasks
 open RPGGen.Core
 open RPGGen.Engine
 
-/// The chapter titler: its prompt (`Prompts.chapterTitleUser`) in, the model's words (or why not) out.
+/// The chapter titler: its prompt (`TablePrompts.chapterTitleUser`) in, the model's words (or why not) out.
 type Titler = string -> CancellationToken -> Task<Result<string, string>>
 
 /// How many of the pages just before the chapter the titler is told about.
@@ -63,7 +63,7 @@ let promptFor (story: string) (before: Page list) (page: Page) : (string list * 
             |> List.filter (String.IsNullOrWhiteSpace >> not)
 
         earlier |> List.map _.Title,
-        Prompts.chapterTitleUser story chapter.Title lines recent page.Summary page.Narration)
+        TablePrompts.chapterTitleUser story chapter.Title lines recent page.Summary page.Narration)
 
 /// `page` with its chapter's model-written title, when it begins a chapter and `titler` gave a usable one that no
 /// earlier chapter has; otherwise as it was.
@@ -75,7 +75,7 @@ let titled (titler: Titler) (story: string) (before: Page list) (page: Page) (ct
             try
                 match! titler prompt ct with
                 | Ok words ->
-                    match Prompts.tidyChapterTitle words with
+                    match TablePrompts.tidyChapterTitle words with
                     | Some title when
                         not (
                             earlierTitles

@@ -41,12 +41,12 @@ let private present (view: StoryView.StoryView) =
     |> List.filter (fun person -> person.Fate = "here")
     |> List.map (fun person -> $"- {person.Name} ({person.Attitude}): {person.Description}")
 
-/// What was told at the table before (the latest `Prompts.tableHistory` answers): each question and answer, and the
+/// What was told at the table before (the latest `TablePrompts.tableHistory` answers): each question and answer, and the
 /// facts and lore it set. Told to the players, so theirs to know.
 let told (pages: Page list) =
     pages
     |> List.collect (fun page -> page.Asides |> Option.defaultValue [])
-    |> fun asides -> asides |> List.skip (max 0 (asides.Length - Prompts.tableHistory))
+    |> fun asides -> asides |> List.skip (max 0 (asides.Length - TablePrompts.tableHistory))
     |> List.collect (fun aside ->
         [ $"- Asked: {aside.Question.Trim()} Answered: {aside.Answer.Trim()}"
           for event in aside.Events do
@@ -82,7 +82,7 @@ let prompt (story: Store.Story) (question: string) =
     let view = StoryView.ofStory story
     let latestPage = view.Pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
 
-    Prompts.askUser
+    TablePrompts.askUser
         view.Sheet
         (present view)
         (view.Journal |> List.map _.Summary)

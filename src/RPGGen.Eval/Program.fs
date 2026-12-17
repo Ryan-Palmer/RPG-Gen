@@ -99,7 +99,7 @@ let fightOrders (set: string) (repeats: int) (label: string) =
                                     match world.Combat with
                                     | None -> return Error $"'{item.Fixture}' has no fight"
                                     | Some fight ->
-                                        let slice = Prompts.stateSlice world []
+                                        let slice = Slice.stateSlice world []
 
                                         let! result, _, _ =
                                             Interpret.interpretOrders
@@ -663,7 +663,7 @@ let private dump (folder: string) =
     let world = RPGGen.Core.Evolve.fold RPGGen.Core.Evolve.empty events
     let ids = Schema.Ids.ofWorld world
     Directory.CreateDirectory folder |> ignore
-    File.WriteAllText(Path.Combine(folder, "slice.txt"), Prompts.stateSlice world [])
+    File.WriteAllText(Path.Combine(folder, "slice.txt"), Slice.stateSlice world [])
 
     File.WriteAllText(
         Path.Combine(folder, "interpretation.schema.json"),
@@ -678,7 +678,7 @@ let private dump (folder: string) =
         let fixtureWorld = Fixtures.world name
         let fixtureFolder = Path.Combine(folder, name)
         Directory.CreateDirectory fixtureFolder |> ignore
-        File.WriteAllText(Path.Combine(fixtureFolder, "slice.txt"), Prompts.stateSlice fixtureWorld [])
+        File.WriteAllText(Path.Combine(fixtureFolder, "slice.txt"), Slice.stateSlice fixtureWorld [])
 
         File.WriteAllText(
             Path.Combine(fixtureFolder, "interpretation.schema.json"),

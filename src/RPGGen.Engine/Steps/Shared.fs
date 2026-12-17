@@ -63,7 +63,7 @@ type Engine =
         /// For direct calls that need what the Agent Framework does not surface (logprobs: the roll check).
         Http: HttpClient
         Settings: Llm.Settings
-        /// The DM's notebook (#30): the Resolver's turn-page request carries the notebook's note (Prompts.notebookNote).
+        /// The DM's notebook (#30): the Resolver's turn-page request carries the notebook's note (NotebookPrompts.notebookNote).
         /// On in play and by default; `RPGGen.Eval run --no-notebook` is the head arm. With it off, or with an empty
         /// notebook, every request is as before.
         Notebook: bool
@@ -74,17 +74,17 @@ let create (http: HttpClient) (settings: Llm.Settings) =
 
     { Interpreter = Llm.agent client "interpreter" Prompts.interpreter 0.2f
       Orders = Llm.agent client "orders" Prompts.orders 0.2f
-      ObjectCopier = Llm.agent client "objects" Prompts.objectCopier 0.0f
+      ObjectCopier = Llm.agent client "objects" QuestionPrompts.objectCopier 0.0f
       Attacker = Llm.agent client "attacker" Prompts.attacker 0.0f
       Targeter = Llm.agent client "targets" Prompts.targeter 0.0f
       Resolver = Llm.agent client "resolver" Prompts.resolver 0.4f
       Narrator = Llm.agent client "narrator" Prompts.narrator 0.9f
-      Suggester = Llm.agent client "suggester" Prompts.suggester 0.9f
-      WorldRoller = Llm.agent client "worldroller" Prompts.worldRoller 0.9f
-      Asker = Llm.agent client "asker" Prompts.asker 0.4f
-      ChapterTitler = Llm.agent client "chaptertitler" Prompts.chapterTitler 0.6f
-      Chronicler = Llm.agent client "chronicler" Prompts.chronicler 0.0f
-      Plotter = Llm.agent client "plotter" Prompts.plotter 0.8f
+      Suggester = Llm.agent client "suggester" TablePrompts.suggester 0.9f
+      WorldRoller = Llm.agent client "worldroller" TablePrompts.worldRoller 0.9f
+      Asker = Llm.agent client "asker" TablePrompts.asker 0.4f
+      ChapterTitler = Llm.agent client "chaptertitler" TablePrompts.chapterTitler 0.6f
+      Chronicler = Llm.agent client "chronicler" TablePrompts.chronicler 0.0f
+      Plotter = Llm.agent client "plotter" NotebookPrompts.plotter 0.8f
       Http = http
       Settings = settings
       Notebook = true }
@@ -126,10 +126,10 @@ let askOdds (engine: Engine) agent rule question answers (ct: CancellationToken)
         return answerOdds, oddsCall
     }
 
-/// A yes/no side question in both option orders (Prompts.yesNoOrders), read from odds: the odds in each order, None
+/// A yes/no side question in both option orders (QuestionPrompts.yesNoOrders), read from odds: the odds in each order, None
 /// where there were none.
 let yesNoOdds (engine: Engine) agent rule (question: string list -> string) (ct: CancellationToken) =
-    Prompts.yesNoOrders
+    QuestionPrompts.yesNoOrders
     |> inOrder (fun order ->
         task {
             use span = Telemetry.span agent

@@ -119,20 +119,24 @@ let tests =
         "vision"
         [ test "the prompts are the wording in docs/evals.md" {
               let doc = evalsDoc ()
-              Expect.stringContains doc Prompts.visionRule "rule"
-              Expect.stringContains doc (pinned (Prompts.presentQuestion "{Name}" "{looks}" [ "YES"; "NO" ])) "present"
+              Expect.stringContains doc EvalPrompts.visionRule "rule"
 
               Expect.stringContains
                   doc
-                  (pinned (Prompts.shownQuestion "{Name}" [ "{others}" ] false "{attribute}" [ "YES"; "NO" ]))
+                  (pinned (EvalPrompts.presentQuestion "{Name}" "{looks}" [ "YES"; "NO" ]))
+                  "present"
+
+              Expect.stringContains
+                  doc
+                  (pinned (EvalPrompts.shownQuestion "{Name}" [ "{others}" ] false "{attribute}" [ "YES"; "NO" ]))
                   "shown"
 
               Expect.stringContains doc "Look at {Name}, the main figure." "the portrait line in full"
-              Expect.stringContains doc (pinned Prompts.figuresQuestion) "figures"
+              Expect.stringContains doc (pinned EvalPrompts.figuresQuestion) "figures"
           }
 
           test "the reversed order reverses the options" {
-              let text = Prompts.presentQuestion "Mira" "a halfling" [ "NO"; "YES" ]
+              let text = EvalPrompts.presentQuestion "Mira" "a halfling" [ "NO"; "YES" ]
               Expect.isTrue (text.IndexOf "NO: " < text.IndexOf "YES: ") "NO first"
               Expect.stringContains text "Answer with one word: NO, YES." "the words"
           }
@@ -504,8 +508,8 @@ let tests =
 
                               Expect.equal
                                   q.Asked
-                                  (Prompts.yesNoOrders
-                                   |> List.map (Prompts.shownQuestion character.Name others false attribute))
+                                  (QuestionPrompts.yesNoOrders
+                                   |> List.map (EvalPrompts.shownQuestion character.Name others false attribute))
                                   $"{scenario} page {page.Number}: '{attribute}' is asked as before"
           }
 
@@ -639,7 +643,8 @@ let tests =
 
                   let q =
                       { presentOnPage 3 "mira" with
-                          Asked = Prompts.yesNoOrders |> List.map (Prompts.presentQuestion "Mira" "a halfling")
+                          Asked =
+                              QuestionPrompts.yesNoOrders |> List.map (EvalPrompts.presentQuestion "Mira" "a halfling")
                           Answers = [ "YES"; "NO" ] }
 
                   let! line = ask http Llm.defaults folder 2 q CancellationToken.None
@@ -652,7 +657,7 @@ let tests =
                   Expect.equal (root.GetProperty("temperature").GetInt32()) 0 "temperature 0"
                   Expect.isTrue (root.GetProperty("logprobs").GetBoolean()) "logprobs"
                   let messages = root.GetProperty("messages")
-                  Expect.equal (messages[0].GetProperty("content").GetString()) Prompts.visionRule "the rule"
+                  Expect.equal (messages[0].GetProperty("content").GetString()) EvalPrompts.visionRule "the rule"
                   let parts = messages[1].GetProperty("content")
                   Expect.equal (parts[0].GetProperty("type").GetString()) "image_url" "the picture first"
 

@@ -92,7 +92,7 @@ let run (mode: Cassette.Mode) (storiesRoot: string) (setup: Op list) (script: st
                         ([ opening ], 0)
 
                 let world = Evolve.ofPages pages
-                printfn "\n== final state\n%s" (Prompts.stateSlice world [])
+                printfn "\n== final state\n%s" (Slice.stateSlice world [])
                 printfn "story saved: %s" (Store.folder stories header.Id)
                 return failures
     }

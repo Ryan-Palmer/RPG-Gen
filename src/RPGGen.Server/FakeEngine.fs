@@ -274,7 +274,7 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                         let rolling = Telemetry.span "mechanics"
                         do! pause pauses.Roll cancel
                         (rolling :> IDisposable).Dispose()
-                        emit (Shared.Rolled(Prompts.rolls named page.Rolls))
+                        emit (Shared.Rolled(Slice.rolls named page.Rolls))
                         emit (Shared.Stage "resolving")
                         let resolving = Telemetry.span "resolve"
                         do! pause pauses.Resolve cancel
@@ -294,7 +294,7 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                 do! pause pauses.Interpret cancel
                 return Ok(answer prompt)
             }
-      // The prompt carries the reader's line (Prompts.rollWorldUser), so the twins mark reaches the fake too.
+      // The prompt carries the reader's line (TablePrompts.rollWorldUser), so the twins mark reaches the fake too.
       RollWorld =
         fun prompt cancel ->
             task {

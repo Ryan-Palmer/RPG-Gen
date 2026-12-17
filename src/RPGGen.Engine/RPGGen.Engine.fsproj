@@ -8,6 +8,10 @@
     <Compile Include="Schema.fs" />
     <Compile Include="Llm.fs" />
     <Compile Include="Cassette.fs" />
+    <Compile Include="Prompts\Slice.fs" />
+    <Compile Include="Prompts\QuestionPrompts.fs" />
+    <Compile Include="Prompts\NotebookPrompts.fs" />
+    <Compile Include="Prompts\TablePrompts.fs" />
     <Compile Include="Prompts.fs" />
     <Compile Include="Portraits.fs" />
     <Compile Include="Store.fs" />

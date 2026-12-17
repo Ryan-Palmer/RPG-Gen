@@ -20,7 +20,7 @@ let private fake (yes: float) (no: float) =
     let asked = System.Collections.Concurrent.ConcurrentQueue<string * string>()
 
     let odds (rule: string) (question: string list -> string) (_: CancellationToken) =
-        Prompts.yesNoOrders |> List.iter (fun order -> asked.Enqueue(rule, question order))
+        QuestionPrompts.yesNoOrders |> List.iter (fun order -> asked.Enqueue(rule, question order))
         Task.FromResult [ Some(Map [ "YES", yes; "NO", no ]); Some(Map [ "YES", yes; "NO", no ]) ]
 
     odds, asked

@@ -288,7 +288,7 @@ let readable (outcomes: Outcome list) =
 /// call's order would. A run's answers are already after the checks of the build that made it.
 let recheck (item: Item) (answers: Answered list) =
     let world = Fixtures.world item.Fixture
-    let story = RPGGen.Engine.Prompts.stateSlice world []
+    let story = RPGGen.Engine.Slice.stateSlice world []
 
     let jumpers =
         Jumps.beyondReach world item.Input (answers |> List.map (_.Member >> CharacterId))

@@ -35,7 +35,7 @@ let settings = { Llm.defaults with Model = judgeModel }
 /// A short hash of the judge's whole wording (rule and scales), recorded with every judging.
 let rubricHash =
     let text =
-        String.Join("\n", Prompts.storyJudge :: (Prompts.qualities |> List.collect Prompts.qualityScale))
+        String.Join("\n", EvalPrompts.storyJudge :: (EvalPrompts.qualities |> List.collect EvalPrompts.qualityScale))
 
     Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes text)).Substring(0, 12).ToLowerInvariant()
 
@@ -48,7 +48,7 @@ type Item =
         Scenario: string
         Seed: int
         Page: int
-        Quality: Prompts.Quality
+        Quality: EvalPrompts.Quality
         Control: bool
         /// The responsiveness control's input comes from this page.
         InputFrom: int option
@@ -117,7 +117,7 @@ let items (run: Story list) (story: Story) =
                 if source.Input.Trim().ToLowerInvariant() = page.Input.Trim().ToLowerInvariant() then
                     []
                 else
-                    [ { ask Prompts.Responsiveness true with
+                    [ { ask EvalPrompts.Responsiveness true with
                           InputFrom = Some source.Number } ]
 
         let coherence =
@@ -125,13 +125,13 @@ let items (run: Story list) (story: Story) =
             |> Option.filter (fun other ->
                 other.Pages |> List.exists (fun twin -> twin.Number = page.Number && isTurn twin))
             |> Option.map (fun other ->
-                { ask Prompts.Coherence true with
+                { ask EvalPrompts.Coherence true with
                     NarrationSeed = Some other.Seed })
             |> Option.toList
 
-        (Prompts.qualities |> List.map (fun quality -> ask quality false)) @ responsiveness @ coherence)
+        (EvalPrompts.qualities |> List.map (fun quality -> ask quality false)) @ responsiveness @ coherence)
 
-let private judgePage (page: Page) : Prompts.JudgePage =
+let private judgePage (page: Page) : EvalPrompts.JudgePage =
     { Number = page.Number
       Input = page.Input
       Summary = page.Summary
@@ -159,7 +159,7 @@ let shownPage (run: Story list) (story: Story) (item: Item) =
         Input = input
         Narration = narration }
 
-/// The judge's user message for an item (Prompts.storyJudgeUser). `run` is every story of the run (for the
+/// The judge's user message for an item (EvalPrompts.storyJudgeUser). `run` is every story of the run (for the
 /// coherence control's narration).
 let prompt (run: Story list) (story: Story) (item: Item) =
     let opening =
@@ -174,8 +174,8 @@ let prompt (run: Story list) (story: Story) (item: Item) =
         |> List.map judgePage
 
     let page = story.Pages |> List.find (fun page -> page.Number = item.Page)
-    let dice = Prompts.rolls (Illustrate.worldAt story.Pages page.Number) page.Rolls
-    Prompts.storyJudgeUser opening earlier (shownPage run story item) dice item.Quality
+    let dice = Slice.rolls (Illustrate.worldAt story.Pages page.Number) page.Rolls
+    EvalPrompts.storyJudgeUser opening earlier (shownPage run story item) dice item.Quality
 
 // ---------- Answers ----------
 
@@ -285,7 +285,15 @@ let ask (http: HttpClient) (run: Story list) (story: Story) (repeat: int) (item:
         let narration = (shownPage run story item).Narration
 
         let! reply, seconds =
-            Llm.jsonWithLogprobs http settings Prompts.storyJudge user "story_verdict" Schema.storyVerdict maxTokens ct
+            Llm.jsonWithLogprobs
+                http
+                settings
+                EvalPrompts.storyJudge
+                user
+                "story_verdict"
+                Schema.storyVerdict
+                maxTokens
+                ct
 
         return judged repeat item narration user.Length reply seconds
     }
@@ -362,7 +370,7 @@ let maxControlHigh = 0.10
 
 type QualityScore =
     {
-        Quality: Prompts.Quality
+        Quality: EvalPrompts.Quality
         Pages: int
         Mean: float
         /// Pages scoring 2 or less.
@@ -383,7 +391,7 @@ type QualityScore =
 /// A control on one quality.
 type ControlScore =
     {
-        Quality: Prompts.Quality
+        Quality: EvalPrompts.Quality
         /// Controls scored 3 or more / controls answered.
         High: Stats.Ratio
         Mean: float
@@ -393,7 +401,7 @@ type ControlScore =
 
 type QualityNoise =
     {
-        Quality: Prompts.Quality
+        Quality: EvalPrompts.Quality
         /// Pages answered in two or more repeats whose scores differ.
         Differ: Stats.Ratio
         /// Mean |score in a later repeat - score in repeat 1| over pages answered in both.
@@ -407,7 +415,7 @@ type LowPage =
         Scenario: string
         Seed: int
         Page: int
-        Quality: Prompts.Quality
+        Quality: EvalPrompts.Quality
         Score: int
         Quote: string
         Reason: string
@@ -439,7 +447,7 @@ let private majorities (lines: Judged list) =
     |> List.groupBy keyOf
     |> List.map (fun (item, repeats) -> item, majority (repeats |> List.choose _.Score))
 
-let private controlOf (quality: Prompts.Quality) (lines: Judged list) =
+let private controlOf (quality: EvalPrompts.Quality) (lines: Judged list) =
     let all = majorities lines |> Map.ofList
 
     let controls =
@@ -463,7 +471,7 @@ let private controlOf (quality: Prompts.Quality) (lines: Judged list) =
               Gap =
                 Stats.ratio (pairs |> List.filter (fun (real, control) -> real > control) |> List.length) pairs.Length }
 
-let private scoreOf (control: ControlScore option) (quality: Prompts.Quality) (lines: Judged list) =
+let private scoreOf (control: ControlScore option) (quality: EvalPrompts.Quality) (lines: Judged list) =
     let ofQuality = lines |> List.filter (fun line -> line.Item.Quality = quality && not line.Item.Control)
     let pages = majorities ofQuality |> List.choose snd
     let answered = ofQuality |> List.filter _.Score.IsSome
@@ -485,7 +493,7 @@ let private scoreOf (control: ControlScore option) (quality: Prompts.Quality) (l
         && unanswered.Rate <= maxUnanswered
         && control |> Option.forall (fun control -> control.High.Of > 0 && control.High.Rate <= maxControlHigh) }
 
-let private noiseOf (quality: Prompts.Quality) (lines: Judged list) =
+let private noiseOf (quality: EvalPrompts.Quality) (lines: Judged list) =
     let ofQuality = lines |> List.filter (fun line -> line.Item.Quality = quality && not line.Item.Control)
     let repeats = ofQuality |> List.map _.Repeat |> List.distinct |> List.sort
 
@@ -522,7 +530,7 @@ let private noiseOf (quality: Prompts.Quality) (lines: Judged list) =
 
 /// The metrics of judged lines (every repeat). `beatOf` gives an item's page beat (for LowPages).
 let score (beatOf: Item -> string) (lines: Judged list) =
-    let controls = Prompts.qualities |> List.choose (fun quality -> controlOf quality lines)
+    let controls = EvalPrompts.qualities |> List.choose (fun quality -> controlOf quality lines)
 
     let lowPages =
         lines
@@ -547,11 +555,11 @@ let score (beatOf: Item -> string) (lines: Judged list) =
     { Calls = lines.Length
       Unanswered = Stats.ratio (lines |> List.filter _.Score.IsNone |> List.length) lines.Length
       Qualities =
-        Prompts.qualities
+        EvalPrompts.qualities
         |> List.map (fun quality ->
             scoreOf (controls |> List.tryFind (fun control -> control.Quality = quality)) quality lines)
       Controls = controls
-      Noise = Prompts.qualities |> List.map (fun quality -> noiseOf quality lines)
+      Noise = EvalPrompts.qualities |> List.map (fun quality -> noiseOf quality lines)
       LowPages = lowPages }
 
 /// One line per quality, for the console and the report.
@@ -696,7 +704,7 @@ let run
                     (fun line ->
                         Jsonl.append output line
 
-                        if line.Item.Quality = Prompts.Prose && not line.Item.Control then
+                        if line.Item.Quality = EvalPrompts.Prose && not line.Item.Control then
                             printfn
                                 "  repeat %d: %s seed %d page %d (last %.2f s, %s tokens)"
                                 line.Repeat

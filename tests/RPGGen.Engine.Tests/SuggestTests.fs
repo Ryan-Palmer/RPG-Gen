@@ -49,7 +49,9 @@ let tests =
 
           test "the prompt holds the sheet, the people, the latest journal lines and page, then the ask" {
               let journal = [ for number in 0..9 -> $"summary {number}" ]
-              let prompt = Prompts.suggestUser sheet [ "- Bram (friendly): a ferryman" ] journal "  The rain eases.  "
+
+              let prompt =
+                  TablePrompts.suggestUser sheet [ "- Bram (friendly): a ferryman" ] journal "  The rain eases.  "
 
               Expect.isTrue (prompt.StartsWith "The Silver Compass") "the sheet first"
               Expect.stringContains prompt "PEOPLE WITH THE PARTY:\n- Bram (friendly): a ferryman" "the people"
@@ -65,13 +67,13 @@ let tests =
               Expect.equal
                   kept
                   [ for number in 4..9 -> $"summary {number}" ]
-                  $"the latest {Prompts.suggestionJournal}, oldest first"
+                  $"the latest {TablePrompts.suggestionJournal}, oldest first"
 
               Expect.isLessThan (prompt.IndexOf "summary 4") (prompt.IndexOf "summary 9") "in order"
           }
 
           test "empty parts leave out their headings" {
-              let prompt = Prompts.suggestUser sheet [] [] ""
+              let prompt = TablePrompts.suggestUser sheet [] [] ""
               Expect.isFalse (prompt.Contains "PEOPLE WITH THE PARTY") "no people heading"
               Expect.isFalse (prompt.Contains "STORY SO FAR") "no journal heading"
               Expect.isFalse (prompt.Contains "THE LATEST PAGE") "no page heading"
@@ -79,14 +81,14 @@ let tests =
 
           test "the instructions quote no example move" {
               // docs/holly-lessons.md: quoted example phrasings become stock phrases.
-              Expect.isFalse (Prompts.suggester.Contains "\"") "no quotation marks"
+              Expect.isFalse (TablePrompts.suggester.Contains "\"") "no quotation marks"
           }
 
           test "a move is tidied to one line and cut on a word" {
-              Expect.equal (Prompts.tidyMove "  Climb\n the   cliff\t") "Climb the cliff" "one line, single spaces"
+              Expect.equal (TablePrompts.tidyMove "  Climb\n the   cliff\t") "Climb the cliff" "one line, single spaces"
 
               let long = String.Join(" ", List.replicate 40 "onward")
-              let tidied = Prompts.tidyMove long
-              Expect.isLessThanOrEqual tidied.Length (Prompts.maxMove + 1) "at most the cap and the ellipsis"
+              let tidied = TablePrompts.tidyMove long
+              Expect.isLessThanOrEqual tidied.Length (TablePrompts.maxMove + 1) "at most the cap and the ellipsis"
               Expect.isTrue (tidied.EndsWith "onward…") "cut after a whole word"
           } ]

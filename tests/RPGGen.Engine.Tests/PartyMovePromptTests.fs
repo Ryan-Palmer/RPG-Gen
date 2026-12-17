@@ -13,16 +13,19 @@ let tests =
     testList
         "party-move prompts (#182)"
         [ test "two orders: as offered and reversed" {
-              Expect.equal (Prompts.moveOrders PartyMove.stillWords) [ [ "YES"; "NO" ]; [ "NO"; "YES" ] ] "YES/NO"
+              Expect.equal
+                  (QuestionPrompts.moveOrders PartyMove.stillWords)
+                  [ [ "YES"; "NO" ]; [ "NO"; "YES" ] ]
+                  "YES/NO"
 
               Expect.equal
-                  (Prompts.moveOrders made.WhereWords)
+                  (QuestionPrompts.moveOrders made.WhereWords)
                   [ [ "ONE"; "TWO"; "NEW" ]; [ "NEW"; "TWO"; "ONE" ] ]
                   "places made, then NEW"
           }
 
           test "the still question asks whether any member is still here, here being that place only (#188)" {
-              let question = Prompts.stillHereQuestion "The Cliff Foot" "We go." "They go." [ "NO"; "YES" ]
+              let question = QuestionPrompts.stillHereQuestion "The Cliff Foot" "We go." "They go." [ "NO"; "YES" ]
               let lines = question.Split('\n')
               Expect.equal lines[0] "The party was at: The Cliff Foot" "the place first"
               Expect.equal lines[2] "What happened: They go." "the beat"
@@ -42,13 +45,13 @@ let tests =
               Expect.equal lines[7] "Answer with one word: NO, YES." "the words"
 
               Expect.stringContains
-                  Prompts.moveRule
+                  QuestionPrompts.moveRule
                   "even if they have not arrived anywhere yet"
                   "leaving, not arriving"
           }
 
           test "the gone question asks gone or only planned (#188)" {
-              let question = Prompts.goneQuestion "The Cliff Foot" "We go." "They go." [ "PLANNED"; "GONE" ]
+              let question = QuestionPrompts.goneQuestion "The Cliff Foot" "We go." "They go." [ "PLANNED"; "GONE" ]
               let lines = question.Split('\n')
               Expect.equal lines[0] "The party was at: The Cliff Foot" "the place first"
 
@@ -63,7 +66,9 @@ let tests =
           }
 
           test "the second question names the places made" {
-              let question = Prompts.whereQuestion "The Cliff Foot" "We go." "They go." made [ "NEW"; "TWO"; "ONE" ]
+              let question =
+                  QuestionPrompts.whereQuestion "The Cliff Foot" "We go." "They go." made [ "NEW"; "TWO"; "ONE" ]
+
               let lines = question.Split('\n')
 
               Expect.equal

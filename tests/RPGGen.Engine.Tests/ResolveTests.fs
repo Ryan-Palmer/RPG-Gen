@@ -204,7 +204,7 @@ let tests =
                   [ SecondsPassed 12; ConditionTimed(mira, Poisoned, GameTime 1062); FightEnded FightEnd.Won ]
 
               Expect.equal
-                  (Prompts.facts poisoned (Evolve.fold poisoned carried) carried)
+                  (Slice.facts poisoned (Evolve.fold poisoned carried) carried)
                   [ "the fight is won" ]
                   "Mira is not Poisoned again"
           }

@@ -16,16 +16,16 @@ open RPGGen.Engine.Shared
 type Plotter =
     {
         /// A yes/no side question about the page just written: the agent's name, the rule, and the question for an
-        /// option order. The odds in each order (Prompts.yesNoOrders); None where there were none.
+        /// option order. The odds in each order (QuestionPrompts.yesNoOrders); None where there were none.
         Odds:
             string
                 -> string
                 -> (string list -> string)
                 -> CancellationToken
                 -> Threading.Tasks.Task<Map<string, float> option list>
-        /// The plotter's whole plan for a world, from Prompts.plotUser.
+        /// The plotter's whole plan for a world, from NotebookPrompts.plotUser.
         Plan: World -> string -> CancellationToken -> Threading.Tasks.Task<Result<Plot.Plan, string>>
-        /// The plotter's next scene alone, from Prompts.plotUser.
+        /// The plotter's next scene alone, from NotebookPrompts.plotUser.
         Scene: string -> CancellationToken -> Threading.Tasks.Task<Result<Plot.NextScene, string>>
     }
 
@@ -102,8 +102,8 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                                 ask
                                     Notebook.yes
                                     "scenecheck"
-                                    Prompts.sceneRule
-                                    (Prompts.sceneQuestion scene last.Input last.Beat)
+                                    NotebookPrompts.sceneRule
+                                    (NotebookPrompts.sceneQuestion scene last.Input last.Beat)
                             | None -> Threading.Tasks.Task.FromResult false
 
                         let! found =
@@ -114,8 +114,8 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                                         ask
                                             Notebook.yes
                                             "cluecheck"
-                                            Prompts.clueRule
-                                            (Prompts.clueQuestion clue last.Input last.Beat)
+                                            NotebookPrompts.clueRule
+                                            (NotebookPrompts.clueQuestion clue last.Input last.Beat)
 
                                     return if got then Some place else None
                                 })
@@ -128,8 +128,8 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                                         ask
                                             Notebook.hindered
                                             "hindercheck"
-                                            Prompts.hinderRule
-                                            (Prompts.hinderQuestion clock last.Input last.Beat)
+                                            NotebookPrompts.hinderRule
+                                            (NotebookPrompts.hinderQuestion clock last.Input last.Beat)
 
                                     return if setBack then Some index else None
                                 })
@@ -156,7 +156,11 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                         let lastScene = if advanced.Scene.IsNone then List.tryHead closed else None
 
                         let prompt =
-                            Prompts.plotUser (Evolve.fold world [ NotebookUpdated advanced ]) pages wanted lastScene
+                            NotebookPrompts.plotUser
+                                (Evolve.fold world [ NotebookUpdated advanced ])
+                                pages
+                                wanted
+                                lastScene
 
                         let! plan =
                             task {

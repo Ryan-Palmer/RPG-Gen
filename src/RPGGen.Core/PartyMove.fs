@@ -2,9 +2,9 @@
 /// 61 of 72 times: 8 of the 11 misses were a lone MoveParty to where the party already stood (it can only name places
 /// that exist, and Mechanics.shapeMoves drops it), 2 made the place without entering it. When an answer shows such a
 /// move that does not land, two yes/no questions ask whether the whole party has left its place: is any member still
-/// there (Prompts.stillHereQuestion), and, when none is, have they gone or only planned to (Prompts.goneQuestion; #188,
+/// there (QuestionPrompts.stillHereQuestion), and, when none is, have they gone or only planned to (QuestionPrompts.goneQuestion; #188,
 /// section 13). Only when they have gone, and only when the answer made places, another asks where it is now
-/// (Prompts.whereQuestion): one of
+/// (QuestionPrompts.whereQuestion): one of
 /// those places (ONE, TWO, THREE) or NEW. Code then makes the move. Moves that land are the Resolver's own and are never
 /// asked about. (The first design asked STAY / NEW / the places in one question; its A/B failed, 12 Dec.)
 module RPGGen.Core.PartyMove

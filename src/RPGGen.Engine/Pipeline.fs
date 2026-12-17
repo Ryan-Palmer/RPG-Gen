@@ -83,7 +83,7 @@ let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit)
         let! events = Setup.opening spec |> Result.mapError (fun errs -> String.Join("; ", errs))
         let world = Evolve.fold Evolve.empty events
         emit (Stage "narrating")
-        let! narration, call = narrate engine (Prompts.openingUser (Prompts.stateSlice world [])) emit ct
+        let! narration, call = narrate engine (Prompts.openingUser (Slice.stateSlice world [])) emit ct
 
         let page =
             { Number = 0
@@ -228,7 +228,7 @@ let private mechanicsStage
                 |> Set.ofList
               Rested = false }
 
-    let rollText = Prompts.rolls mechanics.World mechanics.Rolls
+    let rollText = Slice.rolls mechanics.World mechanics.Rolls
     mechanicsSpan.Tag("rpggen.rolls", rollText)
     mechanicsSpan.Tag("rpggen.events", Json.serialize mechanics.Events)
     mechanics, rollText
@@ -285,8 +285,8 @@ let private narrationRequest
     (play: RoundPlay option)
     =
     // The next round's start is the next page's business, not a fact of this one.
-    let facts = Prompts.facts world0 world3 (allEvents |> List.filter (fun event -> not event.IsRoundBegan))
-    let slice2 = Prompts.stateSlice world3 pages
+    let facts = Slice.facts world0 world3 (allEvents |> List.filter (fun event -> not event.IsRoundBegan))
+    let slice2 = Slice.stateSlice world3 pages
     let worn = Prompts.wornPhrases (pages |> List.map _.Narration)
 
     let roundNote =
@@ -336,7 +336,7 @@ let turn
         span.Tag("rpggen.input", input)
         let rng = Rng.forPageMixed header.Seed number
         let world0 = Evolve.ofPages pages
-        let slice0 = Prompts.stateSlice world0 pages
+        let slice0 = Slice.stateSlice world0 pages
 
         // 1. Interpret
         let! actions, interpretCall, extraCalls, said =

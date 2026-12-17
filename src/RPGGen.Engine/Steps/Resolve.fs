@@ -124,15 +124,15 @@ let private requestFor
     (input: string)
     (actions: PlannedAction list)
     =
-    let slice1 = Prompts.stateSlice mechanics.World pages
+    let slice1 = Slice.stateSlice mechanics.World pages
 
     let shownActions, shownRolls =
         match fight with
         | Some _ -> Mechanics.hideFallen world0 actions mechanics.Rolls
         | None -> actions, mechanics.Rolls
 
-    let rollText = Prompts.rolls mechanics.World shownRolls
-    let mechanicsFacts = Prompts.facts world0 mechanics.World mechanics.Events
+    let rollText = Slice.rolls mechanics.World shownRolls
+    let mechanicsFacts = Slice.facts world0 mechanics.World mechanics.Events
 
     let note =
         fight
@@ -142,7 +142,7 @@ let private requestFor
     let pacing =
         match fight with
         | Some _ -> ""
-        | None -> if engine.Notebook then Prompts.notebookNote world0 pages else ""
+        | None -> if engine.Notebook then NotebookPrompts.notebookNote world0 pages else ""
 
     Prompts.resolveUser slice1 input shownActions rollText mechanicsFacts
     + Prompts.questNote mechanics.World

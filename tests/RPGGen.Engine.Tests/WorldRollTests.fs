@@ -98,7 +98,7 @@ let tests =
 
           test
               "the system prompt carries Core's rules: every class, its skills and count, expertise, the array, the limits" {
-              let prompt = Prompts.worldRoller
+              let prompt = TablePrompts.worldRoller
               Expect.stringContains prompt "15, 14, 13, 12, 10, 8" "the Standard Array"
               Expect.stringContains prompt $"at most {Creation.maxTitle} characters" "the title's limit"
               Expect.stringContains prompt $"at most {Creation.maxName} characters" "the names' limit"
@@ -126,14 +126,14 @@ let tests =
           }
 
           test "the system prompt holds no example world" {
-              Expect.isFalse (Prompts.worldRoller.Contains "canal") "the placeholder's line stays on the page"
-              Expect.isFalse (Prompts.worldRoller.Contains "e.g.") "no examples"
+              Expect.isFalse (TablePrompts.worldRoller.Contains "canal") "the placeholder's line stays on the page"
+              Expect.isFalse (TablePrompts.worldRoller.Contains "e.g.") "no examples"
           }
 
           test "the user turn is the reader's line, trimmed; an empty line leaves the choice free" {
-              let prompt = Prompts.rollWorldUser "  a heist in a city of canals \n"
+              let prompt = TablePrompts.rollWorldUser "  a heist in a city of canals \n"
               Expect.stringContains prompt "THE READER'S LINE: a heist in a city of canals\n" "the line, trimmed"
               Expect.isTrue (prompt.EndsWith "The new world and party for this line.") "the ask last"
-              Expect.stringContains (Prompts.rollWorldUser "   ") "left the line empty" "an empty line"
-              Expect.isFalse ((Prompts.rollWorldUser "").Contains "THE READER'S LINE") "no empty line quoted"
+              Expect.stringContains (TablePrompts.rollWorldUser "   ") "left the line empty" "an empty line"
+              Expect.isFalse ((TablePrompts.rollWorldUser "").Contains "THE READER'S LINE") "no empty line quoted"
           } ]

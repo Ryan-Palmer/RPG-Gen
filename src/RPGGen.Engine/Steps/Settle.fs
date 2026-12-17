@@ -26,13 +26,17 @@ let private settleHostile (engine: Engine) (actions: PlannedAction list) (resolu
                         | None -> return op, []
                         | Some created ->
                             let! answers =
-                                Prompts.hostileOrders
+                                QuestionPrompts.hostileOrders
                                 |> inOrder (fun order ->
                                     askOdds
                                         engine
                                         "hostilecheck"
-                                        Prompts.hostileRule
-                                        (Prompts.hostileQuestion created.Name created.Concept resolution.Beat order)
+                                        QuestionPrompts.hostileRule
+                                        (QuestionPrompts.hostileQuestion
+                                            created.Name
+                                            created.Concept
+                                            resolution.Beat
+                                            order)
                                         [ "ENEMY"; "NOT" ]
                                         ct)
 
@@ -62,13 +66,13 @@ let private settleQuests (engine: Engine) (world: World) (input: string) (resolu
                     | None -> return op, []
                     | Some quest ->
                         let! answers =
-                            Prompts.questOrders
+                            QuestionPrompts.questOrders
                             |> inOrder (fun order ->
                                 askOdds
                                     engine
                                     "questcheck"
-                                    Prompts.questRule
-                                    (Prompts.questQuestion quest.Goal input resolution.Beat order)
+                                    QuestionPrompts.questRule
+                                    (QuestionPrompts.questQuestion quest.Goal input resolution.Beat order)
                                     [ "YES"; "NO" ]
                                     ct)
 
@@ -102,13 +106,13 @@ let private settleSlips (engine: Engine) (world: World) (input: string) (resolut
                             world.Characters.TryFind who |> Option.map _.Name |> Option.defaultValue (Id.character who)
 
                         let! answers =
-                            Prompts.slipOrders
+                            QuestionPrompts.slipOrders
                             |> inOrder (fun order ->
                                 askOdds
                                     engine
                                     "slipcheck"
-                                    Prompts.slipRule
-                                    (Prompts.slipQuestion name (Some input) resolution.Beat order)
+                                    QuestionPrompts.slipRule
+                                    (QuestionPrompts.slipQuestion name (Some input) resolution.Beat order)
                                     Slips.answers
                                     ct)
 
@@ -120,7 +124,7 @@ let private settleSlips (engine: Engine) (world: World) (input: string) (resolut
         return { resolution with Ops = ops kept }, ops dropped, settled |> List.collect (fun (_, _, calls) -> calls)
     }
 
-/// The party-move questions as asked (#182): the first question's words and odds in each order (Prompts.moveOrders;
+/// The party-move questions as asked (#182): the first question's words and odds in each order (QuestionPrompts.moveOrders;
 /// None where there were none), the gone question's odds and the where question's when they were asked, what code
 /// chose ("STAY", "NEW" or "ENTER <name>") and whether the answer's ops changed. Runs saved before #188's section 13
 /// hold the one left question (YES: left) in Words and Odds, and no GoneOdds.
@@ -143,7 +147,7 @@ let private newPlace (engine: Engine) (here: Location) (input: string) (beat: st
                     engine.Resolver
                     "newplace"
                     Schema.newPlace
-                    (Prompts.newPlaceUser here input beat)
+                    (QuestionPrompts.newPlaceUser here input beat)
                     ct
 
             return result |> Result.toOption |> Option.bind PartyMove.newPlace, [ { call with Agent = "newplace" } ]
@@ -152,11 +156,11 @@ let private newPlace (engine: Engine) (here: Location) (input: string) (beat: st
         | _ -> return None, []
     }
 
-/// One party-move question in both option orders (Prompts.moveOrders): each order's odds and call. Public for the move
+/// One party-move question in both option orders (QuestionPrompts.moveOrders): each order's odds and call. Public for the move
 /// set's probe.
 let moveOdds (engine: Engine) agent (words: string list) (prompt: string list -> string) ct =
-    Prompts.moveOrders words
-    |> inOrder (fun order -> askOdds engine agent Prompts.moveRule (prompt order) words ct)
+    QuestionPrompts.moveOrders words
+    |> inOrder (fun order -> askOdds engine agent QuestionPrompts.moveRule (prompt order) words ct)
 
 /// The party-move questions for an asked Question (Core/PartyMove.fs, #182, #188): is any member still at
 /// `hereName`; when none is, have they gone or only planned; then, when gone with places made, where is it now. Returns the choice, the check (Moved false: the caller sets it) and
@@ -165,12 +169,14 @@ let askMove (engine: Engine) (hereName: string) (input: string) (beat: string) (
     task {
         let ask agent words prompt = moveOdds engine agent words prompt ct
 
-        let! stillAnswers = ask "movecheck" PartyMove.stillWords (Prompts.stillHereQuestion hereName input beat)
+        let! stillAnswers =
+            ask "movecheck" PartyMove.stillWords (QuestionPrompts.stillHereQuestion hereName input beat)
+
         let stillOdds = stillAnswers |> List.map fst
 
         let! goneAnswers =
             if PartyMove.allAway stillOdds then
-                ask "movecheck" PartyMove.goneWords (Prompts.goneQuestion hereName input beat)
+                ask "movecheck" PartyMove.goneWords (QuestionPrompts.goneQuestion hereName input beat)
             else
                 Threading.Tasks.Task.FromResult []
 
@@ -179,7 +185,7 @@ let askMove (engine: Engine) (hereName: string) (input: string) (beat: string) (
 
         let! whereAnswers =
             if hasLeft && not question.Created.IsEmpty then
-                ask "movecheck" question.WhereWords (Prompts.whereQuestion hereName input beat question)
+                ask "movecheck" question.WhereWords (QuestionPrompts.whereQuestion hereName input beat question)
             else
                 Threading.Tasks.Task.FromResult []
 
