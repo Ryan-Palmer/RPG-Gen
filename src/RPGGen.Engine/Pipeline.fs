@@ -134,20 +134,20 @@ let private commandCall = marker "command"
 let private interpretStage
     (engine: Engine)
     (header: StoryHeader)
-    (world0: World)
-    (slice0: string)
+    (before: World)
+    (interpreterSlice: string)
     (input: string)
     (span: Telemetry.Span)
     (emit: TurnEvent -> unit)
     ct
     =
-    let biased = List.map (Mechanics.biasDc header.Difficulty world0)
+    let biased = List.map (Mechanics.biasDc header.Difficulty before)
 
-    match Commands.ofInput world0 input, world0.Combat with
+    match Commands.ofInput before input, before.Combat with
     | None, None ->
         task {
             emit (Stage "interpreting")
-            let! interpreted = interpret engine world0 slice0 input ct
+            let! interpreted = interpret engine before interpreterSlice input ct
 
             return
                 interpreted
@@ -157,7 +157,7 @@ let private interpretStage
     | None, Some fight ->
         task {
             emit (Stage "interpreting")
-            let! result, call, extra = interpretOrders engine world0 fight slice0 input ct
+            let! result, call, extra = interpretOrders engine before fight interpreterSlice input ct
 
             return
                 result
@@ -171,35 +171,35 @@ let private interpretStage
         |> Threading.Tasks.Task.FromResult
 
 /// The rulings' focused questions (#181), on the model's actions only: a command's are code's own words.
-let private rulingsStage (engine: Engine) (world0: World) (input: string) (actions: PlannedAction list) ct =
+let private rulingsStage (engine: Engine) (before: World) (input: string) (actions: PlannedAction list) ct =
     task {
-        if (Commands.ofInput world0 input).IsSome then
+        if (Commands.ofInput before input).IsSome then
             return RulingAnswers.none, []
         else
-            return! askRulings engine world0 actions ct
+            return! askRulings engine before actions ct
     }
 
 /// A round page (#99): the fight runs, or a party attack that passes every guard starts one (round 1).
 let private playStage
     (header: StoryHeader)
     (number: int)
-    (world0: World)
+    (before: World)
     (pages: Page list)
     (answers: RulingAnswers)
     (actions: PlannedAction list)
     =
     let lastRound =
-        match world0.Combat, List.tryLast pages with
+        match before.Combat, List.tryLast pages with
         | Some _, Some last when last.Round.IsSome -> last.Actions
         | _ -> []
 
     let foes =
-        if world0.Combat.IsSome then
+        if before.Combat.IsSome then
             []
         else
-            Combat.partyAttacks header.Seed number world0 actions |> Combat.startingFoes world0
+            Combat.partyAttacks header.Seed number before actions |> Combat.startingFoes before
 
-    Combat.playRoundAnswered answers header.Difficulty header.Seed number world0 foes lastRound actions
+    Combat.playRoundAnswered answers header.Difficulty header.Seed number before foes lastRound actions
 
 /// Stage 2, Mechanics: the page's actions in order, or on a round page every combatant's turn in initiative order
 /// (each from its own dice stream).
@@ -207,7 +207,7 @@ let private mechanicsStage
     (header: StoryHeader)
     (answers: RulingAnswers)
     (rng: Rng)
-    (world0: World)
+    (before: World)
     (actions: PlannedAction list)
     (play: RoundPlay option)
     =
@@ -215,7 +215,7 @@ let private mechanicsStage
 
     let mechanics: Mechanics.Outcome =
         match play with
-        | None -> Mechanics.runAnswered header.Difficulty answers rng world0 actions
+        | None -> Mechanics.runAnswered header.Difficulty answers rng before actions
         | Some play ->
             { World = play.Outcome.World
               Rolls = play.Outcome.Rolls
@@ -239,22 +239,22 @@ let private mechanicsStage
 let private closeStage
     (header: StoryHeader)
     (number: int)
-    (world0: World)
-    (world2: World)
-    (resolved: Resolved)
+    (before: World)
+    (resolved: World)
+    (resolverStep: Resolved)
     (mechanics: Mechanics.Outcome)
     (play: RoundPlay option)
     =
-    let resolution, rejected = resolved.Resolution, resolved.Rejected
+    let resolution, rejected = resolverStep.Resolution, resolverStep.Rejected
 
     let closing, ambushRolls =
         match play with
-        | Some _ -> Combat.close world2, []
+        | Some _ -> Combat.close resolved, []
         | None ->
             let accepted =
                 resolution.Ops |> List.filter (fun op -> not (rejected |> List.exists (fun no -> no.Op = op)))
 
-            Combat.ambush header.Seed number world2 accepted
+            Combat.ambush header.Seed number resolved accepted
 
     // Off a round page, every party member dying since the page began makes one death save (#26, #110), each
     // from its own stream; nobody else's dice move, and a page with nobody dying rolls nothing.
@@ -262,22 +262,22 @@ let private closeStage
     let closing, ambushRolls =
         match play with
         | _ when not (StoryDifficulty.rollsDeathSaves header.Difficulty) ->
-            closing @ Harm.stabiliseDying (Evolve.fold world2 closing), ambushRolls
+            closing @ Harm.stabiliseDying (Evolve.fold resolved closing), ambushRolls
         | Some _ -> closing, ambushRolls
         | None ->
-            let saveRolls, saves = Harm.pageDeathSaves header.Seed number world0 (Evolve.fold world2 closing)
+            let saveRolls, saves = Harm.pageDeathSaves header.Seed number before (Evolve.fold resolved closing)
 
             closing @ saves, ambushRolls @ saveRolls
 
     // Sticky DCs (#135): whatever the page changed forgets the DCs set on it (the guard is alerted, the door is
     // barred). Nothing on a page that changes nothing with a DC.
-    let events = mechanics.Events @ resolved.Events @ closing
-    closing @ Obstacles.forgotten (Evolve.fold world2 closing) events, ambushRolls
+    let events = mechanics.Events @ resolverStep.Events @ closing
+    closing @ Obstacles.forgotten (Evolve.fold resolved closing) events, ambushRolls
 
 /// The Narrator's request for the page.
 let private narrationRequest
-    (world0: World)
-    (world3: World)
+    (before: World)
+    (after: World)
     (pages: Page list)
     (said: string)
     (beat: string)
@@ -285,38 +285,39 @@ let private narrationRequest
     (play: RoundPlay option)
     =
     // The next round's start is the next page's business, not a fact of this one.
-    let facts = Slice.facts world0 world3 (allEvents |> List.filter (fun event -> not event.IsRoundBegan))
-    let slice2 = Slice.stateSlice world3 pages
+    let facts = Slice.facts before after (allEvents |> List.filter (fun event -> not event.IsRoundBegan))
+    let narratorSlice = Slice.stateSlice after pages
     let worn = Prompts.wornPhrases (pages |> List.map _.Narration)
 
     let roundNote =
         play
-        |> Option.map (fun play -> Prompts.roundNote play.Round (Prompts.downNote world0 world3 play.Fight))
+        |> Option.map (fun play -> Prompts.roundNote play.Round (Prompts.downNote before after play.Fight))
         |> Option.defaultValue ""
 
-    Prompts.narrateUser slice2 said beat facts worn + roundNote
+    Prompts.narrateUser narratorSlice said beat facts worn + roundNote
 
 /// The turn page's timings, round pages' counts included (docs/evals.md § 2b), 0 included; other pages never carry them.
 let private timingsStage
     (interpretCall: Llm.CallRecord)
     (extraCalls: Llm.CallRecord list)
-    (resolved: Resolved)
+    (resolverStep: Resolved)
     (narrateCall: Llm.CallRecord option)
     (totalSeconds: float)
     (castSeconds: float)
     (play: RoundPlay option)
     =
     let timings =
-        pageTimings interpretCall extraCalls resolved narrateCall totalSeconds |> Map.add "cast" castSeconds
+        pageTimings interpretCall extraCalls resolverStep narrateCall totalSeconds
+        |> Map.add "cast" castSeconds
 
     match play with
     | None -> timings
     | Some play ->
         timings
         |> Map.add "foefallbacks" (float play.FoeFallbacks)
-        |> Map.add "harmdropped" (float resolved.HarmDropped.Length)
-        |> Map.add "xpdropped" (float resolved.XpDropped.Length)
-        |> Map.add "pronedropped" (float resolved.ProneDropped.Length)
+        |> Map.add "harmdropped" (float resolverStep.HarmDropped.Length)
+        |> Map.add "xpdropped" (float resolverStep.XpDropped.Length)
+        |> Map.add "pronedropped" (float resolverStep.ProneDropped.Length)
 
 /// Take a turn on a story. Returns the finished page (not yet stored).
 let turn
@@ -335,22 +336,22 @@ let turn
         span.Tag("rpggen.page", number)
         span.Tag("rpggen.input", input)
         let rng = Rng.forPageMixed header.Seed number
-        let world0 = Evolve.ofPages pages
-        let slice0 = Slice.stateSlice world0 pages
+        let before = Evolve.ofPages pages
+        let interpreterSlice = Slice.stateSlice before pages
 
         // 1. Interpret
         let! actions, interpretCall, extraCalls, said =
-            interpretStage engine header world0 slice0 input span emit ct
+            interpretStage engine header before interpreterSlice input span emit ct
 
-        let! answers, rulingCalls = rulingsStage engine world0 input actions ct
+        let! answers, rulingCalls = rulingsStage engine before input actions ct
         let extraCalls = extraCalls @ rulingCalls
         span.Tag("rpggen.rulings", Json.serialize (Map.toList answers))
         emit (Interpreted actions)
-        let play = playStage header number world0 pages answers actions
+        let play = playStage header number before pages answers actions
 
         // 2. Mechanics
         emit (Stage "rolling")
-        let mechanics, rollText = mechanicsStage header answers rng world0 actions play
+        let mechanics, rollText = mechanicsStage header answers rng before actions play
         emit (Rolled rollText)
 
         // A round page's actions are every order played, the defaults included, in initiative order.
@@ -361,16 +362,16 @@ let turn
         // reach neither (all 10 acting pages of evals/labelled/downed.json came from the words).
         let said =
             match play with
-            | Some _ -> Commands.roundSaid world0 played
+            | Some _ -> Commands.roundSaid before played
             | None -> said
 
         // 3. Resolve, with one repair pass
-        let! resolved =
+        let! resolverStep =
             resolveWith
                 (play |> Option.map _.Fight)
                 (Encounter.tierFor header.Difficulty)
                 engine
-                world0
+                before
                 mechanics
                 pages
                 said
@@ -379,27 +380,27 @@ let turn
                 emit
                 ct
 
-        let resolution, world2, rejected, repaired =
-            resolved.Resolution, resolved.World, resolved.Rejected, resolved.Repaired
+        let resolution, resolved, rejected, repaired =
+            resolverStep.Resolution, resolverStep.World, resolverStep.Rejected, resolverStep.Repaired
         // The first answer as applied (rest-dropped ops out of both, as on the final answer's Requested/Rejected).
-        let first, rejected1 = resolved.First.Resolution.Ops, resolved.First.Rejected
+        let first, firstRejected = resolverStep.First.Resolution.Ops, resolverStep.First.Rejected
         emit (Resolved(resolution.Beat, resolution.Summary, rejected.Length, Some resolution.Illustration))
 
-        let closing, ambushRolls = closeStage header number world0 world2 resolved mechanics play
-        let world3 = Evolve.fold world2 closing
+        let closing, ambushRolls = closeStage header number before resolved resolverStep mechanics play
+        let after = Evolve.fold resolved closing
 
         // 4. Narrate
         emit (Stage "narrating")
-        let allEvents = mechanics.Events @ resolved.Events @ closing
+        let allEvents = mechanics.Events @ resolverStep.Events @ closing
 
         let! narration, narrateCall =
-            narrate engine (narrationRequest world0 world3 pages said resolution.Beat allEvents play) emit ct
+            narrate engine (narrationRequest before after pages said resolution.Beat allEvents play) emit ct
 
         // The picture cast (#183): who the picture's shot shows, kept on the page.
-        let! chosen, castSeconds = castChoice (castOdds engine) world3 resolution.Illustration.Shot ct
+        let! chosen, castSeconds = castChoice (castOdds engine) after resolution.Illustration.Shot ct
 
         let timings =
-            timingsStage interpretCall extraCalls resolved narrateCall (seconds total) castSeconds play
+            timingsStage interpretCall extraCalls resolverStep narrateCall (seconds total) castSeconds play
 
         let page =
             { Number = number
@@ -417,7 +418,7 @@ let turn
               Plotted = None
               Cast = chosen
               FirstOps = if repaired then Some first else None
-              FirstRejected = if repaired then Some rejected1 else None
+              FirstRejected = if repaired then Some firstRejected else None
               Events = allEvents
               Beat = resolution.Beat
               Summary = resolution.Summary

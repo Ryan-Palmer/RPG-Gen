@@ -88,7 +88,7 @@ let private channelFor (classKey: string option) (use': FeatureUse) =
 /// their level, its pool has the uses (or Hit Points, for Lay on Hands) left, and the target suits it (present, not
 /// dead; another creature for Bardic Inspiration and Divine Spark). Then the use is spent and code rolls the effect.
 /// A refused use draws no dice and changes nothing.
-let useFeature (rng: Rng) (world: World) (request: UseFeature) : V<FeatureOutcome> =
+let useFeature (rng: Rng) (world: World) (request: UseFeature) : Checked<FeatureOutcome> =
     validation {
         let! user = findCharacter world request.User
         let feature, asked = featureOf request.Use
@@ -320,7 +320,7 @@ let private boosted (world: World) (roll: RollResult) (bonus: int) =
             && world.Characters.TryFind actor
                |> Option.exists (fun character -> not (Checks.autoFail character kind))
 
-        Some(Checked(actor, kind, dc, raised, success))
+        Some(RollResult.Checked(actor, kind, dc, raised, success))
     | _ -> None
 
 /// Bardic Inspiration spent: "when the creature fails a D20 Test, the creature can roll the Bardic Inspiration die and

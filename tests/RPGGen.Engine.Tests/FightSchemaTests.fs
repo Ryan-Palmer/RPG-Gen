@@ -32,7 +32,7 @@ let private npc name statBlock : Op =
 
 /// The compass opening, a cave above, a wolf (Near) and a scout (Far) in a fight with Mira and Bram.
 let private fightWorld =
-    let ctx: Decide.Ctx =
+    let ctx: Decide.Context =
         { Rng = Rng.fixedRolls [ 4 ]
           AttackedThisPage = Set.empty
           MayStopFighting = Set.empty

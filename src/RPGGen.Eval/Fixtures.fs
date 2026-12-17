@@ -34,7 +34,7 @@ let private build (opening: Setup.OpeningSpec) (ops: Op list) =
 
     let opened = Evolve.fold Evolve.empty events
 
-    let context: Decide.Ctx =
+    let context: Decide.Context =
         { Rng = Rng.seeded 7UL
           AttackedThisPage = Set.empty
           MayStopFighting = Set.empty

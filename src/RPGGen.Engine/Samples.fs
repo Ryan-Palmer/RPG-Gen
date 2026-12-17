@@ -272,7 +272,7 @@ let withSetup (setup: Op list) (opening: Page) =
     else
         let world = Evolve.fold Evolve.empty opening.Events
 
-        let context: Decide.Ctx =
+        let context: Decide.Context =
             { Rng = Rng.seeded 7UL
               AttackedThisPage = Set.empty
               MayStopFighting = Set.empty

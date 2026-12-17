@@ -525,7 +525,7 @@ type Paid =
 /// cannot see before the dice) or complete a quest (which pays by rule, #193), code pays and the awards are dropped;
 /// otherwise they are applied after the rest, so a CompleteQuest the rules refuse leaves the award to pay.
 /// `before`: the world before the page's mechanics; `world`: the world to apply the ops to.
-let applyPaying (context: Decide.Ctx) (before: World) (world: World) (rolls: RollResult list) (ops: Op list) =
+let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls: RollResult list) (ops: Op list) =
     let awards, others = ops |> List.partition _.IsAwardXp
     let after, events, rejected = Decide.applyOps context world others
 

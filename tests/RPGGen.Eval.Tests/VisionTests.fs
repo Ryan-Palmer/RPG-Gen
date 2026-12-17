@@ -464,11 +464,11 @@ let tests =
 
                   let portrait (character: RPGGen.Core.Character) =
                       asked
-                      |> List.filter (fun q ->
-                          q.Kind = Shown
-                          && not q.Control
-                          && q.Page.IsNone
-                          && q.Character = Some(RPGGen.Core.Id.character character.Id))
+                      |> List.filter (fun question ->
+                          question.Kind = Shown
+                          && not question.Control
+                          && question.Page.IsNone
+                          && question.Character = Some(RPGGen.Core.Id.character character.Id))
                       |> List.choose _.Attribute
 
                   // Portraits and controls ask every attribute, tagged or not.
@@ -492,10 +492,10 @@ let tests =
 
                           let onPage =
                               asked
-                              |> List.filter (fun q ->
-                                  q.Kind = Shown
-                                  && q.Page = Some page.Number
-                                  && q.Character = Some(RPGGen.Core.Id.character character.Id))
+                              |> List.filter (fun question ->
+                                  question.Kind = Shown
+                                  && question.Page = Some page.Number
+                                  && question.Character = Some(RPGGen.Core.Id.character character.Id))
 
                           Expect.equal
                               (onPage |> List.choose _.Attribute)
