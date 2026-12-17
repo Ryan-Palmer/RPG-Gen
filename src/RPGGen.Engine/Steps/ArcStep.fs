@@ -436,7 +436,10 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
             [], notebook
         else
             let drift = StoryArc.drift pages
-            let home = turnPage last && drift = 2 * StoryArc.driftAfter
+            // The push, outside safe places only (§7, Ryan 17 Dec): drift skips safe pages, so on a safe page it can
+            // still read the count of the unsafe page before it, which was handled there.
+            let outside = not (StoryArc.isSafe world)
+            let home = turnPage last && outside && drift = 2 * StoryArc.driftAfter
 
             let opened =
                 StoryArc.toOpen world home
@@ -451,7 +454,7 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
 
             let opened = opened @ pushedHome
             let world = Evolve.fold world opened
-            let fed = StoryArc.feed world (drift >= StoryArc.driftAfter) notebook
+            let fed = StoryArc.feed world (outside && drift >= StoryArc.driftAfter) notebook
 
             let pushed =
                 match home, StoryArc.aim world with

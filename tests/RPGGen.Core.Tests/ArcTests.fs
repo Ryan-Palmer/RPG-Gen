@@ -442,6 +442,12 @@ let private safeTests =
               Expect.equal (StoryArc.drift judged) 5 "safe pages skipped"
               let unsafe = judged @ [ pageAt 8 [ PlaceJudged(here, false) ] ]
               Expect.equal (StoryArc.drift unsafe) 6 "counted again"
+              // No drift revision on a safe page, even when the count of the pages before it calls for one.
+              let eight = opening :: [ for number in 1..8 -> pageAt number [] ]
+              Expect.equal (StoryArc.trigger eight) (Some(Drift 8)) "drift outside"
+              let safeNinth = eight @ [ pageAt 9 [ PlaceJudged(here, true) ] ]
+              Expect.equal (StoryArc.drift safeNinth) 8 "still eight"
+              Expect.isNone (StoryArc.trigger safeNinth) "none in a safe place"
               let progress = unsafe @ [ pageAt 9 [ CastBound(CastKey "k9", Character tam, 9) ] ]
               Expect.equal (StoryArc.drift progress) 0 "a bind is progress"
           }

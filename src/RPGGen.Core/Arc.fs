@@ -1439,9 +1439,10 @@ module StoryArc =
                     | Stopped when not (answered pages (FrontStopped act.Number)) -> Some(FrontStopped act.Number)
                     | _ -> None)
 
+            // Never in a safe place (§7): lingering there is the player's choice.
             let drifted =
                 match drift pages with
-                | pages when pages >= driftAfter && pages % driftAfter = 0 -> Some(Drift pages)
+                | pages when pages >= driftAfter && pages % driftAfter = 0 && not (isSafe world) -> Some(Drift pages)
                 | _ -> None
 
             match lostBeat with
