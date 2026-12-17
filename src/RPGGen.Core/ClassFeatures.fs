@@ -1,5 +1,5 @@
 /// Class features beyond a single use (#27, SRD 5.2.1): their uses as Resources at creation and level-up, features in
-/// effect ending, and the rules a round or strike will call (Sneak Attack). Using a feature is `Decide.useFeature`;
+/// effect ending, and the rules a round or strike will call (Sneak Attack). Using a feature is `UseFeature.useFeature`;
 /// the passive numbers (Unarmored Defense, Martial Arts, Rage Damage, Jack of All Trades) are in `Sheet`.
 module RPGGen.Core.ClassFeatures
 

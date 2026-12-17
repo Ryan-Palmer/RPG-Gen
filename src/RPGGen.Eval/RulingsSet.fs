@@ -87,7 +87,7 @@ let ruled (answer: RulingAnswer option) (item: Item) =
 
             if drunk then "drink" else "no-drink"
         | "stabilise", Check(reason, check, _, _, _) ->
-            Decide.stabiliseWith
+            Harm.stabiliseWith
                 answer
                 world
                 actor

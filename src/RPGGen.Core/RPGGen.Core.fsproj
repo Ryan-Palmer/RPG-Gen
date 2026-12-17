@@ -30,7 +30,14 @@
     <Compile Include="Jumps.fs" />
     <Compile Include="Mundane.fs" />
     <Compile Include="ClassFeatures.fs" />
-    <Compile Include="Decide.fs" />
+    <Compile Include="Rules/Lookup.fs" />
+    <Compile Include="Rules/Harm.fs" />
+    <Compile Include="Rules/Clock.fs" />
+    <Compile Include="Rules/Xp.fs" />
+    <Compile Include="Rules/Rest.fs" />
+    <Compile Include="Rules/Decide.fs" />
+    <Compile Include="Rules/CastSpell.fs" />
+    <Compile Include="Rules/UseFeature.fs" />
     <Compile Include="Rulings.fs" />
     <Compile Include="Mechanics.fs" />
     <Compile Include="Hostility.fs" />

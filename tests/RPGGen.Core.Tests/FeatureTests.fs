@@ -100,7 +100,7 @@ let private level2 = atLevel 2 party
 let private level3 = atLevel 3 party
 
 let private useWith rolls (current: World) name feature =
-    Decide.useFeature
+    UseFeature.useFeature
         (Rng.fixedRolls rolls)
         current
         { User = CharacterId name
@@ -120,7 +120,7 @@ let private set events (current: World) = Evolve.fold current events
 let private id = CharacterId
 
 let private hurt amount name (current: World) =
-    Evolve.fold current (Decide.damage (who name current) amount Piercing "a test")
+    Evolve.fold current (Harm.damage (who name current) amount Piercing "a test")
 
 // ---------- the data, against the SRD text ----------
 
@@ -319,7 +319,7 @@ let pools =
                         ResourceSet(id "lyra", Features.Pools.bardicInspiration, 0) ]
                       level2
 
-              let short = set (Decide.rest (Rng.fixedRolls [ 3 ]) spent ShortRest) spent
+              let short = set (Rest.rest (Rng.fixedRolls [ 3 ]) spent ShortRest) spent
               Expect.equal (uses "una" Features.Pools.rage short) 1 "one Rage back"
               Expect.equal (uses "bram" Features.Pools.secondWind short) 1 "one Second Wind back"
               Expect.equal (uses "bram" Features.Pools.actionSurge short) 1 "Action Surge back"
@@ -331,7 +331,7 @@ let pools =
                   0
                   "so does Bardic Inspiration before level 5"
 
-              let long = set (Decide.rest (Rng.fixedRolls [ 3 ]) spent LongRest) spent
+              let long = set (Rest.rest (Rng.fixedRolls [ 3 ]) spent LongRest) spent
               Expect.equal (uses "una" Features.Pools.rage long) 2 "every Rage"
               Expect.equal (uses "pell" Features.Pools.layOnHands long) 10 "the whole pool"
               Expect.equal (uses "lyra" Features.Pools.bardicInspiration long) 3 "every Bardic die"
@@ -339,7 +339,7 @@ let pools =
 
           test "Arcane Recovery brings back slots on the first short rest with one spent, once per long rest" {
               let spent = set [ ResourceSet(id "wren", Spellcasting.slotPool 1, 0) ] party
-              let short = set (Decide.rest (Rng.fixedRolls [ 3 ]) spent ShortRest) spent
+              let short = set (Rest.rest (Rng.fixedRolls [ 3 ]) spent ShortRest) spent
 
               Expect.equal
                   (uses "wren" (Spellcasting.slotPool 1) short)
@@ -349,10 +349,10 @@ let pools =
               Expect.equal (uses "wren" Features.Pools.arcaneRecovery short) 0 "used"
 
               let again = set [ ResourceSet(id "wren", Spellcasting.slotPool 1, 0) ] short
-              let second = set (Decide.rest (Rng.fixedRolls [ 3 ]) again ShortRest) again
+              let second = set (Rest.rest (Rng.fixedRolls [ 3 ]) again ShortRest) again
               Expect.equal (uses "wren" (Spellcasting.slotPool 1) second) 0 "not twice"
 
-              let unspent = set (Decide.rest (Rng.fixedRolls [ 3 ]) party ShortRest) party
+              let unspent = set (Rest.rest (Rng.fixedRolls [ 3 ]) party ShortRest) party
               Expect.equal (uses "wren" Features.Pools.arcaneRecovery unspent) 1 "kept when no slot is spent"
           }
 
@@ -363,7 +363,7 @@ let pools =
                         ResourceSet(id "wren", Spellcasting.slotPool 2, 0) ]
                       level3
 
-              let events = Decide.arcaneRecovery (who "wren" spent)
+              let events = Rest.arcaneRecovery (who "wren" spent)
 
               Expect.contains
                   events
@@ -386,23 +386,23 @@ let usesTests =
         "feature uses"
         [ test "Second Wind heals 1d10 + Fighter level and spends a use" {
               let hurtBram = hurt 9 "bram" party
-              let _, after = useOk [ 4 ] hurtBram "bram" Decide.FeatureUse.SecondWind
+              let _, after = useOk [ 4 ] hurtBram "bram" UseFeature.FeatureUse.SecondWind
               Expect.equal (who "bram" after).Hp.Current ((who "bram" hurtBram).Hp.Current + 5) "4 + 1"
               Expect.equal (uses "bram" Features.Pools.secondWind after) 1 "one left"
               let spent = set [ ResourceSet(id "bram", Features.Pools.secondWind, 0) ] hurtBram
-              refused spent "bram" Decide.FeatureUse.SecondWind "has only 0"
-              refused party "mira" Decide.FeatureUse.SecondWind "has no SecondWind"
+              refused spent "bram" UseFeature.FeatureUse.SecondWind "has only 0"
+              refused party "mira" UseFeature.FeatureUse.SecondWind "has no SecondWind"
 
               refused
-                  (set (Decide.damage (who "bram" party) 99 Slashing "") party)
+                  (set (Harm.damage (who "bram" party) 99 Slashing "") party)
                   "bram"
-                  Decide.FeatureUse.SecondWind
+                  UseFeature.FeatureUse.SecondWind
                   "cannot act"
           }
 
           test
               "Rage: Resistance to bludgeoning, piercing and slashing, Rage Damage on Strength attacks, Advantage on Strength" {
-              let _, raging = useOk [] party "una" Decide.FeatureUse.Rage
+              let _, raging = useOk [] party "una" UseFeature.FeatureUse.Rage
               let una = who "una" raging
               Expect.isTrue (Sheet.raging una) "raging"
               Expect.equal (uses "una" Features.Pools.rage raging) 1 "a Rage spent"
@@ -412,9 +412,9 @@ let usesTests =
                   (Some [ Some(GameTime(World.minutes party.Clock + 10)) ])
                   "10 minutes"
 
-              let slashed = set (Decide.damage una 9 Slashing "an axe") raging
+              let slashed = set (Harm.damage una 9 Slashing "an axe") raging
               Expect.equal (who "una" slashed).Hp.Current (una.Hp.Current - 4) "slashing halved, rounded down"
-              let burned = set (Decide.damage una 9 Fire "a torch") raging
+              let burned = set (Harm.damage una 9 Fire "a torch") raging
               Expect.equal (who "una" burned).Hp.Current (una.Hp.Current - 9) "fire in full"
 
               let axe =
@@ -444,9 +444,9 @@ let usesTests =
               "Rage is refused in heavy armour or while raging, and ends when the barbarian falls, is stunned or dons heavy armour" {
               let plateId = World.itemsHeldBy (id "una") party |> List.find (fun item -> item.Name = "Plate") |> _.Id
               let armoured = set [ Equipped(id "una", plateId) ] party
-              refused armoured "una" Decide.FeatureUse.Rage "heavy armour"
-              let _, raging = useOk [] party "una" Decide.FeatureUse.Rage
-              refused raging "una" Decide.FeatureUse.Rage "already"
+              refused armoured "una" UseFeature.FeatureUse.Rage "heavy armour"
+              let _, raging = useOk [] party "una" UseFeature.FeatureUse.Rage
+              refused raging "una" UseFeature.FeatureUse.Rage "already"
 
               let stunned, events, _ = Decide.applyOps (ctx [ 4 ]) raging [ AddCondition(id "una", Stunned, Some 1) ]
               Expect.contains events (FeatureEnded(id "una", Raging, "was incapacitated")) "stunned"
@@ -459,17 +459,17 @@ let usesTests =
               let una = who "una" raging
 
               let downed =
-                  Decide.damageRolled (Rng.fixedRolls []) raging false una una.Hp.Current Fire "a fall into fire"
+                  Harm.damageRolled (Rng.fixedRolls []) raging false una una.Hp.Current Fire "a fall into fire"
 
               Expect.contains downed (FeatureEnded(id "una", Raging, "fell")) "down"
 
-              let later = set (Decide.advanceTime raging 10) raging
+              let later = set (Clock.advanceTime raging 10) raging
               Expect.isFalse (Sheet.raging (who "una" later)) "10 minutes on, it is over"
 
               // A spell that incapacitates her ends it too: Wren's Sleep, Una's Wisdom save rolls 1.
               let slept =
                   Expect.wantOk
-                      (Decide.cast
+                      (CastSpell.cast
                           (Rng.fixedRolls [ 1 ])
                           raging
                           { Caster = id "wren"
@@ -496,7 +496,7 @@ let usesTests =
                       party
 
               match
-                  Decide.cast
+                  CastSpell.cast
                       (Rng.fixedRolls [])
                       raging
                       { Caster = cora.Id
@@ -518,7 +518,7 @@ let usesTests =
                         ) ]
                       party
 
-              let outcome, _ = useOk [] concentrating "una" Decide.FeatureUse.Rage
+              let outcome, _ = useOk [] concentrating "una" UseFeature.FeatureUse.Rage
               Expect.contains outcome.Events (ConcentrationEnded(id "una", "bless", "raged")) "Concentration ends"
           }
 
@@ -589,7 +589,7 @@ let usesTests =
           }
 
           test "Bardic Inspiration gives another creature a die for an hour, one at a time; a failed check spends it" {
-              let outcome, after = useOk [] party "lyra" (Decide.FeatureUse.BardicInspiration(id "bram"))
+              let outcome, after = useOk [] party "lyra" (UseFeature.FeatureUse.BardicInspiration(id "bram"))
               Expect.equal (uses "lyra" Features.Pools.bardicInspiration after) 2 "spent"
 
               Expect.contains
@@ -602,8 +602,8 @@ let usesTests =
                   ))
                   "a d6"
 
-              refused after "lyra" (Decide.FeatureUse.BardicInspiration(id "bram")) "only one"
-              refused party "lyra" (Decide.FeatureUse.BardicInspiration(id "lyra")) "another creature"
+              refused after "lyra" (UseFeature.FeatureUse.BardicInspiration(id "bram")) "only one"
+              refused party "lyra" (UseFeature.FeatureUse.BardicInspiration(id "lyra")) "another creature"
 
               let failed =
                   Checks.check (Rng.fixedRolls [ 7 ]) after (who "bram" after) (SkillCheck Athletics) Medium Normal
@@ -614,7 +614,7 @@ let usesTests =
                    | _ -> true)
                   "7 + 5 misses 15"
 
-              match Decide.inspire (Rng.fixedRolls [ 4 ]) after failed with
+              match UseFeature.inspire (Rng.fixedRolls [ 4 ]) after failed with
               | Some(Checked(_, _, _, roll, true), events) ->
                   Expect.equal roll.Total 16 "12 + 4"
 
@@ -624,34 +624,34 @@ let usesTests =
                       "the die is gone"
               | other -> failtestf "expected a success, got %A" other
 
-              Expect.isNone (Decide.inspire (Rng.fixedRolls []) party failed) "no die, no roll"
-              let later = set (Decide.advanceTime after 60) after
+              Expect.isNone (UseFeature.inspire (Rng.fixedRolls []) party failed) "no die, no roll"
+              let later = set (Clock.advanceTime after 60) after
               Expect.isFalse (Active.has (Inspired(0, id "lyra")) (who "bram" later)) "an hour on, it is gone"
           }
 
           test "Lay on Hands heals from the pool, spending only what heals, and cures poison for 5" {
               let hurtBram = hurt 3 "bram" party
-              let _, after = useOk [] hurtBram "pell" (Decide.FeatureUse.LayOnHands(id "bram", 5))
+              let _, after = useOk [] hurtBram "pell" (UseFeature.FeatureUse.LayOnHands(id "bram", 5))
               Expect.equal (who "bram" after).Hp.Current (who "bram" party).Hp.Current "healed"
               Expect.equal (uses "pell" Features.Pools.layOnHands after) 2 "3 spent of 5"
-              refused party "pell" (Decide.FeatureUse.LayOnHands(id "bram", 2)) "is not hurt"
-              refused party "pell" (Decide.FeatureUse.LayOnHandsCure(id "bram")) "only the Poisoned"
+              refused party "pell" (UseFeature.FeatureUse.LayOnHands(id "bram", 2)) "is not hurt"
+              refused party "pell" (UseFeature.FeatureUse.LayOnHandsCure(id "bram")) "only the Poisoned"
               let poisoned = set [ ConditionAdded(id "bram", Poisoned, None) ] party
-              let _, cured = useOk [] poisoned "pell" (Decide.FeatureUse.LayOnHandsCure(id "bram"))
+              let _, cured = useOk [] poisoned "pell" (UseFeature.FeatureUse.LayOnHandsCure(id "bram"))
               Expect.isFalse ((who "bram" cured).Conditions.ContainsKey Poisoned) "cured"
               Expect.equal (uses "pell" Features.Pools.layOnHands cured) 0 "5 spent"
 
-              let downed = set (Decide.damage (who "bram" party) ((who "bram" party).Hp.Current) Slashing "") party
-              let _, woken = useOk [] downed "pell" (Decide.FeatureUse.LayOnHands(id "bram", 1))
+              let downed = set (Harm.damage (who "bram" party) ((who "bram" party).Hp.Current) Slashing "") party
+              let _, woken = useOk [] downed "pell" (UseFeature.FeatureUse.LayOnHands(id "bram", 1))
               Expect.equal (who "bram" woken).Life Alive "a downed ally wakes"
           }
 
           test "Divine Spark heals or harms (Constitution save); only a cleric of level 2 has it" {
-              refused party "cora" (Decide.FeatureUse.DivineSpark(id "wolf", true)) "has no"
-              refused level3 "pell" (Decide.FeatureUse.DivineSpark(id "wolf", true)) "has no"
+              refused party "cora" (UseFeature.FeatureUse.DivineSpark(id "wolf", true)) "has no"
+              refused level3 "pell" (UseFeature.FeatureUse.DivineSpark(id "wolf", true)) "has no"
               let wolf = who "wolf" level2
               // 1d8 = 5, + Wis 3 = 8 radiant; the wolf's Con save rolls 2 against DC 13.
-              let outcome, after = useOk [ 5; 2 ] level2 "cora" (Decide.FeatureUse.DivineSpark(id "wolf", true))
+              let outcome, after = useOk [ 5; 2 ] level2 "cora" (UseFeature.FeatureUse.DivineSpark(id "wolf", true))
               Expect.equal (who "wolf" after).Hp.Current (max 0 (wolf.Hp.Current - 8)) "8 radiant"
 
               Expect.isTrue
@@ -663,35 +663,35 @@ let usesTests =
               Expect.equal (uses "cora" Features.Pools.channelDivinity after) 1 "a Channel Divinity spent"
 
               let hurtBram = hurt 9 "bram" level2
-              let _, healed = useOk [ 1 ] hurtBram "cora" (Decide.FeatureUse.DivineSpark(id "bram", false))
+              let _, healed = useOk [ 1 ] hurtBram "cora" (UseFeature.FeatureUse.DivineSpark(id "bram", false))
               Expect.equal (who "bram" healed).Hp.Current ((who "bram" hurtBram).Hp.Current + 4) "1 + 3"
-              refused level2 "cora" (Decide.FeatureUse.DivineSpark(id "cora", false)) "another creature"
-              let outcome, _ = useOk [] level2 "cora" Decide.FeatureUse.TurnUndead
+              refused level2 "cora" (UseFeature.FeatureUse.DivineSpark(id "cora", false)) "another creature"
+              let outcome, _ = useOk [] level2 "cora" UseFeature.FeatureUse.TurnUndead
               Expect.equal outcome.Rolls [ Unrolled(id "cora") ] "told by the story"
-              let _, _ = useOk [] level3 "pell" Decide.FeatureUse.DivineSense
+              let _, _ = useOk [] level3 "pell" UseFeature.FeatureUse.DivineSense
               ()
           }
 
           test "Wild Shape gives Temporary Hit Points equal to the Druid level; they do not stack" {
-              let outcome, after = useOk [] level2 "dorn" Decide.FeatureUse.WildShape
+              let outcome, after = useOk [] level2 "dorn" UseFeature.FeatureUse.WildShape
               Expect.equal (who "dorn" after).Hp.Temp 2 "level 2"
               Expect.equal (uses "dorn" Features.Pools.wildShape after) 1 "a use spent"
               Expect.isTrue (outcome.Events |> List.exists _.IsTemporaryHpGained) "recorded"
-              let _, again = useOk [] after "dorn" Decide.FeatureUse.WildShape
+              let _, again = useOk [] after "dorn" UseFeature.FeatureUse.WildShape
               Expect.equal (who "dorn" again).Hp.Temp 2 "still 2"
           }
 
           test "Innate Sorcery: +1 spell save DC and Advantage on spell attacks, for a minute" {
               let before = Sheet.spellSaveDc (who "sora" party)
-              let _, after = useOk [] party "sora" Decide.FeatureUse.InnateSorcery
+              let _, after = useOk [] party "sora" UseFeature.FeatureUse.InnateSorcery
               Expect.equal (Sheet.spellSaveDc (who "sora" after)) (before |> Option.map ((+) 1)) "+1"
-              refused after "sora" Decide.FeatureUse.InnateSorcery "already"
+              refused after "sora" UseFeature.FeatureUse.InnateSorcery "already"
               let known = (who "sora" after).Spells |> Option.defaultValue Set.empty
               let cantrip = [ "fire-bolt"; "ray-of-frost"; "chill-touch" ] |> List.find known.Contains
 
               let outcome =
                   Expect.wantOk
-                      (Decide.cast
+                      (CastSpell.cast
                           (Rng.fixedRolls [ 2; 18; 4 ])
                           after
                           { Caster = id "sora"
@@ -704,20 +704,20 @@ let usesTests =
               | Attacked(_, _, _, roll, _, _, _, _) :: _ -> Expect.equal roll.Advantage Advantage "Advantage"
               | other -> failtestf "%A" other
 
-              let later = set (Decide.advanceTime after 1) after
+              let later = set (Clock.advanceTime after 1) after
               Expect.isFalse (Active.has InnateSorcery (who "sora" later)) "a minute on, it is over"
           }
 
           test "Magical Cunning regains half the pact slots, rounded up, once" {
               let spent = set [ ResourceSet(id "vale", Spellcasting.pactPool, 0) ] level2
-              let _, after = useOk [] spent "vale" Decide.FeatureUse.MagicalCunning
+              let _, after = useOk [] spent "vale" UseFeature.FeatureUse.MagicalCunning
               Expect.equal (uses "vale" Spellcasting.pactPool after) 1 "half of 2"
-              refused after "vale" Decide.FeatureUse.MagicalCunning "has only 0"
-              refused level2 "vale" Decide.FeatureUse.MagicalCunning "no expended pact slot"
+              refused after "vale" UseFeature.FeatureUse.MagicalCunning "has only 0"
+              refused level2 "vale" UseFeature.FeatureUse.MagicalCunning "no expended pact slot"
           }
 
           test "Favored Enemy and Paladin's Smite cast their spell without a slot" {
-              let outcome, after = useOk [] party "rhea" (Decide.FeatureUse.FavoredEnemy(id "wolf"))
+              let outcome, after = useOk [] party "rhea" (UseFeature.FeatureUse.FavoredEnemy(id "wolf"))
 
               Expect.equal
                   (uses "rhea" (Spellcasting.slotPool 1) after)
@@ -733,8 +733,8 @@ let usesTests =
                        | _ -> false))
                   "Hunter's Mark held"
 
-              refused party "pell" Decide.FeatureUse.PaladinsSmite "has no"
-              let _, smote = useOk [] level2 "pell" Decide.FeatureUse.PaladinsSmite
+              refused party "pell" UseFeature.FeatureUse.PaladinsSmite "has no"
+              let _, smote = useOk [] level2 "pell" UseFeature.FeatureUse.PaladinsSmite
               Expect.equal (uses "pell" Features.Pools.paladinsSmite smote) 0 "the free Divine Smite spent"
 
               Expect.equal
@@ -744,18 +744,18 @@ let usesTests =
           }
 
           test "Action Surge and the Focus options spend their use; the round runner plays the rest" {
-              let outcome, after = useOk [] level2 "bram" Decide.FeatureUse.ActionSurge
+              let outcome, after = useOk [] level2 "bram" UseFeature.FeatureUse.ActionSurge
               Expect.equal outcome.Rolls [ Unrolled(id "bram") ] "nothing rolled"
               Expect.equal (uses "bram" Features.Pools.actionSurge after) 0 "spent"
-              refused after "bram" Decide.FeatureUse.ActionSurge "has only 0"
-              refused party "bram" Decide.FeatureUse.ActionSurge "has no"
+              refused after "bram" UseFeature.FeatureUse.ActionSurge "has only 0"
+              refused party "bram" UseFeature.FeatureUse.ActionSurge "has no"
 
               let afterFocus =
-                  [ Decide.FeatureUse.FlurryOfBlows; Decide.FeatureUse.PatientDefense ]
+                  [ UseFeature.FeatureUse.FlurryOfBlows; UseFeature.FeatureUse.PatientDefense ]
                   |> List.fold (fun world use' -> snd (useOk [] world "kai" use')) level2
 
               Expect.equal (uses "kai" Features.Pools.focusPoints afterFocus) 0 "two points spent"
-              refused afterFocus "kai" Decide.FeatureUse.StepOfTheWind "has only 0"
+              refused afterFocus "kai" UseFeature.FeatureUse.StepOfTheWind "has only 0"
           } ]
 
 // ---------- hooks for the strike and round paths ----------
@@ -800,7 +800,7 @@ let hooks =
                   (ClassFeatures.sneakAttackApplies world (bram' world) wolf swordData Advantage)
                   "only a rogue"
 
-              let alone = set (Decide.damage (bram' world) 99 Slashing "") world
+              let alone = set (Harm.damage (bram' world) 99 Slashing "") world
 
               Expect.isFalse
                   (ClassFeatures.sneakAttackApplies alone mira wolf swordData Normal)
@@ -829,39 +829,42 @@ let hooks =
                   "Advantage with no Disadvantage anywhere"
 
               Expect.equal
-                  (Decide.sneakAttack (Rng.fixedRolls [ 3 ]) world mira (Some sword) (hit Normal false))
+                  (UseFeature.sneakAttack (Rng.fixedRolls [ 3 ]) world mira (Some sword) (hit Normal false))
                   3
                   "1d6"
 
               Expect.equal
-                  (Decide.sneakAttack (Rng.fixedRolls [ 3 ]) world mira (Some sword) (hit Normal true))
+                  (UseFeature.sneakAttack (Rng.fixedRolls [ 3 ]) world mira (Some sword) (hit Normal true))
                   6
                   "2d6 on a Critical Hit"
 
               Expect.equal
-                  (Decide.sneakAttack (Rng.fixedRolls []) alone mira (Some sword) (hit Normal false))
+                  (UseFeature.sneakAttack (Rng.fixedRolls []) alone mira (Some sword) (hit Normal false))
                   0
                   "no dice when it does not apply"
 
-              Expect.equal (Decide.sneakAttack (Rng.fixedRolls []) world mira None (hit Normal false)) 0 "nor unarmed"
+              Expect.equal
+                  (UseFeature.sneakAttack (Rng.fixedRolls []) world mira None (hit Normal false))
+                  0
+                  "nor unarmed"
           }
 
           test "Tactical Mind adds 1d10 to a failed ability check, spending Second Wind only if it then succeeds" {
               let bram = bram' level2
               let failed = Checks.check (Rng.fixedRolls [ 7 ]) level2 bram (SkillCheck Athletics) Medium Normal
 
-              match Decide.tacticalMind (Rng.fixedRolls [ 5 ]) level2 failed with
+              match UseFeature.tacticalMind (Rng.fixedRolls [ 5 ]) level2 failed with
               | Some(Checked(_, _, _, _, true), [ ResourceSet(_, pool, 1) ]) ->
                   Expect.equal pool Features.Pools.secondWind "spent"
               | other -> failtestf "%A" other
 
-              match Decide.tacticalMind (Rng.fixedRolls [ 1 ]) level2 failed with
+              match UseFeature.tacticalMind (Rng.fixedRolls [ 1 ]) level2 failed with
               | Some(unchanged, []) -> Expect.equal unchanged failed "the original roll, not the boosted total"
               | other -> failtestf "still failing, kept: %A" other
 
-              Expect.isNone (Decide.tacticalMind (Rng.fixedRolls []) party failed) "level 1 has none"
+              Expect.isNone (UseFeature.tacticalMind (Rng.fixedRolls []) party failed) "level 1 has none"
               let save = Checks.check (Rng.fixedRolls [ 1 ]) level2 bram (SavingThrow Wisdom) Medium Normal
-              Expect.isNone (Decide.tacticalMind (Rng.fixedRolls []) level2 save) "saves are not ability checks"
+              Expect.isNone (UseFeature.tacticalMind (Rng.fixedRolls []) level2 save) "saves are not ability checks"
           }
 
           test
@@ -885,22 +888,22 @@ let hooks =
 
               Expect.isLessThan gap 10 "the d10 can turn it"
 
-              match Decide.tacticalMindContest (Rng.fixedRolls [ gap + 1 ]) level2 (SkillCheck Athletics) lost with
+              match UseFeature.tacticalMindContest (Rng.fixedRolls [ gap + 1 ]) level2 (SkillCheck Athletics) lost with
               | Some(Contested(_, _, _, _, true), [ ResourceSet(_, pool, 1) ]) ->
                   Expect.equal pool Features.Pools.secondWind "spent"
               | other -> failtestf "expected the contest won and a use spent, got %A" other
 
               // A tie is not a win: the actor must beat the opponent.
-              match Decide.tacticalMindContest (Rng.fixedRolls [ gap ]) level2 (SkillCheck Athletics) lost with
+              match UseFeature.tacticalMindContest (Rng.fixedRolls [ gap ]) level2 (SkillCheck Athletics) lost with
               | Some(unchanged, []) -> Expect.equal unchanged lost "the original contest, the use kept"
               | other -> failtestf "expected the contest kept, got %A" other
 
               Expect.isNone
-                  (Decide.tacticalMindContest (Rng.fixedRolls []) party (SkillCheck Athletics) lost)
+                  (UseFeature.tacticalMindContest (Rng.fixedRolls []) party (SkillCheck Athletics) lost)
                   "level 1 has none"
 
               Expect.isNone
-                  (Decide.tacticalMindContest (Rng.fixedRolls []) level2 (SavingThrow Strength) lost)
+                  (UseFeature.tacticalMindContest (Rng.fixedRolls []) level2 (SavingThrow Strength) lost)
                   "a save is not an ability check"
 
               let won =
@@ -913,13 +916,13 @@ let hooks =
                       (SkillCheck Athletics)
 
               Expect.isNone
-                  (Decide.tacticalMindContest (Rng.fixedRolls []) level2 (SkillCheck Athletics) won)
+                  (UseFeature.tacticalMindContest (Rng.fixedRolls []) level2 (SkillCheck Athletics) won)
                   "a won contest"
           }
 
           test "Uncanny Metabolism at full HP regains the Focus, spends the use and heals nothing" {
               let spent = set [ ResourceSet(id "kai", Features.Pools.focusPoints, 0) ] level2
-              let events = Decide.uncannyMetabolism (Rng.fixedRolls [ 2 ]) spent (id "kai")
+              let events = UseFeature.uncannyMetabolism (Rng.fixedRolls [ 2 ]) spent (id "kai")
               let after = set events spent
               Expect.equal (uses "kai" Features.Pools.focusPoints after) 2 "Focus back"
               Expect.equal (uses "kai" Features.Pools.uncannyMetabolism after) 0 "the use is spent"
@@ -934,16 +937,16 @@ let hooks =
 
           test "Uncanny Metabolism on Initiative regains the Focus and heals Martial Arts die + Monk level, once" {
               Expect.isEmpty
-                  (Decide.uncannyMetabolism (Rng.fixedRolls []) level2 (id "kai"))
+                  (UseFeature.uncannyMetabolism (Rng.fixedRolls []) level2 (id "kai"))
                   "nothing spent, nothing used"
 
               let spent = hurt 5 "kai" (set [ ResourceSet(id "kai", Features.Pools.focusPoints, 0) ] level2)
-              let after = set (Decide.uncannyMetabolism (Rng.fixedRolls [ 2 ]) spent (id "kai")) spent
+              let after = set (UseFeature.uncannyMetabolism (Rng.fixedRolls [ 2 ]) spent (id "kai")) spent
               Expect.equal (uses "kai" Features.Pools.focusPoints after) 2 "Focus back"
               Expect.equal (who "kai" after).Hp.Current ((who "kai" spent).Hp.Current + 4) "2 + 2"
 
               Expect.isEmpty
-                  (Decide.uncannyMetabolism
+                  (UseFeature.uncannyMetabolism
                       (Rng.fixedRolls [])
                       (set [ ResourceSet(id "kai", Features.Pools.focusPoints, 0) ] after)
                       (id "kai"))
@@ -953,7 +956,7 @@ let hooks =
 // ---------- properties ----------
 
 type private Step =
-    | Use of Decide.UseFeature
+    | Use of UseFeature.UseFeature
     | Rested of RestKind
     | Hurt of CharacterId
 
@@ -969,21 +972,21 @@ let private genStep: Gen<Step> =
 
             return!
                 Gen.elements
-                    [ Decide.FeatureUse.SecondWind
-                      Decide.FeatureUse.ActionSurge
-                      Decide.FeatureUse.Rage
-                      Decide.FeatureUse.BardicInspiration target
-                      Decide.FeatureUse.LayOnHands(target, amount)
-                      Decide.FeatureUse.LayOnHandsCure target
-                      Decide.FeatureUse.DivineSpark(target, amount % 2 = 0)
-                      Decide.FeatureUse.TurnUndead
-                      Decide.FeatureUse.DivineSense
-                      Decide.FeatureUse.WildShape
-                      Decide.FeatureUse.FlurryOfBlows
-                      Decide.FeatureUse.InnateSorcery
-                      Decide.FeatureUse.MagicalCunning
-                      Decide.FeatureUse.FavoredEnemy target
-                      Decide.FeatureUse.PaladinsSmite ]
+                    [ UseFeature.FeatureUse.SecondWind
+                      UseFeature.FeatureUse.ActionSurge
+                      UseFeature.FeatureUse.Rage
+                      UseFeature.FeatureUse.BardicInspiration target
+                      UseFeature.FeatureUse.LayOnHands(target, amount)
+                      UseFeature.FeatureUse.LayOnHandsCure target
+                      UseFeature.FeatureUse.DivineSpark(target, amount % 2 = 0)
+                      UseFeature.FeatureUse.TurnUndead
+                      UseFeature.FeatureUse.DivineSense
+                      UseFeature.FeatureUse.WildShape
+                      UseFeature.FeatureUse.FlurryOfBlows
+                      UseFeature.FeatureUse.InnateSorcery
+                      UseFeature.FeatureUse.MagicalCunning
+                      UseFeature.FeatureUse.FavoredEnemy target
+                      UseFeature.FeatureUse.PaladinsSmite ]
         }
 
     // Mostly a feature of the user's own class, to exercise the effects; sometimes anything.
@@ -994,18 +997,18 @@ let private genStep: Gen<Step> =
 
             let! user, use' =
                 Gen.elements
-                    [ "una", Decide.FeatureUse.Rage
-                      "lyra", Decide.FeatureUse.BardicInspiration target
-                      "cora", Decide.FeatureUse.DivineSpark(target, amount % 2 = 0)
-                      "dorn", Decide.FeatureUse.WildShape
-                      "bram", Decide.FeatureUse.SecondWind
-                      "bram", Decide.FeatureUse.ActionSurge
-                      "kai", Decide.FeatureUse.FlurryOfBlows
-                      "pell", Decide.FeatureUse.LayOnHands(target, amount)
-                      "pell", Decide.FeatureUse.PaladinsSmite
-                      "rhea", Decide.FeatureUse.FavoredEnemy target
-                      "sora", Decide.FeatureUse.InnateSorcery
-                      "vale", Decide.FeatureUse.MagicalCunning ]
+                    [ "una", UseFeature.FeatureUse.Rage
+                      "lyra", UseFeature.FeatureUse.BardicInspiration target
+                      "cora", UseFeature.FeatureUse.DivineSpark(target, amount % 2 = 0)
+                      "dorn", UseFeature.FeatureUse.WildShape
+                      "bram", UseFeature.FeatureUse.SecondWind
+                      "bram", UseFeature.FeatureUse.ActionSurge
+                      "kai", UseFeature.FeatureUse.FlurryOfBlows
+                      "pell", UseFeature.FeatureUse.LayOnHands(target, amount)
+                      "pell", UseFeature.FeatureUse.PaladinsSmite
+                      "rhea", UseFeature.FeatureUse.FavoredEnemy target
+                      "sora", UseFeature.FeatureUse.InnateSorcery
+                      "vale", UseFeature.FeatureUse.MagicalCunning ]
 
             return Use { User = CharacterId user; Use = use' }
         }
@@ -1034,15 +1037,15 @@ let private play (steps: Step list, level: int) =
             let produced =
                 match step with
                 | Use request ->
-                    match Decide.useFeature rng current request with
+                    match UseFeature.useFeature rng current request with
                     | Ok outcome -> outcome.Events
                     | Error _ -> []
                 | Hurt target ->
                     match current.Characters.TryFind target with
                     | Some character when character.Life <> Dead ->
-                        Decide.damageRolled rng current false character 4 Slashing "a test"
+                        Harm.damageRolled rng current false character 4 Slashing "a test"
                     | _ -> []
-                | Rested kind -> Decide.rest rng current kind
+                | Rested kind -> Rest.rest rng current kind
 
             Evolve.fold current produced, events @ produced)
         (start, [])
@@ -1087,11 +1090,11 @@ let properties =
                       | Use request ->
                           // Decide with real dice; then a refused use, run again with fixedRolls [] (which throws on any roll), must
                           // come back refused before any is drawn.
-                          match Decide.useFeature (Rng.seeded 11UL) after request with
+                          match UseFeature.useFeature (Rng.seeded 11UL) after request with
                           | Ok outcome -> Expect.isNonEmpty outcome.Events "an accepted use records its spending"
                           | Error _ ->
                               Expect.isError
-                                  (Decide.useFeature (Rng.fixedRolls []) after request)
+                                  (UseFeature.useFeature (Rng.fixedRolls []) after request)
                                   "refused again, no dice"
                       | _ -> ())
 
@@ -1100,7 +1103,7 @@ let properties =
               "a short rest gives back exactly one use of a one-per-short-rest pool"
               (fun (steps: Step list, level: int) ->
                   let before, _ = play (steps, level)
-                  let after = Evolve.fold before (Decide.rest (Rng.seeded 7UL) before ShortRest)
+                  let after = Evolve.fold before (Rest.rest (Rng.seeded 7UL) before ShortRest)
 
                   for id in before.Party do
                       let was = before.Characters[id]

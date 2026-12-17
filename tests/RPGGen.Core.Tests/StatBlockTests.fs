@@ -129,19 +129,19 @@ let fightXp =
         "fight XP"
         [ test "a foe is worth its stat block's XP; a missing stat block is a commoner; a PC nothing" {
               let built = withFoes [ "ogre"; "wolf" ]
-              Expect.equal (Decide.foeXp built (CharacterId "ogre")) 450 ""
-              Expect.equal (Decide.foeXp built (CharacterId "old-tam")) 10 "Tam is a commoner"
-              Expect.equal (Decide.foeXp built (CharacterId "mira")) 0 "a PC"
-              Expect.equal (Decide.foeXp built (CharacterId "nobody")) 0 "unknown"
+              Expect.equal (Xp.foeXp built (CharacterId "ogre")) 450 ""
+              Expect.equal (Xp.foeXp built (CharacterId "old-tam")) 10 "Tam is a commoner"
+              Expect.equal (Xp.foeXp built (CharacterId "mira")) 0 "a PC"
+              Expect.equal (Xp.foeXp built (CharacterId "nobody")) 0 "unknown"
           }
 
           test "the XP of the defeated is shared among the living party, rounded down" {
               let built = withFoes [ "wolf"; "goblin-warrior" ]
               let defeated = [ CharacterId "wolf"; CharacterId "goblin-warrior" ]
-              Expect.equal (Decide.fightXpEach built defeated) 50 "(50 + 50) / 2"
-              Expect.equal (Decide.fightXpEach built [ CharacterId "wolf"; CharacterId "old-tam" ]) 30 "(50 + 10) / 2"
-              Expect.equal (Decide.fightXpEach built [ CharacterId "old-tam" ]) 5 "10 / 2"
-              Expect.equal (Decide.fightXpEach built [ CharacterId "wolf"; CharacterId "wolf" ]) 25 "counted once"
+              Expect.equal (Xp.fightXpEach built defeated) 50 "(50 + 50) / 2"
+              Expect.equal (Xp.fightXpEach built [ CharacterId "wolf"; CharacterId "old-tam" ]) 30 "(50 + 10) / 2"
+              Expect.equal (Xp.fightXpEach built [ CharacterId "old-tam" ]) 5 "10 / 2"
+              Expect.equal (Xp.fightXpEach built [ CharacterId "wolf"; CharacterId "wolf" ]) 25 "counted once"
           }
 
           test "a dead party member takes no share" {
@@ -151,12 +151,12 @@ let fightXp =
                   { built with
                       Characters = built.Characters.Add(CharacterId "bram", { bram' built with Life = Dead }) }
 
-              Expect.equal (Decide.fightXpEach dead [ CharacterId "wolf" ]) 50 "Mira alone"
+              Expect.equal (Xp.fightXpEach dead [ CharacterId "wolf" ]) 50 "Mira alone"
           }
 
           test "awardFightXp emits XpGained for each living member, and level-ups" {
               let built = withFoes [ "ogre"; "brown-bear" ]
-              let events = Decide.awardFightXp built [ CharacterId "ogre"; CharacterId "brown-bear" ]
+              let events = Xp.awardFightXp built [ CharacterId "ogre"; CharacterId "brown-bear" ]
 
               Expect.equal
                   (events
@@ -171,6 +171,6 @@ let fightXp =
 
           test "nothing defeated, or less than one XP each, awards nothing" {
               let built = withFoes [ "wolf" ]
-              Expect.isEmpty (Decide.awardFightXp built []) ""
-              Expect.isEmpty (Decide.awardFightXp built [ CharacterId "mira" ]) "a PC is not a foe"
+              Expect.isEmpty (Xp.awardFightXp built []) ""
+              Expect.isEmpty (Xp.awardFightXp built [ CharacterId "mira" ]) "a PC is not a foe"
           } ]

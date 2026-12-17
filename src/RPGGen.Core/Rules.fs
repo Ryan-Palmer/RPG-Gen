@@ -113,7 +113,7 @@ type StoryDifficulty =
 
 module StoryDifficulty =
     /// Whether downed party members make death saves (#154): not at Gentle, where they are made Stable as they fall
-    /// (`Decide.stabiliseDying`). Normal, Hard and a story without a difficulty keep them.
+    /// (`Harm.stabiliseDying`). Normal, Hard and a story without a difficulty keep them.
     let rollsDeathSaves (difficulty: StoryDifficulty option) = difficulty <> Some StoryDifficulty.Gentle
 
     /// The DC bias (#154): the rung code rolls against for a DC the Interpreter picked. Gentle is one rung easier,

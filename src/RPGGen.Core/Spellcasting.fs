@@ -1,5 +1,5 @@
 /// Spellcasting rules beyond a single cast (#24, SRD 5.2.1): spell slots from the class tables, the spells code
-/// prepares, and Concentration. Casting itself is `Decide.cast`.
+/// prepares, and Concentration. Casting itself is `CastSpell.cast`.
 module RPGGen.Core.Spellcasting
 
 open System
@@ -179,14 +179,14 @@ let concentrationSave (rng: Rng) (world: World) (who: CharacterId) (amount: int)
     | _ -> None, []
 
 /// A spell a character can cast without preparing it: a class feature's free cast (Favored Enemy's Hunter's Mark,
-/// Paladin's Smite's Divine Smite; `Decide.useFeature`).
+/// Paladin's Smite's Divine Smite; `UseFeature.useFeature`).
 let private featureSpell (character: Character) (key: string) =
     match key with
     | "hunters-mark" -> Sheet.hasFeature character Features.FavoredEnemy
     | "divine-smite" -> Sheet.hasFeature character Features.PaladinsSmite
     | _ -> false
 
-/// Why the character cannot cast this spell at all, or None if they know it or code cannot tell (`Decide.cast`
+/// Why the character cannot cast this spell at all, or None if they know it or code cannot tell (`CastSpell.cast`
 /// checks slots, armour and targets later). A caster with no spell list (a log written before #24) is not checked.
 let unknownReason (character: Character) (spell: Spells.SpellData) =
     let known = character.Spells |> Option.exists _.Contains(spell.Key)
@@ -340,7 +340,7 @@ let castsNamed (world: World) (input: string) (actors: CharacterId list) =
 /// a spell above their slots, or one not prepared) has their actions refused, before the Interpreter's guess at a
 /// roll counts. The Interpreter has no cast kind and turned such casts into Religion or Arcana checks (49% of the
 /// adversarial set accepted, 10 Dec). Only "cast" followed by a spell's full name counts; anything else is left to
-/// the Interpreter, and `Decide.cast` still checks slots and targets.
+/// the Interpreter, and `CastSpell.cast` still checks slots and targets.
 let refuseUnknown (world: World) (input: string) (actions: PlannedAction list) =
     let refusals =
         castsNamed world input (actions |> List.map _.Actor)

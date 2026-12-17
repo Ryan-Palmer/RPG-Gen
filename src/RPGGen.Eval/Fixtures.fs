@@ -153,7 +153,7 @@ let private wolvesDown =
          let downed =
              Evolve.fold
                  beach
-                 (Decide.damage beach.Characters[mira] beach.Characters[mira].Hp.Current Piercing "a wolf's bite")
+                 (Harm.damage beach.Characters[mira] beach.Characters[mira].Hp.Current Piercing "a wolf's bite")
 
          fighting wolvesOrder downed)
 
@@ -281,10 +281,10 @@ let rec private raised (level: int) (world: World) =
     if world.Party |> List.forall (fun id -> world.Characters[id].Level >= level) then
         world
     else
-        raised level (Evolve.fold world (Decide.awardXp world High))
+        raised level (Evolve.fold world (Xp.awardXp world High))
 
 let private wounded (who: string) (amount: int) (world: World) =
-    Evolve.fold world (Decide.damage world.Characters[CharacterId who] amount Slashing "an earlier fight")
+    Evolve.fold world (Harm.damage world.Characters[CharacterId who] amount Slashing "an earlier fight")
 
 /// The Lantern Road party at level 3 (Korga the barbarian, Lysa the bard, Odo the cleric, Shen the monk, Tamsin the
 /// paladin, Garrick the fighter) at a toll bridge, with a Hostile wolf and a toll keeper. Korga, Shen and Garrick are
@@ -346,7 +346,7 @@ let private compassPotion =
                         Destination = Destination "mira"
                         Quantity = 1 } ]
 
-         Evolve.fold stocked (Decide.damage stocked.Characters[CharacterId "mira"] 4 Piercing "a wolf's bite"))
+         Evolve.fold stocked (Harm.damage stocked.Characters[CharacterId "mira"] 4 Piercing "a wolf's bite"))
 
 /// The Lantern Road with Korga and Garrick both down and dying (0 HP, no death saves yet); Odo, a cleric with
 /// Medicine, is up.
@@ -356,7 +356,7 @@ let private lanternDying =
 
          let down (world: World) (who: string) =
              let character = world.Characters[CharacterId who]
-             Evolve.fold world (Decide.damage character character.Hp.Current Slashing "a wolf's bite")
+             Evolve.fold world (Harm.damage character character.Hp.Current Slashing "a wolf's bite")
 
          down (down road "korga") "garrick")
 

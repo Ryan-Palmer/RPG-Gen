@@ -27,7 +27,7 @@ type ActionKind =
     /// it (`Mechanics.useFeature`). The target is whom it is used on; none for the actor's own. Only in the schema
     /// when the player's words name a feature a member has (an empty enum drops it).
     | UseFeature of feature: FeatureId * target: CharacterId option
-    /// A spell the actor knows (#119), at its own level; code checks and rolls it (`Decide.cast`). No targets for a
+    /// A spell the actor knows (#119), at its own level; code checks and rolls it (`CastSpell.cast`). No targets for a
     /// spell on the caster alone. Only in the schema when a party member knows a spell (an empty enum drops it).
     | Cast of spell: SpellId * targets: CharacterId list
     | TakeRest of kind: RestKind
@@ -77,7 +77,7 @@ module ActionKinds =
         usableOf kind |> Option.exists (fun entry -> entry.Timing = Features.BonusAction)
 
     /// A spell aimed against its targets (`Spells.harms`): Some of its targets. Unknown spells harm
-    /// nobody here (`Decide.cast` refuses them).
+    /// nobody here (`CastSpell.cast` refuses them).
     let harmfulCast (kind: ActionKind) =
         match kind with
         | Cast(spell, targets) when Spells.tryFind (Id.spell spell) |> Option.exists Spells.harms -> Some targets
@@ -110,7 +110,7 @@ type RulingAnswer =
     | ContestAnswer of ContestEffect
     /// Whether a no-roll act drinks the actor's healing potion (`Rulings.drinkWith`).
     | DrinkAnswer of bool
-    /// Which dying ally a won Medicine check stabilises; None for no single one (`Decide.stabiliseWith`).
+    /// Which dying ally a won Medicine check stabilises; None for no single one (`Harm.stabiliseWith`).
     | TendAnswer of CharacterId option
 
 /// The rulings' answers for a page's actions, by actor and Intent.
@@ -233,7 +233,7 @@ type Resolution =
     {
         Beat: string // what happened, plainly, for the narrator
         /// How long the page takes, picked every page like a tabletop DM (#1); code works out the clock
-        /// (`Decide.pageTime`), and ignores it on a rest page or in a fight.
+        /// (`Clock.pageTime`), and ignores it on a rest page or in a fight.
         Time: TimePassed
         Ops: Op list
         Illustration: Shot

@@ -370,7 +370,7 @@ let checks =
                               Destination = Destination "wolf"
                               Quantity = 1 } ]
 
-              let down = Evolve.fold armed (Decide.damage (mira' armed) 9 Bludgeoning "fall")
+              let down = Evolve.fold armed (Harm.damage (mira' armed) 9 Bludgeoning "fall")
               let archer = wolf down
 
               match Checks.attack (Rng.fixedRolls [ 15; 3 ]) down archer (mira' down) (Some(ItemId "shortbow")) with

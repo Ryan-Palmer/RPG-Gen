@@ -253,7 +253,7 @@ let drinkWith (answer: RulingAnswer option) (rng: Rng) (world: World) (actor: Ch
     | Some(item, size) ->
         let healing =
             match Srd.healDice size with
-            | Some dice when actor.Hp.Current < actor.Hp.Max -> Decide.heal actor (snd (Rng.roll rng dice))
+            | Some dice when actor.Hp.Current < actor.Hp.Max -> Harm.heal actor (snd (Rng.roll rng dice))
             | _ -> []
 
         healing @ [ ItemDestroyed(item.Id, drunkReason) ]
@@ -308,7 +308,7 @@ let tendAsked (world: World) (action: PlannedAction) =
     | Check(_, SkillCheck Medicine, _, _, _) ->
         world.Characters.TryFind action.Actor
         |> Option.bind (fun actor ->
-            match Decide.dyingNear world actor with
+            match Harm.dyingNear world actor with
             | dying when dying.Length >= 2 -> tendWords dying |> Option.map (fun words -> actor, dying, words)
             | _ -> None)
     | _ -> None
@@ -416,7 +416,7 @@ let fixPrices (world: World) (input: string) (ops: Op list) =
 /// Foes overcome without a fight between `before` and `after` (#133): NPCs who were Hostile, up and with the party
 /// before, and after are Down or Dead, or no longer Hostile after a party member's success on the page (a check or
 /// contest won, a hit), so a failed plea that the Resolver still rewards pays nothing. None while a fight is on
-/// before or after: a fight pays its own XP (Combat.close, `Decide.awardFightXp`). Known limit: a foe calmed, angered
+/// before or after: a fight pays its own XP (Combat.close, `Xp.awardFightXp`). Known limit: a foe calmed, angered
 /// again and calmed again pays twice; there is no once-per-foe mark.
 let overcome (before: World) (after: World) (rolls: RollResult list) =
     if before.Combat.IsSome || after.Combat.IsSome then
@@ -445,11 +445,11 @@ let overcome (before: World) (after: World) (rolls: RollResult list) =
         |> Seq.toList
 
 /// The XP for foes overcome without a fight (#133): their stat-block XP shared among the living party members, as for a
-/// won fight (`Decide.awardFightXp`).
+/// won fight (`Xp.awardFightXp`).
 let overcomeXp (before: World) (after: World) (rolls: RollResult list) =
     match overcome before after rolls with
     | [] -> []
-    | foes -> Decide.awardFightXp after foes
+    | foes -> Xp.awardFightXp after foes
 
 // ---------- the Resolver's ops for what code already did ----------
 

@@ -77,7 +77,7 @@ type FighterId = FighterId of string
 type FeatureId = FeatureId of string
 
 /// An SRD spell key ("fire-bolt") that a party member who can act knows (#119). One list per call, not per caster: a
-/// schema gives every field of one id type the same enum; `Decide.cast` refuses a spell the actor does not know.
+/// schema gives every field of one id type the same enum; `CastSpell.cast` refuses a spell the actor does not know.
 [<Struct>]
 type SpellId = SpellId of string
 

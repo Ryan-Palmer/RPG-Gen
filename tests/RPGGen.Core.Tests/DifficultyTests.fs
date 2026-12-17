@@ -72,7 +72,7 @@ let tests =
 
           test "the stabilising Medicine check keeps the SRD's DC 10 at Gentle" {
               let mira = mira' world
-              let dying = Evolve.fold world (Decide.damage mira mira.Hp.Current Bludgeoning "a fall")
+              let dying = Evolve.fold world (Harm.damage mira mira.Hp.Current Bludgeoning "a fall")
 
               let stabilise = Mechanics.settleTrivial dying (checkAt (SkillCheck Medicine) Medium)
 

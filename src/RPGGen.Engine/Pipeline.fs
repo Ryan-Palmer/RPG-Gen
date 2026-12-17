@@ -1086,7 +1086,7 @@ type Attempt =
 /// Apply one answer: drop any bludgeoning Damage to
 /// someone who falls on the page (Mechanics.fallDamage), and fix the shape of its moves (Mechanics.shapeMoves: a party
 /// member's MoveCharacter becomes MoveParty, a move to where the party is goes, #131); all are code's own decisions,
-/// not rule rejections, so the dropped ops are neither rejected nor requested. The page's time passes first (`Decide.pageTime`, #1: nothing on a
+/// not rule rejections, so the dropped ops are neither rejected nor requested. The page's time passes first (`Clock.pageTime`, #1: nothing on a
 /// rest page or in a fight), so conditions already running can end and one the page adds starts at its end. Then
 /// apply the rest.
 ///
@@ -1100,7 +1100,7 @@ let attempt (context: Decide.Ctx) (before: World) (mechanics: Mechanics.Outcome)
     let priced, priceFixed = Rulings.fixPrices world input shaped
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events priced
     let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
-    let time = Decide.pageTime world rested raw.Time
+    let time = Clock.pageTime world rested raw.Time
     let paid = Rulings.applyPaying context before (Evolve.fold world time) mechanics.Rolls ops
     let lateDropped = paid.XpDropped |> List.map _.Op
     let xpDropped = xpDropped @ paid.XpDropped
@@ -1541,10 +1541,10 @@ let turn
         // At Gentle (#154) nobody makes death saves: anyone dying at the page's end, round page or not, is made Stable.
         let closing, ambushRolls =
             match play with
-            | _ when not deathSaves -> closing @ Decide.stabiliseDying (Evolve.fold world2 closing), ambushRolls
+            | _ when not deathSaves -> closing @ Harm.stabiliseDying (Evolve.fold world2 closing), ambushRolls
             | Some _ -> closing, ambushRolls
             | None ->
-                let saveRolls, saves = Decide.pageDeathSaves header.Seed number world0 (Evolve.fold world2 closing)
+                let saveRolls, saves = Harm.pageDeathSaves header.Seed number world0 (Evolve.fold world2 closing)
 
                 closing @ saves, ambushRolls @ saveRolls
 

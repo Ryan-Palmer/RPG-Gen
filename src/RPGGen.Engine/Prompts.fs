@@ -237,7 +237,7 @@ let facts (before: World) (after: World) (events: Event list) =
         |> Option.bind _.Resources.TryFind(pool)
         |> Option.exists (fun resource -> resource.Current > current)
 
-    // Each event beside the one after it: a Second Wind's own spend is followed by its heal (`Decide.useFeature`).
+    // Each event beside the one after it: a Second Wind's own spend is followed by its heal (`UseFeature.useFeature`).
     let withNext =
         match events with
         | [] -> []

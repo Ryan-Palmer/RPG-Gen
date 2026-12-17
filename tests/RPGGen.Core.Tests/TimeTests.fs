@@ -34,7 +34,7 @@ let config =
         maxTest = 400 }
 
 /// The fixture world moved on by `seconds`, so tests can start part way through a minute.
-let after seconds = Evolve.fold world (Decide.passTime world seconds)
+let after seconds = Evolve.fold world (Clock.passTime world seconds)
 
 [<Tests>]
 let tests =
@@ -46,17 +46,17 @@ let tests =
               Expect.equal (totalSeconds later) (start + 50) "50 seconds"
               Expect.equal later.Seconds 50 "under a minute"
 
-              let carried = Evolve.fold later (Decide.passTime later 25)
+              let carried = Evolve.fold later (Clock.passTime later 25)
               Expect.equal (totalSeconds carried) (start + 75) "75 seconds"
               Expect.equal carried.Seconds 15 "one minute carried"
               Expect.equal (World.minutes carried.Clock) (World.minutes world.Clock + 1) "the clock moved a minute"
           }
 
           test "whole minutes are TimeAdvanced, the rest SecondsPassed" {
-              Expect.equal (Decide.passTime world 125) [ TimeAdvanced 2; SecondsPassed 5 ] "2 min 5 s"
-              Expect.equal (Decide.passTime world 120) [ TimeAdvanced 2 ] "2 min"
-              Expect.equal (Decide.passTime world 6) [ SecondsPassed 6 ] "6 s"
-              Expect.equal (Decide.advanceTime world 30) [ TimeAdvanced 30 ] "AdvanceTime as before"
+              Expect.equal (Clock.passTime world 125) [ TimeAdvanced 2; SecondsPassed 5 ] "2 min 5 s"
+              Expect.equal (Clock.passTime world 120) [ TimeAdvanced 2 ] "2 min"
+              Expect.equal (Clock.passTime world 6) [ SecondsPassed 6 ] "6 s"
+              Expect.equal (Clock.advanceTime world 30) [ TimeAdvanced 30 ] "AdvanceTime as before"
           }
 
           test "the SRD travel pace: 2, 3 or 4 miles an hour, halved on rough ground" {
@@ -74,24 +74,21 @@ let tests =
           }
 
           test "a page's pick in seconds, clamped and never refused" {
-              Expect.equal (Decide.secondsOf (Moments 20)) 20 "moments"
-              Expect.equal (Decide.secondsOf (Moments 0)) 6 "at least a round"
-              Expect.equal (Decide.secondsOf (Moments 300)) 59 "moments stay under a minute"
-              Expect.equal (Decide.secondsOf (Minutes 10)) 600 "minutes"
-              Expect.equal (Decide.secondsOf (Minutes 0)) 60 "at least a minute"
-              Expect.equal (Decide.secondsOf (Hours 2)) 7200 "hours"
-              Expect.equal (Decide.secondsOf (Hours 100_000)) (30 * 24 * 3600) "at most 30 days"
-              Expect.equal (Decide.secondsOf (Travel(3, Pace.Normal, Terrain.Open))) 3600 "3 miles at 3 mph"
+              Expect.equal (Clock.secondsOf (Moments 20)) 20 "moments"
+              Expect.equal (Clock.secondsOf (Moments 0)) 6 "at least a round"
+              Expect.equal (Clock.secondsOf (Moments 300)) 59 "moments stay under a minute"
+              Expect.equal (Clock.secondsOf (Minutes 10)) 600 "minutes"
+              Expect.equal (Clock.secondsOf (Minutes 0)) 60 "at least a minute"
+              Expect.equal (Clock.secondsOf (Hours 2)) 7200 "hours"
+              Expect.equal (Clock.secondsOf (Hours 100_000)) (30 * 24 * 3600) "at most 30 days"
+              Expect.equal (Clock.secondsOf (Travel(3, Pace.Normal, Terrain.Open))) 3600 "3 miles at 3 mph"
 
-              Expect.equal
-                  (Decide.secondsOf (Travel(0, Pace.Normal, Terrain.Open)))
-                  6
-                  "a journey of nothing still moves"
+              Expect.equal (Clock.secondsOf (Travel(0, Pace.Normal, Terrain.Open))) 6 "a journey of nothing still moves"
           }
 
           test "a page moves the clock, except a rest page or a fight" {
-              Expect.equal (Decide.pageTime world false (Minutes 5)) [ TimeAdvanced 5 ] "a minutes page"
-              Expect.isEmpty (Decide.pageTime world true (Minutes 5)) "the rest already moved the clock"
+              Expect.equal (Clock.pageTime world false (Minutes 5)) [ TimeAdvanced 5 ] "a minutes page"
+              Expect.isEmpty (Clock.pageTime world true (Minutes 5)) "the rest already moved the clock"
 
               let fighting =
                   { world with
@@ -103,19 +100,19 @@ let tests =
                                 StartedOnPage = 1
                                 Fled = None } }
 
-              Expect.isEmpty (Decide.pageTime fighting false (Minutes 5)) "rounds keep the time in a fight"
+              Expect.isEmpty (Clock.pageTime fighting false (Minutes 5)) "rounds keep the time in a fight"
           }
 
           test "a 1-minute stun ends on a minutes page, or after ten 6-second pages" {
               let stunned, _ = apply world [ AddCondition(miraId, Stunned, Some 1) ]
 
-              let afterMinutes = Evolve.fold stunned (Decide.pageTime stunned false (Minutes 1))
+              let afterMinutes = Evolve.fold stunned (Clock.pageTime stunned false (Minutes 1))
               Expect.isFalse ((mira' afterMinutes).Conditions.ContainsKey Stunned) "a minute later"
 
               let pagesUntilFree =
                   Seq.unfold
                       (fun (current: World) ->
-                          let next = Evolve.fold current (Decide.pageTime current false (Moments 6))
+                          let next = Evolve.fold current (Clock.pageTime current false (Moments 6))
                           Some((mira' next).Conditions.ContainsKey Stunned, next))
                       stunned
                   |> Seq.takeWhile id
@@ -133,7 +130,7 @@ let tests =
                   (ConditionAdded(miraId, Stunned, Some(GameTime(World.minutes mid.Clock + 2))))
                   "rounded up"
 
-              let early = Evolve.fold stunned (Decide.passTime stunned 59)
+              let early = Evolve.fold stunned (Clock.passTime stunned 59)
               Expect.isTrue ((mira' early).Conditions.ContainsKey Stunned) "still stunned after 59 seconds"
           }
 
@@ -141,11 +138,11 @@ let tests =
               config
               "every page moves at least 6 seconds and at most 30 days"
               (fun (time: TimePassed) ->
-                  let seconds = Decide.secondsOf time
-                  Expect.isGreaterThanOrEqual seconds Decide.shortestPageSeconds "at least a round"
-                  Expect.isLessThanOrEqual seconds (Decide.longestPageMinutes * 60) "at most 30 days"
+                  let seconds = Clock.secondsOf time
+                  Expect.isGreaterThanOrEqual seconds Clock.shortestPageSeconds "at least a round"
+                  Expect.isLessThanOrEqual seconds (Clock.longestPageMinutes * 60) "at most 30 days"
 
-                  let moved = Evolve.fold world (Decide.pageTime world false time)
+                  let moved = Evolve.fold world (Clock.pageTime world false time)
                   Expect.equal (totalSeconds moved) (totalSeconds world + seconds) "the clock moves by exactly that"
                   Expect.isLessThan moved.Seconds 60 "seconds stay under a minute")
 
@@ -168,8 +165,8 @@ let tests =
                   let duration = abs duration % 30 + 1
                   let poisoned, _ = apply start [ AddCondition(miraId, Poisoned, Some duration) ]
                   let began = totalSeconds poisoned
-                  let seconds = Decide.secondsOf step
-                  let moved = Evolve.fold poisoned (Decide.pageTime poisoned false step)
+                  let seconds = Clock.secondsOf step
+                  let moved = Evolve.fold poisoned (Clock.pageTime poisoned false step)
                   let held = (mira' moved).Conditions.ContainsKey Poisoned
 
                   if seconds < duration * 60 then
@@ -187,7 +184,7 @@ let tests =
                       times
                       |> List.scan
                           (fun (current: World, _) time ->
-                              let events = Decide.pageTime current false time
+                              let events = Clock.pageTime current false time
                               Evolve.fold current events, events)
                           (world, [])
                       |> List.tail
