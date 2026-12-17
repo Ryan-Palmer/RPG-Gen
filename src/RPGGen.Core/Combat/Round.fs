@@ -513,7 +513,8 @@ let private emptyState (answers: RulingAnswers) (world: World) =
         { World = world
           Rolls = []
           Events = []
-          Fallbacks = [] }
+          Fallbacks = []
+          Turns = [] }
       Dodgers = Set.empty
       Stood = Set.empty
       Answers = answers }
@@ -633,7 +634,14 @@ let private refuseExtras (plan: Plan) (combatant: Combatant) (state: State) =
     extras |> List.fold (fun state (order, reason) -> add state (Refused(order.Actor, reason)) []) state
 
 let private playCombatant (plan: Plan) (state: State) (combatant: Combatant) =
-    beginTurn plan combatant state |> actOnTurn plan combatant |> refuseExtras plan combatant
+    let played = beginTurn plan combatant state |> actOnTurn plan combatant |> refuseExtras plan combatant
+
+    let rolls = played.Outcome.Rolls |> List.skip state.Outcome.Rolls.Length
+
+    { played with
+        Outcome =
+            { played.Outcome with
+                Turns = played.Outcome.Turns @ [ combatant.Id, rolls ] } }
 
 /// Who is still protected by last round's Dodge as the round begins.
 let private startingDodgers (dodging: Set<CharacterId>) (world: World) (start: Combat) =

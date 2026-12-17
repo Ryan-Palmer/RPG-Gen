@@ -11,11 +11,30 @@ open RPGGen.Core
 open RPGGen.Engine.Shared
 open RPGGen.Engine.Settle
 
-let private resolve (engine: Engine) (world: World) (prompt: string) ct =
+/// One Resolver answer. On a round page (`told`, #210) the answer is one line per turn told, and code joins them into
+/// the beat (`RoundTurns.beat`); its turns with no line and lines dropped come back beside it, (0, 0) off a round page.
+let private resolve (engine: Engine) (world: World) (told: RoundTurns.Round option) (prompt: string) ct =
     task {
-        let schema = Schema.forType<Resolution>(Schema.Ids.ofWorld world)
-        let! result, raw, call = Llm.runJson<Resolution> engine.Resolver "Resolution" schema prompt ct
-        return result, raw, call
+        match told with
+        | None ->
+            let schema = Schema.forType<Resolution>(Schema.Ids.ofWorld world)
+            let! result, raw, call = Llm.runJson<Resolution> engine.Resolver "Resolution" schema prompt ct
+            return result |> Result.map (fun resolution -> resolution, (0, 0)), raw, call
+        | Some round ->
+            let schema = Schema.roundResolution world round
+            let! result, raw, call = Llm.runJson<RoundResolution> engine.Resolver "Resolution" schema prompt ct
+
+            let joined (answer: RoundResolution) =
+                let beat, missing, extra = RoundTurns.beat round answer.Turns
+
+                { Beat = beat
+                  Time = Moments 6
+                  Ops = answer.Ops
+                  Illustration = answer.Illustration
+                  Summary = answer.Summary },
+                (missing, extra)
+
+            return result |> Result.map joined, raw, call
     }
 
 /// One Resolver answer after the rest rule, applied to the world.
@@ -110,6 +129,9 @@ type Resolved =
         MoveChecks: MoveCheck list
         /// The kept answer's party move was made by the move question (#182).
         MoveMade: bool
+        /// On a round page (#210), the first answer's turns with no line and lines dropped (`RoundTurns.beat`); (0, 0)
+        /// on other pages.
+        TurnGaps: int * int
     }
 
 /// The Resolver's request for a page. A round's refused orders of members who could not act, and their refusals, are
@@ -117,6 +139,7 @@ type Resolved =
 /// and only when switched on: with it off (or nothing to say) the request is byte-identical.
 let private requestFor
     (fight: Combat option)
+    (told: RoundTurns.Round option)
     (engine: Engine)
     (before: World)
     (mechanics: Mechanics.Outcome)
@@ -144,10 +167,13 @@ let private requestFor
         | Some _ -> ""
         | None -> if engine.Notebook then NotebookPrompts.notebookNote before pages else ""
 
-    Prompts.resolveUser resolverSlice input shownActions rollText mechanicsFacts
-    + Prompts.questNote mechanics.World
-    + note
-    + pacing
+    let request =
+        match told with
+        | Some round ->
+            Prompts.resolveRoundUser resolverSlice input (Prompts.roundTurns mechanics.World round) mechanicsFacts
+        | None -> Prompts.resolveUser resolverSlice input shownActions rollText mechanicsFacts
+
+    request + Prompts.questNote mechanics.World + note + pacing
 
 /// What the rules need to judge an answer.
 let private contextFor
@@ -198,6 +224,7 @@ let private resolvedFrom
     (settleCalls: Llm.CallRecord list)
     (moveChecks: MoveCheck list, moveMade: bool)
     (harm, xp, prone)
+    (turnGaps: int * int)
     =
     { Resolution = kept.Resolution
       World = kept.World
@@ -219,11 +246,13 @@ let private resolvedFrom
       RepairSeconds = repairCall |> Option.map (fun call -> max call.Seconds 0.001) |> Option.defaultValue 0.0
       SettleCalls = settleCalls
       MoveChecks = moveChecks
-      MoveMade = moveMade }
+      MoveMade = moveMade
+      TurnGaps = turnGaps }
 
 /// The repair pass: a second Resolver call on the rejected ops, kept only if it is no worse than the first answer.
 let private repairStage
     (fight: Combat option)
+    (told: RoundTurns.Round option)
     (engine: Engine)
     (before: World)
     (mechanics: Mechanics.Outcome)
@@ -242,11 +271,11 @@ let private repairStage
         use repairSpan = Telemetry.span "repair"
 
         let! unsettledRepair, _, repairCall =
-            resolve engine mechanics.World (Prompts.repairUser prompt first.Rejected) ct
+            resolve engine mechanics.World told (Prompts.repairUser prompt first.Rejected) ct
 
         let! second, repairSlipDropped, repairMoveCheck, repairSettleCalls, repairDrops =
             match unsettledRepair with
-            | Ok repair ->
+            | Ok(repair, _) ->
                 let undropped, drops = dropFight fight mechanics repair
 
                 settle engine mechanics.World actions input undropped ct
@@ -267,12 +296,12 @@ let private repairStage
         return kept, repairCall, repairSlipDropped, repairSettleCalls, repairMoveCheck, moveMade, drops
     }
 
-/// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops. `fight`: the
-/// fight a round page plays (#99), which adds the combat note and drops the answer's harm and XP (Combat.dropResolverOps)
-/// and Prone (Combat.dropResolverProne, #117)
+/// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops. `round`: the
+/// round a round page plays (#99), which tells the turns (#210: one line each, joined into the beat), adds the combat
+/// note and drops the answer's harm and XP (Combat.dropResolverOps) and Prone (Combat.dropResolverProne, #117)
 /// before the side questions; None on every other page, where nothing differs.
 let resolveWith
-    (fight: Combat option)
+    (round: RoundPlay option)
     (tier: XpAward)
     (engine: Engine)
     (before: World)
@@ -287,10 +316,20 @@ let resolveWith
     taskResult {
         emit (Stage "resolving")
         use span = Telemetry.span "resolve"
-        let prompt = requestFor fight engine before mechanics pages input actions
+        let fight = round |> Option.map _.Fight
+
+        let told =
+            round
+            |> Option.map (fun play ->
+                RoundTurns.ofRound before mechanics.World (Mechanics.hideFallen before actions [] |> fst) play.Outcome)
+
+        let prompt = requestFor fight told engine before mechanics pages input actions
         let context = contextFor tier rng mechanics pages actions
 
-        let! unsettled, _, resolveCall = resolve engine mechanics.World prompt ct |> Task.map withExtras
+        let! (unsettled, turnGaps), _, resolveCall =
+            resolve engine mechanics.World told prompt ct |> Task.map withExtras
+
+        span.Tag("rpggen.turngaps", $"{fst turnGaps} {snd turnGaps}")
         let undropped, firstDrops = dropFight fight mechanics unsettled
 
         let! firstRaw, slipDropped, moveCheck, settleCalls =
@@ -301,11 +340,20 @@ let resolveWith
         let resolved = resolvedFrom firstRaw first resolveCall
 
         if first.Rejected.IsEmpty then
-            return resolved first None slipDropped settleCalls (Option.toList moveCheck, moved moveCheck) firstDrops
+            return
+                resolved
+                    first
+                    None
+                    slipDropped
+                    settleCalls
+                    (Option.toList moveCheck, moved moveCheck)
+                    firstDrops
+                    turnGaps
         else
             let! kept, repairCall, repairSlipDropped, repairSettleCalls, repairMoveCheck, moveMade, drops =
                 repairStage
                     fight
+                    told
                     engine
                     before
                     mechanics
@@ -327,6 +375,7 @@ let resolveWith
                     (settleCalls @ repairSettleCalls)
                     (Option.toList moveCheck @ Option.toList repairMoveCheck, moveMade)
                     drops
+                    turnGaps
     }
 
 /// Resolve the rolled actions of a page outside a fight. Public so the Resolver's labelled set can call it on frozen

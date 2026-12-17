@@ -81,6 +81,32 @@ let private down id (world: World) =
     { world with
         Characters = world.Characters.Change(id, Option.map (fun character -> { character with Life = Down })) }
 
+let private d20 face =
+    { Faces = [ face ]
+      Kept = face
+      Modifier = 0
+      Total = face
+      Advantage = Normal }
+
+let private attack attacker target hit =
+    Attacked(attacker, target, "longsword", d20 7, 12, hit, false, (if hit then 5 else 0))
+
+let private order actor intent : PlannedAction =
+    { Actor = actor
+      Intent = intent
+      Kind = NoRoll intent }
+
+let private turn who rolls : RoundTurns.Told =
+    { Id = TurnId(Id.character who)
+      Who = who
+      Orders = []
+      Rolls = rolls }
+
+let private roundOf turns : RoundTurns.Round =
+    { Initiative = []
+      Turns = turns
+      End = [] }
+
 [<Tests>]
 let tests =
     testList
@@ -213,6 +239,144 @@ let tests =
               Expect.equal (Prompts.downNote fightWorld fightWorld fight) "" "nobody down: no note"
               let wolfDown = fightWorld |> down wolfId
               Expect.equal (Prompts.downNote wolfDown wolfDown fight) "" "a slain foe is not named"
-              Expect.stringEnds (Prompts.roundNote 2 note) note "the narrator's note carries it"
+              Expect.stringEnds (Prompts.roundNote 2 [] note) note "the narrator's note carries it"
               Expect.stringEnds (Prompts.combatNote 2 note) note "so does the Resolver's"
+          }
+          test "a round page's Resolver schema: one line per turn told, the turn ids as an enum, no Beat (#210)" {
+              let round =
+                  roundOf [ turn miraId [ attack miraId wolfId false ]; turn wolfId [ attack wolfId miraId true ] ]
+
+              let schema = Schema.roundResolution fightWorld round
+              let root = Text.Json.Nodes.JsonNode.Parse schema |> nonNull
+              let properties = root["properties"] |> nonNull
+              let turns = properties["Turns"] |> nonNull
+              Expect.equal (turns["minItems"] |> nonNull |> _.GetValue<int>()) 2 "at least one line per turn"
+              Expect.equal (turns["maxItems"] |> nonNull |> _.GetValue<int>()) 2 "at most one line per turn"
+
+              let enum =
+                  turns["items"]
+                  |> nonNull
+                  |> fun items ->
+                      items["properties"]
+                      |> nonNull
+                      |> fun fields ->
+                          fields["Turn"]
+                          |> nonNull
+                          |> fun turn ->
+                              turn["enum"]
+                              |> nonNull
+                              |> _.AsArray()
+                              |> Seq.map (nonNull >> _.GetValue<string>())
+                              |> Seq.toList
+
+              Expect.equal enum [ "mira"; "wolf" ] "the turns told, in turn order"
+              Expect.isNull properties["Beat"] "no Beat: code joins it"
+              Expect.isNull properties["Time"] "no Time: a round's time is code's"
+
+              let ending =
+                  { round with
+                      End = [ Skipped(scoutId, "fled") ] }
+
+              Expect.stringContains
+                  (Schema.roundResolution fightWorld ending)
+                  "\"round-end\""
+                  "the round's end has an id"
+          }
+
+          test "each turn's act says what it did from the order played, never what it failed to do (#210)" {
+              let medicine = Checked(bramId, SkillCheck Medicine, 10, d20 7, false)
+
+              let orderOf actor intent kind : PlannedAction =
+                  { Actor = actor
+                    Intent = intent
+                    Kind = kind }
+
+              let round =
+                  roundOf
+                      [ // Mira's order named the wolf; code retargeted her onto the scout: the roll's target is told.
+                        { turn miraId [ attack miraId scoutId false ] with
+                            Orders = [ orderOf miraId "Mira stabs the wolf" (Attack(wolfId, None)) ] }
+                        { turn bramId [ medicine ] with
+                            Orders =
+                                [ orderOf
+                                      bramId
+                                      "Bram tends to Mira."
+                                      (Check("tend", SkillCheck Medicine, Easy, Normal, None)) ] }
+                        // The wolf's Attack order rolled nothing: code's dodge, never its old intent.
+                        { turn wolfId [ Unrolled wolfId ] with
+                            Orders = [ orderOf wolfId "Wolf attacks Mira" (Attack(miraId, None)) ] }
+                        { turn scoutId [ Unrolled scoutId ] with
+                            Orders = [ orderOf scoutId "Scout guards" (Dodge "guards") ] } ]
+
+              let text = Prompts.roundTurns fightWorld round
+              Expect.stringStarts text "TURNS, in turn order:" "no initiative on round 2"
+
+              Expect.stringContains
+                  text
+                  "- mira: Mira attacks Scout with longsword: miss\n"
+                  "the roll's target, a plain miss"
+
+              Expect.isFalse (text.Contains "stabs the wolf") "never the changed order's intent"
+
+              Expect.stringContains
+                  text
+                  "- bram: Bram tends to Mira: Medicine check: failure; Bram does not attack\n"
+                  "a check and its result, then no attack"
+
+              Expect.stringContains text "- wolf: Wolf keeps on guard; Wolf does not attack\n" "code's dodge"
+              Expect.isFalse (text.Contains "Wolf attacks Mira") "the old intent is gone"
+              Expect.stringEnds text "- scout: Scout keeps on guard; Scout does not attack" "a Dodge"
+
+              for word in [ "miss"; "blow" ] do
+                  Expect.isFalse
+                      (text.Split('\n')
+                       |> Array.exists (fun line -> line.Contains "does not attack" && line.Contains word))
+                      $"a turn that never attacked has no {word}"
+          }
+
+          test
+              "a refused turn does nothing, with its reason; an extra refusal beside an attack is a second order (#210)" {
+              let refused = turn scoutId [ Refused(scoutId, "not holding a longbow") ]
+              let text = Prompts.roundTurns fightWorld (roundOf [ refused ])
+
+              Expect.stringEnds
+                  text
+                  "- scout: Scout does nothing this turn (not holding a longbow); Scout does not attack"
+                  "the refusal's words"
+
+              Expect.isFalse (text.Contains "cannot do this") "never a try"
+
+              let extra = turn miraId [ attack miraId wolfId true; Refused(miraId, "one action per round") ]
+              let text = Prompts.roundTurns fightWorld (roundOf [ extra ])
+
+              Expect.stringEnds
+                  text
+                  "- mira: Mira attacks Wolf with longsword: hit, 5 damage; (a second order is not carried out: one action per round)"
+                  "the attack stands"
+          }
+
+          test "the Narrator gets the round's dice in words, misses included, in turn order (#210)" {
+              let save = Checked(wolfId, SavingThrow Dexterity, 13, d20 4, true)
+
+              let round =
+                  roundOf
+                      [ turn miraId [ attack miraId wolfId false ]
+                        turn wolfId [ attack wolfId bramId true ]
+                        turn bramId [ save ]
+                        turn scoutId [ Refused(scoutId, "not holding a longbow") ] ]
+
+              let dice = Prompts.roundDice fightWorld round
+
+              Expect.equal
+                  dice
+                  [ "Mira attacks Wolf with longsword and misses"
+                    "Wolf hits Bram with longsword"
+                    "Wolf resists Bram's spell"
+                    "Scout does nothing this turn (not holding a longbow)"
+                    "Scout does not attack" ]
+                  "every turn, in order"
+
+              Expect.isFalse (dice |> List.exists (Seq.exists Char.IsDigit)) "no numbers"
+              let note = Prompts.roundNote 2 dice ""
+              Expect.stringContains note "- Mira attacks Wolf with longsword and misses" "in the narrator's note"
           } ]

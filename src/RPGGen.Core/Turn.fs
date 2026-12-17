@@ -240,6 +240,17 @@ type Resolution =
         Summary: string
     } // one sentence for the page margin and the chronicle
 
+/// One line of a round page's beat (#210): code names the turn, the Resolver writes what its dice show.
+type TurnLine = { Turn: TurnId; Line: string }
+
+/// The Resolver's answer on a round page (#210): one line per turn that code names, in place of the beat, which code
+/// joins from them (`RoundTurns.beat`). No Time: code ignores it in a fight.
+type RoundResolution =
+    { Turns: TurnLine list
+      Ops: Op list
+      Illustration: Shot
+      Summary: string }
+
 // ---------- The log ----------
 
 type Rejection = { Op: Op; Errors: string list }
