@@ -1,0 +1,20 @@
+# Story arc, step 1: the arc writer before the opening (#211, 17 Dec)
+
+Spike `spikes/phase7/arc_draft.fsx` (real prompts, schemas, checks and `Pipeline.openingWith`), Gemma in play mode,
+bell, compass and greyhollow, 3 repeats each. Marks (story-arc.md §11): 8 of 9 pass code's checks; 7 of 9 pass a fresh
+reader's read (each beat page-sized and a situation, not a deed; the opening a strong start that fits).
+
+| Run | Code's checks | First try | Arc calls p50 / max | Change before the next run |
+|---|---|---|---|---|
+| a (`arc_draft_20261217.md`) | 0 of 9 | 0 | 9.9 / 10.9 s | a place in Present and a thing owning a front failed the spine: only people kept present, a non-person owner is nobody |
+| b (`..b.md`) | 5 of 9 | 5 | 10.8 / 16.2 s | unused cast extras failed `problems`: the draft drops unused unbound entries (`StoryArc.unused`) |
+| c (`..c.md`) | 7 of 9 | 4 | 10.9 / 15.8 s | names in Needs/Present/Owner not in the cast: dropped by code; one prompt line asks for them to be cast |
+| d (`..d.md`) | **9 of 9** | 8 | 10.3 / 15.1 s | (none) |
+
+**Checks mark: passes** (run d, 9 of 9).
+
+**Read mark: fails.** A fresh reader (subagent, the rule above, run d only) passed 1 of 9 (compass 3). All 8 failures
+are the same beat: act 3's turning point (c1), written as a party choice or deed ("the party must choose", "Hilde must
+use her hammer"). The spine prompt asks that beat to answer the ending question, which invites a choice. Acts 1 and 2
+and the openings drew no objection. Waiting on the coordinator and Ryan: iterate the spine prompt (the last turning
+point as a situation that forces the answer), or redesign.

@@ -128,6 +128,17 @@ let draft (calls: ArcWriter) (world: World) (pages: Page list) (start: LocationI
                 let! detail = detailAct calls drafted pages 1 page ct
 
                 match detail with
+                | Ok(ActDetailed(number, beats, added)) ->
+                    // Extras the writer named that nothing uses are dropped (StoryArc.unused).
+                    let unused = StoryArc.unused (Evolve.fold drafted [ ActDetailed(number, beats, added) ]).Arc.Value
+                    let keep (entry: CastEntry) = not (unused.Contains entry.Key)
+
+                    return
+                        Ok(
+                            [ ArcDrafted { arc with Cast = arc.Cast |> List.filter keep }
+                              ActDetailed(number, beats, added |> List.filter keep) ],
+                            None
+                        )
                 | Ok detailed -> return Ok([ ArcDrafted arc; detailed ], None)
                 | Error error -> return Ok([ ArcDrafted arc ], Some error)
     }

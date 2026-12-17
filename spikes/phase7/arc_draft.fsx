@@ -91,6 +91,14 @@ let results =
                   say ""
 
                   match arc with
+                  | Some arc when not passed ->
+                      for problem in StoryArc.problems arc do
+                          say $"Problem: {problem}"
+
+                      if not detailed then say "Problem: act 1 not detailed"
+                  | _ -> ()
+
+                  match arc with
                   | Some arc ->
                       say "```"
                       say (ArcPrompts.arcText arc)

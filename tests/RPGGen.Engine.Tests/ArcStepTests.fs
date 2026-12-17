@@ -35,7 +35,8 @@ let private spine: ArcDraft.Spine =
     { Throughline = "throughline-secret-words"
       Ending = "ending-question-words?"
       Cast =
-        [ castDraft "Oriel Vane" ArcDraft.Person "role-of-oriel"
+        [ castDraft "Idle Extra" ArcDraft.Person "role-of-an-extra-nothing-uses"
+          castDraft "Oriel Vane" ArcDraft.Person "role-of-oriel"
           castDraft "Salt Ledger" ArcDraft.Thing "role-of-the-ledger"
           castDraft "Netta Crane" ArcDraft.Person "role-of-netta" ]
       Opening =
@@ -191,6 +192,7 @@ let tests =
 
               Expect.isTrue (StoryArc.beatsOf 1 arc |> List.forall (fun beat -> beat.Routes.Length = 3)) "routed"
               Expect.isEmpty (StoryArc.problems arc) "clean"
+              Expect.isFalse (arc.Cast |> List.exists (fun entry -> entry.Name = "Idle Extra")) "the unused extra is dropped"
               let spinePrompt = fake.Asked |> Seq.head |> snd
               Expect.stringContains spinePrompt "the story starts at Cliff Foot" "the start is given"
           }

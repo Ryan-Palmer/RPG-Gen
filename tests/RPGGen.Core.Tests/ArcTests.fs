@@ -151,6 +151,39 @@ let private spineTests =
               Expect.isTrue inn.Safe "the writer's safe place"
           }
 
+          test "names not in the cast are dropped: an unknown need, an unknown person present, an unknown owner" {
+              let unknown =
+                  { spine with
+                      Opening = { spine.Opening with Present = [ "Nobody Cast" ] }
+                      Acts =
+                          { spine.Acts.Head with
+                              Front = { spine.Acts.Head.Front with Owner = "Nobody Cast" }
+                              TurningPoint = { spine.Acts.Head.TurningPoint with Needs = [ "Tallow Foundry"; "Black Cave" ] } }
+                          :: List.tail spine.Acts }
+
+              let arc = Expect.wantOk (StoryArc.ofSpine world here 0 unknown) "passes"
+              Expect.isEmpty arc.Opening.Present "nobody present"
+              Expect.isNone arc.Acts.Head.Front.Owner "nobody's"
+              Expect.equal arc.Beats.Head.Needs.Length 1 "only the foundry"
+          }
+
+          test "a place among the opening's people is dropped; a thing owning a front makes it nobody's" {
+              let lenient =
+                  { spine with
+                      Opening =
+                          { spine.Opening with
+                              Present = [ "Old Tam"; "Tallow Foundry" ] }
+                      Acts =
+                          spine.Acts.Head
+                          :: { spine.Acts[1] with
+                                 Front = { spine.Acts[1].Front with Owner = "Tallow Foundry" } }
+                          :: List.skip 2 spine.Acts }
+
+              let arc = Expect.wantOk (StoryArc.ofSpine world here 0 lenient) "passes"
+              Expect.equal arc.Opening.Present.Length 1 "only Tam"
+              Expect.isNone arc.Acts[1].Front.Owner "nobody's"
+          }
+
           test "the spine's problems are lines for the retry" {
               let bad =
                   { spine with
@@ -169,7 +202,6 @@ let private spineTests =
               let has (part: string) = problems |> List.exists (fun line -> line.Contains part)
               Expect.isTrue (has "party member") "no party member in the cast"
               Expect.isTrue (has "1 acts") "three acts"
-              Expect.isTrue (has "not in the cast") "owner unknown"
               Expect.isTrue (has "steps") "steps"
               Expect.isTrue (has "page-sized") "length"
           }
@@ -198,7 +230,6 @@ let private spineTests =
                       "fails"
 
               Expect.isTrue (problems |> List.exists (fun line -> line.Contains "2 node beats")) "count"
-              Expect.isTrue (problems |> List.exists (fun line -> line.Contains "not in the cast")) "need"
           }
 
           test "routes: three a beat, sited on a cast name or anywhere" {

@@ -419,19 +419,10 @@ module StoryArc =
     let private keyOfName (cast: CastEntry list) (name: string) =
         cast |> List.tryFind (fun entry -> sameName entry.Name name) |> Option.map _.Key
 
-    /// Cast names into keys; each unknown name is a problem.
-    let private needsOf (cast: CastEntry list) (what: string) (names: string list) =
-        names
-        |> List.map (fun name ->
-            match keyOfName cast name with
-            | Some key -> Ok key
-            | None -> Error $"{what} needs '{name}', who is not in the cast")
-        |> List.fold
-            (fun (keys, problems) result ->
-                match result with
-                | Ok key -> (if List.contains key keys then keys else keys @ [ key ]), problems
-                | Error problem -> keys, problems @ [ problem ])
-            ([], [])
+    /// Cast names into keys, each once. A name not in the cast is dropped (step 1 spike, 17 Dec: 3 of 9 spines named
+    /// a place they never cast, and the retry often repeated it), so the list never fails the draft.
+    let private needsOf (cast: CastEntry list) (_what: string) (names: string list) : CastKey list * string list =
+        names |> List.choose (keyOfName cast) |> List.distinct, []
 
     let private lineProblems (what: string) (limit: int) (text: string) =
         match tidy text with
@@ -480,8 +471,11 @@ module StoryArc =
                     | owner ->
                         match cast |> List.tryFind (fun entry -> sameName entry.Name owner) with
                         | Some entry when entry.Kind = CastPerson -> Some entry.Key, []
-                        | Some _ -> None, [ $"act {number}'s front belongs to {owner}, who is not a person" ]
-                        | None -> None, [ $"act {number}'s front belongs to '{owner}', who is not in the cast" ]
+                        // A place or thing as owner (a curse, a relic): a danger that is no one's plan (step 1 spike,
+                        // 17 Dec: 4 of 9 spines did this).
+                        | Some _ -> None, []
+                        // Not in the cast: nobody's (as an unknown need is dropped).
+                        | None -> None, []
 
                 let needs, needProblems = needsOf cast $"act {number}'s turning point" draft.TurningPoint.Needs
 
@@ -528,13 +522,12 @@ module StoryArc =
                 (act, turn), problems)
             |> List.unzip
 
-        let present, presentProblems = needsOf cast "the opening" spine.Opening.Present
+        // Only people are present; a place or thing named there (the start place, often) is dropped (step 1 spike).
+        let named, presentProblems = needsOf cast "the opening" spine.Opening.Present
 
-        let presentKinds =
-            present
-            |> List.choose (fun key -> cast |> List.tryFind (fun entry -> entry.Key = key))
-            |> List.filter (fun entry -> entry.Kind <> CastPerson)
-            |> List.map (fun entry -> $"the opening's {entry.Name} is not a person")
+        let present =
+            named
+            |> List.filter (fun key -> cast |> List.exists (fun entry -> entry.Key = key && entry.Kind = CastPerson))
 
         let problems =
             castProblems
@@ -547,7 +540,6 @@ module StoryArc =
             @ lineProblems "the ending question" maxLine spine.Ending
             @ lineProblems "the opening's situation" maxLine spine.Opening.Situation
             @ presentProblems
-            @ presentKinds
             @ List.concat actProblems
 
         match problems with
@@ -711,6 +703,20 @@ module StoryArc =
             |> List.map (fun number -> $"act {number} has no turning point that can still happen")
 
         beatProblems @ unused @ turnless
+
+    /// Unbound cast entries nothing in the arc uses: no beat needs them or has a route at them, no front is theirs,
+    /// and they are not in the opening. The writer often names extras (step 1 spike, 17 Dec); code drops them.
+    let unused (arc: Arc) : Set<CastKey> =
+        let used =
+            Set.unionMany
+                [ arc.Beats |> List.collect (fun beat -> beat.Needs @ List.choose _.Via beat.Routes) |> Set.ofList
+                  arc.Acts |> List.choose _.Front.Owner |> Set.ofList
+                  Set.ofList (arc.Opening.Place :: arc.Opening.Present) ]
+
+        arc.Cast
+        |> List.filter (fun entry -> entry.Bound.IsNone && not (used.Contains entry.Key))
+        |> List.map _.Key
+        |> Set.ofList
 
     // ---------- After a page: binding ----------
 
