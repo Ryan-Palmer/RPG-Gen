@@ -75,3 +75,8 @@ other parts of a failed arc left out). It is thin on NO (2, 11 and 3).
 Judged on fresh generations (run g, `arc_draft_20261217g.md`) by a new fresh reader, same rule text, who has seen no
 earlier set or reasoning. **Mark, written before the run: 7 of 9 pass the read** (checks 8 of 9). Reported: how often
 each check fired and how often the redraft fixed it.
+
+**Result, run g: passes.** Code's checks 8 of 9 (6 on the first try; one spine failed twice and that story opened with
+no arc; arc calls p50 10.7 s, max 20.5 s). **Read: 7 of 9, mark 7 of 9.** Failures: bell 2 b1 (a raid and an escape,
+two places), compass 3 (no arc; its opening scenery only). Draft checks on run g: one place fired 0; situation fired 2,
+both fixed by the redraft; under way fired 0.
