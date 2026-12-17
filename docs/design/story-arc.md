@@ -382,6 +382,10 @@ the party can rest, explore, trade and talk with no pressure. Elsewhere the stor
   counted; no push. The notebook's own side clocks and its stall nudge follow the same rule, so a party that sits
   and talks in camp is not nudged. This changes the notebook's default play, so the stuck mark (§11 mark 7) counts
   only pages outside safe places, and safe-place stuck pages are reported.
+- **Lingering in a safe place is the player's decision, not drift** (Ryan, 17 Dec). The arc never pushes the party
+  out of a safe place: no note, push, complication or revision asks them to leave, and the drift trigger (§8), the
+  stall nudge and every idle-page count skip safe-place pages. A safe-place page neither adds to a run of idle pages
+  nor breaks one.
 - A safe place stops being safe only by a revision or a later ticket; a fight there does not change the answer.
 
 **How it feeds the notebook.** The notebook keeps its shape and its rules. Code fills it from the arc:
@@ -428,7 +432,7 @@ story has lacked. It changes the plotter's schema, so it is its own A/B.
 | **Beat lost** | A beat needs a bound person who is `Dead`, or a bound thing that is destroyed (`ItemDestroyed`, the `destroyed` tag). A destroyed place has no event in Core today, so it cannot trigger; drift covers it. | That beat and the beats that need the same entry: up to 2 edits. |
 | **Front stopped** | The front's bound owner is `Dead` (its notebook clock stops, as any clock does). | `NewFrontOwner` and up to 1 more edit. With no edit, the act goes on without a front, and the push still applies. |
 | **Front filled** | The front's notebook clock is full. | `RewordBeat` of the turning point, and up to 1 more edit, so that the turning point fits what the outcome changed. |
-| **Drift** | `driftAfter` (8) turn pages in a row with no arc progress: no route clue found, no beat reached, no cast bound. Counted like `strandedAfter`. | Up to 2 edits, most often `AddRoute` sited on someone or something present now. |
+| **Drift** | `driftAfter` (8) turn pages outside safe places in a row with no arc progress: no route clue found, no beat reached, no cast bound. Counted like `strandedAfter`. | Up to 2 edits, most often `AddRoute` sited on someone or something present now. |
 | **Act break** | `ActEnded` (the turning point was reached). | The next act is detailed. Up to 6 edits to later acts, and the throughline and ending question may be reworded. |
 
 **Slowness by code.** At most one revision that is not an act break in any 8 turn pages. A beat lost and a drift on
@@ -508,7 +512,13 @@ doc before any counted run. Play mode, one run at a time.
 - `Callbacks`: turn pages whose narration names a person, place or thing first named at least 10 pages earlier and
   not named in the 5 pages before.
 - `LongestUnlinkedRun`: the longest run of turn pages on which no thread opened before the run is moved (no clue of
-  an old secret found, no step of an old clock seen, no old quest noted).
+  an old secret found, no step of an old clock seen, no old quest noted). Safe-place pages are skipped: they neither
+  add to a run nor break one.
+
+**Today's runs have no safe-place data.** Step 0's figures on saved runs therefore count every page. They describe
+today's play and are not the comparison for a mark. Every mark built on idle pages (`LongestUnlinkedRun`, stalls,
+stuck pages, drift) compares new with the head runs of step 4, whose places are judged offline by the same safe-place
+question before the runs are compared.
 
 Runs to rescore: the notebook-on long runs in the main checkout's `evals/runs` (`20261212-184303-nb-long-new`, with
 fail forward on, and the `rc-long` and `rc2-long` pairs, whose arms must be checked first). No soak run exists yet
@@ -569,9 +579,9 @@ are what triggers revisions. Without them no revision would be tested.
 6. *Agency (the railroading guard):* 20 pages of `arc-long-new` on which a beat was the aim, read by a fresh reader
    with the judge's Agency rule (the page leaves the choices to the player). At least 18 yes. The judge's Agency
    mean is reported.
-7. *Stuck, passive set:* `StuckPages` on pages outside safe places, on new, no higher than the higher head run on
-   the same pages (head has no judgement of places, so its pages are judged offline by the same question, once,
-   before the runs are compared). Stuck pages in safe places are reported: Ryan's rule allows them.
+7. *Stuck, passive set:* `StuckPages` and `LongestUnlinkedRun` on pages outside safe places, on new, no higher than
+   the higher of step 4's head runs on the same kind of pages (head has no judgement of places, so its pages are
+   judged offline by the same question, once, before the runs are compared; the step 0 baseline is not used here). Stuck pages in safe places are reported: Ryan's rule allows them.
 8. *Leaks:* every `ArcLeaks` hit (a 5-word window shared with an unreached beat or an unbound role line) and every
    `NoteEchoes` hit read by hand; none gives away a beat before it is reached.
 9. *Health:* `TurnFailures` 0 and no invariant violation on every run; dev `GameWords` at most 5%, `LengthOk` at
