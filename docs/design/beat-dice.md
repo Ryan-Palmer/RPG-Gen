@@ -121,3 +121,33 @@ Hand read, per arm:
 - 10 seeded random unflagged pages.
 
 Head's sample is the one already read. On a fail, stop: there is no third round.
+
+## Round 2 result (17 Dec): passes
+
+New runs `20261217-132042-210r2-new-1` and `20261217-132042-210r2-new-2`, eval mode. The two new runs ran side by
+side with each other, not with head. Head is the round-1 head pair, from the same build f7f34b4. Eligible round
+pages: head 62, new 65. Dice are the same per seed, so the pages pair up.
+
+| | head | new |
+|---|---|---|
+| **Hand count, real pages** | **4** | **0** |
+| Flagged pages, real | 1 of 1 | 0 of 5 (all false: see below) |
+| Refused turns, attack told anyway | 0 of 1 | 0 of 1 |
+| Changed-order turns, attack told anyway | 1 of 6 (greyhollow s3 p4 head-1: the Cutter "follows up with a brutal blow") | 0 of 6 |
+| 10 random unflagged pages, real | 2 | 0 |
+| `AttackWithoutDice` (narration) | 1/62 | 0/65 |
+| `AttackWithoutDiceBeat` | 0/62 | 5/65 |
+| `TurnFailures` | 0 | 0 |
+| `OpRejectionFirst` | 24/127 (18.9%) | 17/128 (13.3%) |
+| GameWords (narration) | 0 | 0 |
+
+Head's count is 4, not round 1's 3. Round 2's rule also reads changed-order turns, and one of head's tells an attack.
+
+Notes:
+- **The beat copies the acts.** On 19 of 64 eligible new pages the Resolver copied the act lines word for word,
+  numbers and game words included ("Grey Wolf attacks Bram with Bite: hit, 7 damage"), often with no full stops.
+  All 5 beat flags are this: "Mira does not attack Grey Wolf attacks Mira" reads to the metric as Mira attacking.
+  The narration stayed clean (GameWords 0, LengthOk 44/45 and 39/39). The beat is read on the DM screen and by
+  the side questions, so this is a cost to weigh. It is not a failed mark.
+- **Skirmish.** The first re-record created a second Grey Wolf on page 1 (a duplicate create, then a second
+  fight). A second recording was clean and passes every test. Committed at 8b2d655.

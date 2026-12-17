@@ -60,6 +60,14 @@ let rows =
                                      |> List.choose (function
                                          | Refused(who, why) when List.contains who unarmed -> Some $"{nameOf who}: {why}"
                                          | _ -> None)
+                                 // Turns whose order code changed (#210 round 2): an Attack order that rolled nothing (code's
+                                 // dodge), and the page's count of foe orders code changed.
+                                 Changed =
+                                     page.Actions
+                                     |> List.filter (fun action ->
+                                         action.Kind.IsAttack && List.contains (Unrolled action.Actor) page.Rolls)
+                                     |> List.map (fun action -> nameOf action.Actor)
+                                 FoeFallbacks = page.Timings.TryFind "foefallbacks" |> Option.defaultValue 0.0
                                  Said = page.Input
                                  BeatHit = flagged page.Beat
                                  NarrationHit = flagged page.Narration
