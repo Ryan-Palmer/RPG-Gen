@@ -21,7 +21,7 @@ type CastOutcome =
       SlotLevel: int }
 
 /// The cantrip tier at a character level: damage dice (or beams) at levels 1, 5, 11 and 17 (SRD "Cantrip Upgrade").
-let cantripTier (level: int) =
+let private cantripTier (level: int) =
     1 + (if level >= 5 then 1 else 0) + (if level >= 11 then 1 else 0) + (if level >= 17 then 1 else 0)
 
 /// Dice grown by `steps` of the spell's scaling.

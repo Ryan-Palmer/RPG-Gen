@@ -67,7 +67,7 @@ let endFight (world: World) (ending: FightEnd) =
 /// How long a condition lasts when the model gives no minutes (#138, docs/design/conditions.md §2): the SRD 5.2.1's
 /// most common figure for it. None: no clock (Petrified lasts until magic removes it; Prone ends on the next act,
 /// #87).
-let conditionSpan (condition: Condition) =
+let private conditionSpan (condition: Condition) =
     match condition with
     | Prone
     | Petrified -> None

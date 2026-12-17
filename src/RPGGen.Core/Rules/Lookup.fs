@@ -5,7 +5,7 @@ open FsToolkit.ErrorHandling
 
 type V<'a> = Validation<'a, string>
 
-let find name (tryFind: 'k -> 'v option) (show: 'k -> string) (key: 'k) : V<'v> =
+let private find name (tryFind: 'k -> 'v option) (show: 'k -> string) (key: 'k) : V<'v> =
     tryFind key |> Result.requireSome [ $"no {name} with id '{show key}'" ]
 
 let findCharacter (world: World) id = find "character" world.Characters.TryFind Id.character id
