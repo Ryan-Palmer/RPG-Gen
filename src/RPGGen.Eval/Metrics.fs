@@ -330,7 +330,7 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
       Threads =
         // Safe pages (#211 §7) neither extend nor break an unlinked run.
         let safePages =
-            List.zip pages worlds
+            List.zip pages (Pacing.worldsOf pages)
             |> List.filter (fun (_, world) -> StoryArc.isSafe world)
             |> List.map (fun (page, _) -> page.Number)
             |> Set.ofList

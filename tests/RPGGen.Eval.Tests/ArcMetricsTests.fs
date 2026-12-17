@@ -140,7 +140,10 @@ let tests =
                         [ CastBound(CastKey "k2", Character(CharacterId "oriel"), 3); PlaceJudged(start, true) ]
                     page 4 "It is done." [] [ BeatReached(BeatKey "a1", 4); ActEnded(1, 4) ] ]
 
-              let worlds = Pacing.worldsOf pages
+              // Worlds of the pages' own events only, as Metrics.ofStory passes: the marks must read the plot step's events.
+              let worlds =
+                  pages |> List.scan (fun world page -> Evolve.fold world page.Events) Evolve.empty |> List.tail
+
               let marks = PlotMetrics.arcMarks pages worlds
               Expect.equal marks.Arcs 1 "an arc"
               Expect.equal marks.ActsEnded 1 "one act"

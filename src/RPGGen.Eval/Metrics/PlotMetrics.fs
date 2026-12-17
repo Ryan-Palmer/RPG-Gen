@@ -141,8 +141,10 @@ let stalls (pages: Page list) (worlds: World list) =
                   && not (pages[index].Events |> List.exists substantive)
                   && not (pages[index].Events |> List.exists (cost worlds[index - 1].Party)) ]
 
-    // A turn page that ended in a place judged safe (#211 §7).
-    let safe index = StoryArc.isSafe worlds[index]
+    // A turn page that ended in a place judged safe (#211 §7). The judgement is on the plot step's line (`Arced`), so it
+    // is read from every page's events, not only the page's own.
+    let judged = Pacing.worldsOf pages
+    let safe index = StoryArc.isSafe judged[index]
 
     // Per turn page: same place, no news, repeated prose. None for round pages (they end a run).
     let flags =
@@ -559,7 +561,10 @@ let private revisionName (cause: Revision) =
     | ActBreak _ -> "act break"
 
 /// The arc marks over `pages` (the opening first); `worlds[index]` is the world after page `index`.
-let arcMarks (pages: Page list) (worlds: World list) : ArcMarks =
+/// `worlds` is ignored: the arc's events are on each page's `Arced` (the plot step's line), which a world of the page's
+/// own events does not hold; the marks fold every page's events (Pacing.worldsOf).
+let arcMarks (pages: Page list) (_worlds: World list) : ArcMarks =
+    let worlds = Pacing.worldsOf pages
     let indexed = List.zip pages worlds
     let arcEvents = pages |> List.collect StoryArc.eventsOf
     let final = List.tryLast worlds |> Option.bind _.Arc
